@@ -48,7 +48,7 @@ struct ByEarView: View {
                 ByEarBeat()
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: !settings.autoByEar && settings.byEar.list.isEmpty, isCovered: showsProgress || showsSettings || chooses) { (byPedal, started) = ($0, true) }
+            StartButton(settings: settings, isDisabled: !settings.autoByEar && settings.byEar.list.isEmpty, isCovered: showsProgress || showsSettings || chooses, hearsAgain: settings.byEar.isFree) { (byPedal, started) = ($0, true) }
         }
         .onPaper()
         .navigationTitle(Subject.byEar.title)
@@ -80,9 +80,10 @@ struct ByEarStart: Rowed {
             When(!settings.autoByEar, "Automatic", "off") {
                 OnStart { LabeledContent("Levels and keys") { Button("Choose") { chooses?.wrappedValue = true }.buttonStyle(.borderless) }.padding(.vertical, 6) }
             }
+            Toggle(.seeks, isOn: $settings.byEar.isFree).padding(.vertical, 6)
             Choice("Show the first note", "When the first note stands there before you play. At the very beginning: until your first phrase was right. After that only your ear helps.", Quiz.First.allCases, $settings.byEar.first, \.rawValue).padding(.vertical, 6)
             Toggle(Words.octave.name, "Only the octave that you heard is right. Off: any octave, as long as you stay in it.", isOn: $settings.byEar.exact).padding(.vertical, 6)
-        } footer: { Text("Listen, then play the same in the same time. The page shows only what you played, and whether it was right.") }
+        } footer: { Text((settings.byEar.isFree ? "Listen, then find the same notes on the piano." : "Listen, then play the same in the same time.") + " The page shows only what you played, and whether it was right.") }
     }
 }
 
@@ -93,6 +94,16 @@ struct ByEarBeat: Rowed {
     var rows: some Part {
         Section("Beat") {
             Tempo(.tempo, usual: nil, $settings.byEar.tempo, 30...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+            When(!settings.byEar.isFree, "Free tempo", "off") { inTime }
+        }
+        When(!settings.byEar.isFree, "Free tempo", "off") {
+            OnStart { Strictness(settings: $settings, subject: .byEar) }
+        }
+        OnStart { Section("Sheet music") { NoteColors(settings: $settings) } }
+    }
+
+    /// The ticks, how often it comes again, and the count between two.
+    @Tree private var inTime: some Part {
             OnStart { Toggle(.earMetronome, isOn: $settings.earMetronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }
@@ -107,9 +118,6 @@ struct ByEarBeat: Rowed {
             OnStart { MetronomeListenRow().padding(.vertical, 6) }
             OnStart { OnceEach(settings: $settings) }
             OnStart { Waits(settings: $settings) }
-        }
-        OnStart { Strictness(settings: $settings, subject: .byEar) }
-        OnStart { Section("Sheet music") { NoteColors(settings: $settings) } }
     }
 }
 
@@ -228,7 +236,7 @@ struct AskedView: View {
             if trainer.question?.example == nil || trainer.question?.names.isEmpty == false { Text(names).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.4) }
             // While the player's own verdict is asked for, its room belongs to the notes.
             if !trainer.verdict.isOpen, trainer.course.subject != .theory || trainer.question?.tune != nil || trainer.question?.example != nil && trainer.question?.choices.isEmpty == false { again }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.isPassed ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.canPass, pass: trainer.pass, skip: trainer.skip)
+            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.isPassed ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -548,7 +556,10 @@ struct QuizAsks: Rowed {
     var rows: some Part {
             Tempo(.tempo, usual: nil, own.tempo, 30...240) { "\($0)" }
             Seconds(.pause, usual: Settings.first[quiz: subject].spacing, own.spacing, least: 0)
-            Only(subject == .notes) { Toggle(.earMetronome, isOn: $settings.earMetronome) }
+            Only(subject == .notes) {
+                Toggle(.seeks, isOn: own.isFree)
+                When(!own.wrappedValue.isFree, "Free tempo", "off") { Toggle(.earMetronome, isOn: $settings.earMetronome) }
+            }
         
     }
 }

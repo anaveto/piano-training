@@ -226,9 +226,11 @@ struct PlayedAnswer {
     private(set) var moments: [[Note]] = []
     /// It was wrong, although no note in it was: some were missing.
     private(set) var isIncomplete = false
+    private let isByChord: Bool
 
     /// `byChord`: a chord is right or wrong, and marked, as one.
     init(_ played: [[Written]], byChord: Bool = false) {
+        isByChord = byChord
         var number = 0
         for (tick, notes) in played.enumerated() {
             moments.append(notes.indices.map { Note(written: notes[$0], place: .init(note: byChord ? tick : number + $0, tick: tick)) })
@@ -272,7 +274,8 @@ struct PlayedAnswer {
             let own = asked.map { answer[$0] } ?? []
             if let played {
                 moments.append(before[played].map { note in
-                    let key = note.written.key, isRight = wrong?.contains(key) != true
+                    // The chord as one is written octaves below its keys where it was played high.
+                    let key = note.written.key, isRight = isByChord ? wrong == nil : wrong?.contains(key) != true
                     // What is right is written as the question writes it.
                     let name = isRight ? own.first { ($0.key - key) % 12 == 0 } : nil
                     return Note(written: name.map { Written(step: $0.step + (key - $0.key) / 12 * 7, alter: $0.alter) } ?? note.written, place: note.place, isRight: isRight)

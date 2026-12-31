@@ -57,12 +57,13 @@ import Testing
         try await app.back()
         try await app.scroll(to: "Sight reading", .button)
         try await app.tap("Sight reading")
-        try await app.step("60 quarter notes a minute, Tempo", up: true)
-        #expect(Store.shared.settings.tempo == 62)
+        try await app.scroll(to: "90, Tempo")
+        try await app.tap("90, Tempo")
+        #expect(Store.shared.settings.tempo == 90)
         try await app.tap("Done")
         try await app.back()
         try await app.tap("Sight reading")
-        try await app.scroll(to: "62 quarter notes a minute, Tempo")
+        try await app.scroll(to: "90 quarter notes a minute")
         try await app.close()
     }
 

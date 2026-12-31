@@ -20,12 +20,14 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Identify.notes` | "What is this piece?" | the button is not there |
 | `Performances.data` | Great performances | the home page has no Great performances; "Side by side" compares only the player's own playings |
 
-The author's copy of the app holds about 78,000 extracts from 11,000 pieces for Sight reading, 1,481 tunes for Lead sheets and 1,066 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 70,000 extracts from 10,000 pieces for Sight reading, 1,481 tunes for Lead sheets and 1,066 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
 - Extracts of four bars from real pieces, some older ones of three or two. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key and the widest chord that one hand has to strike. The app moves it to the key that is asked for and engraves it, on two lines where one is too narrow. Which chords are too wide is set under “What to read”.
 - `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. With a file made before, its extracts stay as they are and new ones come between them. It takes the most work to set up: it needs a model for the levels (`levels.py`) and a program that checks the engraving (`check-extracts.swift`), both in the same folder.
+- Only music for the piano goes in: what was written for it or another keyboard, what was arranged for it, and hymns as pianists play them. A band's or a choir's parts, a duet and a tune with a bass line stay out, whatever their file calls them. In works for the piano the hands may cross; in everything else an extract stays out where they cross or both have one key. `tools/sight-reading/hands.py` holds the rule, and `tools/check-hands.sh` holds it against the files that are in the app.
+- Clefs as on a page for the piano: treble and bass, one at a time, each at its note, none hidden and none that holds already. `tools/sight-reading/clefs.py` sets them so, and `hands.py` holds the rule for exercises and whole pieces alike; your own scores stay as you wrote them.
 - Songs keep the singer's notes for the app to play.
 - `tools/sight-reading/slurs.py` reads the slurs of a finished file again from the same MusicXML files and changes nothing else in it.
 - `Halves.list` names the extracts in 4/4 that their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; make it again when a `.scores` file changes.
@@ -79,6 +81,7 @@ Sight reading takes both kinds, each by itself or both together.
       python3 -I tools/make-pieces.py LIST.json FOLDER PianoTraining/Own.pieces
 
 - A score that is one exercise as a whole ("whole" in the list) is practised in every key as soon as it is opened.
+- `tools/check-hands.sh` also reads Studies, Chorales and Repertoire: a piece stands on two staves, and neither hand has the lowest and the highest voice at once at three in ten of its places. That is how a score with a staff for each voice looks when its bass went to the right hand.
 
 ## Notes out of a PDF
 
@@ -90,7 +93,7 @@ Sight reading takes both kinds, each by itself or both together.
 
 ## Files of Repertoire
 
-The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
+The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. Its `<divisions>` stay below 2^27: Verovio counts in 32 bits, and beyond them a page may never end. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
 
 ## Recordings for Great performances: Performances.data
 

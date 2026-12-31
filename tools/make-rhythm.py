@@ -3,6 +3,7 @@
   make-rhythm.py count PART PARTS OUT.json          one part of the extracts of the app
   make-rhythm.py words SOURCES.json OUT.json        where the whole pieces of these extracts ask for a ritardando, an accelerando and the first tempo again
   make-rhythm.py make OUT.json... Real.rhythms RhythmOrder.swift
+  make-rhythm.py keep OLD.rhythms NEW.rhythms       the same without the extracts that have left the app's files
   make-rhythm.py find SOURCES.json OUT.json         the bars of whole pieces that have seven to a beat, a hand with 5 to 11 notes against the other one, or another metre than the
                                                     bar before: sources for tools/sight-reading/make-extracts.py, which leaves out by its own rules what cannot be cut
 Counted by work/learning-paths/counts/rhythm.py, without hymns and music for four voices. The file: JSON, LZMA. {"triplets": [...], "3v2": [...]}, each entry [extract id, level 1 to 10,
@@ -160,6 +161,12 @@ def make(files, out, order):
     open(order, 'w').write(f"/// How many of 1,000 pieces have a rhythm, or so many notes of the right hand against so many of the left: counted in {len(all_):,} pieces of the app by\n/// tools/make-rhythm.py, the changes of tempo in 722 movements.\n"
         'let rhythmUses = """\n    ' + '\n    '.join(lines + [line.rstrip('; ')]) + '\n    """\n\n/// What there are extracts of real pieces for.\nlet rhythmsInPieces: Set<String> = [' + ', '.join(f'"{k}"' for k in sorted(real, key=lambda k: -use[k])) + ']\n/// Those that only one hand has there: 0 the right one, 1 the left one.\nlet rhythmsOfOneHand: [String: Int] = [' + (', '.join(f'"{k}": {own.pop() - 1}' for k in sorted(real, key=lambda k: -use[k]) if len(own := {r[2] for r in real[k]}) == 1 and own != {3}) or ':') + ']\n')
     print(len(rows), 'extracts,', len(all_), 'pieces,', os.path.getsize(out), 'bytes'); print({k: (round(use[k]), len(v), sum(r[3] for r in v), v[0][1], v[-1][1]) for k, v in sorted(real.items(), key=lambda o: -use[o[0]])})
+def keep(old, new):
+    there = {f"{x['w']['id']}:{x['bar']}-{x['bars']}" for f in scores.files() for x in scores.scores(f)}
+    real = json.loads(lzma.decompress(open(old, 'rb').read())); left = {k: [r for r in v if r[0] in there] for k, v in real.items()}
+    open(new, 'wb').write(lzma.compress(json.dumps(left, separators=(',', ':')).encode(), format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC32))
+    print(sum(map(len, real.values())), 'entries,', sum(map(len, left.values())), 'stay; the fewest:', sorted((len(v), k) for k, v in left.items())[:6])
 if sys.argv[1] == 'count': count(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4])
 elif sys.argv[1] in ('find', 'words'): (find if sys.argv[1] == 'find' else words)(*sys.argv[2:4])
+elif sys.argv[1] == 'keep': keep(*sys.argv[2:4])
 else: make(sys.argv[2:-2], *sys.argv[-2:])

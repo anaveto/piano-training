@@ -54,7 +54,9 @@ What iPadOS makes of a print can be saved from its dialogue (share sign, "Save t
     tools/session/build.sh check-harmony tools/check-harmony.swift -O
     tools/session/build.sh types
 
-The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in a little over a minute whether all of them can still be built.
+The first line builds one of them. It finds the app's files by itself, so no program keeps a list of them, and the app's part is compiled once: with `PART=FOLDER` it stays there for the next program. `types` looks in about half a minute whether all of them can still be built.
+
+All of it before a delivery, the page tests on six test iPads and beside them the rule tests and check programs, takes 17 minutes from nothing on a Mac with 14 cores (version 35.14).
 
 `tools/check-kept.swift` begins from what each earlier version kept on the iPad (docs/release.md, step 0), as the app does at its first start after an update, and once more from what this version made of it.
 

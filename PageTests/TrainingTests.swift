@@ -35,9 +35,10 @@ import Testing
 
     // MARK: The pedal
 
-    /// It starts, pauses and goes on in every training, one sign says so, and nothing is counted or asked before; the menu holds the work, which goes on by itself.
+    /// It starts, pauses and goes on in every training, one sign says so, and nothing is counted or asked before; the menu holds the work, which goes on by itself. By ear it plays once more what is
+    /// looked for, and the button pauses.
     @Test(arguments: asked + played) func thePedal(_ subject: Subject) async throws {
-        let app = try await Visit()
+        let app = try await Visit(), sign = subject == .byEar ? "Press the middle pedal to start. Press it again to hear the same once more." : sign
         try await app.tap(subject.title)
         if app.one("Start", .button) != nil {
             try await app.see(sign)
@@ -50,7 +51,13 @@ import Testing
         Drawn.step("pedal")
         try await app.see("Pause")
         try await app.gone(sign)
-        Drawn.step("pedal")
+        if subject == .byEar {
+            try await app.see("Hear it again", within: 10)
+            Drawn.step("pedal")
+            try await Task.sleep(for: .seconds(1))
+            #expect(app.one("Continue") == nil)
+            try await app.tap("Pause")
+        } else { Drawn.step("pedal") }
         try await app.see("Continue")
         try await app.see(sign)
         Drawn.step("pedal")
@@ -99,6 +106,62 @@ import Testing
         try await app.see("Continue")
         Drawn.step("pedal left")
         try await app.see("Pause")
+        try await app.close()
+    }
+
+    // MARK: By ear
+
+    /// Free tempo is on at first, and what belongs to the beat stands there only without it. At work: the app plays at once, nothing is counted, and the button or the pedal plays the same again.
+    @Test func byEarInFreeTempo() async throws {
+        let app = try await open(.byEar, #"{"waitForPedal":false}"#)
+        try await app.see("Hear it again", within: 10)
+        var signs: Set<String> = []
+        func look(_ until: () -> Bool, _ what: String) async throws {
+            try await app.wait(20, what) { app.all.compactMap(\.label).filter { ["Listen", "Play"].contains($0) || $0.hasPrefix("Your turn in") || $0.hasPrefix("Count ") }.forEach { signs.insert($0) }; return until() }
+        }
+        try await look({ app.one("Play") != nil }, "it is never the player's turn")
+        try await app.tap("Hear it again")
+        try await look({ app.one("Listen") != nil }, "it is not heard again")
+        try await look({ app.one("Play") != nil }, "it is never the player's turn again")
+        Drawn.step("pedal")
+        try await look({ app.one("Listen") != nil }, "the pedal does not play it again")
+        #expect(app.one("Pause") != nil && app.one("Continue") == nil && app.one("Done", .button) == nil)
+        #expect(signs == ["Listen", "Play"], "\(signs)")
+        try await app.tap("Skip")
+        try await look({ app.one("Play") != nil }, "no other one after Skip")
+        try await app.close()
+    }
+
+    /// The test piano finds melody after melody: each one is followed by the next, without a pedal or a button.
+    @Test func melodyAfterMelody() async throws {
+        for step in ["loud", "leave", "perfect"] { Drawn.step(step) }; defer { Drawn.step("silent") }
+        let app = try await open(.byEar, #"{"waitForPedal":false,"autoByEar":false,"byEar":{"chosen":["melody:1"]}}"#)
+        var turns: [String] = []
+        try await app.wait(60, "no four melodies in a minute") {
+            if let turn = ["Listen", "Play"].first(where: { app.one($0) != nil }), turns.last != turn { turns.append(turn) }
+            return turns.filter { $0 == "Listen" }.count > 4
+        }
+        #expect(app.says("100%"), "\(app.all.compactMap(\.label))")
+        try await app.close()
+    }
+
+    /// The switch on the page of the training: with it off the metronome, the count-off and the strictness stand there; it stays as it is set.
+    @Test func freeTempoIsSwitched() async throws {
+        let app = try await Visit()
+        try await app.tap(Subject.byEar.title)
+        try await app.see("Free tempo")
+        #expect(app.one("Free tempo")?.value == "1" && !app.everything.contains { $0.label == "Metronome by ear" || $0.label == "Strictness" })
+        try await app.turn("Free tempo")
+        #expect(!Store.shared.settings.byEar.isFree && Store.shared.settings.heard.isFree)
+        try await app.scroll(to: "Metronome by ear")
+        try await app.scroll(to: "Free tempo")
+        try await app.turn("Free tempo")
+        try await app.gone("Metronome by ear")
+        #expect(Store.shared.settings.byEar.isFree)
+        // The first values of the training bring it back.
+        var own = Settings(); (own.byEar.isFree, own.heard.isFree) = (false, false)
+        own.reset(.byEar)
+        #expect(own.byEar.isFree && !own.heard.isFree)
         try await app.close()
     }
 

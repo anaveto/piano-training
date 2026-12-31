@@ -51,9 +51,9 @@ import Testing
         let elise = try #require(list["beethoven-woo59"])
         books.change(own.id, elise)
         #expect(books.pieces.contains(elise.id) && books.names(with: elise.id) == "Nocturnes, HN 185")
-        // The next time the books are read beside the page.
+        // Opened again, they are read beside the page.
         let again = Books(root, list, table([nocturnes]), silent)
-        await again.ready()
+        for _ in 0..<500 where again.pieces.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
         #expect(again.pieces == books.pieces)
         books.change(own.id, elise)
         #expect(books.names(with: elise.id).isEmpty)

@@ -35,12 +35,14 @@ import Testing
                 course.begin()
                 let plan = try #require(course.placement?.plan)
                 count = plan.count
+                // One that is not among the kinds of the plan lies before or behind that where the knowledge ends.
+                let ends = knows < count ? course.path.firstIndex { course.kind(of: $0) == plan[knows] }! : course.path.count
                 var asked: [String] = [], shares = [0.0]
                 while course.isPlacing, asked.count < 100 {
                     let item = course.next(not: asked.last)
                     #expect(item != asked.last || course.path.filter { course.kind(of: $0) == course.kind(of: item) }.count == 1, "\(item) twice in a row")
                     asked.append(item)
-                    answer(course, item, plan.firstIndex(of: course.kind(of: item))! < knows, passes: passes)
+                    answer(course, item, plan.firstIndex(of: course.kind(of: item)).map { $0 < knows } ?? (course.path.firstIndex(of: item)! < ends), passes: passes)
                     if let left = course.placingLeft?.share { shares.append(left) }
                 }
                 #expect(asked[0] == course.path.first { course.kind(of: $0) == plan[0] })
@@ -177,13 +179,45 @@ import Testing
         #expect(reader.isCheckUp && (1..<200).contains(reader.course.placement?.seconds ?? 0), "\(reader.course.placement?.seconds ?? 0) s")
     }
 
+    /// A progression that the check-up took as learned and that never gets clean casts doubt on its kind: another one of it comes before all others, and when that fails, too, the
+    /// kind is to be learned. One that gets clean is no more than that.
+    @Test(arguments: [true, false]) func aTurnThatNeverGetsCleanCastsDoubt(_ isClean: Bool) throws {
+        Speeds.shared = Speeds(isKept: false)
+        let course = course(.harmony), kind = "open"
+        course.begin()
+        while course.isPlacing { answer(course, course.next(), true) }
+        #expect(firm(course).contains(kind))
+        var item = try #require(course.path.first { course.kind(of: $0) == kind && course[$0].isTaken == true })
+        for turn in 1...2 {
+            let group = Harmony.group(item), id = Course.id(harmony: group)
+            var climb = try #require(course.climb(harmony: group)), rounds = 0
+            while !climb.isOver, rounds < 200 {
+                let result: Climb.Turn = if case .free = climb.round { .free } else { isClean ? .clean : .mistake }
+                climb.seconds += 20
+                _ = climb.count(result, course.settings.push, isLate: climb.seconds >= 600)
+                _ = Speeds.shared.keep(climb, of: id, clean: result == .clean ? climb.tempo : nil)
+                rounds += 1
+            }
+            // It had all of its time in this key.
+            course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+            course.putAwayLeft(until: Date.days(since: 2026))
+            #expect(course["\(group):\(climb.key)"].isTaken != true, "\(group) is still taken as learned")
+            if isClean { break }
+            if turn == 1 {
+                item = try #require(course.path.first { course[$0].isTaken == true && course[$0].due == 0 })
+                #expect(course.kind(of: item) == kind && Harmony.group(item) != group && (0..<20).contains { _ in course.next() == item }, "\(item) comes next")
+            }
+        }
+        #expect(firm(course).contains(kind) == isClean)
+    }
+
     /// One that version 35.11 began goes on with its answers; only chords close to one another, which lay in any octave then, are asked again.
     @Test func oneThatWasBegunGoesOn() throws {
         let folder = scratch.appending(path: UUID().uuidString), size = course(.harmony).path.count, new = course(.harmony)
         new.startCheckUp()
         let plan = try #require(new.placement?.plan), good = ["I-IV-V7/7-I/3:close:7", "I*2-V*2:left:7", "IV-V-iii-vi:position:7", "I*2:root:7", "I*2:open:7"]
         func list(_ all: [String]) -> String { "[" + all.map { "\"\($0)\"" }.joined(separator: ",") + "]" }
-        let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
+        let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0},"guide":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data(#"{"version":2,"asked":1,"isPlaced":true,"items":{},"seen":[],"times":[],"levels":{},"placement":{"questions":9,"kinds":\#(kinds),"levels":[],"missed":[],"plan":\#(list(plan)),"asked":\#(list(good)),"low":0,"high":0,"size":\#(size),"good":\#(list(good))}}"#.utf8).write(to: folder.appending(path: "harmony.json"))
         let course = Course(.harmony, Settings(), folder)

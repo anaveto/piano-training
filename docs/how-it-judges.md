@@ -137,7 +137,9 @@ In free tempo there is no beat to keep. The app says what share of the notes tha
 
 In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
 
-Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
+Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are looked for in free tempo at first. Only the notes count, in their order: green is right, red is wrong. The result is the share of the notes that the first key found, so that a long search for one note counts once. It is right from the lower end of the target range on: 80% in Automatic practice. Who begins again, or goes back some notes, is followed. A melody may be played in another octave, as long as it stays there; the first note alone does not settle which one.
+
+With “Free tempo” off they are played in time and judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
 
 A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
 
@@ -160,7 +162,7 @@ The player's own verdict can come before the app's, in every training or in some
 - An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - Levels, tempo and Automatic practice go by the app's verdict. Where the two differ, the player can say “Mine is right”: the exercise or answer then counts as the player says, wrong where the marks are or right as a whole.
-- In free tempo and in practice rounds nothing is judged, so the player is not asked. While the player is asked, there is no Skip.
+- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. While the player is asked, there is no Skip.
 
 ## What is not judged
 

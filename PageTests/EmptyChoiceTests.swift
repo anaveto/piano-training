@@ -9,16 +9,20 @@ import Testing
     /// Major scales in no major key are nothing: the first page says that the training is left out. With another one beside it practice goes through that alone, and by itself there is none.
     @Test(arguments: [true, false]) func isLeftOut(_ hasOther: Bool) async throws {
         let others = Subject.allCases.filter { $0 != .technique && !(hasOther && $0 == .theory) }.map { #""\#($0.rawValue)""# }.joined(separator: ",")
-        let app = try await Visit(#"{"practiceWithout":[\#(others)],"technique":{"chosen":true,"materials":["major"],"keys":[15,16]}}"#)
+        Store.shared.settings = try Settings(saved: Data(#"{"practiceWithout":[\#(others)],"technique":{"chosen":true,"materials":["major"],"keys":[15,16]}}"#.utf8))
+        // As a start of the app or the rows of the settings do.
+        Courses.shared.adopt(Store.shared.settings)
+        let app = try await Visit(kept: true)
         try await app.see("Left out of Automatic practice, because nothing goes with what is chosen there: Scales and exercises")
         #expect(app.one("Automatic practice", .button)?.traits.contains(.notEnabled) == !hasOther)
         if hasOther {
             try await app.tap("Automatic practice")
-            try await app.see(Subject.theory.title)
+            // Its area stands behind its name.
+            try await app.see(Subject.theory.title, begins: true)
             try await app.tap("Begin now")
             try await app.tap("Next training")
             try await app.see("Done")
-            #expect(app.one(Subject.technique.title) == nil)
+            #expect(app.one(Subject.technique.title, begins: true) == nil)
         }
         try await app.close()
     }

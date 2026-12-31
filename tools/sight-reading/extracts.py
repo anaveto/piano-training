@@ -8,7 +8,7 @@ articulation, dynamics and pedal stay.
 import bisect, copy, re, sys, zipfile
 import xml.etree.ElementTree as ET
 from fractions import Fraction
-import clefs
+import clefs, hands
 
 QUARTER = 480
 SEMITONES = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
@@ -80,10 +80,11 @@ class Slurs:
 
 
 class Score:
-    def __init__(self, path, sings=False, piano=None, original=None, about=None, shared=False):
+    def __init__(self, path, sings=False, piano=None, original=None, about=None, shared=False, piece=None):
         """`sings`: a song; the parts above the piano are not printed, but their notes go along for the app to play.
         `piano`: of several pianos the number of the one that is taken, from 0. `original`: the MuseScore file it was made from, for the clefs that got lost.
-        `about`: title and composer, where the score may be for two players; nothing for a collection of keyboard music. `shared`: four voices, which the hands share."""
+        `about`: title and composer, where the score may be for two players; nothing for a collection of keyboard music. `shared`: four voices, which the hands share.
+        `piece`: its `title` and `composer`, and `written` where it is known what it was written for (hands.py)."""
         self.shared = shared; root = clefs.load(path); self.mended = clefs.mend(root, original, about is not None)
         parts = [p for p in root.findall('part') if p.find('.//note/pitch') is not None]
         staves = [max([int(e.text) for e in p.iter('staves')] or [1]) for p in parts]
@@ -111,6 +112,17 @@ class Score:
         for number, part in enumerate(parts): self.read(part, number if len(parts) == 2 else None)
         self.items.sort(key=lambda i: i.start)
         self.starting = [i.start for i in self.items]
+        self.written = self.kind(root, staves, piece or {}, sings)
+        if self.written not in hands.KINDS: raise Unfit('not for the piano: ' + self.written)
+
+    def kind(self, root, staves, piece, sings):
+        """What it was written for: what the list of pieces says, else what the score says of itself."""
+        if piece.get('written'): return piece['written']
+        if self.shared: return 'hymn'
+        if sings: return 'arranged'
+        if piece.get('keyboard'): return 'piano'
+        played = [(i.staff - 1, i.start, i.end) for i in self.items if i.sounds and not i.grace for _ in i.notes]
+        return hands.written(piece.get('title', ''), piece.get('composer', ''), [p.findtext('part-name') or '' for p in root.iter('score-part')], [''.join(c.itertext()).strip() for c in root.findall('credit/credit-words')], staves, played)
 
     def voice(self, part):
         """(key, start, end) of each note of a singer, those tied together as one."""

@@ -35,7 +35,8 @@ func masked(_ text: String) -> String { text.replacingOccurrences(of: "-?[0-9]+\
 @MainActor func quick() -> Settings {
     var settings = Settings()
     (settings.firstWait, settings.spacing, settings.duration, settings.chordSpacing, settings.chordDuration, settings.chordHelpAfter) = (0.01, 0.03, 0.02, 0.05, 0.02, 60)
-    for subject in [Subject.notes, .byEar, .theory] { (settings[quiz: subject].tempo, settings[quiz: subject].spacing) = (240, 0.1) }
+    // In free tempo each key says at once whether it was right, and nobody is asked.
+    for subject in [Subject.notes, .byEar, .theory] { (settings[quiz: subject].tempo, settings[quiz: subject].spacing, settings[quiz: subject].isFree) = (240, 0.1, false) }
     return settings
 }
 
@@ -300,6 +301,11 @@ func tunes() {
                     if taken.moments.count == right.count { given.judge(taken.pairs, question.answer, tells: false) }
                     expect(!taken.isRight && taken.moments.indices.filter { !taken.moments[$0].isRight } == [place] && whole == count - 1, "\(name), \(moments): wrong at \(place), but \(taken.moments.map { ($0.keys.sorted(), $0.isRight) }), whole at \(whole as Any) of \(count)")
                     expect(given.mistakes == [.init(note: place, tick: place)] && !given.isIncomplete, "\(name): wrong at \(place), marked \(given.mistakes)")
+                    // An octave higher its notes stand lower on the page than its keys.
+                    let high = take(moments.map { $0.map { $0 + 12 } }, way).taken
+                    var above = PlayedAnswer(high.moments.map { tune.written($0.keys) }, byChord: true)
+                    if high.moments.count == right.count { above.judge(high.pairs, question.answer, tells: false) }
+                    expect(above.mistakes == given.mistakes && !above.isIncomplete, "\(name), an octave higher: wrong at \(place), marked \(above.mistakes)")
                 }
             }
         }
@@ -567,8 +573,8 @@ func tunes() {
         let saysRight = way.contains("says right"), agrees = isRight == saysRight, agreed = OwnVerdict.tally(rig.subject).agreed
         agrees ? counted("told") : open("told")
         if OwnVerdict.tally(rig.subject).asked != tally + (isOpenBook ? 0 : 1) { wrong("\(OwnVerdict.tally(rig.subject)) verdicts after \(tally)\(isOpenBook ? ", though the notes stood there" : "")") }
-        // By ear nothing stands there but what was struck.
-        let isTold = rig.tune == nil && rig.ear == nil && rig.asker.map { rig.subject == .theory && ($0.phase == .shown || $0.helps || $0.isNamed) } ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
+        // By ear the page never shows what was asked beside a wrong answer.
+        let isTold = rig.tune == nil && rig.ear == nil && rig.asker.map(\.isAnswerShown) ?? !(rig.chords!.answer.isEmpty && rig.chords!.help.isEmpty)
         if judged.isCorrect != isRight || (isRight || isFree) != judged.mistakes.isEmpty { wrong("judged \(judged.isCorrect), \(judged.mistakes)") }
         if isFree != (rig.given == nil) { wrong("the notes on the page after the verdict: \(rig.given?.moments.count ?? 0)") }
         let own = rig.given ?? PlayedAnswer([]), behind = own.moments.joined().contains { $0.place == nil }
@@ -743,9 +749,11 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     let other = judged()
     expect(other?.isCorrect == false && other?.mistakes == [.init(note: 0)] , "chord: the lowest note is the mistake, \(other as Any)")
     own = next()
-    own.prefix(3).forEach { chord.key($0, true) }; own.prefix(3).forEach { chord.key($0, false) }
+    // Whatever the lowest note is: over C♭ the seventh of D♭7 comes first, and it may be one that is not in the chord.
+    let root = own.first { root in Set(own.map { ($0 - root + 120) % 12 }).isSuperset(of: [0, 4, 7, 10]) }!, three = own.filter { ($0 - root + 120) % 12 != 10 }
+    three.forEach { chord.key($0, true) }; three.forEach { chord.key($0, false) }
     chord.verdict.act(.right)
-    expect(chord.verdict.judged?.isCorrect == false && chord.verdict.judged?.mistakes == [] && chord.given?.isIncomplete == true, "chord: without its seventh")
+    expect(chord.verdict.judged?.isCorrect == false && chord.verdict.judged?.mistakes == [] && chord.given?.isIncomplete == true, "chord: without its seventh, \(own) for \(chord.chords?.symbol ?? ""): \(chord.verdict.judged as Any), \(chord.given as Any)")
     chord.leave()
 
     // The notes of a new chord come up after a while, but not into an answer that has begun.

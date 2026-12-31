@@ -51,7 +51,8 @@ import Testing
         try await top(app)
         try await app.search("xqzwv kjhgf")
         try await app.see("Nothing found, here or online.", within: 10)
-        try await app.see("Add “xqzwv kjhgf” by hand")
+        // The keyboard begins with a capital.
+        try await app.see("Add “Xqzwv kjhgf” by hand")
         Web.answers = []
         try await app.search("xqzwv kjhgf bdfgh")
         try await app.wait(10, "no library answers") { has(app, "No library answered") }
@@ -123,7 +124,8 @@ import Testing
         try await app.tap("Sight reading", [])
         try await app.tap("In the playing", [])
         try await app.tap("Rubato", [])
-        for _ in 0..<2 { try await app.touch(CGPoint(x: 20, y: 1150)) }
+        // Beside the rows: a touch on one of them opens it.
+        for _ in 0..<2 { try await app.touch(CGPoint(x: 6, y: 1150)) }
         #expect(Wishes.shared.wish.aims == ["sight", "rubato"])
         try await app.wait(5, "the row says it") { has(app, "Rubato, Sight reading") }
         try await top(app)
