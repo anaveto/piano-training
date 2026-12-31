@@ -43,8 +43,6 @@ final class SideBySide {
     @ObservationIgnored private var base: Performance?
     @ObservationIgnored private let recordings: Recordings
     @ObservationIgnored private let store: Performances
-    /// The keyboard in use.
-    @ObservationIgnored var room: () -> Room = { Store.shared.settings.room }
     /// Seconds without a key after which a playing is over.
     static let rest = 3.0
     static let kept = 10
@@ -166,16 +164,16 @@ final class SideBySide {
         held = []
     }
 
-    /// Asked again and again while the page is open: after a rest the playing is over.
-    func look(at now: Double) { if !strokes.isEmpty, open.isEmpty, !pedal, now - last > Self.rest { end(at: now) } }
+    /// Asked again and again while the page is open: after a rest the playing is over. `room`: the keyboard in use.
+    func look(at now: Double, on room: Room) { if !strokes.isEmpty, open.isEmpty, !pedal, now - last > Self.rest { end(at: now, on: room) } }
 
-    func end(at now: Double) {
+    func end(at now: Double, on room: Room) {
         for index in open.values { strokes[index].off = min(now, last + 1) }
         var new = strokes
         drop()
         guard new.count > 7, let begin = new.first?.on else { return }
         for index in new.indices { new[index].on -= begin; new[index].off -= begin }
-        guard let take = found(new), take.laid.share > 0.5, take.laid.pairs.count > 7, Double(take.laid.pairs.count) > 0.4 * Double(new.count) else {
+        guard let take = found(new, on: room), take.laid.share > 0.5, take.laid.pairs.count > 7, Double(take.laid.pairs.count) > 0.4 * Double(new.count) else {
             log.notice("a playing of \(new.count) keys is not found in \(self.id, privacy: .public)")
             isLost = true
             return
@@ -192,8 +190,8 @@ final class SideBySide {
         compare()
     }
     /// On fewer than 88 keys any octave is right, because buttons move them: the nearest one in which most of it is found.
-    private func found(_ strokes: [Stroke]) -> Take? {
-        let octaves = room().isWhole ? [0] : [0, -1, 1, -2, 2, -3, 3]
+    private func found(_ strokes: [Stroke], on room: Room) -> Take? {
+        let octaves = room.isWhole ? [0] : [0, -1, 1, -2, 2, -3, 3]
         return octaves.compactMap { octave in Take.own(strokes.map { Stroke(key: $0.key + 12 * octave, on: $0.on, off: $0.off, velocity: $0.velocity) }, on: ground) }.max { $0.laid.pairs.count < $1.laid.pairs.count }
     }
     /// What the app itself plays, and what was struck before it, is no playing.

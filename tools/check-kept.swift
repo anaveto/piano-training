@@ -295,7 +295,7 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
     try! recordings.choose("aaaaaaaaaaa", player: "Nobody", title: "Made up", place: "jazz/Made up", hasScore: false, start: 5)
     let beside = SideBySide(piece, Performances(nil), recordings, folder: root.appending(path: "takes"))
     for stroke in played { beside.key(stroke.key, true, stroke.on, stroke.velocity); beside.key(stroke.key, false, stroke.off, 0) }
-    beside.end(at: 9)
+    beside.end(at: 9, on: .whole)
     let keyboards = Keyboards(root.appending(path: "keyboards.json"))
     keyboards.pair("ble:made-up-1", "Made-up piano"); keyboards.output = .keyboard
     keyboards.pair("ble:made-up-2", "Made-up 25"); keyboards.refuse("usb:made-up-3")

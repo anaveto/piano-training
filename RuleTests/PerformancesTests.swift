@@ -133,14 +133,14 @@ import Testing
 
     // MARK: What differs
 
-    private func play(_ page: SideBySide, _ all: [Stroke]) {
+    private func play(_ page: SideBySide, _ all: [Stroke], on room: Room = .whole) {
         let begin = Clock.now
         let events = all.flatMap { [(time: begin + $0.on, down: true, stroke: $0), (time: begin + $0.off, down: false, stroke: $0)] }.sorted { ($0.time, $0.down ? 1 : 0) < ($1.time, $1.down ? 1 : 0) }
         for one in events { page.key(one.stroke.key, one.down, one.time, one.stroke.velocity) }
         let end = events.last?.time ?? begin
-        page.look(at: end + SideBySide.rest - 0.1)
+        page.look(at: end + SideBySide.rest - 0.1, on: room)
         #expect(page.count == all.count, "the playing goes on until three seconds are quiet")
-        page.look(at: end + SideBySide.rest + 0.1)
+        page.look(at: end + SideBySide.rest + 0.1, on: room)
         #expect(page.count == 0)
     }
 
@@ -178,8 +178,7 @@ import Testing
     /// The buttons of a small keyboard move its keys: a tune an octave lower is the same passage. On 88 keys it is other music.
     @Test(arguments: [(25, true), (61, true), (88, false)]) func anotherOctave(_ keys: Int, isFound: Bool) throws {
         let page = SideBySide(work, try three(), recordings, folder: folder), written = strokes().filter { $0.key >= 67 && $0.on < 16 }
-        page.room = { Room(keys: keys) }
-        play(page, written.map { Stroke(key: $0.key - 12, on: $0.on, off: $0.off, velocity: 60) })
+        play(page, written.map { Stroke(key: $0.key - 12, on: $0.on, off: $0.off, velocity: 60) }, on: Room(keys: keys))
         #expect(page.isLost != isFound && page.own.count == (isFound ? 1 : 0))
         if isFound { #expect(page.takes[.own(page.own[0])]?.strokes.map(\.key) == written.map(\.key)) }
     }

@@ -24,6 +24,7 @@ struct BesidePage: OpenPage {
 /// Pianists play a piece, the user plays it after them, and where the two differ is seen and heard side by side.
 struct SideBySideView: View {
     @Environment(Midi.self) private var midi
+    @Stored private var settings
     let player: Player
     @State private var page: SideBySide
     @State private var video = Video()
@@ -103,7 +104,7 @@ struct SideBySideView: View {
                 try? await Task.sleep(for: .milliseconds(200))
                 let now = SightReader.now
                 if let playing, now > playing.until { self.playing = nil }
-                if isHeard { page.look(at: now) }
+                if isHeard { page.look(at: now, on: settings.room) }
             }
         }
         .onAppear {
@@ -286,7 +287,7 @@ struct SideBySideView: View {
         }
     }
 
-    private var onFewKeys: String { page.room().isWhole ? "" : " One hand is enough, in any octave." }
+    private var onFewKeys: String { settings.room.isWhole ? "" : " One hand is enough, in any octave." }
 
     /// Beside a video without notes the ears compare.
     private func ownAdvice(_ one: Performance) -> String? {
