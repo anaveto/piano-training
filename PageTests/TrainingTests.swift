@@ -381,7 +381,7 @@ import Vision
             #expect(Settings.load().rightColor == Store.shared.settings.rightColor)
         }
         func points(_ colour: [Double]) -> Int { app.drawn.picture.count(in: app.drawn.window.bounds) { r, g, b in zip([r, g, b], colour).allSatisfy { abs(Double($0) - 255 * $1) < 12 } } }
-        // A round in free tempo comes first, and a count-off.
+        // A round in free tempo comes first.
         try await app.wait(45, "no right note") { app.everything.contains { $0.label!.hasPrefix("Line ") && $0.value?.hasPrefix("green 0") == false && $0.value?.hasPrefix("green ") == true } }
         try await app.wait(5, "the right notes have not this colour") { points(blue) > 20 }
         #expect(points(green()) == 0)
