@@ -345,7 +345,9 @@ def main():
                 # The partners from the highest down.
                 if sorted(staves) != [1, 2] and not (row["kind"] == "trio" and staves.count(2) == 1 and 3 <= len(staves) <= 5 and max(staves) == 2): left[row["kind"] + " of another shape"] += 1; print("shape", row["title"], staves); continue
                 def height(i): keys = [n[1] for b in Part([parts[i]]).bars for n in b["notes"]]; return -sum(keys) / max(1, len(keys))
-                x = staves.index(2); y = sorted((i for i in range(len(staves)) if i != x), key=height)
+                # Drums have no pitches, and some parts only rest: they are no partner, and the app reads no part without notes.
+                x = staves.index(2); y = sorted((i for i in range(len(staves)) if i != x and parts[i].find(".//pitch") is not None), key=height)
+                if not y: left[row["kind"] + " without a partner"] += 1; continue
                 found = [entry(row, [parts[x]], [parts[i] for i in y], model, kind=row["kind"], own=[x], other=y)]
                 if found[0] and row["kind"] == "trio": found[0]["with"] = [sound(root, parts[i]) for i in y]
             found = [e for e in found if e and ("known" not in row or min(c[3] for c in e["cuts"]) <= 10 * row["known"])]

@@ -134,6 +134,13 @@ print("slowest to make: \(Int(1000 * slowest)) ms")
 // Each partner is heard with its own sound; what is too high for the singer has the violin's.
 let byID = Dictionary(duets.pieces.map { ($0.id, $0) }) { first, _ in first }
 for piece in duets.pieces { if let with = piece.with, with.count != piece.other.count || piece.kind != "trio" { fail("\(piece.id): \(with.count) sounds for \(piece.other.count) partners") } }
+// Each piece of the file can be read, with each of its partners.
+let lock = NSLock()
+var unread: [String] = []
+DispatchQueue.concurrentPerform(iterations: duets.pieces.count) { number in
+    autoreleasepool { do { _ = try duets.music(number) } catch { lock.withLock { unread.append("\(duets.pieces[number].id): \(error)") } } }
+}
+ok(unread.isEmpty, "all \(duets.pieces.count) pieces can be read\(unread.isEmpty ? "" : "; not \(unread.count): \(unread.sorted().prefix(20))")")
 var heard: [Sheet.Instrument: Int] = [:], several = 0
 for (step, made) in all {
     for own in made {
