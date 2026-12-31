@@ -132,7 +132,11 @@ In the automatic mode the tempo follows how well it goes, and the groups (scales
 
 Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes in every key.
 
-- 44 kinds, from quarter notes to clave patterns, among them uneven and changing metres, and getting slower and faster within the exercise.
+- 52 kinds, from quarter notes to clave patterns, among them accents within even notes, uneven and changing metres, and getting slower and faster within the exercise.
+- In Automatic, a rhythm goes through the bar step by step: on beat 1, on each other beat where it fits, on two beats, all through the bar, then mixed with other rhythms. With one hand it does so in 4/4, with the beat in the other hand in 3/4, with both hands in 2/4, or in the metres that it has. With both hands it goes from one hand to the other.
+- A step is learned when it was perfect once at the full tempo. Until then the same bars come back. The next step comes the next time that the rhythm has its turn. After the last one there are other mixed bars each time.
+- Dotted quarters, eighths off the beat, ties, syncopated eighths and accents in eighths have one more step: the mixed bars once more, with swing.
+- Accents are written above or below their notes. How many were louder is told after the exercise.
 - Metres of one's own.
 - Any 1 to 24 notes of one hand against 1 to 24 of the other.
 - The metronome ticks the beat of the metre, here and in every other training: halves in 2/2, dotted quarters in 6/8, dotted halves in 6/4, groups of two and three eighths in 5/8 and 7/8.

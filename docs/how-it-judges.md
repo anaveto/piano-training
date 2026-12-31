@@ -49,6 +49,7 @@ Signs and colors can be switched off.
 
 - Louder or softer than the signs ask for is told after the exercise and is no mistake.
 - "Dynamics: Counts" in the options makes it one, in Sight reading, Learn a piece, and Scales and exercises. The melody above the rest and the pedal have the same choice in Sight reading and Learn a piece.
+- An accent in Rhythm is right when it is louder than the four nearest notes without one in the same hand, by a third of what "Single notes too loud or too soft" in Scales and exercises allows: 5 of 127 steps. The switch is the one of Sight reading, "Dynamics".
 - In Learn a piece a single note that is louder or softer than its neighbors counts only with "Dynamics: Counts", or in a passage whose speed is pushed by hand.
 
 ## Ornaments
