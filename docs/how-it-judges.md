@@ -202,7 +202,7 @@ The player's own verdict can come before the app's, in every training or in some
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - In Playing with others a bar turns red if less than half of it was played, and yellow if a note was missing or the two were too far apart.
 - Levels, tempo and Automatic practice go by the app's verdict. Where the two differ, the player can say “Mine is right”: the exercise or answer then counts as the player says, wrong where the marks are or right as a whole.
-- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. While the player is asked, there is no Skip.
+- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
 
 ## What is not judged
 

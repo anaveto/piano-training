@@ -102,7 +102,8 @@ import Testing
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        #expect(most == 1 ? block.seconds >= 20 && block.seconds <= 60 : block.seconds > 60 && block.seconds < 300, "\(block.seconds) s")
+        // Two exercises are the least: the shortest of some forty runs took 19.2 s.
+        #expect(most == 1 ? block.seconds >= 15 && block.seconds <= 60 : block.seconds > 60 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
     }
 

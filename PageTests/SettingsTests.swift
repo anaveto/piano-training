@@ -97,15 +97,26 @@ import Testing
 
     // MARK: The search
 
-    /// A name, a part of one, another word and a mistyped one are found.
+    /// A name, a part of one, another word and a mistyped one are found, and a setting by what a player calls it, also with a word that the app does not have.
     @Test(arguments: [("Beat volume", "Beat volume"), ("staccato", "Staccato: held for at most"), ("beep", "iPad beat sound"), ("time signature", "Listen time signature"), ("metronme", "Metronome"),
-                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5")])
+                      ("Show them after", "Show them after"), ("Cm7♭5", "Cm7♭5"), ("bigger notes", "Size of the music"), ("quavers", "Eighths")])
     func isFound(_ text: String, _ name: String) async throws {
         let app = try await Visit()
         try await app.tap("Settings")
         try await app.search(text)
         try await app.see(name, begins: true)
         try await app.close()
+    }
+
+    /// A setting with an explanation has words that a player types for it, in PianoTraining/Meaning.words, and they find it. Here each fiftieth of them, all in tools/check-search.swift.
+    @Test func everySettingHasWords() {
+        let all = SettingsPages(midi: Drawn.midi, player: Drawn.player, statistics: Drawn.statistics).all.map(\.findable).filter { $0.place.last != "Order" }
+        let silent = Set(all.filter { $0.about != nil && Meaning.searches[$0.name] == nil }.map(\.name)).sorted()
+        #expect(silent.isEmpty, "a line for each in PianoTraining/Meaning.words: \(silent)")
+        let finder = Finder(all), there = Set(all.map(\.name))
+        let known = Meaning.searches.filter { there.contains($0.key) }.sorted { $0.key < $1.key }.flatMap { one in one.value.flatMap(\.words).map { (one.key, $0) } }
+        let lost = stride(from: 0, to: known.count, by: 50).map { known[$0] }.filter { name, words in !finder.find(words).prefix(10).contains { $0.name == name } }
+        #expect(known.count > 6000 && lost.count < 3, "not found: \(lost)")
     }
 
     @Test func nothingIsFound() async throws {

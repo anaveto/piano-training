@@ -1,5 +1,5 @@
 """add-reach.py OUT FILE.scores...: the same files in the folder OUT with how far one hand has to reach in each extract, bits 1 to 7 of byte 9 of its row, where a file does
-not have it yet (make-extracts.py writes it since version 38). The music stays as it is, byte for byte. The first four letters become SRB4: an app before version 38 takes these
+not have it yet (make-extracts.py writes it since version 37). The music stays as it is, byte for byte. The first four letters become SRB4: an app before version 37 takes these
 bits for a part of the mode, and does not open such a file. Hymns, music in four parts and masses are played by both hands as they share the voices."""
 import sys, os, struct, lzma, json, collections, xml.etree.ElementTree as ET
 from multiprocessing import Pool
