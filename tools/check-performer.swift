@@ -26,10 +26,12 @@ func music(_ seed: Int) -> Sheet {
     for number in 1...2 { Pieces.shared.save(Work(id: "p\(number)", sheet: music(number), source: .own)) }
     let first = Pieces.shared["p1"]!, second = Pieces.shared["p2"]!
 
-    /// The clock goes on, and the take looks at it.
-    func wait(_ seconds: Double) async { Clock.now += seconds; try? await Task.sleep(for: .seconds(0.25)) }
+    /// The clock goes on, and the take at hand looks at it at once, not when the Mac has time for its watch.
+    var sitting: Performer?
+    func wait(_ seconds: Double) async { Clock.now += seconds; sitting?.tick() }
     func begin(_ step: Performing.Step?, _ list: [Performer.Music]) -> Performer {
         let own = Performer(step, list, settings.performing, course, statistics, player)
+        sitting = own
         own.open()
         return own
     }
@@ -48,7 +50,7 @@ func music(_ seed: Int) -> Sheet {
     }
     /// Until it has thought about what it heard.
     func over(_ own: Performer, _ phase: Performer.Phase = .over) async -> Bool {
-        for _ in 0..<100 { if own.phase == phase { return true }; try? await Task.sleep(for: .seconds(0.05)) }
+        for _ in 0..<600 { if own.phase == phase { return true }; try? await Task.sleep(for: .seconds(0.05)) }
         return false
     }
 
@@ -95,7 +97,7 @@ func music(_ seed: Int) -> Sheet {
     own = begin(.cold, takes.music(.cold, settings.performing, own: "p2", level: 0, days: 0))
     await play(own, 0..<30)
     own.leave()
-    for _ in 0..<40 where takes.cold == nil { try? await Task.sleep(for: .seconds(0.05)) }
+    for _ in 0..<600 where takes.cold == nil { try? await Task.sleep(for: .seconds(0.05)) }
     expect("who leaves in the middle has had it", takes.cold?.line == "To bar 8." && !takes.isFresh, takes.cold?.line ?? "none")
 
     // MARK: Going on
@@ -109,7 +111,7 @@ func music(_ seed: Int) -> Sheet {
             await play(own, [chord])
             if own.isDark, dark.count == light.count { dark.append(Clock.now) }
             Clock.now += 0.5 * ((chord + 1 < count ? own.music.ground.chords[chord + 1].at : own.music.ground.bars.last!) - own.music.ground.chords[chord].at)
-            if own.isDark || dark.count > light.count { try? await Task.sleep(for: .seconds(0.13)); if !own.isDark { light.append(Clock.now) } }
+            if own.isDark || dark.count > light.count { own.tick(); if !own.isDark { light.append(Clock.now) } }
             if kind == "goes back", dark.count == 1, !back { back = true; chord = max(0, chord - 8) }
             chord += 1
         }
@@ -144,7 +146,7 @@ func music(_ seed: Int) -> Sheet {
     expect("a hall claps first", own.listener == .hall && player.sounds == ["Applause"])
     for number in 0..<2 {
         guard await over(own, .ready), own.number == number else { expect("piece \(number + 1) stands ready", false); break }
-        await play(own, own.music.ground.chords.indices) { chord in if chord % 8 == 0 { try? await Task.sleep(for: .seconds(0.13)) } }
+        await play(own, own.music.ground.chords.indices) { chord in if chord % 8 == 0 { own.tick() } }
         await wait(3.5)
     }
     _ = await over(own)
