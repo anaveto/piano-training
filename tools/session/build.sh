@@ -24,9 +24,11 @@ app=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage) \{|: View, |^i
 app+=($root/tools/session/*.swift $build/{SightReader,Trainer,Asker,EarTrainer,WorkTime,Taken,Recorder,Engines,Guide}.swift)
 sdk=${SDK:-macosx}; [[ $sdk == macosx ]] && target=arm64-apple-macos15.0 || target=arm64-apple-ios18.0-simulator   # SDK=iphonesimulator: tools/piano.sh
 common=(-swift-version 5 -target $target -I $root/Verovio/include -L $root/Verovio/$sdk)
-fast=${3:--Onone}; [[ $1 == types ]] && fast=-Onone
+fast=${3:--Onone}; [[ $1 == types ]] && fast=-types
 part=${PART:-$build}/$sdk$fast-$(cat $0 $app | shasum | cut -c1-12); mkdir -p $part
 zmodload zsh/system; : >> $part/lock; zsystem flock -f lock $part/lock   # two programs that are built at the same time wait for one part
+# To look only at types its names are enough, without any code: 9 s of the processor in place of 80.
+[[ $1 != types || -f $part/done ]] || { xcrun -sdk $sdk swiftc $common -wmo -Xfrontend -experimental-skip-non-inlinable-function-bodies-without-types -enable-testing -parse-as-library -module-name AppPart -emit-module -emit-module-path $part/AppPart.swiftmodule $app; touch $part/done }
 # File by file, eight at a time: as a whole module the optimised one took 5 minutes in place of 1, and the programs were no faster (2026-12-31).
 [[ -f $part/done ]] || { mkdir $build/objects; (cd $build/objects; xcrun -sdk $sdk swiftc $common $fast -j 8 -enable-batch-mode -enable-testing -parse-as-library -module-name AppPart -emit-module -emit-module-path $part/AppPart.swiftmodule -c $app; xcrun libtool -static -o $part/libAppPart.a *.o); touch $part/done }
 zsystem flock -u $lock
