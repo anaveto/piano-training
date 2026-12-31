@@ -6,6 +6,8 @@ import Foundation
     /// passage number, tick, key, staff, on, off -> hits (nil: exact)
     var change: (Int, Int, Int, Hit) -> [Hit] = { _, _, _, h in [h] }
     var log = ""
+    /// Every key that went down.
+    var struck: Set<Int> = []
     /// Seconds from one look at the clock to the next.
     var step = 0.004
     var queue: [Hit] = []
@@ -51,6 +53,7 @@ import Foundation
     func skipped() { (shown, isOverdue) = (r.current, false) }
     func strike(_ h: Hit, at t: Double) {
         for own in offs.indices where holds && offs[own].k == h.key { offs[own].t = h.off }
+        struck.insert(h.key)
         st.notes.strike(h.key, h.vel); r.key(h.key, true, t); offs.append((h.off, h.key))
     }
     /// Runs until the time or until `stop` holds.
@@ -76,7 +79,7 @@ import Foundation
                 guard free.next < ticks.count else { if ends, sought == nil { r.done() }; continue }
                 let tick = ticks[free.next]
                 if keys == nil { free.next += 1 }
-                for k in keys ?? Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift }) {
+                for k in keys ?? Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift + p.lift }) {
                     for o in offs where o.k == k { r.key(k, false, Clock.now) }
                     offs.removeAll { $0.k == k }
                     strike(Hit(key: k, on: Clock.now, off: Clock.now + ease * 0.9), at: Clock.now)

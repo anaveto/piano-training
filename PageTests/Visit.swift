@@ -34,8 +34,8 @@ private struct Acts: ViewModifier {
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await see("Automatic practice")
-        try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
         try await drawn.settle()
+        try await wait(10, "no keyboard is connected") { Drawn.midi.connected != nil }
     }
 
     func close() async throws {
@@ -130,9 +130,10 @@ private struct Acts: ViewModifier {
     /// What the bar of the page on top says.
     var bar: String? { drawn.bar?.topItem?.title }
 
+    /// The button at the left end of the bar.
+    var wayBack: ElementSnapshot? { drawn.bar.flatMap { bar in all.filter { $0.traits.contains(.button) && $0.isHittable && bar.convert(bar.bounds, to: drawn.window).contains($0.frame) }.min { $0.frame.minX < $1.frame.minX } } }
     func back(_ place: SourceLocation = #_sourceLocation) async throws {
-        let button = drawn.bar.flatMap { bar in all.filter { $0.traits.contains(.button) && $0.isHittable && bar.convert(bar.bounds, to: drawn.window).contains($0.frame) }.min { $0.frame.minX < $1.frame.minX } }
-        guard let button else { return _ = Issue.record("no way back", sourceLocation: place) }
+        guard let button = wayBack else { return _ = Issue.record("no way back", sourceLocation: place) }
         try await hand.fingerTap(at: CGPoint(x: button.frame.midX, y: button.frame.midY))
         try await drawn.settle()
     }

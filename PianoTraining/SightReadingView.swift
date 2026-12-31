@@ -306,7 +306,7 @@ struct MusicPage: View {
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
-        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
+        let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.octaves == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         var height = Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words)
         if !symbols.isEmpty { height += SymbolsView.height(symbols, type) + 4 }
         if SwingMarks(row.passage.piece, row.line, width: reader.width) != nil { height += SwingMarks.height(type) + 4 }
@@ -368,12 +368,13 @@ struct MusicPage: View {
     /// What is at hand can be heard as it is written before a key was played, but for what is to be found by heart.
     private func isWritten(_ passage: Passage) -> Bool { canHear(passage) || reader.phase == .paused && passage.secret.isEmpty && !passage.isWithheld && reader.rows.indices.contains(reader.current) && reader.rows[reader.current].passage === passage }
     /// Nothing stands above it: what plays it again would push the music down there, and stands at the count-off after it.
-    private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && !passage.isPractice }
+    private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && passage.octaves == nil && !passage.isPractice }
 
     private func words(_ passage: Passage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if passage.isPractice { Text("Practice round: this one is not graded").font(.title2.bold()) }
             if let target = passage.target { Text("Play it in \(target.name), \(Options.steps(passage.shift))").font(.title2.bold()) }
+            if let octaves = passage.octaves { Text(octaves).font(.title2.bold()) }
             if let caption = passage.caption {
                 // What the app plays is said before the rest of the last line.
                 let lines = caption.components(separatedBy: "\n"), first = lines.dropLast().map { $0 + "\n" }.joined()
@@ -460,7 +461,8 @@ private struct Foot: View {
     var body: some View {
         VStack(spacing: 0) {
             if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped { said }
-            if let sign { sign.frame(height: 72) }
+            // As high as its words are: what stands above it moves up, nothing goes over the edge.
+            if let sign { sign.padding(.vertical, reader.verdict.isOpen ? 0 : 6).frame(minHeight: 72).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
         // The music has always as much room, so that it does not move: with the sign less of it is seen.
@@ -482,6 +484,8 @@ private struct Foot: View {
             if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
             if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, action: reader.done) }
         }
+        // Larger the buttons would be higher than their row.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .padding(.horizontal, 20).frame(height: 72)
     }
 }

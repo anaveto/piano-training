@@ -32,13 +32,13 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
     return s
 }
 @MainActor var theEngraver: Engraver { Library.shared.engraver! }
-/// Exact playing of a passage that is scheduled, with its ornaments; `adorns`: without them, each note alone.
+/// Exact playing of a passage that is scheduled, with its ornaments; on a keyboard with few keys in the octave in which it lies there. `adorns`: without them, each note alone.
 @MainActor func exact(_ p: Passage, adorns: Bool = true) -> [Hit] {
     let notes = p.piece.notes.indices.filter { p.isPlayed($0) }.map { p.piece.notes[$0] }.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace }
     let plain = Dictionary(grouping: notes) { [$0.key, $0.start] }.map { place, group in
         let next = notes.filter { $0.key == place[0] && $0.start > place[1] }.map(\.start).min() ?? .max, end = group.map(\.end).max()!
         let on = p.start + p.sounds(place[1]) * p.tick, off = p.start + p.sounds(min(end, next)) * p.tick
-        return Hit(key: place[0] + p.shift, on: on, off: next <= end ? max(off - 0.05, (on + off) / 2) : off)
+        return Hit(key: place[0] + p.shift + p.lift, on: on, off: next <= end ? max(off - 0.05, (on + off) / 2) : off)
     }
     return p.adorned(plain.map { ($0.key, $0.on, $0.off) }, asked: { _, _, _ in adorns }).map { Hit(key: $0.key, on: $0.on, off: $0.off) }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
 }

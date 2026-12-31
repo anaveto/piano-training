@@ -26,6 +26,8 @@ final class Trainer {
     private(set) var isShifted = false
     private(set) var question: [Int] = []
     private(set) var played: [Int] = []
+    /// So many half steps above the question they were struck, on a keyboard on which that does not count.
+    @ObservationIgnored private var octaves = 0
     private(set) var score = Score()
     /// The question is a note that the automatic mode brings in: playing it is no answer yet.
     private(set) var isNew = false
@@ -162,7 +164,7 @@ final class Trainer {
 
     /// It could be asked with these settings, too.
     private func stays(_ question: [Int], _ settings: Settings) -> Bool {
-        settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
+        settings.autoNotes == self.settings.autoNotes && settings.keyCount == self.settings.keyCount && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
     }
 
     /// A question is open: it sounds or waits for its answer.
@@ -193,7 +195,10 @@ final class Trainer {
             task?.cancel()
             if isSounding { hush() }
             (incorrect, isShifted, tried) = (false, false, [])
+            // On few keys only the tones count: all of them as far away as the first one.
+            octaves = settings.room.hasOctaves(question) ? 0 : 12 * Int((Double(note - question[0]) / 12).rounded())
         }
+        let note = note - octaves
         played.append(note)
         let asks = settings.asksVerdict(course.subject)
         // Its colour would tell before the player's own verdict.
@@ -253,7 +258,7 @@ final class Trainer {
             statistics.add(.notes, zip(question, played).map { ("\($0)", $0 == $1) })
         }
         asked = nil
-        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: played, velocities: statistics.notes.velocities(played),
+        statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, played: played, velocities: statistics.notes.velocities(played.map { $0 + octaves }),
                                             right: right, seconds: seconds, automatic: settings.autoNotes))
         if right || settings.showAnswer { phase = .shown } else { played = [] }
         return right

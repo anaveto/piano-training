@@ -116,14 +116,19 @@ final class Library {
             + ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"][extract.layout.rawValue]
     }
 
-    func music(_ index: Int) throws -> Music {
+    private func line(_ index: Int) throws -> Substring {
         let extract = extracts[index], work = works[extract.work]
         if texts[extract.work] == nil {
             // Exercises of one piece seldom follow each other.
             if texts.count > 8 { texts = [:] }
             texts[extract.work] = String(decoding: try Self.unpacked(files[extract.file][work.offset..<work.offset + work.length]), as: UTF8.self).split(separator: "\n")
         }
-        guard let root = Node.read(Data(texts[extract.work]![extract.line].utf8)) else { throw Music.Unfit("not read") }
+        return texts[extract.work]![extract.line]
+    }
+
+    func music(_ index: Int) throws -> Music {
+        let extract = extracts[index], work = works[extract.work]
+        guard let root = Node.read(Data(try line(index).utf8)) else { throw Music.Unfit("not read") }
         if halves.contains("\(work.id):\(extract.bar)-\(extract.bars)") { root.every("time").forEach { $0.attributes["symbol"] = "cut" } }
         Music.numberTuplets(root)
         return Music(root: root)
@@ -145,6 +150,99 @@ final class Library {
         }
         return sheet
     }
+
+    // MARK: From which key to which
+
+    /// How far each hand goes in an extract as it is written, and in which key that is. A hand without notes goes nowhere: from 127 to 0.
+    struct Reach: Equatable {
+        var sharps: Int8 = 0, right: (low: UInt8, high: UInt8) = (127, 0), left: (low: UInt8, high: UInt8) = (127, 0)
+        static func == (a: Reach, b: Reach) -> Bool { a.bytes == b.bytes }
+        fileprivate var bytes: [UInt8] { [UInt8(sharps + 7), right.low, right.high, left.low, left.high] }
+        fileprivate init(_ bytes: ArraySlice<UInt8>) {
+            let own = Array(bytes)
+            (sharps, right, left) = (Int8(own[0]) - 7, (own[1], own[2]), (own[3], own[4]))
+        }
+
+        /// Reads the text of an extract. All other fields but these take too long for all of them.
+        init(_ text: some Collection<UInt8>) {
+            var staff = -1, key: UInt8?, isPast = false
+            func number(_ from: Int, _ all: UnsafeBufferPointer<UInt8>) -> Int {
+                var at = from, out = 0, sign = 1
+                if at < all.count, all[at] == 45 { (sign, at) = (-1, at + 1) }
+                while at < all.count, all[at] >= 48, all[at] < 58 { (out, at) = (10 * out + Int(all[at]) - 48, at + 1) }
+                return sign * out
+            }
+            let note = Array("<note key=\"".utf8), place = Array("<staff>".utf8), signs = Array("<fifths>".utf8)
+            Array(text).withUnsafeBufferPointer { all in
+                func starts(_ word: [UInt8], _ at: Int) -> Bool { at + word.count <= all.count && word.indices.allSatisfy { all[at + $0] == word[$0] } }
+                func put() {
+                    guard let own = key else { return }
+                    if staff <= 0 { right = (min(right.low, own), max(right.high, own)) } else { left = (min(left.low, own), max(left.high, own)) }
+                    (key, staff) = (nil, -1)
+                }
+                for at in all.indices where all[at] == 60 && at + 2 < all.count {
+                    switch all[at + 1] {
+                    case 110 where starts(note, at): put(); key = UInt8(clamping: number(at + note.count, all))
+                    case 115 where staff < 0 && key != nil && starts(place, at): staff = number(at + place.count, all) - 1
+                    case 102 where !isPast && starts(signs, at): (sharps, isPast) = (Int8(clamping: number(at + signs.count, all)), true)
+                    default: break
+                    }
+                }
+                put()
+            }
+        }
+
+        /// Both hands, or one of them, in the key with so many sharps, `by` half steps above it.
+        func fits(_ room: Room, sharps other: Int, by: Int = 0, hand: Int? = nil) -> Bool {
+            let low = Int(hand == 0 ? right.low : hand == 1 ? left.low : min(right.low, left.low)), high = Int(hand == 0 ? right.high : hand == 1 ? left.high : max(right.high, left.high))
+            return high < low || room.fits(low + 7 * (other - Int(sharps)) + by, high + 7 * (other - Int(sharps)) + by)
+        }
+    }
+
+    /// Of all extracts, once they were measured; until then each by itself.
+    private var reaches: [Reach]?
+    private var some: [Int: Reach] = [:]
+    func reach(_ index: Int) -> Reach {
+        if let reaches { return reaches[index] }
+        if let own = some[index] { return own }
+        let own = (try? line(index)).map { Reach($0.utf8) } ?? Reach(Array("".utf8))
+        some[index] = own
+        return own
+    }
+    var isMeasured: Bool { reaches != nil }
+    func knows(_ index: Int) -> Bool { reaches != nil || some[index] != nil }
+
+    /// Measures all of them beside everything else, for a keyboard with fewer keys: once for these files, then it stands in the caches.
+    func measure(_ folder: URL = .cachesDirectory, then done: @escaping @MainActor () -> Void = {}) {
+        guard reaches == nil, !isMeasuring, !extracts.isEmpty else { return }
+        isMeasuring = true
+        let (files, works, extracts) = (files, works, extracts), file = folder.appending(path: "reaches-\(extracts.count)-\(files.reduce(0) { $0 + $1.count }).bin"), began = ProcessInfo.processInfo.systemUptime
+        DispatchQueue.global(qos: .utility).async {
+            var out = (try? Data(contentsOf: file)).flatMap { data in data.count == 5 * extracts.count ? stride(from: 0, to: data.count, by: 5).map { Reach([UInt8](data[$0..<$0 + 5])[...]) } : nil }
+            let isRead = out != nil
+            if out == nil {
+                let lines = Dictionary(grouping: extracts.indices) { extracts[$0].work }.sorted { $0.key < $1.key }
+                var all = [Reach](repeating: Reach([]), count: extracts.count)
+                let lock = NSLock()
+                DispatchQueue.concurrentPerform(iterations: lines.count) { number in
+                    let (work, own) = lines[number], place = works[work]
+                    guard let first = own.first, let data = try? Self.unpacked(files[extracts[first].file][place.offset..<place.offset + place.length]) else { return }
+                    let texts = data.split(separator: 10), found = own.compactMap { index in texts.indices.contains(extracts[index].line) ? (index, Reach(texts[extracts[index].line])) : nil }
+                    lock.withLock { for (index, reach) in found { all[index] = reach } }
+                }
+                out = all
+                do { try Data(all.flatMap(\.bytes)).write(to: file, options: .atomic) } catch { log.error("how far the extracts go is not kept: \(error, privacy: .public)") }
+            }
+            log.notice("how far \(extracts.count) extracts go: \(isRead ? "read" : "measured", privacy: .public) in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    (self.reaches, self.isMeasuring, self.some) = (out, false, [:])
+                    done()
+                }
+            }
+        }
+    }
+    private var isMeasuring = false
 
     /// Each of these hands has one note at a time; `inPlace`: all of them within a fifth, so that the fingers stay where they are. The marks name only what is hard:
     /// two notes together now and then are not among them.
@@ -220,6 +318,8 @@ struct Shelf {
     var metre: String?, swing: Int?
     /// Half of the extracts have one of these difficulties, where there are such.
     private var favoured = 0
+    /// The keys that there are, and how many half steps above the page it is played.
+    var room = Room.whole, by = 0
 
     init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>) {
         self.library = library
@@ -266,14 +366,19 @@ struct Shelf {
     /// level, the nearest first; whatever there is.
     enum Search: CaseIterable { case new, old, far, any }
 
+    /// The keyboard has all its keys.
+    func fits(_ index: Int, key: MusicKey, hand: Int?) -> Bool { room.isWhole || library.reach(index).fits(room, sharps: key.sharps, by: by, hand: hand) }
+
     /// An extract in this key, at the level or up to `slack` beside it.
-    mutating func pop(_ style: String, key: MusicKey, level: ClosedRange<Double>, slack: Double, _ search: Search) -> Int? {
+    /// `hand`: only this one plays. Until all are measured, one that does not fit may come: `fits` tells.
+    mutating func pop(_ style: String, key: MusicKey, level: ClosedRange<Double>, slack: Double, _ search: Search, hand: Int? = nil) -> Int? {
+        let isCut = !room.isWhole && library.isMeasured
         guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor && (metre == nil || library.extracts[$0].metre == metre) && (swing == nil || library.extracts[$0].swing == swing) }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {
                 let own = self.level($0, sharps: key.sharps)
                 guard own >= level.lowerBound - wider, own <= level.upperBound + wider else { return false }
-                return search == .any || library.extracts[$0].work != last && !popped.contains($0) && (search != .new || !seen.contains(library.id($0)))
+                return (search == .any || library.extracts[$0].work != last && !popped.contains($0) && (search != .new || !seen.contains(library.id($0)))) && (!isCut || fits($0, key: key, hand: hand))
             }
             let own = favoured == 0 || Bool.random() ? [] : near.filter { library.extracts[$0].marks & favoured != 0 }
             if let index = own.randomElement() ?? near.randomElement() {

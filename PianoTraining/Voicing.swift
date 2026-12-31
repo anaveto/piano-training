@@ -135,11 +135,13 @@ enum Voicing: String, Codable, CaseIterable {
 
     /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
     /// `follows`: another one went before, and where that was near the edge, the nearest position lies beyond it.
-    /// `beyond`: how many keys more there are at both ends, to see whether the nearest one lies there.
-    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil, follows: Bool, beyond: Int = 0) -> [[Sheet.Pitch]] {
+    /// `beyond`: how many keys more there are at both ends, to see whether the nearest one lies there. `keys`: all that there are, where these are few.
+    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil, follows: Bool, beyond: Int = 0, on keys: ClosedRange<Int>?) -> [[Sheet.Pitch]] {
         let tones = tones(hand, chord, key)
         var range = ranges[staff]
-        if follows, near.contains(staff) { (range.low, range.high) = (range.low - Self.more - beyond, range.high + Self.more + beyond) }
+        if follows, near.contains(staff) { (range.low, range.high) = (range.low - Self.more, range.high + Self.more) }
+        if let keys { (range.low, range.high) = (keys.lowerBound, keys.upperBound) }
+        if follows, near.contains(staff) { (range.low, range.high) = (range.low - beyond, range.high + beyond) }
         // Under a low tune the hand goes down.
         if let under { (range.low, range.high) = (min(range.low, 38), min(range.high, under - 1)) }
         return (0...8).compactMap { octave in
@@ -157,7 +159,14 @@ enum Voicing: String, Codable, CaseIterable {
 
     /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
     /// `under`: for a tune, the keys that the left hand stays under. `bars`: the bars in which each chord stands; within one, neither hand goes where the other one has been.
-    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
+    /// On a keyboard with fewer keys the hands come as near to each other as they have to.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
+        let usual = voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, keys: nil)
+        if room.isWhole || usual.map({ room.fits($0.joined().joined().map(\.key)) }) == true { return usual }
+        return room.places.lazy.compactMap { voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, keys: $0) }.first
+    }
+
+    private func voiced(_ chords: [Numeral], in key: MusicKey, start: Int, under: [Int]?, bars: [ClosedRange<Int>]?, mixed: Bool, keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
         /// The places that a chord can take after those before it, the best one first. `meets`: a hand goes where the other one has been in the same bar.
         func options(_ number: Int, after out: [[[Sheet.Pitch]]], free: Bool = false, reach: Int = 0, beyond: Int = 0) -> [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] {
             let chord = chords[number], forms = forms(chord.type, mixed: mixed).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
@@ -165,7 +174,7 @@ enum Voicing: String, Codable, CaseIterable {
             let floor = same.compactMap { $0[1].last?.key }.max() ?? 0, ceiling = same.compactMap { $0[0].first?.key }.min() ?? 127
             var all: [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] = []
             for (index, form) in forms.enumerated() where free || !out.isEmpty || under != nil || index == start % forms.count {
-                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty, beyond: beyond), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty, beyond: beyond) : [[]]
+                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty, beyond: beyond, on: keys), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty, beyond: beyond, on: keys) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low.map(\.key), high.map(\.key), reach) {
                         let hands = [high, low]
@@ -191,7 +200,7 @@ enum Voicing: String, Codable, CaseIterable {
                 var out = [first.hands]
                 for number in chords.indices.dropFirst() {
                     guard let best = options(number, after: out, beyond: 12).first, !best.meets, near.allSatisfy({ staff in
-                        best.hands[staff].first!.key >= ranges[staff].low - Self.more && best.hands[staff].last!.key <= ranges[staff].high + Self.more }) else { break }
+                        best.hands[staff].first!.key >= keys?.lowerBound ?? ranges[staff].low - Self.more && best.hands[staff].last!.key <= keys?.upperBound ?? ranges[staff].high + Self.more }) else { break }
                     out.append(best.hands)
                 }
                 if out.count == chords.count { return out }
