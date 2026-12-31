@@ -424,7 +424,6 @@ struct MusicPage: View {
     }
 }
 
-/// All lines in a break, to scroll through. They stand where the music was from the first frame on: a scroll after that would show the first lines for a moment.
 /// All lines in a break, to scroll through, the present one at the top. A scroll view opens at the first lines and goes to its place after that, so `open`, the lines
 /// as they stood while they were played, stay until it is there.
 private struct StoppedLines<Rows: View, Open: View>: View {
