@@ -105,6 +105,7 @@ run() {
       "STEP pedal"*) print "pedal" >&3;;
       "STEP upper"*) print "upper" >&3;;
       "STEP exact"*) print "exact" >&3;;
+      "STEP stops"*) print "stops" >&3;;
       "STEP sings"*) print "sings" >&3;;
       "STEP uneven"*) print "uneven" >&3;;
       "STEP even"*) print "even" >&3;;
