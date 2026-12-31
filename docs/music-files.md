@@ -70,7 +70,7 @@ Sight reading takes both kinds, each by itself or both together.
 
 ## Files of Repertoire
 
-The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
+The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. Its `<divisions>` stay below 2^27: Verovio counts in 32 bits, and beyond them a page may never end. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
 
 ## The same music twice
 

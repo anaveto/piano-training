@@ -153,6 +153,8 @@ def pieces(path):
     data = open(path, 'rb').read(); works = json.loads(data[8:8 + struct.unpack('<I', data[4:8])[0]]); bad = []
     for x in works:
         root = ET.fromstring(lzma.decompress(data[x['offset']:x['offset'] + x['length']])); why = misplaced(root) or clef(root)
+        # Verovio counts time in 32 bits: beyond them signs stand anywhere, and the dashes of a "cresc." never end.
+        if not why and max(int(d.text) for d in root.iter('divisions')) >= 2 ** 27: why = 'a time unit too small to count in'
         if why: bad.append((x['id'], 1, 'end', why))
     return path, len(works), bad
 
