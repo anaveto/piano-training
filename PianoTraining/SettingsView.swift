@@ -5,14 +5,27 @@ extension Settings {
         guard let data = UserDefaults.standard.data(forKey: "settings") else { return Settings() }
         do { return try Settings(saved: data) } catch {
             log.error("settings not read: \(error, privacy: .public)")
-            // One value that this version does not know: all others stay.
             guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 log.error("all settings begin anew, \(data.count) bytes kept as \(log.keep(data, "settings.json"))")
                 return Settings()
             }
-            let known = all.filter { key, value in (try? Settings(saved: JSONSerialization.data(withJSONObject: [key: value]))) != nil }
-            log.error("settings that begin anew: \(all.keys.filter { known[$0] == nil }.sorted()); all of them kept as \(log.keep(data, "settings.json"))")
-            return (try? Settings(saved: JSONSerialization.data(withJSONObject: known))) ?? Settings()
+            // One value that this version does not know takes its first one: all others stay, those of the same training too.
+            var anew: [String] = []
+            func known(_ saved: [String: Any], _ first: [String: Any], _ place: [String]) -> [String: Any] {
+                var own = saved
+                for (key, value) in saved {
+                    let path = place + [key], alone = path.reversed().reduce(value) { [$1: $0] }
+                    if (try? Settings(saved: JSONSerialization.data(withJSONObject: alone))) != nil { continue }
+                    if let group = value as? [String: Any], let first = first[key] as? [String: Any] { own[key] = known(group, first, path) } else {
+                        own[key] = first[key]
+                        anew.append(path.joined(separator: "."))
+                    }
+                }
+                return own
+            }
+            let first = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings()))) as? [String: Any], own = known(all, first ?? [:], [])
+            log.error("settings that begin anew: \(anew.sorted()); all of them kept as \(log.keep(data, "settings.json"))")
+            return (try? Settings(saved: JSONSerialization.data(withJSONObject: own))) ?? Settings()
         }
     }
 

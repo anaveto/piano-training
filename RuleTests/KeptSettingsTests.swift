@@ -84,6 +84,29 @@ extension Settings {
         #expect((own.tempo, own.rhythm.bars, own.practiceWithout) == (84, 8, ["solo"]))
     }
 
+    /// The same for each kind of place: a choice by itself, one of a training, one deeper in it, one in a list, and one that is nothing at first.
+    @Test(arguments: [("cursor", "cursor"), ("chordSource", "chordSource"), ("rhythm.kind", "rhythm.kind"), ("harmony.shown", "harmony.shown"), ("byEar.first", "byEar.first"), ("technique.drill.touch", "technique.drill"), ("playing.shade.shape", "playing.shade"), ("options.pedal", "options.pedal")])
+    func nothingElseChanges(_ place: String, _ path: String) throws {
+        var own = try Settings.others()
+        own.technique.drill.touch = .staccato
+        func with(_ value: Any, _ names: ArraySlice<String>) -> Any {
+            guard let name = names.first, var group = value as? [String: Any] else { return "Of a later version" }
+            group[name] = with(group[name] ?? "", names.dropFirst())
+            return group
+        }
+        let saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(own))
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: with(saved, place.components(separatedBy: ".")[...])), forKey: "settings")
+        #expect(start().settings.changes(since: own) == [path])
+    }
+
+    /// In a list one that is not known puts the list back, and nothing beside it.
+    @Test func aListWithSomethingUnknown() {
+        keep(#"{"heard":{},"technique":{"forms":["Scale or arpeggio","Of a later version"],"tempo":90}}"#)
+        let start = start()
+        #expect(start.settings.technique.forms == [.run] && start.settings.technique.tempo == 90)
+        #expect(start.log.contains { $0.contains(#"begin anew: ["technique.forms"];"#) }, "\(start.log)")
+    }
+
     /// The old state is put aside, and the log says which one begins anew.
     @Test func whatIsNotKnownIsToldAndPutAside() {
         keep(#"{"heard":{},"cursor":"Backwards","tempo":84}"#)
