@@ -173,6 +173,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 // Where nothing new is left, nearly all is right.
                 let isLearned = course.items(.waiting).isEmpty
                 var previous: [Int] = [], rounds = 0
+                // Pages with sheet music bring the first one without asking whether the time is over.
+                let asksFirst = [.notes, .chords, .theory, .solo].contains(block.subject)
                 let inRow = Rota.isBrief(block.subject, settings) ? settings.plan.round : 1, before = sessions[sessions.count - 1].seconds
                 func note(_ seconds: Double) {
                     sessions[sessions.count - 1].seconds += seconds
@@ -186,7 +188,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         note(practice.block!.seconds)
                         practice.end(); break
                     }
-                    if practice.isOver() || rounds > 3000 {
+                    if rounds > 1 || asksFirst, practice.isOver() || rounds > 3000 {
                         if rounds > 3000 { report.often.append("day \(number) \(own) does not end") }
                         let seconds = practice.block!.seconds
                         note(seconds)

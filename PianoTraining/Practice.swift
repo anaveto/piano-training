@@ -298,6 +298,8 @@ final class Practice {
     func isOver(after: Double = 0) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
         let time = block.seconds + after
+        // Pages with sheet music bring the first one without this question.
+        if asked == 0, time - begun >= 1 { asked = 1 }
         if ends(block, course, time) { return true }
         if asked % step(block) == 0 {
             learn(block, until: time)
