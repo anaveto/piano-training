@@ -768,11 +768,15 @@ extension Piece {
         var notes = notes, curves: [Int: [Shape]] = [:], ends: [Int: Int] = [:]
         let space = CGFloat(Engraver.space)
         for tie in ties.sorted(by: { notes[$0.first].start > notes[$1.first].start }) {
-            let (a, b) = (notes[tie.first], notes[tie.next])
+            let b = notes[tie.next], own = notes[tie.first]
+            // What goes over the end of the line may be held in it already: the note that was struck goes on, else it would be asked for again where the line begins.
+            let struck = own.end > own.start ? tie.first : notes.indices.filter { notes[$0].key == own.key && notes[$0].start == own.start && notes[$0].end > own.start && notes[$0].touch != .grace }
+                .max { (notes[$0].voice == own.voice ? 1 : 0, notes[$0].end, -$0) < (notes[$1].voice == own.voice ? 1 : 0, notes[$1].end, -$1) } ?? tie.first
+            let a = notes[struck]
             // Two voices may be tied to one note.
             let end = ends[tie.next] ?? b.end, last = b.end > b.start ? b.last ?? b.start : a.last, begin = b.end > b.start || ends[tie.next] == nil ? b.start : a.end
             ends[tie.next] = end
-            notes[tie.first] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, ornament: a.ornament)
+            notes[struck] = Note(key: a.key, start: a.start, end: max(a.end, end), staff: a.staff, voice: a.voice, touch: a.touch, last: last, ornament: a.ornament)
             // With those that the line holds on from there: they have no time of their own.
             for index in notes.indices where index == tie.next || notes[index].key == b.key && notes[index].start == b.start && notes[index].end == b.start && notes[index].touch != .grace {
                 notes[index] = Note(key: b.key, start: a.start, end: a.start, staff: notes[index].staff, voice: notes[index].voice, touch: .plain)
