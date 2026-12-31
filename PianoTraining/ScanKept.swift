@@ -379,12 +379,14 @@ extension Pieces {
 }
 
 extension Sheet {
-    /// "bar 3" or "bars 3, 7 to 9 and 12", by the numbers of the piece.
+    /// "bar 3", "bars 3, 7 to 9 and 12" or "the upbeat and bar 4", by the numbers of the piece; of a great many only how many they are and where.
     func names(_ changes: [ScanKept.Change]) -> String {
-        let all = Set(changes.flatMap { $0.bar..<$0.bar + max(1, ($0.isMade ? $0.swap.now : $0.swap.was).count) }).sorted()
-        let runs = all.reduce(into: [ClosedRange<Int>]()) { if let last = $0.last, last.upperBound + 1 == $1 { $0[$0.count - 1] = last.lowerBound...$1 } else { $0.append($1...$1) } }
-        let names = runs.map { $0.count == 1 ? "\(number($0.lowerBound))" : "\(number($0.lowerBound))\($0.count == 2 ? " and" : " to") \(number($0.upperBound))" }
-        return "bar\(all.count == 1 ? "" : "s") " + (names.count < 2 ? names.joined() : names.dropLast().joined(separator: ", ") + " and " + names.last!)
+        let all = Set(changes.flatMap { $0.bar..<$0.bar + max(1, ($0.isMade ? $0.swap.now : $0.swap.was).count) }).map(number).filter { $0 > 0 }, own = Set(all).sorted()
+        let runs = own.reduce(into: [ClosedRange<Int>]()) { if let last = $0.last, last.upperBound + 1 == $1 { $0[$0.count - 1] = last.lowerBound...$1 } else { $0.append($1...$1) } }
+        let names = runs.flatMap { $0.count == 2 ? ["\($0.lowerBound)", "\($0.upperBound)"] : [$0.count == 1 ? "\($0.lowerBound)" : "\($0.lowerBound) to \($0.upperBound)"] }
+        let upbeat = changes.contains { number($0.bar) == 0 } ? ["the upbeat"] : []
+        let bars = names.isEmpty ? [] : names.count > 12 ? ["\(own.count) bars between \(own[0]) and \(own.last!)"] : ["bar\(own.count == 1 ? "" : "s") " + (names.count == 1 ? names[0] : names.dropLast().joined(separator: ", ") + " and " + names.last!)]
+        return (upbeat + bars).joined(separator: " and ")
     }
 
     /// Where a picture of several pages is cut to be read again: beside the pages of equal height that it seems to hold, in the middle between two lines of music.

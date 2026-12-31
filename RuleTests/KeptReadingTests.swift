@@ -300,6 +300,18 @@ import Testing
         #expect(now.sheet.bars.count == few.bars.count && now.sheet.bars[2].voices == newer.bars[5].voices && now.sheet.bars[1] == few.bars[1])
     }
 
+    /// The page names the bars by the numbers that they have in print.
+    @Test func namesOfTheBars() {
+        func names(_ bars: [Int], upbeat: Bool = false) -> String {
+            var own = page(100)
+            if upbeat { own.bars[0] = sheet([(0, "C4:4")], pickup: 480).bars[0] }
+            return own.names(bars.map { .init(bar: $0, swap: .init(was: [own.bars[$0]], now: [own.bars[$0]]), isMade: true, isOffer: false) })
+        }
+        #expect(names([2]) == "bar 3" && names([2, 3]) == "bars 3 and 4" && names([2, 6, 7, 8, 11]) == "bars 3, 7 to 9 and 12")
+        #expect(names([0], upbeat: true) == "the upbeat" && names([0, 4], upbeat: true) == "the upbeat and bar 4", "\(names([0, 4], upbeat: true))")
+        #expect(names(Array(stride(from: 1, to: 99, by: 2))) == "49 bars between 2 and 98", "\(names(Array(stride(from: 1, to: 99, by: 2))))")
+    }
+
     // MARK: What is kept
 
     /// It is small, comes back as it was, and what is no reading is none. A piece from before has none, and opens.
