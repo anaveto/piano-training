@@ -25,6 +25,11 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     return lines.reversed().lazy.compactMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any])?["share"] as? Double }.first
 }
 
+/// As it is written: a note with a dot is let go early. Held to its end it is yellow, and with too many of them the app rightly says incorrect.
+@MainActor func asWritten(_ r: SightReader) -> (Int, Int, Int, Hit) -> [Hit] {
+    return { number, tick, key, hit in [Hit(key: hit.key, on: hit.on, off: isShort(r.passages[number], key, tick) ? (hit.on + hit.off) / 2 : hit.off)] }
+}
+
 /// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone; then the same where the player says something else
 /// than the app, and that counts.
 @MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false, part: SightReader.Part? = nil, isJazz: Bool = false) {
@@ -62,8 +67,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
                 return [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
             case "late": return [Hit(key: hit.key, on: hit.on + 0.13, off: hit.off + 0.13)]
             case "alone": return []
-            // A note with a dot is let go early.
-            default: return [Hit(key: hit.key, on: hit.on, off: isShort(r.passages[number], key, tick) ? (hit.on + hit.off) / 2 : hit.off)]
+            default: return asWritten(r)(number, tick, key, hit)
             }
         }
         let before = r.playing, begun = Clock.now
@@ -141,6 +145,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     UserDefaults.standard.register(defaults: ["checkUp": false])
     var settings = Settings(); (settings.verdictEverywhere, settings.options.dynamics) = (true, .no)
     let (r, _, _, hand) = session(.keys, settings)
+    hand.change = asWritten(r)
     r.start(settings, waiting: false)
     hand.go(r.passages[0].end + 0.3)
     r.pause()
@@ -157,6 +162,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     // The verdicts differ, and the player goes, or was wrong only somewhere.
     for isLeft in [true, false] {
         let (r, _, _, hand) = session(.keys, settings)
+        hand.change = asWritten(r)
         r.start(settings, waiting: false)
         hand.go(Clock.now + 200) { r.verdict.isOpen }
         guard let asked = r.asked else { return expect("asked", false) }
@@ -179,7 +185,6 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     var settings = Settings(); (settings.verdictEverywhere, settings.options.dynamics) = (true, .no)
     typealias Change = (Int, Int, Int, Hit) -> [Hit]
     let nothing: Change = { _, _, _, _ in [] }
-    var exactly: Change = { [$3] }
     do {
         let (r, player, _, hand) = session(.keys, settings)
         // Staccato notes are played short.
@@ -191,7 +196,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         expect("a pause just after one that was left alone holds: \(r.phase), exercise \(r.playing)", !r.verdict.isOpen && (r.phase == .ready && r.playing == 1 || r.phase == .paused))
         // Sometimes the last beat of the one that was left alone comes again.
         if r.phase == .paused, r.playing == 0 { r.resume(); hand.again(); hand.go(Clock.now + 60) { r.phase == .ready } }
-        hand.change = exactly; r.resume(); hand.again()
+        hand.change = asWritten(r); r.resume(); hand.again()
         hand.go(r.passages[1].end + 0.3); strange(at: Clock.now)
         hand.go(Clock.now + 30) { r.verdict.isOpen }
         r.verdict.act(.right)
@@ -224,7 +229,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         r.start(settings, waiting: false)
         if isAlone { hand.change = nothing }
         let own = r.passages[r.playing]
-        hand.go(own.end + 0.3); r.pass(); hand.change = exactly; hand.again()
+        hand.go(own.end + 0.3); r.pass(); hand.change = asWritten(r); hand.again()
         let next = r.passages[r.playing]
         expect("I can't play this, just after one that was \(isAlone ? "left alone" : "played"): it is passed once", !r.verdict.isOpen && r.phase == .playing && next !== own && r.answered == r.playing)
         hand.go(Clock.now + 300) { r.verdict.isOpen }
