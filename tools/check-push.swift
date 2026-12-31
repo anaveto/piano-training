@@ -152,6 +152,22 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     turn([7])
     say(far.records["a"]!.due - today == 266, "ten days late and still right: after \(far.records["a"]!.due - today) days")
 
+    // While a wall of it is worked on, a day that ends at the lower goal counts no day at its tempo; the first one after the wall counts.
+    let held = Speeds(isKept: false)
+    var counted: [Int] = []
+    held.today = { today }
+    for isHeld in [true, true, false] {
+        while var climb = held.climb("h", [7], start: 60, most: 100, isHeld: isHeld, push) {
+            let tempo = climb.tempo, isGraded = climb.round == .graded(tempo)
+            _ = climb.count(isGraded ? .clean : .free, push)
+            _ = held.keep(climb, of: "h", clean: isGraded ? tempo : nil)
+        }
+        counted.append(held.last["h:7"]?.goals ?? 0)
+        today += 1
+    }
+    today -= 3
+    say(counted == [0, 0, 1], "two days at a wall, one after it: days at its tempo \(counted)")
+
     // "Play it anyway": each key of today once more, and nothing of it is kept.
     today += 1
     turn([7, 8, 6]) { $0 != 6 }
