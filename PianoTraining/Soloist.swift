@@ -254,10 +254,12 @@ final class Soloist {
     /// The same line or the same fours for the same `turn`; the player's own line comes only the first time.
     private func made(_ progression: Progression, _ way: SoloWay, _ key: MusicKey, turn: Int, tempo: Int, isFree: Bool = false, isAgain: Bool = false) -> SoloExercise {
         let own = settings.solo
-        return SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
+        var out = SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
                             plan: .init(listens: own.listens || isFree, matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest),
                             // After a line that was heard as between two rounds in one key.
                             count: counted(way != .fours && (own.listens || isFree) ? settings.gapSame : settings.countdown, tempo))
+        if !settings.room.holdsBoth { out.middle = 0 }
+        return out
     }
 
     /// As many beats as fill a time that is set in beats at 60 a minute; for none a bar.

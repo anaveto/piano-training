@@ -234,6 +234,25 @@ struct Question {
     var last: Double { sounds.map(\.on).max() ?? 0 }
     var end: Double { sounds.map(\.off).max() ?? 0 }
     var notes: [Int] { answer.joined().map(\.key) }
+    /// The keyboard has too few keys to tell the octave: any one is right, also of what has to be read.
+    var isAfloat = false
+    /// What has to be struck lies on the keys that there are: a line and two voices as a whole, of all else each moment by itself.
+    func fits(_ room: Room) -> Bool {
+        if room.isWhole || side != nil || tune != nil || !choices.isEmpty { return true }
+        return isLine || isRow || kind == .voices ? room.fits(notes) : answer.allSatisfy { room.fits($0.map(\.key)) }
+    }
+    /// All of it so many octaves higher: whether a note is higher or lower than another one can be told only where there are keys on both sides of it.
+    func lifted(by octaves: Int) -> Question {
+        func up(_ all: [[Written]]) -> [[Written]] { all.map { $0.map { Written(step: $0.step + 7 * octaves, alter: $0.alter) } } }
+        var next = self
+        (next.answer, next.given) = (up(answer), up(given))
+        next.sounds = sounds.map { Sheet.Sounding(key: $0.key + 12 * octaves, on: $0.on, off: $0.off, velocity: $0.velocity) }
+        if let side, let first = next.given.first?.first, let second = next.answer.first?.first { next.says = Self.says(side, first, second) }
+        return next
+    }
+    private static func says(_ side: Int, _ first: Written, _ second: Written) -> String {
+        "\(["Lower", "The same", "Higher"][side + 1]): \(Chord.name(first))\(first.step / 7) – \(Chord.name(second))\(second.step / 7)"
+    }
     /// The same at another tempo.
     mutating func slow(by share: Double) { sounds = sounds.map { Sheet.Sounding(key: $0.key, on: share * $0.on, off: share * $0.off, velocity: $0.velocity) } }
     /// A note so many letters and half steps above another one, without three signs.
@@ -278,7 +297,7 @@ struct Question {
             (answer, given, side) = ([[second]], [[first]], way)
             sound([first.key], 0, beat)
             sound([second.key], 1.2 * beat, 1.5 * beat)
-            says = "\(["Lower", "The same", "Higher"][way + 1]): \(Chord.name(first))\(first.step / 7) – \(Chord.name(second))\(second.step / 7)"
+            says = Self.says(way, first, second)
         case .voices:
             guard let level = Int(rest), (1...Duet.levels).contains(level) else { return nil }
             let duet = Duet(level, minor: key.isMinor), root = Self.tonic(key, from: 50)
@@ -587,7 +606,7 @@ struct Attempt {
     /// Once more after a wrong answer: keys that are down already belong to it, and what is left when one goes up can be right.
     private var isAgain = false
 
-    init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, exact || question.clef != nil) }
+    init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, !question.isAfloat && (exact || question.clef != nil)) }
 
     private var want: [Written] { question.answer[done] }
     private var may: Set<Int> { question.may.isEmpty ? [] : question.may[done] }
