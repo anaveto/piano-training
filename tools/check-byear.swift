@@ -80,7 +80,7 @@ struct Run { let r: SightReader, st: Statistics, hand: Hand, course: Course }
     let plans: [(String, Bool?, Plan)] = [
         ("all right", true, { h, _ in h }),
         ("another octave", true, { h, _ in h.map { Hit(key: $0.key + 12, on: $0.on, off: $0.off) } }),
-        ("a little detached", true, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.off - min(0.4, 0.2 * ($0.off - $0.on))) } }),
+        ("a little detached", true, { h, p in h.map { Hit(key: $0.key, on: $0.on, off: $0.off - min(0.4, 0.2 * ($0.off - $0.on), 96 * p.tick)) } }),
         ("wrong lengths", false, { h, _ in h.map { Hit(key: $0.key, on: $0.on, off: $0.on + 0.25 * ($0.off - $0.on)) } }),
         ("a rest left out", false, { h, p in rest(p).map { r in h.map { let by = $0.on >= p.start + Double(r.end) * p.tick - 0.01 ? Double(r.end - r.start) * p.tick : 0; return Hit(key: $0.key, on: $0.on - by, off: $0.off - by) } } ?? [] }),
         ("at 80 %", false, { h, p in h.map { Hit(key: $0.key, on: p.start + ($0.on - p.start) / 0.8, off: p.start + ($0.off - p.start) / 0.8) } }),
