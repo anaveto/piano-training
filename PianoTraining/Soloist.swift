@@ -279,13 +279,18 @@ final class Soloist {
         out.idea = (open.isEmpty ? all.shuffled() : open).first { idea in
             var next = out
             next.idea = idea
-            return made(next, tempo: tempo)?.source != nil
+            return made(next, tempo: tempo).map { $0.source != nil && settings.room.fits($0.line.map(\.key)) } == true
         }
         return out
     }
 
     /// What it was the first time, copied alone the other times: the player's own line comes only once.
     private func made(_ recipe: Recipe, tempo: Int, isFree: Bool = false, isAgain: Bool = false) -> SoloExercise? {
+        var out = drawn(recipe, tempo, isFree, isAgain)
+        if !settings.room.holdsBoth { out?.middle = 0 }
+        return out
+    }
+    private func drawn(_ recipe: Recipe, _ tempo: Int, _ isFree: Bool, _ isAgain: Bool) -> SoloExercise? {
         let own = settings.solo, step = !isAgain || recipe.step == .own ? recipe.step : .copy
         var plan = SoloExercise.Plan(listens: isFree || own.hears(step), matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest, tunes: recipe.tunes, writes: own.writes, step: step, notes: recipe.notes)
         if let (song, way) = Songs.split(recipe.item) {

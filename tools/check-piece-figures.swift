@@ -109,6 +109,16 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     let focused = course(); focused.focus(on: other)
     let own = turns(focused, 2, clean: 0.7)
     expect("in one group only its own pieces: \(other)", !own.isEmpty && own.allSatisfy { focused.patterns[other]!.contains($0.name) })
+    // On 25 keys only patterns with a piece that lies there come; the others wait for the piano.
+    (Speeds.shared, day) = (Speeds(isKept: false), day + 1); Speeds.shared.today = { day }
+    var small = Settings()
+    (small.keyCount, small.mostKeys) = (25, 88)
+    let tiny = course(small), some = turns(tiny, 12, clean: 0.6).filter(\.isPiece).map(\.name)
+    expect("on 25 keys each pattern that comes has a piece there", !some.isEmpty && some.allSatisfy { group in (0..<5).allSatisfy { _ in Figures.row(group, 3, on: small.room).map { library.reach($0.extract).fits(small.room, sharps: $0.key.sharps) } == true } }, "\(some)")
+    while tiny.takePiece() != nil {}
+    let waiting = tiny.owed
+    tiny.adopt(Settings())
+    expect("\(waiting.count) without one wait, and come at the piano", waiting.allSatisfy { !Figures.isThere($0, on: small.room) } && waiting.allSatisfy { $0 == tiny.takePiece() } && tiny.owed.isEmpty, "\(waiting)")
     // What an older version saved.
     number += 1
     let before = root.appending(path: "figures-\(place)/technique.json"), old = root.appending(path: "figures-\(number)/technique.json")

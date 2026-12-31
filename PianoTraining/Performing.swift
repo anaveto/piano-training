@@ -95,6 +95,7 @@ struct Performing: Codable, Equatable {
     var below = 2.5
     var shortest = 8
     var longest = 16
+    var lengths: ClosedRange<Int> { shortest...max(shortest, longest) }
     /// Going on: how often something happens, what, for how many seconds the page is dark, and in how many bars' time the next bar has to come.
     var times = 2
     var darkens = true

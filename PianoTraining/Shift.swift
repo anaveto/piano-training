@@ -127,7 +127,7 @@ enum Shift {
 
 extension Question {
     /// Asked in one key after it was heard in another. A tune is one that is known, or that is heard in both keys first.
-    static func shifted(_ item: String, in key: MusicKey, heard: MusicKey, tempo: Int, given isGiven: Bool, _ library: Library = .shared) -> Question? {
+    static func shifted(_ item: String, in key: MusicKey, heard: MusicKey, tempo: Int, given isGiven: Bool, on room: Room = .whole, _ library: Library = .shared) -> Question? {
         guard let kind = Quiz.kind(item), kind.isShift, !kind.isWhole, key.isMinor == heard.isMinor else { return nil }
         let rest = Quiz.rest(item)
         var made: Question?
@@ -146,8 +146,8 @@ extension Question {
         case .row: made = Question("progression:\(rest)", in: key, tempo: tempo, given: isGiven)
         case .both:
             guard let level = Int(rest), level >= 1 else { return nil }
-            made = level <= 4 ? .hands(item, bars: 2, middle: 0.6 + 0.7 * Double(level), most: 7 + 2 * level, in: key, tempo: tempo, given: isGiven, library)
-                : .hands(item, bars: 4, middle: 1.7 + 0.8 * Double(level - 4), most: 13 + 3 * (level - 4), in: key, tempo: tempo, given: isGiven, library)
+            made = level <= 4 ? .hands(item, bars: 2, middle: 0.6 + 0.7 * Double(level), most: 7 + 2 * level, in: key, tempo: tempo, given: isGiven, on: room, library)
+                : .hands(item, bars: 4, middle: 1.7 + 0.8 * Double(level - 4), most: 13 + 3 * (level - 4), in: key, tempo: tempo, given: isGiven, on: room, library)
         default: return nil
         }
         guard var own = made else { return nil }

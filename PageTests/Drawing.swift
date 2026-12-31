@@ -1,4 +1,5 @@
 import SwiftUI
+import Testing
 @testable import PianoTraining
 
 /// A page in a window of the app, as large as an iPad, set up with its data and drawn: nothing is tapped to reach it.
@@ -31,16 +32,40 @@ import SwiftUI
     /// The test piano is connected (tools/fakepiano.swift): iPadOS lets no app without music in the background be a keyboard itself.
     static let midi: Midi = {
         step("add A")
-        return Midi()
+        return .shared
     }()
     /// A step that tools/test.sh does when it reads it.
     static func step(_ name: String) {
         if name.hasSuffix(" A") { isAway = name == "remove A" }
         print("STEP \(name)"); fflush(stdout)
     }
+    /// The first keyboard that is seen is paired without a tap.
+    static var pairs = true
     /// The test piano was taken away: nothing waits for it.
     private static var isAway = false
     static let player = Player(midi), statistics = Statistics()
+
+    /// The keyboard with 25 keys, from C3 to C5, is in use while something is done; then the piano again.
+    static func onFewKeys(_ work: () async throws -> Void) async throws {
+        func use(_ name: String) async throws {
+            for _ in 0..<200 where !midi.keyboards.contains(where: { $0.name == name && $0.online }) { try await Task.sleep(for: .milliseconds(50)) }
+            midi.select(try #require(midi.keyboards.first { $0.name == name && $0.online }, "no \(name)"))
+            for _ in 0..<200 where midi.connected?.name != name { try await Task.sleep(for: .milliseconds(50)) }
+            #expect(midi.connected?.name == name)
+        }
+        step("add S")
+        Room.moved = 0
+        let done: Result<Void, any Error>
+        do {
+            try await use("SMK25Mini")
+            #expect(Store.shared.settings.keyCount == 25)
+            done = .success(try await work())
+        } catch { done = .failure(error) }
+        if let own = midi.keyboards.first(where: { $0.name == "SMK25Mini" }) { midi.forget(own.id) }
+        step("remove S")
+        try await use("Piano-A")
+        try done.get()
+    }
 
     var picture: UIImage { UIGraphicsImageRenderer(size: size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) } }
 
@@ -88,7 +113,11 @@ import SwiftUI
 
     /// Until nothing moves any more and nothing more comes.
     func settle() async throws {
-        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway { try await Task.sleep(for: .milliseconds(50)) }
+        for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway {
+            // After a fresh install it is new: how one is paired is seen in KeyboardTests.
+            if Self.pairs, let own = Self.midi.new.first(where: \.online) { Self.midi.select(own) }
+            try await Task.sleep(for: .milliseconds(50))
+        }
         var last: [String] = [], same = 0
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))

@@ -48,6 +48,8 @@ final class Takes {
     private var saved = Saved()
     @ObservationIgnored private let folder: URL
     @ObservationIgnored private let queue = DispatchQueue(label: "takes")
+    /// The keys of the keyboard in use, as the app or a check says.
+    static var room: () -> Room = { .whole }
     /// The number of today; the checks set another.
     @ObservationIgnored var today: () -> Int = { Date.days(since: 2026) }
 
@@ -86,21 +88,28 @@ final class Takes {
 
     // MARK: Which piece
 
+    /// So many keys the bars that are performed need, or others of the piece, where the keyboard has too few for them.
+    func lacks(_ work: Work, _ bars: Range<Int>? = nil, on room: Room = Takes.room()) -> Int? {
+        guard !room.isWhole else { return nil }
+        return room.lacks(work.sheet.ends(bars ?? self.bars(work)))
+    }
+    private func lies(_ work: Work) -> Bool { lacks(work) == nil }
+
     func choose(_ work: String) { (saved.chosen, saved.chosenOn) = (work, today()); save() }
 
     /// The day on which a piece was worked on last.
     func last(_ work: Work) -> Int? { (work.plays.values.compactMap { $0.last?.day } + of(work.id).map(\.day)).max() }
 
-    /// The pieces that are in work: those of the last days, else the one that was played last, else the newest.
+    /// The pieces that are in work: those of the last days, else the one that was played last, else the newest. What does not lie on the keys waits, here and in all that the app chooses.
     func inWork(_ limits: Performing) -> [Work] {
-        let all = Pieces.shared.listed.filter { !$0.sheet.bars.isEmpty }, days = Dictionary(uniqueKeysWithValues: all.map { ($0.id, last($0) ?? .min) })
+        let all = Pieces.shared.listed.filter { !$0.sheet.bars.isEmpty && lies($0) }, days = Dictionary(uniqueKeysWithValues: all.map { ($0.id, last($0) ?? .min) })
         let recent = all.filter { days[$0.id]! >= today() - limits.recent }.sorted { days[$0.id]! > days[$1.id]! }
         return recent.isEmpty ? Array(all.sorted { days[$0.id]! > days[$1.id]! }.prefix(1)) : recent
     }
 
     /// The piece for the cold start: the one that was chosen for today, else of those in work the one whose cold take is oldest.
     func piece(_ limits: Performing) -> Work? {
-        if saved.chosenOn == today(), let own = saved.chosen.flatMap({ Pieces.shared[$0] }) { return own }
+        if saved.chosenOn == today(), let own = saved.chosen.flatMap({ Pieces.shared[$0] }), lies(own) { return own }
         let cold = Dictionary(saved.all.filter(\.isCold).compactMap { own in own.work.map { ($0, own.day) } }) { max($0, $1) }
         return inWork(limits).enumerated().min { (cold[$0.element.id] ?? -1, $0.offset) < (cold[$1.element.id] ?? -1, $1.offset) }?.element
     }
@@ -176,13 +185,15 @@ final class Takes {
         let whole = Set(saved.all.filter { own in own.isRight && own.bars.map { $0.lowerBound == 0 && $0.upperBound == own.work.flatMap { Pieces.shared[$0] }?.sheet.bars.count } == true }.compactMap(\.work))
         return Pieces.shared.listed.filter { piece in can.contains(piece.id) || whole.contains(piece.id) || (piece.way.map { ($0.wholes + $0.frees).contains { $0.share >= 0.95 } } ?? false) }
     }
+    /// Those that can be played on this keyboard.
+    var ready: [Work] { finished.filter(lies) }
 
     /// Of those the ones that were not performed for longest, so many at least and so many minutes.
     func programme(pieces least: Int, minutes: Int) -> [Work] {
-        if !saved.programme.isEmpty { return saved.programme.compactMap { Pieces.shared[$0] } }
+        if !saved.programme.isEmpty { return saved.programme.compactMap { Pieces.shared[$0] }.filter(lies) }
         let days = Dictionary(saved.all.compactMap { own in own.work.map { ($0, own.day) } }) { max($0, $1) }
         var out: [Work] = [], seconds = 0.0
-        for piece in finished.sorted(by: { (days[$0.id] ?? -1, $0.added) < (days[$1.id] ?? -1, $1.added) }) where out.count < least || seconds < Double(60 * minutes) {
+        for piece in ready.sorted(by: { (days[$0.id] ?? -1, $0.added) < (days[$1.id] ?? -1, $1.added) }) where out.count < least || seconds < Double(60 * minutes) {
             out.append(piece)
             seconds += piece.sheet.seconds
         }
@@ -191,7 +202,7 @@ final class Takes {
 
     /// The finished piece that comes back by heart today: first what Repertoire asks for, then what was not played for longest; none that was played today.
     var heart: Work? {
-        let due = Repertoire.shared.due.compactMap(\.work), all = finished.filter { last($0) != today() }
+        let due = Repertoire.shared.due.compactMap(\.work), all = ready.filter { last($0) != today() }
         return due.lazy.compactMap { id in all.first { $0.id == id } }.first ?? all.min { (last($0) ?? -1) < (last($1) ?? -1) }
     }
 
@@ -200,14 +211,17 @@ final class Takes {
     /// The music for a step is there, and its time is now.
     func isThere(_ step: Performing.Step, _ limits: Performing) -> Bool {
         switch step {
-        case .take: true
+        case .take: Self.room().isWhole || hasShorts(limits) || Pieces.shared.listed.contains(where: lies)
         // Automatic practice begins with it only where the user wants that.
         case .cold: limits.isFirst && isFresh && cold == nil && piece(limits) != nil
-        case .on, .start: (inWork(limits) + finished).contains { bars($0).count > limits.bars }
+        case .on, .start: (inWork(limits) + ready).contains { bars($0).count > limits.bars }
         case .heart: heart != nil
         case .row, .listeners, .recital: programme(pieces: limits.few, minutes: 0).count >= limits.few
         }
     }
+
+    /// The app's collection has a short piece for this keyboard, as long as it is set.
+    func hasShorts(_ limits: Performing) -> Bool { Shorts.shared.isThere(limits.lengths, on: Self.room()) }
 
     // MARK: Signs in the score
 
@@ -256,6 +270,13 @@ struct Marks: Equatable {
 }
 
 extension Sheet {
+    /// The lowest and the highest key of some bars; none where they only rest.
+    func ends(_ own: Range<Int>) -> [Int] {
+        var (low, high) = (Int.max, Int.min)
+        for bar in bars[own.clamped(to: bars.indices)] { for voice in bar.voices { for event in voice.events { for pitch in event.pitches { (low, high) = (min(low, pitch.key), max(high, pitch.key)) } } } }
+        return low <= high ? [low, high] : []
+    }
+
     /// How long it lasts at its own tempo.
     var seconds: Double { Double(begins.last ?? 0) / 480 * 60 / Double(max(10, tempo)) }
 

@@ -34,9 +34,12 @@ import Foundation
     }
 
     /// One that has the pattern of a group, about as hard as `level`, in one of the keys if there is any.
-    static func row(_ group: String, _ level: Double, in keys: Set<MusicKey> = [], not last: String? = nil) -> RhythmBook.Row? {
-        name(group).flatMap { book.row($0, level, in: keys, not: last) }
+    static func row(_ group: String, _ level: Double, in keys: Set<MusicKey> = [], not last: String? = nil, on room: Room = .whole) -> RhythmBook.Row? {
+        name(group).flatMap { book.row($0, level, in: keys, not: last, fits: room.isWhole ? nil : { lies($0, room) }) }
     }
+    private static func lies(_ row: RhythmBook.Row, _ room: Room) -> Bool { Library.shared.reach(row.extract).fits(room, sharps: row.key.sharps) }
+    /// There is one that lies on the keys.
+    static func isThere(_ group: String, on room: Room) -> Bool { room.isWhole || name(group).map { book.all($0).contains { lies($0, room) } } ?? true }
 
     /// Beats a minute for an extract: somewhat slower than the exercise was clean, as there is more to read than the pattern. `speed`: its notes a minute.
     nonisolated static func tempo(_ speed: Double, _ row: RhythmBook.Row) -> Int {

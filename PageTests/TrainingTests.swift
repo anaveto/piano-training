@@ -7,7 +7,7 @@ import Vision
 @MainActor @Suite(.serialized) struct TrainingTests {
     /// No pedal starts a take of Performing: PerformingTests.
     nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { ![.passages, .performing].contains($0) && !asked.contains($0) }
-    private let sign = "Press the middle pedal to start. Press it again to pause.", left = "Press the left pedal to start. Press it again to pause."
+    private let sign = "Press the play button in the top right (or the middle pedal) to start. Press it again to pause.", left = "Press the play button in the top right (or the left pedal) to start. Press it again to pause."
 
     init() { Drawn.step("silent") }
 
@@ -39,10 +39,11 @@ import Vision
     /// It starts, pauses and goes on in every training, one sign says so, and nothing is counted or asked before; the menu holds the work, which goes on by itself. By ear it plays once more what is
     /// looked for, and the button pauses.
     @Test(arguments: asked + played) func thePedal(_ subject: Subject) async throws {
-        let app = try await Visit(), sign = subject == .byEar ? "Press the middle pedal to start. Press it again to hear the same once more." : sign
+        let app = try await Visit(), sign = subject == .byEar ? "Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more." : sign
         try await app.tap(subject.title)
         if app.one("Start", .button) != nil {
-            try await app.see(sign)
+            // There the button in the page starts, and the one in the bar comes after it.
+            try await app.see("Press “Start” (or the middle pedal) to start. The pause button in the top right ", begins: true)
             try await app.tap("Start")
         }
         try await app.see(sign)

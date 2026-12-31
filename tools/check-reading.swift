@@ -296,14 +296,14 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
 /// Extracts that change their metre, played exactly, and a little uneven and shorter.
 @MainActor func changing() {
     let library = Library.shared, all = library.extracts.indices.filter { library.extracts[$0].changes }
-    var odd: [String] = [], generator = SystemRandomNumberGenerator()
+    var odd: [String] = []
     for index in all {
         guard let piece = try? library.piece(index, in: MusicKey(rawValue: library.extracts[index].isMinor ? 22 : 7)) else { odd.append("\(library.id(index)) not drawn"); continue }
         let passage = Passage(piece, percent(), tempo: 60, extract: (library.id(index), "", library.level(index, sharps: 0)))
         for isExact in [true, false] {
             passage.schedule(start: 1000, tick: passage.pace)
             perform(passage, score(passage).map { press in
-                let length = press.off - press.on, late = isExact ? 0 : Double.random(in: -0.02...0.02, using: &generator) * min(1, length * 3)
+                let length = press.off - press.on, late = isExact ? 0 : 0.02 * sin(100 * press.on + Double(press.key)) * min(1, length * 3)
                 return Press(key: press.key, on: press.on + late, off: press.off - (isExact ? 0 : 0.05 * length))
             })
             if passage.score.count == 0 || passage.score.points < Double(passage.score.count) { odd.append("\(library.id(index)) \(isExact ? "exact" : "as people play") \(passage.loss ?? "")") }

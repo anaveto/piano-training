@@ -487,14 +487,37 @@ extension Drill {
     }
 
     /// The same over as many octaves as the keyboard has for it.
-    func fitted(in key: MusicKey) -> Drill {
+    func fitted(in key: MusicKey, _ room: Room = .whole) -> Drill {
         var own = self
         own.octaves = own.range
-        func fits() -> Bool { own.hands(in: key).joined().joined().allSatisfy { (21...108).contains($0.key) } }
+        func fits() -> Bool {
+            let keys = own.hands(in: key).joined().joined().map(\.key)
+            return keys.allSatisfy((21...108).contains) && room.fits(keys)
+        }
         while !fits(), own.octaves > 1 { own.octaves -= 1 }
         if !fits(), own.motion == .contrary { own.motion = .octave }
         return own
     }
+
+    /// Whether a pattern lies on the keys that there are, with both hands, if need be over fewer octaves.
+    @MainActor static func lies(_ group: String, in key: MusicKey, on room: Room) -> Bool {
+        guard !room.isWhole, let drill = Drill(group) else { return true }
+        // It has the same distances in every key: from its tonic to its lowest and to its highest key.
+        let ends = Self.ends[group] ?? {
+            var own = drill, out: [(low: Int, high: Int)] = []
+            let home = MusicKey(rawValue: 7), root = tonic(home.sharps, drill.source), base = Tone(step: root.letter, alter: root.alter).key
+            for (motion, octaves) in (1...max(1, own.range)).map({ (drill.motion, $0) }) + (drill.motion == .contrary ? [(.octave, 1)] : []) {
+                (own.motion, own.octaves) = (motion, octaves)
+                let keys = own.hands(in: home).joined().joined().map { $0.key - base }
+                if let low = keys.min(), let high = keys.max() { out.append((low, high)) }
+            }
+            Self.ends[group] = out
+            return out
+        }()
+        let root = tonic(key.sharps, drill.source), base = Tone(step: root.letter, alter: root.alter).key
+        return ends.isEmpty || ends.contains { room.fits(base + $0.low, base + $0.high) }
+    }
+    @MainActor private static var ends: [String: [(low: Int, high: Int)]] = [:]
 
     /// Of the five places under a hand the one that is held.
     private func place(ofHolder left: Bool) -> Int { left ? 5 - holder : holder - 1 }

@@ -127,9 +127,9 @@ struct SkillsPage: OpenPage {
     /// Finds the level again. It runs when the training begins the next time, and Automatic practice takes it first.
     private func checkUp(_ course: Course) -> some View {
         HStack {
-            Text(course.isPlacing ? "The check-up comes first the next time" : course.awaitsPlacement ? "Begins with a check-up" : "Check-up: finds the level in a few minutes").foregroundStyle(.secondary)
+            Text(course.waitsForKeys ? "The check-up waits for a keyboard with more keys" : course.isPlacing ? "The check-up comes first the next time" : course.awaitsPlacement ? "Begins with a check-up" : "Check-up: finds the level in a few minutes").foregroundStyle(.secondary)
             Spacer()
-            if course.isPlacing { Button("Leave it out") { course.leaveCheckUp(); placing += 1 } } else if !course.awaitsPlacement { Button("Check up") { course.startCheckUp(); placing += 1 } }
+            if course.waitsForKeys {} else if course.isPlacing { Button("Leave it out") { course.leaveCheckUp(); placing += 1 } } else if !course.awaitsPlacement { Button("Check up") { course.startCheckUp(); placing += 1 } }
         }
         .id(placing)
         .buttonStyle(.tall)

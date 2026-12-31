@@ -400,9 +400,9 @@ struct HarmonyExercise {
     let positions: [Positions]
 
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to.
-    init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0) {
+    init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole) {
         let chords = Self.chords(progression, rounds, endsHome: false)
-        guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start) else { return nil }
+        guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, on: room) else { return nil }
         // Each round has the same notes.
         let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
         (self.progression, self.voicing, self.key, style, drums) = (progression, voicing, key, nil, [])

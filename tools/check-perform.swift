@@ -344,6 +344,21 @@ struct Pianist {
     expect("in an order of one's own the step before it opens the next one", course.path == settings.performOrder && course.opener(of: "start") == "take" && course.opener(of: "on") == "start" && course.isReached("start") && !course.isReached("on"), "\(course.path)")
     settings.performOrder = []
 
+    // MARK: Few keys
+    library.measure(folder)
+    while !library.isMeasured { RunLoop.main.run(mode: .default, before: .now + 0.05) }
+    let few = Room(keys: 25), shorts = Shorts(library)
+    var lying: Set<String> = [], beside: [String] = [], slowest = 0.0
+    for number in 0..<40 {
+        let begin = Date()
+        guard let own = shorts.next(level: 1 + Double(number % 5), bars: 8...16, not: lying, on: few), let sheet = shorts.sheet(own) else { beside.append("none"); continue }
+        slowest = max(slowest, Date().timeIntervalSince(begin))
+        lying.insert(shorts.id(own))
+        if !few.fits(sheet.ends(sheet.bars.indices)) || !(8...16).contains(sheet.bars.count) { beside.append(shorts.id(own)) }
+    }
+    expect("forty short pieces on 25 keys, another one each time, all of each on the keys", shorts.isThere(8...16, on: few) && beside.isEmpty && lying.count == 40, "\(beside)")
+    print("      the slowest was found in \(Int(1000 * slowest)) ms")
+
     // MARK: Settings of an older version
     var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as! [String: Any]
     for name in ["performing", "performRule", "performOrder"] { old[name] = nil }

@@ -48,9 +48,9 @@ struct RhythmBook {
 
     /// One about as hard as `level`, with little beside the rhythm as long as there are such; where all are harder, one of the easiest. In one of the metres and one of
     /// the keys, if there is any. `hand`: with the rhythm in this hand.
-    func row(_ thing: String, _ level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil) -> Row? {
+    func row(_ thing: String, _ level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, fits: ((Row) -> Bool)? = nil) -> Row? {
         func some(_ rows: [Row], _ fits: (Row) -> Bool) -> [Row] { let own = rows.filter(fits); return own.isEmpty ? rows : own }
-        let names = Set(metres.map { "\($0.beats)/\($0.unit)" }), every = some(all(thing).filter { row in hand.map { row.hands & 1 << $0 != 0 } ?? true }) { $0.id != last }
+        let names = Set(metres.map { "\($0.beats)/\($0.unit)" }), every = some(all(thing).filter { row in (hand.map { row.hands & 1 << $0 != 0 } ?? true) && fits?(row) != false }) { $0.id != last }
         let all = some(some(every) { names.contains($0.metre) }) { keys.contains($0.key) }, near = all.filter { $0.level <= level && $0.level > level - 2 }, plain = near.filter(\.isPlain)
         return (plain.count >= 6 ? plain : near.count >= 6 ? near : Array((all.filter { $0.level <= level }.suffix(6) + all.prefix(6)).prefix(6))).randomElement()
     }
@@ -71,8 +71,9 @@ extension Rhythm {
 
     /// An extract with it, in the key in which it was written, about as hard as `level`. `tempo`: beats a minute where a beat has three notes at most; slower where it has more, down to half,
     /// but for `isExact`. `hand`: this hand has the rhythm and plays alone, the app plays the other one.
-    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, bending: Bending = Bending(), _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
-        guard let (skill, ratio, _) = split(item), let row = book.row(skill?.id ?? ratio!.id, level, in: keys, hand: hand, metres: metres, not: last) else { return nil }
+    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, bending: Bending = Bending(), on room: Room = .whole, _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
+        guard let (skill, ratio, _) = split(item), let row = book.row(skill?.id ?? ratio!.id, level, in: keys, hand: hand, metres: metres, not: last,
+                                                                              fits: room.isWhole ? nil : { library.reach($0.extract).fits(room, sharps: $0.key.sharps, hand: hand) }) else { return nil }
         let extract = library.extracts[row.extract], metre = extract.metre.split(separator: "/").compactMap { Int($0) }
         guard metre.count == 2 else { return nil }
         // As on simple notes: quarters, but dotted ones in 6/8, also where a page is counted in halves; quarters where beats of two and of three eighths follow each other.

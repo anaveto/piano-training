@@ -254,6 +254,28 @@ import Testing
         try await app.close()
     }
 
+    /// On 25 keys the app takes the piece that lies there; the other one says how many keys it needs, and cannot be begun. The take is played on the keys that there are.
+    @Test func onFewKeys() async throws {
+        Made.piece(4); Made.piece(8, title: "Longer one")
+        try await Drawn.onFewKeys {
+            let app = try await open(.cold, #"{"keyCount":25}"#)
+            try await app.wait(5, "not the piece that lies there") { app.says("Little tune") }
+            #expect(app.one("Start", .button)?.traits.contains(.notEnabled) == false)
+            try await app.choose("Longer one · needs 27 keys", from: "Piece")
+            try await app.see("These bars need 27 keys, and the keyboard in use has 25.")
+            #expect(app.one("Start", .button)?.traits.contains(.notEnabled) == true)
+            app.isClear()
+            try await app.choose("Little tune", from: "Piece")
+            try await app.gone("These bars need 27 keys, and the keyboard in use has 25.")
+            try await piano("exact", "loud")
+            try await app.tap("Start")
+            try await app.see(whole, within: 40)
+            try await piano("silent")
+            app.isClear()
+            try await app.close()
+        }
+    }
+
     /// A short piece from the app's collection, and after it another one.
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func aShortPiece() async throws {
         let app = try await open(.take, #"{"performing":{"shortest":4,"longest":8}}"#)

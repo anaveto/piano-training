@@ -8,11 +8,12 @@ struct RhythmExercise: Codable, Equatable {
     let title: String
     var details: [String]
     /// By quarter notes a minute; in it one tone for each hand where any key counts.
-    let sheet: Sheet
+    var sheet: Sheet
     var hand: Int?
     /// The app plays the other hand.
     var isAccompanied = false
-    let on: Rhythm.On, level: Double
+    var on: Rhythm.On
+    let level: Double
     /// How it is counted; where that changes, by quarters.
     var metre: Metre
     /// Where the tempo changes, and what stands above the staves there; `part`: to which part of the tempo.
@@ -36,6 +37,34 @@ struct RhythmExercise: Codable, Equatable {
     /// The bars of a trial at a wall, which are the same on the days after it.
     struct Bars: Codable, Equatable { let sheet: Sheet, starts: [Int], strong: [Int], hand: Int?, isTap: Bool, metre: Metre, share: Double, bends: [Bend] }
     var kept: Bars { .init(sheet: sheet, starts: starts, strong: strong, hand: hand, isTap: on == .tap, metre: metre, share: share, bends: bends) }
+
+    /// The same rhythm on any key.
+    var tapped: RhythmExercise {
+        var own = self
+        own.on = .tap
+        Rhythm.put(&own.sheet, .tap, sheet.key(at: 0))
+        return own
+    }
+
+    /// The same on the keys that there are: where the hands lie too far apart, one of them an octave nearer to the other. Nothing where that does not do. Of a real piece its extract tells.
+    func lying(on room: Room) -> RhythmExercise? {
+        if room.isWhole || on == .tap || piece != nil { return self }
+        func keys(_ sheet: Sheet, _ staff: Int) -> [Int] { hand.map { $0 == staff } ?? true ? sheet.bars.flatMap { $0.voices.filter { $0.staff == staff }.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } } : [] }
+        for (staff, steps) in [(0, 0), (1, 7), (0, -7)] {
+            var own = self
+            for bar in own.sheet.bars.indices {
+                for voice in own.sheet.bars[bar].voices.indices where own.sheet.bars[bar].voices[voice].staff == staff {
+                    for event in own.sheet.bars[bar].voices[voice].events.indices {
+                        for pitch in own.sheet.bars[bar].voices[voice].events[event].pitches.indices { own.sheet.bars[bar].voices[voice].events[event].pitches[pitch].step += steps }
+                    }
+                }
+            }
+            let right = keys(own.sheet, 0), left = keys(own.sheet, 1)
+            // The hands never share a key.
+            if room.fits(right + left), (left.max() ?? 0) < right.min() ?? 128 { return own }
+        }
+        return nil
+    }
 }
 
 extension Rhythm {
@@ -257,7 +286,7 @@ extension Rhythm {
     }
 
     /// Gives each struck note its tone; one held by a tie keeps it.
-    private static func put(_ sheet: inout Sheet, _ on: On, _ key: MusicKey, rounds: [Int] = [4, 4]) {
+    fileprivate static func put(_ sheet: inout Sheet, _ on: On, _ key: MusicKey, rounds: [Int] = [4, 4]) {
         sheet.bars[0].sharps = on == .tap ? 0 : key.sharps
         sheet.isMinor = on != .tap && key.isMinor
         for staff in 0...1 {

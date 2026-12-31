@@ -201,9 +201,9 @@ struct Sheet: Codable, Equatable {
     // MARK: Other keys
 
     /// Whether all of it lies on the keyboard in the key with this signature. `range`: its own lowest and highest key.
-    func fits(_ sharps: Int, _ range: ClosedRange<Int>) -> Bool {
+    func fits(_ sharps: Int, _ range: ClosedRange<Int>, _ room: Room = .whole) -> Bool {
         let up = ((7 * (sharps - self.sharps(at: 0))) % 12 + 12) % 12
-        return [up, up - 12].contains { range.lowerBound + $0 >= 21 && range.upperBound + $0 <= 108 }
+        return [up, up - 12].contains { range.lowerBound + $0 >= 21 && range.upperBound + $0 <= 108 } && room.fits(range.lowerBound + up, range.upperBound + up)
     }
     var range: ClosedRange<Int>? {
         let keys = bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }
