@@ -298,5 +298,13 @@ import Testing
         func read(_ kinds: Set<Quiz.Kind>) throws -> Set<Quiz.Kind> { try Settings(saved: Data(#"{"theory":{"isTheory":true,"kinds":[\#(names(kinds))],"met":[\#(names(before))]}}"#.utf8)).theory.kinds }
         #expect(try read(before) == Set(Quiz.Kind.theory))
         #expect(try read([.name, .signature]) == [.name, .signature])
+        // The eleven of the first version, as they are kept on an iPad since then: nobody chose them.
+        let first: Set<Quiz.Kind> = [.signature, .above, .place, .numeral, .scale, .cadence, .tones, .figures, .tune, .far, .clef]
+        #expect(try read(first) == Set(Quiz.Kind.theory))
+        #expect(try read(first.subtracting([.clef])) == first.subtracting([.clef]))
+        // Chosen by hand after the update they stay.
+        var chosen = Settings()
+        chosen.theory.kinds = first
+        #expect(try Settings(saved: JSONEncoder().encode(chosen)).theory.kinds == first)
     }
 }
