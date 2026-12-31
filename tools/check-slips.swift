@@ -45,7 +45,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
                 if own == .clean { fastest = max(fastest, tempo) }
                 _ = speeds.keep(climb, of: "a", clean: own == .clean ? tempo : nil)
             }
-            speeds.settle("a", keys, goal: 475, days: 3, gaps: (2, 2, 32), stuck: (5, 1))
+            speeds.settle("a", keys, goal: 475, days: 3, gaps: (2, { days, _ in 2 * days }), stuck: (5, 1))
             if who == .better { for key in played { can[key]! *= 1.01 } }
             out.turns += 1; out.rounds.append(rounds); out.minutes.append(seconds / 60); out.fastest.append(fastest)
         }

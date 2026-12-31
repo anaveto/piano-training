@@ -45,7 +45,7 @@ struct Tempo: Row {
     }
 }
 
-/// `UIPickerView` turned by a quarter: momentum, settling, ticks and VoiceOver are those of the Clock app. The greater numbers are on the right.
+/// `UIPickerView` turned by a quarter: momentum, settling and ticks are those of the Clock app. The greater numbers are on the right.
 private struct Wheel: UIViewRepresentable {
     @Binding var value: Int
     let range: ClosedRange<Int>, name: String, text: (Int) -> String
@@ -58,6 +58,7 @@ private struct Wheel: UIViewRepresentable {
     func makeUIView(context: Context) -> Side {
         let side = Side()
         (side.picker.dataSource, side.picker.delegate) = (context.coordinator, context.coordinator)
+        side.turn = { [keeper = context.coordinator] in keeper.turn(side.picker, by: $0) }
         side.picker.selectRow(context.coordinator.stands - range.lowerBound, inComponent: 0, animated: false)
         return side
     }
@@ -65,8 +66,10 @@ private struct Wheel: UIViewRepresentable {
     func updateUIView(_ side: Side, context: Context) {
         let keeper = context.coordinator, before = keeper.wheel
         keeper.wheel = self
+        (side.accessibilityLabel, side.accessibilityValue) = (name, text(value))
         side.picker.isUserInteractionEnabled = context.environment.isEnabled
         side.alpha = context.environment.isEnabled ? 1 : 0.4
+        side.accessibilityTraits = context.environment.isEnabled ? .adjustable : [.adjustable, .notEnabled]
         let isOther = before.range != range || before.spacing != spacing
         if isOther { side.picker.reloadAllComponents() }
         // Only what was set elsewhere moves it: a wheel that is turning is left alone.
@@ -80,18 +83,25 @@ private struct Wheel: UIViewRepresentable {
         CGSize(width: proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 380, height: height)
     }
 
+    /// VoiceOver has it as one thing to turn, at the place of its row: a picker that is turned tells a place that is as long as the picker is wide, counted from the window's edge and not the screen's.
     final class Side: UIView {
         let picker = UIPickerView()
+        /// To the next number, or the one before.
+        var turn: (Int) -> Void = { _ in }
         /// What the picker keeps free on both sides of its rows.
         private let margin: CGFloat = 9
 
         init() {
             super.init(frame: .zero)
             clipsToBounds = true
+            isAccessibilityElement = true
             picker.transform = CGAffineTransform(rotationAngle: -.pi / 2)
             addSubview(picker)
         }
         required init?(coder: NSCoder) { nil }
+
+        override func accessibilityIncrement() { turn(1) }
+        override func accessibilityDecrement() { turn(-1) }
 
         override func layoutSubviews() {
             super.layoutSubviews()
@@ -120,7 +130,7 @@ private struct Wheel: UIViewRepresentable {
         }
     }
 
-    final class Keeper: NSObject, UIPickerViewDataSource, UIPickerViewDelegate, UIPickerViewAccessibilityDelegate {
+    final class Keeper: NSObject, UIPickerViewDataSource, UIPickerViewDelegate {
         var wheel: Wheel
         /// The number that the wheel stands on, or turns to.
         var stands: Int
@@ -134,13 +144,18 @@ private struct Wheel: UIViewRepresentable {
         func pickerView(_ pickerView: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView {
             let digits = view as? Digits ?? Digits(), number = wheel.range.lowerBound + row
             digits.label.text = "\(number)"
-            (digits.isAccessibilityElement, digits.accessibilityLabel) = (true, wheel.text(number))
             return digits
         }
         func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
             stands = wheel.range.lowerBound + row
             wheel.value = stands
         }
-        func pickerView(_ pickerView: UIPickerView, accessibilityLabelForComponent component: Int) -> String? { wheel.name }
+
+        func turn(_ picker: UIPickerView, by step: Int) {
+            let next = stands + step
+            guard picker.isUserInteractionEnabled, wheel.range.contains(next) else { return }
+            (stands, wheel.value) = (next, next)
+            picker.selectRow(next - wheel.range.lowerBound, inComponent: 0, animated: true)
+        }
     }
 }

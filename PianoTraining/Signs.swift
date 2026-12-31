@@ -96,13 +96,13 @@ struct NoteSign: Identifiable, Hashable {
         // Touch.
         .init(id: "staccato", name: "Staccato", group: .touch, glyphs: [0xE4A2], meaning: "Short: about half of the note's time.", judged: .yes),
         .init(id: "slur", name: "Slur", group: .touch, text: "Slur", meaning: "Legato: each note goes over into the next one without a gap.", judged: .yes),
-        .init(id: "accent", name: "Accent", group: .touch, glyphs: [0xE4A0], meaning: "Louder than the notes around it.", judged: .shown),
-        .init(id: "tenuto", name: "Tenuto", group: .touch, glyphs: [0xE4A4], meaning: "Held for its whole time, with some weight.", judged: .shown),
-        .init(id: "fermata", name: "Fermata", group: .touch, glyphs: [0xE4C0], meaning: "Held longer than written, for as long as it seems right.", judged: .shown),
+        .init(id: "accent", name: "Accent", group: .touch, glyphs: [0xE4A0], meaning: "Louder than the notes around it. After an exercise the app says how much louder the accents were.", judged: .shown),
+        .init(id: "tenuto", name: "Tenuto", group: .touch, glyphs: [0xE4A4], meaning: "Held for its whole time, with some weight.", judged: .yes),
+        .init(id: "fermata", name: "Fermata", group: .touch, glyphs: [0xE4C0], meaning: "Held longer than written, for as long as it seems right: the metronome waits for your next key.", judged: .shown),
         .init(id: "staccatissimo", name: "Staccatissimo", group: .touch, glyphs: [0xE4A8], meaning: "As short as possible.", judged: .yes),
         .init(id: "spiccato", name: "Spiccato", group: .touch, glyphs: [0xE4A6], meaning: "A small wedge: short and light.", judged: .yes),
         .init(id: "strong-accent", name: "Marcato", group: .touch, glyphs: [0xE4AC], meaning: "Much louder than the notes around it.", judged: .shown),
-        .init(id: "detached-legato", name: "Portato", group: .touch, glyphs: [0xE4B2], meaning: "Each note a little apart from the next, with some weight.", judged: .shown),
+        .init(id: "detached-legato", name: "Portato", group: .touch, glyphs: [0xE4B2], meaning: "Each note a little apart from the next, with some weight.", judged: .yes),
         .init(id: "breath-mark", name: "Breath", group: .touch, glyphs: [0xE4CE], meaning: "A short gap after the note.", judged: .shown),
         .init(id: "caesura", name: "Caesura", group: .touch, glyphs: [0xE4D1], meaning: "The music stops for a moment after the note.", judged: .shown),
         // Repeats.

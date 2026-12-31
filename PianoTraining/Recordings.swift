@@ -43,7 +43,7 @@ final class Recordings {
 
     init(_ folder: URL = Recordings.folder) {
         self.folder = folder
-        all = (try? JSONDecoder().decode([Own].self, from: Data(contentsOf: index))) ?? []
+        all = Kept.read([Own].self, index, "the list of your recordings") ?? []
     }
 
     func of(_ place: String) -> [Own] { all.filter { $0.place == place } }
@@ -91,7 +91,7 @@ final class Recordings {
 
     private func save() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try JSONEncoder().encode(all).write(to: index, options: .atomic)
+        try Kept.write(JSONEncoder().encode(all), to: index)
     }
     private func write(_ strokes: [Stroke], from begin: Double, _ id: String) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

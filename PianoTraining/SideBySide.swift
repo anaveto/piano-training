@@ -64,7 +64,7 @@ final class SideBySide {
         (self.id, self.title, self.composer, self.sheet, self.ground, self.place, self.given, self.base, self.store, self.recordings) = (id, title, composer, sheet, ground, place, given, base, store, recordings)
         file = folder.appending(path: id + ".json")
         gather()
-        for take in (try? JSONDecoder().decode([Own].self, from: Data(contentsOf: file))) ?? [] {
+        for take in Kept.read([Own].self, file, "your playings of “\(title)”") ?? [] {
             if let laid = Take(take.strokes.map { Stroke(key: Int($0[0]), on: $0[1], off: $0[2], velocity: Int($0[3])) }, on: ground) { takes[.own(take.date)] = laid; own.append(take.date) }
         }
         first = own.first.map(Who.own)
@@ -196,7 +196,7 @@ final class SideBySide {
         let all = own.compactMap { date in takes[.own(date)].map { Own(date: date, strokes: $0.strokes.map { [Double($0.key), ($0.on * 1000).rounded() / 1000, ($0.off * 1000).rounded() / 1000, Double($0.velocity)] }) } }
         do {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try JSONEncoder().encode(all).write(to: file, options: .atomic)
+            try Kept.write(JSONEncoder().encode(all), to: file)
         } catch { log.error("playings not written: \(error, privacy: .public)") }
     }
 

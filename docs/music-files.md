@@ -6,10 +6,11 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 
 | File | For | Without it |
 | --- | --- | --- |
-| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading | the page says "No exercises" |
+| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight | the page of Sight reading says "No exercises"; Transposing at sight has only tunes that the app makes |
 | `Halves.list` | Sight reading | extracts in 4/4 whose page counts halves tick quarters |
-| `NAME.leads` | Lead sheets | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
+| `NAME.leads` | Lead sheets, Transposing at sight | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
+| `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
 | `Own.pieces`, `Studies.pieces`, `Chorales.pieces` | ready scores in Learn a piece | the shelf of the missing file is not there |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
@@ -17,7 +18,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Identify.notes` | "What is this piece?" | the button is not there |
 | `Performances.data`, `Performances-2.data` and so on | Great performances | the home page has no Great performances; "Side by side" has only the videos and recordings that the player adds |
 
-The author's copy of the app holds about 70,000 extracts from 10,000 pieces for Sight reading, 908 tunes for Lead sheets and 1,066 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 70,000 extracts from 10,000 pieces for Sight reading, 1,323 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
@@ -26,6 +27,7 @@ The author's copy of the app holds about 70,000 extracts from 10,000 pieces for 
 - Only music for the piano goes in: what was written for it or another keyboard, what was arranged for it, and hymns as pianists play them. A band's or a choir's parts, a duet and a tune with a bass line stay out, whatever their file calls them. In works for the piano the hands may cross; in everything else an extract stays out where they cross or both have one key. `tools/sight-reading/hands.py` holds the rule, and `tools/check-hands.sh` holds it against the files that are in the app.
 - Clefs as on a page for the piano: treble and bass, one at a time, each at its note, none hidden and none that holds already. `tools/sight-reading/clefs.py` sets them so, and `hands.py` holds the rule for exercises and whole pieces alike; your own scores stay as you wrote them.
 - Songs keep the singer's notes for the app to play.
+- `tools/sight-reading/slurs.py` reads the slurs of a finished file again from the same MusicXML files and changes nothing else in it.
 - `Halves.list` names the extracts in 4/4 that their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; make it again when a `.scores` file changes.
 - Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs. `tools/sight-reading/parts.py` prepares it.
 
@@ -51,6 +53,11 @@ Sight reading takes both kinds, each by itself or both together.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
 - `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
+## Real pieces of Rhythm: NAME.rhythms
+
+- Which extracts of the `.scores` files have which rhythm. `tools/make-rhythm.py` counts and makes it, and the order of the rhythms with it, `RhythmOrder.swift`.
+- The same tool finds the bars of whole pieces that have a rare rhythm or change their metre. `tools/sight-reading/make-extracts.py` cuts extracts around them into a `.scores` file.
+
 ## Ready scores for Learn a piece: Own.pieces, Studies.pieces and Chorales.pieces
 
 - Three collections: "My scores", "Studies" (by composer), "Hymns and chorales" (under headings of its own).
@@ -67,7 +74,9 @@ Sight reading takes both kinds, each by itself or both together.
 - `tools/engraved.swift` writes MusicXML for the tools above. Its first lines say how it is built and called.
 - Not read: hairpins, dynamics, words, chord symbols, endings, clefs for another octave, and music on more than two staves.
 - A bar that does not come out even is marked, and the page is compared before it becomes a piece. Above one such bar in ten the app reads the pages as a picture instead.
-- Measured on 29 December 2026: two books of BachScholar without an error in length; of 38 scores engraved by MuseScore 19 are taken, 11 of them right in every bar, and in three more each wrong bar is marked; of 23 pieces of Mutopia (LilyPond) none.
+- LilyPond, and often MuseScore, leave out the "3" of a triplet. Where a metre is written and a bar does not come out even, the reader looks for the fewest changes that make it so: triplets under a beam, notes that stand close but sound one after the other, a dot that belongs to the other voice.
+- A tie begins farther right on its head than it ends on the next one, a slur between two notes of one height does not (`isTie`).
+- Measured on 31 December 2026 against the files they were made from: of 38 scores engraved by MuseScore 28 are taken, 23 of them right in every bar, and in the other five each wrong bar is marked; of 24 pieces engraved by LilyPond, versions 2.8 to 2.19, 16 are taken, with each wrong bar marked. Of 6,030 bars in two books of BachScholar one differs from the reading of 29 December, and there the print has the new one.
 
 ## Files of Repertoire
 

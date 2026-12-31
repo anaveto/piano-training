@@ -5,10 +5,6 @@ struct HarmonyView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @Stored var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
@@ -21,36 +17,12 @@ struct HarmonyView: View {
     private var resting: Int { settings.autoHarmony ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                HarmonyStart(course: course)
-                if !settings.autoHarmony || own.chosen { HarmonyMaterial() }
-                HarmonyWays()
-                if !statistics.allTime(.harmony).isEmpty {
-                    Section("Errors by progression") {
-                        ErrorsView(subject: .harmony, rows: settings.harmonyErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
-                    }
-                }
-                HarmonyBeat()
-            }
-            .font(.title3)
-            Resting(count: resting, isAll: !hasExercises)
-            StartButton(settings: settings, isDisabled: !hasExercises, isCovered: showsProgress || showsSettings) { (byPedal, started) = ($0, true) }
-        }
-        .onPaper()
-        .navigationTitle("Progressions")
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.harmony, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .harmony, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal)) }
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            course.adopt(settings)
-        }
+        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises,
+                  note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
+            HarmonyStart(course: course)
+            if !settings.autoHarmony || own.chosen { HarmonyMaterial() }
+            HarmonyWays()
+        } more: { HarmonyBeat() }
     }
 }
 
@@ -130,14 +102,9 @@ struct HarmonyStart: Rowed {
 
     var rows: some Part {
                 Section {
-                    Toggle(.automatic, isOn: $settings.autoHarmony).padding(.vertical, 6)
-                    When(settings.autoHarmony, "Automatic") {
-                        OnStart { CourseView(course: course).padding(.vertical, 6) }
-                        OnStart { Number(.target, usual: Settings.first.harmonyTarget, $settings.harmonyTarget, 10...100) { "\($0)% right" }.padding(.vertical, 6) }
-                        Toggle(.chosen, isOn: $settings.harmony.chosen).padding(.vertical, 6)
-                    }
+                    AutomaticRows(course, isOn: $settings.autoHarmony, chosen: $settings.harmony.chosen)
                 } footer: {
-                    Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.harmony.listens ? "The app plays each one first. " : "")\(settings.harmony.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
+                    Text(settings.autoHarmony ? "From easy to hard, each in all keys. \(settings.listens ? "The app plays each one first. " : "")\(settings.showsNew ? "A new one shows its notes; later only the chord symbols." : "")" : "Every chosen progression with every chosen voicing that fits it, in all chosen keys.")
                 }
     }
 }
@@ -150,12 +117,11 @@ struct HarmonyWays: Rowed {
     var rows: some Part {
         When(!settings.autoHarmony, "Automatic", "off") {
         Section {
-            Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown, \.rawValue)
+            Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown) { $0 == .numerals && own.numbers ? "Numbers" : $0.rawValue }
             Choice("Rhythm of the chords", "Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
             OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
             Menued(.order, Technique.Order.allCases, $settings.harmony.order, \.rawValue)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out.") }
-    
         }
     }
 }
@@ -179,17 +145,12 @@ struct HarmonyBeat: Rowed {
                     OnStart { MetronomeListenTempoRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
-                    Toggle(.bass, isOn: $settings.harmony.bass).padding(.vertical, 6)
+                    Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
                     Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
-                    Toggle(.listen, isOn: $settings.harmony.listens).padding(.vertical, 6)
+                    Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("Beat") }
-                Section("Strictness") {
-                    OnStart { Number(.timing, usual: Settings.first.harmony.timing, $settings.harmony.timing, 10...300, step: 10) { "\($0) ms early or late" }.padding(.vertical, 6) }
-                    OnStart { Toggle(.noteLength, isOn: $settings.harmony.judgeLength).padding(.vertical, 6) }
-                    OnStart { Toggle(.octave, isOn: $settings.harmony.exact).padding(.vertical, 6) }
-                }
-                Section("Sheet music") { NoteColors(settings: $settings) }
+                OnStart { Strictness(settings: $settings, subject: .harmony) }
     }
 }
 
@@ -198,16 +159,15 @@ struct HarmonyMaterial: View {
     @Stored var settings
     private var own: Harmony { settings.harmony }
 
-    static func nodes(_ own: Harmony) -> [Leaf] { ProgressionPicker.nodes(own.source) + Voicing.allCases.map { Leaf(Words($0.name, $0.details)) } + SightKeyPicker(keys: .constant([])).nodes }
+    static func nodes(_ source: ChordSource) -> [Leaf] { ProgressionPicker.nodes(source) + Voicing.allCases.map { Leaf(Words($0.name, $0.details)) } + SightKeyPicker(keys: .constant([])).nodes }
 
     var body: some View {
-        ProgressionPicker(chosen: $settings.harmony.progressions, source: own.source)
+        ProgressionPicker(chosen: $settings.harmony.progressions, source: settings.chordSource)
         Section {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).spot(voicing.name).padding(.vertical, 4)
             }
         } header: { Text("Voicings") } footer: { Text("Shell, rootless, fourths and Drop 2 are for chords with a seventh, the open chord for triads. Each chord comes in the position closest to the one before, and only that one is right.") }
         Section("Keys") { SightKeyPicker(keys: $settings.harmony.keys) }
-    
     }
 }

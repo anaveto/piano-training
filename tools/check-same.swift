@@ -46,13 +46,13 @@ func text(_ piece: Piece, _ from: Int? = nil) -> String {
     let first = { (own: Progression) in own.keys.min { abs($0.sharps) < abs($1.sharps) }! }
     var chords: [(name: String, notes: String)] = []
     var met: Set<String> = []
-    for group in Harmony().items.map(Harmony.group) where met.insert(group).inserted {
+    for group in Harmony().items().map(Harmony.group) where met.insert(group).inserted {
         let (own, voicing) = Harmony.split(group)!
         guard let exercise = HarmonyExercise(own, voicing, in: first(own), tempo: 80, pattern: .allCases[0], start: 0) else { continue }
         chords.append((group, text(try exercise.sheet.engraved(engraver, flows: true).piece)))
     }
     same("Progressions", chords)
-    same("Improvisation", Set(Solo().items.map { $0.split(separator: ":").prefix(2).joined(separator: ":") }).sorted().map { group in
+    same("Improvisation", Set(Solo().items().map { $0.split(separator: ":").prefix(2).joined(separator: ":") }).sorted().map { group in
         let (own, way) = Solo.split(group)!
         return (group, own.chords.map { "\($0.text) \($0.beats)" }.joined(separator: ",") + "\(way)\(own.isMinor)")
     })

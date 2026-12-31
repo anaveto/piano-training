@@ -1,5 +1,26 @@
 import SwiftUI
 
+/// Side by side as another page offers it. The playings are laid on the piece only when it opens: a page that is drawn anew makes its links anew, too.
+struct BesidePage: OpenPage {
+    let player: Player
+    let id: String
+    private let make: @MainActor () -> SideBySide?
+    @State private var kept = Kept()
+    nonisolated var page: String { id }
+
+    private final class Kept { var page: SideBySide? }
+
+    init(piece id: String, player: Player) { (self.player, self.id, make) = (player, id, { Pieces.shared[id].map { SideBySide($0) } }) }
+    init(solo: Performance, player: Player) { (self.player, id, make) = (player, "solo \(solo.id)", { SideBySide(solo) }) }
+
+    var body: some View { if let page = opened { SideBySideView(page, player: player) } }
+
+    private var opened: SideBySide? {
+        if kept.page == nil { kept.page = make() }
+        return kept.page
+    }
+}
+
 /// Pianists play a piece, the user plays it after them, and where the two differ is seen and heard side by side.
 struct SideBySideView: View {
     @Environment(Midi.self) private var midi
@@ -37,10 +58,6 @@ struct SideBySideView: View {
 
     static let firstColor = Color(hex: 0x4F8FB8), secondColor = Color(hex: 0xD08A45)
 
-    init(_ piece: Work, player: Player) {
-        self.player = player
-        _page = State(initialValue: SideBySide(piece))
-    }
     init(_ page: SideBySide, player: Player) {
         self.player = player
         _page = State(initialValue: page)
@@ -78,7 +95,7 @@ struct SideBySideView: View {
             Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $isChoosing) { everybody }
-        .navigationDestination(item: $next) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
+        .navigationDestination(item: $next) { Same(BesidePage(piece: $0, player: player)) }
         .task(id: Compared(first: page.first, second: page.second, page: page.id, hasNotes: page.performance(page.second)?.hasNotes == true)) { await page.load(); isWhole = false; chosen = page.differences.first; passage = chosen?.bars }
         .task { guard let sheet = page.sheet?.fitted else { return }; plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value }
         .task {
