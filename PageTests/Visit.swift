@@ -35,9 +35,9 @@ import Testing
         for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
     }
 
-    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
-    init(on page: some View, _ size: CGSize = Drawn.upright) async throws {
-        Store.shared.settings = Settings()
+    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch. `settings`: those that differ from the first ones.
+    init(on page: some View, _ size: CGSize = Drawn.upright, _ settings: String? = nil) async throws {
+        Store.shared.settings = try settings.map { try Settings(saved: Data($0.utf8)) } ?? Settings()
         drawn = Drawn(page, size)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
