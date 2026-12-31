@@ -16,7 +16,7 @@ import Testing
     }
     /// The next chord that is asked, by its id.
     private func next(_ own: ChordTrainer) async throws -> String {
-        await go(20) { own.isOpen }
+        await go(20) { own.takesAnswer }
         return try #require(own.chord).id
     }
 

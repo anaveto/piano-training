@@ -7,8 +7,8 @@ import Testing
     init() { begin() }
 
     /// Every melody of one level, one after the other, by hand.
-    private func reader(_ level: Int, _ more: String = "") throws -> (reader: SightReader, hand: Hand) {
-        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:\#(level)"]\#(more)}}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
+    private func reader(_ level: Int, _ more: String = "", besides: String = "") throws -> (reader: SightReader, hand: Hand) {
+        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:\#(level)"]\#(more)}\#(besides)}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
         reader.enter(); reader.start(settings, waiting: false)
         return (reader, Hand(reader, statistics))
     }
@@ -64,6 +64,26 @@ import Testing
         #expect(next.at! - found < 1.3, "\(next.at! - found) s")
         hand.go(Clock.now + 20) { reader.passages.indices.contains(3) && reader.passages[3].isScheduled && reader.turn == .play }
         #expect(Clock.now - next.at! < lasts + 0.3, "\(Clock.now - next.at!) s of \(lasts)")
+    }
+
+    /// Each key says at once whether it was right. So the player's own verdict comes first only with free tempo off.
+    @Test(arguments: [true, false]) func theOwnVerdict(_ isFree: Bool) throws {
+        let (reader, hand) = try reader(1, #","tempo":120,"isFree":\#(isFree)"#, besides: #","verdictEverywhere":true"#)
+        hand.go(Clock.now + 200) { reader.verdict.isOpen || reader.answered >= 4 }
+        #expect(reader.verdict.isOpen != isFree && (reader.answered >= 4) == isFree, "\(reader.answered) answered")
+        #expect(reader.passages[reader.playing].isWithheld != isFree)
+        reader.stop()
+    }
+
+    /// A message comes before a melody is heard, not between it and the player's turn.
+    @Test(arguments: [true, false]) func aMessageComesBeforeIt(_ isFree: Bool) throws {
+        let (reader, hand) = try reader(1, #","tempo":120,"isFree":\#(isFree)"#), notices = Notices.shared
+        defer { notices.dismiss() }
+        hand.go(Clock.now + 60) { reader.playing == 0 && reader.turn == .listen }
+        notices.add(.init(id: "test", text: "A message"))
+        hand.go(Clock.now + 200) { notices.open != nil }
+        #expect(notices.open?.id == "test" && reader.playing > 0 && reader.passages[reader.playing].tapping?.isHeard == true, "at \(reader.playing)")
+        reader.stop()
     }
 
     /// A wrong key takes nothing away: it is red, the search goes on, and the next melody comes all the same. What counts is the share that the first key found.
@@ -224,7 +244,7 @@ import Testing
         let item = Quiz.kind(what.1) != nil && Quiz.items.contains(what.1) ? what.1 : try #require(Quiz.items.first { Quiz.kind($0)?.rawValue == what.0 })
         let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["\#(what.0)"],"chosen":["\#(item)"],"tempo":120}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
         own.enter(); own.start(settings)
-        await go(10) { own.isOpen }
+        await go(10) { own.takesAnswer }
         try #require(own.part == .rows)
         let hand = Hand(own.rows, statistics)
         if stumbles { hand.tries = { number, _ in [hand.stranger(number)] } }
@@ -238,11 +258,30 @@ import Testing
         own.stop()
     }
 
+    /// The last key came while the page was being drawn, after the time that is looked at: all is answered, and the page plays on for a second. "Pause" and "Back" find nothing left to judge then.
+    @Test(arguments: [true, false]) func leftAfterTheLastAnswer(_ isPaused: Bool) async throws {
+        let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["progression"],"chosen":["progression:I-V-vi-IV"]}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
+        own.enter(); own.start(settings)
+        await go(10) { own.takesAnswer }
+        let rows = own.rows
+        Hand(rows, statistics).go(Clock.now + 60) { rows.passages.last?.seeking?.next == 3 }
+        Clock.now += 0.4
+        rows.advance(to: Clock.now)
+        let passage = rows.passages[1], notes = passage.piece.notes, mine = notes.indices.filter { passage.isPlayed($0) && notes[$0].key > 0 }, last = mine.map { notes[$0].start }.max()
+        for number in mine where notes[number].start == last { rows.key(notes[number].key + passage.shift, true, Clock.now + 0.01) }
+        rows.advance(to: Clock.now)
+        try #require(rows.phase == .playing && rows.answered == rows.passages.count)
+        if isPaused { rows.pause() } else { own.stop() }
+        #expect(rows.phase != .playing)
+        #expect((own.score.right, own.score.answers) == (1, 1))
+        own.stop()
+    }
+
     /// The first exercises of Notes and chords by ear by themselves: the pedal plays a row again there too.
     @Test func aRowOnceMore() async throws {
         let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["bass"],"chosen":["bass:ii7-V7-Imaj7*2"],"tempo":120}}"#.utf8)), own = EarTrainer(player, statistics, Course(.notes, settings, folder))
         own.enter(); own.start(settings)
-        await go(10) { own.isOpen }
+        await go(10) { own.takesAnswer }
         #expect(own.asksAgain && !own.asksDone)
         let hand = Hand(own.rows, statistics)
         hand.go(Clock.now + 60) { own.rows.turn == .play }

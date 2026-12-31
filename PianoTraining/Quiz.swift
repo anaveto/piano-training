@@ -14,6 +14,8 @@ struct Quiz: Codable, Equatable {
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
         var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
+        /// The answers stand there in words, to be tapped.
+        var isTapped: Bool { [.made, .ending, .foreign].contains(self) }
         /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
         /// It has a tempo and lengths, and is judged as Sight reading is.
         var hasBeat: Bool { [.melody, .mode, .bass, .voices, .progression].contains(self) }
@@ -220,6 +222,8 @@ struct Question {
     var example: Example?, choices: [String] = []
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
+    /// The extract that a phrase is from.
+    var source: String?
     /// The phrase of a tune, with its metre.
     var phrase: Phrase?
     /// What has a beat: the notes of the upper and the lower staff in ticks, the staff that is played back, if it is one, and whether it is a row of single notes.
@@ -230,7 +234,8 @@ struct Question {
     var last: Double { sounds.map(\.on).max() ?? 0 }
     var end: Double { sounds.map(\.off).max() ?? 0 }
     var notes: [Int] { answer.joined().map(\.key) }
-
+    /// The same at another tempo.
+    mutating func slow(by share: Double) { sounds = sounds.map { Sheet.Sounding(key: $0.key, on: share * $0.on, off: share * $0.off, velocity: $0.velocity) } }
     /// A note so many letters and half steps above another one, without three signs.
     static func above(_ root: Written, _ letters: Int, _ semitones: Int) -> Written {
         let key = root.key + semitones
@@ -362,7 +367,7 @@ struct Question {
             answer = own.notes.map { [Self.above(root, $0.letters, $0.semitones)] }
             (given, isLine) = (isGiven ? [answer[0]] : [], true)
             for (note, moment) in zip(own.notes, answer) { sound([moment[0].key], Double(note.start - own.notes[0].start) / 480 * beat, 0.95 * Double(note.length) / 480 * beat) }
-            (says, self.phrase, hand) = (own.title, own, 0)
+            (says, source, self.phrase, hand) = (own.title, own.source, own, 0)
             parts = [zip(own.notes, answer).map { Part(notes: $1, start: $0.start, end: $0.start + $0.length) }]
         default: return nil
         }
@@ -395,6 +400,8 @@ struct Phrase {
     let title: String, isMinor: Bool, notes: [Note]
     /// Its metre, and the ticks of the bar that it begins in where that is an upbeat. The notes are counted from the beginning of this bar.
     var time = Sheet.Time(), upbeat = 0
+    /// The extract of the tune.
+    var source: String?
 
     static let levels = 12
 
@@ -443,7 +450,7 @@ struct Phrase {
     private static let read: [[Phrase]] = {
         var all: [Phrase] = [], met: Set<[Note]> = []
         for tune in LeadBook.shared.tunes {
-            for extract in tune.extracts {
+            for (place, extract) in tune.extracts.enumerated() {
                 let own = MusicKey(rawValue: extract.sharps + (tune.minor ? 22 : 7)), tonic = Question.tonic(own, from: 60), time = Sheet.Time(beats: extract.time[0], unit: extract.time[1]), whole = time.ticks
                 var notes: [(note: Written, start: Int, end: Int)] = [], isHeld = false
                 for (index, bar) in extract.bars.enumerated() {
@@ -468,7 +475,7 @@ struct Phrase {
                         let last = part.last!, rest = whole - last.start % whole
                         guard notes.allSatisfy({ $0.length > 0 && ($0.start % 30 == 0 && $0.length % 30 == 0 || $0.start % 40 == 0 && $0.length % 40 == 0) }) else { continue }
                         let phrase = Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: notes.dropLast() + [Note(letters: notes.last!.letters, semitones: notes.last!.semitones, start: notes.last!.start, length: min(rest, notes.last!.length))],
-                                            time: time, upbeat: cut > 0 ? whole - cut : 0)
+                                            time: time, upbeat: cut > 0 ? whole - cut : 0, source: "\(tune.id)/\(extract.number ?? place + 1)")
                         let keys = phrase.notes.map(\.semitones)
                         if Set(keys).count > 1, keys.max()! - keys.min()! <= 19, met.insert(phrase.notes).inserted { all.append(phrase) }
                     }

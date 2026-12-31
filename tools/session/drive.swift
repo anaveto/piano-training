@@ -38,7 +38,9 @@ import Foundation
         func over(_ row: SightReader.Row) -> Double { row.passage.isScheduled && !row.passage.isFree && !r.isFree ? min(row.passage.end, row.passage.start + row.passage.sounds(Int(row.line.end)) * row.passage.tick) : .infinity }
         let row = r.rows[r.current], subject = r.course.subject.rawValue
         // One that an answer decided comes to the page after the end of the one before, and to the top with the next look at the clock.
-        let wasOverdue = isOverdue; isOverdue = r.current + 1 < r.rows.count && Clock.now > over(row) + step
+        // Where the player's own verdict is asked the last row stays until then.
+        let isAsked = r.current + 1 < r.rows.count && r.stops(row.passage) && r.rows[r.current + 1].passage !== row.passage
+        let wasOverdue = isOverdue; isOverdue = r.current + 1 < r.rows.count && !isAsked && Clock.now > over(row) + step
         if wasOverdue, isOverdue, r.current == shown { Self.odd.append("\(subject): row \(row.id) of \(row.passage.id) stays \(Int((Clock.now - over(row)) * 1000)) ms") }
         guard r.current == shown + 1 else { return }
         let last = r.rows[shown], isFree = r.isFree || last.passage.isFree

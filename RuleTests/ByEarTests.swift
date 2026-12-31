@@ -15,7 +15,7 @@ import Testing
     @Test func aChordWithAnotherLowestNote() async throws {
         let (own, settings) = try trainer(#""kinds":["chord"],"chosen":["chord:m7:2"],"spacing":2.5"#)
         own.enter(); own.start(settings)
-        await go(10) { own.isOpen }
+        await go(10) { own.takesAnswer }
         let question = try #require(own.short.question)
         #expect(own.part == .short && question.item == "chord:m7:2" && question.turned)
         await own.answer(statistics, right: false)
@@ -34,7 +34,7 @@ import Testing
         let (own, settings) = try trainer(#""kinds":["\#(kind)"],"chosen":[\#(items)],"spacing":1"#)
         own.enter(); own.start(settings)
         for number in 1...6 {
-            await go(10) { own.isOpen }
+            await go(10) { own.takesAnswer }
             let question = try #require(own.short.question)
             #expect(own.part == .short && question.kind.rawValue == kind && items.contains(question.item))
             await own.answer(statistics)
@@ -50,7 +50,7 @@ import Testing
     func askedWithABeat(_ kind: String, _ item: String, _ title: String, _ says: String) async throws {
         let (own, settings) = try trainer(#""kinds":["\#(kind)"],"chosen":["\#(item)"],"tempo":120,"spacing":1,"isFree":false"#)
         own.enter(); own.start(settings)
-        await go(10) { own.isOpen }
+        await go(10) { own.takesAnswer }
         #expect(own.part == .rows && own.hasBeat)
         let caption = try #require(own.rows.passages.first?.caption)
         #expect(caption.wholeMatch(of: try Regex("(?s)" + title)) != nil, "\(caption)")
@@ -67,7 +67,7 @@ import Testing
     @Test func anotherTempoInTheMiddle() async throws {
         var (own, settings) = try trainer(#""kinds":["progression"],"chosen":["progression:I-V-vi-IV"],"tempo":120,"spacing":1"#)
         own.enter(); own.start(settings)
-        await go(10) { own.isOpen }
+        await go(10) { own.takesAnswer }
         let first = try #require(own.rows.passages.first)
         await go(3); own.stop()
         settings.heard.tempo = 60
@@ -101,7 +101,7 @@ import Testing
         #expect(course.standing.contains(" notes, 0 of ") && course.standing.hasSuffix(" others"), "\(course.standing)")
         var kinds: [String] = []
         for _ in 0..<40 {
-            await go(20) { own.isOpen }
+            await go(20) { own.takesAnswer }
             kinds.append(own.part == .notes ? "note" : own.part == .short ? own.short.question?.kind.rawValue ?? "nothing" : "row")
             await own.answer(statistics)
         }

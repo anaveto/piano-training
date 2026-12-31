@@ -3,6 +3,13 @@ import SwiftUI
 import Testing
 @testable import PianoTraining
 
+/// The pedals and keys that are chosen, also those that are chosen while the page stands: read in a body, or a change would not be seen.
+private struct Acts: ViewModifier {
+    func body(content: Content) -> some View {
+        content.onChange(of: Store.shared.settings.acts, initial: true) { Drawn.midi.acts = Store.shared.settings.acts }
+    }
+}
+
 /// The app from its first page on, used with a finger in its own process: every touch is a real one that has to reach what lies there, and nothing waits longer
 /// than the app does. The iPad is held upright: on a page turned across no touch arrives, `PagesTests` looks at those. The touches are those of https://github.com/lyft/Hammer.
 @MainActor final class Visit {
@@ -15,7 +22,10 @@ import Testing
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
         Self.last?.close()
-        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active), size)
+        Notices.shared.dismiss()
+        // The messages over every page and what the pedals do, as in App.swift.
+        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active).overlay { NoticeView() }
+            .modifier(Acts()), size)
         // Of the window, so that the sheets have it, too.
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.
@@ -36,9 +46,9 @@ import Testing
     }
 
     /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
-    init(on page: some View, _ size: CGSize = Drawn.upright) async throws {
-        Store.shared.settings = Settings()
-        drawn = Drawn(page, size)
+    init(on page: some View, _ size: CGSize = Drawn.upright, _ settings: Settings = Settings()) async throws {
+        Store.shared.settings = settings
+        drawn = Drawn(page.environment(\.scenePhase, .active), size)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await drawn.settle()
@@ -155,14 +165,23 @@ import Testing
         try await drawn.settle()
     }
 
-    /// Takes something out of the menu of a row; its button is only a part of the row.
+    /// Takes something out of the menu of a row; its button is only a part of the row, or stands beside the name as one of its own.
     func choose(_ name: String, from row: String, _ place: SourceLocation = #_sourceLocation) async throws {
-        try await scroll(to: row, .button, begins: true, place)
-        guard let it = one(row, .button, begins: true) else { return }
-        let own = drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+        try await scroll(to: row, begins: true, place)
+        guard let it = one(row, .button, begins: true) ?? one(row, begins: true) else { return }
+        let own = it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+            // At the end of the row, or under a long explanation.
+            : all.filter { $0.traits.contains(.button) && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
         guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
+        // The same name may stand in other rows, too: the one in a view that came with the menu, once it has come to rest.
+        let behind = Set(drawn.views(UIView.self, in: drawn.window).map(ObjectIdentifier.init))
+        func entry() -> CGRect? { all.first { $0.label == name && !behind.contains(ObjectIdentifier($0.element.containerView)) }?.frame }
         try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
-        try await tap(name, [], place)
+        guard try await wait(5, "\(name) is not in the menu", place, until: { entry() != nil }) else { return }
+        try await drawn.settle()
+        if let picture = drawn.picture.pngData() { Attachment.record([UInt8](picture), named: "the menu of \(row).png") }
+        guard let entry = entry() else { return _ = Issue.record("\(name) has left the menu", sourceLocation: place) }
+        try await touch(CGPoint(x: entry.midX, y: entry.midY))
     }
 
     /// Draws the finger from one point of the page to another in so many seconds; before that it rests, as on a handle.
@@ -240,9 +259,10 @@ import Testing
 
     // MARK: What the piano gets
 
-    /// The clicks that the test piano got until now: the drum and how hard. Its log lies beside the steps (tools/test.sh).
-    static var clicks: [(drum: Int, force: Int)] {
-        let log = ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? ""
-        return log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) }
-    }
+    /// What the test piano wrote down until now, with what the app tells. Its log lies beside the steps (tools/test.sh).
+    private static var log: String { ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? "" }
+    /// The clicks that it got: the drum and how hard.
+    static var clicks: [(drum: Int, force: Int)] { log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) } }
+    /// How often the app told this.
+    static func told(_ words: String) -> Int { log.ranges(of: words).count }
 }

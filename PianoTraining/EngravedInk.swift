@@ -11,6 +11,12 @@ struct EngravedInk {
         var sign: EngravedSign?
         var x: Double { at.x }
         var y: Double { at.y }
+        /// One for quarters of a tone, or by a name that is not known here; brackets around one change nothing.
+        var isUnknownAccidental: Bool {
+            guard sign == .other else { return false }
+            if let name, name.hasPrefix("accidentals.") { return !name.contains("paren") }
+            return text.unicodeScalars.first.map { (0xE265...0xE2FF).contains($0.value) && !(0xE26A...0xE26D).contains($0.value) } ?? false
+        }
     }
     struct Stroke {
         var from: CGPoint, to: CGPoint, width: Double
@@ -355,7 +361,7 @@ enum EngravedSign: Equatable {
         // LilyPond's font says what each sign is.
         if let name, let own = Self.lily(name) { self = own; return }
         // Its digits have a font of their own in older versions.
-        if ["feta", "emmentaler"].contains(where: font.hasPrefix), text.count == 1, let own = Int(text) { self = .digit(own); return }
+        if ["feta", "emmentaler"].contains(where: font.contains), text.count == 1, let own = Int(text) { self = .digit(own); return }
         guard Self.fonts.contains(where: font.hasPrefix), !["text", "chords", "metronome", "figured", "function"].contains(where: font.contains) else { return nil }
         // Sonata's table, which Opus, Maestro, Petrucci and most fonts since 1986 keep: by code on Windows, by the letter of that code on a Mac.
         var code = text.unicodeScalars.first.map { Int($0.value) } ?? -1
@@ -393,7 +399,9 @@ enum EngravedSign: Equatable {
         case "noteheads": return ["s0": .head(1), "sM1": .head(0), "s1": .head(2), "s2": .head(4)][parts[1]] ?? .other
         case "rests": return Int(parts[1].prefix { $0.isNumber }).map { .rest(1 << $0) } ?? .rest(0)
         case "flags": return Int(parts[1].dropFirst()).map { .flag($0 - 2, isUp: parts[1].hasPrefix("u")) } ?? .other
-        case "accidentals": return ["sharp": .accidental(1), "flat": .accidental(-1), "natural": .accidental(0), "doublesharp": .accidental(2), "flatflat": .accidental(-2)][parts[1]] ?? .other
+        case "accidentals": return ["sharp": .accidental(1), "flat": .accidental(-1), "natural": .accidental(0), "doublesharp": .accidental(2), "flatflat": .accidental(-2),
+                                     // Up to version 2.12 in quarters of a tone.
+                                     "2": .accidental(1), "M2": .accidental(-1), "0": .accidental(0), "4": .accidental(2), "M4": .accidental(-2)][parts[1]] ?? .other
         case "clefs": return ["G", "F", "C"].first { parts[1].hasPrefix($0) }.map { .clef($0) } ?? .other
         case "timesig": return parts[1] == "C44" ? .common : parts[1] == "C22" ? .cut : .other
         case "dots": return .dot

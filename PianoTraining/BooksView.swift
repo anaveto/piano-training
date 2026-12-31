@@ -1,4 +1,5 @@
 import AVFoundation
+import PhotosUI
 import UniformTypeIdentifiers
 import SwiftUI
 import Vision
@@ -41,7 +42,7 @@ struct BooksView: OpenPage {
             }
         }
         .font(.title3)
-        .searchable(text: $text, isPresented: $isTyping, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title or number of a book")
+        .searchable(text: $text, isPresented: $isTyping, prompt: "Title or number")
         .autocorrectionDisabled()
         .onSubmit(of: .search) { if BookNumber.read(text) != nil { add(text) } else if found.count == 1 { put(found[0]) } }
         .onPaper()
@@ -87,13 +88,13 @@ struct BooksView: OpenPage {
         }
     }
 
-    /// A book goes at once, and one that is a file only after a question.
+    /// A book goes after a question, and one that is a file takes its file with it.
     private struct Leaving: ViewModifier {
         let book: Book
         @Binding var leaving: String?
         func body(content: Content) -> some View {
             if Books.shared.pages(of: book) != nil { content.deletes(book.name, "Its file goes with it. Notes that were read from it stay.", id: book.id, leaving: $leaving) { Books.shared.removeWithFile(book.id) } }
-            else { content.swipeActions { Button("Remove", role: .destructive) { Books.shared.remove(book.id) }.tint(.badText) } }
+            else { content.deletes(book.name, book.loss, word: "Remove", id: book.id, leaving: $leaving) { Books.shared.remove(book.id) } }
         }
     }
 
@@ -102,6 +103,7 @@ struct BooksView: OpenPage {
         let books = Books.shared
         if let pages = books.pages(of: book) { return books.asked.contains(book.id) ? "Looking for its pieces…" : [book.parts?.isEmpty == false ? counted(book.parts!.count, "piece") : "", counted(pages.count ?? 0, "page")].filter { !$0.isEmpty }.joined(separator: " · ") }
         if books.asked.contains(book.id) { return "Looking it up…" }
+        if books.isReading, books.contents(book).isEmpty { return "" }
         if books.isOpen(book), book.byHand.isEmpty { return book.title.isEmpty ? BookNumber.read(book.id) == nil ? "Not known: type its title" : book.asked == nil ? "Not looked up yet: no answer" : "Not found in any catalogue" : "Its pieces were not found" }
         let count = books.pieces(in: book).count
         return "\(count) piece\(count == 1 ? "" : "s")"
@@ -173,8 +175,15 @@ struct BookPage: OpenPage {
     @State private var text = ""
     @State private var found: [ListedPiece] = []
     @State private var title = ""
+    @State private var leaves = false
     /// Books by the typed title.
     @State private var others: [Book] = []
+    @State private var showsCamera = false
+    @State private var photos: [PhotosPickerItem] = []
+    @State private var isReading = false
+    /// What was read just now is looked through: a tap takes away what is wrong.
+    @State private var isNew = false
+    @State private var problem: String?
 
     var body: some View {
         if let book = books[id], let pages = books.pages(of: book) { BookFilePage(player: player, statistics: statistics, course: course, book: book, pages: pages) { dismiss(); books.removeWithFile(id) } } else { printed }
@@ -199,30 +208,57 @@ struct BookPage: OpenPage {
                         }
                     }
                     if books.asked.contains(id) || books.isOpen(book) { missing(book) }
+                    if isNew {
+                        Section {
+                            HStack {
+                                Text("These pieces were read from the page. Take away what is not in the book.").foregroundStyle(.secondary)
+                                Spacer()
+                                Button("Done") { isNew = false }.buttonStyle(.main)
+                            }
+                        }
+                    }
                     let inside = books.pieces(in: book), works = inside.works, unknown = inside.others
                     if !works.isEmpty {
                         Section("Pieces") {
                             ForEach(works) { work in
                                 NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: course, id: work.id)) } label: {
                                     HStack {
+                                        if isNew { away("Take out \(work.title)") { books.takeOut(id, work) } }
                                         name(work)
                                         Spacer()
                                         if let own = mine[work.id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) }
                                     }
                                 }
-                                .swipeActions { if book.byHand.contains(work.id) { Button("Take out", role: .destructive) { books.change(id, work) }.tint(.badText) } }
+                                .swipeActions { Button("Take out", role: .destructive) { books.takeOut(id, work) }.tint(.badText) }
                             }
                         }
                     }
                     if !unknown.isEmpty { Section("Also in the book, not in the list of pieces") { ForEach(Array(unknown.enumerated()), id: \.offset) { unlisted($0.element, book) } } }
-                    Section { Button("Remove this book", role: .destructive) { dismiss(); books.remove(id) }.foregroundStyle(.badText) }
+                    if !books.asked.contains(id), !books.isOpen(book) { Section { pictures } footer: { Text("Is something missing? Pictures of the contents pages add what they name.") } }
+                    Section {
+                        Button("Remove this book", role: .destructive) { leaves = true }.foregroundStyle(.badText)
+                            .confirmationDialog("Remove “\(book.name)”?", isPresented: $leaves, titleVisibility: .visible) { Button("Remove", role: .destructive) { dismiss(); books.remove(id) } } message: { Text(book.loss) }
+                    }
                 }
             }
         }
         .font(.title3)
-        .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "Add a piece: composer, title or number")
+        .searchable(text: $text, prompt: "Add a piece")
         .autocorrectionDisabled()
         .onPaper()
+        .fullScreenCover(isPresented: $showsCamera) { Scanner(take: { read([$0]) }, takeEach: { read($0) }).ignoresSafeArea() }
+        .onChange(of: photos) {
+            guard !photos.isEmpty else { return }
+            let chosen = photos
+            photos = []
+            isReading = true
+            Task {
+                var pages: [UIImage] = []
+                for one in chosen { if let data = try? await one.loadTransferable(type: Data.self), let page = UIImage(data: data) { pages.append(page) } }
+                read(pages)
+            }
+        }
+        .alert(problem ?? "", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {}
         .navigationTitle(books[id]?.name ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: text) {
@@ -233,6 +269,26 @@ struct BookPage: OpenPage {
         }
     }
 
+    /// The camera for the contents pages, or pictures that are there; several in one go.
+    @ViewBuilder private var pictures: some View {
+        if isReading { HStack { Text("Reading the contents…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
+            if Scanner.isThere { Button("Photograph the contents pages", systemImage: "camera") { showsCamera = true } }
+            PhotosPicker(selection: $photos, matching: .images) { Label("Choose pictures of them", systemImage: "photo.on.rectangle") }
+        }
+    }
+
+    private func read(_ pages: [UIImage]) {
+        showsCamera = false
+        isReading = true
+        Task {
+            let new = await books.read(id, pages.compactMap { PhotoReader.upright($0).cgImage })
+            isReading = false
+            if new > 0 { isNew = true } else { problem = "No piece was read from the picture. Hold the iPad straight above the page, in good light." }
+        }
+    }
+
+    private func away(_ label: String, _ act: @escaping () -> Void) -> some View { Button(label, systemImage: "minus.circle.fill", role: .destructive, action: act).labelStyle(.iconOnly).buttonStyle(.borderless).foregroundStyle(.badText) }
+
     private func name(_ work: ListedPiece) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(work.title)
@@ -242,11 +298,14 @@ struct BookPage: OpenPage {
 
     /// What the list does not have goes on the user's own by a tap, as it is written.
     private func unlisted(_ line: String, _ book: Book) -> some View {
-        HStack {
+        // "Couperin: Le petit rien", as a page or a catalogue has it.
+        let parts = line.split(separator: ": ", maxSplits: 1).map(String.init), isNamed = parts.count == 2 && parts[0].count < 40, title = isNamed ? parts[1] : line
+        return HStack {
+            if isNew { away("Take out \(line)") { books.takeOut(id, line: line) } }
             Text(line)
             Spacer()
-            if let own = mine.all.first(where: { $0.title == line && $0.book == book.name }) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
-                AddButton { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: line, composer: book.by, book: book.name)) }
+            if let own = mine.all.first(where: { $0.title == title && $0.book == book.name }) { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
+                AddButton { mine.put(OwnPiece(id: "own-" + Pieces.newID(), title: title, composer: isNamed ? parts[0] : book.by, book: book.name)) }
             }
         }
     }
@@ -274,8 +333,9 @@ struct BookPage: OpenPage {
     private func missing(_ book: Book) -> some View {
         Section {
             if books.asked.contains(id) { HStack { Text("Looking it up…"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } else {
-                Text(book.title.isEmpty ? BookNumber.read(id) == nil ? "Only its publisher knows this number. Type the title of the book, or add its pieces above." : book.asked == nil ? "Not every catalogue answered. Look again, or type the title of the book, or add its pieces above." : "No catalogue knows this number. Type the title of the book, or add its pieces above."
-                    : "What is in this book was not found. Add its pieces above, one tap each.").foregroundStyle(.secondary)
+                Text(book.title.isEmpty ? BookNumber.read(id) == nil ? "Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above." : book.asked == nil ? "Not every catalogue answered. Look again, or take a picture of the contents pages." : "No catalogue knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above."
+                    : "What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.").foregroundStyle(.secondary)
+                pictures
                 if BookNumber.read(id) != nil { Button("Look again", systemImage: "arrow.clockwise") { Task { await books.lookUp(id) } } }
                 if book.title.isEmpty || !others.isEmpty {
                     TextField("Title of the book", text: $title, prompt: Text("Title of the book").foregroundStyle(.secondary)).onSubmit {
@@ -466,3 +526,5 @@ private struct BarcodeCamera: UIViewRepresentable {
         }
     }
 }
+
+private extension Book { var loss: String { byHand.isEmpty ? "Nothing else goes with it." : "The pieces that you added to it by hand go with it." } }
