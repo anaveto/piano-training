@@ -803,7 +803,7 @@ struct ScanSigns {
                             let isUsual = normal == usual && (!isEven || isCompound), ticks = Double(normal) * own.unit
                             // Most small numbers are fingers. In a bar that the lengths fill already, one only names what they say; elsewhere it mends them, without a bracket only where it counts just these notes.
                             // Two or four in the time of three stand where the beats have three parts.
-                            let isKept = own.cost == 0 && abs(ticks - now) < 1
+                            let isKept = own.cost == 0 && zip(own.lengths, inside).allSatisfy { abs($0.plain * Double(normal) / Double(value) - $1.length.ticks) < 1 }
                             guard isKept || !isFull && (value > 4 || !isEven || isCompound) && (isBracket || isUsual && own.cost == 0 && count == value) else { continue }
                             let odd: Double = isUsual ? 0 : abs(ticks - now) < 1 ? 0.05 : value < normal && !isEven ? 0.6 : 0.35
                             out.append(Group(number: n, from: i, to: j, value: value, normal: normal, lengths: own.lengths, ticks: ticks, cost: cost + own.cost + odd + doubt + finger))
