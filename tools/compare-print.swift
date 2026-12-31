@@ -1,5 +1,5 @@
 // compare-print PRINT.pdf ORIGINAL(.pdf|.jpg|.png|FOLDER/) [first-last]: each page of a print beside the page it was made from, both drawn at 100 dpi.
-//   swiftc -O -o compare-print compare-print.swift
+//   tools/session/build.sh OUT tools/compare-print.swift -O
 // Says for each page: size of the sheet, how much larger or smaller the music is, the mean difference of the greys (0 to 255) and the share of points that differ by more than 64.
 import AppKit
 import PDFKit
@@ -14,17 +14,17 @@ func grey(_ width: Int, _ height: Int, _ draw: (CGContext) -> Void) -> [UInt8] {
     }
     return out
 }
-let print_ = PDFDocument(url: URL(fileURLWithPath: CommandLine.arguments[1]))!
-let source = URL(fileURLWithPath: CommandLine.arguments[2])
+let print_ = PDFDocument(url: CommandLine.file(1)) ?? stop("\(CommandLine.arguments[1]) is no PDF")
+let source = CommandLine.file(2)
 let original: PDFDocument
-if source.pathExtension.lowercased() == "pdf" { original = PDFDocument(url: source)! } else {
+if source.pathExtension.lowercased() == "pdf" { original = PDFDocument(url: source) ?? stop("\(source.path) is no PDF") } else {
     // A picture, or a folder with one for each page.
     original = PDFDocument()
-    let files = source.hasDirectoryPath ? try! FileManager.default.contentsOfDirectory(at: source, includingPropertiesForKeys: nil).sorted { $0.path < $1.path } : [source]
-    for file in files { original.insert(PDFPage(image: NSImage(contentsOf: file)!)!, at: original.pageCount) }
+    let files = source.hasDirectoryPath ? reading(source.path) { try FileManager.default.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) }.sorted { $0.path < $1.path } : [source]
+    for file in files { original.insert(NSImage(contentsOf: file).flatMap { PDFPage(image: $0) } ?? stop("\(file.path) is no picture"), at: original.pageCount) }
 }
 var pages = Array(0..<original.pageCount)
-if CommandLine.arguments.count > 3 { let ends = CommandLine.arguments[3].split(separator: "-").map { Int($0)! - 1 }; pages = Array(ends[0]...ends.last!) }
+if CommandLine.arguments.count > 3 { let ends = CommandLine.numbers(3); if ends.last! > original.pageCount { stop("the original has \(original.pageCount) pages") }; pages = Array(ends[0] - 1...ends.last! - 1) }
 print("print: \(print_.pageCount) pages, original: \(pages.count) pages")
 for (place, number) in pages.enumerated() where place < print_.pageCount {
     let made = print_.page(at: place)!, own = original.page(at: number)!

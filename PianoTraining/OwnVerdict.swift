@@ -95,6 +95,14 @@ final class OwnVerdict {
         }
     }
 
+    /// The player says nothing this time: the app judges as always, nothing is counted of the player's own, and it goes on.
+    func skip() {
+        guard isAsking, let asked else { return }
+        log.notice("own verdict skipped")
+        _ = asked.judge()
+        goOn()
+    }
+
     private func say(_ isCorrect: Bool) {
         self.isCorrect = isCorrect
         if !isCorrect, asked?.marks == true { stage = .marking } else { judge() }

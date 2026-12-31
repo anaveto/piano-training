@@ -62,14 +62,17 @@ import Testing
         let all = Dictionary(uniqueKeysWithValues: Subject.there.map { ($0, 4000.0) }), size = CGSize(width: width, height: width == 1180 ? 820 : 1180)
         let statistics = try practised([0: [.notes: 430, .chords: 370, .technique: 4800], 1: all, 6: [.technique: 1920]], ["notes 60": Tally(points: 1, count: 4), "chords C": Tally(points: 3, count: 4)])
         func look(_ page: String, _ app: Visit, _ names: [String]) async throws {
-            var read = "", wide: [String] = []
+            // Each picture is read while the next one is drawn: reading takes longer than drawing.
+            var reads: [Task<String, any Error>] = [], wide: [String] = []
             try await app.drawn.through { screen in
                 let picture = app.drawn.picture
                 Attachment.record([UInt8](picture.pngData()!), named: "\(page) \(Int(width)) \(type) \(screen).png")
-                // A long name may be parted with a hyphen.
-                read += try picture.words().replacingOccurrences(of: "-", with: "")
+                reads.append(Task.detached { try picture.words() })
                 wide += app.everything.filter { $0.traits.contains(.staticText) && ($0.frame.minX < -1 || $0.frame.maxX > width + 1) }.map(\.label!)
             }
+            var read = ""
+            // A long name may be parted with a hyphen.
+            for own in reads { read += try await own.value.replacingOccurrences(of: "-", with: "") }
             let missing = names.flatMap { $0.components(separatedBy: CharacterSet.letters.inverted) }.filter { $0.count > 2 && !read.contains($0.lowercased()) }
             #expect(missing.isEmpty && !read.contains("…"), "\(page): not read \(Set(missing).sorted()), in \(read)")
             #expect(wide.isEmpty, "\(page): over the edge \(Set(wide).sorted())")

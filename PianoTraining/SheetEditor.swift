@@ -23,7 +23,11 @@ struct Draft: Identifiable {
     private struct Unsaved: Codable { let work: Work, isNew: Bool }
     private static let file = URL.applicationSupportDirectory.appending(path: "draft.json"), image = URL.applicationSupportDirectory.appending(path: "draft.jpg")
     static func keep(_ work: Work, isNew: Bool) {
-        do { try JSONEncoder().encode(Unsaved(work: work, isNew: isNew)).write(to: file, options: .atomic) } catch { log.error("draft not written: \(error, privacy: .public)") }
+        do {
+            // A new app has no folder yet when a draft is the first thing that it keeps.
+            try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
+            try JSONEncoder().encode(Unsaved(work: work, isNew: isNew)).write(to: file, options: .atomic)
+        } catch { log.error("draft not written: \(error, privacy: .public)") }
     }
     /// The picture beside it, once.
     static func keep(_ picture: UIImage) {

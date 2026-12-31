@@ -65,6 +65,7 @@ final class EarTrainer: Asking {
     var turn: Turn? { switch part { case .notes: notes.turn; case .short: short.turn; case .rows: rows.turn } }
     var takesTurns: Bool { true }
     var asksDone: Bool { part == .rows && rows.asksDone }
+    var awaitsKey: Bool { part == .rows && rows.awaitsKey }
     func done() { rows.done() }
     var asksAgain: Bool { part == .rows && rows.asksAgain }
     func replay() { rows.replay() }

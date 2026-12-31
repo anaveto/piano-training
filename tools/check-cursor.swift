@@ -204,7 +204,7 @@ let tempos = [10, 30, 60, 120, 180, 300]
 }
 
 MainActor.assumeIsolated {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     for (id, voicing, key) in [("♭VI7-V7♭9-i7*2", Voicing.rootless, 25), ("Imaj7-VI7-ii7-V7", .rootless, 1), ("I-IV-V-I", .close, 12)] {
         let own = try! harmony(id, voicing, key, engraver)
         cursor("\(id) \(voicing.rawValue)", own.piece, own.bars)
