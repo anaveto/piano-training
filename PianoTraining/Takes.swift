@@ -94,7 +94,8 @@ final class Takes {
         guard !room.isWhole else { return nil }
         return room.lacks(work.sheet.ends(bars ?? self.bars(work)))
     }
-    private func lies(_ work: Work) -> Bool { lacks(work) == nil }
+    /// It has notes there, and all of them lie on the keys: bars that only rest are nothing to perform.
+    func lies(_ work: Work) -> Bool { !work.sheet.ends(bars(work)).isEmpty && lacks(work) == nil }
 
     func choose(_ work: String) { (saved.chosen, saved.chosenOn) = (work, today()); save() }
 
@@ -103,7 +104,7 @@ final class Takes {
 
     /// The pieces that are in work: those of the last days, else the one that was played last, else the newest. What does not lie on the keys waits, here and in all that the app chooses.
     func inWork(_ limits: Performing) -> [Work] {
-        let all = Pieces.shared.listed.filter { !$0.sheet.bars.isEmpty && lies($0) }, days = Dictionary(uniqueKeysWithValues: all.map { ($0.id, last($0) ?? .min) })
+        let all = Pieces.shared.listed.filter(lies), days = Dictionary(uniqueKeysWithValues: all.map { ($0.id, last($0) ?? .min) })
         let recent = all.filter { days[$0.id]! >= today() - limits.recent }.sorted { days[$0.id]! > days[$1.id]! }
         return recent.isEmpty ? Array(all.sorted { days[$0.id]! > days[$1.id]! }.prefix(1)) : recent
     }

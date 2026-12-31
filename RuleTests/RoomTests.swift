@@ -361,6 +361,17 @@ import Testing
         #expect(own.settings.room.takes("cold", of: .performing))
     }
 
+    /// A piece that was only begun has bars and no notes: no step is played with it, on the piano or on few keys, and the others go on.
+    @Test(arguments: [25, 88]) func aPieceOfRests(_ keys: Int) {
+        let own = Stage(keys), limits = own.settings.performing
+        defer { own.end() }
+        for id in ["Small", "Wide", "High"] { Pieces.shared.delete(id) }
+        Pieces.shared.save(Work(id: "Empty", sheet: sheet([(0, "r:1 | r:1"), (1, "r:1 | r:1")], title: "Empty"), source: .hand))
+        #expect(own.takes.piece(limits) == nil && own.takes.inWork(limits).isEmpty)
+        for step in Performing.Step.allCases { #expect(own.takes.music(step, limits, own: "Empty", level: 1, days: 0).isEmpty, "\(step)") }
+        for step in [Performing.Step.cold, .on, .start, .heart, .row] { #expect(own.takes.music(step, limits, level: 1, days: 0).isEmpty, "\(step)") }
+    }
+
     /// Without a piece for these keys the steps wait for a keyboard that has them; a short one from the app's collection still comes.
     @Test func noPieceLies() {
         let own = Stage(25), limits = own.settings.performing

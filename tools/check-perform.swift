@@ -347,16 +347,16 @@ struct Pianist {
     // MARK: Few keys
     library.measure(folder)
     while !library.isMeasured { RunLoop.main.run(mode: .default, before: .now + 0.05) }
-    let few = Room(keys: 25), shorts = Shorts(library)
+    let few = Room(keys: 25), pages = Shorts(library)
     var lying: Set<String> = [], beside: [String] = [], slowest = 0.0
     for number in 0..<40 {
         let begin = Date()
-        guard let own = shorts.next(level: 1 + Double(number % 5), bars: 8...16, not: lying, on: few), let sheet = shorts.sheet(own) else { beside.append("none"); continue }
+        guard let own = pages.next(level: 1 + Double(number % 5), bars: 8...16, not: lying, on: few), let sheet = pages.sheet(own) else { beside.append("none"); continue }
         slowest = max(slowest, Date().timeIntervalSince(begin))
-        lying.insert(shorts.id(own))
-        if !few.fits(sheet.ends(sheet.bars.indices)) || !(8...16).contains(sheet.bars.count) { beside.append(shorts.id(own)) }
+        lying.insert(pages.id(own))
+        if !few.fits(sheet.ends(sheet.bars.indices)) || !(8...16).contains(sheet.bars.count) { beside.append(pages.id(own)) }
     }
-    expect("forty short pieces on 25 keys, another one each time, all of each on the keys", shorts.isThere(8...16, on: few) && beside.isEmpty && lying.count == 40, "\(beside)")
+    expect("forty short pieces on 25 keys, another one each time, all of each on the keys", pages.isThere(8...16, on: few) && beside.isEmpty && lying.count == 40, "\(beside)")
     print("      the slowest was found in \(Int(1000 * slowest)) ms")
 
     // MARK: Settings of an older version
