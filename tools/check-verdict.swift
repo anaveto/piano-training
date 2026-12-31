@@ -187,8 +187,6 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
     let nothing: Change = { _, _, _, _ in [] }
     do {
         let (r, player, _, hand) = session(.keys, settings)
-        // Staccato notes are played short.
-        exactly = { number, tick, key, hit in [isShort(r.passages[number], key, tick) ? Hit(key: key, on: hit.on, off: (hit.on + hit.off) / 2) : hit] }
         func strange(at time: Double) { hand.strike(Hit(key: 22, on: time, off: time + 0.1), at: time) }
         hand.change = nothing
         r.start(settings, waiting: false)
