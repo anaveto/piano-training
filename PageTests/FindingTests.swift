@@ -31,12 +31,17 @@ import Testing
     }
 
     /// What is wrong in the question that stands open: the version, and each mistake with the key that marks it and which of its places on the page it is.
-    private struct Answer { let version: Int, marks: [(kind: Finding.Kind, key: Int, place: Int, places: Int)] }
+    private struct Answer { let version: Int; var marks: [(kind: Finding.Kind, key: Int, place: Int, places: Int)] }
     private func answer(_ log: Told) async throws -> Answer {
         let words = try await line(log, "mistakes version=").split(separator: " "), version = try #require(words.first { $0.hasPrefix("version=") }?.last?.wholeNumberValue)
-        return try Answer(version: version, marks: words.map { $0.split(separator: ":") }.filter { $0.count == 4 && Finding.Kind(rawValue: String($0[0])) != nil }.map { own in
-            try (#require(Finding.Kind(rawValue: String(own[0]))), #require(Int(own[1])), #require(Int(own[2])), #require(Int(own[3])))
-        })
+        var own = Answer(version: version, marks: [])
+        for word in words {
+            let parts = word.split(separator: ":").map(String.init)
+            guard parts.count == 4, let kind = Finding.Kind(rawValue: parts[0]) else { continue }
+            let key = try #require(Int(parts[1])), place = try #require(Int(parts[2])), places = try #require(Int(parts[3]))
+            own.marks.append((kind, key, place, places))
+        }
+        return own
     }
 
     /// The page says what is wrong.
