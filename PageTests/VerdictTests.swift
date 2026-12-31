@@ -7,9 +7,13 @@ import Testing
 @MainActor @Suite(.serialized) struct VerdictTests {
     private let told = "You: (correct|incorrect)\\. The app: (correct|incorrect)\\..*"
 
+    /// The training, what the player says there, how the test piano plays, and settings with which an exercise is short.
+    nonisolated static let trainings: [(subject: Subject, says: String, piano: [String], settings: String)] = [
+        (.keys, "Correct", [], #""gap":1,"gapSame":1"#), (.notes, "Incorrect", ["perfect"], #""gap":1"#), (.chords, "Incorrect", ["perfect"], #""gap":1"#),
+        (.solo, "Incorrect", ["perfect"], #""gap":1,"gapSame":1,"autoSolo":false,"solo":{"chosen":true,"goal":"copy","progressions":["I-V-vi-IV"],"ways":["tones"],"tempo":140,"first":140}"#)]
+
     /// What the player says is not what the app says; nothing tells that before. "Mine is right" and "Continue" stand beside it, and after the first of them the player's verdict counts and it goes on.
-    @Test(arguments: [(Subject.keys, "Correct", [String](), #""gap":1,"gapSame":1"#), (.notes, "Incorrect", ["perfect"], #""gap":1"#), (.chords, "Incorrect", ["perfect"], #""gap":1"#),
-                      (.solo, "Incorrect", ["perfect"], #""gap":1,"gapSame":1,"autoSolo":false,"solo":{"chosen":true,"goal":"copy","progressions":["I-V-vi-IV"],"ways":["tones"],"tempo":140,"first":140}"#)], [Drawn.upright, Drawn.across])
+    @Test(arguments: trainings, [Drawn.upright, Drawn.across])
     func mineIsRight(_ own: (subject: Subject, says: String, piano: [String], settings: String), _ size: CGSize) async throws {
         for step in ["loud", "leave"] + own.piano { Drawn.step(step) }
         defer { Drawn.step("leave") }
