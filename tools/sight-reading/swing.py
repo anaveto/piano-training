@@ -47,7 +47,7 @@ def scores(data, marks):
     offset = 16 + 28 * count
     for name, block in zip(names, blocks): name['offset'], name['length'] = offset, len(block); offset += len(block)
     last = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
-    return b'SRB3' + struct.pack('<III', count, offset, len(last)) + b''.join(heads) + b''.join(blocks) + last, count, marked
+    return data[:4] + struct.pack('<III', count, offset, len(last)) + b''.join(heads) + b''.join(blocks) + last, count, marked
 
 
 def leads(data, marks):

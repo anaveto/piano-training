@@ -26,7 +26,7 @@ struct ReadingView: View {
     var body: some View {
         PaperList {
             Section {
-                Toggle("Everything", "All styles, also those of later versions. Off: only the styles ticked below.", isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] })
+                Toggle("Everything", "All styles, also those of later versions. The pieces of composers whom no list knows, “Other pieces”, have a tick of their own. Off: only the styles ticked below.", isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] })
                 Toggle("Each style as often as the others", "Off: a style with more music comes more often.", isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 })
             } footer: {
                 Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
@@ -39,6 +39,11 @@ struct ReadingView: View {
             chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), own.kinds)
             chips("Metres", nil, ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"] + (isSpare ? [] : [Reading.changing]), own.metres)
             chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, own.marks)
+            Section {
+                Choice("Reach of one hand", "The widest chord that you have to strike with one hand. Music with a wider one does not come, unless it is rolled. The same in every training with real music.", [12, 14, 16, 17, 19, 127], $settings.handReach) {
+                    [12: "Octave", 14: "Ninth", 16: "Tenth", 17: "Eleventh", 19: "Twelfth"][$0] ?? "Any"
+                }
+            }
             Section("Saved selections") {
                 ForEach(settings.readings.keys.sorted(), id: \.self) { name in
                     Button { own.wrappedValue = settings.readings[name]! } label: {
@@ -58,6 +63,7 @@ struct ReadingView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: count)
         .onChange(of: reading) { count() }
+        .onChange(of: settings.handReach) { count() }
         .alert("Name of the selection", isPresented: $asksName) {
             TextField("Name", text: $name)
             Button("Save") {
@@ -69,7 +75,7 @@ struct ReadingView: View {
     }
 
     private func line(_ row: Row) -> some View {
-        let on = reading.chosen.map { row.places.intersection($0).count } ?? row.places.count
+        let on = row.places.filter(reading.takes).count
         return HStack(spacing: 16) {
             Button {
                 toggle(row, on: on < row.places.count)
@@ -104,8 +110,11 @@ struct ReadingView: View {
 
     private func toggle(_ row: Row, on: Bool) {
         let every = rows.filter { $0.depth == 0 }.reduce(into: Set<String>()) { $0.formUnion($1.places) }
-        let now = reading.chosen ?? every, next = on ? now.union(row.places) : now.subtracting(row.places)
-        own.wrappedValue.chosen = next.isSuperset(of: every) ? nil : next
+        let now = every.filter(reading.takes), next = on ? now.union(row.places) : now.subtracting(row.places)
+        (own.wrappedValue.chosen, own.wrappedValue.others) = (nil, true)
+        if next.isSuperset(of: every) { return }
+        own.wrappedValue.others = nil
+        if next != every.filter(own.wrappedValue.takes) { own.wrappedValue.chosen = next }
     }
 
     private func chips(_ title: String, _ about: String?, _ all: [String], _ chosen: Binding<Set<String>>) -> some View {
@@ -131,8 +140,9 @@ struct ReadingView: View {
 
     /// The rows with what is left to read under the filters, whatever is chosen.
     private func count() {
+        library.reach = settings.handReach
         var filters = reading
-        filters.chosen = nil
+        (filters.chosen, filters.others) = (nil, true)
         let fitting = filters.extracts(of: library), seen = course.seen.union(isSpare ? course.reading?.seen ?? [] : [])
         var found: [String: Row] = [:]
         for work in library.works {

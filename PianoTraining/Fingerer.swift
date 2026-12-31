@@ -335,7 +335,9 @@ final class Fingerer {
         guard passage.isWithheld, passage.isPlayed else { return settle() }
         verdict.ask(.fingers, settings, .init(places: passage.places) {
             passage.isWithheld = false
-            return passage.judged
+            var judged = passage.judged
+            judged.count = { if let mine = $0 { passage.overrule(mine) } }
+            return judged
         } goOn: { [weak self] in self?.settle() })
     }
 

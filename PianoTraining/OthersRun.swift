@@ -175,6 +175,12 @@ struct OthersRun {
         var share: Double { count == 0 ? 0 : Double(hits) / Double(count) }
         /// What the statistics count: how many of the notes that belong together were as near as the stage asks.
         var together: Double { pairs == 0 ? share : Double(near) / Double(pairs) }
+
+        /// As the player says: all of it was good, or not, and then nothing counts in the bars that were marked, of so many.
+        mutating func overrule(_ mine: OwnVerdict.Mine, bars: Int) {
+            isGood = mine.isCorrect
+            if isGood { (hits, near) = (count, pairs) } else { hits = min(hits, count - count * min(bars, mine.marks.count) / max(1, bars)) }
+        }
     }
 
     /// `volume`: how hard the partner's keys go down at its usual force.

@@ -85,7 +85,7 @@ def piece(job):
     """The lines of one piece with their slurs: [(line or nothing where it stays, what became of it, slurs before, slurs now)]."""
     block, bars, sources = job; lines, out, scores = lzma.decompress(block).decode().split('\n'), [], []
     for source in sources:
-        try: scores.append(extracts.Score(source['path'], source.get('sings', False), True))
+        try: scores.append(extracts.Score(source['path'], source.get('sings', False)))
         except (extracts.Unfit, OSError, ET.ParseError, KeyError, ValueError, StopIteration) as e: scores.append(f'{type(e).__name__} {e}'[:60])
     for line, text in enumerate(lines):
         root = ET.fromstring(text); assert ET.tostring(root, encoding='unicode') == text, 'written otherwise'
@@ -134,5 +134,5 @@ if __name__ == '__main__':
                     if log: print(json.dumps([os.path.basename(path), own['id'], w, line, bars[w].get(line), kind, text is not None, was, now]), file=log)
                 own['offset'], own['length'] = offset, len(block); offset += len(block); body.append(block)
         last = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
-        with open(target, 'wb') as f: f.write(b'SRB3' + struct.pack('<III', count, offset, len(last)) + table + b''.join(body) + last)
+        with open(target, 'wb') as f: f.write(data[:4] + struct.pack('<III', count, offset, len(last)) + table + b''.join(body) + last)
         print(os.path.basename(path), count, 'extracts', dict(seen), f'{time.time() - began:.0f} s', flush=True)

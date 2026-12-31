@@ -56,13 +56,15 @@ extension Sheet {
         }
     }
 
-    /// An extract on one line, or on two where it is too wide, and more where one of its bars is.
+    /// An extract on one line, or on two where it is too wide, and more where one of its bars is. A new signature begins a new line.
     static func engraved(_ music: Music, _ layout: Music.Layout = .two, _ engraver: Engraver, exercise: Int = 0, key: MusicKey) throws -> Piece {
-        do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {
-            var sheet = try Sheet(music.root)
-            sheet.isMinor = key.isMinor
-            return try sheet.engraved(engraver, most: (sheet.bars.count + 1) / 2, exercise: exercise, flows: true).piece
+        let isMoving = music.root.every("tremolo").contains { $0.attributes["type"] == "start" }, isOneKey = music.root.every("key").count < 2
+        if isOneKey, !isMoving {
+            do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {}
         }
+        var sheet = try Sheet(music.folded.root)
+        sheet.isMinor = key.isMinor
+        return try sheet.engraved(engraver, most: isOneKey && !isMoving ? (sheet.bars.count + 1) / 2 : sheet.bars.count, exercise: exercise, flows: true).piece
     }
 
     // MARK: A bar over several lines

@@ -1835,6 +1835,25 @@ final class UITests: XCTestCase {
         }
     }
 
+    /// The pieces of composers whom no list knows have a tick of their own, and the widest chord for one hand is chosen.
+    func testReach() {
+        app.buttons["Sight reading"].tap()
+        manual()
+        reading {
+            let others = app.buttons["Other pieces"].firstMatch, tenth = app.buttons["Tenth"].firstMatch
+            for _ in 0..<12 where !others.isHittable { app.swipeUp(velocity: 400) }
+            XCTAssertEqual(others.value as? String, "off")
+            others.tap()
+            XCTAssertEqual(others.value as? String, "on")
+            for _ in 0..<12 where !tenth.isHittable { app.swipeUp(velocity: 400) }
+            XCTAssertTrue(app.buttons["Ninth"].firstMatch.isSelected)
+            tenth.tap()
+            XCTAssertTrue(tenth.isSelected)
+            shot("reach")
+        }
+        XCTAssertTrue(app.buttons["What to read, Everything, other pieces, too"].exists)
+    }
+
     /// Extracts of one style in two chosen keys, two in a row in each; the selection is saved under a name. The keyboard
     /// plays the first one right with one wrong key and leaves the second out.
     func testExtracts() {

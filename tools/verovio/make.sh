@@ -9,7 +9,8 @@ work="${VEROVIO_SOURCE:-$(mktemp -d)/verovio}"
 cd "$work"
 # Changes of clef in 6.5.0: each belongs to the voice of the note after it, which was set for the first ones of the piece in place of the last ones; it stands
 # before the grace notes at its time, not after them; a note that crosses to the other staff stands there under the clef of its time; silence in a voice is timed from the beginning
-# of the bar; and a tremolo has no time of its own beside that of its notes.
+# of the bar; a tremolo has no time of its own beside that of its notes; a voice that ends before a clef is silent up to it; and clefs go in by time, whichever voice
+# they were written with.
 git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/clefs.patch"
 common=(-O2 -w -fvisibility=hidden -DBROTLI_STATIC -DHB_LEAN -DHB_MINI -DHB_OPTIMIZE_SIZE_MORE '-DHB_CONFIG_OVERRIDE_H="verovio-hb-config.h"'
   -DNO_HUMDRUM_SUPPORT -DNO_ABC_SUPPORT -DNO_PAE_SUPPORT -DNO_GABC_SUPPORT -DNO_DARMS_SUPPORT -DNO_MXL_SUPPORT -DNO_EDIT_SUPPORT -DNO_RUNTIME)

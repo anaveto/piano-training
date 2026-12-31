@@ -73,6 +73,8 @@ final class NoteLog {
         let training: String
         let own: Bool, app: Bool
         let marked: Int, found: Int, mistakes: Int
+        /// The app was wrong, said the player then: it counted as `own`.
+        var overruled: Bool?
     }
 
     /// How hard each key was struck the last time.

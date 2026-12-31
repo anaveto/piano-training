@@ -262,12 +262,10 @@ final class Soloist {
         } judge: { [weak self] in
             guard let self else { return .init(isCorrect: true, mistakes: []) }
             let wrong = Set(result.wrong.map(exercise.place(at:))), half = Set(result.half.map(exercise.place(at:))).subtracting(wrong)
-            // The limit by which it counts: a check-up has its own.
-            let isCorrect = result.share >= (item != nil && course.isPlacing ? Double(settings.placeShare) / 100 : course.hard)
-            close()
+            tell(exercise, result)
             faults = Dictionary((wrong.map { ($0.note!, Mark.wrong) }) + half.map { ($0.note!, .off) }) { first, _ in first }
             // What still counts a half is a mistake only where nothing else is wrong.
-            return .init(isCorrect: isCorrect, mistakes: Array(wrong.isEmpty ? half : wrong), hasMore: !wrong.isEmpty || !half.isEmpty) { ($0 / 480, $0 / 1920) }
+            return .init(isCorrect: result.share >= limit, mistakes: Array(wrong.isEmpty ? half : wrong), hasMore: !wrong.isEmpty || !half.isEmpty, part: { ($0 / 480, $0 / 1920) }, count: { [weak self] in self?.close($0) })
         } goOn: { [weak self] in
             guard let self else { return }
             report = [verdict.said, report].compactMap { $0 }.joined(separator: "\n")
@@ -275,11 +273,14 @@ final class Soloist {
         })
     }
 
-    /// The verdict on what is over.
-    private func close() {
+    /// The share from which it counts as right: a check-up has its own.
+    private var limit: Double { item != nil && course.isPlacing ? Double(settings.placeShare) / 100 : course.hard }
+
+    /// The verdict on what is over. `mine`: the player says that the app is wrong.
+    private func close(_ mine: OwnVerdict.Mine? = nil) {
         guard let own = open else { return }
         open = nil
-        finish(own)
+        finish(own, mine)
     }
 
     /// The keys as long as they were down; one that is still down sounds to the end.
@@ -287,14 +288,22 @@ final class Soloist {
         zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.end ?? exercise.beats) }
     }
 
-    private func finish(_ exercise: SoloExercise) {
+    private func tell(_ exercise: SoloExercise, _ result: SoloExercise.Result) {
+        report = "\(exercise.tune?.title ?? exercise.key.name): \(result.share.formatted(.percent.precision(.fractionLength(0)))) right · \(result.text)\(exercise.source.map { " · \($0)" } ?? "")"
+    }
+
+    private func finish(_ exercise: SoloExercise, _ mine: OwnVerdict.Mine? = nil) {
         guard exercise.isPlayed(hits) else { return report = "Nothing was played" }
         if let tune = exercise.tune { course.see(Songs.mark(tune.id)) } else if let idea { course.see(idea) }
-        let hits = lasting(exercise), result = exercise.judged(hits), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)"
+        let hits = lasting(exercise), group = "\(exercise.progression.id):\(exercise.way.rawValue)"
+        var result = exercise.judged(hits)
+        // What the player calls wrong counts as less than enough.
+        if let mine { result.right = Double(result.count) * (mine.isCorrect ? 1 : min(result.share, max(0, limit - 0.01))) }
+        let share = result.share
         (points, count) = (points + result.right, count + result.count)
         tallies[group] = tallies[group, default: Tally()] + Tally(points: result.right, count: result.count)
         statistics.set(.solo, tallies)
-        report = "\(exercise.tune?.title ?? exercise.key.name): \(share.formatted(.percent.precision(.fractionLength(0)))) right · \(result.text)\(exercise.source.map { " · \($0)" } ?? "")"
+        tell(exercise, result)
         log.notice("report \(self.report!, privacy: .public)")
         let early = exercise.early, own = hits.enumerated().filter { $0.element.beat > -early && $0.element.beat < exercise.beats && exercise.isUsers(max(0, $0.element.beat)) }
         let notes = zip(own, result.fits).map { hit, fit in [Int(hit.element.beat * 480), hit.element.key, 0, Int(2 * fit), 0, Int(struck[hit.offset].lasted * Double(tempo) * 8), struck[hit.offset].velocity] }

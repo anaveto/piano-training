@@ -299,10 +299,10 @@ final class Duettist {
         } judge: { [weak self] in
             guard let self else { return .init(isCorrect: true, mistakes: []) }
             let lost = result.lost.map { exercise.place($0) }, off = result.off.map { exercise.place($0) }
-            close()
+            (report, isGood) = (result.text(exercise), result.isGood)
             faults = Dictionary((lost.map { ($0.note!, Mark.wrong) }) + off.map { ($0.note!, .off) }) { first, _ in first }
             // A bar that was only not near enough is a mistake where no other was lost.
-            return .init(isCorrect: result.isGood, mistakes: lost.isEmpty ? off : lost, hasMore: !lost.isEmpty || !off.isEmpty)
+            return .init(isCorrect: result.isGood, mistakes: lost.isEmpty ? off : lost, hasMore: !lost.isEmpty || !off.isEmpty, count: { [weak self] in self?.close($0) })
         } goOn: { [weak self] in
             guard let self else { return }
             report = [verdict.said, report].compactMap { $0 }.joined(separator: "\n")
@@ -310,10 +310,11 @@ final class Duettist {
         })
     }
 
-    /// The verdict on what is over.
-    private func close() {
-        guard let own = open else { return }
+    /// The verdict on what is over. `mine`: the player says that the app is wrong.
+    private func close(_ mine: OwnVerdict.Mine? = nil) {
+        guard var own = open else { return }
         open = nil
+        if let mine { own.result.overrule(mine, bars: own.run.exercise.sheet.bars.count) }
         finish(own.run, own.result)
     }
 

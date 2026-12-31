@@ -107,6 +107,7 @@ struct VerdictPanel: View {
                 ActButton("Confirm", .right, settings) { verdict.act(.right) }
             case .told:
                 let tally = OwnVerdict.tally(subject)
+                if verdict.differs { ActButton("Mine is right", .left, settings) { verdict.act(.left) } }
                 words(verdict.said ?? " ", "Your verdict was right \(tally.agreed) of \(tally.asked) times")
                 ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
             case nil: EmptyView()
@@ -130,7 +131,7 @@ struct VerdictPanel: View {
 struct VerdictRows: View {
     @Binding var settings: Settings
     var subject: Subject?
-    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. Only the app's counts for levels, tempo and Automatic practice."
+    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. The app's counts for levels, tempo and Automatic practice; where yours is another one, “Mine is right” makes yours count."
 
     var body: some View {
         if let subject {

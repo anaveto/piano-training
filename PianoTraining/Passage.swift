@@ -317,6 +317,7 @@ final class Passage {
     func schedule(start: Double, tick: Double) {
         self.start = start
         self.tick = tick
+        (isJudged, isOverruled, others) = (false, false, [])
         marks = Array(repeating: nil, count: piece.notes.count)
         extras = []
         scored = 0
@@ -701,8 +702,8 @@ final class Passage {
     /// after a wrong key is such a note, too: it counts as missed, and the key no more.
     /// `spoiled`: the note, and the key in its place.
     private var mistakes: (additional: [Extra], excused: Set<Int>, spoiled: [Int: Extra]) {
-        guard !extras.isEmpty else { return ([], [], [:]) }
-        var additional: [Extra] = [], excused: Set<Int> = [], spoiled: [Int: Extra] = [:]
+        guard !extras.isEmpty else { return (others, [], [:]) }
+        var additional = others, excused: Set<Int> = [], spoiled: [Int: Extra] = [:]
         var missed = dues.filter { marks[$0.notes[0]] == .wrong || marks[$0.notes[0]] == .off && ($0.came < -$0.exact || $0.came > $0.last) }
         for extra in extras {
             let time = start + extra.after * tick
@@ -779,7 +780,7 @@ final class Passage {
     /// What is said of the loudness and the pedal when it is over, and how much harder than usual the keys were struck on the whole.
     func express(touch: Double) -> (text: String?, touch: Double?) {
         let options = settings.options
-        guard options.tells, tapping == nil else { return (nil, nil) }
+        guard options.tells, tapping == nil, !isOverruled else { return (nil, nil) }
         let strokes = dues.filter { $0.velocity > 0 && $0.after != nil }.map { Expression.Stroke(tick: begin($0), key: $0.key, staff: $0.staff, velocity: $0.velocity, isAccented: $0.notes.contains { piece.notes[$0].marks.contains(.accent) }) }
         var words: [String] = []
         expressed = Expression.Result()
@@ -903,8 +904,10 @@ final class Passage {
         return (Piece.Swing.least..<(0.5 + own.share) / 2).contains(share(own, due.came))
     }
 
-    /// It is over: all of it, with what shows only on the whole.
+    /// It is over: all of it, once, with what shows only on the whole.
     func judge() {
+        guard !isJudged else { return }
+        isJudged = true
         findStraight()
         excuseLengths()
         feel()
@@ -961,6 +964,30 @@ final class Passage {
             guard let heard = own.heard else { return place + ": no style that the app knows" }
             return place + ": \((own.isRight ? own.kept : nil)?.rawValue ?? heard.rawValue)" + (own.isRight ? "" : own.kept.map { ", it was \($0.rawValue) before" } ?? " again, it has to be another one")
         }.joined(separator: " · ")
+    }
+
+    @ObservationIgnored private var isJudged = false
+    /// The player said that the app was wrong. `others`: what was marked where no note is, or that something was wrong and not where.
+    @ObservationIgnored private var isOverruled = false
+    @ObservationIgnored private var others: [Extra] = []
+
+    /// From here on it is as the player says: all of it right, or wrong where the marks are.
+    func overrule(_ mine: OwnVerdict.Mine) {
+        (isOverruled, evenly, faults) = (true, nil, [:])
+        (expressed.right, loudness.right) = (expressed.count, loudness.count)
+        if mine.isCorrect {
+            extras = []
+            for index in dues.indices { set(index, .right) }
+            for rest in rests { marks[rest.note] = .right }
+            return
+        }
+        for place in mine.marks {
+            if let due = dues.firstIndex(where: { place.note.map($0.notes.contains) == true }) { set(due, .wrong) } else if let rest = rests.first(where: { $0.note == place.note }) { marks[rest.note] = .wrong } else {
+                others.append(Extra(key: 0, staff: place.staff, tick: Double(place.tick), after: Double(place.tick), rest: nil))
+            }
+        }
+        // In no bar.
+        if mine.marks.isEmpty { others = [Extra(key: 0, staff: 0, tick: -1, after: -1, rest: nil)] }
     }
 
     /// The part of the notes that were compared and even.
@@ -1148,7 +1175,7 @@ final class Passage {
     /// The end was not played, and up to there nothing was wrong: someone was called away.
     var isBrokenOff: Bool {
         let order = dues.sorted { $0.on < $1.on }
-        guard extras.isEmpty, let last = order.lastIndex(where: { marks[$0.notes[0]] != .wrong }) else { return extras.isEmpty }
+        guard extras.isEmpty, !isOverruled, let last = order.lastIndex(where: { marks[$0.notes[0]] != .wrong }) else { return extras.isEmpty && !isOverruled }
         return 5 * (order.count - 1 - last) > order.count && !order[...last].contains { marks[$0.notes[0]] == .wrong }
     }
 
@@ -1158,7 +1185,7 @@ final class Passage {
     var spared: Spare.Result? {
         guard let spare else { return nil }
         func isHit(_ due: Due) -> Bool { [.right, .off].contains(marks[due.notes[0]]) }
-        var out = Spare.Result(count: dues.count + expressed.count, keys: pressed, wrong: extras.count, more: besides)
+        var out = Spare.Result(count: dues.count + expressed.count, keys: pressed, wrong: extras.count + others.count, more: besides)
         // In free tempo there is no beat to keep.
         for span in isFree ? [] : spare.spans {
             // On most strong beats the bass is the first note that counts; where it comes later, that is where the beat is heard.
@@ -1220,7 +1247,7 @@ final class Passage {
     private func within(_ tick: Double) -> Int { min(piece.ticks - 1, max(0, Int(tick))) }
 
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.
-    var isPlayed: Bool { 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
+    var isPlayed: Bool { isOverruled || 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
 
     /// How each key was played, for the record (NoteLog.swift).
     var played: [[Int]] {
