@@ -54,6 +54,38 @@ import Testing
         #expect(later["guessed"]?.level == 6.2 && later["guessed"]?.playing == "5 to 8" && later["set"]?.playing == "3.0" && later["none"]?.playing == nil)
     }
 
+    /// Once the notes are there, a guess rests on them where few pieces of the composer are graded; another score is looked at anew.
+    @Test func guessedFromTheNotes() throws {
+        // Two trees: what the left hand strikes at once, and how many notes there are.
+        let rule = try JSONDecoder().decode(LevelGuess.self, from: Data(#"{"start":4,"unknown":0,"words":{},"kinds":{},"small":[],"numbers":{},"notes":{"names":["left size","notes"],"start":5,"trees":[[[0,1.5,1,2],[-2],[2]],[[1,0,1,2],[-9],[0.5]]],"wide":1.2,"share":0.85}}"#.utf8))
+        func sheet(_ left: Int) -> Sheet {
+            var out = Sheet()
+            out.bars = (0..<8).map { _ in
+                Sheet.Bar(voices: (0...1).map { staff in Sheet.Voice(staff: staff, events: (0..<4).map { _ in Sheet.Event(pitches: (0..<(staff == 1 ? left : 1)).map { Sheet.Pitch(step: 21 + 14 * (1 - staff) + 2 * $0, alter: 0) }) }) })
+            }
+            return out
+        }
+        #expect(LevelNotes.counts(sheet(3))?["left size"] == 3 && LevelNotes.counts(sheet(3))?["right size"] == 1 && LevelNotes.counts(sheet(3))?["left three"] == 1 && LevelNotes.counts(Sheet()) == nil)
+        let graded = (0..<10).map { ["id": "g\($0)", "c": 1, "t": "Piece \($0)", "play": 3, "sure": 1] as [String: Any] }
+        let list = PieceList(packed(["composers": [["name": "Weaver", "given": "Ada"], ["name": "Known", "given": "Well"]], "works": graded, "titles": [[Any]]()]), rule: rule), root = scratch.appending(path: UUID().uuidString), mine = Repertoire(root, list)
+        for (id, composer) in [("few", "Ada Weaver"), ("many", "Well Known"), ("without", "Ada Weaver")] {
+            var own = OwnPiece(id: id, title: "Waltz", composer: composer)
+            own.work = id == "without" ? nil : "three"
+            mine.put(own)
+        }
+        #expect(mine.all.allSatisfy { $0.level == 4 && $0.isGuessed == true })
+        mine.weigh { sheet($0 == "three" ? 3 : 1) }
+        // 5 + 2 + 0.5 by the notes, 4 by the title.
+        #expect(mine["few"]?.level == 7 && mine["few"]?.playing == "6 to 8" && mine["few"]?.byNotes == true)
+        #expect(mine["many"]?.level == 4 && mine["many"]?.byNotes == false && mine["without"]?.byNotes == nil)
+        #expect(Repertoire(root, list)["few"]?.level == 7)
+        var own = try #require(mine["few"])
+        own.work = "one"
+        mine.put(own)
+        mine.weigh { sheet($0 == "three" ? 3 : 1) }
+        #expect(mine["few"]?.level == 3.6)
+    }
+
     /// Guesses that are levels off do not move the next pieces once three played ones are graded.
     @Test func nextPiecesByGradedOnes() {
         func centre(_ graded: Int) -> Double {

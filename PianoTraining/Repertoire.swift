@@ -145,8 +145,12 @@ final class PieceList: Sendable {
     /// The words of letters by their length, for those that are almost right.
     private let lengths: [Int: [(word: String, letters: [UInt8])]]
 
+    /// The checks give one of their own.
+    private let rule: LevelGuess?
+
     /// `file`: the list, packed with LZMA; nothing without it, as in the public copy.
-    init(_ file: URL?) {
+    init(_ file: URL?, rule: LevelGuess? = nil) {
+        self.rule = rule
         var own = File(composers: [], works: [], titles: nil, joined: nil)
         if let file {
             do { own = try JSONDecoder().decode(File.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data) } catch { log.error("the list of pieces: \(error, privacy: .public)") }
@@ -170,7 +174,7 @@ final class PieceList: Sendable {
     subscript(_ id: String) -> ListedPiece? { places[id].map { works[$0] } }
     func composer(_ work: ListedPiece) -> String { name(work.c) }
     /// The rule for a piece that is not in the list; nothing in the public copy.
-    private static let guess: LevelGuess? = Bundle.main.url(forResource: "Levels", withExtension: "list").flatMap { file in
+    private static let rule: LevelGuess? = Bundle.main.url(forResource: "Levels", withExtension: "list").flatMap { file in
         do { return try JSONDecoder().decode(LevelGuess.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data) } catch { log.error("the rule for levels: \(error, privacy: .public)"); return nil }
     }
     /// The title that nobody has graded, by its whole name.
@@ -178,15 +182,21 @@ final class PieceList: Sendable {
         Self.split(title).map { words[$0] ?? [] }.min { $0.count < $1.count }?.lazy.filter { $0 >= self.works.count }.map { self.bare[Int($0) - self.works.count] }.first { $0.title == title && self.name($0.c) == composer }
     }
 
-    /// About how hard a piece is that the user adds by its name: as the list has it, or by the rule.
-    func guess(_ title: String, by composer: String) -> Guess? {
-        if let own = bare(title, by: composer)?.guess { return own }
+    /// About how hard a piece is that the user adds by its name: as the list has it, or by the rule. `sheet`: its notes, where they are there; nothing where they tell no more than the name.
+    func guess(_ title: String, by composer: String, _ sheet: Sheet? = nil) -> Guess? {
+        let listed = bare(title, by: composer), place = listed?.c ?? place(of: composer, in: title), graded = place.flatMap { graded[$0] } ?? 0, rule = rule ?? Self.rule
+        let person = place.map { let one = composers[$0]; return LevelGuess.Person(born: one.born, lv: one.lv, lk: one.lk, ls: one.ls) } ?? LevelGuess.Person()
+        let named = listed?.guess ?? rule?.guess(title, by: person, graded: graded)
+        guard let sheet else { return named }
+        return graded < LevelGuess.known ? named.flatMap { rule?.notes?.guess(sheet, beside: $0) } : nil
+    }
+    private func place(of composer: String, in title: String) -> Int? {
         // Typed into the search in one go the composer stands in the title.
-        let names = Set(Self.split(composer.isEmpty ? title : composer)), place = names.isEmpty ? nil : composers.indices.filter { let own = Set(Self.split(composers[$0].name)); return !own.isEmpty && own.isSubset(of: names) && (!composer.isEmpty || composers[$0].lv != nil) }.max { a, b in
+        let names = Set(Self.split(composer.isEmpty ? title : composer))
+        return names.isEmpty ? nil : composers.indices.filter { let own = Set(Self.split(composers[$0].name)); return !own.isEmpty && own.isSubset(of: names) && (!composer.isEmpty || composers[$0].lv != nil) }.max { a, b in
             func fits(_ one: Int) -> Int { Set(Self.split(composers[one].given ?? "")).intersection(names).count }
             return (fits(a), composers[a].lv == nil ? 0 : 1) < (fits(b), composers[b].lv == nil ? 0 : 1)
         }
-        return Self.guess?.guess(title, by: place.map { let one = composers[$0]; return LevelGuess.Person(born: one.born, lv: one.lv, lk: one.lk, ls: one.ls) } ?? LevelGuess.Person(), graded: place.flatMap { graded[$0] } ?? 0)
     }
 
     func name(_ place: Int) -> String { [composers[place].given, composers[place].name].compactMap { $0 }.joined(separator: " ") }
@@ -367,6 +377,8 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     var isGuessed: Bool?
     /// Of an estimate: the levels from which to which two of three such pieces lie.
     var span: [Int]?
+    /// The estimate has looked at the notes, and took them (true) or left them.
+    var byNotes: Bool?
     var added = Date()
     var begun: Date?, learned: Date?
     /// The days on which it was played.
@@ -375,7 +387,7 @@ struct OwnPiece: Codable, Identifiable, Equatable {
     /// Of what is to stay ready: days until it comes back.
     var pause: Int?
     /// The piece in Pieces that it is worked on in.
-    var work: String?
+    var work: String? { didSet { if work != oldValue { byNotes = nil } } }
     /// When it was last played from beginning to end.
     var through: Date?
 
@@ -426,10 +438,22 @@ final class Repertoire {
 
     /// With an estimate where a piece is not in the list and has no level, and with the newer one after a better list. What the user set or took away stays so.
     private func levelled(_ piece: OwnPiece) -> OwnPiece {
-        guard piece.isGuessed ?? (piece.level == nil), list[piece.id] == nil, let guess = list.guess(piece.title, by: piece.composer) else { return piece }
+        guard piece.isGuessed ?? (piece.level == nil), piece.byNotes != true, list[piece.id] == nil, let guess = list.guess(piece.title, by: piece.composer) else { return piece }
         var piece = piece
         (piece.level, piece.isGuessed, piece.span) = ((guess.level * 10).rounded() / 10, true, guess.span)
         return piece
+    }
+
+    /// The estimates once more, now that the notes of a piece are there.
+    func weigh(_ sheet: (String) -> Sheet?) {
+        for var own in all where own.isGuessed == true && own.byNotes == nil {
+            guard let notes = own.work.flatMap(sheet) else { continue }
+            let guess = list.guess(own.title, by: own.composer, notes)
+            own.byNotes = guess != nil
+            if let guess { (own.level, own.span) = ((guess.level * 10).rounded() / 10, guess.span) }
+            log.notice("repertoire: \(own.id, privacy: .public) \(guess.map { "about \($0.level) by its notes" } ?? "keeps its guess", privacy: .public)")
+            put(own)
+        }
     }
 
     /// Changes one of them, or adds it.

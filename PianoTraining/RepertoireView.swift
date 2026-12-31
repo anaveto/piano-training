@@ -114,7 +114,10 @@ struct RepertoireView: View {
             if !text.isEmpty { log.notice("repertoire search “\(text, privacy: .public)”: \(found.works.count) pieces, \(found.bare.count) bare titles; first \(found.works.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
             await look(text)
         }
-        .onAppear { choose() }
+        .onAppear {
+            mine.weigh { Pieces.shared[$0]?.sheet }
+            choose()
+        }
         .onChange(of: wish) { choose() }
         .sheet(isPresented: $showsSettings) { SettingsMenu(page: PieceList.isThere ? "Repertoire" : nil) }
         .onChange(of: SkillMap.shared.isRead) { choose() }
@@ -225,7 +228,7 @@ struct RepertoireView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(one.title)
-                                Text([composer, one.guess.map { "to play \($0.text)" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
+                                Text([composer, (mine[id]?.playing ?? one.guess?.text).map { "to play \($0)" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")).font(.body).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let own = mine[id] { Text(own.state.rawValue).font(.body).foregroundStyle(.goodText) } else {
@@ -523,7 +526,7 @@ struct RepertoirePiece: OpenPage {
                         TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
                         OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { new in change { ($0.level, $0.isGuessed, $0.span) = (new, false, nil) } }, shown: own.playing)
-                        if own.isGuessed == true { Text("The app’s guess: two of three pieces with such a name lie within it. Set the level if you know better.").font(.body).foregroundStyle(.secondary) }
+                        if own.isGuessed == true { Text("The app’s guess\(own.byNotes == true ? " from the notes" : ""): two of three such pieces lie within it. Set the level if you know better.").font(.body).foregroundStyle(.secondary) }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)
@@ -569,6 +572,7 @@ struct RepertoirePiece: OpenPage {
         .opensScores(desk, of: piece, player: player) { tie($0) }
         .navigationDestination(item: $opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
         .onChange(of: own?.state, initial: true) { known() }
+        .onChange(of: own?.work) { mine.weigh { Pieces.shared[$0]?.sheet } }
     }
 
     /// The notes that came in are the ones in use from now on, and they are shown.

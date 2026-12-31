@@ -24,7 +24,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 ## Levels
 
 - Every level in the app is on one scale: 5 is about grade 5 of ABRSM, 9 to 11 are the diplomas, 12 lies beyond.
-- A level that nobody gave is a guess, from the composer, the title and, where they could be read, the notes. It says from where to where, as "to play 3 to 6": of graded pieces whose grade was kept from the guess, at least two of three lay within. The player can set another one.
+- A level that nobody gave is a guess, from the composer, the title and, where they could be read, the notes. It says from where to where, as "to play 3 to 6": of graded pieces whose grade was kept from the guess, at least two of three lay within. The player can set another one. For a composer with fewer than ten graded pieces the guess is made anew from the notes once a score of the piece is in the app.
 - "To play" and "to read" are separate, because they often differ. What is asked by ear says "by ear", with "about" where it is an estimate.
 
 ## The score
