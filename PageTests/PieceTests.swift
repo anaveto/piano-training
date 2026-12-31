@@ -158,6 +158,39 @@ import Testing
         try await app.close()
     }
 
+    /// Swing or even, as the score has it, is turned round by a tap: the word stands over the music, and the piece keeps it.
+    @Test func swing() async throws {
+        Made.begin()
+        Made.piece(2, hasLeft: false)
+        let app = try await Visit()
+        try await open(app, 2)
+        func isSwung() -> Bool { app.one("Swing", .button)?.traits.contains(.selected) == true }
+        func isWritten() -> Bool { app.all.contains { $0.label! == "Swing" && !$0.traits.contains(.button) } }
+        #expect(app.one("Swing", .button) != nil && !isSwung() && !isWritten())
+        try await app.tap("Swing")
+        try await app.wait(10, "the word over the music") { isSwung() && isWritten() }
+        try await app.back()
+        try await app.tap("Little tune, C · 2 bars", [])
+        try await app.wait(15, "the piece keeps it") { isSwung() && isWritten() }
+        try await app.tap("Swing")
+        try await app.wait(10, "even again") { !isSwung() && !isWritten() }
+        try await app.close()
+    }
+
+    /// Of a piece with a repeat, all that says how it is played has its room on the page.
+    @Test func optionsOfARepeat() async throws {
+        Made.begin()
+        var own = Made.piece(4)
+        (own.sheet.bars[0].opens, own.sheet.bars[1].closes) = (true, 2)
+        Pieces.shared.save(own)
+        let app = try await Visit()
+        try await open(app, 4)
+        let page = app.drawn.window.bounds.insetBy(dx: 8, dy: 0)
+        for name in ["Repeats as printed", "Both", "Right", "Left", "Swing"] { #expect(app.one(name).map { page.contains($0.frame) } == true, "\(name): \(String(describing: app.one(name)?.frame))") }
+        #expect(app.drawn.faults.isEmpty)
+        try await app.close()
+    }
+
     /// A row that is swiped away stays, and the one below it where it is, until the question beside it is answered; the question comes once.
     @Test func deletedOnceItIsAnswered() async throws {
         // A row that leaves and comes back does so in a movement.
