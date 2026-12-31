@@ -128,7 +128,7 @@ extension Books {
         let (title, parts) = await Task.detached(priority: .userInitiated) { () -> (String?, [Book.Part]) in
             guard let document = PDFDocument(url: url) else { return (nil, []) }
             var file = BookFile(document)
-            return (file.title(), file.parts())
+            return (file.title(), file.parts(known: BookTable.shared.books.map(\.lines)))
         }.value
         guard var book = self[id] else { return }
         // A title that the user typed stays.
@@ -156,9 +156,37 @@ extension Books {
 
     /// Books that were put into the app's folder from the Mac.
     func takeIncoming(_ folder: URL = .documentsDirectory) async {
-        for url in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where url.pathExtension.lowercased() == "pdf" {
-            do { try await add(pdf: url, moves: true) } catch { log.error("book \(url.lastPathComponent, privacy: .public) not taken in: \(error, privacy: .public)") }
+        // The start of the app and "My books" may both ask: one after the other, and to the end whatever page is gone.
+        let before = incoming, own = Task {
+            await before?.value
+            let files = Self.incoming(in: folder)
+            if !files.isEmpty { UserDefaults.standard.set(true, forKey: Self.halfway) }
+            for url in files {
+                do { try await add(pdf: url, moves: true) } catch { log.error("book \(url.lastPathComponent, privacy: .public) not taken in: \(error, privacy: .public)") }
+            }
+            // One of an earlier time, where the app was ended while it looked for the pieces.
+            for book in all where book.file != nil && book.parts == nil { await find(in: book.id) }
+            UserDefaults.standard.removeObject(forKey: Self.halfway)
         }
+        incoming = own
+        await own.value
+    }
+    /// As the app comes to the front: they are there before "My books" opens. Without one nothing is read: the list and the table take a second.
+    static func takeIncoming(_ folder: URL = .documentsDirectory) async {
+        // Taken away first: a book that ends the app is tried once more, and not at every start.
+        let isHalfway = UserDefaults.standard.bool(forKey: halfway)
+        UserDefaults.standard.removeObject(forKey: halfway)
+        guard await Task.detached(priority: .utility, operation: {
+            guard isHalfway || !incoming(in: folder).isEmpty else { return false }
+            _ = (PieceList.shared, BookTable.shared)
+            return true
+        }).value else { return }
+        await shared.takeIncoming(folder)
+    }
+    /// Set while books are taken in: what is broken off goes on at the next start.
+    static let halfway = "takesBooksIn"
+    nonisolated private static func incoming(in folder: URL) -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension.lowercased() == "pdf" }
     }
 
     func removeWithFile(_ id: String) {

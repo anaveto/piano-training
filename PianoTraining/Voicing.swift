@@ -133,10 +133,12 @@ enum Voicing: String, Codable, CaseIterable {
 
     /// The keys of one hand on each octave that it may have, from the bottom, with their letters.
     /// `follows`: another one went before, and where that was near the edge, the nearest position lies beyond it.
-    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil, follows: Bool) -> [[Sheet.Pitch]] {
+    /// `keys`: all that there are, where these are few.
+    private func places(_ hand: String, _ chord: Numeral, _ key: MusicKey, staff: Int, under: Int? = nil, follows: Bool, on keys: ClosedRange<Int>?) -> [[Sheet.Pitch]] {
         let tones = tones(hand, chord, key)
         var range = ranges[staff]
         if follows, near.contains(staff) { (range.low, range.high) = (range.low - 7, range.high + 7) }
+        if let keys { (range.low, range.high) = (keys.lowerBound, keys.upperBound) }
         // Under a low tune the hand goes down.
         if let under { (range.low, range.high) = (min(range.low, 38), min(range.high, under - 1)) }
         return (0...8).compactMap { octave in
@@ -154,14 +156,21 @@ enum Voicing: String, Codable, CaseIterable {
 
     /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
     /// `under`: for a tune, the keys that the left hand stays under.
-    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, mixed: Bool = false) -> [[[Sheet.Pitch]]]? {
+    /// On a keyboard with fewer keys the hands come as near to each other as they have to.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, mixed: Bool = false, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
+        let usual = voiced(chords, in: key, start: start, under: under, mixed: mixed, keys: nil)
+        if room.isWhole || usual.map({ room.fits($0.joined().joined().map(\.key)) }) == true { return usual }
+        return room.places.lazy.compactMap { voiced(chords, in: key, start: start, under: under, mixed: mixed, keys: $0) }.first
+    }
+
+    private func voiced(_ chords: [Numeral], in key: MusicKey, start: Int, under: [Int]?, mixed: Bool, keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
         var out: [[[Sheet.Pitch]]] = []
         for (number, chord) in chords.enumerated() {
             let forms = forms(chord.type, mixed: mixed).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
             guard !forms.isEmpty else { return nil }
             var best: (cost: Double, hands: [[Sheet.Pitch]])?
             for (index, form) in forms.enumerated() where !out.isEmpty || under != nil || index == start % forms.count {
-                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty) : [[]]
+                let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty, on: keys), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty, on: keys) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low, high) {
                         let hands = [high, low]

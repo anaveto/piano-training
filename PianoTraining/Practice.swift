@@ -81,7 +81,7 @@ final class Practice {
         guard blocks.isEmpty else { return }
         write("start", strengths: strengths)
         // The app was closed by the system or replaced in the middle of a block: it goes on.
-        if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, comes(Area(subject: subject, part: open.part ?? "")) {
+        if let open = Self.open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], open.part.map(course.parts.contains) ?? true, comes(Area(subject: subject, part: open.part ?? "")), !(open.isCheckUp && course.waitsForKeys) {
             blocks = [Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", seconds: open.seconds)]
             return write("choice", reason: "stopped before")
         }
@@ -341,7 +341,7 @@ final class Practice {
         if over(isLeft, "it was switched off") { return true }
         // Whatever it is, one of it comes.
         let isLate = time - opened >= 1 && isLate(block, time)
-        if block.kind == .checkUp { return over(!course.awaitsPlacement, "the check-up is done") || over(isLate, Self.late) }
+        if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") || over(isLate, Self.late) }
         if course.climbs, block.part != Area.dynamics { return course.turnsDone > turns && over(!course.hasWork(block.part ?? ""), "nothing is left of it today") || over(isLate, Self.late) }
         // Of Rhythm an area is one pattern: put away, it does not come again in other bars.
         if block.subject == .rhythm, block.kind == .area, over(course.turnsDone > turns, "rests until another day") { return true }
@@ -414,9 +414,9 @@ final class Practice {
         if ending != nil, !isLeft { learn(block, until: blocks[blocks.count - 1].seconds) }
         if block.kind == .area { course.putAwayLeft(in: block.part, until: course.today()) }
         blocks[blocks.count - 1].share = share
-        // Skipped or late: what was passed until then counts, and the training begins without the rest of it.
-        if block.kind == .checkUp { if !course.awaitsPlacement { course.finishPlacing() } else if !without.contains(block.home) { course.leaveCheckUp() } }
-        blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
+        // Skipped or late: what was passed until then counts, and the training begins without the rest of it. With a smaller keyboard it stays as it is until the larger one is back.
+        if block.kind == .checkUp, !course.waitsForKeys { if !course.awaitsPlacement { course.finishPlacing() } else if !without.contains(block.home) { course.leaveCheckUp() } }
+        blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement || course.waitsForKeys ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
         if block.kind == .area, !isEmpty || isOwn(block) {
             // Skipped before the least time it has not had its turn.
             let seconds = blocks[blocks.count - 1].seconds
