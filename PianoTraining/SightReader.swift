@@ -836,6 +836,8 @@ final class SightReader {
     /// Counts off what stands on the page with this number, or ends where nothing comes. `waits`: only when it is told to go on.
     private func goOn(with next: Int, _ waits: Bool) {
         record()
+        // What was skipped showed its share until the next key, and a day that ended there took it along.
+        reckon()
         while passages.count < next + ahead, more() {}
         if passages.count == next {
             log.notice("\(self.course.subject.rawValue) stops after \(self.answered) exercises: nothing comes after it")
@@ -899,6 +901,7 @@ final class SightReader {
         // A practice round in free tempo would go on where it stood.
         if passages[place].isFree { passages[place].rewind() }
         current = row(at: 0)
+        reckon()
         tellClimb()
     }
 
