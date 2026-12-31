@@ -5,20 +5,15 @@ import Foundation
 import os
 
 let log = Logger(subsystem: "lay", category: "lay")
-let store = Performances(URL(fileURLWithPath: CommandLine.arguments[1])), file = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]), options: .mappedIfSafe)
-struct Entry: Decodable { let id: String, offset: Int, length: Int }
-let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) })), entries = Dictionary(uniqueKeysWithValues: try! JSONDecoder().decode([Entry].self, from: file[8..<8 + length]).map { ((CommandLine.arguments.count > 3 ? CommandLine.arguments[3] : "") + $0.id, $0) })
+let store = CommandLine.recordings(1), scores = CommandLine.scores(2), prefix = CommandLine.arguments.count > 3 ? CommandLine.arguments[3] : ""
 let lock = NSLock()
 /// The other numbers of the same set: a source may have two of them the wrong way round.
 func others(_ piece: String) -> [String] {
     guard !piece.hasPrefix("own-"), let end = piece.range(of: "-m?[0-9]+$", options: .regularExpression) else { return [] }
     let set = String(piece[..<end.lowerBound])
-    return entries.keys.filter { name in name != piece && name.range(of: "-m?[0-9]+$", options: .regularExpression).map { String(name[..<$0.lowerBound]) == set } == true }.sorted()
+    return scores.names.map { prefix + $0 }.filter { name in name != piece && name.range(of: "-m?[0-9]+$", options: .regularExpression).map { String(name[..<$0.lowerBound]) == set } == true }.sorted()
 }
-func ground(_ piece: String) -> Ground? {
-    guard let entry = entries[piece], let text = try? (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data else { return nil }
-    return (try? Sheet(file: text)).map(Ground.init)
-}
+func ground(_ piece: String) -> Ground? { piece.hasPrefix(prefix) ? scores[String(piece.dropFirst(prefix.count))].map(Ground.init) : nil }
 DispatchQueue.concurrentPerform(iterations: store.all.count) { index in
     let (piece, performances) = Array(store.all)[index]
     guard let own = ground(piece) else { lock.withLock { print("\(piece)\t-\tno score") }; return }

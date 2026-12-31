@@ -4,9 +4,7 @@ import Foundation
 import os
 
 let log = Logger(subsystem: "alike", category: "alike")
-let store = Performances(URL(fileURLWithPath: CommandLine.arguments[1])), file = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[2]), options: .mappedIfSafe)
-struct Entry: Decodable { let id: String, offset: Int, length: Int }
-let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) })), entries = Dictionary(uniqueKeysWithValues: try! JSONDecoder().decode([Entry].self, from: file[8..<8 + length]).map { ($0.id, $0) })
+let store = CommandLine.recordings(1), scores = CommandLine.scores(2)
 
 /// The playing with these bars slower, louder, or with other lengths of notes; what comes after moves along. Lengths count from 0.35 to 2 of the written ones: notes that sound long are made shorter, short ones longer.
 func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping.Side) -> [Stroke] {
@@ -27,9 +25,9 @@ func changed(_ take: Take, _ ground: Ground, _ bars: Range<Int>, _ side: Shaping
 }
 
 var found: [Shaping.Side: (Int, Int)] = [:], behind = 0, selfs = 0, own = 0, pairs: [Int] = [], sides: [Shaping.Side: Int] = [:], part = (0, 0), times: [Double] = [], values: [Shaping.Side: [Double]] = [:]
-let most = CommandLine.arguments.count > 3 ? Int(CommandLine.arguments[3])! : 40, names = store.order, chosen = stride(from: 0, to: names.count, by: max(1, names.count / most)).map { names[$0] }
+let most = CommandLine.arguments.count > 3 ? CommandLine.count(3) : 40, names = store.order, chosen = stride(from: 0, to: names.count, by: max(1, names.count / most)).map { names[$0] }
 for piece in chosen {
-    guard let entry = entries[piece], let text = try? (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data, let sheet = try? Sheet(file: text) else { continue }
+    guard let sheet = scores[piece] else { continue }
     let ground = Ground(sheet), all = (store.all[piece] ?? []).prefix(4).compactMap { one -> Take? in
         let begin = Date(); defer { times.append(-begin.timeIntervalSinceNow) }
         return (try? store.strokes(one)).flatMap { Take($0, on: ground, lengths: one.pedal != false) }
@@ -65,9 +63,10 @@ for piece in chosen {
         }
     }
 }
+if own == 0 { stop("no recording lies on a score of the shelf, twelve bars long or more") }
 print("pieces \(own); a playing beside itself has a place in \(selfs); notes behind the last bar in \(behind)")
 for (side, count) in found.sorted(by: { $0.key.rawValue < $1.key.rawValue }) { print("two bars changed in \(side): first on the list in \(count.0) of \(count.1)") }
 print("four bars alone are found at their place in \(part.0) of \(part.1)")
-print("two pianists: places in the middle \(pairs.sorted()[pairs.count / 2]) of \(pairs.count) pairs, by side \(sides)")
+if !pairs.isEmpty { print("two pianists: places in the middle \(pairs.sorted()[pairs.count / 2]) of \(pairs.count) pairs, by side \(sides)") }
 for (side, all) in values { let s = all.sorted(); print("bar by bar two pianists differ in \(side): half \(String(format: "%.2f", s[s.count / 2])), a quarter more than \(String(format: "%.2f", s[s.count * 3 / 4])), a tenth more than \(String(format: "%.2f", s[s.count * 9 / 10]))") }
 print("laying one playing takes \(String(format: "%.2f", times.sorted()[times.count / 2])) s in the middle, \(String(format: "%.2f", times.max() ?? 0)) s at most")

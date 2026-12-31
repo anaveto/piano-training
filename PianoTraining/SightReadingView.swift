@@ -490,7 +490,7 @@ private struct Foot: View {
             if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip(); if reader.phase == .ready { goOn() } } }
             // The right pedal belongs to the music here.
             if reader.asksAgain { DoneButton("Hear it again", keys: settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes }, action: reader.replay) }
-            if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, action: reader.done) }
+            if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, isPedal: !reader.awaitsKey, action: reader.done) }
         }
         // Larger the buttons would be higher than their row.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)

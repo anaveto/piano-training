@@ -1,6 +1,6 @@
 // The metronome's sounds, its gain curve and the saved choice, on the Mac without audio hardware.
 //   tools/session/build.sh OUT tools/check-metronome.swift
-//   check-metronome ../PianoTraining
+//   check-metronome [FOLDER]     with the sounds, other than PianoTraining
 import Foundation
 
 var failed = 0
@@ -91,7 +91,8 @@ struct Wav {
     }
 }
 
-let folder = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "../PianoTraining"
+let folder = CommandLine.arguments.count > 1 ? CommandLine.file(1).path : Bundle.main.bundlePath
+if Wav("\(folder)/KDM3Beat.wav") == nil { stop("the sounds are not in \(folder)") }
 
 // MARK: Sounds and files
 expect("default sound is the Korg KDM-3", MetronomeSound.default == .kdm3)
