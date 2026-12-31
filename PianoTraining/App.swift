@@ -361,7 +361,7 @@ struct HomeRows: Rowed {
                     Aside { CategoryName(category) }
                     Each(category.places) { place in
                         Toggle(place.title, nil, isOn: Binding { !settings.hidden.contains(place.id) } set: { isOn in
-                            if isOn { settings.hidden.remove(place.id) } else if place == .repertoire || Subject.there.contains(where: { $0 != place.subject && !settings.hidden.contains($0.rawValue) }) { settings.hidden.insert(place.id) }
+                            if isOn { settings.hidden.remove(place.id) } else if place.subject == nil || Subject.there.contains(where: { $0 != place.subject && !settings.hidden.contains($0.rawValue) }) { settings.hidden.insert(place.id) }
                         })
                     }
                 }
