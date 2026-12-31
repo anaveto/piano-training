@@ -440,7 +440,8 @@ private struct StoppedLines<Rows: View, Open: View>: View {
                 .onAppear { scroll.scrollTo(row, anchor: .top) }
                 // "Once more" goes back to its first line.
                 .onChange(of: row) { scroll.scrollTo(row, anchor: .top) }
-                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 0 } action: { _, isAway in if isAway { isThere = true } }
+                // The inset of the bar above can be there before the offset that goes with it: only the offset tells that it has moved.
+                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 0 } action: { _, isAway in if isAway { isThere = true } }
         }
         .opacity(isThere ? 1 : 0)
         .overlay(alignment: .top) { if !isThere { VStack(spacing: 0) { open }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).clipped() } }
