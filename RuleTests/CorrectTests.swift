@@ -37,6 +37,31 @@ struct CorrectTests {
         #expect(try empty.fitted.engraved(theEngraver).piece.notes.map(\.key).filter { $0 > 0 } == [72])
     }
 
+    /// Whatever is pressed on the rest of an empty bar, or on what was put after it: the page is drawn again and the piece can be written.
+    @MainActor @Test(arguments: [(4, 4), (6, 8), (5, 4)]) func everyButtonOnAnEmptyBarLeavesAPage(beats: Int, unit: Int) throws {
+        var empty = sheet([(0, "C5:1"), (1, "C3:1")])
+        empty.bars = [Sheet.Bar(), Sheet.Bar()]
+        empty.bars[0].time = Sheet.Time(beats: beats, unit: unit)
+        var added = empty
+        let rest = Spot(bar: 0, voice: 0, event: 0, pitch: nil), next = added.insert(after: rest)
+        typealias Way = (name: String, how: (inout Sheet, Spot) throws -> Void)
+        var ways: [Way] = NoteSign.all.filter { $0.group != .words && !$0.id.contains(" ") }.map { sign in (sign.id, { _ = try $0.put(sign.id, on: Pick([$1])) }) }
+        ways += [1, 2, 4, 8, 16].map { type in ("length \(type)", { _ = $0.write([], Sheet.Length(type: type), at: $1) }) }
+        ways += [("note after it", { _ = $0.insert(after: $1) }), ("two notes after it", { sheet, spot in _ = sheet.insert(after: sheet.insert(after: spot)) }), ("later", { _ = try $0.shift(Pick([$1]), later: true) }), ("earlier", { _ = try $0.shift(Pick([$1]), later: false) }),
+                 ("five", { _ = try $0.group(5, on: Pick([$1])) }), ("fit", { _ = $0.fit($1.bar) }), ("delete", { $0.delete($1) }), ("a key", { $0.set($1, keys: [72]) })]
+        for (start, spot) in [(empty, rest), (added, rest), (added, next)] {
+            for way in ways {
+                var own = start
+                // What the editor refuses, it says; the page stays as it was.
+                do { try way.how(&own, spot) } catch is Pick.Refusal { continue }
+                #expect(throws: Never.self, "\(way.name) at \(spot.event)") {
+                    _ = try own.fitted.engraved(theEngraver, empty: true)
+                    _ = try Sheet(file: own.fitted.file())
+                }
+            }
+        }
+    }
+
     // MARK: Slurs
 
     /// Two short ones that were read in place of it go with it.

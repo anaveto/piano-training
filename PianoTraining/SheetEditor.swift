@@ -855,7 +855,7 @@ struct SheetEditor: View {
             if width < 1100 { status(false); here } else if standing.isEmpty { status(false) } else { ViewThatFits(in: .horizontal) { status(true); VStack(spacing: 8) { status(false); here } } }
             // What is put in or taken out most often stands here in any case.
             if width < 700 { LazyVGrid(columns: [GridItem(.adaptive(minimum: 46), spacing: 6)], spacing: 6) { most } } else { HStack(spacing: 6) { most } }
-            FocusButtons(width: width) { go($0) }
+            FocusButtons { go($0) }
             Sideways(isOn: width < 700) {
                 ForEach(NoteSign.Group.allCases, id: \.self) { own in
                     Button { group = group == own ? nil : own } label: {

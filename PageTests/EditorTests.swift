@@ -696,6 +696,22 @@ import Testing
         try await app.close()
     }
 
+    /// Between the arrows, or below them where the window is narrow, there is room for the whole name of the step.
+    @Test(arguments: [320, 375, 507, 744, 820, 1180]) func everyStepShowsItsName(_ width: Double) async throws {
+        let app = try await open(Self.page, CGSize(width: width, height: 1000)), all = app.drawn.controls.map(\.frame)
+        for (steps, ways) in [(Step.along, ["left", "right"]), (Step.upright, ["up", "down"])] {
+            for name in steps.map(\.rawValue) {
+                let arrows = try ways.map { way in try #require(app.one("\(name) \(way)"), "\(name) \(way)").frame }, own = arrows[0].union(arrows[1])
+                let wide = (name as NSString).size(withAttributes: [.font: UIFont.preferredFont(forTextStyle: .callout)]).width
+                let below = (all.filter { $0.minY > own.midY && $0.minX < own.maxX && $0.maxX > own.minX && $0.minY >= own.maxY - 1 }.map(\.minY).min() ?? .infinity) - own.maxY
+                #expect(arrows[1].minX - arrows[0].maxX >= wide - 1 || below >= UIFont.preferredFont(forTextStyle: .caption1).lineHeight, "\(name): \(arrows), \(below) below")
+            }
+        }
+        #expect(app.drawn.faults.isEmpty)
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "steps-\(Int(width)).png")
+        try await app.close()
+    }
+
     typealias Spot = Engraving.Spot
 }
 

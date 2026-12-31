@@ -1,30 +1,37 @@
 import SwiftUI
 
-/// The buttons that move what is chosen: each names its step, and one held down goes on.
+/// The buttons that move what is chosen: each names its step, and one held down goes on. The names are never cut off: in a narrower window they stand in two rows,
+/// and in one beside another app below their arrows.
 struct FocusButtons: View {
-    let width: Double
     let go: (Step) -> Void
 
     var body: some View {
-        if width < 700 {
-            VStack(spacing: 6) {
-                HStack(spacing: 6) { ForEach(Step.along, id: \.self) { pair($0, false) } }
-                HStack(spacing: 6) { ForEach(Step.upright, id: \.self) { pair($0, true) } }
-            }
-        } else {
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: 6) {
                 ForEach(Step.along, id: \.self) { pair($0, false) }
                 Spacer().frame(width: 4)
                 ForEach(Step.upright, id: \.self) { pair($0, true) }
             }
+            rows(isBelow: false)
+            rows(isBelow: true)
         }
     }
 
-    private func pair(_ size: Step.Size, _ isUpright: Bool) -> some View {
-        HStack(spacing: 0) {
-            button(Step(size: size, isUpright: isUpright, isOn: false))
-            Text(size.rawValue).font(.callout).lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity).accessibilityHidden(true)
-            button(Step(size: size, isUpright: isUpright, isOn: true))
+    private func rows(isBelow: Bool) -> some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 6) { ForEach(Step.along, id: \.self) { pair($0, false, isBelow: isBelow) } }
+            HStack(spacing: 6) { ForEach(Step.upright, id: \.self) { pair($0, true, isBelow: isBelow) } }
+        }
+    }
+
+    private func pair(_ size: Step.Size, _ isUpright: Bool, isBelow: Bool = false) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                button(Step(size: size, isUpright: isUpright, isOn: false))
+                if isBelow { Spacer(minLength: 0) } else { Text(size.rawValue).font(.callout).fixedSize().frame(maxWidth: .infinity).accessibilityHidden(true) }
+                button(Step(size: size, isUpright: isUpright, isOn: true))
+            }
+            if isBelow { Text(size.rawValue).font(.caption).fixedSize().padding(.bottom, 6).accessibilityHidden(true) }
         }
         .background(Color.button.opacity(0.55), in: .rect(cornerRadius: 8))
     }
