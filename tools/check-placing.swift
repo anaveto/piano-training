@@ -173,8 +173,8 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
             Log.on = isLogged
             reader.start(settings, waiting: false)
             hand.go(Clock.now + 600) { (course.placement?.questions ?? 9) >= 2 }
-            // What stands on the page has begun, a few notes of it are played.
-            hand.go(Clock.now + 6)
+            // The next one that counts stands on the page, and its beat has begun.
+            hand.go(Clock.now + 600) { reader.passages.indices.contains(reader.playing) && !reader.passages[reader.playing].isBefore && Clock.now > reader.passages[reader.playing].start }
             let before = course.placement, asked = reader.answered, left = Clock.now
             hand.change = { _, _, _, _ in [] }; hand.queue = []; hand.due = .infinity
             hand.go(left + 600)
@@ -185,7 +185,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
             if isLogged { print(Log.lines.joined(separator: "\n")); Log.lines = [] }
             let name = subject.rawValue + (isHeard ? ", heard first" : "")
             print("     \(name): \(before?.questions ?? 0) answered in \(Int(before?.seconds ?? 0)) s; ten minutes without a key: \(rounds) rounds went by, \(Int(spent)) s counted, \(after.map { "\($0.questions) answered" } ?? "the check-up was over"); then over after \(Int(Clock.now - back)) s")
-            expect("\(name): left alone it waits", before != nil && after != nil && after!.questions <= before!.questions + 1 && spent < 60 && (after!.tries ?? 0) <= 1)
+            expect("\(name): left alone it waits", before != nil && after != nil && after!.questions <= before!.questions + 1 && spent < 25 && (after!.tries ?? 0) <= 1)
             expect("  and goes on to its end", !course.isPlacing && Clock.now - back < 320)
             reader.stop()
         }
