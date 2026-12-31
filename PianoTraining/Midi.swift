@@ -32,6 +32,8 @@ final class Midi: NSObject {
     @ObservationIgnored private(set) var pressed = 66
     /// Takes the next pedal or key that goes down, which then does nothing else: the settings ask for one.
     @ObservationIgnored var learn: ((Int) -> Void)?
+    /// What that is chosen for.
+    var learning: Act?
     /// The right pedal went down or up, at a time of that clock.
     @ObservationIgnored var onSustain: ((_ down: Bool, _ time: Double) -> Void)?
     @ObservationIgnored private var pedalsDown: Set<Int> = []

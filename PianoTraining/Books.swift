@@ -22,6 +22,13 @@ struct Book: Codable, Identifiable, Equatable {
     var unsure: String?
     /// The user has said which book it is: no table changes that.
     var isChosen: Bool?
+    /// The book itself, where it came as a PDF: its number among the scores that came in (Originals.swift).
+    var file: String?
+    /// The pieces of that file; nothing until they were looked for.
+    var parts: [Part]?
+
+    /// A piece with its first page in the file, counted from 0, and how many pages it has.
+    struct Part: Codable, Equatable, Hashable { var title: String, page: Int, count: Int }
 
     var name: String { title.isEmpty ? BookNumber.written(id) : title }
     var by: String { composer.split(separator: ",").reversed().map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " ") }
@@ -1067,7 +1074,7 @@ final class Books {
     /// What stands in them, by the ids of the list.
     private(set) var pieces: Set<String> = []
     /// Those that are being looked up.
-    private(set) var asked: Set<String> = []
+    var asked: Set<String> = []
     @ObservationIgnored private var read: [String: [BookReader.Line]] = [:] { didSet { counted = [:] } }
     /// Counted once for the list of books.
     @ObservationIgnored private var counted: [String: (works: [ListedPiece], others: [String], count: Int)] = [:]
@@ -1084,8 +1091,8 @@ final class Books {
 
     init(_ root: URL = .applicationSupportDirectory, _ list: PieceList = .shared, _ table: BookTable? = nil, _ catalogues: Catalogues = Catalogues()) {
         (file, seenFile, given, reader, self.catalogues) = (root.appending(path: "books.json"), root.appending(path: "books-seen.json"), table, BookReader(list, table), catalogues)
-        all = Kept.read([Book].self, file, "Your books") ?? []
-        seen = Kept.read(Seen.self, seenFile, "What the table gave") ?? Seen()
+        all = Kept.read([Book].self, file, "your books") ?? []
+        seen = Kept.read(Seen.self, seenFile, "which books were given") ?? Seen()
         compare()
         guard !all.isEmpty else { return }
         isReading = true
@@ -1167,7 +1174,7 @@ final class Books {
         return own
     }
     /// No source has said what is in it.
-    func isOpen(_ book: Book) -> Bool { !(isReading && read[book.id] == nil) && book.lines.isEmpty && !contents(book).contains { !$0.works.isEmpty && $0.works.map(\.id) != book.byHand } }
+    func isOpen(_ book: Book) -> Bool { book.file == nil && !(isReading && read[book.id] == nil) && book.lines.isEmpty && !contents(book).contains { !$0.works.isEmpty && $0.works.map(\.id) != book.byHand } }
 
     func put(_ book: Book) {
         read[book.id] = reader.read(book)

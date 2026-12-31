@@ -57,7 +57,8 @@ enum Songs {
 
 extension SoloExercise {
     /// A tune that is varied, or a chorus over the whole song. `bars`: so many of the tune, from its first chord on; 0 for all of them. `other`: another key than its own.
-    init?(_ tune: Tune, _ way: SoloWay, in other: MusicKey? = nil, bars wanted: Int = 8, chords plays: Bool = true, bass low: Bool = true, plan: Plan = Plan()) {
+    /// `count`: the time to count off, in quarter notes; for none a bar, or two of short ones.
+    init?(_ tune: Tune, _ way: SoloWay, in other: MusicKey? = nil, bars wanted: Int = 8, chords plays: Bool = true, bass low: Bool = true, plan: Plan = Plan(), count time: Double = 0) {
         guard let song = tune.song, way.isOnSongs, let first = song.changes.first else { return nil }
         let whole = song.whole, bar = Double(whole) / 480, begin = first.from / whole, all = song.count - begin
         // Of less than four bars that would be left the whole is played.
@@ -105,12 +106,14 @@ extension SoloExercise {
         // The tune, from its first bar with a chord on; the notes before it lead in.
         let line = song.line.map { Note(key: $0.key + shift, on: Double($0.start - begin * whole) / 480, off: Double($0.end - begin * whole) / 480, force: 1.25) }.filter { $0.on < round }
             .map { Note(key: $0.key, on: $0.on, off: min($0.off, round), force: $0.force) }
-        // So many beats are counted, two bars of short ones; then the tune sounds, or its chords alone while it stands on the staff.
-        let counted = bar / pulse < 3 ? 2 * bar : bar, heard = way == .chorus ? 0 : plan.listens ? max(1, plan.tunes) : plan.writes ? 1 : 0
+        // The tune sounds, or its chords alone while it stands on the staff; then the beats are counted.
+        let count = time > 0 ? Self.counted(time, pulse) : Int((bar / pulse < 3 ? 2 * bar : bar) / pulse), counted = Double(count) * pulse, heard = way == .chorus ? 0 : plan.listens ? max(1, plan.tunes) : plan.writes ? 1 : 0
         // Four bars, or eight where these have hardly a note.
         let begins = [4, 8].first { count in count <= once && line.filter { $0.on >= 0 && $0.on < bar * Double(count) }.count >= 4 } ?? 0, loops = way == .chorus ? plan.listens && once >= 8 && begins > 0 ? 1 : 0 : heard
         // Its first bars are heard and played back before a chorus; and a tune once as it is, before all of it is changed. A long one was played before.
         let model = way == .chorus ? bar * Double(begins * loops) : way == .varied && plan.listens && once <= 16 ? round : 0, long = way == .chorus ? model : round, before = Double(loops) * long
+        // The notes that lead into the tune sound before its first bar, from a beat on.
+        let upbeat = plan.listens && loops > 0 ? line.map(\.on).filter { $0 >= -counted }.min().map { max(0, (-$0 / pulse).rounded(.up) * pulse) } ?? 0 : 0, ends = -model - counted
         var backing: [Note] = []
         if plays, let hands = (isJazz && low ? Voicing.rootless : .left).voiced(numerals, in: key, start: 0, mixed: true) {
             backing += Self.chords(moments, hands.map { $0.flatMap { $0 }.map(\.key) }, isJazz: isJazz, bar: bar)
@@ -120,9 +123,9 @@ extension SoloExercise {
 
         (progression, self.way, self.key) = (Progression(id: tune.id, name: tune.title, group: tune.minor ? .minor : .major, chords: numerals, songs: 0, jazz: 0), way, key)
         (self.moments, bars, self.bar, self.pulse, motif, isSwung) = (moments, once * rounds, bar, pulse, nil, isJazz)
-        self.backing = (0..<loops).flatMap { moved(backing.filter { $0.on < long }, -model - Double($0 + 1) * long) } + moved(backing.filter { $0.on < model }, -model) + backing
-        phrases = plan.listens ? (0..<loops).flatMap { moved(line.filter { $0.on >= -counted && $0.on < long }.map { Note(key: $0.key, on: $0.on, off: min($0.off, long), force: $0.force) }, -model - Double($0 + 1) * long) } : []
-        (self.tune, self.line, self.round, rest, listened, modelled, lead) = (tune, line.filter { $0.on >= 0 }, round, Double(plan.rest), before, model, model + before + counted)
+        self.backing = (0..<loops).flatMap { moved(backing.filter { $0.on < long }, ends - Double($0 + 1) * long) } + moved(backing.filter { $0.on < model }, -model) + backing
+        phrases = plan.listens ? (0..<loops).flatMap { moved(line.filter { $0.on >= -counted && $0.on < long }.map { Note(key: $0.key, on: $0.on, off: min($0.off, long), force: $0.force) }, ends - Double($0 + 1) * long) } : []
+        (self.count, self.tune, self.line, self.round, rest, listened, modelled, lead) = (count, tune, line.filter { $0.on >= 0 }, round, Double(plan.rest), upbeat + before, model, upbeat + before + counted + model)
         // The first half is of whole fours.
         if way == .half { half = bar * Double(max(4, once / 2 / 4 * 4)) }
         if way != .chorus { score = sheet }

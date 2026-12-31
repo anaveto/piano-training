@@ -1,6 +1,6 @@
 // The two comparisons of SameTune.swift against the numbers of the program with which they were tried (same-tune.txt: made-up tunes, each with itself,
 // with slips, or with another one; bars and quarter notes in a bar | notes as beat,key,length | notes | opti3 | paired), and what they are for.
-//   check-sametune same-tune.txt [MORE FILES OF THIS KIND]
+//   tools/session/build.sh OUT tools/check-sametune.swift -O; check-sametune same-tune.txt [MORE FILES OF THIS KIND]
 import Foundation
 
 typealias Note = SameTune.Note

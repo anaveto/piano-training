@@ -54,7 +54,7 @@ final class OwnVerdict {
     /// How often the player's verdict was the same as the app's, by training.
     struct Tally: Codable { var asked = 0, agreed = 0 }
     static func tally(_ subject: Subject) -> Tally { tallies[subject.rawValue] ?? Tally() }
-    private static var tallies: [String: Tally] { Kept.defaults([String: Tally].self, "ownVerdicts") ?? [:] }
+    private static var tallies: [String: Tally] { Kept.list("ownVerdicts", "counts of your own verdicts") }
 
     /// Where both say correct and there is nothing more to read, it goes on after so many seconds.
     static let glance = 2.0
@@ -168,7 +168,7 @@ final class OwnVerdict {
         var all = Self.tallies, own = all[subject.rawValue] ?? Tally()
         (own.asked, own.agreed) = (own.asked + asked, own.agreed + agreed)
         all[subject.rawValue] = own
-        UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: "ownVerdicts")
+        Kept.set(all, "ownVerdicts")
     }
 
     private func goOn() {

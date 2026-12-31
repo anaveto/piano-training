@@ -1,14 +1,15 @@
 import SwiftUI
 
 /// The pieces by how many of the exam boards, teaching lists and collections name them: what is played and taught most, level by level.
-struct MostListedView: View {
+struct MostListedView: OpenPage {
     let player: Player
     let statistics: Statistics
     let courses: Courses
     /// The user's own level; nothing where it is not known yet.
     let centre: Double?
+    nonisolated var page: String { "\(centre ?? 0)" }
     @State private var mine = Repertoire.shared
-    @State private var filter = Kept.defaults(PieceList.Most.self, "mostListed") ?? PieceList.Most()
+    @State private var filter = Kept.defaults(PieceList.Most.self, "mostListed", "what you chose for the most listed pieces") ?? PieceList.Most()
 
     var body: some View {
         let list = mine.list, found = list.most(filter, centre: centre, without: filter.hidesOwn ? Set(mine.all.map(\.id)) : [])
@@ -21,7 +22,7 @@ struct MostListedView: View {
             }
             Section {
                 ForEach(found) { work in
-                    NavigationLink { RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: work.id, isSight: false) } label: {
+                    NavigationLink { Same(RepertoirePiece(player: player, statistics: statistics, course: courses.passages, id: work.id, isSight: false)) } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(work.title)
@@ -38,10 +39,10 @@ struct MostListedView: View {
             } footer: { Text("Counted in 31 sources: exam boards, teaching lists and graded collections. The most often named come first.") }
         }
         .font(.title3)
-        .background(Color.paper)
+        .onPaper()
         .navigationTitle("Most listed pieces")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { log.notice("most listed: level \(filter.level), \(found.count) pieces, first \(found.prefix(3).map(\.id).joined(separator: ", "), privacy: .public)") }
-        .onChange(of: filter) { UserDefaults.standard.set(try? JSONEncoder().encode(filter), forKey: "mostListed") }
+        .onChange(of: filter) { Kept.set(filter, "mostListed") }
     }
 }

@@ -1,5 +1,6 @@
 // Transposing by ear: what sounds is what has to be played, moved; every kind in its keys; played where it was heard is wrong; the steps come in their order, each time in another key; and Playing by ear loses nothing.
-//   built as check-course.swift, with player.swift; check-shift FOLDER, beside it the .leads and .scores and the folder `data`
+//   tools/session/build.sh OUT tools/check-shift.swift -O     with the keys of tools/player.swift
+//   check-shift FOLDER, beside it the .leads and .scores and the folder `data`
 import Foundation
 import os
 

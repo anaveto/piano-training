@@ -1,12 +1,9 @@
 // The first steps of Sight reading: at every level in every key four full bars, each hand in its place on five notes, home at the end; engraved, and
 // played exactly, each one is right. A beginner goes through all stages and comes out at the easiest extracts.
-//   swiftc -O -swift-version 5 -I ../Verovio/include -L ../Verovio/macosx -o check-first check-first.swift(as main.swift) player.swift
-//   ../PianoTraining/FirstSteps.swift and those of check-quiz.swift
 // beside a folder `data`, see Engraver.swift; an empty folder as argument.
+//   tools/session/build.sh OUT tools/check-first.swift -O     with the keys of tools/player.swift
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var bad = 0
 func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") { print(ok ? "ok  " : "BAD ", name, ok ? "" : more()); if !ok { bad += 1 } }
 
@@ -65,9 +62,9 @@ func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") 
     expect("three quarters only after the first stage", FirstSteps.Stage.allCases.allSatisfy { stage in (0..<60).contains { FirstSteps(level: (Double(stage.rawValue) + 0.5) / 5, key: MusicKey(rawValue: 7), seed: $0).sheet.bars[0].time!.beats == 3 } == (stage != .steps) })
 }
 
-/// Reads as well as `able` says, ten per cent less right for each level above it; of the first steps as much for each stage of five.
+/// Reads as well as `able` says, twenty per cent less right for each level above it; of the first steps as much for each stage of five.
 @MainActor func readers(_ root: URL) {
-    func share(_ level: Double, _ able: Double) -> Double { min(1, max(0.1, 0.85 - (level < 1 && able < 1 ? 0.5 : 0.1) * (level - able) + .random(in: -0.06...0.06))) }
+    func share(_ level: Double, _ able: Double) -> Double { min(1, max(0.1, 0.85 - (level < 1 && able < 1 ? 0.5 : 0.2) * (level - able) + .random(in: -0.06...0.06))) }
     var day = 100
     for (able, gain) in [(0.1, 0.05), (0.5, 0.05), (1.5, 0), (5, 0)] {
         let course = Course(.keys, Settings(), root.appending(path: "reads-\(able)"))
@@ -77,7 +74,7 @@ func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") 
         while course.isPlacing, asked < 50 {
             asked += 1
             let item = course.next()
-            if let level = course.firstLevel { course.played(first: level, item, share: share(level, own)) } else {
+            if let level = course.firstStep() { course.played(first: level, item, share: share(level, own)) } else {
                 let level = max(1, course.level("Classical"))
                 course.played(extract: "\(asked)", style: "Classical", level: level, item, share: share(level, own), staves: [1, 1], alone: false)
             }
@@ -91,7 +88,7 @@ func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") 
             day += 1
             for _ in 0..<8 {
                 let item = course.next()
-                guard let level = course.firstLevel else { first = first ?? turn; break }
+                guard let level = course.firstStep() else { first = first ?? turn; break }
                 let right = share(level, own)
                 rights.append(right)
                 stages.append(FirstSteps(level: level, key: MusicKey(rawValue: 7), seed: 1).stage.rawValue)
@@ -107,7 +104,7 @@ func expect(_ name: String, _ ok: Bool, _ more: @autoclosure () -> String = "") 
     let old = Course(.keys, without, root.appending(path: "without"))
     old.today = { day }
     old.begin()
-    expect("switched off, the check-up begins with the easiest extracts", old.firstLevel == nil && old.placedLevel == 1)
+    expect("switched off, the check-up begins with the easiest extracts", old.firstStep() == nil && old.placedLevel == 1)
 }
 
 MainActor.assumeIsolated { pieces(); readers(URL(fileURLWithPath: CommandLine.arguments[1])) }

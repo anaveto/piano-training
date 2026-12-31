@@ -19,7 +19,13 @@ extension ShapeStyle where Self == Color {
     static var goodText: Color { Color(hex: 0x38704A) }
     static var fairText: Color { Color(hex: 0x8F5F22) }
     static var badText: Color { Color(hex: 0xA04E45) }
+    /// Whose turn it is: the app's, soon the user's, the user's.
+    static var listen: Color { Color(hex: 0xC9BEE2) }
+    static var soon: Color { Color(hex: 0xF0D29C) }
+    static var play: Color { Color(hex: 0xA8D3AE) }
     static var on: Color { Color(hex: 0x8DBB98) }
+    /// The bars to which the music goes back or over: neither the bar that moves with the beat nor a colour of the notes.
+    static var way: Color { Color(hex: 0xF3DDB3) }
     /// Text beside its heading or below it: the system's grey is too light on paper, 3.3 to 1.
     static var reading: Color { Color(hex: 0x605B53) }
 }
@@ -91,6 +97,7 @@ extension Subject {
 }
 
 /// The buttons that begin something.
+/// In a bar with `.fixedSize()`: iPadOS 27 gives the room to a long title and leaves the button without its word.
 struct MainButton: ButtonStyle {
     var side: CGFloat = 16
     @Environment(\.isEnabled) private var isEnabled
@@ -138,5 +145,31 @@ struct PaperList<Content: View>: View {
         List { Group { content }.listRowBackground(Color.card) }.scrollContentBackground(.hidden).background { Color.paper.ignoresSafeArea() }
             .toolbarBackground(Color.paper, for: .navigationBar)
             .toggleStyle(SwitchToggleStyle(tint: .on))
+    }
+}
+
+extension View {
+    /// The ground of a whole page. Held across, iPadOS goes on leaving room for a keyboard of the screen that has gone, and the page ends above it: room is left only while one is there.
+    func onPaper() -> some View { modifier(OnPaper()) }
+}
+
+private struct OnPaper: ViewModifier {
+    func body(content: Content) -> some View {
+        content.background(Color.paper).ignoresSafeArea(.keyboard, edges: ScreenKeyboard.shared.isThere ? [] : .bottom)
+            // The first one does not reach the lower edge after a keyboard in a sheet.
+            .background { Color.paper.ignoresSafeArea() }
+    }
+}
+
+/// Whether a keyboard is on the screen, from the start of the app on.
+@MainActor @Observable
+final class ScreenKeyboard {
+    static let shared = ScreenKeyboard()
+    private(set) var isThere = false
+
+    private init() {
+        for (name, isThere) in [(UIResponder.keyboardWillShowNotification, true), (UIResponder.keyboardWillHideNotification, false)] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in MainActor.assumeIsolated { ScreenKeyboard.shared.isThere = isThere } }
+        }
     }
 }

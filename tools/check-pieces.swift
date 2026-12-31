@@ -1,9 +1,8 @@
 // Checks changes to a sheet, writing by hand and in time, playing in free tempo, the store of pieces and the course of passages.
+//   tools/session/build.sh OUT tools/check-pieces.swift -O
 //   check-pieces FOLDER [FILE...]     FOLDER: empty; FILE: MusicXML, of which "read-" ones came from pictures. Needs Verovio's data beside it.
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 // Without check-ups (tools/check-skills.swift has them).
 UserDefaults.standard.register(defaults: ["checkUp": false])
 var failed = 0
@@ -24,6 +23,9 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     }
     return out.sorted { $0.lexicographicallyPrecedes($1) }
 }
+
+/// What a round of the ladder comes to: in free tempo it was played to its end.
+func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
 
 @MainActor func go() throws {
     let folder = URL(fileURLWithPath: CommandLine.arguments[1]), files = CommandLine.arguments.dropFirst(2).map { URL(fileURLWithPath: $0) }
@@ -81,6 +83,58 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     check(begins(0) == [[0, 960], [0]] && begins(1) == begins(0) && read.fitted.bars.allSatisfy { ($0.ticks ?? 1920) == 1920 }, "a rest for the bar beside notes of its voice moves none of them: \(begins(0)) \(begins(1))")
     check(begins(2) == begins(0), "a note before its bar stands at its beginning: \(begins(2))")
     check(begins(3) == [[960], [0]], "a small note after silence: the next note keeps its time: \(begins(3))")
+
+    // Groups of 2 to 128 notes. A file cuts each to whole ticks and makes it good behind the group ("end"), as soon as a tick is lost ("soon"), or not at all ("even"):
+    // that is no silence, but a quarter that nobody plays is.
+    var wrong: [String] = [], unmended: [String] = []
+    for count in 2...128 {
+        for whole in [480, 960] {
+            for way in ["end", "soon", "even"] {
+                for silence in [0, 480] {
+                    let base = (0...6).map { 1 << $0 }.last { $0 < count }!, one = Double(whole) / Double(count), type = 1920 / whole * base
+                    guard type <= 128 else { continue }
+                    let names = [1: "whole", 2: "half", 4: "quarter", 8: "eighth", 16: "16th", 32: "32nd", 64: "64th", 128: "128th"]
+                    func note(_ step: String, _ length: Int, _ type: Int, _ more: String = "", staff: Int = 1) -> String {
+                        "<note><pitch><step>\(step)</step><octave>\(staff == 1 ? 5 : 3)</octave></pitch><duration>\(length)</duration><voice>\(4 * staff - 3)</voice><type>\(names[type]!)</type>\(more)<staff>\(staff)</staff></note>"
+                    }
+                    func on(_ length: Int) -> String { length > 0 ? "<forward><duration>\(length)</duration></forward>" : "" }
+                    var text = "", now = 0, old: [Sheet.Event] = []
+                    for index in 0..<count {
+                        let from = Int((Double(index) * one).rounded()), length = way == "even" ? Int((Double(index + 1) * one).rounded()) - from : Int(one), begin = way == "soon" ? Int(Double(index) * one) : now
+                        if begin > now { old.append(.init(gap: begin - now)) }
+                        text += on(begin - now) + (index == count / 2 ? "<direction><direction-type><dynamics><p/></dynamics></direction-type></direction>" : "")
+                            + note("C", length, type, "<time-modification><actual-notes>\(count)</actual-notes><normal-notes>\(base)</normal-notes></time-modification>")
+                        old.append(.init(pitches: [.init(step: 35, alter: 0)], length: .init(type: type, actual: count, normal: base)))
+                        now = begin + length
+                    }
+                    text += on(whole + silence - now)
+                    if whole + silence > now { old.append(.init(gap: whole + silence - now)) }
+                    for _ in 0..<(1920 - whole - silence) / 480 { text += note("D", 480, 4); old.append(.init(pitches: [.init(step: 36, alter: 0)], length: .init(type: 4))) }
+                    text += "<backup><duration>1920</duration></backup>" + (0..<4).map { _ in note("C", 480, 4, staff: 2) }.joined()
+                    let own = try Sheet(file: Data("<score-partwise><part-list><score-part id='P1'><part-name/></score-part></part-list><part id='P1'><measure number='1'><attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number='1'><sign>G</sign><line>2</line></clef><clef number='2'><sign>F</sign><line>4</line></clef></attributes>\(text)</measure></part></score-partwise>".utf8))
+                    let events = own.bars[0].voices[0].events, starts = Sheet.starts(events, bar: 1920), what = "\(count) in \(whole) \(way)\(silence > 0 ? " and silence" : "")"
+                    if events.compactMap(\.gap) != (silence > 0 ? [silence] : []) || starts.last != 1920 || own.bars[0].signs?.map(\.tick) != [starts[count / 2]] { wrong.append(what) }
+                    // The same as an earlier version kept it.
+                    var kept = own
+                    kept.bars[0].voices[0].events = old
+                    kept.mend()
+                    if kept.bars[0].voices[0].events.map(\.gap) != events.map(\.gap) { unmended.append(what) }
+                }
+            }
+        }
+    }
+    check(wrong.isEmpty, "groups of 2 to 128 notes: no silence from rounding, a real one stays, a sign stands at its note: \(wrong.count) wrong \(wrong.prefix(8))")
+    check(unmended.isEmpty, "the same in pieces that were kept with their rounding: \(unmended.count) wrong \(unmended.prefix(8))")
+
+    // A turn that the file has once as a sign and once as notes that it does not print, which an earlier version kept as notes.
+    func turned(_ steps: [Int], _ mark: String = "inverted-mordent", type: Int = 64) -> Int {
+        var sheet = empty()
+        sheet.bars[0].voices[0].events = [.init(pitches: [.init(step: 35, alter: 0)], length: .init(type: 4)), .init(pitches: [.init(step: 36, alter: 0)], length: .init(type: 8, actual: 3, normal: 2), marks: [mark])]
+        sheet.bars[0].voices.insert(.init(staff: 0, events: [.init(gap: 480)] + steps.map { .init(pitches: [.init(step: $0, alter: 0)], length: .init(type: type, dots: 2)) }), at: 1)
+        sheet.mend()
+        return sheet.bars[0].voices.count
+    }
+    check([turned([36, 37, 36]), turned([36, 37, 36], "staccato"), turned([36, 40, 36]), turned([36, 37]), turned([36, 37, 36], type: 16)] == [2, 3, 3, 3, 3], "the played notes of an ornament go, a voice of other notes stays")
     read = try score(["r 2 1 1, E5 2 1 1, back 4, C5 2 1 1, D5 2 1 1, back 2, r 2 1 1, \(bass)"])
     check(begins(0) == [[960], [0, 960], [0]] && (read.fitted.bars[0].ticks ?? 1920) == 1920, "a voice that goes back over its notes is two: \(begins(0))")
     read = try score(["C5 2 1 1 start, E5 2 1 1, \(bass)", "hidden 4 1 1 stop, \(bass)", "C5 4 1 1, back 4, r 2 5 2 start, C3 2 5 2", "C5 4 1 1, back 4, C3 2 5 2, r 2 5 2 stop"])
@@ -191,27 +245,41 @@ func keys(_ sheet: Sheet) -> [[Int]] {
     sheet.bars[1].voices[1].events = [Sheet.Event(pitches: [Sheet.Pitch(key: 48, sharps: 0), Sheet.Pitch(key: 52, sharps: 0)], length: .init(type: 1))]
     while sheet.bars.last == Sheet.Bar() { sheet.bars.removeLast() }
     let piece = try sheet.engraved(engraver).piece
-    func play(_ keys: [Int], slow: Int? = nil) -> Passage {
+    /// `isDone`: the player says so after the last key.
+    func play(_ keys: [Int], isDone: Bool = true) -> Passage {
         let passage = Passage(piece, Settings(), tempo: 60, extract: ("x", "Pieces", 0))
         passage.free()
         var now = 100.0
         for (index, key) in keys.enumerated() {
             // The left hand's chord comes with the right hand's note.
-            now += index == slow ? 3 : [48, 52].contains(key) || index > 0 && [48, 52].contains(keys[index - 1]) ? 0.02 : 0.5
+            now += [48, 52].contains(key) || index > 0 && [48, 52].contains(keys[index - 1]) ? 0.02 : 0.5
             passage.follow(key, at: now, velocity: 60)
         }
+        if isDone { passage.finish(at: now + 1) }
         return passage
     }
+    /// The keys that are green, and whether anything else shows.
+    func green(_ passage: Passage) -> [Int] { piece.notes.indices.filter { passage.shown($0) == .right }.map { piece.notes[$0].key }.sorted() }
+    func isPlain(_ passage: Passage) -> Bool { passage.shownExtras.isEmpty && piece.notes.indices.allSatisfy { [nil, .right].contains(passage.shown($0)) } }
     let right = [60, 62, 64, 65, 48, 52, 67, 69, 71, 72, 74, 76, 77, 79]
-    var passage = play(right)
-    check(passage.waiting == nil && passage.score.points == 14 && passage.extras.isEmpty, "free tempo: all right, at the end; \(passage.ownTempo ?? 0) quarters a minute")
+    var passage = play(right, isDone: false)
+    check(!passage.isDone && passage.waiting == nil && green(passage) == right.sorted(), "free tempo: all green at its last note, and it is not over")
+    passage = play(right)
+    check(passage.isDone && passage.score.points == 14 && passage.score.count == 14 && passage.longest == 1, "free tempo: all right when the player is done; \(passage.ownTempo ?? 0) quarters a minute")
     passage = play([60, 62, 63, 64, 65, 67, 52, 48, 69, 71, 72, 74, 76, 77, 79])
-    check(passage.waiting == nil && passage.score.points == 14 && passage.extras.count == 1, "one wrong key: the music waits for the right one")
+    check(passage.score.points == 14 && passage.score.count == 14 && isPlain(passage), "one other key on the way: nothing is wrong")
     passage = play([60, 62, 65, 67, 48, 52, 69, 71, 72, 74, 76, 77, 79])
-    check(passage.waiting == nil && passage.marks.filter { $0 == .wrong }.count == 1 && passage.extras.isEmpty, "one left out: red, and the music goes on after two right ones")
-    passage = play(right, slow: 10)
-    check(passage.hesitations(sheet.begins) == [false, false, true], "a hesitation in the third bar: \(passage.hesitations(sheet.begins))")
-    check(play([60, 62, 60, 61, 64]).shares(sheet.begins).map { $0 ?? -1 } == [0.6, -1, -1], "the share of a bar, and none for those not reached: \(play([60, 62, 60, 61, 64]).shares(sheet.begins))")
+    check(passage.score.points == 13 && passage.score.count == 14 && isPlain(passage) && !green(passage).contains(64), "one left out: it stays black, and its bar has \(passage.shares(sheet.begins).map { $0 ?? -1 })")
+    passage = play(right + right + right.prefix(3), isDone: false)
+    check(green(passage) == [60, 62, 64] && passage.place > 0, "played twice and begun once more: green shows the last time, \(green(passage))")
+    passage = play(Array(right.prefix(9)) + [67, 48, 52, 69, 71, 72] + [67, 48, 52, 69, 71, 72, 74], isDone: false)
+    check(green(passage) == [48, 52, 60, 62, 64, 65, 67, 69, 71, 72, 74], "the second bar three times, then on: \(green(passage))")
+    passage = play([60, 62, 74, 76], isDone: false)
+    check(green(passage) == [60, 62], "two keys that fit what comes later: nothing jumps ahead, \(green(passage))")
+    passage = play([60, 62, 74, 76, 77, 79], isDone: false)
+    check(green(passage) == [60, 62, 74, 76, 77, 79], "on in the third bar: green there, too, \(green(passage))")
+    check(play([60, 62, 60, 61, 64]).shares(sheet.begins).map { $0 ?? -1 } == [1, -1, -1], "what was not reached says nothing: \(play([60, 62, 60, 61, 64]).shares(sheet.begins))")
+    check(play([]).score.count == 0 && play([]).isDone, "done without a key")
 
     // The store.
     Pieces.shared = Pieces(folder.appending(path: "pieces"))
@@ -249,41 +317,34 @@ func keys(_ sheet: Sheet) -> [[Int]] {
         check(runs != sheet && runs.excess(0) == 0 && (try? runs.engraved(engraver)) != nil, "the rhythm “\(rhythm.rawValue)”: \(Sheet.starts(runs.bars[0].voices[0].events, bar: 1920))")
     }
 
-    // Weeks of practice, one turn a day (Climbing.swift): each hand, both, all keys, by heart. As it goes a turn is brief, and it takes more days.
-    func weeks(_ way: Int, _ days: Int, _ name: String) -> Course {
-        var settings = Settings(); settings.playing.newKeys = way
-        let course = Course(.passages, settings, folder.appending(path: "course \(way)")), push = settings.push
-        var day = 0, turns: [(way: String, plays: Int, keys: Int)] = [], hearts: [Double] = [], skill: [String: Double] = [:]
-        course.today = { day }
-        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
-        course.steer(0.8...0.9)
-        for _ in 0..<days {
-            if case .climb(let exercise, var climb)? = course.nextTurn(push) {
-                if exercise.variation == "heart" { hearts.append(course.hidden(exercise)) }
-                var plays = 0
-                while !climb.isOver {
-                    let place = "\(exercise.id):\(climb.key)", able = skill[place] ?? 0.6 * Double(exercise.goal), right = Double(climb.tempo) <= able, key = climb.key, tempo = climb.tempo
-                    _ = climb.count(right ? .clean : .mistake, push)
-                    _ = Speeds.shared.keep(climb, of: exercise.id, clean: right ? (key, tempo) : nil)
-                    skill[place] = able * 1.004
-                    plays += 1
-                }
-                turns.append((exercise.variation ?? "keys", plays, climb.keys.count))
-                course.climbed(exercise, climb)
+    // Weeks of practice, one turn a day (Climbing.swift): each hand, both, all keys, by heart.
+    let course = Course(.passages, Settings(), folder.appending(path: "course")), push = Settings().push
+    var day = 0, turns: [String] = [], hearts: [Double] = [], skill: [String: Double] = [:]
+    course.today = { day }
+    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+    course.steer(0.8...0.9)
+    for _ in 0..<120 {
+        var today: String?
+        while case .climb(let exercise, var climb)? = course.nextTurn(push), today ?? exercise.id == exercise.id {
+            if today == nil { turns.append(exercise.variation ?? "keys") }
+            if today == nil, exercise.variation == "heart" { hearts.append(course.hidden(exercise)) }
+            while !climb.isOver {
+                let place = "\(exercise.id):\(climb.key)", able = skill[place] ?? 0.6 * Double(exercise.goal), right = Double(climb.tempo) <= able, tempo = climb.tempo, own = turn(climb, right)
+                climb.seconds += 20
+                _ = climb.count(own, push, isLate: Speeds.shared.climbs(today: exercise.id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
+                _ = Speeds.shared.keep(climb, of: exercise.id, clean: own == .clean ? tempo : nil)
+                skill[place] = able * 1.004
             }
-            day += 1
+            course.climbed(exercise, climb)
+            today = exercise.id
         }
-        let order = turns.map(\.way).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, keys = turns.filter { $0.way == "keys" }, most = keys.map(\.plays).max() ?? 0
-        print("     \(name): \(turns.count) turns in \(day) days: \(order.map { way in "\(way) \(turns.filter { $0.way == way }.count)" }.joined(separator: ", ")); by heart hidden: \(hearts.map { Int($0 * 100) }) %")
-        print("     \(name): in all keys \(keys.reduce(0) { $0 + $1.plays }) times played, \(most) on one day at most")
-        check(Array(order.prefix(4)) == ["right", "left", "own", "keys"] && order.contains("heart"), "\(name): each hand, both in its key, all keys, then by heart")
-        check(!hearts.isEmpty && hearts.last == 1 && hearts == hearts.sorted(), "\(name): by heart more is hidden from turn to turn")
-        check(course.pace(of: excerpt.id) >= 0.95, "\(name): at its tempo in all keys in the end: \(Int(100 * course.pace(of: excerpt.id))) %")
-        if way == KeysADay.asItGoes { check(most <= 30, "\(name): a day is brief") }
-        return course
+        day += 1
     }
-    _ = weeks(KeysADay.asItGoes, 300, "as it goes")
-    let course = weeks(KeysADay.all, 120, "all keys a day")
+    let order = turns.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+    print("     \(turns.count) turns in \(day) days: \(order.map { name in "\(name) \(turns.filter { $0 == name }.count)" }.joined(separator: ", ")); by heart hidden: \(hearts.map { Int($0 * 100) }) %")
+    check(Array(order.prefix(4)) == ["right", "left", "own", "keys"] && order.contains("heart"), "each hand, both in its key, all keys, then by heart")
+    check(!hearts.isEmpty && hearts.last == 1 && hearts == hearts.sorted(), "by heart more is hidden from turn to turn")
+    check(course.pace(of: excerpt.id) >= 0.95, "at its tempo in all keys in the end: \(Int(100 * course.pace(of: excerpt.id))) %")
 
     // Switched off, and chosen again; deleted, and another one made.
     var own = Pieces.shared[id]!; own.excerpts[0].isOn = false; Pieces.shared.save(own)

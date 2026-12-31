@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// All that can be laid beside one's own playing, from easy to hard, and the jazz recordings by their tunes.
-struct PerformancesView: View {
+struct PerformancesView: OpenPage {
     let player: Player
     @State private var search = ""
     /// Nothing for the pieces with a score.
@@ -39,8 +39,8 @@ struct PerformancesView: View {
         .sheet(isPresented: $adds) { RecordingView(piece: nil, title: "", ground: nil, player: player) { solo = $0.performance } }
         .navigationTitle("Great performances")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $piece) { id in if let piece = Pieces.shared[id] { SideBySideView(piece, player: player) } }
-        .navigationDestination(item: $solo) { solo in if let page = SideBySide(solo) { SideBySideView(page, player: player) } }
+        .navigationDestination(item: $piece) { Same(BesidePage(piece: $0, player: player)) }
+        .navigationDestination(item: $solo) { Same(BesidePage(solo: $0, player: player)) }
     }
 
     private struct Row: Identifiable { let id: String, title: String, more: String }

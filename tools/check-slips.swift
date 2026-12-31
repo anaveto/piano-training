@@ -1,10 +1,8 @@
 // Measures what single slips do to the tempo of an exercise over eight weeks (Push.swift): a turn a day, in one key, two and fifteen, with a slip in 0 to 10 % of
 // the rounds, for a player who gets better, who stays, whose start was too fast, and who can do less after four weeks.
-//   swiftc -O -swift-version 5 -o check-slips check-slips.swift(as main.swift) ../PianoTraining/{Push,Kept,Day}.swift; ./check-slips
+//   tools/session/build.sh OUT tools/check-slips.swift; OUT
 import Foundation
 import os
-
-let log = Logger(OSLog.disabled)
 
 var bad = 0
 func say(_ ok: Bool, _ text: String) { if !ok { bad += 1 }; print(ok ? "ok " : "BAD", text) }
@@ -24,6 +22,9 @@ struct Weeks { var tempo: [Int] = [], can: [Int] = [], rounds: [Int] = [], minut
     func sank(_ days: Int) -> Bool { (1..<days).contains { Double(tempo[$0]) < 0.8 * Double(tempo[..<$0].max()!) } }
 }
 
+/// What a round of the ladder comes to: in free tempo it was played to its end.
+func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
+
 /// Eight weeks: at the end of each day the tempo that the slowest key has, and what it can do; of each turn the rounds, the minutes and the fastest clean tempo in all.
 @MainActor func weeks(_ who: Who, keys count: Int, slips: Double, seed: Int, notes: Double = 30) -> Weeks {
     var dice = Dice(state: UInt64(seed * 1_000_003 + count * 101 + Int(slips * 1000) * 7 + 5)), can = Dictionary(uniqueKeysWithValues: (0..<count).map { ($0, who.first * (1 - 0.01 * Double($0))) }), out = Weeks(), day = 0
@@ -32,18 +33,21 @@ struct Weeks { var tempo: [Int] = [], can: [Int] = [], rounds: [Int] = [], minut
     for number in 0..<56 {
         day = number
         if who == .less, day == 28 { can = can.mapValues { 0.5 * $0 } }
-        if speeds.records["a"]?.due ?? 0 <= 100 + day, var climb = speeds.climb("a", keys, start: push.firstTempo, most: 480, isNew: speeds.records["a"] == nil, push) {
-            var rounds = 0, seconds = 0.0, played: Set<Int> = []
-            while !climb.isOver, rounds < 3000 {
+        if speeds.records["a"]?.due ?? 0 <= 100 + day {
+            var rounds = 0, seconds = 0.0, played: Set<Int> = [], fastest = 0
+            // One key after the other, while there is time.
+            while var climb = speeds.climb("a", keys, start: push.firstTempo, most: 480, push), rounds < 3000 {
                 let (key, tempo) = (climb.key, climb.tempo), isClean = Double(tempo) <= can[key]! && .random(in: 0..<1, using: &dice) >= slips
                 // Its notes, and the count-off of four beats of two notes.
-                (rounds, seconds) = (rounds + 1, seconds + 60 * (notes + 8) / Double(tempo)); played.insert(key)
-                _ = climb.count(isClean ? .clean : .mistake, push)
-                _ = speeds.keep(climb, of: "a", clean: isClean ? (key, tempo) : nil)
+                let now = 60 * (notes + 8) / Double(tempo), own = turn(climb, isClean)
+                (rounds, seconds) = (rounds + 1, seconds + now); played.insert(key); climb.seconds += now
+                _ = climb.count(own, push, isLate: speeds.climbs(today: "a").filter { $0.key != key }.reduce(climb.seconds) { $0 + $1.seconds } >= Double(60 * push.minutes))
+                if own == .clean { fastest = max(fastest, tempo) }
+                _ = speeds.keep(climb, of: "a", clean: own == .clean ? tempo : nil)
             }
             speeds.settle("a", keys, goal: 475, days: 3, gaps: (2, { days, _ in 2 * days }), stuck: (5, 1))
             if who == .better { for key in played { can[key]! *= 1.01 } }
-            out.turns += 1; out.rounds.append(rounds); out.minutes.append(seconds / 60); out.fastest.append(climb.reached.values.max() ?? 0)
+            out.turns += 1; out.rounds.append(rounds); out.minutes.append(seconds / 60); out.fastest.append(fastest)
         }
         let slowest = keys.min { speeds.last["a:\($0)"]?.tempo ?? 0 < speeds.last["a:\($1)"]?.tempo ?? 0 }!
         out.tempo.append(speeds.last["a:\(slowest)"]?.tempo ?? 0); out.can.append(Int(can.values.min()!))

@@ -5,14 +5,14 @@ struct SightSetupView: View {
     let player: Player
     let statistics: Statistics
     let course: Course
-    @State private var settings = Settings.load()
+    @Stored var settings
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
     }
 
     private var hasKeys: Bool { settings.autoKeys || !settings.sightKeys.isEmpty }
-    private var hasExercises: Bool { settings.reading.chosen?.isEmpty != true && (settings.reading.hasBook && Bank.isThere || !settings.reading.extracts(of: .shared).isEmpty) }
+    private var hasExercises: Bool { settings.reading.chosen?.isEmpty != true && !settings.reading.isEmpty }
 
     var body: some View {
         if Bank.isThere || !Library.shared.extracts.isEmpty { setup } else {
@@ -24,7 +24,7 @@ struct SightSetupView: View {
         SetUpPage(player, statistics, course, $settings, errorsBy: "key", isEmpty: !hasKeys || !hasExercises) {
             Section {
                 Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
-                NavigationLink { ReadingView(settings: $settings, course: course) } label: {
+                NavigationLink { Same(ReadingView(settings: $settings, course: course)) } label: {
                     LabeledContent("What to read", value: settings.reading.name(settings.readings)).padding(.vertical, 6)
                 }
                 if settings.autoKeys {
@@ -32,15 +32,7 @@ struct SightSetupView: View {
                     if !course.levels.isEmpty {
                         LabeledContent("Your level to read", value: course.levels.sorted { $0.key < $1.key }.map { "\($0.key) \(Scale.reading.number($0.value))" }.joined(separator: " · ")).padding(.vertical, 6)
                     }
-                } else {
-                    // Each row only where its music was chosen.
-                    if !settings.reading.isBookAlone {
-                        Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
-                    }
-                    if settings.reading.hasBook, Bank.isThere {
-                        Choice(.book, Course.grades, $settings.grade, Course.title)
-                    }
-                }
+                } else { ReadingRange() }
             }
             if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
         } more: {
@@ -51,22 +43,35 @@ struct SightSetupView: View {
                 }
                 .pickerStyle(.segmented).padding(.vertical, 6)
                 Explanation(about: "\(Words.free.name): \(Words.free.about!) Bars that went wrong come once more; wrong again, and they become an exercise in “Learn a piece”.").padding(.vertical, 6)
-                Number(.tempo, usual: nil, $settings.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+                ReadingTempo()
                 if settings.autoKeys, course.tempo(settings.tempo) < settings.tempo {
                     LabeledContent("Tempo now", value: "\(course.tempo(settings.tempo)) quarter notes a minute").padding(.vertical, 6)
                 }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
+                MetronomeBeatVolume().padding(.vertical, 6)
+                MetronomeSubdivisionVolume().padding(.vertical, 6)
+                SameSoundRow().padding(.vertical, 6)
+                KeyboardBeatSoundRow().padding(.vertical, 6)
+                KeyboardSubdivisionSoundRow().padding(.vertical, 6)
+                IPadBeatSoundRow().padding(.vertical, 6)
+                IPadSubdivisionSoundRow().padding(.vertical, 6)
+                HiddenSoundsRow().padding(.vertical, 6)
+                MetronomeListenTempoRow().padding(.vertical, 6)
+                MetronomeListenTimeSignatureRow().padding(.vertical, 6)
+                MetronomeListenRow().padding(.vertical, 6)
+                ReadingTurns()
                 Waits(settings: $settings)
             }
-            OptionsSection(options: $settings.options, metronome: settings.metronome)
+            OptionsSection(options: $settings.options, metronome: settings.metronome, isFree: settings.readsFree)
             Strictness(settings: $settings, subject: .keys)
         }
     }
 }
 
-struct SightKeyPicker: View {
+struct SightKeyPicker: Part {
     @Binding var keys: Set<MusicKey>
+
+    var nodes: [Leaf] { (0..<30).map { MusicKey(rawValue: $0).name }.map { Leaf($0, also: Self.said($0)) } }
 
     var body: some View {
         HStack(spacing: 24) {
@@ -82,23 +87,29 @@ struct SightKeyPicker: View {
                 HStack(spacing: 6) {
                     ForEach(first..<first + 15, id: \.self) { number in
                         let key = MusicKey(rawValue: number)
-                        Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }
+                        Chip(title: key.name, on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot(key.name)
                     }
                 }
             }
         }
         .padding(.vertical, 6)
     }
+
+    /// "C sharp minor" for C♯m.
+    static func said(_ name: String) -> [String] {
+        let isMinor = name.hasSuffix("m"), root = (isMinor ? String(name.dropLast()) : name).replacing("♯", with: " sharp").replacing("♭", with: " flat")
+        return [root + (isMinor ? " minor" : " major"), name.replacing("♯", with: "#").replacing("♭", with: "b")]
+    }
 }
 
 /// What is judged, the same wherever there is sheet music; only how far off the beat is still green is set for each of three by itself.
-struct Strictness: View {
+struct Strictness: Rowed {
     @Binding var settings: Settings
     let subject: Subject
 
     private var timing: WritableKeyPath<Settings, Int> { switch subject { case .harmony: \.harmony.timing; case .leads: \.leads.timing; case .rhythm: \.rhythm.timing; default: \.timing } }
 
-    var body: some View {
+    var rows: some Part {
         let isSymbols = [.harmony, .leads].contains(subject), usual = Settings.first[keyPath: timing]
         Section("Strictness") {
             if isSymbols || subject == .rhythm {
@@ -109,7 +120,8 @@ struct Strictness: View {
             Limit(Words.noteLength.name, "\(Words.noteLength.about!) The number is for holding it too long. What is too short is set behind the gear.", usual: Settings.first.length, on: $settings.judgeLength, $settings.length, 5...100, step: 5) {
                 "held up to \(100 + $0)%"
             }
-            if isSymbols { Toggle(.octave, isOn: $settings.exact).padding(.vertical, 6) } else if subject != .rhythm {
+            Only(isSymbols) { Toggle(.octave, isOn: $settings.exact).padding(.vertical, 6) }
+            Only(!isSymbols && subject != .rhythm) {
                 Toggle("Rests", "A key that you strike in a rest, or hold into it, turns the rest red.", isOn: $settings.judgeRests).padding(.vertical, 6)
                 Toggle("Wrong keys", "A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.", isOn: $settings.judgeWrongKeys).padding(.vertical, 6)
             }
@@ -118,26 +130,26 @@ struct Strictness: View {
 }
 
 /// Whether the notes are colored, and say why: the same wherever sheet music is judged.
-struct NoteColors: View {
+struct NoteColors: Rowed {
     @Binding var settings: Settings
 
-    var body: some View {
+    var rows: some Part {
         Toggle("Note colors", "Each note is colored once you have played it: green right, yellow a little early, late, short or long, red wrong or missing.", isOn: $settings.noteColors).padding(.vertical, 6)
-        if settings.noteColors { Toggle("Say why a note is yellow or red", "A sign beside it: early, late, short, long, or the key you played instead. Tap the sign to read it in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
+        When(settings.noteColors, "Note colors") { Toggle("Say why a note is yellow or red", "A sign beside it: early, late, short, long, or the key you played instead. Tap the sign to read it in words.", isOn: $settings.saysWhy).padding(.vertical, 6) }
     }
 }
 
 /// How even each note has to be beside its neighbours, the same for Technique and Pieces.
-struct Evenly: View {
+struct Evenly: Rowed {
     @Binding var strict: Strict
     private let first = Settings.first.strict
 
-    var body: some View {
+    var rows: some Part {
         Section {
             Limit("Uneven notes", "How far a note may be from its place between the notes around it, as a share of its length. Lower is stricter.", usual: first.share, on: $strict.judgesTime, $strict.share, 3...50, step: 1) { "up to \($0)% of a note" }
-            if strict.judgesTime { Number("In any case even up to", "A note is never uneven when it is off by less than this, however fast the music is.", usual: first.least, $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
+            When(strict.judgesTime, "Uneven notes") { Number("In any case even up to", "A note is never uneven when it is off by less than this, however fast the music is.", usual: first.least, $strict.least, 3...50) { "\($0) ms" }.padding(.vertical, 6) }
             Limit("Ahead of or behind the beat", "How far a whole run of notes may be ahead of the metronome or behind it, even if it is even. Lower is stricter.", usual: first.beatShare, on: $strict.judgesBeat, $strict.beatShare, 5...100, step: 5) { "up to \($0)% of a note" }
-            if strict.judgesBeat { Number("In any case on the beat up to", "Being ahead of or behind the metronome by less than this never counts.", usual: first.beatLeast, $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
+            When(strict.judgesBeat, "Ahead of or behind the beat") { Number("In any case on the beat up to", "Being ahead of or behind the metronome by less than this never counts.", usual: first.beatLeast, $strict.beatLeast, 5...100, step: 5) { "\($0) ms" }.padding(.vertical, 6) }
             Limit("Single notes too loud or too soft", "How far a note may stand out from the ones around it, in 127 steps from softest to loudest. Lower is stricter.", usual: first.loudness, on: $strict.judgesLoudness, $strict.loudness, 4...60, step: 1) { "up to \($0) of 127 steps" }
             Number("Loudness asked for: up to", "How far from the sign is still right. One step is from p to mp. Lower is stricter.", usual: first.level, $strict.level, 5...30) { "\((Double($0) / 10).formatted()) step\($0 == 10 ? "" : "s") off" }.padding(.vertical, 6)
             Number("A crescendo or diminuendo: at least", "How much of the change that is asked for has to be heard. Higher is stricter.", usual: first.change, $strict.change, 10...100, step: 5) { "\($0)% of what is asked for" }.padding(.vertical, 6)
@@ -153,34 +165,84 @@ struct Evenly: View {
 }
 
 /// How a session pushes the speed.
-struct Pushing: View {
+struct Pushing: Rowed {
     @Binding var push: Push
-    static let about = "An exercise begins slowly, goes through its keys and gets faster until the first mistake or uneven beat: that is the limit of the day. You then play the keys with a mistake alone, from slower up to just below the limit. Then it rests until tomorrow. On the next days only these keys come, until they are perfect at the limit; then all of them again. If even the first tempo is too fast, it gets slower step by step until it is perfect, and stays there. The first time it begins at the tempo that you set."
+    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster. After three failures in a row it rests until tomorrow."
 
-    var body: some View {
+    var rows: some Part {
         let first = Settings.first.push
         Number("The next day begins at", "How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer.", usual: first.begins, $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
         Number("Faster each time by", "How much faster an exercise comes after it was perfect. Below the tempo of the day before it is twice as much.", usual: first.faster, $push.faster, 1...30) { "\($0)% faster" }
-        Number("A key with a mistake begins again at", "That key is then played alone, from this share of the tempo at which the mistake came.", usual: first.alone, $push.alone, 30...100, step: 5) { "\($0)% of the limit" }
-        Number("Perfect times before it rests", "How often an exercise has to be perfect just below the tempo of its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
-        Number("After a start that was too fast", "When even the first tempo was too fast, you play the exercise this many times more at the first tempo that was perfect.", usual: first.fallen, $push.fallen, 0...10) { "\($0) more" }
+        Number("Rounds in free tempo after a mistake", "How often you play an exercise without a beat before it comes again in tempo.", usual: first.freeRounds, $push.freeRounds, 1...10) { "\($0)" }
+        Number("Longest time for one exercise", "After so many minutes on one day the next mistake is the last: you play the exercise in free tempo, and it rests until tomorrow. While it is perfect, it goes on.", usual: first.minutes, $push.minutes, 0...60) { $0 == 0 ? "no limit" : "\($0) min a day" }
+        Number("Perfect times before it rests", "How often an exercise has to be perfect at the tempo before its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
         Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }
 
-struct SightReadingView: View {
+struct SightReadingView: OpenPage {
     @State private var reader: SightReader
     private let settings: Settings
     private let waiting: Bool
+    private let subject: Subject
     /// The session that this is a part of.
     private let practice: Practice?
     /// A piece by itself.
     private let part: SightReader.Part?
+    /// What had its turn today.
+    private let anyway: Bool
+    /// Of Lead sheets: the progressions that are looked for in tunes.
+    private let sequences: [String]
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, for sequences: [Together.Sequence] = []) {
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, anyway: Bool = false, for sequences: [Together.Sequence] = []) {
         _reader = State(initialValue: SightReader(player, statistics, course, for: sequences))
-        (self.settings, self.waiting, self.practice, self.part) = (settings, waiting, practice, part)
+        (self.settings, self.waiting, self.practice, self.part, self.anyway, self.sequences, subject) = (settings, waiting, practice, part, anyway, sequences.map(\.id), course.subject)
     }
+
+    /// The settings may change while it is open.
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.subject == other.subject && one.waiting == other.waiting && one.practice === other.practice && one.part == other.part && one.anyway == other.anyway && one.sequences == other.sequences && one.settings == other.settings }
+
+    var body: some View {
+        MusicPage(reader: reader, settings: settings)
+        .onAppear {
+            reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
+            reader.onClimb = { practice?.climb = $0 }
+            reader.onEnd = { practice?.finish(share: reader.accuracy) }
+        }
+        .safeAreaInset(edge: .bottom) { Foot(reader: reader, settings: settings) }
+        .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
+            reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part, anyway: anyway) : reader.resume()
+            // At once, so that the page opens with all of them.
+            MusicPage(reader: reader, settings: settings).provide()
+        }
+        .onPaper()
+        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: reader.accuracy) } }
+    }
+
+    private var home: Subject { Area(subject: subject, part: part?.id ?? reader.course.focus ?? "").home }
+}
+
+/// A question with a beat inside a training that asks: its lines, and what is counted and said below them.
+struct RowView: View {
+    let reader: SightReader
+    let settings: Settings
+
+    var body: some View {
+        VStack(spacing: 0) {
+            MusicPage(reader: reader, settings: settings, isBesideSettings: true)
+            Foot(reader: reader, settings: settings)
+        }
+    }
+}
+
+/// The lines of the music, those that are played or all of them.
+struct MusicPage: View {
+    let reader: SightReader
+    let settings: Settings
+    /// A small area over the settings of a training: a row is seen whole there, and the count stands in the sign alone.
+    var isBesideSettings = false
 
     var body: some View {
         GeometryReader { page in
@@ -188,45 +250,31 @@ struct SightReadingView: View {
             if reader.phase == .playing {
                 // Laid out from its first row on: a page that scrolls goes no further than there is music below, and what comes next may not be there yet.
                 let all = reader.rows, rows = open(page.size.height, width)
-                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
+                Lines(top: rows.startIndex, end: rows.endIndex, seconds: settings.scroll) { line(all[$0], in: all, width).modifier(ComesIn(passage: all[$0].passage, height: page.size.height, seconds: settings.scroll)) }
                     .frame(width: page.size.width, height: page.size.height)
                     .clipped()
             } else {
+                let all = reader.rows
                 ScrollViewReader { scroll in
                     ScrollView {
-                        LazyVStack(spacing: 0) { ForEach(reader.rows) { line($0, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
+                        LazyVStack(spacing: 0) { ForEach(all) { line($0, in: all, width) } }.frame(maxWidth: .infinity).padding(.bottom, max(0, page.size.height - 200))
                     }
                     .onAppear { scroll.scrollTo(reader.current, anchor: .top) }
+                    .onChange(of: reader.current) { scroll.scrollTo(reader.current, anchor: .top) }
                 }
             }
         }
         .modifier(TellsWhy(reader: reader, settings: settings))
         .background { GeometryReader { page in Color.clear.onChange(of: [page.size.width, page.size.height, Double(reader.rows.count)], initial: true) { reader.page = page.size; provide() } } }
-        .onAppear {
-            reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
-            reader.onClimb = { practice?.climb = $0 }
-            reader.onEnd = { practice?.finish(share: reader.accuracy) }
-        }
-        .safeAreaInset(edge: .bottom) { Foot(reader: reader) }
-        .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
-            reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part) : reader.resume()
-            // At once, so that the page opens with all of them.
-            provide()
-        }
-        .background(Color.paper)
-        .navigationTitle(practice != nil ? "Automatic practice" : subject != .keys ? home.title : settings.autoKeys ? "Automatic" : settings.reading.isBookAlone ? Course.title(settings.grade) : "Sight reading")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: reader.accuracy) } }
     }
 
-    private var subject: Subject { reader.course.subject }
-    private var home: Subject { Area(subject: subject, part: part?.id ?? reader.course.focus ?? "").home }
-
-    private func line(_ row: SightReader.Row, _ width: Double) -> some View {
+    private func line(_ row: SightReader.Row, in rows: [SightReader.Row], _ width: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
+            counting(countOff(over: row, in: rows))
             if row.line.start == 0, !row.passage.goesOn || reader.phase != .playing { heading(row.passage) }
             SwingMarks(row.passage.piece, row.line, width: reader.width)
-            if let own = row.passage.tapping?.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
+            WayMarks(row, width: reader.width)
+            if case let own = row.passage.symbols, !own.isEmpty { SymbolsView(row: row, symbols: own, width: reader.width) }
             let ending = reader.ending(of: row)
             LineView(row: row, reader: reader, settings: settings, isEnd: ending != .goesOn)
                 .overlay(alignment: .trailing) { if ending == .goesOn { GoesOn() } }
@@ -240,25 +288,37 @@ struct SightReadingView: View {
                     LineView(row: .init(id: -1 - number, passage: own, line: line, drawing: Drawing(line, of: own.piece, secret: []), edges: line.edges), reader: reader, settings: plain, isEnd: number == own.piece.lines.count - 1)
                 }
             }
-            if case .counted(let beats) = ending {
-                CountOff(row: row, reader: reader, beats: beats)
-                    .overlay(alignment: .trailing) { if canHear(row.passage), isBare(row.passage) { HStack(spacing: 24) { again(row.passage) }.padding(.leading, 12).background(Color.paper) } }
-            }
+            counting(countOff(under: row))
         }
         .frame(width: width)
         .padding(.vertical, 10)
+    }
+
+    /// It stands over the exercise that it counts off, and goes to the top of the page with it. `rows`: those among which the row is drawn; the reader may have taken some off the page since.
+    private func countOff(over row: SightReader.Row, in rows: [SightReader.Row]) -> CountOff? { row.line.start == 0 && row.id > 0 ? countOff(after: rows[row.id - 1]) : nil }
+    /// Only while the exercise that it counts off is not there yet.
+    private func countOff(under row: SightReader.Row) -> CountOff? { row.id == reader.rows.count - 1 ? countOff(after: row) : nil }
+    private func countOff(after row: SightReader.Row) -> CountOff? {
+        guard !isBesideSettings, case .counted(let beats) = reader.ending(of: row) else { return nil }
+        return CountOff(row: row, reader: reader, beats: beats)
+    }
+
+    @ViewBuilder private func counting(_ own: CountOff?) -> some View {
+        if let own {
+            own.overlay(alignment: .trailing) { if hasButtons(own.row.passage), isBare(own.row.passage) { again(own.row.passage).padding(.leading, 12).background(Color.paper) } }
+        }
     }
 
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
         return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
-            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4)
-            + (reader.ending(of: row).map { $0 == .goesOn } == false ? CountOff.height + 4 : 0)
+            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4) + (WayMarks(row, width: reader.width) == nil ? 0 : WayMarks.height + 4)
+            + Double([countOff(over: row, in: reader.rows), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
-    private func provide() {
+    func provide() {
         let width = width(reader.page)
         var count = 0
         // Those that come may be smaller still.
@@ -269,15 +329,17 @@ struct SightReadingView: View {
         }
     }
 
-    private func width(_ page: CGSize) -> Double { max(1, (page.width - 40) * Double(settings.lineSize) / 100) }
+    private func width(_ page: CGSize) -> Double {
+        let wide = max(1, (page.width - 40) * Double(settings.lineSize) / 100)
+        guard isBesideSettings, let whole = reader.rows.map({ (page.height - high($0, 0)) * (Drawing.margin + reader.width) / Double($0.line.height) }).min() else { return wide }
+        return max(wide / 2, min(wide, whole))
+    }
 
-    /// The rows on the page, from the top one on; at its lower edge the music goes on, and one more stands below it.
+    /// The rows on the page, the present one at its top; at its lower edge the music goes on, and one more stands below it.
     private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> {
         let rows = reader.rows
         guard rows.indices.contains(reader.current) else { return rows[...] }
-        func fits(_ range: ClosedRange<Int>) -> Bool { rows[range].reduce(0) { $0 + high($1, width) } <= height }
-        // Where there is room, the line before always stays, above the present one and the next.
-        let now = reader.current, first = now > 0 && (fits(now - 1...min(now + 1, rows.count - 1)) || reader.top < now && fits(now - 1...now)) ? now - 1 : now
+        let first = reader.current
         var last = first, room = height
         while last < rows.count, room > 0 { (room, last) = (room - high(rows[last], width), last + 1) }
         return rows[first..<min(last + 1, rows.count)]
@@ -286,24 +348,27 @@ struct SightReadingView: View {
     /// What an exercise is; in a break also what plays it again.
     @ViewBuilder private func heading(_ passage: Passage) -> some View {
         let isCounted = if case .counted = reader.rows.last(where: { $0.passage === passage }).flatMap(reader.ending) { true } else { false }
-        let canHear = canHear(passage) && !(isBare(passage) && isCounted) || reader.canChoose(passage)
-        if passage.caption != nil || passage.target != nil || canHear {
+        let hasButtons = hasButtons(passage) && !(isBare(passage) && isCounted) || reader.canChoose(passage)
+        if passage.caption != nil || passage.target != nil || hasButtons {
             // In one line where the words need no other line for it.
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 24) {
                     words(passage).fixedSize()
                     Spacer(minLength: 0)
-                    if canHear { again(passage) }
+                    if hasButtons { again(passage) }
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     words(passage)
-                    if canHear { HStack(spacing: 24) { again(passage) } }
+                    if hasButtons { again(passage) }
                 }
             }
         }
     }
 
     private func canHear(_ passage: Passage) -> Bool { reader.phase != .playing && reader.phase != .ready && passage.heard.count > 3 }
+    private func hasButtons(_ passage: Passage) -> Bool { isWritten(passage) || reader.canRepeat(passage) }
+    /// What is at hand can be heard as it is written before a key was played, but for what is to be found by heart.
+    private func isWritten(_ passage: Passage) -> Bool { canHear(passage) || reader.phase == .paused && passage.secret.isEmpty && !passage.isWithheld && reader.rows.indices.contains(reader.current) && reader.rows[reader.current].passage === passage }
     /// Nothing stands above it: what plays it again would push the music down there, and stands at the count-off after it.
     private func isBare(_ passage: Passage) -> Bool { passage.caption == nil && passage.target == nil && !passage.isPractice }
 
@@ -320,18 +385,26 @@ struct SightReadingView: View {
         }
     }
 
-    /// What can be done with an exercise in a break.
-    @ViewBuilder private func again(_ passage: Passage) -> some View {
+    /// What can be done with an exercise in a break, over two lines where one is too narrow.
+    private func again(_ passage: Passage) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 24) { sounds(passage); OnceMore(reader: reader, passage: passage) }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 24) { sounds(passage) }
+                OnceMore(reader: reader, passage: passage)
+            }
+        }
+    }
+
+    @ViewBuilder private func sounds(_ passage: Passage) -> some View {
         if reader.canChoose(passage) {
             let isOn = reader.choosing === passage
             Button(isOn ? "Tap a note of the tune" : "The tune is another line", systemImage: "hand.tap") { reader.choosing = isOn ? nil : passage }.font(.title3).fixedSize()
         }
-        if canHear(passage) {
-            hear("As you played it", passage, false)
-            hear("As written", passage, true)
-        }
+        if canHear(passage) { hear("As you played it", passage, false) }
+        if isWritten(passage) { hear("As written", passage, true) }
         // That there is one says that something went wrong.
-        if passage.isWithheld {} else if let made = passage.made {
+        if !canHear(passage) || passage.isWithheld {} else if let made = passage.made {
             Label("In “Learn a piece”: \(made)", systemImage: "checkmark").font(.title3).foregroundStyle(.secondary).fixedSize()
         } else if passage.music.flatMap({ passage.stumbled(in: $0.sheet) }) != nil {
             Button("Make an exercise", systemImage: "plus") { passage.makeExercise() }.font(.title3).fixedSize()
@@ -344,14 +417,31 @@ struct SightReadingView: View {
     }
 }
 
+/// In a break: the exercise once more from its beginning.
+private struct OnceMore: View {
+    @Environment(\.goOn) private var goOn
+    let reader: SightReader, passage: Passage
+
+    var body: some View {
+        if reader.canRepeat(passage) {
+            Button("Once more", systemImage: "arrow.counterclockwise") {
+                reader.onceMore(passage)
+                goOn()
+            }
+            .font(.title3).fixedSize()
+        }
+    }
+}
+
 /// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet.
 private struct Foot: View {
     @Environment(\.sign) private var sign
     let reader: SightReader
+    let settings: Settings
 
     var body: some View {
         VStack(spacing: 0) {
-            if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped && reader.course.isPlacing { said }
+            if reader.verdict.isAsking {} else if sign == nil || reader.report != nil || reader.phase != .stopped { said }
             if let sign { sign.frame(height: 72) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
@@ -369,7 +459,9 @@ private struct Foot: View {
                 if reader.phase != .playing, let figures = reader.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if reader.phase != .stopped, !reader.verdict.isOpen { PassButton(course: reader.course, action: reader.pass) }
+            if reader.phase != .stopped, !reader.verdict.isOpen { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp, action: reader.skip) }
+            // The right pedal belongs to the music here.
+            if reader.asksDone { DoneButton(reader.asksNext ? "Next movement" : "Done", keys: settings[act: .confirm].filter { $0 != 64 }, action: reader.done) }
         }
         .padding(.horizontal, 20).frame(height: 72)
     }
@@ -473,10 +565,11 @@ struct CountOff: View {
         HStack(spacing: 12) {
             Text(beats.map { "Count-off: \($0) beat\($0 == 1 ? "" : "s")" } ?? "Count-off").font(.headline)
             TimelineView(.animation(minimumInterval: 0.05, paused: reader.phase != .playing)) { _ in
-                let done = reader.counted(after: row)
-                HStack(spacing: 8) {
+                // A long one gets smaller dots.
+                let done = reader.counted(after: row), size = 14 * min(1, 24 / Double(max(1, beats ?? 0)))
+                HStack(spacing: size * 4 / 7) {
                     ForEach(0..<(beats ?? 0), id: \.self) { beat in
-                        Circle().fill(beat < done ? Color.accentColor : .clear).overlay { Circle().strokeBorder(Color.accentColor, lineWidth: 2) }.frame(width: 14, height: 14)
+                        Circle().fill(beat < done ? Color.accentColor : .clear).overlay { Circle().strokeBorder(Color.accentColor, lineWidth: size / 7) }.frame(width: size, height: size)
                     }
                 }
             }
@@ -577,13 +670,17 @@ struct LineView: View {
             let scale = size.width / (Drawing.margin + reader.width)
             context.scaleBy(x: scale, y: scale)
             context.translateBy(x: Drawing.margin, y: 0)
+            WayMarks.grounds(row).forEach { context.fill(Path(roundedRect: $0, cornerRadius: Drawing.space / 2), with: .color(.way.opacity(0.6))) }
             row.drawing.draw(in: context, with: (isEnd ? row.closing : []) + row.drawing.around.filter { passage.isSeen($0.note) }.flatMap(\.paths)) { note in
                 guard passage.isSeen(note) else { return nil }
                 if colored, let mark = passage.shown(note) { return .color(settings.color(mark)) }
                 return passage.isGrey(note) ? .color(Color.aside) : passage.isPlayed(note) ? .foreground : .color(Color.track)
             }
-            for extra in colored && !passage.isPractice ? passage.extras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
+            for extra in colored ? passage.shownExtras : [] where extra.tick >= Double(row.line.start) && extra.tick < Double(row.line.end) && passage.isScored(at: extra.tick) {
                 row.drawing.paths(of: extra, in: row).forEach { context.fill($0, with: .color(settings.color(.wrong))) }
+            }
+            for (press, x) in row.presses {
+                row.drawing.paths(of: press, at: x, in: row).forEach { context.fill($0, with: colored ? passage.mark(press).map { .color(settings.color($0)) } ?? .foreground : .foreground) }
             }
             // The bars that have disappeared: the empty staves stay, with clef and key.
             if row.id == reader.current, reader.hidden > row.line.start {
@@ -595,7 +692,7 @@ struct LineView: View {
             }
         }
         .overlay { if colored, saysWhy { ReasonsView(row: row, width: reader.width, settings: settings) } }
-        .overlay { if passage === reader.asked { MarksView(row: row, width: reader.width, marks: reader.verdict.marks) } }
+        .overlay { if passage === reader.atVerdict { MarksView(row: row, width: reader.width, marks: reader.verdict.marks) } }
         .overlay {
             if settings.showsBar, row.id == reader.current, reader.phase != .stopped { MovingBar(line: row.line, width: Drawing.margin + reader.width) { _ in reader.position(in: row) } }
         }
@@ -607,7 +704,7 @@ struct LineView: View {
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
-        .accessibilityValue(row.passage.isWithheld ? "not judged yet" : "green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.extras.count)" + (colored && saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
+        .accessibilityValue(row.passage.isWithheld ? "not judged yet" : "green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.shownExtras.count)" + (colored && saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
     }
 
     /// The note whose head is the nearest to a tap, a finger's width off at the most.
@@ -617,7 +714,7 @@ struct LineView: View {
         return row.drawing.heads.filter { notes[$0.key].key > 0 && notes[$0.key].end > notes[$0.key].start && far($0.value) * scale < 40 }.min { far($0.value) < far($1.value) }?.key
     }
 
-    private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count }
+    private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count + row.presses.filter { row.passage.mark($0.press) == mark }.count }
 }
 
 /// Where the music is in a line, at a time: from above the upper staff to below the lower one.
@@ -641,6 +738,30 @@ struct MovingBar: View {
 }
 
 extension SightReader.Row {
+    /// What was struck of an exercise by ear, as far as it is shown, with its place in this line. Without a beat one after the other, the last ones that there is room for: they tell no lengths.
+    @MainActor var presses: [(press: Passage.Press, x: Double)] {
+        guard !passage.presses.isEmpty else { return [] }
+        guard passage.isOpenEnded else {
+            return passage.presses.compactMap { own in
+                let tick = min(own.tick, Double(passage.piece.ticks) - 1)
+                // The note that is given stands there itself.
+                guard tick >= Double(line.start), tick < Double(line.end), own.note.map(passage.isSeen) != true else { return nil }
+                return (own, line.x(tick))
+            }
+        }
+        // After the one that is given; keys that are struck together stand together.
+        let step = 3 * Drawing.space, lines = passage.piece.lines, first = passage.piece.notes.indices.contains(where: passage.isSeen) ? 1 : 0
+        let rooms = lines.map { max(1, Int(($0.x(Double($0.end) - 1) - $0.x(Double($0.start))) / step)) }, before = lines.indices.filter { lines[$0].start < line.start }.reduce(0) { $0 + rooms[$1] }
+        let room = lines.firstIndex { $0.start == line.start }.map { rooms[$0] } ?? 0
+        var places: [Int] = []
+        for (index, own) in passage.presses.enumerated() { places.append(index == 0 ? first : places.last! + ((own.tick - passage.presses[index - 1].tick) * passage.pace < 0.06 ? 0 : 1)) }
+        let over = max(0, places.last! + 1 - rooms.reduce(0, +))
+        return zip(passage.presses, places).compactMap { own, place in
+            let place = place - over - before
+            return place >= 0 && place < room && (over == 0 || place + before >= first) ? (own, line.x(Double(line.start)) + Double(place) * step) : nil
+        }
+    }
+
     /// The double bar line at the end of a piece: a thin and a thick one.
     var closing: [Path] {
         guard let edge = edges.last, let top = line.staves.first, let bottom = line.staves.last else { return [] }
@@ -747,12 +868,28 @@ struct Drawing {
         return Array(places.values)
     }
 
-    /// A wrong key: its note head where it was pressed, with sign and ledger lines.
-    func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] {
-        let (note, sign) = row.passage.piece.key.written(extra.key)
-        let topStep = extra.staff == 0 ? 38 : 26, top = Double(extra.staff == 0 ? row.line.staves[0] : row.line.staves.last!)
+    /// A key by ear, as it was struck: in its octave, or the nearest that the line has room for; and a thin line for as long as it was down, where there is a beat.
+    @MainActor func paths(of press: Passage.Press, at x: Double, in row: SightReader.Row) -> [Path] {
+        var key = press.key
+        while height(of: key, press.staff, in: row) < 0.5 * Self.space { key -= 12 }
+        while height(of: key, press.staff, in: row) > Double(row.line.height) - 0.5 * Self.space { key += 12 }
+        guard let end = press.end, !row.passage.isOpenEnded else { return head(key, press.staff, at: x, in: row) }
+        let from = x + 1.18 * Self.space, to = end >= Double(row.line.end) ? row.line.x(Double(row.line.end) - 1) : row.line.x(end)
+        return head(key, press.staff, at: x, in: row) + (to > from ? [Path(CGRect(x: from, y: height(of: key, press.staff, in: row) - 0.12 * Self.space, width: to - from, height: 0.24 * Self.space))] : [])
+    }
+
+    private func height(of key: Int, _ staff: Int, in row: SightReader.Row) -> Double {
+        Double(staff == 0 ? row.line.staves[0] : row.line.staves.last!) + Double((staff == 0 ? 38 : 26) - row.passage.piece.key.written(key).0.step) * Self.space / 2
+    }
+
+    /// A wrong key: its note head where it was pressed.
+    func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] { head(extra.key, extra.staff, at: row.line.x(extra.tick), in: row) }
+
+    /// The head of a note, with sign and ledger lines.
+    private func head(_ key: Int, _ staff: Int, at x: Double, in row: SightReader.Row) -> [Path] {
+        let (note, sign) = row.passage.piece.key.written(key)
+        let topStep = staff == 0 ? 38 : 26, top = Double(staff == 0 ? row.line.staves[0] : row.line.staves.last!)
         func y(_ step: Int) -> Double { top + Double(topStep - step) * Self.space / 2 }
-        let x = row.line.x(extra.tick)
         var path = Self.sign(0xE0A4, x: x, y: y(note.step)), lines = Path()
         if sign {
             let glyph = Glyph.accidental(note.alter)
@@ -769,5 +906,39 @@ struct Drawing {
         // Small signs, as of grace notes: Engraver.swift.
         let (base, size) = code >= 0x12000 ? (code - 0x4000, 0.5) : code >= 0x10000 ? (code - 0x2000, 0.75) : (code, 1)
         return Glyph.path(UInt16(base)).applying(CGAffineTransform(translationX: x, y: y).scaledBy(x: size * space, y: size * space))
+    }
+}
+
+/// How hard the music is without the automatic mode.
+struct ReadingRange: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                        // Each row only where its music was chosen.
+                        When(!settings.reading.isBookAlone, "What to read", "at other music than the Bach exercises") {
+                            Levels(.levels, .reading, $settings.levelLow, $settings.levelHigh).padding(.vertical, 6)
+                        }
+                        When(settings.reading.hasBook && Bank.isThere, "What to read", "at the Bach exercises") {
+                            Choice(.book, Course.grades, $settings.grade, Course.title)
+                        }
+    }
+}
+
+/// The tempo of Sight reading.
+struct ReadingTempo: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                    Tempo(.tempo, usual: nil, $settings.tempo, 20...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+    }
+}
+
+/// How often a key comes in a row.
+struct ReadingTurns: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+                    Number("Exercises per key", "How many exercises follow each other in one key before the next key comes.", usual: Settings.first.perKey, $settings.perKey, 1...50) { "\($0) in a row" }.padding(.vertical, 6)
+                    OnceEach(settings: $settings)
     }
 }

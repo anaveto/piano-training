@@ -1,11 +1,10 @@
 // Looks for exercises that the app makes itself and that are the same apart from the key: Technique, Progressions, Improvisation, Rhythm and the
 // questions of Ear and Theory, each in one key, moved to the same lowest note; and the book's exercises, which come once. For the files of extracts,
 // tunes and pieces see sight-reading/same.py.
+//   tools/session/build.sh OUT tools/check-same.swift -O
 //   check-same; beside it a folder `data`, see Engraver.swift.
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 var failed = 0
 let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
 
@@ -17,8 +16,8 @@ func same(_ area: String, _ all: [(name: String, notes: String)]) {
     for names in twice { print("       ", names.joined(separator: "  =  ")) }
 }
 
-func text(_ piece: Piece, _ from: Int = 0) -> String {
-    let all = piece.notes.filter { $0.key > 0 }, low = all.map(\.key).min() ?? 0
+func text(_ piece: Piece, _ from: Int? = nil) -> String {
+    let all = piece.notes.filter { $0.key > 0 }, low = from ?? all.map(\.key).min() ?? 0
     return all.map { "\($0.start).\($0.staff).\($0.key - low).\($0.end - $0.start)" }.sorted().joined(separator: " ")
 }
 
@@ -29,11 +28,14 @@ func text(_ piece: Piece, _ from: Int = 0) -> String {
     for group in course.patterns.values.joined().sorted() {
         guard let drill = Drill(group), let key = drill.keys.min(by: { abs($0.sharps) < abs($1.sharps) }) else { continue }
         let own = Drill(group, speed: 60, hand: nil, variation: nil).fitted(in: key), fingers = drill.given + (drill.form == .repeated || drill.form == .held ? drill.short : "")
-        // Leaps are drawn anew each time: one draw may miss the notes in which two scales differ.
-        let notes = try (drill.form == .reach ? [0, 1, 2, 3] : [own.seed]).map { seed in
+        // Leaps go on with the next degree of the key, four notes in every order with the next order: the first four times, from the lowest note of the first one.
+        var low: Int?
+        let notes = try (drill.form == .reach || drill.form == .orders ? [0, 1, 2, 3] : [own.seed]).map { seed in
             var own = own
             own.seed = seed
-            return text(try own.piece(in: key, engraver))
+            let piece = try own.piece(in: key, engraver)
+            low = low ?? piece.notes.map(\.key).filter { $0 > 0 }.min()
+            return text(piece, low)
         }.joined(separator: " | ")
         drills.append((group, notes + " " + fingers))
     }

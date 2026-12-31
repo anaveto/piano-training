@@ -18,8 +18,9 @@ SONGS, IRB, FOLDER = sys.argv[1:] if len(sys.argv) > 1 else (None, None, None)
 
 def places(seq, chords, way):
     """The tonics, 0 to 11, on which the progression stands in a list of (root, kind); `seq` holds the real roots."""
+    if way == 'blues': return p.choruses(seq, chords)
     n, found = len(chords), set()
-    if way in ('triads', 'blues'):
+    if way == 'triads':
         # A seventh or another added note makes no difference, so that C and C7 after each other are one.
         plain = [(root, p.plain(kind)) for root, kind in seq]; seq = [c for i, c in enumerate(plain) if not i or c != plain[i - 1]]
     for i in range(len(seq) - n + 1):

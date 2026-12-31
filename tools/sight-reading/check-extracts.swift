@@ -1,7 +1,8 @@
 // Engraves music in all 15 keys as the app does and reads it back (Engraver.swift). One line of MusicXML in, one line out: "ok"; "lines" where a key needs more than one
 // line, on which every note stands at its time; "wide" where these are not enough; or what is wrong with it. make-extracts.py runs it for every extract. With "parts" after
 // the folder also on three and four staves.
-//   swiftc -O -swift-version 5 -I ../../Verovio/include -L ../../Verovio/macosx -o check-extracts check-extracts.swift(as main.swift) and the files of ../../PianoTraining that tools/check-library.swift names; check-extracts ../../Verovio/data
+//   tools/session/build.sh OUT tools/sight-reading/check-extracts.swift -O
+//   check-extracts Verovio/data
 import Foundation
 import os
 

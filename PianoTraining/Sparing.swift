@@ -105,7 +105,7 @@ struct TuneLine: Codable, Equatable {
     let place: Int
 
     private static let file = URL.applicationSupportDirectory.appending(path: "tunes.json")
-    @MainActor static var all: [String: TuneLine] = Kept.read([String: TuneLine].self, file, "tunes") ?? [:]
+    @MainActor static var all: [String: TuneLine] = Kept.read([String: TuneLine].self, file, "the lines that you marked as the tune") ?? [:]
 
     /// The line that goes through a note.
     init(_ note: Int, of piece: Piece) {

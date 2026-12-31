@@ -85,10 +85,10 @@ final class Statistics {
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "statistics")) {
         self.folder = folder
         notes = NoteLog(folder.deletingLastPathComponent().appending(path: "notes"))
-        if let old = Kept.read([String: [String: Double]].self, timesFile, "Times") { times = old }
+        if let old = Kept.read([String: [String: Double]].self, timesFile, "the minutes of each day") { times = old }
         for file in (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [] where file.pathExtension == "json" {
             let day = file.deletingPathExtension().lastPathComponent
-            if let own = Kept.read([String: Tally].self, file, "Statistics of " + day) { days[day] = Dictionary(own.map { (Self.moved($0), $1) }, uniquingKeysWith: +) }
+            if let own = Kept.read([String: Tally].self, file, "the answers of " + day) { days[day] = Dictionary(own.map { (Self.moved($0), $1) }, uniquingKeysWith: +) }
         }
     }
 

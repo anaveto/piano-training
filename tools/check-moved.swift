@@ -1,8 +1,7 @@
 // What was learned in Playing by ear until version 34 goes with its kinds of question to Notes and chords by ear.
+//   tools/session/build.sh OUT tools/check-moved.swift
 //   check-moved SCRATCH [RECORD]    RECORD: a folder with the app's "Application Support" and settings.plist; it is only read, a copy in SCRATCH is changed
 import Foundation
-import os
-let log = Logger(subsystem: "check", category: "check")
 
 nonisolated(unsafe) var bad = 0
 func expect(_ what: String, _ ok: Bool, _ more: String = "") { print("\(ok ? "ok  " : "BAD ") \(what)\(ok || more.isEmpty ? "" : ": \(more)")"); if !ok { bad += 1 } }

@@ -104,7 +104,7 @@ struct SheetEditor: View {
     @State private var fixes = ScanFixes()
     @State private var names: [KnownPiece.Name] = []
     @State private var looked = 0
-    @State private var correctsScans = Settings.load().correctsScans
+    @State private var correctsScans = Store.shared.settings.correctsScans
     /// The picture stands beside the notes, not above them: on its side, and upright.
     @AppStorage("editorBesideAcross") private var besideAcross = true
     @AppStorage("editorBesideUpright") private var besideUpright = false
@@ -153,8 +153,9 @@ struct SheetEditor: View {
                 }
                 .onChange(of: area.size, initial: true) { (isAcross, width) = (area.size.width > area.size.height, area.size.width) }
             }
-            .background(Color.paper)
+            .onPaper()
             .background { typed }
+            .background { arrows }
             .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -173,7 +174,7 @@ struct SheetEditor: View {
                         // An exercise has two buttons for its end, and needs their room.
                         if draft.work.isExercise == true { Button("Title, key, metre", systemImage: "character.cursor.ibeam") { showsFacts = true } } else { Button("Title, key, metre") { showsFacts = true } }
                         Button(listening == nil && recorder == nil ? "Listen" : "Stop", systemImage: listening == nil && recorder == nil ? "speaker.wave.2.fill" : "stop.fill") { recorder != nil ? stopRecording() : listening == nil ? listen() : hush() }
-                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).disabled(!hasNotes || recorder != nil) }
+                        if draft.work.isExercise == true, draft.isNew, leave != nil { KeepButtons(isReady: hasNotes && recorder == nil) { confirm(starts: $0) } } else { Button("Done") { confirm() }.buttonStyle(.main).fixedSize().disabled(!hasNotes || recorder != nil) }
                     }
                 }
             }
@@ -450,18 +451,25 @@ struct SheetEditor: View {
         } else { edit { try $0.write(entry.id, text, on: target) } }
     }
 
-    /// Fingers, arrows and the delete key of a keyboard with letters: buttons that nobody sees.
+    /// Fingers and the delete key of a keyboard with letters: buttons that nobody sees.
     private var typed: some View {
         Group {
             ForEach(0...5, id: \.self) { finger in Button("") { Touched.name = "Typed \(finger)"; put(finger: finger) }.keyboardShortcut(KeyEquivalent(Character("\(finger)")), modifiers: []) }
             Button("") { Touched.name = "Typed -"; join() }.keyboardShortcut("-", modifiers: [])
-            Button("") { Touched.name = "Arrow up"; move(1) }.keyboardShortcut(.upArrow, modifiers: [])
-            Button("") { Touched.name = "Arrow down"; move(-1) }.keyboardShortcut(.downArrow, modifiers: [])
-            Button("") { go(1) }.keyboardShortcut(.rightArrow, modifiers: [])
-            Button("") { go(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
             Button("") { Touched.name = "Delete key"; delete() }.keyboardShortcut(.delete, modifiers: [])
         }
         .opacity(0).allowsHitTesting(false).accessibilityHidden(true).disabled(progress != nil || recorder != nil)
+    }
+
+    private var arrows: some View {
+        ArrowKeys(isOn: progress == nil && recorder == nil && entry == nil && !showsFacts && !showsSigns) { key in
+            switch key {
+            case UIKeyCommand.inputRightArrow: go(1)
+            case UIKeyCommand.inputLeftArrow: go(-1)
+            case UIKeyCommand.inputUpArrow: Touched.name = "Arrow up"; move(1)
+            default: Touched.name = "Arrow down"; move(-1)
+            }
+        }
     }
 
     /// To the note after or before the chosen one in its voice.
@@ -507,16 +515,17 @@ struct SheetEditor: View {
                 .padding(12)
                 .choosesBars(Binding { keys == .change ? pick.bars : nil } set: { choose($0) }, places, name: { sheet.name($0..<$0 + 1).capitalizedFirst }, other: hold)
             }
+            .clipped()
             .onChange(of: [goal ?? -1, page == nil ? 0 : 1]) {
                 guard let bar = goal, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Settings.load().moving) { scroll.scrollTo(row, anchor: .center) }
+                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row, anchor: .center) }
                 goal = nil
             }
             // The line of a chosen note is seen whole, with its picture.
             .onChange(of: pick) { log.detail("editor: chosen \(pick.isEmpty ? "nothing" : "\(state)\(first.flatMap { sheet.event($0)?.name }.map { ", first \($0)" } ?? "")")") }
             .onChange(of: first?.bar) {
                 guard goal == nil, holding == nil, let bar = first?.bar, let page, let row = page.rows.firstIndex(where: { $0.lines.contains { page.plate.engraving.lines[$0].contains(bar) } }) else { return }
-                withAnimation(Settings.load().moving) { scroll.scrollTo(row) }
+                withAnimation(Store.shared.settings.moving) { scroll.scrollTo(row) }
             }
         }
     }
@@ -859,9 +868,7 @@ struct SheetEditor: View {
                     (correctsScans, looked) = (on, 0)
                     fixes.set(on, in: &sheet)
                     change(from: old, by: "The app's own corrections \(on ? "on" : "off")")
-                    var settings = Settings.load()
-                    settings.correctsScans = on
-                    settings.save()
+                    Store.shared.settings.correctsScans = on
                 }).font(.callout).fixedSize(horizontal: width >= 500, vertical: true)
                 AboutSwitch(text: NoteSign.fixing.text)
             }
@@ -904,7 +911,7 @@ struct SheetEditor: View {
         guard let first, sheet.bars.indices.contains(first.bar) else { return "Tap a note or a bar." }
         let bar = sheet.bars[first.bar], excess = bar.ticks == nil ? sheet.excess(first.bar) : 0
         let loose = excess == 0 ? [] : sheet.looseTuplets(first.bar).compactMap { sheet.event($0)?.name }
-        let fault = excess == 0 ? (bar.isRepaired ? ": changed until it added up (\(bar.repair ?? "lengths")). Please compare" : "") : !loose.isEmpty ? ": \(loose.joined(separator: ", ")) part of a triplet that lacks a note" : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
+        let fault = excess == 0 ? (bar.isRepaired ? bar.repair?.hasPrefix("not certain") == true ? ": \(bar.repair!). Please compare" : ": changed until it added up (\(bar.repair ?? "lengths")). Please compare" : "") : !loose.isEmpty ? ": \(loose.joined(separator: ", ")) part of a triplet that lacks a note" : ": \(Self.words(abs(excess))) too \(excess > 0 ? "long" : "short")"
         if keys == .change, let range = sheet.bars(of: pick), pick.bars != nil || pick.notes.count > 1 {
             return pick.bars != nil ? sheet.name(range).capitalizedFirst + (range.count == 1 ? fault : "") : "\(pick.notes.count) notes in \(sheet.name(range))"
         }
@@ -984,7 +991,7 @@ struct SheetEditor: View {
     private func record() {
         hush()
         let bar = first?.bar ?? 0
-        recorder = Recorder(player, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
+        recorder = Recorder(player, Store.shared.settings, bar: bar, tempo: sheet.tempo, metre: sheet.metres[bar])
     }
 
     private func stopRecording() {
@@ -1015,9 +1022,9 @@ final class Recorder {
     private(set) var played: [Sheet.Played] = []
     private var task: Task<Void, Never>?
 
-    init(_ player: Player, bar: Int, tempo: Int, metre: Metre) {
+    init(_ player: Player, _ settings: Settings, bar: Int, tempo: Int, metre: Metre) {
         (self.player, self.bar, tick) = (player, bar, 1 / (8 * Double(tempo)))
-        let settings = Settings.load(), beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
+        let beats = Beats(metre), whole = metre.ticks, tick = tick, start = SightReader.now + 0.5 + Double(whole) * tick
         self.start = start
         player.startClicks(settings)
         task = Task {
@@ -1038,7 +1045,9 @@ final class Recorder {
 
     func key(_ key: Int, _ down: Bool, _ time: Double) {
         let at = (time - start) / tick
-        if down { open[key] = at } else if let on = open.removeValue(forKey: key), on > -120 { played.append(Sheet.Played(key: key, on: max(0, on), off: at)) }
+        // Struck again, it ends what it still held.
+        if let on = open.removeValue(forKey: key), on > -120 { played.append(Sheet.Played(key: key, on: max(0, on), off: at)) }
+        if down { open[key] = at }
     }
 
     func stop() {
@@ -1071,7 +1080,7 @@ private struct Facts: View {
                 Section {
                     TextField("Title", text: $sheet.title)
                     TextField("Composer", text: $sheet.composer)
-                    Number("Tempo", nil, usual: nil, $sheet.tempo, 20...300, step: 2) { sheet.metres[0].tempo($0) }
+                    Tempo("Tempo", nil, usual: nil, $sheet.tempo, 20...300) { sheet.metres[0].tempo($0) }
                 }
                 Section {
                     if bar > 0 { Toggle("From \(sheet.name(bar..<bar + 1)) on, not from the beginning", nil, isOn: $isHere) }
@@ -1118,5 +1127,32 @@ private struct Facts: View {
         .interactiveDismissDisabled(isChanged)
         .onAppear { if before == nil { before = sheet } }
         .presentationSizing(.page)
+    }
+}
+
+/// The arrows of a keyboard with letters. iPadOS keeps them for itself where a key command does not ask to come first, and `keyboardShortcut` never asks. It listens while no field is open: a field moves its cursor with them.
+private struct ArrowKeys: UIViewRepresentable {
+    let isOn: Bool, press: (String) -> Void
+
+    func makeUIView(context: Context) -> Ear { Ear() }
+    func updateUIView(_ ear: Ear, context: Context) {
+        (ear.isOn, ear.press) = (isOn, press)
+        // After the update: what listened until now may answer with one of its own.
+        DispatchQueue.main.async { ear.listen() }
+    }
+
+    final class Ear: UIView {
+        var isOn = false, press: (String) -> Void = { _ in }
+        override var canBecomeFirstResponder: Bool { isOn }
+        override var keyCommands: [UIKeyCommand]? {
+            [UIKeyCommand.inputRightArrow, UIKeyCommand.inputLeftArrow, UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].map { input in
+                let own = UIKeyCommand(input: input, modifierFlags: [], action: #selector(pressed))
+                own.wantsPriorityOverSystemBehavior = true
+                return own
+            }
+        }
+        override func didMoveToWindow() { listen() }
+        func listen() { if isOn, window != nil, !isFirstResponder { becomeFirstResponder() } }
+        @objc private func pressed(_ own: UIKeyCommand) { if isOn, let input = own.input { press(input) } }
     }
 }
