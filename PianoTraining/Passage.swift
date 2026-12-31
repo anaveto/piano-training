@@ -1218,6 +1218,15 @@ final class Passage {
         }
     }
 
+    /// Whether in each bar a note was missed or wrong, or another key was pressed; nothing where nothing was due.
+    func faults(_ bars: [Int]) -> [Bool?] {
+        let (additional, _, spoiled) = mistakes
+        return zip(bars, bars.dropFirst()).map { from, to in
+            let own = dues.filter { begin($0) >= from && begin($0) < to }
+            return own.isEmpty ? nil : own.contains { marks[$0.notes[0]] == .wrong || spoiled[$0.notes[0]] != nil } || additional.contains { $0.tick >= Double(from) && $0.tick < Double(to) }
+        }
+    }
+
     // MARK: In free tempo
 
     /// What is struck together, in order, and where the hands are in it.

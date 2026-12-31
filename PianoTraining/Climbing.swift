@@ -41,14 +41,14 @@ extension Course {
     }
     static func ease(_ group: String) -> Double { Drill(group).map { $0.pace * pow(0.97, $0.source.level - 1) } ?? 1 }
 
-    /// Each hand by itself once and both in its own key, which finds the tempo; then in every key. When that is done, with the bars around it, and by heart.
+    /// Both hands in its own key, which finds the tempo, where the player wants it each hand by itself before that; then in every key. When that is done, with the bars around it, and by heart.
     private func passage(_ excerpt: String) -> [Exercise] {
         guard let (piece, own, _) = Pieces.shared.find(excerpt + ":heart") else { return [] }
         let items = members[excerpt] ?? [], keys = items.compactMap { Int($0.split(separator: ":").last!) }, goal = piece.sheet.tempo
         func one(_ variation: String?, _ keys: [Int]) -> Exercise {
             Exercise(id: excerpt + (variation.map { "~" + $0 } ?? ""), group: excerpt, variation: variation, keys: keys, goal: goal)
         }
-        let apart = settings.playing.apart && (own.apart != nil || piece.staves(own.bars).count > 1)
+        let apart = PieceTurns.shared.rules.apart && (own.apart != nil || piece.staves(own.bars).count > 1)
         return (apart ? ["right", "left"] : []).map { one($0, Array(keys.prefix(1))) } + [one("own", Array(keys.prefix(1))), one(nil, keys)] + (items.contains(excerpt + ":in") ? [one("in", [99])] : []) + (items.contains(excerpt + ":heart") ? [one("heart", keys)] : [])
     }
 

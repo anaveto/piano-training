@@ -13,6 +13,7 @@ import Testing
         Books.shared = Books(folder, list, table, Catalogues { _ in Data("<x/>".utf8) })
         Repertoire.shared = Repertoire(folder, list)
         Speeds.shared = Speeds(isKept: false)
+        PieceTurns.shared = PieceTurns(isKept: false)
         Wishes.shared.wish = .init()
         Draft.forget()
         for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }

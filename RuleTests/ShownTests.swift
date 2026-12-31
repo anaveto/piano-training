@@ -69,37 +69,46 @@ import Testing
         asker.stop()
     }
 
-    /// Read freely, then a section with the metronome well below its tempo, at last all of it freely: each leaves what it brought with the piece.
+    /// A cycle and the beginning of the next one, played: read freely, each section with the metronome up to its tempo, then the whole freely and at that tempo with the metronome.
     @Test func piecesByTheirSteps() throws {
-        let bar = "C4:4 E4:4 G4:4 E4:4", close = "D4:4 F4:4 C4:2"
-        var piece = Work(id: Pieces.newID(), sheet: sheet([(0, (0..<4).flatMap { _ in [bar, bar, bar, close] }.joined(separator: " | "))]), source: .hand)
+        let bar = "C4:4 E4:4 G4:4 E4:4", close = "D4:4 F4:4 C4:2", turns = PieceTurns.shared
+        var piece = Work(id: Pieces.newID(), sheet: sheet([(0, [bar, bar, bar, close, bar, bar, bar, close].joined(separator: " | "))]), source: .hand), day = 100
+        (turns.today, Speeds.shared.today) = ({ day }, { day })
         piece.sheet.tempo = 100
         Pieces.shared.save(piece)
-        let id = piece.id, all = 0..<16
-        #expect(piece.next == .firstReading)
-        func play(_ bars: Range<Int>, isFree: Bool, pushes: Bool, _ seconds: Double) -> SightReader {
+        let id = piece.id
+        func play(_ kind: PieceTurns.Kind, spoils: Int? = nil) throws -> (reader: SightReader, step: PieceTurns.Step, result: PieceTurns.Result) {
+            let work = try #require(Pieces.shared[id]), step = turns.step(kind, of: work, Settings())
+            #expect(turns.turn(work).left.first == kind, "\(turns.turn(work).left)")
             let (reader, _, _, hand) = session(.passages, Settings())
-            reader.start(Settings(), waiting: false, part: .init(id: id, bars: bars, tempo: pushes ? 60 : 100, isFree: isFree, repeats: false, pushes: pushes))
-            hand.go(Clock.now + seconds) { isFree && reader.phase == .stopped }
-            reader.stop()
-            return reader
+            // The bar with this number, of those on the page, is left out.
+            hand.change = { _, tick, _, hit in spoils.map { tick / 1920 == $0 } ?? false ? [] : [hit] }
+            reader.start(Settings(), waiting: false, part: try #require(turns.part(of: step, Settings())))
+            hand.go(Clock.now + 900) { reader.phase == .stopped }
+            #expect(reader.phase == .stopped, "it ends by itself")
+            let result = try #require(turns.result(of: step, since: work.plays), "\(kind)")
+            turns.count(step, result)
+            return (reader, step, result)
         }
-        let first = play(all, isFree: true, pushes: false, 240)
-        #expect(first.report?.hasPrefix("Free tempo · ") == true, "\(first.report ?? "nothing")")
-        let read = try #require(Pieces.shared[id])
-        #expect(all.allSatisfy { read.plays[$0]?.count == 1 && read.plays[$0]?.last?.share == 1 })
+        let first = try play(.free)
+        #expect(first.reader.report?.hasPrefix("Free tempo · ") == true && first.result.share == 1 && first.result.tempos.compactMap(\.self).count >= 6, "\(first.reader.report ?? "nothing"), \(first.result)")
+        #expect(Pieces.shared[id]?.way?.readings.count == 1)
 
-        let section = try #require(read.sections.first)
-        #expect(read.sections.count > 1 && section.lowerBound == 0)
-        let pushed = play(section, isFree: false, pushes: true, 75)
-        #expect(pushed.passages.allSatisfy { $0.tempo >= 60 } && pushed.passages.contains { $0.tempo > 60 })
-        let after = try #require(Pieces.shared[id])
-        #expect(section.allSatisfy { (after.plays[$0]?.count ?? 0) > 1 } && after.hold(section) >= .begun)
-        #expect((section.upperBound..<16).allSatisfy { after.plays[$0]?.count == 1 })
+        // The first section has two beats of the bar after it, the second one two of the bar before it: only whole bars leave a result.
+        let section = try play(.section(0..<4)), passage = try #require(section.reader.passages.first)
+        #expect(section.reader.passages.map(\.tempo).first == 60 && section.reader.passages.map(\.tempo).max() == 100 && section.result.clean == 100, "\(section.reader.passages.map(\.tempo))")
+        #expect(passage.piece.notes.filter { $0.key > 0 }.count == 17 && passage.hand == nil && passage.piece.ticks == 4 * 1920 + 960, "\(passage.piece.ticks)")
+        #expect(Pieces.shared[id]!.plays.mapValues(\.count).filter { $0.value > 1 }.keys.sorted() == [0, 1, 2, 3])
+        #expect(turns.next(level: 1, practised: 0, Settings())?.kind == .section(4..<8))
+        let second = try play(.section(4..<8))
+        #expect(try #require(second.reader.passages.first).piece.notes.filter { $0.key > 0 }.map(\.key).prefix(3) == [60, 60, 64], "\(second.reader.passages[0].piece.notes.map(\.key))")
+        #expect(turns.turns[id]?.cycle == 2 && turns.turns[id]?.isBegun == false)
 
-        let last = play(all, isFree: true, pushes: false, 240)
-        #expect(last.report?.hasPrefix("Free tempo · ") == true)
-        let curve = try #require(Pieces.shared.freely)
-        #expect(curve.id == id && curve.first == 0 && curve.tempos.compactMap(\.self).count >= 14, "\(curve.tempos)")
+        day += 2
+        let again = try play(.free), run = try play(.metronome, spoils: 5)
+        #expect(again.step.cycle == 2 && run.step.cycle == 2)
+        let pace = try #require(turns.turns[id]?.pace)
+        #expect(run.reader.passages.map(\.tempo) == [max(50, min(100, Int((100 * pace).rounded())))], "\(pace)")
+        #expect(run.result.errors == [5] && run.result.share < 0.95 && turns.turns[id]?.left == [.section(4..<8)], "\(run.result), \(String(describing: turns.turns[id]))")
     }
 }

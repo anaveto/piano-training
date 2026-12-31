@@ -249,6 +249,7 @@ struct TrainingRows: Rowed {
             SwiftUI.Section {
                 ResetButton(title: "Default values", loss: "The settings of “\(subject.title)” behind the gear go back to their first values, your own order too. The other trainings, what all trainings share, answers and progress stay.") {
                     settings.reset(subject)
+                    if subject == .passages { PieceTurns.shared.rules = PieceRules() }
                 }
             }
         }
@@ -479,7 +480,7 @@ struct TrainingRows: Rowed {
             Toggle(NoteSign.fixing.name, NoteSign.fixing.text, isOn: $settings.correctsScans)
         } header: { Text("Pieces from a scan or a photo") }
         Section {
-            Toggle("Hands apart at first", "A new passage is played by each hand alone on the first day, before both play it.", isOn: $settings.playing.apart)
+            Toggle("Hands apart at first", "Off: both hands play a new passage from the beginning. On: on the first day each hand plays it alone.", isOn: Binding { PieceTurns.shared.rules.apart } set: { PieceTurns.shared.rules.apart = $0 })
             Number("New from Sight reading, a day", "Bars in which you leave out notes twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none.", usual: first.playing.made, $settings.playing.made, 0...10) { "\($0)" }
             Number("Done passages in another rhythm", "How often a passage that is done comes back in long and short notes, or in staccato.", usual: first.playing.varied, $settings.playing.varied, 0...100, step: 5) { "\($0)%" }
             Toggle("By heart", "When a passage is done in all keys, its notes are hidden, more of them each day, until none is left.", isOn: $settings.playing.heart)

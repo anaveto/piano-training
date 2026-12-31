@@ -398,7 +398,7 @@ extension Guide {
         case .technique:
             return Guide(Subject.technique.title, "Exercises for the hands, through all keys, perfect before they get faster.", [
                 "What it is good for": "Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.",
-                "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.",
+                "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: hands together, then in every key. No piece is added.",
                 "How it goes": climb + (settings.push.keys > 0 ? " Each day has one key, the one that waited longest." : " One key is worked at a time, then the next one."),
                 "How fast": "The goal is even sixteenth notes at \(settings.technique.most / 4) beats a minute; slower for chords, octaves and leaps.",
                 "How it starts": start(.technique, settings),
@@ -424,7 +424,7 @@ extension Guide {
                 "By hand": own])
         case .passages:
             return Guide(Subject.passages.title, "Your own music, and the bars in it that went wrong.", [
-                "What it is good for": "Turning a hard spot in a piece into an exercise: each hand, both, in every key, by heart.",
+                "What it is good for": "Learning a piece in short steps, and turning a hard spot in it into an exercise: in every key, by heart.",
                 "Where pieces come from": "A photo or a scan of the page, a file, notes that you write or play, chords that you play, and the app's own scores. You can correct everything before you save it.",
                 "How it goes": climb,
                 "How it starts": start(.passages, settings),

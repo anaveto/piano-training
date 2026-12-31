@@ -82,5 +82,5 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
 /// Where a program keeps its files: an empty folder of its own.
 let scratch = ProcessInfo.processInfo.environment["HOMEDIR"].map { URL(fileURLWithPath: $0) } ?? .temporaryDirectory.appending(path: UUID().uuidString)
 @MainActor func settle() {
-    Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString + "/pieces")); Shades.shared = Shades(isKept: false); Speeds.shared = Speeds(isKept: false)
+    Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString + "/pieces")); Shades.shared = Shades(isKept: false); Speeds.shared = Speeds(isKept: false); PieceTurns.shared = PieceTurns(isKept: false)
 }

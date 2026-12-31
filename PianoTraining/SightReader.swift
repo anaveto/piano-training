@@ -27,6 +27,10 @@ final class SightReader {
         var pushes = false
         /// With the repeats, endings and jumps of the page.
         var asPrinted = false
+        /// Pushed no further than to this tempo.
+        var most: Int?
+        /// Some beats more than its bars: the notes that begin from this tick of the bar before them on, and up to this one of the bar after them.
+        var from: Int?, to: Int?
         /// The passage in the record of the fastest tempos.
         var speed: String { "\(id)/\(bars.lowerBound)-\(bars.upperBound):\(sharps.map(String.init) ?? "own"):\(hand ?? 2)" }
     }
@@ -273,7 +277,7 @@ final class SightReader {
     /// A movement that is pushed begins its climb; not where it had its turn today.
     private func climbs() -> Bool {
         guard movements.indices.contains(movement), case let own = movements[movement], own.pushes, !own.isFree else { return true }
-        guard let climb = Speeds.shared.climb(own.speed, [0], start: own.tempo, reads: reads, settings.push) else { log.notice("\(own.speed, privacy: .public) does not begin: it had its turn today"); return false }
+        guard let climb = own.most.map({ Speeds.shared.climb(own.speed, [0], start: own.tempo, upTo: $0, reads: reads, settings.push) }) ?? Speeds.shared.climb(own.speed, [0], start: own.tempo, reads: reads, settings.push) else { log.notice("\(own.speed, privacy: .public) does not begin: it had its turn today"); return false }
         runs.append(Run(climb: climb.begun(reads: reads), id: own.speed))
         return true
     }
@@ -1848,8 +1852,8 @@ final class SightReader {
         let name = isWhole || movements.count > 1 && own == part.bars ? title : "\(title), \(piece.sheet.name(part.bars))"
         do {
             guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-            let written = part.asPrinted && piece.sheet.hasRepeats(part.bars) ? piece.sheet.writtenOut(part.bars) : nil, pages = written?.bars ?? Array(part.bars)
-            var sheet = written?.sheet ?? piece.sheet.excerpt(part.bars)
+            let written = part.asPrinted && piece.sheet.hasRepeats(part.bars) ? piece.sheet.writtenOut(part.bars) : nil, pages = written?.bars ?? Array(part.bars.lowerBound - (part.from == nil ? 0 : 1)..<part.bars.upperBound + (part.to == nil ? 0 : 1))
+            var sheet = written?.sheet ?? piece.sheet.excerpt(part.bars, from: part.from, to: part.to)
             if let sharps = part.sharps { sheet = try sheet.transposed(to: sharps) }
             // A loudness that is asked for takes the place of the piece's own.
             let shade = settings.playing.shade
@@ -1863,7 +1867,10 @@ final class SightReader {
                 return name + "\n" + words.compactMap { $0 }.joined(separator: " · ")
             }
             let next = Passage(shade.map(music.shaded) ?? music, settings, tempo: tempo, hand: part.hand, caption: heading(tempo, pace?.climb.words), extract: (part.id, course.subject.title, 0), strict: part.isFree || !settings.playing.isStrict && pace == nil ? nil : shaped, shade: shade)
-            next.bends = piece.sheet.bends(pages)
+            next.bends = piece.sheet.bends(pages).compactMap { bend in
+                let cut = part.from ?? 0, start = max(0, bend.start - cut), end = min(begins.last!, bend.end - cut)
+                return start < end ? Bend(start: start, end: end, from: bend.from, to: bend.to) : nil
+            }
             if let written { next.ways = Passage.ways(written.ways, begins) }
             log.notice("piece \(part.id, privacy: .public)\(self.movements.count > 1 ? ", movement \(self.movement + 1) of \(self.movements.count)" : "", privacy: .public): \(sheet.bars.count) bars of \(piece.sheet.bars.count), \(next.ways.count) times to another place of the page, \(next.bends.count) places in another tempo")
             return next
@@ -2250,7 +2257,7 @@ final class SightReader {
         let why = stood != nil ? "" : flawed(passage, part).map { " · \($0)" } ?? ""
         if let part {
             let shares = passage.shares(part.bars)
-            // In its own key each bar's result is kept with the piece; bars that were not reached say nothing.
+            // In its own key each bar's result is kept with the piece; bars that were not reached, and those of which only some beats were played, say nothing.
             if part.isOwn {
                 let place = { (bar: Int) in part.pages.indices.contains(bar) ? part.pages[bar] : part.first + bar }
                 if self.part?.isFree == true {
@@ -2260,7 +2267,8 @@ final class SightReader {
                     Pieces.shared.freely = (part.piece, first, (first...max(first, freed.keys.max() ?? first)).map { freed[$0] ?? nil })
                 }
                 // And of both times the worse one says how firm it is.
-                Pieces.shared.played(part.piece, Dictionary(shares.indices.compactMap { bar in shares[bar].map { (place(bar), Work.Play(share: $0)) } }) { a, b in Work.Play(share: min(a.share, b.share)) })
+                let faults = passage.faults(part.bars)
+                Pieces.shared.played(part.piece, Dictionary(shares.indices.filter { self.part?.bars.contains(place($0)) != false }.compactMap { bar in shares[bar].map { (place(bar), Work.Play(share: $0, isWrong: faults[bar])) } }) { a, b in Work.Play(share: min(a.share, b.share), isWrong: a.isWrong == true || b.isWrong == true) })
                 Repertoire.shared.worked(on: part.piece, isWhole: isThrough(passage, part.bars, of: part.piece))
             }
             if part.item != nil {
