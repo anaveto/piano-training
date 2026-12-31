@@ -61,6 +61,7 @@ struct RecordingView: View {
     @State private var strokes: [Stroke] = []
     @State private var pianist = ""
     @State private var name = ""
+    @State private var leaves = false
     @State private var work: Task<Void, Never>?
     @Environment(\.dismiss) private var dismiss
 
@@ -80,18 +81,27 @@ struct RecordingView: View {
             }
             .padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
             .navigationTitle("Add a recording").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { if holds { leaves = true } else { dismiss() } }
+                        .confirmationDialog("Leave without the recording?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { dismiss() } }
+                }
+            }
         }
         .fileImporter(isPresented: $showsFiles, allowedContentTypes: [.audio, .mpeg4Movie, .quickTimeMovie]) { result in
             if case .success(let url) = result { write(url, name: url.deletingPathExtension().lastPathComponent) } else if case .failure(let error) = result { step = .problem("The file was not opened: \(error.localizedDescription)") }
         }
         .onDisappear { work?.cancel(); if listener.end() != nil { player.rest(false) } }
+        .interactiveDismissDisabled(holds)
         .onChange(of: isBusy) { UIApplication.shared.isIdleTimerDisabled = isBusy }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
     }
 
     /// The iPad stays awake then.
     private var isBusy: Bool { switch step { case .listening, .writing: true; default: false } }
+
+    /// What was heard or written down would be lost.
+    private var holds: Bool { isBusy || step == .naming }
 
     private var choice: some View {
         VStack(spacing: 16) {

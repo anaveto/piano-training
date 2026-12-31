@@ -340,7 +340,7 @@ private struct StartsView: View {
             .navigationTitle("You begin at the blue bars")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("As suggested") { change { $0.starts = nil } } }
+                ToolbarItem(placement: .bottomBar) { Button("As suggested") { change { $0.starts = nil } }.disabled(Pieces.shared[id]?.way?.starts == nil) }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
