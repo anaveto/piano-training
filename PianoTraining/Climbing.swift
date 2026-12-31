@@ -225,6 +225,21 @@ extension Course {
         return nil
     }
 
+    /// What is done on a smaller keyboard, in the keys that lie on it, is at work again where there are more.
+    func reopen() {
+        for (id, record) in Speeds.shared.records {
+            guard let only = record.only else { continue }
+            let group = id.split(separator: "~").first.map(String.init) ?? id
+            let keys = switch subject {
+            case .harmony: id.hasPrefix(Self.id(harmony: "")) ? keys(harmony: String(id.dropFirst(Self.id(harmony: "").count))) : []
+            case .technique: keysOf[group] ?? []
+            case .passages: members[group] == nil ? [] : passage(group).first { $0.id == id }?.keys ?? []
+            default: [Int]()
+            }
+            if !keys.allSatisfy(only.contains) { Speeds.shared.reopen(id) }
+        }
+    }
+
     /// Everything of it had its turn today, or rests for longer.
     var isResting: Bool { !own.isEmpty && !own.contains { $0 == Area.dynamics ? !isTrained($0) : hasWork($0) } }
 
@@ -257,9 +272,9 @@ extension Course {
     /// The ratios with which one takes turns: the others that go well.
     func others(than ratio: Ratio) -> [Ratio] { path.filter(isFirm).compactMap { Rhythm.split($0)?.ratio }.filter { $0.right != ratio.right || $0.left != ratio.left } }
     func drawn(rhythm item: String) -> String {
-        // Real pieces and simple notes are kinds of their own.
+        // Real pieces and simple notes are kinds of their own. Scales in both hands lie on 49 keys.
         guard isFirm(item), let own = Rhythm.split(item), own.way != Rhythm.piece, own.way != (own.ratio == nil ? Rhythm.notes : 1) else { return item }
-        return drawn(item, Self.id(rhythm:), ["one", "five", "scale"] + (own.ratio.map { others(than: $0).isEmpty } == false ? ["turns"] : []), settings.rhythm.varied)
+        return drawn(item, Self.id(rhythm:), ["one", "five"] + (settings.room.keys < 49 ? [] : ["scale"]) + (own.ratio.map { others(than: $0).isEmpty } == false ? ["turns"] : []), settings.rhythm.varied)
     }
 
     /// A rhythm comes, the same bars each time, until it is put away for the day. Nothing if it was today.
@@ -379,7 +394,7 @@ extension Course {
     private func putAway(harmony group: String) {
         let rule = rule, speeds = Speeds.shared, id = Self.id(harmony: group), keys = keys(harmony: group), goal = goal(harmony: group)
         let worked = max(1, speeds.climbs(today: id).count), begun = keys.filter { speeds.last["\(id):\($0)"] != nil }.count
-        speeds.settle(id, keys, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked))
+        speeds.settle(id, keys, goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: max(1, (begun + worked - 1) / worked), onAll: settings.room.isWhole)
         // At a wall it may rest for longer. The place is a chord, in whichever key.
         if Self.split(form: group).form == nil, let (progression, _) = Harmony.split(group) { watch(id, [0], goal, odds: .among(progression.chords.count)) }
         let record = speeds.records[id]!, tempos = keys.compactMap { key in speeds.last["\(id):\(key)"].map { (key, max(Climb.slowest, $0.tempo)) } }
@@ -425,7 +440,7 @@ extension Course {
         let rule = rule, speeds = Speeds.shared, hidden = exercise.variation == "heart" ? self.hidden(exercise) : 1, isFirst = speeds.records[exercise.id] == nil, rounds = rounds(exercise)
         Returning.shared.count(isBack: speeds.records[exercise.id]?.isDone == true)
         // By heart it is done when all of it is hidden.
-        speeds.settle(exercise.id, exercise.keys, goal: Int((0.99 * Double(exercise.goal)).rounded(.down)), days: hidden < 1 ? nil : exercise.variation == "part" ? 1 : settings.goalDays, isEnough: isEnough(exercise), gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds)
+        speeds.settle(exercise.id, exercise.keys, goal: Int((0.99 * Double(exercise.goal)).rounded(.down)), days: hidden < 1 ? nil : exercise.variation == "part" ? 1 : settings.goalDays, isEnough: isEnough(exercise), gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays), rounds: rounds, onAll: settings.room.isWhole)
         if enough(exercise) != nil {
             wentAhead = lead == exercise.group
             if isFirst, wentAhead { stride(from: exercise) }

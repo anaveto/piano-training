@@ -154,6 +154,12 @@ extension Course {
         placement?.told = placingLeft?.share
         if waiting.isEmpty, let placement, isDecided(placement) { finishPlacing() }
     }
+    /// One that was left open, before it is named or begun: it goes on by the rules of now, and is over where nothing is left to ask. While it waits for a larger keyboard it stays as it is.
+    func settleCheckUp() {
+        guard placement != nil, !waitsForKeys, !path.isEmpty, waiting.isEmpty else { return }
+        renewCheckUp()
+        closeCheckUp()
+    }
     /// Nothing more is asked, whatever stands on the page.
     var isDecided: Bool { placement.map(isDecided) ?? true }
 
@@ -188,6 +194,7 @@ extension Course {
     private func isDecided(_ own: Placement) -> Bool {
         if isLate(own) { return true }
         if subject == .technique { return open(own).isEmpty }
+        if hasKinds, own.plan == nil { return false }
         // Two in a row that tell the same.
         if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
         return own.target(isPlayed: isSure, looks: gapQuestions, within: near) == nil && deeper(own) == nil
@@ -421,7 +428,8 @@ extension Course {
             log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed) of \(self.path.count)")
             return
         }
-        let all = kinds, isWhole = isDecided(own), last = own.border.passed
+        // Made for other items than there are now it tells only of the kinds that it asks.
+        let all = kinds, isSame = own.size == path.count, isWhole = isSame && isDecided(own), last = own.border.passed
         // Of one that was only begun, its beginning; all of it when a later one went well.
         let verdicts = all.map { kind in own.kinds?[kind.name].flatMap { $0.verdict ?? ($0.easy + $0.hard == 0 ? nil : own.isRight(kind.name) && last > own.plan?.firstIndex(of: kind.name) ?? .max ? 2 : min(1, $0.easyRight + $0.hardRight)) } }
         // The hardest one that is asked went well: so may what comes after it.
@@ -430,6 +438,7 @@ extension Course {
         // The rhythms before the last one that went well.
         let before = subject == .rhythm ? reach(own).map { Set(path[...$0.from]) } ?? [] : []
         for (index, kind) in all.enumerated() {
+            guard isSame || own.plan?.contains(kind.name) == true else { continue }
             if let verdict = verdicts[index] { passed.formUnion(verdict == 2 ? kind.items[...] : verdict == 1 ? kind.items[..<Self.easy(kind.items)] : []) } else {
                 if before.contains(kind.items.last!) {
                     passed.formUnion(kind.items)

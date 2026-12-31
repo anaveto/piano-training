@@ -239,8 +239,9 @@ def engrave(job):
     """All 15 keys of one exercise: [(key, record)]."""
     global toolkit
     if toolkit is None:
-        import verovio
-        toolkit = verovio.toolkit()
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'verovio'))
+        from library import library
+        toolkit = library().toolkit()
         toolkit.setOptions(dict(pageWidth=(WIDTH * SPACE + 2 * MARGIN) // 10, pageHeight=6000, scale=40, adjustPageHeight=True, breaks='auto',
                                 header='none', footer='none', svgViewBox=True, font='Bravura', minLastJustification=0.0, mnumInterval=0, staffLineWidth=0.22))
     path, sharps, minor = job

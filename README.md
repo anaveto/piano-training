@@ -6,30 +6,30 @@ Its eighteen trainings go from the names of the keys to a recital.
 
 ![The home page: a large button "Automatic practice", below it the eighteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36.1 (December 2026). The results in the pictures are made up.
+This page describes version 36.2 (December 2026). The results in the pictures are made up.
 
 ## What you need
 
 - An iPad with iPadOS 18 or later.
-- A digital piano or keyboard with MIDI, connected by Bluetooth or by cable. It may have any number of keys from 25 on: the app asks only for keys that are there, and what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can open every page, and practise questions answered by tapping.
+- A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you repeat this every 7 days; your progress stays.
-- For Sight reading, Leaving notes out, Lead sheets, Finding mistakes, Fingering, Playing with others and Repertoire, files that are not here, because part of the music is under copyright. You can [make them](docs/music-files.md), except those of Repertoire.
+- For the trainings with real music and Repertoire, files that are not here, because part of the music is under copyright. You can [make most of them](docs/music-files.md).
 
 ## The trainings
 
 **Reading**
 
-- **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What did not go well comes again until it is 95% right, four tries at most. For beginners it starts with one hand and three notes.
+- **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What goes wrong comes again, up to four times. Beginners start with one hand and three notes.
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
-- **Lead sheets.** You play a tune with chord symbols and your own accompaniment, from single bass notes to walking bass, at last whole songs from memory.
+- **Lead sheets.** You play a tune with your own accompaniment from chord symbols, from single bass notes to whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from five-finger tunes to songs and hymns.
 
 **Listening**
 
 - **Notes and chords by ear.** The app plays notes, intervals, chords, scales, bass lines, progressions or bars of real pieces, and you find them.
-- **Playing by ear.** The app plays a phrase of a tune, and you find it, as slowly as you like or in time. Later come whole tunes from memory, with your own bass and chords.
+- **Playing by ear.** The app plays a phrase of a tune, and you find it, at your own pace or in time. Later come whole tunes, with your own bass and chords.
 - **Transposing by ear.** You hear something in one key and play it in another.
-- **Finding mistakes.** You hear a passage twice and say which one is wrong, where, and why.
+- **Finding mistakes.** You hear a passage twice and find the mistake in one.
 
 **Theory**
 
@@ -51,7 +51,7 @@ This page describes version 36.1 (December 2026). The results in the pictures ar
 **Pieces**
 
 - **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, with its repeats, and bars that go wrong become exercises.
-- **Performing.** A piece, once to the end, as before listeners, first thing each day.
+- **Performing.** A piece once, to the end, as before listeners.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -70,19 +70,19 @@ One tap, and the app leads you through the trainings.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
-| **Notes and chords by ear.** The app played four chords; the staff shows the keys that found them. | **Statistics.** The practice time by day and training. |
+| **Notes and chords by ear.** Four chords, and the keys that found them. | **Statistics.** The practice time by day and training. |
 
-[Automatic practice, check-ups and statistics in detail](docs/automatic-practice.md)
+[Automatic practice in detail](docs/automatic-practice.md)
 
 ## Repertoire
 
-Without its files, which are not here, you can still learn and print your own pieces.
+Without its files you can still learn and print your own pieces.
 
-- **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
+- **Find.** 43,700 piano pieces with their level. It suggests short ones for your weakest areas, or only from your books.
 - **Learn and print.** 2,270 have a score in the app.
 - **My books.** A PDF of a book opens by the titles of its pieces, to read, print and play.
 - **What is this piece?** Play some of it or photograph a page, and the app looks for it.
-- **Great performances.** You play after pianists in videos or in recordings that you add, and see where you differ.
+- **Great performances.** You play after pianists in videos or your own recordings, and see where you differ.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
@@ -94,7 +94,7 @@ Without its files, which are not here, you can still learn and print your own pi
 
 - Green is right, yellow not quite, red wrong or missing.
 - A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or the key played instead. A tap shows by how much.
-- Key, moment and length of a note count, in Scales and exercises also evenness, loudness only if you want it to.
+- Key, moment and length of a note count, in Scales and exercises also evenness, loudness only if you want.
 - You set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)
