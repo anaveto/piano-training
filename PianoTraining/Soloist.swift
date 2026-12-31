@@ -101,8 +101,8 @@ final class Soloist {
 
     var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, isCheckUp: settings.autoSolo && course.isPlacing)) } }
 
-    /// It is played, not counted off.
-    var isAttended: Bool { phase == .playing && beat < 0 }
+    /// The app counts off or plays alone, and no key is waited for.
+    var isAttended: Bool { phase == .playing && beat < (exercise?.opens ?? 0) }
 
     /// The app plays something alone that is to be answered.
     var takesTurns: Bool { exercise.map { $0.isHeard || $0.way == .fours } ?? false }
@@ -221,8 +221,10 @@ final class Soloist {
             if half % 2 == 0 {
                 try await pause(at - 0.1 - now)
                 let number = (half / 2 % 4 + 4) % 4
-                // Counted off on every beat; then as a drummer does in jazz, on two and four, but on each where slow beats have ticks between: a beat sounds as a beat.
-                let isHeard = own < 0 || settings.earMetronome && (!exercise.isSwung || number % 2 == 1), parts = own < 0 || settings.earMetronome ? Ticks.parts(60 / Double(tempo), [2], settings) : 1
+                // Counted off on every beat before the player's part, not before or under a line that the app plays; then as a drummer does in jazz, on two and four, but on each where slow beats have ticks
+                // between: a beat sounds as a beat.
+                let isCounted = exercise.stage(at: own) == .count
+                let isHeard = isCounted || settings.earMetronome && (own < 0 || !exercise.isSwung || number % 2 == 1), parts = isCounted || settings.earMetronome ? Ticks.parts(60 / Double(tempo), [2], settings) : 1
                 if isHeard || parts > 1 { player.click(at: at, strong: number == 0) }
                 for part in 1..<parts { player.click(at: begin + seconds(own + Double(part) / Double(parts)), strong: false, between: true) }
             }
@@ -260,8 +262,7 @@ final class Soloist {
             make()
         }
         let set = self.exercise?.key.sharps == last ? settings.gapSame : settings.gap
-        // What is not counted off, as it is heard first, waits as long.
-        try await pause(Double(self.exercise?.isHeard == true ? max(2, set) : 2))
+        try await pause(2)
         play(counting: set)
     }
 

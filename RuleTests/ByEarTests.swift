@@ -44,11 +44,11 @@ import Testing
         own.stop()
     }
 
-    /// What has a beat is heard, counted off and played in the same beat.
+    /// Free tempo is off: what has a beat is heard, counted off and played in the same beat.
     @Test(arguments: [("progression", "progression:I-V-vi-IV", "Progression in .*", "Four chords: .* – .* – .*m – .*"), ("bass", "bass:ii7-V7-Imaj7*2", "Bass line in .*", ".*m7 – .*7 – .*maj7"),
                       ("voices", "voices:5", "Two voices in .*", ".*[+].*"), ("progression", "progression:I-IV-V-I-vi-II7-V*2", "Progression in .*", ".* – .*")])
     func askedWithABeat(_ kind: String, _ item: String, _ title: String, _ says: String) async throws {
-        let (own, settings) = try trainer(#""kinds":["\#(kind)"],"chosen":["\#(item)"],"tempo":120,"spacing":1"#)
+        let (own, settings) = try trainer(#""kinds":["\#(kind)"],"chosen":["\#(item)"],"tempo":120,"spacing":1,"isFree":false"#)
         own.enter(); own.start(settings)
         await go(10) { own.isOpen }
         #expect(own.part == .rows && own.hasBeat)
@@ -78,9 +78,9 @@ import Testing
         own.stop()
     }
 
-    /// A melody of Playing by ear: heard, counted off, played.
+    /// A melody of Playing by ear with free tempo off: heard at once, counted off, played.
     @Test func aMelody() throws {
-        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120}}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
+        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120,"isFree":false}}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
         reader.enter(); reader.start(settings, waiting: true)
         #expect(reader.phase == .ready && reader.turn == nil)
         reader.resume()

@@ -19,7 +19,7 @@ extension Settings {
     private mutating func resetQuiz(_ subject: Subject) {
         let first = Settings()[quiz: subject]
         (self[quiz: subject].first, self[quiz: subject].exact, self[quiz: subject].help) = (first.first, first.exact, first.help)
-        (self[quiz: subject].showNew, self[quiz: subject].limited) = (first.showNew, first.limited)
+        (self[quiz: subject].isFree, self[quiz: subject].showNew, self[quiz: subject].limited) = (first.isFree, first.showNew, first.limited)
         (self[quiz: subject].bassLevel, self[quiz: subject].chordLevel) = (first.bassLevel, first.chordLevel)
     }
 
@@ -424,7 +424,7 @@ struct TrainingRows: Rowed {
         } header: { Text(subject == .notes ? "Questions" : subject.title) }
         Only(subject == .byEar) {
             Section { aim($settings.target, $settings.margin, (Settings.first.target, Settings.first.margin)) } header: { Text("Melodies and lines") } footer: {
-                Text("From \(settings.bars(.byEar).first)% right the first time, the next one comes. It is the target of Sight reading, too.")
+                Text((settings.byEar.isFree ? "A melody counts as known when you found \(settings.bars(.byEar).first)% of its notes with the first key." : "From \(settings.bars(.byEar).first)% right the first time, the next one comes.") + " It is the target of Sight reading, too.")
             }
         }
         Only(subject == .notes) {

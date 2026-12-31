@@ -198,7 +198,14 @@ final class Passage {
         var checked = false, done = false
     }
 
-    var end: Double { isFree ? over ?? .infinity : isScheduled ? start + sounds(piece.ticks) * tick : .infinity }
+    var end: Double { isFree ? over ?? .infinity : isScheduled ? min(cut ?? .infinity, start + sounds(closes ?? piece.ticks) * tick) : .infinity }
+    /// Of what the app plays before it is looked for: the tick at which its last note ends, whatever rests there are after it; and when the player began before that.
+    @ObservationIgnored private var closes: Int?
+    @ObservationIgnored private var cut: Double?
+    func closeWithSound() { closes = piece.notes.filter { $0.key > 0 }.map(\.end).max() }
+    func cut(at time: Double) { cut = time }
+    /// When its last note begins: from there on all of it was heard.
+    var lastSound: Double { isScheduled ? start + sounds(piece.notes.filter { $0.key > 0 && $0.end > $0.start }.map(\.start).max() ?? 0) * tick : .infinity }
     /// Another one comes after it that is graded: it is heard first, or read.
     var isBefore: Bool { isPractice || tapping?.isHeard == true }
     /// Its time stands.
@@ -208,6 +215,7 @@ final class Passage {
     func again() -> Passage {
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: bare, item: item, extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, strict: strict, accent: accent, shade: shade, tapping: tapping, heart: isStepwise ? 1 : 0, isStepwise: isStepwise, isByHand: isByHand, swing: share)
         (own.bars, own.source, own.difficulties) = (bars, source, difficulties)
+        (own.isFree, own.closes) = (isSought, closes)
         return own
     }
 
@@ -241,6 +249,7 @@ final class Passage {
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head, item: item, extract: style.map { (id, $0, level ?? 0) }, strict: strict, accent: accent, shade: shade, tapping: tapping,
                           heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: tapping?.swing ?? share)
         (own.isPushed, own.isAgain, own.bars, own.source, own.difficulties, own.goesOn, own.bends, own.ways) = (isPushed, isAgain, bars, source, difficulties, goesOn, bends, ways)
+        (own.isFree, own.closes) = (isSought, closes)
         return own
     }
 
@@ -281,6 +290,7 @@ final class Passage {
     func schedule(start: Double, tick: Double) {
         self.start = start
         self.tick = tick
+        cut = nil
         marks = Array(repeating: nil, count: piece.notes.count)
         (extras, presses) = ([], [])
         scored = 0
@@ -407,6 +417,8 @@ final class Passage {
     /// The written tone that a key stands for: of the hand it lies on; in a progression of a chord that is due, in whichever octave.
     func own(_ pressed: Int, at time: Double) -> Int {
         let key = pressed - shift
+        // The search finds the octave by itself.
+        if isSought { return key }
         if tapping?.isAnywhere == true {
             // Without a beat `follow` finds the octave.
             if isOpenEnded { return key }
@@ -432,8 +444,10 @@ final class Passage {
         return near.map { 12 * Int((Double(key - $0.key) / 12).rounded()) } ?? 0
     }
 
-    /// The music waits in it for the notes, and they are graded.
+    /// The music waits in it for the notes, and they are graded: it is looked for on the keys.
     func waitForNotes() { isFree = true }
+    /// What was heard is looked for without a beat: each note in its order, and it is over with the last one.
+    var isSought: Bool { isFree && !isPractice && tapping?.isByEar == true }
 
     /// It may be played in another octave.
     private func isAnywhere(_ due: Due) -> Bool { tapping?.isAnywhere == true && (tapping!.secret.isEmpty || due.notes.allSatisfy(tapping!.secret.contains)) }
@@ -598,6 +612,8 @@ final class Passage {
     /// The same for one staff.
     func score(of staff: Int?, shown: Bool = false) -> (points: Double, count: Int) {
         if isPractice || isSkipped { return (0, 0) }
+        // The notes that the first key found.
+        if let seeking { return isDone && staff == nil ? (seeking.share * Double(steps.count), steps.count) : (0, 0) }
         func counts(_ other: Int) -> Bool { staff == nil || other == staff }
         let (additional, excused, spoiled) = mistakes
         let judged = dues.filter { counts($0.staff) && (!shown || isScored(at: Double(begin($0)))) }.compactMap { spoiled[$0.notes[0]] != nil ? .wrong : signed[$0.notes[0]]?.isAlone == true ? .right : marks[$0.notes[0]] }
@@ -741,7 +757,8 @@ final class Passage {
     }
     /// Keeps what the page shows of a key where it shows only what was struck: for which note, or else how right it was.
     func add(press pressed: Int, at time: Double, for due: Int? = nil, as mark: Mark? = nil) {
-        guard let tapping, tapping.isByEar else { return }
+        // After the last note that was looked for no key belongs to it any more.
+        guard let tapping, tapping.isByEar, !isSought || !isDone || mark != nil else { return }
         // Any key stands where the rhythm stands.
         let key = tapping.split == nil ? pressed : own(pressed, at: time), staves = hand.map { [$0] } ?? Set(piece.notes.filter { $0.key > 0 }.map(\.staff))
         let staff = staves.count == 1 ? staves.first! : tapping.isAnywhere ? key >= 60 ? 0 : 1 : due.map { dues[$0].staff } ?? (Double(key) >= border ? 0 : 1)
@@ -1223,6 +1240,8 @@ final class Passage {
     /// What is struck together, in order, and where the hands are in it.
     @ObservationIgnored private var steps: [[Int]] = []
     @ObservationIgnored private var hands: Follower?
+    /// The same of what is looked for by ear.
+    @ObservationIgnored private(set) var seeking: Seeking?
     /// When each of the steps was struck the last time, and in which run through the music.
     @ObservationIgnored private var struck: [(time: Double, run: Int)?] = []
     /// What was struck in its place at any time, however often it was begun again.
@@ -1238,6 +1257,12 @@ final class Passage {
     func free() {
         schedule(start: 0, tick: pace)
         steps = Dictionary(grouping: dues.indices) { begin(dues[$0]) }.sorted { $0.key < $1.key }.map(\.value)
+        if isSought {
+            seeking = Seeking(steps.map { Set($0.map { dues[$0].key }) }, free: steps.map { step in tapping?.tensions.last { $0.tick <= begin(dues[step[0]]) }?.keys ?? [] },
+                              octaves: tapping?.isAnywhere == true ? .any : tapping?.isMovable == true ? .one : .same)
+            (reached, over) = ([], steps.isEmpty ? 0 : nil)
+            return
+        }
         var bar = -1, starts: Set<Int> = []
         for (step, own) in steps.enumerated() {
             let now = (begin(dues[own[0]]) - piece.upbeat + piece.bar) / piece.bar
@@ -1267,12 +1292,13 @@ final class Passage {
 
     /// The note that comes next by what was played; nothing where that is not certain, and at the end.
     var waiting: Int? { !isBlind && hands?.isSure == true && step < steps.count ? begin(dues[steps[step][0]]) : nil }
-    private var step: Int { hands?.next ?? 0 }
+    private var step: Int { seeking?.next ?? hands?.next ?? 0 }
     /// Where the hands were last, for the page.
     var place: Int { steps.isEmpty ? 0 : begin(dues[steps[min(step, steps.count - 1)][0]]) }
 
     /// A key in free tempo. What fits turns green, and what is begun again shows from there anew; the rest changes nothing. Whether it fits, where that is certain.
     @discardableResult func follow(_ key: Int, at time: Double, velocity: Int) -> Mark? {
+        if seeking != nil { return seek(key, at: time, velocity: velocity) }
         guard isScheduled, over == nil, var hands else { return nil }
         let now = Double(place), before = step > 0 ? Double(begin(dues[steps[step - 1][0]])) : now, names = [key, Follower.anywhere + key % 12]
         // The keys of an ornament and those beside its note, and grace notes.
@@ -1314,6 +1340,39 @@ final class Passage {
         if let run = hands.begun { log.notice("free: from \(self.begin(self.dues[self.steps[run][0]])) on once more") }
         for index in path.keys.filter({ !was.contains($0) }).sorted() { log.notice("hit \(self.dues[index].key) \(self.place(index), privacy: .public), no beat") }
         return isBlind ? nil : .right
+    }
+
+    /// A key in the search for what was heard. Nobody has to say that it is found.
+    private func seek(_ key: Int, at time: Double, velocity: Int) -> Mark? {
+        guard isScheduled, over == nil else { return nil }
+        func mark(_ sort: Seeking.Sort) -> Mark? { sort == .right ? .right : sort == .wrong ? .wrong : nil }
+        let before = step, sort = seeking!.hear(key, at: time), sorts = seeking!.sorts
+        // What a key was that may have begun the music again shows the next one.
+        for index in presses.indices where sorts.indices.contains(index) && presses[index].mark != mark(sorts[index]) { presses[index].mark = mark(sorts[index]) }
+        let keys = presses.map { $0.pressed - shift } + [key]
+        extras = sorts.indices.filter { sorts[$0] == .wrong && keys.indices.contains($0) }.map { index in
+            let at = Double(begin(dues[steps[min(seeking!.stood[index], steps.count - 1)][0]]))
+            return Extra(key: keys[index], staff: Double(keys[index]) >= border ? 0 : 1, tick: at, after: at, rest: nil)
+        }
+        for index in steps[before..<step].joined() {
+            (dues[index].state, dues[index].after, dues[index].velocity, dues[index].struck) = (.done, 0, velocity, dues[index].key)
+            dues[index].notes.forEach { marks[$0] = .right }
+        }
+        reached.formUnion(steps[before..<step].joined())
+        log.notice("sought \(key): \(sort == .right ? "right" : sort == .wrong ? "wrong" : "not known yet", privacy: .public), \(self.step) of \(self.steps.count) found")
+        if seeking!.isFound { over = time }
+        return mark(sort)
+    }
+
+    /// It was played on to the last note, but one before it was wrong.
+    var isPlayedThrough: Bool { !isDone && seeking?.isThrough == true }
+    /// It is heard once more, and the search goes on where it stood.
+    func hearAgain() { seeking?.rest() }
+    /// The key that was struck first for each note of a line that was looked for.
+    var firstKeys: [Int]? {
+        guard let seeking, isDone else { return nil }
+        let keys = presses.map(\.pressed)
+        return steps.indices.map { step in keys.indices.first { seeking.stood[$0] == step && seeking.sorts[$0] == .wrong }.map { keys[$0] } ?? dues[steps[step][0]].key }
     }
 
     /// The steps that were struck, in the order of the music.
