@@ -19,6 +19,24 @@ extension Sheet.Bar {
 }
 
 extension Sheet {
+    /// Hairpins that are open at the same time get numbers of their own, and each keeps the end that stands in its hand: many files count those of both hands as number 1.
+    mutating func numberHairpins() {
+        var open: [(written: Int, staff: Int, number: Int)] = []
+        for bar in bars.indices {
+            for place in (bars[bar].signs ?? []).indices where bars[bar].signs![place].isHairpin {
+                let sign = bars[bar].signs![place], same = open.firstIndex { $0.written == sign.number && $0.staff == sign.staff }
+                if sign.name == "stop" {
+                    if let own = same ?? open.firstIndex(where: { $0.written == sign.number }) { bars[bar].signs![place].number = open.remove(at: own).number }
+                } else {
+                    if let same { open.remove(at: same) }
+                    let number = ([sign.number] + Array(1...open.count + 1)).first { number in !open.contains { $0.number == number } }!
+                    open.append((sign.number, sign.staff, number))
+                    bars[bar].signs![place].number = number
+                }
+            }
+        }
+    }
+
     /// Without the signs that earlier versions of the app did not keep.
     var notesAlone: Sheet {
         var out = self

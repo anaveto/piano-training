@@ -20,9 +20,13 @@ func plain(_ sheet: Sheet) -> Sheet {
         (out.bars[bar].isRepaired, out.bars[bar].repair) = (false, nil)
         if out.bars[bar].ticks == out.time(at: bar).ticks { out.bars[bar].ticks = nil }
         if out.bars[bar].signs?.isEmpty == true { out.bars[bar].signs = nil }
+        // How it is counted comes back from the tempo mark, also where words stand before it.
+        if out.bars[bar].signs?.contains(where: { $0.name == "metronome" }) == true { out.bars[bar].time?.counted = nil }
         for voice in out.bars[bar].voices.indices {
             while out.bars[bar].voices[voice].events.last?.gap != nil { out.bars[bar].voices[voice].events.removeLast() }
             for event in out.bars[bar].voices[voice].events.indices { out.bars[bar].voices[voice].events[event].spot = nil }
+            // Two silences are as long as one.
+            out.bars[bar].voices[voice].events = out.bars[bar].voices[voice].events.reduce(into: []) { all, event in if let gap = event.gap, let last = all.last?.gap { all[all.count - 1].gap = last + gap } else { all.append(event) } }
         }
     }
     return out
@@ -32,6 +36,14 @@ func whole(_ sheet: Sheet) -> Sheet {
     var out = sheet
     out.set(slurs: sheet.slurs)
     out.usualBeams()
+    // A staff without a clef, or a page without a metre, has the usual one.
+    if out.bars[0].time == nil { out.bars[0].time = Sheet.Time() }
+    for clef in [Sheet.Clef.treble, .bass] where !out.bars[0].clefs.contains(where: { $0.staff == clef.staff && $0.tick == 0 }) { out.bars[0].clefs.append(clef) }
+    out.bars[0].sortSigns()
+    // A sign that stands there anyway was not asked for.
+    var bare = out
+    for bar in bare.bars.indices { for voice in bare.bars[bar].voices.indices { for event in bare.bars[bar].voices[voice].events.indices { for pitch in bare.bars[bar].voices[voice].events[event].pitches.indices { bare.bars[bar].voices[voice].events[event].pitches[pitch].sign = nil } } } }
+    for bar in out.bars.indices { for (spot, own) in bare.shownSigns(bar) where own.isShown { out.bars[bar].voices[spot.voice].events[spot.event].pitches[spot.pitch!].sign = nil } }
     // So is a tie to a key that does not follow, and the same clef once more.
     let all = out.chosen(Pick(bars: 0..<out.bars.count)).filter { !out.event($0.spot)!.isGrace }
     var keys: [Int: Set<Int>] = [:]
@@ -67,7 +79,9 @@ func difference(_ a: Sheet, _ b: Sheet) -> String {
 }
 func again(_ sheet: Sheet, _ what: String) {
     do {
-        let one = plain(whole(sheet.fitted)), other = plain(try Sheet(file: sheet.file()))
+        var back = try Sheet(file: sheet.file())
+        back.set(slurs: back.slurs)
+        let one = plain(whole(sheet.fitted)), other = plain(back)
         check(one == other, "\(what): not the same after a file: \(difference(one, other).prefix(700))")
     } catch { check(false, "\(what): no file: \(error)") }
 }

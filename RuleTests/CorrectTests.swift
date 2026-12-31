@@ -170,6 +170,38 @@ struct CorrectTests {
         #expect(page == old)
     }
 
+    /// Each hand has its own at the same time, one over the end of a line: both stand on the page, and one goes without the other.
+    @MainActor @Test mutating func louderInOneHandAndSofterInTheOther() throws {
+        let right = from(1, 1, to: 1, 3), left = from(1, 1, to: 5, 1, left: true), old = page
+        _ = try page.put("crescendo", on: right)
+        let alone = page
+        _ = try page.put("diminuendo", on: left)
+        #expect(page.has("crescendo", right) && page.has("diminuendo", left) && !page.has("diminuendo", right) && !page.has("crescendo", left))
+        /// From where to where in each hand, all parts of one put together.
+        func shown(_ sheet: Sheet, _ staff: Int, _ kind: Piece.Sign.Kind) throws -> Int { try sheet.engraved(theEngraver).piece.signs.filter { $0.staff == staff && $0.kind == kind }.map { $0.end - $0.start }.reduce(0, +) }
+        #expect(try shown(page, 0, .louder) == 960 && shown(page, 1, .softer) == 4 * 1920 + 1920 && shown(page, 0, .softer) == 0 && shown(page, 1, .louder) == 0)
+        // Other programs give both the same number, and so did what the app kept before.
+        let file = String(decoding: try page.file(), as: UTF8.self), same = file.replacing(#/(<wedge[^>]*number=")\d/#) { $0.output.1 + "1" }
+        #expect(same != file && (try Sheet(file: Data(same.utf8))).bars.map(\.signs) == page.bars.map(\.signs))
+        var kept = page
+        for bar in kept.bars.indices { for place in (kept.bars[bar].signs ?? []).indices { kept.bars[bar].signs![place].number = 1 } }
+        for _ in 1...2 {
+            kept.numberHairpins()
+            #expect(kept == page)
+        }
+        _ = try page.put("diminuendo", on: left)
+        #expect(page == alone)
+        _ = try page.put("diminuendo", on: left)
+        try take("Louder", of: right)
+        #expect(!page.has("crescendo", right) && page.has("diminuendo", left))
+        // For both hands there is one, in place of those of each.
+        page = old
+        _ = try page.put("crescendo", on: right)
+        _ = try page.put("diminuendo", on: left)
+        _ = try page.put("crescendo", on: bars(1, 5))
+        #expect(page.bars.flatMap { $0.signs ?? [] }.filter(\.isHairpin).map(\.name) == ["crescendo", "stop"])
+    }
+
     /// The left hand's chord of bar 9 is rolled: lit, away and back.
     @Test mutating func aRolledChord() throws {
         let chord = at(9, 1, left: true)

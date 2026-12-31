@@ -122,6 +122,16 @@ import Testing
         #expect(Pieces(folder).listed.isEmpty && Pieces(folder).kept(own.id, "fingers") == nil)
     }
 
+    /// One that was saved while the hairpins of both hands had the same number has them apart after a new start.
+    @Test func hairpinsOfBothHandsAreToldApart() throws {
+        let folder = scratch.appending(path: UUID().uuidString)
+        Pieces.shared = Pieces(folder)
+        var own = piece(twoBars)
+        own.sheet.bars[0].signs = [("crescendo", 0, 0), ("diminuendo", 1, 0), ("stop", 0, 480), ("stop", 1, 960)].map { Sheet.Sign(name: $0.0, staff: $0.1, tick: $0.2) }
+        Pieces.shared.save(own); Pieces.shared.flush()
+        #expect(Pieces(folder)[own.id]?.sheet.bars[0].signs?.map(\.number) == [1, 2, 1, 2])
+    }
+
     // MARK: Print
 
     private func printed(_ paper: PrintedScore.Paper = .a4, _ size: Double = PrintedScore.size, fingers: [String: String] = [:], numbers: BarNumbers = .lines, times: Int = 48) throws -> PrintedScore {

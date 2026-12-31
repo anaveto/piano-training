@@ -653,6 +653,7 @@ extension Sheet {
             bars[index].sortSigns()
             bars[index].voices = bars[index].voices.enumerated().sorted { ($0.element.staff, $0.offset) < ($1.element.staff, $1.offset) }.map(\.element)
         }
+        numberHairpins()
         while let last = bars.last, bars.count > 1, last.isBare { bars.removeLast() }
         if isOwn { usualBeams() }
         if isBroken { throw Unfit("a damaged file: some of its notes have no length that can be") }

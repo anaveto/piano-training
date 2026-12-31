@@ -183,6 +183,8 @@ final class Pieces {
                     piece.sheet.mend()
                     piece.isMended = false
                 }
+                // One that was saved before the hairpins of both hands were told apart.
+                piece.sheet.numberHairpins()
                 all.append(piece)
             } catch {
                 log.error("piece not read: \(file.lastPathComponent, privacy: .public) \(error, privacy: .public)")
