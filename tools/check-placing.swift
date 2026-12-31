@@ -162,6 +162,38 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
     }
 }
 
+/// Called away in the middle of a check-up: with no key pressed it waits. Nothing counts as not known, and its time stands still; whoever comes back goes on where it stood.
+@MainActor func away() {
+    for subject in [Subject.rhythm, .technique, .harmony, .leads, .keys, .byEar, .transposing] where only == nil || only == subject.rawValue {
+        for isHeard in subject == .rhythm || subject == .harmony ? [false, true] : [false] {
+            Clock.now = 2000; settle()
+            var settings = Settings(); settings.options.dynamics = .no
+            settings.listens = isHeard
+            let (reader, _, _, hand) = session(subject, settings), course = reader.course
+            hand.ease = subject == .harmony ? 3.5 : 0.5
+            Log.on = isLogged
+            reader.start(settings, waiting: false)
+            hand.go(Clock.now + 600) { (course.placement?.questions ?? 9) >= 2 }
+            // The next one that counts stands on the page, and its beat has begun.
+            hand.go(Clock.now + 600) { reader.passages.indices.contains(reader.playing) && !reader.passages[reader.playing].isBefore && Clock.now > reader.passages[reader.playing].start }
+            let before = course.placement, asked = reader.answered, left = Clock.now
+            hand.change = { _, _, _, _ in [] }; hand.queue = []; hand.due = .infinity
+            hand.go(left + 600)
+            let after = course.placement, rounds = reader.answered - asked, spent = (after?.seconds ?? 0) - (before?.seconds ?? 0)
+            hand.change = { _, _, _, hit in [hit] }; hand.due = Clock.now
+            let back = Clock.now
+            hand.go(back + 600) { !course.isPlacing || reader.phase == .stopped }
+            if isLogged { print(Log.lines.joined(separator: "\n")); Log.lines = [] }
+            let name = subject.rawValue + (isHeard ? ", heard first" : "")
+            print("     \(name): \(before?.questions ?? 0) answered in \(Int(before?.seconds ?? 0)) s; ten minutes without a key: \(rounds) rounds went by, \(Int(spent)) s counted, \(after.map { "\($0.questions) answered" } ?? "the check-up was over"); then over after \(Int(Clock.now - back)) s")
+            // The one that had begun counts, with what was heard before it.
+            expect("\(name): left alone it waits", before != nil && after != nil && after!.questions <= before!.questions + 1 && spent < 40 && (after!.tries ?? 0) <= 1)
+            expect("  and goes on to its end", !course.isPlacing && Clock.now - back < 320)
+            reader.stop()
+        }
+    }
+}
+
 /// One that version 35.11 began: chords close to one another are asked again, all else stays. In the file that KEPT names, one that was really begun.
 @MainActor func kept() throws {
     func goOn(_ subject: Subject, _ kinds: String, good: [String], questions: Int) throws -> (course: Course, before: Placement) {
@@ -201,7 +233,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
 
 try MainActor.assumeIsolated {
     settle()
-    for (name, run) in [("kinds", kinds), ("slips", slips), ("keys", keys), ("minutes", { minutes([.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1], isHeard: false) }), ("heard", { minutes([.rhythm, .harmony, .leads], [nil, 0.25, 0.5, 0.75, 1], isHeard: true) }), ("kept", kept)] as [(String, @MainActor () throws -> Void)] where part.isEmpty || part == name { print(name); try run() }
+    for (name, run) in [("kinds", kinds), ("slips", slips), ("keys", keys), ("minutes", { minutes([.rhythm, .technique, .harmony, .leads, .keys], [0, 0.25, 0.5, 0.75, 1], isHeard: false) }), ("heard", { minutes([.rhythm, .harmony, .leads], [nil, 0.25, 0.5, 0.75, 1], isHeard: true) }), ("away", away), ("kept", kept)] as [(String, @MainActor () throws -> Void)] where part.isEmpty || part == name { print(name); try run() }
 }
 print(failed == 0 ? "all right" : "\(failed) BAD")
 exit(failed == 0 ? 0 : 1)

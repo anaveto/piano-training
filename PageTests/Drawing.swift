@@ -119,9 +119,9 @@ import SwiftUI
     private static func end(_ list: UIScrollView) -> CGFloat { list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height }
 
     /// All views of a kind on the page on top.
-    func views<Kind: UIView>(_: Kind.Type) -> [Kind] {
+    func views<Kind: UIView>(_: Kind.Type, in top: UIView? = nil) -> [Kind] {
         func all(_ view: UIView) -> [Kind] { view.isHidden ? [] : ((view as? Kind).map { [$0] } ?? []) + view.subviews.flatMap(all) }
-        return all(top)
+        return all(top ?? self.top)
     }
     var bar: UINavigationBar? { views(UINavigationBar.self).last }
 

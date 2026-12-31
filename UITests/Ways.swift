@@ -261,6 +261,40 @@ extension UITests {
         shot("the book")
     }
 
+    /// A book that no catalogue has: a picture of its contents page out of the photo library gives its pieces, a tap takes a wrong one away, and the others stay.
+    func testWayContents() throws {
+        start()
+        step("picture")
+        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
+        app.buttons["Repertoire"].tap()
+        XCTAssertTrue(app.buttons["My books"].waitForExistence(timeout: 20))
+        app.buttons["My books"].tap()
+        write("Nobody Evenings 7391")
+        let own = app.buttons["Add “Nobody Evenings 7391”"]
+        XCTAssertTrue(own.waitForExistence(timeout: 30))
+        own.tap()
+        let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Nobody Evenings'")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 10))
+        book.tap()
+        XCTAssertTrue(app.buttons["Choose pictures of them"].waitForExistence(timeout: 20))
+        photo("Choose pictures of them")
+        shot("chosen")
+        app.buttons["Add"].firstMatch.tap()
+        see(beginning: "These pieces were read from the page.", 60)
+        shot("read")
+        let wrong = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Take out' AND label CONTAINS 'Elise'")).firstMatch
+        XCTAssertTrue(wrong.exists && any("Nocturne").exists)
+        wrong.tap()
+        XCTAssertTrue(wrong.waitForNonExistence(timeout: 5))
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(any("Take out").waitForNonExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(book.waitForExistence(timeout: 5))
+        book.tap()
+        XCTAssertTrue(any("Nocturne").waitForExistence(timeout: 10))
+        XCTAssertFalse(any("Elise").exists)
+    }
+
     /// A score as the app prints it, up to the dialogue of iPadOS.
     func testWayPrint() throws {
         app.launchArguments = ["-checkUp", "NO"]

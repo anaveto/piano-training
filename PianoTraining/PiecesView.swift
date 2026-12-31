@@ -498,20 +498,12 @@ struct PieceView: OpenPage {
 
     @ViewBuilder private func often(_ piece: Work) -> some View {
         Menu {
-            Picker("How often", nil, selection: times) { ForEach(Times.allCases, id: \.self) { Text($0.rawValue) } }
-        } label: { Label(times.wrappedValue.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
+            Picker("How often", nil, selection: $settings.playing.times) { ForEach(Playing.Times.allCases, id: \.self) { Text($0.rawValue) } }
+        } label: { Label(settings.playing.times.rawValue, systemImage: "repeat").frame(minWidth: 244, alignment: .leading) }
             .fixedSize()
         if piece.sheet.hasRepeats(bars) { Toggle("Repeats as printed", nil, isOn: $settings.playing.asPrinted).fixedSize() }
     }
 
-    private enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
-    /// Only with the metronome there is a speed to push.
-    private var times: Binding<Times> {
-        Binding { settings.playing.pushes && !settings.playing.isFree ? .faster : settings.playing.repeats ? .again : .once } set: {
-            (settings.playing.repeats, settings.playing.pushes) = ($0 == .again, $0 == .faster)
-            if $0 == .faster { settings.playing.isFree = false }
-        }
-    }
     /// By the beats of the first bar that is played.
     private func shown(_ tempo: Int) -> String { (piece?.sheet.metres[bars.lowerBound].tempo(tempo)) ?? "\(tempo) quarter notes a minute" }
 

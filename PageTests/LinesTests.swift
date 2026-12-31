@@ -9,7 +9,7 @@ import Testing
     /// Lead sheets by itself, with a progress of its own.
     private func leads(_ course: Course, _ settings: String, _ size: CGSize, for sequences: [Together.Sequence] = []) async throws -> Visit {
         let own = try Settings(saved: Data(settings.utf8))
-        return try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, course, own, waiting: false, for: sequences) }.environment(\.scenePhase, .active), size, settings)
+        return try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, course, own, waiting: false, for: sequences) }, size, own)
     }
     /// The chord symbols that are seen, line by line.
     private func symbols(_ app: Visit) -> [[Substring]] { app.all.compactMap(\.label).filter { $0.hasPrefix("Chords ") }.map { $0.dropFirst("Chords ".count).split(separator: " ") } }

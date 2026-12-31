@@ -174,6 +174,8 @@ final class SightReader {
     @ObservationIgnored private var free: [Int: (since: Double?, spent: Double)] = [:]
     /// The time of a check-up is counted from here on; nothing in a pause.
     @ObservationIgnored private var since: Double?
+    /// The time before it that no key was pressed in.
+    @ObservationIgnored private var kept = 0.0
     /// The rhythm in which a passage comes that is done.
     @ObservationIgnored private var altered: Sheet.Rhythm?
     @ObservationIgnored private var exercises: [Technique.Exercise] = []
@@ -305,7 +307,7 @@ final class SightReader {
         shelf?.favour(course.gaps)
         loosen()
         (again, seconds, before) = ([], [], [:])
-        (answered, shown, series.left, hidden) = (0, [], 0, 0)
+        (answered, shown, series.left, hidden, kept) = (0, [], 0, 0, 0)
         // What a question of Notes and chords by ear brought stands there while the next one is asked.
         (drills, played, parts, report, figures) = ([], [:], [:], given == nil ? nil : report, nil)
         (runs, turns, questions, isWaiting) = ([], [:], [:], false)
@@ -733,7 +735,7 @@ final class SightReader {
         }
         record()
         guard phase == .playing else { return }
-        spend()
+        spend(in: passages[playing])
         since = nil
         (phase, opening, ended) = (.paused, nil, nil)
         tellDone()
@@ -776,6 +778,9 @@ final class SightReader {
         passages[number].isWithheld = false
         if phase == .playing { pause(judging: false) }
         while answered < number { answer() }
+        // Whoever says so was there, and its time counts.
+        course.spend(kept)
+        kept = 0
         // What was to be heard or read first goes with what was to be played then.
         var next = number + 1
         while passages[next - 1].isBefore, next < passages.count { next += 1 }
@@ -2675,12 +2680,14 @@ final class SightReader {
         return Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: parts.compactMap { $0 }.joined(separator: " · "), shade: shade)
     }
 
-    /// Hands the time since the last exercise to the check-up.
-    private func spend() {
+    /// Hands the time since the last exercise to the check-up. While no key is pressed with the beat it is kept: with the next key it counts, with what the app played before.
+    private func spend(in passage: Passage) {
         rouse(at: Self.now)
         guard let since else { return }
-        if isAutomatic { course.spend(Self.now - since) }
-        self.since = Self.now
+        (kept, self.since) = (kept + Self.now - since, Self.now)
+        guard passage.isFree || !passage.heard.isEmpty else { return }
+        if isAutomatic { course.spend(kept) }
+        kept = 0
     }
 
     /// In free tempo nothing was played for a while: as in the practice time that does not count.
@@ -2694,7 +2701,7 @@ final class SightReader {
     /// Hands the next exercise that is over to the course. One that was left alone is not counted.
     private func answer() {
         guard answered < passages.count else { return }
-        spend()
+        spend(in: passages[answered])
         let number = answered
         defer {
             (course.answers, isWaiting) = (nil, false)
@@ -2718,6 +2725,8 @@ final class SightReader {
         let passage = passages[answered], expression = passages[answered].express(touch: touch), score = passage.score, own = played[answered], part = parts[answered], beat = beaten[answered], chords = voiced[answered], sheet = led[answered]
         answered += 1
         if passage.tapping?.isHeard == true { return }
+        // Nobody was at the piano: a check-up waits, and its time stands still.
+        if passage.heard.isEmpty { kept = 0 }
         if let own = asked[number] { return answer(own, number, questions[number]) }
         if passage.isPlayed { log.notice("judged \(passage.id, privacy: .public): \(passage.account, privacy: .public)") } else {
             let struck = passage.played.filter { $0[3] > 0 }.count

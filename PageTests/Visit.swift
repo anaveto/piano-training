@@ -45,10 +45,10 @@ private struct Acts: ViewModifier {
         for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
     }
 
-    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch. `settings`: those that differ from the first ones.
-    init(on page: some View, _ size: CGSize = Drawn.upright, _ settings: String? = nil) async throws {
-        Store.shared.settings = try settings.map { try Settings(saved: Data($0.utf8)) } ?? Settings()
-        drawn = Drawn(page, size)
+    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
+    init(on page: some View, _ size: CGSize = Drawn.upright, _ settings: Settings = Settings()) async throws {
+        Store.shared.settings = settings
+        drawn = Drawn(page.environment(\.scenePhase, .active), size)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)
         try await drawn.settle()
@@ -170,13 +170,17 @@ private struct Acts: ViewModifier {
         try await scroll(to: row, begins: true, place)
         guard let it = one(row, .button, begins: true) ?? one(row, begins: true) else { return }
         let own = it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
-            : all.filter { $0.traits.contains(.button) && $0.frame.midX > it.frame.midX && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
+            // At the end of the row, or under a long explanation.
+            : all.filter { $0.traits.contains(.button) && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
         guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
-        // The same name may stand in other rows, too: the one that comes with the menu.
-        let behind = all.filter { $0.label == name }.map(\.frame)
-        func entry() -> CGRect? { all.first { $0.label == name && !behind.contains($0.frame) }?.frame }
+        // The same name may stand in other rows, too: the one in a view that came with the menu, once it has come to rest.
+        let behind = Set(drawn.views(UIView.self, in: drawn.window).map(ObjectIdentifier.init))
+        func entry() -> CGRect? { all.first { $0.label == name && !behind.contains(ObjectIdentifier($0.element.containerView)) }?.frame }
         try await hand.fingerTap(at: CGPoint(x: own.midX, y: own.midY))
-        guard try await wait(5, "\(name) is not in the menu", place, until: { entry() != nil }), let entry = entry() else { return }
+        guard try await wait(5, "\(name) is not in the menu", place, until: { entry() != nil }) else { return }
+        try await drawn.settle()
+        if let picture = drawn.picture.pngData() { Attachment.record([UInt8](picture), named: "the menu of \(row).png") }
+        guard let entry = entry() else { return _ = Issue.record("\(name) has left the menu", sourceLocation: place) }
         try await touch(CGPoint(x: entry.midX, y: entry.midY))
     }
 
@@ -255,9 +259,10 @@ private struct Acts: ViewModifier {
 
     // MARK: What the piano gets
 
-    /// The clicks that the test piano got until now: the drum and how hard. Its log lies beside the steps (tools/test.sh).
-    static var clicks: [(drum: Int, force: Int)] {
-        let log = ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? ""
-        return log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) }
-    }
+    /// What the test piano wrote down until now, with what the app tells. Its log lies beside the steps (tools/test.sh).
+    private static var log: String { ProcessInfo.processInfo.environment["STEPS"].flatMap { try? String(contentsOfFile: $0.replacing(".steps", with: ".piano.log"), encoding: .utf8) } ?? "" }
+    /// The clicks that it got: the drum and how hard.
+    static var clicks: [(drum: Int, force: Int)] { log.matches(of: #/"99([0-9A-F]{2})([0-9A-F]{2})"/#).map { (Int($0.1, radix: 16)!, Int($0.2, radix: 16)!) } }
+    /// How often the app told this.
+    static func told(_ words: String) -> Int { log.ranges(of: words).count }
 }
