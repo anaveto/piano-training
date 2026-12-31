@@ -46,6 +46,11 @@ final class Soloist {
     /// Something of what is at hand was played, or heard.
     private var isBegun = false
 
+    /// The key at hand is played in free tempo as the player wished, in place of the beat.
+    private var isLoose = false
+    /// The player changed a setting on the page of the exercise, and it is to be kept.
+    @ObservationIgnored var onSetting: ((@escaping (inout Settings) -> Void) -> Void)?
+
     @ObservationIgnored private var item: String?
     @ObservationIgnored private var hits: [SoloExercise.Hit] = []
     @ObservationIgnored private(set) var struck: [(time: Double, key: Int, velocity: Int, lasted: Double, end: Double?)] = []
@@ -98,7 +103,7 @@ final class Soloist {
         func place(_ own: SoloExercise) -> Int? { list.firstIndex { $0.progression.id == own.progression.id && $0.way == own.way && $0.key == own.key } }
         func stays(_ own: Own) -> Bool { new.autoSolo == wasAutomatic && (new.autoSolo ? own.item.map(course.asks) ?? true : own.tempo == new.solo.tempo && place(own.exercise) != nil) }
         func again(_ own: Own) -> Own {
-            let reading = new.once ? nil : own.reading, isFree = reading != nil && own.isFree
+            let reading = new.once ? nil : own.reading, isFree = (reading != nil || isLoose) && own.isFree
             return (made(own.exercise.progression, own.exercise.way, own.exercise.key, turn: own.turn, tempo: own.tempo, isFree: isFree, isAgain: reading?.isNew == false), own.item, own.tempo, new.solo.shows && !(own.item.map(course.isFirm) ?? false), own.turn, reading, isFree)
         }
         waiting = waiting.flatMap { stays($0) ? again($0) : nil }
@@ -130,6 +135,41 @@ final class Soloist {
         phase = .ready
     }
 
+    // MARK: The tempo by hand
+
+    /// The beat of the key at hand. A round in free tempo that only leads to it has none, but the tempo that comes.
+    var timing: Timing? { phase == .stopped || exercise == nil || verdict.isOpen || isPast ? nil : Timing(tempo: tempo, isFree: isLoose) }
+
+    /// The key at hand begins again with this tempo, and what was played of it counts for nothing. The app goes on from there.
+    func set(tempo beats: Int) {
+        let beats = min(Timing.range.upperBound, max(Timing.range.lowerBound, beats))
+        guard let now = timing, !now.isFree, now.tempo != beats, let own = exercise else { return }
+        let runs = phase != .ready
+        halt()
+        tempo = beats
+        if let item { course.set(tempo: Double(beats), for: item) } else if waiting == nil {
+            settings.solo.tempo = beats
+            onSetting? { $0.solo.tempo = beats }
+        }
+        again(own, runs, "at \(beats)")
+    }
+
+    /// The key at hand without a beat: the player says when it is over. And with it again.
+    func set(free: Bool) {
+        guard let now = timing, now.isFree != free, let own = exercise else { return }
+        let runs = phase != .ready
+        halt()
+        (isLoose, isFree) = (free, free)
+        again(own, runs, free ? "in free tempo" : "with the metronome")
+    }
+
+    private func again(_ own: SoloExercise, _ runs: Bool, _ why: String) {
+        exercise = made(own.progression, own.way, own.key, turn: number, tempo: tempo, isFree: isFree, isAgain: reading?.isNew == false)
+        anew()
+        log.notice("by hand: \(own.progression.id, privacy: .public) \(why, privacy: .public)")
+        runs ? play() : (phase = .ready)
+    }
+
     // MARK: What the player chooses in a break
 
     /// What "Once more" brings: the key at hand, or the one before where nothing of it was played yet.
@@ -140,6 +180,7 @@ final class Soloist {
         guard repeated != nil else { return }
         if !isBegun, let last {
             waiting = own
+            isLoose = false
             take((last.exercise, nil, last.tempo, last.shows, last.turn, nil, false))
         }
         anew()
@@ -233,11 +274,11 @@ final class Soloist {
         let own = settings.solo
         (faults, isPast, isBegun) = ([:], false, false)
         if let own = waiting {
-            waiting = nil
+            (waiting, isLoose) = (nil, false)
             take(own)
             return from = own.exercise.first
         }
-        (number, reading, isFree) = (number + 1, nil, false)
+        (number, reading, isFree, isLoose) = (number + 1, nil, false, false)
         var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
         if settings.autoSolo {
             let next = course.next(not: item)
@@ -359,6 +400,8 @@ final class Soloist {
         statistics.notes.add(NoteLog.Exercise(kind: "practice round", exercise: "\(exercise.progression.id):\(exercise.way.rawValue):\(shows ? "notes" : "symbols")", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: nil,
                                               notes: struck.map { [0, $0.key, 0, -1, 0, 0, $0.velocity] }, wrong: [], automatic: settings.autoSolo))
         report = "Now in time"
+        // By the player's wish it was all in free tempo: the next key comes.
+        if isLoose { (isLoose, reading, report) = (false, nil, "Free tempo") }
         goOn()
     }
 

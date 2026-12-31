@@ -261,6 +261,25 @@ final class Passage {
         return own
     }
 
+    /// The same music at another tempo, not played yet. `words` stood above it of how the climb goes on, and `now` takes their place; `share`: the per cent of the piece's tempo.
+    func at(_ tempo: Int, _ words: String? = nil, _ now: String? = nil, share: Int? = nil, symbols: [(tick: Int, name: String, more: String)]? = nil) -> Passage {
+        var settings = settings, plays = plain
+        (settings.options.transposes, settings.options.shift) = (shift != 0, shift)
+        if let symbols { plays?.symbols = symbols }
+        var lines = (bare ?? "").components(separatedBy: "\n")
+        lines[lines.count - 1] = lines.last!.components(separatedBy: " · ").map { $0 == words ? now ?? $0 : $0.contains(" a minute") ? piece.tempo(tempo) + (share.map { ", \($0)% of the piece's" } ?? "") : $0 }.joined(separator: " · ")
+        let head = lines.joined(separator: "\n")
+        let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head.isEmpty ? nil : head, item: item,
+                          extract: grade == nil ? (id, style ?? "", level ?? 0) : nil, strict: strict, accent: accent, shade: shade, tapping: plays, heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: self.share)
+        (own.isRepeated, own.isPractice, own.isFree, own.closes, own.keepsSecret, own.isPushed, own.isAgain) = (isRepeated, isPractice, isFree, closes, keepsSecret, isPushed, isAgain)
+        (own.bars, own.source, own.difficulties, own.bends, own.ways) = (bars, source, difficulties, bends, ways)
+        return own
+    }
+    /// Beats a minute as they stand above the music: of a real metre those that it counts.
+    var beatsAMinute: Int { grade == nil ? piece.metre.count(tempo) : tempo }
+    /// The tempo that has so many of them.
+    func tempo(of beats: Int) -> Int { grade == nil ? max(1, Int((Double(beats) * piece.metre.quarters).rounded())) : beats }
+
     /// The same by other rules, as if nothing of it had been played.
     func again(_ settings: Settings, _ strict: Strict?, _ tapping: Tapping?) -> Passage {
         var settings = settings
@@ -1616,6 +1635,9 @@ final class Passage {
 
     /// The part of it that was played in one go, at the most.
     var longest: Double { steps.isEmpty ? 0 : Double(Dictionary(grouping: struckInOrder, by: \.run).values.map(\.count).max() ?? 0) / Double(steps.count) }
+
+    /// The part of its notes that was struck in free tempo, at whichever time; all of it where the keys do not tell the place.
+    var found: Double { dues.isEmpty || isBlind ? 1 : Double(everStruck.count) / Double(dues.count) }
 
     /// Quarter notes a minute that it was played at, by the longest part that was played through.
     var ownTempo: Int? {

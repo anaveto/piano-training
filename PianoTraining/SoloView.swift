@@ -42,7 +42,10 @@ struct SoloPage: OpenPage {
             .navigationTitle("Improvisation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
-            .onAppear { trainer.enter() }
+            .onAppear {
+                trainer.onSetting = { $0(&Store.shared.settings) }
+                trainer.enter()
+            }
     }
 }
 
@@ -68,9 +71,10 @@ struct SoloStage: View {
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
-                    Text("\(exercise.progression.label) · \(trainer.tempo) quarter notes a minute").foregroundStyle(.secondary)
+                    Text(exercise.progression.label).foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.77)
+                TimingBar(engine: trainer)
                 if let plate, exercise.line.isEmpty || settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.
                     let bar = exercise.round > 0 ? Int(place / 4) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0

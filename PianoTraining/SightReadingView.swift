@@ -167,15 +167,17 @@ struct Evenly: Rowed {
 /// How a session pushes the speed.
 struct Pushing: Rowed {
     @Binding var push: Push
-    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster, up to 120 beats a minute, a real piece up to its own tempo. After three failures in a row it rests until tomorrow."
+    static let about = "You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster, in large steps until the first mistake and in smaller ones after it, up to 120 beats a minute, a real piece up to its own tempo. The fastest tempo below the mistake is the last one of the day. After three failures in a row it rests until tomorrow."
 
     var rows: some Part {
         let first = Settings.first.push
         Number("The next day begins at", "How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer.", usual: first.begins, $push.begins, 30...100, step: 5) { "\($0)% of the last limit" }
-        Number("Faster each time by", "How much faster an exercise comes after it was perfect. Below the tempo of the day before it is twice as much.", usual: first.faster, $push.faster, 1...30) { "\($0)% faster" }
+        Number("Faster until the first mistake by", "How much faster an exercise comes each time that it was perfect, as long as nothing went wrong in it today. The last step ends at its goal.", usual: first.steps.first, $push.steps.first, 1...60) { "\($0) beats a minute" }
+        Number("After one mistake by", "Then it goes on from the tempo that was perfect in these steps, up to the last one below the mistake.", usual: first.steps.second, $push.steps.second, 1...60) { "\($0) beats a minute" }
+        Number("After more mistakes by", "From the second mistake of the day on.", usual: first.steps.third, $push.steps.third, 1...60) { "\($0) beats a minute" }
         Number("Rounds in free tempo after a mistake", "How often you play an exercise without a beat before it comes again in tempo.", usual: first.freeRounds, $push.freeRounds, 1...10) { "\($0)" }
         Number("Longest time for one exercise", "After so many minutes on one day the next mistake is the last: you play the exercise in free tempo, and it rests until tomorrow. While it is perfect, it goes on.", usual: first.minutes, $push.minutes, 0...60) { $0 == 0 ? "no limit" : "\($0) min a day" }
-        Number("Perfect times before it rests", "How often an exercise has to be perfect at the tempo before its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
+        Number("Perfect times before it rests", "How often an exercise has to be perfect at the fastest tempo below its mistake. Then it rests until tomorrow.", usual: first.again, $push.again, 1...10) { "\($0)" }
         Number("Bad days before it gets slower", "A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower.", usual: first.slips, $push.slips, 1...20) { "\($0)" }
     }
 }
@@ -205,9 +207,11 @@ struct SightReadingView: OpenPage {
         .onAppear {
             reader.isOver = practice.map { practice in { practice.isOver(after: $0) } }
             reader.onClimb = { practice?.climb = $0 }
+            reader.onSetting = { $0(&Store.shared.settings) }
             reader.onEnd = { practice?.finish(share: reader.accuracy) }
         }
         .safeAreaInset(edge: .bottom) { Foot(reader: reader, settings: settings) }
+        .safeAreaInset(edge: .top, spacing: 0) { TimingBar(engine: reader) }
         .work(reader, settings, home: home, waiting: waiting, practice: practice, repeats: part != nil) { waits in
             reader.phase == .stopped ? reader.start(settings, waiting: waits, part: part, anyway: anyway) : reader.resume()
             // At once, so that the page opens with all of them.

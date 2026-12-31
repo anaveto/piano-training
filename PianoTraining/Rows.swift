@@ -678,7 +678,8 @@ extension Words {
     static let source = Words("Most frequent in", "Which music tells how frequent a chord or a progression is. The most frequent ones come first.")
     static let firstTempo = Words("Tempo at the very start", "The tempo of the very first exercises. After that it follows how much is right.")
     static let fastest = Words("Fastest", "When all goes well the tempo grows up to here, and no further.")
-    static let change = Words("Tempo change", "How much faster or slower the next exercise is after too many or too few right notes. Far from the target it is up to three times as much.")
+    static let change = Words("Tempo change", "How much faster or slower the next exercise is after too many or too few right notes. Far from the target it is up to three times as much. Until it was too fast for the second time it grows in the larger steps of “Get faster when perfect”.")
+    static let slowest = Words("Slowest tempo", "The app goes no slower than this by itself, however often something goes wrong. You can still set a slower tempo on the page of an exercise. Off: it goes down to 20.")
     static let goalScales = Words("Goal tempo for scales", "A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less.")
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 

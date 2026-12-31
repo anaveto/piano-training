@@ -187,7 +187,7 @@ import Testing
         #expect(Settings()[practice: .harmony] == .free && Settings().push.firstTempo == 60)
     }
 
-    /// Sixteenths at 140, pushed: uneven ones are named; four rounds in free tempo follow, then two thirds of the tempo. After the next limit two even ones, and the exercise rests until tomorrow.
+    /// Sixteenths at 140, pushed: uneven ones are named; four rounds in free tempo follow, then two thirds of the tempo. From there it goes on by 10, and after the next mistake by 5, up to the last tempo below it; then the exercise rests until tomorrow.
     @Test func unevenThenEven() throws {
         let own = try Sitting(.technique, push: "{}", keys: "7", tempo: 140)
         own.isUneven = true
@@ -198,12 +198,12 @@ import Testing
         let graded = own.reader.passages[1], marks = Dictionary(grouping: graded.piece.notes.indices.filter { graded.piece.notes[$0].key > 0 && graded.piece.notes[$0].start < 3840 }) { graded.piece.notes[$0].start / 120 % 4 }
         #expect(marks[1]!.contains { graded.marks[$0] == .off } && marks[2]!.contains { graded.marks[$0] == .off })
         own.isUneven = false
-        #expect(try own.report("% right").contains("clean at 93, now 100"))
+        #expect(try own.report("% right").contains("clean at 93, now 103"))
         own.isUneven = true
         #expect(try own.report("% right").contains("in free tempo, then "))
         own.isUneven = false
-        #expect(try own.report("% right").contains(", 1 more"))
-        #expect(try own.report("% right").contains("rests until tomorrow"))
+        #expect(try own.report("% right").contains("clean at 93, now 98"))
+        #expect(try own.report("% right").contains("clean at 98: rests until tomorrow"))
         #expect(own.reader.passages.filter(\.isFree).count == 1 + 4 + 4)
         // Nothing is left for today: the button to start is off, and no session begins.
         own.hand.go(Clock.now + 60) { own.reader.phase == .stopped }
@@ -211,17 +211,17 @@ import Testing
         #expect(own.settings.technique.exercises.allSatisfy { $0.climb(own.settings.technique, own.settings.push) == nil })
         own.reader.start(own.settings, waiting: false)
         #expect(own.reader.phase == .stopped)
-        #expect(try #require(Speeds.shared.best["major:run:2o4:7"]).tempo == 93)
+        #expect(try #require(Speeds.shared.best["major:run:2o4:7"]).tempo == 98)
     }
 
-    /// The day after it begins at 60 % of the limit, and climbs in the steps that are set, twice as far up to what was clean before.
+    /// The day after it begins at 60 % of the limit, and climbs in the large steps again, whatever was clean before.
     @Test func theDayAfter() throws {
         UserDefaults.standard.set(Data(#"{"major:run:2o4:7":{"tempo":111,"limit":120,"isOver":true,"day":\#(Date.days(since: 2026) - 1)}}"#.utf8), forKey: "lastSpeeds")
         Speeds.shared = Speeds()
-        let own = try Sitting(.technique, push: #"{"faster":20}"#, keys: "7", tempo: 140)
-        #expect(try own.report("% right").contains("clean at 72, now 101"))
-        #expect(try own.report("% right").contains("clean at 101, now 111"))
-        #expect(try own.report("% right").contains("clean at 111, now 133"))
+        let own = try Sitting(.technique, push: "{}", keys: "7", tempo: 140)
+        #expect(try own.report("% right").contains("clean at 72, now 92"))
+        #expect(try own.report("% right").contains("clean at 92, now 112"))
+        #expect(try own.report("% right").contains("clean at 112, now 132"))
         own.isUneven = true
         #expect(try own.report("% right").contains("in free tempo, then "))
         // The tenth note of each hand was far too loud.
@@ -229,19 +229,19 @@ import Testing
         #expect(figures.contains(" too loud") && figures.contains("time ± "), "\(figures)")
     }
 
-    /// Two keys, one after the other: the first one to its limit, back to what was clean, and only then the second one.
+    /// Two keys, one after the other: the first one to its limit, back to what was clean and up to just below it, and only then the second one.
     @Test func keyAfterKeyToItsLimit() throws {
         let own = try Sitting(.technique, push: "{}", keys: "8,9", tempo: 100)
-        #expect(try own.report("% right").contains("clean at 100, now 108"))
+        #expect(try own.report("% right").contains("clean at 100, now 120"))
         own.isUneven = true
-        #expect(try own.report("% right").contains("not clean at 108"))
+        #expect(try own.report("% right").contains("not clean at 120"))
         own.isUneven = false
-        #expect(try own.report("% right").contains(", 1 more"))
+        #expect(try own.report("% right").contains("clean at 100, now 110"))
         #expect(own.names.count == 1)
         let first = own.names[0]
         #expect(try own.report("% right").contains("rests until tomorrow"))
         let second = try own.report("% right")
-        #expect(second.hasPrefix(first == "D major scale" ? "G major scale: 100% right" : "D major scale: 100% right") && second.contains("clean at 100, now 108"))
+        #expect(second.hasPrefix(first == "D major scale" ? "G major scale: 100% right" : "D major scale: 100% right") && second.contains("clean at 100, now 120"))
     }
 }
 

@@ -133,6 +133,8 @@ enum BarNumbers: String, Codable, CaseIterable { case lines = "Each line", bars 
 struct Playing: Codable, Equatable {
     /// Before a new passage.
     var practice = PracticeRound.free
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -402,7 +404,8 @@ struct Settings: Codable, Equatable {
     /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
     var correctsScans = true
     var tempoStep = 5
-    var slowest = 20
+    /// Of Sight reading: the app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// Steps that an exercise above the target is worth.
     var easySteps = 2
     /// Sight reading: the levels of the extracts follow the reader's own results (Fit.swift).
@@ -597,6 +600,15 @@ struct Settings: Codable, Equatable {
             if solo.most == 200 { solo.most = first.solo.most }
             if leads.most == 160 { leads.most = first.leads.most }
         }
+        // Before each training had a slowest tempo that of Sight reading was 20, which is as slow as the app plays. What got faster went by per cent, 8 at first, and two clean ones ended it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], let push = old["push"] as? [String: Any], push["steps"] == nil {
+            if let own = push["faster"] as? Int, own != 8 {
+                let least = max(5, Int((Double(own * 60) / 100).rounded()))
+                (self.push.steps.third, self.push.steps.second, self.push.steps.first) = (least, max(least, self.push.steps.second), max(least, self.push.steps.first))
+            }
+            if self.push.again == 2 { self.push.again = first.push.again }
+        }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["steps"] == nil, slowest == 20 { slowest = first.slowest }
         // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["listens"] == nil {
             func own<Value: Equatable>(_ name: String, _ first: Value, _ trainings: [String] = ["harmony", "leads"]) -> Value { trainings.compactMap { (old[$0] as? [String: Any])?[name] as? Value }.first { $0 != first } ?? first }

@@ -104,6 +104,9 @@ extension Soloist: Engine {
     func hold() { if phase == .playing || phase == .said { toggle() } }
 }
 
+extension SightReader: HasTiming {}
+extension Soloist: HasTiming {}
+
 extension SightReader: Engine {
     var isAtEnd: Bool { phase == .stopped }
     var usesRightPedal: Bool { true }
@@ -485,3 +488,18 @@ struct StartButton: View {
     }
 }
 #endif
+
+/// The beat of the exercise at hand, as the page shows it: beats a minute, and whether it is played in free tempo in place of it.
+struct Timing: Equatable {
+    /// What can be set by hand.
+    static let range = 20...300, step = 5
+    let tempo: Int, isFree: Bool
+}
+
+/// An engine whose exercises have a beat, which the player may change or leave out at any moment.
+@MainActor protocol HasTiming: AnyObject {
+    /// Nothing where the exercise has no beat by the settings.
+    var timing: Timing? { get }
+    func set(tempo beats: Int)
+    func set(free: Bool)
+}

@@ -1403,7 +1403,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             // What comes next where new music stays is in perfect().
             var settings = Settings(); set(&settings); (settings.options.dynamics, settings.once) = (.no, true)
             // Of a block all of it, in fewer steps.
-            if isBlock { settings.push.faster = 25 }
+            if isBlock { settings.push.steps = .init(first: 40, second: 40, third: 40) }
             let (reader, sound, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
             var wrong: [Int: Bool] = [:], odd: [String] = [], page: [Passage] = [], turns: [Int] = [], late = 0, open: Set<Int> = [], tempos: [Int: Int] = [:], last = -1, before = 0, sign = 0.0
             hand.step = 0.02
@@ -1710,8 +1710,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     func tell(_ name: String, _ found: (way: String, run: First), _ isRight: Bool) {
         expect("\(name): \(found.way)\(found.run.odd.isEmpty ? "" : "; \(found.run.odd.count) \(found.run.odd.prefix(3))")", isRight && found.run.odd.isEmpty)
     }
-    let never = "f 60- f f f f 40- f f f f 20- f f f f"
     for subject in [Subject.rhythm, .technique, .passages, .harmony] where part.isEmpty || part == subject.rawValue {
+        // Rhythm goes no slower than 60 by itself, and is tried there once more.
+        let never = subject == .rhythm ? "f 60- f f f f 60- f f f f" : "f 60- f f f f 40- f f f f 20- f f f f"
         func start() {
             fresh(false); place = home()
             Pieces.shared = Pieces(home())
@@ -1728,7 +1729,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         found.run.reader.stop()
         start()
         found = play(subject, first, upTo: 70)
-        tell("\(subject.rawValue), fails above 70", found, found.way == "f 60+ 65+ 70+ 76- f f f f 70+ 70+")
+        tell("\(subject.rawValue), fails above 70", found, found.way == "f 60+ 80- f f f f 60+ 70+")
         found.run.reader.stop()
         start()
         found = play(subject, first, upTo: 0, pauses: true)
