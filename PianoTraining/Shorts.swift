@@ -17,19 +17,24 @@ import Foundation
         return all
     }()
 
-    /// Stretches of a piece without a gap: each as long as the piece goes on, else 16 or 8 bars.
-    func stretches(_ work: Int, _ bars: ClosedRange<Int>) -> [Own] {
-        var out: [Own] = [], run: [Int] = [], count = 0, ends: [(extracts: Int, bars: Int)] = []
+    /// Stretches of a piece without a gap: each as long as the piece goes on, or as all of it lies on the keys, else 16 or 8 bars.
+    func stretches(_ work: Int, _ bars: ClosedRange<Int>, on room: Room = .whole) -> [Own] {
+        var out: [Own] = [], run: [Int] = [], count = 0, ends: [(extracts: Int, bars: Int)] = [], keys: ClosedRange<Int>?
         func close() {
             if let best = ends.last(where: { $0.bars == count }) ?? ends.last(where: { $0.bars % 8 == 0 }) ?? ends.last {
                 let extracts = Array(run.prefix(best.extracts))
                 out.append(Own(extracts: extracts, bars: best.bars, level: extracts.map { index in (-7...7).map { library.level(index, sharps: $0) }.min()! }.max()!))
             }
-            (run, count, ends) = ([], 0, [])
+            (run, count, ends, keys) = ([], 0, [], nil)
         }
         for index in (works[work] ?? []).sorted(by: { library.extracts[$0].bar < library.extracts[$1].bar }) {
             let extract = library.extracts[index]
             if let last = run.last.map({ library.extracts[$0] }), last.bar + last.bars != extract.bar || last.isMinor != extract.isMinor { close() }
+            if !room.isWhole, let own = library.reach(index).keys {
+                if !room.fits(min(own.lowerBound, keys?.lowerBound ?? 127), max(own.upperBound, keys?.upperBound ?? 0)) { close() }
+                guard room.fits(own.lowerBound, own.upperBound) else { continue }
+                keys = min(own.lowerBound, keys?.lowerBound ?? 127)...max(own.upperBound, keys?.upperBound ?? 0)
+            }
             run.append(index)
             count += extract.bars
             if bars.contains(count) { ends.append((run.count, count)) }
@@ -38,18 +43,27 @@ import Foundation
         return out
     }
 
-    /// One about as hard as wanted, and none that was played before; the nearest of some hundreds where nothing fits.
-    func next(level: Double, bars: ClosedRange<Int>, not seen: Set<String>) -> Own? {
+    /// One about as hard as wanted, and none that was played before; the nearest of some hundreds where nothing fits. For a small keyboard they are few: there all are looked at, once it is known how far they go.
+    func next(level: Double, bars: ClosedRange<Int>, not seen: Set<String>, on room: Room = .whole) -> Own? {
         let aim = max(1, level)
         var best: Own?
-        for work in works.keys.shuffled().prefix(600) {
-            for own in stretches(work, bars).shuffled() where !seen.contains(id(own)) {
+        for work in works.keys.shuffled().prefix(room.isWhole || !library.isMeasured ? 600 : .max) {
+            for own in stretches(work, bars, on: room).shuffled() where !seen.contains(id(own)) {
                 if abs(own.level - aim) <= 0.3 { return own }
                 if best.map({ abs(own.level - aim) < abs($0.level - aim) }) ?? true { best = own }
             }
         }
         return best
     }
+
+    /// Whether one of this length lies on the keys; until it is known how far they go there is one.
+    func isThere(_ bars: ClosedRange<Int>, on room: Room) -> Bool {
+        if room.isWhole || !library.isMeasured { return true }
+        let name = "\(room.keys) \(bars)", own = found[name] ?? works.keys.contains { !stretches($0, bars, on: room).isEmpty }
+        found[name] = own
+        return own
+    }
+    private var found: [String: Bool] = [:]
 
     /// "classical/123:1-16", the same in every version of the app.
     func id(_ own: Own) -> String { "\(library.work(own.extracts[0]).id):\(library.extracts[own.extracts[0]].bar)-\(own.bars)" }

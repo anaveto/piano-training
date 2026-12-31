@@ -303,4 +303,5 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 - All paired keyboards stand on the home page. A tap on one of them takes it. Where the one in use is off for 3 seconds and another one is on, that one is taken.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
 - Nothing asks for a key that is not there. The app looks for a key, a voicing or an extract that lies on the keyboard, or takes fewer octaves; the rhythm of two hands that lie too far apart is tapped. On fewer than 88 keys sheet music is right in any octave, because buttons move the keys of a small keyboard; the page says where it lies.
+- Performing takes pieces and bars that lie on the keys, and short ones from the app's collection; a take is right in any octave. In Finding mistakes a key marks the notes of its name in every octave where the page goes past the keyboard.
 - What does not fit at all waits for a keyboard with more keys: its results, levels and days stay as they are. So does a check-up, as long as a larger keyboard is paired. A piece says how many keys it needs.

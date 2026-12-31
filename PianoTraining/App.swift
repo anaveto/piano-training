@@ -61,6 +61,7 @@ struct Courses {
     let performing = {
         let course = Course(.performing, .load())
         course.isThere = { Takes.shared.isThere($0, $1) }
+        Takes.room = { Store.shared.settings.room }
         return course
     }()
     let spare = Course(.spare, .load())

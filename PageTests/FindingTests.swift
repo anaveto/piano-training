@@ -98,6 +98,16 @@ import Testing
         try await app.close()
     }
 
+    /// The same on 25 keys: each note of the page is marked by the key of its name that there is.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func onFewKeys() async throws {
+        try await Drawn.onFewKeys {
+            for step in ["perfect", "loud"] { Drawn.step(step) }
+            let log = Told(), app = try await Visit.at(.mistakes, #"{"keyCount":25,"# + json(.hands).dropFirst(), Drawn.across)
+            try await isRight(log, app)
+            try await app.close()
+        }
+    }
+
     /// The answer without a try: it counts as a miss, and the page that was hidden is there.
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func dontKnow() async throws {
         let app = try await Visit.at(.mistakes, json(.heart, #","kinds":["loud"]"#))

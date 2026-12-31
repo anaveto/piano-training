@@ -199,7 +199,7 @@ final class MistakeFinder {
         guard !isNew, phase == .asking else { return }
         let marks = question.mistakes.map { mistake -> String in
             guard mistake.kind.hasPlace, question.step.asksPlace, let key = question.right.first(where: { $0.note == mistake.note })?.key else { return "\(mistake.kind.rawValue):0:0:0" }
-            let places = question.places(key)
+            let places = question.places(key, on: settings.room)
             return "\(mistake.kind.rawValue):\(key):\((places.firstIndex { $0.note == mistake.note } ?? 0) + 1):\(places.count)"
         }
         log.notice("mistakes version=\(question.step.isPair ? question.wrong : question.mistakes.isEmpty ? 1 : 0) step=\(question.step.rawValue, privacy: .public) kinds=\(self.kinds.map(\.rawValue).joined(separator: ","), privacy: .public) \(marks.joined(separator: " "), privacy: .public)")
@@ -273,9 +273,9 @@ final class MistakeFinder {
         if phase == .shown {
             player.stop()
             pressed.insert(note)
-            isFixed = isFixed || wanted.map { $0.isSubset(of: pressed) } == true
+            isFixed = isFixed || wanted.map { question.has($0, in: pressed, on: settings.room) } == true
         } else if isMarking, question.step.asksPlace {
-            let places = question.places(note)
+            let places = question.places(note, on: settings.room)
             guard !places.isEmpty else { return }
             if last?.key != note { last = nil }
             let place = last.map { ($0.place + 1) % places.count } ?? 0

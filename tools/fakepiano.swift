@@ -360,7 +360,7 @@ func find(_ text: String) {
     if value("step") != "own" { next { pedal(version == 0 ? 67 : 64) } }
     if isOne ? version == 1 : value("step") == "which" { return }
     for mark in marks {
-        if let key = Int(mark[1]), key > 0 { for _ in 0..<Int(mark[2])! { next { press(key) } } }
+        if let key = Int(mark[1]), key > 0 { for _ in 0..<Int(mark[2])! { next { press(lying([[key]])[0][0]) } } }
         if value("step") == "place" { if Int(mark[3])! > 1 { next { pedal(66) } }; continue }
         for _ in 0...(kinds.firstIndex(of: mark[0]) ?? 0) { next { pedal(64) } }
         next { pedal(66) }

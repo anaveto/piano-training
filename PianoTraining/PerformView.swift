@@ -83,12 +83,12 @@ struct PerformView: View {
                 line(takes.isFresh ? "sunrise" : "sun.max", piece.title, takes.isFresh ? "No key was struck yet today" : takes.cold.map(\.line) ?? Performing.later, isOn: takes.isFresh)
             }
             .buttonStyle(.plain).disabled(midi.connected == nil)
-        } else { Text("It needs a piece: add one under “\(Subject.passages.title)”.").foregroundStyle(.secondary) }
+        } else { Text(settings.room.isWhole || Pieces.shared.listed.isEmpty ? "It needs a piece: add one under “\(Subject.passages.title)”." : settings.room.none).foregroundStyle(.secondary) }
     }
 
     private func row(_ step: Performing.Step) -> some View {
         let item = step.rawValue, own = course[item], isDone = own.stage == .known, isNext = next == step, needed = course.needed(item), name = "\(steps.firstIndex(of: step)! + 1). \(step.name)"
-        let state = !course.path.contains(item) ? "Needs a piece" : isDone ? "Done; it comes back now and then" : own.steps > 0 ? "Went well on \(own.steps) of \(needed) days" : course.isReached(item) ? "" : "Opens after “\(course.opener(of: item).map(course.name) ?? "")”"
+        let state = !course.path.contains(item) ? settings.room.isWhole || Pieces.shared.listed.isEmpty ? "Needs a piece" : "Needs a piece for \(settings.keyCount) keys" : isDone ? "Done; it comes back now and then" : own.steps > 0 ? "Went well on \(own.steps) of \(needed) days" : course.isReached(item) ? "" : "Opens after “\(course.opener(of: item).map(course.name) ?? "")”"
         return NavigationLink { Same(StepPage(step: step, player: player, courses: courses)) } label: {
             line(isDone ? "checkmark.circle.fill" : own.steps > 0 ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle", name, step.task + (state.isEmpty ? "" : " \(state)."), isOn: isNext, isGood: own.steps > 0 || isDone)
         }
@@ -132,6 +132,9 @@ private struct StepPage: OpenPage {
     /// One take is played from the app's collection until a piece is chosen for it.
     private var isDrawn: Bool { step == .take && own == nil }
     private var music: [Work] { isDrawn ? [] : (step.isProgramme || own == nil ? takes.music(step, limits, level: 0, days: days).compactMap(\.work) : own.flatMap { Pieces.shared[$0] }.map { [$0] } ?? []) }
+    /// So many keys the chosen piece needs, where the keyboard in use has too few for it.
+    private var needed: Int? { own.flatMap { Pieces.shared[$0] }.flatMap { takes.lacks($0) } }
+    private func name(_ piece: Work) -> String { piece.title + (takes.lacks(piece).map { " · needs \($0) keys" } ?? "") }
     /// The day's cold start is over.
     private var isLate: Bool { step == .cold && !takes.isFresh }
 
@@ -160,7 +163,7 @@ private struct StepPage: OpenPage {
                 }
             }
             .font(.title3)
-            StartButton(settings: settings, isDisabled: music.isEmpty && !isDrawn, isCovered: changes || chooses) { _ in started = true }
+            StartButton(settings: settings, isDisabled: needed != nil || (isDrawn ? !takes.isThere(.take, limits) : music.isEmpty), isCovered: changes || chooses) { _ in started = true }
         }
         .onPaper()
         .navigationTitle(step.name)
@@ -179,7 +182,7 @@ private struct StepPage: OpenPage {
 
     private func piece(_ piece: Work?) -> some View {
         let (finished, others) = pieces
-        func names(_ all: [Work]) -> some View { ForEach(all) { Text($0.title).tag(String?.some($0.id)) } }
+        func names(_ all: [Work]) -> some View { ForEach(all) { Text(name($0)).tag(String?.some($0.id)) } }
         return Section {
             if finished.isEmpty, others.isEmpty { Text(step == .take ? "From the app's collection" : "Add a piece under “\(Subject.passages.title)”.").foregroundStyle(.secondary) } else {
                 Picker("Piece", nil, selection: Binding { own ?? piece?.id } set: { own = $0; if step == .cold, let id = $0 { takes.choose(id) } }) {
@@ -190,30 +193,32 @@ private struct StepPage: OpenPage {
                     } else { names(Pieces.shared.listed) }
                 }
                 .pickerStyle(.menu)
+                if let needed { Text(settings.room.needs(needed)).foregroundStyle(.secondary) } else if piece == nil, !isDrawn, (finished + others).allSatisfy({ takes.lacks($0) != nil }) { Text(settings.room.none).foregroundStyle(.secondary) }
                 if let piece { TakeWays(piece: piece, step: step, chooses: $chooses) }
             }
         } header: { Text("Piece") } footer: {
-            if isDrawn { Text("A short piece from the app's collection, \(limits.shortest) to \(limits.longest) bars long and well below the level that you read.") }
+            if isDrawn { Text("A short piece from the app's collection, \(limits.shortest) to \(limits.longest) bars long and well below the level that you read." + (takes.hasShorts(limits) ? "" : " None of that length lies on the \(settings.keyCount) keys of the keyboard in use.")) }
             if step == .heart { Text("The app takes finished pieces. " + Self.finished) }
         }
     }
 
     private func entry(_ piece: Work, in music: [Work]) -> some View {
-        let place = music.firstIndex { $0.id == piece.id }
+        let place = music.firstIndex { $0.id == piece.id }, needed = takes.lacks(piece)
         return Button {
-            var all = music.map(\.id)
-            if let place { all.remove(at: place) } else { all.append(piece.id) }
+            // What waits for a keyboard with more keys stays in it.
+            var all = takes.programme.isEmpty ? music.map(\.id) : takes.programme
+            if place != nil { all.removeAll { $0 == piece.id } } else { all.append(piece.id) }
             takes.programme = all
         } label: {
             HStack {
                 Image(systemName: place.map { "\(min(50, $0 + 1)).circle.fill" } ?? "circle").font(.title2).foregroundStyle(place == nil ? Color.track : Color.accentColor)
-                Text(piece.title).foregroundStyle(Color.primary)
+                Text(name(piece)).foregroundStyle(needed == nil ? Color.primary : .secondary)
                 Spacer()
                 Text("\(Int(piece.sheet.seconds / 60)):\(String(format: "%02d", Int(piece.sheet.seconds) % 60))").monospacedDigit().foregroundStyle(.secondary)
             }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).disabled(needed != nil)
     }
 
     @ViewBuilder private func programme(_ music: [Work]) -> some View {
@@ -292,8 +297,10 @@ struct TakeBars: View {
         let takes = Takes.shared
         NavigationStack {
             PieceBars(piece, chosen: takes.bars(piece)) { bars in
+                let needed = bars.flatMap { takes.lacks(piece, $0) }
+                if let needed { Text(Takes.room().needs(needed)).foregroundStyle(.secondary) }
                 Button("As suggested") { keep(nil) }.disabled(!takes.hasBars(piece.id))
-                Button("Done") { keep(bars) }.buttonStyle(.main).disabled(bars == nil)
+                Button("Done") { keep(bars) }.buttonStyle(.main).disabled(bars == nil || needed != nil)
             }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         }

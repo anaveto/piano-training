@@ -1533,14 +1533,15 @@ final class SightReader {
 
     /// An extract of a real piece with the pattern of a group, about as hard as what went well with it before; judged as what is read, not as an exercise.
     private func piece(with group: String) -> Passage? {
-        guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), in: course.fast(group), not: lastPiece), let drill = Drill(group) else { return nil }
+        guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), in: course.fast(group), not: lastPiece, on: settings.room), let drill = Drill(group) else { return nil }
         do {
             let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(course.speed(group), row) : settings.technique.tempo, free = isFree
             var own = settings
             (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
-            (lastPiece, pieced[passages.count]) = (row.id, group)
             let caption = "\(drill.name.capitalizedFirst) in a real piece\n\(library.title(row.extract)) · \(free ? "in free tempo" : "\(tempo) quarter notes a minute")"
-            return Passage(piece, own, tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level))
+            let passage = try lying(Passage(piece, own, tempo: tempo, caption: caption, item: "\(group):\(row.key.rawValue)", extract: (row.id, library.work(row.extract).style, row.level)))
+            (lastPiece, pieced[passages.count]) = (row.id, group)
+            return passage
         } catch {
             log.error("piece \(row.id, privacy: .public): \(error, privacy: .public)")
             return nil

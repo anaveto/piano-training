@@ -51,6 +51,14 @@ struct Room: Equatable, Hashable {
         let (low, high) = (range.lowerBound + Self.moved, range.upperBound + Self.moved)
         return isWhole ? 0 : [0, -1, 1, -2, 2, -3, 3, -4, 4].map { 12 * $0 }.first { lowest + $0 >= low && highest + $0 <= high } ?? 0
     }
+    /// What the player is told where something lies so many half steps above the page, or below it.
+    static func octaves(_ lift: Int) -> String? {
+        let own = lift / 12, far = abs(own)
+        return own == 0 ? nil : "Play it \(far == 1 ? "one octave" : "\(["two", "three", "four"][min(far, 4) - 2]) octaves") \(own > 0 ? "higher" : "lower") than written"
+    }
+    /// And where bars need so many keys.
+    func needs(_ needed: Int) -> String { "These bars need \(needed) keys, and the keyboard in use has \(keys)." }
+    var none: String { "None of your pieces lies on the \(keys) keys of the keyboard in use." }
     /// Where any key counts, and the right hand's keys begin at this one: with a place for both hands on the keys as they are now.
     @MainActor func split(_ key: Int) -> Int {
         let own = (range.lowerBound + 5...range.upperBound - 5).contains(key) ? key : range.lowerBound + keys / 2
@@ -70,6 +78,8 @@ extension Room {
         case .byEar, .shift, .solo: return Self.least(tune: item, subject) <= keys
         // Of 916 pages for a choir one in sixty lies on 25 keys, and one in four on 32 (31 December 2026).
         case .spare: return item != SpareStep.choir.rawValue || keys >= 29
+        // Of 13,066 short pieces of 8 to 24 bars 285 lie on 25 keys, and 3,068 on 37 (31 December 2026).
+        case .performing: return item == Performing.Step.take.rawValue || Pieces.shared.listed.contains { Takes.shared.lacks($0, on: self) == nil }
         default: return true
         }
     }

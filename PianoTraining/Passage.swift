@@ -572,9 +572,7 @@ final class Passage {
     }()
     /// What the player is told of it: not where the app plays, nor by ear, where any octave does.
     var octaves: String? {
-        guard tapping?.isHeard != true, tapping?.isByEar != true, !settings.options.rhythmOnly, case let own = lift / 12, own != 0 else { return nil }
-        let far = abs(own)
-        return "Play it \(far == 1 ? "one octave" : "\(["two", "three", "four"][min(far, 4) - 2]) octaves") \(own > 0 ? "higher" : "lower") than written"
+        tapping?.isHeard == true || tapping?.isByEar == true || settings.options.rhythmOnly ? nil : Room.octaves(lift)
     }
     /// The keyboard has all that the player has to strike: of what is found by ear in any octave each chord, of all else the whole.
     func fits(_ room: Room) -> Bool {

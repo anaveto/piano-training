@@ -295,4 +295,166 @@ import Testing
         course.adopt(settings(88))
         #expect(course.level("x") == level)
     }
+
+    // MARK: Performing, finding mistakes and real pieces
+
+    /// Performing on so many keys, with nothing kept from another test. "Small" goes from C4 to C6, "Wide" from C3 to C6, which needs 37 keys, "High" is the small one two octaves up.
+    @MainActor private final class Stage {
+        let settings: Settings, takes = Takes(scratch.appending(path: UUID().uuidString)), course: Course, statistics = Statistics(scratch.appending(path: UUID().uuidString))
+        let small, wide, high: Work
+        init(_ keys: Int) {
+            var own = Settings()
+            (own.keyCount, own.mostKeys) = (keys, 88)
+            (settings, course) = (own, Course(.performing, own, scratch.appending(path: UUID().uuidString)))
+            func piece(_ id: String, _ right: String, _ left: String) -> Work {
+                let four = { (bars: String) in Array(repeating: bars, count: 3).joined(separator: " | ") }
+                let own = Work(id: id, sheet: sheet([(0, four(right)), (1, four(left))], title: id), source: .hand)
+                Pieces.shared.save(own)
+                return own
+            }
+            small = piece("Small", "C5:4 E5:4 G5:4 C6:4 | B5:4 G5:4 F5:4 D5:4", "C4:2 E4:2 | G4:2 F4:2")
+            wide = piece("Wide", "C5:4 E5:4 G5:4 C6:4 | B5:4 G5:4 F5:4 D5:4", "C3:2 E3:2 | G3:2 F3:2")
+            high = piece("High", "C7:4 E7:4 G7:4 C8:4 | B7:4 G7:4 F7:4 D7:4", "C6:2 E6:2 | G6:2 F6:2")
+            (Takes.shared, Takes.room, takes.today) = (takes, { own.room }, { 100 })
+        }
+        func end() { (Takes.shared, Takes.room) = (Takes(scratch.appending(path: UUID().uuidString)), { .whole }) }
+
+        /// The piece as it is written, each key so many half steps away; `change` strikes another key.
+        func plays(_ piece: Work, by: Int, change: (Int, Int) -> Int = { $1 }) async throws -> (entry: Takes.Entry, told: String?) {
+            let own = Performer(.cold, [Performer.Music(piece, isHeart: false)], settings.performing, course, statistics, Player())
+            own.open()
+            defer { own.leave() }
+            let told = own.octaves
+            for chord in own.music.ground.start...own.music.ground.goal {
+                let keys = own.music.ground.keys(chord).map { change(chord, $0 + by) }
+                for key in keys { own.key(key, true, at: Clock.now, velocity: 60) }
+                for key in keys { own.key(key, false, at: Clock.now + 0.3, velocity: 0) }
+                Clock.now += 0.5
+            }
+            Clock.now += 60
+            own.tick()
+            // One that has not come to its end is ended by "Done".
+            own.close()
+            for _ in 0..<1000 where own.phase != .over { try await Task.sleep(for: .milliseconds(10)) }
+            return (try #require(own.entries.first, "it does not end"), told)
+        }
+    }
+
+    /// On 25 keys only what lies there is performed: the wide piece comes in nothing that the app chooses, needs 37 keys, and waits in the user's own programme. With 37 keys and with 88 it is there.
+    @Test(arguments: [(25, false), (32, false), (37, true), (61, true), (88, true)]) func whatIsPerformed(_ keys: Int, _ isWide: Bool) {
+        let own = Stage(keys), limits = own.settings.performing, takes = own.takes
+        defer { own.end() }
+        var good = Outcome()
+        (good.isReached, good.share) = (true, 1)
+        for piece in [own.wide, own.small] { takes.add(.init(day: takes.today() - 1, work: piece.id, title: piece.title, bars: 0..<6, verdict: good, line: "", more: "", isRight: true), [], pedal: []) }
+        #expect(takes.lacks(own.wide) == (isWide ? nil : 37) && takes.lacks(own.small) == nil && takes.lacks(own.high) == nil)
+        #expect(Set(takes.inWork(limits).map(\.id)) == (isWide ? ["Small", "Wide"] : ["Small"]))
+        #expect(Set(takes.programme(pieces: 9, minutes: 0).map(\.id)) == (isWide ? ["Small", "Wide"] : ["Small"]))
+        for step in [Performing.Step.cold, .on, .start, .heart, .row] { for music in takes.music(step, limits, level: 1, days: 0) { #expect(isWide || music.id != "Wide", "\(step)") } }
+        // Chosen by hand it is not begun, not even for a day.
+        takes.choose("Wide")
+        #expect(takes.piece(limits)?.id == (isWide ? "Wide" : "Small"))
+        #expect(takes.music(.cold, limits, own: "Wide", level: 1, days: 0).map(\.id) == (isWide ? ["Wide"] : []))
+        takes.programme = ["Wide", "Small"]
+        #expect(takes.programme(pieces: 2, minutes: 0).map(\.id) == (isWide ? ["Wide", "Small"] : ["Small"]) && takes.programme == ["Wide", "Small"])
+        // Bars of it that lie there can be played.
+        #expect(own.settings.room.takes("cold", of: .performing))
+    }
+
+    /// Without a piece for these keys the steps wait for a keyboard that has them; a short one from the app's collection still comes.
+    @Test func noPieceLies() {
+        let own = Stage(25), limits = own.settings.performing
+        defer { own.end() }
+        for id in ["Small", "High"] { Pieces.shared.delete(id) }
+        #expect(own.takes.piece(limits) == nil && own.takes.programme(pieces: 2, minutes: 0).isEmpty && own.takes.heart == nil)
+        for step in Performing.Step.allCases { #expect(own.settings.room.takes(step.rawValue, of: .performing) == (step == .take), "\(step)") }
+        #expect(!own.takes.isThere(.on, limits) && !own.takes.isThere(.start, limits) && Room.whole.takes("cold", of: .performing))
+    }
+
+    /// The small piece is played where its keys are, an octave lower than it is written, and that is said before; after a button it may be any octave. The high one lies three lower. Each is right as a whole, and kept as it stands on the page.
+    @Test(arguments: [("Small", -12, "Play it one octave lower than written"), ("Small", 0, nil), ("Small", 12, nil), ("High", -36, "Play it three octaves lower than written"), ("High", -24, nil)])
+    func performedOnItsKeys(_ id: String, _ by: Int, _ words: String?) async throws {
+        Room.moved = 0
+        let own = Stage(25), piece = try #require(Pieces.shared[id]), (entry, told) = try await own.plays(piece, by: by)
+        defer { own.end() }
+        if let words { #expect(told == words) }
+        #expect(entry.verdict.isReached && !entry.verdict.wentBack && entry.verdict.share == 1 && entry.isRight, "\(entry.line) \(entry.more)")
+        own.takes.flush()
+        #expect(Set(own.takes.sound(entry.id)?.map(\.key) ?? []) == Set(piece.sheet.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }))
+    }
+
+    /// A slip takes nothing else with it, at the first chord either: the octave is that of all other keys.
+    @Test(arguments: [0, 1, 7]) func aSlipInTheTake(_ wrong: Int) async throws {
+        Room.moved = 0
+        let own = Stage(25), (entry, _) = try await own.plays(own.small, by: -12) { chord, key in chord == wrong ? key + 1 : key }
+        defer { own.end() }
+        #expect(entry.verdict.isReached && !entry.verdict.wentBack && entry.verdict.share > 0.85 && entry.verdict.share < 1, "\(entry.verdict.share)")
+    }
+
+    /// On the piano nothing is told of octaves, and another one is not the piece.
+    @Test func thePianoHasOneOctave() async throws {
+        let own = Stage(88), (right, told) = try await own.plays(own.small, by: 0), (lower, _) = try await own.plays(own.small, by: -12)
+        defer { own.end() }
+        #expect(told == nil && right.verdict.share == 1 && right.isRight)
+        #expect(lower.verdict.share < 0.7, "\(lower.verdict.share)")
+    }
+
+    /// Short pieces from the app's collection: all of each lies on the keys, whichever level is asked for.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [25, 37], [1.0, 4]) func shortPieces(_ keys: Int, _ level: Double) throws {
+        let room = Room(keys: keys)
+        var seen: Set<String> = []
+        for _ in 0..<2 {
+            let own = try #require(Shorts.shared.next(level: level, bars: 8...16, not: seen, on: room)), sheet = try #require(Shorts.shared.sheet(own))
+            #expect((8...16).contains(sheet.bars.count) && room.fits(sheet.ends(sheet.bars.indices)), "\(Shorts.shared.id(own)): \(sheet.ends(sheet.bars.indices))")
+            seen.insert(Shorts.shared.id(own))
+        }
+    }
+
+    /// Where the page has more keys than the keyboard, a key marks the notes of its name in every octave, from the first one on, and plays them; on the piano it marks its own.
+    @Test func aMistakeInAnyOctave() throws {
+        let piece = try sheet([(0, "C5:4 D5:4 E5:4 C6:4 | G5:4 C5:4 E5:4 D5:4"), (1, "C3:2 G3:2 | C3:1")]).engraved(theEngraver, tolerant: true).piece
+        let slips = try #require(Slips(piece, hand: nil, tempo: 100)), small = Room(keys: 25)
+        let own = Slipped(item: "what", step: .what, id: "x", title: "x", slips: slips, played: slips.right, mistakes: [], wrong: 0)
+        func keys(_ key: Int, _ room: Room) -> [Int] { own.places(key, on: room).map { piece.notes[$0.note].key } }
+        #expect(keys(60, small) == [48, 72, 84, 48, 72] && keys(48, small) == keys(72, small))
+        #expect(keys(72, .whole) == [72, 72] && keys(60, .whole).isEmpty)
+        // No B stands there: the ones beside it, in every octave.
+        #expect(keys(59, small) == [48, 72, 84, 48, 72])
+        #expect(own.has([48, 84], in: [60], on: small) && !own.has([48, 79], in: [60], on: small) && !own.has([48], in: [60], on: .whole) && own.has([48], in: [48, 50], on: .whole))
+    }
+
+    /// Three questions of Finding mistakes by the pedals and the keys that are there: each is right, and so is the beat that is played after it.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [25, 49]) func mistakesFound(_ keys: Int) async throws {
+        let own = settings(keys) { ($0.autoFinding, $0.finding.chosen, $0.finding.kinds, $0.finding.tempo) = (false, ["what"], ["missed", "extra", "wrong"], 160) }, room = own.room
+        let course = Course(.mistakes, own, scratch.appending(path: UUID().uuidString)), finder = MistakeFinder(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)
+        finder.enter(); finder.start(own)
+        for number in 1...3 {
+            await go(60) { finder.phase == .asking && finder.question != nil }
+            let question = try #require(finder.question, "no question \(number)"), mistake = try #require(question.mistakes.first), key = try #require(question.right.first { $0.note == mistake.note }).key
+            _ = finder.act(question.wrong == 0 ? .left : .right)
+            for _ in 0...(try #require(question.places(key, on: room).firstIndex { $0.note == mistake.note })) { finder.key(room.near(key), true); finder.key(room.near(key), false) }
+            for _ in 0...(try #require(finder.kinds.firstIndex(of: mistake.kind))) { _ = finder.act(.right) }
+            _ = finder.act(.confirm)
+            #expect(finder.isCorrect == true, "\(number): \(mistake.words), \(finder.marks)")
+            let wanted = try #require(finder.wanted)
+            for key in wanted { finder.key(room.near(key), true) }
+            #expect(finder.isFixed, "\(number): \(wanted.sorted())")
+            await go(60) { finder.question?.id != question.id }
+        }
+        finder.stop()
+    }
+
+    /// The real pieces of Scales and exercises: each lies on the keys, and a pattern for which there is none is not taken from those that are to come.
+    @Test(.enabled(if: Bundle.main.urls(forResourcesWithExtension: "figures", subdirectory: nil)?.isEmpty == false, "this copy of the app has no pieces with the patterns"), arguments: [25, 37]) func realPieces(_ keys: Int) {
+        let room = Room(keys: keys), groups = Set(Settings().technique.items.compactMap { Drill.split($0)?.group }).filter { Figures.name($0) != nil }.sorted()
+        var there = 0
+        for group in groups {
+            let row = Figures.row(group, 3, on: room)
+            #expect((row != nil) == Figures.isThere(group, on: room), "\(group)")
+            guard let row else { continue }
+            there += 1
+            #expect((try? Library.shared.piece(row.extract, in: row.key)).map { room.fits($0.notes.map(\.key).filter { $0 > 0 }) } == true, "\(row.id)")
+        }
+        #expect(there > groups.count / 2 && Figures.isThere(groups[0], on: .whole))
+    }
 }

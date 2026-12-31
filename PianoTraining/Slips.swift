@@ -337,9 +337,14 @@ struct Slipped {
         }
     }
 
+    /// Where the keyboard does not have all keys of the page, each one stands for its name in every octave.
+    func isAnywhere(on room: Room) -> Bool { !room.hasOctaves(right.map(\.key)) }
+
     /// Where a key of the piano stands on the page, in order; for a key that is not there the ones right beside it.
-    func places(_ key: Int) -> [OwnVerdict.Place] {
-        let all = right.filter { $0.key == key }, near = all.isEmpty ? right.filter { abs($0.key - key) <= 2 } : all
+    func places(_ key: Int, on room: Room = .whole) -> [OwnVerdict.Place] {
+        let isAnywhere = isAnywhere(on: room)
+        func far(_ stroke: Slips.Stroke) -> Int { let own = abs(stroke.key - key); return isAnywhere ? min(own % 12, 12 - own % 12) : own }
+        let all = right.filter { far($0) == 0 }, near = all.isEmpty ? right.filter { far($0) <= 2 } : all
         return near.map { .init(note: $0.note, tick: $0.tick, staff: $0.staff) }
     }
 
@@ -352,6 +357,10 @@ struct Slipped {
 
     /// The keys that make the beat right.
     func keys(for mistake: Slips.Mistake) -> Set<Int> { Set(right.filter { $0.tick == mistake.tick && $0.staff == mistake.staff }.map(\.key)) }
+    /// These keys were struck, each at its place or, where it has none of its own, in any octave.
+    func has(_ wanted: Set<Int>, in pressed: Set<Int>, on room: Room) -> Bool {
+        isAnywhere(on: room) ? Set(wanted.map { $0 % 12 }).isSubset(of: pressed.map { $0 % 12 }) : wanted.isSubset(of: pressed)
+    }
 }
 
 extension Slipped {

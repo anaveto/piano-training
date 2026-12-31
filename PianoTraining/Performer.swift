@@ -50,6 +50,14 @@ final class Performer {
 
     private let course: Course, statistics: Statistics, player: Player
     @ObservationIgnored private var route: Route
+    private let room = Takes.room()
+    /// On few keys the page does not say in which octave it is played: so many half steps a key lies below the note that it stands for. All keys tell it together.
+    @ObservationIgnored private var lift = 0
+    /// The keys as they were struck, for each of the strokes, and those that the music has.
+    @ObservationIgnored private var pressed: [Int] = []
+    @ObservationIgnored private var tones: Set<Int> = []
+    /// In which octave it lies on them, where that is not the one of the page.
+    private(set) var octaves: String?
     @ObservationIgnored private var strokes: [Stroke] = []
     @ObservationIgnored private var down: [Int: Int] = [:]
     @ObservationIgnored private var pedal: [(time: Double, down: Bool)] = []
@@ -117,7 +125,12 @@ final class Performer {
     /// Everything is ready for the first key.
     private func stand() {
         route = Route(music.ground)
-        if step != .start { (strokes, pedal, helps) = ([], [], 0) }
+        if step != .start { (strokes, pressed, pedal, helps) = ([], [], [], 0) }
+        if !room.isWhole, step != .start || turn == 0 {
+            tones = Set((music.ground.start...music.ground.goal).flatMap(music.ground.keys))
+            let far = tones.isEmpty ? 0 : room.lift(tones.min()!, tones.max()!)
+            (lift, octaves) = (-far, Room.octaves(far))
+        }
         (down, before, isDark, landmark) = ([:], strokes.count, false, nil)
         bar = place?.bar ?? music.bars.lowerBound
         events = []
@@ -160,10 +173,26 @@ final class Performer {
         }
         if let index = down[note] { strokes[index].off = time }
         down[note] = strokes.count
-        strokes.append(Stroke(key: note, on: time, off: time + 0.05, velocity: velocity))
+        pressed.append(note)
+        strokes.append(Stroke(key: note + lift, on: time, off: time + 0.05, velocity: velocity))
         last = time
-        route.hear(note, at: time)
+        if !moves() { route.hear(note + lift, at: time) }
         follow(time)
+    }
+
+    /// More of the keys belong to the music in another octave: then all of them were played there, and are heard anew.
+    private func moves() -> Bool {
+        guard !room.isWhole else { return false }
+        func count(_ by: Int) -> Int { pressed[before...].count { tones.contains($0 + by) } }
+        let now = count(lift), best = [0, -12, 12, -24, 24, -36, 36].map { (lift: $0, count: count($0)) }.filter { $0.count > now }.max { ($0.count, -abs($0.lift - lift)) < ($1.count, -abs($1.lift - lift)) }
+        guard let best else { return false }
+        lift = best.lift
+        route = Route(music.ground)
+        for index in before..<strokes.count {
+            strokes[index].key = pressed[index] + lift
+            route.hear(strokes[index].key, at: strokes[index].on)
+        }
+        return true
     }
 
     func sustain(_ isDown: Bool, _ time: Double) { if phase == .playing { pedal.append((time, isDown)); last = time } }
@@ -297,19 +326,21 @@ extension NoteLog {
 
 extension Takes {
     /// What a step is played with now: `own`, the piece that was chosen by hand, else the one that suits it. `level`: that of the music that is read; `days`: on so many the step went well.
+    /// Nothing where the chosen one does not lie on the keys: the page says so before.
     func music(_ step: Performing.Step?, _ limits: Performing, own: String? = nil, level: Double, days: Int) -> [Performer.Music] {
         let own = own.flatMap { Pieces.shared[$0] }
+        if let own, lacks(own) != nil { return [] }
         func one(_ work: Work?) -> [Performer.Music] { work.map { [Performer.Music($0, isHeart: step == .heart || isHeart($0.id))] } ?? [] }
         switch step {
         case .take:
             let shorts = Shorts.shared
-            if own == nil, let short = shorts.next(level: level - limits.below, bars: limits.shortest...max(limits.shortest, limits.longest), not: self.shorts), let sheet = shorts.sheet(short) { return [.init(short: shorts.id(short), shorts.title(short), sheet)] }
-            return one(own ?? Pieces.shared.listed.min { $0.sheet.bars.count < $1.sheet.bars.count })
+            if own == nil, let short = shorts.next(level: level - limits.below, bars: limits.lengths, not: self.shorts, on: Self.room()), let sheet = shorts.sheet(short) { return [.init(short: shorts.id(short), shorts.title(short), sheet)] }
+            return one(own ?? Pieces.shared.listed.filter { lacks($0) == nil }.min { $0.sheet.bars.count < $1.sheet.bars.count })
         case .cold, nil: return one(own ?? piece(limits))
         // A safe one: what can be played already comes before what is learned.
-        case .on: return one(own ?? finished.max { (last($0) ?? -1) < (last($1) ?? -1) } ?? inWork(limits).first { bars($0).count > limits.bars })
-        case .start: return one(own ?? inWork(limits).first { bars($0).count > limits.bars } ?? finished.first)
-        case .heart: return one(own ?? heart ?? finished.first)
+        case .on: return one(own ?? ready.max { (last($0) ?? -1) < (last($1) ?? -1) } ?? inWork(limits).first { bars($0).count > limits.bars })
+        case .start: return one(own ?? inWork(limits).first { bars($0).count > limits.bars } ?? ready.first)
+        case .heart: return one(own ?? heart ?? ready.first)
         case .row, .listeners, .recital:
             let isMore = step != .row || days > 0
             return programme(pieces: step == .recital || !isMore ? limits.few : limits.many, minutes: step == .recital ? limits.recital : isMore ? limits.minutesMany : limits.minutesFew).map { Performer.Music($0, isHeart: step == .recital || isHeart($0.id)) }

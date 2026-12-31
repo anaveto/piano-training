@@ -1699,9 +1699,9 @@ extension Course {
         saved.owed = owed + [exercise.group]
         save()
     }
-    /// Takes the next one, of the area that is trained.
+    /// Takes the next one, of the area that is trained. One whose pieces all need more keys than there are waits for a keyboard that has them.
     func takePiece() -> String? {
-        guard settings.technique.pieces, let next = owed.first(where: { group in focus == nil || patterns[focus!]?.contains(group) == true }) else { return nil }
+        guard settings.technique.pieces, let next = owed.first(where: { group in (focus == nil || patterns[focus!]?.contains(group) == true) && Figures.isThere(group, on: settings.room) }) else { return nil }
         saved.owed = owed.filter { $0 != next }
         save()
         return Figures.name(next) == nil ? nil : next

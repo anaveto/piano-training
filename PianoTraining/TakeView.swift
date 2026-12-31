@@ -140,7 +140,7 @@ struct TakePage: OpenPage {
                     Button(performer.music.isHeart ? "Show the notes" : "By heart: only the title") { Takes.shared.turnHeart(piece.id); own = piece.id; make() }
                     Menu("How far") {
                         ForEach(piece.parts(performer.music.bars), id: \.self) { bars in
-                            Button(piece.sheet.part(bars).capitalizedFirst, systemImage: bars == performer.music.bars ? "checkmark" : "") { Takes.shared.setBars(bars, of: piece.id); own = piece.id; make() }
+                            Button(piece.sheet.part(bars).capitalizedFirst, systemImage: bars == performer.music.bars ? "checkmark" : "") { Takes.shared.setBars(bars, of: piece.id); own = piece.id; make() }.disabled(Takes.shared.lacks(piece, bars) != nil)
                         }
                         Button("Choose the bars") { own = piece.id; listen(false); chooses = true }
                     }
@@ -154,11 +154,13 @@ struct TakePage: OpenPage {
     }
 
     private func choice(_ piece: Work) -> some View {
-        Button(piece.title, systemImage: piece.id == performer?.music.work?.id ? "checkmark" : "") {
+        let needed = Takes.shared.lacks(piece)
+        return Button(piece.title + (needed.map { " · needs \($0) keys" } ?? ""), systemImage: piece.id == performer?.music.work?.id ? "checkmark" : "") {
             if step == .cold { Takes.shared.choose(piece.id) }
             own = piece.id
             make()
         }
+        .disabled(needed != nil)
     }
 
     // MARK: What stands above the notes
@@ -185,12 +187,12 @@ struct TakePage: OpenPage {
 
     /// The same words before and while it is played: nothing changes on the page with the first key.
     private func task(_ performer: Performer) -> String {
-        let many = performer.list.count > 1 ? "\(performer.number + 1) of \(performer.list.count). " : performer.step == .start ? "\(performer.turn + 1) of \(performer.starts.count). " : ""
+        let octaves = performer.octaves.map { $0 + ". " } ?? "", many = octaves + (performer.list.count > 1 ? "\(performer.number + 1) of \(performer.list.count). " : performer.step == .start ? "\(performer.turn + 1) of \(performer.starts.count). " : "")
         switch performer.step {
-        case .on: return "Whatever happens, play on."
+        case .on: return octaves + "Whatever happens, play on."
         case .start: return many + (performer.phase == .waiting ? "The place comes in a moment." : "Go on until the app names the next place.")
         case .listeners: return many + (performer.listener?.about ?? "")
-        case .cold: return "The first key begins. From there on to the end, whatever happens."
+        case .cold: return octaves + "The first key begins. From there on to the end, whatever happens."
         default: return many + "The first key begins. Play on to the end, whatever happens."
         }
     }

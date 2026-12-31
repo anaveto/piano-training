@@ -241,6 +241,9 @@ final class Library {
             }
         }
 
+        /// Of both hands, as it is written.
+        var keys: ClosedRange<Int>? { let low = Int(min(right.low, left.low)), high = Int(max(right.high, left.high)); return low <= high ? low...high : nil }
+
         /// Both hands, or one of them, in the key with so many sharps, `by` half steps above it.
         func fits(_ room: Room, sharps other: Int, by: Int = 0, hand: Int? = nil) -> Bool {
             let low = Int(hand == 0 ? right.low : hand == 1 ? left.low : min(right.low, left.low)), high = Int(hand == 0 ? right.high : hand == 1 ? left.high : max(right.high, left.high))
