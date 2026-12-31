@@ -1,17 +1,19 @@
 import Foundation
 import Testing
 
+/// As it is at first, on a keyboard with so many keys.
+@MainActor private func settings(_ keys: Int, _ change: (inout Settings) -> Void = { _ in }) -> Settings {
+    var own = Settings()
+    (own.keyCount, own.mostKeys) = (keys, 88)
+    change(&own)
+    return own
+}
+
 /// Keyboards of every size: nothing asks for a key that is not there, what is played on the keys that are there counts, and what does not fit waits.
 @MainActor struct RoomTests {
     init() { begin(); Room.moved = 0 }
 
     nonisolated static let sizes = [25, 32, 37, 49, 61, 76]
-    private func settings(_ keys: Int, _ change: (inout Settings) -> Void = { _ in }) -> Settings {
-        var own = Settings()
-        (own.keyCount, own.mostKeys) = (keys, 88)
-        change(&own)
-        return own
-    }
 
     /// From C to C two octaves lie on 25 keys, from D to D they do not, whichever button is pressed; three octaves need 37.
     @Test func whatLies() {
@@ -36,27 +38,6 @@ import Testing
         #expect(Room.moved == 0)
     }
 
-    /// Two minutes of each training with music, by the automatic mode: every key that has to be struck is there, and played there it is right.
-    @Test(arguments: [Subject.rhythm, .technique, .harmony, .leads, .transposing, .keys], sizes + [88])
-    func playedOnItsKeys(_ subject: Subject, _ keys: Int) async throws {
-        let settings = settings(keys), (reader, _, _, hand) = session(subject, settings), room = settings.room
-        if subject == .leads, !LeadBook.isThere || subject == .keys && Library.shared.extracts.isEmpty { return }
-        // A staccato note is let go in its middle.
-        hand.change = { number, tick, _, hit in
-            let own = reader.passages[number]
-            return [isShort(own, hit.key - own.lift, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
-        }
-        reader.start(settings, waiting: false)
-        #expect(reader.phase == .playing, "\(subject) does not begin on \(keys) keys: \(reader.report ?? "")")
-        hand.go(Clock.now + 120)
-        #expect(reader.playing > 1)
-        #expect(hand.struck.allSatisfy(room.range.contains), "\(hand.struck.sorted()) on \(room.range)")
-        for passage in reader.passages { #expect(passage.fits(room), "\(passage.id)") }
-        let wrong = reader.passages.filter { !$0.extras.isEmpty || $0.marks.contains { $0 == .wrong || $0 == .off } }
-        #expect(try #require(reader.accuracy) == 1, "\(reader.accuracy ?? 0): \(wrong.prefix(2).map { "\($0.id) lift \($0.lift) shift \($0.shift) extras \($0.extras.count): \(row($0))" })")
-        reader.stop()
-    }
-
     /// The questions of all kinds, by ear and of Theory, in keys in which they lie there.
     @Test(arguments: sizes) func questions(_ keys: Int) {
         let settings = settings(keys), room = settings.room, every = MusicKey.major.union(MusicKey.minor).sorted { $0.rawValue < $1.rawValue }
@@ -65,24 +46,6 @@ import Testing
         }
         for item in settings.theory.path { #expect(every.contains { Question.theory(item, in: $0, tempo: 90, most: 10)?.fits(room) == true }, "\(item) on \(keys) keys") }
         #expect(settings.noteItems.compactMap(Int.init).allSatisfy(room.range.contains) && settings.noteItems.contains { Int($0) != nil })
-    }
-
-    /// Eight questions of each training that asks, answered on the keys that there are: all right.
-    @Test(arguments: [Subject.notes, .byEar, .chords, .theory], sizes) func answeredOnItsKeys(_ subject: Subject, _ keys: Int) async throws {
-        let own = settings(keys), statistics = Statistics(scratch.appending(path: UUID().uuidString)), course = Course(subject, own, scratch.appending(path: UUID().uuidString)), player = Player()
-        let engine: any Asking = switch subject {
-        case .chords: ChordTrainer(player, statistics, course)
-        case .theory: Asker(player, statistics, course)
-        default: EarTrainer(player, statistics, course)
-        }
-        engine.enter(); engine.start(own)
-        for number in 1...8 {
-            await go(60) { engine.takesAnswer }
-            let asked = engine.stands ?? "nothing is asked"
-            #expect(await engine.answer(statistics, on: own.room), "\(number): \(asked) on \(keys) keys")
-        }
-        #expect(engine.score.right == engine.score.answers && engine.strays == 0)
-        engine.stop()
     }
 
     /// The range that is set for Notes lies above or below all keys: its notes wait, chords by ear are asked, and nothing ends the app.
@@ -235,5 +198,54 @@ import Testing
         #expect(course.level("x") == level)
         course.adopt(settings(88))
         #expect(course.level("x") == level)
+    }
+}
+
+/// The trainings with music, played on the keys that there are. The two longest cases are suites of their own, so that they run beside the others.
+@MainActor struct RoomPlayedTests {
+    init() { begin(); Room.moved = 0 }
+
+    /// Two minutes of each training with music, by the automatic mode: every key that has to be struck is there, and played there it is right.
+    @Test(arguments: [Subject.rhythm, .technique, .harmony, .leads, .transposing, .keys], [25, 37, 49, 61, 76, 88])
+    func playedOnItsKeys(_ subject: Subject, _ keys: Int) async throws {
+        let settings = settings(keys), (reader, _, _, hand) = session(subject, settings), room = settings.room
+        if subject == .leads, !LeadBook.isThere || subject == .keys && Library.shared.extracts.isEmpty { return }
+        // A staccato note is let go in its middle.
+        hand.change = { number, tick, _, hit in
+            let own = reader.passages[number]
+            return [isShort(own, hit.key - own.lift, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
+        }
+        reader.start(settings, waiting: false)
+        #expect(reader.phase == .playing, "\(subject) does not begin on \(keys) keys: \(reader.report ?? "")")
+        hand.go(Clock.now + 120)
+        #expect(reader.playing > 1)
+        #expect(hand.struck.allSatisfy(room.range.contains), "\(hand.struck.sorted()) on \(room.range)")
+        for passage in reader.passages { #expect(passage.fits(room), "\(passage.id)") }
+        let wrong = reader.passages.filter { !$0.extras.isEmpty || $0.marks.contains { $0 == .wrong || $0 == .off } }
+        #expect(try #require(reader.accuracy) == 1, "\(reader.accuracy ?? 0): \(wrong.prefix(2).map { "\($0.id) lift \($0.lift) shift \($0.shift) extras \($0.extras.count): \(row($0))" })")
+        reader.stop()
+    }
+}
+
+/// The trainings that ask, answered on the keys that there are.
+@MainActor struct RoomAnsweredTests {
+    init() { begin(); Room.moved = 0 }
+
+    /// Eight questions of each training that asks, answered on the keys that there are: all right.
+    @Test(arguments: [Subject.notes, .byEar, .chords, .theory], [25, 37, 49, 61, 76]) func answeredOnItsKeys(_ subject: Subject, _ keys: Int) async throws {
+        let own = settings(keys), statistics = Statistics(scratch.appending(path: UUID().uuidString)), course = Course(subject, own, scratch.appending(path: UUID().uuidString)), player = Player()
+        let engine: any Asking = switch subject {
+        case .chords: ChordTrainer(player, statistics, course)
+        case .theory: Asker(player, statistics, course)
+        default: EarTrainer(player, statistics, course)
+        }
+        engine.enter(); engine.start(own)
+        for number in 1...8 {
+            await go(60) { engine.takesAnswer }
+            let asked = engine.stands ?? "nothing is asked"
+            #expect(await engine.answer(statistics, on: own.room), "\(number): \(asked) on \(keys) keys")
+        }
+        #expect(engine.score.right == engine.score.answers && engine.strays == 0)
+        engine.stop()
     }
 }
