@@ -75,7 +75,8 @@ extension Score {
             spoken = score.map { "Score \($0.right) of \($0.answers), \(share)" } ?? "Accuracy \(share)"
         }
     }
-    var words: Words? { .init(self, share: answers == 0 ? nil : Double(right) / Double(answers)) }
+    var share: Double? { answers == 0 ? nil : Double(right) / Double(answers) }
+    var words: Words? { .init(self, share: share) }
 
     /// Of one answer; nothing while there is none.
     static func said(_ isRight: Bool?) -> String { isRight.map { $0 ? "Correct" : "Incorrect" } ?? " " }
