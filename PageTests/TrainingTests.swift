@@ -289,6 +289,21 @@ import Vision
 
     // MARK: How it looks
 
+    /// The words over a line of music grow with the text size of the iPad: chord symbols and the count-off, up to the first of the five largest sizes, where the music still has its room.
+    @Test func marksGrowWithTheText() async throws {
+        let app = try await open(.leads)
+        try await app.see("Chords ", begins: true)
+        func heights(_ size: UIContentSizeCategory) async throws -> [Double] {
+            app.drawn.window.traitOverrides.preferredContentSizeCategory = size
+            try await app.drawn.settle()
+            return try ["Chords ", "Count-off"].map { name in Double(try #require(app.one(name, begins: true), "\(name) at \(size.rawValue)").frame.height) }
+        }
+        let usual = try await heights(.large), larger = try await heights(.accessibilityMedium), largest = try await heights(.accessibilityExtraExtraExtraLarge)
+        #expect(zip(usual, larger).allSatisfy { $1 > 1.4 * $0 }, "\(usual), then \(larger)")
+        #expect(largest == larger)
+        try await app.close()
+    }
+
     /// Lines of music at 70% of the width are so much shorter; without the bar that moves with the music nothing of its colour lies on them.
     @Test func sizeAndCursor() async throws {
         let app = try await open(.keys, #"{"waitForPedal":false}"#)
