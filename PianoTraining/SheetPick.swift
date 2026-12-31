@@ -151,13 +151,24 @@ extension Sheet {
             }.sorted { ($0.start, $0.isGrace ? 0 : 1) < ($1.start, $1.isGrace ? 0 : 1) }
         }
         let key = key(at: bar), before = bar > 0 && sharps(at: bar - 1) == sharps(at: bar) ? Dictionary(rows(bar - 1).map { ($0.line, $0.pitch.alter) }) { $1 } : [:]
-        let held = bar > 0 ? Set(rows(bar - 1).filter { $0.pitch.isTied }.map { $0.line }) : []
+        // The note that a tie goes to has no sign of its own; the next one there is struck again.
+        var held = bar > 0 ? Set(rows(bar - 1).filter { $0.pitch.isTied }.map { $0.line }) : []
         var now: [Line: Int] = [:], out: [Spot: (isShown: Bool, usual: Int)] = [:]
-        for own in rows(bar) {
-            let usual = now[own.line] ?? key.sign(ofStep: own.pitch.step)
-            if now[own.line] == nil, held.contains(own.line), before[own.line] == own.pitch.alter { out[own.spot] = (false, own.pitch.alter); continue }
+        // As on the page: F and F♯ struck together have both their sign, and so has the next note there.
+        struct Moment: Hashable { let start: Int, isGrace: Bool, line: Line }
+        let all = rows(bar), heads = all.reduce(into: [Moment: Set<Int>]()) { $0[Moment(start: $1.start, isGrace: $1.isGrace, line: $1.line), default: []].insert($1.pitch.alter) }
+        var isOpen: Set<Line> = []
+        for own in all {
+            let usual = now[own.line] ?? key.sign(ofStep: own.pitch.step), isTwo = heads[Moment(start: own.start, isGrace: own.isGrace, line: own.line)]!.count > 1, isUnsure = isTwo || isOpen.contains(own.line)
+            if isTwo { isOpen.insert(own.line) } else { isOpen.remove(own.line) }
+            defer { if own.pitch.isTied { held.insert(own.line) } }
+            if !own.isGrace, held.remove(own.line) != nil, now[own.line] ?? before[own.line] == own.pitch.alter {
+                out[own.spot] = (own.pitch.sign == true, own.pitch.alter)
+                if own.pitch.sign == true { now[own.line] = own.pitch.alter }
+                continue
+            }
             let reminder = now[own.line] == nil && (before[own.line] ?? own.pitch.alter) != own.pitch.alter
-            out[own.spot] = (own.pitch.alter != usual || (own.pitch.sign ?? reminder), usual)
+            out[own.spot] = (own.pitch.alter != usual || isUnsure || (own.pitch.sign ?? reminder), usual)
             now[own.line] = own.pitch.alter
         }
         return out

@@ -157,6 +157,27 @@ struct CorrectTests {
         #expect(page.event(at(3, 3).notes.first!)?.pitches.map(\.key) == [pitch("D5").key])
     }
 
+    /// Lit where the page has one, and only there: at the note struck after a held one, at two on one line together and at the note after them.
+    @MainActor @Test(arguments: [("F#5:1~ | F#5:4 F#5:4 F#5:2", 2), ("F#5:2~ F#5:4 F5:4", 2), ("F5+F#5:2 F5:4 F5:4", 3), ("F#5:1 | F5:1", 2)]) func anAccidentalIsLitWhereThePageHasIt(_ notes: String, _ count: Int) throws {
+        let own = sheet([(0, notes)])
+        #expect(try signs(on: own) == count)
+        #expect(own.bars.indices.flatMap { own.shownSigns($0).values }.count { $0.isShown } == count)
+    }
+    @MainActor private func signs(on own: Sheet) throws -> Int { try own.engraved(theEngraver).piece.lines.flatMap(\.glyphs).count { (0xE260...0xE264).contains($0.code) } }
+
+    /// A held note needs no sign; one that is put there is seen all the same, and goes again.
+    @MainActor @Test func aSharpOnAHeldNoteIsSeen() throws {
+        var own = sheet([(0, "F#5:1~ | F#5:1")])
+        let held = Pick([Spot(bar: 1, voice: 0, event: 0, pitch: 0)])
+        #expect(try !own.has("sharp", held) && signs(on: own) == 1)
+        for (isOn, count) in [(true, 2), (false, 1)] {
+            _ = try own.put("sharp", on: held)
+            let there = try signs(on: own), again = try Sheet(file: own.file())
+            #expect(own.has("sharp", held) == isOn && there == count)
+            #expect(try signs(on: again) == count && own.event(held.notes.first!)?.pitches.map(\.key) == [78])
+        }
+    }
+
     /// The natural sign that a page needs after a sharp is lit as well, and can go.
     @Test mutating func aNaturalSignThatWasReadIsLit() throws {
         page.bars[5].voices[0].events = events("C#5:2 C5:4 E5:4")
