@@ -39,7 +39,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 - New items come one by one, the most frequent or the easiest first. Each is asked again at growing distances until it is known.
 - **Keys** come in the order in which music uses them. In Progressions, Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo.
-- **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days.
+- **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days. The share is a setting, up to no limit.
 - What a check-up finds known counts as such after a right answer on each of two later days.
 
 ## Check-ups
