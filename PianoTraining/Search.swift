@@ -354,7 +354,7 @@ struct Finder: Sendable {
         }
         // A chord or a key is a sign, which no word is near to.
         rows = all.enumerated().map { entry, one in
-            if isListed[entry] || ownSigns[entry]?.isEmpty == false && searches[one.name] == nil { return [] }
+            if isListed[entry] || ownSigns[entry]?.isEmpty == false { return [] }
             let name = split(one.name), about = split(one.about ?? ""), place = one.place.last.map(split) ?? []
             return row(name) + (about.isEmpty ? [] : row(name + about)) + row(place + name + one.also.flatMap(split) + about) + (under[one.place + [one.name]].map({ row(name + name + $0.prefix(12).flatMap(split)) }) ?? [])
         }
@@ -503,6 +503,9 @@ struct Finder: Sendable {
             if !(small.contains(asked[at]) && small.contains(asked[at + 1])), stemNumbers[Spelling.stem(both)].map({ families[$0].contains { joints[$0] == 0 && words[$0].codes == own.codes } }) == true { asked.replaceSubrange(at...(at + 1), with: [both]) } else if both.count > 5, let pair = pairs.first(where: { own.cost(to: $0, atMost: 10).whole <= 10 }) { asked.replaceSubrange(at...(at + 1), with: [String(decoding: pair.codes, as: UTF8.self)]) }
         }
         for (at, word) in asked.enumerated() where word != together { asked[at] = mended(word) }
+        // A word that neither the app nor the language has, "asdf", and that no word is near to, leaves what the others find.
+        let told = asked.filter { $0 == together || $0.count < 3 || small.contains($0) || meaning?.rank($0) != nil || Letters($0).isSign || !meant($0).isEmpty }
+        if told.contains(where: { !small.contains($0) }) { asked = told }
         let run = together.flatMap { asked.firstIndex(of: $0) }
         let near = near(asked)
 

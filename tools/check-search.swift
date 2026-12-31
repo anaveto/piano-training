@@ -1,4 +1,5 @@
 // Checks the search (Search.swift): what it finds first for the words of tools/search-words-*.txt, what must hold for every list, and its time.
+//   zsh tools/check-search.sh, or by hand:
 //   tools/session/build.sh OUT tools/check-search.swift -O
 //   python3 -I tools/list-findables.py > build/findables.json; cp PianoTraining/Meaning.{vectors,words} build/; OUT build/findables.json tools/search-words-*.txt
 // Better than that list is the one that the app writes of its own tree (tools/list-settings.sh): words for a setting that it does not have are left out. What must hold for every list is measured on that one.
@@ -65,9 +66,10 @@ print("    known words that do not find their setting among ten: \(lost.count) o
 expect("of the known words at most one in 200 does not find its setting among ten", lost.count * 200 <= known.count)
 
 /// What a letter typed may take, in a list as long as all settings, chords and places in orders together; an iPad of 2018 is taken as five times slower than an M4 Pro.
+// The settings stand in it once, as in the app: only names without an explanation are many.
 var many = all
 var copy = 0
-while many.count < 5000 { copy += 1; many += all.map { Findable(id: "\(copy) \($0.id)", name: $0.name, about: $0.about, place: $0.place + ["Order \(copy)"], also: $0.also) } }
+while many.count < 5000 { copy += 1; many += all.filter { $0.about == nil }.map { Findable(id: "\(copy) \($0.id)", name: $0.name, about: $0.about, place: $0.place + ["Order \(copy)"], also: $0.also) } }
 /// By the clock of the processor, which goes on only while this runs, whatever else the Mac does.
 func seconds(_ work: () -> Void) -> Double { let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID); work(); return Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start) / 1e9 }
 var large = finder
