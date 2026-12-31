@@ -22,6 +22,7 @@ A new rule gets a rule test, a new page a drawing. A page test by taps comes onl
 ## The same code, the same result
 
 - **Draws:** `begin()`, `Drawn` and `Visit` start all draws of app and test at a fixed number (`PianoTraining/Chance.swift`), and Swift goes through its sets in one order. `randomElement()`, `shuffled()` and `random(in:)` are written as ever; `SystemRandomNumberGenerator`, `drand48` and `arc4random` go past it and are not used.
+- **Nothing from the run before:** each program of `tools/` begins with an empty home folder and settings of its own, and shares none with one that runs beside it (`tools/session/steady.swift`, shown by `python3 -I tools/steady_test.py`). The rule tests have their own (`RuleTests/Apart.swift`), the page tests a fresh install.
 - **What a test is about, it names:** this tune, this key, this day. The fixed start is for what holds for every draw: when the app draws once more or once less, all later draws differ.
 - **Many draws** are a search of their own: `tools/draws.sh OUT FROM TO SUITE/TEST`. What it finds is mended, and that input, written out, becomes a test.
 - **It waits for what has to be there** (`go`, `waitForExistence`, `settled`), not for a number of seconds. Where the test shows that nothing comes, the reason stands beside the wait: `// fixed wait: why`.
