@@ -15,7 +15,10 @@ import Testing
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept { Store.shared.settings = try Settings(saved: Data(settings.utf8)) }
         Self.last?.close()
-        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active), size)
+        Notices.shared.dismiss()
+        // The messages over every page and what the pedals do, as in App.swift.
+        drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active).overlay { NoticeView() }
+            .onChange(of: Store.shared.settings.acts, initial: true) { Drawn.midi.acts = Store.shared.settings.acts }, size)
         // Of the window, so that the sheets have it, too.
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.
@@ -35,9 +38,9 @@ import Testing
         for _ in 0..<100 { if Drawn.midi.onKey == nil { break }; try await Task.sleep(for: .milliseconds(20)) }
     }
 
-    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch.
-    init(on page: some View, _ size: CGSize = Drawn.upright) async throws {
-        Store.shared.settings = Settings()
+    /// A page alone, with its data given. Across it hears a keyboard, but feels no touch. `settings`: those that differ from the first ones.
+    init(on page: some View, _ size: CGSize = Drawn.upright, _ settings: String? = nil) async throws {
+        Store.shared.settings = try settings.map { try Settings(saved: Data($0.utf8)) } ?? Settings()
         drawn = Drawn(page, size)
         drawn.window.makeKey()
         hand = try await EventGenerator(window: drawn.window)

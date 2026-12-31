@@ -22,13 +22,14 @@ enum Effect: Int, Comparable {
         (.none, "exact playsBass listens showsNew"),
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
-        (.none, "theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
+        (.none, "theory.begins theory.heardKeys theory.far theory.goesBack theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
+        (.none, "rowKinds rowBars autoFinding findingRule findingOrder finding performRule performOrder performing"),
         (.none, "autoOthers othersRule othersOrder autoFingers fingerRule fingerOrder wall"),
         (.none, "autoTogether autoShift shiftRule shiftOrder autoSpare spareRule spareOrder spare.options handReach"),
     ])
     /// By ear what has a beat is heard once more by the new settings.
     private static func byEar(_ name: String) -> [(Effect, String)] {
-        [(.rules, "first exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited"), (.none, "place met spacing repeats shows help showNew")]
+        [(.rules, "first exact bassLevel chordLevel tempo"), (.choice, "kinds chosen keys limited heardKeys far"), (.next, "begins goesBack"), (.none, "place met spacing repeats shows help showNew")]
             .map { act, names in (act, names.split(separator: " ").map { "\(name).\($0)" }.joined(separator: " ")) }
     }
     private static let own: [Subject: [String: Effect]] = [
@@ -38,8 +39,8 @@ enum Effect: Int, Comparable {
         .shift: words(byEar("shifted") + [(.made, "autoShift"), (.next, "shiftOrder shiftRule")]),
         .keys: words([(.made, "autoKeys readsFree tempo"), (.choice, "grade sightKeys levelLow levelHigh autoGrades autoKeysChosen firstSteps reading.chosen reading.kinds reading.metres reading.marks reading.others"),
                       (.next, "perKey easyFirst fitsLevels weakHand gradeSigns keyOrder keyRule tempoStep slowest easySteps reading.byAmount handReach"), (.none, "strict")]),
-        .technique: words([(.made, "autoTechnique technique.isFree technique.pushes technique.changes technique.page technique.oneByOne technique.tempo technique.drill"),
-                           (.choice, "technique.materials technique.forms technique.patterns technique.leaps technique.reaches technique.keys technique.chosen"),
+        .technique: words([(.made, "autoTechnique technique.inPieces technique.isFree technique.pushes technique.changes technique.page technique.oneByOne technique.tempo technique.drill"),
+                           (.choice, "technique.pieces technique.piecesFrom technique.materials technique.forms technique.patterns technique.leaps technique.reaches technique.keys technique.chosen"),
                            (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.varied technique.opens techniqueOrder techniqueRule"), (.rules, "technique.dynamics")]),
         .rhythm: words([(.made, "autoRhythm rhythm.bars rhythm.kind rhythm.on rhythm.hands rhythm.pair rhythm.ratio rhythm.switches rhythm.other rhythm.accompanied rhythm.tempo"),
                         (.choice, "rhythm.skills rhythm.metres rhythm.own rhythm.keys rhythm.chosen rhythm.against"), (.rules, "rhythm.share rhythm.split rhythm.judgesEvenness rhythm.swing"),
@@ -71,7 +72,7 @@ enum Effect: Int, Comparable {
                       (.next, "solo.order solo.shows solo.listens solo.matches solo.frees solo.writes solo.along solo.rest solo.bars solo.chords solo.bass solo.swing solo.first solo.most solo.step solo.length solo.goal solo.always solo.notes solo.oneKey soloOrder soloRule"), (.none, "verdictEverywhere verdictIn fermatas")]),
     ]
     /// What holds only where the user chooses by hand; the automatic mode has its own.
-    private static let byHand: Set = ["technique.changes", "technique.page", "technique.tempo", "technique.drill", "technique.pushes", "technique.isFree", "rhythm.kind", "rhythm.on", "rhythm.hands", "rhythm.pair", "rhythm.ratio", "rhythm.switches",
+    private static let byHand: Set = ["technique.inPieces", "technique.changes", "technique.page", "technique.tempo", "technique.drill", "technique.pushes", "technique.isFree", "rhythm.kind", "rhythm.on", "rhythm.hands", "rhythm.pair", "rhythm.ratio", "rhythm.switches",
                                       "rhythm.other", "rhythm.accompanied", "rhythm.tempo", "rhythm.level", "transposing.hands", "transposing.tempo", "others.step", "others.stage", "others.level", "others.share", "fingering.stages", "fingering.hands", "fingering.keys", "fingering.beats", "harmony.shown", "harmony.pattern", "harmony.tempo", "harmony.chosenOwn", "leads.tempo", "leads.showsNotes", "leads.accompaniment", "readsFree", "solo.tempo", "spare.step", "spare.levelLow", "spare.levelHigh"]
 
     static func of(_ path: String, in subject: Subject, isAutomatic: Bool) -> Effect { isAutomatic && byHand.contains(path) && path != "readsFree" ? .none : own[subject]?[path] ?? all[path] ?? .none }

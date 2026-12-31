@@ -57,7 +57,7 @@ final class Library {
     /// Without the pieces of composers whom no list knows.
     var known: [String: [Int]] { styles.filter { $0.key != Reading.unknown } }
     /// The widest chord that comes for one hand, in half steps.
-    var reach = Settings.first.handReach { didSet { if reach != oldValue { sort() } } }
+    var reach = Settings().handReach { didSet { if reach != oldValue { sort() } } }
     private var files: [Data] = [], levels: [UInt8] = []
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
     private let halves: Set<Substring>

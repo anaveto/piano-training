@@ -78,8 +78,8 @@ After one tap the app leads you through the trainings.
 
 This page needs files that are not here and cannot be made here. Without them you can still learn and print your own pieces.
 
-- **Find.** 31,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
-- **Learn and print.** 1,600 of them have a score in the app.
+- **Find.** 43,000 piano pieces with their level. The app suggests short ones for your weakest areas, or only from your own books.
+- **Learn and print.** 2,200 of them have a score in the app.
 - **My books.** A book that you have as a PDF opens by the titles of its pieces, to read, print and play.
 - **What is this piece?** Play some of it or photograph a page, and the app looks for it.
 - **Great performances.** Play after pianists in videos or in recordings that you add, and see where you differ.

@@ -36,7 +36,7 @@ import Testing
         try await app.see("Tap a note.")
         let kept = try JSONDecoder().decode([String: String].self, from: #require(Pieces.shared.kept(own.id, "fingers")))
         #expect(kept == [place: "3"])
-        try await app.tap("Done")
+        try await app.tap("Close")
         try await app.gone("Page 1")
         try await app.close()
     }

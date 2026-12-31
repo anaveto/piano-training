@@ -115,7 +115,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
             for _ in 0..<runs {
                 Clock.now = 2000; settle()
                 var settings = Settings(); settings.options.dynamics = .no
-                (settings.rhythm.listens, settings.harmony.listens, settings.leads.listens) = (isHeard, isHeard, isHeard)
+                settings.listens = isHeard
                 let (reader, _, _, hand) = session(subject, settings), course = reader.course
                 // In free tempo as the user took it: 3.5 seconds a chord, else about one note a half second.
                 hand.ease = subject == .harmony ? 3.5 : 0.5

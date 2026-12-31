@@ -67,6 +67,8 @@ struct Solo: Codable, Equatable {
     var always: SoloStep?
     /// Of each chord so many notes, by hand, in the way that asks for its notes; 3 for all of them.
     var notes = 3
+    /// The same, with 0 for all of them.
+    var asked: Int { notes > 2 ? 0 : notes }
     /// The automatic mode, as in Progressions.
     var chosen = false
     var oneKey = true
@@ -75,8 +77,6 @@ struct Solo: Codable, Equatable {
     var step = 5
 
     /// An idea sounds before it is copied, always where it is neither written nor played along: else nobody knows what to copy.
-    /// 0 for all of them.
-    var asked: Int { notes > 2 ? 0 : notes }
     func hears(_ step: SoloStep) -> Bool { listens || isUnseen(step) }
     func isUnseen(_ step: SoloStep) -> Bool { !writes && !along && (step != .own || matches > 0) }
 

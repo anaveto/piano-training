@@ -154,7 +154,7 @@ extension SoloExercise {
         default:
             let isCopy = copied(played, 0..<round).map { $0 > Self.copy } ?? false, isDense = isDense(played.count), isNear = isNear(played)
             share *= (isCopy ? 0.5 : 1) * (isDense ? 1 : 0.75) * (isNear ? 1 : 0.75)
-            words = [isCopy ? "it is the idea as it was" : isDense ? "about as many notes as the idea" : "\(played.count) notes, the idea has \(line.count)"] + (isNear ? [] : ["not where the idea is"])
+            words = [isCopy ? "it is the idea as it was" : isDense ? "about as many notes as the idea" : "\(played.count) notes, the idea has \(self.line.count)"] + (isNear ? [] : ["not where the idea is"])
         }
         words += [gaps.count == 0 ? "without a gap" : "\(gaps.count) gap\(gaps.count == 1 ? "" : "s")", rest.text]
         return Result(fits: first + rest.fits, right: share * Double(own.count), count: own.count, text: words.joined(separator: " · "), wrong: gaps.at + rest.wrong, line: line)

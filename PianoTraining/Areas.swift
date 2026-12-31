@@ -41,10 +41,13 @@ struct Area: Hashable, Identifiable {
         case .notes where part.isEmpty: "a note sounds, and you play it"
         case .chords: "a symbol such as Cm7 stands there, and you play the chord"
         case .transposing: "new music at your level, played in another key than it is written"
-        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.details
+        case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.details
+        case .spare: SpareStep(rawValue: part)?.task()
         case .rhythm: Skill.named[part]?.about ?? Ratio(part)?.about
         case .harmony: Voicing(rawValue: part)?.details
         case .solo: SoloWay(rawValue: part)?.details
+        case .mistakes: Finding.Step(rawValue: part)?.about
+        case .performing: Performing.Step(rawValue: part)?.about
         case .leads: LeadWay(rawValue: part)?.details
         case .technique: part == Area.dynamics ? "scales and exercises at an easy tempo, played loud, soft, louder or softer as the signs say" : Drill.Family(rawValue: part)?.about
         case .passages: Pieces.shared.isExercise(part) ? "an exercise that you made" : "a passage that you learn in “\(subject.title)”"

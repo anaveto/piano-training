@@ -348,9 +348,10 @@ extension Question {
             let own = library.extracts[index]
             return own.layout == .two && !own.changes && !own.isFree && own.reach <= library.reach && library.work(index).style != Reading.unknown && own.isMinor == key.isMinor && own.bars >= bars
         }.map { (index: $0, off: abs(library.level($0, sharps: key.sharps) - middle)) }
-        let near = all.filter { $0.off <= 0.5 }.shuffled().prefix(12)
+        var near = Array(all.filter { $0.off <= 0.5 }.shuffled().prefix(12))
         // In a key with many signs there may be none: then those that come nearest.
-        for (index, _) in near + (near.count < 12 ? all.filter { $0.off > 0.5 }.sorted { $0.off < $1.off }.prefix(12 - near.count).shuffled() : []) {
+        if near.count < 12 { near += all.filter { $0.off > 0.5 }.sorted { $0.off < $1.off }.prefix(12 - near.count).shuffled() }
+        for (index, _) in near {
             var question = Question(item: item, kind: .hands, key: key), example = Example(id: library.id(index), extract: index, key: key, marked: nil, isNote: false)
             guard (try? example.engrave(tempo: tempo)) != nil, let piece = example.piece else { continue }
             let end = piece.upbeat + bars * piece.bar, all = piece.notes.filter { $0.key > 0 && $0.touch != .grace && $0.start < end }

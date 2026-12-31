@@ -48,7 +48,7 @@ import Testing
         try await app.close()
         guard size == Drawn.across else { return }
         let closed = try await Visit("{}", size, statistics: practised([0: [.notes: 430, .chords: 370, .technique: 480], 1: all, 2: [.keys: 1500, .byEar: 600], 3: [.passages: 1200], 4: all, 6: [.technique: 1920]]))
-        #expect(closed.one("Past 7 days: ", begins: true)?.value == "closed")
+        #expect(closed.one("Past 7 days: ", begins: true)?.value == "collapsed")
         keep(closed, "home")
         try await closed.close()
     }
@@ -112,7 +112,8 @@ import Testing
         try await app.tap("Notes and chords by ear: ", begins: true)
         try await app.wait(5, "its page") { app.all.contains { $0.label!.lowercased() == "most errors, all time" } }
         #expect(app.all.compactMap(\.label).filter { $0.hasSuffix(" wrong") } == ["C: 3 of 4 wrong", "D: 1 of 4 wrong"])
-        try await app.tap("Done")
+        try await app.back()
+        #expect(app.bar == "Statistics")
         try await app.close()
     }
 }

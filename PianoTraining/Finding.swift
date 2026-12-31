@@ -21,6 +21,21 @@ struct Finding: Codable, Equatable {
             }
         }
 
+        /// What sounds and what is asked, in a few words.
+        var about: String {
+            switch self {
+            case .which: "the same music twice: say which one has a mistake"
+            case .place: "the same music twice: say which one has a mistake, and where"
+            case .what: "the same music twice: say which one has a mistake, where, and what it is"
+            case .hands: "the same for both hands"
+            case .played: "mistakes of loudness, pedal and tempo too"
+            case .hard: "mistakes that are easy to miss, in harder music"
+            case .alone: "one version only: say whether it is right, and what is wrong"
+            case .heart: "first the right version, then another one, with no page to read along"
+            case .own: "something that you played yourself"
+            }
+        }
+
         /// Two versions sound, one of them right; else one, with no mistake, with one or with several.
         var isPair: Bool { self < .alone }
         var asksPlace: Bool { self != .which }

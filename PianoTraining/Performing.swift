@@ -19,6 +19,8 @@ struct Performing: Codable, Equatable {
             case .recital: "A recital"
             }
         }
+        /// The task in the middle of a sentence.
+        var about: String { task.prefix(1).lowercased() + task.dropFirst().dropLast() }
         var task: String {
             switch self {
             case .take: "A short, easy piece, once, from the page."

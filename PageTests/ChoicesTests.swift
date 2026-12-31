@@ -1,0 +1,198 @@
+import Hammer
+import SwiftUI
+import Testing
+@testable import PianoTraining
+
+/// What the player chooses on a page: a number that is typed, an exercise once more or left out, a training that is skipped, and what is played though it rests today.
+@MainActor @Suite(.serialized) struct ChoicesTests {
+    private let sign = "Press the middle pedal to start. Press it again to pause."
+
+    init() { Drawn.step("silent") }
+
+    // MARK: Before the start
+
+    /// A tap on a number opens a field for it. What is out of its range is refused, and with nothing typed the number stays.
+    @Test func aTypedNumber() async throws {
+        let app = try await Visit(#"{"autoKeys":false}"#)
+        func open(_ tempo: Int) async throws {
+            let row = "\(tempo) quarter notes a minute, Tempo"
+            try await app.scroll(to: row)
+            let frame = try #require(app.one(row)).frame, steppers = app.drawn.views(UIStepper.self).map { $0.convert($0.bounds, to: app.drawn.window) }
+            let own = try #require(steppers.first { $0.midY > frame.minY && $0.midY < frame.maxY })
+            try await app.touch(CGPoint(x: own.minX - 60, y: own.midY))
+            try await app.see("From 20 to 240")
+        }
+        func close() async throws {
+            try await app.touch(CGPoint(x: 20, y: 400))
+            try await app.wait(5, "the field stays") { !app.says(" 20 to 240") }
+        }
+        try await app.tap("Sight reading")
+        try await open(60)
+        try await app.write("61", in: "Tempo")
+        try await app.tap("Done")
+        try await app.wait(5, "61 is not taken") { Store.shared.settings.tempo == 61 }
+        try await open(61)
+        try await app.write("900", in: "Tempo")
+        try await app.see("Only from 20 to 240")
+        #expect(app.one("Done", .button)?.traits.contains(.notEnabled) == true)
+        try await close()
+        #expect(Store.shared.settings.tempo == 61)
+        try await open(61)
+        try await close()
+        #expect(Store.shared.settings.tempo == 61)
+        try await app.step("61 quarter notes a minute, Tempo", up: true)
+        #expect(Store.shared.settings.tempo == 63)
+        try await app.close()
+    }
+
+    /// In real pieces the other hand has its own notes: there the beat is no choice for it.
+    @Test(arguments: [("Any key", true), ("In real pieces", false)]) func theBeatInTheOtherHand(_ on: String, _ isThere: Bool) async throws {
+        let app = try await Visit(#"{"autoRhythm":false,"rhythm":{"on":"\#(on)"}}"#)
+        try await app.tap("Rhythm")
+        try await app.scroll(to: "Hands", .button, begins: true)
+        let row = try #require(app.one("Hands", .button, begins: true)).frame
+        let menu = try #require(app.drawn.views(UIButton.self).map { $0.convert($0.bounds, to: app.drawn.window) }.first { row.contains(CGPoint(x: $0.midX, y: $0.midY)) })
+        try await app.touch(CGPoint(x: menu.midX, y: menu.midY))
+        try await app.see("Left")
+        #expect((app.one("Right, beat in the left") != nil) == isThere)
+        try await app.tap("Left", [])
+        #expect(Store.shared.settings.rhythm.hands == .left)
+        try await app.close()
+    }
+
+    /// A style shows its composers after a tap on its row.
+    @Test(.enabled(if: !Library.shared.works.isEmpty, "this copy of the app has no pieces")) func theComposersOfAStyle() async throws {
+        let style = try #require(Library.shared.works.map(\.style).min()), composer = try #require(Library.shared.works.filter { $0.style == style }.map(\.composer).min())
+        let app = try await Visit(#"{"autoKeys":false}"#)
+        func row() -> ElementSnapshot? { app.all.first { $0.label == style && ["collapsed", "expanded"].contains($0.value) } }
+        try await app.tap("Sight reading")
+        try await app.scroll(to: "What to read", .button, begins: true)
+        try await app.tap("What to read", begins: true)
+        try await app.scroll(to: "Only \(style)", .button)
+        #expect(row()?.value == "collapsed" && !app.everything.contains { $0.label == "Only \(composer)" })
+        let frame = try #require(row()).frame
+        try await app.touch(CGPoint(x: frame.midX, y: frame.midY))
+        try await app.wait(5, "the style does not open") { row()?.value == "expanded" }
+        #expect(app.everything.contains { $0.label == "Only \(composer)" })
+        try await app.close()
+    }
+
+    /// What had its turn today says so and cannot be started, but "Play it anyway" begins it; afterwards it rests as before.
+    @Test func whatRestsIsPlayedAnyway() async throws {
+        Kept.set(["major:run:2o4:7": Speeds.Last(tempo: 111, day: Date.days(since: 2026), isOver: true, limit: 120)], "lastSpeeds")
+        Speeds.shared = Speeds()
+        defer {
+            UserDefaults.standard.removeObject(forKey: "lastSpeeds")
+            Speeds.shared = Speeds()
+        }
+        let app = try await Visit(#"{"autoTechnique":false,"technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":72,"pushes":true,"keys":[7],"drill":{"figure":4,"octaves":2}}}"#), rests = "Everything rests until tomorrow."
+        try await app.tap("Scales and exercises")
+        try await app.see(rests)
+        #expect(app.one("Start", .button)?.traits.contains(.notEnabled) == true)
+        try await app.tap("Play it anyway")
+        try await app.tap("Begin")
+        try await app.see("Pause")
+        try await app.wait(15, "no music") { app.one("Line 1, ", begins: true) != nil }
+        try await app.back()
+        try await app.see(rests)
+        #expect(app.one("Play it anyway", .button)?.traits.contains(.notEnabled) == false)
+        #expect(Speeds.shared.last["major:run:2o4:7"]?.tempo == 111)
+        try await app.close()
+    }
+
+    /// A learned piece comes back after a week: its hard spots stand first, the next one is marked, and after them the whole piece.
+    @Test func aPieceComesBack() async throws {
+        let today = Date.days(since: 2026)
+        var work = Made.piece(8)
+        defer { Pieces.shared.delete(work.id) }
+        work.way = Way(readings: Array(repeating: .init(day: today - 20, share: 1, slow: 0), count: 2), wholes: [.init(day: today - 7, share: 1, slow: 0)])
+        func plays(_ shares: Double..., day: Int) -> [Work.Play] { shares.map { .init(share: $0, day: day) } }
+        work.plays = Dictionary(uniqueKeysWithValues: (0..<8).map { ($0, plays([1, 2, 5].contains($0) ? 0 : 1, 1, 1, day: today - 7)) })
+        // The first of the spots was played today.
+        for bar in 1...2 { work.plays[bar]! += plays(1, day: today) }
+        Pieces.shared.save(work)
+        let app = try await Visit()
+        try await app.tap("Learn a piece")
+        try await app.scroll(to: "Little tune", begins: true)
+        try await app.tap("Little tune", begins: true)
+        try await app.tap("Step by step")
+        try await app.see("It comes back today")
+        func row(_ name: String) -> ElementSnapshot? { app.all.filter { $0.traits.contains(.button) && $0.label!.hasPrefix(name) }.min { $0.frame.minY < $1.frame.minY } }
+        #expect(row("Bars 2 to 3")?.label?.contains("Played today") == true && row("Bars 2 to 3")?.traits.contains(.selected) == false)
+        #expect(row("Bar 6")?.label?.contains("Once right, or three tries") == true && row("Bar 6")?.traits.contains(.selected) == true)
+        #expect(row("The whole piece with the metronome")?.traits.contains(.selected) == false)
+        for _ in 0..<3 { Pieces.shared[work.id].map { var own = $0; own.plays[5]! += plays(0, day: today); Pieces.shared.save(own) } }
+        try await app.wait(5, "the whole piece is not next") { row("The whole piece with the metronome")?.traits.contains(.selected) == true }
+        try await app.close()
+    }
+
+    // MARK: In a pause
+
+    /// "Once more" and "Skip" wait for the pedal; where nothing waits for it, they begin at once.
+    @Test(arguments: [("Scales and exercises", true), ("Scales and exercises", false), ("Improvisation", true), ("Improvisation", false)]) func onceMoreAndSkip(_ title: String, _ waits: Bool) async throws {
+        let app = try await Visit(#"{"waitForPedal":\#(waits)}"#)
+        try await app.tap(title)
+        try await app.tap("Start")
+        if waits { try await app.tap("Begin") }
+        // Something of it was begun: the round without a beat is there, or the app plays first.
+        try await app.wait(20, "it does not begin") { app.one("Done", .button)?.isHittable == true || app.one("Listen") != nil }
+        if app.one("Done", .button) != nil {
+            try await app.tap("Done")
+            try await app.wait(10, "it is not over") { app.says("Free tempo: ") }
+        }
+        for name in ["Once more", "Skip"] {
+            try await app.tap("Pause")
+            try await app.see("Continue")
+            try await app.wait(5, "\(name) is not there") { app.one("Once more", .button, begins: true) != nil && app.one("Skip", .button) != nil }
+            try await app.tap(name, begins: true)
+            if waits {
+                try await app.see(sign)
+                #expect(app.one("Pause") == nil)
+                try await app.tap("Continue")
+            }
+            try await app.see("Pause")
+            #expect(app.one(sign) == nil && app.one("Once more", .button, begins: true) == nil)
+            try await app.wait(20, "\(name): nothing comes") { app.one("Done", .button)?.isHittable == true || app.one("Listen") != nil || app.one("Count ", begins: true) != nil }
+        }
+        try await app.close()
+    }
+
+    /// "I don’t know" is one miss: neither right nor wrong is said, by ear no note is named, and the next question comes.
+    @Test(arguments: ["Notes and chords by ear", "Chord notation", "Keys, intervals, analysis"]) func iDoNotKnow(_ title: String) async throws {
+        let app = try await Visit(#"{"waitForPedal":false,"showNew":false,"heard":{"showNew":false}}"#)
+        try await app.tap(title)
+        func isOpen() -> Bool { app.one("I don’t know", .button)?.isHittable == true && app.one("I don’t know", .button)?.traits.contains(.notEnabled) == false }
+        for number in 1...2 {
+            try await app.wait(20, "question \(number)") { isOpen() }
+            try await app.tap("I don’t know")
+            try await app.see("Score 0 of \(number), 0%")
+            #expect(app.one("Correct") == nil && app.one("Incorrect") == nil)
+            guard title == "Notes and chords by ear" else { continue }
+            #expect(!app.all.contains { $0.label!.contains(/^[A-G][♯♭]?[0-9]/) }, "\(app.all.compactMap(\.label))")
+        }
+        try await app.close()
+    }
+
+    // MARK: Automatic practice
+
+    /// A check-up that is skipped leaves the training there; one that is skipped at once comes first the next time.
+    @Test func skippedInAutomaticPractice() async throws {
+        UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
+        let others = Subject.allCases.filter { $0 != .theory }.map { "\"\($0.rawValue)\"" }.joined(separator: ",")
+        let app = try await Visit(#"{"practiceWithout":[\#(others)],"practiceCard":1}"#)
+        func title() -> String? { app.all.compactMap(\.label).first { $0.hasPrefix("Keys, intervals, analysis: ") } }
+        try await app.tap("Automatic practice")
+        try await app.wait(15, "no check-up") { app.one("Skip the check-up", .button)?.isHittable == true }
+        try await app.tap("Skip the check-up")
+        try await app.wait(15, "the training does not come") { app.one("Next training", .button)?.isHittable == true && title() != nil }
+        #expect(app.one("Check-up", begins: true) == nil)
+        let first = title()
+        try await app.tap("Next training")
+        try await app.wait(15, "no other part") { app.one("Next training", .button)?.isHittable == true && title() != nil && title() != first }
+        try await app.tap("End")
+        try await app.tap("Done")
+        try await app.tap("Automatic practice")
+        try await app.wait(15, "the same part again") { title() == first }
+        try await app.close()
+    }
+}
