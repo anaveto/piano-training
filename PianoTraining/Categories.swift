@@ -175,6 +175,8 @@ struct CategoryPage: OpenPage {
                         if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)
+                    // The bar of a narrow window gives a menu its whole width and lays it under the buttons on both sides.
+                    .frame(maxWidth: kind == .menu ? max(90, width - 240) : nil)
                 }
             }
         }

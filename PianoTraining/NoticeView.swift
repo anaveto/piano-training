@@ -99,37 +99,68 @@ struct VerdictPanel: View {
         // By the width alone, as the foot of the sheet music, so that it is as high from the first question to the last.
         ViewThatFits(in: .horizontal) {
             row(isWide: true).padding(.horizontal, 20).frame(height: 72).frame(idealWidth: type.isAccessibilitySize ? 1300 : 1000, maxWidth: .infinity)
-            VStack(spacing: 0) {
-                row(isWide: false).padding(.horizontal, 12).frame(height: 72)
-                levels.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, 12).frame(height: 48, alignment: .top)
-            }
-            .frame(maxWidth: .infinity)
+            twoRows.frame(idealWidth: type.isAccessibilitySize ? 680 : 500, maxWidth: .infinity)
+            narrow.dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .background(Color.card)
         // Larger the buttons would be higher than their row.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
+    private var twoRows: some View {
+        VStack(spacing: 0) {
+            row(isWide: false).padding(.horizontal, 12).frame(height: 72)
+            levels.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, 12).frame(height: 48, alignment: .top)
+        }
+    }
+
+    /// Between two buttons no word would have room: the question stands above them.
+    @ViewBuilder private var narrow: some View {
+        if verdict.isAsking {
+            VStack(spacing: 0) {
+                question.lineLimit(1).frame(height: 24)
+                HStack { left; Spacer(minLength: 0); right }.frame(height: 56)
+                levels.frame(height: 44)
+            }
+            .padding(.horizontal, 8).frame(height: 120).frame(maxWidth: .infinity)
+        } else { twoRows }
+    }
+
     private func row(isWide: Bool) -> some View {
         HStack(spacing: isWide ? 16 : 10) {
-            switch verdict.stage {
-            case .asked:
-                ActButton("Incorrect", .left, settings) { verdict.act(.left) }
-                words("How did it go?")
-                if isWide { levels.layoutPriority(1) }
-                ActButton("Correct", .right, settings) { verdict.act(.right) }
-            case .marking:
-                ActButton("Back", .left, settings) { verdict.act(.left) }
-                words(verdict.marks.isEmpty ? "Where was it? Tap the place, or play its key" : "\(counted(verdict.marks.count, "place")) marked")
-                if isWide { levels.layoutPriority(1) }
-                ActButton("Confirm", .right, settings) { verdict.act(.right) }
-            case .told:
-                let tally = OwnVerdict.tally(subject)
-                words(verdict.said ?? " ", "Your verdict was right \(tally.agreed) of \(tally.asked) times")
-                if isWide { levels.layoutPriority(1) }
-                ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
-            case nil: EmptyView()
-            }
+            left
+            question
+            if isWide { levels.layoutPriority(1) }
+            right
+        }
+    }
+
+    @ViewBuilder private var left: some View {
+        switch verdict.stage {
+        case .asked: ActButton("Incorrect", .left, settings) { verdict.act(.left) }
+        case .marking: ActButton("Back", .left, settings) { verdict.act(.left) }
+        case .told, nil: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var right: some View {
+        switch verdict.stage {
+        case .asked: ActButton("Correct", .right, settings) { verdict.act(.right) }
+        case .marking: ActButton("Confirm", .right, settings) { verdict.act(.right) }
+        case .told: ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
+        case nil: EmptyView()
+        }
+    }
+
+    /// What is asked, and at the end the answer.
+    @ViewBuilder private var question: some View {
+        switch verdict.stage {
+        case .asked: words("How did it go?")
+        case .marking: words(verdict.marks.isEmpty ? "Where was it? Tap the place, or play its key" : "\(counted(verdict.marks.count, "place")) marked")
+        case .told:
+            let tally = OwnVerdict.tally(subject)
+            words(verdict.said ?? " ", "Your verdict was right \(tally.agreed) of \(tally.asked) times")
+        case nil: EmptyView()
         }
     }
 
@@ -143,7 +174,7 @@ struct VerdictPanel: View {
             Text(text).font(.title3)
             if let more { Text(more).font(.callout).foregroundStyle(.secondary) }
         }
-        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
     }
 }
 

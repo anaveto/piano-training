@@ -162,43 +162,41 @@ import Testing
     // MARK: Automatic practice
 
     /// "Too easy" stands beside the question how it went, and "Too hard" beside the place that is looked for: a finger on one of them, and the next thing comes.
-    @Test(arguments: (music + asked).filter { $0 != .passages }) func tooEasyAndTooHard(_ subject: Subject) async throws {
+    @Test(arguments: (music + asked).filter { $0 != .passages }, ["Too easy", "Too hard"]) func tooEasyAndTooHard(_ subject: Subject, _ name: String) async throws {
         let app = try await open(subject)
-        defer { Drawn.step("loud") }
-        for name in ["Too easy", "Too hard"] {
-            try await waitForQuestion(app)
-            // Else the test piano has answered the next question before this one is looked at.
-            Drawn.step("silent")
-            if name == "Too hard" { try await app.tap("Incorrect") }
-            try await app.wait(5, "\(name) cannot be touched") { app.one(name, .button)?.isHittable == true }
-            try await app.tap(name)
-            let said = subject == .keys ? name == "Too easy" ? ["Harder music", "counts as known"] : ["asie", "waits. Next: "] : name == "Too easy" ? ["counts as known"] : ["waits. Next: ", "comes again, slower", "easier music comes", "begins anew"]
-            try await app.wait(5, "it does not say what comes") { said.contains { app.says($0) } }
-            try await app.wait(8, "the question stays") { app.one(question) == nil && app.one("Confirm", .button) == nil && app.one("Pause") != nil }
-            Drawn.step("loud")
-        }
+        try await waitForQuestion(app)
+        // Else the test piano has answered the next question before the page is looked at. What is asked while it rests it never answers, so that each button has a page of its own.
+        Drawn.step("silent"); defer { Drawn.step("loud") }
+        if name == "Too hard" { try await app.tap("Incorrect") }
+        try await app.wait(5, "\(name) cannot be touched") { app.one(name, .button)?.isHittable == true }
+        try await app.tap(name)
+        let said = subject == .keys ? name == "Too easy" ? ["Harder music", "counts as known"] : ["asie", "waits. Next: "] : name == "Too easy" ? ["counts as known"] : ["waits. Next: ", "comes again, slower", "easier music comes", "begins anew"]
+        try await app.wait(5, "it does not say what comes") { said.contains { app.says($0) } }
+        try await app.wait(8, "the question stays") { app.one(question) == nil && app.one("Confirm", .button) == nil && app.one("Pause") != nil }
         try await app.close()
     }
 
-    /// At each size of an iPad and in a narrow window, with the usual text and with the largest, all the buttons of the panel are whole, beside the question, the marks and the app's verdict.
+    /// At each size of an iPad and in a narrow window, with the usual text and with the largest, all the buttons of the panel are whole, beside the question, the marks and the app's verdict; what is asked has room between them, and the panel is no wider than its page.
     @Test(arguments: LevelTests.sizes, [DynamicTypeSize.large, .accessibility5]) func thePanelHasRoom(_ size: CGSize, _ type: DynamicTypeSize) async throws {
         // One training of each kind of page: sheet music, a question by ear, improvisation.
         for subject in [Subject.rhythm, .notes, .solo] {
             let app = try await open(subject, size, type: type)
             try await waitForQuestion(app)
-            func look(_ names: [String]) {
-                let said = "\(subject) \(Int(size.width)) x \(Int(size.height)) \(type) \(names[0])", all = names.compactMap { app.one($0, .button) }
+            func look(_ names: [String], _ words: String) {
+                let said = "\(subject) \(Int(size.width)) x \(Int(size.height)) \(type) \(names[0])", all = names.compactMap { name in app.all.filter { $0.label == name && $0.traits.contains(.button) }.max { $0.frame.minY < $1.frame.minY } }   // the bar has a "Back", too
                 Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "verdict \(said).png")
                 #expect(all.count == names.count && all.allSatisfy { $0.frame.height >= 30 && app.drawn.window.bounds.contains($0.frame) }, "\(said): \(all.map(\.frame))")
+                #expect(app.all.contains { $0.label!.hasPrefix(words) && $0.frame.width > 100 && $0.frame.height > 15 }, "\(said): \(app.all.filter { $0.label!.hasPrefix(words) }.map(\.frame))")
+                if names[0] != "Continue", let first = all.first, let last = all.last { #expect(abs(first.frame.minX + last.frame.maxX - app.drawn.window.bounds.width) < 2, "\(said): not in the middle, \(first.frame) and \(last.frame)") }
                 self.look(app)
             }
-            look(["Incorrect", "Too hard", "Skip", "Too easy", "Correct"])
+            look(["Incorrect", "Too hard", "Skip", "Too easy", "Correct"], question)
             try app.activate("Incorrect")
             try await app.wait(5, "no place is asked for") { app.one("Confirm", .button) != nil }
-            look(["Back", "Too hard", "Skip", "Too easy", "Confirm"])
+            look(["Back", "Too hard", "Skip", "Too easy", "Confirm"], place)
             try app.activate("Confirm")
             try await app.wait(5, "the app's verdict") { told(app) != nil }
-            look(["Continue", "Too hard", "Too easy"])
+            look(["Continue", "Too hard", "Too easy"], "You: ")
             try await app.close()
             for step in ["leave", "loud"] { Drawn.step(step) }
         }
