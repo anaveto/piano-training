@@ -12,7 +12,6 @@ import CoreGraphics
 import Foundation
 let args = [""] + CommandLine.arguments.dropFirst(2)
 guard CommandLine.arguments.count > 1 else { stop("see the head of tools/engraved.swift") }
-func stop(_ why: String) -> Never { FileHandle.standardError.write(Data("engraved: \(why)\n".utf8)); exit(2) }
 func given(_ path: String) -> Data { do { return try Data(contentsOf: URL(fileURLWithPath: path)) } catch { stop("\(path) cannot be read: \(error.localizedDescription)") } }
 /// The folder is made, too.
 func keep(_ data: Data, _ path: String) {

@@ -9,7 +9,7 @@ setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
 func fail(_ text: String) { bad += 1; if bad < 30 { print("BAD ", text) } }
 
-let part = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[1])! : 0, parts = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 1
+let (part, parts) = CommandLine.arguments.count > 1 ? CommandLine.part(1) : (0, 1)
 // Every chord that the app knows, alone, in every voicing: own progressions and tunes may have any of them.
 if part == 0 {
     for type in ChordType.allCases {
@@ -114,7 +114,7 @@ if part == 0 {
 }
 
 MainActor.assumeIsolated {
-    let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    let engraver = Engraver.own
     var settings = Settings(), played = 0, added = 0
     settings.judgeRests = false
     let all = Harmony().items().enumerated().filter { $0.offset % parts == part }.map(\.element)

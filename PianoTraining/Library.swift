@@ -41,7 +41,7 @@ final class Library {
     private var files: [Data] = [], levels: [UInt8] = []
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
     private let halves: Set<Substring>
-    private var texts: [Int: [Substring]] = [:]
+    private var texts: [Int: [ArraySlice<UInt8>]] = [:]
     /// Made on the first use, once: pages that open and work beside them may ask for it at the same moment.
     private static let made = {
         let fonts = Bundle.main.url(forResource: "data", withExtension: nil), engraver = fonts.flatMap(Engraver.init)
@@ -93,7 +93,8 @@ final class Library {
     private static let voices = "Four parts"
     static let fourParts = "Four parts"
 
-    private static func unpacked(_ data: Data) throws -> Data { try (Data(data) as NSData).decompressed(using: .lzma) as Data }
+    /// Freed as soon as it is read, not at the end of the turn: a search through many works held all their texts at once, a check without turns 26 GB.
+    private static func unpacked(_ data: Data) throws -> Data { try autoreleasepool { try (Data(data) as NSData).decompressed(using: .lzma) as Data } }
 
     /// 1 to 10; it is another one in each key.
     func level(_ index: Int, sharps: Int) -> Double {
@@ -116,19 +117,19 @@ final class Library {
             + ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"][extract.layout.rawValue]
     }
 
-    private func line(_ index: Int) throws -> Substring {
+    private func line(_ index: Int) throws -> ArraySlice<UInt8> {
         let extract = extracts[index], work = works[extract.work]
         if texts[extract.work] == nil {
             // Exercises of one piece seldom follow each other.
             if texts.count > 8 { texts = [:] }
-            texts[extract.work] = String(decoding: try Self.unpacked(files[extract.file][work.offset..<work.offset + work.length]), as: UTF8.self).split(separator: "\n")
+            texts[extract.work] = [UInt8](try Self.unpacked(files[extract.file][work.offset..<work.offset + work.length])).split(separator: 10)
         }
         return texts[extract.work]![extract.line]
     }
 
     func music(_ index: Int) throws -> Music {
         let extract = extracts[index], work = works[extract.work]
-        guard let root = Node.read(Data(try line(index).utf8)) else { throw Music.Unfit("not read") }
+        guard let root = Node.read(Data(try line(index))) else { throw Music.Unfit("not read") }
         if halves.contains("\(work.id):\(extract.bar)-\(extract.bars)") { root.every("time").forEach { $0.attributes["symbol"] = "cut" } }
         Music.numberTuplets(root)
         return Music(root: root)
@@ -205,7 +206,7 @@ final class Library {
     func reach(_ index: Int) -> Reach {
         if let reaches { return reaches[index] }
         if let own = some[index] { return own }
-        let own = (try? line(index)).map { Reach($0.utf8) } ?? Reach(Array("".utf8))
+        let own = (try? line(index)).map { Reach($0) } ?? Reach([UInt8]())
         some[index] = own
         return own
     }
@@ -263,22 +264,25 @@ final class Library {
 
     /// How many were looked through so far: each time a whole work is unpacked, and the page stands still.
     private(set) var looked = 0
-    /// What they were found to be: one that is none is met again in each round of a search.
-    private var lines: [[Int]: Bool] = [:]
     /// Each of these hands has one note at a time; `inPlace`: all of them within a fifth, so that the fingers stay where they are. The marks name only what is hard:
     /// two notes together now and then are not among them.
     func isLine(_ index: Int, _ hands: [Int], inPlace: Bool) -> Bool {
-        let name = [index, inPlace ? 1 : 0] + hands
-        if let own = lines[name] { return own }
-        looked += 1
+        let question = Line(index: index, hands: hands, inPlace: inPlace)
+        if let known = known[question] { return known }
+        let answer = isLine(question); known[question] = answer; looked += 1
+        return answer
+    }
+    /// What was asked of an extract: its text is long to read, and of thirty hardly one is such a line.
+    private struct Line: Hashable { let index: Int, hands: [Int], inPlace: Bool }
+    private var known: [Line: Bool] = [:]
+    private func isLine(_ own: Line) -> Bool {
+        let (index, hands, inPlace) = (own.index, own.hands, own.inPlace)
         guard let notes = (try? music(index))?.root.every("note").filter({ $0.first("pitch") != nil }) else { return false }
-        let isLine = hands.allSatisfy { hand in
+        return hands.allSatisfy { hand in
             let own = notes.filter { ($0.number("staff") ?? 1) - 1 == hand }, keys = own.compactMap { $0.attributes["key"].flatMap(Int.init) }
             guard keys.count >= 5, Set(own.map { $0.text("voice") ?? "1" }).count == 1, own.allSatisfy({ $0.first("chord") == nil }) else { return false }
             return !inPlace || keys.max()! - keys.min()! <= 7 && Set(keys).count >= 3 && own.allSatisfy { $0.first("grace") == nil }
         }
-        lines[name] = isLine
-        return isLine
     }
 }
 

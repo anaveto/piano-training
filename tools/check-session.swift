@@ -7,7 +7,8 @@ import Foundation
 setvbuf(stdout, nil, _IOLBF, 0)
 UserDefaults.standard.register(defaults: ["checkUp": false])
 nonisolated(unsafe) var failed = 0
-func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
+nonisolated(unsafe) var lookedAt = 0
+func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 }; print(ok ? "ok  " : "BAD ", name) }
 
 @MainActor func piece(_ sheet: Sheet) -> Work { let own = Work(id: Pieces.newID(), sheet: sheet, source: .hand); Pieces.shared.save(own); return own }
 @MainActor func passage(_ sheet: Sheet, tempo: Int = 60) -> Passage {
@@ -1550,7 +1551,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
 }
 
-@MainActor func home() -> URL { URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString) }
+@MainActor func home() -> URL { ownFolder() }
 @MainActor func fresh(_ isCheckUp: Bool) { UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); UserDefaults.standard.removeObject(forKey: "openBlock"); Clock.now = 2000; anew() }
 /// The tempo as it stands above the music: quarter notes, dotted ones in 6/8; in a rhythm of uneven beats or changing metres always quarter notes.
 @MainActor func beats(_ own: Passage) -> Int {
@@ -2750,7 +2751,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
                wrong.isEmpty && Double(mixed.count) <= most * Double(rows) && joined > 0 && (places == nil || swung > 0))
     }
 
-    let folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!).appending(path: UUID().uuidString), before = Pieces.shared
+    let folder = ownFolder(), before = Pieces.shared
     Pieces.shared = Pieces(folder); defer { Pieces.shared = before }
     guard let shelf = Pieces.shared.shelves.first(where: { $0.id == "Own" }), let entry = shelf.entries.first(where: { $0.title.hasPrefix("Fly Me to the Moon") }) else { return print("    no such piece") }
     var work = try! Pieces.shared.open(entry, of: shelf)
@@ -2990,6 +2991,7 @@ MainActor.assumeIsolated {
                                                   ("library", library), ("pauses", pauses), ("upcoming", upcoming), ("firstTimes", firstTimes), ("startsRead", startsRead), ("ladder", ladder), ("whatever", whatever), ("perfect", perfect), ("skips", skips), ("clocks", clocks), ("questions", questions), ("tapped", tapped), ("skipped", skipped), ("changed", changed), ("breaks", breaks), ("soloBreaks", soloBreaks), ("anyway", anyway), ("areaSkips", areaSkips), ("numbers", numbers), ("solos", solos), ("turns", turns), ("logged", logged), ("transposed", transposed), ("leftAlone", leftAlone)]
     // One of them alone, and of the pauses one training: "pauses rhythm".
     for own in all where CommandLine.arguments.count < 2 || own.name == CommandLine.arguments[1] { anew(); own.run() }
+    needs(lookedAt)
     // Of all of them: the next row is at the top of the page from the first beat of its count-off on.
     let turns = Hand.turns.sorted { $0.key < $1.key }
     expect("\(turns.reduce(0) { $0 + $1.value }) times the next row came to the top, \(Hand.odd.count) not as the one before was over \(Hand.odd.prefix(3)): \(turns.map { "\($0.key) \($0.value)" }.joined(separator: "; "))", Hand.odd.isEmpty)

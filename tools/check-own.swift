@@ -16,7 +16,7 @@ var failed = 0
 }
 
 @MainActor func chords() throws {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     let two = played([[38, 53, 57, 60, 64], [43, 53, 59, 62, 64], [36, 52, 55, 59, 62]])
     say(two.chords.map(\.keys) == [[38, 53, 57, 60, 64], [43, 53, 59, 62, 64], [36, 52, 55, 59, 62]], "three chords: \(two.names), \(two.key.name), \(two.tempo) quarter notes a minute")
     say(two.key.name == "C" && two.tempo == 80, "in C, two to a bar as fast as they were played")
@@ -42,7 +42,7 @@ var failed = 0
 }
 
 @MainActor func accompaniments() throws {
-    let engraver = Engraver(fonts: Bundle.main.url(forResource: "data", withExtension: nil)!)!
+    let engraver = Engraver.own
     func piece(_ keys: [Int], _ type: Int, sharps: Int = 0, dots: Int = 0) -> Sheet {
         var sheet = Sheet()
         sheet.title = "Test"

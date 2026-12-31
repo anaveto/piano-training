@@ -10,8 +10,9 @@ import Testing
     nonisolated static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
     let window: UIWindow, size: CGSize, words = Words()
 
-    /// `reads`: whether each word is looked at as it is drawn; how long the app takes is measured without that.
-    init(_ page: some View, _ size: CGSize, reads: Bool = true) {
+    /// `reads`: whether each word is looked at as it is drawn; how long the app takes is measured without that. `kept`: it goes on with the draws of the page before; else the same ones come each time.
+    init(_ page: some View, _ size: CGSize, reads: Bool = true, kept: Bool = false) {
+        if !kept { Chance.begin() }
         self.size = size
         // Else SwiftUI tells nothing of what is on the page. The same way as https://github.com/cashapp/AccessibilitySnapshot (ASAccessibilityEnabler.m).
         let library = (ProcessInfo.processInfo.environment["IPHONE_SIMULATOR_ROOT"] ?? "") + "/usr/lib/libAccessibility.dylib"
@@ -98,22 +99,23 @@ import Testing
         return window.rootViewController.map(all)?.contains { $0.transitionCoordinator != nil } == true
     }
 
-    /// Until nothing moves any more and nothing more comes.
+    /// Until nothing moves any more and nothing more comes. The buttons of the bar swing out for up to a second after each change of page: within half a point of where they were, they stand.
     func settle() async throws {
         for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway {
             // After a fresh install it is new: how one is paired is seen in KeyboardTests.
             if Self.pairs, let own = Self.midi.new.first(where: \.online) { Self.midi.select(own) }
             try await Task.sleep(for: .milliseconds(50))
         }
-        var last: [String] = [], same = 0
+        var rest: [Control] = [], same = 0
         for _ in 0..<100 {
             try await Task.sleep(for: .milliseconds(50))
-            let now = controls.map { "\($0.name) \($0.frame)" }
-            same = now == last && !now.isEmpty && !isTurning ? same + 1 : 0
+            let now = controls
+            let stands = !now.isEmpty && !isTurning && now.count == rest.count && zip(now, rest).allSatisfy { $0.name == $1.name && ($0.frame == $1.frame || $0.isInBar && $0.frame.isNear($1.frame)) }
+            same = stands ? same + 1 : 0
             // All words are drawn anew, so that only those count that stand there now.
             if same == 2 { words.look += 1 }
             if same == 4 { return look() }
-            last = now
+            if !stands { rest = now }
         }
     }
 
@@ -247,4 +249,8 @@ import Testing
 private struct Watched: ViewModifier {
     let words: Words?
     @ViewBuilder func body(content: Content) -> some View { if let words { content.textRenderer(words.renderer) } else { content } }
+}
+
+private extension CGRect {
+    func isNear(_ other: CGRect) -> Bool { [minX - other.minX, maxX - other.maxX, minY - other.minY, maxY - other.maxY].allSatisfy { abs($0) < 0.5 } }
 }

@@ -33,7 +33,7 @@ func struck(_ root: Node) -> [[String]] {
     }
     return out
 }
-let paths = try! String(contentsOfFile: CommandLine.arguments[1], encoding: .utf8).split(separator: "\n").map(String.init), part = Int(CommandLine.arguments[2])!, parts = Int(CommandLine.arguments[3])!
+let paths = CommandLine.rows(1).map { $0[0] }, (part, parts) = CommandLine.part(2)
 setvbuf(stdout, nil, _IOLBF, 0)
 for (index, path) in paths.enumerated() where index % parts == part && path.hasSuffix("xml") {
     autoreleasepool {

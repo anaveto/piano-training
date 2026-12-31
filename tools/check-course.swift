@@ -12,7 +12,7 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if !ok { bad += 1 } }
 @MainActor func go() {
     Returning.shared = Returning(isKept: false)
-    let root = URL(fileURLWithPath: CommandLine.arguments[1])
+    let root = CommandLine.folder(1)
     var day = 100, number = 0
     func course(_ subject: Subject, _ settings: Settings = Settings()) -> Course {
         number += 1

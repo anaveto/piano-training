@@ -47,7 +47,7 @@ import Vision
         }
         try await app.see(sign)
         try await app.see("Begin")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: nothing may begin before the pedal
         #expect(app.one("Begin") != nil && app.one("Listen") == nil && app.one("Play the note") == nil && app.one("Count ", begins: true) == nil)
         Drawn.step("pedal")
         try await app.see("Pause")
@@ -102,7 +102,7 @@ import Vision
         Drawn.midi.acts = Store.shared.settings.acts; defer { Drawn.midi.acts = Settings().acts }
         try await app.see("Pause")
         Drawn.step("pedal")
-        try await Task.sleep(for: .seconds(1))
+        try await Task.sleep(for: .seconds(1))   // fixed wait: the middle pedal may no longer pause
         #expect(app.one("Pause") != nil)
         Drawn.step("pedal left")
         try await app.see(left)
@@ -327,8 +327,9 @@ import Vision
         let narrow = try line()
         #expect(abs(narrow.width / wide.width - 0.7) < 0.01, "\(wide), \(narrow)")
         for _ in 0..<5 {
-            #expect(app.drawn.picture.count(in: narrow, isBar) == 0)
-            try await Task.sleep(for: .milliseconds(200))
+            let (across, dots) = app.drawn.picture.points(narrow), odd = dots.indices.filter { isBar(dots[$0].0, dots[$0].1, dots[$0].2) }
+            #expect(odd.isEmpty, "\(odd.count) dots like the bar in \(narrow), from \(odd.first.map { ($0 % across, $0 / across) } ?? (0, 0)) to \(odd.last.map { ($0 % across, $0 / across) } ?? (0, 0)) of \(across) across: \(odd.prefix(5).map { dots[$0] })")
+            try await Task.sleep(for: .milliseconds(200))   // fixed wait: a second of music, in which no bar may show
         }
         #expect(app.one("Pause") != nil)
         try await app.close()
@@ -423,7 +424,7 @@ import Vision
 
 extension UIImage {
     /// The points of a part of it, from left to right and down, each with red, green and blue from 0 to 255.
-    private func points(_ area: CGRect) -> (wide: Int, all: [(Int, Int, Int)]) {
+    fileprivate func points(_ area: CGRect) -> (wide: Int, all: [(Int, Int, Int)]) {
         let part = cgImage!.cropping(to: area.applying(CGAffineTransform(scaleX: scale, y: scale)).integral)!, wide = part.width, high = part.height
         var bytes = [UInt8](repeating: 0, count: 4 * wide * high)
         let context = CGContext(data: &bytes, width: wide, height: high, bitsPerComponent: 8, bytesPerRow: 4 * wide, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!

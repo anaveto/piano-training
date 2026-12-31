@@ -9,13 +9,13 @@ var bad = 0
 func expect(_ name: String, _ ok: Bool) { if !ok { bad += 1 }; print(ok ? "ok  " : "BAD ", name) }
 
 let paths = CommandLine.arguments.dropFirst()
-let all = try JSONDecoder().decode([Entry].self, from: Data(contentsOf: URL(fileURLWithPath: paths.first!))).map { Findable(id: $0.id, name: $0.name, about: $0.about, place: $0.place, also: $0.also) }
+let all = reading(CommandLine.arguments[1]) { try JSONDecoder().decode([Entry].self, from: Data(contentsOf: CommandLine.file(1))) }.map { Findable(id: $0.id, name: $0.name, about: $0.about, place: $0.place, also: $0.also) }
 let finder = Finder(all), there = Set(all.map(\.name))
 
 /// Words and the setting that they mean; a setting that stands on several pages is right on any of them.
 for path in paths.dropFirst() {
     var name = "", counts: [String: [Int]] = [:], misses: [String] = [], rows = 0, wrong = 0
-    for line in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n") where !line.hasPrefix("#") {
+    for line in reading(path, { try String(contentsOfFile: path, encoding: .utf8) }).split(separator: "\n") where !line.hasPrefix("#") {
         if line.hasPrefix("= ") { name = String(line.dropFirst(2)); continue }
         guard there.contains(name) else { continue }
         for (kind, words) in zip(["as meant", "mistyped"], line.components(separatedBy: " | ")) {
