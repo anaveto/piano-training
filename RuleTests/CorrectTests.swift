@@ -244,6 +244,67 @@ struct CorrectTests {
         #expect(page.has("repeat-begin", bars(9)) && page.excess(7) == 0 && page.excess(8) == 0)
     }
 
+    // MARK: Groups
+
+    /// Three quarters whose second one is tied over the bar line: one group from any side of it, also in a file, and plain notes again from one of them.
+    @Test mutating func aGroupGoesOverTheBarLine() throws {
+        page = sheet([(0, "C5:2 C5:4 D5:4 E5:8 | E5:8 F5:4 G5:4 A5:2"), (1, "C3:1 | C3:1")])
+        _ = try page.put("tie", on: at(1, 4))
+        let old = page, choice = from(1, 3, to: 2, 2)
+        #expect((0...1).map(page.excess) == [240, 240])
+        #expect(try page.group(3, on: choice) == "One group: 3 quarters in the time of 2, over the bar line.")
+        #expect((0...1).map(page.excess) == [0, 0] && (0...1).allSatisfy { page.looseTuplets($0).isEmpty })
+        for one in [choice, at(1, 3), at(2, 1)] { #expect(page.group(of: one) == Sheet.Group(actual: 3, normal: 2, unit: 4) && page.hasBracket(one) == true) }
+        #expect(page.group(of: at(2, 3)) == nil)
+        let file = try page.file(), text = String(decoding: file, as: UTF8.self)
+        #expect(text.components(separatedBy: "<tuplet ").count == 3, "one beginning and one end")
+        #expect(try Sheet(file: file).bars.map(\.voices) == page.bars.map(\.voices))
+        // From another program, which does not say what it counts.
+        let root = try #require(Node.read(file))
+        for name in ["identification", "work"] { root.children.removeAll { $0.name == name } }
+        for mark in root.every("tuplet") { mark.children = [] }
+        let other = try Sheet(root)
+        #expect(other.group(of: at(2, 1)).map { [$0.actual, $0.normal] } == [3, 2] && (0...1).allSatisfy { other.looseTuplets($0).isEmpty && other.excess($0) == 0 })
+        try page.setBracket(false, on: at(2, 1))
+        #expect(page.hasBracket(at(1, 3)) == false && (try Sheet(file: page.file()).hasBracket(at(1, 3))) == false)
+        try page.ungroup(at(2, 2))
+        #expect(page.bars.map { $0.voices.map { $0.events.map(\.length) } } == old.bars.map { $0.voices.map { $0.events.map(\.length) } })
+    }
+
+    /// Where the notes of each bar make whole groups by themselves, each bar has its own.
+    @Test mutating func groupsStayInTheirBars() throws {
+        page = sheet([(0, "C5:2. C5:8 D5:8 E5:8 | E5:8 F5:8 G5:8 A5:2."), (1, "C3:1 | C3:1")])
+        let six = from(1, 2, to: 2, 3)
+        #expect(try page.group(3, on: six) == "One group: 3 eighths in the time of 2.")
+        #expect(page.group(of: at(1, 2))?.actual == 3 && page.bars.allSatisfy { !$0.voices[0].events.contains { $0.length.groups.contains { $0.over != nil } } })
+        #expect(try page.group(6, on: six).hasSuffix(", over the bar line.") && page.group(of: at(2, 1))?.actual == 6)
+        // A bar that goes leaves a part, which says so.
+        page.bars.removeLast()
+        #expect(page.looseTuplets(0).map(\.event) == [1, 2, 3])
+    }
+
+    /// 2, 4, 8 and 16 fit as they stand: they get their number, and another time where the user wants it.
+    @Test(arguments: [(2, 4), (4, 8), (4, 16), (8, 16), (8, 32), (16, 32)]) mutating func aPowerOfTwoStandsAsItIs(_ count: Int, _ type: Int) throws {
+        page = sheet([(0, Array(repeating: "C5:\(type)", count: type).joined(separator: " "))])
+        let choice = from(1, 1, to: 1, count)
+        _ = try page.group(count, on: choice)
+        #expect(page.group(of: at(1, 1)) == Sheet.Group(actual: count, normal: count, unit: type) && page.excess(0) == 0)
+        #expect(try Sheet(file: page.file()).group(of: at(1, 1)) == Sheet.Group(actual: count, normal: count, unit: type))
+        try page.setTime(ofGroups: count / 2, on: at(1, 1))
+        #expect(page.group(of: at(1, count))?.normal == count / 2 && page.excess(0) < 0)
+    }
+
+    /// A bracket where the page has none, and none where it has one; a file keeps both.
+    @Test(arguments: [("C5:8 D5:8 E5:8 C5:4 C5:2", false), ("C5:4 D5:4 E5:4 C5:2", true)]) mutating func theBracketIsChosen(_ notes: String, _ usual: Bool) throws {
+        page = sheet([(0, notes)])
+        _ = try page.group(3, on: from(1, 1, to: 1, 3))
+        #expect(page.hasBracket(at(1, 2)) == usual && page.hasBracket(at(1, 4)) == nil)
+        for isOn in [!usual, usual] {
+            try page.setBracket(isOn, on: at(1, 2))
+            #expect(page.hasBracket(at(1, 1)) == isOn && (try Sheet(file: page.file()).hasBracket(at(1, 1))) == isOn)
+        }
+    }
+
     // MARK: Pages put together
 
     /// The second page of a file comes after the bars of the first one, with its slurs.
