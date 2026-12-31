@@ -60,7 +60,7 @@ Bars are numbered as in print: an upbeat has no number. The number stands at the
 - A book that the app does not know is looked up in library catalogues and at publishers on the internet. Only its number or title is sent.
 - A book without contents gets them from pictures of its contents pages, several in one go. They are read on the iPad; what is wrong is taken out with a tap.
 - Where it is not certain which book a number belongs to, the book says so. One tap confirms it, or puts another book of the publisher in its place.
-- "Add a book as a PDF" takes a book as a file of any size, a scan too. Its pieces come from the outline of the file or from its contents pages, and each opens at its pages, to be looked at, printed, or read by the app. What the contents do not name is added by title and page. A PDF in the app's folder in Files is taken in when the page opens.
+- "Add a book as a PDF" takes a book as a file of any size, a scan too. Its pieces come from the outline of the file or from its contents pages, and each opens at its pages, to be looked at, printed, or read by the app. What the contents do not name is added by title and page. A PDF that is put into the app's folder from a Mac is taken in when the app comes to the front.
 - Where a program for notes made the PDF, "Play and practise" takes the notes from the file as they are printed.
 
 ## What is this piece?

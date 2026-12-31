@@ -95,6 +95,35 @@ import Testing
         try await app.close()
     }
 
+    /// Books that were put on the iPad from the Mac are there with their pieces before anybody opens "My books": the start of the app takes them in.
+    @Test func booksAreTakenInAtTheStart() async throws {
+        Made.begin(list, table([nocturnes]))
+        let files = ["Songs for the evening", "Songs for the morning"].map { URL.documentsDirectory.appending(path: $0 + ".pdf") }
+        for (file, title) in zip(files, ["Silent river", "The long road"]) { try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7]], marks: [("Evening song", 1), (title, 2)]).write(to: file) }
+        let app = try await Visit()
+        try await app.wait(20, "both books with their pieces") { Books.shared.all.count == 2 && Books.shared.all.allSatisfy { $0.parts?.count == 2 } }
+        #expect(!files.contains { FileManager.default.fileExists(atPath: $0.path) }, "the app has moved them")
+        try await app.tap("Repertoire")
+        try await app.scroll(to: "My books")
+        try await app.tap("My books")
+        for title in ["evening", "morning"] { try await app.see("Songs for the " + title, begins: true) }
+        #expect(Books.shared.all.count == 2, "each of them once")
+        try await app.close()
+    }
+
+    /// The app was ended after a book had come in and before its pieces were found: the next start finds them.
+    @Test func aBookBrokenOffHalfwayIsFinishedAtTheStart() async throws {
+        Made.begin(list, table([nocturnes]))
+        let file = URL.temporaryDirectory.appending(path: "Songs for the evening.pdf")
+        try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7]], marks: [("Evening song", 1), ("Silent river", 2)]).write(to: file)
+        let pages = try await Originals.shared.take(book: file, moves: true)
+        Books.shared.put(Book(id: "own-evening", title: pages.title, file: pages.id))
+        UserDefaults.standard.set(true, forKey: Books.halfway)
+        let app = try await Visit()
+        try await app.wait(20, "its pieces") { Books.shared["own-evening"]?.parts?.map(\.title) == ["Evening song", "Silent river"] }
+        try await app.close()
+    }
+
     /// A PDF in the app's folder becomes a book with the pieces that it names; they are searched, opened, added to, and all of it goes after a question.
     @Test func aBookThatIsAFile() async throws {
         Made.begin(list, table([nocturnes]))
