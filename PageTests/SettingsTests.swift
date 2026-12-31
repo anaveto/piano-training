@@ -136,6 +136,32 @@ import Testing
         try await app.close()
     }
 
+    /// What is set on the page of one piece and holds for all of them stands in the menu, too; and each distance of Transposing at sight says what it does.
+    @Test func ofAllPieces() async throws {
+        let app = try await Visit()
+        try await app.tap("Settings")
+        try await app.search("Repeats as printed")
+        try await app.tap("Repeats as printed", begins: true)
+        #expect(app.bar == "Learn a piece")
+        try await app.wait(5, "the page does not go to it") { app.one("Repeats as printed", begins: true)?.isHittable == true }
+        try await app.turn("Repeats as printed")
+        #expect(!Store.shared.settings.playing.asPrinted)
+        for name in ["Beat", "How often"] { try await app.scroll(to: name, begins: true) }
+        keep(app, "a-piece")
+        try await app.back()
+        try await app.scroll(to: "Transposing at sight", .button)
+        try await app.tap("Transposing at sight")
+        try await app.scroll(to: "Music and distances", .button, begins: true)
+        try await app.tap("Music and distances", begins: true)
+        try await app.scroll(to: "Minor third", begins: true)
+        let before = Store.shared.settings.transposing.far.contains(3)
+        try await app.turn("Minor third")
+        #expect(Store.shared.settings.transposing.far.contains(3) != before)
+        #expect(app.all.contains { $0.label!.contains("C on the page becomes E♭ or A.") })
+        keep(app, "distances")
+        try await app.close()
+    }
+
     /// Behind a switch that is off it leads to the switch, and stands there once that is on.
     @Test func behindASwitch() async throws {
         let app = try await Visit(#"{"divides":false}"#)

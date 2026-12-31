@@ -41,7 +41,7 @@ expect("the table of meanings is there", Meaning.table != nil)
 for typed in "pizza giraffe passport invoice football toothbrush elephant spaghetti dentist tractor potato mortgage".split(separator: " ").map(String.init) { expect("“\(typed)” finds nothing", names(typed).isEmpty) }
 // Eight other names have "loudness" in them, and come before a name that says it with another word.
 for (typed, most) in [("loudness", 10), ("click", 5), ("beep", 5), ("volume", 5), ("loud", 10), ("soft", 10), ("metrnome volum", 10)] {
-    let place = names(typed).firstIndex(of: "Metronome volume")
+    let place = names(typed).firstIndex(of: "Beat volume")
     expect("“\(typed)” finds the metronome's volume among \(most): place \(place.map { "\($0 + 1)" } ?? "none")", place ?? 99 < most)
 }
 expect("“where am I in the scoer” finds no chord on A first", names("where am I in the scoer").first == names("where am I in the score").first)

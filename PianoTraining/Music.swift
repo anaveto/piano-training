@@ -150,6 +150,15 @@ struct Playing: Codable, Equatable {
     var asPrinted = true
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
+    enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
+    /// Only with the metronome there is a speed to push.
+    var times: Times {
+        get { pushes && !isFree ? .faster : repeats ? .again : .once }
+        set {
+            (repeats, pushes) = (newValue == .again, newValue == .faster)
+            if newValue == .faster { isFree = false }
+        }
+    }
     var isStrict = true
     /// A loudness that is asked for in a passage that is played by itself.
     var shade: Shade?
