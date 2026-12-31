@@ -108,6 +108,50 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         try await app.close()
     }
 
+    /// After two fingers one finger draws the page on, over lines that come only then, and a note is changed: the page stays where the finger left it.
+    @Test func itStaysWhereItIsDrawn() async throws {
+        let page = try await Page(Self.long, bars: 60..<61), app = page.app
+        try await page.pinch(page.head(Spot(bar: 60, voice: 0, event: 1, pitch: 0)), 60, 120)
+        let middle = CGPoint(x: page.room.midX, y: page.room.midY), start = page.scroll.contentOffset.y
+        for _ in 0..<3 { try await app.draw(CGPoint(x: middle.x, y: middle.y + 200), CGPoint(x: middle.x, y: middle.y - 200)) }
+        let there = page.scroll.contentOffset
+        #expect(there.y > start + 1000)
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(page.scroll.contentOffset == there)
+        let own = try #require(page.heads.first { spot in (try? page.head(spot)).map { page.room.insetBy(dx: 60, dy: 100).contains($0) } == true })
+        try await app.touch(page.head(own))
+        #expect(app.state == name(own, in: Self.long))
+        let old = try page.head(own)
+        try await app.hand.keyPress(.arrowUp)
+        try await app.drawn.settle()
+        #expect(!page.isUntouched)
+        try await app.tap("Undo")
+        #expect(try far(page.head(own), old) < 2, "\(old) went to \(try page.head(own))")
+        try await app.close()
+    }
+
+    /// The iPad is turned, or the window gets smaller, while the page is larger: what was in the middle of it is there again. With the picture beside the notes, too.
+    @Test(arguments: [Drawn.across, CGSize(width: 375, height: 1000)], [false, true]) func theMiddleStays(_ size: CGSize, _ isScan: Bool) async throws {
+        let own = isScan ? EditorTests.page.read() : nil, sheet = own?.sheet ?? Self.long, page = try await Page(sheet, picture: own?.picture, bars: isScan ? nil : 60..<61), app = page.app
+        let spot = Spot(bar: isScan ? 5 : 60, voice: 0, event: 1, pitch: 0)
+        /// How far from the middle, in heads.
+        func aside() throws -> CGPoint {
+            let room = page.scroll.convert(page.scroll.bounds.inset(by: page.scroll.adjustedContentInset), to: app.drawn.window), at = try page.head(spot), space = try page.space(spot.bar)
+            return CGPoint(x: (at.x - room.midX) / space, y: (at.y - room.midY) / space)
+        }
+        try await page.pinch(page.head(spot), 60, 200)
+        let start = try aside(), old = try page.space(spot.bar)
+        for size in [size, Drawn.upright] {
+            app.drawn.turn(to: size)
+            try await app.drawn.settle()
+            let now = try aside(), space = try page.space(spot.bar)
+            #expect(far(start, now) * space < 12, "\(size): \(now) heads from the middle, not \(start)")
+            #expect(space <= Zoom.head + 0.5)
+        }
+        #expect(try abs(page.space(spot.bar) - old) < 0.1 && page.isUntouched)
+        try await app.close()
+    }
+
     // MARK: Two fingers choose nothing and change nothing
 
     /// The first finger is on the chosen note and has moved it already, or has rested on another one, or on a bar, and chosen it: with the second one that is as if it had not been.

@@ -16,7 +16,9 @@ import SwiftUI
     /// Asked when the second finger comes: gives back what the first one did.
     @ObservationIgnored var begins: (() -> Void)?
 
-    @ObservationIgnored fileprivate var most = 1.0 { didSet { if scale > most { scale = most } } }
+    @ObservationIgnored private var most = 1.0
+    /// The place of the page on the screen, and how many heads are as high as its content is wide.
+    @ObservationIgnored private var room: (size: CGSize, heads: Double)?
     @ObservationIgnored private weak var page: UIScrollView?
     @ObservationIgnored private var size: NSKeyValueObservation?
     @ObservationIgnored private lazy var pinch = Pinch(target: self, action: #selector(pinched))
@@ -26,6 +28,7 @@ import SwiftUI
     @ObservationIgnored private var held: (id: AnyHashable, part: CGPoint, place: CGPoint)?
     @ObservationIgnored private var start = 1.0
     @ObservationIgnored private var showing: Task<Void, Never>?
+    @ObservationIgnored private var resting: Task<Void, Never>?
 
     /// Wins over whatever one finger began, and ends it.
     private final class Pinch: UIPinchGestureRecognizer {
@@ -36,8 +39,10 @@ import SwiftUI
     fileprivate func join(_ new: UIScrollView?) {
         guard new !== page else { return }
         page?.removeGestureRecognizer(pinch)
+        page?.panGestureRecognizer.removeTarget(self, action: nil)
         page = new
         new?.addGestureRecognizer(pinch)
+        new?.panGestureRecognizer.addTarget(self, action: #selector(drawn))
         size = new?.observe(\.contentSize) { [weak self] _, _ in MainActor.assumeIsolated { self?.settle() } }
     }
 
@@ -46,12 +51,41 @@ import SwiftUI
         if held?.id == id { settle() }
     }
 
+    /// The page goes with one finger: nothing holds it any more.
+    @objc private func drawn(_ own: UIPanGestureRecognizer) { if own.state == .began { held = nil } }
+
+    /// Lets go when the lines have come to their places: what changes on the page after that moves nothing.
+    private func rest() {
+        resting?.cancel()
+        resting = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            self?.held = nil
+        }
+    }
+
+    /// The place of the page. With another width, as after a turn of the iPad, or with the picture elsewhere, what was in the middle of the screen stays there.
+    fileprivate func fit(_ size: CGSize, _ heads: Double) {
+        let old = room ?? (size, heads)
+        room = (size, heads)
+        most = max(1, heads * Self.head / max(1, size.width))
+        let new = min(scale, most)
+        if isLarger, !isPinched, let page, old.size.width > 0, old.size.width != size.width || old.heads != heads {
+            let top = page.adjustedContentInset.top
+            hold(CGPoint(x: page.bounds.minX + old.size.width / 2, y: page.bounds.minY + top + old.size.height / 2))
+            held?.place = CGPoint(x: size.width / 2, y: top + size.height / 2)
+            reach(size.width * new / heads / (old.size.width * scale / old.heads))
+            rest()
+        }
+        if new != scale { scale = new }
+    }
+
     @objc private func pinched(_ own: UIPinchGestureRecognizer) {
         guard let page else { return }
         switch own.state {
         case .began:
             (isPinched, start, own.scale) = (true, scale, 1)
             showing?.cancel()
+            resting?.cancel()
             begins?()
             hold(own.location(in: page))
         case .changed:
@@ -61,6 +95,7 @@ import SwiftUI
             go(to: start * own.scale, with: CGPoint(x: at.x - page.bounds.minX, y: at.y - page.bounds.minY))
         case .ended, .cancelled, .failed:
             isPinched = false
+            rest()
             log.detail("zoom: \(scale.formatted(.number.precision(.fractionLength(2)))) times")
         default: break
         }
@@ -77,13 +112,17 @@ import SwiftUI
     func go(to wish: Double, with place: CGPoint) {
         held?.place = place
         let new = min(max(wish, 1), most)
-        guard new != scale, let page else { return settle() }
-        // The lines come only near the place where the page stands: it goes there at once, and exactly when the line has its new place.
-        if let held, let old = frames[held.id] {
-            let grown = old.applying(CGAffineTransform(scaleX: new / scale, y: new / scale))
-            page.contentOffset = CGPoint(x: max(0, grown.minX + held.part.x * grown.width - place.x), y: max(0, grown.minY + held.part.y * grown.height - place.y))
-        }
+        guard new != scale else { return settle() }
+        reach(new / scale)
         scale = new
+    }
+
+    /// The lines come only near the place where the page stands: before it grows so many times it goes there at once, and exactly when the line has its new place.
+    private func reach(_ times: Double) {
+        guard let page, let held, let old = frames[held.id] else { return }
+        let grown = old.applying(CGAffineTransform(scaleX: times, y: times))
+        frames[held.id] = grown
+        page.contentOffset = CGPoint(x: max(0, grown.minX + held.part.x * grown.width - held.place.x), y: max(0, grown.minY + held.part.y * grown.height - held.place.y))
     }
 
     /// What is held stands where the fingers are, as far as the page reaches.
@@ -95,6 +134,7 @@ import SwiftUI
     /// Brings a place of the page into sight, if it is not there: it moves only as far as that needs. `bring`: goes to its line, where that has not been made yet.
     func show(isSmooth: Bool, _ frame: @escaping () -> CGRect?, bring: () -> Void) {
         showing?.cancel()
+        held = nil
         if let own = frame() { return show(own, isSmooth) }
         bring()
         showing = Task { [weak self] in
@@ -143,7 +183,8 @@ struct ZoomPage<Content: View>: View {
                     .background { Reach(zoom: zoom) }
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            .onChange(of: heads * Zoom.head / max(1, area.size.width), initial: true) { zoom.most = max(1, $1) }
+            .onChange(of: area.size, initial: true) { zoom.fit($1, heads) }
+            .onChange(of: heads) { zoom.fit(area.size, $1) }
         }
     }
 

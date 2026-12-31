@@ -152,7 +152,7 @@ extension UITests {
         shot("played")
     }
 
-    /// A photo of a page is read, one bar corrected, the piece confirmed and played.
+    /// A photo of a page is read, one bar corrected on the page made larger by two fingers with the iPad on its side, the piece confirmed and played.
     func testWayPhoto() throws {
         start()
         step("picture")
@@ -161,11 +161,20 @@ extension UITests {
         photo()
         whole()
         XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(bar(1).waitForExistence(timeout: 10))
+        settled(2)
+        let width = bar(1).frame.width
+        bar(1).pinch(withScale: 2, velocity: 4)
+        settled(2)
+        XCTAssertGreaterThan(bar(1).frame.width, 1.5 * width)
+        XCTAssertFalse(app.buttons["Undo"].isEnabled)
         choose(1)
         app.buttons["Touch"].firstMatch.tap()
         app.buttons["Tenuto"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Undo"].isEnabled)
         shot("corrected")
+        XCUIDevice.shared.orientation = .portrait
         app.buttons["Confirm"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
