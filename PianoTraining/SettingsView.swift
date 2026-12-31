@@ -210,7 +210,7 @@ struct TrainingRows: Rowed {
                 ReadingTempo()
                 ReadingTurns()
             }
-            OptionsSection(options: $settings.options, metronome: settings.metronome)
+            OptionsSection(options: $settings.options, metronome: settings.metronome, isFree: settings.readsFree)
             reading
             rule($settings.keyRule, Settings.first.keyRule, of: "keys")
         case .passages:

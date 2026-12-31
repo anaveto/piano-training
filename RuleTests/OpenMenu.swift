@@ -90,6 +90,7 @@ import Testing
         guard way.isEmpty, depth < 14 else { return }
         if let button = view as? ResetButton { return resets.append(button) }
         if let text = view as? Text { return texts.append(Self.words(text)) }
+        if let own = view as? Explanation { return texts += [own.about].compactMap { $0 } }
         let mirror = Mirror(reflecting: view)
         if mirror.displayStyle != .class { for child in mirror.children { read(child.value, section: section, depth: depth + 1) } }
     }

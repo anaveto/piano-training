@@ -230,6 +230,16 @@ import Testing
         #expect(menu.shows("App plays the singer's part", "Sight reading") && menu.shows("Hands", "Sight reading"))
         #expect(!menu.shows("App plays the singer's part", "Learn a piece") && !menu.shows("Hands", "Learn a piece"))
     }
+    /// In free tempo no beat hides a bar or plays along: these rows are grey behind the gear as on the start page, and it is said why.
+    @Test func optionsInFreeTempo() {
+        let page = "Sight reading", menu = OpenMenu { ($0.options.hidesPlayed, $0.options.transposes) = (true, true) }
+        func why() -> Bool { menu.texts(page).contains { $0.hasPrefix("In free tempo the grey rows do nothing") } }
+        #expect(menu.lines(page).filter(\.isGrey).map(\.name) == [] && !why())
+        #expect(menu.shows("Bars disappear earlier by", page) && menu.shows("Transpose by", page))
+        Store.shared.settings.readsFree = true
+        #expect(menu.lines(page).filter(\.isGrey).map(\.name) == ["Bars disappear as they begin", "Look at each exercise before it begins", "App plays the other hand", "App plays the singer's part", "Rhythm only: any key counts", "Transpose at sight"] && why())
+        #expect(!menu.shows("Bars disappear earlier by", page) && !menu.shows("Transpose by", page))
+    }
     /// Without the metronome it cannot fall silent.
     @Test(arguments: ["Sight reading", "Learn a piece"]) func barsWithoutTheMetronome(_ page: String) {
         #expect(shows("Bars without the metronome", page))
