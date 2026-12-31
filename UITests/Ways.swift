@@ -58,13 +58,10 @@ extension UITests {
 
     /// A question sounds, a wrong key is told, the right one after it shows the note, and the next question follows.
     func testWayNotesByEar() {
-        // The piano answers only when the empty staff has been looked at: the question sounds once more for it.
-        start(#"{"autoNotes":false}"#, ["silent"])
+        start(#"{"autoNotes":false}"#, [])
         enter(training)
         see("Play the note")
         XCTAssertTrue(empty.exists)
-        step("loud")
-        app.buttons["Play again"].tap()
         see("Incorrect")
         XCTAssertTrue(sheet.waitForExistence(timeout: 10))
         shot("the note")
