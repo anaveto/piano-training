@@ -809,7 +809,7 @@ struct LookRows: Rowed {
             Toggle("Colors for a whole bar, when the next one begins", "This way they do not distract you while you play a bar. Off: each note is colored at once.", isOn: $settings.scoresBars)
             Toggle("What to play, in a line above the music", "One sentence that says what the exercise asks of you.", isOn: $settings.showsTask)
             // The lines are engraved for the whole width: larger ones would not fit on the page.
-            Number("Size of the music", "How wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
+            Number("Size of the music", "How large the notes are: how wide a line of music is on the page. Smaller leaves room for more lines.", usual: first.lineSize, $settings.lineSize, 40...100, step: 5) { "\($0)% of the width" }
             Number("Exercises ready, automatic mode", "How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next.", usual: first.autoAhead, $settings.autoAhead, 2...12) { "\($0)" }
             Number("Exercises ready, chosen keys", "The same when the app does not choose what comes.", usual: first.ahead, $settings.ahead, 2...12) { "\($0)" }
         }

@@ -10,20 +10,22 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
 @MainActor final class Piano {
     var answers = true, isMixed = false, signedIn = false, player: [UInt8] = [0x5F, 0x70, 0x00], part: [UInt8] = [], got: [[UInt8]] = [], open = 0
     var app: Kawai!
+    /// How late it answers, and how late it speaks of a sign-out; nil: not at all, as nearly always.
+    var delay = 0, farewell: Int?
     func say(_ bytes: [UInt8]) {
         let message: [UInt8] = [0x40, 0x7F] + bytes
         if [0x10, 0x03].contains(bytes[0]) { open += 1 }
         var rest: [UInt8] = []
         let back = exclusiveMessages(exclusiveWords(message), &rest)
         check("the packets hold the message", back == [message] && rest.isEmpty)
-        DispatchQueue.main.async { self.app.receive(message) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(bytes[0] == 0x7E && bytes[3] == 0x01 ? farewell ?? 0 : delay)) { self.app.receive(message) }
     }
     func take(_ message: [UInt8]) {
         got.append(message)
         guard answers, Array(message.prefix(2)) == [0x40, 0x7F], Array(message[3...4]) == [0x08, 0x02] else { return }
         let what = Array(message.dropFirst(5))
         switch message[2] {
-        case 0x7E: signedIn = what[1] == 1; if signedIn { say([0x7E, 0x04, 0x1E, 0x02, 0x00, 0x40]) }
+        case 0x7E: signedIn = what[1] == 1; if signedIn { say([0x7E, 0x04, 0x1E, 0x02, 0x00, 0x40]) } else if farewell != nil { say([0x7E, 0x04, 0x1E, 0x01, 0x00]) }
         case 0x02 where signedIn: say([0x10, 0x04, 0x1E, 0x55, 0x00, 0x00] + player); say([0x03, 0x04, 0x1E, 0x55, 0x00, 0x7F])
         case 0x10 where signedIn:
             if what[2] == 0x31, !isMixed { part = Array(what.dropFirst(3)) } else { player = Array(what.dropFirst(3)) }
@@ -66,6 +68,48 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
     clicks = []
     app.whenKnown { clicks.append($0) }
     check("the piano's screen took over: the iPad clicks, and the app does not fight for it", clicks == [false] && app.state == .refused && piano.got.count == count + 1)
+
+    clicks = []
+    app.end()
+    app.begin(voice: false)
+    app.whenKnown { clicks.append($0) }
+    await wait(50)
+    check("the next time it is asked again, and the piano clicks", clicks == [true] && app.state == .signedIn && piano.got.count == count + 2)
+
+    // Signed out and in again: whenever the piano speaks of the first, before, between and after its answer to the second, it clicks in the end, and no click before that is lost.
+    for (gap, farewell, delay) in [0, 20, 41, 120].flatMap({ gap in [0, 10, 41, 45, 80, 200, 600].flatMap { farewell in [0, 37, 53].map { (gap, farewell, $0) } } }) {
+        (piano, app) = pair()
+        (piano.farewell, piano.delay) = (farewell, delay)
+        app.begin(voice: true)
+        await wait(90)
+        app.end()
+        if gap > 0 { await wait(gap) }
+        clicks = []
+        app.begin(voice: true)
+        app.whenKnown { clicks.append($0) }
+        await wait(farewell + 3 * delay + 60)
+        app.whenKnown { clicks.append($0) }
+        await wait(100)
+        if clicks != [true, true] || app.state != .signedIn || !app.sings { check("out and in again after \(gap) ms, its word on it after \(farewell) ms, its answers after \(delay) ms: the piano clicks", false, "\(clicks) \(app.state) sings \(app.sings)") }
+    }
+    check("out and in again in 84 ways", true)
+    (piano, app) = pair()
+    piano.farewell = 30
+    app.begin(voice: false)
+    await wait(50)
+    app.end()
+    await wait(80)
+    check("signed out it stays, whatever the piano says of it", app.state == .out)
+    (piano, app) = pair()
+    piano.delay = 450
+    clicks = []
+    app.begin(voice: false)
+    app.whenKnown { clicks.append($0) }
+    await wait(350)
+    check("no answer in time: the iPad clicks", clicks == [false] && app.state == .refused)
+    await wait(200)
+    app.whenKnown { clicks.append($0) }
+    check("the answer comes late: from then on the piano clicks", clicks == [false, true] && app.state == .signedIn)
 
     (piano, app) = pair()
     piano.answers = false

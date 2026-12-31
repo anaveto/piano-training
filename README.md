@@ -6,7 +6,7 @@ Its sixteen trainings go from the names of the keys to a recital.
 
 ![The home page: a large button "Automatic practice", below it the fifteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36 (December 2026). The results in the pictures are made up.
+This page describes version 36.1 (December 2026). The results in the pictures are made up.
 
 ## What you need
 
@@ -140,7 +140,7 @@ In this repository or in the app that it builds:
 - Applause and coughs (`Applause.m4a`, `Cough1.m4a`, `Cough2.m4a`): cut from recordings by [Amada44](https://commons.wikimedia.org/wiki/File:Sound_Effects_-_Applause_after_a_concert.ogg) (CC0), [stilgar](https://commons.wikimedia.org/wiki/File:Man_coughing.ogg) (public domain) and [Ashe Kirk](https://commons.wikimedia.org/wiki/File:Woman_coughing_three_times.wav) (CC0).
 - Sheet music: [Verovio](https://github.com/rism-digital/verovio) by RISM Digital Center, LGPL-3.0. The app links it as a static library; with this repository and `tools/verovio/make.sh` you can build the app with another version of it.
 - Photo reader: uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, through its Rust port [homr-rs](https://github.com/pzfreo/homr-rs), AGPL-3.0; its models are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `tools/photo-reader` is under AGPL-3.0 too.
-- Search of the settings (`Meaning.vectors`): made with `tools/make-meaning.py` from [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) of [Model2Vec](https://github.com/MinishLab/model2vec) by MinishLab, MIT License, itself made from [bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5) by BAAI, MIT License.
+- Search of the settings (`Meaning.vectors`): made with `tools/make-meaning.py` and the searches in `Meaning.words` from [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M) of [Model2Vec](https://github.com/MinishLab/model2vec) by MinishLab, MIT License, itself made from [bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5) by BAAI, MIT License.
 - Music font: Bravura by Steinberg, SIL Open Font License (`PianoTraining/Bravura-OFL.txt`).
 - Type on printed pages: Libre Bodoni, SIL Open Font License (`PianoTraining/LibreBodoni-OFL.txt`).
 - Voicings (`PianoTraining/Voicing.swift`): after the voicing dictionary of [tonal](https://github.com/tonaljs/tonal) by Felix Roos, MIT (`PianoTraining/Voicing-MIT.txt`).

@@ -3001,7 +3001,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
             if isModel {
                 let next = reader.passages[number + 1], wanted = Set(own.piece.notes.indices.filter { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start && own.piece.notes[$0].touch != .grace }.map { own.piece.notes[$0].key + own.shift })
                 if next.id != own.id || next.target != own.target || next.shift != own.shift || own.target == nil { odd.append("\(number): what comes after it is \(next.id)") }
-                if !words.hasPrefix("Listen: ") || next.caption?.hasPrefix("Your turn: ") != true { odd.append("\(number): \(words) then \(next.caption ?? "")") }
+                if !way.isFree, words != next.caption { odd.append("\(number): \(words) then \(next.caption ?? "")") }
                 if own.score.points > 0 || !own.secret.isEmpty { odd.append("\(number): counted, or something is hidden") }
                 if !player.performed.contains(where: { wanted.isSubset(of: $0.notes.map(\.key)) }) { odd.append("\(number): \(own.id) does not sound in \(own.target?.name ?? "-")") }
                 continue

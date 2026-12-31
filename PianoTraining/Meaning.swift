@@ -5,6 +5,17 @@ struct Meaning: Sendable {
     /// The table of the app; nil where the file is missing: the search then finds by letters alone.
     static let table = Bundle.main.url(forResource: "Meaning", withExtension: "vectors").flatMap { try? Data(contentsOf: $0) }.flatMap(Meaning.init)
 
+    /// Searches that people typed for a setting, by its name; two settings may have the same.
+    struct Searches: Sendable { let about: String, words: [String] }
+    static let searches: [String: [Searches]] = Bundle.main.url(forResource: "Meaning", withExtension: "words").flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(searches) ?? [:]
+    static func searches(_ text: String) -> [String: [Searches]] {
+        text.split(separator: "\n").reduce(into: [:]) { all, line in
+            let parts = line.components(separatedBy: " | ").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard parts.count > 2 else { return }
+            all[parts[0], default: []].append(Searches(about: parts[1], words: Array(parts.dropFirst(2))))
+        }
+    }
+
     let size: Int
     private let count: Int, text: [UInt8], starts: [Int32], ranks: [UInt16], scales: [Float], numbers: [Int8]
     /// Every whole word of the table, and its place by how frequent it is.

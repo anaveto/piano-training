@@ -27,7 +27,7 @@ Sheet music with a metronome, in every key: extracts of four bars from real piec
 - **Four voices.** Hymns and chorales come on two staves, then on three and four, at last with alto and tenor clefs.
 - **Swing.** Music that is marked "swing" is judged as swung music. The page shows the mark.
 - **After each exercise** the app says what share was right and what cost most, such as wrong notes or notes let go too soon. It can also say how the dynamics, the melody above the rest and the pedal were. They are mistakes only where "Counts" is chosen.
-- **In a break** each exercise can be heard as it was played and as it is written. "Once more" plays it again from its beginning, and "Skip" goes on to another one; both are there in every training from sheet music and in Improvisation. One that was over counts only the first time. One button makes an exercise in every key of the bars that went wrong.
+- **In a break** each exercise can be heard as it was played and as it is written. "Once more" plays it again from its beginning, and "Skip" goes on to another one; both are there in every training from sheet music and in Improvisation. What is played by ear is heard once more first. One that was over counts only the first time. One button makes an exercise in every key of the bars that went wrong.
 - **Free tempo.** There is no beat, and the music is harder. The passage stays until the player presses Done or the pedal: stops, wrong keys and new starts are free. The bars in which notes were left out come once more. If they are left out again, the bars become an exercise in Learn a piece.
 - **The level** of an extract also follows the player's own results: whether leaps, accidentals or other things are harder or easier for this player than for most.
 
