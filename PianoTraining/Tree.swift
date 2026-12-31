@@ -259,6 +259,7 @@ private struct AlonePage: OpenPage {
 /// The row that leads to a page, with the page: one of settings, or a list with the entries that a search finds in it.
 struct Page<Content: Part>: Part {
     @Environment(\.place) private var place
+    /// None on a start page: there it opens by itself.
     @Environment(Desk.self) private var desk: Desk?
     let words: Words, detail: String?
     private let open: @MainActor ([String]) -> AnyView, alone: @MainActor () -> AnyView, inside: @MainActor () -> [Leaf]
@@ -283,9 +284,12 @@ struct Page<Content: Part>: Part {
     }
 
     var body: some View {
-        let row = Named(Words(words.name, detail ?? words.about), stacked: true)
         // The start page of a training offers it, too: only the menu knows its pages by their place.
-        Group { if desk != nil { NavigationLink(value: place + [words.name]) { row } } else { NavigationLink { Same(AlonePage(page: words.name, content: alone)) } label: { row } } }
+        Group {
+            if desk != nil { NavigationLink(value: place + [words.name]) { Named(Words(words.name, detail ?? words.about), stacked: true) } } else {
+                NavigationLink { Same(AlonePage(page: words.name, content: alone)) } label: { LabeledContent { Text(detail ?? "") } label: { Named(words) } }.padding(.vertical, 6)
+            }
+        }
         .accessibilityLabel(words.name).accessibilityValue(detail ?? "")
     }
     var nodes: [Leaf] { [Leaf(words, open: open)] + inside().map { $0.under(words.name) } }

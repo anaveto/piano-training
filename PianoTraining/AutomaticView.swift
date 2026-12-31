@@ -47,7 +47,7 @@ private struct SessionView: View {
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
                         case .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
-                        case .byEar, .harmony, .leads, .keys, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        case .byEar, .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -81,7 +81,7 @@ private struct SessionView: View {
             Spacer(minLength: 0)
             if let left = practice.left, !left.text.isEmpty { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
             Group {
-                Button("Next training") { skip() }
+                Button(block.kind == .checkUp ? "Skip the check-up" : "Next training") { skip() }
                 Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
                 Button("Not today") {
                     practice.leaveOut()
@@ -98,6 +98,7 @@ private struct SessionView: View {
 
     private func skip() {
         guard let subject = practice.block?.home else { return }
+        practice.settle?()
         let tallies = statistics.session(subject).values.reduce(Tally(), +)
         practice.finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count))
     }
@@ -141,6 +142,7 @@ private struct SessionView: View {
         let block: Practice.Block
         @State private var isSet = false
 
+        private let notices = Notices.shared
         private var waits: Bool { practice.settings.waitForPedal }
 
         var body: some View {
@@ -149,7 +151,6 @@ private struct SessionView: View {
                 Circle().fill(block.home.color).frame(width: 36, height: 36)
                 Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
                 Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
-                if practice.wantsBreak { Text("\(spoken(practice.total)) so far: time for a short break.\(waits ? "" : " Any key to go on.")").font(.title2).foregroundStyle(.secondary) }
                 HStack(spacing: 24) {
                     Button("Begin now") { practice.begin(started: true) }.buttonStyle(.main).disabled(midi.connected == nil)
                     Button("End") { practice.end() }
@@ -161,9 +162,13 @@ private struct SessionView: View {
             .toolbar { SettingsButton(shows: $isSet) }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
             .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
-            .onAppear { if practice.wantsBreak, !waits { midi.onKey = { _, down, _, _ in if down, !isSet { practice.begin() } } } }
-            .task(id: midi.connected != nil && scenePhase == .active && !isSet) {
-                guard !isSet, !practice.wantsBreak, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
+            .onAppear {
+                notices.settings = practice.settings
+                notices.gap(breakAfter: practice.settings.practiceBreak)
+            }
+            .onChange(of: practice.settings) { notices.settings = practice.settings }
+            .task(id: midi.connected != nil && scenePhase == .active && !isSet && !notices.holds) {
+                guard !isSet, !notices.holds, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
                 practice.begin()
             }
         }
@@ -199,8 +204,7 @@ private struct SoloBlock: View {
     }
 
     var body: some View {
-        // There is nothing to show before the trainer starts, and what is empty never appears: then it would never start.
-        ZStack { SoloStage(trainer: trainer, settings: practice.settings) }
+        SoloStage(trainer: trainer, settings: practice.settings)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
@@ -212,7 +216,7 @@ private struct SoloBlock: View {
                     return true
                 }
             }
-            .toolbar { ToolbarItem(placement: .topBarLeading) { SoloAccuracy(trainer: trainer) } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
 }
 

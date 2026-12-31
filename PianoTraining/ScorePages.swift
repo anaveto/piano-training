@@ -136,7 +136,7 @@ struct ScorePages: OpenPage {
                 HStack(spacing: 28) { choices }
                 VStack(spacing: 10) { choices }
             }
-            if isStained { Toggle("White paper, no dark edge", "The scan shows old paper or what lay around it. Off: printed as it is.", isOn: $cleans) }
+            if isStained { Toggle("White paper, no dark edge", "The scan shows the color of old paper or what lay around the page. On: the background is printed white. Off: printed as it is.", isOn: $cleans) }
             Text(isChoosing ? "Tap the first and the last page of the piece, or write the numbers, such as 3-7, 9." : note).font(.body).foregroundStyle(.secondary)
         }
         .font(.title3)

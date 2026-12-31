@@ -169,7 +169,7 @@ import Testing
         field.selectAll(nil)
         try await app.type("Night song")
         try await app.tap("Done")
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.wait(5, "it is left") { end.isLeft }
         #expect(Pieces.shared["photo"]?.title == "Night song" && Pieces.shared["photo"]?.photo == 7 && UIImage(contentsOfFile: Pieces.shared.picture("photo").path) != nil)
         #expect(told.lines.contains { $0.contains("photo 7: became the piece photo, 10 bars") })
@@ -191,7 +191,7 @@ import Testing
         let end = end, app = try await Visit(on: NavigationStack { ScorePages(taken: taken, player: Drawn.player, close: {}, done: { (end.isLeft, end.work) = (true, $0) }) })
         try await app.wait(20, "the bar that is not certain") { app.state?.hasPrefix("Bar 6: ") == true && app.one("Picture") != nil }
         #expect(!end.isLeft && Pieces.shared.all.isEmpty)
-        try await app.tap("Confirm")
+        try await app.tap("Done")
         try await app.wait(5, "the piece") { end.isLeft }
         #expect(end.work?.sheet.bars.map { $0.voices[0].events.count { !$0.pitches.isEmpty } } == [4, 4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4])
         try await app.close()

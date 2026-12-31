@@ -56,11 +56,6 @@ extension Course {
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
     var awaitsPlacement: Bool { placement != nil || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps) && Self.checksUp && subject != .passages }
-    /// Chord notation: major and minor chords can be read, from which playing by chord symbols begins.
-    var readsChords: Bool {
-        let first = path.filter { ["", "m"].contains(Chord(id: $0)?.type.rawValue) }
-        return first.filter(isFirm).count >= min(8, first.count)
-    }
     private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
     /// The check-up goes by kinds; Technique by speeds, and extracts by levels.
     var hasKinds: Bool { !climbs && !readsLevels }
@@ -76,13 +71,14 @@ extension Course {
         return order.map { ($0, all[$0]!) }
     }
 
-    /// So many kinds are asked: the first ones all, and of the others one in each stretch, that with the most in it.
+    /// So many kinds are asked: the first ones all, and of the others one in each stretch, that with the most in it. The last rhythm of the path tells of all.
     private var plan: [String] {
         let all = kinds, most = subject.isPlayed ? 12 : 30, first = most / 2
         guard all.count > most else { return all.map(\.name) }
         let size = Double(all.count - first) / Double(most - first)
         return all[..<first].map(\.name) + (0..<most - first).map { number in
             let part = all[first + Int(Double(number) * size)..<first + Int(Double(number + 1) * size)]
+            if subject == .rhythm, number == most - first - 1 { return part.last!.name }
             return part.first { $0.items.count == part.map(\.items.count).max() }!.name
         }
     }
@@ -186,7 +182,7 @@ extension Course {
         if subject == .technique { return open(own).isEmpty }
         // Two in a row that tell the same.
         if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
-        return own.target(isPlayed: subject.isPlayed, looks: gapQuestions) == nil && deeper(own) == nil
+        return own.target(isPlayed: subject.isPlayed, looks: gapQuestions, within: near) == nil && deeper(own) == nil
     }
 
     /// So much of its exercises was played, with what was heard and read before each.
@@ -212,11 +208,14 @@ extension Course {
     }
     private var hasDepth: Bool { [.notes, .chords, .theory, .rhythm].contains(subject) }
     /// Once the kinds are found: one of those that go well, from the middle between what goes well and what does not, until that is found to an eighth of the path.
+    /// Of the rhythms most are not among the kinds that are asked, and any of them tells.
     private func deeper(_ own: Placement) -> String? {
-        guard !subject.isPlayed, own.target(isPlayed: false, looks: 0) == nil, let (from, to) = reach(own), to - from > max(8, path.count / 8) else { return nil }
+        guard !subject.isPlayed || subject == .rhythm, own.target(isPlayed: subject.isPlayed, looks: 0, within: near) == nil, let (from, to) = reach(own), to - from > max(8, path.count / 8) else { return nil }
         let good = Set((own.plan ?? []).filter(own.isRight)), middle = (from + to) / 2
-        return path.indices.filter { $0 > from && $0 < to && !own.asked.contains(path[$0]) && good.contains(kind(of: path[$0])) }.min { abs($0 - middle) < abs($1 - middle) }.map { path[$0] }
+        return path.indices.filter { $0 > from && $0 < to && !own.asked.contains(path[$0]) && (subject == .rhythm || good.contains(kind(of: path[$0]))) }.min { abs($0 - middle) < abs($1 - middle) }.map { path[$0] }
     }
+    /// How near to each other the last kind that goes well and the first one that does not have to be. A kind of Transposing holds several steps, which would all be played one by one.
+    private var near: Int { subject == .transposing ? 1 : 2 }
     /// So many questions are asked at least, where they take 7 to 14 seconds each: the rest look for what is missing among that which is known.
     private var gapQuestions: Int { subject == .notes ? 16 : [.chords, .byEar].contains(subject) ? 12 : 0 }
 
@@ -290,7 +289,7 @@ extension Course {
         var isHarder = false
         var part: [String]
         if readsLevels { part = easiest(own) } else {
-            guard let (name, isHard) = own.target(isPlayed: subject.isPlayed, looks: gapQuestions), var items = kinds.first(where: { $0.name == name })?.items else { return nil }
+            guard let (name, isHard) = own.target(isPlayed: subject.isPlayed, looks: gapQuestions, within: near), var items = kinds.first(where: { $0.name == name })?.items else { return nil }
             // All in one key.
             if subject == .harmony, let home = path.first.flatMap(Harmony.key) {
                 let same = items.filter { Harmony.key($0) == home }
@@ -414,8 +413,15 @@ extension Course {
         // The hardest one that is asked went well: so may what comes after it.
         let isAll = own.plan?.last.map(own.isRight) == true
         var passed: Set<String> = own.good ?? [], unasked: [String] = []
+        // The rhythms before the last one that went well.
+        let before = subject == .rhythm ? reach(own).map { Set(path[...$0.from]) } ?? [] : []
         for (index, kind) in all.enumerated() {
             if let verdict = verdicts[index] { passed.formUnion(verdict == 2 ? kind.items[...] : verdict == 1 ? kind.items[..<Self.easy(kind.items)] : []) } else {
+                if before.contains(kind.items.last!) {
+                    passed.formUnion(kind.items)
+                    unasked.append(kind.items[Self.easy(kind.items) - 1])
+                    continue
+                }
                 // One that was not asked is taken as most of the two before it and the two after it are, and asked first of all on the next day.
                 let after = Array(verdicts[index...].compactMap { $0 }.prefix(2)), near = (verdicts[..<index].compactMap { $0 }.suffix(2) + after + Array(repeating: isAll ? 2 : 0, count: 2 - after.count)).sorted()
                 guard !near.isEmpty, near[(near.count - 1) / 2] > 0 else { continue }
@@ -430,7 +436,7 @@ extension Course {
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")
     }
 
-    func leaveCheckUp() { if isPlacing { finishPlacing() } else { settled([]) } }
+    func leaveCheckUp() { if placement != nil { finishPlacing() } else { settled([]) } }
 
     /// Where the training begins after a check-up.
     var begins: String {
@@ -453,7 +459,7 @@ extension Course {
         } else {
             // Once the kinds are found, so many halvings are left of what lies between what goes well and what does not.
             let halves = deeper(own) == nil ? 0 : reach(own).map { log2(8 * Double($0.to - $0.from) / Double(path.count)).rounded(.up) } ?? 0
-            rest = max(halves, own.rest(isPlayed: subject.isPlayed, looks: gapQuestions))
+            rest = max(halves, own.rest(isPlayed: subject.isPlayed, looks: gapQuestions, within: near))
         }
         // No more than there is time for.
         if let seconds = own.seconds, seconds > 0, own.questions > 0 { rest = min(rest, (Double(60 * settings.practiceCheckUp) - seconds) / seconds * Double(own.questions)) }
@@ -481,10 +487,10 @@ extension Placement {
     /// Of those after it no other one went wrong.
     private var isAlone: Bool { (plan ?? []).dropFirst(border.passed + 1).filter { verdict($0) != nil }.count < 2 }
 
-    /// Of some in their order the one that is asked next: in growing steps while they go well, then between the last two; nothing when it is found, within two of them.
-    static func rung(_ passed: Int, _ failed: Int?, of count: Int) -> Int? {
+    /// Of some in their order the one that is asked next: in growing steps while they go well, then between the last two; nothing when it is found, within so many of them.
+    static func rung(_ passed: Int, _ failed: Int?, of count: Int, within near: Int = 2) -> Int? {
         guard let failed else { return passed + 1 < count ? min(count - 1, 2 * passed + 2) : nil }
-        return failed - passed > 2 ? (failed + passed) / 2 : nil
+        return failed - passed > near ? (failed + passed) / 2 : nil
     }
     /// So many are asked from there on, each as likely right as not. `again`: what a wrong one takes besides.
     static func rest(_ passed: Int, _ failed: Int?, again: Double = 0, _ rung: (Int, Int?) -> Int?) -> Double {
@@ -492,11 +498,11 @@ extension Placement {
     }
 
     /// The kind that is asked next, and whether with a harder question; nothing when it is found where practice begins. `looks`: so many questions are asked at least.
-    fileprivate func target(isPlayed: Bool, looks: Int) -> (kind: String, isHard: Bool)? {
+    fileprivate func target(isPlayed: Bool, looks: Int, within near: Int) -> (kind: String, isHard: Bool)? {
         let plan = plan ?? [], (passed, failed) = border
         // After a wrong answer another one of the same kind: an easy one, and once that was right a harder one again.
         if let own = plan.prefix(failed ?? plan.count).first(where: { verdict($0) == nil && kinds?[$0] != nil && !isRight($0) }) { return (own, kinds![own]!.easy + kinds![own]!.hard == 0 || kinds![own]!.easyRight > 0) }
-        if let next = Self.rung(passed, failed, of: plan.count) { return (plan[next], next > 0) }
+        if let next = Self.rung(passed, failed, of: plan.count, within: near) { return (plan[next], next > 0) }
         // One alone that did not go well may be a slip, or the only one that is missing: the one after it tells.
         if let failed, isAlone, failed + 1 < plan.count { return (plan[failed + 1], passed >= 0) }
         guard !isPlayed, passed >= 0 else { return nil }
@@ -512,13 +518,13 @@ extension Placement {
         return widest.isEmpty ? nil : (plan[(widest.lowerBound + widest.upperBound) / 2], true)
     }
 
-    fileprivate func rest(isPlayed: Bool, looks: Int) -> Double {
+    fileprivate func rest(isPlayed: Bool, looks: Int, within near: Int) -> Double {
         let (passed, failed) = border, count = plan?.count ?? 0
         if passed < 0, failed == 0 { return 1 }
         let next = failed != nil && isAlone ? isPlayed ? 1.0 : 1.5 : 0
         // The last one of a question's kinds is asked twice.
-        let isSure = isPlayed || Self.rung(passed, failed, of: count) == nil && passed >= 0 && verdict(plan![passed]) == 2
-        return max(Self.rest(passed, failed, again: isPlayed ? 0 : 1) { Self.rung($0, $1, of: count) } + next + (isSure ? 0 : 1), Double(looks - questions) * (passed < 0 ? 0.5 : 1))
+        let isSure = isPlayed || Self.rung(passed, failed, of: count, within: near) == nil && passed >= 0 && verdict(plan![passed]) == 2
+        return max(Self.rest(passed, failed, again: isPlayed ? 0 : 1) { Self.rung($0, $1, of: count, within: near) } + next + (isSure ? 0 : 1), Double(looks - questions) * (passed < 0 ? 0.5 : 1))
     }
 
     /// The kinds that are not known, or only their beginning.

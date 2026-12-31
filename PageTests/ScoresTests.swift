@@ -180,8 +180,8 @@ import WebKit
         #expect(app.one("Work on it") == nil, "no notes yet")
         try await app.tap("Original pages", begins: true)
         // They have just come in, and the piece has no notes: they are read without a tap.
-        try await app.see("Confirm", within: 60)
-        try await app.tap("Confirm")
+        try await app.see("Title, key, metre", within: 60)
+        try await app.tap("Done")
         try await app.wait(20, "a piece with the name") { Pieces.shared.all.first?.sheet.title == "Rondo in C major" }
         #expect(Pieces.shared.all.first?.sheet.bars.count == 4)
         try await app.see("Line 1, ", begins: true, within: 20)

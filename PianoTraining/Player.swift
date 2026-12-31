@@ -449,8 +449,9 @@ final class Player {
         if !playsKeys && !clicks { engine.stop() }
     }
 
-    /// `weak`: the beats after the first of a bar, as a part of that; `between`: the ticks between beats, as a part of those. `sings`: a singer comes too.
-    func startClicks(weak: Float, between: Float, sings: Bool = false) {
+    /// How much softer the beats after the first of a bar and the ticks between beats are, the settings say. `sings`: a singer comes too.
+    func startClicks(_ settings: Settings, sings: Bool = false) {
+        let weak = Float(settings.weakBeat) / 100, between = Float(settings.betweenBeat) / 100
         endListening()
         (clicks, clicksSing, shares) = (true, sings, MetronomeClick.allCases.map { $0.share(weak: weak, between: between) })
         loadTicks()
