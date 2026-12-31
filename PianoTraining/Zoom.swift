@@ -19,8 +19,14 @@ import SwiftUI
     @ObservationIgnored var begins: (() -> Void)?
 
     @ObservationIgnored private var most = 1.0
-    /// The place of the page on the screen, and how many heads are as high as its content is wide.
-    @ObservationIgnored private var room: (size: CGSize, heads: Double)?
+    /// The place of the page on the screen: its size, and what stands above it, under which the page goes on.
+    struct Room: Equatable {
+        var size: CGSize, top: Double
+        var middle: CGPoint { CGPoint(x: size.width / 2, y: top + size.height / 2) }
+    }
+    @ObservationIgnored private var room: Room?
+    /// So many heads are as high as the content of the page is wide.
+    @ObservationIgnored private var heads = 0.0
     @ObservationIgnored private weak var page: UIScrollView?
     @ObservationIgnored private var size: NSKeyValueObservation?
     @ObservationIgnored private lazy var pinch = Pinch(target: self, action: #selector(pinched))
@@ -73,20 +79,20 @@ import SwiftUI
     }
 
     /// The place of the page. With another width, as after a turn of the iPad, or with the picture elsewhere, what was in the middle of the screen stays there.
-    fileprivate func fit(_ size: CGSize, _ heads: Double) {
-        let old = room ?? (size, heads)
-        room = (size, heads)
-        most = max(1, heads * Self.head / max(1, size.width))
-        let new = min(scale, most), top = page?.adjustedContentInset.top ?? 0, middle = CGPoint(x: size.width / 2, y: top + size.height / 2)
-        if isLarger, !isPinched, let page, old.size.width > 0, old.size.width != size.width || old.heads != heads {
+    fileprivate func fit(_ room: Room, _ heads: Double) {
+        let old = self.room ?? room, before = self.room == nil ? heads : self.heads
+        (self.room, self.heads) = (room, heads)
+        most = max(1, heads * Self.head / max(1, room.size.width))
+        let new = min(scale, most)
+        if isLarger, !isPinched, let page, old.size.width > 0, old.size.width != room.size.width || before != heads {
             // Both change one after the other, and then the height, too: what was in the middle before the first of them counts.
-            if !isTurning || held == nil { hold(CGPoint(x: page.bounds.minX + old.size.width / 2, y: page.bounds.minY + top + old.size.height / 2)) }
+            if !isTurning || held == nil { hold(CGPoint(x: page.bounds.minX + old.middle.x, y: page.bounds.minY + old.middle.y)) }
             isTurning = true
-            held?.place = middle
-            reach(size.width * new / heads / (old.size.width * scale / old.heads))
+            held?.place = room.middle
+            reach(room.size.width * new / heads / (old.size.width * scale / before))
             rest()
         } else if isTurning {
-            held?.place = middle
+            held?.place = room.middle
             settle()
         }
         if new != scale { scale = new }
@@ -197,8 +203,8 @@ struct ZoomPage<Content: View>: View {
                     .background { Reach(zoom: zoom) }
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            .onChange(of: area.size, initial: true) { zoom.fit($1, heads) }
-            .onChange(of: heads) { zoom.fit(area.size, $1) }
+            .onChange(of: Zoom.Room(size: area.size, top: area.safeAreaInsets.top), initial: true) { zoom.fit($1, heads) }
+            .onChange(of: heads) { zoom.fit(Zoom.Room(size: area.size, top: area.safeAreaInsets.top), $1) }
         }
     }
 

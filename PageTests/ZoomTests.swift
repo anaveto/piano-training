@@ -176,6 +176,7 @@ private extension CGPoint { var box: CGRect { CGRect(origin: self, size: .zero).
         let start = try aside()
         #expect(hypot(start.x, start.y) * old < 60, "\(start)")
         for size in [size, Drawn.upright] {
+            print("DIAG turn \(size) before: \(page.scroll.bounds) of \(page.scroll.contentSize), inset \(page.scroll.adjustedContentInset), \(page.line(spot.bar).map { "\($0)" } ?? "no line")")
             app.drawn.turn(to: size)
             var last = ""
             for step in 0..<60 {
