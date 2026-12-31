@@ -431,6 +431,8 @@ private struct StoppedLines<Rows: View, Open: View>: View {
     @ViewBuilder let rows: Rows
     @ViewBuilder let open: Open
     @State private var isThere: Bool
+    @State private var away = Away.no
+    private enum Away { case no, perhaps, yes }
 
     init(at row: Int, below: Double, @ViewBuilder rows: () -> Rows, @ViewBuilder open: () -> Open) { (self.row, self.below, self.rows, self.open, _isThere) = (row, below, rows(), open(), State(initialValue: row == 0)) }
 
@@ -440,8 +442,12 @@ private struct StoppedLines<Rows: View, Open: View>: View {
                 .onAppear { scroll.scrollTo(row, anchor: .top) }
                 // "Once more" goes back to its first line.
                 .onChange(of: row) { scroll.scrollTo(row, anchor: .top) }
-                // The inset of the bar above can be there before the offset that goes with it: only the offset tells that it has moved.
-                .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 0 } action: { _, isAway in if isAway { isThere = true } }
+                .onScrollGeometryChange(for: Away.self) { $0.contentOffset.y + $0.contentInsets.top <= 0 ? .no : $0.contentOffset.y == 0 ? .perhaps : .yes } action: { _, now in
+                    away = now
+                    if now == .yes { isThere = true }
+                }
+                // The inset of the bar above can come before the offset that goes with it: at an offset of 0 it is seen a moment later whether the lines have moved.
+                .task(id: away) { if away == .perhaps, (try? await Task.sleep(for: .milliseconds(100))) != nil { isThere = true } }
         }
         .opacity(isThere ? 1 : 0)
         .overlay(alignment: .top) { if !isThere { VStack(spacing: 0) { open }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).clipped() } }

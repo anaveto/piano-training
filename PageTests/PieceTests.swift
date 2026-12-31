@@ -80,15 +80,18 @@ import Testing
     }
 
     /// "Pause" keeps the music where it stands, at the first line, in the middle, past the first page and at the last line: from the first picture of the screen on, with lines of one height and of several.
-    @Test(arguments: [(1, 40, false), (4, 40, true), (3, 12, false), (10, 80, false), (10, 40, true)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool) async throws {
+    /// And with small music, where the second line stands so high that the bar of the page would cover it.
+    @Test(arguments: [(1, 40, false, 100), (4, 40, true, 100), (3, 12, false, 100), (10, 80, false, 100), (10, 40, true, 100), (2, 24, false, 40)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool, _ size: Int) async throws {
         Made.begin()
+        var settings = Settings()
+        settings.lineSize = size
         var sheet = Made.sheet(bars)
         // Every third line has its notes far above the staff.
         if isHigh { for bar in sheet.bars.indices where bar / 4 % 3 == 1 { for event in 0..<4 { sheet.bars[bar].voices[0].events[event].pitches[0].step += 12 } } }
         Pieces.shared.save(Work(id: Pieces.newID(), sheet: sheet, source: .hand))
         Drawn.step("silent"); defer { Drawn.step("loud") }
         let part = SightReader.Part(id: Pieces.shared.all[0].id, bars: 0..<bars, tempo: 300)
-        let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, Courses.shared[.passages], Settings(), waiting: false, part: part) })
+        let app = try await Visit(on: NavigationStack { SightReadingView(Drawn.player, Drawn.statistics, Courses.shared[.passages], settings, waiting: false, part: part) })
         let window = app.drawn.window, page = CGRect(x: 0, y: 80, width: window.bounds.width, height: 600)
         /// The line at the top of the page, and where it begins.
         func top() -> (line: Int, at: CGFloat) {
@@ -108,17 +111,31 @@ import Testing
         let watch = Watch { app.drawn.views(UIScrollView.self).isEmpty ? nil : UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: false) } }
         let ticks = CADisplayLink(target: watch, selector: #selector(Watch.tick))
         ticks.add(to: .main, forMode: .common)
+        // What the screen may show, whether a picture falls on it or not: where the lines stand each time the app has drawn them, from the moment they are seen.
+        var stood: [(line: Int, at: CGFloat)] = []
+        let turns = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.beforeWaiting.rawValue, true, .max) { _, _ in
+            MainActor.assumeIsolated {
+                guard stood.count < 30, let lines = app.drawn.views(UIScrollView.self).first, sequence(first: lines.layer, next: \.superlayer).allSatisfy({ $0.opacity > 0.01 && !$0.isHidden }) else { return }
+                stood.append(top())
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), turns, .commonModes)
         try await app.tap("Pause")
-        try await app.wait(5, "no break") { watch.drawn.count == 12 }
+        try await app.wait(5, "no break") { watch.drawn.count == 12 && !stood.isEmpty }
         ticks.invalidate()
+        CFRunLoopObserverInvalidate(turns)
         let now = top()
         for (number, picture) in watch.drawn.prefix(4).enumerated() { Attachment.record([UInt8](picture.pngData()!), named: "break \(line) of \(bars) \(number).png") }
         #expect(now.line == played.line && abs(now.at - played.at) < 1, "line \(played.line) stood at \(played.at), in the break line \(now.line) at \(now.at)")
+        #expect(stood.allSatisfy { $0.line == played.line && abs($0.at - played.at) < 1 }, "other lines were seen first: \(stood)")
         // What is drawn: the dark points of each strip of the page.
         func strips(_ picture: UIImage) -> [Int] { stride(from: page.minY, to: page.maxY, by: 50).map { picture.count(in: CGRect(x: 0, y: $0, width: page.width, height: 50)) { $0 + $1 + $2 < 300 } } }
         let last = strips(app.drawn.picture), all = watch.drawn.map(strips)
-        print("BREAK line \(line) of \(bars): line \(played.line) at \(played.at), then line \(now.line) at \(now.at); \(all.map { zip($0, last).map { abs($0 - $1) }.max()! }) of \(last.max()!)")
+        print("BREAK line \(line) of \(bars): line \(played.line) at \(played.at), then line \(now.line) at \(now.at), seen \(stood.map { "\($0.line) at \(Int($0.at))" }); \(all.map { zip($0, last).map { abs($0 - $1) }.max()! }) of \(last.max()!)")
         #expect(all.allSatisfy { zip($0, last).allSatisfy { abs($0 - $1) * 20 <= last.max()! } }, "other music is drawn at first: \(all.prefix(4)), at last \(last)")
+        // They can be drawn down to the first one.
+        try await app.drag(CGPoint(x: 410, y: 300), CGPoint(x: 410, y: 700), 0.3)
+        if line > 1 { try await app.wait(5, "the lines do not move") { top().line < line || top().at > played.at + 100 } }
         try await app.close()
     }
 
