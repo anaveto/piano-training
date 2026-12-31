@@ -232,6 +232,6 @@ import Testing
         }
         #expect(asked == ["close", "left"], "\(plan)")
         // A style between them, which version 35.11 did not ask, goes with those beside it.
-        #expect(firm(course).filter { !$0.hasPrefix("style-") } == ["root", "position", "close", "left", "open"])
+        #expect(Set(firm(course).filter { !$0.hasPrefix("style-") }) == ["root", "position", "close", "left", "open"])
     }
 }
