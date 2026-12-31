@@ -24,12 +24,13 @@ elif [[ ! -e "$out/dd" ]]; then own=1; fi
 trap '[[ -z "$own" ]] || rm -rf "$out/dd"' EXIT
 common=(-project "$here/../PianoTraining.xcodeproj" -derivedDataPath "$out/dd")
 [[ -z "${COVERAGE:-}" ]] || common+=(-enableCodeCoverage YES)   # what each test ran in the app, in its TEST.xcresult
-# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows.
+# The ways through the app run on the version that goes to the iPad; the drawn pages look into the app, which only the Debug version allows. It is optimised all the same:
+# without that six of them wanted up to 25 cores at once, and pages stood still while a case counted its seconds.
 all=("${@:2}"); drawn=(${(M)all:#PageTests*}); ways=(${all:#PageTests*})
 : > "$out/build.log"
 (( ! $#ways )) || xcodebuild $common -scheme PianoTraining -configuration Release -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
-(( ! $#drawn )) || xcodebuild $common -scheme Pages -destination "generic/platform=iOS Simulator" build-for-testing >> "$out/build.log" 2>&1 ||
+(( ! $#drawn )) || xcodebuild $common -scheme Pages -destination "generic/platform=iOS Simulator" SWIFT_OPTIMIZATION_LEVEL=-O SWIFT_COMPILATION_MODE=singlefile build-for-testing >> "$out/build.log" 2>&1 ||
   { grep "error:" "$out/build.log"; exit 1; }
 
 # The simulator's launchd reads this file when it starts; on iOS 27.2 `simctl boot --disabledJob` does nothing.

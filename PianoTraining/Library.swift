@@ -91,7 +91,8 @@ final class Library {
     private static let voices = "Four parts"
     static let fourParts = "Four parts"
 
-    private static func unpacked(_ data: Data) throws -> Data { try (Data(data) as NSData).decompressed(using: .lzma) as Data }
+    /// Freed as soon as it is read, not at the end of the turn: a search through many works held all their texts at once, a check without turns 26 GB.
+    private static func unpacked(_ data: Data) throws -> Data { try autoreleasepool { try (Data(data) as NSData).decompressed(using: .lzma) as Data } }
 
     /// 1 to 10; it is another one in each key.
     func level(_ index: Int, sharps: Int) -> Double {
@@ -245,6 +246,16 @@ final class Library {
     /// Each of these hands has one note at a time; `inPlace`: all of them within a fifth, so that the fingers stay where they are. The marks name only what is hard:
     /// two notes together now and then are not among them.
     func isLine(_ index: Int, _ hands: [Int], inPlace: Bool) -> Bool {
+        let question = Line(index: index, hands: hands, inPlace: inPlace)
+        if let known = known[question] { return known }
+        let answer = isLine(question); known[question] = answer
+        return answer
+    }
+    /// What was asked of an extract: its text is long to read, and of thirty hardly one is such a line.
+    private struct Line: Hashable { let index: Int, hands: [Int], inPlace: Bool }
+    private var known: [Line: Bool] = [:]
+    private func isLine(_ own: Line) -> Bool {
+        let (index, hands, inPlace) = (own.index, own.hands, own.inPlace)
         guard let notes = (try? music(index))?.root.every("note").filter({ $0.first("pitch") != nil }) else { return false }
         return hands.allSatisfy { hand in
             let own = notes.filter { ($0.number("staff") ?? 1) - 1 == hand }, keys = own.compactMap { $0.attributes["key"].flatMap(Int.init) }

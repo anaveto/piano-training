@@ -1,7 +1,7 @@
 import CoreImage
 import Testing
 
-/// What is said of a photo before it is read. The pictures are small: a page of 1400 x 1800 points takes 43 s without optimising.
+/// What is said of a photo before it is read. The pictures are small: there is nothing more to see in large ones.
 @MainActor struct ScanLookTests {
     init() { begin() }
 

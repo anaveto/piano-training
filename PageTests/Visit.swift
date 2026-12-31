@@ -89,13 +89,16 @@ private struct Acts: ViewModifier {
 
     /// Waits until it is so: at most as long as nobody would wait for the app.
     @discardableResult func wait(_ seconds: Double = 5, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws -> Bool {
-        let end = Date.now + seconds
+        // Only what the app had counts, not the look at the page, which took 8 s on a full Mac, nor the Mac's own standstills of up to 26 s: of a turn at most half a second and what the app computed in it.
+        var left = seconds
         while !isSo() {
-            guard Date.now < end else {
+            guard left > 0 else {
                 Issue.record("not within \(seconds) s: \(what); there: \(all.filter(\.isHittable).compactMap(\.label).prefix(60))", sourceLocation: place)
                 return false
             }
+            let turn = Date.now, worked = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
             try await Task.sleep(for: .milliseconds(20))
+            left -= min(-turn.timeIntervalSinceNow, 0.5 + Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - worked) / 1e9)
         }
         return true
     }
