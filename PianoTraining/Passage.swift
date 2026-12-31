@@ -666,7 +666,8 @@ final class Passage {
     }
 
     /// Something of it can still change: a note that was not struck may come late, one that is held or rings may be too long.
-    var isUnsettled: Bool { dues.contains { $0.state == .waiting || $0.state == .held && $0.held.upperBound < .infinity || $0.isRinging && $0.ringsFor != nil } }
+    var isUnsettled: Bool { dues.contains { $0.state == .waiting || isOpen($0) } }
+    private func isOpen(_ due: Due) -> Bool { due.state == .held && due.held.upperBound < .infinity || due.isRinging && due.ringsFor != nil }
 
     /// Where the next note not played begins, in ticks.
     var next: Int? { dues.first { $0.state == .waiting }.map(begin) }
@@ -1044,7 +1045,14 @@ final class Passage {
     /// Whether the page is swung and it was played even. One off-beat says little, with good pianists, too: the middle one of all does, from so
     /// many on as the tempo asks for, each against the middle one of the notes on the beat.
     private func findStraight() {
-        guard settings.judgeTiming, !piece.swings.isEmpty else { return }
+        for due in evenOffBeats {
+            straight.formUnion(dues[due].notes)
+            if marks[dues[due].notes[0]] == .right { set(due, .off) }
+        }
+    }
+    private var evenOffBeats: [Int] {
+        guard settings.judgeTiming, !piece.swings.isEmpty else { return [] }
+        var all: [Int] = []
         let played = Dictionary(grouping: dues.indices.filter { dues[$0].after != nil && !dues[$0].rolled && marks[dues[$0].notes[0]] != .wrong }) { begin(dues[$0]) }
         for own in Dictionary(swung.pairs.map { ($0.length, $0) }, uniquingKeysWith: { first, _ in first }).values where own.length > 0 {
             var beats: [Double] = [], offs: [(late: Double, dues: [Int])] = []
@@ -1057,11 +1065,9 @@ final class Passage {
             offs = offs.map { ($0.late - late, $0.dues) }
             let near = offs.map(\.late).filter { share(own, $0) > Piece.Swing.least }
             guard let border = Piece.Swing.border(60 / (Double(own.length) * tick), of: offs.count), 2 * near.count >= offs.count, share(own, Evenness.median(near)) < border else { continue }
-            for due in offs.filter({ share(own, $0.late) < border }).flatMap(\.dues) {
-                straight.formUnion(dues[due].notes)
-                if marks[dues[due].notes[0]] == .right { set(due, .off) }
-            }
+            all += offs.filter { share(own, $0.late) < border }.flatMap(\.dues)
         }
+        return all
     }
 
     /// What follows from an even off-beat is no further mistake: the note before it ends with it, and it lasts longer itself.
@@ -1107,13 +1113,23 @@ final class Passage {
     /// Nothing wrong, nothing uneven, and the loudness as it is asked for.
     var isClean: Bool { hasAll && evenly?.isClean != false }
 
-    private var hasAll: Bool { next == nil && !dues.isEmpty && wrong == 0 && !isYellow && expressed.right == expressed.count }
+    private var hasAll: Bool { next == nil && !dues.isEmpty && wrong == 0 && !isYellow() && expressed.right == expressed.count }
+
+    /// What is certain shortly before its end, whatever becomes of the keys that are still down: that it is clean, and how much of it is right at least. Nothing while a note is still to come.
+    var certain: (isClean: Bool, share: Double)? {
+        guard next == nil, !dues.isEmpty else { return nil }
+        let options = settings.options, score = score, open = dues.filter { isOpen($0) && marks[$0.notes[0]] != .wrong }.count
+        // What is counted of loudness and pedal shows only on the whole.
+        let isClean = wrong == 0 && !isYellow(withOpen: true) && ![options.dynamics, options.melody, options.pedal].contains(.counted) && evenOffBeats.isEmpty
+            && strict.map { Evenness(strokes, $0, timing: Double(settings.timing) / 1000, asksLoudness: false).isClean } != false
+        return (isClean, score.count == 0 ? 1 : max(0, score.points - Double(open)) / Double(score.count))
+    }
 
     /// Yellow for its time or its length. A melody stands out of what the same hand plays below it: how loud each note may be is judged there.
     private func isOff(_ note: Int) -> Bool { marks[note] == .off && signed[note]?.isAlone != true && faults[note].map { !Set($0).isSubset(of: [.loud, .soft]) } ?? true }
-    /// More of them than may be.
-    private var isYellow: Bool {
-        func areFew(_ dues: [Due]) -> Bool { 100 * dues.filter { isOff($0.notes[0]) }.count <= settings.strict.offs * dues.count }
+    /// More of them than may be. `withOpen`: also if each key that is still down comes up at the wrong time.
+    private func isYellow(withOpen: Bool = false) -> Bool {
+        func areFew(_ dues: [Due]) -> Bool { 100 * dues.filter { isOff($0.notes[0]) || withOpen && isOpen($0) }.count <= settings.strict.offs * dues.count }
         // In Technique what is held while the others play is few among them: it counts by itself, too.
         return !areFew(dues) || isByHand && !areFew(dues.filter(\.isUnder))
     }
@@ -1123,7 +1139,7 @@ final class Passage {
         guard isPerfect || !isClean else { return [] }
         let all = reasons.filter { own in
             guard !isPerfect, own.mark == .off, let note = own.note else { return true }
-            return signed[note] != nil || isOff(note) && (isYellow || evenly?.isClean == false) || faults[note] != nil && evenly?.isClean == false
+            return signed[note] != nil || isOff(note) && (isYellow() || evenly?.isClean == false) || faults[note] != nil && evenly?.isClean == false
         }.sorted { ($0.mark == .wrong ? 0 : 1, $0.tick) < ($1.mark == .wrong ? 0 : 1, $1.tick) }
         // The same in both hands is said once.
         // By ear the keys on the page say what was right and wrong. Only what was not struck is not seen there: its number is told, neither its name nor its place.
@@ -1290,7 +1306,7 @@ final class Passage {
         func count(_ mark: Mark) -> Int { colors.filter { $0 == mark }.count }
         let rules = [!steps.isEmpty ? "no beat" : settings.judgeTiming ? "timing within \(settings.timing) ms" + (tapping.map { ", \($0.share) % of the way to the next note" } ?? "") : "timing not judged", settings.judgeLength ? nil : "length not judged",
                      settings.judgeWrongKeys ? nil : "other keys not counted", options.rhythmOnly ? "any key" : nil, options.transposes ? "\(shift) half steps from the page" : nil].compactMap { $0 }
-        let faults = isClean ? ["clean"] : [next == nil ? nil : "not to its end", wrong == 0 ? nil : "\(wrong) wrong", !isYellow ? nil : "\(dues.filter { isOff($0.notes[0]) }.count) of \(dues.count) yellow for time or length, \(settings.strict.offs) % allowed",
+        let faults = isClean ? ["clean"] : [next == nil ? nil : "not to its end", wrong == 0 ? nil : "\(wrong) wrong", !isYellow() ? nil : "\(dues.filter { isOff($0.notes[0]) }.count) of \(dues.count) yellow for time or length, \(settings.strict.offs) % allowed",
                                             expressed.right == expressed.count ? nil : "loudness and pedal \(expressed.right) of \(expressed.count)", evenly?.isClean == false ? "uneven: " + evenly!.problems.joined(separator: ", ") : nil].compactMap { $0 }
         return "\(count(.right)) green, \(count(.off)) yellow, \(count(.wrong)) red of \(dues.count), \(extras.count) other keys; \(rules.joined(separator: ", ")); \(faults.joined(separator: ", "))"
             + all.map { "; \($0.mark == .off ? "yellow" : "red") at \(Int($0.tick)) staff \($0.staff): \($0.info.joined(separator: ", "))" }.joined()

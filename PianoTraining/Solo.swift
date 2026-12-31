@@ -260,7 +260,7 @@ struct SoloExercise {
 
     /// The beats left before the user's part: those that are counted, or as many at the end of the app's four bars.
     func left(at beat: Double) -> Int? {
-        guard beat < 0 || !isUsers(beat) else { return nil }
+        guard count > 0, beat < 0 || !isUsers(beat) else { return nil }
         return (1...(way == .fours ? min(16, count) : count)).first { let next = beat.rounded(.down) + Double($0); return next >= 0 && next < beats && isUsers(next) }
     }
 

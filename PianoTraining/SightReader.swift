@@ -1328,7 +1328,7 @@ final class SightReader {
         let moments = Set(passage.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.map(\.start)).count
         let slowly = max(all, 0.5 * Double(moments))
         if isHeard, heard?.isSought == true { return settings.countWait + all + slowly }
-        return count + all + (isHeard ? settings.countWait + all : 0) + (isRead ? count + slowly : 0)
+        return count + all + (isHeard ? settings.countWait + all : 0) + (isRead ? (settings.countsFree || settings[practice: course.subject] != .free ? count : 0) + slowly : 0)
     }
 
     /// The same passage comes again: in free tempo and then with the beat, or with the beat alone. What was to be heard before it is heard before each.
@@ -2781,8 +2781,8 @@ final class SightReader {
         return Double(passage.beats.span(gap(before: passage, after: last) + silence(before: passage, after: last) + looks(passage))) * passage.pace
     }
 
-    /// Nothing is counted off before it: the app plays it, or it is found by ear and has no beat. The count is there to play in time.
-    private func beginsAtOnce(_ passage: Passage) -> Bool { passage.tapping?.isHeard == true || passage.isFree && passage.tapping?.isByEar == true }
+    /// Nothing is counted off before it: the app plays it, or it has no beat. The count is there to play in time. Before free tempo it can be switched on, but not by ear.
+    private func beginsAtOnce(_ passage: Passage) -> Bool { passage.tapping?.isHeard == true || passage.isFree && (passage.tapping?.isByEar == true || !settings.countsFree) }
 
     /// The beats counted off between two exercises.
     private func gap(before passage: Passage, after last: Passage) -> Int {
@@ -2831,7 +2831,7 @@ final class SightReader {
     /// judged stand before them. With another exercise it takes two seconds at least.
     private func wait(before passage: Passage, after last: Passage) -> (silent: Int, counted: Int) {
         let own = beats(before: passage, after: last), second = 1 / passage.pace / Double(passage.beat)
-        if isRound(passage, last) { return (0, own) }
+        if isRound(passage, last) { return (passage.isRung ? 0 : Int(Self.judging * second + 0.1) + 1, own) }
         let least = Int((Self.breath * second).rounded(.up))
         return passage.isRung ? (0, max(own, least)) : (max(Int(Self.judging * second + 0.1) + 1, least - own), own)
     }
@@ -2911,7 +2911,7 @@ final class SightReader {
         goOn()
     }
 
-    /// A round in free tempo that was not begun is counted off as any other, at the start and after a pause.
+    /// Where a count before free tempo is switched on: a round that was not begun is counted off as any other, at the start and after a pause.
     private func countIn() {
         let passage = passages[playing], count = passage.beats.counted(settings.countdown, at: passage.pace)
         opening = (Self.now + settings.countWait + Double(passage.beats.span(count)) * passage.pace, -count)
@@ -3074,7 +3074,7 @@ final class SightReader {
     /// The number of the first beat after a round that stays, while a note of it is still open and nothing more is known of the next one.
     private func first(_ time: Double) -> Int? {
         let own = passages[playing]
-        return isWaiting && !stops(own) && !own.isFree && time >= own.end && stays(playing) && !listens(playing) ? beats(before: own, after: own) : nil
+        return isWaiting && ended == playing + 1 && time >= own.end ? beats(before: own, after: own) : nil
     }
 
     /// The next exercise has its turn from the end of the last bar on: the page goes there, and the beats between them are counted.
@@ -3180,6 +3180,20 @@ final class SightReader {
     /// It is worked: another round of it may follow.
     private func stays(_ number: Int) -> Bool { turns[number].map { !runs[$0].climb.isOver } ?? read[number].map { !readings[$0].isOver } ?? false }
 
+    /// Shortly before the end of a round: what comes after it has a beat, too. After a failure come rounds in free tempo, before which nothing ticks, and with such a one a new exercise begins.
+    private func goesOnInTime(_ number: Int) -> Bool {
+        if settings.countsFree || passages[number].isPractice { return true }
+        guard let own = passages[number].certain else { return false }
+        if let index = turns[number] {
+            var climb = runs[index].climb
+            _ = climb.count(.clean, settings.push)
+            return own.isClean && (!climb.isOver || settings[practice: course.subject] != .free)
+        }
+        guard var reading = read[number].map({ readings[$0] }) else { return true }
+        reading.count(own.share)
+        return reading.isOver
+    }
+
     /// Hands the beats up to a time to the player. Those before an exercise always sound.
     private func sound(until time: Double) {
         while click.passage < passages.count {
@@ -3189,8 +3203,8 @@ final class SightReader {
             guard tick < piece.ticks else {
                 if stops(passage) { return }
                 guard click.passage + 1 < passages.count else {
-                    // What was played decides on the next round. Its first beat begins with the end of this one, before that is judged.
-                    if isWaiting, ended != click.passage + 1, passage.end < time, stays(click.passage), !listens(click.passage) {
+                    // What was played decides on the next round. Its first beat begins with the end of this one, before that is judged, as soon as it is certain that the next one has a beat.
+                    if isWaiting, ended != click.passage + 1, passage.end < time, Self.now <= passage.end, stays(click.passage), !listens(click.passage), goesOnInTime(click.passage) {
                         player.click(at: passage.end, strong: true)
                         ended = click.passage + 1
                     }
