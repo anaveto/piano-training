@@ -147,6 +147,7 @@ The player's own verdict can come before the app's, in every training or in some
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - Levels, tempo and Automatic practice go by the app's verdict alone.
 - In practice rounds nothing is judged, and of what is looked for in free tempo, by ear or by chord symbols, each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
+- “Too easy” and “Too hard” stand there, too, up to the app's verdict and beside it. Pressed before it, they take the place of both verdicts: what was just played or answered counts by the button alone.
 
 ## What is not judged
 
