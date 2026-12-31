@@ -105,6 +105,12 @@ struct Transposing: Codable, Equatable {
     static func name(_ item: String) -> String? { step(item)?.name ?? kind(item)?.name }
     private static func step(_ item: String) -> Step? { Int(item.drop { $0 != ":" }.dropFirst()).flatMap { steps.indices.contains($0 - 1) ? steps[$0 - 1] : nil } }
 
+    /// With so many keys enough of its music fits.
+    static func least(_ item: String) -> Int {
+        if let way = step(item)?.way { return way.least }
+        return switch kind(item) { case .hymns, .songs: 37; default: 25 }
+    }
+
     /// What an item asks for; of music that is chosen by hand, what the settings say.
     func step(_ item: String) -> Step? {
         if let step = Self.step(item) { return step }

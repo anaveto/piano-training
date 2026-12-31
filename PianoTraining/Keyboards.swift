@@ -107,7 +107,7 @@ struct KeyboardBook: Codable, Equatable {
     @ObservationIgnored private var left: (trainings: Set<String>, areas: Set<String>) = ([], [])
     @ObservationIgnored private let file: URL
     /// Puts what is set for the keyboard into the settings of the app.
-    @ObservationIgnored var adopt: ((Paired) -> Void)?
+    @ObservationIgnored var adopt: ((_ used: Paired?, _ most: Int) -> Void)?
 
     init(_ file: URL = .applicationSupportDirectory.appending(path: "keyboards.json")) {
         self.file = file
@@ -118,8 +118,11 @@ struct KeyboardBook: Codable, Equatable {
     func begin(_ settings: Settings) {
         left = (settings.practiceWithout, settings.practiceWithoutAreas)
         // Until version 36 one was chosen, and all was set for that one.
-        if book.all.isEmpty, let id = UserDefaults.standard.string(forKey: "keyboardID") { pair(id, UserDefaults.standard.string(forKey: "keyboardName") ?? "MIDI keyboard") } else if let current = book.current { adopt?(current) }
+        if book.all.isEmpty, let id = UserDefaults.standard.string(forKey: "keyboardID") { pair(id, UserDefaults.standard.string(forKey: "keyboardName") ?? "MIDI keyboard") } else { take() }
     }
+
+    /// Without any the app goes by all 88 keys.
+    private func take() { adopt?(book.current, book.all.map(\.keys).max() ?? 88) }
 
     var output: Output {
         get { book.current?.output ?? plain ?? .separate }
@@ -141,7 +144,7 @@ struct KeyboardBook: Codable, Equatable {
     func name(_ id: String, _ name: String) { book.name(id, name) }
     func set(keys: Int) {
         book.change { $0.keys = keys }
-        if let current = book.current { adopt?(current) }
+        take()
     }
 
     /// What was changed in the settings holds for the keyboard in use.
@@ -154,9 +157,9 @@ struct KeyboardBook: Codable, Equatable {
     private func turn(_ change: (inout KeyboardBook) -> Void) {
         let before = book.used
         change(&book)
+        defer { take() }
         guard let current = book.current, current.id != before else { return }
         log.notice("keyboard in use: \(current.name, privacy: .public), \(current.keys) keys, \(current.output.rawValue, privacy: .public), Automatic practice without \(current.without.sorted(), privacy: .public) \(current.withoutAreas.sorted(), privacy: .public)")
-        adopt?(current)
     }
 
     private func save() {
@@ -169,5 +172,8 @@ struct KeyboardBook: Codable, Equatable {
 
 extension Settings {
     /// What belongs to the keyboard in use.
-    mutating func adopt(_ keyboard: Paired) { (practiceWithout, practiceWithoutAreas) = (keyboard.without, keyboard.withoutAreas) }
+    mutating func adopt(_ keyboard: Paired?, most: Int) {
+        (keyCount, mostKeys) = (keyboard?.keys ?? 88, most)
+        if let keyboard { (practiceWithout, practiceWithoutAreas) = (keyboard.without, keyboard.withoutAreas) }
+    }
 }

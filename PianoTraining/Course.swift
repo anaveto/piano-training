@@ -90,6 +90,8 @@ final class Course {
         var doubts: [String: Int]?
         /// Playing by ear: a phrase was right, or the check-up was passed. Since then the rhythm counts everywhere.
         var phrased: Bool?
+        /// The check-up waits for a keyboard with more keys.
+        var postponed: Bool?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -209,8 +211,12 @@ final class Course {
     func asks(_ item: String) -> Bool { path.contains(item) || isOff(item) }
     func isOff(_ item: String) -> Bool { settings.leavesAreas && Area(subject: subject, part: part(of: item)).isOff(settings) }
 
+    /// The keyboard in use has too few keys for all of it, and another paired one has more: a check-up waits for that one.
+    private(set) var waitsForKeys = false
+
     func adopt(_ settings: Settings) {
         self.settings = settings
+        Speeds.shared.room = settings.room
         Returning.shared.share = settings.practiceBack
         let (all, order) = switch subject {
         case .notes: (Settings.woven(settings.noteItems, settings.heard.path), settings.noteOrder)
@@ -224,13 +230,17 @@ final class Course {
         case .leads: (settings.leads.items, settings.leadsOrder)
         case .transposing: (settings.transposing.items, settings.transposingOrder)
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
-        case .passages: (Pieces.shared.items.filter(settings.playing.takes), settings.passageOrder)
+        case .passages: (Pieces.shared.items(on: settings.room).filter(settings.playing.takes), settings.passageOrder)
         }
+        // What needs more keys than there are waits for a keyboard that has them.
+        let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
+        waitsForKeys = settings.keyCount < settings.mostKeys && (subject == .keys ? settings.keyCount < 61
+            : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
         // In automatic practice areas that are off do not come, not even in the check-up.
-        let off = settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [], left = off.isEmpty ? all : all.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }
+        let off = settings.leavesAreas ? settings.practiceWithoutAreas.filter { $0 == subject.rawValue || $0.hasPrefix(subject.rawValue + ".") } : [], left = off.isEmpty ? there : there.filter { !off.contains(Area(subject: subject, part: part(of: $0)).id) }
         // What the user's order does not name comes after it.
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
-        path = (left.isEmpty ? all : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
+        path = (left.isEmpty ? there : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
         place = Dictionary(uniqueKeysWithValues: path.enumerated().map { ($1, $0) })
         divide()
         fill()
@@ -484,7 +494,9 @@ final class Course {
         putAwayLeft(until: today() - 1)
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
-        if focus == nil, isUntouched || isOutdated || lacksSpeeds || lacksLeaps, awaitsPlacement, placement == nil {
+        // Begun without its check-up it would not come any more.
+        if waitsForKeys, isUntouched, Self.checksUp, subject != .passages { isPostponed = true }
+        if focus == nil, isUntouched || isOutdated || lacksSpeeds || lacksLeaps || isPostponed, awaitsPlacement, placement == nil {
             // The tempo is found anew, too.
             if isOutdated || lacksSpeeds { saved.levels = nil }
             startCheckUp()
@@ -505,6 +517,12 @@ final class Course {
     var lacksSpeeds: Bool { subject == .technique && saved.isPlaced == true && (saved.ladder ?? 0) < 5 && !probes.contains { saved.levels?[$0] != nil } }
     /// The leaps have had their turn in it.
     var askedLeaps: Bool { (saved.ladder ?? 0) >= 4 }
+
+    /// It was begun on a keyboard with too few keys for its check-up, which is still to come.
+    var isPostponed: Bool {
+        get { saved.postponed == true }
+        set { saved.postponed = newValue ? true : nil }
+    }
 
     var strides: Int {
         get { saved.strides ?? 0 }
@@ -1028,11 +1046,15 @@ extension Course {
         saved.seen.insert(id)
         let level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0))), old = freeLevel, count = saved.read?["~free"] ?? 0
         let seems = level + room(share)
+        if isOnlyEasier(level, old, seems) { return save() }
         saved.levels = (saved.levels ?? [:]).merging(["~free": min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
         saved.read = (saved.read ?? [:]).merging(["~free": count + 1]) { $1 }
         log.notice("level in free tempo \(old) to \(self.freeLevel): \(share) at \(level)")
         save()
     }
+
+    /// On a keyboard with few keys music comes that is far easier than the reader's level, because only that lies on it: it says no more than "at least so high", as the first steps do.
+    private func isOnlyEasier(_ level: Double, _ old: Double, _ seems: Double) -> Bool { !settings.room.isWhole && level < old - 1 && seems < old }
 
     /// The book's exercises of this grade are about as hard as the extracts that are read now.
     func isNear(grade: Int) -> Bool {
@@ -1058,6 +1080,7 @@ extension Course {
         let sharps = Self.key(item)?.key.sharps ?? 0, level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0)))
         if shifted {
             let old = shiftedLevel
+            if isOnlyEasier(level, old, level + off(share) / 2) { return save() }
             saved.levels = (saved.levels ?? [:]).merging(["~shifted": min(10, max(1, old + (level + off(share) / 2 - old) * 0.3))]) { $1 }
             log.notice("level in another key \(old) to \(self.shiftedLevel): \(share) at \(level)")
             return save()
@@ -1065,6 +1088,12 @@ extension Course {
         if isPlacing { return placed(item, share, level: level) }
         saved.items[item, default: Item()].hand = weakHand(staves)
         let old = self.level(style), more = room(share), seems = level + more
+        if isOnlyEasier(level, old, seems) {
+            note(share >= hard)
+            log.notice("level \(style, privacy: .public) stays \(old): \(share) at \(level), the easiest that lies on \(self.settings.keyCount) keys")
+            count(of: item)
+            return save()
+        }
         saved.results = ((saved.results ?? []) + [Fit.Result(id: id, marks: marks, sharps: sharps, off: old - given - more)]).suffix(Fit.kept)
         fitted = nil
         note(share >= hard)

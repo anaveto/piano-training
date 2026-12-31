@@ -79,7 +79,7 @@ final class Midi: NSObject {
 
     override init() {
         super.init()
-        paired.adopt = { Store.shared.settings.adopt($0) }
+        paired.adopt = { Store.shared.settings.adopt($0, most: $1) }
         paired.begin(Store.shared.settings)
         let made = MIDIClientCreateWithBlock("Piano Training" as CFString, &client) { [weak self] message in
             guard message.pointee.messageID == .msgSetupChanged else { return }
@@ -133,6 +133,7 @@ final class Midi: NSObject {
     private func moveKey(_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) {
         if down { keysDown.insert(note) } else { keysDown.remove(note) }
         if down {
+            Store.shared.settings.room.hear(note)
             let number = Act.number(ofKey: note)
             pressed = number
             if learns(number) || acts[number].map(act) == true {
@@ -230,7 +231,6 @@ final class Midi: NSObject {
             online.append((uuid ?? "midi:\(number)", name, source))
         }
 
-        if selectedID == nil, online.count == 1 { paired.pair(online[0].id, online[0].name) }
         online.forEach { paired.name($0.id, $0.name) }
         if isOpen, let next = paired.book.next(there: online.map(\.id), waits: waits) {
             leave(for: next)
@@ -243,6 +243,7 @@ final class Midi: NSObject {
             // Of a pedal that was down when the link broke no end comes.
             if pedalsDown.contains(64) { onSustain?(false, AVAudioTime.seconds(forHostTime: mach_absolute_time())) }
             (pedalsDown, keysDown, keysTaken) = ([], [], [])
+            Room.moved = 0
             if source != 0 {
                 let status = MIDIPortConnectSource(port, source, nil)
                 log.notice("connected \(self.selectedName, privacy: .public) status=\(status)")

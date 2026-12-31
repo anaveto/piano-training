@@ -20,7 +20,7 @@ import Testing
     @Test func eachHasItsOwn() {
         let all = book()
         var settings = Settings()
-        all.adopt = { settings.adopt($0) }
+        all.adopt = { settings.adopt($0, most: $1) }
         func leave(_ trainings: Set<String>) { settings.practiceWithout = trainings; all.keep(settings) }
         all.pair("P", "CA701 MIDI")
         all.output = .keyboard
