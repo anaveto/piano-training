@@ -801,10 +801,10 @@ struct ScanSigns {
                         let normals = value < 5 ? [usual] : Array(1...2 * value).filter { $0 != value && 5 * $0 > (value > 7 ? value : 2 * value) && 5 * $0 < 8 * value }
                         for normal in normals {
                             let isUsual = normal == usual && (!isEven || isCompound), ticks = Double(normal) * own.unit
-                            // Most numbers without a bracket are fingers: such a one only names what the lengths say already, or mends a bar that they do not fill.
-                            // In a full bar a bracket has as many notes as its number says before their lengths are changed.
+                            // Most small numbers are fingers. In a bar that the lengths fill already, one only names what they say; elsewhere it mends them, without a bracket only where it counts just these notes.
+                            // Two or four in the time of three stand where the beats have three parts.
                             let isKept = own.cost == 0 && abs(ticks - now) < 1
-                            guard isKept || (isBracket ? !isFull || own.cost == 0 || count == value : !isFull && isUsual && own.cost == 0 && count == value) else { continue }
+                            guard isKept || !isFull && (value > 4 || !isEven || isCompound) && (isBracket || isUsual && own.cost == 0 && count == value) else { continue }
                             let odd: Double = isUsual ? 0 : abs(ticks - now) < 1 ? 0.05 : value < normal && !isEven ? 0.6 : 0.35
                             out.append(Group(number: n, from: i, to: j, value: value, normal: normal, lengths: own.lengths, ticks: ticks, cost: cost + own.cost + odd + doubt + finger))
                         }
