@@ -11,6 +11,7 @@ struct EngravedInk {
         var sign: EngravedSign?
         var x: Double { at.x }
         var y: Double { at.y }
+        var isOrnament: Bool { [.mark("turn"), .mark("trill-mark"), .mark("mordent"), .mark("inverted-mordent")].contains(sign) }
         /// One for quarters of a tone, or by a name that is not known here; brackets around one change nothing.
         var isUnknownAccidental: Bool {
             guard sign == .other else { return false }
