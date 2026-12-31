@@ -51,4 +51,23 @@ import Testing
         #expect(BookFile.named(read, []) == ["Glant Waves", "Ditha", "Water Song", "Blue Lamp", "Not In The List"])
         #expect(BookFile.named(["Sonata in C", "Rondo"], []) == ["Sonata in C", "Rondo"])
     }
+
+    /// A damaged file has numbers that no page and no whole number holds: what stands there is left out, the rest is read, and the app stays open.
+    @Test(arguments: ["99999999999999999999999", "-99999999999999999999999", "9223372036854775807"]) func numbersThatNoPageHas(_ far: String) throws {
+        let commands = "\(far) Tr 0 Tr BT /F1 10 Tf 100 700 Td (A) Tj \(far) 0 Td (A) Tj ET 50 50 m \(far) 50 l S 10 10 m 90 10 l S"
+        let file = """
+        %PDF-1.4
+        1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+        2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+        3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 600 800]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+        4 0 obj<</Length \(commands.utf8.count)>>stream
+        \(commands)
+        endstream endobj
+        5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar 65/Widths[\(far)]>>endobj
+        trailer<</Root 1 0 R>>
+        """
+        let document = try #require(CGDataProvider(data: Data(file.utf8) as CFData).flatMap(CGPDFDocument.init)), ink = EngravedInk(try #require(document.page(at: 1)))
+        #expect(ink.glyphs.count <= 1 && ink.strokes.count == 1, "\(ink.glyphs.count) signs, \(ink.strokes.count) lines")
+        #expect(EngravedPiece.all(document, [0]).isEmpty)
+    }
 }
