@@ -580,7 +580,7 @@ struct EarQuestion: View {
         VStack(spacing: 16) {
             // Only what was played, and how it was.
             NotationView(moments: trainer.tried.map { [Written(key: $0.key)] }, room: room, size: Double(settings.staffSize) / 100, colors: trainer.tried.map { [settings.color($0.isRight ? .right : .wrong)] })
-                .frame(maxHeight: .infinity)
+                .staffFirst()
             Button(action: trainer.replay) {
                 Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
                     .frame(width: 88, height: 52).contentShape(.rect)
@@ -723,7 +723,7 @@ struct TrainingView<Question: View, Controls: View>: View {
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            QuestionLayout(isAcross: wide, needs: (subject == .chords ? 450 : 420) * type, most: share * area.size.height) {
+            QuestionLayout(isAcross: wide, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                     .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
                 // As many rows as there is height for.
@@ -765,8 +765,9 @@ struct TrainingView<Question: View, Controls: View>: View {
 /// of the text; then as many of the chosen rows of errors as leave the settings, which scroll, their least height; what is left is for the settings.
 struct QuestionLayout: Layout {
     let isAcross: Bool
-    /// The height that a staff or a symbol needs with the words and buttons under it, the same for every question, so that nothing moves from one to the next.
-    let needs: Double
+    /// The height that a staff or a symbol needs with the words and buttons around it, the same for every question, so that nothing moves from one to the next: at least, and
+    /// where there is more than that and the rows take, before the settings have any of it.
+    let needs: ClosedRange<Double>
     /// The most height that the settings take.
     let most: Double
     private static let space = 24.0, beside = 400.0, leastSettings = 120.0
@@ -777,14 +778,19 @@ struct QuestionLayout: Layout {
         let wide = isAcross ? bounds.width - Self.beside - Self.space : bounds.width, errorsWide = isAcross ? Self.beside : bounds.width
         func height(_ index: Int, _ width: Double, _ height: Double?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height.map { max(0, $0) })).height }
         func put(_ index: Int, _ x: Double, _ y: Double, _ width: Double, _ height: Double) { subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: max(0, height))) }
-        let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - needs - Self.space
+        let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - needs.lowerBound - Self.space
         let under = isAcross ? 0 : height(1, errorsWide, room - least - Self.space)
-        let settings = min(usual, max(least, room - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
+        let settings = min(usual, max(least, bounds.height - needs.upperBound - Self.space - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
         let errors = isAcross ? height(1, errorsWide, above) : under
         put(0, bounds.minX, bounds.minY, wide, isAcross || errors == 0 ? above : above - errors - Self.space)
         put(1, bounds.maxX - errorsWide, isAcross ? bounds.minY + (above - errors) / 2 : bounds.minY + above - errors, errorsWide, errors)
         put(2, bounds.minX, bounds.maxY - settings, bounds.width, settings)
     }
+}
+
+extension View {
+    /// The staff of a question keeps a height in which it can be read before anything else on the page has its own; where that is not enough for all, the words become smaller.
+    func staffFirst() -> some View { frame(minHeight: 90, maxHeight: .infinity).layoutPriority(-1) }
 }
 
 /// Whether it was right, what to do now, and the way to the next question. They give their place to the sign of the pedal.
@@ -830,7 +836,7 @@ struct Verdict: View {
 
     var body: some View {
         Text(correct.map { $0 ? "Correct" : "Incorrect" } ?? " ")
-            .font(.largeTitle.bold())
+            .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
             .foregroundStyle(correct == true ? .goodText : .badText)
     }
 }
