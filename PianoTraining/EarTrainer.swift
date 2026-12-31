@@ -116,7 +116,8 @@ final class EarTrainer: Asking {
     var gone: String? { notes.gone ?? short.gone }
     func stop() {
         halt()
-        switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.pause() }
+        // Left before the player's verdict: a row counts all the same, as the others do.
+        switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.atVerdict == nil ? rows.pause() : rows.stop() }
     }
     private func halt() {
         next?.cancel()
