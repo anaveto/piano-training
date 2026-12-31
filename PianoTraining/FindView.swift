@@ -101,7 +101,7 @@ struct FoundView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            buttons.frame(minHeight: 104).opacity(sign == nil ? 1 : 0)
+            buttons.frame(minHeight: 104).opacity(sign == nil ? 1 : 0).accessibilityHidden(sign != nil)
             Prompt(prompt, finder.isCorrect, isCheckUp: finder.isCheckUp, isOpen: finder.canPass, pass: finder.pass, skip: finder.skip)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

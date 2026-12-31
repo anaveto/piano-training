@@ -1066,24 +1066,24 @@ extension Drill {
         return ("\(parts[0]):\(parts[1])", MusicKey(rawValue: key))
     }
 
-    /// What can be different about an exercise of the automatic mode once it is firm.
-    static func variation(_ group: String) -> String {
+    /// What can be different about an exercise of the automatic mode once it is firm; what comes more often stands there twice. The hands never cross: that comes only where it is chosen.
+    static func variations(_ group: String) -> [String] {
         let own = Drill(group)!
         // Short notes show whether the pedal joins them.
-        if own.form.isPedalled { return "staccato" }
-        if own.form.isBass { return ["swing", "legato"].randomElement()! }
-        if own.form == .reach { return ["next", "next", "staccato"].randomElement()! }
-        if own.more > 0, own.form == .run { return ["staccato", "legato", "accents", "dotted", "snap"].randomElement()! }
+        if own.form.isPedalled { return ["staccato"] }
+        if own.form.isBass { return ["swing", "legato"] }
+        if own.form == .reach { return ["next", "next", "staccato"] }
+        if own.more > 0, own.form == .run { return ["staccato", "legato", "accents", "dotted", "snap"] }
         var all = ["staccato", "legato", "pairs", "accents"]
         if own.form != .held { all += ["dotted", "snap", "swing"] }
         if own.form == .locked { all += ["start", "touches"] } else if ![.held, .trills, .doubleTrills, .five, .repeated].contains(own.form) { all += ["start", "contrary", "touches"] }
-        if own.form == .run { all += ["triplets", "fives", "sevens", "ladder", "tenths", "sixths", "crossed", "repeats", "chord"] + (own.hasCadence ? ["cadence"] : []) }
+        if own.form == .run { all += ["triplets", "fives", "sevens", "ladder", "tenths", "sixths", "repeats", "chord"] + (own.hasCadence ? ["cadence"] : []) }
         if [.solid, .full].contains(own.form) { all += ["rolled", "repeats"] }
         if own.form == .octaves { all.append("repeats") }
         if own.source.isChord, [.solid, .broken, .falling, .outer].contains(own.form) || own.form.isSplit { all += ["behind", "symbol", "symbol"] }
         if own.source.steps.count == 3, [.broken, .falling].contains(own.form) { all.append("gallop") }
         if own.form.isSplit { all += ["turned", "turned"] }
-        return all.randomElement()!
+        return all
     }
 
     /// The exercise of the automatic mode: rhythm and octaves by the notes a minute.
@@ -1113,7 +1113,6 @@ extension Drill {
         case "contrary": motion = .contrary
         case "tenths": motion = .third
         case "sixths": motion = .sixth
-        case "crossed": motion = .crossed
         case "behind": motion = .behind
         case "turned": turned = true
         case "gallop": (figure, lengths) = (figure == 4 ? 4 : 2, .gallop)

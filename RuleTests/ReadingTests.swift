@@ -261,11 +261,12 @@ import Testing
         #expect(settings.reading.name(settings.readings) == "Everything")
         hand.change = { number, _, key, hit in upper(reader.passages[number], key) ? [hit] : [] }
         reader.start(settings, waiting: false)
-        func failed() -> Passage? { reader.passages.prefix(reader.playing).first { own in own.music.flatMap { own.stumbled(in: $0.sheet) } != nil } }
+        // Some exercises have hardly a note for the right hand.
+        func failed() -> Passage? { reader.passages.prefix(reader.playing).first { own in own.heard.count > 3 && own.music.flatMap { own.stumbled(in: $0.sheet) } != nil } }
         hand.go(Clock.now + 900) { failed() != nil }
         reader.pause()
         let own = try #require(failed()), music = try #require(own.music), bars = try #require(own.stumbled(in: music.sheet))
-        #expect(own.made == nil && own.heard.count > 3)
+        #expect(own.made == nil)
         own.makeExercise()
         #expect(own.made == music.sheet.name(bars) || own.made?.hasPrefix("bar") == true)
         let work = try #require(Pieces.shared.all.first)

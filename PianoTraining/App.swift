@@ -182,7 +182,7 @@ struct HomeView: View {
         return NavigationLink { Same(AutomaticView(player: player, courses: courses)) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
-                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(2).minimumScaleFactor(0.7) }
+                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
@@ -529,7 +529,7 @@ struct PracticeRows: Rowed {
                 Number("New areas a day in each training", "Each training has one turn a day. 1: it may begin a new skill on it. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...1) { "\($0)" }
                 Number("Weak areas of one training at work at a time", "No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Scales and exercises take months and are begun all the same.", usual: first.practiceOpen, $settings.practiceOpen, 1...20) { "\($0)" }
                 Number("Weak areas take turns within", "Which area a training works on in its turn of the day. One in which an exercise failed comes first. Then: one of which nothing is learned comes every day, one 25% learned after this long, the firmer the later. What takes longer than one turn comes less often. “1 day”: what waited longest comes first, however weak it is.", usual: first.practiceGap, $settings.practiceGap, 1...30) { counted($0, "day") }
-                Number("What you know comes back for at most", "How much of a day’s practice goes to what you have learned and what comes back so that you keep it, in all trainings and with your pieces together. What does not fit waits for the next days, the longest overdue first.", usual: first.practiceBack, $settings.practiceBack, 5...50, step: 5) { "\($0)% of the day" }
+                Number("What you know comes back for at most", "How much of a day’s practice goes to what you have learned and what comes back so that you keep it, in all trainings and with your pieces together. What does not fit waits for the next days, the longest overdue first.", usual: first.practiceBack, $settings.practiceBack, 5...100, step: 5) { $0 == 100 ? "no limit" : "\($0)% of the day" }
                 Number("Next area without progress for", "When you have learned nothing new for this long, the next area comes earlier. The least time of an area is kept.", usual: first.practiceStall, $settings.practiceStall, 1...30) { "\($0) min" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
                 DayRow()
@@ -542,7 +542,7 @@ struct PracticeRows: Rowed {
             }
             Section {
                 CheckUpRow()
-                Number("A check-up takes at most", "No exercise begins that would take longer. Then the training begins with what was found until then. Pauses do not count.", usual: first.practiceCheckUp, $settings.practiceCheckUp, 1...30) { "\($0) min" }
+                Number("A check-up takes at most", "No exercise begins that would take longer. Then the training begins with what was found until then. Pauses do not count, nor do exercises in which you press no key.", usual: first.practiceCheckUp, $settings.practiceCheckUp, 1...30) { "\($0) min" }
                 Number("Check-up: harder from", "In a check-up, an exercise with this much right counts as known, and a harder one follows.", usual: first.placeShare, $settings.placeShare, 50...100, step: 5) { "\($0)% right" }
                 Number("Check-up of “Scales and exercises”: faster from", "In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%.", usual: first.clean, $settings.clean, 80...100) { "\($0)% right" }
             } footer: {
@@ -636,12 +636,12 @@ struct EarQuestion: View {
     var body: some View {
         VStack(spacing: 16) {
             if let given = trainer.given {
-                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room).frame(maxHeight: .infinity)
+                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room).staffFirst()
             } else {
                 // Only what was played, and how it was; before it, the first note of a kind that was never right.
                 NotationView(moments: trainer.tries.isEmpty && trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : trainer.tries.map { $0.map { Written(key: $0.key) } }, room: room, size: Double(settings.staffSize) / 100,
                              colors: trainer.tries.map { $0.map { settings.color($0.isRight ? .right : .wrong) } })
-                    .frame(maxHeight: .infinity)
+                    .staffFirst()
             }
             // While the player's own verdict is asked for, its room belongs to the notes.
             if !trainer.verdict.isOpen {
@@ -781,34 +781,42 @@ struct TrainingView<Question: View, Controls: View>: View {
     var isEmpty = false
     /// The most of the page's height that the settings take.
     var share = 0.38
-    /// The question needs the whole width: what else stands beside it goes below.
+    /// The question needs the whole width: the rows of errors stand beside the settings.
     var isBroad = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
     @Environment(Statistics.self) private var statistics
     @State private var showsProgress = false
+    @State private var showsAll = false
     @State private var told: ListsBefore?
+    /// How much larger than usual the words under the question are.
+    @ScaledMetric(relativeTo: .largeTitle) private var type = 1.0
 
     private var course: Course { trainer.course }
     private var subject: Subject { course.subject }
 
-    /// In a small window the question comes before the rows of errors: so many leave it what it needs, a passage or a staff more than a few words.
-    private func fitting(_ height: Double) -> Int { max(1, Int(((1 - share) * height - 96 - 68 - ([.theory, .notes].contains(subject) ? 420 : 230)) / 28)) }
-
     var body: some View {
         GeometryReader { area in
             let wide = area.size.width > area.size.height
-            let row = AnyLayout(HStackLayout(spacing: 24)), column = AnyLayout(VStackLayout(spacing: 24))
-            VStack(spacing: 24) {
-                (wide && !isBroad ? row : column) {
-                    question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
-                        .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
-                    if !(wide && isBroad) { errors(wide, area.size.height) }
+            QuestionLayout(isAcross: wide, isBroad: isBroad, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
+                question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
+                    .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
+                // As many rows as there is height for.
+                ViewThatFits(in: .vertical) {
+                    ForEach((1...max(1, settings.errors)).reversed(), id: \.self) { count in
+                        ErrorsView(subject: subject, rows: count, color: settings.color(.wrong), showsProgress: $showsProgress, showsAll: $showsAll)
+                            .padding(16)
+                            .background(Color.card, in: .rect(cornerRadius: 16))
+                    }
+                    Color.clear.frame(height: 0)
                 }
-                (wide ? row : column) {
-                    if wide, isBroad { below(area.size.height).frame(maxHeight: .infinity, alignment: .top); errors(wide, area.size.height) } else { below(area.size.height) }
+                // The settings scroll where they need more than their room.
+                ViewThatFits(in: .vertical) {
+                    VStack(spacing: 16) { controls }.padding(24)
+                    ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
                 }
-                .fixedSize(horizontal: false, vertical: true)
+                .font(.title3)
+                .background(Color.card, in: .rect(cornerRadius: 16))
             }
             .padding(24)
         }
@@ -826,25 +834,47 @@ struct TrainingView<Question: View, Controls: View>: View {
         }
         .onChange(of: settings) { course.adopt(settings) }
     }
+}
 
-    private func errors(_ wide: Bool, _ height: Double) -> some View {
-        ErrorsView(subject: subject, rows: wide ? settings.errors : min(settings.errors, fitting(height)), color: settings.color(.wrong), showsProgress: $showsProgress)
-            .padding(16)
-            .background(Color.card, in: .rect(cornerRadius: 16))
-            .frame(width: wide ? 400 : nil)
-    }
+/// The question, the rows of errors under it or beside it, and the settings below. The question comes first: it has the height that it needs, whatever the size
+/// of the text; then as many of the chosen rows of errors as leave the settings, which scroll, their least height; what is left is for the settings.
+struct QuestionLayout: Layout {
+    let isAcross: Bool
+    /// Across, the question has the whole width, and the rows of errors stand beside the settings.
+    var isBroad = false
+    /// The height that a staff or a symbol needs with the words and buttons around it, the same for every question, so that nothing moves from one to the next: at least, and
+    /// where there is more than that and the rows take, before the settings have any of it.
+    let needs: ClosedRange<Double>
+    /// The most height that the settings take.
+    let most: Double
+    private static let space = 24.0, beside = 400.0, leastSettings = 120.0
 
-    /// The question keeps its room: the settings scroll where they need more than theirs.
-    private func below(_ height: CGFloat) -> some View {
-        ViewThatFits(in: .vertical) {
-            VStack(spacing: 16) { controls }.padding(24)
-            ScrollView { VStack(spacing: 16) { controls }.padding(24) }.scrollIndicatorsFlash(onAppear: true)
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let wide = isAcross ? bounds.width - Self.beside - Self.space : bounds.width, errorsWide = isAcross ? Self.beside : bounds.width
+        func height(_ index: Int, _ width: Double, _ height: Double?) -> Double { subviews[index].sizeThatFits(ProposedViewSize(width: width, height: height.map { max(0, $0) })).height }
+        func put(_ index: Int, _ x: Double, _ y: Double, _ width: Double, _ height: Double) { subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: max(0, height))) }
+        if isAcross, isBroad {
+            let settings = min(most, height(2, wide, nil)), errors = height(1, errorsWide, most), under = max(settings, errors)
+            put(0, bounds.minX, bounds.minY, bounds.width, bounds.height - under - Self.space)
+            put(1, bounds.maxX - errorsWide, bounds.maxY - under, errorsWide, errors)
+            put(2, bounds.minX, bounds.maxY - under, wide, settings)
+            return
         }
-        .font(.title3)
-        .frame(maxHeight: share * height)
-        .fixedSize(horizontal: false, vertical: true)
-        .background(Color.card, in: .rect(cornerRadius: 16))
+        let usual = min(most, height(2, bounds.width, nil)), least = min(usual, Self.leastSettings), room = bounds.height - needs.lowerBound - Self.space
+        let under = isAcross ? 0 : height(1, errorsWide, room - least - Self.space)
+        let settings = min(usual, max(least, bounds.height - needs.upperBound - Self.space - (under > 0 ? under + Self.space : 0))), above = bounds.height - settings - Self.space
+        let errors = isAcross ? height(1, errorsWide, above) : under
+        put(0, bounds.minX, bounds.minY, wide, isAcross || errors == 0 ? above : above - errors - Self.space)
+        put(1, bounds.maxX - errorsWide, isAcross ? bounds.minY + (above - errors) / 2 : bounds.minY + above - errors, errorsWide, errors)
+        put(2, bounds.minX, bounds.maxY - settings, bounds.width, settings)
     }
+}
+
+extension View {
+    /// The staff of a question keeps a height in which it can be read before anything else on the page has its own; where that is not enough for all, the words become smaller.
+    func staffFirst() -> some View { frame(minHeight: 90, idealHeight: 90, maxHeight: .infinity).layoutPriority(-1) }
 }
 
 /// Whether it was right, what to do now, "Skip" and "I don't know". They give their place to the sign of the pedal.
@@ -857,9 +887,11 @@ struct Prompt: View {
     /// A question waits for its answer.
     let isOpen: Bool
     let pass: () -> Void, skip: () -> Void
+    /// Where the height is short, the loudspeaker stands here, and all of it closer together.
+    let replay: (() -> Void)?
 
-    init(_ text: String, _ correct: Bool?, isCheckUp: Bool, isOpen: Bool, pass: @escaping () -> Void, skip: @escaping () -> Void) {
-        (self.text, self.correct, self.isCheckUp, self.isOpen, self.pass, self.skip) = (text, correct, isCheckUp, isOpen, pass, skip)
+    init(_ text: String, _ correct: Bool?, isCheckUp: Bool, isOpen: Bool, pass: @escaping () -> Void, skip: @escaping () -> Void, replay: (() -> Void)? = nil) {
+        (self.text, self.correct, self.isCheckUp, self.isOpen, self.pass, self.skip, self.replay) = (text, correct, isCheckUp, isOpen, pass, skip, replay)
     }
 
     private func button(_ name: String, _ isThere: Bool, _ action: @escaping () -> Void) -> some View {
@@ -869,7 +901,7 @@ struct Prompt: View {
     private var next: some View { button("Skip", !isCheckUp, skip) }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: replay == nil ? 16 : 8) {
             // Beside the verdict it takes no height from the notes.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
@@ -878,8 +910,14 @@ struct Prompt: View {
                     unknown
                 }
                 VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown } }
+                // Large text in a small window: smaller, as under each other they would push what comes below them under the settings.
+                VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown }.dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+                VStack(spacing: 8) { Verdict(correct: correct); HStack(spacing: 12) { next; unknown }.dynamicTypeSize(...DynamicTypeSize.xLarge) }
             }
-            Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+            HStack(spacing: 8) {
+                if let replay { AgainButton(action: replay) }
+                Text(text).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+            }
         }
         // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
         .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
@@ -891,6 +929,20 @@ struct Prompt: View {
                 sign?.clipShape(.rect(cornerRadius: 16))
             }
         }
+    }
+}
+
+/// Plays the question again.
+struct AgainButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "speaker.wave.2.fill").font(.system(size: 30))
+                .frame(width: 88, height: 48).contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Play again")
     }
 }
 
@@ -915,7 +967,7 @@ struct Verdict: View {
 
     var body: some View {
         Text(correct.map { $0 ? "Correct" : "Incorrect" } ?? " ")
-            .font(.largeTitle.bold())
+            .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
             .foregroundStyle(correct == true ? .goodText : .badText)
     }
 }

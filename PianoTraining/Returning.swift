@@ -20,7 +20,8 @@ import Foundation
 
     /// Seconds that are left for it now; below 0: so many were taken ahead.
     var left: Double { saved.left }
-    var isOpen: Bool { left >= 0 }
+    /// Rounding must not close it where there is no limit.
+    var isOpen: Bool { share >= 100 || left >= 0 }
 
     /// Practised, in whichever training.
     func practised(_ seconds: Double, day: String) {

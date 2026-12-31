@@ -683,6 +683,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let debt = share.left
         share.practised(20, day: "c"); share.count(isBack: false)
         expect("a new day begins with no more than its own time: \(left); five minutes at once are taken off the next days: \(debt), \(share.left)", left == 15 && debt == 15 + 45 - 300 && share.left == debt + 3 && !share.isOpen)
+        share.share = 100
+        for step in 1...9 { share.practised(0.1 * Double(step), day: "d"); share.count(isBack: true) }
+        expect("no limit: there is always time for what comes back, \(share.left)", share.isOpen)
     }
 
     for it in [notes, chords, keys, one, ear, mix, read] { it.flush() }

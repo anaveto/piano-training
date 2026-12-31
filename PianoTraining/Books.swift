@@ -195,7 +195,11 @@ final class BookReader {
         let out = Set(book.without ?? [])
         /// With a sonata its movements go too.
         func isOut(_ work: ListedPiece) -> Bool { out.contains(work.id) || work.id.lastIndex(of: "-").map { out.contains(String(work.id[..<$0])) } ?? false }
-        let lines = out.isEmpty ? contents(book) : contents(book).map { line in Line(text: line.text, works: line.works.filter { !isOut($0) }) }
+        // A line of which nothing is left goes, or it would stand there as one that the list does not have.
+        let lines = out.isEmpty ? contents(book) : contents(book).compactMap { line in
+            let left = line.works.filter { !isOut($0) }
+            return left.isEmpty && !line.works.isEmpty ? nil : Line(text: line.text, works: left)
+        }
         return lines + (book.byHand.isEmpty ? [] : [Line(text: "", works: book.byHand.compactMap { list[$0] })])
     }
 
@@ -271,6 +275,13 @@ final class BookReader {
         }
         let count = works.count + others.count
         return (works, others, count)
+    }
+
+    /// What goes out of these lines with a piece, or would come in its place: its arrangements, and the set of which it was the last number.
+    static func gone(with work: ListedPiece, _ lines: [Line]) -> [String] {
+        let works = lines.filter { $0.works.contains { $0.id == work.id } }.flatMap(\.works), key = units([work]).first?.key, there = Set(units(works).map(\.key))
+        let own = Set(works.filter { units([$0]).first?.key == key }.map(\.id)), new = units(works.filter { !own.contains($0.id) }).filter { !there.contains($0.key) }
+        return (own.union(new.map(\.work.id))).sorted()
     }
 
     /// What of these is one piece in print: a sonata with its movements, a number with its arrangements and under each of its names; a set gives way to its numbers.
@@ -1198,7 +1209,10 @@ final class Books {
     /// Takes a piece out, whoever put it in.
     func takeOut(_ id: String, _ work: ListedPiece) {
         guard var book = self[id] else { return }
-        if book.byHand.contains(work.id) { book.byHand.removeAll { $0 == work.id } } else { book.without = (book.without ?? []) + [work.id] }
+        // What was put in by hand is the last line.
+        let all = BookReader.gone(with: work, Array(contents(book).dropLast(book.byHand.isEmpty ? 0 : 1)))
+        if book.byHand.contains(work.id) { book.byHand.removeAll { $0 == work.id } } else if all.isEmpty { book.without = (book.without ?? []) + [work.id] }
+        if !all.isEmpty { book.without = (book.without ?? []) + all }
         put(book)
     }
     /// Takes out a line that names no piece of the list.

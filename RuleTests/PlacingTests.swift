@@ -230,9 +230,7 @@ import Testing
             asked.append(course.kind(of: item))
             answer(course, item, true)
         }
-        // Of the open chords only the easy ones went well: what comes after them is neither asked nor taken as known.
-        let before = plan.prefix { $0 != "open" }
-        #expect(asked == before.filter(["close", "left"].contains), "\(plan)")
-        #expect(firm(course) == Set(asked + ["root", "position", "open"]), "\(plan)")
+        #expect(asked == ["close", "left"], "\(plan)")
+        #expect(firm(course) == ["root", "position", "close", "left", "open"])
     }
 }
