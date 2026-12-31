@@ -173,7 +173,7 @@ private struct ReadingLevels: View {
     private var points: [(day: Date, value: Double)] {
         let first = DateComponents(calendar: .current, year: 2026, month: 1, day: 1).date!
         return course.curve.compactMap { own in
-            let level = style.map { own.levels[$0] } ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
+            let level = style.map { own.levels[$0] } ?? own.reader ?? (own.levels.isEmpty ? nil : own.levels.values.reduce(0, +) / Double(own.levels.count))
             return level.map { (Calendar.current.date(byAdding: .day, value: own.day, to: first)!, Scale.reading.level($0)) }
         }
     }
@@ -203,7 +203,7 @@ private struct ReadingLevels: View {
 
     /// On the scale, from the level that is read now.
     private func steps(_ off: Double) -> Double {
-        let now = course.levels.isEmpty ? 1 : course.levels.values.reduce(0, +) / Double(course.levels.count)
+        let now = course.reader ?? 1
         return Scale.reading.level(now + max(0, off)) - Scale.reading.level(now + min(0, off))
     }
 

@@ -162,7 +162,7 @@ struct RepertoireView: View {
     /// `moves`: seen, as a row goes and the next one comes.
     private func choose(moves: Bool = false) {
         guard PieceList.isThere else { return }
-        let keys = courses.keys.levels.values, reads = keys.isEmpty ? nil : Scale.reading.level(keys.reduce(0, +) / Double(keys.count))
+        let reads = courses.keys.reader.map { Scale.reading.level($0) }
         let next = NextPieces(list: list, own: mine.all, unwanted: mine.unwanted, seen: mine.seen, liking: mine.liking, weak: NextPieces.weak(SkillMap.shared.report.lines), reads: reads, day: Date.days(since: 2001), shifts: OwnLevels(mine.all, list, .shared), within: wish.fromBooks ?? false && !Books.shared.all.isEmpty ? Books.shared.pieces : nil), wish = wish
         liking = next.liking
         leftOut = wish.focus.isEmpty && wish.aims == nil ? next.weak.prefix(4).map(\.area).filter { next.liking.hidden.contains(PieceTag(.trains, $0.rawValue)) } : []

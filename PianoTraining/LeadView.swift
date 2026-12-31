@@ -108,6 +108,7 @@ struct LeadBeat: Rowed {
                     Toggle(.tune, isOn: $settings.leads.tune).padding(.vertical, 6)
                     Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
+                    OnStart { OnceEach(settings: $settings) }
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("Beat") }
                 OnStart { Strictness(settings: $settings, subject: .leads) }

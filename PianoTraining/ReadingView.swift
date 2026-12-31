@@ -145,7 +145,7 @@ struct ReadingView: OpenPage {
             }
         }
         for (style, extracts) in fitting {
-            let level = settings.autoKeys ? max(1, course.level(style)) - 0.5...max(1, course.level(style)) + 0.5 : Double(settings.levelLow) / 10...max(Double(settings.levelLow), Double(settings.levelHigh)) / 10
+            let level = settings.autoKeys ? course.range(style) : Double(settings.levelLow) / 10...max(Double(settings.levelLow), Double(settings.levelHigh)) / 10
             for index in extracts {
                 let work = library.work(index), unread = !seen.contains(library.id(index)), near = unread && level.contains(library.level(index, sharps: 0))
                 for id in [style, "\(style)/\(work.composer)", work.place] {
