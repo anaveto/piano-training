@@ -46,38 +46,35 @@ import Testing
         try await app.close()
     }
 
-    /// A keyboard of the screen comes and goes, by the messages of the system; the last one still names the place where it stood, as on an iPad held across. A page that leaves
-    /// its room to iPadOS ends above that place from then on, those of the app do not. While the keyboard is there, both do.
-    @Test(arguments: [Drawn.across, Drawn.upright], [0, 1, 2]) func aKeyboardThatHasGone(_ size: CGSize, _ way: Int) async throws {
+    /// The app has been told that the keyboard of the screen is gone, and iPadOS goes on leaving room for it, as on an iPad held across: a page of the app has its whole height again, one without
+    /// `onPaper` ends above that place. While the keyboard is there, both do.
+    @Test(arguments: [CGSize(width: 820, height: 1180), CGSize(width: 400, height: 1180)]) func aKeyboardThatHasGone(_ size: CGSize) async throws {
         final class Seen { var height = 0.0 }
         func heights(_ page: (AnyView) -> AnyView) async throws -> [Double] {
             let seen = Seen(), app = try await Visit(on: page(AnyView(Color.clear.onGeometryChange(for: Double.self) { $0.size.height } action: { seen.height = $0 })), size)
-            let window = app.drawn.window, low = CGRect(x: 0, y: size.height - 300, width: size.width, height: 300)
-            let place = window.convert(low, to: window.windowScene!.screen.coordinateSpace), away = window.convert(low.offsetBy(dx: 0, dy: 300), to: window.windowScene!.screen.coordinateSpace)
-            func tell(_ names: [Notification.Name], _ from: CGRect, _ to: CGRect) async throws {
-                for name in names {
-                    NotificationCenter.default.post(name: name, object: window.windowScene!.screen, userInfo: [UIResponder.keyboardFrameBeginUserInfoKey: from, UIResponder.keyboardFrameEndUserInfoKey: to,
-                        UIResponder.keyboardAnimationDurationUserInfoKey: 0.0, UIResponder.keyboardAnimationCurveUserInfoKey: 7, UIResponder.keyboardIsLocalUserInfoKey: true])
-                }
-                try await app.drawn.settle()
-            }
+            // Keys of its own come up with a keyboard at the simulator, too.
+            let field = UITextField(frame: CGRect(x: 0, y: 0, width: 100, height: 40)), keys = UIView(frame: CGRect(x: 0, y: 0, width: size.width, height: 300))
+            field.inputView = keys
+            app.drawn.window.rootViewController!.view.addSubview(field)
             var out = [seen.height]
-            try await tell([UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardDidShowNotification, UIResponder.keyboardDidChangeFrameNotification], away, place)
+            #expect(field.becomeFirstResponder())
+            try await app.wait(5, "no keyboard comes") { ScreenKeyboard.shared.isThere && keys.window != nil }
+            try await app.drawn.settle()
             out.append(seen.height)
-            switch way {
-            case 0: try await tell([UIResponder.keyboardWillHideNotification, UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardDidHideNotification, UIResponder.keyboardDidChangeFrameNotification], place, place)
-            case 1: try await tell([UIResponder.keyboardWillHideNotification, UIResponder.keyboardDidHideNotification], place, away); try await tell([UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardDidChangeFrameNotification], place, place)
-            default: try await tell([UIResponder.keyboardWillHideNotification], place, place)
-            }
+            NotificationCenter.default.post(name: UIResponder.keyboardWillHideNotification, object: nil)
+            try await app.drawn.settle()
+            #expect(!ScreenKeyboard.shared.isThere && keys.window != nil)
             out.append(seen.height)
-            try await tell([UIResponder.keyboardWillHideNotification, UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardDidHideNotification, UIResponder.keyboardDidChangeFrameNotification], place, away)
+            field.resignFirstResponder()
+            try await app.drawn.settle()
+            out.append(seen.height)
             try await app.close()
             return out
         }
         let own = try await heights { AnyView($0.onPaper()) }, plain = try await heights { $0 }
-        print("KEYBOARD \(size) way \(way): own \(own), plain \(plain)")
-        #expect(plain[1] < plain[0] - 200 && plain[2] < plain[0] - 200, "the fault is not there: \(plain)")
-        #expect(own[1] < own[0] - 200 && own[2] == own[0], "\(own)")
+        print("KEYBOARD \(size): own \(own), plain \(plain)")
+        #expect(plain[1] < plain[0] - 200 && plain[2] == plain[1] && plain[3] == plain[0], "a page without it: \(plain)")
+        #expect(own[1] < own[0] - 200 && own[2] == own[0] && own[3] == own[0], "\(own)")
     }
 
     /// A page of a category leads to the others of it by the switch in the bar, and by one step back to the first page, however many were opened.
