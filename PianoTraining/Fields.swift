@@ -120,13 +120,24 @@ struct Rota {
     /// Other music or other questions each time: it may come again on the same day.
     static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .chords].contains(subject) || subject == .byEar && part == Quiz.Kind.melody.rawValue }
 
-    /// What can come of a training, each of its areas with the number of its last turn. `isMade`: the exercises that the user made in Technique, else the bars of pieces.
+    /// What can come is looked up once for each decision.
+    final class Memo { var open: [String: [Practice.Need]] = [:] }
+    let memo = Memo()
     private func open(_ subject: Subject, _ field: Field) -> [Practice.Need] {
+        let id = subject.rawValue + field.rawValue
+        if let own = memo.open[id] { return own }
+        let own = found(subject, field)
+        memo.open[id] = own
+        return own
+    }
+
+    /// What can come of a training, each of its areas with the number of its last turn. `isMade`: the exercises that the user made in Technique, else the bars of pieces.
+    private func found(_ subject: Subject, _ field: Field) -> [Practice.Need] {
         guard let course = courses[subject], !course.isEmpty else { return [] }
         if Practice.waits(subject, all) {
             // Who cannot read chord symbols yet improvises on two notes, the same over all chords.
             let few = Area(subject: .solo, part: SoloWay.few.rawValue)
-            guard subject == .solo, !course.awaitsPlacement, course.parts.contains(few.part), !few.isOff(settings), course.hasWork(few.part) else { return [] }
+            guard subject == .solo, course.parts.contains(few.part), !few.isOff(settings), course.hasWork(few.part) else { return [] }
             return [need(course, few.part, .free, "Two notes, until you can read chord symbols")]
         }
         if course.awaitsPlacement { return subject == .passages ? [] : [Practice.Need(subject: subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin", last: -2)] }
@@ -134,7 +145,7 @@ struct Rota {
             var need = need(course, own.area.part, .area, reason(course, own))
             // A new one has its turn when all others had theirs since the last new one.
             need.last = own.isNew ? course.lastNew * 1000 : need.last
-            need.isMidway = course.isMidway(own.area.part)
+            (need.isMidway, need.isNew) = (course.isMidway(own.area.part), own.isNew)
             return need
         }
         for part in course.parts where Self.isEndless(subject, part) && !Area(subject: subject, part: part).isOff(settings) && !list.contains(where: { $0.part == part }) {
@@ -166,7 +177,7 @@ struct Rota {
     private func lines(_ field: Field, rests: Bool, but done: Practice.Need? = nil) -> [(line: String, need: Practice.Need)] {
         var out: [(line: String, need: Practice.Need)] = []
         for own in field.subjects.flatMap({ open($0, field) }) where done.map({ ($0.subject, $0.part) != (own.subject, own.part) }) ?? true {
-            if rests, own.last >= Turns.number(today - 1), !Self.isEndless(own.subject, own.part ?? ""), own.kind == .area, !own.isMidway { continue }
+            if rests, own.last >= Turns.number(today - 1), !own.isNew, !Self.isEndless(own.subject, own.part ?? ""), own.kind == .area, !own.isMidway { continue }
             let line = Self.line(own)
             if let at = out.firstIndex(where: { $0.line == line }) { if (own.isMidway ? -3 : own.last) < (out[at].need.isMidway ? -3 : out[at].need.last) { out[at].need = own } } else { out.append((line, own)) }
         }
@@ -233,7 +244,7 @@ struct Rota {
             if had.isEmpty, some.contains(.technique), let own = start(.technique, strict: 2) { return with(own) }
             let weak = Dictionary(uniqueKeysWithValues: some.map { ($0, weakness($0)) })
             let missing = some.filter { field in !had.contains { $0.field == field } }.sorted { (day($0), -weak[$0]!, -behind($0)) < (day($1), -weak[$1]!, -behind($1)) }, every = some.sorted { behind($0) > behind($1) }
-            for list in [missing, every] { for strict in [2, 1, 0] { for field in list { if let own = start(field, strict: strict) { return with(own) } } } }
+            for (list, ways) in [(missing, [2, 1, 0]), (every, [1, 0])] { for strict in ways { for field in list { if let own = start(field, strict: strict) { return with(own) } } } }
         }
         return nil
     }

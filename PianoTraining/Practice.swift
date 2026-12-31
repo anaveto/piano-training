@@ -144,6 +144,8 @@ final class Practice {
         var last = -1
         /// It was begun today and is not put away; it goes on in the session that was broken off.
         var isMidway = false, goesOn = false
+        /// It was never worked on.
+        var isNew = false
         @MainActor var title: String { Block(id: 0, subject: subject, part: part, reason: "").title }
         var id: String { "\(subject.rawValue).\(part ?? "")" }
         var area: Area { Area(subject: subject, part: part ?? "") }

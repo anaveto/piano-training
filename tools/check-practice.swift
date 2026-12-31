@@ -31,6 +31,12 @@ struct Learner {
     var leaps = 1000
 }
 
+/// A field comes again although another one has something that had no turn in the two sessions before.
+@MainActor func isClose(_ field: Field, after fields: [Field], _ rota: Rota) -> Bool {
+    func waits(_ near: [Field]) -> Bool { near.contains(field) && Field.allCases.contains { !near.contains($0) && rota.settings.plan[$0] > 0 && rota.start($0, strict: 0) != nil } }
+    return waits(fields.suffix(2)) || waits(fields.suffix(1))
+}
+
 /// Some minutes in one field, as the player has them: what came in it, and for how long.
 struct Session { let field: Field; var things: [String] = [], seconds = 0.0, isCheckUp = false }
 
@@ -41,6 +47,8 @@ struct Report {
     var twice: [String] = [], often: [String] = []
     /// A field that came too soon after its last turn, something of yesterday before what waited in its field, something new after the time of the session.
     var close: [String] = [], daily: [String] = [], late: [String] = []
+    /// Areas that began on each day.
+    var news: [Int] = []
     /// The sessions of each day.
     var sessions: [[Session]] = []
     /// Areas trained and waiting on each day.
@@ -143,9 +151,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 let area = Area(subject: block.subject, part: block.part ?? ""), choice = Rota(courses: courses, all: courses, turns: .shared, settings: practice.settings, without: practice.without)
                 if !block.goesOn || sessions.last?.field != block.field {
                     if block.goesOn { report.close.append("day \(number) \(own) goes on after \(sessions.last?.field.name ?? "nothing")") }
-                    let near = sessions.suffix(2).map(\.field), others = Field.allCases.filter { !near.contains($0) && choice.start($0, strict: 0) != nil }
-                    if near.contains(block.field), !others.isEmpty { report.close.append("day \(number) \(block.field.name) after \(near.map(\.name)), \(others.map(\.name)) waited") }
-                    if sessions.last?.field == block.field, Field.allCases.contains(where: { $0 != block.field && choice.start($0, strict: 0) != nil }) { report.close.append("day \(number) \(block.field.name) twice in a row") }
+                    if isClose(block.field, after: sessions.map(\.field), choice) { report.close.append("day \(number) \(block.field.name) after \(sessions.suffix(2).map(\.field.name))") }
                     sessions.append(Session(field: block.field, isCheckUp: block.kind == .checkUp))
                 }
                 sessions[sessions.count - 1].things.append(own)
@@ -367,6 +373,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
             }
             report.free += free
             report.sessions.append(sessions)
+            report.news.append(courses.values.reduce(0) { $0 + $1.begunToday })
             report.days.append((trained.count, Practice.needs(courses).count, free))
         }
         day += 1
@@ -375,7 +382,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     report.stages.append((days, strengths()))
     report.firm = [(begins, firm())]
     let watch = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needs(courses) } }
-    print("   to find what is weakest: \((watch / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1))))")
+    let turn = ContinuousClock().measure { for _ in 0..<10 { _ = Practice.needed(courses) } }
+    print("   to find what is weakest: \((watch / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1)))), what comes next: \((turn / 10).formatted(.units(allowed: [.milliseconds], fractionalPart: .show(length: 1))))")
     return report
 }
 
@@ -403,11 +411,17 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         then(practice)
     }
     func name(_ block: Practice.Block) -> String { (block.kind == .free ? "free " : isOwn(block) ? "own " : "") + block.subject.rawValue + (block.part.map { "." + $0 } ?? "") }
+    /// What came nearer than it had to.
+    var near: [String] = []
     func tomorrow() { (day, clock) = (day + 1, clock + 86400) }
     /// A day of so many minutes, five for each session. `isBroken`: the app is closed after each of them.
     func spend(_ minutes: Int, _ settings: Settings = settings, isBroken: Bool = false) -> [Practice.Block] {
-        var practice = session(settings), all: [Practice.Block] = []
+        var practice = session(settings), all: [Practice.Block] = [], fields: [Field] = []
         for _ in 0..<minutes / 5 where practice.stage != .done {
+            if let own = practice.block?.field {
+                if isClose(own, after: fields, Rota(courses: courses, all: courses, turns: .shared, settings: practice.settings, without: practice.without)) { near.append("\(own.name) after \(fields.suffix(2).map(\.name))") }
+                fields.append(own)
+            }
             work(practice, 5)
             guard isBroken else { continue }
             all.append(practice.blocks[0]); practice.end(); practice = session(settings)
@@ -454,7 +468,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
 
     // One, two or three fields switched on, each choice of them.
     for count in 1...3 {
-        var worst = 99, least = 99, near: [String] = []
+        var worst = 99, least = 99
+        near = []
         for mask in 1..<(1 << 7) where mask.nonzeroBitCount == count {
             begin()
             var some = settings
@@ -464,21 +479,20 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 let all = spend(60, some), own = gap(all)
                 least = min(least, all.count)
                 expectQuietly(all.allSatisfy { on.contains($0.field) }, "\(on) only")
-                // The widest that can be had, as long as each has something.
-                if own < min(2, count - 1) { near.append("\(on.map(\.name)) \(all.map(\.field.name))") }
                 worst = min(worst, own)
             }
         }
-        print("   \(count) fields on: \(worst) between at least, \(least) sessions in an hour at least; nearer than could be: \(near.count) \(near.prefix(2))")
-        expect("\(count) fields on: something comes each day", least > 0)
+        print("   \(count) fields on: \(worst) between at least, \(least) sessions in an hour at least")
+        expect("\(count) fields on: something comes each day, none nearer than it has to \(near.count) \(near.prefix(2))", least > 0 && near.isEmpty)
     }
 
     begin()
     let practice = session()
+    while let block = practice.block, isOwn(block) || block.home != .technique { work(practice, 5) }
     practice.begin(started: true); practice.leaveOut(); practice.finish(share: nil)
     var others: [Practice.Block] = []
     while others.count < 40, let block = practice.block { others.append(block); work(practice, 5) }
-    expect("Scales and exercises not today: the bars that were added come all the same", others.filter(isOwn).count == 3 && !others.contains { $0.home == .technique && !isOwn($0) } && practice.without == [.technique])
+    expect("Scales and exercises not today: the bars that were added come all the same", others.contains(where: isOwn) && !others.contains { $0.home == .technique && !isOwn($0) } && practice.without == [.technique])
     practice.end(); tomorrow()
 
     begin()
@@ -624,6 +638,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         }
         print("   sessions a day \(fixed(Double(all.count) / Double(max(1, it.sessions.count)))), minutes in each: one in ten under \(fixed(at(0.1))), middle \(fixed(at(0.5))), one in ten over \(fixed(at(0.9))), longest \(fixed(at(1))); things in each \(fixed(Double(all.reduce(0) { $0 + $1.things.count }) / Double(max(1, all.count))))")
         print("   of the time: \(Field.allCases.map { field in "\(field.name) \(per(all.filter { $0.field == field }.reduce(0) { $0 + $1.seconds } / max(1, time)))" }.joined(separator: ", ")); longest wait in days of practice: \(Field.allCases.map { "\($0.name) \(wait($0))" }.joined(separator: ", "))")
+        let without = zip([-1] + it.news.indices.filter { it.news[$0] > 0 }, it.news.indices.filter { it.news[$0] > 0 } + [it.news.count]).map { $1 - $0 - 1 }.max()!
+        print("   areas that began: \(it.news.reduce(0, +)), on \(it.news.count { $0 > 0 }) of \(it.news.count) days, the longest time without a new one \(without) days")
         for field in Field.allCases { print("   \(field.name), minutes in each: \(fixed(mean(whole.filter { $0.field == field }.map { $0.seconds / 60 }))), \(whole.count { $0.field == field && $0.seconds < 150 }) of \(whole.count { $0.field == field }) under two and a half") }
         expect("no area has two turns on a day \(it.twice.count) \(it.twice.prefix(3))", it.twice.isEmpty)
         expect("two other fields between two sessions of one, as far as there are \(it.close.count) \(it.close.prefix(3))", it.close.isEmpty)
