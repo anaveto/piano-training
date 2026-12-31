@@ -181,7 +181,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
         while course.isPlacing, out.count < 30 { let item = course.next(); guard course.isPlacing else { break }; out.append(course.kind(of: item)); answer(course, item, true) }
         return out
     }
-    let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
+    let kinds = #"{"root":{"easy":1,"easyRight":1,"hard":1,"hardRight":1,"verdict":2},"position":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"close":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"left":{"easy":1,"easyRight":1,"hard":1,"hardRight":0,"verdict":1},"open":{"easy":0,"easyRight":0,"hard":1,"hardRight":1,"verdict":2},"shell":{"easy":0,"easyRight":0,"hard":1,"hardRight":0},"guide":{"easy":0,"easyRight":0,"hard":1,"hardRight":0}}"#
     let (course, before) = try goOn(.harmony, kinds, good: ["I-IV-V7/7-I/3:close:7", "I*2-V*2:left:7", "IV-V-iii-vi:position:7", "I*2:root:7", "I*2:open:7"], questions: 9), asked = rest(course)
     let firm = Set(course.path.filter(course.isFirm).map(course.kind(of:)))
     expect("Progressions, begun with 35.11: \(before.questions) answered, then \(asked), known \(firm.sorted())", asked == ["close", "left"] && firm == ["root", "position", "close", "left", "open"])
