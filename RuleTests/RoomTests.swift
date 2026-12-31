@@ -225,7 +225,7 @@ import Testing
 
     /// Clean at its goal on enough days in all keys that lie on 25: there it rests. On the piano it is at work again, because its other keys were never played. What was done there in all keys rests on both.
     @Test(arguments: [Subject.technique, .harmony]) func learnedInTheKeysThatLie(_ subject: Subject) async throws {
-        let small = settings(25), piano = settings(88), course = Course(subject, small, scratch.appending(path: UUID().uuidString)), speeds = Speeds.shared
+        let small = settings(25) { $0.harmony.isFree = false }, piano = settings(88) { $0.harmony.isFree = false }, course = Course(subject, small, scratch.appending(path: UUID().uuidString)), speeds = Speeds.shared
         if subject == .harmony { while !Voiced.knows(piano.harmony.items(), on: small.room) { try await Task.sleep(for: .milliseconds(50)) }; await Task.yield(); course.adopt(small) }
         var today = 0
         speeds.today = { today }; course.today = { today }

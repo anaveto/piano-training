@@ -114,11 +114,12 @@ extension Course {
     /// As if it had been learned by playing. Of a kind of chord the one that stood there; the others are asked on later days, as after a check-up.
     private func know(_ item: String, _ all: [String]) {
         let isKind = subject == .chords, few = subject.isPlayed ? 6 : 20, gap = rule(item).days
-        for (index, one) in (isKind ? [item] : all).enumerated() {
+        if subject == .harmony { know(harmony: item) }
+        for (index, one) in (isKind ? [item] : subject == .harmony ? [] : all).enumerated() {
             var state = self[one]
             (state.stage, state.steps, state.misses, state.shown, state.isTaken) = (.known, needed(one), 0, true, nil)
             // In many keys not all of them come back on the same day.
-            (state.gap, state.due) = (gap, today() + gap + (subject == .harmony ? 0 : index / few))
+            (state.gap, state.due) = (gap, today() + gap + index / few)
             set(one, state)
         }
         for (index, one) in (isKind ? all.filter { $0 != item && !isThere($0) } : []).enumerated() {
@@ -191,7 +192,7 @@ extension Course {
     /// The climb of the progression that comes first, in its own key.
     func climb(wanted item: String) -> (name: String, climb: Climb)? {
         guard wanted == item, let (id, _, goal) = pushed(item), subject == .harmony, let key = Harmony.key(item)?.rawValue else { return nil }
-        let name = group(item), climb = Speeds.shared.climb(id, [key], start: Int(tempo(harmony: name).rounded()), most: goal, reads: settings.harmony.practice != .off, settings.push.once)
+        let name = group(item), climb = Speeds.shared.climb(id, [key], start: Int(tempo(harmony: name).rounded()), most: goal, limit: limit, reads: settings.harmony.practice != .off, settings.push.once)
         log.notice("climb \(name, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public): the player asked for it")
         return climb.map { (name, $0) }
     }
@@ -317,7 +318,7 @@ extension Course {
     /// What the player asked for by a press goes before all else of the area.
     func turn(wanted push: Push) -> Turn? {
         guard !isBrought, let name = wanted, let own = rung(name), focus == nil || focus == part(of: "\(own.exercise.group):\(own.key)") else { return nil }
-        guard let climb = Speeds.shared.climb(own.exercise.id, [own.key], start: Int(start(own.exercise).rounded()), most: own.exercise.goal, per: per(own.exercise), reads: settings[practice: subject] != .off, push.once) else {
+        guard let climb = Speeds.shared.climb(own.exercise.id, [own.key], start: Int(start(own.exercise).rounded()), most: own.exercise.goal, limit: limit(own.exercise), per: per(own.exercise), reads: settings[practice: subject] != .off, push.once) else {
             wanted = nil
             return nil
         }

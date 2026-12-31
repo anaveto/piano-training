@@ -1,6 +1,6 @@
 import Foundation
 
-/// What was heard is looked for on the keys, without a beat: every note in its order, however long it takes. It is over when the last one is found.
+/// What was heard, or stands there as chord symbols, is looked for on the keys, without a beat: every note in its order, however long it takes. It is over when the last one is found.
 /// A wrong key takes nothing away: the next one that fits goes on where the search stood. Whoever begins again, or goes back some notes, is followed.
 struct Seeking {
     /// What a key was. `open`: it may begin the music again, or be a wrong one; the next key tells.
@@ -38,6 +38,10 @@ struct Seeking {
     var isThrough: Bool { !isFound && on.map { $0.step >= steps.count && $0.fits } == true }
     /// The share of the notes that the first key found. A long search for one of them counts once.
     var share: Double { steps.isEmpty ? 0 : 1 - Double(missed.count) / Double(steps.count) }
+    /// The step that is looked for had a wrong key.
+    var isMissed: Bool { missed.contains(main.step) }
+    /// A step that was found counts as one that was not, for another reason.
+    mutating func miss(_ step: Int) { missed.insert(step) }
     /// It is heard once more: what was played on is over.
     mutating func rest() { on = nil }
 
