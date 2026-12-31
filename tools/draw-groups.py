@@ -3,7 +3,9 @@
 with notes of two lengths, in Verovio's fonts.   draw-groups.py FOLDER [NUMBER,NUMBER...]
 FOLDER/PAGE.musicxml is what is printed, PAGE.svg the page (a picture of it: rsvg-convert -h 2600 -b white PAGE.svg -o PAGE.png)."""
 import pathlib, random, sys
-import verovio
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "verovio"))
+from library import library
+verovio = library()
 
 folder = pathlib.Path(sys.argv[1]); folder.mkdir(parents=True, exist_ok=True)
 numbers = [int(n) for n in sys.argv[2].split(",")] if len(sys.argv) > 2 else range(2, 41)
