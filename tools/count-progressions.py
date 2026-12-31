@@ -9,7 +9,7 @@ Rows of triads: in songs only, where jazz charts write sevenths; a seventh or an
 counts. The key of a song is the one whose usual chords it has most of, its first and last chord more. Rows of sevenths: in both; a
 sixth chord or a triad may stand for the major or minor seventh, but not for a dominant one. Those that end on the tonic count in
 whichever key they stand, the others by their place in the key of the piece. Of a blues a triad may stand for any chord, and it counts only where
-all of a section is choruses of it, since the songs have no bar lines; of the jazz blues bars 3 to 10. Of 29 songs that this takes among 939 with bar
+all of a section is choruses of it, since the songs have no bar lines; of the jazz blues bars 5 to 10 are given. Of 29 songs that this takes among 939 with bar
 lines (McGill Billboard, Rock Corpus) 27 are blues, and they have 32; the chords alone took 51.
 Rows with a moving bass: in songs only, as triads, with the note under the stroke."""
 import collections, csv, glob, re, sys
@@ -73,7 +73,7 @@ def rows(path):
             triads = not re.search(r'[679ø]', line.split('|')[1])
             if group == 'blues':
                 chords = [(p, plain(k)) for p, k in chords]
-                chords = chords[:len(chords) - chords[::-1].index((0, chords[0][1]))] if not line.startswith('Jazz') else chords[2:8]
+                chords = chords[:len(chords) - chords[::-1].index((0, chords[0][1]))] if not line.startswith('Jazz') else chords[3:8]
             if group == 'bass':
                 out.append((line, basses, 'bass', basses[0][1] == 'm'))
                 continue
@@ -85,6 +85,7 @@ def rows(path):
 def choruses(seq, chords):
     """The tonics, 0 to 11, on which all of a section is choruses of this blues, each with or without a turnaround and with or without the fourth in bar 2."""
     def write(seq, home): return ''.join(chr((65 if k == 'M' else 97 if k == 'm' else 200) + (r - home) % 12) for r, k in seq)
+    if chords[0][0]: chords = [(0, 'M'), *chords]
     own = write(chords, 0); one = own[2:] if own[1:3] == own[3:5] else own; home, quick = one[0], one[1] + one[0]
     turn = f'(?:(?:{quick})?H{home})?' if one[-1] == home else f'(?:{home}|[Ae]JcH{home})'
     whole = re.compile(f'H?{home}(?:(?:{quick})?{one[1:]}{turn})*(?:{quick})?{one[1:]}(?:{turn}(?:{quick})?|(?:{quick})?H|[Ae]JcH)?')
