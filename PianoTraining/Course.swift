@@ -698,14 +698,14 @@ final class Course {
         log.notice("course \(self.name(item), privacy: .public) \(right ? quick ? "right" : "slow" : "wrong", privacy: .public): \(state.stage.rawValue, privacy: .public) \(state.steps); learning \(self.learning.map(self.name), privacy: .public) known \(self.items(.known).count)")
     }
 
-    /// What the check-up took as learned is asked for the first time. Wrong: another one of its kind is asked today, before all that is due; that one wrong, too,
+    /// What the check-up took as learned is asked for the first time. Wrong: another one of its kind, not the same in another key, is asked today, before all that is due; that one wrong, too,
     /// and the whole kind is to be learned.
     private func doubt(_ item: String, _ right: Bool) {
         let own = kind(of: item), before = saved.doubts?[own] ?? 0
         saved.doubts = (saved.doubts ?? [:]).merging([own: right ? 0 : before + 1]) { $1 }
         guard !right, hasKinds else { return }
         let rest = path.filter { $0 != item && self[$0].isTaken == true && kind(of: $0) == own }
-        if before == 0 { rest.first.map { saved.items[$0]!.due = 0 } } else {
+        if before == 0 { (rest.first { unit($0) != unit(item) } ?? rest.first).map { saved.items[$0]!.due = 0 } } else {
             rest.forEach { saved.items[$0] = nil }
             log.notice("course \(own, privacy: .public) is not known after all: \(rest.count) to learn")
         }
