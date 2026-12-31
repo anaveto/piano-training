@@ -49,7 +49,7 @@ The page stays in its key, and the player plays it in another one, whose name st
 
 - It begins with a tune that was played before, or that comes as it is written first, and that five fingers take to another place as a whole.
 - Then come new tunes for five fingers, single lines, tunes over I and V, then over I, ii, IV and V, a line in each hand, tunes with chords, lead sheets, hymns, accompaniments, and parts for clarinet, horn and saxophone: 29 steps.
-- Each kind of music comes a whole step away first, then a half step, then a third, and first in the keys that most music is in.
+- Each kind of music comes a whole step away first, then a third, then a half step, and first in the keys that most music is in.
 - From the second step on the music is new each time, and it stays until it goes well, as in Sight reading.
 - A wrong key is named as it was played, with the note that is written. In a pause an exercise that went wrong stands there once more in the key that was to be played.
 - Music, distances, signs, hands and tempo can be chosen. The option in Sight reading goes its own way.
