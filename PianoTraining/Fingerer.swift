@@ -69,6 +69,9 @@ final class Fingerer {
     var isPlacing: Bool { settings.autoFingers && course.isPlacing }
     /// The passage that came back, for the trial of a wall.
     var stands: (id: String, key: Int, tempo: Int)? { phase == .play && !isPlacing && settings.wall.isOn ? item.map { (Course.id(fingers: $0), 0, tempo) } : nil }
+    /// On few keys: so many half steps above the page all of it lies there, and what the player is told of that.
+    private var lift: Int { line.map(\.ends).flatMap { $0.isEmpty ? nil : settings.room.lift($0[0], $0[1]) } ?? 0 }
+    var octaves: String? { [.find, .groups, .compare, .play].contains(phase) ? Room.octaves(lift) : nil }
     var guide: Guide? { line.flatMap { Guide.of(.fingers, "\($0.stage.rawValue):1", settings, .init(isPractice: false, isCheckUp: isPlacing)) } }
     /// It is played, not counted off.
     var isAttended: Bool { [.compare, .play].contains(phase) && (beat ?? 0) < 0 }
@@ -156,11 +159,11 @@ final class Fingerer {
             let next = course.next(not: self.line?.item)
             guard let (stage, slot) = Fingering.split(next) else { return leave() }
             // A check-up asks with passages of its own.
-            line = own.line(stage, slot, item: course.isPlacing ? nil : next, not: last)
+            line = own.line(stage, slot, item: course.isPlacing ? nil : next, not: last, on: settings.room)
             item = next
         } else {
             let all = Fingering.stagesThere.filter(own.stages.contains)
-            line = picked ?? all.randomElement().flatMap { own.line($0, Int.random(in: 1...max(1, own.count)), not: last) }
+            line = picked ?? all.randomElement().flatMap { own.line($0, Int.random(in: 1...max(1, own.count)), not: last, on: settings.room) }
             // Its fingers are kept under a name of its own, but for one that the automatic mode has.
             (item, picked) = (line.map { Fingering.Shelf.shared.item(of: $0) }, nil)
         }
@@ -311,7 +314,7 @@ final class Fingerer {
 
     func inGroups() {
         guard let line, let hand = line.hands.first, !groups.isEmpty else { return }
-        walk = Fingering.Walk(line.moments[hand].map(\.keys), groups)
+        walk = Fingering.Walk(line.moments[hand].map(\.keys), groups, lift: settings.room.isWhole ? nil : lift)
         phase = .groups
     }
 
@@ -460,7 +463,7 @@ final class Fingerer {
         told = way
         if let item {
             let tempo = clean ?? max(Climb.slowest, settings.fingering.tempos(line)[0] * 3 / 4)
-            Fingering.Shelf.shared[item] = .init(source: line.source, from: line.from, bars: line.sheet.bars.count, hand: line.hand, fingers: way, tempo: tempo, day: course.today(), isOwn: winner != 1,
+            Fingering.Shelf.shared[item] = .init(source: line.source, from: line.from, bars: line.sheet.bars.count, hand: line.hand, fingers: way, tempo: tempo, day: course.today(), isOwn: winner != 1, ends: line.ends,
                                                  sheet: line.source.hasPrefix("own/") || line.isMoved ? line.sheet : nil, title: line.source.hasPrefix("own/") || line.isMoved ? line.title : nil, notes: clean.map { notes(line, $0) }, moved: line.moved.isEmpty ? nil : line.moved, isMoved: line.isMoved ? true : nil)
             course.found(item, tempo: tempo, goal: settings.fingering.tempo(line))
         }

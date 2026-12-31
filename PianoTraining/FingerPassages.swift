@@ -13,6 +13,8 @@ extension Fingering {
         var fingers: Numbers, tempo: Int, day: Int
         /// The player's own way won, or was as good.
         var isOwn = true
+        /// Its lowest and its highest key: it waits for a keyboard that has them.
+        var ends: [Int]?
         var sheet: Sheet?, title: String?
         /// Notes a minute at which it was clean, as fast as a scale would go then.
         var notes: Double?
@@ -39,20 +41,22 @@ extension Fingering {
         func item(of line: Line) -> String { all.filter { $0.value.source == line.source && $0.value.from == line.from && $0.value.hand == line.hand && ($0.value.isMoved == true) == line.isMoved && (!line.isMoved || $0.value.sheet == line.sheet) }.keys.min() ?? line.id }
     }
 
-    /// The passage that was found for an item, or a new one of its stage, the higher its number the harder. `item`: nothing without the automatic mode.
-    @MainActor func line(_ stage: Stage, _ slot: Int, item: String? = nil, not last: String? = nil) -> Line? {
+    /// The passage that was found for an item, or a new one of its stage that lies on the keys, the higher its number the harder. `item`: nothing without the automatic mode.
+    @MainActor func line(_ stage: Stage, _ slot: Int, item: String? = nil, not last: String? = nil, on room: Room = .whole) -> Line? {
         if let item, let found = Shelf.shared[item], let line = Self.line(found, stage, item) { return line }
         let used = Set(Shelf.shared.all.values.map(\.source) + [last].compactMap { $0 })
         // Hard pieces: in turns the user's own.
-        if stage == .page, slot % 2 == 0, let own = Self.own(item, not: used)?.asked(alone, keys) { return own }
+        if stage == .page, slot % 2 == 0, let own = own(item, not: used, on: room) { return own }
         // Those of the hand that was chosen, and written in one of the keys, as long as there are such; once all were found any of them.
         func some(_ rows: [RhythmBook.Row], _ fits: (RhythmBook.Row) -> Bool) -> [RhythmBook.Row] { let own = rows.filter(fits); return own.isEmpty ? rows : own }
         let there = Self.book.all(stage.rawValue).filter { row in alone.map { row.hands & 1 << $0 != 0 } ?? true }, fresh = some(some(there) { $0.id != last }) { !used.contains($0.id) }
         let level = Self.level(stage, slot, of: max(1, count)), rows = some(fresh) { keys.contains($0.key) }.sorted { (abs($0.level - level), $0.id) < (abs($1.level - level), $1.id) }
         // Printed fingers are rare: every other passage has them, as far as there are such at its level.
         let near = rows.filter { abs($0.level - level) <= 1 }, printed = near.filter { !$0.printed.isEmpty }
-        for row in [slot % 2 == 1 ? printed.randomElement() : nil, near.randomElement()].compactMap({ $0 }) + rows.prefix(5) {
-            if let line = Self.line(row, stage, item)?.asked(alone, keys) { return line }
+        // On few keys most of them may be too wide.
+        let more = room.isWhole ? Array(rows.prefix(5)) : near.shuffled() + rows
+        for row in [slot % 2 == 1 ? printed.randomElement() : nil, near.randomElement()].compactMap({ $0 }) + more {
+            if let line = Self.line(row, stage, item)?.asked(alone, keys), room.fits(line.ends) { return line }
         }
         return nil
     }
@@ -117,9 +121,9 @@ extension Fingering {
     }
     private static func bars(_ work: Work) -> [Range<Int>] { stride(from: 0, to: work.sheet.bars.count - 1, by: 2).map { $0..<min(work.sheet.bars.count, $0 + 2) } }
     /// One of them, first of those that go wrong.
-    @MainActor private static func own(_ item: String?, not used: Set<String>) -> Line? {
-        let open = owns.filter { !used.contains("own/\($0.work.id)/\($0.bars.lowerBound)") }.shuffled()
-        return (open.filter(\.isWeak) + open.filter { !$0.isWeak }.prefix(30)).lazy.compactMap { line($0.work, $0.bars, item) }.first
+    @MainActor private func own(_ item: String?, not used: Set<String>, on room: Room) -> Line? {
+        let open = Self.owns.filter { !used.contains("own/\($0.work.id)/\($0.bars.lowerBound)") }.shuffled()
+        return (open.filter(\.isWeak) + open.filter { !$0.isWeak }.prefix(30)).lazy.compactMap { Self.line($0.work, $0.bars, item)?.asked(alone, keys) }.first { room.fits($0.ends) }
     }
     /// Nothing where fingers cannot be told for it, or where it has only a few notes.
     @MainActor private static func line(_ work: Work, _ bars: Range<Int>, _ item: String?) -> Line? {

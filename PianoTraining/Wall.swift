@@ -46,6 +46,8 @@ struct Wall: Codable, Equatable {
     var kinds: [Kind] = []
     /// The changes that there are for it, one after the other: which of them is compared now or was last, the one that was better, and its words.
     var table: [Change] = [], change = 0, kept: Int?, words: String?
+    /// Over how many octaves the exercise went at the trial: on a keyboard that has fewer keys the wall waits.
+    var octaves: Int?
     /// The fingers of this group, where the exercise has none of its own.
     var fingers: Fingering.Numbers?
     /// The bars or notes of the trial, where an exercise has other ones each time: the days after it take the same.

@@ -474,7 +474,8 @@ extension Course {
         case .harmony: path.map { Self.id(harmony: Harmony.group($0)) }
         default: climbs ? (focus.map { [$0] } ?? parts).flatMap { exercises(in: $0) }.map(\.id) : []
         }
-        return ids.lazy.compactMap { id in stops[id].map { (id, $0) } }.first
+        // One that needs more keys than there are waits.
+        return ids.lazy.compactMap { id in stops[id].map { (id, $0) } }.first { settings.room.isWhole || walled($0.0, $0.1) != nil }
     }
     /// The change that helped at a wall of it, in a few words.
     func advice(_ group: String) -> String? { Speeds.shared.stops[group].flatMap { [.groups, .whole, .past].contains($0.step) ? $0.words : nil } }

@@ -87,7 +87,8 @@ private struct FingerList: OpenPage {
     @State private var rows: [Fingering.Listed] = []
     @State private var owns: [Fingering.Listed] = []
     @State private var picked: Pick?
-    @State private var isMissing = false
+    /// Why the one that was tapped does not open.
+    @State private var refusal: String?
 
     init(player: Player, statistics: Statistics, course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -103,7 +104,7 @@ private struct FingerList: OpenPage {
         PaperList {
             Section {
                 Menued("Passages", "Those that you found come back without numbers, up to their tempo.", Fingering.stagesThere + [nil], $stage) { $0?.name ?? "All whose fingers you found" }
-            } footer: { if isMissing { Text("This passage is not there any more: its piece was changed or deleted.") } }
+            } footer: { if let refusal { Text(refusal) } }
             FingerRows()
             if !owns.isEmpty { Section("Your own pieces") { list(owns, found) } }
             let some = rows.filter(isWanted)
@@ -143,7 +144,8 @@ private struct FingerList: OpenPage {
         ForEach(all.filter(isWanted)) { one in
             Button {
                 let line = settings.fingering.line(one)
-                (picked, isMissing) = (line.map { Pick(line: $0) }, line == nil)
+                refusal = line.map { settings.room.lacks($0.ends).map(settings.room.needs) } ?? "This passage is not there any more: its piece was changed or deleted."
+                if refusal == nil { picked = line.map { Pick(line: $0) } }
             } label: {
                 HStack {
                     VStack(alignment: .leading) {
@@ -230,6 +232,7 @@ struct FingerStage: View {
                     Text(line.title + (trainer.free.map { " · " + $0 } ?? (isAtSpeed ? " · \(trainer.tempo) quarter notes a minute" : ""))).foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
+                if let octaves = trainer.octaves { Text(octaves).font(.title2.bold()) }
                 if settings.showsTask || trainer.phase != .find { Text(task(line)).font(.title2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
                 music(line).frame(maxWidth: 1000, maxHeight: .infinity)
                     .tellsWhy(why, settings) { point in

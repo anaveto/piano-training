@@ -10,6 +10,8 @@ struct Walled {
     var bars: RhythmExercise.Bars?, item = ""
     /// Of a progression: its chords, how many of them are one round, and its style.
     var chords: [(tick: Int, name: String)] = [], round = 1, style: Style?
+    /// Of an exercise: over how many octaves it goes.
+    var octaves: Int?
     /// Of leaps and of four notes in any order: what was drawn, the key that it is in, and of each hand which leap or step goes to a tick.
     var drill: Drill?, drawn: Drill.Drawn?, key: Int?, shapes: [[Int: Int]] = [[:], [:]]
     var isLeap: Bool { drill?.form == .reach }
@@ -112,8 +114,9 @@ struct Walled {
 }
 
 extension Course {
-    /// The music of an exercise in the key of its wall. Nothing where it cannot be had any more.
-    func walled(_ id: String, _ wall: Wall) -> Walled? {
+    /// The music of an exercise in the key of its wall. Nothing where it cannot be had any more, or needs more keys than there are.
+    func walled(_ id: String, _ wall: Wall) -> Walled? { music(id, wall).flatMap { $0.bars?.isTap == true || settings.room.fits($0.line.ends) ? $0 : nil } }
+    private func music(_ id: String, _ wall: Wall) -> Walled? {
         switch subject {
         case .technique:
             guard Drill(id) != nil else { return nil }
@@ -123,7 +126,12 @@ extension Course {
                 drawn = wall.drawn ?? drill.drawn(for: wall.place, wall.hand, in: key)
                 drill = drill.with(drawn!)
             }
-            drill = drill.fitted(in: key)
+            // As many octaves as the keys have, or as it had at the trial.
+            let short = drill.fitted(in: key, settings.room)
+            if let octaves = wall.octaves, octaves != short.octaves {
+                drill = drill.fitted(in: key)
+                drill.octaves = min(octaves, drill.octaves)
+            } else { drill = short }
             let hands = drill.hands(in: key), lengths = drill.lengths(in: key)
             let line = Fingering.Line(drill.sheet(in: key), .page, source: id, title: drill.title(in: key), level: 0, hand: nil)
             var fingers = line.moments.map { $0.map { Array(repeating: 0, count: $0.keys.count) } }
@@ -133,7 +141,7 @@ extension Course {
                     if let moment = line.moments[staff].firstIndex(where: { $0.tick == starts[index] }), fingers[staff][moment].count == own.count { fingers[staff][moment] = own }
                 }
             }
-            var out = Walled(id: id, line: line, per: Double(drill.figure), fingers: fingers, starts: Drill.starts(lengths[hands[0].isEmpty ? 1 : 0]))
+            var out = Walled(id: id, line: line, per: Double(drill.figure), fingers: fingers, starts: Drill.starts(lengths[hands[0].isEmpty ? 1 : 0]), octaves: drill.octaves)
             if drawn != nil {
                 (out.drill, out.drawn, out.key) = (drill, drawn, key.rawValue)
                 out.shapes = (0...1).map { staff in Dictionary(uniqueKeysWithValues: zip(Drill.starts(lengths[staff]), drill.shapes(staff, in: key)).compactMap { tick, shape in shape.map { (tick, $0) } }) }
@@ -149,7 +157,7 @@ extension Course {
             return Walled(id: id, line: line, per: 1, fingers: found.fingers)
         case .rhythm:
             let item = String(id.dropFirst(Self.id(rhythm: "").count))
-            guard let bars = wall.bars ?? settings.rhythm.trial(item, tempo: Double(wall.tempo), hand: wall.hand)?.kept, let name = Rhythm.name(item) else { return nil }
+            guard let bars = wall.bars ?? settings.rhythm.trial(item, tempo: Double(wall.tempo), hand: wall.hand).map({ ($0.lying(on: settings.room) ?? $0.tapped).kept }), let name = Rhythm.name(item) else { return nil }
             let line = Fingering.Line(bars.sheet, .page, source: id, title: name, level: 0, hand: bars.hand)
             return line.hands.isEmpty ? nil : Walled(id: id, line: line, per: bars.metre.quarters / bars.share, fingers: line.printed, bars: bars, item: item)
         case .harmony:
@@ -157,7 +165,9 @@ extension Course {
             let group = String(id.dropFirst(Self.id(harmony: "").count)), all = path.filter { Harmony.group($0) == group }
             guard let item = all.first(where: { self[$0].stage == .learning }) ?? all.first, let (progression, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return nil }
             let style = Harmony.style(item), rounds = max(2, settings.harmony.rounds)
-            guard let own = style.map({ HarmonyExercise(progression, $0, in: key, tempo: wall.tempo, rounds: rounds) }) ?? HarmonyExercise(progression, voicing, in: key, tempo: wall.tempo, rounds: rounds) else { return nil }
+            guard let own = (0..<(settings.room.isWhole ? 1 : 4)).lazy.compactMap({ [settings] start in
+                HarmonyExercise.lying(progression, voicing, style, in: key, tempo: wall.tempo, rounds: rounds, start: start, on: settings.room)
+            }).first else { return nil }
             var sheet = own.sheet
             let begins = sheet.begins
             for symbol in own.symbols {
@@ -231,6 +241,11 @@ final class Waller {
 
     private var rule: Wall.Rule { settings.wall }
     var line: Fingering.Line { own.line }
+    /// What the player is told on few keys, of all the groups alike.
+    var octaves: String? {
+        guard [.trial, .ways, .place].contains(phase), own.bars?.isTap != true else { return nil }
+        return line.ends.first.flatMap { Room.octaves(settings.room.lift($0, line.ends[1])) }
+    }
     var isAttended: Bool { [.trial, .ways, .place].contains(phase) && (beat ?? 0) < 0 }
 
     func start(_ settings: Settings, waiting: Bool) {
@@ -268,7 +283,7 @@ final class Waller {
         log.notice("wall \(self.own.id, privacy: .public) key=\(self.wall.key) at \(self.wall.tempo): \(self.wall.step.rawValue, privacy: .public)\(self.isAsked ? ", asked for" : "", privacy: .public)")
         let sheet = line.sheet
         // The days after this one take the same bars, or the same notes.
-        (wall.bars, wall.drawn) = (own.bars, own.drawn)
+        (wall.bars, wall.drawn, wall.octaves) = (own.bars, own.drawn, own.octaves)
         loading = Task { [weak self] in
             let plate = await Task.detached(priority: .userInitiated) { try? Plate(sheet) }.value
             guard let self else { return }

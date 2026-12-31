@@ -6,7 +6,8 @@ import Foundation
 /// where the user is at once, and changes its tempo by 0.3 of the distance when the user is late and by 0.6 when early. New here: how much of that it does,
 /// the way back to its own tempo, the places where it waits, and the search for a user who has left out bars or gone back.
 struct OthersRun {
-    struct Press { let key: Int, velocity: Int, time: Double; var moment: Int?; var end: Double? }
+    /// `struck`: on few keys it may lie in another octave than the key of the page.
+    struct Press { let struck: Int; var key: Int; let velocity: Int, time: Double; var moment: Int?; var end: Double? }
     /// What the user played of a moment, and when the partner was there.
     struct Played { var times: [Int: Double] = [:], partner = 0.0 }
 
@@ -28,7 +29,11 @@ struct OthersRun {
     private var ahead = 0.0, strays: [Int] = []
     private var beat: Double { exercise.beat }
 
-    init(_ exercise: OthersExercise) { self.exercise = exercise }
+    /// So many half steps above the page the user plays, on a keyboard on which not every key keeps its octave; the keys of the music.
+    private(set) var lift: Int?
+    private let tones: Set<Int>
+
+    init(_ exercise: OthersExercise, lift: Int? = nil) { (self.exercise, self.lift, tones) = (exercise, lift, lift == nil ? [] : Set(exercise.moments.flatMap(\.keys))) }
 
     // MARK: The partner
 
@@ -92,11 +97,14 @@ struct OthersRun {
     // MARK: The user
 
     /// Which moment a key belongs to; nil for one that belongs to none.
-    @discardableResult mutating func press(_ key: Int, _ velocity: Int, at time: Double) -> Bool {
+    @discardableResult mutating func press(_ struck: Int, _ velocity: Int, at time: Double) -> Bool {
+        if let lift, !isBegun, let first = exercise.moments.first { self.lift = first.keys.map { struck - $0 }.filter { $0 % 12 == 0 }.min { abs($0 - lift) < abs($1 - lift) } ?? lift }
+        moves(struck, time)
+        let key = struck - (lift ?? 0)
         if !isBegun, let first = exercise.moments.first {
             // The user gives the beginning with the first right key.
             guard first.keys.contains(key) else {
-                presses.append(Press(key: key, velocity: velocity, time: time, moment: nil))
+                presses.append(Press(struck: struck, key: key, velocity: velocity, time: time, moment: nil))
                 return false
             }
             (anchor, isBegun) = ((first.tick, time), true)
@@ -106,7 +114,7 @@ struct OthersRun {
         // While the partner waits its clock stands at that place.
         if let wait = awaited(time) { here = min(here, wait.tick) }
         let own = presses.count
-        presses.append(Press(key: key, velocity: velocity, time: time, moment: nil))
+        presses.append(Press(struck: struck, key: key, velocity: velocity, time: time, moment: nil))
         if exercise.solos.contains(where: { $0.contains(here) }) { return true }
         guard let index = nearest(key, here, within: 1.25 * beat) else {
             strays.append(own)
@@ -116,8 +124,26 @@ struct OthersRun {
         strays = []
         return true
     }
-    mutating func release(_ key: Int, at time: Double) {
-        if let index = presses.lastIndex(where: { $0.key == key && $0.end == nil }) { presses[index].end = time }
+    mutating func release(_ struck: Int, at time: Double) {
+        if let index = presses.lastIndex(where: { $0.struck == struck && $0.end == nil }) { presses[index].end = time }
+    }
+
+    /// More of the keys belong to the music in another octave: the user plays there, and what belonged to nothing up to now is looked for once more.
+    private mutating func moves(_ struck: Int, _ time: Double) {
+        // Where the user plays what they like no key tells anything.
+        func isFree(_ time: Double) -> Bool { exercise.solos.contains { $0.contains(tick(time)) } }
+        guard let lift, !isFree(time) else { return }
+        let all = presses.filter { !isFree($0.time) }.map(\.struck) + [struck]
+        func count(_ lift: Int) -> Int { all.count { tones.contains($0 - lift) } }
+        let now = count(lift), others = [0, -12, 12, -24, 24, -36, 36].map { (lift: $0, count: count($0)) }.filter { $0.count > now }
+        guard let best = others.max(by: { ($0.count, -abs($0.lift - lift)) < ($1.count, -abs($1.lift - lift)) }) else { return }
+        self.lift = best.lift
+        for index in presses.indices where presses[index].moment == nil && !isFree(presses[index].time) {
+            presses[index].key = presses[index].struck - best.lift
+            let here = tick(presses[index].time) + ahead
+            if let own = nearest(presses[index].key, here, within: 1.25 * beat) { take(own, index, here) }
+        }
+        strays = []
     }
 
     /// The nearest moment that still waits for this key; one before the last one that was played is meant less often.

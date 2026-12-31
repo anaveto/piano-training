@@ -1710,9 +1710,7 @@ final class SightReader {
                 let rounds = settings.autoHarmony && course.isPlacing ? 1 : own.rounds
                 // On few keys one of the places of its first chord may do where another one does not.
                 guard let exercise = (0..<(settings.room.isWhole ? 1 : 4)).lazy.compactMap({ [settings] place -> HarmonyExercise? in
-                    let start = (start + place) % 4, room = settings.room
-                    guard let style else { return HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: rounds, pattern: pattern, own: under, start: start, on: room) }
-                    return HarmonyExercise(progression, style, in: key, tempo: tempo, rounds: rounds, start: start).flatMap { room.fits($0.sheet.ends($0.sheet.bars.indices)) ? $0 : nil }
+                    HarmonyExercise.lying(progression, voicing, style, in: key, tempo: tempo, rounds: rounds, pattern: pattern, own: under, start: (start + place) % 4, on: settings.room)
                 }).first else {
                     if !settings.room.isWhole { throw Lacks(room: settings.room) }
                     throw Music.Unfit("no voicing in \(key.name)")
@@ -2025,8 +2023,8 @@ final class SightReader {
                 (place, tempo, listens, showsNotes, style, turn) = (tune, settings.tempo, false, move.step.way != nil, nil, nil)
             } else if settings.autoLeads {
                 // A tune for a firm progression comes in turns with the others: what follows it goes by how it went.
-                let own = attempt > 0 || led.contains { $0.key >= min(answered, passages.count - 1) && $0.value.turn != nil } ? nil : Together.turn(course, not: recent)
-                turn = own.flatMap { own in Leads.split(own.item).map { lies(own.place, $0.way, $0.sharps, Leads.style(own.item)) } == true ? own : nil }
+                let due = attempt > 0 || led.contains { $0.key >= min(answered, passages.count - 1) && $0.value.turn != nil } ? nil : Together.turn(course, not: recent)
+                turn = due.flatMap { own in Leads.split(own.item).map { lies(own.place, $0.way, $0.sharps, Leads.style(own.item)) } == true ? own : nil }
                 item = turn?.item ?? course.next()
                 guard var next = Leads.split(item) else { return nil }
                 if next.way == .chart, turn == nil {

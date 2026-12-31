@@ -32,6 +32,8 @@ final class Duettist {
 
     @ObservationIgnored private var item: String?
     @ObservationIgnored private var run: OthersRun?
+    /// What the player is told on few keys.
+    var octaves: String? { exercise.flatMap { Room.octaves($0.lift(on: settings.room)) } }
     @ObservationIgnored private var tallies: [String: Tally] = [:]
     /// What was played last: in the pause the next one is there already.
     @ObservationIgnored private var last: (exercise: OthersExercise?, item: String?, tried: Int)?
@@ -183,7 +185,7 @@ final class Duettist {
         phase = .playing
         var own = exercise
         own.loose = Double(settings.others.close) / 100
-        run = OthersRun(own)
+        run = OthersRun(own, lift: settings.room.isWhole ? nil : own.lift(on: settings.room))
         let base = Double(player.velocity * settings.others.loud) / 100
         player.startClicks(settings, with: exercise.notes.first { $0.by != .piano }?.by)
         log.notice("others \(exercise.step.rawValue, privacy: .public):\(exercise.stage) \(exercise.mark, privacy: .public) level=\(exercise.level) tempo=\(exercise.tempo) from=\(exercise.from) to=\(exercise.total) moments=\(exercise.moments.count) notes=\(exercise.notes.count) drums=\(exercise.groove, privacy: .public):\(exercise.strokes.count) again=\(self.tried)")
@@ -220,8 +222,9 @@ final class Duettist {
         // For the stand-in keyboard of the page tests: when it begins, and each moment in seconds from there.
         let first = exercise.moments.first.map { waits ? plan.time($0.tick) : 0 } ?? 0, start = waits ? begin : zero
         log.debug("duet begin=\(start)")
+        let lift = run!.lift ?? 0
         for from in stride(from: 0, to: exercise.moments.count, by: 16) {
-            log.debug("duet \(exercise.moments[from..<min(from + 16, exercise.moments.count)].map { "\(((plan.time($0.tick) - first) * 1000).rounded() / 1000):\($0.keys.sorted().map(String.init).joined(separator: "+"))" }.joined(separator: " "), privacy: .public)")
+            log.debug("duet \(exercise.moments[from..<min(from + 16, exercise.moments.count)].map { "\(((plan.time($0.tick) - first) * 1000).rounded() / 1000):\($0.keys.sorted().map { String($0 + lift) }.joined(separator: "+"))" }.joined(separator: " "), privacy: .public)")
         }
         for beat in 0..<beats {
             try await pause(begin + Double(beat - beats) * pulse - now)
@@ -306,12 +309,12 @@ final class Duettist {
 
     /// The player says first how it went, also after a round without a mark. A mark is on a bar of the page.
     private func ask(_ run: OthersRun, _ result: OthersRun.Result) {
-        let exercise = run.exercise
+        let exercise = run.exercise, room = settings.room
         open = (run, result)
         isPast = true
         clear()
         verdict.ask(.others, settings, .init { key in
-            exercise.places(key)
+            exercise.places(key, on: room)
         } judge: { [weak self] in
             guard let self else { return .init(isCorrect: true, mistakes: []) }
             let lost = result.lost.map { exercise.place($0) }, off = result.off.map { exercise.place($0) }
@@ -398,11 +401,18 @@ final class Duettist {
 }
 
 extension OthersExercise {
+    /// All that the user has to play lies on these keys, in one of the octaves; and so many half steps above the page.
+    func fits(_ room: Room) -> Bool { room.fits(moments.lazy.flatMap(\.keys)) }
+    @MainActor func lift(on room: Room) -> Int {
+        let keys = moments.flatMap(\.keys)
+        return keys.isEmpty ? 0 : room.lift(keys.min()!, keys.max()!)
+    }
+
     /// A bar of the page, by its first tick there, as a place for a mark: its number, and where it begins.
     func place(_ page: Int) -> OwnVerdict.Place { OwnVerdict.Place(note: sheet.begins.lastIndex { $0 <= page } ?? 0, tick: page) }
-    /// The bars in which a key is written for the user, one after the other.
-    func places(_ key: Int) -> [OwnVerdict.Place] {
-        let begins = sheet.begins, own = moments.filter { $0.keys.contains(key) }.compactMap { moment in begins.last { $0 <= moment.page } }
+    /// The bars in which a key is written for the user, one after the other; on few keys in any octave.
+    func places(_ key: Int, on room: Room = .whole) -> [OwnVerdict.Place] {
+        let isExact = room.hasOctaves(moments.flatMap(\.keys)), begins = sheet.begins, own = moments.filter { $0.keys.contains { isExact ? $0 == key : ($0 - key) % 12 == 0 } }.compactMap { moment in begins.last { $0 <= moment.page } }
         return Set(own).sorted().map(place)
     }
 }

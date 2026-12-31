@@ -163,6 +163,8 @@ struct Fingering: Codable, Equatable {
         }
 
         var hands: [Int] { [0, 1].filter { !moments[$0].isEmpty } }
+        /// The lowest and the highest key of it.
+        var ends: [Int] { sheet.ends(sheet.bars.indices) }
         var sharps: Int { sheet.sharps(at: 0) }
         var density: Double { Fingering.density(sheet) }
     }
@@ -407,8 +409,11 @@ struct Fingering: Codable, Equatable {
         private(set) var at = 0
         private var left: Set<Int>
         private var isWrong = false
+        /// On few keys: so many half steps above the page it lies there. Each group may be played in another octave; its first key says in which one.
+        private let lift: Int?
+        private var octave: Int?
 
-        init(_ keys: [[Int]], _ groups: [Range<Int>]) { (self.keys, self.groups, left) = (keys, groups, Set(keys.first ?? [])) }
+        init(_ keys: [[Int]], _ groups: [Range<Int>], lift: Int? = nil) { (self.keys, self.groups, left, self.lift) = (keys, groups, Set(keys.first ?? []), lift) }
 
         var isOver: Bool { group > groups.count }
         var isJoined: Bool { group == groups.count }
@@ -417,12 +422,13 @@ struct Fingering: Codable, Equatable {
 
         mutating func press(_ key: Int) {
             guard !isOver else { return }
-            guard left.remove(key) != nil else { return isWrong = true }
+            if let lift, octave == nil { octave = left.filter { (key - $0) % 12 == 0 }.map { key - $0 }.min { abs($0 - lift) < abs($1 - lift) } }
+            guard left.remove(key - (octave ?? lift ?? 0)) != nil else { return isWrong = true }
             guard left.isEmpty else { return }
             at += 1
             if at >= range.upperBound {
                 if isJoined || !isWrong { group += 1 }
-                (at, isWrong) = (isOver ? 0 : range.lowerBound, false)
+                (at, isWrong, octave) = (isOver ? 0 : range.lowerBound, false, nil)
             }
             left = Set(keys.indices.contains(at) ? keys[at] : [])
         }

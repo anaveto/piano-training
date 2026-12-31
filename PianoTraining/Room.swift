@@ -149,7 +149,7 @@ extension Room {
     /// From one of the places in which its first chord can lie.
     nonisolated static func isLying(_ item: String, _ room: Room) -> Bool {
         guard let (progression, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return true }
-        return (0..<4).contains { HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
+        return (0..<4).contains { HarmonyExercise.lying(progression, voicing, Harmony.style(item), in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
     }
 }
 

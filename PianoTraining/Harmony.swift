@@ -473,6 +473,12 @@ struct HarmonyExercise {
         tensions = symbols.indices.map { (symbols[$0].0, Voicing.tensions(chords[$0], in: key)) }
     }
 
+    /// One or the other, where it lies on these keys.
+    static func lying(_ progression: Progression, _ voicing: Voicing, _ style: Style?, in key: MusicKey, tempo: Int, rounds: Int, pattern: Harmony.Pattern = .held, own: Accompaniment? = nil, start: Int, on room: Room) -> HarmonyExercise? {
+        guard let style else { return HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: rounds, pattern: pattern, own: own, start: start, on: room) }
+        return HarmonyExercise(progression, style, in: key, tempo: tempo, rounds: rounds, start: start).flatMap { room.fits($0.sheet.ends($0.sheet.bars.indices)) ? $0 : nil }
+    }
+
     private static func events(_ pitches: [Sheet.Pitch], _ ticks: Int, _ pattern: Harmony.Pattern, isTied: Bool = false) -> [Sheet.Event] {
         func event(_ own: [Sheet.Pitch], _ type: Int, _ dots: Int = 0) -> Sheet.Event { Sheet.Event(pitches: own, length: Sheet.Length(type: type, dots: dots)) }
         let whole = ticks == 1920

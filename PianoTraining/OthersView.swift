@@ -192,6 +192,7 @@ struct OthersStage: View {
                     if settings.showsTask { Text(task(exercise)).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
+                if let octaves = trainer.octaves { Text(octaves).font(.title2.bold()) }
                 HStack(spacing: 16) {
                     BreathSign(span: trainer.breath)
                     Text(line(exercise)).font(.title2.bold()).foregroundStyle(isOn && trainer.isLeading ? Color.accentColor : .primary).lineLimit(1).minimumScaleFactor(0.5)
