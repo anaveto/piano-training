@@ -37,7 +37,7 @@ import Testing
     }
 
     /// Two minutes of each training with music, by the automatic mode: every key that has to be struck is there, and played there it is right.
-    @Test(arguments: [Subject.rhythm, .technique, .harmony, .leads, .transposing, .keys], sizes)
+    @Test(arguments: [Subject.rhythm, .technique, .harmony, .leads, .transposing, .keys], sizes + [88])
     func playedOnItsKeys(_ subject: Subject, _ keys: Int) async throws {
         let settings = settings(keys), (reader, _, _, hand) = session(subject, settings), room = settings.room
         if subject == .leads, !LeadBook.isThere || subject == .keys && Library.shared.extracts.isEmpty { return }
@@ -49,7 +49,8 @@ import Testing
         #expect(reader.playing > 1)
         #expect(struck.allSatisfy(room.range.contains), "\(struck.sorted()) on \(room.range)")
         for passage in reader.passages { #expect(passage.fits(room), "\(passage.id)") }
-        #expect(try #require(reader.accuracy) == 1)
+        let wrong = reader.passages.filter { !$0.extras.isEmpty || $0.marks.contains { $0 == .wrong || $0 == .off } }
+        #expect(try #require(reader.accuracy) == 1, "\(reader.accuracy ?? 0): \(wrong.prefix(2).map { "\($0.id) lift \($0.lift) shift \($0.shift) extras \($0.extras.count): \(row($0))" })")
         reader.stop()
     }
 
@@ -67,9 +68,9 @@ import Testing
     @Test func askedOnFewKeys() async throws {
         let own = settings(25), course = Course(.theory, own, scratch.appending(path: UUID().uuidString)), asker = Asker(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)
         asker.enter(); asker.start(own)
-        for _ in 0..<12 {
+        for number in 0..<12 {
             await go(20) { asker.phase == .answering }
-            guard let question = asker.question else { break }
+            let question = try #require(asker.question, "no question \(number + 1)")
             #expect(question.fits(own.room), "\(question.item)")
             asker.skip()
         }

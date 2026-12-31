@@ -124,4 +124,29 @@ import Testing
         }
         try await app.close()
     }
+
+    /// The longest signs, with a pedal and a key that start, in small windows and in large text: they can be read whole, nothing lies on them, and the button that they name stands in the top right.
+    @Test(arguments: [Subject.byEar, .harmony, .technique].filter(Subject.there.contains), [(820.0, DynamicTypeSize.large), (820, .accessibility5), (375, .large), (375, .accessibility2), (375, .accessibility5)])
+    func theSignIsWhole(_ subject: Subject, _ window: (width: Double, type: DynamicTypeSize)) async throws {
+        let app = try await Visit("{}", CGSize(width: window.width, height: 1180), type: window.type)
+        Store.shared.settings.turn(1060, for: .confirm)
+        try await app.scroll(to: subject.title, .button)
+        try await app.tap(subject.title)
+        func look(_ page: String) async throws {
+            try await app.drawn.settle()
+            let picture = app.drawn.picture, said = "\(subject) \(page) \(Int(window.width)) \(window.type)"
+            Attachment.record([UInt8](picture.pngData()!), named: "sign \(said).png")
+            let sign = try #require(app.all.first { $0.label!.hasPrefix("Press ") && $0.label!.contains(" to start. ") }, "\(said): no sign"), read = try picture.words()
+            let missing = sign.label!.components(separatedBy: CharacterSet.letters.inverted).filter { $0.count > 2 && !read.contains($0.lowercased()) }
+            #expect(missing.isEmpty && !read.contains("…"), "\(said): not read \(missing), in \(read)")
+            #expect(app.drawn.window.bounds.contains(sign.frame), "\(said): \(sign.frame) goes over the edge")
+            for other in app.all where other.label != sign.label && other.isHittable && other.traits.contains(.button) { #expect(!other.frame.insetBy(dx: 1, dy: 1).intersects(sign.frame), "\(said): “\(other.label!)” lies on it") }
+        }
+        if app.one("Start", .button) != nil { try await look("before"); try await app.tap("Start") }
+        try await app.see("Begin", within: 10)
+        try await look("ready")
+        let button = try #require(app.one("Begin", .button)).frame
+        #expect(button.maxY < 120 && button.midX > window.width / 2, "the button stands at \(button)")
+        try await app.close()
+    }
 }

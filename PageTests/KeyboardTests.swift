@@ -213,7 +213,7 @@ import Testing
         for (step, name) in [("add A", "Piano-A"), ("add B", "Piano-B")] {
             Drawn.step(step)
             try await app.wait(10, name) { keyboard(name) != nil }
-            Drawn.midi.select(keyboard(name)!)
+            Drawn.midi.select(try #require(keyboard(name), "\(name) is not there"))
         }
         Drawn.step("add S")
         try await app.see("New keyboard: SMK25Mini", within: 10)
