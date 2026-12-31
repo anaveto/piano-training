@@ -1068,6 +1068,7 @@ final class SightReader {
         if passages[playing].isFree {
             let own = passages[playing], before = playing > 0 && !passages[playing - 1].isFree ? passages[playing - 1] : nil
             guard down else { return release(key, time) }
+            if playing > 0, passages[playing - 1].isWithLast(key, at: time) { return log.notice("no mistake \(key): it belongs to the last chord of the exercise before") }
             if let opening, time > opening.at - 0.25 { wait() }
             // A last note of the exercise before may still come late.
             if let before, let late = before.match(before.own(key, at: time), at: time) {

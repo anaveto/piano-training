@@ -180,7 +180,8 @@ import Testing
         if isPaused { reader.pause() }
         Clock.now += 1000
         if isPaused { reader.resume() }
-        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 0 }
+        // The very first one is a single stroke.
+        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 1 }
         #expect(reader.isCheckUp && (1..<200).contains(reader.course.placement?.seconds ?? 0), "\(reader.course.placement?.seconds ?? 0) s")
     }
 

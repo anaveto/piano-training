@@ -236,7 +236,7 @@ import Testing
         func learn() {
             for _ in 0..<400 where speeds.records[id]?.isDone != true {
                 today += 1
-                while var climb = subject == .technique ? exercise().flatMap({ speeds.climb($0.id, $0.keys, start: $0.goal, most: $0.goal, small.push) }) : course.climb(harmony: name) {
+                while var climb = subject == .technique ? exercise().flatMap({ speeds.climb($0.id, $0.keys, start: $0.goal, most: $0.goal, limit: Climb.unlimited, small.push) }) : course.climb(harmony: name) {
                     while !climb.isOver {
                         let tempo = climb.tempo
                         if case .graded = climb.round { _ = climb.count(.clean, small.push) } else { _ = climb.count(.free, small.push) }
