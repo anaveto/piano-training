@@ -6,7 +6,7 @@ Its lists, its scores and its notes for the search are files that are not in thi
 
 ## The list
 
-- 39,728 piano pieces with their level, and 90,192 titles that nobody has graded, with an estimated one.
+- 42,998 piano pieces with their level, and 89,863 titles that nobody has graded, with an estimated one.
 - The search takes a composer, a title or a number, and finds a piece with typing slips, too.
 - A search for a piece that the list does not hold goes on by itself in the catalogues of three open libraries: Harvard, swisscovery (Switzerland) and the Austrian Library Network. They hold the contents of many printed collections. Only the words of the search are sent. "Add" puts a piece found there on the player's own list, with an estimated level marked "about".
 - What is nowhere to be found can be added by hand.
