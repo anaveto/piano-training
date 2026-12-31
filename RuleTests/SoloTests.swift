@@ -33,7 +33,8 @@ import Testing
         own.solo.toggle()
         #expect(own.solo.phase == .ready && own.solo.turn == nil)
         // A round in free tempo begins anew, one in time goes on with its bar.
-        #expect(own.solo.beat < (own.solo.isFree ? exercise.first : 1), "\(own.solo.beat)")
+        let next = try #require(own.solo.exercise)
+        #expect(own.solo.beat < (own.solo.isFree ? next.first : 1), "\(own.solo.beat)")
         own.solo.stop()
     }
 
@@ -127,6 +128,8 @@ import Testing
 @MainActor final class Soloing {
     let settings: Settings, solo: Soloist, player: Player
     var isExact = false
+    /// Not one key goes with its chord.
+    var isAstray = false
     /// What stood on the sign, each once in its order.
     private(set) var turns: [Turn] = []
     /// Every key that went down.
@@ -180,7 +183,8 @@ import Testing
         for index in notes.indices { notes[index].key = room.near(notes[index].key + lift) }
         // A line that comes again has no bars of one's own after it.
         keys = notes.filter { $0.on < exercise.beats }.enumerated().flatMap { index, note in
-            let key = !isExact && index % 4 == 3 ? note.key + 1 : note.key, on = time(note.on)
+            let open = exercise.moments[exercise.moment(at: note.on)].scale, astray = (note.key...).first { !open.contains($0 % 12) }!
+            let key = isAstray ? astray : !isExact && index % 4 == 3 ? note.key + 1 : note.key, on = time(note.on)
             return [(on, key, true), (max(on + 0.05, time(note.off) - 0.05), key, false)]
         }.sorted { ($0.0, $0.2 ? 1 : 0) < ($1.0, $1.2 ? 1 : 0) }.map { (at: $0.0, key: $0.1, isDown: $0.2) }
     }

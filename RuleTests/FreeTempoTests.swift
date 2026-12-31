@@ -130,13 +130,14 @@ import Testing
     /// Improvisation: with the app's line over it is the player's turn. No beat is counted between, and the sign says "Listen", then "Play". Who begins a little early is in the line already.
     @Test(arguments: ["tones", "fours"]) func improvisation(_ way: String) async throws {
         let own = try Soloing(way, "I-V-vi-IV"), solo = own.solo
+        own.isAstray = way == "fours"
         solo.toggle()
         await own.until { $0.solo.phase == .said }
         try #require(own.says("in free tempo, then once more in time$"), "\(solo.report ?? "nothing")")
         await own.until { $0.solo.isFree && $0.solo.turn == .listen }
         let from = own.turns.count - 1, ticks = own.player.clicks.count, exercise = try #require(solo.exercise)
         await own.until { $0.solo.beat >= exercise.opens - 0.5 || $0.solo.asksDone }
-        let first = exercise.line.first?.key ?? exercise.moments.first { $0.from == exercise.opens }!.scale.min()! + 60
+        let first = exercise.line.first?.key ?? exercise.moments[exercise.moment(at: exercise.opens)].scale.min()! + 60
         solo.key(first, true, at: Clock.now)
         await own.until { $0.solo.asksDone }
         #expect(own.player.clicks.count == ticks, "\(own.player.clicks.count - ticks) ticks")
