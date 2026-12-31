@@ -2224,10 +2224,14 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor func breaks() {
     var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
     work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
-    for own in trainings + sought where !own.part && (CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2])) {
+    // One chord is over with its first stroke: it has no middle, and a break after it can find nothing at hand.
+    let single: [(name: String, subject: Subject, isCheckUp: Bool, part: Bool, set: (inout Settings) -> Void)] = [false, true].map { listens in
+        ("one chord in free tempo\(listens ? ", heard first" : "")", .harmony, false, false, { ($0.harmony.chosen, $0.harmony.progressions, $0.harmony.voicings, $0.listens) = (true, ["I*2"], [.close], listens) })
+    }
+    for own in trainings + sought + single where !own.part && (CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2])) {
         UserDefaults.standard.register(defaults: ["checkUp": own.isCheckUp])
         var odd: [String] = [], done = 0
-        for way in ["the one at hand", "just over", "one that is over", "one before that", "the last one"] {
+        for way in ["the one at hand", "just over", "one that is over", "one before that", "the last one"] where way != "the one at hand" || !own.name.hasPrefix("one chord") {
             Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
             var settings = Settings(); own.set(&settings); settings.options.dynamics = .no
             let (reader, _, _, hand) = session(own.subject, settings), course = reader.course
@@ -2253,7 +2257,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if way == "just over" {
                 hand.go(Clock.now + 3000) { reader.phase == .stopped || firstUp() != nil }
                 if reader.phase == .stopped { odd.append("\(way): it stopped"); continue }
-                over = firstUp()!; reader.pause()
+                guard let up = firstUp() else { odd.append("\(way): nothing is over"); continue }
+                over = up; reader.pause()
             } else if way == "the last one" {
                 isOver = true
                 hand.go(Clock.now + 9000) { reader.phase == .stopped }
@@ -2272,7 +2277,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             reader.onceMore(first)
             let place = reader.playing, again = reader.passages[place], isSame = number == hands && ["the one at hand", "just over"].contains(way)
             if reader.phase != .ready || reader.from != 0 || (again === first) != isSame || again.id != first.id || again.piece.key != first.piece.key { odd.append("\(way): \(reader.phase) at \(reader.from), \(again.id) for \(first.id)") }
-            if reader.passages.count != count + (isSame ? 0 : 1) || way != "the last one" && reader.passages[place + (isSame ? 0 : 1)] !== atHand { odd.append("\(way): what was at hand is gone") }
+            if reader.passages.count != count + (isSame ? 0 : 1) || way != "the last one" && answered <= hands && reader.passages.dropFirst(place + (isSame ? 0 : 1)).first !== atHand { odd.append("\(way): what was at hand is gone") }
             if reader.rows.map(\.id) != Array(reader.rows.indices) || reader.rows[reader.current].passage !== again { odd.append("\(way): the rows are out of order") }
             let before = known(number)
             (hand.done, hand.queue) = ([], [])
