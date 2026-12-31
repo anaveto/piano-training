@@ -33,8 +33,12 @@ import Testing
             let drawn = Drawn(page, room.0); defer { drawn.close() }
             drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(room.1)
             if room.0.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
-            try await drawn.through { _ in for one in drawn.faults { print("OVER \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") } }
-            for one in drawn.found.sorted() { print("CUT \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
+            var isPictured = false
+            let cut = try await drawn.cutWords { _ in
+                if !isPictured, !drawn.faults.isEmpty, let own = drawn.picture.pngData() { Attachment.record([UInt8](own), named: "over \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1).png"); isPictured = true }
+                for one in drawn.faults { print("OVER \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
+            }
+            for one in cut.sorted() { print("CUT \(place?.title ?? "Home") \(Int(room.0.width)) \(room.1): \(one)") }
         }
     }
 
@@ -48,7 +52,7 @@ import Testing
             Button("Scales and exercises") {}.lineLimit(1).frame(width: 90)
         }, Drawn.upright)
         try await drawn.settle()
-        let cut = drawn.found
+        let cut = drawn.seen
         #expect(cut.count == 3 && cut.contains("12:13 to 14:15") && cut.contains("Scales and exercises") && cut.contains { $0.contains("|") }, "\(cut)")
         drawn.forget()
         drawn.close()

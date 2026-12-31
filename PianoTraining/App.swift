@@ -23,6 +23,8 @@ struct PianoTrainingApp: App {
             _ = Glyph.paths
             _ = Library.shared
             _ = PieceList.shared
+            // With the tunes, for the first melody by ear and the first search in the settings.
+            _ = Phrase.all(1, minor: false)
         }
         _ = ScreenKeyboard.shared
         // For the checks: every setting with its place, as `-listSettings <file>` asks for.

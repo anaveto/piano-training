@@ -177,6 +177,14 @@ extension View {
     }
 }
 
+extension DynamicTypeSize {
+    /// The words over a line of music grow with the text size as far as this; larger, they would take the room of the music.
+    static let mostMarks = DynamicTypeSize.accessibility1
+    /// How much larger than usual they are.
+    var marks: Double { min(self, Self.mostMarks).share }
+    private var share: Double { max(1, UIFontMetrics(forTextStyle: .headline).scaledValue(for: 100, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(self))) / 100) }
+}
+
 /// Tiles of one width and one height: as many beside each other as have room for their words, `most` of them at most.
 struct Tiles: Layout {
     var most = 3

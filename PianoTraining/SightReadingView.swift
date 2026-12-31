@@ -237,6 +237,7 @@ struct RowView: View {
 
 /// The lines of the music, those that are played or all of them.
 struct MusicPage: View {
+    @Environment(\.dynamicTypeSize) private var type
     let reader: SightReader
     let settings: Settings
     /// A small area over the settings of a training: a row is seen whole there, and the count stands in the sign alone.
@@ -306,9 +307,12 @@ struct MusicPage: View {
     /// The height of a row while it is played.
     private func high(_ row: SightReader.Row, _ width: Double) -> Double {
         let words = row.line.start > 0 || row.passage.goesOn ? 0 : (row.passage.caption == nil ? 0 : 56) + (row.passage.target == nil ? 0 : 32) + (row.passage.isPractice ? 32 : 0), symbols = row.passage.tapping?.symbols ?? []
-        return Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words + (symbols.isEmpty ? 0 : symbols.contains { !$0.more.isEmpty } ? 66 : 46))
-            + (SwingMarks(row.passage.piece, row.line, width: reader.width) == nil ? 0 : SwingMarks.height + 4) + (WayMarks(row, width: reader.width) == nil ? 0 : WayMarks.height + 4)
-            + Double([countOff(over: row, in: reader.rows), countOff(under: row)].count { $0 != nil }) * (CountOff.height + 4)
+        var height = Double(row.line.height) * width / (Drawing.margin + reader.width) + Double(20 + words)
+        if !symbols.isEmpty { height += SymbolsView.height(symbols, type) + 4 }
+        if SwingMarks(row.passage.piece, row.line, width: reader.width) != nil { height += SwingMarks.height(type) + 4 }
+        if WayMarks(row, width: reader.width) != nil { height += WayMarks.height(type) + 4 }
+        for own in [countOff(over: row, in: reader.rows), countOff(under: row)] where own != nil { height += CountOff.height(type) + 4 }
+        return height
     }
 
     /// As many exercises stand ready as the page has room for by the smallest so far, and one more: none is seen to come.
@@ -574,7 +578,8 @@ struct CountOff: View {
     let row: SightReader.Row
     let reader: SightReader
     let beats: Int?
-    static let height = 34.0
+    static func height(_ type: DynamicTypeSize) -> Double { 34 * type.marks }
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         HStack(spacing: 12) {
@@ -591,7 +596,8 @@ struct CountOff: View {
             Rectangle().fill(.secondary.opacity(0.4)).frame(height: 1)
         }
         .foregroundStyle(.secondary)
-        .frame(height: Self.height)
+        .dynamicTypeSize(...DynamicTypeSize.mostMarks)
+        .frame(height: Self.height(type))
         .padding(.leading, 8)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(beats.map { "Count-off, \($0) beats" } ?? "Count-off")
@@ -600,7 +606,8 @@ struct CountOff: View {
 
 /// Over a line of music, where swing begins or ends.
 struct SwingMarks: View {
-    static let height = 28.0
+    static func height(_ type: DynamicTypeSize) -> Double { 28 * type.marks }
+    @Environment(\.dynamicTypeSize) private var type
     let marks: [Piece.Swing]
     let line: Piece.Line
     let width: Double
@@ -617,13 +624,13 @@ struct SwingMarks: View {
             let scale = size.width / (Drawing.margin + width)
             var from = 0.0
             for mark in marks {
-                let text = context.resolve(Text(mark.name).font(.system(size: 21, weight: .bold, design: .serif))), wide = text.measure(in: CGSize(width: 1000, height: 100)).width
+                let text = context.resolve(Text(mark.name).font(.system(size: 21 * type.marks, weight: .bold, design: .serif))), wide = text.measure(in: CGSize(width: 1000, height: 100)).width
                 let x = max(from, min((Drawing.margin + line.x(Double(mark.tick))) * scale, size.width - wide))
-                context.draw(text, at: CGPoint(x: x, y: Self.height / 2), anchor: .leading)
+                context.draw(text, at: CGPoint(x: x, y: Self.height(type) / 2), anchor: .leading)
                 from = x + wide + 12
             }
         }
-        .frame(height: Self.height)
+        .frame(height: Self.height(type))
         .accessibilityElement()
         .accessibilityLabel(marks.map(\.name).joined(separator: ", "))
     }
@@ -634,6 +641,8 @@ struct SymbolsView: View {
     let row: SightReader.Row
     let symbols: [(tick: Int, name: String, more: String)]
     let width: Double
+    static func height(_ symbols: [(tick: Int, name: String, more: String)], _ type: DynamicTypeSize) -> Double { (symbols.contains { !$0.more.isEmpty } ? 62 : 42) * type.marks }
+    @Environment(\.dynamicTypeSize) private var type
 
     /// The symbols of a line, where each begins and how much room it has before the next one.
     private func places(_ line: Piece.Line, _ whole: Double) -> [(name: String, more: String, x: Double, room: Double)] {
@@ -648,20 +657,20 @@ struct SymbolsView: View {
                 context.resolve(Text(name).font(.system(size: size, weight: .semibold).width(width)))
             }
             func wide(_ text: GraphicsContext.ResolvedText) -> Double { text.measure(in: CGSize(width: 1000, height: 100)).width }
-            let one = min(30, max(21, row.passage.piece.lines.flatMap { places($0, size.width) }.map { 30 * $0.room / wide(text($0.name, 30)) }.min() ?? 30))
+            let large = type.marks, one = min(30 * large, max(21, row.passage.piece.lines.flatMap { places($0, size.width) }.map { 30 * $0.room / wide(text($0.name, 30)) }.min() ?? 30 * large))
             for symbol in places(row.line, size.width) {
                 // One that is still too long takes the narrow letters, then the narrowest.
                 var name = text(symbol.name, one)
                 for width in [Font.Width.condensed, .compressed] where wide(name) > symbol.room { name = text(symbol.name, one, width) }
                 if wide(name) > symbol.room { name = text(symbol.name, one * symbol.room / wide(name), .compressed) }
-                context.draw(name, at: CGPoint(x: symbol.x, y: 20), anchor: .leading)
+                context.draw(name, at: CGPoint(x: symbol.x, y: 20 * large), anchor: .leading)
                 if !symbol.more.isEmpty {
                     func small(_ size: Double) -> GraphicsContext.ResolvedText { context.resolve(Text(symbol.more).font(.system(size: size)).foregroundStyle(.secondary)) }
-                    context.draw(small(17 * min(1, symbol.room / wide(small(17)))), at: CGPoint(x: symbol.x, y: 50), anchor: .leading)
+                    context.draw(small(17 * large * min(1, symbol.room / wide(small(17 * large)))), at: CGPoint(x: symbol.x, y: 50 * large), anchor: .leading)
                 }
             }
         }
-        .frame(height: symbols.contains { !$0.more.isEmpty } ? 62 : 42)
+        .frame(height: Self.height(symbols, type))
         .accessibilityElement()
         .accessibilityLabel("Chords " + places(row.line, 1).map(\.name).joined(separator: " "))
     }
