@@ -28,19 +28,16 @@ extension Collection { func randomElement() -> Element? { isEmpty ? nil : self[i
 extension Sequence { func shuffled() -> [Element] { map { ($0, Check.roll(1 << 30)) }.sorted { $0.1 < $1.1 }.map(\.0) } }
 
 // The clock of the check in place of the one of the Mac.
-extension Soloist {
-    var now: Double { Clock.now }
-    func pause(_ seconds: Double) async throws {
-        let due = Clock.now + seconds
+Clock.wait = { seconds in
+    let due = Clock.now + seconds
+    try Task.checkCancellation()
+    Check.number += 1
+    let number = Check.number
+    Check.waits[number] = due
+    defer { Check.waits[number] = nil }
+    while Clock.now < due {
+        await Task.yield()
         try Task.checkCancellation()
-        Check.number += 1
-        let number = Check.number
-        Check.waits[number] = due
-        defer { Check.waits[number] = nil }
-        while Clock.now < due {
-            await Task.yield()
-            try Task.checkCancellation()
-        }
     }
 }
 
@@ -146,7 +143,10 @@ func played(_ own: SoloExercise, _ way: Play) -> (hits: [Strike], wrong: Set<Int
             for _ in 0..<8 { await Task.yield() }
             if !Check.waits.values.contains(where: { $0 <= Clock.now }), !Check.waits.isEmpty || trainer.phase == .stopped || trainer.phase == .ready || trainer.verdict.isOpen || trainer.asksDone { return }
         }
-        expect("the engine stands still at \(trainer.phase)", false)
+        // Nothing more would come of it.
+        let own = trainer.exercise
+        expect("the engine stands still at \(trainer.phase), beat \(trainer.beat), from \(trainer.from), \(trainer.isFree ? "free tempo" : "with the beat"), \(own.map { "\($0.way) \($0.first) to \($0.opens) to \($0.beats)" } ?? ""), at \(Clock.now), waits \(Check.waits.values.sorted()); \(Log.lines.suffix(6).joined(separator: " | "))", false)
+        exit(1)
     }
 
     private func settle() async {
@@ -431,7 +431,8 @@ func files(_ folder: URL) -> [String] { ((try? FileManager.default.contentsOfDir
                 let exercise = trainer.exercise!
                 guard exercise.first + at < exercise.beats - 1 else { continue }
                 await page.go { trainer.beat >= exercise.first + at }
-                let bar = 4 * (trainer.beat / 4).rounded(.down), begun = page.begun
+                // The beats that are counted before the player's part are counted anew.
+                let isCounted = trainer.beat < 0 && trainer.beat >= -Double(exercise.count), bar = isCounted ? 0 : 4 * (trainer.beat / 4).rounded(.down), begun = page.begun
                 page.pause()
                 await page.go(5)
                 if trainer.from != bar || trainer.phase != .ready || page.begun != begun { odd.append("\(way), paused at \(at): goes on at \(trainer.from), \(trainer.phase)") }
