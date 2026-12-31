@@ -131,8 +131,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         guard r.phase == .playing, r.playing == playing + 1 else { odd.append("does not go on: \(r.phase), \(r.playing) after \(playing)"); break }
         let next = r.passages[r.playing]
         if !isFree, !next.isFree, next.tapping?.isHeard != true {
-            let beats = (next.start + next.sounds(0) * next.tick - now) / (next.tick * Double(next.beat))
-            if beats < Double(settings.countdown) - 0.01 { odd.append("counted off for \(beats) beats") }
+            // What is set is a time, in beats at 60 a minute.
+            let seconds = next.start + next.sounds(0) * next.tick - now, least = Double(next.beats.span(next.beats.counted(settings.countdown, at: next.pace))) * next.pace
+            if seconds < least - 0.01 { odd.append("counted off for \(seconds) s, not \(least)") }
         }
         hand.again()
     }
@@ -216,9 +217,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let (r, player, _, hand) = session(.keys, own)
         r.start(own, waiting: false)
         hand.go(Clock.now + 200) { r.verdict.isOpen }
-        let before = player.performed.count, isNext = r.passages.count > 1 && r.passages[0].isPerformed && r.passages[1].isPerformed
+        let before = player.performed.count
         r.verdict.act(.right); r.verdict.act(.confirm); hand.again(); hand.go(r.passages[1].start + 1)
-        expect("the app's part of the next one sounds after the verdict, not before: \(before), then \(player.performed.count)", isNext && before == 1 && player.performed.count == 2)
+        expect("the app's part of the next one sounds after the verdict, not before: \(before), then \(player.performed.count)", r.passages[0].isPerformed && r.passages[1].isPerformed && before == 1 && player.performed.count == 2)
         r.stop()
     }
     UserDefaults.standard.register(defaults: ["checkUp": true])
@@ -431,7 +432,8 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
             // Where the hands begin with rests, it goes on with the beat of their first note.
             expect("the music waits for it", r.phase == .paused && r.playing == 1 && r.from <= first && own.next == first)
             _ = notices.act(.confirm); r.resume(); hand.again()
-            expect("then it is counted off anew", r.phase == .playing && r.passages[1].start + r.passages[1].sounds(r.from) * r.passages[1].tick - Clock.now >= Double(settings.countdown) * r.passages[1].tick * Double(r.passages[1].beat) - 0.01 && notices.open == nil)
+            let number = max(0, own.beats.number(at: Double(r.from))), before = own.beats.span(own.beats.counted(settings.countdown, at: own.pace, before: number), before: number)
+            expect("then it is counted off anew", r.phase == .playing && own.start + own.sounds(r.from - before) * own.pace >= Clock.now - 0.01 && before > 0 && notices.open == nil)
         } else {
             let start = next.start
             hand.go(start - 0.05)
@@ -479,7 +481,7 @@ func acts() {
     }
     expect("each of \(numbers.count) pedals and keys for every act: \(odd.count) with two acts on one, or an act with none", odd.isEmpty)
     for (pedal, wanted) in [(66, [66: Act.confirm, 67: .left, 64: .right]), (67, [67: .confirm, 66: .left, 64: .right]), (64, [64: .confirm, 67: .left, 66: .right])] {
-        expect("saved before with the \(pedalNames[pedal]!) pedal", try! Settings(saved: Data("{\"pedal\":\(pedal),\"options\":{}}".utf8)).acts == wanted)
+        expect("saved before with the \(pedalNames[pedal]!) pedal", try! Settings(saved: Data("{\"pedal\":\(pedal)}".utf8)).acts == wanted)
     }
     var own = Settings()
     own.askVerdict(true, in: .rhythm)

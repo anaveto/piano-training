@@ -43,7 +43,7 @@ import Testing
     }
 
     /// The pieces of a book, with the lines that the list does not have; a piece that is put in by hand and taken out; the names of the books in which a piece is.
-    @Test func piecesOfABook() throws {
+    @Test func piecesOfABook() async throws {
         let books = Books(root, list, table([nocturnes]), empty), own = try #require(books.add(number: "9790201801858")), all = books.pieces(in: own)
         #expect(all.works.map(\.id) == ["chopin-op9-1", "chopin-op9-2"] && all.others == ["A tune that no list has"] && all.count == 3, "\(all)")
         #expect(books.names(with: "chopin-op9-2") == "Nocturnes, HN 185" && books.names(with: "beethoven-woo59").isEmpty)
@@ -51,7 +51,10 @@ import Testing
         let elise = try #require(list["beethoven-woo59"])
         books.change(own.id, elise)
         #expect(books.pieces.contains(elise.id) && books.names(with: elise.id) == "Nocturnes, HN 185")
-        #expect(Books(root, list, table([nocturnes]), silent).pieces == books.pieces)
+        // Opened again, they are read beside the page.
+        let again = Books(root, list, table([nocturnes]), silent)
+        for _ in 0..<500 where again.pieces.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(again.pieces == books.pieces)
         books.change(own.id, elise)
         #expect(books.names(with: elise.id).isEmpty)
     }

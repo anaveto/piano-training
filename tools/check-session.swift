@@ -636,7 +636,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor func countOffsByEar() { countedOff(byEar: true) }
 @MainActor func countedOff(byEar: Bool) {
     var counts: [Int: [Int: Int]] = [:]
-    /// Before each round as many beats sound and stand on the page as last what is set, one after the other up to its first one, and each number for the length of its beat.
+    /// Before each round of the player as many beats sound and stand on the page as last what is set, one after the other up to its first one, and each number for the length of its beat.
     func look(_ name: String, _ reader: SightReader, _ player: Player, _ hand: Hand, _ rounds: Int, set: Int) {
         var seen: [(at: Double, count: Int?)] = [], odd: [String] = [], many = 0
         hand.go(Clock.now + 900) {
@@ -644,6 +644,12 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             return reader.passages.count > rounds && reader.playing >= rounds && (reader.passages[rounds].isFree || reader.passages[rounds].isScheduled && Clock.now >= reader.passages[rounds].start - 0.005)
         }
         for number in reader.passages.indices.dropFirst() where number <= reader.playing && !reader.passages[number].isFree && reader.passages[number].isScheduled && !reader.passages[number].goesOn {
+            // What the app plays begins at once: nothing sounds and no number stands there before it.
+            if reader.passages[number].tapping?.isHeard == true {
+                let from = reader.passages[number - 1].end, to = reader.passages[number].start, ticks = player.clicks.filter { $0.at > from + 0.01 && $0.at < to - 0.001 }.count, numbers = seen.filter { $0.at > from + 0.05 && $0.at < to && $0.count != nil }.count
+                if to - from > 1 || ticks + numbers > 0 { odd.append("round \(number) is heard \(to - from) s after the one before, with \(ticks) ticks and \(numbers) times a number") }
+                continue
+            }
             let last = reader.passages[number - 1], next = reader.passages[number], beat = next.tick * Double(next.beat), own = due(set, next), begin = next.start - Double(own) * beat
             many += 1; counts[Int((60 / beat).rounded()), default: [:]][set] = own
             let heard = player.clicks.filter { $0.at > last.end + 0.001 - beat * 0.01 && $0.at < next.start - 0.001 }.map { Int((($0.at - begin) / beat).rounded()) }
@@ -676,7 +682,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     }
     for (level, tempo) in byEar ? [(2, 60), (2, 90), (3, 90), (5, 120), (8, 90)] : [] { for isEasy in [true, false] {
         Clock.now = 2000; Speeds.shared = Speeds(isKept: false)
-        var settings = Settings(); (settings.autoByEar, settings.byEar.chosen, settings.byEar.tempo, settings.gap, settings.gapSame) = (false, ["melody:\(level)"], tempo, 4, 4)
+        var settings = Settings(); (settings.autoByEar, settings.byEar.isFree, settings.byEar.chosen, settings.byEar.tempo, settings.gap, settings.gapSame) = (false, false, ["melody:\(level)"], tempo, 4, 4)
         let (reader, player, _, hand) = session(.byEar, settings); reader.course.phraseWasRight(); reader.start(settings, waiting: false)
         if !isEasy { hand.change = { number, tick, _, hit in number == 1 && tick > 0 ? [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] : [hit] } }
         look("by ear, level \(level) at \(tempo), \(isEasy ? "right" : "wrong the first time")", reader, player, hand, 6, set: 4)
@@ -1278,7 +1284,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         ("Sight reading, automatic", .keys, { $0.autoKeys = true }), ("Sight reading, chosen", .keys, { $0.autoKeys = false }),
         ("Lead sheets, heard first", .leads, { ($0.autoLeads, $0.listens) = (true, true) }), ("Lead sheets, chosen", .leads, { $0.autoLeads = false }),
         ("Rhythm, echoes", .rhythm, { ($0.autoRhythm, $0.rhythm.kind) = (false, .echo) }),
-        ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.chosen) = (false, ["melody:3"]) })]
+        ("Playing by ear, heard first", .byEar, { ($0.autoByEar, $0.byEar.isFree, $0.byEar.chosen) = (false, false, ["melody:3"]) })]
     for own in all where CommandLine.arguments.count < 3 || own.name.hasPrefix(CommandLine.arguments[2]) {
         /// `fails`: in so many rounds with the beat of each passage every third note is wrong. `stop`: after so many rounds with the beat.
         func play(_ fails: Int, rounds stop: Int, once: Bool = false, isLate: Bool = false, leaves: Bool = false, breaks: Bool = false) -> (way: [String], odd: [String], reader: SightReader) {
@@ -2033,10 +2039,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     (settings.heard.spacing, settings.heard.tempo, settings.heard.showNew) = (0.02, 240, false)
     let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course)
     trainer.course.settled([])
-    /// A row is played in time, until its trainer is done with it.
+    /// A row is played in time or looked for, until its trainer is done with it.
     func row(_ own: EarTrainer, _ right: Bool = true) {
         let hand = Hand(own.rows, statistics)
-        if !right { hand.change = { _, _, _, h in [Hit(key: h.key + 1, on: h.on, off: h.off)] } }
+        if !right { hand.change = { _, _, _, h in [Hit(key: h.key + 1, on: h.on, off: h.off)] }; hand.tries = { [unowned hand] number, _ in [hand.stranger(number)] } }
         hand.go(Clock.now + 400) { own.part != .rows }
     }
     func isOpen(_ own: EarTrainer) -> Bool { own.part == .rows && own.rows.phase == .playing || (own.isNotes ? own.notes.phase : .stopped) == .answering || own.part == .short && own.short.phase == .answering }
@@ -2369,10 +2375,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             func judged() -> Int { reader.passages.prefix(reader.answered).filter { !$0.isBefore }.count }
             /// Over: it is judged in a moment.
             func isUp(_ own: Passage) -> Bool { !own.isBefore && own.isScheduled && Clock.now > own.end + 0.01 }
+            func firstUp() -> Int? { reader.passages.firstIndex { !$0.isBefore }.flatMap { isUp(reader.passages[$0]) ? $0 : nil } }
             if way == "just over" {
-                hand.go(Clock.now + 3000) { reader.phase == .stopped || reader.answered < reader.passages.count && isUp(reader.passages[reader.answered]) }
+                hand.go(Clock.now + 3000) { reader.phase == .stopped || firstUp() != nil }
                 if reader.phase == .stopped { odd.append("\(way): it stopped"); continue }
-                over = reader.answered; reader.pause()
+                over = firstUp()!; reader.pause()
             } else if way == "the last one" {
                 isOver = true
                 hand.go(Clock.now + 9000) { reader.phase == .stopped }
@@ -2697,8 +2704,8 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         var settings = Settings(); settings.autoSolo = false; (settings.solo.progressions, settings.solo.ways, settings.solo.tempo, settings.solo.listens, settings.solo.bars) = (["I-V-vi-IV"], [way], 240, listens, 16)
         let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course), sign = Turns(trainer) { now }, name = "\(way)\(listens ? "" : ", without listening")"
         trainer.enter(); trainer.start(settings, waiting: false); wait(0.8) { sign.look(); return false }
-        trainer.toggle(); let first = sign.take(), ticks = player.clicks.count; trainer.toggle(); wait(2) { sign.look(); return player.clicks.count > ticks }
-        let begin = player.clicks[ticks].at + trainer.exercise!.lead * 0.25
+        trainer.toggle(); let first = sign.take(), ticks = player.clicks.count, plays = player.performed.count; trainer.toggle(); wait(2) { sign.look(); return player.performed.count > plays }
+        let begin = player.performed[plays].at! + trainer.exercise!.lead * 0.25
         wait(20) { sign.look(); return trainer.beat >= -8 && way == .tones || trainer.beat >= 6 }
         trainer.key(60, true, at: now); trainer.key(60, false, at: now)
         let part = begin + (way == .fours ? 16 : 0) * 0.25
@@ -2706,9 +2713,14 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         trainer.key(60, true, at: part - 0.08); trainer.key(60, false, at: part - 0.02)
         wait(20) { sign.look(); return trainer.beat >= (way == .fours ? 49 : 2) }
         print("    \(name): \(sign.told())")
+        // What the app plays begins at once, without a tick; before the player's line sixteen beats are counted.
+        let before = player.clicks[ticks...].filter { $0.at < part - 0.01 }.count
+        expect("turns, \(name): \(before) ticks before the player's part", before == (way == .fours ? 0 : 16))
         // Four beats at 60 are sixteen at 240, as many as the app's four bars have.
         let once = (1...16).reversed().map(String.init).joined(separator: " ") + " play"
-        same(name, "\(first) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "listen - / listen \(once) \(once) 1" : "listen - / listen \(once) 1")
+        // The app's four bars begin at once, so that the beats before the player's are told from the first one on; how many were gone at the pause is left to the clock.
+        let start = way == .fours && first.hasPrefix("listen 16 ") && first.hasSuffix(" -") ? "listen 16 -" : first
+        same(name, "\(start) / \(sign.take()) \(trainer.strays)", !listens ? "- / - 0" : way == .fours ? "listen 16 - / listen \(once) \(once) 1" : "listen - / listen \(once) 1")
         trainer.stop()
     }
 }

@@ -859,7 +859,7 @@ struct Prompt: View {
         }
         // As high as the panel for the player's own verdict with a line above it, so that it covers no notes.
         .frame(maxWidth: .infinity, minHeight: sign?.verdict == nil ? nil : 104)
-        .opacity(sign == nil ? 1 : 0)
+        .opacity(sign == nil ? 1 : 0).accessibilityHidden(sign != nil)
         .overlay(alignment: .bottom) {
             VStack(spacing: 4) {
                 // The panel has the app's verdict; what else is said of the answer stands above it.

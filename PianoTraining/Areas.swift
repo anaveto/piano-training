@@ -73,7 +73,6 @@ extension Course {
         case .chords: item.contains("|") ? "|" : String(item.drop { $0 != ":" }.dropFirst())
         case .notes: Int(item).map { $0 == 72 ? "5" : "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? String(item.prefix { $0 != ":" })
         case .byEar: item
-        case .rhythm: isRatio(part(of: item)) ? "ratio" : part(of: item)
         case .transposing: String(item.prefix { $0 != ":" })
         case .keys: String(item.prefix { $0 != ":" })
         default: part(of: item)

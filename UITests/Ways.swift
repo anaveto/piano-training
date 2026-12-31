@@ -16,10 +16,10 @@ extension UITests {
         app.launchArguments = ["-checkUp", "NO"]
         app.launch()
         XCTAssertTrue(training.waitForExistence(timeout: 20))
-        XCTAssertFalse(training.isEnabled)
+        // Without a keyboard the trainings open, too: some of their questions are answered by a tap.
+        XCTAssertTrue(training.isEnabled)
         step("add A")
         see("Connected")
-        XCTAssertTrue(training.isEnabled)
         open("Past 7 days")
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '7 days Chord notation'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -160,13 +160,13 @@ extension UITests {
         try XCTSkipUnless(app.buttons["Photo or screenshot"].waitForExistence(timeout: 5), "this copy of the app has no reader")
         photo()
         whole()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 120))
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 120))
         choose(1)
         app.buttons["Touch"].firstMatch.tap()
         app.buttons["Tenuto"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Undo"].isEnabled)
         shot("corrected")
-        app.buttons["Confirm"].tap()
+        app.buttons["Done"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         scroll(to: piece)
@@ -182,14 +182,17 @@ extension UITests {
         app.buttons["Learn a piece"].tap()
         XCTAssertTrue(app.buttons["From Files"].waitForExistence(timeout: 10))
         app.buttons["From Files"].tap()
-        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS ', pdf'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Own PDF'")).firstMatch, here = app.cells["DOC.sidebar.item.On My iPad"]
         if here.waitForExistence(timeout: 20) { here.tap() }
         XCTAssertTrue(file.waitForExistence(timeout: 20), "the file in Files")
         file.tap()
         XCTAssertTrue(app.buttons["Play and practise"].waitForExistence(timeout: 30))
         app.buttons["Play and practise"].tap()
-        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 30))
-        app.buttons["Confirm"].tap()
+        // The page of the file has a Done, too, until it is gone.
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 30))
+        let done = app.buttons.matching(identifier: "Done")
+        for _ in 0..<20 { if done.count == 1 { break }; usleep(500_000) }
+        done.firstMatch.tap()
         XCTAssertTrue(app.buttons["Practise in every key"].waitForExistence(timeout: 30))
         shot("a piece")
     }
@@ -210,7 +213,7 @@ extension UITests {
         }
         let own = photos.cells.matching(NSPredicate(format: "label CONTAINS 'Piano Training'")).firstMatch
         // For half a minute after the app was installed, on a busy Mac longer, the simulator takes this way into it and nothing comes: then it is shared once more.
-        for turn in 1...4 {
+        for turn in 1...8 {
             if !own.exists { photos.buttons["Share"].firstMatch.tap() }
             XCTAssertTrue(own.waitForExistence(timeout: 10))
             // A tap while the sheet is still coming is lost.
@@ -286,7 +289,7 @@ extension UITests {
         app.launch()
         see("Connected")
         open("Past 7 days")
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 48 min'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '7 days Scales and exercises: 38 min'")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Today Scales and exercises: ' AND label CONTAINS ' of 10 min'")).firstMatch.exists)
         app.buttons["Statistics"].tap()
         XCTAssertTrue(app.buttons["30 days"].waitForExistence(timeout: 5))

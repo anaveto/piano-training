@@ -5,6 +5,13 @@ import Testing
 @MainActor struct RealMusicTests {
     init() { begin() }
 
+    /// The hand plays a staccato short: held for its whole length it is too long, and real pieces have some.
+    private func sitting(_ subject: Subject, _ saved: String) throws -> Sitting {
+        let own = try Sitting(subject, saved)
+        own.hand.change = { [unowned own] number, tick, key, hit in isShort(own.reader.passages[number], key, tick) ? [Hit(key: key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
+        return own
+    }
+
     // MARK: Rhythm
 
     /// By itself a rhythm comes on simple notes, with the beat in the other hand, and in real pieces.
@@ -12,10 +19,10 @@ import Testing
         ("3v2:1", "3 against 2"), ("3v2:4", "3 against 2, in real pieces"), ("quarters:5", "Quarters and halves"), ("quarters:4", "Quarters and halves, in real pieces"),
         ("slower:4", "Ritardando, in real pieces"), ("changing:4", "Changing metres, in real pieces")
     ]) func aRhythmInPieces(_ item: String, _ name: String) throws {
-        let own = try Sitting(.rhythm, #"{"gap":4,"gapSame":4,"rhythm":{"practice":"Off"},"rhythmOrder":["\#(item)"]}"#)
+        let own = try sitting(.rhythm, #"{"gap":4,"gapSame":4,"rhythm":{"practice":"Off"},"rhythmOrder":["\#(item)"]}"#)
         #expect(own.names.first?.hasPrefix(name) == true, "\(own.names)")
         let report = try own.report("% right")
-        #expect(report.hasPrefix(name) && report.contains(": 100% right"), "\(report)")
+        #expect(report.hasPrefix(name) && report.contains(": 100% right"), "\(report), \(own.reader.passages.map(\.id))")
         own.reader.stop()
     }
 
@@ -24,12 +31,13 @@ import Testing
         (#""hands":"Left","skills":["eighths"]"#, "Eighths, in real pieces", 1), (#""hands":"Both","skills":["triplets"]"#, "Triplets, in real pieces", nil),
         (#""hands":"Both","pair":"Right","kind":"Polyrhythm","ratio":{"right":3,"left":2,"beats":1}"#, "3 against 2, in real pieces", 0)
     ]) func oneHandOfAPiece(_ chosen: String, _ name: String, _ hand: Int?) throws {
-        let own = try Sitting(.rhythm, #"{"gap":4,"gapSame":4,"autoRhythm":false,"rhythm":{"practice":"Off","on":"In real pieces","tempo":50,\#(chosen)}}"#), first = own.reader.passages[0]
+        let own = try sitting(.rhythm, #"{"gap":4,"gapSame":4,"autoRhythm":false,"rhythm":{"practice":"Off","on":"In real pieces","tempo":50,\#(chosen)}}"#), first = own.reader.passages[0]
         #expect(own.names == [name])
         let staves = Set(first.piece.notes.indices.filter { first.isPlayed($0) && first.piece.notes[$0].key > 0 }.map { first.piece.notes[$0].staff })
         #expect(staves == hand.map { [$0] } ?? [0, 1])
         #expect(first.caption?.contains("right hand") == (hand == 0) && first.caption?.contains("left hand") == (hand == 1), "\(first.caption ?? "")")
-        #expect(try own.report("% right").hasPrefix("\(name): 100% right"))
+        let report = try own.report("% right")
+        #expect(report.hasPrefix("\(name): 100% right"), "\(report), \(first.id)")
         own.reader.stop()
     }
 
@@ -37,7 +45,7 @@ import Testing
 
     /// A tune that was never played comes as it is written, and after it on the same page in another key.
     @Test func firstAsItIsWritten() throws {
-        let own = try Sitting(.transposing, "{}"), first = own.reader.passages[0], second = own.reader.passages[1]
+        let own = try sitting(.transposing, "{}"), first = own.reader.passages[0], second = own.reader.passages[1]
         #expect(first.target == nil && first.caption?.contains(": first as it is written") == true, "\(first.caption ?? "")")
         #expect(first.piece.notes.map(\.key) == second.piece.notes.map(\.key))
         let target = try #require(second.target)
@@ -47,7 +55,7 @@ import Testing
 
     /// The keys of the page are wrong where another key is asked for.
     @Test func theKeysOfThePageAreWrong() throws {
-        let own = try Sitting(.transposing, "{}"), reader = own.reader
+        let own = try sitting(.transposing, "{}"), reader = own.reader
         own.hand.change = { number, _, _, hit in [Hit(key: hit.key - reader.passages[number].shift, on: hit.on, off: hit.off)] }
         let report = try own.report("% right · in ")
         #expect(Int(report.prefix { $0.isNumber }).map { $0 < 50 } == true, "\(report)")
@@ -56,7 +64,7 @@ import Testing
 
     /// Chosen by hand: one line, each time a whole step down.
     @Test func alwaysAWholeStepDown() throws {
-        let own = try Sitting(.transposing, #"{"autoTransposing":false,"transposing":{"music":["line"],"far":[2],"way":"Down"}}"#), reader = own.reader
+        let own = try sitting(.transposing, #"{"autoTransposing":false,"transposing":{"music":["line"],"far":[2],"way":"Down"}}"#), reader = own.reader
         for _ in 0..<2 { #expect(try own.report("% right · in ").hasPrefix("100% right · in ")) }
         #expect(reader.passages.count > 2)
         for passage in reader.passages {

@@ -9,6 +9,8 @@ import Testing
     private let question = "How did it go?", place = "Where was it? Tap the place, or play its key"
     /// Each exercise at once in time, and short.
     private static let own: [Subject: String] = [.rhythm: #""rhythm":{"practice":"Off"}"#, .technique: #""technique":{"practice":"Off"}"#, .harmony: #""harmony":{"practice":"Off"}"#, .passages: #""playing":{"practice":"Off"}"#,
+                                                 // What is looked for in free tempo is not asked about.
+                                                 .byEar: #""byEar":{"isFree":false}"#,
                                                  // More than one note: of a single one there is no place to mark.
                                                  .notes: #""autoNotes":false,"asksNotes":false,"heard":{"kinds":["interval"]}"#, .theory: #""autoTheory":false,"theory":{"isTheory":true,"kinds":["numeral"]}"#,
                                                  .solo: #""autoSolo":false,"solo":{"tempo":200,"listens":false}"#]
@@ -35,6 +37,8 @@ import Testing
     }
 
     private func told(_ app: Visit) -> String? { app.one("You: ", begins: true)?.label }
+    /// Sheet music keeps the words while the next exercise is counted off; the panel goes at once.
+    private func isGone(_ app: Visit) -> Bool { app.one("Continue", .button) == nil && app.one("Pause") != nil }
     private func lines(_ app: Visit) -> [ElementSnapshot] { app.all.filter { $0.label!.hasPrefix("Line ") && !$0.label!.contains(", bars ") } }
 
     /// The panel is there, and nothing on the page says how it went.
@@ -45,8 +49,9 @@ import Testing
         let lines = lines(app).compactMap(\.value)
         #expect(lines.isEmpty || lines.contains("not judged yet"), "\(lines)", sourceLocation: place)
         look(app, place)
-        // What is still to be played would mark places.
+        // What is still to be played would mark places, and under a key that is down the right pedal is a pedal.
         Drawn.step("leave")
+        try await app.wait(5, "a key stays down", place) { Drawn.midi.keysDown.isEmpty }
     }
 
     /// Of the panel nothing hangs over the edge or lies on something else.
@@ -57,8 +62,15 @@ import Testing
 
     /// Goes on after the app's verdict: by itself where both say correct and nothing is to be read, else by the middle pedal.
     private func goOn(_ app: Visit, _ subject: Subject) async throws {
-        if told(app)?.hasPrefix("You: correct. The app: correct.") != true { Drawn.step("pedal") }
-        try await app.wait(8, "the app's verdict stays") { told(app) == nil }
+        var goes = told(app)?.hasPrefix("You: correct. The app: correct.") == true
+        // An improvisation that is right may have a note off the chord all the same: that is read first.
+        if goes, subject == .solo {
+            let end = Date.now + OwnVerdict.glance + 2
+            while !isGone(app), Date.now < end { try await Task.sleep(for: .milliseconds(20)) }
+            goes = isGone(app)
+        }
+        if !goes { Drawn.step("pedal") }
+        try await app.wait(8, "the app's verdict stays") { isGone(app) }
         // The same chord stands there until it is right.
         if subject == .chords { Drawn.step("again") }
     }
@@ -66,10 +78,11 @@ import Testing
     // MARK: Sheet music
 
     /// The exercise stops and says nothing. Incorrect by the left pedal, a tap on the music marks the place, the middle pedal confirms: then the app's verdict stands beside the player's, and the next exercise is counted off.
-    @Test(arguments: music) func sheetMusic(_ subject: Subject) async throws {
+    func sheetMusic(_ subject: Subject) async throws {
         let app = try await open(subject)
         try await waitForQuestion(app)
-        #expect(!lines(app).isEmpty && app.one("Count ", begins: true) == nil)
+        try await app.wait(5, "the music is not there") { !lines(app).isEmpty }
+        #expect(app.one("Count ", begins: true) == nil)
         Drawn.step("pedal left")
         try await app.see(place)
         let line = try #require(lines(app).first { $0.value == "not judged yet" }?.frame)
@@ -81,8 +94,9 @@ import Testing
         #expect(lines(app).contains { $0.value?.hasPrefix("green ") == true })
         look(app)
         Drawn.step("pedal")
-        try await app.see("Count ", begins: true, within: 6)
-        #expect(told(app) == nil)
+        try await app.wait(6, "it does not go on") { isGone(app) }
+        // What the app plays first has no count.
+        if subject != .byEar { try await app.see("Count ", begins: true, within: 6) }
         try await app.close()
     }
 
@@ -98,6 +112,8 @@ import Testing
         look(app)
         try await app.tap("Continue")
         if subject == .chords { Drawn.step("again") }
+        // The line stays, in free tempo, where nobody is asked: the next one is in time again.
+        if subject == .solo { try await app.tap("Skip") }
         try await waitForQuestion(app)
         Drawn.step("pedal right")
         try await app.wait(5, "the app's verdict") { told(app)?.hasPrefix("You: correct. The app: ") == true }
@@ -136,10 +152,10 @@ import Testing
     // MARK: Automatic practice
 
     /// The verdict is asked for there, too, in a check-up as well, and then the work goes on.
-    @Test(arguments: asked + [.byEar, .rhythm]) func automaticPractice(_ subject: Subject) async throws {
+    func automaticPractice(_ subject: Subject) async throws {
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
         let others = Subject.allCases.filter { $0 != subject }.map { #""\#($0.rawValue)""# } + ["shift", "spare", "mistakes", "fingers"].map { #""\#($0)""# }
-        let app = try await Visit(#"{"heard":{},"verdictEverywhere":true,"waitForPedal":false,"countdown":2,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
+        let app = try await Visit(#"{"heard":{},"byEar":{"isFree":false},"verdictEverywhere":true,"waitForPedal":false,"countdown":2,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
         try await waitForQuestion(app)
@@ -152,10 +168,10 @@ import Testing
         Courses.shared[subject].leaveCheckUp()
     }
 
-    /// Another training while the verdict is open: the answer counts in what the session says at its end.
+    /// Another training while the verdict is open: the answer counts in what the session says at its end. A note that is new would not.
     @Test func leftWithTheVerdictOpen() async throws {
         let others = Subject.allCases.filter { $0 != .notes }.map { #""\#($0.rawValue)""# } + ["shift", "spare", "mistakes", "fingers"].map { #""\#($0)""# }
-        let app = try await Visit(#"{"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
+        let app = try await Visit(#"{"showNew":false,"verdictEverywhere":true,"waitForPedal":false,"practiceWithout":[\#(others.joined(separator: ","))]}"#)
         try await app.tap("Automatic practice")
         try await app.tap("Begin now")
         try await waitForQuestion(app)
@@ -226,7 +242,8 @@ import Testing
         Drawn.step("keys 21")
         try await app.see("Pause")
         try await waitForQuestion(app)
-        #expect(app.says("Key B♭0") || app.says("Key A♯0"), "\(app.all.compactMap(\.label))")
+        // Under the name of each button stands its key; VoiceOver says it as a hint.
+        #expect(Set(["Incorrect", "Correct"].map { ($0, app.one($0, .button)?.element.object.accessibilityHint) }.map { "\($0) \($1 ?? "")" }) == ["Incorrect Key A♯0", "Correct Key C8"])
         Drawn.step("keys 22")
         try await app.see(place)
         Drawn.step("keys 22")
@@ -234,7 +251,7 @@ import Testing
         Drawn.step("keys 108")
         try await app.wait(5, "the app's verdict") { told(app)?.hasPrefix("You: correct. ") == true }
         Drawn.step("keys 21")
-        try await app.wait(5, "it does not go on") { told(app) == nil && app.one("Pause") != nil }
+        try await app.wait(5, "it does not go on") { isGone(app) }
         try await app.close()
     }
 
@@ -297,4 +314,14 @@ import Testing
         #expect(kept.verdictIn == Store.shared.settings.verdictIn && !kept.asksVerdict(.notes) && kept.asksVerdict(.byEar))
         try await app.close()
     }
+}
+
+// The two that take over three minutes each are groups of their own, which run beside the others.
+
+@MainActor @Suite(.serialized) struct VerdictSheetTests {
+    @Test(arguments: VerdictTests.music) func sheetMusic(_ subject: Subject) async throws { try await VerdictTests().sheetMusic(subject) }
+}
+
+@MainActor @Suite(.serialized) struct VerdictPracticeTests {
+    @Test(arguments: VerdictTests.asked + [.byEar, .rhythm]) func automaticPractice(_ subject: Subject) async throws { try await VerdictTests().automaticPractice(subject) }
 }

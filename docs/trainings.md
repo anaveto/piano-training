@@ -79,7 +79,7 @@ The page stays in its key, and the player plays it in another one, whose name st
 
 ## Listening
 
-In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign.
+In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign. What the app plays begins at once, without a count-off: beats are counted only before the player plays in time.
 
 ### Notes and chords by ear
 
@@ -95,7 +95,7 @@ The app plays something, and the player plays it back, in every key. The staff s
 - scales and modes;
 - two voices at once, in 6 levels.
 
-What has a beat (several notes in a row, bass lines, progressions, scales, two voices) is counted off and played back in the same beat, as in Playing by ear. Of a bass line the lower staff is played, of a progression the chords.
+Several notes in a row, bass lines, progressions, scales and two voices are found in free tempo, as in Playing by ear, and have the same switch for it. Of a bass line the lower staff is played, of a progression the chords.
 
 Single notes and the other questions take turns. With "Automatic" off, one of the two is chosen.
 
@@ -109,11 +109,12 @@ Here and in the four other trainings with questions, "I don't know" shows the an
 
 ### Playing by ear
 
-The app plays a phrase of a tune with the beat; after a count-off the player plays it back in the same beat, in every key, in 12 levels.
+The app plays a phrase of a tune, and the player finds it on the keys, in every key, in 12 levels.
 
-- A phrase stays until it goes well, for four tries at most, as in Sight reading. It is heard before each round. The page shows only the notes that the player played, each where it was played and right or wrong; what is asked never stands there. The first note is given until the first phrase was right.
-- The metronome is off at first in all that is played by ear, so that the rhythm is found by ear, too; only the count-off ticks. It has a switch of its own, apart from that of reading.
-- Bass lines, progressions, scales and two voices from Notes and chords by ear do the same.
+- **In free tempo**, as it is at first: no count-off, no beat. A wrong key turns red, and the search goes on. With the last note found, the next phrase sounds. The pedal or “Hear it again” plays the same once more, as often as wanted; after a wrong key on the way to the last note it sounds again by itself. Skip leaves it.
+- **In time**, with the switch “Free tempo” off: after a count-off the player plays it back in the same beat. It stays until it goes well, for four tries at most, as in Sight reading, and is heard before each round.
+- The page shows only the notes that the player played, each right or wrong; what is asked never stands there. The first note is given until the first phrase was right.
+- In time the metronome is off at first in all that is played by ear, so that the rhythm is found by ear, too; only the count-off ticks. It has a switch of its own, apart from that of reading.
 
 After the phrases come:
 

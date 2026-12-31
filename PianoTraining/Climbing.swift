@@ -290,7 +290,7 @@ extension Course {
         let tempo = max(Climb.slowest, speeds.last["\(id):0"]?.tempo ?? 0), record = speeds.records[id]!
         if case let (plain, form) = Self.split(form: item), form != nil { rest(plain, until: record.due) } else {
             reach(item, Double(tempo))
-            keep(item, isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
+            keep(item, isKnown: record.isDone, isClean: tempo >= min(settings.push.firstTempo, goal), steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
         }
         // Learned: other bars the next time.
         if record.isDone { speeds.learned(bars: item) }
@@ -352,7 +352,7 @@ extension Course {
         let record = speeds.records[id]!, tempos = keys.compactMap { key in speeds.last["\(id):\(key)"].map { (key, max(Climb.slowest, $0.tempo)) } }
         let (plain, form) = Self.split(form: group)
         if form != nil { for key in keys { rest("\(plain):\(key)", until: record.due) } } else if let least = tempos.map(\.1).min() { reach(group, Double(least)) }
-        for (key, tempo) in tempos where form == nil { keep("\(group):\(key)", isKnown: record.isDone, steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due) }
+        for (key, tempo) in tempos where form == nil { keep("\(group):\(key)", isKnown: record.isDone, isClean: tempo >= min(settings.push.firstTempo, goal), steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due) }
         if record.isDone { speeds.turnPage(id, keys) }
         turnsDone += 1
         log.notice("put away \(id, privacy: .public): \(record.account(self.today()), privacy: .public)")

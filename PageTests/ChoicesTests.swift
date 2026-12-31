@@ -11,9 +11,9 @@ import Testing
 
     // MARK: Before the start
 
-    /// A tap on a number opens a field for it. What is out of its range is refused, and with nothing typed the number stays.
+    /// A tap on the number beside a stepper opens a field for it. What is out of its range is refused, and with nothing typed the number stays.
     @Test func aTypedNumber() async throws {
-        let app = try await Visit(#"{"autoKeys":false}"#)
+        let app = try await Visit(#"{"autoTransposing":false}"#)
         func open(_ tempo: Int) async throws {
             let row = "\(tempo) quarter notes a minute, Tempo"
             try await app.scroll(to: row)
@@ -26,22 +26,22 @@ import Testing
             try await app.touch(CGPoint(x: 20, y: 400))
             try await app.wait(5, "the field stays") { !app.says(" 20 to 240") }
         }
-        try await app.tap("Sight reading")
+        try await app.tap("Transposing at sight")
         try await open(60)
         try await app.write("61", in: "Tempo")
         try await app.tap("Done")
-        try await app.wait(5, "61 is not taken") { Store.shared.settings.tempo == 61 }
+        try await app.wait(5, "61 is not taken") { Store.shared.settings.transposing.tempo == 61 }
         try await open(61)
         try await app.write("900", in: "Tempo")
         try await app.see("Only from 20 to 240")
         #expect(app.one("Done", .button)?.traits.contains(.notEnabled) == true)
         try await close()
-        #expect(Store.shared.settings.tempo == 61)
+        #expect(Store.shared.settings.transposing.tempo == 61)
         try await open(61)
         try await close()
-        #expect(Store.shared.settings.tempo == 61)
+        #expect(Store.shared.settings.transposing.tempo == 61)
         try await app.step("61 quarter notes a minute, Tempo", up: true)
-        #expect(Store.shared.settings.tempo == 63)
+        #expect(Store.shared.settings.transposing.tempo == 63)
         try await app.close()
     }
 
@@ -130,17 +130,17 @@ import Testing
 
     /// "Once more" and "Skip" wait for the pedal; where nothing waits for it, they begin at once.
     @Test(arguments: [("Scales and exercises", true), ("Scales and exercises", false), ("Improvisation", true), ("Improvisation", false)]) func onceMoreAndSkip(_ title: String, _ waits: Bool) async throws {
-        let app = try await Visit(#"{"waitForPedal":\#(waits)}"#)
+        let app = try await Visit(#"{"waitForPedal":\#(waits),"solo":{"first":200,"most":300}}"#)
+        func isFree() -> Bool { app.one("Done", .button)?.isHittable == true }
         try await app.tap(title)
         try await app.tap("Start")
         if waits { try await app.tap("Begin") }
-        // Something of it was begun: the round without a beat is there, or the app plays first.
-        try await app.wait(20, "it does not begin") { app.one("Done", .button)?.isHittable == true || app.one("Listen") != nil }
-        if app.one("Done", .button) != nil {
-            try await app.tap("Done")
-            try await app.wait(10, "it is not over") { app.says("Free tempo: ") }
-        }
         for name in ["Once more", "Skip"] {
+            // Only what was begun can be played once more: a key was heard in the round without a beat, or the app has played before the player's bars.
+            if title == "Improvisation" { try await app.wait(20, "the player's turn does not come") { app.one("Your turn in ", begins: true) != nil || app.one("Play") != nil } } else {
+                try await app.wait(20, "it does not begin") { isFree() }
+                try await strike(60, app)
+            }
             try await app.tap("Pause")
             try await app.see("Continue")
             try await app.wait(5, "\(name) is not there") { app.one("Once more", .button, begins: true) != nil && app.one("Skip", .button) != nil }
@@ -152,9 +152,22 @@ import Testing
             }
             try await app.see("Pause")
             #expect(app.one(sign) == nil && app.one("Once more", .button, begins: true) == nil)
-            try await app.wait(20, "\(name): nothing comes") { app.one("Done", .button)?.isHittable == true || app.one("Listen") != nil || app.one("Count ", begins: true) != nil }
+            try await app.wait(20, "\(name): nothing comes") { isFree() || app.one("Listen") != nil }
         }
         try await app.close()
+    }
+
+    /// Strikes a key of the piano and waits until the page has heard it go up again.
+    private func strike(_ key: Int, _ app: Visit) async throws {
+        let own = Drawn.midi.onKey
+        var isOver = false
+        Drawn.midi.onKey = { key, down, time, velocity in
+            own?(key, down, time, velocity)
+            if !down { isOver = true }
+        }
+        defer { Drawn.midi.onKey = own }
+        Drawn.step("keys \(key)")
+        try await app.wait(5, "the key \(key) is not heard") { isOver }
     }
 
     /// "I don’t know" is one miss: neither right nor wrong is said, by ear no note is named, and the next question comes.
@@ -175,24 +188,30 @@ import Testing
 
     // MARK: Automatic practice
 
-    /// A check-up that is skipped leaves the training there; one that is skipped at once comes first the next time.
+    /// A check-up that is skipped leaves its training there; a training that is skipped gives its place to the other one, and comes first the next time.
     @Test func skippedInAutomaticPractice() async throws {
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
-        let others = Subject.allCases.filter { $0 != .theory }.map { "\"\($0.rawValue)\"" }.joined(separator: ",")
+        let others = Subject.allCases.filter { ![.theory, .chords].contains($0) }.map { "\"\($0.rawValue)\"" }.joined(separator: ",")
         let app = try await Visit(#"{"practiceWithout":[\#(others)],"practiceCard":1}"#)
-        func title() -> String? { app.all.compactMap(\.label).first { $0.hasPrefix("Keys, intervals, analysis: ") } }
+        /// On the page of a training, not in the list of them.
+        func title() -> String? {
+            guard app.one("Next training", .button)?.isHittable == true else { return nil }
+            return app.all.compactMap(\.label).lazy.compactMap { label in ["Keys, intervals, analysis", "Chord notation"].first { label.hasPrefix($0) } }.first
+        }
         try await app.tap("Automatic practice")
-        try await app.wait(15, "no check-up") { app.one("Skip the check-up", .button)?.isHittable == true }
-        try await app.tap("Skip the check-up")
-        try await app.wait(15, "the training does not come") { app.one("Next training", .button)?.isHittable == true && title() != nil }
+        for number in 1...2 {
+            try await app.wait(15, "no check-up \(number)") { app.one("Skip the check-up", .button)?.isHittable == true }
+            try await app.tap("Skip the check-up")
+        }
+        try await app.wait(15, "the training does not come") { title() != nil }
         #expect(app.one("Check-up", begins: true) == nil)
         let first = title()
         try await app.tap("Next training")
-        try await app.wait(15, "no other part") { app.one("Next training", .button)?.isHittable == true && title() != nil && title() != first }
+        try await app.wait(15, "no other training") { title() != nil && title() != first }
         try await app.tap("End")
         try await app.tap("Done")
         try await app.tap("Automatic practice")
-        try await app.wait(15, "the same part again") { title() == first }
+        try await app.wait(15, "the same training again") { title() == first }
         try await app.close()
     }
 }

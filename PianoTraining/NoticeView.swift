@@ -84,7 +84,7 @@ struct ActButton: View {
             .lineLimit(1).minimumScaleFactor(0.7).frame(minWidth: 116)
         }
         .buttonStyle(.main)
-        .accessibilityLabel(name)
+        .accessibilityLabel(name).accessibilityHint(Act.title(settings[act: act]))
     }
 }
 
@@ -136,8 +136,9 @@ struct VerdictRows: Rowed {
     var rows: some Part {
         if let subject {
             Section {
-                Toggle("Your own verdict first", Self.about, isOn: asks(subject))
-                Aside { if settings.asksVerdict(subject) { nearness } }
+                // A melody that is looked for in free tempo is not judged as a whole.
+                When(subject != .byEar || !settings.byEar.isFree, "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
+                Aside { if settings.asksVerdict(subject), subject != .byEar || !settings.byEar.isFree { nearness } }
             }
         } else {
             Section {

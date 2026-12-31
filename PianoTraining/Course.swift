@@ -687,7 +687,8 @@ final class Course {
         func urgency(_ item: String) -> Double {
             Double(saved.asked - self[item].when + 1) / max(1, rule(item).questions(after: self[item].steps))
         }
-        func longest(_ items: [String]) -> String? { items.max { urgency($0) < urgency($1) } }
+        // What the check-up took as learned is equally overdue, and comes in the order of its days.
+        func longest(_ items: [String]) -> String? { items.max { (urgency($0), self[$1].due) < (urgency($1), self[$0].due) } }
         if let item = nextPlaced(last) {
             last = item
             return item
@@ -725,9 +726,12 @@ final class Course {
     }
 
     /// Progressions at work take turns from day to day, as each is worked to its end for the day: a new one goes first, then the one whose last day is longest ago.
+    /// What the check-up took as learned has its turn on the day for which it is due. One at work of which no day is known goes with those of yesterday.
     private func inTurn(_ items: [String]) -> String? {
         guard subject == .harmony, !isPlacing else { return nil }
-        return items.map { (item: $0, day: Speeds.shared.day(of: Self.id(harmony: unit($0)))) }.min { $0.day < $1.day }?.item
+        let days = Speeds.shared.days
+        return items.filter { self[$0].isTaken != true || self[$0].due <= today() }
+            .map { (item: $0, day: self[$0].isTaken == true ? self[$0].due - 1 : days[Self.id(harmony: unit($0))] ?? (isNew($0) ? 0 : today() - 1)) }.min { $0.day < $1.day }?.item
     }
 
     /// The next one of a part of them: the others wait, and new ones of these come in.
@@ -803,14 +807,14 @@ final class Course {
         log.notice("course \(self.name(item), privacy: .public) \(right ? quick ? "right" : "slow" : "wrong", privacy: .public): \(state.stage.rawValue, privacy: .public) \(state.steps); learning \(self.learning.map(self.name), privacy: .public) known \(self.items(.known).count)")
     }
 
-    /// What the check-up took as learned is asked for the first time. Wrong: another one of its kind is asked today; that one wrong, too, and
-    /// the whole kind is to be learned.
+    /// What the check-up took as learned is asked for the first time. Wrong: another one of its kind, not the same in another key, is asked today, before all that is due; that one wrong, too,
+    /// and the whole kind is to be learned.
     private func doubt(_ item: String, _ right: Bool) {
         let own = kind(of: item), before = saved.doubts?[own] ?? 0
         saved.doubts = (saved.doubts ?? [:]).merging([own: right ? 0 : before + 1]) { $1 }
         guard !right, hasKinds else { return }
         let rest = path.filter { $0 != item && self[$0].isTaken == true && kind(of: $0) == own }
-        if before == 0 { rest.first.map { saved.items[$0]!.due = today() } } else {
+        if before == 0 { (rest.first { unit($0) != unit(item) } ?? rest.first).map { saved.items[$0]!.due = 0 } } else {
             rest.forEach { saved.items[$0] = nil }
             log.notice("course \(own, privacy: .public) is not known after all: \(rest.count) to learn")
         }
@@ -1431,9 +1435,13 @@ extension Course {
     }
 
     /// Where an item stands whose speed is pushed.
-    func keep(_ item: String, isKnown: Bool, steps: Int, due: Int) {
+    func keep(_ item: String, isKnown: Bool, isClean: Bool = true, steps: Int, due: Int) {
         guard place[item] != nil else { return }
         var state = self[item]
+        if state.isTaken == true {
+            state.isTaken = nil
+            doubt(item, isClean)
+        }
         (state.stage, state.shown, state.due) = (isKnown ? .known : .learning, true, due)
         state.steps = isKnown ? needed : min(needed - 1, steps)
         saved.items[item] = state

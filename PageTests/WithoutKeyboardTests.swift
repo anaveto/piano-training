@@ -52,12 +52,16 @@ import Testing
             try await app.see("The Play button at the top starts, the Pause button pauses.")
             #expect(app.one("Keyboard disconnected") == nil)
             try await app.tap("Begin")
-            @MainActor func choice() -> String? { app.all.first { $0.traits.contains(.button) && $0.isHittable && ($0.label!.hasPrefix("It is held over") || $0.label!.hasPrefix("It stops on V")) }?.label }
-            for number in 1...2 {
-                try await app.wait(20, "question \(number)") { choice() != nil && app.says("Tap the answer") }
-                try await app.tap(try #require(choice()))
-                try await app.wait(10, "answer \(number) does not count") { app.one("Score ", begins: true)?.label?.contains(" of \(number),") == true }
+            // Each answer ends with the key that stands for it.
+            @MainActor func answers() -> [String] { app.says("Tap the answer") ? app.all.filter { $0.traits.contains(.button) && $0.isHittable && $0.label!.contains(/, [C-G]$/) }.compactMap(\.label) : [] }
+            @MainActor func isSecond() -> Bool { app.one("Score ", begins: true)?.label?.contains(" of 2,") == true }
+            // After a wrong answer the same question comes once more: they are tapped in turn until the next one was answered.
+            for number in 0..<12 where !isSecond() {
+                try await app.wait(20, "nothing is asked after \(number) answers") { !answers().isEmpty }
+                let all = answers()
+                try await app.tap(try #require(all.isEmpty ? nil : all[number % all.count]))
             }
+            #expect(isSecond())
             try await app.tap("Pause")
             try await app.see("Continue")
             Drawn.step("add A")

@@ -409,8 +409,8 @@ final class Speeds {
         keepRecords()
     }
 
-    /// The last day on which it was played in any key; 0 for none.
-    func day(of id: String) -> Int { last.filter { Self.name($0.key) == id }.map(\.value.day).max() ?? 0 }
+    /// The last day on which each one was played in any key.
+    var days: [String: Int] { Dictionary(last.map { (Self.name($0.key), $0.value.day) }, uniquingKeysWith: max) }
 
     // MARK: The same notes
 
