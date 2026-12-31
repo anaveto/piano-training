@@ -180,8 +180,8 @@ extension Course {
     private func isDecided(_ own: Placement) -> Bool {
         if isLate(own) { return true }
         if subject == .technique { return open(own).isEmpty }
-        // Two in a row that tell the same.
-        if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
+        // Two in a row that tell the same. From the easiest on it is four steps to the hardest: whoever goes wrong only there needs two more.
+        if readsLevels { return own.levels.count >= 6 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
         return own.target(isPlayed: subject.isPlayed, looks: gapQuestions, within: near) == nil && deeper(own) == nil
     }
 
