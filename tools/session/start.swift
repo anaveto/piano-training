@@ -6,6 +6,8 @@ func stop(_ why: String) -> Never {
     print("BAD  wrong start: \(why). How it is started: the first lines of its file in tools/")
     exit(2)
 }
+/// `cases`: how many were looked at. Where a word chooses the part, one that names none would run nothing, and pass.
+func needs(_ cases: Int) { if cases == 0 { stop("no part is named “\(CommandLine.arguments.dropFirst().joined(separator: " "))”") } }
 /// The same behind `??`.
 func stop<Content>(_ why: String) -> Content { stop(why) as Never }
 

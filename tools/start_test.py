@@ -93,6 +93,14 @@ class Start(unittest.TestCase):
         self.started(FEW, more=files)
 
 
+    def test_a_part_that_is_not_there_is_told(self):
+        """Without a part nothing is checked, and that is no pass."""
+        for name in [one for one in ("change", "session", "placing", "verdict") if one in self.names]:
+            with self.subTest(name):
+                done = subprocess.run([self.place / name, "no such part"], capture_output=True, text=True)
+                self.assertEqual((done.returncode, "BAD" in done.stdout), (2, True), done.stdout[-300:])
+
+
 if __name__ == "__main__":
     Start.names = sys.argv[1:]
     unittest.main(argv=sys.argv[:1], verbosity=2)
