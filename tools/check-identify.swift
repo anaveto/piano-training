@@ -20,9 +20,11 @@ func memory() -> Double {
 func shown(_ values: [Double]) -> String { values.isEmpty ? "-" : "median \(String(format: "%.2f", values.sorted()[values.count / 2])), longest \(String(format: "%.2f", values.max()!)) s" }
 
 setvbuf(stdout, nil, _IOLBF, 0)
-let files = CommandLine.arguments.dropFirst().map { URL(fileURLWithPath: $0) }
+/// Each one has to be there when it is asked for.
+struct Files { let count = CommandLine.arguments.count - 1; subscript(_ place: Int) -> URL { URL(fileURLWithPath: CommandLine.arguments[place + 1]) } }
+let files = Files()
 var began = now()
-guard let all = Identifier(files[0], cores: 1) else { fatalError("not read") }
+guard let all = Identifier(files[0], cores: 1) else { stop("\(files[0].path) is no file of notes to identify by") }
 print("read in \(String(format: "%.2f", worked())) s on one core; \(all.items.count) items, \(all.pieces.count) pieces; \(Int(memory())) MB")
 began = now()
 _ = Identifier(files[0], cores: 4)
@@ -116,7 +118,7 @@ if files.count > 4, files[1].lastPathComponent == "pages" {
     struct Page: Decodable { let page: String, scores: [[Piece]]?, aria: [[Piece]]? }
     enum Piece: Decodable { case number(Double), text(String)
         init(from decoder: Decoder) throws { let one = try decoder.singleValueContainer(); if let value = try? one.decode(Double.self) { self = .number(value) } else { self = .text(try one.decode(String.self)) } } }
-    let list = PieceList(files[3]), pages = try JSONDecoder().decode([Page].self, from: Data(contentsOf: files[2]))
+    let list = CommandLine.pieces(4), pages = try JSONDecoder().decode([Page].self, from: Data(contentsOf: files[2]))
     var near = 0, count = 0, times: [Double] = []
     for page in pages {
         guard let data = try? Data(contentsOf: files[4].appending(path: page.page + ".musicxml")), let sheet = try? Sheet(file: data) else { print("not opened: \(page.page)"); continue }
