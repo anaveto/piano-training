@@ -1086,6 +1086,8 @@ final class Books {
     private(set) var pieces: Set<String> = []
     /// Those that are being looked up.
     var asked: Set<String> = []
+    /// The books in the app's folder that are being taken in.
+    @ObservationIgnored var incoming: Task<Void, Never>?
     @ObservationIgnored private var read: [String: [BookReader.Line]] = [:] { didSet { counted = [:] } }
     /// Counted once for the list of books.
     @ObservationIgnored private var counted: [String: (works: [ListedPiece], others: [String], count: Int)] = [:]
