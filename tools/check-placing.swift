@@ -164,7 +164,7 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
 
 /// Called away in the middle of a check-up: with no key pressed it waits. Nothing counts as not known, and its time stands still; whoever comes back goes on where it stood.
 @MainActor func away() {
-    for subject in [Subject.rhythm, .technique, .harmony, .leads, .keys, .byEar] where only == nil || only == subject.rawValue {
+    for subject in [Subject.rhythm, .technique, .harmony, .leads, .keys, .byEar, .transposing] where only == nil || only == subject.rawValue {
         for isHeard in subject == .rhythm || subject == .harmony ? [false, true] : [false] {
             Clock.now = 2000; settle()
             var settings = Settings(); settings.options.dynamics = .no
