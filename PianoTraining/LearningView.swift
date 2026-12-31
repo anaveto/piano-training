@@ -73,6 +73,8 @@ struct LearningView: OpenPage {
                 Image(systemName: hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle")
                     .opacity(midi.connected == nil ? 0.35 : 1)
                     .foregroundStyle(hold ?? .new >= .firm ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
+                    // A check mark would tell that the row is selected, which is said of the next one only.
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).foregroundStyle(midi.connected == nil ? Color.reading : .primary).bold(isNext)
                     Text(text).font(.body).foregroundStyle(.secondary)
