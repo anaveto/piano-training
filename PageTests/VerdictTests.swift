@@ -77,7 +77,7 @@ import Testing
 
     // MARK: Sheet music
 
-    /// The exercise stops and says nothing. Incorrect by the left pedal, a tap on the music marks the place, the middle pedal confirms: then the app's verdict stands beside the player's, and the next exercise is counted off.
+    /// The exercise stops and says nothing. Incorrect by the left pedal, a tap on the music marks the place, the middle pedal confirms: then the app's verdict stands beside the player's, and it goes on.
     func sheetMusic(_ subject: Subject) async throws {
         let app = try await open(subject)
         try await waitForQuestion(app)
@@ -95,8 +95,8 @@ import Testing
         look(app)
         Drawn.step("pedal")
         try await app.wait(6, "it does not go on") { isGone(app) }
-        // What the app plays first has no count.
-        if subject != .byEar { try await app.see("Count ", begins: true, within: 6) }
+        // After what was wrong comes the same in free tempo, which has no count and waits for the first key, or something new with its count. What the app plays first has none.
+        if subject != .byEar { try await app.wait(6, "nothing comes after it") { app.one("Done", .button) != nil || app.one("Count ", begins: true) != nil } }
         try await app.close()
     }
 

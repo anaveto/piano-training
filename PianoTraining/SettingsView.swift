@@ -922,16 +922,17 @@ struct SkipButton: View {
 /// Ends a round in free tempo, as the pedals and keys do that stand below it.
 struct DoneButton: View {
     let title: String
-    let keys: [Int]
+    let keys: [Int], isPedal: Bool
     let action: () -> Void
 
-    init(_ title: String = "Done", keys: [Int], action: @escaping () -> Void) { (self.title, self.keys, self.action) = (title, keys, action) }
+    /// `isPedal`: the pedal says the same now. Where it does not yet, its name keeps its place.
+    init(_ title: String = "Done", keys: [Int], isPedal: Bool = true, action: @escaping () -> Void) { (self.title, self.keys, self.isPedal, self.action) = (title, keys, isPedal, action) }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(title).font(.title3.bold())
-                if !keys.isEmpty { Text("or \(Act.names(keys))").font(.footnote) }
+                if !keys.isEmpty { Text("or \(Act.names(keys))").font(.footnote).opacity(isPedal ? 1 : 0) }
             }
             .fixedSize().frame(minWidth: 130, minHeight: 44)
         }
