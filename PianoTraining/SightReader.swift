@@ -111,6 +111,8 @@ final class SightReader {
     @ObservationIgnored private var repeated: Asked?
     /// A row that EarTrainer hands over: the only question of this session. The first answers since `enter`.
     @ObservationIgnored private var given: Asked?
+    /// It asks for EarTrainer, which draws each question itself: what is drawn may be a whole tune, which is not asked here.
+    @ObservationIgnored private var isAsked = false
     private(set) var score = Score()
     private var asksByEar: Bool { [.byEar, .notes].contains(course.subject) }
     @ObservationIgnored private var deck: [String] = []
@@ -1600,7 +1602,7 @@ final class SightReader {
     func ask(_ question: Question, _ settings: Settings, isNew: Bool) {
         stop()
         let tempo = tempo(question, settings)
-        given = question.sheet(tempo: tempo).map { Asked(question: question, sheet: $0, tempo: tempo, isNew: isNew) }
+        (given, isAsked) = (question.sheet(tempo: tempo).map { Asked(question: question, sheet: $0, tempo: tempo, isNew: isNew) }, true)
         if given != nil { start(settings, waiting: false) }
         guard phase == .stopped else { return }
         log.error("by ear \(question.item, privacy: .public) is left out: it cannot be written")
@@ -1662,11 +1664,10 @@ final class SightReader {
             given = nil
             return own
         }
-        guard course.subject == .byEar else { return nil }
+        guard course.subject == .byEar, !isAsked else { return nil }
         let own = settings[quiz: course.subject]
         if !isAutomatic, deck.isEmpty { deck = own.list.shuffled() }
         guard let item = isAutomatic ? course.next(not: asked[passages.count - 1]?.question.item) : deck.popLast() else { return nil }
-        // Another kind of item, as a whole song, would go to its own engine from here, as EarTrainer hands over.
         guard Quiz.kind(item) == .melody else {
             log.error("no phrase: \(item, privacy: .public)")
             return nil
