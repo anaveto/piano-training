@@ -17,22 +17,8 @@ import Testing
         }
     }
 
-    /// The app that carries the tests hears the test piano, too, and would take the message away before the page under test hears the same pedal: each of the two gets a keyboard of its own. The pedal goes to the one that was connected last.
-    private func ownKeyboard() async throws {
-        func there() -> [Keyboard] { Drawn.midi.keyboards.filter(\.online) }
-        guard there().count < 2 else { return }
-        for _ in 0..<200 where Drawn.midi.connected == nil { try await Task.sleep(for: .milliseconds(50)) }
-        let first = try #require(Drawn.midi.connected, "no keyboard is connected")
-        Drawn.step("add B")
-        for _ in 0..<200 where there().count < 2 { try await Task.sleep(for: .milliseconds(50)) }
-        Drawn.midi.select(try #require(there().first { $0 != first }, "no second keyboard"))
-        // The next start finds the first one again.
-        for (name, value) in ["keyboardID": first.id, "keyboardName": first.name] { UserDefaults.standard.set(value, forKey: name) }
-    }
-
     /// Sight reading begins by itself, after more practice than the user wants without a break.
     private func reading(_ settings: String, _ size: CGSize = Drawn.upright) async throws -> Visit {
-        try await ownKeyboard()
         let app = try await Visit(#"{"otherBreak":1,"waitForPedal":false,"noticeSeconds":30,\#(settings)}"#, size)
         Notices.shared.practised(61 - Notices.shared.practised, now: .now)
         try app.activate(Subject.keys.title)
@@ -63,7 +49,7 @@ import Testing
         #expect(app.one("Pause") != nil && app.one("Continue") == nil)
         Drawn.step("pedal")
         try await app.see("Continue")
-        try await app.see("Press the middle pedal to start. Press it again to pause.")
+        try await app.see("Press the play button in the top right (or the middle pedal) to start. Press it again to pause.")
         try await app.close()
     }
 
@@ -128,7 +114,7 @@ import Testing
         try await app.wait(5, "the key is not taken") { app.says("Middle pedal or key C4") }
         #expect(Settings.load().acts == [66: .confirm, 1060: .confirm, 67: .left, 64: .right])
         try await app.tap("Done")
-        let sign = "Press the middle pedal or the key C4 to start. Press it again to pause."
+        let sign = "Press the play button in the top right (or the middle pedal or the key C4) to start. Press it again to pause."
         try await app.see(sign)
         for step in ["keys 60", "pedal"] {
             Drawn.step(step)

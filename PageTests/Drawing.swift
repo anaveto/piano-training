@@ -31,7 +31,7 @@ import SwiftUI
     /// The test piano is connected (tools/fakepiano.swift): iPadOS lets no app without music in the background be a keyboard itself.
     static let midi: Midi = {
         step("add A")
-        return Midi()
+        return .shared
     }()
     /// A step that tools/test.sh does when it reads it.
     static func step(_ name: String) {

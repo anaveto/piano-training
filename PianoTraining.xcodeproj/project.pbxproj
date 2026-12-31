@@ -23,6 +23,7 @@
 			FewBarsView.swift,
 			HarmonyView.swift,
 			IdentifyView.swift,
+			KeyboardsView.swift,
 			LeadView.swift,
 			LearningView.swift,
 			Log.swift,

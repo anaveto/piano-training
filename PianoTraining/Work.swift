@@ -110,6 +110,22 @@ extension SightReader: Engine {
     func sustain(_ down: Bool, _ time: Double) { pedal(down, time) }
 }
 
+extension Act {
+    /// What stands before the start and in every pause, in the user's words.
+    /// `own`: the pedals and keys that start.
+    static func sign(_ own: [Int], button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false) -> String {
+        let pausing = own.filter { !sparesRight || $0 != 64 }
+        let start = "Press \(button ?? "the play button in the top right")\(hasKeyboard ? " (or \(Act.names(own)))" : "") to start. "
+        // Where another button starts, the one that pauses is not there yet.
+        let pause = button == nil ? "Press the button again" : "The pause button in the top right"
+        if !hasKeyboard { return start + (button == nil ? "Press it again to pause." : pause + " pauses.") }
+        if hearsAgain { return start + pause + (button == nil ? " to pause, " : " pauses, ") + "\(Act.names(own)) \(own.count == 1 ? "plays" : "play") the same once more." }
+        if pausing.isEmpty { return start + pause + (button == nil ? " to pause." : " pauses.") }
+        if button != nil { return start + pause + " (or \(Act.names(pausing))) pauses." }
+        return start + (pausing == own ? "Press it again to pause." : pause + " (or \(Act.names(pausing))) to pause.")
+    }
+}
+
 #if !RULES
 extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
@@ -355,7 +371,7 @@ private struct PedalAction: ViewModifier {
     }
 }
 
-/// Says which pedal starts and pauses: before the start and in every pause, in every training. While the player's own verdict is asked for, the panel
+/// Says which button and which pedal start and pause: before the start and in every pause, in every training. While the player's own verdict is asked for, the panel
 /// for it stands in the same place.
 struct PedalSign: View {
     @Environment(Midi.self) private var midi
@@ -364,6 +380,8 @@ struct PedalSign: View {
     var sparesRight = false
     /// It plays once more what is looked for, so that the button pauses.
     var hearsAgain = false
+    /// Where another button starts than the one in the bar: its name.
+    var button: String?
     var verdict: (own: OwnVerdict, subject: Subject)?
 
     var body: some View {
@@ -371,13 +389,18 @@ struct PedalSign: View {
     }
 
     private var words: some View {
-        let own = settings[act: .confirm], pausing = own.filter { !sparesRight || $0 != 64 }
-        return Text(midi.connected == nil ? "The Play button at the top starts, the Pause button pauses." : "Press \(Act.names(own)) to start. "
-                    + (pausing.isEmpty ? "The Pause button pauses." : hearsAgain ? "Press it again to hear the same once more." : pausing == own ? "Press it again to pause." : "Press \(Act.names(pausing)) to pause."))
-            .font(.title2).lineLimit(1).minimumScaleFactor(0.6)
-            .padding(.horizontal, 24).padding(.vertical, 14)
-            .background(Color.track, in: .capsule)
-            .padding(.horizontal, 16)
+        let text = Act.sign(settings[act: .confirm], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain)
+        return ViewThatFits(in: .horizontal) {
+            Text(text).lineLimit(1)
+            Text(text).lineLimit(3).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+        }
+        .font(.title2)
+        .padding(.horizontal, 24).padding(.vertical, 14)
+        .background(Color.track, in: .rect(cornerRadius: 28))
+        .padding(.horizontal, 16)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(.isStaticText)
     }
 }
 
@@ -447,7 +470,7 @@ struct StartButton: View {
                 .buttonStyle(.main)
                 .disabled(isOff)
             ZStack {
-                PedalSign(settings: settings, hearsAgain: hearsAgain).opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
+                PedalSign(settings: settings, hearsAgain: hearsAgain, button: "“Start”").opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
                 // Why it cannot begin; what else keeps it stands on the page.
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }
             }

@@ -16,7 +16,7 @@ final class UITests: XCTestCase {
     /// It has begun. The count itself is over while a search through a full page still runs, and that search holds up the app.
     var begun: Bool { app.buttons["Pause"].waitForExistence(timeout: 60) }
     /// Which pedal starts and pauses: before the start and in every pause.
-    var sign: String { "Press the middle pedal to start. Press it again to pause." }
+    var sign: String { "Press the play button in the top right (or the middle pedal) to start. Press it again to pause." }
 
     func step(_ name: String) {
         if name == "picture" { pictured = Date.now }

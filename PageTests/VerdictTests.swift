@@ -234,7 +234,7 @@ import Testing
 
     /// Keys in place of the pedals: they start, press the buttons, go on, and the pedal does nothing.
     @Test func keysInPlaceOfPedals() async throws {
-        let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the key A0 to start. Press it again to pause."
+        let app = try await open(.keys, Drawn.upright, #""pedal":1021,"leftButton":1022,"rightButton":1108"#, waits: true), sign = "Press the play button in the top right (or the key A0) to start. Press it again to pause."
         try await app.see(sign)
         Drawn.step("pedal")
         try await Task.sleep(for: .seconds(1))

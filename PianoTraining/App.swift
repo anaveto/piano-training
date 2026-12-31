@@ -9,7 +9,7 @@ struct PianoTrainingApp: App {
 
     init() {
         Watch.shared.begin()
-        let midi = Midi()
+        let midi = Midi.shared
         midi.acts = Settings.load().acts
         _midi = State(initialValue: midi)
         _player = State(initialValue: Player(midi))
@@ -102,7 +102,7 @@ struct HomeView: View {
                 let width = area.size.width, isLow = width > area.size.height
                 ScrollView {
                     VStack(spacing: isLow ? 14 : 20) {
-                        if midi.connected == nil { state }
+                        if KeyboardCard.isNeeded(midi) { KeyboardCard() }
                         practice
                         notices
                         CategoryCards(courses: courses, settings: settings, width: width - 48)
@@ -115,20 +115,20 @@ struct HomeView: View {
             .onPaper()
             .toolbar {
                 // What is as it should be needs no more than this.
-                if let keyboard = midi.connected { ToolbarItem(placement: .topBarLeading) { KeyboardRow(keyboard: keyboard).fixedSize() } }
+                if let keyboard = midi.connected, !KeyboardCard.isNeeded(midi) { ToolbarItem(placement: .topBarLeading) { KeyboardRow(keyboard: keyboard).fixedSize() } }
                 ToolbarItemGroup(placement: .topBarTrailing) { SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
             }
             .sheet(isPresented: $showsSettings) { SettingsMenu() }
             .onAppear {
-                midi.scan(true)
+                midi.open(true)
                 SkillMap.shared.refresh()
                 Inbox.shared.isOpen = false
             }
-            .onDisappear { midi.scan(false) }
+            .onDisappear { midi.open(false) }
             .navigationDestination(isPresented: $opensPieces) { Same(CategoryPage(places: Category.pieces.places, courses: courses, place: .training(.passages))) }
             .onChange(of: Inbox.shared.file, initial: true) { if Inbox.shared.file != nil, !Inbox.shared.isOpen { opensPieces = true } }
         }
-        .onChange(of: scenePhase) { if scenePhase == .active { midi.refresh() } }
+        .onChange(of: scenePhase) { if scenePhase == .active { midi.comeBack() } }
         .onChange(of: scenePhase == .active && midi.connected != nil && player.output == .iPad, initial: true) {
             player.playKeys($1)
         }
@@ -183,26 +183,6 @@ struct HomeView: View {
         }
     }
 
-    /// The keyboard's state, because without one hardly anything begins.
-    private var state: some View {
-        HStack(spacing: 12) {
-            if let keyboard = midi.keyboards.first(where: { $0.id == midi.selectedID }) {
-                KeyboardRow(keyboard: keyboard)
-            } else if midi.problem == nil {
-                if midi.keyboards.isEmpty { ProgressView() }
-                Text(midi.keyboards.isEmpty ? "Looking for keyboards…" : "Choose the keyboard in the settings").foregroundStyle(.secondary)
-                Spacer()
-            }
-            if midi.connected == nil, let problem = midi.problem {
-                Text(problem).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
-            }
-        }
-        .font(.title3)
-        .padding(.horizontal, 20).padding(.vertical, 12)
-        .background(Color.card, in: .rect(cornerRadius: 16))
-    }
-
     private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
 }
 
@@ -217,8 +197,8 @@ struct KeyboardRow: View {
             Text(keyboard.name).foregroundStyle(Color.primary)
             Spacer()
             if selected {
-                Text(keyboard.online ? "Connected" : midi.linked == keyboard.id ? "Connecting…" : "Disconnected").foregroundStyle(Color.secondary)
-            }
+                Text(midi.state(of: keyboard.id)).foregroundStyle(Color.secondary)
+            } else if Keyboards.shared.book[keyboard.id] == nil { Text("New").foregroundStyle(Color.secondary) }
         }
     }
 }
@@ -334,7 +314,8 @@ struct SoundRows: Rowed {
                     Text("\(keyboard.name) takes no MIDI: the questions play on the iPad, and the keyboard keeps its own sound.")
                 }
             }
-            Section("MIDI keyboard") { Aside {
+            Section("MIDI keyboard") {
+              Aside {
                 ForEach(midi.keyboards) { keyboard in
                     Button { midi.select(keyboard) } label: { KeyboardRow(keyboard: keyboard) }
                 }
@@ -346,7 +327,12 @@ struct SoundRows: Rowed {
                         Text("Looking for keyboards…").foregroundStyle(.secondary)
                     }
                 }
-            } }
+              }
+              Only(midi.selectedID != nil) {
+                Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { Keyboards.shared.book.current?.keys ?? 88 } set: { Keyboards.shared.set(keys: $0) }, 25...88) { "\($0) keys" }
+              }
+              Aside { if let own = Keyboards.shared.book.current { Button("Forget \(own.name)", role: .destructive) { midi.forget(own.id) } } }
+            }
     }
 
     /// The words of sheet music for how hard a key is struck.
