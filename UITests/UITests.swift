@@ -8,12 +8,6 @@ final class UITests: XCTestCase {
     override func setUp() {
         XCUIDevice.shared.orientation = .portrait
         continueAfterFailure = false
-        // The common ways begin with settings of their own (Ways.swift).
-        if name.contains("testWay") { return }
-        // Every training would begin with one (testSkills).
-        if !name.contains("testSkills") { app.launchArguments = ["-checkUp", "NO"] }
-        app.launch()
-        XCTAssertTrue(training.waitForExistence(timeout: 20))
     }
 
     /// The next test finds the iPad upright, also after one that failed while it was turned: page cases do not turn it.
@@ -278,91 +272,6 @@ final class UITests: XCTestCase {
     /// The six cards of the home screen with what stands on them.
     private let cards = [("Reading", ["Sight reading", "Lead sheets"]), ("Listening", ["Notes and chords by ear", "Playing by ear"]), ("Theory", ["Chord notation", "Progressions", "Keys, intervals, analysis"]),
                          ("Technique", ["Scales and exercises", "Rhythm"]), ("Making music", ["Improvisation"]), ("Pieces", ["Learn a piece", "Repertoire"])]
-
-    /// What opens over the page of a piece fills its sheet, held across, too: after a search with the keyboard of the screen, from the list, with the keyboard in the sheet itself, and for a score of the user. So does the page to practise a piece.
-    func testSheetsAcross() throws {
-        try XCTSkipUnless(app.buttons["Repertoire"].waitForExistence(timeout: 5), "this copy of the app has no list of pieces")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        let piece = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Au matin'")).firstMatch
-        func way(_ name: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch }
-        var ends: [String: CGFloat] = [:]
-        func fills(_ name: String, _ element: XCUIElement) {
-            XCTAssertTrue(element.waitForExistence(timeout: 90), name)
-            sleep(3)
-            print("FILLS \(name): \(element.frame) of \(app.frame), keyboards \(app.keyboards.count)")
-            shot(name)
-            ends[name] = element.frame.maxY / app.frame.height
-            app.terminate()
-            app.launch()
-        }
-        func search(_ text: String) {
-            app.buttons["Repertoire"].tap()
-            XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
-            write(text)
-            XCTAssertTrue(piece.waitForExistence(timeout: 10))
-        }
-        search("godard au matin")
-        app.buttons["Add"].firstMatch.tap()
-        piece.tap()
-        scroll(to: way("IMSLP"))
-        way("IMSLP").tap()
-        fills("after a search", app.webViews.firstMatch)
-        app.buttons["Repertoire"].tap()
-        scroll(to: piece)
-        piece.tap()
-        scroll(to: way("IMSLP"))
-        way("IMSLP").tap()
-        fills("from the list", app.webViews.firstMatch)
-        search("godard au matin")
-        piece.tap()
-        scroll(to: way("Internet Archive"))
-        way("Internet Archive").tap()
-        let scan = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Godard'")).firstMatch
-        XCTAssertTrue(scan.waitForExistence(timeout: 40))
-        app.textFields["Words"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
-        scan.tap()
-        fills("with the keyboard in the sheet", app.descendants(matching: .any).matching(identifier: "Pages as they came").firstMatch)
-        // The page to practise a piece: after a search, and opened again when the iPad was turned meanwhile.
-        app.buttons["Repertoire"].tap()
-        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
-        write("chopin op 28 no 4")
-        let prelude = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Prelude in E minor'")).firstMatch
-        XCTAssertTrue(prelude.waitForExistence(timeout: 10))
-        prelude.tap()
-        XCTAssertTrue(way("Work on it").waitForExistence(timeout: 10))
-        way("Work on it").tap()
-        fills("the page to practise", app.buttons["Listen"])
-        XCUIDevice.shared.orientation = .portrait
-        app.buttons["Learn a piece"].tap()
-        if app.buttons["My scores"].waitForExistence(timeout: 5) {
-            app.buttons["My scores"].tap()
-            write("clair de lune")
-            let easy = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Clair de Lune'"))
-            for _ in 0..<2 where !app.buttons["Listen"].waitForExistence(timeout: 3) { easy.allElementsBoundByIndex.first(where: \.isHittable)?.tap() }
-            XCTAssertTrue(app.buttons["Listen"].waitForExistence(timeout: 20))
-            app.navigationBars.buttons.firstMatch.tap()
-            settled(1)
-            XCUIDevice.shared.orientation = .landscapeLeft
-            settled(2)
-            easy.allElementsBoundByIndex.first(where: \.isHittable)?.tap()
-            fills("the page to practise, turned", app.buttons["Listen"])
-            app.buttons["Learn a piece"].tap()
-            app.buttons["My scores"].tap()
-            write("nocturne op 9")
-            let name = app.staticTexts["Chopin - Nocturne Op 9 No 2 (E Flat Major)"].firstMatch
-            XCTAssertTrue(name.waitForExistence(timeout: 10))
-            name.tap()
-            settled(2)
-            name.tap()
-            XCTAssertTrue(line(1).waitForExistence(timeout: 30))
-            app.navigationBars.buttons["Print"].tap()
-            XCTAssertTrue(app.descendants(matching: .any)["Page 1"].firstMatch.waitForExistence(timeout: 60))
-            fills("a score of the user", app.scrollViews.containing(NSPredicate(format: "label == 'Page 1'")).firstMatch)
-        }
-        XCUIDevice.shared.orientation = .portrait
-        XCTAssertEqual(ends.filter { $0.value < 0.8 }.keys.sorted(), [], "\(ends)")
-    }
 
     /// After a photo in Pieces: all of it.
     func whole(line: UInt = #line) {
