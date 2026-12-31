@@ -393,7 +393,8 @@ import Testing
         day.press(press.level)
         #expect(!verdict.isOpen)
         let words = try #require(Notices.shared.open?.text)
-        if subject == .keys { #expect(words.contains(press.level == .easy ? "Harder music" : "asie"), "\(words)") } else if press.level == .easy {
+        // An exercise of the book has a key and a grade, and the next one is named.
+        if subject == .keys { #expect((press.level == .easy ? ["Harder music", "counts as known. Next: "] : ["asie", "waits. Next: "]).contains { words.contains($0) }, "\(words)") } else if press.level == .easy {
             #expect(words.contains("counts as known. Next: "), "\(words)")
             if subject != .technique { #expect(course[old].stage == .known, "\(old): \(course[old])") }
         }

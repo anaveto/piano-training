@@ -348,7 +348,8 @@ final class Course {
         guard isDaily, !isPlacing else { return false }
         // A progression rests in all keys once it had its time; what is stuck rests for some days.
         if subject == .harmony, !settings.harmony.isFree, let due = Speeds.shared.records[Self.id(harmony: Harmony.group(item))]?.due, due > today() { return true }
-        if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        // One that was skipped, or worked to its end for today, has nothing to play before tomorrow.
+        if subject == .rhythm, case let id = Self.id(rhythm: item), Speeds.shared.rests(id, 0) || Speeds.shared.records[id].map({ $0.due > today() }) == true { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
@@ -856,8 +857,8 @@ final class Course {
         get { saved.wanted }
         set { (saved.wanted, isBrought) = (newValue, false) }
     }
-    /// The same, as long as it does not stand on the page, and does not rest since: skipped, or worked to its end for today.
-    private var comesFirst: String? { climbs || isBrought || isPlacing ? nil : saved.wanted.flatMap { place[$0] != nil && isInTurn($0) && !isPutAway($0) ? $0 : nil } }
+    /// The same, as long as it does not stand on the page.
+    private var comesFirst: String? { climbs || isBrought || isPlacing ? nil : saved.wanted.flatMap { place[$0] != nil && isInTurn($0) ? $0 : nil } }
     /// It stands there now.
     func bring() { isBrought = true }
 

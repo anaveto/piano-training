@@ -169,7 +169,7 @@ import Testing
             if name == "Too hard" { try await app.tap("Incorrect") }
             try await app.wait(5, "\(name) cannot be touched") { app.one(name, .button)?.isHittable == true }
             try await app.tap(name)
-            let said = subject == .keys ? name == "Too easy" ? ["Harder music"] : ["asie"] : name == "Too easy" ? ["counts as known"] : ["waits. Next: ", "comes again, slower", "easier music comes", "begins anew"]
+            let said = subject == .keys ? name == "Too easy" ? ["Harder music", "counts as known"] : ["asie", "waits. Next: "] : name == "Too easy" ? ["counts as known"] : ["waits. Next: ", "comes again, slower", "easier music comes", "begins anew"]
             try await app.wait(5, "it does not say what comes") { said.contains { app.says($0) } }
             try await app.wait(8, "the question stays") { app.one(question) == nil && app.one("Confirm", .button) == nil && app.one("Pause") != nil }
             Drawn.step("loud")
