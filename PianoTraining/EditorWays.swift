@@ -27,7 +27,7 @@ enum EditorWays {
             Way("Title, key, metre", "The name and the composer, the tempo, the key and the metre, from the chosen bar on or for all of it."),
             Way("Listen", "Plays the piece as it stands now, from its beginning, with ornaments, repeats and changes of tempo."),
             Way("Stop", "Ends it."),
-            Way("Confirm", "Keeps the piece as it stands now. Corrections can be made later as well."),
+            Way("Done", "Keeps the piece as it stands now. Corrections can be made later as well."),
         ]),
         ("What the app changed by itself", [
             Way("Fix clear reading errors automatically", NoteSign.fixing.text),

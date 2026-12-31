@@ -110,7 +110,10 @@ struct ScanSigns {
             func y(_ note: Note, _ height: Double, _ line: Int) -> Double { top(line + note.staff, note.spot.x) + (4 - height / 2) * staves[line + note.staff].gap / scale }
             let lines = 0..<staves.count - 1
             func off(_ line: Int) -> Double { ScanInk.median(notes.map { note in note.heights.map { abs(y(note, $0, line) - note.spot.y) }.min()! }) }
-            guard let line = lines.filter({ $0 >= last }).min(by: { off($0) < off($1) }), off(line) < 5 * u else { continue }
+            guard let line = lines.filter({ $0 >= last }).min(by: { off($0) < off($1) }), off(line) < 5 * u else {
+                Self.trace("bar \(number + 1) stands at no staff that was seen")
+                continue
+            }
             last = line
             var groups: [[Note]] = []
             for note in notes { if let i = groups.firstIndex(where: { $0[0].staff == note.staff && $0[0].tick == note.tick && $0[0].isGrace == note.isGrace && $0[0].order == note.order }) { groups[i].append(note) } else { groups.append([note]) } }
@@ -752,7 +755,7 @@ struct ScanSigns {
             return best
         }.max() ?? 0
         Self.trace("sign \(like) before bar \(c.bar + 1) staff \(c.staff) tick \(c.tick) step \(pitch.step)")
-        return like > 0.62
+        return like > 0.58
     }
 
     /// The note to which a figure belongs: it stands above or below it, or close before a chord.
@@ -868,6 +871,8 @@ struct ScanSigns {
             let own = look(j)
             Self.trace("touching \(own) bar \(columns[j].bar + 1) staff \(columns[j].staff) tick \(columns[j].tick)")
             if isClear(own) { found.append((own.name, j, columns[j].x)); continue }
+            // In thin print what stands nearby is too often a speck.
+            guard !ink.isPale else { continue }
             let near = { [columns, u] (i: Int) in columns[i].line == columns[j].line && !columns[i].isGrace && abs(columns[i].x - columns[j].x) < 14 * u }
             // One that was found nearby, and to which the reader put nothing, is the one that it meant.
             var goes = false
@@ -884,7 +889,7 @@ struct ScanSigns {
 
     /// Over the notes, and after them for a turn.
     private mutating func ornaments() {
-        guard !ink.isPale else { return }
+        guard !ink.isPale || !ink.isBlurred else { return }
         let names: Set = ["mordent", "inverted-mordent", "turn", "inverted-turn", "delayed-turn", "delayed-inverted-turn", "trill-mark"]
         var found: [(name: String, column: Int, x: Double)] = []
         for spot in spots {
@@ -902,8 +907,8 @@ struct ScanSigns {
             let likes = Self.drawnOrnaments.map { sign in (name: sign.name, like: Double(zip(own, sign.values).reduce(0) { $0 + $1.0 * $1.1 }) - 0.4 * abs(Foundation.log(w / h / sign.wide))) }.sorted { $0.like > $1.like }
             let best = likes[0], other = likes.first { $0.name != best.name }!, off = (x - columns[i].x) / u
             Self.trace("ornament \(best.name) \(String(format: "%.2f", best.like)) then \(other.name) \(String(format: "%.2f", other.like)) at \(x) \(y) off \(String(format: "%.1f", off)) bar \(columns[i].bar + 1) staff \(columns[i].staff) tick \(columns[i].tick)")
-            // A blurred one is less like the drawn one, but like no other.
-            guard best.like > 0.6 && best.like - other.like > 0.03 || best.like > 0.45 && best.like - other.like > 0.25, names.contains(best.name) else { continue }
+            // A blurred one is less like the drawn one, but like no other. The thumb's + of old prints is a little like a mordent.
+            guard best.like > 0.6 && best.like - other.like > 0.03 || best.like > 0.45 && best.like - other.like > (best.name.hasSuffix("turn") ? 0.25 : 0.3), names.contains(best.name) else { continue }
             let isAfter = off > 1.6
             guard !isAfter || best.name.hasSuffix("turn") else { continue }
             found.append((isAfter ? "delayed-" + best.name : best.name, i, x))
@@ -917,7 +922,8 @@ struct ScanSigns {
         }
         for (name, i, _) in found {
             let c = columns[i], old = c.events.first { !sheet.bars[c.bar].voices[$0.voice].events[$0.event].marks.isDisjoint(with: names) } ?? c.events[0], was = sheet.bars[c.bar].voices[old.voice].events[old.event].marks
-            guard !was.contains(name) else { continue }
+            // Specks of thin print look like mordents: there the reader has to have seen one, too.
+            guard !was.contains(name), !ink.isPale || name.hasSuffix("turn") || !was.isDisjoint(with: names) else { continue }
             sheet.bars[c.bar].voices[old.voice].events[old.event].marks = was.subtracting(names).union([name])
             said.append("bar \(c.bar + 1): \(name) in place of \(was.intersection(names).sorted().first ?? "nothing")")
         }
@@ -940,7 +946,7 @@ struct ScanSigns {
     /// Loudness is the reader's; and what is no word.
     private static func isWord(_ text: Text) -> Bool {
         let letters = text.text.filter(\.isLetter)
-        return text.sure >= 0.5 && letters.count * 10 >= text.text.count * 5 && !letters.lowercased().allSatisfy { "pfmsz".contains($0) }
+        return text.sure >= 0.5 && letters.count * 10 >= text.text.count * 5 && (!letters.lowercased().allSatisfy { "pfmsz".contains($0) } || text.text.lowercased().hasPrefix("m.s"))
     }
 
     /// Long enough to be one and no scrap of a sign: three letters, two of a script that writes a word with them, or "m.d.".
@@ -984,11 +990,17 @@ struct ScanSigns {
         }
     }
 
+    /// The most strokes that stand side by side in one row of its points.
+    private func strokes(_ spot: (x0: Int, x1: Int, y0: Int, y1: Int, count: Int)) -> Int {
+        (spot.y0..<spot.y1).map { y in (spot.x0..<spot.x1).count { page.values[y * page.width + $0] >= 0.4 && ($0 == spot.x0 || page.values[y * page.width + $0 - 1] < 0.4) } }.max() ?? 0
+    }
+
     /// Rows of small spots outside the staves, as letters stand: where to read.
     private mutating func rows() -> [CGRect] {
         let letters = spots.filter { spot in
             let (w, h, x, y) = (Double(spot.x1 - spot.x0), Double(spot.y1 - spot.y0), Double(spot.x0 + spot.x1) / 2, Double(spot.y0 + spot.y1) / 2)
-            return (0.3 * u...2.6 * u).contains(h) && (0.1 * u...4 * u).contains(w)
+            // Letters that touch make one wide spot; other than a slur, a hairpin or a beam it has many strokes side by side.
+            return (0.3 * u...2.6 * u).contains(h) && (0.1 * u...14 * u).contains(w) && (w <= 4 * u || h > 0.9 * u && Double(spot.count) > 0.3 * w * h && strokes(spot) > 5)
                 && !staves.indices.contains { staves[$0].left / scale - 6 * u < x && x < staves[$0].right / scale + 3 * u && top($0, x) + 0.3 * u < y && y < top($0, x) + 4 * gap($0) - 0.3 * u }
                 && !columns.contains { c in abs(c.x - x) < 0.9 * u && c.heads.contains { abs($0 + c.down - y) < 0.7 * u } }
         }.sorted { $0.x0 < $1.x0 }
@@ -996,8 +1008,8 @@ struct ScanSigns {
         // What stands close before heads at their height are flats and sharps.
         let signs = letters.map { spot in columns.contains { c in (0.5 * u...2.6 * u).contains(c.x - Double(spot.x0 + spot.x1) / 2) && c.heads.contains { abs($0 + c.down - Double(spot.y0 + spot.y1) / 2) < 1.4 * u } } }
         for (spot, isSign) in zip(letters, signs) where !isSign {
-            let box = CGRect(x: spot.x0, y: spot.y0, width: spot.x1 - spot.x0, height: spot.y1 - spot.y0)
-            if let i = rows.lastIndex(where: { box.minX - $0.box.maxX < 1.1 * u && $0.box.minX <= box.minX && min($0.box.maxY, box.maxY) - max($0.box.minY, box.minY) > 0.3 * min($0.box.height, box.height) }) { rows[i] = (rows[i].box.union(box), rows[i].count + 1) } else { rows.append((box, 1)) }
+            let box = CGRect(x: spot.x0, y: spot.y0, width: spot.x1 - spot.x0, height: spot.y1 - spot.y0), count = box.width > 4 * u ? Int(box.width / (1.5 * u)) : 1
+            if let i = rows.lastIndex(where: { box.minX - $0.box.maxX < 1.1 * u && $0.box.minX <= box.minX && min($0.box.maxY, box.maxY) - max($0.box.minY, box.minY) > 0.3 * min($0.box.height, box.height) }) { rows[i] = (rows[i].box.union(box), rows[i].count + count) } else { rows.append((box, count)) }
         }
         // Words of one line are read together.
         var out: [CGRect] = []
@@ -1010,7 +1022,7 @@ struct ScanSigns {
     private mutating func words() {
         let lines = Set(columns.map(\.line)).sorted()
         guard !lines.isEmpty else { return }
-        var count = 0
+        var count = 0, dropped: [String] = []
         // The places are read side by side: it is by far the longest part.
         let places = rows().map { box in CGRect(x: (box.minX - 1.5 * u) * scale, y: (box.minY - 0.8 * u) * scale, width: (box.width + 3 * u) * scale, height: (box.height + 1.6 * u) * scale) }
         var reads = [[Text]](repeating: [], count: places.count)
@@ -1018,8 +1030,12 @@ struct ScanSigns {
             nonisolated(unsafe) let out = out
             DispatchQueue.concurrentPerform(iterations: places.count) { [self] in out[$0] = texts(places[$0]).sorted { $0.from < $1.from } }
         }
-        for read in reads {
+        for (read, place) in zip(reads, places) {
             count += 1
+            let before = said.count
+            if read.isEmpty { dropped.append("nothing read at \(Int(place.midX)), \(Int(place.midY)) of the picture") }
+            var why = "not sure"
+            defer { if said.count == before, read.contains(where: { $0.text.contains(where: \.isLetter) }) { dropped.append(read.map { "\"\($0.text)\" \(String(format: "%.1f", $0.sure))" }.joined(separator: " ") + ": " + why) } }
             read.forEach { Self.trace("text \($0)") }
             // No letter is a finger, those of the loudness neither.
             for text in read where text.sure >= 0.5 && text.text.contains(where: \.isLetter) { boxes.append(CGRect(x: text.from, y: text.y - 0.9 * u, width: text.to - text.from, height: 1.8 * u)) }
@@ -1028,12 +1044,12 @@ struct ScanSigns {
             for text in read where text.sure >= 0.5 { if let last = groups.last?.last, text.from - last.to < 3.6 * u, abs(text.y - last.y) < 0.8 * u { groups[groups.count - 1].append(text) } else { groups.append([text]) } }
             for group in groups {
                 let own = group.drop { !Self.isWord($0) && $0.text.count(where: \.isLetter) < 1 }
-                guard own.contains(where: { Self.isWord($0) && Self.isWhole($0.text) }) || own.count == 2 && own.allSatisfy({ $0.text.count(where: \.isLetter) == 1 && $0.text.hasSuffix(".") }), let start = own.first else { continue }
+                guard own.contains(where: { Self.isWord($0) && Self.isWhole($0.text) }) || own.count == 2 && own.allSatisfy({ $0.text.count(where: \.isLetter) == 1 && $0.text.hasSuffix(".") }), let start = own.first else { why = "no whole word"; continue }
                 var words = own.map { Self.spelled($0.text) }
                 // The ornate sign of the pedal is read as "Led.", "Set." and the like; alone it is no word.
-                if let first = words.first?.split(separator: ".").first.map({ $0.filter(\.isLetter) }), first.count == 3, let second = first.dropFirst().first, "eеoё".contains(second), "dtlozoдтгл".contains(first.last!.lowercased()) {
+                if let first = words.first?.split(separator: ".").first.map({ $0.filter(\.isLetter) }), first.count == 3, let second = first.dropFirst().first, "eеoё".contains(second), "dtlozosдтгл".contains(first.last!.lowercased()), words.count == 1 || words[0].hasSuffix(".") {
                     let rest = words[0].split(separator: ".").dropFirst().joined(separator: ".")
-                    if words.count == 1, rest.isEmpty { continue }
+                    if words.count == 1, rest.isEmpty { why = "pedal"; continue }
                     words[0] = rest.isEmpty ? "Ped." : "Ped. " + rest
                 }
                 // The speed in numbers.
@@ -1042,24 +1058,28 @@ struct ScanSigns {
                 words = words.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "|'’‘`´_~<>=*^•·\"!¡")) }
                 while let last = words.last, !last.contains(where: { $0.isLetter || $0.isNumber || $0 == ")" }) { words.removeLast() }
                 while let first = words.first, !first.contains(where: { $0.isLetter || $0.isNumber || $0 == "(" }) || words.count > 1 && ["I", "L", "l", "i"].contains(first) { words.removeFirst() }
-                guard !words.isEmpty else { continue }
-                guard words.contains(where: Self.isWhole) || words.count == 2 else { continue }
+                // Single figures after a word are fingers.
+                while words.count > 1, let last = words.last, last.count == 1, last.first!.isNumber, "12345".contains(last) || words[0] == "Ped." { words.removeLast() }
+                guard !words.isEmpty else { why = "no letters"; continue }
+                guard words.contains(where: Self.isWhole) || words.count == 2 else { why = "a scrap"; continue }
                 let text = words.joined(separator: " "), x = start.from, y = start.y
                 // The line to which it stands nearest: above, between its staves, or below.
                 func off(_ line: Int) -> Double { y < top(line, x) ? top(line, x) - y : max(0, y - top(line + 1, x) - 4 * gap(line + 1)) }
                 guard let line = lines.min(by: { off($0) < off($1) }) else { continue }
                 let isAbove = y < top(line, x), isBelow = y > top(line + 1, x) + 4 * gap(line + 1)
-                guard x > self.start(line) - 6 * u, off(line) < (isAbove ? 9 : 7) * u, let at = time(line, x + u) else { continue }
+                guard x > self.start(line) - 6 * u, off(line) < (isAbove ? 9 : 7) * u, let at = time(line, x + u) else { why = "far from the notes"; continue }
                 let begins = columns.filter { $0.line == line }.map(\.bar).min().map { $0 == 0 || sheet.bars[$0].time != nil || sheet.bars[$0 - 1].edge != nil } ?? false, isFirst = isAbove && begins && x < self.start(line) + 16 * u && text.first!.isUppercase
-                // The heading of the page: title, composer.
-                if isAbove, !isFirst, off(line) > 4.5 * u { continue }
+                // The name of the piece may stand below the page, too.
+                if text.range(of: #"\b[Oo]p(us)?[.:]? ?\d"#, options: .regularExpression) != nil { why = "a name"; continue }
+                // The heading of the page, over its first line: title, composer.
+                if isAbove, !isFirst, line == lines[0], off(line) > 4.5 * u, !Sheet.Sign.isTempo(text) { why = "heading"; continue }
                 let name = isFirst ? Sheet.Sign.isTempo(text) ? "tempo" : "movement" : Sheet.Sign.isJump(text) ? "jump" : isAbove && Sheet.Sign.isTempo(text) ? "tempo" : "words", place = isFirst ? (bar: columns.filter { $0.line == line }.map(\.bar).min()!, tick: 0) : at
-                guard !(sheet.bars[place.bar].signs ?? []).contains(where: { $0.text == text }) else { continue }
+                guard !(sheet.bars[place.bar].signs ?? []).contains(where: { $0.text == text }) else { why = "there already"; continue }
                 sheet.bars[place.bar].signs = (sheet.bars[place.bar].signs ?? []) + [Sheet.Sign(name: name, staff: isBelow ? 1 : 0, tick: place.tick, text: text, isAbove: name == "words" ? isAbove ? true : isBelow ? false : nil : nil)]
                 said.append("bar \(place.bar + 1): \"\(text)\"")
             }
         }
-        said.append("\(count) places read for words")
+        said.append("\(count) places read for words\(dropped.isEmpty ? "" : ", taken for none: \(dropped.joined(separator: ", "))")")
     }
     /// For tools/check-picture: what was seen where, and what became of it.
     nonisolated(unsafe) static var traced: ((String) -> Void)?
@@ -1071,7 +1091,6 @@ enum ScanTurn {
     /// What there is of staves in one position.
     struct Look: CustomStringConvertible {
         var staves = 0, clefs = 0, space = 0.0, isPale = false, edge = 0.0
-        /// As ScanInk says.
         var isBlurred = false
         var description: String {
             (staves == 0 ? "no staff seen" : "\(staves) staves seen, \(clefs) with a clef, lines \(String(format: "%.1f", space)) points apart\(isPale ? ", pale" : "")")

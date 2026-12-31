@@ -11,7 +11,12 @@ import Testing
         ["id": "chopin-op9-2", "c": 0, "t": "Nocturne in E-flat major", "n": "Op. 9 No. 2", "of": "Nocturnes", "play": 6],
         ["id": "bach-bwv924", "c": 1, "t": "Prelude in C major", "n": "BWV 924", "play": 3],
         ["id": "bach-bwv925", "c": 1, "t": "Prelude in D major", "n": "BWV 925", "play": 3],
-        ["id": "beethoven-woo59", "c": 2, "t": "Für Elise", "n": "WoO 59", "play": 4]
+        ["id": "beethoven-op49", "c": 2, "t": "Two Easy Sonatas", "n": "Op. 49", "play": 4],
+        ["id": "beethoven-op49-1", "c": 2, "t": "Sonata in G minor", "n": "Op. 49 No. 1", "play": 4],
+        ["id": "beethoven-op49-1-m1", "c": 2, "t": "Andante", "n": "Op. 49 No. 1, mvt 1", "play": 4],
+        ["id": "beethoven-op49-2", "c": 2, "t": "Sonata in G major", "n": "Op. 49 No. 2", "play": 4],
+        ["id": "beethoven-woo59", "c": 2, "t": "Für Elise", "n": "WoO 59", "play": 4],
+        ["id": "beethoven-woo59-arr-1", "c": 2, "t": "Für Elise for toy piano", "n": "WoO 59", "play": 2]
     ])
     private let silent = Catalogues { _ in throw URLError(.notConnectedToInternet) }, empty = Catalogues { _ in Data("<x/>".utf8) }
 
@@ -35,6 +40,35 @@ import Testing
         #expect(Books(root, list, table, silent).all == books.all)
     }
 
+    /// A piece that is taken out goes with its arrangements, of which one would come in its place; it stays out whoever put it in, and by hand it comes back.
+    @Test func takenOut() throws {
+        let row: [String: Any] = ["n": ["9790201801858"], "p": 0, "c": "", "t": "Evenings", "l": ["Für Elise, Beethoven", "Nocturne op. 9 no. 1, Chopin", "Nocturne op. 9 no. 2, Chopin"]]
+        let books = Books(root, list, table([row]), silent), id = try #require(books.add(number: "9790201801858")).id, elise = try #require(list["beethoven-woo59"])
+        func there() throws -> [String] { let all = books.pieces(in: try #require(books[id])); return all.works.map(\.id) + all.others }
+        #expect(try there() == ["beethoven-woo59", "chopin-op9-1", "chopin-op9-2"])
+        books.takeOut(id, elise)
+        #expect(try there() == ["chopin-op9-1", "chopin-op9-2"])
+        books.change(id, elise)
+        #expect(try there().contains("beethoven-woo59"))
+        books.takeOut(id, elise)
+        #expect(try there() == ["chopin-op9-1", "chopin-op9-2"])
+        books.change(id, try #require(list["chopin-op9-2"]))
+        books.takeOut(id, try #require(list["chopin-op9-2"]))
+        #expect(try there() == ["chopin-op9-1"])
+    }
+
+    /// Of a set one number after the other is taken out: the others stay, and after the last one the set itself does not come.
+    @Test func numbersOfASet() throws {
+        let row: [String: Any] = ["n": ["9790201801858"], "p": 0, "c": "Beethoven", "t": "Evenings", "l": ["Sonatas op. 49"]]
+        let books = Books(root, list, table([row]), silent), id = try #require(books.add(number: "9790201801858")).id
+        func there() throws -> [String] { let all = books.pieces(in: try #require(books[id])); return all.works.map(\.id) + all.others }
+        #expect(try there() == ["beethoven-op49-1", "beethoven-op49-2"])
+        books.takeOut(id, try #require(list["beethoven-op49-1"]))
+        #expect(try there() == ["beethoven-op49-2"])
+        books.takeOut(id, try #require(list["beethoven-op49-2"]))
+        #expect(try there() == [])
+    }
+
     /// Without a connection a book stays as one that is still to be asked for.
     @Test func withoutAConnection() async throws {
         let books = Books(root, list, table([nocturnes]), silent), own = try #require(books.add(number: "9790999999997"))
@@ -43,7 +77,7 @@ import Testing
     }
 
     /// The pieces of a book, with the lines that the list does not have; a piece that is put in by hand and taken out; the names of the books in which a piece is.
-    @Test func piecesOfABook() throws {
+    @Test func piecesOfABook() async throws {
         let books = Books(root, list, table([nocturnes]), empty), own = try #require(books.add(number: "9790201801858")), all = books.pieces(in: own)
         #expect(all.works.map(\.id) == ["chopin-op9-1", "chopin-op9-2"] && all.others == ["A tune that no list has"] && all.count == 3, "\(all)")
         #expect(books.names(with: "chopin-op9-2") == "Nocturnes, HN 185" && books.names(with: "beethoven-woo59").isEmpty)
@@ -51,7 +85,10 @@ import Testing
         let elise = try #require(list["beethoven-woo59"])
         books.change(own.id, elise)
         #expect(books.pieces.contains(elise.id) && books.names(with: elise.id) == "Nocturnes, HN 185")
-        #expect(Books(root, list, table([nocturnes]), silent).pieces == books.pieces)
+        // Opened again, they are read beside the page.
+        let again = Books(root, list, table([nocturnes]), silent)
+        for _ in 0..<500 where again.pieces.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(again.pieces == books.pieces)
         books.change(own.id, elise)
         #expect(books.names(with: elise.id).isEmpty)
     }
