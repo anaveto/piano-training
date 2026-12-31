@@ -16,7 +16,7 @@ import Testing
         let desk = try Desk(subject)
         await desk.go(5)
         #expect(!desk.run.running && desk.run.button(desk.around) == .begin && desk.sounds == 0)
-        #expect(desk.sign == .start(sparesRight: played.contains(subject), hearsAgain: subject == .byEar))
+        #expect(desk.sign == .start(sparesRight: Self.played.contains(subject), hearsAgain: subject == .byEar))
     }
 
     @Test(arguments: asked + played) func thePedalStarts(_ subject: Subject) async throws {
@@ -265,7 +265,7 @@ import Testing
         let start: (Bool, Settings) -> Void
         switch subject {
         case .notes, .byEar, .chords, .theory:
-            let own: any Asking = subject == .chords ? ChordTrainer(player, statistics, course) : subject == .theory ? Asker(player, statistics, course) : EarTrainer(player, statistics, course)
+            let own: any Asking = switch subject { case .chords: ChordTrainer(player, statistics, course); case .theory: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
             own.enter()
             (engine, start) = (own, { if !$0 { own.start($1) } })
         case .solo:

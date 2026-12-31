@@ -8,7 +8,7 @@ final class WorkRun {
     /// What stands around it at this moment, as the page knows it.
     struct Around {
         let engine: any Engine
-        let settings: Settings
+        var settings: Settings
         /// Whose minutes it counts for.
         let home: Subject
         let statistics: Statistics
