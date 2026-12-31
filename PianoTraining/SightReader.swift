@@ -137,6 +137,8 @@ final class SightReader {
     /// The beat that sounded at the end of a round, as the first one before the next, which has this number.
     @ObservationIgnored private var ended: Int?
     @ObservationIgnored private var free: [Int: (since: Double?, spent: Double)] = [:]
+    /// The time of a check-up is counted from here on; nothing in a pause.
+    @ObservationIgnored private var since: Double?
     /// The rhythm in which a passage comes that is done.
     @ObservationIgnored private var altered: Sheet.Rhythm?
     @ObservationIgnored private var exercises: [Technique.Exercise] = []
@@ -637,6 +639,8 @@ final class SightReader {
         }
         record()
         guard phase == .playing else { return }
+        spend()
+        since = nil
         (phase, opening, ended) = (.paused, nil, nil)
         tellDone()
         end()
@@ -786,6 +790,7 @@ final class SightReader {
         guard asksDone else { return }
         let own = passages[playing], time = Self.now
         log.notice("done with \(own.id, privacy: .public)")
+        rouse(at: time)
         touched = time
         if isFree {
             own.finish(at: time)
@@ -858,6 +863,7 @@ final class SightReader {
             if down { log.notice("no effect \(key): \(self.course.subject.rawValue, privacy: .public) is \("\(self.phase)", privacy: .public)") }
             return
         }
+        rouse(at: time)
         touched = time
         // For the recording it belongs to the exercise that has begun, or is about to.
         if down { (near.last { $0.isScheduled && time > $0.start - 0.25 } ?? passages[playing]).keep(key, true, statistics.notes.velocities([key])[0], at: time) } else { near.forEach { $0.keep(key, false, 0, at: time) } }
@@ -2119,9 +2125,24 @@ final class SightReader {
         return Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: parts.compactMap { $0 }.joined(separator: " · "), shade: shade)
     }
 
+    /// Hands the time since the last exercise to the check-up.
+    private func spend() {
+        rouse(at: Self.now)
+        guard let since else { return }
+        if isAutomatic { course.spend(Self.now - since) }
+        self.since = Self.now
+    }
+
+    /// In free tempo nothing was played for a while: as in the practice time that does not count.
+    private func rouse(at time: Double) {
+        guard let own = since, passages.indices.contains(playing), passages[playing].isFree, time - max(touched, own) > Double(statistics.idle) else { return }
+        since = own + time - max(touched, own)
+    }
+
     /// Hands the next exercise that is over to the course. One that was left alone is not counted.
     private func answer() {
         guard answered < passages.count else { return }
+        spend()
         let number = answered
         defer {
             (course.answers, isWaiting) = (nil, false)
@@ -2455,7 +2476,7 @@ final class SightReader {
     }
 
     private func goOn() {
-        phase = .playing
+        (phase, since) = (.playing, Self.now)
         player.startClicks(weak: Float(settings.weakBeat) / 100, between: Float(settings.betweenBeat) / 100, sings: settings.options.sings)
         task = Task {
             while !Task.isCancelled {
