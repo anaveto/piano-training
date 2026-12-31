@@ -105,7 +105,7 @@ final class Turns {
 
 /// Which session comes next, and what of its field.
 @MainActor
-struct Choice {
+struct Rota {
     let courses: [Subject: Course]
     /// All of them, also those that are left out for today: what waits for a training asks these.
     let all: [Subject: Course]

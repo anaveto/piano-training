@@ -78,8 +78,8 @@ final class Practice {
     @ObservationIgnored var now: () -> Date = { .now }
 
     /// `subjects`: the trainings that can be had.
-    init(_ courses: [Subject: Course], _ statistics: Statistics, _ settings: Settings, _ turns: Turns = .shared) {
-        (self.courses, self.statistics, turnsOfDay) = (courses, statistics, turns)
+    init(_ courses: [Subject: Course], _ statistics: Statistics, _ settings: Settings, _ turns: Turns? = nil) {
+        (self.courses, self.statistics, turnsOfDay) = (courses, statistics, turns ?? .shared)
         self.settings = Self.steered(settings)
         without = Self.notToday
     }
@@ -159,7 +159,7 @@ final class Practice {
     /// today, for what waits for them.
     static func needs(_ courses: [Subject: Course], all: [Subject: Course]? = nil, without: Set<Subject> = []) -> [Need] {
         guard let settings = courses.values.first?.settings else { return [] }
-        return Choice(courses: courses, all: all ?? courses, turns: .shared, settings: settings, without: without).waiting
+        return Rota(courses: courses, all: all ?? courses, turns: .shared, settings: settings, without: without).waiting
     }
 
     /// A training that is left out today leaves the bars that the user added: each of those is left out by itself.
@@ -173,7 +173,7 @@ final class Practice {
     static func needed(_ courses: [Subject: Course]) -> Need? {
         guard let settings = courses.values.first?.settings else { return nil }
         let without = notToday
-        return Choice(courses: courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses, turns: .shared, settings: settings, without: without).next()
+        return Rota(courses: courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses, turns: .shared, settings: settings, without: without).next()
     }
 
     /// So many areas, the weakest at the top; those that do not come today any more stand after all that still waits.
@@ -190,7 +190,7 @@ final class Practice {
 
     private var day: Int { courses.values.first?.today() ?? 0 }
     /// An exercise made in Technique goes with Technique.
-    private var choice: Choice { Choice(courses: courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses, turns: turnsOfDay, settings: settings, without: without) }
+    private var choice: Rota { Rota(courses: courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses, turns: turnsOfDay, settings: settings, without: without) }
     private var waiting: [Need] { choice.waiting }
     private func choose() -> Need? { choice.next() }
 
@@ -270,7 +270,7 @@ final class Practice {
     }
 
     private func need(_ block: Block) -> Need { Need(subject: block.subject, part: block.part, kind: block.kind, strength: 0, reason: block.reason) }
-    private func line(_ block: Block) -> String { Choice.line(need(block)) }
+    private func line(_ block: Block) -> String { Rota.line(need(block)) }
 
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
@@ -348,7 +348,7 @@ final class Practice {
         if asked > 0, time - begun >= 1 { Self.lengths[kind(need(block))] = length(block, until: time) }
         begun = time
     }
-    private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : Self.lengths[kind(need)] ?? Choice.usual[kind(need)] ?? 120 }
+    private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
     private func kind(_ need: Need) -> String {
         (need.kind == .checkUp ? "check-up " : [.notes, .chords, .theory].contains(need.subject) ? "round " : "") + need.subject.rawValue + ([Area.free, Area.dynamics].contains(need.part) ? " \(need.part!)" : "")

@@ -140,7 +140,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
             while practice.stage != .done, clock.timeIntervalSince(begin) < Double(minutes) * 60 + 3600 {
                 guard let block = practice.block, let course = courses[block.subject] else { break }
                 let own = "\(block.subject.rawValue).\(block.part ?? "")"
-                let area = Area(subject: block.subject, part: block.part ?? ""), choice = Choice(courses: courses, all: courses, turns: .shared, settings: practice.settings, without: practice.without)
+                let area = Area(subject: block.subject, part: block.part ?? ""), choice = Rota(courses: courses, all: courses, turns: .shared, settings: practice.settings, without: practice.without)
                 if !block.goesOn || sessions.last?.field != block.field {
                     if block.goesOn { report.close.append("day \(number) \(own) goes on after \(sessions.last?.field.name ?? "nothing")") }
                     let near = sessions.suffix(2).map(\.field), others = Field.allCases.filter { !near.contains($0) && choice.start($0, strict: 0) != nil }
@@ -149,7 +149,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                     sessions.append(Session(field: block.field, isCheckUp: block.kind == .checkUp))
                 }
                 sessions[sessions.count - 1].things.append(own)
-                let isEndless = Choice.isEndless(block.subject, block.part ?? "")
+                let isEndless = Rota.isEndless(block.subject, block.part ?? "")
                 if block.kind == .area {
                     if !trained.insert(own).inserted, !isEndless { report.twice.append("day \(number) \(own)") }
                     let all = Practice.needs(courses)
@@ -422,7 +422,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         return Field.allCases.flatMap { field in let at = fields.indices.filter { fields[$0] == field }; return zip(at, at.dropFirst()).map { $1 - $0 - 1 } }.min() ?? 99
     }
     /// Something that is not other music each time.
-    func counts(_ block: Practice.Block) -> Bool { block.kind == .area && !Choice.isEndless(block.subject, block.part ?? "") }
+    func counts(_ block: Practice.Block) -> Bool { block.kind == .area && !Rota.isEndless(block.subject, block.part ?? "") }
 
     for isBroken in [false, true] {
         begin()

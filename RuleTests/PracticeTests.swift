@@ -287,7 +287,7 @@ import Testing
             turns.begin(field, field.rawValue, field.rawValue, isNew: true, today)
             turns.spend(seconds, field, today)
         }
-        let choice = Choice(courses: courses, all: courses, turns: turns, settings: settings, without: [])
+        let choice = Rota(courses: courses, all: courses, turns: turns, settings: settings, without: [])
         #expect(turns.part(.rhythm) < 2)
         #expect(choice.next().map { Field($0.area) } == .rhythm)
         turns.spend(3000, .rhythm, today)
