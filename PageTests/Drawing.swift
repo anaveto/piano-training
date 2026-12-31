@@ -53,8 +53,6 @@ import Testing
     }
 
     func close() {
-        cut.formUnion(last.cut)
-        if let own = last.picture, let first = last.cut.sorted().first { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(first.prefix(40).replacing("/", with: " ")).png") }
         for one in cut.sorted() { Issue.record("cut or broken: \(one)") }
         window.rootViewController?.dismiss(animated: false)
         window.rootViewController = nil
@@ -69,7 +67,8 @@ import Testing
             var room = room
             if let view = one as? UIView {
                 if view.isHidden || view.alpha < 0.01 { return }
-                if view is UIScrollView { room = room.intersection(view.convert(view.bounds, to: window)) }
+                // What has scrolled under a bar, or under what stands fast above and below the list, is covered there.
+                if let list = view as? UIScrollView { room = room.intersection(list.convert(list.bounds.inset(by: list.adjustedContentInset), to: window)) }
             }
             let isInBar = isInBar || one is UINavigationBar || one is UIToolbar
             if one.isAccessibilityElement, !one.accessibilityTraits.isDisjoint(with: kinds) || one is UITextField {
@@ -105,26 +104,30 @@ import Testing
         }
     }
 
-    /// What was not whole on the page once it stood still: cut with "…", or broken within a word.
+    /// What was not whole on the page once it stood still, cut with "…" or broken within a word, and still not at the next look at the page.
     private(set) var cut: Set<String> = []
-    func forget() { (cut, last) = ([], ([], nil)) }
-    /// With those of the last screen, after which none came.
-    var found: Set<String> { cut.union(last.cut) }
-    /// Found on the last screen, with its picture. A row below the edge is laid out before it has its height: what is whole on the next screen was not seen cut.
-    private var last: (cut: Set<String>, picture: Data?) = ([], nil)
+    /// What was so at one look, and at no later one whole. A list lays out a row below its edge before that has its height, and draws it so, once, unseen.
+    private(set) var seen: Set<String> = []
+    func forget() { (cut, seen, open) = ([], [], [:]) }
+    private var open: [String: (picture: Data?, looks: Int)] = [:]
 
     private func look() {
-        let now = words.found.union(labels).subtracting(Words.mayBeCut)
-        confirm()
-        last = (now.subtracting(cut), nil)
-        if !last.cut.isEmpty { last.picture = picture.pngData() }
+        let whole = words.whole, now = words.found.subtracting(whole).union(labels).subtracting(Words.mayBeCut)
+        seen.subtract(whole)
+        seen.formUnion(now)
+        open = open.filter { now.contains($0.key) }
+        let new = now.subtracting(open.keys)
+        if !new.isEmpty { let own = picture.pngData(); for words in new { open[words] = (own, 0) } }
+        for words in now {
+            open[words]!.looks += 1
+            if open[words]!.looks == 2, cut.insert(words).inserted { keep(words) }
+        }
     }
-    private func confirm() {
-        let new = last.cut.subtracting(words.whole.subtracting(words.found))
-        cut.formUnion(new)
-        if let own = last.picture, let first = new.sorted().first { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(first.prefix(40).replacing("/", with: " ")).png") }
-        last = ([], nil)
+    /// The picture of the page on which it was seen first.
+    private func keep(_ words: String) {
+        if let own = open[words]?.picture, pictures.insert(own.hashValue).inserted { Attachment.record([UInt8](own), named: "cut \(Int(size.width)) \(words.prefix(40).replacing("/", with: " ")).png") }
     }
+    private var pictures: Set<Int> = []
 
     /// The same of what UIKit writes: titles in the bar, choices beside each other.
     private var labels: Set<String> {
@@ -132,19 +135,30 @@ import Testing
     }
 
     /// The page from its top to its end, a screen at a time.
-    func through(_ look: (Int) throws -> Void) async throws {
+    func through(by share: CGFloat = 0.8, _ look: (Int) throws -> Void = { _ in }) async throws {
         try await settle()
-        for screen in 1...40 {
+        for screen in 1...60 {
             try look(screen)
-            guard goOn() else { return }
+            guard goOn(by: share) else { return }
             try await settle()
         }
     }
 
+    /// The words that stand cut or broken on the page, from its top to its end. Those that were seen so are looked at once more in other steps: then other rows lie below the edge.
+    func cutWords(_ look: (Int) throws -> Void) async throws -> Set<String> {
+        try await through(look)
+        let first = seen
+        guard !first.isEmpty else { return [] }
+        forget()
+        if let list { list.setContentOffset(CGPoint(x: list.contentOffset.x, y: -list.adjustedContentInset.top), animated: false) }
+        try await through(by: 0.55)
+        return first.intersection(seen)
+    }
+
     /// The next screen of it; false at its end.
-    func goOn() -> Bool {
+    func goOn(by share: CGFloat = 0.8) -> Bool {
         guard let list, list.contentOffset.y < Self.end(list) - 1 else { return false }
-        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + 0.8 * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + share * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
         return true
     }
 

@@ -152,7 +152,12 @@ struct PiecesView: View {
     struct Way: View {
         let title: String, image: String
         var body: some View {
-            Label(title, systemImage: image).padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
+            // A `Label` in a list says that it needs no more room than its picture.
+            HStack(spacing: 10) {
+                Image(systemName: image).accessibilityHidden(true)
+                Text(title)
+            }
+            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
                 .background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10)).foregroundStyle(Color.accentColor)
         }
     }

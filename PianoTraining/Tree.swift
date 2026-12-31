@@ -15,8 +15,10 @@ struct Leaf: Identifiable {
     var needs: Needs?
     /// A page: what stands on it, given its own place.
     var open: (@MainActor ([String]) -> AnyView)?
+    /// What stands in the list of this page. Some have thousands: only a search asks for them, no page that opens.
+    var entries: (@MainActor () -> [Leaf])?
 
-    init(_ words: Words, also: [String] = [], open: (@MainActor ([String]) -> AnyView)? = nil) { (self.words, self.also, self.open) = (words, also, open) }
+    init(_ words: Words, also: [String] = [], open: (@MainActor ([String]) -> AnyView)? = nil, entries: (@MainActor () -> [Leaf])? = nil) { (self.words, self.also, self.open, self.entries) = (words, also, open, entries) }
     init(_ name: String, also: [String] = []) { self.init(Words(name, nil), also: also) }
 
     var route: [String] { place + [words.name] }
@@ -39,6 +41,16 @@ struct Leaf: Identifiable {
         node.place.insert(page, at: 0)
         node.needs?.place.insert(page, at: 0)
         return node
+    }
+
+    /// The page and its entries, each with its place.
+    @MainActor fileprivate var whole: [Leaf] {
+        [self] + (entries?() ?? []).map { one in
+            var node = one
+            node.place = route + one.place
+            node.needs = needs ?? one.needs.map { Needs(place: route + $0.place, name: $0.name, how: $0.how) }
+            return node
+        }
     }
 }
 
@@ -253,7 +265,7 @@ private struct AlonePage: OpenPage {
     let page: String
     let content: @MainActor () -> AnyView
 
-    var body: some View { content().font(.title3).navigationTitle(page).navigationBarTitleDisplayMode(.inline) }
+    var body: some View { content().font(.title3).wholeTitle(page) }
 }
 
 /// The row that leads to a page, with the page: one of settings, or a list with the entries that a search finds in it.
@@ -262,7 +274,7 @@ struct Page<Content: Part>: Part {
     /// None on a start page: there it opens by itself.
     @Environment(Desk.self) private var desk: Desk?
     let words: Words, detail: String?
-    private let open: @MainActor ([String]) -> AnyView, alone: @MainActor () -> AnyView, inside: @MainActor () -> [Leaf]
+    private let open: @MainActor ([String]) -> AnyView, alone: @MainActor () -> AnyView, inside: @MainActor () -> [Leaf], entries: (@MainActor () -> [Leaf])?
     private let innerPage: @MainActor ([String], [String]) -> (@MainActor ([String]) -> AnyView)?
 
     init(_ name: String, _ about: String?, detail: String? = nil, @Tree _ content: @escaping () -> Content) {
@@ -270,6 +282,7 @@ struct Page<Content: Part>: Part {
         open = { place in AnyView(PageView(place: place) { PaperForm { content() } }) }
         alone = { AnyView(PaperForm { content() }) }
         inside = { content().nodes }
+        entries = nil
         innerPage = { route, prefix in content().page(at: route, under: prefix) }
     }
     init(_ words: Words, @Tree _ content: @escaping () -> Content) { self.init(words.name, words.about, content) }
@@ -278,8 +291,8 @@ struct Page<Content: Part>: Part {
         (words, self.detail) = (Words(name, about), detail)
         open = { place in AnyView(PageView(place: place, searches: !searches, content: list)) }
         alone = { AnyView(list()) }
-        // Tens of thousands stand in the orders: only a search needs them, no page that opens.
-        inside = { Desk.isListing ? entries() : [] }
+        inside = { [] }
+        self.entries = entries
         innerPage = { _, _ in nil }
     }
 
@@ -292,7 +305,7 @@ struct Page<Content: Part>: Part {
         }
         .accessibilityLabel(words.name).accessibilityValue(detail ?? "")
     }
-    var nodes: [Leaf] { [Leaf(words, open: open)] + inside().map { $0.under(words.name) } }
+    var nodes: [Leaf] { [Leaf(words, open: open, entries: entries)] + inside().map { $0.under(words.name) } }
     func page(at route: [String], under prefix: [String]) -> (@MainActor ([String]) -> AnyView)? {
         let own = prefix + [words.name]
         if own == route { return open }
@@ -361,14 +374,8 @@ extension View {
     var path: [[String]]
     var sought: Sought?
     @ObservationIgnored private let top: SettingsPages
-    @ObservationIgnored private(set) var nodes: [Leaf] = [] { didSet { ids = nil } }
-    @ObservationIgnored private var ids: [String: Leaf]?
-    var byID: [String: Leaf] {
-        if let ids { return ids }
-        let made = Dictionary(nodes.map { ($0.id, $0) }) { first, _ in first }
-        ids = made
-        return made
-    }
+    @ObservationIgnored private(set) var nodes: [Leaf] = []
+    @ObservationIgnored private(set) var byID: [String: Leaf] = [:]
 
     init(_ top: SettingsPages, at page: String?) { (self.top, path) = (top, page.map { [[$0]] } ?? []) }
 
@@ -378,8 +385,20 @@ extension View {
 
     /// The names as they are by now, the entries of all lists with them: a search begins.
     func renew() async {
-        nodes = top.all
-        let all = nodes.map(\.findable), names = all.map(\.id)
+        var nodes: [Leaf] = [], all: [Findable] = [], byID: [String: Leaf] = [:]
+        for page in top.pages {
+            for leaf in page.whole {
+                let own = leaf.findable
+                nodes.append(leaf)
+                all.append(own)
+                if byID[own.id] == nil { byID[own.id] = leaf }
+            }
+            // One list after the other: between them the page takes what is typed.
+            if page.entries != nil { await Task.yield() }
+            guard !Task.isCancelled else { return }
+        }
+        (self.nodes, self.byID) = (nodes, byID)
+        let names = all.map(\.id)
         guard names != made else { return }
         made = names
         // Most of them are places in an order, and take the longest: what is searched for more comes first.
@@ -468,8 +487,7 @@ struct PageView<Content: View>: View {
         }
         .environment(\.light, light).environment(\.place, place).environment(\.sought, desk.sought.flatMap { $0.place == place ? $0.name : nil })
         .font(.title3)
-        .navigationTitle(place.last ?? "Settings")
-        .navigationBarTitleDisplayMode(.inline)
+        .wholeTitle(place.last ?? "Settings")
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { close() } } }
         .task(id: typed.isEmpty) { if !typed.isEmpty { await desk.renew() } }
     }
@@ -542,12 +560,14 @@ extension [Leaf] {
 // MARK: The list for the checks
 
 extension SettingsPages {
-    /// With the entries of all lists.
-    var all: [Leaf] {
+    /// Without the entries of the lists.
+    fileprivate var pages: [Leaf] {
         Desk.isListing = true
         defer { Desk.isListing = false }
         return nodes
     }
+    /// With them.
+    var all: [Leaf] { pages.flatMap(\.whole) }
 
     /// Every setting with its place, as JSON.
     func write(to file: URL) {

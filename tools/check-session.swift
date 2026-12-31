@@ -1212,7 +1212,11 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     for subject in [Subject.technique, .keys] {
         var settings = Settings(); (settings.autoTechnique, settings.technique.isFree, settings.autoKeys, settings.readsFree) = (false, true, false, true)
         let (reader, _, _, hand) = session(subject, settings); reader.start(settings, waiting: false)
-        let own = reader.passages[0], keys = Dictionary(grouping: own.piece.notes.filter { $0.key > 0 && $0.end > $0.start }, by: \.start).sorted { $0.key < $1.key }.map { $0.value.map(\.key) }
+        // One that goes on after three beginnings; where the same keys come again and again, no place of it is certain.
+        func moments(_ own: Passage) -> [[Int]] { Dictionary(grouping: own.piece.notes.filter { $0.key > 0 && $0.end > $0.start }, by: \.start).sorted { $0.key < $1.key }.map { $0.value.map(\.key).sorted() } }
+        func isClear(_ all: [[Int]]) -> Bool { all.count > 3 && Set(all.prefix(4)).count == 4 }
+        for _ in 0..<50 where !isClear(moments(reader.passages[0])) { reader.stop(); reader.start(settings, waiting: false) }
+        let own = reader.passages[0], keys = moments(own)
         for moment in keys.prefix(3) { for key in moment { Clock.now += 0.1; reader.key(key, true, Clock.now) }; for key in moment { reader.key(key, false, Clock.now) } }
         let waiting = own.waiting
         reader.pause(); hand.go(Clock.now + 50); reader.resume()
@@ -1320,9 +1324,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             let shown = Array(reader.passages[..<reader.answered])
             var way: [String] = [], last: Passage?
             for (number, passage) in shown.enumerated() where passage.tapping?.isHeard != true {
-                let isSame = last.map { $0.id == passage.id && $0.piece.notes.elementsEqual(passage.piece.notes) { ($0.key, $0.start, $0.end) == ($1.key, $1.start, $1.end) } } ?? false
+                // Two rhythms that follow each other can have the same notes by chance: which round belongs to which is counted.
+                let isSame = last.map { $0.id == passage.id && $0.piece.notes.elementsEqual(passage.piece.notes) { ($0.key, $0.start, $0.end) == ($1.key, $1.start, $1.end) } } == true && reader.read[number] == reader.read[number - 1]
                 way.append((isSame ? "" : "new ") + (passage.isFree ? "free" : "beat"))
-                if isSame, reader.read[number] != reader.read[number - 1] { odd.append("\(number) counts as another one") }
                 if passage.isAgain != (run(number) > 0 && !passage.isBefore && !leaves) { odd.append("\(number) \(passage.isAgain ? "does not count" : "counts again")") }
                 if !passage.isBefore, !once, !leaves, !(breaks && run(number) == 0), run(number) >= fails, passage.score.points < Double(passage.score.count) { odd.append("\(number) \(passage.id) is played as written and not perfect: \(passage.account)") }
                 // Heard before each round, where it is heard at all; and counted off.

@@ -129,7 +129,7 @@ struct CategoryPage: OpenPage {
     @State private var width = 0.0
     @State private var wanted = 0.0
 
-    /// Where the switch stands: in the bar between its buttons, in a row of its own below it, or folded into a menu. One training alone has none.
+    /// Where the switch stands: in the bar between its buttons, in a row of its own below it, or there folded into a menu: between the buttons of a narrow window it has no room. One training alone has none.
     private enum Kind { case none, bar, row, menu }
 
     init(places: [Place], courses: Courses, place: Place) {
@@ -158,7 +158,8 @@ struct CategoryPage: OpenPage {
                 switch kind {
                 case .bar: if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
                 case .row: choice.padding(.bottom, 4)
-                case .none, .menu: EmptyView()
+                case .menu: menu.padding(.horizontal, 16).padding(.bottom, 4)
+                case .none: EmptyView()
                 }
             }
             .frame(maxWidth: .infinity).background(Color.paper)
@@ -171,7 +172,7 @@ struct CategoryPage: OpenPage {
             ToolbarItem(placement: .principal) {
                 if kind == .bar { choice } else {
                     VStack(spacing: 0) {
-                        if kind == .menu { menu } else { Text(place.title).font(.headline) }
+                        if kind != .menu { Text(place.title).font(.headline) }
                         if let subject = place.subject { WorkMinutes(subject: subject, practice: nil, before: before) }
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)

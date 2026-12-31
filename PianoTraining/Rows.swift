@@ -128,13 +128,21 @@ struct Choice<Value: Hashable>: Row {
 
 /// A row with something else beside its name.
 struct Labeled<Content: View>: Row {
+    @Environment(\.isTight) private var isTight
     let words: Words
     let content: Content
 
     init(_ words: Words, @ViewBuilder content: () -> Content) { (self.words, self.content) = (words, content()) }
     init(_ name: String, _ about: String?, @ViewBuilder content: () -> Content) { self.init(Words(name, about), content: content) }
 
-    var body: some View { LabeledContent { content } label: { Named(words) } }
+    var body: some View {
+        if isTight {
+            VStack(alignment: .leading, spacing: 8) {
+                Named(words, stacked: true)
+                content
+            }
+        } else { LabeledContent { content } label: { Named(words) } }
+    }
 }
 
 /// The number beside a stepper. A tap on it opens a field, to type it.
