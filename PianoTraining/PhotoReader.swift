@@ -100,7 +100,7 @@ enum PhotoReader {
     /// Once for each version of the corrections: every piece that was read from a picture. While somebody plays the first notes after the start it waits.
     @MainActor static func correctAgain() async {
         try? await Clock.wait(10)
-        await Pieces.shared.correctAgain(found: logged) { piece, kept in try await again(piece, kept) }
+        await Pieces.shared.correctAgain(corrects: Store.shared.settings.correctsScans, found: logged) { piece, kept in try await again(piece, kept) }
     }
 
     /// What the app's corrections make now of the reading that is kept with a piece. The reader is not asked again: it takes some seconds a page.
@@ -136,7 +136,7 @@ enum PhotoReader {
         }
         if !Store.shared.settings.correctsScans { found.fixes.set(false, in: &found.sheet) }
         found.kept.number = 0
-        Pieces.shared.take(found.sheet, found.kept, of: id)
+        Pieces.shared.take(found.sheet, found.kept, of: id, corrects: Store.shared.settings.correctsScans)
     }
 
     /// One picture alone, for a part of a page.

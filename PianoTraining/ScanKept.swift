@@ -302,8 +302,8 @@ extension Pieces {
     }
 
     /// Once for each version of the corrections, after the start and one piece after the other. `found`: the reading of a piece that was saved before it was kept, where the log still has it;
-    /// `read`: what the app makes of a kept reading now.
-    func correctAgain(found: (Work) -> ScanKept?, read: (Work, ScanKept) async throws -> Sheet) async {
+    /// `read`: what the app makes of a kept reading now; `corrects`: the user's switch.
+    func correctAgain(corrects: Bool, found: (Work) -> ScanKept?, read: (Work, ScanKept) async throws -> Sheet) async {
         for id in all.filter({ $0.source == .picture && $0.corrected != ScanKept.now }).map(\.id) {
             guard let piece = self[id] else { continue }
             var own = await reading(id)
@@ -317,14 +317,14 @@ extension Pieces {
                 let new = try await read(piece, kept)
                 // What is open in the editor is not changed under the user's hands.
                 while edited == id { try await Clock.wait(5) }
-                take(new, kept, of: id)
+                take(new, kept, of: id, corrects: corrects)
             } catch { log.error("\(id, privacy: .public) not read again: \(error, privacy: .public)") }
             UserDefaults.standard.removeObject(forKey: key)
         }
     }
 
     /// A newer reading of the pages of a piece.
-    func take(_ whole: Sheet, _ reading: ScanKept, of id: String) {
+    func take(_ whole: Sheet, _ reading: ScanKept, of id: String, corrects: Bool) {
         guard var piece = self[id] else { return }
         var kept = reading, new = whole
         if kept.bars == nil, piece.isExercise == true {
@@ -339,7 +339,7 @@ extension Pieces {
             kept.bars = kept.bars ?? kept.again
             log.notice("\(id, privacy: .public): its reading is kept, \(new.bars.count) bars")
         } else {
-            let old = piece.sheet, sheet = kept.take(new, into: old, corrects: Store.shared.settings.correctsScans), made = (kept.changes ?? []).filter(\.isMade)
+            let old = piece.sheet, sheet = kept.take(new, into: old, corrects: corrects), made = (kept.changes ?? []).filter(\.isMade)
             moveFingers(of: id, from: old, to: sheet)
             piece.take(sheet, keeping: Set(made.flatMap { $0.bar..<$0.bar + $0.swap.was.count }))
         }
