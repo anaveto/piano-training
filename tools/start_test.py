@@ -14,7 +14,7 @@ WAYS = {"nothing": [], "a word": ["x"], "words": ["x"] * 5, "zeros": ["0"] * 5, 
 FEW = {"nothing": [], "a part": ["0", "1"], "a list": ["list"], "a folder": ["folder"]}
 # Programs whose first word says what they do.
 OWN = {"figures": ["lines 0", "leads x", "places 0 0", "draw empty"], "engraved": ["doubts cut 1-2", "json picture x", "write empty list folder", "same"], "kept": ["make", "folder folder"], "technique": ["apart 0 0", "apart"],
-       "practice": ["0 0", "turns x"], "identify": ["cut pages list empty folder", "empty pages"], "scroll": ["0 0 x"], "even": ["paths"]}
+       "practice": ["0 0", "turns x"], "identify": ["cut pages list empty folder", "empty pages"], "even": ["paths"], "compare-print": ["folder folder 1-2"]}
 
 # A crash is caught in the program itself: macOS writes no report of it, as that is what this test is for.
 CAUGHT = """#include <signal.h>

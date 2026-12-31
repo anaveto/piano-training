@@ -79,7 +79,7 @@ enum CommandLine {
 
 /// What was given to the program is read here: a file that is cut off or of another kind is told, too.
 @discardableResult func reading<Content>(_ name: String, _ read: () throws -> Content) -> Content {
-    do { return try read() } catch { stop("\(name) cannot be read: \(error)") }
+    do { return try read() } catch { stop("\(name) cannot be read or written: \(error)") }
 }
 
 /// An empty folder of its own, which goes with the program's home (steady.swift).
