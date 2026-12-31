@@ -195,7 +195,8 @@ import Testing
 
     /// A bar that is parted over two rows: a line that is down goes on in the second one, one that has ended does not.
     @Test(arguments: [(1920, [[true, false], [false, true]]), (480, [[true, true]])]) func inABarOverTwoRows(_ end: Int, _ hooks: [[Bool]]) throws {
-        var own = music(3, "C5:32 D5:32 E5:32 F5:32 G5:32 F5:32 E5:32 D5:32 C5:32 D5:32 E5:32 F5:32 G5:32 F5:32 E5:32 D5:32 C5:32 D5:32 E5:32 F5:32 G5:32 F5:32 E5:32 D5:32 C5:32 D5:32 E5:32 F5:32 G5:32 F5:32 E5:32 D5:32", "C#3+D#3:16 C#4+D#4:16 " + Array(repeating: "C#3+D#3:16 C#4+D#4:16", count: 7).joined(separator: " "))
+        // More than 64 places have no room on one row.
+        var own = music(3, Array(repeating: "C5:128 D5:128 E5:128 F5:128 G5:128 F5:128 E5:128 D5:128", count: 16).joined(separator: " "), Array(repeating: "C#3+D#3:16 C#4+D#4:16", count: 8).joined(separator: " "))
         for (tick, name) in [(0, "start"), (end, "stop")] { own.bars[1].signs = (own.bars[1].signs ?? []) + [Sheet.Sign(name: "pedal " + name, staff: 1, tick: tick, line: .whole)] }
         let page = try own.engraved(theEngraver, tolerant: true), rows = page.lines.indices.filter { page.lines[$0] == 1..<2 }
         #expect(rows.count == 2)

@@ -271,6 +271,21 @@ struct CorrectTests {
         #expect(page.bars.map { $0.voices.map { $0.events.map(\.length) } } == old.bars.map { $0.voices.map { $0.events.map(\.length) } })
     }
 
+    /// Before its notes are a group a bar holds more than fits: its last note is still the one before the next bar, for all that the editor does.
+    @Test mutating func aBarWithTooManyNotes() throws {
+        page = sheet([(0, "C5:2 C5:4 D5:4 E5:8 | E5:8 F5:4 G5:4 A5:4. | C5:1"), (1, "C3:1 | C3:1 | C3:1")])
+        let last = at(1, 4), next = at(2, 1), rows = PageRows(bars: [0..<3]) { Double($1) }
+        #expect(page.begins == [0, 2160, 4080, 6000] && page.begins == page.fitted.begins)
+        #expect(from(1, 4, to: 2, 1) == Pick(last.notes.union(next.notes)))
+        for (one, isOn, other) in [(last, true, next), (next, false, last)] {
+            #expect(page.stepped(one, Step(size: .note, isUpright: false, isOn: isOn), rows: rows, tick: nil).choice == other)
+        }
+        _ = try page.put("p", on: last)
+        #expect(page.bars[0].signs?.map(\.tick) == [1920] && page.bars[1].signs == nil && here(last) == ["p"] && here(next).isEmpty)
+        _ = try page.put("tie", on: last)
+        #expect(page.event(last.notes.first!)?.pitches[0].isTied == true)
+    }
+
     /// Where the notes of each bar make whole groups by themselves, each bar has its own.
     @Test mutating func groupsStayInTheirBars() throws {
         page = sheet([(0, "C5:2. C5:8 D5:8 E5:8 | E5:8 F5:8 G5:8 A5:2."), (1, "C3:1 | C3:1")])

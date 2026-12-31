@@ -179,8 +179,13 @@ struct Sheet: Codable, Equatable {
         return own.map { all[$0] }
     }
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
+    /// As it is shown and played: a bar with too many notes is as long as they are.
+    func length(of bar: Int) -> Int {
+        let whole = ticks(of: bar)
+        return bars[bar].voices.reduce(whole) { max($0, Self.starts($1.events, bar: whole).last!) }
+    }
     /// The tick at which each bar begins, and the end of the last one.
-    var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
+    var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + length(of: $1)) } }
     /// At its beginning.
     func clef(_ staff: Int, at bar: Int) -> Clef {
         if let own = bars[bar].clefs.last(where: { $0.staff == staff && $0.tick == 0 }) { return own }
@@ -207,12 +212,12 @@ struct Sheet: Codable, Equatable {
         return ends.contains { $0 > 0 } ? ends.max()! : ends.min() ?? 0
     }
 
-    /// To be shown and played: a bar with too many notes is as long as they are.
+    /// To be shown and played: each bar has the time that its notes take.
     var fitted: Sheet {
         var out = self
         for bar in bars.indices {
-            let whole = ticks(of: bar), end = bars[bar].voices.map { Self.starts($0.events, bar: whole).last! }.max() ?? 0
-            if end > whole { out.bars[bar].ticks = end }
+            let length = length(of: bar)
+            if length > ticks(of: bar) { out.bars[bar].ticks = length }
         }
         return out
     }

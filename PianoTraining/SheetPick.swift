@@ -443,7 +443,7 @@ extension Sheet {
             for sign in bars[bar].signs ?? [] where sign.isHairpin {
                 if sign.name != "stop" { open[sign.number] = (sign, begun + sign.tick) } else if let own = open.removeValue(forKey: sign.number) { out.append(Hairpin(name: own.sign.name, number: sign.number, staff: own.sign.staff, from: own.at, to: begun + sign.tick)) }
             }
-            begun += ticks(of: bar)
+            begun += length(of: bar)
         }
         return out
     }
@@ -602,7 +602,7 @@ extension Sheet {
     mutating func put(_ up: Int, over own: Stretch) throws {
         let begins = begins
         for bar in bars.indices where begins[bar] < own.to && begins[bar + 1] > own.from {
-            let whole = ticks(of: bar), from = max(0, own.from - begins[bar]), to = min(whole, own.to - begins[bar])
+            let whole = length(of: bar), from = max(0, own.from - begins[bar]), to = min(whole, own.to - begins[bar])
             for voice in bars[bar].voices.indices {
                 let starts = Self.starts(bars[bar].voices[voice].events, bar: whole), staff = bars[bar].voices[voice].staff
                 for event in bars[bar].voices[voice].events.indices where starts[event] >= from && starts[event] < to {
@@ -619,7 +619,7 @@ extension Sheet {
 
     /// The line alone, without its notes. What was there before and after it stays; gives what was there in its place.
     @discardableResult mutating func draw(_ up: Int, staff: Int, in bar: Int, from: Int, to: Int) -> [Octaves] {
-        let whole = ticks(of: bar), old = (bars[bar].octaves ?? []).filter { $0.staff == staff && $0.from < to && $0.to ?? whole > from }.map { Octaves(staff: staff, from: max(from, $0.from), to: min(to, $0.to ?? whole), up: $0.up) }
+        let whole = length(of: bar), old = (bars[bar].octaves ?? []).filter { $0.staff == staff && $0.from < to && $0.to ?? whole > from }.map { Octaves(staff: staff, from: max(from, $0.from), to: min(to, $0.to ?? whole), up: $0.up) }
         var lines = (bars[bar].octaves ?? []).flatMap { old -> [Octaves] in
             guard old.staff == staff else { return [old] }
             var before = old, after = old
