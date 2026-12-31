@@ -146,7 +146,7 @@ The player's own verdict can come before the app's, in every training or in some
 - An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - Levels, tempo and Automatic practice go by the app's verdict alone.
-- In practice rounds nothing is judged, and of what is looked for by ear in free tempo each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
+- In practice rounds nothing is judged, and of what is looked for in free tempo, by ear or by chord symbols, each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
 
 ## What is not judged
 
