@@ -47,7 +47,7 @@ enum Act: Int, Comparable {
                        (.none, "leads.timing leads.judgeLength strict")]),
         // The options of Pieces come as those of the exercise; tempo, hands and the way of a piece by itself are chosen where it is opened.
         .passages: words([(.made, "playing.shade"), (.choice, "playing.apart playing.within playing.heart"), (.rules, "playing.isStrict"), (.next, "playing.practice playing.made playing.varied passageOrder passageRule"),
-                          (.none, "playing.options playing.tempo playing.isFree playing.repeats playing.pushes playing.numbers")]),
+                          (.none, "playing.options playing.tempo playing.isFree playing.repeats playing.pushes playing.asPrinted playing.numbers")]),
         // Improvisation makes the key that stands open again by the new settings (Soloist.swift).
         .solo: words([(.made, "autoSolo solo.tempo"), (.choice, "solo.progressions solo.ways solo.keys solo.source solo.chosen"),
                       (.next, "solo.order solo.shows solo.listens solo.matches solo.frees solo.writes solo.along solo.rest solo.bars solo.chords solo.bass solo.swing solo.first solo.most solo.step soloOrder soloRule soloTarget soloMargin")]),

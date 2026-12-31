@@ -1,11 +1,10 @@
 // What becomes of a picture after the reader: the sheet as the app shows it, for a comparison with the true text.
+//   tools/session/build.sh OUT tools/check-picture.swift
 //   check-picture LIST FOLDER [plain]     LIST: lines of NAME, picture and what the reader wrote, with tabs between; FOLDER/NAME.json: the sheet.
 //   plain: only as the reader's file gives it.     (Bravura.otf stands beside the program)
 import Foundation
 import ImageIO
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 setvbuf(stdout, nil, _IOLBF, 0)
 let arguments = CommandLine.arguments, folder = URL(fileURLWithPath: arguments[2]), isPlain = arguments.count > 3
 if ProcessInfo.processInfo.environment["TRACE"] != nil { ScanSigns.traced = { print("       ", $0) } }

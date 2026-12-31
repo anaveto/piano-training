@@ -31,7 +31,7 @@ Go through the list of what the version changes. For each point:
 
 ## 3. The pictures
 
-    tools/test.sh OUTPUT_DIR testHomePage testPractice testRepertoire
+    tools/test.sh OUTPUT_DIR PageTests.NumbersTests PageTests.PicturesTests PageTests.RepertoirePageTests
     tools/release-page.sh OUTPUT_DIR
 
 The second command makes the pictures from the tests, counts the words, and names links that lead nowhere and pictures over 300 kB. Without a folder it only checks. It is enough to run the tests of the pages that changed.
@@ -39,14 +39,14 @@ The second command makes the pictures from the tests, counts the words, and name
 Then look at each picture. The repository is public:
 
 - The practice in it is made up: only pictures of the page tests, none of an iPad in use.
-- It shows no music under copyright, only what the table says. Sight reading takes other music each time: run its test again until all the music in the picture is by composers who died more than 70 years ago, and name them in the credits.
+- It shows no music under copyright, only what the table says. The case of Sight reading takes songs by three composers who died more than 70 years ago, named in the credits.
 
 | Picture | Test, and its name there | Music in it | Why it is free |
 | --- | --- | --- | --- |
-| `home.png` | testHomePage, "closed, on its side" | none | |
-| `sight-reading.png` | stays as it is until a page case makes it | songs by Chiquinha Gonzaga (died 1935), Elisabetta de Gambarini (1765), George Butterworth (1916) and Gustav Mahler (1911) | composers dead for more than 70 years; files of the OpenScore Lieder Corpus, CC0 |
-| `technique.png` | stays as it is until a page case makes it | scales in G and D major | made by the app |
-| `question.png` | stays as it is until a page case makes it | the chords I V vi IV in G flat | made by the app |
-| `statistics.png` | testPractice, "statistics, 7 days" | none | |
-| `repertoire.png` | testRepertoire, "learning" | titles only, by Chopin, Bach, Grieg and Schumann | |
-| `print.png` | testRepertoire, "print" | Prelude in E minor, Op. 28 No. 4, by Frédéric Chopin (1849) | composer dead for more than 70 years; first edition (Paris, Catelin), file of the Chopin Institute, CC BY 4.0 |
+| `home.png` | PageTests.NumbersTests, "home" | none | |
+| `sight-reading.png` | PageTests.PicturesTests, "sight-reading" | songs by Franz Schubert (died 1828), Robert Schumann (1856) and Clara Schumann (1896) | composers dead for more than 70 years; files of the OpenScore Lieder Corpus, CC0 |
+| `technique.png` | PageTests.PicturesTests, "technique" | the scale of D major | made by the app |
+| `question.png` | PageTests.PicturesTests, "question" | the chords I V vi IV | made by the app |
+| `statistics.png` | PageTests.NumbersTests, "statistics" | none | |
+| `repertoire.png` | PageTests.RepertoirePageTests, "learning" | titles only, by Chopin, Bach, Grieg and Schumann | |
+| `print.png` | PageTests.RepertoirePageTests, "print" | Prelude in E minor, Op. 28 No. 4, by Frédéric Chopin (1849) | composer dead for more than 70 years; first edition (Paris, Catelin), file of the Chopin Institute, CC BY 4.0 |

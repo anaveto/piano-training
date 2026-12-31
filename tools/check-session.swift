@@ -1371,7 +1371,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
                     if turns.last! < 2, !reader.isWaiting, !isWorked, !reader.isLast, !open.contains(turns.count - 1) { odd.append("only \(turns.last!) more at \(reader.playing)") }
                 }
                 (page, before, last) = (now, now.count, reader.playing)
-                return isCheckUp ? !reader.course.isPlacing : isBlock ? reader.phase == .stopped : reader.playing == 16
+                return isCheckUp ? !reader.course.isPlacing || reader.phase == .stopped : isBlock ? reader.phase == .stopped : reader.playing == 16
             }
             for number in page.indices.dropFirst() where number <= reader.playing && page[number].start > 0 && page[number].start < Clock.now {
                 let (own, next) = (page[number - 1], page[number]), beats = waited(own, next)

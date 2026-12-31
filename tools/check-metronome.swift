@@ -1,5 +1,6 @@
 // The metronome's sounds, its gain curve and the saved choice, on the Mac without audio hardware.
-//   swiftc -O -swift-version 5 -o check-metronome check-metronome.swift(as main.swift) ../PianoTraining/Metronome.swift ../PianoTraining/Metre.swift; check-metronome ../PianoTraining
+//   tools/session/build.sh OUT tools/check-metronome.swift
+//   check-metronome ../PianoTraining
 import Foundation
 
 var failed = 0

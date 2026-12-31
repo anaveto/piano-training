@@ -1,9 +1,8 @@
 // Of each score of a list: bars in which a voice is longer than the bar, notes that begin behind its end, and notes of the file that are not at their time.
+//   tools/session/build.sh OUT tools/check-late.swift -O
 //   check-late LIST PART PARTS     LIST: a file with one path to a MusicXML file on each line
 import Foundation
-import os
 
-let log = Logger(OSLog.disabled)
 func struck(_ root: Node) -> [[String]] {
     let all = root.all("part"), piano = all.first { $0.every("staves").contains { Int($0.text) == 2 } }, parts = piano.map { [$0] } ?? Array(all.prefix(2))
     var out: [[String]] = []

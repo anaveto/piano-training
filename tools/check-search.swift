@@ -1,6 +1,6 @@
 // Checks the search (Search.swift): what it finds first for the words of tools/search-words-*.txt, what must hold for every list, and its time.
-//   python3 -I tools/list-findables.py > build/findables.json
-//   swiftc -O -swift-version 5 -o build/check-search tools/check-search.swift(as main.swift) PianoTraining/Search.swift PianoTraining/Meaning.swift; cp PianoTraining/Meaning.vectors build/; build/check-search build/findables.json tools/search-words-*.txt
+//   tools/session/build.sh OUT tools/check-search.swift -O
+//   python3 -I tools/list-findables.py > build/findables.json; cp PianoTraining/Meaning.vectors build/; OUT build/findables.json tools/search-words-*.txt
 // Better than that list is the one that the app writes of its own tree (tools/list-settings.sh): words for a setting that it does not have are left out.
 import Foundation
 

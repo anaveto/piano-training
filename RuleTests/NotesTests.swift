@@ -47,6 +47,18 @@ import Testing
         trainer.stop()
     }
 
+    /// Without silence after the notes the answer does not stand there: the next question comes at once.
+    @Test func withoutSilenceTheNextOneComesAtOnce() async throws {
+        let (trainer, settings) = byHand { ($0.spacing, $0.repeatCorrect) = (0, false) }
+        trainer.enter(); trainer.start(settings)
+        await go(5) { trainer.isOpen }
+        let question = trainer.question
+        trainer.key(question[0], true); trainer.key(question[0], false)
+        await go(0.01)
+        #expect(trainer.question != question && trainer.phase != .shown)
+        trainer.stop()
+    }
+
     /// Heard again it is the same question, and that is no answer.
     @Test func playAgainIsNoAnswer() async {
         let (trainer, settings) = byHand()

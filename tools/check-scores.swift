@@ -1,11 +1,9 @@
 // Checks the way to a score: the words of a search, the addresses, the answers of the Internet Archive, and pages on paper.
+//   tools/session/build.sh OUT tools/check-scores.swift
 //   check-scores FOLDER     FOLDER: empty; pages that were tried are left there.
-// Built with ScorePlaces, PagesOnPaper, Repertoire, Kept, Day and Books, and the papers of PrintedScore.
 import AppKit
 import PDFKit
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {

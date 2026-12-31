@@ -1,9 +1,8 @@
 // Checks the way in which a piece is learned: its sections, how firm they are, and what comes next.
+//   tools/session/build.sh OUT tools/check-learning.swift
 //   check-learning REPERTOIRE.pieces     or MusicXML files
 import Foundation
-import os
 
-let log = Logger(subsystem: "check", category: "check")
 var failed = 0
 setvbuf(stdout, nil, _IOLBF, 0)
 func check(_ right: Bool, _ what: String) {

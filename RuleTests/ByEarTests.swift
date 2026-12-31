@@ -63,6 +63,21 @@ import Testing
         own.stop()
     }
 
+    /// Its tempo is changed in the settings while it stands open: the same question comes once more, at the new tempo.
+    @Test func anotherTempoInTheMiddle() async throws {
+        var (own, settings) = try trainer(#""kinds":["progression"],"chosen":["progression:I-V-vi-IV"],"tempo":120,"spacing":1"#)
+        own.enter(); own.start(settings)
+        await go(10) { own.isOpen }
+        let first = try #require(own.rows.passages.first)
+        await go(3); own.stop()
+        settings.heard.tempo = 60
+        own.adopt(settings); own.start(settings)
+        let second = try #require(own.rows.passages.first)
+        #expect(own.part == .rows && own.rows.phase == .playing)
+        #expect((first.tempo, second.tempo) == (120, 60) && second.id == first.id && second.piece.notes.map(\.key) == first.piece.notes.map(\.key))
+        own.stop()
+    }
+
     /// A melody of Playing by ear: heard, counted off, played.
     @Test func aMelody() throws {
         let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120}}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
