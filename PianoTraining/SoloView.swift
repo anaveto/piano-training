@@ -95,7 +95,7 @@ struct SoloStage: View {
                     .frame(maxHeight: 220)
                 if trainer.phase != .stopped, !trainer.verdict.isOpen {
                     HStack(spacing: 20) {
-                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp, action: trainer.skip)
+                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp) { trainer.skip(); if trainer.phase == .ready { goOn() } }
                         if trainer.asksDone { DoneButton(keys: settings[act: .confirm], action: trainer.done) }
                     }
                 }
