@@ -242,6 +242,14 @@ import Testing
         #expect(read.doubts.map(\.words) == ["A finger number in bar 2, right hand is not clear."])
     }
 
+    /// In many letters a 6 looks much like a 5 and an 8 like a 3. They are no fingers; each 5 and each 3 beside them is one.
+    @Test(arguments: ["Helvetica", "Arial", "TimesNewRomanPSMT"]) func aSixIsNoFive(_ font: String) throws {
+        let page = PrintedPage()
+        for (place, digit) in [5, 4, 3, 5, 6, 3, 8, 5].enumerated() { page.text("\(digit)", PrintedPage.x(place / 4, place % 4 * 480), PrintedPage.over(place / 4, 1), font: font) }
+        let read = try page.read().sheet
+        #expect(read.fingersInWords == ["right 1.1: 5", "right 1.2: 4", "right 1.3: 3", "right 1.4: 5", "right 2.2: 3", "right 2.4: 5"])
+    }
+
     /// Two or three figures on a page are numbers of something else.
     @Test func aFewFiguresAreNoFingers() throws {
         let page = PrintedPage()

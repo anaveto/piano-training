@@ -670,7 +670,9 @@ struct ScanSigns {
                 for k in kind.sum.indices { ab += kind.sum[k] * alone[i].figure[k]; bb += kind.sum[k] * kind.sum[k] }
                 return Double(ab / bb.squareRoot()) - 0.5 * abs(Foundation.log(alone[i].width / (kind.width / Double(kind.members.count))))
             }
-            if let best = kinds.indices.max(by: { like(kinds[$0]) < like(kinds[$1]) }), like(kinds[best]) > 0.72 {
+            // What by itself is clearly another figure is none of them: many a 6 is much like a 5.
+            let open = kinds.indices.filter { alone[i].likes[alone[kinds[$0].members[0]].digit] > alone[i].like - 0.12 }
+            if let best = open.max(by: { like(kinds[$0]) < like(kinds[$1]) }), like(kinds[best]) > 0.72 {
                 for k in kinds[best].sum.indices { kinds[best].sum[k] += alone[i].figure[k] }
                 kinds[best].width += alone[i].width
                 kinds[best].members.append(i)
