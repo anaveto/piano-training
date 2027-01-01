@@ -137,6 +137,32 @@ import Testing
         #expect(own.verdict.isOpen && own.prompt(settings) == " ")
     }
 
+    /// Who leaves while the verdict is asked for has answered all the same. Switched off meanwhile, the answer counts as the app judges it, and the next one is judged at once.
+    @Test(arguments: [false, true]) func anAnswerWithoutAVerdictCounts(_ isSwitchedOff: Bool) async {
+        var settings = byHand { $0.verdictEverywhere = true }
+        let statistics = Statistics(home.appending(path: "statistics")), own = Trainer(player, statistics, Course(.notes, settings, home.appending(path: "course")))
+        func answers() -> Int { statistics.session(.notes).values.reduce(0) { $0 + $1.count } }
+        own.enter()
+        own.start(settings)
+        await go(20) { own.phase == .answering }
+        own.key(64, true)
+        own.key(64, false)
+        #expect(own.verdict.isOpen && answers() == 0)
+        guard isSwitchedOff else {
+            own.stop()
+            #expect(!own.verdict.isOpen && answers() == 1 && own.phase == .stopped)
+            own.stop()
+            return #expect(answers() == 1, "it counts once")
+        }
+        settings.askVerdict(false, in: .notes)
+        own.adopt(settings)
+        #expect(!own.verdict.isOpen && answers() == 1)
+        await go(20) { own.phase == .answering }
+        own.key(64, true)
+        #expect(own.isRight == true && !own.verdict.isOpen && answers() == 2)
+        own.stop()
+    }
+
     // MARK: The staff under it
 
     /// All that may be asked lies on it, from the lowest to the highest, for as many notes as there will be: nothing moves from one question to the next.

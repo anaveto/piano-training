@@ -33,11 +33,11 @@ What runs before a branch goes into `main`, and what before a version goes on th
 
 ## Held by the tests
 
-    tools/faults.py OUTPUT_DIR
+    one-job python3 -I tools/faults.py FOLDER/fpush-NAME
 
-It puts a fault into each new line of the branch, one after the other (a condition left out or turned round, a call or an assignment that is not done), and runs the rule tests that come by that place. A fault that no test finds is named with its line: that behaviour can break without anyone knowing, so it gets a test. All rule tests run first, without a fault. It takes a few minutes; `tools/faults.py OUTPUT_DIR Push.swift:12-40` looks at some lines, `--all --some 300` at a share of the whole app.
+By a folder whose name begins with `fpush` the run stands early in the Mac's queue. It puts a fault into each new line of the branch, one after the other (a condition left out or turned round, a call or an assignment that is not done), and runs the rule tests that come by that place. A fault that no test finds is named with its line: that behaviour can break without anyone knowing, so it gets a test. All rule tests run first, without a fault. It takes a few minutes; `tools/faults.py OUTPUT_DIR Push.swift:12-40` looks at some lines, `--all --some 300` at a share of the whole app.
 
-- The push to `main` is refused while new lines of a rule have not gone through it (`tools/hooks/pre-push`, which lies as a copy in `.git/hooks`). Merging `main` in does not ask for another run.
+- The push to `main` is refused while new lines of a rule have not gone through it (`tools/hooks/pre-push`, which lies as a copy in `.git/hooks`). Merging `main` in does not ask for another run. It is refused, too, while a suite of `RuleTests/` does not begin anew (`init() { begin() }`): with one of them nothing runs, for any branch.
 - A line whose fault changes nothing for the player says so itself: `// no fault: REASON`.
 - `tools/begun.txt` names the branches that were begun before this: what they had written by then is not asked for.
 - After a change there: `python3 -I tools/test_faults.py`, seconds, without the app.

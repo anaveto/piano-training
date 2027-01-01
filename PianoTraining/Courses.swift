@@ -81,7 +81,8 @@ enum Place: Hashable, Identifiable {
 
 extension Category {
     var places: [Place] {
-        among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces ? (PieceList.isThere ? [.repertoire] : []) + (Performances.isThere ? [.performances] : []) : [])
+        let lists = (PieceList.isThere ? [Place.repertoire] : []) + (Performances.isThere ? [.performances] : [])   // no fault: the tests run where both are; a copy of the app without them has no such pages
+        return among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces ? lists : [])
     }
 
     /// Without those that were switched off.

@@ -190,6 +190,17 @@ import Testing
         desk.look()
         await desk.go(1)
         #expect(reader.passages[reader.playing].id != before)
+        #expect(reader.report?.hasPrefix("“") == true && reader.report?.hasSuffix("” is gone: the new settings ask for another exercise") == true, "\(reader.report ?? "-")")
+    }
+    /// The same scale in another length: it comes again, and the page says why.
+    @Test func whatIsMadeAnewIsSaid() async throws {
+        let desk = try Bench(.technique, #"{"autoTechnique":false,"technique":{"materials":["major"],"tempo":60,"keys":[0]}}"#), reader = try #require(desk.reader)
+        desk.pedal()
+        await desk.go(1)
+        #expect(reader.report == nil)
+        desk.around.settings.technique.drill.octaves = desk.settings.technique.drill.octaves == 1 ? 2 : 1
+        desk.look()
+        #expect(reader.report?.hasPrefix("“") == true && reader.report?.hasSuffix("” comes anew, by the new settings") == true, "\(reader.report ?? "-")")
     }
 
     @Test func aPopUpHoldsItUntilItIsTakenAway() async throws {
