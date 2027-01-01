@@ -54,7 +54,11 @@ struct StaffLayout {
 
     /// Staves that stay as they are while the notes on them change: for this many moments of one note each, all between
     /// two steps; `chords`: with room for more signs and for neighbouring notes, `signs` beside each other. What needs more room than that gets it.
-    struct Room { let steps: ClosedRange<Int>, count: Int; var chords = false, signs = 2.5 }
+    struct Room {
+        let steps: ClosedRange<Int>, count: Int; var chords = false, signs = 2.5
+        /// Both staves, for all keys of a piano and the signs of all black ones, five beside each other: they stand still, but where one staff holds its middle and an end of the piano at once.
+        static let piano = Room(steps: 5...56, count: 1, chords: true, signs: 6)
+    }
 
     /// Points to a staff space, at most.
     static let largest = 18.0

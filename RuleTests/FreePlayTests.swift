@@ -51,10 +51,13 @@ import Testing
         #expect(play.shown.isEmpty && play.chord == nil && play.names == "")
     }
 
-    /// The fingers leave a chord one after the other: it stays whole, to be read until the next key.
-    @Test func aChordStaysAfterTheHands() {
+    /// The fingers leave a chord one after the other: it stays whole, to be read until the next key, also a short one.
+    @Test(arguments: [1, 0.12]) func aChordStaysAfterTheHands(_ held: Double) {
         var play = played([60, 64, 67])
-        for (key, time) in [(67, 11.0), (60, 11.1), (64, 11.25)] { play.key(key, false, at: time) }
+        for (key, later) in [(67, 0.0), (60, 0.03), (64, 0.1)] {
+            play.key(key, false, at: 10 + held + later)
+            #expect(play.shown == [60, 64, 67])
+        }
         play.rest()
         #expect(play.shown == [60, 64, 67])
         play.key(65, true, at: 12)
@@ -169,7 +172,7 @@ import Testing
 
     // MARK: The staves
 
-    private func staff(_ keys: [Int], in area: CGSize) -> StaffLayout { StaffLayout.fitting(keys.isEmpty ? [] : [played(keys).notes], FreePlay.room, 0, nil, in: area) }
+    private func staff(_ keys: [Int], in area: CGSize) -> StaffLayout { StaffLayout.fitting(keys.isEmpty ? [] : [played(keys).notes], StaffLayout.Room.piano, 0, nil, in: area) }
 
     nonisolated private static let many: [[Int]] = [[60], [60, 64, 67], [28, 86], [61, 63, 66, 68, 70], [49, 51, 54, 56, 58, 61, 63, 66, 68, 70], Array(48...72), [21, 33, 96, 108]]
     /// The staves do not move, whatever is played, and all of it has its place on them, right of the clefs: also the signs of ten black keys and both ends of the piano. In a narrow window, too, there is one pair of them.

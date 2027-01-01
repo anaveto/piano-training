@@ -50,9 +50,6 @@ struct FreePlay: Equatable {
     /// The keyboard or the app has gone: no key that is down will tell its end.
     mutating func leave() { (held, pedalled, hasPedal) = ([:], [:], false) }
 
-    /// Both staves, with room for all keys of a piano and for the signs of all black ones, five beside each other: they stand still, but where one staff holds its middle and an end of the piano at once.
-    static let room = StaffLayout.Room(steps: 5...56, count: 1, chords: true, signs: 6)
-
     /// The chord that these keys are, if they are one.
     var chord: Chord? { Chord.named(shown) }
     /// The keys as they are written: in a chord as it has them, else with the fewest signs.

@@ -14,7 +14,7 @@ struct FreePlayView: View {
             // Each has its place, also while it says nothing: the staves do not move.
             Text(play.chord?.symbol ?? " ").font(.system(size: 96, weight: .medium)).lineLimit(1).minimumScaleFactor(0.4)
             Text(play.shown.isEmpty ? "Play anything" : play.names).font(.title).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
-            NotationView(moments: play.shown.isEmpty ? [] : [play.notes], room: FreePlay.room, size: Double(settings.staffSize) / 100)
+            NotationView(moments: play.shown.isEmpty ? [] : [play.notes], room: .piano, size: Double(settings.staffSize) / 100)
             if let keyboard = midi.connected, player.output != .iPad {
                 Text("\(keyboard.name) plays your keys by its own sound. If it has none: tap the gear and choose “\(Output.iPad.rawValue)”.")
                     .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
