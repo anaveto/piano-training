@@ -69,7 +69,7 @@ struct OwnChords: Equatable {
     /// The sign that a note on this step has by the signature.
     static func sign(_ step: Int, _ sharps: Int) -> Int {
         // F C G D A E B, and backwards for the flats.
-        let place = [3, 0, 4, 1, 5, 2, 6].firstIndex(of: step % 7)!
+        let place = [3, 0, 4, 1, 5, 2, 6].firstIndex(of: Written(step: step, alter: 0).letter)!
         return sharps > place ? 1 : -sharps > 6 - place ? -1 : 0
     }
 

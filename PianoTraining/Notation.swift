@@ -143,7 +143,7 @@ struct StaffLayout {
             if index > 0, octaves[index] != octaves[index - 1] { altered = [:] }
             var columns: [[Int]] = []
             var signs: [(glyph: Glyph, step: Int, column: Int, number: Int)] = [], own = moment.map { _ in Path() }
-            for (number, note) in moment.enumerated().sorted(by: { $0.element.step > $1.element.step }) where altered[note.step, default: usual[note.step % 7] ?? 0] != note.alter {
+            for (number, note) in moment.enumerated().sorted(by: { $0.element.step > $1.element.step }) where altered[note.step, default: usual[note.letter] ?? 0] != note.alter {
                 altered[note.step] = note.alter
                 let free = columns.firstIndex { $0.allSatisfy { abs($0 - note.step) >= 6 } } ?? columns.count
                 if free == columns.count { columns.append([]) }
