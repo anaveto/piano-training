@@ -116,7 +116,7 @@ import Testing
         #expect(has(again, "Its page there"))
         try await again.tap("IMSLP", begins: true)
         try await again.wait(5, "its page is loaded") { !Web.asked.isEmpty }
-        #expect(Web.asked.first == ScoreFinder.address("Rêverie pour piano (Hahn, Reynaldo)"))
+        #expect(Web.asked.first == FinderDesk.address("Rêverie pour piano (Hahn, Reynaldo)"))
         try await again.close()
     }
 

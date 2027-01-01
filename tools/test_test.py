@@ -1,4 +1,4 @@
-"""Tests of tools/test.sh and of the start of tools/rules.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
+"""Tests of tools/test.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
    python3 -I tools/test_test.py     (seconds, without Xcode)"""
 import os, pathlib, shutil, signal, stat, subprocess, tempfile, time, unittest
 
@@ -8,7 +8,7 @@ PASSED = "✔ Test run with 1 test in 1 suite passed after 1.000 seconds."
 XCRUN = """#!/bin/zsh
 case "$*" in
   "simctl list devices"*) print "    Test iPad 1 (00000000-0000-0000-0000-000000000001) (Booted)";;
-  *"log stream"*) exec sleep 60;;
+  *"log stream"*) print "a word of the app"; exec sleep 60;;
   *fakepiano) exec "${@[-1]}";;
 esac
 """
@@ -49,7 +49,7 @@ class TestRun(unittest.TestCase):
         file.write_text(text, encoding="utf-8"); file.chmod(file.stat().st_mode | stat.S_IXUSR)
 
     def run_told(self, told, pause=0, **more):
-        """Runs the script on an xcodebuild that says `told`; the exit code, the lines of the log and what the piano was told."""
+        """Runs the script on an xcodebuild that says `told`; the exit code, the lines of the log, what the piano was told and the steps that a test finds done."""
         self.put("told", told)
         environment = {"HOME": str(self.tree / "home"), "TMPDIR": str(self.tree), "PATH": f"{self.tree}/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_GB.UTF-8",
                        "TOLD": str(self.tree / "told"), "PAUSE": str(pause), **more}
@@ -60,30 +60,32 @@ class TestRun(unittest.TestCase):
             try: os.killpg(run.pid, signal.SIGKILL)   # what a run that did not end leaves behind
             except ProcessLookupError: pass
         log, piano = ((self.out / (GROUP + end)).read_text(encoding="utf-8").splitlines() for end in (".log", ".piano.log"))
-        return code, log, piano
+        steps = self.out / (GROUP + ".steps")
+        return code, log, piano, steps.read_text(encoding="utf-8").splitlines() if steps.exists() else []
 
     def test_every_line_and_step_arrives_when_many_come_at_once(self):
         lines = [f"STEP keys {n}" if n % 100 == 0 else f"PianoTraining[1:2] [app] line {n} of a test that says much at once" for n in range(20_000)] + [PASSED]
-        code, log, piano = self.run_told("\n".join(lines) + "\n")
+        code, log, piano, steps = self.run_told("\n".join(lines) + "\n")
         self.assertEqual(len(log), 20_002)   # and the line that names the group
         self.assertEqual(log[:20_001], lines)
-        self.assertEqual(piano, [f"keys {n}" for n in range(0, 20_000, 100)])
+        self.assertEqual(steps, [f"STEP keys {n}" for n in range(0, 20_000, 100)])
+        self.assertEqual(piano, ["a word of the app"])   # the steps come to it in the app's log, in their order
         self.assertEqual(code, 0)
 
     def test_a_line_that_comes_in_two_pieces_is_one_step(self):
-        code, log, piano = self.run_told(f"STEP ke<pause>ys 60 64\n{PASSED}\n", pause=0.5)
+        code, log, _, steps = self.run_told(f"STEP ke<pause>ys 60 64\n{PASSED}\n", pause=0.5)
         self.assertEqual(log[:2], ["STEP keys 60 64", PASSED])
-        self.assertEqual(piano, ["keys 60 64"])
+        self.assertEqual(steps, ["STEP keys 60 64"])
         self.assertEqual(code, 0)
 
     def test_a_last_line_without_its_end_is_kept(self):
-        code, log, _ = self.run_told("one\n" + PASSED)
+        code, log, _, _ = self.run_told("one\n" + PASSED)
         self.assertEqual(log[:2], ["one", PASSED])
         self.assertEqual(code, 0)
 
     def test_the_run_ends_with_the_test_piano_and_says_so(self):
         # Each piece is a second: without the end of the run it would go on for two minutes.
-        code, log, _ = self.run_told("STEP keys 1\n" + "<pause>a line\n" * 120 + PASSED + "\n", pause=1, END="keys 1")
+        code, log, _, _ = self.run_told("STEP keys 1\n" + "<pause>a line\n" * 120 + PASSED + "\n", pause=1, END="a word of the app")
         self.assertIn("error: the test piano has ended, and the run with it", log[-2])
         self.assertEqual(code, 1)
 
@@ -161,34 +163,6 @@ class BuildFolder(unittest.TestCase):
         open(os.path.join(self.top, "broken"), "w").close()
         code, text = self.run_one("one")
         self.assertEqual((code, "error: broken" in text), (1, True))
-
-
-class Rules(unittest.TestCase):
-    """tools/rules.sh with a made-up tree: before anything is built it looks for suites that go on with what the one before left."""
-    def run_with(self, suite, builder="#!/bin/zsh\nprint 'error: built'; exit 1\n"):
-        with tempfile.TemporaryDirectory() as top:
-            for name, text in (("RuleTests/OtherTests.swift", "struct OtherTests {\n    init() { begin() }\n}\n"), ("RuleTests/NewTests.swift", suite), ("bin/xcodebuild", builder)):
-                path = os.path.join(top, name); os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "w") as f:
-                    f.write(text)
-                os.chmod(path, 0o755)
-            os.makedirs(os.path.join(top, "tools")); shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.sh"), os.path.join(top, "tools"))
-            run = subprocess.run(["/bin/zsh", os.path.join(top, "tools/rules.sh"), os.path.join(top, "out")], env={"PATH": os.path.join(top, "bin") + ":/usr/bin:/bin", "HOME": top}, capture_output=True, text=True, timeout=60)
-            return run.returncode, run.stdout.splitlines()
-
-    def test_a_suite_that_does_not_begin_anew_is_named_and_nothing_is_built(self):
-        self.assertEqual(self.run_with("struct NewTests {\n}\n"), (1, ["WITHOUT begin() IN init(): NewTests.swift"]))
-
-    def test_suites_that_all_begin_anew_are_built(self):
-        self.assertEqual(self.run_with("struct NewTests {\n    init() { begin(); Room.moved = 0 }\n}\n"), (1, ["error: built", "NOT BUILT"]))
-
-    def test_a_test_that_ends_the_program_is_named(self):
-        told = ["◇ Test onceMore(_:) started.", "Restarting after unexpected exit, crash, or test timeout", "✔ Test other() passed after 0.001 seconds.", "✘ Test wrong() recorded an issue at A.swift:1:1: no",
-                "✘ Test wrong() failed after 0.001 seconds with 1 issue.", "", "Failing tests:", "\t-[NewTests onceMore(_:)]", "\tNewTests.heard()", "\tNewTests.wrong()", "", "** TEST EXECUTE FAILED **"]
-        code, lines = self.run_with("struct NewTests {\n    init() { begin() }\n}\n", "#!/bin/zsh\n[[ $1 == test-without-building ]] || exit 0\ncat <<'END'\n" + "\n".join(told) + "\nEND\n")
-        self.assertEqual(code, 1)
-        self.assertEqual(lines[:-1], ["✘ Test wrong() recorded an issue at A.swift:1:1: no", "ENDED THE PROGRAM: NewTests/heard() NewTests/onceMore(_:)"])
-        self.assertRegex(lines[-1], "^2 passed, 3 failed;")   # the made-up xcodebuild says the same for each of the two suites
 
 
 if __name__ == "__main__":

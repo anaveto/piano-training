@@ -143,8 +143,8 @@ final class Pieces {
         let title: String, entries: [Entry]
         fileprivate let file: Data
 
-        fileprivate init?(_ id: String, _ title: String) {
-            guard let url = Bundle.main.url(forResource: id, withExtension: "pieces") else {
+        init?(_ id: String, _ title: String, _ url: URL? = nil) {
+            guard let url = url ?? Bundle.main.url(forResource: id, withExtension: "pieces") else {
                 log.notice("no shelf \(id, privacy: .public) in this copy of the app")
                 return nil
             }
@@ -165,9 +165,9 @@ final class Pieces {
         /// The composers or other headings as they stand in the file, each once.
         var headings: [String] { entries.reduce(into: []) { if $0.last != $1.heading, !$0.contains($1.heading) { $0.append($1.heading) } } }
     }
-    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
+    @ObservationIgnored lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
     /// The scores of the pieces on the page Repertoire, by their number there.
-    @ObservationIgnored private(set) lazy var scores = Shelf("Repertoire", "Repertoire")
+    @ObservationIgnored lazy var scores = Shelf("Repertoire", "Repertoire")
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder

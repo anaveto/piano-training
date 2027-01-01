@@ -6,11 +6,13 @@ What runs before a branch goes into `main`, and what before a version goes on th
 
 | What it shows | Where | How it runs |
 | --- | --- | --- |
-| **A rule:** what is judged right, what comes next, when it counts off, what is saved, how a list or a correction behaves | `RuleTests/`, on the Mac, without a page, on a clock that the test moves | the scheme `Rules`: `tools/rules.sh OUTPUT_DIR` |
+| **A rule:** what is judged right, what comes next, when it counts off, what is saved, how a list or a correction behaves | `RuleTests/`, on the Mac, without a page, on a clock that the test moves | `tools/rules.sh OUTPUT_DIR` |
 | **A page:** nothing covered, nothing over the edge, what it says in which state, what a touch on it does; upright and across | `PageTests/`, drawn in the app in the simulator with its data given, and touched in the app's own process | the scheme `Pages`: `tools/test.sh OUTPUT_DIR PageTests` |
 | **A way through the app** that is used often: page, sound, keyboard and files together | `UITests/`, by taps, at the piano's pace, at most 45 seconds, one case of each rule on it | the scheme `PianoTraining`: `tools/test.sh OUTPUT_DIR TEST...` |
 
-A new rule gets a rule test, a new page a drawing. A page test by taps comes only with a new way through the app.
+**The rule tests are what is trusted:** when they pass, a change has broken nothing that the app did before. So every change of a rule brings its rule tests in the same commit, and `main` takes none without them (below, "Held by the tests"). A new page gets a drawing besides. A page test by taps comes only with a new way through the app. The pages and ways are the second net: a fault that only they find gets a rule test that fails on it before its mend, wherever a rule can show it.
+
+**A page decides nothing.** What starts, pauses, sorts, filters, saves, offers or says something in one state and not in another stands in a file of rules: a class that the page watches, or a function that it calls. The page tells it what came (a pedal, a keyboard that is gone) and draws what it says. `WorkRun.swift` and `WorkPage` in Work.swift are the example. The settings are made of rows that say all of it themselves: words, limits, when a row stands there and what it changes (Tree.swift, Rows.swift). They are in the tests' target as they are, and only what draws them is not.
 
 ## Every test
 
@@ -29,14 +31,27 @@ A new rule gets a rule test, a new page a drawing. A page test by taps comes onl
 - **It waits for what has to be there** (`go`, `waitForExistence`, `settled`), not for a number of seconds. Where the test shows that nothing comes, the reason stands beside the wait: `// fixed wait: why`. The seconds of `wait` and `see` (`PageTests/Visit.swift`) are those that the app had: a Mac that stands still, or a slow look at the page, takes nothing from them.
 - **A test that fails is a finding,** about the app or about itself. It is not run again for a pass: `tools/draws.sh` or the named input shows it again, then the cause is mended.
 
+## Held by the tests
+
+    tools/faults.py OUTPUT_DIR
+
+It puts a fault into each new line of the branch, one after the other (a condition left out or turned round, a call or an assignment that is not done), and runs the rule tests that come by that place. A fault that no test finds is named with its line: that behaviour can break without anyone knowing, so it gets a test. All rule tests run first, without a fault. It takes a few minutes; `tools/faults.py OUTPUT_DIR Push.swift:12-40` looks at some lines, `--all --some 300` at a share of the whole app.
+
+- The push to `main` is refused while new lines of a rule have not gone through it (`tools/hooks/pre-push`, which lies as a copy in `.git/hooks`). Merging `main` in does not ask for another run.
+- A line whose fault changes nothing for the player says so itself: `// no fault: REASON`.
+- `tools/begun.txt` names the branches that were begun before this: what they had written by then is not asked for.
+- After a change there: `python3 -I tools/test_faults.py`, seconds, without the app.
+
 ## Rule tests
 
     tools/rules.sh OUTPUT_DIR
     tools/rules.sh OUTPUT_DIR SessionTests HarmonyTests/minor
 
-It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed. A test that hangs is ended and named: it has computed for 300 s, or stood for as long. One that only waits for a core on a busy Mac goes on. After a change of `tools/rules.sh`: `python3 -I tools/rules_test.py`, 40 s, without Xcode.
+It builds with Swift's own compiler, without Xcode: the first time in a tree in some minutes, afterwards only what a change reaches, in 2 to 20 seconds. So after each small change the suites that it touches are run, by name; all of them before a merge. All run in four groups beside each other (`AT_ONCE`), each with kept settings of its own; the last line says how many passed. A test that ends the program is named, and so is one that hangs, which is ended: it has computed for 300 s, or stood for as long. One that only waits for a core on a busy Mac goes on, and the suites after either run all the same. What is built lies in `build/unit`. In Xcode the scheme `Rules` runs the same tests.
 
-The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
+After a change to `tools/unit.py` or `tools/rules.sh`: `python3 -I tools/test_unit.py`, half a minute, without the app.
+
+The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. A file with rows of the settings is not named there: what it only draws stands in `#if !RULES` (`tools/session/NoPages.swift` has what stands in for it). Player, log and drawing are replaced by `tools/session/stubs.swift`, and both are used by the check programs, too, which are built from the same files (`tools/session/build.sh`).
 
 - `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched. Every suite has it; `tools/rules.sh` names one without and runs nothing.
 - `Clock.now` is the time by which the app plays and judges. A test sets it and moves it: two minutes of music take a moment.
@@ -50,7 +65,7 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 `Drawn(page, Drawn.upright)` puts a page into a window of the app, as large as an iPad held that way, and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group. With `CASES=FILE`, whose lines read `PageTests.TrainingTests anotherPedal()`, only these cases of a group run, for example those that have just failed.
 
-`Visit(settings)` begins with the first page and goes on with a finger: `tap`, `back`, `step` (the plus and minus of a number), `scroll(to:)`, `see` (`PageTests/Visit.swift`). Each touch goes through the system to what lies there, as one on the screen does ([Hammer](https://github.com/lyft/Hammer), only in these tests), so that a covered button fails. Nothing waits by the clock: each step goes on as soon as the page stands still. What another app or the system itself has to do (Photos, Files, the print dialogue) needs a test by taps.
+`Visit(settings)` begins with the first page and goes on with a finger: `tap`, `back`, `step` (the plus and minus of a number), `scroll(to:)`, `see` (`PageTests/Visit.swift`). Each touch goes through the system to what lies there, as one on the screen does ([Hammer](https://github.com/lyft/Hammer), only in these tests), so that a covered button fails. Nothing waits by the clock: each step goes on as soon as the page stands still. `Drawn.step("pedal")` tells the test piano what to do; it reads the step in the app's log, after what the app said before it. What another app or the system itself has to do (Photos, Files, the print dialogue) needs a test by taps.
 
 ## Versions
 
