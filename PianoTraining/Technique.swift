@@ -506,6 +506,12 @@ extension Drill {
     /// Whether a pattern lies on the keys that there are, with both hands, if need be over fewer octaves.
     @MainActor static func lies(_ group: String, in key: MusicKey, on room: Room) -> Bool {
         guard !room.isWhole, let drill = Drill(group) else { return true }
+        // A test is played over all of its octaves, and where its hands lie is not the same in every key.
+        if drill.exam != nil {
+            let item = "\(group):\(key.rawValue)", keys = drill.hands(in: key).joined().joined().map(\.key), own = Self.ends[item] ?? [(keys.min()!, keys.max()!)]
+            Self.ends[item] = own
+            return room.fits(own[0].low, own[0].high)
+        }
         // It has the same distances in every key: from its tonic to its lowest and to its highest key.
         let ends = Self.ends[group] ?? {
             var own = drill, out: [(low: Int, high: Int)] = []

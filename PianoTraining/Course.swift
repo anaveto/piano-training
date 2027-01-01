@@ -92,6 +92,11 @@ final class Course {
         var phrased: Bool?
         /// The check-up waits for a keyboard with more keys.
         var postponed: Bool?
+        /// The keys at work in Technique (KeyOfTheDay.swift), and the last days on which one had a turn.
+        var visits: [KeyVisit]?
+        var keyDays: [Int]?
+        /// By the key the day of its last turn.
+        var keyTurns: [Int: Int]?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -264,7 +269,8 @@ final class Course {
             for item in path { if let (group, key) = Drill.split(item) { keysOf[group, default: []].append(key.rawValue) } }
             let wanted = Set(Pieces.shared.wanted), ranks = Dictionary(uniqueKeysWithValues: keysOf.keys.map { ($0, Self.rank($0) - (wanted.contains($0) ? 100 : 0)) })
             for group in keysOf.keys.sorted(by: { (ranks[$0]!, $0) < (ranks[$1]!, $1) }) { patterns[Drill(group)!.family.rawValue, default: []].append(group) }
-            parts = Drill.Family.allCases.map(\.rawValue).filter { patterns[$0] != nil } + [Area.dynamics]
+            // The technical tests have their place where nothing is chosen by hand.
+            parts = (settings.technique.chosen ? [] : [Area.keys]) + Drill.Family.allCases.map(\.rawValue).filter { patterns[$0] != nil } + [Area.dynamics]
         } else {
             for item in path {
                 let part = part(of: item)
@@ -292,8 +298,8 @@ final class Course {
     /// On which the first area had its turn.
     var firstDay: Int? { saved.began?.values.min() }
     /// The last day on which an area was begun.
-    var lastNew: Int { saved.began?.filter { !isOwn($0.key) }.values.max() ?? 0 }
-    var begunToday: Int { (saved.began ?? [:]).filter { $0.value == today() && !isOwn($0.key) }.count }
+    var lastNew: Int { saved.began?.filter { !isOwn($0.key) && $0.key != Area.keys }.values.max() ?? 0 }
+    var begunToday: Int { (saved.began ?? [:]).filter { $0.value == today() && !isOwn($0.key) && $0.key != Area.keys }.count }
     func isOwn(_ part: String) -> Bool { subject == .passages && Pieces.shared.isOwn(part) }
     /// The last day on which an area of it was at work.
     var lastDay: Int? { trained.merging(saved.broken ?? [:]) { max($0, $1) }.filter { !isOwn($0.key) }.values.max() }
@@ -312,6 +318,29 @@ final class Course {
     }
     /// The last day on which it was at work.
     func last(_ part: String) -> Int? { [trained[part], saved.broken?[part]].compactMap { $0 }.max() }
+
+    /// The keys at work, each until nothing of it is left and its day is over.
+    var visits: [KeyVisit] { saved.visits ?? [] }
+    /// The days of practice that an area waited for its turn.
+    func waited(_ part: String) -> Int { (saved.keyDays ?? []).count { $0 > last(part) ?? -1 } }
+    func lastTurn(ofKey key: Int) -> Int? { saved.keyTurns?[key] }
+    func begin(_ visit: KeyVisit) {
+        saved.visits = visits + [visit]
+        save()
+    }
+    /// A line had its turn in a key.
+    func putAway(_ line: Syllabus.Line, ofKey key: Int) {
+        saved.visits = visits.map { visit in
+            var own = visit
+            if own.key == key { own.left.removeAll { $0 == line.rawValue } }
+            return own
+        }.filter { !$0.left.isEmpty || $0.day == today() }
+        saved.keyTurns = (saved.keyTurns ?? [:]).merging([key: today()]) { $1 }
+        if saved.keyDays?.last != today() { saved.keyDays = ((saved.keyDays ?? []) + [today()]).suffix(200) }
+        train(Area.keys)
+    }
+    /// What a check-up found of the scale in all keys, notes a minute.
+    var scale: Double { saved.levels?["major:run"] ?? 0 }
 
     private var day: Day { saved.day.flatMap { $0.day == today() ? $0 : nil } ?? Day(day: today()) }
 

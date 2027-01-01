@@ -40,6 +40,8 @@ struct Plan: Codable, Equatable {
     var between = 2
     /// Questions of one kind or melodies in free tempo in a row, then something else.
     var round = 12
+    /// The groups of Technique that the piano syllabus does not have come beside the key of the day after so many days of practice each.
+    var others = 24
     /// So much of a hundred minutes each field is to have. The marks of the piano syllabus, with improvising and theory where other schools examine them.
     var technique = 22, pieces = 22, reading = 23, improvising = 11, ear = 9, theory = 9, rhythm = 4
 
@@ -128,7 +130,7 @@ struct Rota {
     var skipped: [String: Int] = [:]
 
     /// How long one thing takes with all its tries, in seconds: as the logs of December 2026 have it, until this player's own time is known.
-    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "passages": 220, "harmony": 300, "round harmony": 300]
+    static let usual: [String: Double] = ["round notes": 64, "round chords": 49, "round theory": 192, "byEar": 57, "round byEar": 100, "keys": 147, "keys free": 52, "transposing": 147, "rhythm": 222, "technique": 240, "technique Dynamics": 240, "technique \(Area.keys)": 240, "passages": 220, "harmony": 300, "round harmony": 300]
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
@@ -193,6 +195,7 @@ struct Rota {
         let share = SkillReport.percent(own.strength), learned = own.strength < 0.005 ? "not learned yet" : "\(share) learned"
         if own.area.isOwn { return "Added by you: " + learned }
         if let call = course.call(own.area.part) { return "Goes wrong in music: \(call.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent(call.share)) right" }
+        if own.part == Area.keys, let words = course.keyWords { return words }
         guard !own.isNew, let last = course.last(own.area.part) else { return "New: " + learned }
         let days = today - last
         return "\(learned.prefix(1).uppercased() + learned.dropFirst()), last worked on \(days <= 1 ? "yesterday" : "\(days) days ago")"
@@ -205,7 +208,7 @@ struct Rota {
     private func lines(_ field: Field, rests: Bool, but done: Practice.Need? = nil) -> [(line: String, need: Practice.Need)] {
         var out: [(line: String, need: Practice.Need)] = []
         for own in field.subjects.flatMap({ open($0, field) }) where done.map({ ($0.subject, $0.part) != (own.subject, own.part) }) ?? true {
-            if rests, own.last >= Turns.number(today - 1), !own.isNew, !Self.isEndless(own.subject, own.part ?? ""), own.kind == .area, !own.isMidway { continue }
+            if rests, own.last >= Turns.number(today - 1), !own.isNew, !Self.isEndless(own.subject, own.part ?? ""), own.part != Area.keys, own.kind == .area, !own.isMidway { continue }
             if skipped[own.id] ?? 0 > (rests ? 0 : 1) { continue }
             if rests, own.kind == .area, !Returning.shared.isOpen, courses[own.subject]?.hasOnlyBack(own.part ?? "") == true { continue }
             let line = Self.line(own)
@@ -273,7 +276,7 @@ struct Rota {
         return Self.checks.lazy.compactMap { subject in all.first { $0.subject == subject } }.first
     }
 
-    /// What comes next. A check-up that was asked for comes first, as its page says. What was broken off goes on. Technique opens the day. Else the field that waited longest, by days, of those the weakest; when each had its turn, the one
+    /// What comes next. A check-up that was asked for comes first, as its page says. What was broken off goes on. Technique opens the day, and comes whenever it may while the key of the day has something left. Else the field that waited longest, by days, of those the weakest; when each had its turn, the one
     /// that is farthest behind its share of the time. None comes again before others had theirs: as many as are set, or as there are.
     func next() -> Practice.Need? {
         let had = self.had, open = Field.allCases.filter { settings.plan[$0] > 0 && start($0, strict: 0) != nil }, shares = shares(open)
@@ -288,7 +291,7 @@ struct Rota {
             let some = fields(between: between).filter(open.contains)
             guard !some.isEmpty else { continue }
             if let own = checkUp(some) { return with(own) }
-            if had.isEmpty, some.contains(.technique), let own = start(.technique, strict: 2) { return with(own) }
+            if some.contains(.technique), had.isEmpty || courses[.technique]?.hasWork(Area.keys) == true, let own = start(.technique, strict: had.isEmpty ? 2 : 1) { return with(own) }
             let weak = Dictionary(uniqueKeysWithValues: some.map { ($0, weakness($0)) })
             let missing = some.filter { field in !had.contains { $0.field == field } }.sorted { (day($0), -weak[$0]!, -behind($0)) < (day($1), -weak[$1]!, -behind($1)) }, every = some.sorted { behind($0) > behind($1) }
             for (list, ways) in [(missing, [2, 1, 0]), (every, [1, 0])] { for strict in ways { for field in list { if let own = start(field, strict: strict) { return with(own) } } } }

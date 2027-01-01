@@ -1683,7 +1683,7 @@ final class SightReader {
                             // One shape of it on a day, that of the tempo that is expected.
                             var drill = course.drill(own, climb)
                             if own.variation == "part" { drill.hands = Speeds.shared.spot(own.group)?.hand ?? 2 }
-                            climb.per = Double(drill.figure)
+                            climb.per = drill.perBeat
                             (pushed, climbing, pace) = (Technique.Exercise(drill: drill, keys: own.keys.map(MusicKey.init)), own, (climb, own.id))
                         case .loudness: variation = "loudness"
                         case nil: return nil
@@ -1699,7 +1699,7 @@ final class SightReader {
                     }
                     item = "\(drill.group):\(key.rawValue)"
                 }
-                tempo = max(1, Int((speed / Double(drill.figure)).rounded()))
+                tempo = max(1, Int((speed / drill.perBeat).rounded()))
             } else {
                 if worksTechnique {
                     // One comes until it is put away for the day, key after key; then the next one.

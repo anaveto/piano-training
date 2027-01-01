@@ -412,6 +412,7 @@ struct AreaRows: Rowed {
     private func state(_ course: Course, _ part: String) -> String {
         if Practice.waits(course.subject, courses.all(settings)) { return part == SoloWay.few.rawValue ? "when all else had its turn" : "after Chord notation" }
         if course.awaitsPlacement { return "check-up first" }
+        if course.isInKeys(part) { return "in “\(Area.keys)”" }
         guard course.isAtWork(part) else { return "not begun" }
         return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
     }
@@ -469,6 +470,7 @@ struct PracticeRows: Rowed {
                 Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }
                 Number("Other fields between two sessions of one", "So many come before technique, listening or any other field has its turn again. With fewer fields switched on it is as many as there are.", usual: first.plan.between, $settings.plan.between, 0...6) { "\($0)" }
                 Number("Questions in a row", "So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”, and so many melodies and progressions in free tempo in “Playing by ear” and “Progressions”. Then something else has its turn.", usual: first.plan.round, $settings.plan.round, 3...60) { "\($0)" }
+                Number("Octaves, leaps and the like come after", "While the key of the day has something left, one of the other groups of “Scales and exercises” comes after so many days of practice: octaves, double notes, fingers, left hand, leaps, pedal, dynamics. One that goes wrong in music comes earlier.", usual: first.plan.others, $settings.plan.others, 1...60) { counted($0, "day") }
                 Number("New areas a day in each training", "Something new comes when all that was begun before had its turn. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...5) { "\($0)" }
                 Number("What you know comes back for at most", "How much of a day’s practice goes to what you have learned and what comes back so that you keep it, in all trainings and with your pieces together. What does not fit waits for the next days, the longest overdue first.", usual: first.practiceBack, $settings.practiceBack, 5...100, step: 5) { $0 == 100 ? "no limit" : "\($0)% of the day" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }

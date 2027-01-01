@@ -201,7 +201,7 @@ final class Practice {
     static func weakest(_ courses: [Subject: Course], _ count: Int) -> [Need] {
         let without = notToday, waiting = arranged(courses, without) { needs(courses, without: without).filter { comes($0.area, without) }.sorted { ($0.kind == .checkUp ? 0 : 1, $0.strength) < ($1.kind == .checkUp ? 0 : 1, $1.strength) } }
         let listed = Set(waiting.map(\.id)), others = courses.values.filter { !$0.awaitsPlacement && !waits($0.subject, courses) }.flatMap { course in
-            course.parts.map { Area(subject: course.subject, part: $0) }.filter { course.isTrained($0.part) || course.isAtWork($0.part) }.filter { !$0.isOff(course.settings) }.map { area in
+            course.parts.map { Area(subject: course.subject, part: $0) }.filter { (course.isTrained($0.part) || course.isAtWork($0.part)) && !course.isInKeys($0.part) }.filter { !$0.isOff(course.settings) }.map { area in
                 Need(subject: course.subject, part: area.part, kind: .area, strength: course.strength(area.part), reason: "\(SkillReport.percent(course.strength(area.part))) learned; "
                      + (course.isTrained(area.part) ? "it had its turn today" : "it comes on another day"))
             }.filter { !listed.contains($0.id) }
@@ -395,7 +395,7 @@ final class Practice {
     private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
     private func kind(_ need: Need) -> String {
-        (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + ([Area.free, Area.dynamics].contains(need.part) ? " \(need.part!)" : "")
+        (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + ([Area.free, Area.dynamics, Area.keys].contains(need.part) ? " \(need.part!)" : "")
     }
     private static var lengths: [String: Double] {
         get { UserDefaults.standard.dictionary(forKey: "usualLengths") as? [String: Double] ?? [:] }
