@@ -924,7 +924,7 @@ final class Passage {
         let old = astray, met = dues.reduce(0) { $0 + ($1.state == .waiting ? 0 : 1) } + doubled.values.reduce(0) { $0 + $1.count }
         // It is asked with every look at the clock.
         if met != looked { (astray, looked) = (far(), met) }
-        for (due, own) in old where astray[due] == nil { set(due, own.was == .right && dues[due].isShort ? .off : own.was ?? .right) }
+        for (due, own) in old where astray[due] == nil { set(due, dues[due].isShort ? .off : own.was ?? .right) }
         for due in astray.keys.sorted() where marks[dues[due].notes[0]] != .wrong || old[due] == nil {
             set(due, .wrong)
             if let own = astray[due], own.isFirst { log.notice("not the nearest position \(self.place(due), privacy: .public): \(own.keys, privacy: .public), \(own.moved) half steps; \(own.near, privacy: .public) is \(own.least)") }

@@ -732,8 +732,8 @@ extension Sheet {
         // The groups of an uneven metre, as the page says or as its notes show.
         let edges = (time.unit >= 8 && shift == 0 ? time.groups ?? (Set(metre.groups).count > 1 ? metre.groups : []) : []).reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / time.unit) }
         // Eighths stand together over two beats where these hold nothing shorter and no triplet.
-        let isHalved = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0
-        let mixed = Set(events.indices.filter { !events[$0].isGrace && events[$0].gap == nil && (events[$0].length.type > 8 || events[$0].length.isTuplet) }.map { starts[$0] / (2 * beat) })
+        let isHalved = (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0
+        let mixed = Set(events.indices.filter { !events[$0].isGrace && (events[$0].length.type > 8 || events[$0].length.isTuplet) }.map { starts[$0] / (2 * beat) })
         /// Notes of one group of five over two beats stay together, too.
         func isApart(_ a: Int, _ b: Int, _ wide: Int) -> Bool {
             let one = tuplets.all.firstIndex { $0.contains(a) }, other = tuplets.all.firstIndex { $0.contains(b) }

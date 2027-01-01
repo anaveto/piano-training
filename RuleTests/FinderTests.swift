@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 /// The search by letters alone: endings, letters wrong, and the beginning of a word, in a short list without the table of what words mean.
@@ -22,6 +23,21 @@ import Testing
     func partsOfAName(_ typed: String, _ names: [String]) { #expect(found(typed, in: ["Pedal point", "Metronome", "Pedal"]) == names) }
 
     @Test func aNameWithBothWordsStandsFirst() { #expect(found("pedal point", in: ["Pedal", "Metronome", "Pedal point"]).first == "Pedal point") }
+
+    /// A table of what words mean with two meanings, that of "loudness" and "muffled" and that of "metronome": made up, in the form of PianoTraining/Meaning.vectors.
+    private func meaning() throws -> Meaning {
+        let words: [(String, [Int8])] = [("loudness", [100, 0]), ("metronome", [0, 100]), ("muffled", [100, 0])]
+        func number(_ value: Int) -> Data { withUnsafeBytes(of: UInt32(value).littleEndian) { Data($0) } }
+        var text = Data(words.map { $0.0 + "\n" }.joined().utf8)
+        while text.count % 4 > 0 { text.append(0) }
+        let ranks = Data([1, 0, 2, 0, 3, 0, 0, 0]), scales = Data(words.flatMap { _ in withUnsafeBytes(of: Float(0.01)) { Array($0) } }), numbers = Data(words.flatMap { ($0.1 + Array(repeating: 0, count: 6)).map { UInt8(bitPattern: $0) } })
+        return try #require(Meaning(number(words.count) + number(8) + number(text.count) + text + ranks + scales + numbers))
+    }
+    /// A word that stands neither in the app nor among its words for the same is found by what it means, mistyped too, although the app has longer words.
+    @Test(arguments: ["muffled", "mufled", "mufffled"]) func aMistypedWordIsFoundByItsMeaning(_ typed: String) throws {
+        let finder = Finder(["Loudness", "Metronome"].map { Findable(id: $0, name: $0, about: nil, place: [], also: []) }, meaning: try meaning(), searches: [:])
+        #expect(finder.find(typed).map(\.name) == ["Loudness"])
+    }
 
     @Test func nothingIsFoundInAnEmptyList() { #expect(found("pedal", in: []).isEmpty) }
 }

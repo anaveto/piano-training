@@ -29,6 +29,14 @@ import Testing
         #expect(own.movements == [0..<1, 1..<3] && own.bars[0].isFirst == nil)
     }
 
+    /// Nothing else that stood in the bar goes over with the name: not how loud it began, nor bold words in the middle of it.
+    @Test func onlyTheNameGoesOver() {
+        var own = sheet([(0, "C4:1 | D4:1 | E4:1")])
+        own.bars[0].signs = [.init(name: "movement", staff: 0, tick: 0, text: "Romanze"), .init(name: "p", staff: 0, tick: 0), .init(name: "movement", staff: 0, tick: 960, text: "Trio")]
+        own.deleteBar(0)
+        #expect(own.bars[0].signs == [.init(name: "movement", staff: 0, tick: 0, text: "Romanze")])
+    }
+
     /// A movement of two bars at 60, and after it these.
     private func sitting(_ others: [Second]) -> Sitting {
         var own = sheet([(0, "C4:4 D4:4 E4:4 F4:4 | E4:4 D4:4 C4:2")])
