@@ -668,8 +668,8 @@ struct StrictRows: Rowed {
             Number("Legato: leeway", "Under a slur the notes have to join. This much of the leeway for note length is left there. Lower is stricter.",
                    usual: first.legato, $settings.legato, 0...200, step: 5) { "\($0)%" }
             Number("Staccato: held for at most", "A staccato note that lasts longer than this much of its written length is too long. Shorter is right, too.",
-                   usual: first.staccatoMost, $settings.staccatoMost, 5...100, step: 5) { "\($0)% of the note" }
-            Number("Staccato: always right up to", "A staccato note this short is right in any case, however fast the music is.",
+                   usual: first.staccatoMost, $settings.staccatoMost, 5...90, step: 5) { "\($0)% of the note" }
+            Number("Staccato: always right up to", "However fast the music is, a staccato note this short is right, as long as it ends before the next note.",
                    usual: first.staccatoLeast, $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
         }
         Evenly(strict: $settings.strict)
@@ -811,7 +811,7 @@ struct TempoRows: Rowed {
 
     var rows: some Part {
         Section("A new exercise") {
-            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 3/8, 6/8, 9/8 and 12/8: dotted quarter notes.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most)) { "\($0) quarter notes a minute" }
         }
         Section { Pushing(push: $settings.push) } header: { Text(Words.pushes.name) } footer: { Text(Pushing.about) }

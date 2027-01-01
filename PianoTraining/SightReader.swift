@@ -3433,7 +3433,7 @@ final class SightReader {
         let lift = passage.lift
         for first in stride(from: 0, to: notes.count, by: 50) {
             let part = notes[first..<min(first + 50, notes.count)].flatMap { note -> [String] in
-                let on = passage.sounds(note.start), off = passage.sounds(note.end)
+                let on = passage.sounds(note.start) + passage.rolls(note) / passage.tick, off = passage.sounds(note.end)
                 let level = asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "", end = note.touch == .staccato ? (on + off) / 2 : off
                 @MainActor func time(_ ticks: Double) -> Double { passage.start + ticks * passage.tick }
                 @MainActor func ticks(_ time: Double) -> Int { Int(((time - passage.start) / passage.tick).rounded()) }

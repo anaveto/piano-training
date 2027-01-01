@@ -297,6 +297,7 @@ struct PieceView: OpenPage {
                 Flow(gap: 12) { how; what(piece); often(piece); swing(piece) }
             }
             VStack(alignment: .leading, spacing: 4) {
+                if !settings.playing.isFree, !piece.sheet.givesTempo(at: desk.bars.isEmpty ? 0 : desk.bars.lowerBound) { Explanation(about: "Tempo: The score gives no number: \(piece.sheet.metres[0].tempo(Sheet().tempo)) is the app's.") }
                 ForEach([Words.free, .pushes] + (piece.canSwing ? [.swung] : []), id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
             }
         }

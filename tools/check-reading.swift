@@ -271,10 +271,10 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     }
     if grade == 1 {
         var own = percent()
-        (own.legato, own.staccatoMost) = (100, 100)
+        (own.legato, own.staccatoMost) = (100, 90)
         return bank.entries.forEach {
             marks(bank.piece($0), percent(), "legato 80 to 120 %, plain 75 to 125 %, staccato 5 to 75 %")
-            marks(bank.piece($0), own, "legato 75 to 125 %, plain 75 to 125 %, staccato 5 to 100 %")
+            marks(bank.piece($0), own, "legato 75 to 125 %, plain 75 to 125 %, staccato 5 to 90 %")
         }
     }
     // The stack: every exercise once before any comes again, in runs of one key.

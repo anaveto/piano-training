@@ -590,6 +590,8 @@ struct Duet {
 
     init(_ level: Int, minor: Bool) {
         let count = [3, 5, 5, 6, 4, 6][level - 1], open = level == 1 ? [2, 5] : level == 2 ? [2, 5, 9] : [2, 5, 9, 4]
+        // B and F, and in minor E♭ and B, are no perfect fifth: "the intervals between the two voices are all consonances" (Open Music Theory, "First-Species Counterpoint").
+        let perfect: Set = minor ? [0, 3, 4, 5] : [0, 1, 2, 3, 4, 5]
         func isLeap(_ a: Int, _ b: Int) -> Bool { minor && Set([(a % 7 + 7) % 7, (b % 7 + 7) % 7]) == [5, 6] }
         for _ in 0..<4000 {
             let low = [0, 2, 4].randomElement()!
@@ -602,7 +604,7 @@ struct Duet {
                         let up = a + step + size, own = abs(step), other = abs(up - b)
                         // Steps, later a leap in one of them; no fifth after a fifth, and not both the same again.
                         let fits = level <= 2 ? own == 1 && other <= 2 : level == 3 ? own <= 1 && other <= 2 && step * (up - b) <= 0 : min(own, other) <= 1 && max(own, other) <= 3
-                        guard fits, own + other > 0, !(size == 4 && b - a == 4), !isLeap(a, a + step), !isLeap(b, up), (-3...6).contains(a + step), up <= 13 else { continue }
+                        guard fits, own + other > 0, !(size == 4 && (b - a == 4 || !perfect.contains((a + step + 7) % 7))), !isLeap(a, a + step), !isLeap(b, up), (-3...6).contains(a + step), up <= 13 else { continue }
                         if left > 0 || (a + step) % 7 == 0 && size % 7 == 2 { all.append((a + step, up)) }
                     }
                 }

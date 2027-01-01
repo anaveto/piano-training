@@ -169,6 +169,8 @@ struct Piece {
         var last: Int?
         var marks: Marks = []
         var ornament: Ornament?
+        /// So many ticks later a long grace note before it puts it: there it is as right as on its beat.
+        var leans: Int?
         var place: Int { row ?? staff }
     }
     /// The keys above and below its note that an ornament goes to. How many strokes, how fast, and whether it begins with the note or the key beside it, is free
@@ -177,6 +179,11 @@ struct Piece {
         /// Which of the two comes first; `ending`: the key below only at the end, after the one above, as a trill closes.
         enum Order { case free, above, below, ending }
         var above: Set<Int> = [], below: Set<Int> = [], order = Order.free, isKnown = true
+        /// Half steps to the key beside a note, by the signs that its letter may have there, first the one that is played. `natural`: to the letter without a sign; `way`: so many steps up or down, each a half or a whole one.
+        static func steps(_ signs: [Int], natural: Int, way: Int) -> [Int] {
+            let side = way.signum(), all = signs.map { natural + $0 }.filter { (1...2 * abs(way)).contains($0 * side) }
+            return all.isEmpty ? [side * min(2, max(1, (natural + signs[0]) * side))] : all
+        }
         /// Of a sign that the app does not know: these keys may be played, and none has to be.
         static func any(_ key: Int) -> Ornament { Ornament(above: [key + 1, key + 2], below: [key - 1, key - 2], isKnown: false) }
     }
@@ -262,13 +269,23 @@ struct Piece {
     struct Sign: Equatable {
         enum Kind: Equatable { case level(Double), louder, softer, down, up }
         let kind: Kind, staff: Int, start: Int, end: Int
-        static let levels = ["pppp": 0.0, "ppp": 0, "pp": 1, "p": 2, "mp": 3, "mf": 4, "f": 5, "ff": 6, "fff": 7, "ffff": 7, "fp": 2]
-        /// Also of more letters: from three on they are as soft or as loud as it goes, and after "mfp" or "ffp" it is soft.
-        static func level(_ name: String) -> Double? {
-            if let own = levels[name] { return own }
-            if name.count > 4, name.allSatisfy({ $0 == "p" }) { return 0 }
-            if name.count > 4, name.allSatisfy({ $0 == "f" }) { return 7 }
-            return ["mfp", "ffp", "fffp"].contains(name) ? 2 : nil
+
+        /// What letters of loudness ask for: of the note at which they stand, a level or an accent, and where they end with p, `after` it. "fp denotes a forte followed immediately by piano", and "pf
+        /// abbreviates poco forte" (Wikipedia, "Dynamics (music)"); "sfp. sforzato or sforzando immediately dropping to piano" (Dolmetsch, "musictheory21"). From three p or f on they are as soft or as loud as it goes.
+        struct Letters: Equatable { var level: Double?, after: Double?, isAccent = false }
+        static func letters(_ name: String) -> Letters? {
+            if name == "pf" { return Letters(level: 4.5) }
+            let soft = name.reversed().prefix { $0 == "p" }.count, head = String(name.dropLast(soft)), after = soft == 0 ? nil : Double(max(0, 3 - soft))
+            if head.isEmpty { return after.map { Letters(level: $0) } }
+            if head == "m" { return soft == 1 ? Letters(level: 3) : nil }
+            if head == "mf" { return Letters(level: 4, after: after) }
+            if head.allSatisfy({ $0 == "f" }) { return Letters(level: Double(min(7, 4 + head.count)), after: after) }
+            return head.contains("f") && head.contains { "srz".contains($0) } && head.allSatisfy { "fsrz".contains($0) } ? Letters(after: after, isAccent: true) : nil
+        }
+        /// The same as signs: what comes after the note holds from the next tick on.
+        static func read(_ name: String, staff: Int, at tick: Int) -> [Sign] {
+            guard let own = letters(name) else { return [] }
+            return [(own.level, tick), (own.after, tick + 1)].compactMap { level, at in level.map { Sign(kind: .level($0), staff: staff, start: at, end: at) } }
         }
     }
     var signs: [Sign] = []
