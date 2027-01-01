@@ -114,9 +114,9 @@ import Testing
         #expect(got.keys.map(\.time) == [1007])
     }
 
-    /// A sign of life, pressure and the wheel are no keys.
+    /// A sign of life, pressure and the wheel are no keys, and a held E that is pressed harder is no pedal, though its number is that of one.
     @Test func whatIsNoKey() async {
-        await cables.come([[0x10FE_0000], [0x20D0_4000, 0x20E0_0040]])
+        await cables.come([[0x10FE_0000], [0x20D0_4000, 0x20E0_0040], [0x20A0_407F]])
         await cables.come([])
         #expect(got.keys.isEmpty && got.acts.isEmpty && got.sustain.isEmpty)
     }
