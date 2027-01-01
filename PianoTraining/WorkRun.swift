@@ -62,7 +62,7 @@ final class WorkRun {
 
     func sign(_ now: Around) -> Sign? {
         if isOn { return now.engine.verdict.isOpen && !lacksKeys(now) ? .verdict : nil }
-        return canStart(now) ? .start(sparesRight: now.engine.usesRightPedal, hearsAgain: now.engine.course.subject == .byEar && (now.engine.willAskAgain ?? now.settings.byEar.isFree)) : nil
+        return canStart(now) ? .start(sparesRight: now.engine.usesRightPedal, hearsAgain: now.engine.willAskAgain ?? (now.engine.course.subject == .byEar && now.settings.byEar.isFree)) : nil
     }
 
     func button(_ now: Around) -> Button { isOver(now) && now.repeats ? .again : isOn ? .pause : began ? .goOn : .begin }

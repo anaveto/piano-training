@@ -7,6 +7,8 @@ import Testing
     nonisolated static let asked: [Subject] = [.notes, .byEar, .chords, .theory], played = Subject.there.filter { !asked.contains($0) }
     /// Those that have a practice round: it is in free tempo, and the pedal says when it is done with.
     nonisolated static let free: [Subject] = [.technique, .rhythm, .harmony, .passages]
+    /// Progressions have one only where they have a beat.
+    private static let beat = #"{"harmony":{"isFree":false}}"#
 
     init() { begin() }
 
@@ -40,7 +42,7 @@ import Testing
 
     /// 36.3: the pedal before the first key had counted the round as played, though not one note was.
     @Test(arguments: free) func beforeTheFirstKeyOfAFreeRoundThePedalPauses(_ subject: Subject) async throws {
-        let desk = try Bench(subject), reader = try #require(desk.reader)
+        let desk = try Bench(subject, Self.beat), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
         try #require(reader.passages[reader.playing].isFree)
@@ -54,7 +56,7 @@ import Testing
     }
 
     @Test(arguments: free) func afterItsFirstKeyThePedalEndsAFreeRound(_ subject: Subject) async throws {
-        let desk = try Bench(subject), reader = try #require(desk.reader)
+        let desk = try Bench(subject, Self.beat), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
         let round = reader.playing, key = try #require(reader.passages[round].piece.notes.first { $0.key > 0 }).key + reader.passages[round].shift
@@ -100,19 +102,21 @@ import Testing
         #expect(!desk.run.running && desk.run.button(desk.around) == .goOn)
     }
 
-    /// Without "Free tempo" the easiest phrases are in free tempo all the same until one was right: what a pause says of the pedal is what it does then.
-    @Test(arguments: [false, true]) func aPauseSaysWhetherThePedalPlaysItAgain(_ wasRight: Bool) async throws {
-        let desk = try Bench(.byEar, #"{"options":{},"autoByEar":false,"byEar":{"isFree":false,"kinds":["melody"],"chosen":["melody:1"]}}"#)
+    /// Without "Free tempo" the easiest phrases are in free tempo all the same until one was right, and of progressions only some are heard first: what a pause says of the pedal is what it does then.
+    @Test(arguments: [(Subject.byEar, easiest, false, true), (.byEar, easiest, true, false), (.harmony, #"{"listens":true}"#, false, true), (.harmony, "{}", false, false)])
+    func aPauseSaysWhetherThePedalPlaysItAgain(_ subject: Subject, _ saved: String, _ wasRight: Bool, _ playsAgain: Bool) async throws {
+        let desk = try Bench(subject, saved)
         if wasRight { desk.engine.course.phraseWasRight() }
         desk.pedal()
         await desk.go(1)
         desk.button()
-        #expect(desk.sign == .start(sparesRight: false, hearsAgain: !wasRight))
+        #expect(desk.sign == .start(sparesRight: subject == .harmony, hearsAgain: playsAgain))
         desk.button()
         await desk.go(1)
         desk.pedal()
-        #expect(desk.run.running == !wasRight)
+        #expect(desk.run.running == playsAgain)
     }
+    nonisolated static let easiest = #"{"options":{},"autoByEar":false,"byEar":{"isFree":false,"kinds":["melody"],"chosen":["melody:1"]}}"#
 
     @Test(arguments: [Act.left, .right], asked + played) func theOtherTwoPedalsDoNothingWithoutAVerdict(_ act: Act, _ subject: Subject) throws {
         let desk = try Bench(subject)

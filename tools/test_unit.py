@@ -94,7 +94,7 @@ class Run(unittest.TestCase):
         self.says("ATests", "✔ Test second() passed after 0.001 seconds.", "◇ Test first() started.", does="kill -KILL $$")   # of a signal that macOS takes for a crash it would keep a report
         self.says("BTests", "✔ Test first() passed after 0.001 seconds.")
         code, said = self.rules()
-        self.assertEqual((code, said[0], said[1].split(";")[0]), (1, f"✘ Test first() ended the program by signal 9 ({self.top}/out/1.log)", "2 passed, 1 failed"))
+        self.assertEqual((code, said[0], said[1].split(";")[0]), (1, f"✘ Test first() ended the program by signal 9, and the rest of its suite did not run ({self.top}/out/1.log)", "2 passed, 1 failed"))
         self.assertEqual([l.split("--filter ", 1)[1] for l in self.asked()], [r"\.ATests/ --filter \.BTests/", r"\.BTests/"])
 
     def hangs(self, does, hang):

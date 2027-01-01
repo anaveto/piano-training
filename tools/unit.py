@@ -4,7 +4,7 @@
 
 Swift's own compiler and test runner, without Xcode's build: the first time as long as that one, afterwards only the files that a change reaches, in seconds. It builds into build/unit, or UNIT.
 It ends with each failure once and with how many passed. DRAW=NUMBER: other draws (PianoTraining/Chance.swift); BUILT=1: nothing is built.
-HANG=SECONDS (300): what a test may compute between two lines of its log, or stand without computing, before it is ended and named. The suites after it run all the same, as after one that ends the program.
+HANG=SECONDS (300): what a test may compute between two lines of its log, or stand without computing, before it is ended and named. The suites after it run all the same, as after one that ends the program; the rest of its own does not.
 """
 import atexit, concurrent.futures, fcntl, json, os, re, shutil, signal, subprocess, sys, tempfile, time
 
@@ -156,7 +156,7 @@ def main():
             now = open(log, errors="replace").read(); said += now; left = read(now)[4]
             if code in (0, 1) and not left: return said, ended, code
             case = (re.findall(r"◇ Test case passing (.*) to .* started", now[now.rfind("◇ Test " + left[-1]):]) or [""])[-1] if left else ""
-            ended.append((left, f"✘ Test {left[-1] if left else '(none had begun)'}{' passing ' + case if case else ''} {'hangs: ' + code if isinstance(code, str) else f'ended the program by signal {-code}' if code < 0 else f'ended the program with {code}'} ({log})"))
+            ended.append((left, f"✘ Test {left[-1] if left else '(none had begun)'}{' passing ' + case if case else ''} {'hangs: ' + code if isinstance(code, str) else f'ended the program by signal {-code}' if code < 0 else f'ended the program with {code}'}{', and the rest of its suite did not run' if left else ''} ({log})"))
             rest = [name for name in own if not re.search(rf"◇ Suite {name.split('/')[0]} started", now)]; own = rest if len(rest) < len(own) else []
         return said, ended, 1
 

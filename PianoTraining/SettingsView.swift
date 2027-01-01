@@ -71,7 +71,7 @@ extension Settings {
             (technique.first, technique.most, technique.varied, technique.opens, technique.practice) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.technique.practice)
         case .harmony:
             (harmonyRule, harmonyOrder) = (first.harmonyRule, first.harmonyOrder)
-            (harmony.practice, harmony.most, harmony.step, harmony.varied, chordSource) = (first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.chordSource)
+            (harmony.isFree, harmony.practice, harmony.most, harmony.step, harmony.varied, chordSource) = (first.harmony.isFree, first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.chordSource)
             (harmony.timing, exact, showsNew) = (first.harmony.timing, first.exact, first.showsNew)
         case .solo:
             (soloRule, soloOrder, chordSource) = (first.soloRule, first.soloOrder, first.chordSource)
@@ -224,7 +224,7 @@ struct TrainingRows: Rowed {
             HarmonyWays()
             HarmonyBeat()
             harmony
-            FirstTime(settings: $settings, subject: subject)
+            When(!settings.harmony.isFree, "Free tempo", "off") { FirstTime(settings: $settings, subject: subject) }
             rule($settings.harmonyRule, Settings.first.harmonyRule, of: "progressions")
         case .solo:
             SoloStart(course: course)
@@ -531,8 +531,10 @@ struct TrainingRows: Rowed {
         Section {
             Aside { Aim() }
             Choice(.source, ChordSource.allCases, $settings.chordSource, \.title)
+            When(!settings.harmony.isFree, "Free tempo", "off") {
             Tempo(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" }
             Number(.change, usual: first.harmony.step, $settings.harmony.step, 1...20) { "\($0)%" }
+            }
             Toggle(.showsNew, isOn: $settings.showsNew)
             Number("Harder forms of what goes well", "How often a progression that goes well comes with numerals alone or in another rhythm; in Lead sheets with another left hand.", usual: first.harmony.varied, $settings.harmony.varied, 0...100, step: 5) { "\($0)%" }
         } header: {
@@ -541,7 +543,7 @@ struct TrainingRows: Rowed {
             Text("Only the first chord is written out, so that you know where to begin.")
         }
         Section("Exactness") {
-            Number(.timing, usual: first.harmony.timing, $settings.harmony.timing, 10...300, step: 5) { "\($0) ms early or late" }
+            When(!settings.harmony.isFree, "Free tempo", "off") { Number(.timing, usual: first.harmony.timing, $settings.harmony.timing, 10...300, step: 5) { "\($0) ms early or late" } }
             Toggle(.octave, isOn: $settings.exact)
         }
         Section {
