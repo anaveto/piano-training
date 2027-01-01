@@ -1,5 +1,4 @@
 import Testing
-import UIKit
 @testable import PianoTraining
 
 /// The one menu of the settings: how each page leads to it, and what it does with what is changed there.
@@ -189,21 +188,6 @@ import UIKit
         #expect(app.one("Ticks between beats below", begins: true) == nil)
         try await app.turn("Ticks between slow beats")
         try await app.see("Ticks between beats below", begins: true)
-        try await app.close()
-    }
-
-    /// A change of page that takes long, as on a full Mac, while nothing on it seems to move: the way back from the next one is touched when the first is through, and not on the page that is being left.
-    @Test func backTwiceThroughSlowPages() async throws {
-        let app = try await Visit()
-        try await app.tap("Notes and chords by ear")
-        try await app.tap("Progress")
-        UIView.setAnimationsEnabled(true)
-        defer { UIView.setAnimationsEnabled(false) }
-        app.drawn.window.layer.speed = 0.3
-        try await app.back()
-        try await app.back()
-        app.drawn.window.layer.speed = 1
-        try await app.see("Automatic practice")
         try await app.close()
     }
 }

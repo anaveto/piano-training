@@ -93,11 +93,16 @@ class Ends(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.folder = tempfile.TemporaryDirectory(); d = cls.folder.name; cls.bundle = d + "/Ends.xctest"; os.makedirs(cls.bundle + "/Contents/MacOS")
-        Path(d + "/Ends.swift").write_text("""import Testing
+        Path(d + "/Ends.swift").write_text("""import Foundation
+import Testing
 func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
 @Test @MainActor func here() { #expect(down(0) == 10) }
 @Test func elsewhere() async { #expect(await Task.detached { down(0) }.value == 10) }
 @Test func stops() { precondition(!Planted.turned(2, false)) }
+@Test @MainActor func later() async {
+    _ = Planted.done(3)
+    await withCheckedContinuation { go in DispatchQueue.main.async { _ = Planted.done(4); go.resume() } }
+}
 """)
         u = faults.unit; link = ["-Xlinker", "-bundle", "-Xlinker", "-alias", "-Xlinker", "_rules_main", "-Xlinker", "_main", "-Xlinker", "-rpath", "-Xlinker", u.PLATFORM + "/Library/Frameworks", "-Xlinker", "-rpath", "-Xlinker", u.PLATFORM + "/usr/lib"]
         r = faults.sh("xcrun", "-sdk", "macosx", "swiftc", "-swift-version", "5", "-target", "arm64-apple-macos15.0", "-Onone", "-parse-as-library", "-module-name", "RuleTests", "-emit-library", *link, "-o", cls.bundle + "/Contents/MacOS/RuleTests",
@@ -114,6 +119,11 @@ func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
     def test_a_call_without_end(self):
         for test in ("here", "elsewhere"):
             with self.subTest(test): self.assertEqual([self.code(test, 99), self.code(test, 1)], [0, 99])
+
+    def test_what_runs_from_the_main_queue_is_reached_by_its_test(self):
+        with tempfile.TemporaryDirectory() as home:
+            faults.unit.begin(self.bundle, ["later"], home + "/log", home, REACHED=home + "/reached").wait(timeout=60)
+            self.assertEqual([(l.split("\t")[0], "later()" in l) for l in Path(home + "/reached").read_text().splitlines()], [("3", True), ("4", True)])
 
     def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
 
