@@ -403,7 +403,7 @@ struct Guide: Equatable {
                 "2. Tell": "The app hears keys, not fingers. So you play your fingers on C D E F G in the rhythm of the passage: right hand with the thumb on C, left hand with the little finger on C. Notes that sound together are told together. A tap on a note corrects its finger.",
                 "3. Look": "Beside your fingers stands another way, with the reason: from the printed score where it has numbers, else from the app. The app’s way is one good way, not the right one: of two good pianists each often takes another finger.",
                 "4. Play both": "Slowly, then faster, \(own.rounds) tempos, in turns. The way that was clean more often is kept; without a clear difference yours stays.",
-                "What counts": "How it sounds: the right keys, in time, held for their length. \(colours)",
+                "What counts": "How it sounds: the right keys, in time, held for their length. In a check-up fingers that fit the hand badly, as the app reckons it, count half. \(colours)",
                 "How it goes on": "On later days the passage comes back" + (own.hides ? " without numbers" : "") + ". \(climb)",
                 "If it hurts": "Stop and rest. Then try another finger. If it goes on hurting, ask a teacher or a doctor.",
                 "In which order": Fingering.stagesThere.map(\.name).joined(separator: ". ") + "."])
@@ -824,7 +824,7 @@ extension Guide {
                 "What it is good for": "The first time decides: on a stage you can try the piano with a few notes at most. You learn to begin cold and to go on after a slip.",
                 "The cold start": "The piece that you are working on, first thing in the day. The first key begins it; there is no second one that day. The piece can be changed before that.",
                 "While you play": "No beat, no colours, no pause: the pedals only sound. If you do not know where to go on, tap the page: it names the next place.",
-                "What is said afterwards": "First whether you reached the end. Then where you stopped, and whether you went on, left something out or went back. Then how many of the notes came, and whether the tempo held. Slower is no mistake.",
+                "What is said afterwards": "First whether you reached the end. Then where you stopped, and whether you went on, left something out or went back. Then how many of the notes came, and whether the tempo held. A slower tempo does not count against you here.",
                 "A stop": "Longer than \(own.stop.formatted()) seconds more than the music asks for; at a fermata, a rest or the end of a section \(own.pause.formatted()) seconds.",
                 "The steps": "A short piece once; your own piece cold; going on when the page goes dark; beginning anywhere; by heart; several pieces in a row; with listeners; a recital."])
         case .notes, .chords, .byEar, .shift, .theory, .mistakes:

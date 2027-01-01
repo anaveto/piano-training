@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Passages of whole pieces for Theory: changes to far keys over 8 to 16 bars, chains of chords, patterns that come again higher or lower, scales of whole passages, harmony after 1900,
+"""Passages of whole pieces for Theory: changes to far keys over 8 to 16 bars, chains of chords, patterns that come again higher or lower, scales of whole passages, new harmony,
 the second voice of fugues, inventions and canons, and the long forms: sonata, dance, rondo, variations.
   make-piece-passages.py COUNTS PIECES.json.xz MATCH.json LABELS.json... OUT.passages [--counts USE.json]
 COUNTS is the folder with harmony.py and match.py; PIECES from read-pieces.py; LABELS: what the experts of the Digital and Cognitive Musicology Lab (CC BY-NC-SA 4.0) say of 693 movements;
@@ -137,16 +137,39 @@ def scales():
             semis = (home - tonic(p['bars'][n - 1])) % 12
             if semis in (0, 2, 4, 5, 7, 9, 11): put('modal', fit[0], p, [(n - size, n)], 0, 0, whole(p['bars'][n - size]), fit[0], [0, 2, 4, 5, 7, 9, 11].index(semis), semis)
             break
-OLD = 'Bach|Beethoven|Mozart|Scarlatti|Brahms|Liszt|Czerny|Kozeluch|Chopin|Grieg|Lemoine|Schumann|Haydn|Hummel|Duvernoy|Schubert|Tchaikovsky|Burgm|Dvo|Couperin|Hanon|Handel|Mendelssohn|Bertini|Cramer|Heller|Clementi|Rameau|Gurlitt|Purcell|Mussorgsky|Telemann|Glinka|Pachelbel|Beyer|Diabelli|Kuhlau|Czerny|Alkan|Joplin'
+OLD = 'Bach|Beethoven|Mozart|Scarlatti|Brahms|Liszt|Czerny|Kozeluch|Chopin|Grieg|Lemoine|Schumann|Haydn|Hummel|Duvernoy|Schubert|Tchaikovsky|Burgm|Dvo|Couperin|Hanon|Handel|Mendelssohn|Bertini|Cramer|Heller|Clementi|Rameau|Gurlitt|Purcell|Mussorgsky|Telemann|Glinka|Pachelbel|Beyer|Diabelli|Kuhlau|Czerny|Alkan|Joplin|Balakirev|Saint-Sa|Weber|James Hook|Arne$|Benda|Krebs|Daquin|de la Guerre|John Blow|Praetorius|Kellner|Gruber|Reinecke|Paderewski|Loeschhorn|Berens'
+# The last number before 1901 in the lists of works on Wikipedia, for the composers of whom there are such works here; Clair de lune stands without its number, too, and Scriabin's works without one are his first.
+EARLY = dict(Scriabin=('Op', 28), Debussy=('L', 95), Elgar=('Op', 38), Lyadov=('Op', 49), Rachmaninoff=('Op', 18))
+def early(p):
+    if 'Debussy' in p['composer'] and re.search('(?i)clair de lune', p['title']) or 'Scriabin' in p['composer'] and 'WoO' in p['title']: return True
+    for who, (word, last) in EARLY.items():
+        number = re.search(rf'\b{word}\.? ?(\d+)', p['title'])
+        if who in p['composer'] and number: return int(number[1]) <= last
+    return False
+CHORDS = [{(r + s) % 12 for s in own} for own in ((0, 4, 7), (0, 3, 7), (0, 3, 6), (0, 4, 8), (0, 4, 7, 10), (0, 4, 7, 11), (0, 3, 7, 10), (0, 3, 7, 11), (0, 3, 6, 10), (0, 3, 6, 9), (0, 4, 8, 10), (0, 4, 8, 11), (0, 4, 6, 10)) for r in range(12)]
+def added(keys):
+    """A triad or a seventh chord with one more note is a chord, not a cluster."""
+    pcs = {k % 12 for k in keys}; return any(pcs - {x} in CHORDS for x in pcs)
+def falls(p, bar, on, keys):
+    """A fourth above a root that goes down to the third before the root changes: a suspension (sus4), not fourths for their own sake."""
+    first_ = ticks(p, 0, bar); notes = [(ticks(p, 0, k) - first_ + n[0], n[1], n[2]) for k in range(bar, min(bar + 4, len(p['bars']))) for n in p['bars'][k]['notes']]; pcs = {k % 12 for k in keys}
+    for root in pcs:
+        far = lambda k: (k - root) % 12
+        if (root + 5) % 12 not in pcs or any(far(k) in (3, 4) for k in pcs): continue
+        for time in sorted({n[0] for n in notes if n[0] > on}):
+            low = far(min(k for a, length, k in notes if a <= time < a + length))
+            # The chord stands as long as its own bass or another note of it is the lowest.
+            if low not in (0, 3, 4, 5, 7, 10, far(min(keys))): break
+            if low != 5 and any(a == time and far(k) in (3, 4) and any(far(f) == 5 and 1 <= f - k <= 2 for f in keys) for a, _, k in notes): return True
+    return False
+def one_kind(rows):
+    """Of two kinds whose coloured notes overlap the one that reaches further stays, neither where both reach as far; a row is (kind, from, to, ...) in ticks of the piece."""
+    return [x for x in rows if not any(y[0] != x[0] and y[1] < x[2] and x[1] < y[2] and y[2] - y[1] >= x[2] - x[1] for y in rows)]
 def modern():
     for p in P.values():
-        if re.search(OLD, p['composer'] + p['title']) or not p['composer']: continue
-        done = set()
-        def add(what, a, b, start, end):
-            begin = max(0, min(a - a % 4, len(p['bars']) - 4)); stop = begin + 4
-            if b > stop: begin, stop = a, max(b, a + 4)
-            if (what, begin) in done or not even(p, begin, stop) or stop - begin > 8: return
-            done.add((what, begin)); put('modern', what, p, [(begin, stop)], 0, ticks(p, begin, a) + start, ticks(p, begin, a) + end, what)
+        if re.search(OLD, p['composer'] + p['title']) or not p['composer'] or early(p): continue
+        done, rows = set(), []
+        def add(what, a, b, start, end): rows.append((what, ticks(p, 0, a) + start, ticks(p, 0, a) + end, a, b, start, end))
         for i, x in enumerate(p['bars']):
             ns = x['notes']; pcs = {n[2] % 12 for n in ns}
             if len(pcs) >= 5 and len({k % 2 for k in pcs}) == 1: add('wholetone', i, i + 1, 0, x['ticks'])
@@ -158,16 +181,22 @@ def modern():
             chords = []
             for on in sorted(at):
                 keys = sorted({n[2] for n in at[on]}); long_ = min(n[1] for n in at[on]); steps = [b - a for a, b in zip(keys, keys[1:])]
-                if len(keys) >= 4 and long_ >= 240 and sum(s == 5 for s in steps) >= 3 and sum(s == 5 for s in steps) >= len(steps) - 1: add('fourths', i, i + 1, on, on + long_)
-                if len(keys) >= 3 and long_ >= 240 and any(a <= 2 and b <= 2 for a, b in zip(steps, steps[1:])): add('cluster', i, i + 1, on, on + long_)
+                if len(keys) >= 4 and long_ >= 240 and sum(s == 5 for s in steps) >= 3 and sum(s == 5 for s in steps) >= len(steps) - 1 and not falls(p, i, on, keys): add('fourths', i, i + 1, on, on + long_)
+                if len(keys) >= 3 and long_ >= 240 and any(a <= 2 and b <= 2 for a, b in zip(steps, steps[1:])) and not added(keys): add('cluster', i, i + 1, on, on + long_)
                 for staff in (0, 1):
                     hand = sorted({n[2] for n in at[on] if n[4] == staff})
                     if staff == 0: chords.append((on, on + long_, tuple(b - a for a, b in zip(hand, hand[1:])), hand[0] if hand else 0))
             for k in range(len(chords) - 3):
                 four = chords[k:k + 4]
                 if len({c[2] for c in four}) == 1 and len(four[0][2]) >= 2 and len({c[3] for c in four}) >= 3 and all(1 <= abs(b[3] - a[3]) <= 4 for a, b in zip(four, four[1:])): add('parallel', i, i + 1, four[0][0], four[-1][1]); break
+        for what, _, _, a, b, start, end in one_kind(rows):
+            begin = max(0, min(a - a % 4, len(p['bars']) - 4)); stop = begin + 4
+            if b > stop: begin, stop = a, max(b, a + 4)
+            if (what, begin) in done or not even(p, begin, stop) or stop - begin > 8: continue
+            done.add((what, begin)); put('modern', what, p, [(begin, stop)], 0, ticks(p, begin, a) + start, ticks(p, begin, a) + end, what)
 def subjects():
-    """The second voice of a fugue, an invention or a canon: by how many steps its first notes lie above or below those of the first one."""
+    """The second voice of a fugue, an invention or a canon: by how many steps its first note lies above or below that of the first one.
+    The answer of a fugue may take both a fourth and a fifth: where the subject has the tonic it has V, where that has V it has the tonic."""
     for p in P.values():
         if not re.search(r'(?i)fug|invention|sinfonia|canon', p['title']) or not p['composer'] or re.search(r'(?i)pr[eé]lud|variation|toccata|fantas', p['title']): continue
         line = [(ticks(p, 0, i) + n[0], *n[1:6]) for i, x in enumerate(p['bars'][:12]) for n in x['notes'] if not n[6]]
@@ -179,11 +208,11 @@ def subjects():
                 two = [n for n in others if who(n) == voice and n[0] >= start][:7]; a = [n for n in one if n[0] < 1e9][:7]
                 if len(two) < 7 or len(a) < 7: continue
                 same = [y[3] - x[3] for x, y in zip(a, two) if y[0] - start == x[0] - a[0][0]]
-                if len(same) >= 6 and collections.Counter(same).most_common(1)[0][1] >= 5: best = (start, two[0], collections.Counter(same).most_common(1)[0][0]); break
+                if len(same) >= 6 and (collections.Counter(same).most_common(1)[0][1] >= 5 or max(same) - min(same) == 1 and {s % 7 for s in same} == {3, 4}): best = (start, two[0], two[0][3] - a[0][3]); break
             if best: break
         if not best: continue
         start, first_, up = best; bar = next(i for i in range(12) if ticks(p, 0, i + 1) > start); stop = max(4, bar + 2)
-        if stop <= 10 and abs(up) <= 11 and even(p, 0, stop): put('subject', f'{up:+d}', p, [(0, stop)], p['minor'], start, start + first_[1], {4: 'fifth-up', -3: 'fourth-down', 7: 'octave-up', -7: 'octave-down', 3: 'fourth-up', -4: 'fifth-down', 0: 'same', 11: 'twelfth-up', -10: 'eleventh-down', -11: 'twelfth-down', 8: 'ninth-up', 1: 'second-up', -1: 'second-down'}.get(up, 'other'), first_[4], sorted({n[2] for n in line if n[0] == start and n[4] == first_[4]}).index(first_[2]))
+        if stop <= 10 and abs(up) <= 11 and up % 7 in (0, 3, 4) and even(p, 0, stop): put('subject', f'{up:+d}', p, [(0, stop)], p['minor'], start, start + first_[1], {4: 'fifth-up', -3: 'fourth-down', 7: 'octave-up', -7: 'octave-down', 3: 'fourth-up', 10: 'eleventh-up', -4: 'fifth-down', 0: 'same', 11: 'twelfth-up', -10: 'eleventh-down', -11: 'twelfth-down'}[up], first_[4], sorted({n[2] for n in line if n[0] == start and n[4] == first_[4]}).index(first_[2]))
 def longforms():
     known = {m['id']: own for own, m in MATCH.items()}; phrases = collections.defaultdict(list)
     for own, p, rows in labelled():

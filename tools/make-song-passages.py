@@ -7,7 +7,7 @@ forms were found right. OUT.json: in how many of 1,000 tunes each thing is, for 
 [tune id@first bar-end, level 1 to 10, minor, from, to, more, ...]; from and to in ticks of the passage; chords as letters and half steps from the tonic of the signature's major key."""
 import sys, json, lzma, collections, re, os, glob, random, importlib.util, unicodedata
 import xml.etree.ElementTree as ET, zipfile
-MAJ = [0, 2, 4, 5, 7, 9, 11]
+MAJ = [0, 2, 4, 5, 7, 9, 11]; MOST = 80
 def key(step, alter): octave, letter = divmod(step, 7); return 12 * (octave + 1) + MAJ[letter] + alter
 def read(song):
     """Bar by bar as it is played: the notes (beat, key, length) and the chords (tick, ticks, letter, half steps, type, has another bass)."""
@@ -41,9 +41,9 @@ def kind(t):
     if t in ('m7♭5', 'm9♭5'): return 'm7♭5'
     if t in ('dim', 'dim7'): return t
     if t.startswith(('7', '9', '13')) and 'sus' not in t: return '7'
-def named(chord, after, minor):
-    """'V7/V' for a chord and the one after it (letter, half steps, type)."""
-    own, r = kind(chord[2]), chord[1]
+def named(chord, rest, minor):
+    """'V7/V' for a chord and those after it (letter, half steps, type)."""
+    own, r = kind(chord[2]), chord[1]; after = rest[0] if rest else None; goal = next((c for c in rest if c[1] != r), None)
     if own is None: return None
     if own == '7' and after:
         # What it is goes by where it leads, on the notes that can be both.
@@ -51,7 +51,9 @@ def named(chord, after, minor):
         if minor: r7 = {10: 'V7/♭III' if falls else '♭VII7', 5: 'V7/♭VII' if falls else 'IV7', 3: 'V7/♭VI' if falls else None}.get(r)
         else: r7 = {0: 'V7/IV' if falls else 'I7', 10: 'V7/♭III' if falls else '♭VII7', 5: 'V7/♭VII' if falls and after[1] == 10 else 'IV7', 3: 'V7/♭VI' if falls else '♭III7'}.get(r)
         if r7: return r7
-    return (MINOR if minor else MAJOR).get(own, {}).get(r)
+    name = (MINOR if minor else MAJOR).get(own, {}).get(r)
+    # The name after the slash is the chord that comes: a fourth above V, a half step above vii°.
+    return name if not name or '/' not in name or goal and (goal[1] - r) % 12 == (1 if name.startswith('vii') else 5) else None
 GOALS = {False: {0: 'I', 5: 'IV', 7: 'V', 2: 'ii', 9: 'vi', 4: 'iii'}, True: {0: 'i', 5: 'iv', 7: 'V', 3: '♭III', 8: '♭VI', 10: '♭VII'}}
 def way(roots):
     """What the roots of a row of chords do, all of them the same."""
@@ -228,7 +230,7 @@ def main(out_path, *paths):
         at = lambda c: ((c[0] + home[0]) % 7, (c[1] + home[1]) % 12)
         chords = [(number * whole + c[0], (c[1], c[2], c[3]), c[4]) for number, (_, own) in enumerate(bars) for c in own]
         chords = [c for i, c in enumerate(chords) if i == 0 or c[1:] != chords[i - 1][1:]]
-        names = [named(c[1], chords[i + 1][1] if i + 1 < len(chords) else None, minor) for i, c in enumerate(chords)]
+        names = [named(c[1], [k[1] for k in chords[i + 1:i + 9]], minor) for i, c in enumerate(chords)]
         ends = [c[0] for c in chords[1:]] + [n * whole]; seen = set()
         def passage(bar, count=4):
             """The bars around it, from the grid of four on."""
@@ -333,7 +335,7 @@ def main(out_path, *paths):
         for rows in by.values():
             turns = collections.defaultdict(list); random.shuffle(rows)
             for r in rows: turns[r[0].split('@')[0]].append(r)
-            some = [r for turn in range(max(map(len, turns.values()))) for r in (own[turn] for own in turns.values() if turn < len(own))][:80]
+            some = [r for turn in range(max(map(len, turns.values()))) for r in (own[turn] for own in turns.values() if turn < len(own))][:MOST]
             kept[name] += sorted(some, key=lambda r: (r[1], r[0]))
     open(out_path, 'wb').write(lzma.compress(json.dumps(kept, ensure_ascii=False, separators=(',', ':')).encode(), preset=9))
     print(len(works), 'tunes;', {k: len(v) for k, v in kept.items()}, os.path.getsize(out_path), 'bytes', dict(why))

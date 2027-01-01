@@ -51,6 +51,8 @@ It builds with Swift's own compiler, without Xcode: the first time in a tree in 
 
 After a change to `tools/unit.py` or `tools/rules.sh`: `python3 -I tools/test_unit.py`, a minute, without the app.
 
+After a change to `tools/make-piece-passages.py` or `tools/make-song-passages.py`: `python3 -I tools/test_passages.py`, seconds, without the app.
+
 The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. A file with rows of the settings is not named there: what it only draws stands in `#if !RULES` (`tools/session/NoPages.swift` has what stands in for it). Player, log and drawing are replaced by `tools/session/stubs.swift`, and both are used by the check programs, too, which are built from the same files (`tools/session/build.sh`).
 
 - `begin()` in the `init` of a suite starts it like the first start of the app: nothing is kept, and nothing of the Mac's user is touched. Every suite has it; `tools/rules.sh` names one without and runs nothing.
