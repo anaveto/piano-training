@@ -958,7 +958,7 @@ struct Technique: Codable, Equatable {
         /// Where it stands: from the tempo that is set up to the first mistake, or up to that tempo. Nothing when it is put away. `anyway`: it comes all the same, without
         /// those that were played so already.
         @MainActor func climb(_ own: Technique, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
-            let keys = keys.map(\.rawValue), start = own.pushes ? own.tempo : min(push.firstTempo, own.tempo), most = own.pushes ? 400 : own.tempo
+            let keys = keys.map(\.rawValue), start = own.pushes ? own.tempo : min(push.firstTempo, own.tempo), most = own.pushes ? max(Climb.fastest, own.tempo) : own.tempo
             return Speeds.shared.climb(id, keys, start: start, upTo: most, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: most, had: $0, push) }
         }
     }
@@ -1109,11 +1109,11 @@ extension Drill {
         return all
     }
 
-    /// The exercise of the automatic mode: rhythm and octaves by the notes a minute.
+    /// The exercise of the automatic mode: rhythm and octaves by the notes a minute. No beat is faster than `Climb.fastest`: from there on there are more notes to it.
     init(_ group: String, speed: Double, hand: Int?, variation: String?) {
         self.init(group)!
         hands = hand ?? 2
-        figure = speed < 110 ? 1 : speed < 260 ? 2 : 4
+        figure = speed < 110 ? 1 : speed < 240 ? 2 : 4
         if form == .held { figure = 2 }
         // Quarter notes: the hand travels, the fingers do not run. Of what is to be found each second beat is a rest.
         if form == .reach { figure = 1 }
@@ -1132,7 +1132,7 @@ extension Drill {
         case "legato": touch = .legato
         case "pairs": touch = .pairs
         case "accents": accent = figure > 1 ? 3 : 2
-        case "triplets": figure = speed < 400 ? 3 : 6
+        case "triplets": figure = speed < 360 ? 3 : 6
         case "contrary": motion = .contrary
         case "tenths": motion = .third
         case "sixths": motion = .sixth

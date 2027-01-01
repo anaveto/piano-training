@@ -151,7 +151,7 @@ import Testing
 
     /// A new exercise: a round in free tempo that is not graded, then the first tempo.
     @Test(arguments: [Subject.technique, .rhythm, .harmony]) func practiceRoundFirst(_ subject: Subject) throws {
-        let own = try Sitting(subject, #"{"waitForPedal":false}"#), first = own.reader.passages[0], next = own.reader.passages[1]
+        let own = try Sitting(subject, #"{"waitForPedal":false,"harmony":{"isFree":false}}"#), first = own.reader.passages[0], next = own.reader.passages[1]
         #expect(first.isPractice && first.isFree)
         #expect(!next.isPractice && next.tempo == 60 && next.piece.notes.map(\.key) == first.piece.notes.map(\.key))
         #expect(try own.report("").hasPrefix("Free tempo: "))
@@ -162,7 +162,7 @@ import Testing
     }
 
     /// Whenever an exercise begins: taken up again on the same day, on the next one and a week later, by itself and by hand. Then the same notes are graded.
-    @Test(arguments: [(Subject.technique, "{}"), (.rhythm, "{}"), (.harmony, "{}"), (.technique, #"{"autoTechnique":false}"#), (.rhythm, #"{"autoRhythm":false}"#), (.harmony, #"{"autoHarmony":false}"#)])
+    @Test(arguments: [(Subject.technique, "{}"), (.rhythm, "{}"), (.harmony, #"{"harmony":{"isFree":false}}"#), (.technique, #"{"autoTechnique":false}"#), (.rhythm, #"{"autoRhythm":false}"#), (.harmony, #"{"autoHarmony":false,"harmony":{"isFree":false}}"#)])
     func practiceRoundOnEachDay(_ subject: Subject, _ saved: String) throws {
         let settings = try Settings(saved: Data(saved.utf8)), folder = scratch.appending(path: UUID().uuidString)
         for day in [1, 1, 2, 9] {
@@ -180,7 +180,7 @@ import Testing
 
     /// The round before each exercise is set for each training by itself; the first tempo is that of all.
     @Test func practiceRoundOfEachTraining() throws {
-        let saved = #"{"waitForPedal":false,"harmony":{"practice":"Off"},"push":{"firstTempo":65}}"#
+        let saved = #"{"waitForPedal":false,"harmony":{"practice":"Off","isFree":false},"push":{"firstTempo":65}}"#
         let harmony = try Sitting(.harmony, saved), technique = try Sitting(.technique, saved)
         #expect(harmony.reader.passages.allSatisfy { !$0.isPractice } && harmony.reader.passages[0].tempo == 65)
         #expect(technique.reader.passages[0].isPractice && technique.reader.passages[1].tempo == 65)

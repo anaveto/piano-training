@@ -44,7 +44,7 @@ enum Effect: Int, Comparable {
         .rhythm: words([(.made, "autoRhythm rhythm.bars rhythm.kind rhythm.on rhythm.hands rhythm.pair rhythm.ratio rhythm.switches rhythm.other rhythm.accompanied rhythm.tempo"),
                         (.choice, "rhythm.skills rhythm.metres rhythm.own rhythm.keys rhythm.chosen rhythm.against"), (.rules, "rhythm.share rhythm.split rhythm.judgesEvenness rhythm.swing"),
                         (.next, "listens rhythm.level rhythm.practice rhythm.most rhythm.step rhythm.varied rhythm.bending rhythmOrder rhythmRule"), (.none, "rhythm.timing fermatas")]),
-        .harmony: words([(.made, "autoHarmony harmony.rounds harmony.shown harmony.numbers harmony.pattern harmony.tempo harmony.chosenOwn"), (.choice, "harmony.progressions harmony.voicings harmony.keys chordSource harmony.chosen"),
+        .harmony: words([(.made, "autoHarmony harmony.isFree harmony.rounds harmony.shown harmony.numbers harmony.pattern harmony.tempo harmony.chosenOwn"), (.choice, "harmony.progressions harmony.voicings harmony.keys chordSource harmony.chosen"),
                          (.rules, "playsBass exact"), (.next, "harmony.own harmony.order listens harmony.practice harmony.most harmony.step harmony.varied harmony.oneKey showsNew harmonyOrder harmonyRule"),
                          (.none, "harmony.timing strict fermatas")]),
         .leads: words([(.made, "autoLeads leads.tempo leads.showsNotes leads.accompaniment"), (.choice, "leads.ways leads.keys leads.tunes leads.styles leads.byLevel leads.levelLow leads.levelHigh leads.chosen leads.whole"),
