@@ -331,6 +331,14 @@ import Testing
         #expect(read.signsInWords == ["dolce right 2.1"])
     }
 
+    /// Letters that touch make one wide spot with many strokes side by side: it is read as a word.
+    @Test func lettersThatTouchAreRead() throws {
+        let page = PrintedPage(), y = PrintedPage.over(0, 3)
+        page.text("minimum", 250, y, font: "TimesNewRomanPS-BoldMT", size: 30)
+        page.stroke([(252, y), (360, y)], 4)
+        #expect(try page.read().said.contains("1 places read for words"))
+    }
+
     /// Letters that touch make one wide spot with many strokes side by side. A frame is as wide and has two: nothing is read there.
     @Test func aFrameIsNoWord() throws {
         let page = PrintedPage(), (left, right, top, bottom) = (250.0, 322.0, PrintedPage.over(0, 3), PrintedPage.over(0, 3) + 14)

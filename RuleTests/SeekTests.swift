@@ -239,6 +239,53 @@ import Testing
         #expect(reader.passages[1].isDone && reader.passages[1].score.points == Double(keys.count), "\(reader.passages[1].account)")
     }
 
+    /// The player begins again an octave higher, with the first key once too often: it is heard as a new start, and goes on to the end.
+    @Test(arguments: [([[60], [60], [62], [64], [65]], [60, 60, 62, 72, 72, 72, 74, 76, 77]), ([[60], [60, 64], [62], [65]], [60, 60, 64, 72, 72, 72, 76, 74, 77])] as [([Set<Int>], [Int])])
+    func begunAgainWithAKeyTooMany(_ steps: [Set<Int>], _ keys: [Int]) {
+        let own = keys.enumerated().reduce(into: Seeking(steps, octaves: .one)) { $0.hear($1.element, at: Double($1.offset)) }
+        #expect(own.isFound, "it looks for step \(own.next)")
+    }
+
+    /// With the beat: what was played, and whether it counts as right. One wrong key is too many, and so is everything late; one note that is late is not.
+    enum Slip: CaseIterable { case none, wrongKey, oneLate, allLate, lastMissing }
+    @Test(arguments: zip(Slip.allCases, [1, 0, 1, 0, 0])) func inTimeItIsRight(_ slip: Slip, _ right: Int) throws {
+        let (reader, hand) = try reader(6, #","tempo":60,"isFree":false"#), own = reader.passages[1], ticks = Set(own.piece.notes.filter { $0.key > 0 }.map(\.start)).sorted()
+        hand.change = { number, tick, _, hit in
+            guard number == 1 else { return [hit] }
+            let late = Hit(key: hit.key, on: hit.on + 0.15, off: hit.off + 0.15)
+            return switch slip {
+            case .none: [hit]
+            case .wrongKey: tick == ticks[0] ? [hit, Hit(key: hand.stranger(1), on: (hit.on + hit.off) / 2, off: hit.off)] : [hit]
+            case .oneLate: tick == ticks[1] ? [late] : [hit]
+            case .allLate: [late]
+            case .lastMissing: tick == ticks.last ? [] : [hit]
+            }
+        }
+        hand.go(Clock.now + 100) { reader.answered >= 2 }
+        #expect((reader.score.right, reader.score.answers) == (right, 1), "\(own.account)")
+    }
+    /// "Skip" as soon as the next one sounds: the last note of the one before is still missing, and it does not count as right.
+    @Test func leftBeforeItsLastNote() throws {
+        let (reader, hand) = try reader(12, #","tempo":60,"isFree":false"#), last = reader.passages[1].piece.notes.filter { $0.key > 0 }.map(\.start).max()
+        hand.change = { number, tick, _, hit in number == 1 && tick == last ? [] : [hit] }
+        hand.go(Clock.now + 200) { reader.playing == 2 }
+        reader.skip()
+        #expect((reader.score.right, reader.score.answers) == (0, 1), "\(reader.passages[1].account)")
+        reader.stop()
+    }
+
+    /// A pause while it sounds, with the beat: it is heard whole again before the player's turn.
+    @Test func aPauseWithTheBeat() throws {
+        let (reader, hand) = try reader(6, #","tempo":60,"isFree":false"#)
+        hand.go(Clock.now + 60) { Clock.now > reader.passages[0].start + 0.7 }
+        reader.pause()
+        Clock.now += 60
+        reader.resume()
+        let turns = turns(reader, hand) { reader.answered >= 2 }
+        #expect(turns.first == .listen && player.performed.count >= 2 && player.performed[1].notes.count == player.performed[0].notes.count, "\(turns)")
+        #expect((reader.score.right, reader.score.answers) == (1, 1))
+    }
+
     /// A pause while it is looked for, and while it sounds: it is heard whole again, at once, and what was found stays.
     @Test(arguments: [true, false]) func aPause(_ isListening: Bool) throws {
         let (reader, hand) = try reader(6)

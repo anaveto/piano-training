@@ -388,8 +388,8 @@ extension Piece {
     func hidden(under stroke: Stroke, in line: Line, _ heads: [Glyph], _ secret: Set<Int>) -> Int? {
         guard line.isLedger(stroke) else { return nil }
         let own = heads.filter { head in
-            let top = line.staves[notes[head.note].place], bottom = top + 4 * 180, slack = 45
-            return head.x + 180 > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (stroke.y1 < top ? head.y <= stroke.y1 + slack : stroke.y1 > bottom && head.y >= stroke.y1 - slack)
+            let isAbove = stroke.y1 < line.staves[notes[head.note].place], slack = 45
+            return head.x + 180 > min(stroke.x1, stroke.x2) && head.x < max(stroke.x1, stroke.x2) && (isAbove ? head.y <= stroke.y1 + slack : head.y >= stroke.y1 - slack)
         }
         return own.allSatisfy { secret.contains($0.note) } ? own.last?.note : nil
     }

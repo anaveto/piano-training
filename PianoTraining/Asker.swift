@@ -755,7 +755,7 @@ final class Asker {
         begin()
         asked = isCounted ? nil : now
         // A passage with something new is heard before it is answered; the other questions of Theory are read.
-        let item = course[question.item], isFirst = question.example != nil && settings[autoQuiz: .theory] && !course.isPlacing && item.stage == .learning && item.steps == 0
+        let item = course[question.item], isFirst = question.example != nil && settings[autoQuiz: .theory] && !course.isPlacing && item.steps == 0
         if course.subject == .theory, !isFirst { say(question, 0) } else {
             sound()
             try await pause(question.last + 0.15)

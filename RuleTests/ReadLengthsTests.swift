@@ -39,6 +39,13 @@ import Testing
         #expect(own.bars.map(\.ticks) == page.ticks)
     }
 
+    /// Lengths are looked for in eighths. A bar of three sixteenths has one and a half: what does not fill it stays as it was read.
+    @Test func aBarOfThreeSixteenthsStaysAsItWasRead() {
+        var own = sheet([(0, "C5:16 D5:16 E5:16 | C5:16 D5:16 E5:8 | C5:16 D5:16 E5:16 | C5:8.")], time: (3, 16))
+        own.repairRhythm()
+        #expect(own.bars[1].voices[0].events.map(\.length.type) == [16, 16, 8] && !own.bars[1].isRepaired)
+    }
+
     /// An upbeat of an eighth, with a silence of a sixteenth and a small note that leads to the next bar: "Make it fit" puts a rest in, and the small note stays.
     @Test func aSmallNoteAloneInItsBarStays() {
         var own = sheet([(0, "r:16 D5:16g | C5:1")], pickup: 240)

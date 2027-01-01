@@ -271,12 +271,16 @@ import Testing
 
     /// What a piece of four bars asks for at its beginning, in its third bar and at its end, with these signs in the third bar; `shade`: the loudness that is set for it.
     private func asked(_ marks: [Sheet.Sign], _ shade: Shade?) -> [Int?] {
+        let music = music(marks, shade)
+        return [0, 3840, 7200].map { Expression.asked(music.signs, ticks: music.ticks)(0, $0).map { Int($0.rounded()) } }
+    }
+    private func music(_ marks: [Sheet.Sign], _ shade: Shade?) -> Piece {
         let work = Scores.piece(Scores.fourBars) { $0.sheet.bars[2].signs = marks }
         var settings = Settings()
         settings.playing.shade = shade
         let own = Sitting(.passages, with: settings, .init(id: work.id, bars: 0..<4, tempo: 60)), music = own.reader.passages[0].piece
         own.reader.stop()
-        return [0, 3840, 7200].map { Expression.asked(music.signs, ticks: music.ticks)(0, $0).map { Int($0.rounded()) } }
+        return music
     }
     private static let loud = [Sheet.Sign(name: "ff", staff: 0, tick: 0)]
 
@@ -287,9 +291,32 @@ import Testing
         #expect(levels.count == 3 && levels == levels.sorted() && Set(levels).count == 3)
     }
 
+    /// Its own signs do not stand on the page either: the "ff" of the third bar is gone.
+    @Test(arguments: [(nil, 1), (Shade(shape: .growing, low: 2, high: 4), 0)] as [(Shade?, Int)]) func itsOwnSignsAreNotOnThePage(_ shade: Shade?, _ count: Int) {
+        #expect(music(Self.loud, shade).lines.flatMap(\.glyphs).count { $0.code == 0xE52F } == count)
+    }
+
     /// Without one the signs of the piece stay, and one without signs asks for nothing.
     @Test func theSignsOfThePieceStay() {
         #expect(asked(Self.loud, nil)[1] != nil && asked([], nil) == [nil, nil, nil])
+    }
+
+    /// How loud new music is to be played is chosen by what it has: nothing for two hands where one plays, and in reading no change within two beats. What went wrong last comes first, if it suits.
+    @Test(arguments: [(Shade(low: 2), true), (Shade(shape: .growing, beats: 4), true), (Shade(shape: .right), false), (Shade(shape: .arch, beats: 2), false)]) func aLoudnessThatSuitsTheMusic(_ shade: Shade, _ comes: Bool) throws {
+        Kept.set([shade.id: Shades.Mark()], "shades")
+        Shades.shared = Shades()
+        let own = try Sitting(.keys, shaded: #""autoKeys":false,"options":{"dynamics":"Counts","shaded":100,"hands":0}"#), found = try #require(own.reader.passages.first?.shade)
+        #expect((found == shade) == comes, "\(found.name)")
+        own.reader.stop()
+    }
+    /// An exercise of Technique may change its loudness within two beats.
+    @Test func aQuickChangeInTechnique() throws {
+        let shade = Shade(shape: .arch, beats: 2)
+        Kept.set([shade.id: Shades.Mark()], "shades")
+        Shades.shared = Shades()
+        let own = try Sitting(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"times":1,"changes":true,"drill":{"figure":4,"octaves":2}},"options":{"dynamics":"Counts","shaded":100}"#)
+        #expect(own.reader.passages.last { !$0.isFree }?.shade == shade)
+        own.reader.stop()
     }
 
     /// Music without a sign for loud and soft gets some from the app, and they count.

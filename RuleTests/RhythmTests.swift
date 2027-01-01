@@ -25,6 +25,14 @@ import Testing
         let settings = try Settings(saved: Data(#"{"rhythm":{"kind":"Polyrhythm","on":"\#(on)","keys":[9,3]}}"#.utf8))
         #expect(settings.rhythm.works.map(\.keys) == [keys])
     }
+
+    /// Two polyrhythms in turns are an exercise of their own, with a speed of its own, for each second one; without the turns the second one changes nothing.
+    @Test(arguments: [(true, 3), (false, 1)]) func inTurnsWithAnotherOne(_ switches: Bool, _ count: Int) {
+        var own = Settings().rhythm
+        (own.kind, own.switches) = (.against, switches)
+        let names = [Ratio(right: 4, left: 3), Ratio(right: 2, left: 3), Ratio(right: 5, left: 4)].map { other in own.other = other; return own.works.map(\.id) }
+        #expect(Set(names).count == count, "\(names)")
+    }
     @Test func twoRhythmsOnScalesAreInTheKeyThatIsChosen() throws {
         let own = try Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"kind":"Polyrhythm","on":"Scales","keys":[9]}}"#)
         #expect(own.reader.passages[0].piece.key.name == "D")

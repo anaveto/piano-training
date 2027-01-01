@@ -144,6 +144,14 @@ def batches(tests, most):
     while at < len(tests): yield tests[at:at + most]; at, most = at + most, 2 * most
 
 
+def met(text, done):
+    """By which faults the tests of a suite came, from its .reached: number -> tests. "*" is a block of a queue: whose it was nobody knows, so all that ran are tried (the clean-up of LogFiles.swift was called missed, 1 January 2027)."""
+    out = {}
+    for line in filter(None, text.splitlines()):
+        number, *tests = line.split("\t"); out[number] = set(tests) - {"*"} | (set(done) if "*" in tests else set())
+    return out
+
+
 def tried(run, number, tests, seconds, most):
     """What the tests that come by a fault make of it. With the 20 quickest alone 33 of 150 faults were called missed that had slower tests, too (1 January 2027)."""
     for some in batches(tests, most):
@@ -193,8 +201,7 @@ def main():
             seconds.update({t: s for t, (ok, s) in done.items() if ok}); bad += [t for t, (ok, _) in done.items() if not ok]
             if isinstance(code, str) or not done: bad.append(suite + (": " + code if done else ": no test ran"))
             if os.path.exists(f"{out}/{suite}.reached"):
-                for line in open(f"{out}/{suite}.reached").read().splitlines():
-                    number, *tests = line.split("\t"); came[number] |= set(tests)
+                for number, tests in met(open(f"{out}/{suite}.reached").read(), done).items(): came[number] |= tests
     if bad: print("The tests fail without a fault" + (", so nothing can be said:" if own is not None else "; these are left out:"), *sorted(bad)[:20], sep="\n  ")
     if bad and own is not None: return 2
     looked = time.time(); print(f"{sum(any(t in seconds for t in came[f[0]]) for f in faults)} of {len(faults)} places are reached by a test")

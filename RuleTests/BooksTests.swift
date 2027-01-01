@@ -108,6 +108,9 @@ import Testing
                       (["Prelude in C, BWV 924", "Fughetta in C, BWV 924a"], ["bach-bwv924", "Fughetta in C, BWV 924a"]), (["Prelude in C, BWV 924", "Prelude in D, BWV 925a"], ["bach-bwv924", "bach-bwv925"])] as [([String], [String])])
     func anotherWayToPlayAPiece(_ lines: [String], _ found: [String]) throws { #expect(try there(lines, by: "Bach", in: list) == found) }
 
+    /// A piece that the line names without its number is that piece alone: neither its movement nor the other one of the same opus comes along.
+    @Test func aPieceByItsNameIsItAlone() throws { #expect(try there(["Sonata in G minor"], by: "Beethoven", in: list) == ["beethoven-op49-1"]) }
+
     private static let sets = made(composers: [["name": "Beethoven", "given": "Ludwig van"], ["name": "Schumann", "given": "Robert"]], works: [
         ["id": "beethoven-op13", "c": 0, "t": "Sonata in C minor", "also": ["Pathétique"], "n": "Op. 13", "play": 8],
         ["id": "beethoven-op13-m1", "c": 0, "t": "Grave – Allegro di molto e con brio", "n": "Op. 13, mvt 1", "play": 8],

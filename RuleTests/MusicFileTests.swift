@@ -22,11 +22,11 @@ import Testing
     }
     nonisolated static let marks = [
         Mark(time: [6, 8], unit: nil, beats: [720, 720]), Mark(time: [6, 8], unit: "quarter", beats: [720, 720]), Mark(time: [6, 8], unit: "eighth", beats: [240, 240, 240, 240, 240, 240]),
-        Mark(time: [9, 8], unit: "eighth", beats: [240, 240, 240, 240, 240, 240, 240, 240, 240]), Mark(time: [7, 8], unit: "eighth", beats: [480, 480, 720]), Mark(time: [6, 4], unit: "eighth", beats: [1440, 1440]),
+        Mark(time: [3, 8], unit: nil, beats: [720]), Mark(time: [3, 8], unit: "eighth", beats: [240, 240, 240]), Mark(time: [9, 8], unit: "eighth", beats: [240, 240, 240, 240, 240, 240, 240, 240, 240]), Mark(time: [7, 8], unit: "eighth", beats: [480, 480, 720]), Mark(time: [6, 4], unit: "eighth", beats: [1440, 1440]),
         Mark(time: [4, 4], unit: "quarter", beats: [480, 480, 480, 480]), Mark(time: [4, 4], unit: "half", beats: [960, 960]),
     ]
 
-    /// "Eighth = 120" over 6/8 has its bar counted in six, "half = 120" over 4/4 in two. A mark with a note that this metre is never counted in changes nothing. The beats are in ticks, a quarter note has 480.
+    /// "Eighth = 120" over 6/8 has its bar counted in six, over 3/8 in three, "half = 120" over 4/4 in two. A mark with a note that this metre is never counted in changes nothing. The beats are in ticks, a quarter note has 480.
     @Test(arguments: marks) func theTempoMarkNamesTheBeat(_ own: Mark) throws {
         let mark = own.unit.map { "<direction><direction-type><metronome><beat-unit>\($0)</beat-unit><per-minute>120</per-minute></metronome></direction-type></direction>" } ?? ""
         let sheet = try read([mark + String(repeating: note("C", 16 / own.time[1]), count: own.time[0])], time: own.time)

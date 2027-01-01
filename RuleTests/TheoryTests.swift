@@ -100,6 +100,17 @@ import Testing
         #expect(own.question?.item == item && player.performed.count == heard)
         own.stop()
     }
+    /// A check-up asks what the player can do already: the passage is read, and the app plays nothing of it.
+    @Test(.enabled(if: ExampleBook.isThere)) func inACheckUpAPassageIsRead() async throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let item = "leads:major:V7/V", settings = try Settings(saved: Data(#"{"cursor":"Note by note","autoTheory":true,"theoryOrder":["\#(item)"],"theory":{"isTheory":true}}"#.utf8)), course = Course(.theory, settings, folder), own = Asker(player, statistics, course)
+        own.enter()
+        try #require(course.isPlacing)
+        own.ask(item, settings)
+        await go(60) { own.takesAnswer }
+        #expect(own.question?.item == item && player.performed.isEmpty)
+        own.stop()
+    }
     /// By hand it is read, also where the automatic mode has only begun with it: it sounds on "Play again".
     @Test(.enabled(if: ExampleBook.isThere)) func byHandAPassageIsRead() async throws {
         let item = "leads:major:V7/V", settings = try Settings(saved: Data(#"{"cursor":"Note by note","autoTheory":false,"theoryOrder":["\#(item)"],"theory":{"isTheory":true,"kinds":["leads"],"chosen":["\#(item)"]}}"#.utf8))

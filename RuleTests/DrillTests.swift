@@ -29,6 +29,12 @@ import Testing
     @Test(arguments: ["major:held", "major:held5", "major:heldOctaves", "major:leap.1-1.12.t", "cadence:alberti"]) func whatHangsTogetherIsNotCut(_ group: String) {
         #expect(!drill(group).canBeCut && drill(group).around(4, in: c) == nil)
     }
+    /// The left hand goes along: with chords of its own under the scale that is no part, with one hand alone it is.
+    @Test(arguments: [(2, false), (1, true), (0, true)]) func oneHandAloneCanBeCut(_ hands: Int, _ isSo: Bool) {
+        var own = drill("major:run", variation: "chord")
+        own.hands = hands
+        #expect(own.canBeCut == isSo)
+    }
     /// The left hand holds whole notes under it.
     @Test(arguments: ["chord", "cadence"]) func aScaleOverHeldChordsIsNotCut(_ variation: String) { #expect(drill("major:run", variation: variation).around(7, in: c) == nil) }
     /// Nine notes of seven or of eleven would be nearly all of it.

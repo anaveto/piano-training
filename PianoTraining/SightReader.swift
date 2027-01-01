@@ -2105,7 +2105,8 @@ final class SightReader {
             if read[number] != nil { repeats(number, isFree: false) } else if !isPlacing { repeated = own }
             return report = "Not played: not counted"
         }
-        let isFound = passage.isSought && passage.isDone, isRight = isFound ? share >= course.hard : passage.next == nil && !passage.reasons.contains { $0.mark == .wrong && $0.slips != [.rest] } && share >= course.hard
+        // What is looked for is answered when it is found, and not before.
+        let isFound = passage.isSought, isRight = isFound ? share >= course.hard : passage.next == nil && !passage.reasons.contains { $0.mark == .wrong && $0.slips != [.rest] } && share >= course.hard
         log.notice("quiz \(item, privacy: .public) \(isRight ? "correct" : "incorrect", privacy: .public), time \(own.time), \(share) of the points: \(passage.account, privacy: .public)")
         // What is new is met first, and counts from the next time on.
         if own.isNew { if isRight || isFound { course.shown(item) } } else if own.time == 1 {

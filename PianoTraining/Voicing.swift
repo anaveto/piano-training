@@ -53,7 +53,7 @@ enum Voicing: String, Codable, CaseIterable {
         func own(_ letters: Int) -> Tone? { type.intervals.first { $0.letters == letters }.map { ($0.letters, $0.semitones) } }
         let nine = own(8), eleven = own(10), high = own(12) ?? eleven
         guard nine != nil || high != nil else { return nil }
-        let isPlain = own(12) == nil && eleven?.semitones == 17 && own(2)?.semitones == 4
+        let isPlain = eleven?.semitones == 17 && own(2)?.semitones == 4
         let low: Tone? = nine ?? own(0), third: Tone? = isPlain ? eleven : own(2) ?? own(3) ?? own(1), fifth: Tone? = isPlain ? own(4) : high ?? own(4)
         let all: [Tone] = [low, third, fifth, own(6)].compactMap { $0 }
         let tones = all.sorted { $0.semitones % 12 < $1.semitones % 12 }.map { "\($0.letters + 1)" }

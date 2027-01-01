@@ -781,7 +781,10 @@ struct ScanSigns {
     /// The stroke rises across the stem of a small note, or from the stem across its flag, which falls: how much of such a line is ink. None where no stem is seen.
     private func stroke(_ c: Column) -> Double? {
         let (w, h) = (page.width, page.height), x = c.x, y = c.top + c.down, skip = Int(0.35 * u)
-        func isInk(_ x: Int, _ y: Int, _ values: [Float]) -> Bool { (0..<w).contains(x) && (0..<h).contains(y) && values[y * w + x] >= 0.4 }
+        func isInk(_ x: Int, _ y: Int, _ values: [Float]) -> Bool {
+            guard (0..<w).contains(x) else { return false }   // no fault: past the edge of the picture there is the paper of the next row
+            return (0..<h).contains(y) && values[y * w + x] >= 0.4
+        }
         // The longest upright ink from the head: up at its right side, or down at its left.
         var stem = (length: 0, x: 0, way: -1)
         for way in [-1, 1] {
@@ -993,7 +996,10 @@ struct ScanSigns {
 
     /// The most strokes that stand side by side in one row of its points.
     private func strokes(_ spot: (x0: Int, x1: Int, y0: Int, y1: Int, count: Int)) -> Int {
-        (spot.y0..<spot.y1).map { y in (spot.x0..<spot.x1).count { page.values[y * page.width + $0] >= 0.4 && ($0 == spot.x0 || page.values[y * page.width + $0 - 1] < 0.4) } }.max() ?? 0
+        (spot.y0..<spot.y1).map { y in
+            func isInk(_ x: Int) -> Bool { page.values[y * page.width + x] >= 0.4 }
+            return (spot.x0..<spot.x1).count { isInk($0) && !($0 > spot.x0 && isInk($0 - 1)) }
+        }.max() ?? 0
     }
 
     /// Rows of small spots outside the staves, as letters stand: where to read.

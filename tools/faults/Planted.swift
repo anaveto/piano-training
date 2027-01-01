@@ -6,7 +6,7 @@ enum Planted {
     private static let awake = ProcessInfo.processInfo.environment["FAULT"].flatMap(Int.init) ?? -1
     private static let file = ProcessInfo.processInfo.environment["REACHED"]
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var reached: [Int: Set<String>] = [:], last: String?
+    nonisolated(unsafe) private static var reached: [Int: Set<String>] = [:]
 
     @inline(__always) private static func isAwake(_ number: Int) -> Bool {
         if file != nil { came(by: number) }
@@ -30,10 +30,8 @@ enum Planted {
     private static func came(by number: Int) {
         lock.lock()
         defer { lock.unlock() }
-        // A block of the main queue or a timer is in no test. They run one after the other, so it belongs to the one that came by last.
-        guard let test = Test.current?.id.description ?? last else { return }
-        last = test
-        reached[number, default: []].insert(test)
+        // A block of a queue or a timer is in no test: any one of its suite may have begun it.
+        reached[number, default: []].insert(Test.current?.id.description ?? "*")
     }
 
     static func keep() {

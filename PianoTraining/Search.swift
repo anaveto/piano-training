@@ -109,7 +109,10 @@ private enum Spelling {
     /// Without its endings, so that louder, loudest and loudness are one, and fingerings and finger.
     static func stem(_ word: String) -> String {
         var word = word
-        while let ending = ["ings", "ing", "ness", "est", "ers", "er", "ed", "es", "s", "ly"].first(where: { word.hasSuffix($0) && word.count - $0.count >= ($0 == "s" ? 3 : 4) && !($0 == "s" && word.hasSuffix("ss")) }) {
+        while let ending = ["ings", "ing", "ness", "est", "ers", "er", "ed", "es", "s", "ly"].first(where: { ending in
+            if ending == "s", word.hasSuffix("ss") { return false }   // no fault: what is typed and what stands there would both lose it
+            return word.hasSuffix(ending) && word.count - ending.count >= (ending == "s" ? 3 : 4)
+        }) {
             word.removeLast(ending.count)
             if ending != "s", let last = word.last, word.dropLast().last == last, !"ls".contains(last) { word.removeLast() }
         }

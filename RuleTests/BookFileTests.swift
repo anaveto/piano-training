@@ -64,6 +64,15 @@ import Testing
         #expect(file.title() == title)
     }
 
+    /// The title in the file counts, but not where a program has written the name of a document there, or nothing that is a name: then it is what the cover has.
+    @Test(arguments: [("Songs of the evening", "Songs of the evening"), ("Microsoft Word - songs.doc", nil), ("songs_final.indd", nil), ("Untitled", nil), ("12-345", nil), ("Op", nil)] as [(String, String?)])
+    func theTitleInTheFile(_ own: String, _ title: String?) throws {
+        let document = try #require(PDFDocument(data: Scores.pages(2)))
+        document.documentAttributes = [PDFDocumentAttribute.titleAttribute: own]
+        var file = BookFile(document, read: [0: [Line(text: "Evening songs", box: CGRect(x: 0.2, y: 0.2, width: 0.5, height: 0.08))]])
+        #expect(file.title() == title ?? "Evening songs")
+    }
+
     /// Much more than the title is read on the picture of a cover.
     @Test func aScanSaysNoTitle() throws {
         var file = try scan(contents)

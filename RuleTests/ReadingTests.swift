@@ -118,6 +118,22 @@ import Testing
         reader.stop()
     }
 
+    /// What is played again counts only the first time: half of the first exercise was missing, and its second round was perfect.
+    @Test func theSecondTimeDoesNotCount() throws {
+        var settings = book()
+        settings.once = false
+        settings.options.dynamics = .no
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.go(Clock.now + 600) { reader.playing == 6 }
+        let counted = reader.passages[..<6].enumerated().filter { ![1, 2].contains($0.offset) }.map(\.element.score), share = counted.map(\.points).reduce(0, +) / Double(counted.map(\.count).reduce(0, +))
+        try #require(reader.passages[2].id == first.id && reader.passages[3].id != first.id && first.score.points < Double(first.score.count))
+        #expect(abs(try #require(reader.accuracy) - share) < 0.001)
+        reader.stop()
+    }
+
     /// "Skip" in the round in free tempo that follows a failure: the round in time of the same music goes, too, and another piece comes.
     @Test func aSkippedPieceTakesItsRoundsAlong() throws {
         var settings = book()
@@ -211,6 +227,23 @@ import Testing
         hand.go(Clock.now + 200) { reader.playing == 2 }
         #expect(reader.playing == 2)
         #expect(try #require(reader.accuracy) == 1)
+        reader.stop()
+    }
+
+    /// In free tempo and in a check-up nothing stays until it is right: after what went wrong other music comes.
+    @Test(arguments: [true, false]) func otherMusicComesAfterAMistake(_ isFree: Bool) throws {
+        UserDefaults.standard.register(defaults: ["checkUp": !isFree])
+        var settings = Settings()
+        (settings.readsFree, settings.reading.chosen) = (isFree, [])
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        try #require(reader.isCheckUp != isFree)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.go(Clock.now + 200) { reader.asksDone && hand.free.next > 1 || reader.playing > 0 }
+        hand.free.next += 2
+        hand.go(Clock.now + 400) { reader.answered >= 3 }
+        #expect(reader.passages.filter { $0.id == first.id && $0.piece.ticks == first.piece.ticks }.count == 1, "\(reader.passages.map(\.id))")
         reader.stop()
     }
 
@@ -451,6 +484,23 @@ import Testing
         #expect(try #require(reader.accuracy) == 1, "\(reader.passages.prefix(2).map { "\($0.id): \($0.account)" })")
         let own = reader.passages[0], left = own.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.end > $0.start }
         #expect(player.performed.first?.notes.isEmpty == left.isEmpty)
+    }
+
+    /// No beat between two exercises: what the app plays of the next one is given to the piano before it begins, or its first note would come late.
+    @Test func theAppIsReadyForTheNextOne() throws {
+        let settings = try own(#"{"gap":0,"gapSame":0,"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        hand.go(Clock.now + 200) { player.performed.count == 2 }
+        #expect(Clock.now < reader.passages[1].start - 0.3, "\(reader.passages[1].start - Clock.now) s before")
+    }
+    /// Where the player judges first, the app plays along with this exercise, and nothing of the next one until then.
+    @Test func theAppWaitsForTheVerdict() throws {
+        let settings = try own(#"{"gap":0,"gapSame":0,"verdictEverywhere":true,"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        hand.go(Clock.now + 200) { reader.verdict.isOpen }
+        #expect(reader.verdict.isOpen && player.performed.count == 1, "\(player.performed.count) times")
     }
 }
 

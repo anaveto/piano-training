@@ -148,6 +148,12 @@ func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
     def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
 
 
+class Met(unittest.TestCase):
+    def test_a_block_of_a_queue_belongs_to_any_test_of_its_suite(self):
+        self.assertEqual(faults.met("7\tA/one()\n8\t*\n9\t*\tA/one()\n\n", {"A/one()": (True, 1), "A/two()": (True, 1)}),
+                         {"7": {"A/one()"}, "8": {"A/one()", "A/two()"}, "9": {"A/one()", "A/two()"}})
+
+
 class Tried(unittest.TestCase):
     """Which tests a fault meets, and what is said of it."""
     TESTS = [f"RuleTests.OneTests/test{n}()/OneTests.swift:{n}:6" for n in range(50)]
