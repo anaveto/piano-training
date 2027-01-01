@@ -171,6 +171,14 @@ The app plays bass and chords.
 - From one chord up to all 81 progressions, in every key.
 - Playing on without a gap counts first. A keyboard on the page shows the notes that fit. The app says how many of the played ones did, and gives no marks for taste.
 
+### Free play
+
+No training: nothing is asked, judged or counted.
+
+- Every key sounds at once from the iPad, as loud as it is struck, with the pedal, also those that the octave buttons of a small keyboard move beyond the 88 of a piano. A keyboard that plays its keys itself goes on doing so; where the keys sound is set for each keyboard, under "Sound and keyboard".
+- The page shows the notes that sound on two staves, their names, and the chord where they are one, over its lowest note: C/E. Where several names fit, it is the one that songs and jazz charts have most often. When the hands leave the keys, the last notes stay until the next key.
+- Notes without a chord are written with the fewest sharps or flats.
+
 ## Pieces
 
 ### Learn a piece
