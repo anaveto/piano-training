@@ -1,0 +1,142 @@
+#!/usr/bin/python3 -I
+"""python3 -I tools/test_wholes.py: the rules of tools/sight-reading/make-wholes.py with made-up scores: which titles name a part, which tempo a piece gets and where it is written, what stops before its end, which of two editions
+comes, and what stands in the file, byte by byte. A second, without the app and without scikit-learn."""
+import importlib.util, json, lzma, os, pathlib, struct, sys, tempfile, unittest
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/sight-reading']
+spec = importlib.util.spec_from_file_location('make_wholes', HERE + '/sight-reading/make-wholes.py'); wholes = importlib.util.module_from_spec(spec); spec.loader.exec_module(wholes)
+import extracts
+
+
+def note(step, octave, length=4, staff=1, more=''): return f'<note><pitch><step>{step}</step><octave>{octave}</octave></pitch><duration>{length}</duration><voice>{staff}</voice><type>{ {4: "whole", 2: "half", 1: "quarter"}[length]}</type><staff>{staff}</staff>{more}</note>'
+def sign(words='', tempo=None, number=None, hidden=False):
+    shown = f'<words>{words}</words>' if words else ''; show = ' print-object="no"' if hidden else ''
+    if number: shown += f'<metronome{show}><beat-unit>quarter</beat-unit><per-minute>{number}</per-minute></metronome>'
+    return '<direction>' + (f'<direction-type>{shown}</direction-type>' if shown else '') + (f'<sound tempo="{tempo}"/>' if tempo else '') + '</direction>'
+HEAD = '<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time>{}</attributes>'
+TWO = HEAD.format('<staves>2</staves><clef number="1"><sign>G</sign><line>2</line></clef><clef number="2"><sign>F</sign><line>4</line></clef>')
+def piano(*bars, start='', low='CGFGCGFG'):
+    """A piece for two hands: for each bar one letter, the tune in whole notes over a bass."""
+    return ''.join(f'<measure number="{i + 1}">{TWO + start if i == 0 else ""}{note(step, 5)}<backup><duration>4</duration></backup>{note(low[i % 8], 3, staff=2)}</measure>' for i, step in enumerate(bars))
+def score(*parts): return '<score-partwise version="4.0"><part-list>' + ''.join(f'<score-part id="P{i}"><part-name>{name}</part-name></score-part>' for i, (name, _) in enumerate(parts)) + '</part-list>' + ''.join(f'<part id="P{i}">{bars}</part>' for i, (_, bars) in enumerate(parts)) + '</score-partwise>'
+
+
+class Titles(unittest.TestCase):
+    def test_a_title_that_names_a_part_is_no_whole(self):
+        for title in ('Symphony No. 5 (4th Movement Excerpt)', "Theme From Schindler's List", 'Für Elise, bars 1-16', 'Nocturne mm. 1–20', 'CHAUTAUQUA (Chorus only)', 'I am so glad (Chorus)', 'The Tom Bombadil Song (Part 3)', 'Suite, HWV 430: 4. Air: Variation 2',
+                      'A Hornepype (shortened)', 'Opening of the Moonlight Sonata', 'Variations on a Theme of Corelli, op. 42: 3. Variation 2'):
+            with self.subTest(title): self.assertTrue(wholes.is_part(title, 'Romantic'))
+
+    def test_the_name_of_a_whole_piece_is_none_of_a_part(self):
+        for title in ('Bridal Chorus', 'Hallelujah Chorus', 'Variations on a Theme of Corelli, Op. 42', "Fantasy on Themes from Mozart's Opera The Marriage of Figaro", 'Sonata no. 5: 1. Allegro', 'Introduction et Rondo', 'Partita No. 1', 'Waltz in A minor', 'Fragments in A-flat major'):
+            with self.subTest(title): self.assertFalse(wholes.is_part(title, 'Romantic'))
+
+    def test_the_theme_of_a_game_is_a_piece_and_that_of_a_ballet_a_part_of_it(self):
+        self.assertFalse(wholes.is_part('Mystery Incorporated Theme', 'Games')); self.assertTrue(wholes.is_part('Swan Lake Theme', 'Romantic'))
+
+
+class Tempo(unittest.TestCase):
+    def test_a_word_has_the_tempo_of_the_table(self):
+        for text, tempo in (('Allegro con brio', 144), ('Andante cantabile', 92), ('Adagio sostenuto', 71), ('PRESTISSIMO', 200), ('Sehr langsam', 71), ('Lebhaft', 172), ('Allegro ma non troppo', 114), ('Più lento', 52.5), ('2. Largo e mesto', 50)):
+            with self.subTest(text): self.assertEqual(wholes.WORDS[wholes.word(text)], tempo)
+
+    def test_other_words_say_no_tempo(self):
+        for text in ('', 'dolce', 'Tempo I', 'a tempo', 'Allemande', 'Valentine', 'Greensleeves'):
+            with self.subTest(text): self.assertIsNone(wholes.word(text))
+
+    def read(self, *signs): return wholes.marked(wholes.marks(ET.fromstring(score(('Piano', piano('C', start=''.join(signs))))).find('part'), 0))
+
+    def test_120_and_80_that_no_page_shows_are_no_mark(self):
+        for tempo in (120, 80):
+            with self.subTest(tempo): self.assertIsNone(self.read(sign(tempo=tempo))); self.assertIsNone(self.read(sign(tempo=tempo, number=tempo, hidden=True))); self.assertIsNone(self.read(sign('Andante', tempo=tempo)))
+
+    def test_what_is_printed_or_set_by_a_person_is_the_tempo(self):
+        self.assertEqual(self.read(sign(number=120)), 120); self.assertEqual(self.read(sign('Andante', tempo=66)), 66); self.assertEqual(self.read(sign(tempo=96)), 96)
+
+    def test_what_a_program_sets_behind_a_word_is_no_mark(self): self.assertIsNone(self.read(sign('Allegro', tempo=144)))
+
+    def tempo(self, words='', name='', metre=(4, 4), title='', style='Folk'): return wholes.full(dict(marks=dict(printed=None, behind=None, hidden=None, words=words), name=name, beats=metre[0], unit=metre[1]), title, style, {('Folk', (4, 4)): 100, 'Folk': 90, None: 70})
+
+    def test_without_a_mark_the_word_counts_then_the_title_then_the_pieces_of_its_kind(self):
+        self.assertEqual(self.tempo('Andante', title='Allegro'), (92, 'word')); self.assertEqual(self.tempo(title='Sonata: 2. Presto'), (187, 'word'))
+        self.assertEqual(self.tempo(), (100, 'median')); self.assertEqual(self.tempo(metre=(3, 4)), (90, 'median')); self.assertEqual(self.tempo(style='Opera'), (70, 'median'))
+
+    def test_it_is_written_where_the_app_reads_it_and_no_page_shows_it(self):
+        root = ET.fromstring(score(('Piano', piano(*'CDEF', start=sign('Andante', tempo=120))))); left = wholes.played_at(root, {0: 92})
+        self.assertEqual(left, {}); self.assertEqual([s.get('tempo') for s in root.iter('sound')], ['92', '92']); self.assertEqual(len(list(root.iter('words'))) + len(list(root.iter('metronome'))), 1)
+
+    def test_a_later_movement_without_words_has_no_place_for_it(self):
+        root = ET.fromstring(score(('Piano', piano(*'CDEF')))); self.assertEqual(wholes.played_at(root, {2: 92}), {2: 92}); self.assertEqual(list(root.iter('sound')), [])
+
+
+class Ends(unittest.TestCase):
+    def stops(self, tune, empty=0, last='', low='CGFGCGFG'):
+        bars = piano(*tune, low=low) + f'<measure><note><rest measure="yes"/><duration>4</duration></note></measure>' * empty; root = ET.fromstring(score(('Piano', bars)))
+        if last: [n for n in root.iter('note') if n.find('pitch') is not None][-1].append(ET.fromstring(last))
+        return wholes.breaks_off(wholes.ending(root, 0, len(tune) + empty))
+
+    def test_a_piece_that_comes_home_is_whole(self): self.assertFalse(self.stops('CDEFC')); self.assertFalse(self.stops('CDEFC', empty=8))
+    def test_empty_bars_behind_an_open_end_say_that_it_was_never_finished(self): self.assertTrue(self.stops('CDEF', empty=8))
+    def test_a_tie_into_nothing_breaks_off(self): self.assertTrue(self.stops('CDEFC', last='<tie type="start"/>'))
+
+
+class Whole(unittest.TestCase):
+    def made(self, xml, **how):
+        with tempfile.NamedTemporaryFile('w', suffix='.musicxml') as f: f.write(xml); f.flush(); return wholes.whole(extracts.Score(f.name, **how))
+
+    def test_of_a_song_the_piano_stays_with_the_tempo_of_the_page_and_the_singers_notes_beside_it(self):
+        voice = f'<measure number="1">{HEAD.format("")}{sign("Andante", tempo=66)}{note("E", 4)}</measure><measure number="2">{note("G", 4, 2)}{sign("Presto", tempo=180)}{note("A", 4, 2)}</measure>'.replace('<staff>1</staff>', '')
+        root = self.made(score(('Voice', voice), ('Piano', piano('C', 'D'))), sings=True)
+        self.assertEqual(len(root.findall('part')), 1); self.assertEqual(root.get('sung'), '64:0:1920 67:1920:2880 69:2880:3840'); self.assertEqual([p.findtext('part-name') for p in root.iter('score-part')], ['Piano'])
+        self.assertEqual([[e.tag for e in bar if e.tag in ('direction', 'forward', 'backup')] for bar in root.iter('measure')], [['direction', 'backup'], ['forward', 'direction', 'backup', 'backup']]); self.assertEqual([s.get('tempo') for s in root.iter('sound')], ['66', '180'])
+
+    def test_three_staves_become_two_and_the_middle_one_goes_to_the_nearer_hand(self):
+        three = TWO.replace('<staves>2', '<staves>3').replace('</clef></attributes>', '</clef><clef number="3"><sign>F</sign><line>4</line></clef></attributes>'); back = '<backup><duration>4</duration></backup>'
+        bars = f'<measure number="1">{three}{note("C", 6)}{back}{note("G", 5, staff=2)}{back}{note("C", 2, staff=3)}</measure><measure number="2">{note("C", 6)}{back}{note("G", 2, staff=2)}{back}{note("C", 2, staff=3)}</measure>'
+        root = self.made(score(('Piano', bars)), about='x', piece=dict(written='piano'))
+        self.assertEqual([[n.findtext('staff') for n in bar.iter('note')] for bar in root.iter('measure')], [['1', '1', '2'], ['1', '2', '2']]); self.assertEqual(root.findtext('.//staves'), '2'); self.assertEqual([c.get('number') for c in root.iter('clef')], ['1', '2'])
+
+
+class Doubles(unittest.TestCase):
+    def chain(self, tune, sharps=0):
+        root = ET.fromstring(score(('Piano', piano(*tune))))
+        for n in root.iter('octave'): n.text = str(int(n.text) + sharps)
+        return wholes.chain(root, 0, len(tune))
+
+    def test_the_better_edition_stays_whatever_the_key(self): self.assertEqual(wholes.doubles([((4, 0), self.chain('CDEFGAB')), ((0, 0), self.chain('CDEFGAB', 1)), ((4, 1), self.chain('GGAACCD'))]), {0: 1})
+    def test_a_part_of_a_longer_piece_is_another_one(self): self.assertEqual(wholes.doubles([((0, 0), self.chain('CDEFGABCEGCEGBDF')), ((1, 0), self.chain('CDEF'))]), {})
+    def test_editions_go_by_their_source(self):
+        said = ['DCML, Lausanne', 'https://github.com/OpenScore/Lieder', 'a free file by a user of MuseScore, compared with what 12 pianists play', 'https://musescore.com/score/1']
+        self.assertEqual(sorted(said[::-1], key=wholes.edition), said)
+
+
+class File(unittest.TestCase):
+    MOVEMENT = dict(first=8, bars=32, flags=0b101, swing=1, changes=True, metres=False, beats=3, unit=4, minor=True, reach=12, sharps=-2, right=[60, 84], left=[36, 59], levels=[[2.0]] * 5 + [[2.0] * 9 + [4.0]] + [[3.0]] * 8 + [None])
+
+    def test_a_record_has_each_number_at_its_place(self):
+        own = wholes.record(7, {}, self.MOVEMENT, (95.04, 61.26))
+        self.assertEqual(len(own), 36); self.assertEqual(struct.unpack('<HHHHHH', own[:12]), (7, 8, 32, 0b1010000000000101, 950, 613)); self.assertEqual(list(own[12:20]), [3, 4, 25, 5, 60, 84, 36, 59])
+        self.assertEqual(own[20], 0); self.assertEqual(list(own[21:]), [50] * 5 + [55] + [75] * 8 + [255])
+
+    def test_the_hard_places_stand_beside_the_mean(self): self.assertEqual(wholes.record(0, {}, {**self.MOVEMENT, 'levels': [[2.0] * 8 + [4.0] * 2] * 15}, (1, 1))[20], 40)
+    def test_longer_than_the_number_can_say_is_its_largest(self): self.assertEqual(struct.unpack('<HH', wholes.record(0, {}, self.MOVEMENT, (9000, 6553.6))[8:12]), (65535, 65535))
+
+    def test_the_file_reads_back(self):
+        about = lambda i, **more: dict(id=i, title=i, composer='c', style='s', collection='k', kind='Solo', source='x', licence='l', path='/secret', **more); pieces = [about('a'), about('gone'), about('b', shelf='Own', entry='12'), about('ar', text='a')]
+        mine = wholes.record(0, {}, self.MOVEMENT, (1, 1))
+        with tempfile.TemporaryDirectory() as folder:
+            wholes.pack(pieces, {0: [mine], 2: [mine, mine]}, {0: (lzma.compress(b'<score/>'), {}), 2: (None, {0: 92}), 3: (None, {})}, folder + '/T.wholes'); data = pathlib.Path(folder, 'T.wholes').read_bytes()
+        count, at, length = struct.unpack('<III', data[4:16]); names = json.loads(lzma.decompress(data[at:at + length]))
+        self.assertEqual((data[:4], count, at + length), (b'SRW1', 3, len(data))); self.assertEqual([struct.unpack('<H', data[16 + 36 * i:18 + 36 * i])[0] for i in range(3)], [0, 1, 1]); self.assertEqual([n['id'] for n in names], ['a', 'b', 'ar'])
+        self.assertEqual([lzma.decompress(data[n['offset']:n['offset'] + n['length']]) if n['length'] else None for n in names], [b'<score/>', None, b'<score/>']); self.assertEqual(names[1]['tempos'], {'0': 92}); self.assertEqual((names[1]['shelf'], names[1]['entry'], names[1]['offset']), ('Own', '12', 0)); self.assertNotIn('path', names[0])
+
+    def test_what_is_too_large_goes_on_in_a_second_file(self):
+        about = lambda i: dict(id=i, title=i, composer='c', style='s', collection='k', kind='Solo', source='x', licence='l'); was = wholes.LARGEST; wholes.LARGEST = 1000
+        try:
+            with tempfile.TemporaryDirectory() as folder: made = wholes.pack([about('a'), about('b')], {}, {0: (os.urandom(700), {}), 1: (os.urandom(700), {})}, folder + '/T.wholes'); self.assertEqual(sorted(os.listdir(folder)), ['T-2.wholes', 'T.wholes'])
+        finally: wholes.LARGEST = was
+        self.assertEqual([m[1] for m in made], [1, 1])
+
+
+if __name__ == '__main__': unittest.main()
