@@ -177,8 +177,8 @@ import Testing
             A section begins at | 80 | pieces.start
             The whole with the metronome, slowest | 70 | pieces.slowest
             Right in the first reading, at least | 60 | pieces.right
-            Easier after one that was too hard, by | 10 | pieces.step
-            Harder to play than to read, at most by | 10 | pieces.above
+            Easier after one that was too hard, by | 1.0 | pieces.step
+            Harder to play than to read, at most by | 1.0 | pieces.above
             Bars of a new piece, at most | 24 | pieces.bars
             When no short one is left | 200 | pieces.longer
             Hands apart at first | on | pieces.apart
@@ -544,6 +544,14 @@ import Testing
         let menu = OpenMenu(), before = Store.shared.settings
         try menu.set(name, "50", "Automatic practice", in: "Shares of the time")
         #expect(Store.shared.settings.changes(since: before) == [path])
+    }
+
+    /// What is typed means what stands there: 1.0 of a level is kept as ten tenths.
+    @Test func partsOfALevelAreTypedAsTheyStandThere() throws {
+        let menu = OpenMenu()
+        try menu.set("Easier after one that was too hard, by", "1.0", "Learn a piece")
+        try menu.set("Harder to play than to read, at most by", "1.5", "Learn a piece")
+        #expect(Store.shared.settings.pieces.step == 10 && Store.shared.settings.pieces.above == 15)
     }
 
     @Test(arguments: trainings + shared) func eachChangesItsOwn(_ own: Change) throws {
