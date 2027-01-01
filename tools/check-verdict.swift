@@ -98,7 +98,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
             let all = asked.piece.notes.indices.filter { asked.places(of: asked.piece.notes[$0].key + asked.shift).map(\.note).contains($0) }
             own.act(.left)
             if let note = all.isEmpty ? nil : all[all.count / 2] { own.mark(.init(note: note, tick: asked.piece.notes[note].start, staff: asked.piece.notes[note].staff)) }
-            own.act(.confirm)
+            own.act(.middle)
         } else if way == "wrong", !isMine, let wrong {
             own.act(.left)
             if own.stage != .marking { odd.append("Incorrect does not ask where") }
@@ -106,7 +106,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
             var steps = 0
             repeat { own.key(wrong.key); steps += 1 } while steps < 60 && !own.marks.contains { abs(asked.sounds($0.tick) - Double(wrong.tick)) < 1 }
             if own.marks.count != 1 { odd.append("\(own.marks.count) marks by the piano") }
-            own.act(.confirm)
+            own.act(.middle)
         } else { own.act(.right) }
         guard own.stage == .told, let judged = own.judged else { odd.append("no verdict of the app"); break }
         shown += 1
@@ -120,7 +120,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         if asked.reasons.isEmpty != (judged.isCorrect && !judged.hasMore) { odd.append("reasons and verdict do not agree") }
         ways.append("\(way)\(asked.piece.lastSwing == 0 ? "" : ", swung") → \(own.said!)")
         let now = Clock.now, score = asked.score, says = own.isCorrect == true
-        own.act(isMine && differs ? .left : .confirm)
+        own.act(isMine && differs ? .left : .middle)
         if r.answered < answered + 1 { odd.append("not counted") }
         if isMine, differs {
             overruled += 1
@@ -154,7 +154,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     hand.go(r.passages[0].end + 0.3)
     r.pause()
     expect("a pause just after the last note asks for the verdict", r.verdict.stage == .asked && r.atVerdict === r.passages[0] && r.passages[0].isWithheld)
-    r.verdict.act(.right); r.verdict.act(.confirm); hand.again()
+    r.verdict.act(.right); r.verdict.act(.middle); hand.again()
     let half = r.passages[1].start + (r.passages[1].end - r.passages[1].start) / 2
     hand.go(half); r.pause()
     expect("a pause within one shows nothing", leaks(r.passages[1]).isEmpty && !r.verdict.isOpen && r.phase == .paused)
@@ -170,7 +170,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         r.start(settings, waiting: false)
         hand.go(Clock.now + 200) { r.verdict.isOpen }
         guard let asked = r.atVerdict else { return expect("asked", false) }
-        r.verdict.act(.left); r.verdict.act(.confirm)
+        r.verdict.act(.left); r.verdict.act(.middle)
         let before = asked.score, waits = r.verdict.differs && r.answered == 0
         if isLeft {
             r.verdict.drop(); r.stop()
@@ -206,11 +206,11 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         guard let asked = r.atVerdict else { return }
         r.hear(asked, asWritten: true)
         let isHeard = r.hearing != nil, stops = player.stops
-        r.verdict.act(.confirm); hand.again()
+        r.verdict.act(.middle); hand.again()
         expect("a recording ends where the music goes on", isHeard && r.hearing == nil && player.stops > stops && r.phase == .playing)
         hand.go(r.passages[2].start + r.passages[2].sounds(0) * r.passages[2].tick - 0.03); strange(at: Clock.now)
         hand.go(Clock.now + 200) { r.verdict.isOpen }
-        r.verdict.act(.left); r.verdict.key(22); r.verdict.act(.confirm)
+        r.verdict.act(.left); r.verdict.key(22); r.verdict.act(.middle)
         expect("a key just before the first beat is found: \(r.verdict.said ?? "not asked")", r.verdict.said?.hasSuffix("Found 1 of 1.") == true)
         r.stop()
     }
@@ -221,7 +221,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         r.start(own, waiting: false)
         hand.go(Clock.now + 200) { r.verdict.isOpen }
         let before = player.performed.count
-        r.verdict.act(.right); r.verdict.act(.confirm); hand.again(); hand.go(r.passages[1].start + 1)
+        r.verdict.act(.right); r.verdict.act(.middle); hand.again(); hand.go(r.passages[1].start + 1)
         expect("the app's part of the next one sounds after the verdict, not before: \(before), then \(player.performed.count)", r.passages[0].isPerformed && r.passages[1].isPerformed && before == 1 && player.performed.count == 2)
         r.stop()
     }
@@ -327,7 +327,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
             let keys = exact(asked).map(\.key)
             r.verdict.key(strange?.struck ?? keys[keys.count / 2])
             if r.verdict.stage != .marking || r.verdict.marks.count != 1 { wrong("\(r.verdict.marks.count) marks by the piano") }
-            r.verdict.act(.confirm)
+            r.verdict.act(.middle)
         }
         guard r.verdict.stage == .told, let judged = r.verdict.judged else { wrong("no verdict of the app"); break }
         said.append(r.verdict.said!)
@@ -335,7 +335,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         if !isRight, !saysRight, OwnVerdict.found(r.verdict.marks, judged, .beat) < 1 { wrong("the wrong key was not found: \(r.verdict.marks) \(judged.mistakes)") }
         // Where the two differ nothing counts, and nothing is said of it, before the player has chosen.
         if isRight == saysRight ? !counted(isFirst, isRight) || r.report?.contains("% right") != true : !counted(false, false) || r.report != nil { wrong("told: \(trainer.score) after \(before), \(r.report ?? "no report")") }
-        r.verdict.act(isMine ? .left : .confirm)
+        r.verdict.act(isMine ? .left : .middle)
         if r.verdict.isOpen || !counted(isFirst, counts) { wrong("\(trainer.score) after \(before)") }
         // A row comes again until it is right, three times at the most; all else until as much of it is right as Sight reading asks for.
         let score = asked.score, isAgain = kind == nil ? !counts && own.time < 3 : own.time < settings.bars.most && AtSight.percent(score.points / Double(max(1, score.count))) < (own.time == 1 ? settings.bars.first : settings.bars.done)
@@ -398,15 +398,15 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     notices.gap(breakAfter: 0); expect("the other waits as long as it stands", notices.open?.id == "writing")
     notices.isAtWork = true
     expect("the right pedal is no button during a count-off", !notices.act(.right) && notices.open != nil)
-    expect("the middle pedal takes it away, and does nothing else", notices.act(.confirm) && notices.open == nil && opened == 0)
-    expect("then it pauses", !notices.act(.confirm))
+    expect("the middle pedal takes it away, and does nothing else", notices.act(.middle) && notices.open == nil && opened == 0)
+    expect("then it pauses", !notices.act(.middle))
     notices.gap(breakAfter: 0); expect("the next one at the next place", notices.open?.id == "other")
     notices.played(); expect("the first key takes it away", notices.open == nil)
     notices.add(.init(id: "break", text: "break")); notices.gap(breakAfter: 0)
     expect("a key that is the left button takes it away, and is a note", !notices.act(.left) && notices.open == nil)
     notices.isAtWork = false
     notices.add(.init(id: "writing", text: "writing", button: "Open") { opened += 1 }); notices.gap(breakAfter: 0)
-    expect("on a page that waits for the pedal the same press begins it", !notices.act(.confirm) && notices.open == nil)
+    expect("on a page that waits for the pedal the same press begins it", !notices.act(.middle) && notices.open == nil)
 
     settings.noticeHolds = true; notices.settings = settings; notices.isAtWork = true
     for id in ["writing", "other"] { notices.add(.init(id: id, text: id, button: "Open") { opened += 1 }) }
@@ -436,7 +436,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
             let own = r.passages[1], first = own.piece.notes.indices.filter { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start }.map { own.piece.notes[$0].start }.min() ?? 0
             // Where the hands begin with rests, it goes on with the beat of their first note.
             expect("the music waits for it", r.phase == .paused && r.playing == 1 && r.from <= first && own.next == first)
-            _ = notices.act(.confirm); r.resume(); hand.again()
+            _ = notices.act(.middle); r.resume(); hand.again()
             let number = max(0, own.beats.number(at: Double(r.from))), before = own.beats.span(own.beats.counted(settings.countdown, at: own.pace, before: number), before: number)
             expect("then it is counted off anew", r.phase == .playing && own.start + own.sounds(r.from - before) * own.pace >= Clock.now - 0.01 && before > 0 && notices.open == nil)
         } else {

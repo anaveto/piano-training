@@ -85,7 +85,7 @@ import WebKit
         try await wait(app, "the pedal") { $0 == ["start"] }
         try await app.tap("Settings")
         try await app.see("Starts, pauses and confirms", begins: true)
-        #expect(Drawn.midi.pedalActions.last?.action(.confirm) == true)
+        #expect(Drawn.midi.pedalActions.last?.action(.middle) == true)
         try await app.tap("Done")
         try await app.back()
         try await app.see("Automatic practice")

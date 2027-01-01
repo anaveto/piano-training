@@ -56,7 +56,7 @@ import Testing
         for key in [60, 61, 62] { own.key(key, false) }
         own.verdict.act(.right)
         try #require(own.verdict.stage == .told && own.correct == false && !own.answer.isEmpty)
-        own.verdict.act(.confirm)
+        own.verdict.act(.middle)
         own.stop()
         await go(20)
         #expect(!own.takesAnswer && (own.chord == nil || own.chord?.id == chord))
@@ -127,7 +127,7 @@ import Testing
         own.verdict.act(.right)
         await go(1)
         #expect(own.verdict.stage == .told && own.correct == false && own.chord?.id == chord)
-        own.verdict.act(.confirm)
+        own.verdict.act(.middle)
         await go(1) { own.takesAnswer }
         #expect(own.takesAnswer && own.chord?.id != chord)
         own.stop()

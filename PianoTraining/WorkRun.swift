@@ -78,18 +78,23 @@ final class WorkRun {
     /// What a pedal or a key of the piano does that stands for an act; `false`: it has no use here. `pressed`: its number.
     func act(_ act: Act, pressed: Int?, _ now: Around) -> Bool {
         let engine = now.engine
-        if running, engine.verdict.isOpen {
-            engine.verdict.act(act)
-            return true
-        }
+        // While the player's verdict is asked for nothing pauses.
+        if running, engine.verdict.isOpen { return engine.verdict.act(act) || act == .pause }
         if running, engine.act(act) { return true }
-        guard act == .confirm else { return false }
+        guard [.done, .again, .pause, .start].contains(act) else { return false }
         // While it is played with, the right pedal says nothing.
         if isOn, pressed == 64, engine.usesRightPedal { return true }
-        // In free tempo it says, once a key was struck, that the round is over, or that what is looked for is to be heard once more: a pause is the button's there.
-        if running, engine.asksDone, !engine.awaitsKey { engine.done() } else if running, engine.asksAgain { engine.replay() } else { toggle(now) }
+        switch act {
+        // In free tempo, once a key was struck.
+        case .done where running && engine.asksDone && !engine.awaitsKey: engine.done()
+        case .again where running && engine.asksAgain: engine.replay()
+        case .pause where isOn, .start where !isOn: toggle(now)
+        default: return false
+        }
         return true
     }
+    /// The first of them that has a use here.
+    func act(_ acts: [Act], pressed: Int?, _ now: Around) -> Bool { acts.contains { act($0, pressed: pressed, now) } }
 
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int, _ now: Around) {
         if down, running, now.engine.verdict.isOpen, now.engine.verdict.key(note) { return }

@@ -5,7 +5,7 @@ import Testing
     init() { begin() }
 
     /// The sign named the pedal alone, and not the button. With a keyboard it names the play button first and the chosen pedals and keys after it, in each training.
-    @Test(arguments: [([66], "the middle pedal"), ([67], "the left pedal"), ([64], "the right pedal"), ([1021], "the key A0"), ([1108], "the key C8"), ([66, 67], "the middle pedal or the left pedal"), ([64, 1061], "the right pedal or the key C♯4")],
+    @Test(arguments: [([66], "the middle pedal"), ([67], "the left pedal"), ([64], "the right pedal"), ([1021], "the key A0"), ([1108], "the key C8"), ([66, 67], "the middle or left pedal"), ([64, 1061], "the right pedal or the key C♯4")],
           [(false, false), (true, false), (false, true)])
     func thePlayButtonComesFirst(_ start: (own: [Int], names: String), _ training: (sparesRight: Bool, hearsAgain: Bool)) {
         #expect(Act.sign(start.own, hasKeyboard: true, sparesRight: training.sparesRight, hearsAgain: training.hearsAgain).hasPrefix("Press the play button in the top right (or \(start.names)) to start. "))

@@ -264,7 +264,7 @@ struct PieceView: OpenPage {
         .task(id: piece?.sheet) { await engrave() }
         .task(id: piece) { await desk.look() }
 
-        .onPedal { desk.pedal(isConnected) }
+        .onPedal(.start) { desk.pedal(isConnected) }
         .onAppear {
             pieces.complete(id)
         }

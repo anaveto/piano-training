@@ -55,9 +55,9 @@ struct TakePage: OpenPage {
             }
             if let practice { Button("End") { practice.end() } }
         }
-        // The pedals and all keys are played with: none of them pauses. What came of a take is put away by the usual one.
+        // The pedals and all keys are played with: none of them pauses. What came of a take is put away by the one that starts.
         .onAct { act in
-            guard act == .confirm, practice != nil, performer?.phase == .over else { return false }
+            guard act == .start, practice != nil, performer?.phase == .over else { return false }
             finish()
             return true
         }

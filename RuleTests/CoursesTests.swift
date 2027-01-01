@@ -132,7 +132,7 @@ import Testing
         var settings = Settings()
         settings.hidden = ["rhythm", "factory", "freePlay", "repertoire", "performances"]
         #expect(Category.technique.places(settings) == [.training(.technique), .training(.fingers)])
-        #expect(!Category.reading.places(settings).contains(.factory))
+        #expect(!Category.reading.places(settings).contains(.site(.factory)))
         #expect(Category.music.places(settings) == [.training(.solo), .training(.others)])
         #expect(Category.pieces.places(settings) == [.training(.passages), .training(.performing)])
         #expect(settings.shown == Subject.there.filter { $0 != .rhythm })

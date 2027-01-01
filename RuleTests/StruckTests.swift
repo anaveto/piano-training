@@ -7,7 +7,7 @@ import Testing
 
     /// What the page that stands open gets.
     @MainActor final class Got {
-        var keys: [Key] = [], sustain: [Pedal] = [], acts: [Act] = [], moved = 0
+        var keys: [Key] = [], sustain: [Pedal] = [], acts: [[Act]] = [], moved = 0
         /// What it has no use for.
         var passes: Set<Act> = []
         struct Key: Equatable { let note: Int, down: Bool, time: Double, velocity: Int }
@@ -29,7 +29,7 @@ import Testing
         midi.onMoved = { [got] in got.moved += 1 }
         midi.pedalActions = [(ObjectIdentifier(got), { [got] in
             got.acts.append($0)
-            return !got.passes.contains($0)
+            return $0.contains { !got.passes.contains($0) }
         })]
     }
 
@@ -201,24 +201,28 @@ import Testing
 
     // MARK: What they do
 
-    /// "Starts, pauses and confirms": the middle pedal; the left and the right one press the buttons of their side.
-    @Test(arguments: [(66, Act.confirm), (67, .left), (64, .right)] as [(UInt8, Act)]) func atFirst(_ number: UInt8, _ act: Act) async {
+    /// The middle pedal starts, pauses and takes what stands there; the left and the right one press the buttons of their side. On the page of Sight Reading Factory they are "Start", "Retry" and "Next".
+    @Test(arguments: [(66, [Act.take, .confirm, .goOn, .done, .again, .pause, .start, .away, .factoryStart]), (67, [.no, .back, .earlier, .mine, .away, .factoryRetry]), (64, [.yes, .later, .confirm, .goOn, .accept, .factoryNext])] as [(UInt8, [Act])])
+    func atFirst(_ number: UInt8, _ acts: [Act]) async {
         await cables.play(pedal(number))
-        #expect(got.acts == [act] && midi.pressed == Int(number))
+        #expect(got.acts == [acts] && midi.pressed == Int(number))
         // Coming up it does nothing, and pressed again it does the same.
         await cables.play(pedal(number, 0))
-        #expect(got.acts == [act])
+        #expect(got.acts == [acts])
         await cables.play(pedal(number))
-        #expect(got.acts == [act, act])
+        #expect(got.acts == [acts, acts])
     }
 
-    /// The left pedal in place of the middle one: that one presses the left button now.
-    @Test func anotherPedal() async {
+    /// Any act can have any pedal and any key, more than one of them, or none, whatever else these do: "everything should be fully rebindable like in a video game", "the same key should be bindable to multiple things" (the user, 1 January 2027).
+    @Test(arguments: Act.allCases, [67, 66, 64, 1021, 1060, 1108]) func everyActByEveryPedalAndKey(_ act: Act, _ number: Int) async {
         var settings = Settings()
-        settings.turn(67, for: .confirm)
+        settings[act: act] = [number]
         midi.acts = settings.acts
-        await cables.play(pedal(66), pedal(67))
-        #expect(got.acts == [.left, .confirm])
+        let struck = number < 1000 ? pedal(UInt8(number)) : down(UInt8(number - 1000)), others = Act.allCases.filter { $0 != act && $0.usual.contains(number) }
+        await cables.play(struck)
+        #expect(got.acts.count == 1 && Set(got.acts[0]) == Set(others + [act]))
+        // No other one does it now.
+        #expect(settings.acts.filter { $0.key != number }.allSatisfy { !$0.value.contains(act) })
     }
 
     /// A pedal that is set for nothing does nothing, and is not the one that was pressed last.
@@ -234,36 +238,42 @@ import Testing
         let top = Got()
         midi.pedalActions.append((ObjectIdentifier(top), { top.acts.append($0); return true }))
         await cables.play(pedal(66), pedal(66, 0))
-        #expect(top.acts == [.confirm] && got.acts.isEmpty)
+        #expect(top.acts == [.middle] && got.acts.isEmpty)
         midi.pedalActions.removeLast()
         await cables.play(pedal(66), pedal(66, 0))
-        #expect(top.acts == [.confirm] && got.acts == [.confirm])
+        #expect(top.acts == [.middle] && got.acts == [.middle])
         midi.pedalActions = []
         await cables.play(pedal(66))
-        #expect(got.acts == [.confirm])
+        #expect(got.acts == [.middle])
     }
 
-    /// An act can have several pedals and keys, and always has one.
+    /// An act gets one more pedal or key and loses it again, down to none; all others keep theirs.
     @Test func anActIsGivenAnotherKey() {
         var settings = Settings()
-        #expect(Act.allCases.map { settings[act: $0] } == [.confirm, .left, .right].map { act in [Act.confirm: [66], .left: [67], .right: [64]][act]! })
-        settings.turn(1021, for: .confirm)
-        #expect(settings[act: .confirm] == [66, 1021] && settings.acts == [66: .confirm, 1021: .confirm, 67: .left, 64: .right])
-        settings.turn(66, for: .confirm)
-        #expect(settings[act: .confirm] == [1021] && settings.acts[66] == nil)
-        settings.turn(1021, for: .confirm)
-        #expect(settings[act: .confirm] == [1021], "the only one stays")
+        let others = Act.allCases.filter { $0 != .start }
+        settings.turn(1021, for: .start)
+        #expect(settings[act: .start] == [66, 1021] && settings.acts[1021] == [.start] && settings.acts[66] == .middle)
+        settings.turn(66, for: .start)
+        #expect(settings[act: .start] == [1021] && settings.acts[66] == [Act].middle.filter { $0 != .start })
+        settings.turn(1021, for: .start)
+        #expect(settings[act: .start] == [] && settings.acts[1021] == nil)
+        #expect(others.allSatisfy { settings[act: $0] == $0.usual })
     }
-    /// One that has another act moves over; the only one of that act changes places with the first one of this.
-    @Test func aPedalOfAnotherActMovesOver() {
+    /// As it was at first it is no choice of the user's any more: a later version may begin with another one.
+    @Test func backToTheFirstOnes() {
         var settings = Settings()
-        settings.turn(67, for: .confirm)
-        #expect(settings.acts == [67: .confirm, 66: .left, 64: .right])
-        settings.turn(1021, for: .confirm)
-        settings.turn(1021, for: .left)
-        #expect(settings.acts == [67: .confirm, 66: .left, 1021: .left, 64: .right])
-        settings.turn(66, for: .confirm)
-        #expect(settings.acts == [67: .confirm, 66: .confirm, 1021: .left, 64: .right])
+        for _ in 1...2 { settings.turn(67, for: .pause) }
+        #expect(settings.bindings.isEmpty)
+    }
+    /// Two buttons that stand side by side with the same pedal: the line of the second one names the first one. Acts that never meet share a pedal without a word.
+    @Test func whatGoesFirstIsNamed() throws {
+        var settings = Settings()
+        #expect(Act.allCases.allSatisfy { settings.rival(of: $0) == nil || $0 == .goOn || $0 == .confirm }, "at first")
+        settings[act: .factoryNext] = [66, 1060]
+        let rival = try #require(settings.rival(of: .factoryNext))
+        #expect(rival.act == .factoryStart && rival.shared == [66] && settings.rival(of: .factoryStart) == nil)
+        settings[act: .factoryStart] = []
+        #expect(settings.rival(of: .factoryNext) == nil)
     }
 
     /// A message of the app stands above every page: the pedal takes it away first.
@@ -274,7 +284,7 @@ import Testing
         await cables.play(pedal(66), pedal(66, 0))
         #expect(Notices.shared.open == nil && got.acts.isEmpty)
         await cables.play(pedal(66))
-        #expect(got.acts == [.confirm])
+        #expect(got.acts == [.middle])
     }
 
     /// While keys are held the right pedal is a pedal of the music, and presses no button; the others do.
@@ -288,12 +298,12 @@ import Testing
         #expect(got.acts == [.left, .right])
     }
 
-    /// Chosen to start and to pause, it does so under held keys, too: a pause may come at any time.
+    /// Chosen to start and to pause, it does so under held keys, too: a pause may come at any time. Its buttons stay unpressed.
     @Test func theRightPedalPausesUnderHeldKeys() async {
-        midi.acts = [64: .confirm]
+        midi.acts = [64: [.yes, .pause, .start]]
         await cables.play(down(60))
         await cables.play(pedal(64))
-        #expect(got.acts == [.confirm])
+        #expect(got.acts == [[.pause, .start]])
     }
 
     /// The record of the sound begins where the music pauses or goes on, not at a button.
@@ -308,40 +318,40 @@ import Testing
 
     /// The key C4 starts: it is no note, neither as it goes down nor as it comes up. All other keys are.
     @Test func aKeyInPlaceOfAPedal() async {
-        midi.acts = [1060: .confirm]
+        midi.acts = [1060: [.start]]
         await cables.play(down(60))
-        #expect(got.acts == [.confirm] && midi.pressed == 1060)
+        #expect(got.acts == [[.start]] && midi.pressed == 1060)
         await cables.play(up(60))
         await cables.play(down(62), up(62))
         #expect(got.keys.map { [$0.note, $0.down ? 1 : 0] } == [[62, 1], [62, 0]])
         await cables.play(down(60))
-        #expect(got.acts == [.confirm, .confirm] && got.struck == [62])
+        #expect(got.acts == [[.start], [.start]] && got.struck == [62])
     }
 
     /// Where the page has no use for it, as in the middle of a piece, it is a note like any other.
     @Test func whereThePageHasNoUseForItItIsANote() async {
-        midi.acts = [1060: .right]
-        got.passes = [.right]
+        midi.acts = [1060: [.yes]]
+        got.passes = [.yes]
         await cables.play(down(60), up(60))
         #expect(got.keys.map(\.down) == [true, false])
     }
 
     /// Held as the keyboard goes, it is no key that did something as the keyboard comes back.
     @Test func theKeyboardGoesWithTheKeyHeld() async {
-        midi.acts = [1060: .confirm]
+        midi.acts = [1060: [.start]]
         await cables.play(down(60))
         cables.off(Cables.piano)
         cables.on(Cables.piano)
-        got.passes = [.confirm]
+        got.passes = [.start]
         await cables.play(down(60), up(60))
         #expect(got.keys.map(\.down) == [true, false])
     }
 
     /// The end of a stroke may get lost by Bluetooth: struck again, the key is a note where nothing is done with it, and comes up as one.
     @Test func struckAgainBeforeItCameUp() async {
-        midi.acts = [1060: .confirm]
+        midi.acts = [1060: [.start]]
         await cables.play(down(60))
-        got.passes = [.confirm]
+        got.passes = [.start]
         await cables.play(down(60), up(60))
         #expect(got.keys.map { [$0.note, $0.down ? 1 : 0] } == [[60, 1], [60, 0]])
     }

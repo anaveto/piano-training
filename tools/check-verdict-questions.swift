@@ -510,7 +510,7 @@ func tunes() {
                 rig.change { $0.staffSize += 1 }
                 if rig.verdict.stage != stage || rig.given?.moments.count != given { wrong("the verdict does not stay") }
                 if way.contains("told") {
-                    rig.verdict.act(.confirm); rig.next()
+                    rig.verdict.act(.middle); rig.next()
                     counted("gone on")
                     continue
                 }
@@ -532,7 +532,7 @@ func tunes() {
                 if let leak = rig.play(rig.right) { wrong("once more: \(leak)") }
                 rig.verdict.act(.right)
                 if rig.verdict.judged?.isCorrect != true { wrong("once more: not right") }
-                rig.verdict.act(.confirm)
+                rig.verdict.act(.middle)
                 wait(5) { !rig.isOpen || rig.id != id }
                 if rig.trainer.score.answers != score.answers + more { wrong("once more: counted twice") }
             }
@@ -548,7 +548,7 @@ func tunes() {
             rig.verdict.act(.right)
             if rig.verdict.judged?.isCorrect != true { wrong("again: not right") }
             if OwnVerdict.tally(rig.subject).asked != tally + (stands ? 0 : 1) { wrong("again: \(OwnVerdict.tally(rig.subject)) verdicts after \(tally)\(stands ? ", though the notes stood there" : "")") }
-            rig.verdict.act(.confirm)
+            rig.verdict.act(.middle)
             if rig.trainer.score.answers != score.answers + more { wrong("again: counted twice") }
         }
         // The player's own verdict.
@@ -589,7 +589,7 @@ func tunes() {
             Notices.shared.settings.noticeHolds = true
             Notices.shared.add(Notices.Notice(id: "check", text: "A message"))
             if Notices.shared.open != nil { wrong("a message while the verdict stands") }
-            rig.verdict.act(.confirm)
+            rig.verdict.act(.middle)
             wait(isOver ? 20 : 0.3) { Notices.shared.holds }
             if Notices.shared.holds != isOver || Notices.shared.holds && rig.isOpen && rig.chords == nil { wrong("the message: \(Notices.shared.holds), a question \(rig.isOpen)") }
             if isOver {
@@ -713,7 +713,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     for key in keys.dropFirst(5) { rig.key(key, true); rig.key(key, false) }
     wait(5) { rig.verdict.isOpen }; rig.verdict.act(.right)
     expect(rig.verdict.judged?.isCorrect == true && rig.trainer.score.answers == 1, "scale: right after a rest in the middle")
-    rig.verdict.act(.confirm); rig.next()
+    rig.verdict.act(.middle); rig.next()
     // Left in a rest: the scale was not over, and nothing is counted. After a wrong key it is an answer.
     let half = rig.id, first = rig.right.prefix(3).map { $0[0] }
     for key in first { rig.key(key, true); rig.key(key, false) }
@@ -731,7 +731,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     (settings.chords, settings.otherWritings, settings.chordShowAnswer, settings.rootLowest) = ([ChordType(rawValue: "7")!], 0, true, true)
     let chord = Rig(.chords, settings)
     func next() -> [Int] { wait(20) { chord.isOpen }; return chord.right[0] }
-    func judged() -> OwnVerdict.Judged? { chord.verdict.act(.right); defer { chord.verdict.act(.confirm) }; return chord.verdict.judged }
+    func judged() -> OwnVerdict.Judged? { chord.verdict.act(.right); defer { chord.verdict.act(.middle) }; return chord.verdict.judged }
     var own = next()
     own.prefix(2).forEach { chord.key($0, true) }; own.prefix(2).forEach { chord.key($0, false) }
     expect(!chord.verdict.isOpen, "chord: two keys that are let go are a search")
@@ -761,7 +761,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
     expect(new.chords?.help.isEmpty == true && !new.verdict.isOpen && new.trainer.score.answers == 0, "chord: help while its keys are down, \(new.trainer.score)")
     whole.forEach { new.key($0, false) }; new.verdict.act(.right)
     expect(new.verdict.judged?.isCorrect == true && new.trainer.score.right == 1 && new.trainer.score.answers == 1, "chord: held longer than the help waits, \(new.trainer.score)")
-    new.verdict.act(.confirm); new.next()
+    new.verdict.act(.middle); new.next()
     let two = new.right[0].prefix(2)
     two.forEach { new.key($0, true) }; wait(1); expect(new.chords?.help.isEmpty == true, "chord: help during a search")
     two.forEach { new.key($0, false) }; wait(1); expect(new.chords?.help.isEmpty == false && !new.verdict.isOpen, "chord: no help after a search")
@@ -806,7 +806,7 @@ let ways = ["right, says right", "wrong, says wrong", "right, says wrong", "wron
             expect(rig.verdict.judged?.isCorrect == isRight && red == marked && trainer.isApart == isApart, "\(name): \(rig.verdict.judged as Any), red \(red as Any), apart \(trainer.isApart)")
             // Right with a red key: there is something to be read.
             if isRight, !marked.isEmpty { wait(OwnVerdict.glance + 0.5); expect(rig.verdict.isOpen, "\(name): goes on by itself") }
-            rig.verdict.act(.confirm)
+            rig.verdict.act(.middle)
             expect(rig.trainer.score.answers == before.answers + 1 && rig.trainer.score.right == before.right + (isRight ? 1 : 0), "\(name): \(rig.trainer.score) after \(before)")
         }
         var wrong = moments
