@@ -269,6 +269,7 @@ struct WholeTune {
         func second(_ tick: Int) -> Double { max(0, swung.sounds(Double(tick)) - swung.sounds(Double(begin))) / 480 * beat }
         let isAccompanied = kind != .whole || step.form == .listen, asksChords = step.form == .bass || step.form == .chords
         question.sounds = notes.map { Sheet.Sounding(key: $0.note.key, on: second($0.start), off: second($0.end) - 0.03 * beat, velocity: asksChords ? upper : nil) }
+        question.upper = notes.count
         let first = changes.prefix { $0.key == changes[0].key }, hands = [Array(first), Array(changes.dropFirst(first.count))].flatMap { own in own.first.flatMap { Voicing.close.voiced(own.map(\.chord), in: $0.key) } ?? [] }
         if isAccompanied {
             for (number, change) in changes.enumerated() {

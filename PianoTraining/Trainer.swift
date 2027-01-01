@@ -174,7 +174,7 @@ final class Trainer {
 
     /// It could be asked with these settings, too.
     private func stays(_ row: EarRow, _ settings: Settings) -> Bool {
-        guard settings.keyCount == self.settings.keyCount else { return false }
+        guard settings.room == self.settings.room else { return false }
         let question = row.notes
         if EarRow.isTogether(row.item) { return settings.autoNotes && course.asks(row.item) }
         return settings.autoNotes == self.settings.autoNotes && (settings.autoNotes ? question.allSatisfy { course.asks("\($0)") } && (question.count == 1 || course.asks("x\(question.count)")) : question.count == settings.count && question.allSatisfy(settings.notes.contains))
@@ -462,18 +462,22 @@ final class Trainer {
         return ((row.sounds.map(\.on).max() ?? 0) * pace + late, (row.sounds.map(\.off).max() ?? 0) * pace + late)
     }
 
+    /// Where the question sounds: on few keys, where any octave is right, on those as they are now.
+    private var place: (Int) -> Int { settings.room.hasOctaves(question) ? { $0 } : settings.room.lying(question) }
+
     private func sound() {
-        if row.isLine { log.notice("sound \(self.question, privacy: .public) duration=\(self.settings.duration) spacing=\(self.settings.spacing)") } else {
-            log.notice("heard \(self.row.moments.map { $0.map { "\($0.key)" }.joined(separator: "+") }.joined(separator: " "), privacy: .public) last=\(self.times.lastStart)")
+        if row.isLine { log.notice("sound \(self.question.map(self.place), privacy: .public) duration=\(self.settings.duration) spacing=\(self.settings.spacing)") } else {
+            log.notice("heard \(self.row.moments.map { $0.map { "\(self.place($0.key))" }.joined(separator: "+") }.joined(separator: " "), privacy: .public) last=\(self.times.lastStart)")
         }
         play()
     }
 
     private func play() {
         do {
-            if row.sounds.isEmpty { try player.play(row.moments.map { $0.map(\.key) }, duration: settings.duration, spacing: settings.spacing) } else {
+            let place = place
+            if row.sounds.isEmpty { try player.play(row.moments.map { $0.map { place($0.key) } }, duration: settings.duration, spacing: settings.spacing) } else {
                 let pace = pace
-                try player.perform(row.sounds.map { .init(key: $0.key, on: $0.on * pace, off: $0.off * pace) })
+                try player.perform(row.sounds.map { .init(key: place($0.key), on: $0.on * pace, off: $0.off * pace) })
             }
         } catch { log.error("sound failed: \(error, privacy: .public)") }
         sounds?.cancel()
@@ -748,9 +752,12 @@ final class ChordTrainer {
         if !answer.isEmpty { goOn(playing: true) }
     }
 
+    /// Its notes, on the keys that there are.
+    private func lying(_ chord: Chord) -> [Written] { settings.room.lying(chord.notes) }
+
     /// After a wrong answer: the notes of a new chord, to be played, or the right answer, if so set.
     private func tell(_ chord: Chord) {
-        if isNew || newWriting != nil, settings.chordHelp { help = chord.notes } else if settings.chordShowAnswer { answer = chord.notes }
+        if isNew || newWriting != nil, settings.chordHelp { help = lying(chord) } else if settings.chordShowAnswer { answer = lying(chord) }
     }
 
     /// The chord is left, and the next one comes. Nothing of it counts.
@@ -763,7 +770,7 @@ final class ChordTrainer {
         drop()
         player.stop()
         // Where a message holds the next one, this one does not come again.
-        (asked, judging, correct, isTurned, answer) = (nil, nil, nil, false, chord.notes)
+        (asked, judging, correct, isTurned, answer) = (nil, nil, nil, false, lying(chord))
         ask()
     }
     var isCheckUp: Bool { settings.autoChords && course.isPlacing }
@@ -781,7 +788,7 @@ final class ChordTrainer {
             statistics.add(.chords, [(item, false)])
             statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoChords))
         }
-        (asked, correct, isTurned, answer) = (nil, nil, false, chord.notes)
+        (asked, correct, isTurned, answer) = (nil, nil, false, lying(chord))
         goOn(playing: true)
     }
 
@@ -842,7 +849,7 @@ final class ChordTrainer {
             // Another way of writing it only when the chord itself is no trouble any more.
             write(other: course.isFirm(next))
         } else {
-            chord = settings.byFrequency ? frequent() : chosen()
+            chord = (0..<(settings.room.keys < 24 ? 500 : 1)).lazy.compactMap { [self] _ in settings.byFrequency ? frequent() : chosen() }.first { [settings] in $0.lies(on: settings.room) }
             write(other: true)
         }
         (correct, isTurned) = (nil, false)
@@ -866,7 +873,7 @@ final class ChordTrainer {
                 if isNew { course.answer(chord: item, right: false, seconds: nil) }
                 if let newWriting { course.see(writing: newWriting) }
                 asked = nil
-                help = chord.notes
+                help = lying(chord)
             } catch {}
         }
     }

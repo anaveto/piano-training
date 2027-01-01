@@ -332,7 +332,7 @@ final class SightReader {
         (asked, repeated, deck) = ([:], nil, [])
         while passages.count < ahead, more() {}
         guard !passages.isEmpty else {
-            if !settings.room.isWhole, report == nil { report = "Nothing of this lies on the \(settings.keyCount) keys of the keyboard in use" }
+            if !settings.room.isWhole, report == nil { report = settings.room.isPart ? "Nothing of this lies on \(settings.room.name), which are set for the keyboard in use" : "Nothing of this lies on the \(settings.keyCount) keys of the keyboard in use" }
             return log.notice("\(self.course.subject.rawValue, privacy: .public) does not begin: no exercise")
         }
         tellClimb()
@@ -1769,6 +1769,7 @@ final class SightReader {
     func ask(_ question: Question, _ settings: Settings, isNew: Bool) {
         stop()
         let tempo = tempo(question, settings)
+        let question = question.lying(on: settings.room)
         (given, isAsked) = (question.sheet(tempo: tempo).map { Asked(question: question, sheet: $0, tempo: tempo, isNew: isNew) }, true)
         if given != nil { start(settings, waiting: false) }
         guard phase == .stopped else { return }
@@ -1847,7 +1848,7 @@ final class SightReader {
         }
         guard course.subject == .byEar, !isAsked else { return nil }
         let own = settings[quiz: course.subject]
-        if !isAutomatic, deck.isEmpty { deck = own.list.shuffled() }
+        if !isAutomatic, deck.isEmpty { deck = own.list.filter { settings.room.takes($0, of: course.subject) }.shuffled() }
         guard let item = isAutomatic ? course.next(not: asked[passages.count - 1]?.question.item) : deck.popLast() else { return nil }
         guard Quiz.kind(item) == .melody else {
             log.error("no phrase: \(item, privacy: .public)")
@@ -1860,11 +1861,11 @@ final class SightReader {
         }
         var key = self.keys.next("melody", from: keys)
         var last: Asked?
-        for number in 0..<30 {
-            guard let next = Question(item, in: key, tempo: own.tempo, given: own.gives(item, course, isCheckUp: isCheckUp)), let sheet = next.sheet(tempo: own.tempo) else { continue }
+        for number in 0..<settings.room.draws {
+            guard let next = Question(item, in: key, tempo: own.tempo, given: own.gives(item, course, isCheckUp: isCheckUp))?.lying(on: settings.room), let sheet = next.sheet(tempo: own.tempo) else { continue }
             if !next.fits(settings.room) {
                 // With few keys not every key has room for it: of these keys first, then of all.
-                key = (number < 15 ? keys : own.keys(for: item, all: true)).randomElement() ?? key
+                key = (number < settings.room.draws / 3 ? keys : own.keys(for: item, all: true)).randomElement() ?? key
                 continue
             }
             last = Asked(question: next, sheet: sheet, tempo: own.tempo)
@@ -2460,13 +2461,17 @@ final class SightReader {
         // What sounds of the exercise before it may last until its end.
         let follows = sounding.contains(number - 1)
         sounding.insert(number)
-        log.notice("the app plays \(own.count + bass.count) notes of \(passage.id, privacy: .public) at \(passage.start)")
+        let lift = passage.lift
+        log.notice("the app plays \(own.count + bass.count) notes of \(passage.id, privacy: .public) at \(passage.start)\(lift == 0 ? "" : ", \(lift) half steps away", privacy: .public)")
         do {
             let from = passage.sounds(tick), isSung = passage.tapping == nil || passage.spare != nil
             func sounding(_ key: Int, _ start: Int, _ end: Int, _ velocity: Int? = nil, isSung: Bool = false) -> Sheet.Sounding {
                 Sheet.Sounding(key: key, on: (passage.sounds(start) - from) * passage.tick, off: (passage.sounds(end) - from) * passage.tick, velocity: velocity, isSung: isSung)
             }
-            try player.perform(own.map { sounding(notes[$0].key + passage.shift, notes[$0].start, notes[$0].end, passage.tapping?.levels?[notes[$0].staff]) } + bass.map { sounding($0.key, $0.start, $0.end, isSung: isSung) },
+            // What is to be struck afterwards sounds on the keys on which it is looked for; what sounds with it goes along only where it would not lie below it any more.
+            let isNear = (own.filter { !passage.isAsked($0) }.map { notes[$0].key + passage.shift } + bass.map(\.key)).contains { $0 >= (passage.lowest ?? 0) + lift }
+            func place(_ key: Int, _ isAsked: Bool) -> Int { isAsked || isNear ? key + lift : key }
+            try player.perform(own.map { sounding(place(notes[$0].key + passage.shift, passage.isAsked($0)), notes[$0].start, notes[$0].end, passage.tapping?.levels?[notes[$0].staff]) } + bass.map { sounding(place($0.key, false), $0.start, $0.end, isSung: isSung) },
                                at: passage.start + from * passage.tick, follows: follows)
         } catch { log.error("sound failed: \(error, privacy: .public)") }
     }
@@ -2555,8 +2560,8 @@ final class SightReader {
             next.bends = piece.sheet.bends(pages)
             if let written { next.ways = Passage.ways(written.ways, begins) }
             if !next.fits(settings.room), let needed = settings.room.lacks(music.notes.indices.filter { music.notes[$0].key > 0 && next.isPlayed($0) }.map { music.notes[$0].key + next.shift }) {
-                log.notice("piece \(part.id, privacy: .public) needs \(needed) keys: \(self.settings.keyCount) are there")
-                report = "This music needs \(needed) keys, and the keyboard in use has \(settings.keyCount)"
+                log.notice("piece \(part.id, privacy: .public) needs \(needed) keys: \(self.settings.room.keys) are there")
+                report = "This music needs \(needed) keys, and \(settings.room.isPart ? "\(settings.room.keys) are set for the keyboard in use" : "the keyboard in use has \(settings.keyCount)")"
                 return nil
             }
             log.notice("piece \(part.id, privacy: .public)\(self.movements.count > 1 ? ", movement \(self.movement + 1) of \(self.movements.count)" : "", privacy: .public): \(sheet.bars.count) bars of \(piece.sheet.bars.count), \(next.ways.count) times to another place of the page, \(next.bends.count) places in another tempo")
