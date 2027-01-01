@@ -135,6 +135,15 @@ import Testing
     }
     @Test(arguments: [(30, "30 seconds"), (60, "1 minute"), (180, "3 minutes"), (210, "3 minutes 30 seconds")]) func theLimitIsSaidInMinutes(_ seconds: Int, _ words: String) { #expect(Settings.said(seconds: seconds) == words) }
 
+    /// Behind the info button: how long they may be by the setting.
+    @Test(arguments: [(180, "up to 3 minutes at full tempo"), (90, "up to 1 minute 30 seconds at full tempo")]) func theGuideTellsHowLongTheyAre(_ most: Int, _ words: String) throws {
+        Library.given = try Self.library([Made()])
+        var settings = Settings()
+        settings.wholeMost = most
+        let text = try #require(Guide.about(.keys, settings).rows.first { $0.head == "Whole pieces" }?.text)
+        #expect(text.contains(words), "\(text)")
+    }
+
     /// The page says so, and nothing begins.
     @Test func wherePiecesAreAllTooLongNothingBegins() throws {
         let own = try sitting([Made(seconds: 300)])
