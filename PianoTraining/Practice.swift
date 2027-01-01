@@ -436,7 +436,7 @@ final class Practice {
         let own = need(block), spent = before + time
         // A rhythm that was put away does not come again in other bars.
         let isDone = block.kind == .checkUp || block.piece != nil || [.rhythm, .performing].contains(block.subject) || course.isSpent || course.climbs && block.part != Area.dynamics && !course.hasWork(block.part ?? "")
-        if !isDone, more > 0 || [.solo, .leads, .others].contains(block.subject) { return spent + length(own) / 2 < most ? own : nil }
+        if !isDone, isAlike(block) { return spent + length(ofNext: block, at: time) / 2 < most ? own : nil }
         return following.follow(session, spent, most: most, but: isDone && block.piece == nil ? own : nil, length: length)
     }
 
@@ -454,6 +454,10 @@ final class Practice {
         if asked > 0, time - begun >= 1 { Self.lengths[kind(need(block))] = length(block, until: time) }
         begun = time
     }
+    /// More of the same follows: improvisation, lead sheets and playing with others have no end of their own.
+    private func isAlike(_ block: Block) -> Bool { more > 0 || [.solo, .leads, .others].contains(block.subject) }
+    /// The next one of these takes as long as those before; after the first one ever as long as that took, if it was longer than expected.
+    private func length(ofNext block: Block, at time: Double) -> Double { Self.lengths[kind(need(block))] ?? max(length(need(block)), time - begun) }
     private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : need.piece?.seconds ?? Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
     private func kind(_ need: Need) -> String {
@@ -468,7 +472,7 @@ final class Practice {
     private func look() {
         shortest = nil
         guard let block, block.kind != .checkUp, let session = turnsOfDay.sessions(day).last else { return }
-        shortest = more > 0 || [.solo, .leads, .others].contains(block.subject) ? length(need(block)) : following.shortest(session.field, but: [.rhythm, .performing].contains(block.subject) ? need(block) : nil, length: length)
+        shortest = following.shortest(session.field, but: [.rhythm, .performing].contains(block.subject) ? need(block) : nil, length: length)
     }
 
     /// How much of the block is left.
@@ -490,7 +494,7 @@ final class Practice {
             return .block(own, limit: longest(block), word: "about ", share: course.placingLeft?.share, today: today)
         }
         // What is begun is finished, however long it takes.
-        guard let shortest, seconds + shortest / 2 < most else { return WorkTime(spent: seconds, today: today, isEndless: true) }
+        guard let least = isAlike(block) ? length(ofNext: block, at: own) : shortest, seconds + least / 2 < most else { return WorkTime(spent: seconds, today: today, isEndless: true) }
         return .block(seconds, limit: most, word: "about ", today: today)
     }
 

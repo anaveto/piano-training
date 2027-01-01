@@ -249,7 +249,7 @@ import Testing
 
     /// Something new begins only if the session then ends nearer to its five minutes, whatever it is and however long it takes, of the same kind or of another one of its field; what is
     /// begun is finished. The page says so from the moment on at which nothing new follows. `usual`: how long it took before; else as the app has it at first.
-    @Test(arguments: [Subject.notes, .byEar, .shift, .keys, .spare, .solo, .leads, .theory], [5.0, 20, 57, 110, 147, 180, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
+    @Test(arguments: [Subject.notes, .byEar, .shift, .keys, .spare, .solo, .leads, .theory], [5.0, 20, 57, 110, 147, 180, 230, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
         for usual in [length, nil] {
             // Each question is a thing of its own here.
             let day = Rounds([subject], { var own = Settings(); own.plan.round = 1; return own }()), practice = day.practice
@@ -276,7 +276,8 @@ import Testing
                 practice.finish(share: 1)
             } while practice.stage == .card && practice.block?.goesOn == true && things < 100
             #expect(isLast && things < 100)
-            guard usual != nil else { continue }
+            // Of what goes on with more of the same the first one says how long the next one takes.
+            guard usual != nil || [.solo, .leads].contains(subject) else { continue }
             #expect(things == 1 || abs(spent - 300) < abs(spent - length - 300), "\(things) of \(length) s")
             #expect(abs(spent - 300) <= abs(spent + length - 300), "\(things) of \(length) s")
         }
