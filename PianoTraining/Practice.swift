@@ -153,7 +153,7 @@ final class Practice {
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
         (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoFingers, settings.autoSpare, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true, true, true, true)
-        (settings.autoFinding, settings.autoOthers, settings.readsFree, settings.spare.isFree, settings.leavesAreas) = (true, true, false, false, true)
+        (settings.autoFinding, settings.autoOthers, settings.readsFree, settings.readsWhole, settings.spare.isFree, settings.leavesAreas) = (true, true, false, false, false, true)
         settings.push.keys = 1
         return settings
     }
@@ -379,7 +379,8 @@ final class Practice {
 
     private func spend(_ seconds: Double) {
         blocks[blocks.count - 1].seconds += seconds
-        turnsOfDay.spend(seconds, blocks[blocks.count - 1].field, day)
+        let own = blocks[blocks.count - 1]
+        turnsOfDay.spend(seconds, own.field, day, part: own.kind == .checkUp ? nil : courses[own.subject]?.readingArea)
     }
 
     /// Asked before each new question, piece of music or exercise, and not before the further tries at one: the block is over.
@@ -458,7 +459,7 @@ final class Practice {
     private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : need.subject == .rapid ? Double(settings.rapid.minutes) * 60 : need.piece?.seconds ?? Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
     private func kind(_ need: Need) -> String {
-        (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + ([Area.free, Area.dynamics, Area.keys].contains(need.part) ? " \(need.part!)" : "")
+        (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + (need.area.isReading || [Area.dynamics, Area.keys].contains(need.part) ? " \(need.part!)" : "")
     }
     private static var lengths: [String: Double] {
         get { UserDefaults.standard.dictionary(forKey: "usualLengths") as? [String: Double] ?? [:] }

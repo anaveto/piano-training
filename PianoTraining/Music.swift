@@ -363,6 +363,9 @@ struct Settings: Codable, Equatable {
     var replayMost = 4
     /// Sight reading without a beat.
     var readsFree = false
+    /// Sight reading with whole pieces, a movement at a time, in place of extracts; how long one may be at its full tempo, in seconds.
+    var readsWhole = false
+    var wholeMost = 180
     /// The countdown begins at the pedal, not when the sheet music opens.
     var waitForPedal = true
     /// What sight reading judges, and what is still green: milliseconds off the beat, percent off the note's length.

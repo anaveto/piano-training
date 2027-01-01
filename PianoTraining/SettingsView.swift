@@ -251,6 +251,7 @@ struct TrainingRows: Rowed {
                     Page("Keys", "The keys in which the music is written.", entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
                 }
                 Page("What to read", "The books, pieces and kinds of music that come.", entries: { ReadingView.nodes }) { ReadingView(settings: $settings, course: course) }
+                ReadingPieces()
                 Choice(.free, [false, true], $settings.readsFree) { $0 ? "Free tempo" : "In time" }
                 ReadingTempo()
                 ReadingTurns()

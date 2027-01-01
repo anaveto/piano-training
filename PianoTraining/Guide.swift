@@ -831,6 +831,7 @@ extension Guide {
                 "What it is good for": "Reading as you play: seeing groups of notes, looking ahead, and keeping going after a mistake.",
                 "How hard": share,
                 "What comes": "Short extracts from real pieces of many styles, in every key, and exercises with Bach’s harmony. “What to read” sets styles, composers and what the music has to contain.",
+                "Whole pieces": Library.hasWholes ? "Pieces of up to \(Settings.said(seconds: settings.wholeMost)) at full tempo, from the first bar to the last; of a sonata or a suite one whole movement. Automatic practice gives them as much time as extracts. By hand, “Extracts or whole pieces” chooses, and “Longest whole piece” sets how long they may be." : nil,
                 "Free tempo": "There is no beat. Play it as you like, stop, begin again: nothing is wrong. Press Done, or the pedal, when you are ready to go on. It is for music that is too hard to read in time.",
                 "By hand": own])
         case .rhythm:

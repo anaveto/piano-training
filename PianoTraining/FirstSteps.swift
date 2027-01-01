@@ -5,6 +5,8 @@ import Foundation
 struct FirstSteps: Equatable {
     /// 0 to 1, where the levels of the extracts begin.
     let level: Double, key: MusicKey, seed: Int
+    /// Sixteen bars, as the songs for beginners are built: a line, the same again, another one, and the first once more.
+    var isWhole = false
 
     static let style = "First steps"
     static let end = 1.0
@@ -26,13 +28,30 @@ struct FirstSteps: Equatable {
         var most: Int { self == .skips || self == .both ? 2 : 1 }
     }
     var stage: Stage { Stage(rawValue: min(Stage.allCases.count - 1, max(0, Int(level * Double(Stage.allCases.count) + 1e-9))))! }
-    var id: String { "first:\(stage.rawValue):\(seed)" }
+    var id: String { "first:\(stage.rawValue):\(seed)\(isWhole ? ":whole" : "")" }
 
     /// Bars of four and of three quarters, by the types of their notes; a negative one has a dot.
     private static let four = [[2, 2], [4, 4, 2], [2, 4, 4], [4, 4, 4, 4]], three = [[4, 4, 4], [2, 4], [4, 2]]
     private static let livelyFour = [[4, 4, 8, 8, 4], [8, 8, 4, 2], [-4, 8, 2], [4, 8, 8, 4, 4]], livelyThree = [[8, 8, 4, 4], [-4, 8, 4], [4, 8, 8, 4]]
 
     var sheet: Sheet {
+        guard isWhole else { return line }
+        var out = line, other: FirstSteps?
+        let first = out
+        // The line in between goes on in the same metre with other notes.
+        for number in 1...200 where other == nil {
+            let own = FirstSteps(level: level, key: key, seed: seed + 1_000_000 * number)
+            if own.line.time(at: 0) == first.time(at: 0), own.line.bars.map(\.voices) != first.bars.map(\.voices) { other = own }
+        }
+        for own in [first, other?.line ?? first, first] {
+            var bars = own.bars
+            (bars[0].time, bars[0].sharps, bars[0].clefs) = (nil, nil, [])
+            out.bars += bars
+        }
+        return out
+    }
+
+    private var line: Sheet {
         var dice = Leap.Dice(state: UInt64(bitPattern: Int64(seed))), sheet = Sheet()
         (sheet.title, sheet.isMinor) = (Self.style, key.isMinor)
         let isThree = stage != .steps && Bool.random(using: &dice), time = Sheet.Time(beats: isThree ? 3 : 4), first = Bool.random(using: &dice) ? 1 : 0
