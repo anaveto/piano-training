@@ -137,7 +137,7 @@ extension Course {
             var fingers = line.moments.map { $0.map { Array(repeating: 0, count: $0.keys.count) } }
             for staff in 0...1 {
                 let starts = Drill.starts(lengths[staff])
-                for (index, own) in drill.numbers(staff, hands[staff], .all) {
+                for (index, own) in drill.numbers(staff, in: key, .all) {
                     if let moment = line.moments[staff].firstIndex(where: { $0.tick == starts[index] }), fingers[staff][moment].count == own.count { fingers[staff][moment] = own }
                 }
             }

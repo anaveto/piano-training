@@ -264,7 +264,7 @@ struct Drill: Codable, Hashable {
     }
 
     /// Whether the number of a finger stands at any of its notes.
-    func hasNumbers(_ show: Technique.Fingers) -> Bool { show != .none && hands(in: keys[7]).enumerated().contains { !numbers($0, $1, show).isEmpty } }
+    func hasNumbers(_ show: Technique.Fingers) -> Bool { (0...1).contains { !numbers($0, in: keys[7], show).isEmpty } }
 
     /// The key signatures that it can have, major or minor ones; a mode has that of the scale it is a part of.
     var keys: [MusicKey] { (0..<15).map { MusicKey(rawValue: $0 + (source.isMinor ? 15 : 0)) } }
