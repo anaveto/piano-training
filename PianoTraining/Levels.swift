@@ -182,7 +182,8 @@ extension Course {
             look()
             // What waited for this one is its next step.
             next = step(.easy, from: item, waited + steps(.easy, from: item))
-            // Nothing harder is left: harder music, or what is still open elsewhere.
+            // Nothing harder is left: what is still open elsewhere, or harder music. Of Playing with others the music gets harder only once every stage is known, or where the stage is chosen by hand.
+            if next == nil, subject == .others, settings.autoOthers { next = step(.easy, from: item, ladder) }
             if next == nil { isAgain = raise(item, by: 1) }
             if next == nil, !isAgain, subject != .keys { next = step(.easy, from: item, ladder) }
         } else {

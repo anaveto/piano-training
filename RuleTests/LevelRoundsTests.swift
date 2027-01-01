@@ -134,6 +134,13 @@ import Testing
         #expect(stage(own) == "strict:2")
         own.stop()
     }
+    /// The last stage of all, chosen by hand: it stays, and its music gets harder. No easier stage comes, though none of them was played.
+    @Test(.enabled(if: Others.isThere, "this copy of the app has no music with a partner")) func harderMusicAtTheLastStageByHand() throws {
+        let own = try duettist { ($0.autoOthers, $0.others.step, $0.others.stage) = (false, .trouble, 3) }
+        own.skip(.easy)
+        #expect(stage(own) == "trouble:3" && told?.hasSuffix(": harder music comes") == true, "\(stage(own)), \(told ?? "")")
+        own.stop()
+    }
     /// Nothing is easier than the first stage: the next music is a level easier.
     @Test(.enabled(if: Others.isThere, "this copy of the app has no music with a partner")) func easierMusicWithOthers() throws {
         let own = try duettist(), level = own.course.duetLevel(.strict)
