@@ -484,9 +484,9 @@ extension Sheet {
     /// As the app writes chords: ♭ and ♯ in place of b and #.
     static func tidy(harmony text: String) -> String {
         guard let own = parts(harmony: text) else { return text.trimmingCharacters(in: .whitespaces) }
-        let kind = own.kind.replacingOccurrences(of: "#", with: "♯").replacingOccurrences(of: #"b(?=\d)"#, with: "♭", options: .regularExpression)
-        return own.root.step + signs[own.root.alter]! + kind + (own.bass.map { "/" + $0.step + signs[$0.alter]! } ?? "")
+        return own.root.step + signs[own.root.alter]! + tidy(kind: own.kind) + (own.bass.map { "/" + $0.step + signs[$0.alter]! } ?? "")
     }
+    private static func tidy(kind: String) -> String { kind.replacingOccurrences(of: "#", with: "♯").replacingOccurrences(of: #"b(?=\d)"#, with: "♭", options: .regularExpression) }
 
     static func moved(harmony text: String, by steps: Int) -> String {
         guard let own = parts(harmony: text) else { return text }
@@ -498,7 +498,8 @@ extension Sheet {
         var out: [Node]
         if let own = parts(harmony: text) {
             func note(_ name: String, _ note: (step: String, alter: Int)) -> Node { Node(name, [:], [Node(name + "-step", text: note.step)] + (note.alter == 0 ? [] : [Node(name + "-alter", text: "\(note.alter)")])) }
-            let kind = kinds.first { $0.0 == own.kind }?.1 ?? kinds.filter { !$0.0.isEmpty && own.kind.hasPrefix($0.0) }.max { $0.0.count < $1.0.count }?.1 ?? "other"
+            let plain = tidy(kind: own.kind).replacing(#/\(([♭♯]\d+)\)/#) { $0.output.1 }
+            let kind = kinds.first { $0.0 == plain }?.1 ?? kinds.filter { !$0.0.isEmpty && plain.hasPrefix($0.0) }.max { $0.0.count < $1.0.count }?.1 ?? "other"
             out = [note("root", own.root), Node("kind", ["text": own.kind], text: kind)] + (own.bass.map { [note("bass", $0)] } ?? [])
         } else { out = [Node("root", [:], [Node("root-step", ["text": ""], text: "C")]), Node("kind", ["text": text], text: "none")] }
         return Node("harmony", [:], out + [Node("staff", text: "\(staff + 1)")])

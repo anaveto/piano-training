@@ -88,6 +88,14 @@ import Testing
         }
     }
 
+    /// The name of a chord in the file is that of its symbol, with b and # for ♭ and ♯, too, and with brackets around them. The symbol itself stays as it was written.
+    @Test(arguments: [("Am7b5", "m7b5", "half-diminished"), ("Am7♭5", "m7♭5", "half-diminished"), ("Am7(b5)", "m7(b5)", "half-diminished"), ("G7#5", "7#5", "augmented-seventh"), ("Am7", "m7", "minor-seventh"), ("G7b5#9", "7b5#9", "dominant"), ("Am(maj7)", "m(maj7)", "major-minor"), ("B♭6", "6", "major-sixth")])
+    func theKindOfAChordSymbol(_ symbol: String, _ text: String, _ kind: String) throws {
+        var music = sheet([(0, "C5:1")])
+        music.bars[0].signs = [.init(name: "harmony", staff: 0, tick: 0, text: symbol)]
+        #expect(try String(decoding: music.file(), as: UTF8.self).contains("<kind text=\"\(text)\">\(kind)</kind>"))
+    }
+
     /// Lines of an octave, by their bars.
     struct Lines: Sendable, CustomTestStringConvertible { let testDescription: String, bars: [[Sheet.Octaves]] }
     nonisolated static let lines = [
