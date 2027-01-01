@@ -345,6 +345,9 @@ struct HistoryThing {
             own[quiz: subject].kinds = [kind]
             own[quiz: subject].chosen = [item]
             if let keys { own[quiz: subject].keys = keys }
+        case .rapid:
+            let items = line(\.chord).map { [$0] } ?? Set(entry.tries.flatMap(\.line.asked)).sorted().map(String.init)
+            return items.isEmpty ? nil : .init(settings: own, subject: .rapid, items: items)
         case .chords:
             guard let chord = line(\.chord).flatMap({ Chord(id: $0) }) else { return nil }
             (own.autoChords, own.byFrequency, own.roots, own.chords) = (false, false, [chord.root], [chord.type])

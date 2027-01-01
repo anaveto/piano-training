@@ -6,7 +6,9 @@ import SwiftUI
     struct Exercise: Hashable {
         let settings: Settings
         var subject = Subject.technique
-        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings && a.subject == b.subject }
+        /// Of Rapid fire by ear, whose settings name no questions: only these are asked.
+        var items: [String] = []
+        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings && a.subject == b.subject && a.items == b.items }
         func hash(into hasher: inout Hasher) { hasher.combine(settings.technique.materials) }
     }
 

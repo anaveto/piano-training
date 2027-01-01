@@ -26,6 +26,7 @@ import Testing
         (#""kind":"ear","notes":[60],"played":[60],"right":true"#, Subject.notes), (#""kind":"byear","chord":"interval:u7","symbol":"7","notes":[60,67],"right":true"#, .notes),
         (#""kind":"byear","chord":"melody:3","symbol":"7","notes":[60,62,64],"right":true"#, .byEar), (#""kind":"theory","chord":"signature:tonic7","symbol":"7","notes":[60],"right":true"#, .theory),
         (#""kind":"chord","chord":"7:","symbol":"G","played":[67,71,74],"right":true"#, .chords), (#""kind":"finding","chord":"own:key","symbol":"x:1-2","notes":[0],"right":true"#, .mistakes),
+        (#""kind":"rapid","notes":[60],"played":[60],"right":true"#, .rapid), (#""kind":"rapid","chord":"interval:t12","notes":[60,72],"played":[60,72],"right":true"#, .rapid),
         (#""kind":"reading","exercise":"first:0:3","share":1,"notes":[]"#, .keys), (#""kind":"free","exercise":"x:1-2","share":1,"notes":[]"#, .keys), (#""kind":"rhythm","exercise":"quarters:2","share":1,"notes":[]"#, .rhythm),
         (#""kind":"technique","exercise":"major:p1353:1o2","share":1,"notes":[]"#, .technique), (#""kind":"progression","exercise":"ii7-V7-Imaj7*2:root:notes:held","share":1,"notes":[]"#, .harmony),
         (#""kind":"lead","exercise":"roots:symbols:x/1","share":1,"notes":[]"#, .leads), (#""kind":"spare","exercise":"x:1:y","share":1,"notes":[]"#, .spare), (#""kind":"transposed","exercise":"x:1:y","share":1,"notes":[]"#, .transposing),
@@ -70,7 +71,7 @@ import Testing
 
     // MARK: By ear nothing is told before the answer
 
-    @Test(arguments: [("notes", "interval:u7", "Fifth"), ("byEar", "melody:3", "Frère Jacques"), ("shift", "moved:familiar", "Frère Jacques"), ("mistakes", "own:key", "Frère Jacques")])
+    @Test(arguments: [("notes", "interval:u7", "Fifth"), ("byEar", "melody:3", "Frère Jacques"), ("shift", "moved:familiar", "Frère Jacques"), ("mistakes", "own:key", "Frère Jacques"), ("rapid", "interval:t7", "Fifth")])
     func aQuestionByEarThatWasLeftSaysNothing(_ training: String, _ item: String, _ name: String) throws {
         let entry = try only(left(training, "not answered", ##""chord":"\##(item)","symbol":"7","notes":[60,67,64],"says":"Frère Jacques","title":"Frère Jacques""##)), thing = HistoryThing(entry), desk = HistoryDesk(entry, Player())
         #expect(entry.isOpen && thing.title == "A question by ear, not answered yet" && thing.result == "Not answered")
@@ -170,6 +171,30 @@ import Testing
     @Test func aChordIsAskedAgainByItself() throws {
         let own = try #require(HistoryThing(try only(#"{"kind":"chord","at":1,"chord":"7:","symbol":"G","played":[67,71,74],"right":false}"#)).exercise(Settings())).settings
         #expect(!own.autoChords && own.roots == [7] && own.chords == [Chord(id: "7:")!.type])
+    }
+    /// Of Rapid fire: these questions alone, and nothing of what the course knows changes.
+    @Test(arguments: [(#"{"kind":"rapid","at":1,"chord":"interval:t7","notes":[60,67],"played":[61],"right":false}"#, ["interval:t7"]), (#"{"kind":"rapid","at":1,"notes":[74],"played":[72],"right":false}"#, ["74"])])
+    func rapidFireAsksTheSameAgain(_ line: String, _ items: [String]) async throws {
+        let own = try #require(HistoryThing(try only(line)).exercise(Settings())), statistics = Statistics(scratch.appending(path: UUID().uuidString)), course = Course(.rapid, own.settings, scratch.appending(path: UUID().uuidString))
+        #expect(own.subject == .rapid && own.items == items)
+        let trainer = RapidTrainer(Player(), statistics, course, only: own.items), before = course.path.map { course[$0].steps }
+        trainer.enter()
+        trainer.start(own.settings)
+        for _ in 0..<5 {
+            await go(10) { trainer.phase == .asking }
+            #expect(trainer.item.map(items.contains) == true, "\(trainer.item ?? "")")
+            let keys = trainer.question.map(\.key)
+            for key in keys { trainer.key(key, true) }
+            await go(0.15)
+            for key in keys { trainer.key(key, false) }
+        }
+        trainer.stop()
+        #expect(trainer.score.right >= 4 && course.path.map { course[$0].steps } == before)
+    }
+    /// "C" alone would not say what was wrong.
+    @Test func aNoteInAnotherOctaveIsToldApart() throws {
+        let desk = HistoryDesk(try only(#"{"kind":"rapid","at":1,"notes":[60],"played":[72],"right":false}"#), Player())
+        #expect(desk.rows[0].more == "asked: C4 · played: C5", "\(desk.rows[0].more)")
     }
     @Test func aScaleIsTrainedAgainInItsKey() throws {
         let own = try #require(HistoryThing(try only(reading("major:p1353:1o2", key: 8, share: 0.5, kind: "technique"))).exercise(Settings())).settings
@@ -453,6 +478,14 @@ import Testing
         own.stop()
         let entry = try #require(entries(statistics).last)
         #expect(entry.subject == .notes && entry.isOpen)
+    }
+    @Test(arguments: [(Level?.none, "Skipped"), (.hard, "Left as too hard")]) func aQuestionOfRapidFireThatIsSkippedIsThereWithoutItsName(_ level: Level?, _ how: String) async throws {
+        let statistics = statistics(), own = RapidTrainer(Player(), statistics, course(.rapid))
+        own.enter(); own.start(Settings())
+        await go(10) { own.phase == .asking }
+        own.skip(level)
+        let entry = try #require(entries(statistics).last)
+        #expect(entry.subject == .rapid && entry.isOpen && HistoryThing(entry).result == how)
     }
     /// Answered, and then called too easy: it is no question that was left.
     @Test func whatWasAnsweredIsNotLeft() async throws {

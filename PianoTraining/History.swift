@@ -64,7 +64,7 @@ enum History {
 
         var id: String { "\(day) \(subject.rawValue) \(what) \(key?.rawValue ?? -1)" }
         var last: Line { tries.last!.line }
-        var isQuestion: Bool { tries.contains { $0.line.chord != nil || ["ear", "rapid"].contains($0.line.kind) } }
+        var isQuestion: Bool { subject.isByEar || tries.contains { $0.line.chord != nil } }
         /// Nothing tells what it was: no question of it was answered yet.
         var isOpen: Bool { tries.allSatisfy(\.isOpen) }
         var graded: [Try] { tries.filter { $0.share != nil } }
@@ -90,8 +90,7 @@ enum History {
         switch line.kind {
         case "left": line.training.flatMap(Subject.init)
         case "ear": .notes
-        // Written since there is a training of that name.
-        case "rapid": Subject(rawValue: "rapid")
+        case "rapid": .rapid
         case "byear": line.chord.flatMap(Quiz.kind).map { [.notes: .notes, .shift: .shift, .theory: .theory][$0.place] ?? .byEar } ?? .byEar
         case "theory": .theory
         case "chord": .chords
@@ -137,7 +136,7 @@ enum History {
             if subject == .mistakes { return line.symbol ?? item }
             return isDrawn(line) && !line.asked.isEmpty ? line.question : item
         }
-        guard let exercise = line.exercise else { return ["ear", "rapid"].contains(line.kind) || subject == .notes ? "row \(line.asked.count)" : "" }
+        guard let exercise = line.exercise else { return [.notes, .rapid].contains(subject) ? "row \(line.asked.count)" : "" }
         let parts = exercise.split(separator: ":").map(String.init)
         switch subject {
         case .harmony, .solo: return parts.prefix(2).joined(separator: ":")
@@ -196,7 +195,7 @@ enum History {
 
 extension Subject {
     /// What sounds is the question, and its name would be the answer.
-    var isByEar: Bool { [.notes, .byEar, .shift, .mistakes].contains(self) || rawValue == "rapid" }
+    var isByEar: Bool { [.notes, .byEar, .shift, .mistakes, .rapid].contains(self) }
 }
 
 /// The days of the record, read one after the other from the newest on, beside everything else: however many there are, the page opens at once.

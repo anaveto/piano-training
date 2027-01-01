@@ -231,6 +231,7 @@ struct HistoryDrill: OpenPage {
         case .byEar where settings.asksTunes: HeardPage(player, statistics, course, settings, waiting: waiting)
         case .shift, .theory: HistoryQuestions(Asker(player, statistics, course), exercise) { AskedView(trainer: $0, settings: settings) }
         case .chords: HistoryQuestions(ChordTrainer(player, statistics, course), exercise) { ChordQuestion(trainer: $0, settings: settings) }
+        case .rapid: HistoryQuestions(RapidTrainer(player, statistics, course, only: exercise.items), exercise) { RapidQuestion(trainer: $0, settings: settings) }
         case .mistakes: HistoryQuestions(MistakeFinder(player, statistics, course), exercise) { FoundView(finder: $0, settings: settings) }
         case .solo: SoloPage(player, statistics, course, settings, waiting: waiting)
         case .others: OthersPage(player, statistics, course, settings, waiting: waiting)

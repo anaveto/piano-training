@@ -46,7 +46,12 @@ final class RapidTrainer {
     @ObservationIgnored var isOver: (() -> Bool)?
     @ObservationIgnored var onEmpty: (() -> Void)?
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
+    /// Asked again from the history: only these, and what is new or known in the course stays as it is.
+    @ObservationIgnored private let only: [String]
+    /// The notes that were left open when it was stopped: in the record once, however often it is stopped.
+    @ObservationIgnored private var left: [Int]?
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, only: [String] = []) { (self.player, self.statistics, self.course, self.only) = (player, statistics, course, only) }
 
     private var own: Rapid { settings.rapid }
 
@@ -95,6 +100,7 @@ final class RapidTrainer {
         player.stop()
         settle()
         if [.asking, .missed, .told].contains(phase), let item { kept = (item, question, misses) }
+        if phase == .asking, misses == 0, left != question.map(\.key) { leave("not answered"); left = question.map(\.key) }
         spend(since)
         clear()
         (phase, since) = (.stopped, nil)
@@ -106,8 +112,9 @@ final class RapidTrainer {
     private func spend(_ since: Double?) { if let since { spent += min(now - since, Double(statistics.idle)) } }
 
     private func ask(not other: String? = nil) {
-        let last = question.map(\.key)
+        let last = question.map(\.key), before = item
         clear()
+        left = nil
         spend(since)
         since = now
         if isOver?() ?? (spent >= Double(60 * own.minutes)) {
@@ -116,7 +123,7 @@ final class RapidTrainer {
             log.notice("the round is over: \(self.score.right) of \(self.score.answers)")
             return stop()
         }
-        guard !course.isEmpty, case let item = course.next(not: other), let notes = Rapid.notes(item, steps: course[item].stage == .known ? course.needed(item) : course[item].steps, met: course.path.filter { course[$0].stage != .waiting }.compactMap { Int($0) }, after: last, on: settings.room) else {
+        guard !course.isEmpty, case let item = only.filter { $0 != before }.randomElement() ?? only.first ?? course.next(not: other), let notes = Rapid.notes(item, steps: course[item].stage == .known ? course.needed(item) : course[item].steps, met: course.path.filter { course[$0].stage != .waiting }.compactMap { Int($0) }, after: last, on: settings.room) else {
             stop()
             isOut = true
             onEmpty?()
@@ -233,9 +240,14 @@ final class RapidTrainer {
         score.add(isRight)
         statistics.add(course.subject, [(item, isRight)])
         let seconds = max(0, (answered ?? now) - first)
-        course.answer(heard: item, right: isRight, seconds: seconds)
+        if only.isEmpty { course.answer(heard: item, right: isRight, seconds: seconds) }
         statistics.notes.add(NoteLog.Answer(kind: "rapid", notes: question.map(\.key), chord: Int(item) == nil ? item : nil, played: tried?.struck ?? [], velocities: [], right: isRight, seconds: seconds, automatic: true))
         log.notice("rapid fire \(item, privacy: .public) \(isRight ? "correct" : "incorrect", privacy: .public) after \(seconds)")
+    }
+
+    /// What was asked and not answered stands in the record, too.
+    private func leave(_ how: String) {
+        statistics.notes.add(NoteLog.Left(training: course.subject.rawValue, how: how, notes: question.map(\.key), chord: item.flatMap { Int($0) == nil ? $0 : nil }, automatic: true))
     }
 
     /// Wrong, not whole or too late: once more, and after the second time the answer.
@@ -286,6 +298,8 @@ final class RapidTrainer {
     func skip(_ level: Level? = nil) {
         guard phase != .stopped, let item else { return }
         settle()
+        // Once it was answered it is not left.
+        if phase == .asking, misses == 0 { leave(level.how) }
         if let level {
             let undo = course.wayBack(), said = course.say(level, of: item)
             statistics.note(said, course)

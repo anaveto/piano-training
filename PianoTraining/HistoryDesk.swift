@@ -133,7 +133,8 @@ final class HistoryDesk {
             return [line.tempo.flatMap { line.kind == "free" || line.kind == "spare, no beat" ? nil : "tempo \($0)" }, line.hand.map { $0 == 0 ? "right hand" : "left hand" }].compactMap { $0 }.joined(separator: " · ")
         }
         let tone = line.tone ?? MusicKey(rawValue: 7)
-        func names(_ keys: [Int]) -> String { keys.map { Chord.name(tone.written($0).note) }.joined(separator: " ") }
+        // Of notes without a chord or a key the octave is a part of the answer.
+        func names(_ keys: [Int]) -> String { keys.map { line.chord == nil ? Rapid.name("\($0)")! : Chord.name(tone.written($0).note) }.joined(separator: " ") }
         // What was said at the end tells it best; a melody's name stands above the page already.
         let says = line.says.flatMap { $0.isEmpty || $0 == line.title || $0 == thing.name ? nil : $0 }
         return [line.symbol.flatMap { Int($0) == nil ? "written \($0)" : nil } ?? (entry.key == nil ? line.tone?.name : nil), says ?? (line.asked.isEmpty ? nil : "asked: \(names(line.asked))"),
