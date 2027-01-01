@@ -231,6 +231,10 @@ final class HistoryReader {
         }
     }
     func stop() { task?.cancel(); task = nil }
+    /// The same thing on other days, as far as they are read.
+    func others(_ entry: History.Entry) -> [History.Entry] {
+        days.lazy.filter { $0.id != entry.day }.flatMap(\.entries).filter { !$0.isOpen && $0.subject == entry.subject && $0.what == entry.what && $0.key == entry.key }
+    }
     func entry(_ id: String) -> History.Entry? { days.lazy.flatMap(\.entries).first { $0.id == id } }
     /// The same at once, for the checks.
     func readNow() {

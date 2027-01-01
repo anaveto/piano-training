@@ -1,7 +1,7 @@
 import SwiftUI
 
 #if !RULES
-/// Opens the history from a page's bar: of all trainings, or of one. It stands on no page that holds an open question.
+/// Opens the history from a page's bar: of all trainings, or of one. A question that stands open meanwhile has no name there.
 struct HistoryButton: View {
     let player: Player, statistics: Statistics
     var subject: Subject?
@@ -41,7 +41,7 @@ struct HistoryPage: OpenPage {
         .searchable(text: $list.text, prompt: "Piece, chord, key …")
         .navigationTitle("History")
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $opened) { id in if let entry = list.reader.entry(id) { Same(HistoryEntryPage(entry, player, statistics)) } }
+        .navigationDestination(item: $opened) { id in if let entry = list.reader.entry(id) { Same(HistoryEntryPage(entry, player, statistics, list.reader)) } }
         .onAppear { list.reader.read() }
         .onDisappear { list.reader.stop() }
     }
@@ -82,9 +82,9 @@ struct HistoryEntryPage: OpenPage {
     @State private var problem: String?
     @Stored var settings
 
-    init(_ entry: History.Entry, _ player: Player, _ statistics: Statistics) {
+    init(_ entry: History.Entry, _ player: Player, _ statistics: Statistics, _ reader: HistoryReader? = nil) {
         (self.player, self.statistics, page) = (player, statistics, "\(entry.id) \(entry.tries.count)")
-        _desk = State(initialValue: HistoryDesk(entry, player))
+        _desk = State(initialValue: HistoryDesk(entry, player, reader))
     }
 
     var body: some View {
@@ -142,7 +142,7 @@ struct HistoryEntryPage: OpenPage {
                         }
                     }
                 } else if let problem { Text(problem) } else { ProgressView().frame(maxWidth: .infinity).padding(40) }
-                if !desk.plays.isEmpty { Text("The colour of a bar: how it went the last time.").foregroundStyle(.secondary) }
+                if !desk.plays.isEmpty { Text(desk.rows.contains(where: \.hasBars) ? "The color of a bar: how it went in all tries of the day together. A tap on a try shows that one alone." : "The color of a bar: how it went.").foregroundStyle(.secondary) }
                 if notes.isGuessed { Text("How long each note lasts was not written down at that time: here it goes on to the next one.").foregroundStyle(.secondary) }
                 if desk.lacksWhole { Text("The app has no score of the whole piece.").foregroundStyle(.secondary) }
             }
@@ -153,16 +153,28 @@ struct HistoryEntryPage: OpenPage {
         VStack(alignment: .leading, spacing: 10) {
             Text(desk.rows.count == 1 ? "How it went" : "How it went, \(desk.rows.count) times").bold()
             ForEach(desk.rows) { row in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(row.when): \(row.how)").monospacedDigit()
-                    if !row.more.isEmpty { Text(row.more).foregroundStyle(.secondary) }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
+                if row.hasBars {
+                    Button { desk.show(row.id) } label: { words(row).padding(.horizontal, 10).padding(.vertical, 6).background(desk.shown == row.id ? Color.button : .clear, in: .rect(cornerRadius: 10)).contentShape(.rect) }
+                        .buttonStyle(.plain).accessibilityAddTraits(desk.shown == row.id ? .isSelected : []).padding(.horizontal, -10)
+                } else { words(row) }
+            }
+            if !desk.otherDays.isEmpty {
+                Text("On other days").bold()
+                ForEach(desk.otherDays, id: \.day) { Text("\(HistoryList.name($0.day)): \($0.result)").monospacedDigit().fixedSize(horizontal: false, vertical: true) }
             }
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.card, in: .rect(cornerRadius: 16))
+    }
+
+    private func words(_ row: HistoryDesk.Row) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(row.when): \(row.how)").monospacedDigit()
+            if !row.more.isEmpty { Text(row.more).foregroundStyle(.secondary) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 
     /// To read up on it: what its training says of it.

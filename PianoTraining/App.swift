@@ -732,6 +732,7 @@ struct TrainingView<Question: View, Controls: View>: View {
     var isBroad = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
+    @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     @State private var showsProgress = false
     @State private var showsAll = false
@@ -771,7 +772,11 @@ struct TrainingView<Question: View, Controls: View>: View {
         .onChange(of: trainer.isTold, initial: true) { told = .next(told, trainer, statistics) }
         .onPaper()
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
-        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) }
+            // A question that stands open has no name there.
+            ToolbarItem(placement: .topBarTrailing) { HistoryButton(player: player, statistics: statistics, subject: subject) }
+        }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

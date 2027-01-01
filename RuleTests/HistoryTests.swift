@@ -130,23 +130,30 @@ import Testing
         desk.read()
         #expect((0...2).map(desk.went) == [.right, .wrong, .wrong])
     }
-    @Test func aBarThatGotBetterIsMarkedAsItWentInTheEnd() throws {
+    /// Failed at first and well in the end: the hard bar is still seen, and each try can be looked at alone.
+    @Test func aBarThatGotBetterStaysMarkedAndEachTryIsShownAlone() throws {
         func line(_ at: Int, _ points: Int) -> String { #"{"kind":"reading","at":\#(at),"exercise":"gone:1-2","key":7,"tempo":60,"share":0.5,"notes":[[0,60,0,\#(points),0,1,60]],"ends":[1920],"metre":[4,4,0],"wrong":[]}"# }
         let desk = HistoryDesk(try only(line(1, 0), line(2, 2)), Player())
         desk.read()
-        #expect(desk.went(0) == .right && desk.plays[0]?.count == 2)
+        #expect(desk.went(0) == .wrong && desk.rows.map(\.hasBars) == [true, true])
+        desk.show(1)
+        #expect(desk.went(0) == .right && desk.shown == 1)
+        desk.show(0)
+        #expect(desk.went(0) == .wrong && desk.shown == 0)
+        desk.show(0)
+        #expect(desk.shown == nil && desk.plays[0]?.count == 2)
     }
 
     // MARK: Going on with it
 
-    /// "I'd like to practice it some more": it opens as a piece, the same one each time, and stands in no list of pieces.
+    /// "I'd like to practice it some more": it opens as a piece, the same one each time, and is found again in Learn a piece, apart from the pieces.
     @Test func whatWasPlayedOpensAsAPieceToPractise() throws {
         let desk = HistoryDesk(try only(reading("gone:1-2", share: 0.95)), Player()), before = Pieces.shared.listed.map(\.id)
         desk.read()
         #expect(desk.canPractise)
         desk.practise()
         let id = try #require(desk.opened), work = try #require(Pieces.shared[id])
-        #expect(work.plays[0]?.count == 1 && work.isAside && Pieces.shared.listed.map(\.id) == before)
+        #expect(work.plays[0]?.count == 1 && Pieces.shared.aside.map(\.id).contains(id) && Pieces.shared.listed.map(\.id) == before)
         desk.opened = nil
         desk.practise()
         #expect(desk.opened == id)
@@ -275,6 +282,20 @@ import Testing
         #expect(shown(list) == ["left:1-2"])
         (list.which, list.subject) = (.all, .notes)
         #expect(shown(list) == ["interval:u7"] && list.subjects == [.keys, .notes].sorted { Category.allCases.flatMap(\.subjects).firstIndex(of: $0)! < Category.allCases.flatMap(\.subjects).firstIndex(of: $1)! })
+    }
+    /// Failed on one day and played well on another: each tells of the other.
+    @Test func theSameThingOnOtherDaysIsTold() throws {
+        let list = try list(["2026-12-30": [reading("x:1-2", share: 0.62)], "2027-01-01": [reading("x:1-2", share: 0.94), reading("y:1-2", at: 2, share: 1)]]).list
+        let entry = try #require(list.days[0].entries.last), desk = HistoryDesk(entry, Player(), list.reader)
+        desk.read()
+        #expect(desk.otherDays.map(\.day) == ["2026-12-30"] && desk.otherDays.map(\.result) == ["62%"])
+    }
+    /// Played in an ungraded round alone it was not left.
+    @Test func aPracticeRoundAloneIsNotLeft() throws {
+        let list = try list(["2027-01-01": [##"{"kind":"practice round","at":1,"exercise":"x:1-2","key":7,"tempo":60,"notes":[[0,60,0,2,0,1,60]],"wrong":[]}"##]]).list
+        #expect(list.days[0].entries.map { HistoryThing($0).result } == ["Practice round only"])
+        list.which = .left
+        #expect(list.days.isEmpty)
     }
     /// Back from practising, the page has what came since, and nothing twice.
     @Test func aDayThatGrewIsReadAgain() throws {

@@ -3,7 +3,7 @@ import Foundation
 /// What the page of the history shows: the days with what was asked for of them.
 @MainActor @Observable
 final class HistoryList {
-    enum Which: String, CaseIterable { case all = "Everything", trouble = "With mistakes", left = "Skipped or left" }
+    enum Which: String, CaseIterable { case all = "Everything", trouble = "Wrong or under 90%", left = "Skipped or left" }
 
     let reader: HistoryReader
     var text = ""
@@ -31,7 +31,7 @@ final class HistoryList {
     }
     private func takes(_ entry: History.Entry, _ asked: [String]) -> Bool {
         guard subject == nil || entry.subject == subject else { return false }
-        switch which { case .all: break; case .trouble: guard entry.hadTrouble else { return false }; case .left: guard entry.isLeft || entry.tries.contains(where: { if case .left = $0.end { true } else { false } }) else { return false } }
+        switch which { case .all: break; case .trouble: guard entry.hadTrouble else { return false }; case .left: guard entry.tries.contains(where: { if case .left = $0.end { true } else { false } }) else { return false } }
         if asked.isEmpty { return true }
         if words[entry.id]?.tries != entry.tries.count { words[entry.id] = (entry.tries.count, Self.plain(HistoryThing(entry).words)) }
         let own = words[entry.id]!.text
@@ -67,13 +67,18 @@ final class HistoryDesk {
     /// Read when the page opens: of a whole tune the drawing takes a moment.
     private(set) var notes: HistoryThing.Notes?
     private(set) var plays: [Int: [Work.Play]] = [:]
+    /// The try whose bars are shown alone; at first all of the day together, so that a place that was hard is still seen once it went well.
+    private(set) var shown: Int?
+    /// How the same thing went on other days: the day, and what its row says.
+    private(set) var otherDays: [(day: String, result: String)] = []
+    private let reader: HistoryReader?
     private(set) var listening: (start: Double, clock: Sheet.Clock?)?
     private(set) var message: String?
     /// A piece, or a training with this one thing in it, that was opened from here.
     var opened: String?
     var drill: PieceDesk.Exercise?
 
-    init(_ entry: History.Entry, _ player: Player) { (thing, self.player) = (HistoryThing(entry), player) }
+    init(_ entry: History.Entry, _ player: Player, _ reader: HistoryReader? = nil) { (thing, self.player, self.reader) = (HistoryThing(entry), player, reader) }
 
     var entry: History.Entry { thing.entry }
     var isOpen: Bool { entry.isOpen }
@@ -81,7 +86,19 @@ final class HistoryDesk {
     func read() {
         guard notes == nil else { return }
         notes = thing.notes()
-        plays = notes.map { thing.plays(on: $0.sheet) } ?? [:]
+        mark()
+        otherDays = isOpen ? [] : reader?.others(entry).map { ($0.day, HistoryThing($0).result) } ?? []
+    }
+
+    private func mark() {
+        var own = entry
+        if let shown { own.tries = [own.tries[shown]] }
+        plays = notes.map { HistoryThing(own).plays(on: $0.sheet) } ?? [:]
+    }
+    /// That try alone; once more, all of them together.
+    func show(_ row: Int) {
+        shown = shown == row ? nil : row
+        mark()
     }
 
     /// Of a question by ear that got no answer: the user wants to know what it was.
@@ -92,11 +109,14 @@ final class HistoryDesk {
 
     // MARK: The tries
 
-    struct Row: Identifiable, Equatable { let id: Int, when: String, how: String, more: String }
+    struct Row: Identifiable, Equatable { let id: Int, when: String, how: String, more: String
+        /// Its bars can be shown by themselves.
+        var hasBars = false
+    }
     /// The last one first.
     var rows: [Row] {
         entry.tries.enumerated().reversed().map { number, one in
-            Row(id: number, when: one.at.formatted(date: .omitted, time: .shortened), how: Self.how(one, isQuestion: entry.isQuestion), more: one.isOpen ? "" : more(one.line))
+            Row(id: number, when: one.at.formatted(date: .omitted, time: .shortened), how: Self.how(one, isQuestion: entry.isQuestion), more: one.isOpen ? "" : more(one.line), hasBars: notes != nil && entry.graded.count > 1 && one.share != nil && one.line.notes.contains { $0.count > 3 && $0[3] >= 0 })
         }
     }
     static func how(_ one: History.Try, isQuestion: Bool) -> String {
@@ -196,6 +216,10 @@ final class HistoryDesk {
         }
     }
 
-    /// How the last time through a bar went, as in Learn a piece.
-    func went(_ bar: Int) -> Mark? { plays[bar]?.last.map { $0.share >= 0.999 && $0.isWrong != true ? .right : $0.share >= History.good ? .off : .wrong } }
+    /// How a bar went in what is shown, by the shares of Learn a piece (PieceDesk.went).
+    func went(_ bar: Int) -> Mark? {
+        guard let own = plays[bar], !own.isEmpty else { return nil }
+        let share = own.reduce(0) { $0 + $1.share } / Double(own.count)
+        return share < 0.75 ? .wrong : share < 0.95 || own.contains { $0.isWrong == true } ? .off : .right
+    }
 }

@@ -74,6 +74,18 @@ import Testing
         try await app.close()
     }
 
+    /// From the page where a question by ear stands open the history opens, too, and the way back leads to the question.
+    @Test func theHistoryOpensBesideAnOpenQuestion() async throws {
+        try record()
+        let app = try await Visit.at(.notes, #"{"autoNotes":false,"asksNotes":false,"waitForPedal":false,"heard":{"kinds":["interval"],"chosen":["interval:u7"],"keys":[7]}}"#)
+        app.isClear()
+        try await app.tap("History")
+        try await app.wait(5, "History") { app.bar == "History" }
+        try await app.back()
+        try await app.wait(5, "the question") { app.bar == Subject.notes.title }
+        try await app.close()
+    }
+
     @Test(arguments: [Drawn.upright, Drawn.across]) func withNothingPlayedItSaysSo(_ size: CGSize) async throws {
         let app = try await open(size)
         try await app.see("Nothing was played yet.", begins: true)

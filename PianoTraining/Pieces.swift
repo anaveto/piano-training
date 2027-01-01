@@ -214,6 +214,8 @@ final class Pieces {
 
     /// The pieces, and what was made in Technique.
     var listed: [Work] { all.filter { $0.isExercise != true && !$0.isAside } }
+    /// What was opened from the history to be practised again: under a heading of its own.
+    var aside: [Work] { all.filter(\.isAside) }
     var exercises: [Work] { all.filter { $0.isExercise == true } }
     /// Of a piece, a passage or an item: "3f2a91bc", "3f2a91bc/1", "3f2a91bc/1:7".
     func isExercise(_ part: String) -> Bool { let id = part.prefix { $0 != "/" }; return all.contains { $0.isExercise == true && $0.id == id } }

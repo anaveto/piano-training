@@ -159,7 +159,7 @@ struct HistoryThing {
             let shown = graded.count > 1 && best > first ? "\(AtSight.percent(first))% → \(AtSight.percent(best))%" : "\(AtSight.percent(graded.count > 1 ? graded.last!.share! : first))%"
             return shown + (graded.count > 1 ? ", \(graded.count) times" : "")
         }
-        return left.last.map(Self.left) ?? "Only read"
+        return left.last.map(Self.left) ?? "Practice round only"
     }
     static func left(_ how: String) -> String { how.isEmpty ? "Left" : how == "too easy" ? "Left as too easy" : how == "too hard" ? "Left as too hard" : how.prefix(1).uppercased() + how.dropFirst() }
 
@@ -262,7 +262,7 @@ struct HistoryThing {
 
     // MARK: Once more
 
-    /// What has notes opens as a piece: with its tempo, its hands, its bars, as often as one likes. It stands in no list until a passage of it is practised in every key.
+    /// What has notes opens as a piece: with its tempo, its hands, its bars, as often as one likes. In Learn a piece it stands under “From the history”, and among the pieces once a passage of it is practised in every key.
     func work() -> Work? {
         if case .piece(let id, _) = origin { return Pieces.shared[id] }
         guard let notes = notes(), notes.sheet.bars.contains(where: { $0.voices.contains { $0.events.contains { !$0.pitches.isEmpty } } }) else { return nil }
