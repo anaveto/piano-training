@@ -4,8 +4,8 @@ import Foundation
 
 extension Settings {
     /// What another keyboard changes: its keys, and what it leaves out.
-    struct Fitted: Equatable { let keys: Int, most: Int, without: Set<String>, withoutAreas: Set<String> }
-    var fitted: Fitted { .init(keys: keyCount, most: mostKeys, without: practiceWithout, withoutAreas: practiceWithoutAreas) }
+    struct Fitted: Equatable { let room: Room, most: Int, without: Set<String>, withoutAreas: Set<String> }
+    var fitted: Fitted { .init(room: room, most: mostKeys, without: practiceWithout, withoutAreas: practiceWithoutAreas) }
 }
 
 extension WorkRun.Sign {

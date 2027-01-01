@@ -14,6 +14,8 @@ struct Paired: Codable, Equatable, Identifiable {
     var name: String
     /// MIDI does not tell how many keys it has: its name mostly does, else the user.
     var keys = 88
+    /// Of them only these, if so set.
+    var only: ClosedRange<Int>?
     var output = Output.separate
     /// What Automatic practice leaves out with it.
     var without: Set<String> = [], withoutAreas: Set<String> = []
@@ -32,11 +34,16 @@ struct Paired: Codable, Equatable, Identifiable {
         id = try saved.decode(String.self, forKey: .id)
         name = try saved.decode(String.self, forKey: .name)
         keys = try saved.decodeIfPresent(Int.self, forKey: .keys) ?? keys
+        only = try saved.decodeIfPresent(ClosedRange<Int>.self, forKey: .only)
         output = try saved.decodeIfPresent(Output.self, forKey: .output) ?? output
         without = try saved.decodeIfPresent(Set<String>.self, forKey: .without) ?? without
         withoutAreas = try saved.decodeIfPresent(Set<String>.self, forKey: .withoutAreas) ?? withoutAreas
         turn = try saved.decodeIfPresent(Int.self, forKey: .turn) ?? turn
     }
+
+    var room: Room { Room(keys: keys, only: only) }
+    /// Never more keys in a row than there are: the highest one gives way.
+    mutating func set(_ keys: Int, _ only: ClosedRange<Int>?) { (self.keys, self.only) = (keys, only.map { $0.lowerBound...min($0.upperBound, $0.lowerBound + keys - 1) }) }
 
     /// As many as keyboards are built with.
     static let sizes = [25, 29, 32, 37, 44, 49, 54, 61, 64, 73, 76, 85, 88]
@@ -235,14 +242,14 @@ struct Takeover {
             var now = before
             now.adopt(used, most: most)
             write(now)
-            if (now.keyCount, now.mostKeys, now.practiceWithout, now.practiceWithoutAreas) != (before.keyCount, before.mostKeys, before.practiceWithout, before.practiceWithoutAreas) { next() }
+            if (now.room, now.mostKeys, now.practiceWithout, now.practiceWithoutAreas) != (before.room, before.mostKeys, before.practiceWithout, before.practiceWithoutAreas) { next() }
             if !now.room.isWhole { measure() }
         }
         begin(read())
     }
 
     /// Without any the app goes by all 88 keys.
-    private func take() { adopt?(book.current, book.all.map(\.keys).max() ?? 88) }
+    private func take() { adopt?(book.current, book.all.map(\.room.keys).max() ?? 88) }
 
     var output: Output {
         get { book.current?.output ?? plain ?? .separate }
@@ -253,7 +260,7 @@ struct Takeover {
     func pair(_ id: String, _ name: String, keys: Int? = nil) {
         var new = Paired(id: id, name: name, keys: keys)
         if let same = book.all.first(where: { Paired.isSame($0.name, name) }) {
-            (new.keys, new.output, new.without, new.withoutAreas) = (keys ?? same.keys, same.output, same.without, same.withoutAreas)
+            (new.keys, new.only, new.output, new.without, new.withoutAreas) = (keys ?? same.keys, same.only, same.output, same.without, same.withoutAreas)
         } else if let near = book.all.min(by: { abs($0.keys - new.keys) < abs($1.keys - new.keys) }) { (new.without, new.withoutAreas) = (near.without, near.withoutAreas) } else {
             (new.without, new.withoutAreas) = left
             if let plain { new.output = plain }
@@ -265,9 +272,22 @@ struct Takeover {
     func refuse(_ id: String) { book.refuse(id) }
     func name(_ id: String, _ name: String) { book.name(id, name) }
     func set(keys: Int) {
-        book.change { $0.keys = keys }
+        book.change { $0.set(keys, $0.only) }
         take()
     }
+    /// Nothing for all keys.
+    func set(only: ClosedRange<Int>?) {
+        book.change { $0.set($0.keys, only) }
+        take()
+    }
+
+    /// The part of the keys that is set by hand for the keyboard in use: at first all that it has. Neither end goes past the other, it takes it along.
+    var part: ClosedRange<Int> { book.current?.only ?? Room(keys: book.current?.keys ?? 88).range }
+    /// The highest key to which a part that begins there can go.
+    var mostOfPart: Int { min(108, part.lowerBound + (book.current?.keys ?? 88) - 1) }
+    func set(hasPart: Bool) { set(only: hasPart ? Room(keys: book.current?.keys ?? 88).range : nil) }
+    func set(lowest: Int) { set(only: lowest...max(lowest, part.upperBound)) }
+    func set(highest: Int) { set(only: min(highest, part.lowerBound)...highest) }
 
     /// What was changed in the settings holds for the keyboard in use.
     func keep(_ settings: Settings) {
@@ -281,7 +301,7 @@ struct Takeover {
         change(&book)
         defer { take() }
         guard let current = book.current, current.id != before else { return }
-        log.notice("keyboard in use: \(current.name, privacy: .public), \(current.keys) keys, \(current.output.rawValue, privacy: .public), Automatic practice without \(current.without.sorted(), privacy: .public) \(current.withoutAreas.sorted(), privacy: .public)")
+        log.notice("keyboard in use: \(current.name, privacy: .public), \(current.room.name, privacy: .public), \(current.output.rawValue, privacy: .public), Automatic practice without \(current.without.sorted(), privacy: .public) \(current.withoutAreas.sorted(), privacy: .public)")
     }
 
     private func save() {
@@ -295,7 +315,7 @@ struct Takeover {
 extension Settings {
     /// What belongs to the keyboard in use.
     mutating func adopt(_ keyboard: Paired?, most: Int) {
-        (keyCount, mostKeys) = (keyboard?.keys ?? 88, most)
+        (keyCount, keyRange, mostKeys) = (keyboard?.keys ?? 88, keyboard?.only, most)
         if let keyboard { (practiceWithout, practiceWithoutAreas) = (keyboard.without, keyboard.withoutAreas) }
     }
 }

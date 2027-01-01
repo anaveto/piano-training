@@ -97,6 +97,9 @@ import SwiftUI
         let up = sharps.map { 7 * ($0 - piece.sheet.sharps(at: first)) } ?? 0
         return settings.room.lacks(piece.sheet.bars[bars].flatMap { $0.voices.filter { hand == 2 || $0.staff == hand }.flatMap { $0.events.flatMap { $0.pitches.map { $0.key + up } } } })
     }
+    func lacksWords(_ piece: Work) -> String? {
+        lacks(piece).map { "These bars need \($0) keys, and \(settings.room.isPart ? "\(settings.room.keys) are set for the keyboard in use" : "the keyboard in use has \(settings.keyCount)")." }
+    }
     /// What the button says that plays it, and whether it does.
     func playWord(_ isConnected: Bool) -> String { !isConnected ? "Keyboard disconnected" : rests ? "Play it anyway" : "Play" }
     func canPlay(_ piece: Work, _ isConnected: Bool) -> Bool { lacks(piece) == nil && isConnected }

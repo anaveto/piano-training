@@ -28,6 +28,8 @@ struct RhythmStart: Rowed {
     let course: Course
     @Stored var settings
     private var own: Rhythm { settings.rhythm }
+    /// On few keys both hands have some.
+    private var split: Int { settings.room.isWhole ? own.split : settings.room.split(own.split) }
 
     var rows: some Part {
                 Section {
@@ -42,7 +44,7 @@ struct RhythmStart: Rowed {
                         Choice("Exercise", "Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.", Rhythm.Kind.allCases, $settings.rhythm.kind, \.rawValue)
                     }
                 } footer: {
-                    if settings.autoRhythm { Text("Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at \(keyNames[own.split % 12])\(own.split / 12 - 1).") } else if own.kind == .echo { Text("The page shows only what you played, and whether it was right.") }
+                    if settings.autoRhythm { Text("Play what is written. Where only a rhythm is written, any key counts: the right hand's keys begin at \(keyNames[split % 12])\(split / 12 - 1).") } else if own.kind == .echo { Text("The page shows only what you played, and whether it was right.") }
                 }
     }
 }

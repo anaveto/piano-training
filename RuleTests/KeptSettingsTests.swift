@@ -12,7 +12,7 @@ extension Settings {
         ]
         let metre: [String: Any] = ["groups": [5], "unit": 4]
         var lists: [String: Any] = [
-            "levels": [10, 20, 30, 40, 50, 60, 70, 80], "rightColor": [0.1, 0.2, 0.3], "offColor": [0.2, 0.3, 0.4], "wrongColor": [0.3, 0.4, 0.5], "alsoPedal": [1021], "alsoLeft": [1022], "alsoRight": [1023],
+            "keyRange": [48, 72], "levels": [10, 20, 30, 40, 50, 60, 70, 80], "rightColor": [0.1, 0.2, 0.3], "offColor": [0.2, 0.3, 0.4], "wrongColor": [0.3, 0.4, 0.5], "alsoPedal": [1021], "alsoLeft": [1022], "alsoRight": [1023],
             "rhythm.metres": [metre], "rhythm.own": [metre], "leads.swings": ["a tune": true], "reading.chosen": ["Jazz"], "harmony.chosenOwn": "a left hand", "leads.accompaniment": "a left hand",
             "byEar.kinds": ["melody"], "heard.kinds": ["chord"], "theory.kinds": ["name"], "options.hands": 0, "playing.options.hands": 0, "technique.drill.hands": 0,
             "readings": ["evenings": ["kinds": [String](), "metres": [String](), "marks": [String](), "byAmount": true] as [String: Any]], "playing.shade": ["shape": "Fading", "low": 2, "high": 5, "beats": 0] as [String: Any],
@@ -26,7 +26,7 @@ extension Settings {
             if path.hasSuffix(".met") { return value }
             if let group = value as? [String: Any] {
                 // What is nothing at first is not named there.
-                let missing = path.isEmpty ? [] : lists.filter { $0.key.hasPrefix(path + ".") }.map { (String($0.key.dropFirst(path.count + 1)), $0.value) }.filter { !$0.0.contains(".") }
+                let inside = path.isEmpty ? "" : path + ".", missing = lists.filter { $0.key.hasPrefix(inside) }.map { (String($0.key.dropFirst(inside.count)), $0.value) }.filter { !$0.0.contains(".") }
                 return Dictionary(uniqueKeysWithValues: group.map { ($0, other($1, path.isEmpty ? $0 : "\(path).\($0)")) }).merging(missing) { own, _ in own }
             }
             if let text = value as? String { return choices[path] ?? text }

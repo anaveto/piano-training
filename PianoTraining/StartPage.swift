@@ -62,7 +62,7 @@ struct StartState: Equatable {
     /// The list of errors stands there once there is something to list.
     var hasErrors: Bool { !statistics.allTime(course.subject).isEmpty }
     /// What waits for another keyboard.
-    var lacks: String? { course.lacksKeys ? "Waits for a keyboard with more keys: the one in use has \(settings.keyCount)" : nil }
+    var lacks: String? { !course.lacksKeys ? nil : settings.room.isPart ? "Waits for more keys: only \(settings.room.name) are set for the keyboard in use" : "Waits for a keyboard with more keys: the one in use has \(settings.keyCount)" }
     var isOff: Bool { isEmpty || course.lacksKeys }
     /// The page of progress has the levels of Sight reading.
     var levels: Course? { course.subject == .keys ? course : nil }

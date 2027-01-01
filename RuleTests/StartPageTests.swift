@@ -143,6 +143,13 @@ import Testing
         let page = StartPage(course: course(.technique, Settings()), settings: Settings(), statistics: Statistics(scratch.appending(path: UUID().uuidString)), isEmpty: true)
         #expect(page.isOff && page.lacks == nil)
     }
+    /// The same on a piano of which only five keys are to be used.
+    @Test func onAPartOfTheKeysItSaysWhichAreSet() throws {
+        var own = try settings(#"{"technique":{"chosen":true,"materials":["major"],"keys":[7]}}"#)
+        own.keyRange = 60...64
+        let page = StartPage(course: course(.technique, own), settings: own, statistics: Statistics(scratch.appending(path: UUID().uuidString)))
+        #expect(page.lacks == "Waits for more keys: only the keys from C4 to E4 are set for the keyboard in use" && page.isOff)
+    }
     @Test(arguments: Subject.there) func onlySightReadingHasLevelsOnItsPageOfProgress(_ subject: Subject) {
         let page = StartPage(course: course(subject, Settings()), settings: Settings(), statistics: Statistics(scratch.appending(path: UUID().uuidString)))
         #expect((page.levels != nil) == (subject == .keys))

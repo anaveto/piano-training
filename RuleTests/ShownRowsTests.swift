@@ -10,7 +10,7 @@ import Testing
 
     /// What the player chooses by hand has no effect while the app chooses.
     @Test(arguments: [
-        ("Notes and chords by ear", "What is asked"), ("Chord notation", "Chords from"), ("Sight reading", "Level to read"), ("Sight reading", "Keys"), ("Progressions", "What is on the page"), ("Progressions", "Tempo"),
+        ("Notes and chords by ear", "What is asked"), ("Chord notation", "Chords from"), ("Sight reading", "Level to read"), ("Sight reading", "Keys"), ("Progressions", "What is on the page"),
         ("Improvisation", "From key to key"), ("Improvisation", "Tempo"), ("Lead sheets", "Only tunes of some levels"), ("Lead sheets", "Show the notes of the chords"), ("Lead sheets", "Tempo"),
         ("Transposing at sight", "Hands"), ("Transposing at sight", "Tempo"), ("Rhythm", "Exercise"), ("Rhythm", "Hands"), ("Rhythm", "Tempo"), ("Scales and exercises", "From key to key"), ("Scales and exercises", "Tempo"),
     ]) func byHandOnlyWithoutAutomatic(_ page: String, _ name: String) throws {
@@ -269,8 +269,8 @@ import Testing
     @Test(arguments: [
         ("Automatic practice", "Easier below", "89", "88"), ("Automatic practice", "Harder above", "81", "82"), ("Automatic practice", "An area has its turn for at least", "6", "5"), ("Automatic practice", "An area has its turn for at most", "2", "3"),
         ("Loudness signs", "ppp", "0", "1"), ("Loudness signs", "ppp", "32", "31"), ("Loudness signs", "p", "32", "33"), ("Loudness signs", "p", "56", "55"), ("Loudness signs", "fff", "96", "97"), ("Loudness signs", "fff", "128", "127"),
-        ("Tempo and practice round", "First tempo", "121", "120"), ("Rhythm", "Goal tempo for rhythms", "59", "60"), ("Progressions", "Fastest", "59", "60"), ("Scales and exercises", "The check-up begins at", "481", "480"), ("Scales and exercises", "Goal tempo for scales", "119", "120"),
-        ("Improvisation", "Tempo at the very start", "201", "200"), ("Improvisation", "Fastest", "69", "70"), ("Lead sheets", "Tempo at the very start", "161", "160"), ("Lead sheets", "Fastest", "59", "60"),
+        ("Tempo and practice round", "First tempo", "121", "120"), ("Rhythm", "Goal tempo for rhythms", "59", "60"), ("Scales and exercises", "The check-up begins at", "481", "480"), ("Scales and exercises", "Goal tempo for scales", "119", "120"),
+        ("Improvisation", "Tempo at the very start", "121", "120"), ("Improvisation", "Fastest", "69", "70"), ("Lead sheets", "Tempo at the very start", "121", "120"), ("Lead sheets", "Fastest", "59", "60"),
         ("Transposing at sight", "Tempo at the very start", "121", "120"), ("Transposing at sight", "Fastest", "59", "60"),
     ]) func limits(_ page: String, _ name: String, _ beyond: String, _ last: String) throws {
         let menu = OpenMenu(), before = Store.shared.settings
@@ -278,6 +278,19 @@ import Testing
         #expect(Store.shared.settings == before)
         try menu.set(name, last, page)
         #expect(Store.shared.settings.changes(since: before).count == 1)
+    }
+    /// With a beat Progressions have a tempo, too.
+    @Test func theTempoOfProgressions() throws {
+        let page = "Progressions", menu = OpenMenu { $0.harmony.isFree = false }, before = Store.shared.settings
+        try menu.set("Fastest", "59", page)
+        #expect(Store.shared.settings == before)
+        try menu.set("Fastest", "60", page)
+        #expect(Store.shared.settings.harmony.most == 60)
+        #expect(!menu.shows("Tempo", page))
+        try menu.set("Automatic", "off", page)
+        #expect(menu.shows("Tempo", page))
+        try menu.set("Free tempo", "on", page)
+        #expect(!menu.shows("Tempo", page))
     }
 
     /// What a row tells as usual is what the first start has.

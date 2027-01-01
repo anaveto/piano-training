@@ -365,7 +365,7 @@ struct PieceView: OpenPage {
             if desk.chosen != nil, desk.picture != nil { Button("Compare with the page", systemImage: "doc.viewfinder") { desk.change(piece) }.buttonStyle(.tall) }
             if let own = desk.accompaniment { Button("Use the left hand under other chords", systemImage: "pianokeys") { desk.use(own) }.buttonStyle(.tall) }
             if let message = desk.message { Text(message).foregroundStyle(.secondary) }
-            if let needed = desk.lacks(piece) { Text("These bars need \(needed) keys, and the keyboard in use has \(settings.keyCount).").foregroundStyle(.secondary) }
+            if let lacks = desk.lacksWords(piece) { Text(lacks).foregroundStyle(.secondary) }
             if desk.rests { Text("It had its turn today and rests until tomorrow.").foregroundStyle(.secondary) }
             if let best = desk.fastest(piece) { Text(best).foregroundStyle(.secondary) }
             HStack(spacing: 16) {

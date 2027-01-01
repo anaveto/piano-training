@@ -212,10 +212,18 @@ import Testing
         #expect(desk.lacks(piece) == nil)
         Store.shared.settings.keyCount = 25
         #expect(desk.lacks(piece) == 44 && !desk.canPlay(piece, true), "from C2 to G5")
+        #expect(desk.lacksWords(piece) == "These bars need 44 keys, and the keyboard in use has 25.")
         desk.hand = 0; #expect(desk.lacks(piece) == nil && desk.canPlay(piece, true))
         desk.hand = 2; desk.choose(1..<2); #expect(desk.lacks(piece) == nil)
         Store.shared.settings.keyCount = 49
         desk.chosen = nil; #expect(desk.lacks(piece) == nil && desk.canPlay(piece, true))
+    }
+
+    @Test func soDoesAPianoOfWhichAPartIsSet() throws {
+        let desk = try open(Scores.piece("C5:4 E5:4 G5:4 E5:4 | C5:1", "C2:1 | C4:1")), piece = try now(desk)
+        #expect(desk.lacksWords(piece) == nil)
+        Store.shared.settings.keyRange = 48...72
+        #expect(desk.lacksWords(piece) == "These bars need 44 keys, and 25 are set for the keyboard in use.")
     }
 
     /// From C to C two octaves higher all lies on 25 keys, which begin with a C; from G to G it does not.

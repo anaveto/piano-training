@@ -281,10 +281,21 @@ struct SoundRows: Rowed {
               }
               #endif
               Only(midi.selectedID != nil) {
-                Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { Keyboards.shared.book.current?.keys ?? 88 } set: { Keyboards.shared.set(keys: $0) }, 25...88) { "\($0) keys" }
+                Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { midi.paired.book.current?.keys ?? 88 } set: { midi.paired.set(keys: $0) }, 25...88) { "\($0) keys" }
+                Toggle("Only a part of the keys", "Whatever you have to play, and all that you have to find by ear, stays between two keys that you choose. Each keyboard has its own.", isOn: part.isSet)
+                When(midi.paired.book.current?.only != nil, "Only a part of the keys") {
+                    Labeled("From the lowest to the highest key", "What does not fit between them waits, and its training says so. With fewer keys than a training needs nothing of it comes.") {
+                        HStack(spacing: 6) {
+                            NotePicker(title: "Lowest key", value: part.lowest, range: 21...part.highest.wrappedValue)
+                            Text("–")
+                            NotePicker(title: "Highest key", value: part.highest, range: part.lowest.wrappedValue...part.most)
+                        }
+                        .fixedSize()
+                    }
+                }
               }
               #if !RULES
-              Aside { if let own = Keyboards.shared.book.current { Button("Forget \(own.name)", role: .destructive) { midi.forget(own.id) } } }
+              Aside { if let own = midi.paired.book.current { Button("Forget \(own.name)", role: .destructive) { midi.forget(own.id) } } }
               #endif
             }
     }
@@ -293,6 +304,11 @@ struct SoundRows: Rowed {
     var silent: String? {
         guard let keyboard = midi.connected, !midi.receives, player.output != .separate else { return nil }
         return "\(keyboard.name) takes no MIDI: the questions play on the iPad, and the keyboard keeps its own sound."
+    }
+
+    private var part: (isSet: Binding<Bool>, lowest: Binding<Int>, highest: Binding<Int>, most: Int) {
+        let keyboards = midi.paired
+        return (Binding { keyboards.book.current?.only != nil } set: { keyboards.set(hasPart: $0) }, Binding { keyboards.part.lowerBound } set: { keyboards.set(lowest: $0) }, Binding { keyboards.part.upperBound } set: { keyboards.set(highest: $0) }, keyboards.mostOfPart)
     }
 
     /// The words of sheet music for how hard a key is struck.

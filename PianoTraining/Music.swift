@@ -53,6 +53,8 @@ struct Written: Hashable {
         self.alter = alter
     }
 
+    func up(_ octaves: Int) -> Written { Written(step: step + 7 * octaves, alter: alter) }
+
     /// A key of the keyboard, black keys as sharps.
     init(key: Int) {
         let letter = Self.naturals.lastIndex { $0 <= key % 12 }!
@@ -444,7 +446,9 @@ struct Settings: Codable, Equatable {
     var leavesAreas = false
     /// So many keys the keyboard in use has: what needs more waits (Room.swift). It comes with the keyboard (Keyboards.swift).
     var keyCount = 88
-    /// And the largest one of those that are paired.
+    /// Of them only these, where a part is set by hand.
+    var keyRange: ClosedRange<Int>?
+    /// And the largest number of those that are paired.
     var mostKeys = 88
     var practiceNew = 1
     /// So many areas of one training are weak and at work at a time.
@@ -555,7 +559,7 @@ struct Settings: Codable, Equatable {
 
     var notes: [Int] {
         let all = (low...high).filter { keys.contains($0 % 12) }
-        return room.isWhole ? all : Set(all.map(room.near)).sorted()
+        return room.isWhole ? all : Set(all.map(room.near)).filter(room.range.contains).sorted()
     }
 
     init() {}

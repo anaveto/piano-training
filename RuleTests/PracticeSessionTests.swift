@@ -137,7 +137,7 @@ import Testing
 
     // MARK: Another keyboard, another choice
 
-    @Test(arguments: [0, 1, 2, 3, 4]) func aSessionHearsOfAnotherKeyboardAndOfWhatIsLeftOut(_ change: Int) {
+    @Test(arguments: [0, 1, 2, 3, 4, 5]) func aSessionHearsOfAnotherKeyboardAndOfWhatIsLeftOut(_ change: Int) {
         let before = Settings()
         var now = before
         switch change {
@@ -145,6 +145,7 @@ import Testing
         case 1: now.mostKeys = 61
         case 2: now.practiceWithout = ["solo"]
         case 3: now.practiceWithoutAreas = ["rhythm.straight"]
+        case 5: now.keyRange = 48...72
         default: now.practiceCard = 9
         }
         #expect((now.fitted == before.fitted) == (change == 4))

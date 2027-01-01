@@ -92,6 +92,38 @@ import Testing
         #expect(!menu.shows("Number of keys", Self.sound))
         menu.pair("CN25")
         #expect(try menu.says("Number of keys", Self.sound) == "88 keys")
+        try menu.set("Number of keys", "49", Self.sound)
+        #expect(menu.cables.settings.keyCount == 49)
+    }
+
+    /// At first a part is all that the keyboard has. One end that is moved past the other takes it along.
+    @Test func aPartOfItsKeys() throws {
+        let menu = OpenMenu(), name = "Only a part of the keys", ends = "From the lowest to the highest key"
+        #expect(!menu.shows(name, Self.sound))
+        menu.pair("CN25")
+        #expect(try menu.says(name, Self.sound) == "off" && !menu.shows(ends, Self.sound))
+        try menu.set(name, "on", Self.sound)
+        let keyboards = menu.midi.paired
+        #expect(menu.shows(ends, Self.sound) && keyboards.part == 21...108 && menu.cables.settings.room.isWhole)
+        keyboards.set(lowest: 60)
+        #expect(keyboards.part == 60...108 && menu.cables.settings.room.name == "the keys from C4 to C8")
+        keyboards.set(highest: 50)
+        #expect(keyboards.part == 50...50)
+        keyboards.set(lowest: 72)
+        #expect(keyboards.part == 72...72)
+        try menu.set(name, "off", Self.sound)
+        #expect(!menu.shows(ends, Self.sound) && menu.cables.settings.room.isWhole)
+    }
+    /// A small keyboard has no more keys because of it.
+    @Test func aPartOfAFewKeys() {
+        let menu = OpenMenu()
+        let keyboards = menu.midi.paired
+        menu.pair("CN25")
+        keyboards.set(keys: 25)
+        keyboards.set(hasPart: true)
+        #expect(keyboards.part == 48...72 && keyboards.mostOfPart == 72)
+        keyboards.set(lowest: 96)
+        #expect(keyboards.part == 96...96 && keyboards.mostOfPart == 108)
     }
 
     /// The words of sheet music, at both ends of each.
