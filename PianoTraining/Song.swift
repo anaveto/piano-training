@@ -26,6 +26,12 @@ struct Song: Decodable {
     /// The notes of the tune as they sound, tied ones in one; keys as written.
     var line: [(key: Int, start: Int, end: Int)] { written.map { ($0.note.key, $0.start, $0.end) } }
 
+    /// Its lowest and its highest key; nothing without a note.
+    var reach: ClosedRange<Int>? {
+        let keys = Set(order).flatMap { bars[$0].n }.filter { $0[0] >= 0 }.map { Written(step: $0[0], alter: $0[1]).key }
+        return keys.min().map { $0...keys.max()! }
+    }
+
     var written: [(note: Written, start: Int, end: Int)] {
         var line: [(note: Written, start: Int, end: Int)] = [], isHeld = false
         for (number, index) in order.enumerated() {

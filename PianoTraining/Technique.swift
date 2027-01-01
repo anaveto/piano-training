@@ -494,22 +494,23 @@ extension Drill {
     /// Whether a pattern lies on the keys that there are, with both hands, if need be over fewer octaves.
     @MainActor static func lies(_ group: String, in key: MusicKey, on room: Room) -> Bool {
         guard !room.isWhole, let drill = Drill(group) else { return true }
-        // It has the same distances in every key: from its tonic to its lowest and to its highest key.
-        let ends = Self.ends[group] ?? {
-            var own = drill, out: [(low: Int, high: Int)] = []
-            let home = MusicKey(rawValue: 7), root = tonic(home.sharps, drill.source), base = Tone(step: root.letter, alter: root.alter).key
-            for (motion, octaves) in (1...max(1, own.range)).map({ (drill.motion, $0) }) + (drill.motion == .contrary ? [(.octave, 1)] : []) {
-                (own.motion, own.octaves) = (motion, octaves)
-                let keys = own.hands(in: home).joined().joined().map { $0.key - base }
-                if let low = keys.min(), let high = keys.max() { out.append((low, high)) }
-            }
-            Self.ends[group] = out
-            return out
-        }()
-        let root = tonic(key.sharps, drill.source), base = Tone(step: root.letter, alter: root.alter).key
-        return ends.isEmpty || ends.contains { room.fits(base + $0.low, base + $0.high) }
+        // It has the same distances in every key: from its tonic to its lowest and to its highest key. They are found one way after the other, until one lies there: one octave does for most, and all ways
+        // of all exercises kept the page for half a second when a small keyboard was chosen.
+        let root = tonic(key.sharps, drill.source), base = Tone(step: root.letter, alter: root.alter).key, ways = (1...max(1, drill.range)).map { (drill.motion, $0) } + (drill.motion == .contrary ? [(.octave, 1)] : [])
+        func lies(_ end: (low: Int, high: Int)?) -> Bool { end.map { room.fits(base + $0.low, base + $0.high) } ?? false }
+        if ends[group, default: []].contains(where: lies) { return true }
+        for (motion, octaves) in ways.dropFirst(ends[group, default: []].count) {
+            var own = drill
+            (own.motion, own.octaves) = (motion, octaves)
+            let home = MusicKey(rawValue: 7), root = tonic(home.sharps, drill.source), base = Tone(step: root.letter, alter: root.alter).key, keys = own.hands(in: home).joined().joined().map { $0.key - base }
+            let end = keys.min().map { (low: $0, high: keys.max()!) }
+            ends[group, default: []].append(end)
+            if lies(end) { return true }
+        }
+        return ends[group, default: []].allSatisfy { $0 == nil }
     }
-    @MainActor private static var ends: [String: [(low: Int, high: Int)]] = [:]
+    /// Nothing for a way without notes.
+    @MainActor private static var ends: [String: [(low: Int, high: Int)?]] = [:]
 
     /// Of the five places under a hand the one that is held.
     private func place(ofHolder left: Bool) -> Int { left ? 5 - holder : holder - 1 }
