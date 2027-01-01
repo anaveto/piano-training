@@ -299,6 +299,17 @@ import Testing
         #expect(came.all.isEmpty && desk.problem != nil)
     }
 
+    /// Found by the notes of a picture that the reader turned, bars can lie beside the page; and a page can be empty. There is nothing to read then.
+    @Test(arguments: [CGSize(width: 400, height: 320), CGSize(width: 60, height: 80), .zero]) func barsBesideThePageAreNotRead(_ size: CGSize) async {
+        finds("C4:1 | D4:1 | E4:1 | F4:1", at: first)
+        let lines = PictureBars(lines: Self.lines.lines.map { .init(frame: $0.frame.offsetBy(dx: 400, dy: 0), bars: $0.bars.map { $0.lowerBound + 400...$0.upperBound + 400 }, space: $0.space) })
+        let desk = desk(size == .zero ? UIImage() : Scores.picture(Int(size.width), Int(size.height)), bars: lines)
+        desk.chosen = 4..<6
+        desk.ask()
+        await desk.reading?.task.value
+        #expect(came.reads == 0 && came.all.isEmpty && desk.problem?.hasPrefix("No notes were found in it.") == true && !desk.isAsked && desk.progress == nil)
+    }
+
     /// The line goes on beyond the edge of the photo: what is there of it is read.
     @Test func aLineThatIsCutOffIsReadAsFarAsItGoes() async {
         finds("C4:1 | D4:1 | E4:1 | F4:1", at: first)

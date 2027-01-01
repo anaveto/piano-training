@@ -81,6 +81,8 @@ import PDFKit
 final class UIImage: NSObject, @unchecked Sendable {
     let cgImage: CGImage?, scale: CGFloat = 1
     var size: CGSize { CGSize(width: cgImage?.width ?? 0, height: cgImage?.height ?? 0) }
+    /// Without anything in it.
+    override init() { cgImage = nil }
     init(cgImage: CGImage) { self.cgImage = cgImage }
     /// Not of a PDF, which only the Mac takes for a picture.
     init?(data: Data) {
@@ -103,6 +105,8 @@ struct UIGraphicsImageRendererContext {
 struct UIGraphicsImageRenderer {
     let size: CGSize, format: UIGraphicsImageRendererFormat
     func image(_ draw: (UIGraphicsImageRendererContext) -> Void) -> UIImage {
+        // Said, and no end of the program: then the test that asked for it fails, and the others go on.
+        guard (1...30_000).contains(size.width), (1...30_000).contains(size.height) else { log.error("no picture of \(size.width) x \(size.height)"); return UIImage() }
         let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.translateBy(x: 0, y: size.height)
         context.scaleBy(x: 1, y: -1)

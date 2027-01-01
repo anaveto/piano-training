@@ -163,6 +163,7 @@ import SwiftUI
         let cut = bars.cut(own, in: page.size), first = bars.head(for: own, in: page.size)
         reading = (Task {
             do {
+                guard !cut.isEmpty else { throw Sheet.Unfit("these bars are beside the picture") }
                 let (part, scale, head) = await Task.detached(priority: .userInitiated) { Self.part(cut, below: first, of: picture, shown: page.size) }.value
                 let found = try await PhotoReader.read(1, from: "\(counted(own.count, "bar")) of a page", knows: false, progress: { _, share in
                     Task { @MainActor in if self.chosen == own, !stop.isSet { self.progress = share } }
