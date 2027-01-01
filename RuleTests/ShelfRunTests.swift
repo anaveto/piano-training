@@ -1321,4 +1321,141 @@ import Testing
         }
         try run.compare("shelf libraries")
     }
+
+    // MARK: The search of the settings
+
+    /// A table of what words mean, made for these tests: each word points where its group does, and a little to a side of its own.
+    private static func meaning(_ groups: [[String]], rare: Set<String> = []) -> Meaning {
+        var all: [(word: String, numbers: [Int8])] = []
+        for (group, words) in groups.enumerated() {
+            for (number, word) in words.enumerated() {
+                var numbers = [Int8](repeating: 0, count: 16)
+                numbers[group % 16] = 100
+                numbers[(group + 3 + number) % 16] = Int8(truncatingIfNeeded: 12 + 5 * number)
+                all.append((word, numbers))
+            }
+        }
+        all.sort { Array($0.word.utf8).lexicographicallyPrecedes(Array($1.word.utf8)) }
+        var text = Data(all.map { $0.word + "\n" }.joined().utf8)
+        while text.count % 4 != 0 { text.append(0) }
+        var out = Data()
+        func add(_ value: some Any) { withUnsafeBytes(of: value) { out.append(contentsOf: $0) } }
+        add(UInt32(all.count)); add(UInt32(16)); add(UInt32(text.count))
+        out.append(text)
+        for (number, own) in all.enumerated() { add(UInt16(rare.contains(own.word) ? 20_000 + number : 10 * number)) }
+        if all.count % 2 == 1 { add(UInt16(0)) }
+        for _ in all { add(Float(0.01)) }
+        for own in all { out.append(contentsOf: own.numbers.map { UInt8(bitPattern: $0) }) }
+        return Meaning(out)!
+    }
+
+    private static let findables: [Findable] = {
+        func row(_ name: String, _ about: String?, _ place: String, also: [String] = []) -> Findable { Findable(id: "\(place) › \(name)", name: name, about: about, place: place.isEmpty ? [] : place.components(separatedBy: " › "), also: also) }
+        var all: [Findable] = [
+            row("Beat volume", "How loud the ticks are.", "Metronome"), row("Ticks between slow beats", "Lighter ticks that divide the beat.", "Metronome"), row("Tempo", "How fast the music goes, in beats a minute.", "Sight reading"), row("Tempo", "How fast the scales go.", "Technique"), row("Metronome", "Sound, beats and the count before the music.", ""),
+            row("Sight reading", "New music in time.", ""), row("Technique", "Scales and exercises.", ""), row("Colors of the notes", "Green is right, red is wrong.", "Look"), row("Look", nil, ""), row("Size of the music", "How large the staff is drawn.", "Look", also: ["Large", "Small"]), row("Dark page", "The colors of the page at night.", "Look"),
+            row("Time before a new key signature", "How long it is counted before another key comes.", "Sight reading"), row("Hands", "Which hand plays.", "Technique", also: ["Both", "Right alone", "Left alone"]), row("Fingering", "Numbers over the notes.", "Look"), row("Pedals", "What each pedal does.", ""), row("Right pedal", nil, "Pedals", also: ["Start", "Pause", "Nothing"]),
+            row("Left pedal", "What it does while nothing is played.", "Pedals", also: ["Start", "Skip"]), row("Chosen chords", "Which kinds come.", "Chords"), row("Chords", "Play what the symbol says.", ""), row("Short: held for at most", "How long a short note may be held.", "Strictness"), row("Strictness", "How exactly it has to be right.", ""), row("Remind me", "A message when it is time for a break.", "Messages"),
+            row("Messages", nil, ""), row("The 4th finger", "Exercises for the weakest finger.", "Technique"), row("Repeats as printed", "What is repeated on the page is played twice.", "Pieces"), row("Favorites first", "What you like stands at the top.", "Pieces"), row("Pieces", nil, ""), row("Memorize", "The notes disappear bit by bit.", "Pieces"), row("Ghost's hand", "The app plays one hand.", "Pieces")]
+        let roots = ["C", "C♯", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"], kinds = ["", "m", "7", "maj7", "m7", "m7♭5", "dim7", "dim", "aug", "sus4", "6", "m6", "9", "m9", "13", "7♭9", "7♯9", "add9", "6/9", "m(maj7)", "7alt"]
+        for kind in kinds { all.append(row("C" + kind, nil, "Chords › Chosen chords › Kinds", also: ["like " + "C" + kind])) }
+        for root in roots { all.append(row(root + " major", nil, "Sight reading › Keys")); all.append(row(root + " minor", nil, "Sight reading › Keys")) }
+        for root in roots { for kind in kinds { all.append(row(root + kind, nil, "Chords › Order")) } }
+        for count in 1...7 { all.append(row("\(count) sharp\(count > 1 ? "s" : "")", nil, "Sight reading › Signs")); all.append(row("\(count) flat\(count > 1 ? "s" : "")", nil, "Sight reading › Signs")) }
+        for number in 0..<80 { all.append(row(["Waltz", "Song", "March", "Étude", "Air"][number % 5] + " of the \(["river", "hill", "lake", "garden"][number % 4]) no. \(number + 1)", nil, "Pieces › Tunes")) }
+        return all
+    }()
+
+    nonisolated static let typed: [[String]] = [
+        ["tempo", "Tempo", "temp", "tmpo", "tepmo", "tempos", "speed", "how fast", "fast", "faster", "bpm", "pace", "quick", "slow beats", "slwo", "metronome", "metronme", "metronom", "click", "tick", "ticks", "beat volume", "volume beat", "loud", "louder", "loudest", "loudness", "quiet", "beep", "beet", "volum", "turn down", "turn up", "turn_up", "count in", "countin", "countdown"],
+        ["colour", "colours", "color", "coloured notes", "grey", "gray", "favourite", "favourites", "memorise", "memorising", "memorize", "metre", "centre", "practise", "practice", "honour", "our", "dark", "night", "theme", "red", "green", "blue", "size", "bigger", "biggest", "sizes", "small", "large", "zoom", "stave", "staff", "page", "hand", "hands", "left hand", "right alone", "both", "fingering", "fingerings", "finger", "fourth finger", "4th finger", "4 finger", "four"],
+        ["pedal", "pedals", "pedall", "right pedal", "pedal right", "rightpedal", "right pedal pause", "skip", "nothing", "start", "remind", "reminder", "message", "messages", "notify", "break", "tired", "how do I change the tempo", "the", "a", "to the", "I want to set the pedal", "what does the left pedal do", "ghosts", "ghost’s", "ghost's hand", "sightreading", "sight reading", "sight-reading", "sigth reading", "reading", "readin", "key signature", "keysignature", "signature", "new key", "staccato", "short", "held", "strict", "strictnes", "tolerance"],
+        ["C", "c major", "C major", "Cmaj7", "C maj7", "CΔ", "Cma7", "CM7", "c major seventh", "c maj seven", "Cmj7", "Cm7", "C minor 7", "c minor seventh", "C-7", "C−7", "Cmin7", "Cmi7", "cm7b5", "Cm7♭5", "Cø", "Cø7", "c half diminished", "c half diminished seventh", "C°", "C°7", "Co7", "Cdim7", "c diminished", "c fully diminished", "C+", "Caug", "c augmented", "Csus4", "Csus", "c suspended fourth", "C6", "c sixth", "C6/9", "C69", "Cadd9", "c added ninth", "C7#9", "C7♯9", "C7+9", "C7-9", "C7b9", "C7(b9)", "Cm(maj7)", "CmM7", "c minor major seventh", "C7alt", "c altered", "c dominant seventh", "C13", "c thirteenth", "C9", "c ninth"],
+        ["Bb7", "B♭7", "b flat 7", "B-flat seventh", "bb minor", "b flat minor", "Bbm", "bes", "A#7", "D#m7", "d sharp minor 7", "Gb", "g flat major", "F#", "f sharp", "f sharp minor", "F#m", "fis", "C#m", "db", "D♭ major", "eb", "E flat", "ab m7", "h7", "m7", "maj7", "7alt", "m7b5", "sus4", "dim", "13", "3 flats", "three flats", "e flat major signature", "2 sharps", "4 sharps", "sharps", "flats", "1 flat", "c minro", "c mnior 7", "diminshed", "c diminishd", "augmentd", "seventh", "C/E", "6/9", "Dmja9", "Cm7x", "7"],
+        ["waltz", "walz", "waltz of the river", "river waltz", "wal riv", "etude", "étude", "Etude of the hill", "song 2", "no. 17", "17", "no 17", "march garden", "air", "aire", "garden", "gardens", "gardn", "x", "zz", "qqqq", "xylophone", "   ", "", "!!!", "ß", "日本", "like C", "quavers", "semitone", "stopwatch", "how loud is it", "ticking", "jaz", "practice round", "repeats", "repeat again", "printed twice", "weakest", "top"]]
+
+    /// By its name, a part of it, mistyped, by another word, as a chord in every writing: what comes first. Without a table of meanings, with one, and with known searches.
+    @Test(arguments: 0..<3) func settingsAreSearched(_ kind: Int) throws {
+        var run = WholeRun()
+        let groups = [["tempo", "speed", "fast", "slow", "pace", "stopwatch"], ["volume", "loud", "noise", "quiet", "beep"], ["color", "red", "green", "night", "dark", "theme", "paint"], ["pedal", "foot", "##al", "##s", "start"], ["hand", "finger", "left", "right", "thumb"], ["music", "notes", "staff", "page", "jazz", "song", "waltz"],
+                      ["time", "count", "minute", "long", "short", "clock"], ["key", "signature", "sharp", "flat", "scale", "ped", "##tle"], ["break", "message", "remind", "tired", "rest"], ["play", "plays", "played", "practice", "exercise", "exercises"]]
+        let searches = "Tempo | How fast the music goes, in beats a minute. | stopwatch, how quick is it, bpm setting\nTempo | | velocity\nDark page | | night mode, black screen, paint it dark\nTempo | none has this | adagio\nSize of the music | | quavers, bigger notes, zoom in\nCm7♭5 | | semitone\nnone | | none"
+        let finder = switch kind {
+        case 0: Finder(Self.findables, meaning: nil, searches: [:])
+        case 1: Finder(Self.findables, meaning: Self.meaning(groups, rare: ["jazz", "paint", "waltz"]), searches: [:])
+        default: Finder(Self.findables, meaning: Self.meaning(groups), searches: Meaning.searches(searches))
+        }
+        for text in Self.typed.joined() { run.say("“\(text)”: " + finder.find(text, limit: 7).map { "\($0.place.last ?? "") \($0.name)" }.joined(separator: ", ")) }
+        run.say("many of them: \(finder.find("c").count) \(finder.find("major", limit: 200).count) \(finder.find("tempo", limit: 1).count)")
+        if kind == 2 {
+            run.say("searches " + Meaning.searches(searches).sorted { $0.key < $1.key }.map { "\($0.key): \($0.value.map { "“\($0.about)” \($0.words)" }.joined(separator: " "))" }.joined(separator: "; "))
+            let own = Self.meaning(groups, rare: ["jazz"])
+            for words in [["tempo"], ["pedal"], ["pedals"], ["pedtle"], ["pedfoot"], ["none"], [], ["tempo", "none"], ["red", "green"]] { run.say("\(words): " + (own.vector(words)?.map { String(format: "%.3f", $0) }.joined(separator: " ") ?? "none") + ", rank \(words.first.flatMap(own.rank) ?? -1)") }
+            run.say("none of \([Data(), Data([1, 2, 3]), Data(repeating: 0, count: 12)].map { Meaning($0) == nil })")
+        }
+        try run.compare("shelf settings are searched \(["by their words", "by what they mean", "by known searches"][kind])")
+    }
+
+    /// Words beside each other: how much is wrong between them.
+    @Test func lettersAreCompared() throws {
+        var run = WholeRun()
+        for (a, b) in [("tempo", "tempo"), ("tmpo", "tempo"), ("temmpo", "tempo"), ("tepmo", "tempo"), ("lempo", "tempo"), ("tem", "tempo"), ("", "tempo"), ("tempo", ""), ("tempos", "tempo"), ("metronme", "metronome"), ("etronome", "metronome"), ("ab", "ba"), ("a", "b"), ("c7", "c9"), ("loud", "cloud"), ("aabb", "ab"), ("pedall", "pedal"), ("xyz", "metronome")] {
+            run.say("\(a) for \(b): " + [0, 8, 13, 22, 30].map { limit in let own = Letters(a).cost(to: Letters(b), atMost: limit); return "\(own.whole)/\(own.begun)" }.joined(separator: " ") + (Letters(a).isSign ? " a sign" : ""))
+        }
+        try run.compare("shelf letters are compared")
+    }
+
+    // MARK: The player's pieces
+
+    @Test func piecesAreKept() throws {
+        var run = WholeRun(), names: [String] = []
+        Log.on = true
+        let folder = scratch.appending(path: UUID().uuidString)
+        Pieces.shared = Pieces(folder)
+        func add(_ right: String, _ left: String? = nil, _ title: String, sharps: Int = 0) -> String {
+            var own = Work(id: Pieces.newID(), sheet: sheet([(0, right)] + (left.map { [(1, $0)] } ?? []), title: title), source: .hand)
+            own.sheet.bars[0].sharps = sharps
+            own.added = Self.noon + Double(names.count) * 3600
+            Pieces.shared.save(own)
+            names.append(own.id)
+            run.hides[own.id] = "piece \(names.count)"
+            return own.id
+        }
+        let two = "C4:4 D4:4 E4:4 F4+A4:4 | G4:8 F4:8 E4:8 D4:8 C4:8 D4:8 E4:8 F4:8", low = "C3:2 G3:2 | E3:1"
+        let first = add(two, nil, "Little tune"), second = add([two, two, two].joined(separator: " | "), [low, low, low].joined(separator: " | "), "Longer tune", sharps: 2), third = add("C4:4 r:4 r:2", "r:1", "One note", sharps: -3)
+        for (id, bars, apart) in [(first, 0..<2, nil), (first, 0..<2, 1), (first, 0..<1, 2), (second, 1..<5, nil), (second, 0..<6, nil), (second, 2..<3, nil), (second, 1..<5, nil), (third, 0..<1, nil), (third, 0..<1, 1), ("none", 0..<1, nil)] as [(String, Range<Int>, Int?)] {
+            let own = Pieces.shared.add(bars, of: id, apart: apart)
+            run.say("passage \(bars) \(apart.map { "\($0) apart" } ?? ""): \(own.map { "\($0.id.split(separator: "/").last ?? "") \($0.bars) on \($0.isOn), “\(Pieces.shared[id]!.name($0))”, fits \(Pieces.shared[id]!.fits(bars, apart)), staves \(Pieces.shared[id]!.staves(bars).sorted())" } ?? "none")")
+        }
+        for id in names { for excerpt in Pieces.shared[id]?.excerpts ?? [] {
+            let items = Pieces.shared.items(of: excerpt, Pieces.shared[id]!)
+            run.say("\(excerpt.id): " + items.map { String($0.split(separator: ":").last ?? "") }.joined(separator: " ") + "; with few keys " + Pieces.shared.items(of: excerpt, Pieces.shared[id]!, on: Room(keys: 25)).map { String($0.split(separator: ":").last ?? "") }.joined(separator: " "))
+            for item in [items.first, items.last, items.dropFirst(4).first].compactMap({ $0 }) {
+                let own = try Pieces.shared.sheet(item), found = Pieces.shared.find(item)
+                run.say("  \(item) “\(Pieces.shared.name(item) ?? "-")” \(found?.key?.name ?? "no key"): " + own.bars.map { bar in (bar.sharps.map { "signs \($0) " } ?? "") + bar.voices.map { voice in "\(voice.staff) " + voice.events.map { event in event.pitches.map { "\($0.key)" }.joined(separator: "+") + ":\(event.length.type)" }.joined(separator: " ") }.joined(separator: " / ") }.joined(separator: " | "))
+            }
+        } }
+        for item in ["none", "none:7", "\(first):7", "\(first)/9:7"] { run.say("\(item): \(Pieces.shared.name(item) ?? "no name") \(Pieces.shared.find(item) == nil ? "not there" : "there") \((try? Pieces.shared.sheet(item)) == nil ? "no sheet" : "a sheet")") }
+        for octaves in 1...2 { run.say("doubled \(octaves): " + Pieces.shared[second]!.sheet.doubled(octaves).bars.prefix(2).map { bar in bar.voices.map { voice in "\(voice.staff) " + voice.events.map { $0.pitches.map { "\($0.key)" }.joined(separator: "+") }.joined(separator: " ") }.joined(separator: " / ") }.joined(separator: " | ")) }
+        let few = Pieces.shared[second]!.exercise(1..<4), other = Pieces.shared[second]!.exercise(0..<1)
+        for own in [few, other] { run.hides[own.id] = "exercise \(own.title)"; Pieces.shared.save(own) }
+        run.say("listed \(Pieces.shared.listed.map(\.title)), exercises \(Pieces.shared.exercises.map(\.title)), all \(Pieces.shared.items.count) items, own " + Pieces.shared.all.flatMap(\.excerpts).map { "\(Pieces.shared.isOwn($0.id)) \(Pieces.shared.isExercise($0.id)) \(Pieces.shared.added($0.id) ?? -1)" }.joined(separator: ", "))
+        for round in 0..<14 { Pieces.shared.played(second, [0: .init(share: Double(round % 5) / 4, isSlow: round % 6 == 5, day: round), 3: .init(share: 1, day: round), 99: .init(share: 1)]) }
+        Pieces.shared.played("none", [0: .init(share: 1)])
+        run.say("plays " + Pieces.shared[second]!.plays.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value.map { "\($0.share)\($0.isSlow ? "s" : "")" })" }.joined(separator: " ") + "; weak \(Pieces.shared[second]!.weak), sections \(Pieces.shared[second]!.sections), key \(Pieces.shared[second]!.sheet.key(at: 1).name)")
+        Pieces.shared.keep(Data("4 5 1".utf8), "fingers", of: first); Pieces.shared.save(picture: Data([1, 2, 3]), of: first)
+        run.say("kept \(Pieces.shared.kept(first, "fingers").map { String(decoding: $0, as: UTF8.self) } ?? "-") \(Pieces.shared.kept(first, "none") == nil) \(FileManager.default.fileExists(atPath: Pieces.shared.picture(first).path))")
+        Pieces.shared.flush()
+        // Read again, one of them damaged and one from an older version.
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil).sorted { $0.path < $1.path }
+        run.say("files \(files.map { $0.lastPathComponent.replacingOccurrences(of: $0.deletingPathExtension().lastPathComponent, with: run.hides[$0.deletingPathExtension().lastPathComponent] ?? "another") }.sorted())")
+        try Data("{".utf8).write(to: folder.appending(path: third + ".json"))
+        var again = Pieces(folder)
+        run.say("again \(again.all.map(\.title).sorted()), the same \(again[first] == Pieces.shared[first]), \(again.items.count) items")
+        again.delete(first); again.delete("none"); again.flush()
+        again = Pieces(folder)
+        run.say("without one \(again.all.map(\.title).sorted()), \(again.kept(first, "fingers") == nil)")
+        Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString))
+        try run.compare("shelf pieces are kept")
+    }
 }
