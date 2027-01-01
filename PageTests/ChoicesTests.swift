@@ -184,7 +184,7 @@ import Testing
     @Test func onceMoreByEar() async throws {
         for step in ["leave", "loud"] { Drawn.step(step) }
         defer { Drawn.step("silent") }
-        let app = try await Visit(#"{"waitForPedal":false,"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#)
+        let app = try await Visit(#"{"waitForPedal":false,"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#)
         try await app.scroll(to: "Playing by ear", .button)
         try await app.tap("Playing by ear")
         try await app.tap("Start")
@@ -259,6 +259,36 @@ import Testing
         try await app.wait(10, "nothing is said of the round that went") { app.says(words) }
         try await strike(60, app)
         try await app.wait(5, "it is still said after a key") { !app.says(words) }
+        try await app.close()
+    }
+
+    /// A keyboard with few keys is taken while a whole tune stands open, and nothing of what is chosen lies on it: the page says so, and goes on saying it after a key. With more keys it asks again by itself.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes"), arguments: [Subject.byEar, .shift, .solo]) func nothingOfItLiesThere(_ subject: Subject) async throws {
+        var own = Settings()
+        (own.solo.progressions, own.solo.ways) = ([], [.chorus])
+        let small = Room(keys: 25), all = subject == .solo ? own.solo.list : own[quiz: subject].path.filter(Quiz.isWhole), item = try #require(all.first { !small.takes($0, of: subject) }), kind = Quiz.kind(item)?.rawValue ?? ""
+        let chosen = switch subject {
+        case .solo: #""autoSolo":false,"solo":{"progressions":[],"ways":["chorus"],"songs":["\#(Songs.split(item)!.song.id)"]}"#
+        case .shift: #""autoShift":false,"shifted":{"kinds":["\#(kind)"],"chosen":["\#(item)"]}"#
+        default: #""autoByEar":false,"byEar":{"kinds":["\#(kind)"],"chosen":["\#(item)"]}"#
+        }
+        let app = try await Visit("{\"waitForPedal\":false,\(chosen)}"), words = "Nothing of what is chosen can be"
+        /// The app plays, or the player has a turn; in Improvisation an exercise stands there.
+        func asks() -> Bool { subject == .solo ? app.one("Skip", .button) != nil : [Turn.listen, .play].contains { app.says($0.words) } || app.one("I don’t know", .button)?.traits.contains(.notEnabled) == false }
+        try await app.tap(subject.title)
+        if subject != .shift { try await app.tap("Start") }
+        try await app.wait(20, "\(item) is not asked: \(app.all.compactMap(\.label))") { asks() }
+        #expect(!app.says(words))
+        Store.shared.settings.keyCount = 25
+        try await app.wait(10, "nothing is said: \(app.all.compactMap(\.label))") { app.says(words) }
+        #expect(!asks())
+        app.isClear()
+        try await strike(60, app)
+        try await app.drawn.settle()
+        #expect(app.says(words), "a key takes the words away")
+        Store.shared.settings.keyCount = 88
+        try await app.wait(20, "it does not ask again: \(app.all.compactMap(\.label))") { asks() }
+        #expect(!app.says(words))
         try await app.close()
     }
 

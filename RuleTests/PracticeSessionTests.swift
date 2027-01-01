@@ -120,6 +120,16 @@ import Testing
         #expect(practice.stage == .card)
     }
 
+    /// Nothing of it can be asked any more: it ends. Where something was answered it was practised, and comes again; else it does not come again today.
+    @Test(arguments: [(nil, true), (0.5, false)] as [(Double?, Bool)]) func aTrainingWithNothingLeftToAskEnds(_ share: Double?, _ isGone: Bool) async {
+        let practice = session().practice
+        practice.begin()
+        #expect(practice.stage == .training)
+        practice.leaves { share }
+        await go(1) { practice.stage != .training }
+        #expect(practice.stage != .training && practice.blocks[0].share == share && practice.without.contains(.theory) == isGone)
+    }
+
     // MARK: Messages come between two areas
 
     /// A pop-up holds the card until it is taken away.

@@ -44,7 +44,8 @@ extension Course {
     /// How hard a thing is against the others of its area. They stand there from the easiest on, but for progressions and chords, where the frequent ones come first.
     private func hardness(_ thing: String) -> Double {
         switch subject {
-        case .harmony, .solo: Double(Progression.sizes[String(thing.prefix { $0 != ":" })] ?? 0)
+        // Songs stand in their path from the easiest on.
+        case .harmony, .solo: Double(Progression.sizes[String(thing.prefix { $0 != ":" })] ?? rank(thing))
         // By ear, too: "progression:I-IV-V-I", "bass:I-IV-V-I".
         case .notes: Double(Progression.sizes[String(thing.drop { $0 != ":" }.dropFirst())] ?? rank(thing))
         case .chords: Double(ChordType(rawValue: thing)?.intervals.count ?? 3) + Double(rank(thing)) / 100_000
@@ -58,15 +59,16 @@ extension Course {
         switch subject {
         case .rhythm: Rhythm.split(thing).flatMap { $0.skill?.level ?? $0.ratio?.level }
         case .harmony: Harmony.split(thing)?.voicing.level
-        case .solo: Solo.split(thing)?.way.level
+        case .solo: Solo.way(thing)?.level
         default: nil
         }
     }
-    /// The first of two things is harder: in the same area; in the book of Sight reading a higher grade of the same key; a harder rhythm of its group, or any after the plain ones, played in no easier way; a later way to play lead sheets.
+    /// The first of two things is harder: in the same area; in the book of Sight reading a higher grade of the same key; a harder rhythm of its group, or any after the plain ones, played in no easier way; a later way to play lead sheets; a later step of
+    /// Leaving notes out.
     private func isHarder(_ one: String, than other: String) -> Bool {
         switch subject {
         case .keys: Self.key(one).flatMap { own in Self.key(other).map { own.key == $0.key && own.grade > $0.grade } } ?? false
-        case .leads: rank(one) > rank(other)
+        case .leads, .spare: rank(one) > rank(other)
         case .rhythm where part(of: one) != part(of: other):
             isAkin(one, after: other) && areaLevel(one) ?? 0 > areaLevel(other) ?? 0 && Rhythm.step(one) >= Rhythm.step(other)
         // So many notes in a row stand between the single notes of other octaves.
@@ -254,8 +256,14 @@ extension Course {
         }
     }
 
-    /// Harder or easier music of the same kind, where the thing itself has no further step: the tunes of Lead sheets and Transposition, the real pieces of Rhythm.
+    /// Harder or easier music of the same kind, where the thing itself has no further step: the tunes of Lead sheets and Transposition, the real pieces of Rhythm, the pages
+    /// to leave notes out of.
     private func raise(_ item: String, by step: Double) -> Bool {
+        if subject == .spare, let asked = SpareStep(rawValue: item) {
+            let old = pageLevel(asked), more = level(named: "~more") ?? 0
+            set(level: min(1, max(-2, more + step)), of: "~more")
+            return pageLevel(asked) != old
+        }
         let own: (name: String, level: Double)? = [.leads, .transposing].contains(subject) ? ("~tune", tuneLevel) : subject == .rhythm && Rhythm.split(item)?.way == Rhythm.piece ? ("~piece", pieceLevel) : nil
         guard let own, case let new = min(10, max(1, own.level + step)), new != own.level else { return false }
         set(level: new, of: own.name)
@@ -493,7 +501,7 @@ extension Course {
         if subject == .keys, said.next == nil { return said.isAgain ? isEasy ? "Harder music from now on" : "Easier music from now on" : isEasy ? "This is the hardest music there is" : "This is the easiest music there is" }
         let own = "“\(title(said.item))”"
         guard let next else {
-            return said.isAgain ? isEasy ? "\(own): harder music comes" : subject.isPlayed && [.leads, .transposing].contains(subject) ? "\(own): easier music comes" : "\(own) comes again, slower"
+            return said.isAgain ? isEasy ? "\(own): harder music comes" : subject.isPlayed && [.leads, .transposing, .spare].contains(subject) ? "\(own): easier music comes" : "\(own) comes again, slower"
                 : isEasy ? "\(own) counts as known: it was the hardest here" : "\(own) begins anew: nothing is easier here"
         }
         return isEasy ? "\(own) counts as known\(said.easier == 0 ? "" : ", with \(said.easier) easier one\(said.easier == 1 ? "" : "s")"). \(next)" : "\(own) waits. \(next)"
@@ -586,9 +594,13 @@ struct Swaps {
         guard !places.isEmpty || !left.isEmpty else { return own.works }
         return of(own.works.map { "\($0.progression.id):\($0.voicing.rawValue)" }).compactMap(own.work)
     }
-    func of(_ own: Solo) -> [(progression: Progression, way: SoloWay, key: MusicKey)] {
-        guard !places.isEmpty || !left.isEmpty else { return own.list }
-        return of(own.groups).flatMap { group -> [(progression: Progression, way: SoloWay, key: MusicKey)] in
+    /// Progressions in their keys, and songs.
+    func of(_ own: Solo) -> [String] {
+        let all = own.list, chosen = Dictionary(grouping: all, by: Harmony.group)
+        guard !places.isEmpty || !left.isEmpty else { return all }
+        return of(all.map(Harmony.group)).flatMap { group -> [String] in
+            if let own = chosen[group] { return own }
+            if let (song, way) = Songs.split(group) { return own.items(song, way) }
             guard let (progression, way) = Solo.split(group) else { return [] }
             var one = own
             (one.progressions, one.ways) = ([progression.id], [way])

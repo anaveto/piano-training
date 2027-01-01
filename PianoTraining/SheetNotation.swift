@@ -37,11 +37,12 @@ extension Sheet {
     /// The bars of each line are as many as fit, `most` at the most; a new key or metre begins a new line, but for `flows`. A bar with more notes than
     /// a line has room for goes over several. `tolerant`: so does one that cannot be drawn on one line for another reason, in place of an error.
     /// `flows`: key and metre may change within a line. `empty`: also the rests of a voice that has nothing else, beside another one. `stops`: bars that begin a line in any case.
-    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = []) throws -> Engraving {
+    /// `single`: one staff, for music of the right hand alone.
+    func engraved(_ engraver: Engraver, most: Int = 4, exercise: Int = 0, tolerant: Bool = false, flows: Bool = false, empty: Bool = false, stops: Set<Int> = [], single: Bool = false) throws -> Engraving {
         var sheet = self, reasons: [Int: String] = [:]
         while true {
             do {
-                var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops)
+                var out = try sheet.engrave(engraver, most, exercise, tolerant, flows, empty, stops, single)
                 (out.missing, out.reasons) = (Set(reasons.keys), reasons)
                 for (what, bars) in [("not drawn", reasons), ("drawn without being read back", out.unread)] where !bars.isEmpty {
                     log.error("\(self.title, privacy: .public), \(what, privacy: .public): \(bars.sorted { $0.key < $1.key }.map { "\(self.name($0.key..<$0.key + 1)), \($0.value)" }.joined(separator: "; "), privacy: .public)")
@@ -54,13 +55,15 @@ extension Sheet {
         }
     }
 
-    /// An extract on one line, or on two where it is too wide, and more where one of its bars is.
+    /// An extract on one line, or on two where it is too wide, and more where one of its bars is. A new signature begins a new line.
     static func engraved(_ music: Music, _ layout: Music.Layout = .two, _ engraver: Engraver, exercise: Int = 0, key: MusicKey) throws -> Piece {
-        do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {
-            var sheet = try Sheet(music.root)
-            sheet.isMinor = key.isMinor
-            return try sheet.engraved(engraver, most: (sheet.bars.count + 1) / 2, exercise: exercise, flows: true).piece
+        let isMoving = music.root.every("tremolo").contains { $0.attributes["type"] == "start" }, isOneKey = music.root.every("key").count < 2
+        if isOneKey, !isMoving {
+            do { return try engraver.engrave(try music.opened(layout), exercise: exercise, key: key) } catch is Engraver.Wide where layout == .two {}
         }
+        var sheet = try Sheet(music.folded.root)
+        sheet.isMinor = key.isMinor
+        return try sheet.engraved(engraver, most: isOneKey && !isMoving ? (sheet.bars.count + 1) / 2 : sheet.bars.count, exercise: exercise, flows: true).piece
     }
 
     // MARK: A bar over several lines
@@ -164,7 +167,7 @@ extension Sheet {
     /// A bar that cannot be drawn.
     private struct Broken: Error { let bar: Int, reason: Error }
 
-    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>) throws -> Engraving {
+    private func engrave(_ engraver: Engraver, _ most: Int, _ exercise: Int, _ tolerant: Bool, _ flows: Bool, _ empty: Bool, _ stops: Set<Int>, _ single: Bool) throws -> Engraving {
         var pieces: [Piece] = [], spots: [Engraving.Spot] = [], lines: [Range<Int>] = [], broken: [(line: Int, spot: Engraving.Spot, next: Engraving.Spot)] = []
         var first = 0, full = 0.0, rows: [Engraving.Spot: Int] = [:], split: Set<Int> = [], unread: [Int: String] = [:]
         let held = self.ties(), slurs = self.slurs, places = bars.indices.map { moments($0).reduce(0) { $0 + $1.places } }, crowds = places.map { max(1, ($0 + Self.room - 1) / Self.room) }, stops = stops.union(bars.indices.filter { crowds[$0] > 1 }.flatMap { [$0, $0 + 1] })
@@ -181,7 +184,7 @@ extension Sheet {
                 let own = part(bar, from, to)
                 func isIn(_ spot: Engraving.Spot) -> Bool { spot.bar == bar && !own.bars[bar].voices[spot.voice].events[spot.event].pitches.isEmpty }
                 let (music, notes) = try own.music(bar..<bar + 1, ties: held.filter { isIn($0.key) && isIn($0.value) }, slurs: self.slurs(slurs, of: bar, from: from, in: own), empty: empty, continues: from > 0)
-                return (try engraver.engrave(music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
+                return (try engraver.engrave(single ? music.alone() : music, exercise: exercise, key: key(at: bar), keeps: empty, checks: checks), notes)
             }
         }
         /// A bar that has no room on one line, or cannot be drawn there: over more lines, at last without a look at what is drawn.
@@ -215,7 +218,7 @@ extension Sheet {
             var number = end - first
             while true {
                 do {
-                    let (music, own) = try music(first..<first + number, ties: held, slurs: slurs, empty: empty)
+                    let (both, own) = try music(first..<first + number, ties: held, slurs: slurs, empty: empty), music = single ? both.alone() : both
                     // Fewer bars at the end of a movement are as wide as those on the lines before, and the rest of the line stays empty; so does half of it beside a single bar.
                     let here = (first..<first + number).reduce(0) { $0 + width($1) }, isAlone = number == 1 && (most > 1 || bars.count == 1)
                     let share = !isAlone && !heads.contains(end) ? 1 : full > 0 ? here / full : isAlone ? 0.5 : 1

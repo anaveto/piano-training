@@ -10,6 +10,12 @@ import Testing
         let settings = try Settings(saved: Data(#"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["\#(item.prefix { $0 != ":" })"],"chosen":["\#(item)"],"spacing":2.5}}"#.utf8))
         return (Asker(player, statistics, Course(.theory, settings, folder)), settings)
     }
+    /// By hand, these items, in this key of those that they have.
+    private func chosen(_ items: [String], in key: Int = 7) throws -> (own: Asker, settings: Settings) {
+        let kinds = Set(items.map { String($0.prefix { $0 != ":" }) }).sorted()
+        let settings = try Settings(saved: JSONSerialization.data(withJSONObject: ["autoTheory": false, "theory": ["isTheory": true, "kinds": kinds, "chosen": items, "keys": [key]] as [String: Any]]))
+        return (Asker(player, statistics, Course(.theory, settings, folder)), settings)
+    }
     private func fits(_ text: String?, _ pattern: String) throws -> Bool { try text?.wholeMatch(of: Regex("(?s)" + pattern)) != nil }
 
     /// Each is asked in its words, answered on the keys, and named at the end.
@@ -36,6 +42,42 @@ import Testing
         #expect(own.phase == .shown && (own.score.right, own.score.answers) == (1, 1))
         #expect(try fits(own.question?.says, says), "\(own.question?.says ?? "nothing")")
         #expect(Quiz.kind(item)?.part == (item.hasPrefix("tune") ? .lead : .play))
+        own.stop()
+    }
+
+    /// The key that is wanted has no piece: the question comes in another key. It stood still there.
+    @Test func noPieceInTheKey() async throws {
+        let (own, settings) = try chosen(["numeral:major:V7"])
+        own.lacks = { $1.rawValue == 7 }
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        #expect(own.question?.item == "numeral:major:V7" && own.question?.key.isMinor == false && own.question?.key.rawValue != 7)
+        own.stop()
+    }
+
+    /// One that no key has makes room for the others that are chosen, each time. With none left it ends, and the page says so.
+    @Test func noPieceInAnyKey() async throws {
+        let (own, settings) = try chosen(["numeral:major:V7", "numeral:major:IV"])
+        own.lacks = { item, _ in item == "numeral:major:V7" }
+        own.enter(); own.start(settings)
+        for number in 1...4 {
+            await go(20) { own.takesAnswer }
+            #expect(own.question?.item == "numeral:major:IV", "question \(number)")
+            await own.answer(statistics)
+        }
+        own.stop()
+        own.lacks = { _, _ in true }
+        own.start(settings)
+        await go(20) { own.phase == .stopped }
+        #expect(own.phase == .stopped && own.question == nil && own.gone?.hasPrefix("Nothing of what is chosen") == true)
+        // A key changes nothing of it. The page begins it anew with other settings.
+        own.key(60, true); own.key(60, false)
+        #expect(own.isOut && own.gone != nil)
+        own.lacks = { _, _ in false }
+        own.start(settings)
+        #expect(!own.isOut && own.gone == nil)
+        await go(20) { own.takesAnswer }
+        #expect(own.takesAnswer && own.question != nil)
         own.stop()
     }
 
@@ -134,5 +176,30 @@ import Testing
         }
         #expect(course.standing.hasPrefix("0 of "))
         own.stop()
+    }
+
+    /// Two movements of one piece count their bars anew: the same name stands for other music, and no question may take one for the other.
+    @Test func aNameOfTwoExtractsMeansNone() throws {
+        func number(_ value: Int, _ bytes: Int) -> [UInt8] { (0..<bytes).map { UInt8(value >> (8 * $0) & 255) } }
+        func packed(_ value: Any) throws -> Data { try (JSONSerialization.data(withJSONObject: value) as NSData).compressed(using: .lzma) as Data }
+        let works = try packed(["suite", "song"].map { ["id": $0, "title": $0, "composer": "", "style": "Baroque", "collection": "", "kind": "", "source": "", "licence": "", "offset": 0, "length": 0] as [String: Any] })
+        // The first bar of each movement, and that of another piece.
+        let extracts = [(work: 0, line: 0, beats: 4), (0, 1, 2), (1, 0, 4)].map { number($0.work, 2) + number(1, 2) + number(0, 2) + number($0.line, 2) + [1, 0, 0, UInt8($0.beats), 4] + [UInt8](repeating: 25, count: 15) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let music = folder.appending(path: "Two.scores"), places = folder.appending(path: "Two.passages")
+        try (Data("SRB4".utf8) + number(extracts.count, 4) + number(16 + 28 * extracts.count, 4) + number(works.count, 4) + extracts.joined() + works).write(to: music)
+        try packed(["sign": [["suite:1-1", 1, 0, 960, 1440, "fermata", 0, 0], ["song:1-1", 1, 0, 960, 1440, "accent", 0, 0]]]).write(to: places)
+        let library = Library([music], halves: nil), book = ExampleBook([places], library)
+        #expect(library.extracts.indices.map(library.id) == ["suite:1-1", "suite:1-1", "song:1-1"])
+        #expect(book.row(.sign, "fermata", most: 10, sharps: { _ in 0 }) == nil)
+        #expect(book.row(.sign, "accent", most: 10, sharps: { _ in 0 })?.extract == 2)
+    }
+
+    /// Before the music and from its end on no note begins, and none in music without a bar.
+    @Test(arguments: [(-1, 1, 0), (0, 1, 1), (1440, 1, 1), (1919, 1, 0), (1920, 1, 0), (6000, 1, 0), (1920, 2, 1), (3840, 2, 0), (0, 0, 0)])
+    func notesBeginWithinTheMusic(tick: Int, bars: Int, notes: Int) {
+        var sheet = Sheet()
+        sheet.bars = Array(repeating: Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: Array(repeating: Sheet.Event(pitches: [Sheet.Pitch(step: 35, alter: 0)]), count: 4))]), count: bars)
+        #expect(sheet.struck(at: tick, staff: 0).count == notes)
     }
 }

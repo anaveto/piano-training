@@ -165,9 +165,10 @@ final class WorkRun {
 
     /// The player's verdict stays open as long as its question does; where another one comes in a pause, that waits.
     private func adopt(_ now: Around) {
-        let wasOpen = now.engine.verdict.isOpen
+        let wasOpen = now.engine.verdict.isOpen, wasOut = now.engine.isOut
         now.engine.adopt(now.settings)
         if wasOpen, !now.engine.verdict.isOpen, !running { now.engine.hold() }
+        if wasOut, running { now.start(false) }
     }
 
     /// The time of the exercise ends where the player's verdict begins.

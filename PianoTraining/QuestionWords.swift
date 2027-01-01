@@ -13,21 +13,28 @@ extension Trainer {
     /// The staves for every question that these settings allow, as long as this one.
     func room(_ settings: Settings) -> StaffLayout.Room {
         let steps = ((settings.autoNotes ? course.room : settings.notes) + tried.map(\.key)).map { Written(key: $0).step }
-        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: question.isEmpty ? settings.autoNotes ? 1 : settings.count : question.count)
+        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: question.isEmpty ? settings.autoNotes ? 1 : settings.count : max(row.moments.count, tries.count), chords: !row.isLine)
     }
 
     /// What it says of the question that is open.
     func prompt(_ settings: Settings) -> String { settings.autoNotes && course.isPlacing ? [course.placingText, state(settings)].filter { $0 != " " }.joined(separator: ": ") : state(settings) }
 
     private func state(_ settings: Settings) -> String {
+        if isApart { return "The right notes, but not together" }
+        if incorrect, row.isPiece { return "\(SkillReport.percent(share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
         if incorrect, isShifted { return question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
         if given != nil, !isNamed { return " " }
         switch phase {
         case .answering:
-            let count = question.count
-            return isNew ? "A new note: play what you hear" : count == 1 ? "Play the note" : "Play the \(count) notes: \(played.count) of \(count)"
-        case .shown: return isNamed ? "New note: \(course.name("\(question[0])"))" : " "
+            let count = question.count, what = row.item.split(separator: ":").first
+            if isNew { return "A new note: play what you hear" }
+            if count == 1 { return "Play the note" }
+            let task = row.isLine ? "Play the \(count) notes" : what == "p" ? "Play the \(row.moments.count) pairs" : what == "m" ? "Play notes and \(row.item.contains("pair") ? "pairs" : "chords")"
+                : what == "r" ? row.item == "r:1" ? "Play the bar with both hands" : "Play the \(row.item.dropFirst(2)) bars with both hands" : "Play with both hands"
+            return "\(task)\(row.isGiven ? ", the first note stands there" : ""): \(played.count) of \(count)\(row.isLine ? "" : " notes")"
+        // Where it is from.
+        case .shown: return isNamed ? "New note: \(course.name("\(question[0])"))" : row.title ?? " "
         case .stopped, .playing: return " "
         }
     }
@@ -98,7 +105,8 @@ extension Score {
     var next: String? { told != nil ? nil : course.climbs ? course.newest : course.upcoming.map(course.name) }
     var checkUp: String { course.isPlacing ? course.placingText : "Begins with a check-up" }
     var known: [(name: String, value: String)] {
-        [("Known", course.standing)] + (course.subject == .chords ? [("Reads the symbols of tunes", "up to level \(course.settings.symbolLevel(of: course.items(.known)))")] : []) + [("Due today", "\(course.due.count)")]
+        [("Known", course.standing)] + (course.subject == .chords ? [("Reads the symbols of tunes", "up to level \(course.settings.symbolLevel(of: course.items(.known)))")] : [])
+            + (course.subject == .notes ? [("Chords of tunes known by ear", course.tuneChords)] : []) + [("Due today", "\(course.due.count)")]
     }
     /// Of Technique and Pieces: exercises on the way to their tempo.
     var climbing: (shown: [(name: String, value: String)], more: String?) {

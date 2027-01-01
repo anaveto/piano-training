@@ -64,8 +64,7 @@ import Testing
         #expect(day.practice.stage == .card || day.practice.stage == .done)
         #expect(!day.courses[subject]!.awaitsPlacement)
         #expect(day.practice.blocks.first?.learned == [day.courses[subject]!.begins])
-        // Of a melody nothing was played, so there is no share of right notes.
-        #expect(day.practice.blocks.first?.share == (subject == .byEar ? nil : 0))
+        #expect(day.practice.blocks.first?.share == 0)
     }
 
     /// Major scales in no major key: nothing to play. In a major key there is something.
@@ -243,7 +242,7 @@ import Testing
 
     /// Something new begins only if the session then ends nearer to its five minutes, whatever it is and however long it takes, of the same kind or of another one of its field; what is
     /// begun is finished. The page says so from the moment on at which nothing new follows. `usual`: how long it took before; else as the app has it at first.
-    @Test(arguments: [Subject.notes, .byEar, .keys, .solo, .leads, .theory], [5.0, 20, 57, 110, 147, 180, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
+    @Test(arguments: [Subject.notes, .byEar, .shift, .keys, .spare, .solo, .leads, .theory], [5.0, 20, 57, 110, 147, 180, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
         for usual in [length, nil] {
             // Each question is a thing of its own here.
             let day = Rounds([subject], { var own = Settings(); own.plan.round = 1; return own }()), practice = day.practice
@@ -295,24 +294,44 @@ import Testing
         #expect(whole.contains { Set($0.map(\.subject)).isSuperset(of: [.chords, .theory]) }, "\(whole.map { $0.map(\.title) })")
     }
 
-    /// So many melodies in free tempo are one thing, as questions are, before something else of the field follows; in time each is one.
-    @Test(arguments: [true, false]) func melodiesComeInARow(_ isFree: Bool) throws {
+    /// So many melodies in free tempo are one thing, as questions are, before something else of the field follows; in time each is one. In another key they never have a beat.
+    @Test(arguments: [(Subject.byEar, true), (.byEar, false), (.shift, true)]) func melodiesComeInARow(_ subject: Subject, _ isFree: Bool) throws {
         var settings = Settings()
         settings.byEar.isFree = isFree
-        let practice = Rounds([.byEar, .notes], settings).practice
+        let practice = Rounds([subject, .notes], settings).practice
         practice.start()
-        for _ in 0..<3 where practice.block?.subject != .byEar {
+        for _ in 0..<3 where practice.block?.subject != subject {
             practice.begin()
             while !practice.isOver() { Clock.now += 5; practice.practise() }
             practice.finish(share: 1)
         }
-        try #require(practice.block?.subject == .byEar)
+        try #require(practice.block?.subject == subject)
         practice.begin()
         var count = 0
         while !practice.isOver(), count < 100 { count += 1; Clock.now += 5; practice.practise() }
         #expect(count == (isFree ? settings.plan.round : 1))
         practice.finish(share: 1)
         #expect(practice.block?.subject == .notes && practice.block?.goesOn == true)
+    }
+
+    /// Of Leaving notes out the step at work has its turn, and after it there are always other pages, of no step that was not reached.
+    @Test func leavingNotesOutNeverRunsOut() throws {
+        let course = Course(.spare, Settings(), scratch.appending(path: UUID().uuidString))
+        func next() -> Practice.Need? { Rota(courses: [.spare: course], all: [.spare: course], turns: Turns(isKept: false), settings: Settings(), without: []).start(.reading, strict: 0) }
+        let first = try #require(next())
+        #expect(first.part == "first" && first.kind == .area)
+        course.train("first")
+        let then = try #require(next())
+        #expect(then.part == nil && then.kind == .free)
+    }
+
+    /// A whole tune by ear waits until phrases go well: until then no session is opened for one.
+    @Test func wholeTunesWaitForThePhrases() {
+        let course = Course(.byEar, Settings(), scratch.appending(path: UUID().uuidString))
+        func areas() -> Set<String?> { Set(Rota(courses: [.byEar: course], all: [.byEar: course], turns: Turns(isKept: false), settings: Settings(), without: []).waiting.map(\.part)) }
+        #expect(areas() == ["melody"])
+        for level in 1...12 { course.work(on: "melody:\(level)"); course.set("melody:\(level)", { var own = course["melody:\(level)"]; (own.stage, own.steps, own.due) = (.known, course.needed("melody:\(level)"), course.today() + 9); return own }()) }
+        #expect(areas().contains("whole"))
     }
 
     /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be, as long as the others have something left.
@@ -487,6 +506,31 @@ import Testing
         let first = try #require(Practice.needed(courses))
         #expect((first.subject, first.kind, first.reason) == (.notes, .checkUp, "Check-up: finds where to begin"))
     }
+
+    /// Improvisation ends with its five minutes as the others do, after an exercise. A key each second, and the pedal where a round in free tempo waits for it.
+    @Test func improvisationEndsWithItsTime() async {
+        let day = Rounds([.solo])
+        day.practice.start(); day.begin()
+        #expect(day.practice.block?.subject == .solo && day.runs)
+        var key = 60
+        for _ in 0..<1200 where day.practice.stage == .training {
+            if let own = day.engine as? Soloist { if own.asksDone { own.done() } else { own.key(key, true, at: Clock.now, velocity: 64); own.key(key, false, at: Clock.now) } }
+            key = key == 60 ? 62 : 60
+            day.practice.practise()
+            await go(1)
+        }
+        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s")
+    }
+
+    /// "Automatic practice stands still in Theory passages when a key has no piece of the level": a training that finds nothing in any key is over at once, and does not come again in the session.
+    @Test(arguments: [Subject.theory, .shift, .solo]) func nothingCanBeAsked(_ subject: Subject) async {
+        let day = Rounds([subject])
+        day.lacks = [subject]
+        day.practice.start(); day.begin()
+        #expect(day.practice.block?.subject == subject)
+        await go(30) { day.practice.stage != .training }
+        #expect(day.practice.stage == .done && day.practice.blocks.count == 1, "\(day.practice.stage), \(day.open ?? "nothing stands there")")
+    }
 }
 
 extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flush() } } }
@@ -498,6 +542,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     private var alone: Settings?
     private(set) var engine: any Engine
     private(set) var hand: Hand?
+    /// For nothing of these there is any music.
+    var lacks: Set<Subject> = []
 
     init(_ subjects: [Subject], _ settings: Settings = Settings(), in home: URL = scratch.appending(path: UUID().uuidString)) {
         statistics = Statistics(home.appending(path: "statistics"))
@@ -527,12 +573,18 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
         case .chords: ask(ChordTrainer(player, statistics, course))
-        case .theory: ask(Asker(player, statistics, course))
+        // Melodies follow each other on the page; with whole tunes the questions take turns.
+        case .byEar where practice.block?.part != Quiz.Kind.melody.rawValue: ask(EarTrainer(player, statistics, course))
+        case .theory, .shift:
+            let own = Asker(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _, _ in true } }
+            ask(own)
         case .solo:
             let own = Soloist(player, statistics, course)
             engine = own
             own.enter()
-            if alone == nil { own.isOver = { [practice] in practice.closes { own.accuracy } } }
+            if alone == nil { practice.attend(own) }
+            if lacks.contains(subject) { own.lacks = { _ in true } }
             own.start(settings, waiting: waits)
         default:
             let own = SightReader(player, statistics, course)
@@ -558,7 +610,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
 
     private func ask(_ own: any Asking) {
         engine = own
-        if alone == nil { own.isOver = { [practice] in practice.closes { own.score.share } } }
+        if alone == nil { practice.attend(own) }
         own.enter()
         if alone != nil || !practice.waits { own.start(alone ?? practice.settings) }
     }
@@ -705,7 +757,7 @@ extension Asking {
             }
         }
         switch self {
-        case let own as Trainer: await press(own.question.map { [$0] })
+        case let own as Trainer: await press(own.row.moments.map { $0.map(\.key) })
         case let own as Asker where own.question?.fifths?.ask == .find:
             // A place is tapped; another one is wrong.
             let place = own.question!.fifths!.asked[0].place
@@ -715,7 +767,7 @@ extension Asking {
         case let own as ChordTrainer: if let chord = own.chord { await press([chord.notes.map(\.key)]) }
         case let own as EarTrainer:
             switch own.part {
-            case .notes: await press(own.notes.question.map { [$0] })
+            case .notes: await press(own.notes.row.moments.map { $0.map(\.key) })
             case .short: if let question = own.short.question { await press(question.moments, side: question.side) }
             case .rows:
                 let hand = Hand(own.rows, statistics)

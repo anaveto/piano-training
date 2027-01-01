@@ -16,7 +16,7 @@ final class TuneNames {
 }
 
 /// All that can be laid beside one's own playing, from easy to hard, and the recordings without a score by their tunes.
-struct PerformancesView: View {
+struct PerformancesView: OpenPage {
     let player: Player
     @State private var search = ""
     /// Nothing for the pieces with a score.

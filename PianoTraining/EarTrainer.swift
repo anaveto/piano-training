@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// Notes and chords by ear: single notes, which `Trainer` asks, intervals, chords and so on, which `Asker` does, and what has a beat, rows of notes, scales, bass
-/// lines, two voices and progressions, which `SightReader` plays and judges. The course says which question comes, and the trainer that it belongs to asks it.
+/// Notes and chords by ear, and Playing by ear: single notes, which `Trainer` asks, intervals, chords and so on, which `Asker` does, and what has a beat, rows of notes, scales, bass
+/// lines, two voices, progressions and melodies, which `SightReader` plays and judges. Whole tunes and what is played in one's own way are asked by `Asker`. The course says which question comes, and the trainer that it belongs to asks it.
 @MainActor @Observable
 final class EarTrainer: Asking {
     enum Part { case notes, short, rows }
@@ -18,11 +18,13 @@ final class EarTrainer: Asking {
     @ObservationIgnored var isOver: (() -> Bool)? {
         didSet { (notes.isOver, short.isOver) = (isOver, isOver) }
     }
+    @ObservationIgnored var onEmpty: (() -> Void)? { didSet { (notes.onEmpty, short.onEmpty) = (onEmpty, onEmpty) } }
     @ObservationIgnored private var settings = Settings()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (notes, short, rows) = (Trainer(player, statistics, course), Asker(player, statistics, course), SightReader(player, statistics, course))
         (short.verdict, rows.verdict) = (notes.verdict, notes.verdict)
+        if !hasNotes { (part, drew) = (.short, .short) }
         // Each of the three may be at work a moment longer than this one: once it is gone nobody asks any more.
         notes.isOther = { [weak self] in
             guard let self else { return true }
@@ -44,7 +46,7 @@ final class EarTrainer: Asking {
             next?.cancel()
             next = Task { [weak self] in
                 guard let self else { return }
-                if !self.rows.isLeft { try? await pause(self.settings.heard.spacing) }
+                if !self.rows.isLeft { try? await pause(self.settings[quiz: self.course.subject].spacing) }
                 guard !Task.isCancelled else { return }
                 self.next = nil
                 self.part = self.drew
@@ -68,6 +70,8 @@ final class EarTrainer: Asking {
     }
 
     var course: Course { notes.course }
+    /// Playing by ear has no single notes.
+    private var hasNotes: Bool { course.subject == .notes }
     var score: Score { notes.score + short.score + rows.score }
     /// One for all: it stays the same whichever asks.
     var verdict: OwnVerdict { notes.verdict }
@@ -79,7 +83,8 @@ final class EarTrainer: Asking {
     var awaitsKey: Bool { part == .rows && rows.awaitsKey }
     func done() { rows.done() }
     var asksAgain: Bool { part == .rows && rows.asksAgain }
-    var willAskAgain: Bool? { part == .rows ? rows.willAskAgain : nil }
+    /// A whole tune, and what is played in one's own way, is heard again after a mistake, and not when the pedal asks for it.
+    var willAskAgain: Bool? { switch part { case .notes: nil; case .short: short.question == nil ? nil : false; case .rows: rows.willAskAgain } }
     func replay() { rows.replay() }
     var strays: Int { notes.strays + short.strays + rows.strays }
     /// In a pause, unless the question that waits there was missed.
@@ -102,7 +107,7 @@ final class EarTrainer: Asking {
             rows.stop()
         }
         // By hand it is one of the two.
-        if !settings.autoNotes, isNotes != settings.asksNotes {
+        if hasNotes, !settings.autoNotes, isNotes != settings.asksNotes {
             stop()
             part = settings.asksNotes ? .notes : .short
         }
@@ -114,7 +119,7 @@ final class EarTrainer: Asking {
         guard new != settings else { return }
         settings = new
         let side = part == .rows ? drew : part, runs = part == .rows ? rows.phase == .playing || next != nil : (isNotes ? notes.phase != .stopped : short.phase != .stopped)
-        if !new.autoNotes, (side == .notes) != new.asksNotes { course.adopt(new) } else {
+        if hasNotes, !new.autoNotes, (side == .notes) != new.asksNotes { course.adopt(new) } else {
             switch part {
             case .notes: return notes.adopt(new)
             case .short: return short.adopt(new)
@@ -128,16 +133,18 @@ final class EarTrainer: Asking {
     }
 
     var gone: String? { notes.gone ?? short.gone }
+    var isOut: Bool { isNotes ? notes.isOut : part == .short && short.isOut }
     func stop() {
         halt()
-        switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.pause() }
+        // Left before the player's verdict: a row counts all the same, as the others do.
+        switch part { case .notes: notes.stop(); case .short: short.stop(); case .rows: rows.atVerdict == nil ? rows.pause() : rows.stop() }
     }
     private func halt() {
         next?.cancel()
         next = nil
     }
     func key(_ note: Int, _ down: Bool) {
-        if down, gone != nil, turn != .listen { (notes.gone, short.gone) = (nil, nil) }
+        if down, gone != nil, !isOut, turn != .listen { (notes.gone, short.gone) = (nil, nil) }
         // A key may go up when another one asks already.
         if !down, part != .short { short.key(note, false) }
         switch part { case .notes: notes.key(note, down); case .short: short.key(note, down); case .rows: break }

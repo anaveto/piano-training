@@ -80,7 +80,7 @@ import Testing
 
     /// A melody of Playing by ear with free tempo off: heard at once, counted off, played.
     @Test func aMelody() throws {
-        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120,"isFree":false}}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
+        let settings = try Settings(saved: Data(#"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120,"isFree":false}}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
         reader.enter(); reader.start(settings, waiting: true)
         #expect(reader.phase == .ready && reader.turn == nil)
         reader.resume()

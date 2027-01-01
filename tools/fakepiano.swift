@@ -146,7 +146,8 @@ func read(_ line: String) throws {
     let moments = Set(notes.map { $0[1] }).sorted()
     for (place, group) in Dictionary(grouping: notes, by: { [$0[0], $0[1]] }) {
         let next = notes.filter { $0[0] == place[0] && $0[1] > place[1] }.map { $0[1] }.min() ?? .max
-        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(place[0]) << 8
+        let isBass = misses && group[0][3] == 1 && !notes.contains { $0[3] == 1 && $0[1] == place[1] && $0[0] < place[0] }
+        let end = min(group.map { $0[2] }.max()!, next), key = UInt32(isBass ? place[0] - 1 : place[0]) << 8
         // A key that was struck again since stays down: the exercise played late may reach into the next one.
         var strike = 0
         let number = moments.firstIndex(of: place[1])!, off = uneven ? [0, 0.016, -0.014, 0][number % 4] : 0
@@ -200,10 +201,52 @@ func answer(_ moments: [[Int]], after last: Double) {
 /// Improvisation: what the app says about the exercise, then what is played over it. Each fourth note does not fit, unless all is to be right.
 var solo: (way: String, tempo: Double, swing: Double) = ("", 60, 50)
 var changes: [(from: Double, to: Double, tones: [Int], scale: [Int], guide: [Int])] = []
+/// Where the second half of a tune begins, which is to be changed; how long its first bars are played back before; what is done with an idea,
+/// and with how many notes of each chord, 0 for all.
+var half = 0.0, modelled = 0.0, goal = "own", change = "", notes = 0
 func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Double, line: [(key: Int, on: Double, off: Double)]) throws {
     if silent { return }
     let source = try playing()
     guard solo.tempo > 0, line.allSatisfy({ (0...126).contains($0.key) }) else { throw Unread() }
+    var line = line, copied = copied
+    let isChanged = ["half", "varied", "chorus"].contains(solo.way) || goal != "own" && copied > 0.001
+    // Each beat has its chord.
+    if isChanged { guard let first = changes.first, first.from <= 0, let last = changes.last, last.to < 10_000, changes.allSatisfy({ !Set($0.scale).isDisjoint(with: 0..<12) && !Set($0.tones).isDisjoint(with: 0..<12) }) else { throw Unread() } }
+    if ["half", "varied", "chorus"].contains(solo.way) {
+        // Over a song: a line of its own, after the first half of the tune where that is to stay; "perfect" plays the whole tune as it was.
+        let end = changes.last!.to, from = perfect && solo.way != "chorus" ? end : half
+        let model = line.filter { $0.on < modelled - 0.01 }.map { (key: $0.key, on: $0.on - modelled, off: $0.off - modelled) }
+        line = line.filter { $0.on < from - 0.01 } + stride(from: from, to: end, by: 1).enumerated().map { index, beat in
+            let scale = changes.last { $0.from <= beat }!.scale, open = (60...84).filter { scale.contains($0 % 12) }
+            return (open.min { (abs($0 - 70 - 2 * (index % 4)), $0) < (abs($1 - 70 - 2 * (index % 4)), $1) }!, beat, beat + 1)
+        }
+        line = model + line
+        copied = 0.001
+    }
+    if goal != "own", copied > 0.001 {
+        // The idea twice; the second time as it is asked, or with "perfect" as it was.
+        let round = copied, end = changes.last!.to - round
+        func over(_ beat: Double) -> [Int] { let own = changes.last { $0.from <= beat }!; return ["tones", "few"].contains(solo.way) ? own.tones : own.scale }
+        func near(_ key: Int, _ beat: Double, not old: Int? = nil) -> Int { (55...90).filter { over(beat).contains($0 % 12) && $0 != old }.min { (abs($0 - key), $0) < (abs($1 - key), $1) }! }
+        var second = line
+        if !perfect {
+            switch (goal, change) {
+            case ("change", "rhythm"): second = line.flatMap { own -> [(key: Int, on: Double, off: Double)] in own.off - own.on >= 1 ? [(own.key, own.on, own.on + 0.5), (own.key, own.on + 0.5, own.off)] : [own] }
+            case ("change", "end"): second = line.filter { $0.on < end - 4 } + [0, 1, 2].map { beat in let at = end - 4 + beat; return (near(76 - 3 * (Int(beat) % (notes == 0 ? 3 : notes)), at, not: line.last!.key), at, at + 1) }
+            case ("change", _): second = stride(from: 0, to: end, by: 4).flatMap { from in
+                line.reduce(into: [(key: Int, on: Double, off: Double)]()) { out, own in
+                    let last = out.last?.key, up = last == nil ? 0 : own.key - line[out.count - 1].key, open = (50...95).filter { over(from + own.on).contains($0 % 12) }
+                    let key = last == nil ? near(own.key, from) : up > 0 ? open.first { $0 > last! }! : up < 0 ? open.last { $0 < last! }! : near(last!, from + own.on)
+                    out.append((key, from + own.on, from + own.off))
+                }
+            }
+            case ("manner", _): second = line.map { (near($0.key + 2, $0.on, not: $0.key), $0.on, $0.off) }
+            default: break
+            }
+        }
+        line += second.map { ($0.key, $0.on + round, $0.off + round) }
+        copied = 0.001
+    }
     if copied > 0 {
         // The line as the app played it, and the same once more as one's own.
         starts.append(begin)
@@ -211,7 +254,7 @@ func improvise(_ begin: Double, _ motif: [Double], _ steps: [Int], copied: Doubl
             let whole = beat.rounded(.down), part = beat - whole, share = solo.swing / 100, late = part < 0.5 ? part * 2 * share : share + (part - 0.5) * 2 * (1 - share)
             return begin + (whole + late) * 60 / solo.tempo
         }
-        for (index, own) in (line + line.map { ($0.key, $0.on + copied, $0.off + copied) }).enumerated() {
+        for (index, own) in (copied < 1 ? line : line + line.map { ($0.key, $0.on + copied, $0.off + copied) }).enumerated() {
             let struck = UInt32(!exact && !perfect && index % 4 == 3 ? own.key + 1 : own.key) << 8
             planned.append((time(own.on), begin, false, { send([0x20900050 | struck], source) }))
             planned.append((max(time(own.on) + 0.05, time(own.off) - 0.05), begin, true, { send([0x20900000 | struck], source) }))
@@ -263,6 +306,8 @@ var lastQuestion: [Int] = []
 /// Sight reading: plays only this staff, all of it right, or both without a mistake.
 var staff: Int?
 var exact = false
+/// The lowest note of the lower staff is each time a half step too low.
+var misses = false
 /// Of four notes the second one late and the third one early, and the tenth note far too loud.
 var uneven = false
 /// All as loud as each other, whatever the signs ask for.
@@ -369,6 +414,8 @@ func handleLine(_ line: String) throws {
         } else {
             let line = try value(" line", in: text).split(separator: ",").map { try $0.split(whereSeparator: { "@:".contains($0) }).map { try number($0) } }
             guard line.allSatisfy({ $0.count > 2 }) else { throw Unread() }
+            (half, modelled, notes) = try (own("half"), own("modelled"), Int(own("notes")))
+            (goal, change) = try (value(" goal", in: text), value(" change", in: text))
             try improvise(own("begin"), list("motif"), keys("steps"), copied: own("copied"), line: line.map { (Int($0[0]), $0[1], $0[2]) })
             // After a pause it goes on with a bar in the middle.
             let first = try own("begin") + own("from") * 60 / solo.tempo - 0.02
@@ -478,6 +525,7 @@ func obey(_ line: String) throws {
     case "flat": flat = true
     case "shaded": flat = false
     case "even": uneven = false
+    case "bass": misses = true
     case "turned": turned = true
     case "stands": standing = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9
     case "goes": standing = nil

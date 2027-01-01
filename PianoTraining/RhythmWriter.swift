@@ -58,7 +58,7 @@ struct RhythmExercise: Codable, Equatable {
 
 extension Rhythm {
     /// A rhythm of the skill, mixed with others, the same each time for the same `seed`. `tempo`: beats a minute, in 6/8 dotted quarters.
-    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double, seed: Int) -> RhythmExercise {
+    static func exercise(_ skill: Skill, with others: [Skill], in chosen: [Metre], bars count: Int, _ hands: Hands, on: On, key: MusicKey, tempo: Double, seed: Int, bending: Bending = Bending()) -> RhythmExercise {
         // What is chosen comes in no order.
         var dice = Leap.Dice(state: UInt64(bitPattern: Int64(seed)))
         let open = chosen.filter(skill.fits).sorted { ($0.unit, $0.beats, "\($0.groups)") < ($1.unit, $1.beats, "\($1.groups)") }, others = others.sorted { $0.id < $1.id }
@@ -101,7 +101,7 @@ extension Rhythm {
         sheet.tempo = max(10, Int((isThree ? 1.5 * tempo : tempo).rounded()))
         put(&sheet, on, key)
         let way = hands.alone != nil ? 1 : hands == .both && skill.bars.isEmpty ? 3 : 2, item = "\(skill.id):\(way)"
-        let (bends, words) = skill.bends(number, of: first.ticks, by: &dice)
+        let (bends, words) = skill.bends(number, of: first.ticks, bending, by: &dice)
         return RhythmExercise(item: item, title: name(item)!, details: [skill.id == "changing" ? "" : first.name, metre.tempo(sheet.tempo)].filter { !$0.isEmpty },
                               sheet: sheet, hand: hands.alone, on: on, level: skill.level, metre: metre, bends: bends, words: words.map { .init(tick: $0.tick, name: $0.name, part: $0.part) }, share: isThree ? 1.5 : 1)
     }

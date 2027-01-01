@@ -19,11 +19,12 @@ struct Area: Hashable, Identifiable {
         case .keys where part == Area.free: "Free tempo"
         case .notes where part.isEmpty: "Single notes"
         case .chords, .keys, .transposing: subject.title
-        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.title ?? part
+        case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
         case .harmony: Voicing(rawValue: part)?.name ?? part
         case .solo: SoloWay(rawValue: part)?.name ?? part
         case .leads: LeadWay(rawValue: part)?.name ?? part
+        case .spare: SpareStep(rawValue: part)?.name ?? part
         case .technique: part
         case .passages: Pieces.shared.find(part + ":heart").map { $0.piece.name($0.excerpt) } ?? part
         }
@@ -36,7 +37,8 @@ struct Area: Hashable, Identifiable {
         case .notes where part.isEmpty: "a note sounds, and you play it"
         case .chords: "a symbol such as Cm7 stands there, and you play the chord"
         case .transposing: "new music at your level, played in another key than it is written"
-        case .notes, .byEar, .theory: Quiz.Kind(rawValue: part)?.details
+        case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.details
+        case .spare: SpareStep(rawValue: part)?.task()
         case .rhythm: Skill.named[part]?.about ?? Ratio(part)?.about
         case .harmony: Voicing(rawValue: part)?.details
         case .solo: SoloWay(rawValue: part)?.details
@@ -58,18 +60,18 @@ extension Course {
         switch subject {
         case .chords, .keys, .transposing: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
-        case .byEar, .theory, .rhythm, .leads, .passages: String(item.prefix { $0 != ":" })
+        case .byEar, .shift, .theory, .rhythm, .leads, .passages, .spare: String(item.prefix { $0 != ":" })
         case .harmony, .solo: item.split(separator: ":").dropFirst().first.map(String.init) ?? ""
         case .technique: Drill.split(item).flatMap { Drill($0.group)?.family.rawValue } ?? ""
         }
     }
 
-    /// What the check-up asks about one by one: a kind of chord, or all of them over another bass note; notes by their octave, the first one by
-    /// its colour; melodies level by level; all ratios of the two hands; else the area.
+    /// What the check-up asks about one by one: a kind of chord, or all of them over another bass note; notes by their octave, the first one, up to C5, by
+    /// its colour; what sounds together in one hand, in two, and bars of pieces; all ratios of the two hands; else the area.
     func kind(of item: String) -> String {
         switch subject {
         case .chords: item.contains("|") ? "|" : String(item.drop { $0 != ":" }.dropFirst())
-        case .notes: Int(item).map { "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? Quiz.kind(item)?.rawValue ?? item
+        case .notes: Int(item).map { $0 == 72 ? "5" : "\($0 / 12)" + ($0 / 12 == 5 && [1, 3, 6, 8, 10].contains($0 % 12) ? "b" : "") } ?? String(item.prefix { $0 != ":" })
         case .byEar: item
         case .transposing: String(item.prefix { $0 != ":" })
         case .keys: String(item.prefix { $0 != ":" })
@@ -104,7 +106,7 @@ extension Course {
         if subject == .keys { return reader.map { max(0, $0 - 1) / 9 } ?? Self.weighed(path.map(share)) }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
         let ways = climbs ? exercises(in: part).filter { !$0.isOnce } : []
-        let share = climbs ? Self.weighed(ways.map(strength), often: ways.compactMap(often)) : Self.weighed((members[part] ?? []).map(share))
+        let share = climbs ? Self.weighed(ways.map(strength), often: ways.compactMap(often)) : Self.weighed((members[part] ?? []).prefix(isEndless(part) ? 40 : .max).map(share))
         var own = share * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1)))
         // What goes wrong in music is weak, however firm it is by itself.
         if call(part) != nil { own = min(own, Self.weak - 0.01) }
@@ -112,6 +114,9 @@ extension Course {
         guard subject == .rhythm, isRatio(part), !isPlayed(part) else { return own }
         return min(own, parts.filter { isRatio($0) && isPlayed($0) }.map(strength).min() ?? own)
     }
+
+    /// Whole tunes by ear: hundreds, of which the first forty are a repertoire.
+    private func isEndless(_ part: String) -> Bool { hasWholes && Quiz.isWhole(part) }
 
     private func isRatio(_ part: String) -> Bool { members[part]?.first.flatMap(Rhythm.split)?.ratio != nil }
     private func isPlayed(_ part: String) -> Bool { members[part]?.contains(where: wasPlayed) ?? false }
@@ -138,7 +143,7 @@ extension Course {
     func hasWork(_ part: String) -> Bool {
         if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
-        return (members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage != .known || self[$0].due <= today()) }
+        return (members[part] ?? []).contains { !isPutAway($0) && !isLater($0) && isReached($0) && !waits($0) && !isTooSoon($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 
     /// What is left of it today was learned and comes back: nothing new, and nothing that a right answer would bring further.

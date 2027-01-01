@@ -121,10 +121,12 @@ import Foundation
 @MainActor func anew() { (Speeds.shared, Shades.shared, Turns.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Turns(isKept: false), Returning(isKept: false)) }
 
 /// `folder`: that of a session before, which it goes on from.
-@MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
+@MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil, for sequences: [Together.Sequence] = []) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
     Clock.now = Clock.now   // it stands still from here on
     let tmp = folder ?? scratch.appending(path: UUID().uuidString)
     let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
-    let r = SightReader(player, st, course)
+    // Leaving notes out goes by the level of Sight reading.
+    if subject == .spare { course.reading = Course(.keys, settings, tmp.appending(path: "course")) }
+    let r = SightReader(player, st, course, for: sequences)
     return (r, player, st, Hand(r, st))
 }

@@ -8,7 +8,7 @@ import Testing
 
     /// Every melody of one level, one after the other, by hand.
     private func reader(_ level: Int, _ more: String = "", besides: String = "") throws -> (reader: SightReader, hand: Hand) {
-        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:\#(level)"]\#(more)}\#(besides)}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
+        let settings = try Settings(saved: Data(#"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:\#(level)"]\#(more)}\#(besides)}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
         reader.enter(); reader.start(settings, waiting: false)
         return (reader, Hand(reader, statistics))
     }
@@ -291,7 +291,9 @@ import Testing
     /// A check-up asks in the same way, and nothing is heard again by itself after a wrong key.
     @Test func inACheckUp() throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        let settings = Settings(), course = Course(.byEar, settings, folder), reader = SightReader(player, statistics, course)
+        var settings = Settings()
+        (settings.byEar.kinds, settings.byEar.limited) = ([.melody], true)
+        let course = Course(.byEar, settings, folder), reader = SightReader(player, statistics, course)
         reader.enter(); reader.start(settings, waiting: false)
         let hand = Hand(reader, statistics)
         try #require(course.isPlacing)
@@ -361,7 +363,7 @@ import Testing
     /// Where the player answers in time nothing is counted before the app's part, and the set beats before the player's: melodies with free tempo off, and rhythms to echo. In each round.
     @Test(arguments: ["melody", "rhythm"]) func theCountIsForThePlayer(_ what: String) throws {
         var settings = Settings()
-        (settings.autoByEar, settings.byEar.chosen, settings.byEar.isFree) = (false, ["melody:6"], false)
+        (settings.autoByEar, settings.byEar.kinds, settings.byEar.chosen, settings.byEar.isFree) = (false, [.melody], ["melody:6"], false)
         (settings.autoRhythm, settings.rhythm.kind, settings.rhythm.practice) = (false, .echo, .off)
         let reader = SightReader(player, statistics, Course(what == "melody" ? .byEar : .rhythm, settings, folder))
         reader.enter(); reader.start(settings, waiting: false)

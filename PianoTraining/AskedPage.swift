@@ -5,6 +5,8 @@ import Foundation
 extension Settings {
     /// Nothing is chosen that could be asked in this training.
     func lacksQuestions(_ subject: Subject) -> Bool { !self[autoQuiz: subject] && self[quiz: subject].list.isEmpty }
+    /// Of Playing by ear more than melodies can come: whole tunes, or real pieces with both hands.
+    var asksTunes: Bool { (autoByEar ? byEar.path : byEar.list).contains { Quiz.kind($0) != .melody } }
     /// Under the choices of the start page of Playing by ear.
     var byEarWords: String { (byEar.isFree ? "Listen, then find the same notes on the piano." : "Listen, then play the same in the same time.") + " The page shows only what you played, and whether it was right." }
 }
@@ -25,16 +27,28 @@ extension Settings {
     /// The kind, and the key where the answer goes by it.
     var title: String {
         guard let question = trainer.question else { return " " }
+        if let keys = question.keys { return keys }
         // The answer stands there; a written question says what it is.
+        if let part = question.part { return part.title }
         if trainer.isNamed { return "New: \(question.asks ?? trainer.course.name(question.item))" }
         switch question.kind {
         case .side: return "Higher, lower or the same?"
         case .interval: return trainer.isNew ? "A new interval" : "Interval"
         case .chord: return trainer.isNew ? "A new chord" : "Chord"
         case .degree: return "\(trainer.isNew ? "A new note" : "Note") in \(question.key.name)"
+        case .hands: return "Both hands in \(question.key.name)"
         default: return question.asks ?? ""
         }
     }
+
+    /// Under the two keys: the tune that is known, or what is new.
+    var name: String? {
+        guard let question = trainer.question, question.heardIn != nil, question.part != nil || question.kind == .familiar || trainer.isNew else { return nil }
+        return (trainer.isNew ? "New: " : "") + (question.part.map { "“\($0.title)”" } ?? trainer.course.name(question.item))
+    }
+
+    /// Of a tune in one's own way: the phrases that were not found.
+    var lost: [Int] { trainer.question?.part.flatMap { part in trainer.heard?.lost.map { $0 + part.phrases.lowerBound } } ?? [] }
 
     /// The note from which the answer goes, where it is no part of it.
     var before: [[Written]] { trainer.question.map { $0.side != nil || $0.kind == .above ? $0.given : [] } ?? [] }
@@ -73,7 +87,7 @@ extension Settings {
             let own = question.names.indices.map(trainer.name), next = trainer.isTold ? own.firstIndex(of: nil) : trainer.reached
             return own.indices.map { own[$0] ?? (trainer.phase == .shown || trainer.helps && $0 == next ? "(\(question.names[$0]))" : "·") }.joined(separator: "   ")
         }
-        return question.names.enumerated().map { isOpen || $0.offset < trainer.done ? $0.element : question.names.count > 1 ? "·" : " " }.joined(separator: "   ")
+        return question.names.enumerated().map { isOpen || !isByEar && $0.offset < trainer.done ? $0.element : question.names.count > 1 ? "·" : " " }.joined(separator: "   ")
     }
 
     /// The loudspeaker stands there. While the player's own verdict is asked for, its room belongs to the notes.
@@ -97,6 +111,7 @@ extension Settings {
         let missing = trainer.given?.isIncomplete == true ? "Some notes were missing" : nil
         if trainer.given != nil, trainer.phase == .answering { return missing ?? " " }
         let check = settings[autoQuiz: trainer.course.subject] && trainer.course.isPlacing ? "\(trainer.course.placingText): " : ""
+        if question.want != nil || question.part?.form == .listen { return check + recalled(question) }
         switch trainer.phase {
         // The tune's own chords stand above, unless the user found others.
         case .shown where question.tune != nil && (trainer.found.count != question.answer.count || trainer.found.map(\.name) == question.names): return question.tune!.title
@@ -117,10 +132,50 @@ extension Settings {
             if !question.choices.isEmpty { return check + (trainer.isTapped ? "Tap the answer" : "Tap the answer, or play its key") }
             if question.side != nil { return check + "Higher: any key to the right of it. Lower: any key to the left. The same: the same key" }
             return check + (count == 1 ? question.answer[0].count == 1 ? "Play the note" : question.kind == .interval ? "Play both notes" : "Play the chord"
-                : "Play the \(count) \(question.answer.contains { $0.count > 1 } ? "chords" : "notes"): \(trainer.reached) of \(count)")
+                : "Play the \(count) \(question.answer.contains { $0.count > 1 } ? "chords" : question.kind == .voices ? "places" : "notes"): \(trainer.reached) of \(count)")
         case .stopped: return " "
         case .playing: return check.isEmpty ? " " : trainer.course.placingText
         }
+    }
+
+    /// What is played in one's own way: what to do, and what it lacked.
+    private func recalled(_ question: Question) -> String {
+        switch trainer.phase {
+        case .stopped: return " "
+        case .playing: return question.part?.form == .listen ? "Listen to all of it, or play a key when that is enough" : "Listen"
+        case .answering where trainer.verdict.isOpen: return " "
+        case .answering where trainer.done > 0: return "It counts when the hands rest"
+        case .answering: return question.task
+        case .shown: return question.told(trainer.incorrect ? trainer.heard : nil)
+        }
+    }
+}
+
+extension Question {
+    /// What to do with what is played in one's own way.
+    var task: String {
+        let hands = kind.base == .whole ? "" : " with both hands"
+        return part?.isFromMemory == true ? "Play all of it from memory\(hands), \(way.map { String($0.prefix { $0 != "," }) } ?? "in \(key.name)")" : "Play it\(hands), in your own way"
+    }
+
+    /// What it was; of an answer that was not right, what it lacked.
+    func told(_ heard: Recall.Heard?) -> String {
+        guard let heard, let want else { return says.isEmpty ? " " : says }
+        let missed = part.map { own in heard.lost.map { "\($0 + own.phrases.lowerBound + 1)" } } ?? []
+        if !missed.isEmpty { return "Not found: phrase\(missed.count == 1 ? "" : "s") \(missed.prefix(6).joined(separator: ", "))\(missed.count > 6 ? " and more" : "")" }
+        // Which ones is not told: their names would be the answer.
+        if 4 * heard.off.count > want.chords.count { return "The tune is there. Chords without their bass note\(kind.base == .backed ? " or third" : ""): \(heard.off.count) of \(want.chords.count)" }
+        return heard.share < Recall.bound(want.bars) ? "\(SkillReport.percent(heard.share)) of the tune was there, \(SkillReport.percent(Recall.bound(want.bars))) is enough" : "The upper line is there, the bass is not"
+    }
+}
+
+extension Question.Phrases {
+    /// Which of them are asked for, and what of them.
+    var words: String {
+        let (first, last) = (phrases.lowerBound + 1, phrases.upperBound)
+        if form == .listen { return "The whole tune" }
+        let what = last - first + 1 == count && count > 1 ? "The whole tune" : first == last ? "Phrase \(first) of \(count)" : "Phrases \(first) to \(last) of \(count)"
+        return what + (form == .bass ? ": its bass notes" : form == .chords ? ": its chords" : isFromMemory ? " from memory" : "")
     }
 }
 
@@ -167,8 +222,17 @@ extension Quiz {
     /// Only some of a kind are asked for: a button gives all of them back.
     func hasChosen(_ kind: Kind) -> Bool { !chosen.isDisjoint(with: items(kind)) }
 
+    /// Of whole tunes: how many are chosen, and those in which the word stands, in the order in which they come.
+    func chosenTunes(_ kind: Kind) -> String { hasChosen(kind) ? "\(chosen.intersection(items(kind)).count) chosen" : "All" }
+    func tunes(_ kind: Kind, _ search: String) -> [(item: String, title: String, words: String)] {
+        items(kind).compactMap { item in
+            guard let tune = LeadBook.shared.named[Quiz.rest(item)] ?? Shift.tune(item), search.isEmpty || tune.title.localizedStandardContains(search) || tune.by.localizedStandardContains(search) else { return nil }
+            return (item, tune.title, "\(tune.by.isEmpty ? "" : tune.by + ", ")\((kind.isShift ? Shift.song(item) : tune.song)?.count ?? 0) bars")
+        }
+    }
+
     /// Beside each other: long names need more room.
-    static func columns(_ kind: Kind) -> Int { [.bass, .progression, .signature, .circle, .tones, .cadence, .made, .leads, .home, .ending, .foreign, .moved].contains(kind) ? 2 : 4 }
+    static func columns(_ kind: Kind) -> Int { [.bass, .progression, .signature, .circle, .tones, .cadence, .familiar, .phrase, .row, .made, .leads, .home, .ending, .foreign, .moved].contains(kind) ? 2 : 4 }
 
     /// Of one item under the heading of its kind.
     static func title(_ item: String, _ kind: Kind) -> String {

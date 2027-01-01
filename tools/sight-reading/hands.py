@@ -58,6 +58,8 @@ def written(title, composer, names=(), credits=(), staves=(2,), played=()):
 
 def notes(root):
     """(hand, start, end, key, struck) of each note but the small ones; of two parts the first is the right hand."""
+    # Of three staves the exercise says which hand plays the middle one (extracts.py).
+    hand = [int(h) for h in (root.get('hands') or '0 1').split()]
     out, parts = [], root.findall('part'); units = [int(d.text) for d in root.iter('divisions')] or [1]; whole = math.lcm(*units)
     for place, part in enumerate(parts):
         start, unit = 0, whole // units[0]
@@ -70,7 +72,7 @@ def notes(root):
                     if e.find('chord') is None: last, now = now, now + length
                     if p is not None and length and e.get('print-object') != 'no':
                         key = int(e.get('key') or 12 * (int(p.findtext('octave')) + 1) + STEP[p.findtext('step')] + round(float(p.findtext('alter') or 0)))
-                        out.append((min(2, int(e.findtext('staff') or 1)) - 1 if len(parts) == 1 else min(place, 1), start + begin, start + begin + length, key, not any(t.get('type') == 'stop' for t in e.findall('tie'))))
+                        out.append((hand[min(len(hand), int(e.findtext('staff') or 1)) - 1] if len(parts) == 1 else min(place, 1), start + begin, start + begin + length, key, not any(t.get('type') == 'stop' for t in e.findall('tie'))))
                 elif e.tag in ('backup', 'forward'): now += int(e.findtext('duration')) * unit * (-1 if e.tag == 'backup' else 1)
                 longest = max(longest, now)
             start += longest

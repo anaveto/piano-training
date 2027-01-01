@@ -61,6 +61,11 @@ extension Practice {
         return true
     }
 
+    /// Nothing of it can be asked any more: where nothing was answered either, it is not taken again today.
+    func leaves(_ share: @escaping () -> Double?) {
+        Task { finish(share: share(), isEmpty: share() == nil) }
+    }
+
     // MARK: The line over an area
 
     var skipWords: String { block?.kind == .checkUp ? "Skip the check-up" : "Next training" }

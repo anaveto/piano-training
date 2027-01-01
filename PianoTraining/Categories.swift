@@ -177,16 +177,21 @@ struct CategoryPage: OpenPage {
         switch place {
         case .training(.notes): EarTrainingView(player, statistics, courses.notes)
         case .training(.byEar): ByEarView(player, statistics, courses.byEar)
+        case .training(.shift): QuizView(player, statistics, courses.shift)
         case .training(.theory): QuizView(player, statistics, courses.theory)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
-        case .training(.harmony): HarmonyView(player, statistics, courses.harmony)
+        case .training(.harmony): HarmonyView(player, statistics, courses.harmony, leads: courses.leads)
         case .training(.leads): LeadView(player, statistics, courses.leads)
         case .training(.keys): SightSetupView(player, statistics, courses.keys)
+        case .training(.spare): SpareView(player, statistics, courses.spare)
         case .training(.transposing): TransposingView(player, statistics, courses.transposing)
         case .training(.rhythm): RhythmView(player, statistics, courses.rhythm)
         case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
-        case .training(.solo): SoloView(player, statistics, courses.solo)
+        case .training(.solo):
+            SoloView(player, statistics, courses.solo).onAppear {
+                Songs.arrange([.solo: courses.solo, .chords: courses.chords, .harmony: courses.harmony, .leads: courses.leads, .byEar: courses.byEar], isStrict: false)
+            }
         case .freePlay: FreePlayView()
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         case .performances: PerformancesView(player: player)

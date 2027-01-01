@@ -19,6 +19,8 @@ struct StartState: Equatable {
 @MainActor extension Settings {
     var soloStart: StartState { .init(isEmpty: !autoSolo && solo.list.isEmpty) }
 
+    var spareStart: StartState { .init(isEmpty: spare.keys.isEmpty || spare.reading.chosen?.isEmpty == true) }
+
     var harmonyStart: StartState {
         if autoHarmony { return .init(isEmpty: false) }
         // In free tempo nothing gets faster, and nothing rests.
@@ -28,7 +30,9 @@ struct StartState: Equatable {
     }
 
     /// By itself, too, only the chosen tunes come.
-    func leadsStart(_ book: LeadBook = .shared) -> StartState { .init(isEmpty: !autoLeads && leads.list.isEmpty || book.takes(leads).isEmpty) }
+    func leadsStart(_ book: LeadBook = .shared) -> StartState {
+        .init(isEmpty: autoLeads ? book.takes(leads, whole: leads.whole && leads.chosen).isEmpty : !leads.list.contains { !book.takes(leads, whole: leads.isWhole($0.way, automatic: false)).isEmpty })
+    }
 
     var rhythmStart: StartState {
         if autoRhythm { return .init(isEmpty: false) }

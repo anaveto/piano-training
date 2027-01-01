@@ -593,6 +593,15 @@ struct MetronomeButton: View {
 }
 #endif
 
+/// The tempo where the app chooses: as it goes, kept as 0, or one that stays.
+struct SetTempo: Rowed {
+    @Binding var tempo: Int
+
+    var rows: some Part {
+        Number(.setTempo, usual: nil, Binding { max(15, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, 15...240, step: 5) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+    }
+}
+
 /// The same in a bar where there is no room for its name.
 struct BareNumber<Value: Strideable>: Row {
     let words: Words
@@ -843,10 +852,12 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
+    static let setTempo = Words("Tempo", "As it goes: the app makes it faster or slower by how much is right. A tempo that you set stays as it is.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen keyboard beat and subdivision sounds as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen iPad sounds.")
     static let earMetronome = Words("Metronome by ear", "Ticks while you listen and while you play by ear. Off: only the count-off ticks, and you find the rhythm by ear, too. Reading has a switch of its own.")
     static let metronomeSound = Words("Metronome sound", "What it sounds like: the piano's keyboard beat and subdivision sounds, the iPad beat and subdivision sounds, separate beat and subdivision volumes, and a listen button at any tempo and time signature.")
+    static let oneKey = Words("One key first", "The next key comes once the first one was right, with a beat at the first tempo. Off: the keys do not wait for each other.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it. The sign at the top says when to listen and when to play.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
@@ -873,7 +884,7 @@ extension Words {
     static let showAnswer = Words("Show answer when incorrect", "The right answer is shown and the next question follows. Off: the same question stays until it is right.")
     static let tellAnswer = Words("Play the answer when incorrect", "The right answer sounds, and the next question follows. Off: the same question stays until it is right.")
     static let firstWait = Words("Wait before the first question", "The silence between the start and the first question.")
-    static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
+    static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Transposing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
     static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has, in every training.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
     static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")

@@ -416,7 +416,9 @@ struct AreaRows: Rowed {
     }
 
     private func state(_ course: Course, _ part: String) -> String {
-        if Practice.waits(course.subject, courses.all(settings)) { return part == SoloWay.few.rawValue ? "when all else had its turn" : "after Chord notation" }
+        if Practice.waits(course.subject, courses.all(settings)) {
+            return course.subject == .shift ? "after Playing by ear" : course.subject == .spare ? "after the first steps of Sight reading" : part == SoloWay.few.rawValue ? "when all else had its turn" : "after Chord notation"
+        }
         if course.awaitsPlacement { return "check-up first" }
         guard course.isAtWork(part) else { return "not begun" }
         return SkillReport.percent(course.strength(part)) + (course.isTrained(part) ? ", trained today" : "")
@@ -455,7 +457,7 @@ struct PracticeRows: Rowed {
             } header: {
                 Text("Target for reading, ear, theory and chords")
             } footer: {
-                Text("It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Transposing at sight”, “Lead sheets”, “Progressions” and “Improvisation”.")
+                Text("It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Transposing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Leaving notes out”, “Transposing at sight”, “Lead sheets”, “Progressions” and “Improvisation”.")
             }
             Section {
                 Aside {
@@ -474,7 +476,7 @@ struct PracticeRows: Rowed {
             Section {
                 Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }
                 Number("Other fields between two sessions of one", "So many come before technique, listening or any other field has its turn again. With fewer fields switched on it is as many as there are.", usual: first.plan.between, $settings.plan.between, 0...6) { "\($0)" }
-                Number("Questions in a row", "So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”, and so many melodies and progressions in free tempo in “Playing by ear” and “Progressions”. Then something else has its turn.", usual: first.plan.round, $settings.plan.round, 3...60) { "\($0)" }
+                Number("Questions in a row", "So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”, and so many melodies and progressions in free tempo in “Playing by ear”, “Transposing by ear” and “Progressions”. Then something else has its turn.", usual: first.plan.round, $settings.plan.round, 3...60) { "\($0)" }
                 Number("New areas a day in each training", "Something new comes when all that was begun before had its turn. 0: nothing new.", usual: first.practiceNew, $settings.practiceNew, 0...5) { "\($0)" }
                 Number("What you know comes back for at most", "How much of a day’s practice goes to what you have learned and what comes back so that you keep it, in all trainings and with your pieces together. What does not fit waits for the next days, the longest overdue first.", usual: first.practiceBack, $settings.practiceBack, 5...100, step: 5) { $0 == 100 ? "no limit" : "\($0)% of the day" }
                 Number("What comes next is announced for", "How long the name of the next area is shown before it opens.", usual: first.practiceCard, $settings.practiceCard, 1...30) { "\($0) s" }
@@ -484,7 +486,7 @@ struct PracticeRows: Rowed {
             } header: {
                 Text("Turns")
             } footer: {
-                Text("One thing is worked from beginning to end, then another one: another exercise, other questions, other music. Technique comes first each day. After it comes the field that you have not had for the longest time, and when each had its turn, the one that is farthest behind its share. No exercise comes twice on a day, and none on two days in a row while there are others. Progressions and Lead sheets wait until you can read the chords of their first exercise; until then Improvisation has only two notes, the same over all chords. Only the time in which an exercise or a question is open counts: no count-off, no wait, no pause.")
+                Text("One thing is worked from beginning to end, then another one: another exercise, other questions, other music. Technique comes first each day. After it comes the field that you have not had for the longest time, and when each had its turn, the one that is farthest behind its share. No exercise comes twice on a day, and none on two days in a row while there are others. Progressions and Lead sheets wait until you can read the chords of their first exercise; until then Improvisation has only two notes, the same over all chords. Leaving notes out waits until you are past the first steps of Sight reading, and Transposing by ear until Playing by ear has begun. Only the time in which an exercise or a question is open counts: no count-off, no wait, no pause.")
             }
             Section {
                 Each(Field.allCases) { field in
@@ -544,6 +546,32 @@ struct EarTrainingView: View {
     }
 }
 
+/// Playing by ear with whole tunes: melodies in the beat of the page, tunes in one's own way.
+struct HeardPage: OpenPage {
+    @State private var trainer: EarTrainer
+    private let settings: Settings
+    private let waiting: Bool
+
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool) {
+        _trainer = State(initialValue: EarTrainer(player, statistics, course))
+        (self.settings, self.waiting) = (settings, waiting)
+    }
+
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.waiting == other.waiting && one.settings == other.settings }
+
+    var body: some View {
+        HeardView(trainer: trainer, settings: settings)
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .work(trainer, settings, waiting: waiting) { if !$0 { trainer.start(settings) } }
+            .onPaper()
+            .navigationTitle(Subject.byEar.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
+            .onAppear { trainer.enter() }
+    }
+}
+
 /// Single notes, one of the other questions, or sheet music for what has a beat.
 struct HeardView: View {
     let trainer: EarTrainer
@@ -572,8 +600,9 @@ struct EarQuestion: View {
             if let given = trainer.given {
                 PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: trainer.room(settings)).staffFirst()
             } else {
-                // Only what was played, and how it was.
-                NotationView(moments: trainer.tried.map { [Written(key: $0.key)] }, room: trainer.room(settings), size: Double(settings.staffSize) / 100, colors: trainer.tried.map { [settings.color($0.isRight ? .right : .wrong)] })
+                // Only what was played, and how it was; before it, the first note of a kind that was never right.
+                NotationView(moments: trainer.tries.isEmpty && trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : trainer.tries.map { $0.map { Written(key: $0.key) } }, room: trainer.room(settings), size: Double(settings.staffSize) / 100,
+                             colors: trainer.tries.map { $0.map { settings.color($0.isRight ? .right : .wrong) } })
                     .staffFirst()
             }
             // While the player's own verdict is asked for, its room belongs to the notes.

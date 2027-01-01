@@ -40,12 +40,117 @@ import Testing
 
     /// The questions of all kinds, by ear and of Theory, in keys in which they lie there.
     @Test(arguments: sizes) func questions(_ keys: Int) {
-        let settings = settings(keys), room = settings.room, every = MusicKey.major.union(MusicKey.minor).sorted { $0.rawValue < $1.rawValue }
-        for (own, items) in [(settings.heard, settings.heard.path), (settings.byEar, settings.byEar.path)] {
-            for item in items { #expect(own.keys(for: item, all: true).contains { key in (0..<8).contains { _ in Question(item, in: key, tempo: 90, given: true)?.fits(room) == true } }, "\(item) on \(keys) keys") }
+        let settings = settings(keys), room = settings.room
+        for (own, items) in [(settings.heard, settings.heard.path), (settings.byEar, settings.byEar.path), (settings.shifted, settings.shifted.path)] {
+            for item in items where !Quiz.isWhole(item) && room.takes(item, of: .byEar) {
+                #expect(own.keys(for: item, all: true).contains { key in (0..<8).contains { _ in asked(item, in: key, on: room)?.fits(room) == true } }, "\(item) on \(keys) keys")
+            }
         }
         for item in settings.theory.path { #expect(every.contains { Question.theory(item, in: $0, tempo: 90, most: 10)?.fits(room) == true }, "\(item) on \(keys) keys") }
         #expect(settings.noteItems.compactMap(Int.init).allSatisfy(room.range.contains) && settings.noteItems.contains { Int($0) != nil })
+    }
+
+    private var every: [MusicKey] { MusicKey.major.union(MusicKey.minor).sorted { $0.rawValue < $1.rawValue } }
+    /// A question as its training makes it.
+    private func asked(_ item: String, in key: MusicKey, on room: Room) -> Question? {
+        guard let kind = Quiz.kind(item) else { return nil }
+        if kind.isShift { return .shifted(item, in: key, heard: Shift.other(than: key, among: every), tempo: 90, given: true, on: room) }
+        return kind == .hands ? .hands(item, in: key, tempo: 90, given: true, on: room) : Question(item, in: key, tempo: 90, given: true)
+    }
+
+    /// A whole tune lies on the keys in every key and at each step of its way, with a bass below it where one is asked for; one that goes farther waits.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes"), arguments: sizes) func wholeTunes(_ keys: Int) throws {
+        let settings = settings(keys), room = settings.room
+        for (subject, path) in [(Subject.byEar, settings.byEar.path), (.shift, settings.shifted.path)] {
+            let all = path.filter(Quiz.isWhole), there = all.filter { room.takes($0, of: subject) }
+            #expect(!there.isEmpty && (keys > 61 || there.count < all.count), "\(subject): \(there.count) of \(all.count)")
+            for item in stride(from: 0, to: there.count, by: max(1, there.count / 8)).map({ there[$0] }) {
+                let kind = try #require(Quiz.kind(item)), tune = try #require(kind.isShift ? Shift.tune(item) : LeadBook.shared.named[Quiz.rest(item)])
+                for key in every where key.isMinor == tune.minor {
+                    guard let whole = WholeTune(tune, kind.isShift ? Shift.song(item) : nil, in: key) else { continue }
+                    for step in whole.walk(kind) {
+                        guard let own = whole.question(item, step, tempo: 90, given: true, upper: 40, low: 72)?.lying(on: room) else { continue }
+                        let asked = (own.given + own.answer).joined().map(\.key), tune = own.sounds.prefix(own.upper ?? 0).map(\.key)
+                        #expect(own.fits(room) && asked.allSatisfy(room.range.contains), "\(item) in \(key.name), \(step.form): \(asked)")
+                        // The tune sounds on the keys, too, and what has to be found in it or under it sounds just there.
+                        #expect(!tune.isEmpty && tune.allSatisfy(room.range.contains), "\(item) in \(key.name), \(step.form) sounds \(tune)")
+                        if step.form != .chords { #expect(Set(asked).isSubset(of: own.sounds.map(\.key)), "\(item) in \(key.name), \(step.form): \(asked) is not what sounds") }
+                        if let want = own.want, !want.chords.isEmpty { let line = want.line.map(\.key); #expect(room.fits(line.min()! - 12, line.max()!), "\(item) in \(key.name), with its bass") }
+                    }
+                }
+            }
+        }
+        for item in settings.solo.items() where room.takes(item, of: .solo) {
+            guard let (song, way) = Songs.split(item), let tune = LeadBook.shared.named[song.id], let own = SoloExercise(tune, way) else { continue }
+            var there = own
+            there.lie(on: room)
+            #expect(there.line.map(\.key).allSatisfy(room.range.contains) && Set(zip(own.line, there.line).map { $1.key - $0.key }).count == 1, "\(item): \(there.line.map(\.key))")
+        }
+    }
+
+    /// Every way to play a lead sheet for which there are enough keys.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes"), arguments: LeadWay.allCases, [25, 37]) func eachWay(_ way: LeadWay, _ keys: Int) throws {
+        let settings = settings(keys) { own in (own.autoLeads, own.leads.ways) = (false, [way]) }, (reader, _, _, hand) = session(.leads, settings)
+        guard way.least <= keys else { return }
+        reader.start(settings, waiting: false)
+        #expect(reader.phase == .playing, "\(way) does not begin on \(keys) keys: \(reader.report ?? "")")
+        hand.go(Clock.now + 60)
+        #expect(!hand.struck.isEmpty && hand.struck.allSatisfy(settings.room.range.contains), "\(hand.struck.sorted())")
+        #expect(reader.passages.allSatisfy { $0.fits(settings.room) && $0.extras.isEmpty }, "\(reader.passages.filter { !$0.extras.isEmpty }.map(\.id))")
+        reader.stop()
+    }
+
+    /// Before all of the music was measured, too, each passage goes as far as its own notes.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func eachTellsItsReach() throws {
+        let library = Library()
+        #expect(!library.isMeasured)
+        for index in stride(from: 0, to: library.extracts.count, by: library.extracts.count / 60) {
+            let keys = try library.music(index).root.every("note").compactMap { $0.attributes["key"].flatMap(Int.init) }, own = library.reach(index), low = try #require(keys.min()), high = try #require(keys.max())
+            #expect((Int(min(own.right.low, own.left.low)), Int(max(own.right.high, own.left.high))) == (low, high), "\(library.id(index))")
+            for room in [25, 37, 49, 61].map(Room.init(keys:)) { #expect(own.fits(room, sharps: Int(own.sharps)) == room.fits(low, high), "\(library.id(index)) on \(room.name)") }
+        }
+    }
+
+    /// Each step of Leaving notes out has pages that lie on the keys, and what is played there belongs to them.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: SpareStep.allCases, [25, 49]) func leftOut(_ step: SpareStep, _ keys: Int) throws {
+        let settings = settings(keys) { own in (own.autoSpare, own.spare.step, own.spare.levelLow, own.spare.levelHigh) = (false, step, 10, 60) }, (reader, _, _, hand) = session(.spare, settings)
+        guard settings.room.takes(step.rawValue, of: .spare) else { return }
+        reader.start(settings, waiting: false)
+        #expect(reader.phase == .playing, "\(step) does not begin on \(keys) keys: \(reader.report ?? "")")
+        hand.go(Clock.now + 60)
+        #expect(!hand.struck.isEmpty && hand.struck.allSatisfy(settings.room.range.contains), "\(hand.struck.sorted())")
+        #expect(reader.passages.allSatisfy { $0.fits(settings.room) && $0.extras.isEmpty }, "\(reader.passages.filter { !$0.extras.isEmpty }.map(\.id))")
+        reader.stop()
+    }
+
+    /// In another key: it sounds on the keys where it is heard and where it is asked for, also after a mistake, and with the same distances.
+    @Test(arguments: sizes, [0, 12]) func inAnotherKeyItSoundsThere(_ keys: Int, _ moved: Int) throws {
+        Room.moved = moved
+        let settings = settings(keys), room = settings.room, there = room.range.lowerBound + moved...room.range.upperBound + moved
+        for item in settings.shifted.path where Quiz.kind(item).map({ !$0.isWhole && $0 != .both }) == true {
+            for key in settings.shifted.keys(for: item, all: true) {
+                guard let plain = asked(item, in: key, on: room), plain.fits(room) else { continue }
+                let question = plain.lying(on: room), first = try #require(question.back.first), then = try #require(first.goal.first), heard = try #require(question.asHeard).map(\.key)
+                for (own, sounds) in [(question, question.sounds.map(\.key)), (first, heard), (then, then.sounds.map(\.key))] {
+                    let asked = (own.given + own.answer).joined().map(\.key)
+                    try #require(asked.allSatisfy(there.contains) && Set(own.notes).isSubset(of: sounds), "\(item) in \(own.key.name): \(asked) sounds \(sounds)")
+                }
+                try #require(first.sounds.map(\.key) == heard && then.notes == question.notes, "\(item) in \(key.name) is another one after a mistake")
+                try #require(question.notes.map { $0 - question.notes[0] } == plain.notes.map { $0 - plain.notes[0] }, "\(item) in \(key.name)")
+            }
+        }
+    }
+
+    /// Both hands by ear: all that sounds lies on the keys, and so do both lines that are looked for.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [25, 37, 61]) func bothHandsSoundThere(_ keys: Int) throws {
+        let settings = settings(keys), room = settings.room
+        for (number, item) in (settings.byEar.path + settings.shifted.path).filter({ Quiz.kind($0)?.base == .hands }).enumerated() {
+            // What does not lie there is not asked.
+            guard let plain = asked(item, in: every[number % every.count], on: room), plain.fits(room) else { continue }
+            let question = plain.lying(on: room), want = try #require(question.want), lines = (want.line + want.low).map(\.key)
+            #expect(question.sounds.allSatisfy { room.range.contains($0.key) } && lines.allSatisfy(room.range.contains) && Set(lines).isSubset(of: question.sounds.map(\.key)), "\(item): \(lines) sounds \(question.sounds.map(\.key))")
+            #expect(Set(zip(plain.sounds, question.sounds).map { $1.key - $0.key }).count == 1, "\(item) is another one")
+        }
     }
 
     /// Every kind by ear, also after an octave button: what has to be found stands and sounds on the keys as they are then, with the same distances, and can be written.
@@ -83,13 +188,14 @@ import Testing
     /// The line to copy and the bars to answer, over every progression in every key: as a whole on two octaves and more.
     @Test(arguments: sizes) func everyLineToCopyLiesThere(_ keys: Int) throws {
         let settings = settings(keys) { $0.solo.progressions = Set(Progression.all.map(\.id)); $0.solo.ways = Set(SoloWay.allCases) }, room = settings.room
-        for own in settings.solo.list {
-            let plain = SoloExercise(own.progression, own.way, in: own.key, turn: 3, plan: .init())
+        for item in settings.solo.list where Songs.split(item) == nil {
+            let own = try #require(Solo.split(item)), key = try #require(Harmony.key(item))
+            let plain = SoloExercise(own.progression, own.way, in: key, turn: 3, plan: .init())
             var there = plain
             there.lie(on: room)
             let (old, new) = ((plain.line + plain.phrases).map(\.key), (there.line + there.phrases).map(\.key))
-            try #require(new.allSatisfy(room.range.contains), "\(own.progression.id) \(own.way) in \(own.key.name): \(new)")
-            try #require(Set(zip(old, new).map { $1 - $0 }).count <= 1, "\(own.progression.id) \(own.way) in \(own.key.name) is another line: \(old) as \(new)")
+            try #require(new.allSatisfy(room.range.contains), "\(own.progression.id) \(own.way) in \(key.name): \(new)")
+            try #require(Set(zip(old, new).map { $1 - $0 }).count <= 1, "\(own.progression.id) \(own.way) in \(key.name) is another line: \(old) as \(new)")
         }
     }
 
@@ -240,6 +346,12 @@ import Testing
             asker.skip()
         }
         asker.stop()
+    }
+
+    /// Hard pieces for both hands go over more keys: what is hardly ever found there waits, and the easy ones come.
+    @Test(arguments: [(25, 8), (32, 10), (37, 12)]) func realPiecesByEar(_ keys: Int, _ last: Int) {
+        let path = Course(.byEar, settings(keys), scratch.appending(path: UUID().uuidString)).path
+        #expect(path.filter { $0.hasPrefix("hands:") } == (1...last).map { "hands:\($0)" })
     }
 
     /// Three octaves go to a keyboard with 37 keys and not to one with 25; more waits for more.
@@ -457,11 +569,11 @@ import Testing
     }
 
     /// Eight questions of each training that asks, answered on the keys that there are: all right.
-    @Test(arguments: [Subject.notes, .byEar, .chords, .theory], [25, 37, 49, 61, 76]) func answeredOnItsKeys(_ subject: Subject, _ keys: Int) async throws {
+    @Test(arguments: [Subject.notes, .byEar, .shift, .chords, .theory], [25, 37, 49, 61, 76]) func answeredOnItsKeys(_ subject: Subject, _ keys: Int) async throws {
         let own = settings(keys), statistics = Statistics(scratch.appending(path: UUID().uuidString)), course = Course(subject, own, scratch.appending(path: UUID().uuidString)), player = Player()
         let engine: any Asking = switch subject {
         case .chords: ChordTrainer(player, statistics, course)
-        case .theory: Asker(player, statistics, course)
+        case .theory, .shift: Asker(player, statistics, course)
         default: EarTrainer(player, statistics, course)
         }
         engine.enter(); engine.start(own)

@@ -64,11 +64,11 @@ import Testing
         let book = LeadBook.shared
         var asked = 0, made = 0
         for index in stride(from: 0, to: book.all.count, by: 20) { for sharps in [-5, -2, 0, 3, 6] {
-            let (tune, extract) = (book.tunes[book.all[index].tune], book.all[index].extract)
+            let place = book.all[index], tune = book.tunes[place.tune]
             asked += 1
-            guard let own = LeadExercise(tune, extract, way, sharps: sharps, tempo: 80) else { continue }
+            guard let own = LeadExercise(tune, book.music(place), way, sharps: sharps, tempo: 80) else { continue }
             made += 1
-            #expect(barWhereHandsMeet(own.sheet) == nil, "\(tune.title), \(extract), \(sharps) signs")
+            #expect(barWhereHandsMeet(own.sheet) == nil, "\(tune.title), \(book.id(place)), \(sharps) signs")
         } }
         // Not by leaving tunes out. On 1 January 2027: 1,080 to 1,145 of 1,145, with fills 814.
         #expect(Double(made) >= (way == .fills ? 0.65 : 0.9) * Double(asked), "\(made) of \(asked)")

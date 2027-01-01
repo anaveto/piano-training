@@ -4,9 +4,11 @@ import Foundation
 struct Harmonising {
     /// A chord that fits, by its pitch classes; a seventh chord also without its fifth, or with a ninth.
     struct Fit { let numeral: Numeral, classes: Set<Int> }
-    struct Found: Equatable { let name: String, notes: [Written] }
+    struct Found: Equatable { let name: String, notes: [Written], numeral: Numeral }
+    /// Four bars of a tune: which tune of the book, which of its extracts, and the first bar.
+    typealias Place = (tune: Int, extract: Int, bar: Int)
 
-    let title: String, key: MusicKey
+    let title: String, key: MusicKey, place: Place
     let places: [(from: Int, to: Int)]
     let fits: [[Fit]]
     /// The chords that the tune has itself.
@@ -17,7 +19,7 @@ struct Harmonising {
     static let levels = 5
 
     /// Which four bars, by how many chords they have, how many of them lie outside the key, and how hard they are to read.
-    private static let read: [[(tune: Int, extract: Int, bar: Int)]] = {
+    private static let read: [[Place]] = {
         var all: [(level: Double, tune: Int, extract: Int, bar: Int)] = []
         for (number, tune) in LeadBook.shared.tunes.enumerated() {
             for (index, extract) in tune.extracts.enumerated() {
@@ -58,6 +60,10 @@ struct Harmonising {
         guard (1...Self.levels).contains(level), !Self.read.isEmpty else { return nil }
         let some = Self.read[level - 1].filter { LeadBook.shared.tunes[$0.tune].minor == key.isMinor }
         guard let place = number.map({ some[$0 % max(1, some.count)] }) ?? some.randomElement() else { return nil }
+        self.init(place, in: key)
+    }
+
+    init?(_ place: Place, in key: MusicKey) {
         let source = LeadBook.shared.tunes[place.tune], extract = source.extracts[place.extract], whole = 1920 * extract.time[0] / extract.time[1], part = place.bar * whole..<(place.bar + 4) * whole
         guard let exercise = LeadExercise(source, place.extract, .roots, sharps: key.sharps, tempo: 90) else { return nil }
         let line = LeadExercise.line(exercise.sheet, whole).filter { $0.start < part.upperBound && $0.end > part.lowerBound }
@@ -69,7 +75,7 @@ struct Harmonising {
         (sheet.bars[0].time, sheet.bars[0].sharps) = (Sheet.Time(beats: extract.time[0], unit: extract.time[1]), key.sharps)
         // A tie over the end leads nowhere.
         if let last = sheet.bars[3].voices[0].events.indices.last { for index in sheet.bars[3].voices[0].events[last].pitches.indices { sheet.bars[3].voices[0].events[last].pitches[index].isTied = false } }
-        (title, self.key, tune, self.whole, self.line) = ("“\(source.title)”", key, sheet, whole, line)
+        (title, self.key, self.place, tune, self.whole, self.line) = ("“\(source.title)”", key, place, sheet, whole, line)
         places = changes.map { ($0.from - part.lowerBound, $0.to - part.lowerBound) }
         own = changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }
         let tonic = Written(step: home.letter + 28, alter: home.alter).key, usual = Self.names(key.isMinor).map(Quiz.chord), beat = 1920 / extract.time[1]
@@ -104,7 +110,7 @@ struct Harmonising {
             while note.key > key { note.step -= 7 }
             return note
         }
-        return Found(name: fit.numeral.symbol(in: key), notes: Self.lowered(notes))
+        return Found(name: fit.numeral.symbol(in: key), notes: Self.lowered(notes), numeral: fit.numeral)
     }
 
     private static func lowered(_ notes: [Written]) -> [Written] {
@@ -138,5 +144,67 @@ struct Harmonising {
         let tick = 60 / Double(tempo) / 480
         return line.map { Sheet.Sounding(key: $0.key, on: Double($0.start) * tick, off: Double($0.end) * tick) }
             + zip(places, found).flatMap { place, notes in notes.map { Sheet.Sounding(key: $0.key, on: Double(place.from) * tick, off: Double(place.to) * tick) } }
+    }
+}
+
+/// Four bars of a tune with the chords that the player found for them: Transposing at sight asks for them in another key.
+struct Harmonised: Codable, Equatable {
+    /// Letter and half steps above the tonic, the type, and the notes that were played, as step and sign.
+    struct Chord: Codable, Equatable { let letter: Int, semitones: Int, type: String, notes: [[Int]] }
+
+    /// The tune, its extract as `LeadBook.id` numbers it, the first bar, and the key in which the chords were found.
+    let tune: String, extract: Int, bar: Int, key: Int
+    let chords: [Chord]
+    var id: String { "\(tune)/\(extract)@\(bar)" }
+
+    private static let name = "harmonised"
+    nonisolated(unsafe) private static var read: (data: Data, all: [Harmonised], there: [(own: Harmonised, place: Harmonising.Place)])?
+
+    private static var kept: (all: [Harmonised], there: [(own: Harmonised, place: Harmonising.Place)]) {
+        guard let data = UserDefaults.standard.data(forKey: name) else { return ([], []) }
+        if let read, read.data == data { return (read.all, read.there) }
+        let all = Kept.defaults([Harmonised].self, name, "the tunes that you harmonised") ?? [], book = LeadBook.shared, tunes = Dictionary(book.tunes.enumerated().map { ($1.id, $0) }) { first, _ in first }
+        let there = all.compactMap { own -> (own: Harmonised, place: Harmonising.Place)? in
+            guard let tune = tunes[own.tune], let extract = book.tunes[tune].extracts.indices.first(where: { book.tunes[tune].extracts[$0].number ?? $0 + 1 == own.extract }), own.bar + 4 <= book.tunes[tune].extracts[extract].bars.count else { return nil }
+            return (own, (tune, extract, own.bar))
+        }
+        read = (data, all, there)
+        return (all, there)
+    }
+    /// Those whose tune the app still has.
+    static var there: [(own: Harmonised, place: Harmonising.Place)] { kept.there }
+
+    /// The last chords that were found for a tune take the place of those before.
+    static func keep(_ tune: Harmonising, _ found: [Harmonising.Found]) {
+        guard found.count == tune.places.count else { return }
+        let source = LeadBook.shared.tunes[tune.place.tune]
+        let new = Harmonised(tune: source.id, extract: source.extracts[tune.place.extract].number ?? tune.place.extract + 1, bar: tune.place.bar, key: tune.key.rawValue,
+                             chords: found.map { Chord(letter: $0.numeral.letter, semitones: $0.numeral.semitones, type: $0.numeral.type.rawValue, notes: $0.notes.map { [$0.step, $0.alter] }) })
+        Kept.set(kept.all.filter { $0.id != new.id } + [new], name)
+    }
+
+    /// The tune over its chords in the key with this signature, and the symbols above it. The chords lie as they were played, in the reach of one hand and below the tune.
+    func page(_ place: Harmonising.Place, sharps: Int) -> (sheet: Sheet, symbols: [(tick: Int, name: String)])? {
+        let own = MusicKey(rawValue: key), there = MusicKey(rawValue: sharps + (own.isMinor ? 22 : 7))
+        guard let tune = Harmonising(place, in: own), tune.places.count == chords.count else { return nil }
+        let notes = zip(chords, tune.places).map { chord, place in
+            Self.inHand(chord.notes.map { Written(step: $0[0], alter: $0[1]) }, under: tune.line.filter { $0.start < place.to && $0.end > place.from }.map(\.key).min())
+        }
+        guard let sheet = try? tune.sheet(notes).transposed(to: sharps) else { return nil }
+        return (sheet, zip(chords, tune.places).compactMap { chord, place in ChordType(rawValue: chord.type).map { (place.from, Numeral(letter: chord.letter, semitones: chord.semitones, type: $0).symbol(in: there)) } })
+    }
+
+    /// What is wider than an octave, or has more notes than fingers, is closed over its lowest note.
+    private static func inHand(_ chord: [Written], under top: Int?) -> [Written] {
+        var notes = chord.sorted { $0.key < $1.key }
+        guard let low = notes.first else { return [] }
+        if notes.last!.key - low.key > 12 || notes.count > 5 {
+            notes = notes.reduce(into: []) { out, note in
+                guard !out.contains(where: { ($0.key - note.key) % 12 == 0 }) else { return }
+                out.append(Written(step: note.step - 7 * ((note.key - low.key) / 12), alter: note.alter))
+            }.sorted { $0.key < $1.key }
+        }
+        while let top, notes.last!.key >= top, notes[0].key >= 48 { notes = notes.map { Written(step: $0.step - 7, alter: $0.alter) } }
+        return notes
     }
 }

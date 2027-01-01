@@ -136,6 +136,18 @@ Above the music stand the tempo with − and +, and beside it “Metronome” an
 
 The app keeps the fastest clean tempo.
 
+## Leaving notes out
+
+A page is good when all of this holds. The numbers can be changed in the settings of the training.
+
+- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are 1 and 3 in 4/4, both beats in 6/8, and 1 in 2/4 and 3/4.
+- **What counts is there:** 80% of the bass notes, the tune and the one more note of each chord together, and two of three bass notes.
+- **Few wrong keys:** at most 1 in 20, and one slip is always allowed. A key is wrong when it is neither on the page at that beat nor in its chord.
+
+These cost nothing: a gray note, played or not; a bass note or a note of the chord in another octave or with the other hand; one more note of the same chord; a note of a broken chord that comes on the beat already. How long a note is does not count. How loud it is counts only where the options of the training say so.
+
+In free tempo there is no beat to keep. The app says what share of the notes that count was there, and which keys were wrong, but no page is good or bad.
+
 ## Questions
 
 In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. On the circle of fifths any octave is right whatever is set, as a key is asked for and no note. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
@@ -144,16 +156,18 @@ Playing by ear, and the rows of notes, scales, bass lines, two voices and progre
 
 With “Free tempo” off they are played in time and judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
 
+A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
+
 ## Your own verdict first
 
 The player's own verdict can come before the app's, in every training or in some; it is off at first.
 
 - An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
-- Levels, tempo and Automatic practice go by the app's verdict alone.
+- Levels, tempo and Automatic practice go by the app's verdict. Where the two differ, the player can say “Mine is right”: the exercise or answer then counts as the player says, wrong where the marks are or right as a whole.
 - In practice rounds nothing is judged, and of what is looked for in free tempo, by ear or by chord symbols, each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
 - “Too easy” and “Too hard” stand there, too, up to the app's verdict and beside it. Pressed before it, they take the place of both verdicts: what was just played or answered counts by the button alone.
 
 ## What is not judged
 
-In Improvisation the app says how many notes fit the chords, and gives no marks for taste.
+In Improvisation the app says how much of a copy was right, whether an idea or a tune can still be recognised, and how many notes fit the chords. It gives no marks for taste.

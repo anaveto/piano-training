@@ -119,11 +119,16 @@ struct Reading: Codable, Equatable {
     var marks: Set<String> = []
     /// As many of each style as it has, in place of equal shares.
     var byAmount = false
+    /// With everything also the pieces of composers whom no list knows; selections saved before do not have it.
+    var others: Bool?
 
     /// The exercises of the book, which are no extracts.
     static let book = "Exercises/BachScholar/Sight-Reading & Harmony"
 
-    func takes(_ place: String) -> Bool { chosen?.contains(place) ?? true }
+    /// The style of pieces whose composer no list knows: they come where they are ticked.
+    static let unknown = "Other pieces"
+
+    func takes(_ place: String) -> Bool { chosen?.contains(place) ?? (others == true || !place.hasPrefix(Self.unknown + "/")) }
     var hasBook: Bool { takes(Self.book) && kinds.isEmpty && metres.isEmpty && marks.isEmpty }
 }
 
@@ -192,6 +197,8 @@ struct Options: Codable, Equatable {
     /// It is played so many half steps above what is written; 0: another distance each time.
     var transposes = false
     var shift = 0
+    /// The signature of the key to play in, where a training names it: six flats and six sharps are the same keys.
+    var into: Int?
 
     enum Judged: String, Codable, CaseIterable { case no = "Off", shown = "Shown", counted = "Counts" }
     /// The loudness that the signs ask for, the melody louder than the rest, and the right pedal. A loudness that did not come is told, and no mistake unless the user wants it so.
@@ -211,7 +218,9 @@ struct Options: Codable, Equatable {
         guard transposes else { return 0 }
         let by = shift != 0 ? shift : Self.drawn.randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
-        return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
+        // An octave goes the other way then.
+        let back = abs(by) == 12 ? 24 : 12
+        return high + by > 108 ? by - back : low + by < 21 ? by + back : by
     }
 
     /// By the number of half steps.
@@ -257,6 +266,7 @@ struct Settings: Codable, Equatable {
     /// The app chooses what to ask (Course.swift), in place of the range, the keys, the chords and the grade below.
     var autoNotes = true
     var autoByEar = true
+    var autoShift = true
     var autoTheory = true
     var autoSolo = true
     var autoChords = true
@@ -265,6 +275,7 @@ struct Settings: Codable, Equatable {
     var autoRhythm = true
     var autoHarmony = true
     var autoLeads = true
+    var autoSpare = true
     var autoTransposing = true
     var duration = 0.2
     /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
@@ -322,6 +333,7 @@ struct Settings: Codable, Equatable {
     var noteRule = Rule(known: 7, firm: 3, most: 4, start: 3, days: 2)
     var chordRule = Rule(known: 7, firm: 3, most: 4, start: 2, days: 2)
     var byEarRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
+    var shiftRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     /// Of what Notes and chords by ear asks besides single notes.
     var heardRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     var theoryRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
@@ -330,6 +342,8 @@ struct Settings: Codable, Equatable {
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var harmonyRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var leadsRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
+    /// Three good pages in a row are firm, and one step is at work at a time.
+    var spareRule = Rule(known: 4, distance: 0, slips: 2, firm: 3, few: 1, most: 2, start: 1, days: 2)
     var transposingRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
@@ -337,6 +351,8 @@ struct Settings: Codable, Equatable {
     var autoLow = 48
     var autoHigh = 83
     var autoCount = 8
+    /// Pairs, chords, two hands and bars of pieces, too.
+    var autoTogether = true
     /// A new note stands on the staff before it is asked; a note that was played for another one comes back with it.
     var showNew = true
     var askMistaken = true
@@ -344,6 +360,7 @@ struct Settings: Codable, Equatable {
     /// The order in which the items come in, where the user changed it.
     var noteOrder: [String] = []
     var byEarOrder: [String] = []
+    var shiftOrder: [String] = []
     var theoryOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
@@ -351,6 +368,7 @@ struct Settings: Codable, Equatable {
     var harmonyOrder: [String] = []
     var soloOrder: [String] = []
     var leadsOrder: [String] = []
+    var spareOrder: [String] = []
     var transposingOrder: [String] = []
     var rhythmOrder: [String] = []
     var passageOrder: [String] = []
@@ -360,6 +378,8 @@ struct Settings: Codable, Equatable {
     /// Rows under "Most errors".
     var errors = 5
     var byEar = Quiz()
+    /// Transposing by ear.
+    var shifted = Quiz(.shift)
     var heard = Quiz(.notes)
     /// Notes and chords by ear without the automatic mode: single notes, or the other questions.
     var asksNotes = true
@@ -396,6 +416,7 @@ struct Settings: Codable, Equatable {
     var harmony = Harmony()
     var solo = Solo()
     var leads = Leads()
+    var spare = Sparing()
     var transposing = Transposing()
     var rhythm = Rhythm()
     /// Where chords are played by their symbols: only the right octave counts, something new has its notes written out until it was right once, and the app
@@ -428,6 +449,8 @@ struct Settings: Codable, Equatable {
     var gradeSigns = 3
     /// Only the chosen keys come in the automatic mode.
     var autoKeysChosen = false
+    /// The widest chord that comes for one hand in real music, in half steps: 14 is a ninth.
+    var handReach = 14
     /// What sight reading takes its exercises from, and the selections that the user saved by name.
     var reading = Reading()
     var readings: [String: Reading] = [:]
@@ -627,6 +650,8 @@ struct Settings: Codable, Equatable {
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
             (leads.levelLow, leads.levelHigh) = (low == 1 ? 0 : 10 * low, 10 * high)
         }
+        // The player's own chords came with the levels of this training: who had chosen all of its music has them, too.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["transposing"] as? [String: Any], old["levelLow"] == nil, transposing.music.isSuperset(of: Set(Transposing.Kind.allCases).subtracting([.own])) { transposing.music.insert(.own) }
         // Before version 32 one wait stood for both, 4 at first, and none came where the key stayed.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["gapSame"] == nil, gap == 4 { gap = first.gap }
         // Rhythm and Progressions had a first tempo each before; one that the user changed is now that of all.
@@ -641,6 +666,8 @@ struct Settings: Codable, Equatable {
             if harmony.practice == .beat { harmony.practice = first.harmony.practice }
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Before version 37 one's own line came after the one that was copied, without being asked for.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["solo"] as? [String: Any], old["goal"] == nil { solo.goal = .own }
         // Before version 35.12 the first note stood there each time, or never, and the line to copy was on the staff.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["earMetronome"] == nil {
             func isOff(_ name: String) -> Bool { (old[name] as? [String: Any])?["given"] as? Bool == false }
@@ -652,7 +679,7 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
             // The kinds that there were at first: who still has just these never chose, and has all when new ones come.
             let first: [String: Set<Quiz.Kind>] = ["theory": [.signature, .above, .place, .numeral, .scale, .cadence, .tones, .figures, .tune, .far, .clef], "heard": [.interval, .degree, .chord, .bass, .progression]]
-            for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
+            for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("shifted", \.shifted), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
                 let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample && $0 != .circle } : self[keyPath: quiz].met
                 if self[keyPath: quiz].kinds.isSuperset(of: met) || met != all && self[keyPath: quiz].kinds == first[name] { self[keyPath: quiz].kinds = all }
                 self[keyPath: quiz].met = all
@@ -704,15 +731,33 @@ struct Settings: Codable, Equatable {
         }
     }
 
-    /// White keys of the middle octave, its black ones, two in a row, the octaves below and above, then more in a row.
+    /// The notes by how often they stand in music: C4 to G4 on the white keys, the rest of the octave, its black keys, the octave below with D5 and E5 among it, the rest of the
+    /// one above, the far ones (counted over both hands in 12,978 extracts of the app).
+    private static let byUse = [[60, 64, 67, 65, 62], [69, 72, 71], [70, 66, 68, 63, 61], [55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82],
+                        [84, 86, 85, 88, 87, 89, 91, 90, 92, 93, 94, 95, 96, 46, 43, 45, 47, 44, 41, 40, 36, 38, 39, 42, 37, 33, 35, 34, 31, 29, 32, 30, 27, 28, 26, 25, 24, 23, 22, 21] + Array(97...108)]
+
+    /// From the first note to bars of real pieces, inside of the range and up to so many notes in a row.
     var noteItems: [String] {
-        let octaves = [60, 48, 72, 36, 84, 24, 96, 12, 108].map { first in
-            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh && (room.isWhole || room.range.contains($0)) }
-        }.filter { !$0.isEmpty }
-        func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
+        // On the keys that there are.
+        let low = room.isWhole ? autoLow : max(autoLow, room.range.lowerBound), high = room.isWhole ? max(autoLow, autoHigh) : min(max(autoLow, autoHigh), room.range.upperBound)
         // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
-        guard let first = octaves.first else { return [] }
-        return first.map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
+        guard low <= high else { return [] }
+        var groups = Self.byUse.map { $0.filter((low...high).contains) }
+        // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
+        if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
+            groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
+            groups[next].removeAll(where: groups[0].contains)
+        }
+        func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
+        let width = high - low, isWide = autoTogether && autoCount > 1
+        func some(_ least: Int, _ items: [(String, count: Int)]) -> [String] { isWide && width >= least ? items.filter { $0.count <= autoCount }.map(\.0) : [] }
+        let pairs = [2, 3, 4].flatMap { count in some(12, [("p:third:\(count)", count)]) + some(19, [("p:octave:\(count)", count)]) + some(12, [("p:sixth:\(count)", count)]) } + [2, 3, 4].flatMap { some(19, [("p:mixed:\($0)", $0)]) }
+        let mixed = [3, 4, 6].flatMap { some(12, [("m:pair:\($0)", $0), ("m:chord:\($0)", $0)]) }
+        let hands = [1, 2, 3].flatMap { count in ["12", "13", "22", "23", "33"].flatMap { some(24, [("b:\($0):\(count)", count)]) } }
+        // Pairs come in after half of the notes around the first octave.
+        let near = groups[3].map(String.init)
+        return groups[0].map(String.init) + rows(2...3) + groups[1].map(String.init) + rows(4...4) + groups[2].map(String.init) + rows(5...5) + near.prefix(13) + rows(6...6) + pairs
+            + near.dropFirst(13) + rows(7...7) + mixed + hands + rows(8...8) + some(35, [("r:1", 4), ("r:2", 4), ("r:4", 4)]) + groups[4].map(String.init) + rows(9...99)
     }
 
     /// One of the one and one of the other in turns, until one of them ends.
@@ -754,21 +799,47 @@ struct Settings: Codable, Equatable {
     var acts: [Int: Act] { Dictionary(Act.allCases.flatMap { act in self[act: act].map { ($0, act) } }) { first, _ in first } }
 }
 
-/// A random question in which no note follows itself, also not the last note of the previous question, and which is
-/// not the previous question. With too few notes to choose from, the rules give way in that order.
-func nextQuestion(from notes: [Int], count: Int, after previous: [Int]) -> [Int] {
-    func draw(after last: Int?) -> [Int] {
-        var question: [Int] = []
-        for _ in 0..<count {
-            let before = question.last ?? last
-            question.append(notes.filter { $0 != before }.randomElement() ?? notes[0])
+/// How a row of notes goes on that is made up.
+enum Steps {
+    /// How often a tune goes on by so many half steps, in per cent: the same note once more, a half step ... an octave; what goes further is rare.
+    static let shares: [Double] = [14, 16, 26, 11, 7, 8, 1, 5, 2, 3, 1, 0.3, 3]
+    private static func weight(_ from: Int, _ to: Int) -> Double { abs(to - from) < shares.count ? shares[abs(to - from)] : 0.05 }
+
+    static func draw(_ notes: [Int], _ weight: (Int) -> Double) -> Int? {
+        let weights = notes.map(weight), sum = weights.reduce(0, +)
+        guard sum > 0 else { return notes.randomElement() }
+        var place = Double.random(in: 0..<sum)
+        for (note, own) in zip(notes, weights) { place -= own; if place < 0 { return note } }
+        return notes.last
+    }
+
+    /// A row that goes on by steps as often as tunes do. `note` is in it, wherever; those of `favoured` come more often. It does not begin with the last note of the question before.
+    static func row(_ count: Int, from pool: [Int], with note: Int? = nil, after last: Int? = nil, favoured: Set<Int> = []) -> [Int] {
+        guard count > 1, Set(pool).count > 1 else { return (0..<count).map { _ in note ?? pool.filter { $0 != last }.randomElement() ?? pool[0] } }
+        func next(_ own: Int) -> Int {
+            // The same note as often as in tunes, however few others there are.
+            Double.random(in: 0..<100) < shares[0] ? own : draw(pool.filter { $0 != own }) { weight(own, $0) * (favoured.contains($0) ? 4 : 1) } ?? own
         }
-        return question
+        var row: [Int] = []
+        for _ in 0..<100 {
+            let place = note == nil ? 0 : Int.random(in: 0..<count)
+            row = [note ?? pool.randomElement()!]
+            for _ in 0..<place { row.insert(next(row[0]), at: 0) }
+            while row.count < count { row.append(next(row.last!)) }
+            if row.first != last, count < 3 || Set(row).count > 1 { return row }
+        }
+        return row
     }
-    for _ in 0..<20 {
-        let question = draw(after: previous.last)
-        if question != previous { return question }
+}
+
+/// A random question that goes on by steps as often as tunes do, and does not begin with the last note of the previous question. With too few notes to choose from,
+/// it is at least another question.
+func nextQuestion(from notes: [Int], count: Int, after previous: [Int]) -> [Int] {
+    for last in [previous.last, nil] {
+        for _ in 0..<20 {
+            let question = Steps.row(count, from: notes, after: last)
+            if question != previous, question.first != last { return question }
+        }
     }
-    // Of two notes in turn there is only the other way round.
-    return draw(after: previous.first)
+    return Steps.row(count, from: notes)
 }

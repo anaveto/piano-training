@@ -44,14 +44,19 @@ import Testing
     /// At the very first start: all but Pieces, of which there are none.
     @Test func atFirstItGoesThroughEverythingButPieces() {
         let courses = Courses(Settings(), folder), all = courses.all(Settings(), hasTunes: true, hasMusic: true)
-        #expect(Set(all.keys) == [.notes, .byEar, .chords, .harmony, .theory, .rhythm, .technique, .solo, .transposing, .leads, .keys])
+        #expect(Set(all.keys) == [.notes, .byEar, .chords, .harmony, .theory, .rhythm, .technique, .solo, .transposing, .leads, .keys, .spare, .shift])
         #expect(all.allSatisfy { $0.value === courses[$0.key] })
         #expect(courses.notices(Settings(), lost: []) == [])
     }
 
-    @Test(arguments: [(true, false, Subject.keys), (false, true, .leads)]) func whatThereIsNoMusicForDoesNotCome(_ hasTunes: Bool, _ hasMusic: Bool, _ missing: Subject) {
+    @Test(arguments: [(true, false, [Subject.keys, .spare]), (false, true, [.leads])]) func whatThereIsNoMusicForDoesNotCome(_ hasTunes: Bool, _ hasMusic: Bool, _ missing: [Subject]) {
         let courses = Courses(Settings(), folder), all = courses.all(Settings(), hasTunes: hasTunes, hasMusic: hasMusic)
-        #expect(Set(Subject.allCases).subtracting(all.keys) == [missing, .passages])
+        #expect(Set(Subject.allCases).subtracting(all.keys) == Set(missing + [.passages]))
+    }
+
+    /// Where nobody says what there is, it is what this app has.
+    @Test(.enabled(if: Library.isThere && LeadBook.isThere, "this copy of the app has no pieces")) func whatTheAppHasMusicForComes() {
+        #expect(Set(Courses(Settings(), folder).all(Settings()).keys).isSuperset(of: [.keys, .spare, .leads]))
     }
 
     @Test func aTrainingThatIsSwitchedOffDoesNotCome() {
@@ -119,7 +124,7 @@ import Testing
 
     @Test func eachTrainingStandsUnderItsCategory() {
         #expect(Category.allCases.map { $0.places.map(\.title) } == [
-            ["Sight reading", "Lead sheets", "Transposing at sight"], ["Notes and chords by ear", "Playing by ear"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
+            ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight"], ["Notes and chords by ear", "Playing by ear", "Transposing by ear"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
             ["Scales and exercises", "Rhythm"], ["Improvisation", "Free play"], ["Learn a piece", "Repertoire"] + (Performances.isThere ? ["Great performances"] : [])])
     }
 

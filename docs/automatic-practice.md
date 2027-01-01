@@ -6,7 +6,7 @@ One tap on the home page, and the app leads through all trainings in many short 
 
 - **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
 - **Seven fields.** The areas belong to technique, pieces, reading, improvising, listening, theory and rhythm. A session belongs to one of them.
-- **Sessions of about five minutes.** What is begun is finished with all its tries, also after five minutes. What is short is followed by something else of the same field: another exercise, twelve questions of another kind, twelve melodies by ear or progressions in free tempo, a piece of music at sight or in another key. It begins only if that brings the end nearer to five minutes, by how long such a thing takes the player. As soon as nothing new follows, the page says "ends with this exercise".
+- **Sessions of about five minutes.** What is begun is finished with all its tries, also after five minutes. What is short is followed by something else of the same field: another exercise, twelve questions of another kind, twelve melodies by ear, in their own key or in another, twelve progressions in free tempo, a piece of music at sight or in another key. It begins only if that brings the end nearer to five minutes, by how long such a thing takes the player. As soon as nothing new follows, the page says "ends with this exercise".
 - **Never the same soon.** Two sessions in other fields come between two of one field. With one or two fields switched on there are as many between as can be. A break changes nothing of that: the app keeps what came when.
 - **Which field.** Technique opens the day. Then comes the field that waited longest, by days; of several the weakest one. Once each had its turn, the one that is farthest behind its share of the time of the last seven days comes. The shares follow the marks of the piano syllabuses, with improvising and theory where other schools examine them: reading 23, technique 22, pieces 22, improvising 11, listening 9, theory 9, rhythm 4 of a hundred minutes. A field that lies a level behind the others has twice its share, one that lies two behind four times.
 - **Which area of it.** The one that waited longest. No area comes twice on a day, unless it is other music or other questions each time, as in Sight reading. Nothing of yesterday comes while something else of its field waits.
@@ -14,9 +14,13 @@ One tap on the home page, and the app leads through all trainings in many short 
 - **Bars that the player added.** Exercises from a photo, a piece or written by hand belong to technique, passages marked in a piece to pieces. They take turns with those of the app.
 - **Short days.** What a day did not reach comes first on the next one, and so does what the player left before anything of it was finished. On the same day that comes once more, after all others of its field.
 - **What is named is what begins,** on the first page and on the card. If the system closed the app in the middle of a training, that one goes on and is named there. If the settings or another keyboard take the named one away, the card names another one at once.
+- **Nothing stands still.** Where a key has no piece for a question, it comes in another key. What no key has makes room for the next question, and a training that has nothing to ask for the next training.
 - All these numbers can be set.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
-- **Chord symbols.** Progressions and Lead sheets begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords. Until then Improvisation has only two notes, the same over all chords.
+- **Chord symbols.** Progressions and Lead sheets begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords. A tune of Lead sheets and a whole song in Improvisation come when all their chords are firm in Chord notation. Until then Improvisation has only two notes, the same over all chords.
+- **Another key.** Transposing by ear begins when the first melodies go well in Playing by ear.
+- **Leaving notes out** begins after the check-up and the first steps of Sight reading.
+- **Progressions in real songs.** A progression that is firm in Progressions comes in a real song of Lead sheets, the newest one first: the app plays the tune, and the player the chords. First come eight bars, then the whole song. It stands in the key in which the progression is firm, or in another one where no tune with firm chords has it there. Its name is over the music: “I V vi IV in G”.
 - The settings show how firm each area is, and each can be left out.
 - The day ends at four in the morning, unless it is set otherwise. Who plays on past midnight is still in the same day.
 
@@ -46,7 +50,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 - New items come one by one, the most frequent or the easiest first. Each is asked again at growing distances until it is known.
 - Progressions with the metronome take turns, each on another day and in another key. Once each of them had its turn since the last new one, a further one comes, however slow they still are.
-- **Keys** come in the order in which music uses them. In Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo, in Progressions once its chords were right. In Automatic practice a progression with the metronome has one key a day.
+- **Keys** come in the order in which music uses them. In Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo, in Progressions once its chords were right. “One key first” in the settings of each of the three turns that off. In Automatic practice a progression with the metronome has one key a day.
 - **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days. The share is a setting, up to no limit.
 - What a check-up finds known counts as such after a right answer on each of two later days.
 

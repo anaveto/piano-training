@@ -146,8 +146,8 @@ final class Practice {
     /// The settings of a session: every training by itself.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
-        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true)
-        (settings.readsFree, settings.leavesAreas) = (false, true)
+        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoSpare, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true, true, true)
+        (settings.readsFree, settings.spare.isFree, settings.leavesAreas) = (false, false, true)
         settings.push.keys = 1
         return settings
     }
@@ -169,8 +169,15 @@ final class Practice {
         var area: Area { Area(subject: subject, part: part ?? "") }
     }
 
-    /// Nobody plays from chord symbols who cannot read them: these trainings come as soon as the chords of their first exercise are firm in Chord notation.
+    /// Nobody plays from chord symbols who cannot read them: these trainings come as soon as the chords of their first exercise are firm in Chord notation. And notes are
+    /// left out by those who read music for two hands, past the first steps of Sight reading.
     static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {
+        // Nor plays in another key what cannot be found in its own.
+        if subject == .shift, let tunes = courses[.byEar] {
+            let phrases = tunes.path.filter { Quiz.kind($0) == .melody }
+            return tunes.awaitsPlacement || !phrases.isEmpty && !phrases.contains(where: tunes.isFirm)
+        }
+        if subject == .spare, let keys = courses[.keys] { return keys.awaitsPlacement || keys.ownLevel.map { $0 < FirstSteps.end } ?? false }
         guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords], let own = courses[subject] else { return false }
         return chords.awaitsPlacement || !Together.isReady(chords, own)
     }
@@ -246,7 +253,7 @@ final class Practice {
         // What was switched off or on since comes no more, or again.
         if isChanged { courses.values.forEach { $0.adopt(settings) } }
         isChanged = false
-        for subject in [Subject.chords, .harmony, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
+        for subject in [Subject.chords, .harmony, .leads, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
         guard let own = next ?? (over ? nil : choose()) else {
             log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(self.settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
@@ -259,19 +266,24 @@ final class Practice {
         write("choice", reason: own.reason, needs: Dictionary(all) { first, _ in first })
     }
 
-    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today.
+    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today; no song comes before its chords. No tune comes before its chords
+    /// either, unless Chord notation is off or has its check-up still to come. A progression that is firm gets a tune in Lead sheets.
     private static func arrange(_ courses: [Subject: Course], _ without: Set<Subject>) {
-        guard let chords = courses[.chords], let harmony = courses[.harmony] else { return }
+        Songs.arrange(courses, isStrict: true)
+        courses[.leads]?.sequences = courses[.harmony].flatMap { harmony in harmony.awaitsPlacement ? nil : { Together.sequences(harmony) } }
+        guard let chords = courses[.chords] else { return }
+        if let leads = courses[.leads] { (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads), Together.knows(chords)) }
+        guard let harmony = courses[.harmony] else { return }
         let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement && !waits(.harmony, courses)
         (chords.later, harmony.later) = isBoth ? Together.later(chords, harmony) : ([], [])
-        if let solo = courses[.solo] { solo.later = !without.contains(.chords) && !without.contains(.solo) && !solo.awaitsPlacement && !waits(.solo, courses) ? Together.waiting(chords, solo) : [] }
-        courses[.leads]?.reads = without.contains(.chords) ? nil : Set(chords.path.filter(chords.isFirm))
+        // Beside the songs whose chords are not firm yet.
+        if let solo = courses[.solo], !without.contains(.chords), !without.contains(.solo), !solo.awaitsPlacement, !waits(.solo, courses) { solo.later.formUnion(Together.waiting(chords, solo)) }
     }
 
     /// The same for one question from outside of a session; what was set stays as it was.
     private static func arranged<Answer>(_ courses: [Subject: Course], _ without: Set<Subject>, _ answer: () -> Answer) -> Answer {
-        let before = courses.mapValues { ($0.later, $0.hasOneKey) }
-        defer { before.forEach { (courses[$0]!.later, courses[$0]!.hasOneKey) = $1 } }
+        let before = courses.mapValues { ($0.later, $0.sooner, $0.knows, $0.sequences, $0.hasOneKey) }
+        defer { for (subject, own) in before { if let course = courses[subject] { (course.later, course.sooner, course.knows, course.sequences, course.hasOneKey) = own } } }
         courses.values.forEach { $0.hasOneKey = true }
         arrange(courses, without)
         return answer()
@@ -482,6 +494,16 @@ final class Practice {
         go(ending == nil || isEmpty || isLeft ? nil : ahead.flatMap { comes($0.area) ? $0 : nil })
     }
 
+    /// Asked before each question whether its time is over; and where the training has nothing that could be asked, the next one comes.
+    func attend(_ trainer: some Asking) {
+        trainer.isOver = { [weak self, weak trainer] in self?.closes { trainer?.score.share } == true }
+        trainer.onEmpty = { [weak self, weak trainer] in self?.leaves { trainer?.score.share } }
+    }
+    func attend(_ trainer: Soloist) {
+        trainer.isOver = { [weak self, weak trainer] in self?.closes { trainer?.accuracy } == true }
+        trainer.onEmpty = { [weak self, weak trainer] in self?.leaves { trainer?.accuracy } }
+    }
+
     func addMore() {
         more += Double(settings.practiceBlock) * 60
         (ending, ahead) = (nil, nil)
@@ -526,7 +548,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.reads, $0.hasOneKey, $0.turnTo) = (nil, [], nil, false, nil) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.knows, $0.sequences, $0.hasOneKey, $0.turnTo) = (nil, [], nil, nil, false, nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

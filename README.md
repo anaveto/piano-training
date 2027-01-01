@@ -2,9 +2,9 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
-Its twelve trainings go from the names of the keys to difficult bars of your own pieces. The Repertoire page helps you find, learn and print pieces.
+Its fourteen trainings go from key names to difficult bars of your pieces. The Repertoire page helps you find, learn and print pieces.
 
-![The home page: a large button "Automatic practice", below it the twelve trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the fourteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
 This page describes version 36.9 (January 2027). The results in the pictures are made up.
 
@@ -13,24 +13,26 @@ This page describes version 36.9 (January 2027). The results in the pictures are
 - An iPad with iPadOS 18 or later.
 - A digital piano or keyboard with MIDI, connected by Bluetooth or cable. 25 keys are enough: what needs more [waits for a larger keyboard](docs/trainings.md#keyboards). An acoustic piano alone does not work. Without one you can only practise questions answered by tapping.
 - A Mac with Xcode 27. The app is not in the App Store: you [build it](#build) yourself. With a free Apple account you must repeat this every 7 days; your progress stays.
-- For Sight reading, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make those for the first two](docs/music-files.md).
+- For Sight reading, Leaving notes out, Lead sheets and Repertoire, files that are not here, because part of the music is under copyright. You can [make them](docs/music-files.md), except those of Repertoire.
 
 ## The trainings
 
 **Reading**
 
-- **Sight reading** (needs music files). Short extracts of real pieces and songs that you have not seen before, in every key, with the metronome or at your own pace. What did not go well comes again until it is 95% right, for four tries at most. For beginners it starts with one hand and three notes.
-- **Lead sheets** (needs music files). You play a tune with chord symbols and add an accompaniment of your own, from single bass notes to walking bass.
-- **Transposing at sight.** You read in one key and play in another, from five-finger tunes to songs and hymns.
+- **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What did not go well comes again until it is 95% right, four tries at most. For beginners it starts with one hand and three notes.
+- **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
+- **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
+- **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
 
 **Listening**
 
-- **Notes and chords by ear.** The app plays a note, a few in a row, an interval, a chord, a scale, a bass line or a progression, and you find it.
-- **Playing by ear.** The app plays a phrase of a tune, and you find it, as slowly as you like or in time.
+- **Notes and chords by ear.** The app plays notes, intervals, chords, scales, bass lines, progressions or bars of real pieces, and you find them.
+- **Playing by ear.** The app plays a phrase of a tune, and you find it, as slowly as you like or in time. Later come whole tunes from memory, with your own bass and chords.
+- **Transposing by ear.** You hear something in one key and play it in another.
 
 **Theory**
 
-- **Chord notation.** You play the chord that a symbol, such as Cm7, stands for. There are 80 kinds, the most frequent first.
+- **Chord notation.** You play the chord of a symbol such as Cm7: 80 kinds, the most frequent first.
 - **Progressions.** Chord sequences from songs, blues and jazz, in every key.
 - **Keys, intervals, analysis.** Written questions, answered on the piano, from key names to chords and keys in real pieces.
 
@@ -41,7 +43,7 @@ This page describes version 36.9 (January 2027). The results in the pictures are
 
 **Making music**
 
-- **Improvisation.** The app plays bass and chords, and you make up a line over them, first with two notes, later with scales.
+- **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
 - **Free play.** You hear what you play from the iPad, and see its notes and chords.
 
 **Pieces**
@@ -51,7 +53,7 @@ This page describes version 36.9 (January 2027). The results in the pictures are
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
-| **Sight reading.** The piano part of a song; the app plays the singer's melody. Green notes were right. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. |
+| **Sight reading.** The piano part of a song; the app plays the melody. | **Scales and exercises.** An arrow to the left means early, to the right late, *f* too loud. |
 
 [All trainings in detail](docs/trainings.md)
 
@@ -76,7 +78,7 @@ One tap, and the app leads you through the trainings.
 Without [its files](#what-you-need) you can still learn and print your own pieces.
 
 - **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
-- **Learn and print.** 2,270 of them have a score in the app.
+- **Learn and print.** 2,270 have a score in the app.
 - **My books.** A PDF of a book opens by the titles of its pieces, to read, print and play.
 - **What is this piece?** Play or photograph some of it.
 
@@ -88,9 +90,9 @@ Without [its files](#what-you-need) you can still learn and print your own piece
 
 ## How it judges
 
-- Green is right, yellow is not quite right, red is wrong or missing.
-- A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or which key was played instead. A tap shows by how much.
-- What counts is the key, the moment and the length of the note, in Scales and exercises also evenness. Loudness counts only if you want it to.
+- Green is right, yellow not quite, red wrong or missing.
+- A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or the key played instead. A tap shows by how much.
+- Key, moment and length of a note count, in Scales and exercises also evenness, loudness only if you want it to.
 - You set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)
@@ -153,7 +155,7 @@ In the author's own copy of the app only; the files are not in this repository:
 - Pieces for piano: [PDMX](https://github.com/pnlong/PDMX), of which only what is in the public domain or CC0 is taken.
 - Hymns and chorales: [Open Hymnal Project](http://openhymnal.org), public domain; [Bach_chorale_FB](https://github.com/juyaolongpaul/Bach_chorale_FB) by Yaolong Ju and others, CC BY 4.0.
 - Tunes of Lead sheets: [OpenEWLD](https://github.com/00sapo/OpenEWLD), lead sheets in the public domain; and jazz standards, taken where their chords are those of the iRealPro Corpus (above), from:
-  - users of [MuseScore](https://musescore.com), who typed them
+  - users of [MuseScore](https://musescore.com), who typed them; from them and PDMX also songs for progressions that few others have
   - [OpenBook](https://github.com/veltzer/openbook) by its contributors, MIT, part of it from Wikifonia
   - [PSjazzEval](https://github.com/florento/PSjazzEval), CC BY 4.0
   - [JAZZMUS](https://huggingface.co/datasets/PRAIG/JAZZMUS), University of Alicante, CC BY-NC 4.0

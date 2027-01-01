@@ -161,12 +161,12 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
     var count = 0, odd: [String] = [], far = 0, accepted: [String] = [], dice = Dice()
     let ways: [(LeadWay, Set<Int>)] = [(.left, [1]), (.shell, [1]), (.rootless, [1]), (.block, [0]), (.guide, [0]), (.spread, [0, 1]), (.fills, [1])]
     for (way, hands) in ways { for _ in 0..<15 {
-        let index = Int.random(in: 0..<book.all.count, using: &dice), tune = book.tunes[book.all[index].tune], sharps = Int.random(in: -7...7, using: &dice), name = "\(way.rawValue) \(book.id(index)) \(sharps)"
-        guard let own = bench.lead(tune, book.all[index].extract, way, sharps) else { continue }
+        let index = Int.random(in: 0..<book.all.count, using: &dice), tune = book.tunes[book.all[index].tune], sharps = Int.random(in: -7...7, using: &dice), name = "\(way.rawValue) \(book.id(book.all[index])) \(sharps)"
+        guard let own = bench.lead(tune, book.all[index].extract!, way, sharps) else { continue }
         count += 1
         _ = play(own, hands, instead: [:])
         if percent(own) < 100 { odd.append("\(name): \(percent(own)) %, \(own.reasons.flatMap(\.info).prefix(2))") }
-        guard way != .spread, way != .fills, let one = bench.lead(tune, book.all[index].extract, way, sharps) else { continue }
+        guard way != .spread, way != .fills, let one = bench.lead(tune, book.all[index].extract!, way, sharps) else { continue }
         let written = chords(one, hands), low = way == .block || way == .guide ? 12 : -12
         guard let place = written.indices.dropFirst().first(where: { written[$0].keys.map { $0 % 12 } != written[$0 - 1].keys.map { $0 % 12 } && written[$0].keys.count > 1 }), 24...100 ~= written[place].keys[0] + low,
               // For its range the page may have turned back: where the other octave is nearer, that is right.

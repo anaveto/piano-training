@@ -119,13 +119,15 @@ extension Question {
     @MainActor private static var found: [Room: [String: Bool]] = [:]
     /// Something of this kind lies on a part of the keys that is set by hand, in one key at least. What is drawn anew each time is looked at some times.
     @MainActor static func lies(_ item: String, on room: Room) -> Bool {
-        guard let kind = Quiz.kind(item) else { return true }
+        // Of a whole tune its notes tell it, and bars of real pieces are looked for when they come.
+        guard let kind = Quiz.kind(item), !kind.isWhole, kind.base != .hands else { return true }
         if let known = found[room]?[item] { return known }
-        let draws = [.melody: 40, .voices: 20, .side: 20][kind] ?? (kind.isTheory ? 4 : 1)
+        let draws = [.melody: 40, .phrase: 40, .voices: 20, .side: 20][kind] ?? (kind.isTheory || kind.isShift ? 4 : 1), keys = Quiz().keys(for: item, all: true)
         var made = false, lies = false
-        search: for key in Quiz().keys(for: item, all: true) {
+        search: for key in keys {
             for draw in 0..<draws {
-                guard let own = kind.isTheory ? Question.theory(item, in: key, tempo: 60, most: 10) : Question(item, in: key, tempo: 60, given: true, phrase: draw) else { continue }
+                guard let own = kind.isTheory ? Question.theory(item, in: key, tempo: 60, most: 10) : kind.isShift ? .shifted(item, in: key, heard: Shift.other(than: key, among: keys), tempo: 60, given: true, on: room)
+                    : Question(item, in: key, tempo: 60, given: true, phrase: draw) else { continue }
                 made = true
                 if own.fits(room) { lies = true; break search }
             }
@@ -147,10 +149,40 @@ extension Room {
         case .leads: return (Leads.split(item)?.way ?? LeadWay(rawValue: Leads.group(item))).map { $0.least <= keys } ?? true
         case .transposing: return Transposing.least(item) <= keys
         case .chords: return Chord.lies(item, on: self)
-        case .notes, .byEar, .theory: return !isPart || Question.lies(item, on: self)
-        case .solo: return !isPart || SoloExercise.lies(on: self)
+        case .notes, .theory: return !isPart || Question.lies(item, on: self)   // no fault: on a whole keyboard, 25 keys and more, all of it lies, and nothing is looked for
+        case .byEar, .shift: return max(Self.least(tune: item, subject), Self.least(hands: item)) <= keys && (!isPart || Question.lies(item, on: self))
+        case .solo: return Self.least(tune: item, subject) <= keys && (!isPart || SoloExercise.lies(on: self))
+        // Of 916 pages for a choir one in sixty lies on 25 keys, and one in four on 32 (31 December 2026).
+        case .spare: return item != SpareStep.choir.rawValue || keys >= 29
         default: return true
         }
+    }
+}
+
+extension Room {
+    @MainActor private static var tunes: [String: Int] = [:]
+
+    /// With so many keys at least one try in twenty finds bars of a real piece as hard as this, over all keys: from level 9 on fewer do on 25 keys, and from 11 on on 32 (1 January 2027). In another key all levels are easier than that.
+    private static func least(hands item: String) -> Int {
+        guard Quiz.kind(item) == .hands, let level = Int(Quiz.rest(item)) else { return 0 }
+        return level <= 8 ? 25 : level <= 10 ? 32 : 37
+    }
+
+    /// With so many keys a whole tune lies there in every key; under it, where that is asked for, an octave for the bass. All else is drawn anew each time.
+    @MainActor private static func least(tune item: String, _ subject: Subject) -> Int {
+        let tune: (id: String, song: Song?, more: Int)
+        if subject == .solo {
+            guard let (own, _) = Songs.split(item) else { return 0 }
+            tune = (own.id, LeadBook.shared.named[own.id]?.song, 0)
+        } else {
+            guard let kind = Quiz.kind(item), kind.isWhole else { return 0 }
+            // At the end a tune in another key goes up in its middle.
+            tune = (Quiz.rest(item), kind.isShift ? Shift.song(item) : LeadBook.shared.named[Quiz.rest(item)]?.song, (kind.base == .whole ? 0 : 12) + (kind.isShift ? 2 : 0))
+        }
+        if let keys = tunes[tune.id] { return keys + tune.more }
+        let notes = tune.song?.written.map(\.note.key) ?? [], keys = notes.isEmpty ? 0 : notes.max()! - notes.min()! + 12
+        tunes[tune.id] = keys
+        return keys + tune.more
     }
 }
 

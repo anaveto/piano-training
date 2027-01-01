@@ -42,6 +42,8 @@ import Testing
         Case(#"{"rhythm":{"first":70}}"#, "push.firstTempo", "70"), Case(#"{"harmony":{"first":70}}"#, "push.firstTempo", "70"),
         // Playing by ear without its first note.
         Case(#"{"byEar":{"given":false}}"#, "byEar.first", #""Never""#),
+        // After the line that was copied came one's own, without being asked for.
+        Case(#"{"solo":{"tempo":90}}"#, "solo.goal", #""own""#),
     ]) func whatWasChosenMovesAlong(_ own: Case) throws { try check(own) }
 
     /// What nobody had chosen, as it was the first value then, takes the first value of now.
@@ -58,7 +60,8 @@ import Testing
     @Test(arguments: [
         Case(#"{"technique":{"most":600}}"#, "technique.most", "600"), Case(#"{"stuckDays":9}"#, "stuckDays", "9"), Case(#"{"rhythm":{"most":140}}"#, "rhythm.most", "140"),
         Case(#"{"gap":6}"#, "gap", "6"), Case(#"{"autoAhead":3}"#, "autoAhead", "3"), Case(#"{"autoFrequent":50}"#, "autoFrequent", "50"),
-        Case(#"{"rightColor":[0.1,0.2,0.3]}"#, "rightColor", "[0.1,0.2,0.3]"), Case(#"{"push":{"minutes":15}}"#, "push.minutes", "15"), Case(#"{"plan":{"between":2},"push":{"minutes":10}}"#, "push.minutes", "10"),
+        Case(#"{"rightColor":[0.1,0.2,0.3]}"#, "rightColor", "[0.1,0.2,0.3]"), Case(#"{"solo":{"goal":"change"}}"#, "solo.goal", #""change""#),
+        Case(#"{"push":{"minutes":15}}"#, "push.minutes", "15"), Case(#"{"plan":{"between":2},"push":{"minutes":10}}"#, "push.minutes", "10"),
     ]) func aValueOfOnesOwnStays(_ own: Case) throws { try check(own) }
 
     /// Who had all of the 16 kinds of chords that there were has all kinds of now; who had left some out has the same ones.

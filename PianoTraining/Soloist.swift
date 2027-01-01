@@ -40,8 +40,12 @@ final class Soloist {
     /// The line that is looked for in free tempo.
     @ObservationIgnored private var follower: Follower?
 
-    private typealias Own = (exercise: SoloExercise, item: String?, tempo: Int, shows: Bool, turn: Int, reading: AtSight?, isFree: Bool)
-    private var own: Own? { exercise.map { ($0, item, tempo, shows, number, reading, isFree) } }
+    /// What an exercise is made of: the same line or the same fours for the same `number`, over the same idea, by other settings or as another round.
+    private struct Recipe { let item: String; var step: SoloStep, notes: Int, bars: Int; let number: Int; var idea: Idea?, tunes = 1 }
+    @ObservationIgnored private var recipe: Recipe?
+
+    private typealias Own = (exercise: SoloExercise, recipe: Recipe, item: String?, tempo: Int, shows: Bool, reading: AtSight?, isFree: Bool)
+    private var own: Own? { exercise.flatMap { exercise in recipe.map { (exercise, $0, item, tempo, shows, reading, isFree) } } }
     /// The key that was over last, and the one that waits while that is played once more.
     private var last: Own?
     @ObservationIgnored private var waiting: Own?
@@ -63,7 +67,7 @@ final class Soloist {
     @ObservationIgnored private var isPast = false
     /// When the first bar began, by the host clock.
     @ObservationIgnored private var begin = 0.0
-    @ObservationIgnored private var deck: [(progression: Progression, way: SoloWay, key: MusicKey)] = []
+    @ObservationIgnored private var deck: [String] = []
     @ObservationIgnored private var number = Int.random(in: 0..<1000)
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -72,6 +76,11 @@ final class Soloist {
     let course: Course
     /// Asked before each key: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Nothing that it trains can be played: automatic practice goes on to another training, too.
+    @ObservationIgnored var onEmpty: (() -> Void)?
+    /// What could not be made into an exercise: it makes room for the others. And what is to be taken for such, by a test.
+    @ObservationIgnored private var missing: Set<String> = []
+    @ObservationIgnored var lacks: (String) -> Bool = { _ in false }
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -80,6 +89,8 @@ final class Soloist {
         (points, count, tallies, report, gone) = (0, 0, [:], nil, nil)
         statistics.begin(.solo)
         course.begin(SkillMap.shared.gaps(.solo))
+        // Opened before the first song is wanted.
+        if !Songs.all.isEmpty { Task.detached { _ = LeadBook.shared } }
     }
 
     func start(_ settings: Settings, waiting: Bool) {
@@ -89,9 +100,12 @@ final class Soloist {
         if exercise == nil {
             // The first one is already the check-up's.
             course.begin(SkillMap.shared.gaps(.solo))
+            // What had no exercise may have one by now.
+            course.skipped.subtract(missing)
+            (missing, report) = ([], nil)
             choose()
         } else if isPast { goesOn() }
-        waiting ? phase = .ready : play()
+        waiting && exercise != nil ? phase = .ready : play()
     }
 
     /// The settings were changed: the key that stands open begins again by them, unless they no longer ask for it. One that is over is judged as it was played.
@@ -102,23 +116,25 @@ final class Soloist {
         settings = new
         guard act != .none, phase != .stopped else { return }
         let list = new.solo.list
-        func place(_ own: SoloExercise) -> Int? { list.firstIndex { $0.progression.id == own.progression.id && $0.way == own.way && $0.key == own.key } }
-        func stays(_ own: Own) -> Bool { new.autoSolo == wasAutomatic && (new.autoSolo ? own.item.map(course.asks) ?? true : own.tempo == new.solo.tempo && place(own.exercise) != nil) }
-        func again(_ own: Own) -> Own {
+        func stays(_ own: Own) -> Bool { new.autoSolo == wasAutomatic && (new.autoSolo ? own.item.map(course.asks) ?? true : own.tempo == new.solo.tempo && list.contains(own.recipe.item)) }
+        func again(_ own: Own) -> Own? {
             let reading = new.once ? nil : own.reading, isFree = (reading != nil || isLoose) && own.isFree
-            return (made(own.exercise.progression, own.exercise.way, own.exercise.key, turn: own.turn, tempo: own.tempo, isFree: isFree, isAgain: reading?.isNew == false), own.item, own.tempo, new.solo.shows && !(own.item.map(course.isFirm) ?? false), own.turn, reading, isFree)
+            // Of so many notes another idea.
+            let recipe = new.autoSolo ? own.recipe : chosen(own.recipe.item, number: own.recipe.number, idea: own.recipe.notes == new.solo.asked ? own.recipe.idea : nil)
+            return made(recipe, tempo: own.tempo, isFree: isFree, isAgain: reading?.isNew == false).map { ($0, recipe, own.item, own.tempo, shows(recipe.item), reading, isFree) }
         }
         waiting = waiting.flatMap { stays($0) ? again($0) : nil }
-        if act >= .choice { deck = exercise.flatMap(place).map { list[($0 + 1)...].reversed() } ?? [] }
+        if act >= .choice { deck = recipe.flatMap { list.firstIndex(of: $0.item) }.map { list[($0 + 1)...].reversed() } ?? [] }
         guard let own, !isPast else { return }
         let runs = phase == .playing || phase == .said, name = "\(own.exercise.progression.name ?? own.exercise.progression.title) in \(own.exercise.key.name)"
         halt()
-        if stays(own) { take(again(own)) } else {
+        let next = stays(own) ? again(own) : nil
+        if let next { take(next) } else {
             (gone, report) = ("“\(name)” is gone: the new settings ask for another key or another tempo", nil)
             choose()
         }
         anew()
-        log.notice("settings \(paths, privacy: .public): \(name, privacy: .public) \(stays(own) ? "begins again" : "is gone", privacy: .public)")
+        log.notice("settings \(paths, privacy: .public): \(name, privacy: .public) \(next != nil ? "begins again" : "is gone", privacy: .public)")
         runs ? play() : (phase = .ready)
     }
 
@@ -128,8 +144,9 @@ final class Soloist {
         if phase == .ready { return play() }
         // The beats before the user's part are counted anew; a round in free tempo begins anew.
         if phase == .playing, beat >= from, !isFree, let exercise {
-            let bars = beat < 0 ? -exercise.lead : 0
-            (from, isBegun) = (beat < 0 && beat >= -Double(exercise.count) ? 0 : bars + 4 * ((beat - bars) / 4).rounded(.down), true)
+            // Before the count the bars are those of what is heard.
+            let end = beat >= -exercise.modelled ? 0 : -exercise.modelled - exercise.counted
+            (from, isBegun) = (exercise.stage(at: beat) == .count ? -exercise.modelled : max(exercise.first, end + exercise.bar * ((beat - end) / exercise.bar).rounded(.down)), true)
         }
         struck.indices.filter { struck[$0].end == nil }.forEach { release($0, at: now) }
         log.notice("improvisation stopped by the pedal, goes on at beat \(self.from)")
@@ -167,7 +184,7 @@ final class Soloist {
     }
 
     private func again(_ own: SoloExercise, _ runs: Bool, _ why: String) {
-        exercise = made(own.progression, own.way, own.key, turn: number, tempo: tempo, isFree: isFree, isAgain: reading?.isNew == false)
+        exercise = recipe.flatMap { made($0, tempo: tempo, isFree: isFree, isAgain: reading?.isNew == false) } ?? own
         anew()
         log.notice("by hand: \(own.progression.id, privacy: .public) \(why, privacy: .public)")
         runs ? play() : (phase = .ready)
@@ -184,13 +201,13 @@ final class Soloist {
         if !isBegun, let last {
             waiting = own
             isLoose = false
-            take((last.exercise, nil, last.tempo, last.shows, last.turn, nil, false))
+            take((last.exercise, last.recipe, nil, last.tempo, last.shows, nil, false))
         }
         anew()
         log.notice("improvisation once more: \(self.exercise?.progression.id ?? "", privacy: .public) in \(self.exercise?.key.name ?? "", privacy: .public)")
     }
 
-    private func take(_ own: Own) { (exercise, item, tempo, shows, number, reading, isFree) = own }
+    private func take(_ own: Own) { (exercise, recipe, item, tempo, shows, reading, isFree) = own }
 
     private func anew() {
         (hits, struck, faults, isPast, isBegun) = ([], [], [:], false, false)
@@ -198,19 +215,21 @@ final class Soloist {
         (beat, left) = (from - 1, nil)
     }
 
-    var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, isCheckUp: settings.autoSolo && course.isPlacing)) } }
+    var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, step: $0.step, isCheckUp: settings.autoSolo && course.isPlacing)) } }
+
+    var isOut: Bool { phase == .stopped && exercise == nil && report != nil }
 
     /// The app counts off or plays alone, and no key is waited for.
-    var isAttended: Bool { [.playing, .said].contains(phase) && beat < max(exercise?.opens ?? 0, from) }
+    var isAttended: Bool { [.playing, .said].contains(phase) && beat < max(exercise.map { $0.modelled > 0 ? -$0.modelled : $0.opens } ?? 0, from) }
 
     /// The app plays something alone that is to be answered.
-    var takesTurns: Bool { exercise.map { $0.isHeard || $0.way == .fours } ?? false }
+    var takesTurns: Bool { exercise.map { $0.isHeard || $0.way == .fours && $0.step == .own } ?? false }
     var turn: Turn? {
         guard phase == .playing, takesTurns, let exercise else { return nil }
         if asksDone { return .play }
         // Counted off where it goes on.
-        if beat < from, let left { return from >= 0 && exercise.isUsers(from) ? .soon(left) : .listen }
-        return exercise.left(at: beat).map { .soon($0) } ?? (beat >= 0 && exercise.isUsers(beat) ? .play : .listen)
+        if beat < from, let left { return [.copy, .own].contains(exercise.stage(at: from)) ? .soon(left) : .listen }
+        return exercise.left(at: beat).map { .soon($0) } ?? ([.copy, .own].contains(exercise.stage(at: beat)) ? .play : .listen)
     }
 
     func stop() {
@@ -270,60 +289,120 @@ final class Soloist {
     }
 
     /// From here on a key belongs to what begins, or goes on, with the bar at `from`.
-    private var earliest: Double { from > 0 ? from - 0.25 : -0.55 }
+    private var earliest: Double { let first = -(exercise?.modelled ?? 0); return from > first ? from - 0.25 : first - 0.55 }
 
     private func seconds(_ beat: Double) -> Double { (exercise?.isSwung == true ? SoloExercise.swung(beat, settings.solo.swing) : beat) * 60 / Double(tempo) }
 
     private func choose() {
-        let own = settings.solo
         (faults, isPast, isBegun) = ([:], false, false)
         if let own = waiting {
             (waiting, isLoose) = (nil, false)
             take(own)
             return from = own.exercise.first
         }
-        (number, reading, isFree, isLoose) = (number + 1, nil, false, false)
-        var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
-        if settings.autoSolo {
-            guard !course.isEmpty else { return exercise = nil }
-            let next = course.next(not: item)
-            chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
-            (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
-            // Once it is firm the chord symbols are enough. They do not tell the two notes.
-            shows = own.shows && (chosen?.way == .few || !course.isFirm(next))
-        } else {
-            if deck.isEmpty { deck = course.swaps.of(own).filter { _ in !settings.room.isPart || SoloExercise.lies(on: settings.room) }.reversed() }
-            chosen = deck.popLast()
-            (item, tempo, shows) = (nil, course.swaps.tempo(own.tempo, course.least), own.shows)
-        }
-        exercise = chosen.map { made($0.progression, $0.way, $0.key, turn: number, tempo: tempo) }
+        // Thousands may lack their notes: one after the other, as one inside the other they ended the app.
+        while !draws() {}
         from = exercise?.first ?? 0
         if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars) }
     }
 
-    /// The same line or the same fours for the same `turn`; the player's own line comes only the first time.
-    private func made(_ progression: Progression, _ way: SoloWay, _ key: MusicKey, turn: Int, tempo: Int, isFree: Bool = false, isAgain: Bool = false) -> SoloExercise {
+    /// The next exercise, or none where nothing is left; `false`: it cannot be played in any way, and another one is to come.
+    private func draws() -> Bool {
         let own = settings.solo
-        var out = SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
-                            plan: .init(listens: own.listens || isFree, matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest),
-                            // After a line that was heard as between two rounds in one key; in free tempo there is no beat to keep.
-                            count: isFree && !settings.countsFree ? 0 : counted(way != .fours && (own.listens || isFree) ? settings.gapSame : settings.countdown, tempo), on: settings.room)
-        out.lie(on: settings.room)
-        if !settings.room.holdsBoth || settings.room.isPart && (out.line + out.phrases).contains(where: { $0.key < out.middle }) { out.middle = 0 }
+        (number, reading, isFree, isLoose) = (number + 1, nil, false, false)
+        if settings.autoSolo {
+            guard !course.isEmpty else {
+                (exercise, recipe) = (nil, nil)
+                return true
+            }
+            let next = course.next(not: item)
+            (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
+            // Eight bars of a tune until that is firm, then sixteen, and all of it once it is known.
+            recipe = recipe(next, course.step(solo: next), notes: course.notes(solo: next), bars: course[next].stage == .known ? 0 : course.isFirm(next) ? 16 : 8)
+        } else {
+            if deck.isEmpty { deck = course.swaps.of(own).reversed().filter { settings.room.takes($0, of: .solo) && !missing.contains($0) } }
+            (item, tempo) = (nil, course.swaps.tempo(own.tempo, course.least))
+            recipe = deck.popLast().map { chosen($0, number: number) }
+        }
+        if let recipe { shows = shows(recipe.item) }
+        exercise = recipe.flatMap { made($0, tempo: tempo) }
+        if exercise == nil, let recipe, missing.insert(recipe.item).inserted {
+            if settings.autoSolo { course.skipped.insert(recipe.item) }
+            return false
+        }
+        return true
+    }
+
+    /// The notes that fit stand there; once it is firm the chord symbols are enough, and over a song they are from the beginning on. They do not tell the two notes.
+    private func shows(_ item: String) -> Bool { settings.solo.shows && (!settings.autoSolo || Solo.way(item) == .few || !course.isFirm(item) && Songs.split(item) == nil) }
+
+    /// By what the player chose. `idea`: the one that it had.
+    private func chosen(_ item: String, number: Int, idea: Idea? = nil) -> Recipe {
+        let own = settings.solo
+        guard let idea else { return recipe(item, own.goal, notes: own.asked, bars: own.length, number: number) }
+        return Recipe(item: item, step: own.goal, notes: own.asked, bars: own.length, number: number, idea: idea)
+    }
+
+    private func recipe(_ item: String, _ step: SoloStep, notes: Int, bars: Int, number: Int? = nil) -> Recipe {
+        var out = Recipe(item: item, step: step, notes: notes, bars: bars, number: number ?? self.number)
+        // A tune that was not met yet sounds twice.
+        if let (song, _) = Songs.split(item) { out.tunes = course.isSeen(Songs.mark(song.id)) || course.sooner.contains(song.item(.half)) ? 1 : 2 }
+        guard let (progression, way) = Solo.split(item) else { return out }
+        // The first one that was not played yet and is what the way asks for; one of the others once all were.
+        let all = Ideas.order(progression, way, notes: way == .tones ? notes : 0), open = all.filter { !course.isSeen($0.id) }
+        out.idea = (open.isEmpty ? all.shuffled() : open).first { idea in
+            var next = out
+            next.idea = idea
+            // As it is written: on the keys each note could be put by itself.
+            return drawn(next, tempo, false, false).map { $0.source != nil && settings.room.fits($0.line.map(\.key)) } == true
+        }
         return out
     }
 
-    /// As many beats as fill a time that is set in beats at 60 a minute; for none a bar.
-    private func counted(_ set: Int, _ tempo: Int) -> Int { set == 0 ? 4 : (set * tempo + 59) / 60 }
+    /// What it was the first time, copied alone the other times: the player's own line comes only once.
+    private func made(_ recipe: Recipe, tempo: Int, isFree: Bool = false, isAgain: Bool = false) -> SoloExercise? {
+        var out = lacks(recipe.item) ? nil : drawn(recipe, tempo, isFree, isAgain)
+        out?.lie(on: settings.room)
+        if !settings.room.holdsBoth || settings.room.isPart && out.map({ own in (own.line + own.phrases).contains { $0.key < own.middle } }) == true { out?.middle = 0 }
+        return out
+    }
+    private func drawn(_ recipe: Recipe, _ tempo: Int, _ isFree: Bool, _ isAgain: Bool) -> SoloExercise? {
+        let own = settings.solo, step = !isAgain || recipe.step == .own ? recipe.step : .copy
+        var plan = SoloExercise.Plan(listens: isFree || own.hears(step), matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest, tunes: recipe.tunes, writes: own.writes, step: step, notes: recipe.notes)
+        if let (song, way) = Songs.split(recipe.item) {
+            plan.listens = own.listens
+            let time = quarters(own.listens ? settings.gapSame : settings.countdown, tempo)
+            let exercise = LeadBook.shared.tunes.first { $0.id == song.id }.flatMap { SoloExercise($0, way, in: Harmony.key(recipe.item), bars: recipe.bars, chords: own.chords, bass: own.bass, plan: plan, count: time) }
+            if exercise == nil { log.error("no exercise over \(recipe.item, privacy: .public)") }
+            return exercise
+        }
+        guard let (progression, way) = Solo.split(recipe.item), let key = Harmony.key(recipe.item) else { return nil }
+        plan.change = SoloChange.allCases[recipe.number % SoloChange.allCases.count]
+        // Only an idea of one bar can be taken to the other chords.
+        if step == .change, plan.change == .place, recipe.idea?.isBar == false { plan.change = .rhythm }
+        // A motif is its rhythm: that stays, and it goes through the chords.
+        if way == .motif { plan.change = .place }
+        return SoloExercise(progression, way, in: key, bars: own.bars, turn: recipe.number, chords: own.chords, bass: own.bass, plan: plan, idea: recipe.idea,
+                            // After a line that was heard as between two rounds in one key; in free tempo there is no beat to keep.
+                            count: isFree && !settings.countsFree ? 0 : counted((way != .fours || step != .own) && plan.listens ? settings.gapSame : settings.countdown, tempo), on: settings.room)
+    }
+
+    /// A time that is set in beats at 60 a minute, in quarter notes.
+    private func quarters(_ set: Int, _ tempo: Int) -> Double { Double(set * tempo) / 60 }
+    /// As many beats as fill it; for none a bar.
+    private func counted(_ set: Int, _ tempo: Int, _ exercise: SoloExercise? = nil) -> Int {
+        let pulse = exercise?.pulse ?? 1
+        return set == 0 ? Int((exercise?.bar ?? 4) / pulse) : SoloExercise.counted(quarters(set, tempo), pulse)
+    }
 
     /// It is worked: another round of it follows.
     private var stays: Bool { reading?.isOver == false }
 
     /// The next round of what stays, in free tempo and with the beat in turn, or the next one. What nobody played comes as it was.
     private func goesOn() {
-        guard stays, let own = exercise else { return choose() }
+        guard stays, let recipe else { return choose() }
         if !reading!.isNew { isFree.toggle() }
-        exercise = made(own.progression, own.way, own.key, turn: number, tempo: tempo, isFree: isFree, isAgain: !reading!.isNew)
+        exercise = made(recipe, tempo: tempo, isFree: isFree, isAgain: !reading!.isNew)
         (faults, isPast, isBegun, from) = ([:], false, false, exercise!.first)
     }
 
@@ -333,7 +412,9 @@ final class Soloist {
         guard let exercise else {
             log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
             stop()
-            return report = "Nothing of what is chosen can be played here"
+            report = "Nothing of what is chosen can be played here"
+            onEmpty?()
+            return
         }
         halt()
         // A message that waits comes before the count.
@@ -345,10 +426,10 @@ final class Soloist {
         (hits, struck) = (Array(hits.prefix(kept)), Array(struck.prefix(kept)))
         follower = nil
         player.startClicks(settings)
-        let count = [.listen, .app].contains(exercise.stage(at: from)) ? 0 : counted(set ?? settings.countdown, tempo)
+        let before = [.listen, .app].contains(exercise.stage(at: from)) ? 0 : Double(counted(set ?? settings.countdown, tempo, exercise)) * exercise.pulse
         // There is time to read what was said.
-        let wait = max(0.1, set == nil ? settings.countWait : 2 - Double(count) * 60 / Double(tempo))
-        let first = from - Double(count), lead = -seconds(from)
+        let wait = max(0.1, set == nil ? settings.countWait : 2 - before * 60 / Double(tempo))
+        let first = from - before, lead = -seconds(from)
         let sounds = (exercise.backing + exercise.phrases).filter { $0.on >= from && (!isFree || $0.on < exercise.opens) }.map { note in
             Sheet.Sounding(key: note.key, on: lead + seconds(note.on), off: lead + seconds(note.off), velocity: Int(Double(player.velocity) * note.force))
         }
@@ -358,7 +439,7 @@ final class Soloist {
         for own in exercise.moments { log.debug("over \(own.symbol, privacy: .public) from=\(own.from) to=\(own.to) tones=\(list(own.tones), privacy: .public) scale=\(list(own.scale), privacy: .public) guide=\(list(own.guide), privacy: .public)") }
         do { if !sounds.isEmpty { begin = try player.perform(sounds, at: begin - lead) + lead } } catch { log.error("sound failed: \(error, privacy: .public)") }
         func row<Value>(_ values: [Value]) -> String { values.map { "\($0)" }.joined(separator: ",") }
-        log.debug("improvise begin=\(self.begin) from=\(self.from) motif=\(row(exercise.motif?.beats ?? []), privacy: .public) steps=\(row(exercise.motif?.steps ?? []), privacy: .public) copied=\(exercise.line.isEmpty ? 0 : exercise.copied) line=\(exercise.line.map { "\($0.key)@\($0.on):\($0.off)" }.joined(separator: ","), privacy: .public)")
+        log.debug("improvise begin=\(self.begin) from=\(self.from) motif=\(row(exercise.motif?.beats ?? []), privacy: .public) steps=\(row(exercise.motif?.steps ?? []), privacy: .public) copied=\(exercise.line.isEmpty ? 0 : exercise.copied) half=\(exercise.half) modelled=\(exercise.modelled) goal=\(exercise.step.rawValue, privacy: .public) notes=\(exercise.notes) change=\(exercise.change.rawValue, privacy: .public) line=\(exercise.line.map { "\($0.key)@\($0.on):\($0.off)" }.joined(separator: ","), privacy: .public)")
         task = Task { try? await run(exercise, first) }
     }
 
@@ -366,21 +447,23 @@ final class Soloist {
         let end = isFree ? exercise.opens : exercise.beats
         for half in Int(2 * first)..<Int(2 * end) {
             let own = Double(half) / 2, at = begin + seconds(own)
-            if half % 2 == 0 {
+            let place = own - (own / exercise.bar).rounded(.down) * exercise.bar, isCompound = exercise.pulse > 1
+            if place.truncatingRemainder(dividingBy: exercise.pulse) == 0 {
                 try await pause(at - 0.1 - now)
-                let number = (half / 2 % 4 + 4) % 4
+                let number = Int(place / exercise.pulse)
                 // Counted off on every beat before the player's part, not before or under a line that the app plays; then as a drummer does in jazz, on two and four, but on each where slow beats have ticks
                 // between: a beat sounds as a beat.
                 let isCounted = own < from || exercise.stage(at: own) == .count
-                let isHeard = isCounted || settings.earMetronome && (own < 0 || !exercise.isSwung || number % 2 == 1), parts = isCounted || settings.earMetronome ? Ticks.parts(60 / Double(tempo), [2], settings) : 1
+                let isHeard = isCounted || settings.earMetronome && (own < 0 || !exercise.isSwung || exercise.bar != 4 || number % 2 == 1)
+                let parts = isCounted || settings.earMetronome ? Ticks.parts(60 * exercise.pulse / Double(tempo), [isCompound ? 3 : 2], isCompound: isCompound, settings) : 1
                 if isHeard || parts > 1 { player.click(at: at, strong: number == 0) }
-                for part in 1..<parts { player.click(at: begin + seconds(own + Double(part) / Double(parts)), strong: false, between: true) }
+                for part in 1..<parts { player.click(at: begin + seconds(own + exercise.pulse * Double(part) / Double(parts)), strong: false, between: true) }
             }
             try await pause(at - now)
             // The last beat before belongs to the hands already; after what the app plays alone the last beats are counted.
             if phase == .said, own >= from - 1 { phase = .playing }
-            let left = Int(((own < from ? from : 0) - own).rounded(.up))
-            (beat, self.left) = (own, left > 0 && (own < from || left <= exercise.count) ? left : nil)
+            let left = own < from ? Int(((from - own) / exercise.pulse).rounded(.up)) : own < 0 ? exercise.left(at: own) : nil
+            (beat, self.left) = (own, left)
             sounding = own < from ? [] : Set(exercise.phrases.filter { $0.on < own + 0.5 && $0.off > own }.map(\.key))
         }
         try await pause(begin + seconds(end) - now)
@@ -431,21 +514,21 @@ final class Soloist {
         open = nil
         halt()
         // One that is played once more was answered already.
-        if isCheckUp { if let item { course.pass(item, isEasy: level == .easy) } } else if let level, let own = exercise { say(level, "\(own.progression.id):\(own.way.rawValue):\(own.key.rawValue)") }
+        if isCheckUp { if let item { course.pass(item, isEasy: level == .easy) } } else if let level, let recipe { say(level, recipe.item) }
         if isOver?() == true { return stop() }
         choose()
         anew()
-        if !waits { play() }
+        if !waits || exercise == nil { play() }
     }
     var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
 
     private func say(_ level: Level, _ item: String) {
         let undo = course.wayBack(), said = course.say(level, of: item)
         (waiting, reading) = (nil, nil)
-        func bring(_ next: String?) { if !settings.autoSolo, let next, let (progression, way) = Solo.split(next), let key = Harmony.key(next) { deck.append((progression, way, key)) } }
+        func bring(_ next: String?) { if !settings.autoSolo, let next { deck.append(next) } }
         if !settings.autoSolo {
             let next = course.swaps.put(said, course)
-            deck.removeAll { "\($0.progression.id):\($0.way.rawValue)" == course.group(item) && level == .easy }
+            if level == .easy { deck.removeAll { course.group($0) == course.group(item) } }
             bring(next == nil ? level == .hard ? item : nil : said.next)
         }
         statistics.note(said, course)
@@ -462,8 +545,8 @@ final class Soloist {
     private func ask(_ exercise: SoloExercise) {
         (phase, open, isPast) = (.said, exercise, true)
         (pressed, sounding) = ([:], [])
-        let hits = lasting(exercise), result = exercise.judged(hits)
-        let played = zip(hits.filter { $0.beat < exercise.beats && exercise.isUsers(max(0, $0.beat)) }, result.fits).map { (key: $0.key, place: exercise.place(at: $0.beat), fits: $1 > 0) }
+        let hits = lasting(exercise), result = exercise.judged(hits, isWritten: settings.solo.writes)
+        let played = zip(hits.filter { $0.beat > -exercise.early && $0.beat < exercise.beats && exercise.isUsers(max(0, $0.beat)) }, result.fits).map { (key: $0.key, place: exercise.place(at: $0.beat), fits: $1 > 0) }
         verdict.ask(.solo, settings, .init { key in
             // In the octave where it was played, else in any.
             let own = [played.filter { $0.key == key }, played.filter { ($0.key - key) % 12 == 0 }].first { !$0.isEmpty } ?? [], odd = own.filter { !$0.fits }
@@ -471,12 +554,10 @@ final class Soloist {
         } judge: { [weak self] in
             guard let self else { return .init(isCorrect: true, mistakes: []) }
             let wrong = Set(result.wrong.map(exercise.place(at:))), half = Set(result.half.map(exercise.place(at:))).subtracting(wrong)
-            // The limit by which it counts: a check-up has its own.
-            let isCorrect = result.share >= (item != nil && course.isPlacing ? Double(settings.placeShare) / 100 : course.hard)
-            close()
+            tell(exercise, result)
             faults = Dictionary((wrong.map { ($0.note!, Mark.wrong) }) + half.map { ($0.note!, .off) }) { first, _ in first }
             // What still counts a half is a mistake only where nothing else is wrong.
-            return .init(isCorrect: isCorrect, mistakes: Array(wrong.isEmpty ? half : wrong), hasMore: !wrong.isEmpty || !half.isEmpty) { ($0 / 480, $0 / 1920) }
+            return .init(isCorrect: result.share >= limit, mistakes: Array(wrong.isEmpty ? half : wrong), hasMore: !wrong.isEmpty || !half.isEmpty, part: { (Int(Double($0) / (480 * exercise.pulse)), Int(Double($0) / (480 * exercise.bar))) }, count: { [weak self] in self?.close($0) })
         } goOn: { [weak self] in
             guard let self else { return }
             report = [verdict.said, report].compactMap { $0 }.joined(separator: "\n")
@@ -484,11 +565,14 @@ final class Soloist {
         })
     }
 
-    /// The verdict on what is over.
-    private func close() {
+    /// The share from which it counts as right: a check-up has its own.
+    private var limit: Double { item != nil && course.isPlacing ? Double(settings.placeShare) / 100 : course.hard }
+
+    /// The verdict on what is over. `mine`: the player says that the app is wrong.
+    private func close(_ mine: OwnVerdict.Mine? = nil) {
         guard let own = open else { return }
         open = nil
-        finish(own)
+        finish(own, mine)
     }
 
     /// The keys as long as they were down; one that is still down sounds to the end.
@@ -496,14 +580,23 @@ final class Soloist {
         zip(hits, struck).map { SoloExercise.Hit(key: $0.key, beat: $0.beat, end: $1.end ?? exercise.beats) }
     }
 
-    private func finish(_ exercise: SoloExercise) {
+    private func tell(_ exercise: SoloExercise, _ result: SoloExercise.Result, _ words: String? = nil) {
+        report = ["\(exercise.tune?.title ?? exercise.key.name): \(AtSight.percent(result.share))% right", result.text, exercise.source, words].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private func finish(_ exercise: SoloExercise, _ mine: OwnVerdict.Mine? = nil) {
         guard exercise.isPlayed(hits) else {
             guard reading != nil, hits.contains(where: { $0.beat > -0.55 && exercise.isUsers(max(0, $0.beat)) }) else { return report = "Nothing was played" }
             reading!.bars = settings.bars
             reading!.breakOff()
             return report = ["Broken off", reading!.words].compactMap { $0 }.joined(separator: ": ")
         }
-        let hits = lasting(exercise), result = exercise.judged(hits, isWritten: settings.solo.writes), share = result.share, group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
+        if let tune = exercise.tune { course.see(Songs.mark(tune.id)) } else if let idea = recipe?.idea { course.see(idea.id) }
+        let hits = lasting(exercise), group = "\(exercise.progression.id):\(exercise.way.rawValue)", isFirst = reading?.isNew ?? true
+        var result = exercise.judged(hits, isWritten: settings.solo.writes)
+        // What the player calls wrong counts as less than enough.
+        if let mine { (result.right, result.line) = (Double(result.count) * (mine.isCorrect ? 1 : min(result.share, max(0, limit - 0.01))), nil) }
+        let share = result.share
         reading?.bars = settings.bars
         reading?.count(result.line ?? share)
         // What it was the first time counts.
@@ -512,11 +605,11 @@ final class Soloist {
             tallies[group] = tallies[group, default: Tally()] + Tally(points: result.right, count: result.count)
             statistics.set(.solo, tallies)
         }
-        report = ["\(exercise.key.name): \(AtSight.percent(share))% right", result.text, reading?.words].compactMap { $0 }.joined(separator: " · ")
+        tell(exercise, result, reading?.words)
         log.notice("report \(self.report!, privacy: .public)")
-        let own = hits.enumerated().filter { $0.element.beat < exercise.beats && exercise.isUsers(max(0, $0.element.beat)) }
+        let early = exercise.early, own = hits.enumerated().filter { $0.element.beat > -early && $0.element.beat < exercise.beats && exercise.isUsers(max(0, $0.element.beat)) }
         let notes = zip(own, result.fits).map { hit, fit in [Int(hit.element.beat * 480), hit.element.key, 0, Int(2 * fit), 0, Int(struck[hit.offset].lasted * Double(tempo) * 8), struck[hit.offset].velocity] }
-        statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(shows ? "notes" : "symbols")", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo, again: isFirst ? nil : true))
+        statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(exercise.step == .own ? shows ? "notes" : "symbols" : exercise.step.rawValue)", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo, again: isFirst ? nil : true))
         if let item, isFirst { course.played(harmony: item, share: share) }
     }
 }

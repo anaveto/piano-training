@@ -29,9 +29,11 @@ let cases = [
     Case(name: "transposing automatic", subject: .transposing, begin: { _ in }, none: { quiet(&$0); $0.transposing.tempo = 77 }, rules: { $0.timing = 60 }, other: { $0.autoTransposing = false }),
     Case(name: "passages automatic", subject: .passages, begin: { _ in }, none: { quiet(&$0); $0.options.look = 3 }, rules: { $0.playing.isStrict = false }, other: { $0.playing.options.hands = 0 }),
     Case(name: "progressions automatic", subject: .harmony, begin: { $0.harmony.isFree = false }, none: quiet, rules: { $0.divideBelow = 300 }, other: { $0.harmony.rounds = 1 }),
-    Case(name: "by ear by hand", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.keys) = (false, [MusicKey(rawValue: 7)]) }, none: { quiet(&$0); $0.byEar.showNew.toggle() }, rules: { $0.byEar.exact.toggle() }, other: { $0.byEar.keys = [MusicKey(rawValue: 5)] }),
-    Case(name: "by ear in time", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.isFree, $0.byEar.chosen) = (false, false, ["melody:3"]) }, none: quiet, rules: { $0.byEar.isFree = true }, other: { $0.byEar.chosen = ["melody:9"] }),
-    Case(name: "by ear automatic", subject: .byEar, begin: { _ in }, none: quiet, rules: { $0.timing = 60 }, other: { $0.autoByEar = false }),
+    Case(name: "by ear by hand", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.kinds, $0.byEar.keys) = (false, [.melody], [MusicKey(rawValue: 7)]) }, none: { quiet(&$0); $0.byEar.showNew.toggle() }, rules: { $0.byEar.exact.toggle() }, other: { $0.byEar.keys = [MusicKey(rawValue: 5)] }),
+    Case(name: "by ear in time", subject: .byEar, begin: { ($0.autoByEar, $0.byEar.isFree, $0.byEar.kinds, $0.byEar.chosen) = (false, false, [.melody], ["melody:3"]) }, none: quiet, rules: { $0.byEar.isFree = true }, other: { $0.byEar.chosen = ["melody:9"] }),
+    Case(name: "by ear automatic", subject: .byEar, begin: { ($0.byEar.kinds, $0.byEar.limited) = ([.melody], true) }, none: quiet, rules: { $0.timing = 60 }, other: { $0.autoByEar = false }),
+    Case(name: "leaving out by hand", subject: .spare, begin: { ($0.autoSpare, $0.spare.step) = (false, .strong) }, none: quiet, rules: { $0.countdown = 7 }, other: { $0.spare.step = .tune }),
+    Case(name: "leaving out automatic", subject: .spare, begin: { _ in }, none: { quiet(&$0); $0.spare.levelLow = 30 }, rules: { $0.countdown = 7 }, other: { $0.autoSpare = false; $0.spare.step = .tune }),
     // With several chords: one alone is over with its first stroke.
     Case(name: "progressions in free tempo", subject: .harmony, begin: { ($0.harmony.chosen, $0.harmony.progressions, $0.harmony.voicings) = (true, ["I-V-vi-IV"], [.close]) }, none: quiet, rules: { $0.exact = true }, other: { $0.harmony.isFree = false }),
 ]
@@ -232,8 +234,8 @@ part("questions") {
     var settings = Settings(); settings.autoNotes = false; settings.autoChords = false
     let folder = ownFolder(), st = Statistics(folder.appending(path: "s"))
     let notes = Trainer(Player(), st, Course(.notes, settings, folder.appending(path: "n"))), chords = ChordTrainer(Player(), st, Course(.chords, settings, folder.appending(path: "c")))
-    (notes.kept, notes.settings) = (([64], false, true), settings); settings.errors = 7; notes.adopt(settings)
-    expect("notes: the open question stays with its misses", notes.kept?.question == [64] && notes.kept?.isCounted == true)
+    (notes.kept, notes.settings) = ((EarRow([64]), true), settings); settings.errors = 7; notes.adopt(settings)
+    expect("notes: the open question stays with its misses", notes.kept?.row.notes == [64] && notes.kept?.isCounted == true)
     settings.keys = [0]; notes.adopt(settings); expect("notes: E goes where only C is chosen: \(notes.gone ?? "nothing said")", notes.kept == nil && notes.gone != nil)
     settings.autoNotes = false
     let asker = Asker(Player(), st, Course(.notes, settings, folder.appending(path: "b"))); asker.settings = settings

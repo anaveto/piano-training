@@ -108,12 +108,24 @@ struct Music {
         }
     }
 
-    /// The same music in the key with this signature, at most 7 semitones up or down: of two ways the one closer to the staves.
+    /// The same music in the key with this signature, at most 7 semitones up or down: of two ways the one closer to the staves. Where both leave the keyboard, the
+    /// other way round, however far. A signature inside moves along.
     func transposed(to sharps: Int) throws -> Music {
         let steps = sharps - self.sharps
-        if Set(root.every("fifths").map(\.text)).count > 1 { throw Unfit("change of key") }
         if steps == 0 { return self }
         let root = root.copy(), notes = root.every("note")
+        // Along the line of fifths each stretch with a signature of its own goes as far as that does: with more than seven signs it is written in the other way.
+        var way: [Int] = [], here = steps
+        for bar in root.every("measure") {
+            for e in bar.children {
+                for own in e.name == "attributes" ? e.every("fifths") : [] {
+                    let old = Int(own.text) ?? 0, new = old + steps
+                    here = (new > 7 ? new - 12 : new < -7 ? new + 12 : new) - old
+                    own.text = "\(old + here)"
+                }
+                if e.name == "note" { way.append(here) }
+            }
+        }
         // Letters above the lowest line of the staff, of each note under the clef that holds there.
         var places: [Int] = [], clefs: [String: Int] = [:]
         for bar in root.every("measure") {
@@ -134,9 +146,10 @@ struct Music {
             return places.map { max(0, $0 + far - 9, -1 - $0 - far) }.reduce(0, +) + (keys.max()! + shift > 108 || keys.min()! + shift < 21 ? 1_000_000 : 0)
         }
         let up = ((7 * steps) % 12 + 12) % 12
-        let shift = [up, up - 12].filter { abs($0) <= 7 }.min { (outside($0), abs($0)) < (outside($1), abs($1)) }!
+        func order(_ shift: Int) -> (Int, Int, Int, Int) { (outside(shift) >= 1_000_000 ? 1 : 0, abs(shift) > 7 ? 1 : 0, outside(shift), abs(shift)) }
+        let shift = [up, up - 12].min { order($0) < order($1) }!
         if outside(shift) >= 1_000_000 { throw Unfit("off the keyboard") }
-        for note in notes {
+        for (note, steps) in zip(notes, way) {
             note.children.removeAll { $0.name == "accidental" }
             guard let pitch = note.first("pitch") else { continue }
             let (step, alter, octave) = Self.pitch(note), new = Self.along(step, alter, steps)
@@ -152,7 +165,6 @@ struct Music {
         }
         Self.freeStems(root)
         root.attributes["sung"] = root.attributes["sung"].map { _ in Self.sung(root).map { "\($0.key + shift):\($0.start):\($0.end)" }.joined(separator: " ") }
-        for e in root.every("fifths") { e.text = "\(sharps)" }
         for e in root.every("key") { e.children.removeAll { $0.name == "mode" } }
         try Self.writeSigns(root.first("part")!, sharps)
         return Music(root: root)
@@ -279,6 +291,24 @@ extension Music {
         }
     }
 
+    /// Three staves as two, one for each hand.
+    var folded: Music {
+        guard let hands = root.attributes["hands"]?.split(separator: " ").compactMap({ Int($0) }), hands.count > 2 else { return self }
+        let root = root.copy()
+        root.attributes["hands"] = nil
+        root.attributes["octaves"] = root.attributes["octaves"].map { text in
+            text.split(separator: " ").enumerated().map { $0.offset % 4 == 2 ? "\(hands[Int($0.element)!])" : String($0.element) }.joined(separator: " ")
+        }
+        for e in root.every("measure").flatMap(\.children) {
+            if let staff = e.first("staff"), let number = Int(staff.text) { staff.text = "\(hands[number - 1] + 1)" }
+            e.first("staves")?.text = "2"
+            // The clef of a hand is that of its first staff.
+            e.children.removeAll { $0.name == "clef" && hands.firstIndex(of: hands[Int($0.attributes["number"] ?? "1")! - 1])! + 1 != Int($0.attributes["number"] ?? "1")! }
+            for clef in e.all("clef") { clef.attributes["number"] = "\(hands[Int(clef.attributes["number"] ?? "1")! - 1] + 1)" }
+        }
+        return Music(root: root)
+    }
+
     /// How music in four voices stands on the page, from the easiest to the hardest.
     enum Layout: Int, CaseIterable {
         case two, three, four, clefs
@@ -293,6 +323,14 @@ extension Music {
             case .clefs: [("G", 2, 0), ("C", 3, 0), ("C", 4, 0), ("F", 4, 0)]
             }
         }
+    }
+
+    /// The upper staff, where nothing else is written.
+    func alone() -> Music {
+        let root = root.copy()
+        for e in root.every("attributes") { e.children.removeAll { $0.name == "staves" || $0.name == "clef" && $0.attributes["number"] == "2" } }
+        root.attributes["hands"] = "0"
+        return Music(root: root)
     }
 
     /// Soprano, alto, tenor and bass, two on each staff, as a score with more staves.
@@ -977,7 +1015,8 @@ private struct Reader {
 
     private func readBack(_ tops: [Int]) throws {
         struct Place: Hashable { let staff: Int, step: Int, bar: Int }
-        let space = Self.space, middle = (tops[0] + 4 * space + tops[1]) / 2
+        // Under a single staff there is no other one that an octave line could belong to.
+        let space = Self.space, middle = tops.count > 1 ? (tops[0] + 4 * space + tops[1]) / 2 : .max
         let table = Dictionary(grouping: clefs) { clef in tops.indices.min { abs(clef.y - tops[$0] - 2 * space) < abs(clef.y - tops[$1] - 2 * space) }! }.mapValues { $0.sorted { $0.x < $1.x } }
         struct Moment: Hashable { let staff: Int, step: Int, start: Int, key: Int }
         // The sign of one of two equal notes that stand side by side holds for both.

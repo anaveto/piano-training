@@ -119,6 +119,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     Pieces.shared = Pieces(root.appending(path: "pieces")); if environment["FROM"] == nil { Pieces.shared.save(piece); Pieces.shared.save(made) }
     var plays: [String: Double] = [:], courses: [Subject: Course] = [:]
     for subject in Subject.allCases { courses[subject] = Course(subject, settings, root.appending(path: "course")); courses[subject]!.today = { day } }
+    courses[.spare]!.reading = courses[.keys]
     // The check-up of Technique has found the speed.
     if environment["CHECKUPS"] == nil { courses[.technique]!.reach("major:run", player.speed) }
     func worse(_ own: String) -> Double { player.worse[own] ?? player.worse[String(own.prefix { $0 != "." })] ?? 1 }
@@ -227,24 +228,25 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         if tries[item]! > settings.tries { report.often.append("day \(number) \(item) \(tries[item]!) times") }
                     }
                     var result = 0.0, new = false
-                    let asked = [.notes, .byEar, .theory].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
+                    let asked = [.notes, .byEar, .shift, .theory].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
                     switch block.subject {
                     case .notes where Quiz.kind(asked) == nil:
-                        let (question, isNew) = course.question(asked, after: previous); previous = question; new = isNew
+                        let row = course.question(asked, after: previous), question = row.notes, isNew = row.isNew; previous = question; new = isNew
                         clock += 1.5 + 0.8 * Double(question.count)
                         if isNew { _ = meet("n\(question[0])", .notes); course.shown("\(question[0])") } else {
                             // A row is harder than its notes one by one, less so with every row of that length.
-                            let hold = question.count > 1 ? 0.93 + 0.07 * meet("x\(question.count)", .notes) : 1
+                            let hold = question.count > 1 ? 0.93 + 0.07 * meet(row.isLine ? "x\(question.count)" : row.item, .notes) : 1
                             let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
-                            course.answer(question, played, seconds: 1); result = played == question ? 1 : 0
+                            course.answer(row, played, isRight: played == question, seconds: 1); result = played == question ? 1 : 0
                         }
-                    case .notes, .byEar, .theory:
+                    case .notes, .byEar, .shift, .theory:
                         let item = asked, subject = block.subject; clock += 7
                         if let part = block.part, block.kind == .area, course.part(of: item) != part { report.often.append("day \(number) \(item) in \(part)") }
                         if course.isNew(item) { _ = meet("b" + item, subject); course.shown(item); new = true; break }
                         // The later in the path, the harder: from an octave to chords in every inversion and phrases over two octaves.
                         let right = Double.random(in: 0..<1) < meet("b" + item, subject, ease: 1 - 0.6 * Double(course.path.firstIndex(of: item)!) / Double(course.path.count))
-                        course.answer(heard: item, right: right, seconds: right ? 1.5 : 4); result = right ? 1 : 0
+                        if Quiz.isWhole(item) { course.answer(whole: item, right: right, isAlone: true) } else { course.answer(heard: item, right: right, seconds: right ? 1.5 : 4) }
+                        result = right ? 1 : 0
                     case .chords:
                         let item = course.next(); clock += 4
                         // The longer the symbol, the harder: G, Am7, B♭7♯9, F♯m7♭5/E.
@@ -407,8 +409,15 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         // Each way of playing gets easier with every time, in all keys and with harder tunes; a key not met yet takes a tenth, a level of the tune a twentieth.
                         let item = course.next(), group = Leads.group(item), tempo = course.tempo(harmony: group); clock += 34
                         let skill = min(2.5, (plays[group] ?? player.speed / 250 * worse("\(block.subject.rawValue).\(course.part(of: item))")) * 1.02); plays[group] = skill
-                        result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel - 1))
+                        result = attempt(tempo, 60 * Leads.pace(group) * skill * (course[item].shown ? 1 : 0.9) * pow(0.95, course.tuneLevel(for: item) - 1))
                         course.played(harmony: item, share: result)
+                    case .spare:
+                        // Half of the notes of a page make it about two levels easier; each step gets easier with every page.
+                        let item = course.next(), step = SpareStep(rawValue: item)!, isLow = step.hasTune && course.takeStop(), beats = 8; clock += 26
+                        let skill = min(1.5, (plays["spare " + item] ?? 0) + 0.1); plays["spare " + item] = skill
+                        result = min(1, max(0.1, 1 - 0.1 * max(0, course.pageLevel(step) - (isLow ? 4 : 1) - ability - skill + .random(in: -0.7...0.7))))
+                        let held = (0..<beats).map { _ in Double.random(in: 0..<1) < result }
+                        course.played(spare: item, ids: ["page \(turn)"], .init(beats: held, points: 16 * result, count: 16, keys: 20, wrong: result < 0.8 ? 2 : 0, more: 0), isLow: isLow); turn += 1
                     case .transposing:
                         // Each step gets easier with every time and with those before it, harder music goes a tenth slower a level.
                         let item = course.next(), place = course.path.firstIndex(of: item) ?? 0, tempo = course.tempo(harmony: item); clock += 34

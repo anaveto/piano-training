@@ -196,14 +196,16 @@ struct SightReadingView: OpenPage {
     private let part: SightReader.Part?
     /// What had its turn today.
     private let anyway: Bool
+    /// Of Lead sheets: the progressions that are looked for in tunes.
+    private let sequences: [String]
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, anyway: Bool = false) {
-        _reader = State(initialValue: SightReader(player, statistics, course))
-        (self.settings, self.waiting, self.practice, self.part, self.anyway, subject) = (settings, waiting, practice, part, anyway, course.subject)
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, _ settings: Settings, waiting: Bool, practice: Practice? = nil, part: SightReader.Part? = nil, anyway: Bool = false, for sequences: [Together.Sequence] = []) {
+        _reader = State(initialValue: SightReader(player, statistics, course, for: sequences))
+        (self.settings, self.waiting, self.practice, self.part, self.anyway, self.sequences, subject) = (settings, waiting, practice, part, anyway, sequences.map(\.id), course.subject)
     }
 
     /// The settings may change while it is open.
-    nonisolated static func == (one: Self, other: Self) -> Bool { one.subject == other.subject && one.waiting == other.waiting && one.practice === other.practice && one.part == other.part && one.anyway == other.anyway && one.settings == other.settings }
+    nonisolated static func == (one: Self, other: Self) -> Bool { one.subject == other.subject && one.waiting == other.waiting && one.practice === other.practice && one.part == other.part && one.anyway == other.anyway && one.sequences == other.sequences && one.settings == other.settings }
 
     var body: some View {
         MusicPage(reader: reader, settings: settings)
@@ -363,6 +365,10 @@ struct MusicPage: View {
     }
 
     @ViewBuilder private func sounds(_ passage: Passage) -> some View {
+        if reader.canChoose(passage) {
+            let isOn = reader.choosing === passage
+            Button(isOn ? "Tap a note of the tune" : "The tune is another line", systemImage: "hand.tap") { reader.choosing = isOn ? nil : passage }.font(.title3).fixedSize()
+        }
         if page.canHear(passage) { hear("As you played it", passage, false) }
         if page.isWritten(passage) { hear("As written", passage, true) }
         switch page.made(passage) {
@@ -646,20 +652,22 @@ struct SymbolsView: View {
     @Environment(\.dynamicTypeSize) private var type
 
     /// The symbols of a line, where each begins and how much room it has before the next one.
-    private func places(_ line: Piece.Line, _ whole: Double) -> [(name: String, more: String, x: Double, room: Double)] {
+    private func places(_ line: Piece.Line, _ whole: Double) -> [(tick: Int, name: String, more: String, x: Double, room: Double)] {
         let own = symbols.filter { $0.tick >= line.start && $0.tick < line.end }, scale = whole / (Drawing.margin + width)
         let left = own.map { (Drawing.margin + line.x(Double($0.tick))) * scale }
-        return own.indices.map { (own[$0].name, own[$0].more, left[$0], max(20, ($0 + 1 < own.count ? left[$0 + 1] : whole) - left[$0] - 6)) }
+        return own.indices.map { (own[$0].tick, own[$0].name, own[$0].more, left[$0], max(20, ($0 + 1 < own.count ? left[$0 + 1] : whole) - left[$0] - 6)) }
     }
 
     var body: some View {
+        // From memory they come up when their chord was due.
+        let seen = Set(symbols.map(\.tick).filter { $0 >= row.line.start && $0 < row.line.end && row.passage.shows(symbol: $0) })
         Canvas { context, size in
             func text(_ name: String, _ size: Double, _ width: Font.Width = .standard) -> GraphicsContext.ResolvedText {
                 context.resolve(Text(name).font(.system(size: size, weight: .semibold).width(width)))
             }
             func wide(_ text: GraphicsContext.ResolvedText) -> Double { text.measure(in: CGSize(width: 1000, height: 100)).width }
             let large = type.marks, one = min(30 * large, max(21, row.passage.piece.lines.flatMap { places($0, size.width) }.map { 30 * $0.room / wide(text($0.name, 30)) }.min() ?? 30 * large))
-            for symbol in places(row.line, size.width) {
+            for symbol in places(row.line, size.width) where seen.contains(symbol.tick) {
                 // One that is still too long takes the narrow letters, then the narrowest.
                 var name = text(symbol.name, one)
                 for width in [Font.Width.condensed, .compressed] where wide(name) > symbol.room { name = text(symbol.name, one, width) }
@@ -673,7 +681,7 @@ struct SymbolsView: View {
         }
         .frame(height: Self.height(symbols, type))
         .accessibilityElement()
-        .accessibilityLabel("Chords " + places(row.line, 1).map(\.name).joined(separator: " "))
+        .accessibilityLabel("Chords " + places(row.line, 1).filter { seen.contains($0.tick) }.map(\.name).joined(separator: " "))
     }
 }
 
@@ -698,6 +706,7 @@ struct LineView: View {
                 case nil: nil
                 case .mark(let mark): .color(settings.color(mark))
                 case .black: .foreground
+                case .aside: .color(Color.aside)
                 case .grey: .color(Color.track)
                 }
             }
@@ -721,10 +730,22 @@ struct LineView: View {
         .overlay {
             if settings.showsBar, row.id == reader.current, reader.phase != .stopped { MovingBar(line: row.line, width: Drawing.margin + reader.width) { _ in reader.position(in: row) } }
         }
+        .overlay {
+            if reader.choosing === passage {
+                GeometryReader { line in Color.clear.contentShape(.rect).onTapGesture { place in note(at: place, line.size).map { reader.choose($0, of: passage) } } }
+            }
+        }
         .aspectRatio((Drawing.margin + reader.width) / Double(row.line.height), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Line \(row.id + 1), \(row.passage.piece.key.name)")
         .accessibilityValue(row.passage.isWithheld ? "not judged yet" : "green \(count(.right)), yellow \(count(.off)), red \(count(.wrong)), wrong keys \(row.passage.shownExtras.count)" + (colored && saysWhy ? row.reasons(1).flatMap(\.info).map { ", \($0)" }.joined() : ""))
+    }
+
+    /// The note whose head is the nearest to a tap, a finger's width off at the most.
+    private func note(at place: CGPoint, _ size: CGSize) -> Int? {
+        let scale = size.width / (Drawing.margin + reader.width), x = place.x / scale - Drawing.margin, y = place.y / scale, notes = row.passage.piece.notes
+        func far(_ head: (x: Double, y: Double)) -> Double { hypot(head.x - x, head.y - y) }
+        return row.drawing.heads.filter { notes[$0.key].key > 0 && notes[$0.key].end > notes[$0.key].start && far($0.value) * scale < 40 }.min { far($0.value) < far($1.value) }?.key
     }
 
     private func count(_ mark: Mark) -> Int { row.drawing.notes.filter { row.passage.shown($0.note) == mark }.count + row.presses.filter { row.passage.mark($0.press) == mark }.count }

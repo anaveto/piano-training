@@ -9,13 +9,15 @@ import Testing
     @MainActor private final class Case {
         let verdict = OwnVerdict()
         var judged = 0, went = 0
+        /// What counts of it, each time that it was counted: the app's verdict, or the player's.
+        var counted: [(isMine: Bool, isCorrect: Bool, marks: Int)] = []
         init(_ isCorrect: Bool, _ mistakes: [OwnVerdict.Place] = [], hasMore: Bool = false, marks: Bool = true, goesOn: Bool = false, counts: Bool = true, near: Nearness = .beat, places: [Int: [OwnVerdict.Place]] = [:]) {
             var settings = Settings()
             settings.verdictNear = near
             verdict.ask(.solo, settings, .init(marks: marks, goesOn: goesOn, counts: counts, places: { places[$0] ?? [] }, judge: { [self] in
                 judged += 1
                 // Four beats of 480 ticks a bar.
-                return .init(isCorrect: isCorrect, mistakes: mistakes, hasMore: hasMore) { ($0 / 480, $0 / 1920) }
+                return .init(isCorrect: isCorrect, mistakes: mistakes, hasMore: hasMore, part: { ($0 / 480, $0 / 1920) }, count: { [self] in counted.append(($0 != nil, $0?.isCorrect ?? isCorrect, $0?.marks.count ?? 0)) })
             }, goOn: { [self] in went += 1 }))
         }
     }
@@ -142,10 +144,42 @@ import Testing
         own.verdict.act(.right)
         await go(60)
         #expect(own.went == 0 && own.verdict.stage == .told)
-        own.verdict.act(.left)
-        #expect(own.went == 0, "the left pedal says nothing there")
         own.verdict.act(.right)
         #expect(own.went == 1)
+    }
+
+    // MARK: "Mine is right"
+
+    /// The app is wrong, says the player with the left pedal: that verdict counts in place of the app's, with its marks, and it goes on. In the statistics the two then agree.
+    @Test(arguments: [(true, 1), (false, 0)]) func wherePlayerAndAppDifferThePlayerMayBeRight(_ isCorrect: Bool, _ marks: Int) {
+        let own = Case(isCorrect, notes(isCorrect ? 0 : 2))
+        own.verdict.act(isCorrect ? .left : .right)
+        if isCorrect { own.verdict.mark(notes(1)[0]); own.verdict.act(.confirm) }
+        #expect(own.verdict.stage == .told && own.verdict.differs && own.counted.isEmpty, "it waits for the player")
+        #expect(OwnVerdict.tally(.solo).agreed == 0)
+        own.verdict.act(.left)
+        #expect(own.counted.map(\.isMine) == [true] && own.counted.map(\.isCorrect) == [!isCorrect] && own.counted.map(\.marks) == [marks] && own.went == 1)
+        #expect(OwnVerdict.tally(.solo).asked == 1 && OwnVerdict.tally(.solo).agreed == 1)
+    }
+
+    /// Where the two verdicts are the same nobody has to be overruled.
+    @Test func whereBothSayTheSameTheLeftPedalSaysNothing() {
+        let own = Case(false, notes(1))
+        own.verdict.act(.left)
+        own.verdict.act(.confirm)
+        #expect(!own.verdict.differs && own.counted.map(\.isMine) == [false])
+        own.verdict.act(.left)
+        #expect(own.went == 0 && own.verdict.stage == .told && own.counted.count == 1)
+    }
+
+    /// The answer counts once, as the app says, however the page is left.
+    @Test(arguments: ["on", "left", "skipped"]) func withoutAWordTheAppsVerdictCounts(_ how: String) {
+        let own = Case(false, notes(1))
+        if how == "skipped" { own.verdict.skip() } else {
+            own.verdict.act(.right)
+            how == "on" ? own.verdict.act(.confirm) : own.verdict.drop()
+        }
+        #expect(own.counted.map(\.isMine) == [false] && own.counted.map(\.isCorrect) == [false])
     }
 
     /// Under another page it waits, and goes on two seconds after that one is gone.

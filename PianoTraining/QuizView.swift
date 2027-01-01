@@ -1,7 +1,7 @@
 import SwiftUI
 
 #if !RULES
-/// Theory: the question, and what is asked. Notes and chords by ear has the same questions on its page.
+/// Theory and Transposing by ear: the question, and what is asked. Notes and chords by ear and Playing by ear have the same questions on their pages.
 struct QuizView: View {
     @State private var trainer: Asker
     @Stored var settings
@@ -56,7 +56,10 @@ struct ByEarView: View {
         .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .byEar, color: settings.color(.wrong)) }
         .sheet(isPresented: $chooses) { QuizChoice(settings: $settings, subject: .byEar, chooses: $chooses) }
-        .navigationDestination(isPresented: $started) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal)) }
+        .navigationDestination(isPresented: $started) {
+            let waiting = settings.waitForPedal && !byPedal
+            if settings.asksTunes { Same(HeardPage(player, statistics, course, settings, waiting: waiting)) } else { Same(SightReadingView(player, statistics, course, settings, waiting: waiting)) }
+        }
         // Another training may have changed them since this page was made.
         .onAppear { course.adopt(settings) }
     }
@@ -210,8 +213,11 @@ struct AskedView: View {
         let page = page
         return VStack(spacing: isTight ? 8 : 14) {
             Text(page.title).font(.title.bold()).multilineTextAlignment(.center).lineLimit(page.lines(isNarrow: size == .compact)).minimumScaleFactor(0.6)
+            if let name = page.name { Text(name).font(.title3).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6) }
             if let explained = page.explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
-            if let question = trainer.question, let example = question.example {
+            if let part = trainer.question?.part { PhrasesView(part: part, lost: page.lost, color: settings.color(.wrong)) }
+            // Of what is played by ear in one's own way nothing stands there: it would tell.
+            if trainer.question?.kind.base == .hands { Spacer() } else if let question = trainer.question, let example = question.example {
                 PassageLayout {
                     ExampleView(example: example, isOpen: page.isOpen)
                     if question.choices.isEmpty {
@@ -254,6 +260,25 @@ struct AskedView: View {
     private var again: some View { AgainButton(action: trainer.replay) }
 }
 
+/// The phrases of a tune, those that are asked for now in colour, and what they are.
+struct PhrasesView: View {
+    let part: Question.Phrases
+    let lost: [Int], color: Color
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(part.words).font(.title3).foregroundStyle(.secondary)
+            HStack(spacing: part.count > 40 ? 2 : 5) {
+                ForEach(0..<part.count, id: \.self) { number in
+                    Capsule().fill(lost.contains(number) ? color : part.phrases.contains(number) ? Color.accentColor : Color.track).frame(maxWidth: 44).frame(height: 8)
+                }
+            }
+            .frame(maxWidth: 820).padding(.horizontal, 20)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
 /// A passage and what is below it: in a small window the passage keeps the height in which it can be read, and what is below gives way as far as it can.
 private struct PassageLayout: Layout {
     /// As wide as this the notes are large enough, where the window has the room.
@@ -280,12 +305,16 @@ struct ExampleView: View {
     var body: some View {
         VStack(spacing: 8) {
             if let plate {
-                ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: example.coloured(isOpen), hidden: example.covered(isOpen)) }
+                // All lines have the same size, however high each one is.
+                VStack(spacing: 0) {
+                    ForEach(plate.engraving.lines.indices, id: \.self) { SheetLine(plate: plate, number: $0, chosen: example.coloured(isOpen), hidden: example.covered(isOpen)) }
+                }
+                .aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.reduce(0) { $0 + $1.height }), contentMode: .fit)
             }
             Text(example.words(isOpen)).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = example.piece.map { Plate($0, without: example.covered(isOpen)) } }
+        .onChange(of: "\(example.id) \(example.key.rawValue) \(example.marked?.lowerBound ?? 0) \(isOpen)", initial: true) { plate = (isOpen ? example.open ?? example.piece : example.piece).map { Plate($0, without: example.covered(isOpen)) } }
     }
 }
 
@@ -461,7 +490,14 @@ struct QuizPicker: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func items(_ kind: Quiz.Kind) -> some View {
+    @ViewBuilder private func items(_ kind: Quiz.Kind) -> some View {
+        if kind.isWhole {
+            // Hundreds: a list by itself, with a search.
+            Section(kind.title) { NavigationLink { Same(WholeTunesPage(own: $own, kind: kind)) } label: { LabeledContent("Tunes", value: own.chosenTunes(kind)) } }
+        } else { single(kind) }
+    }
+
+    private func single(_ kind: Quiz.Kind) -> some View {
         Section {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: Quiz.columns(kind)), spacing: 6) {
                 ForEach(own.items(kind), id: \.self) { item in
@@ -482,3 +518,39 @@ struct QuizPicker: View {
     }
     #endif
 }
+
+#if !RULES
+/// Which whole tunes come, the easy ones first; all where none is chosen.
+struct WholeTunesPage: OpenPage {
+    @Binding var own: Quiz
+    let kind: Quiz.Kind
+    nonisolated var page: String { kind.rawValue }
+    @State private var search = ""
+
+    var body: some View {
+        let found = own.tunes(kind, search)
+        PaperList {
+            Section {
+                if own.hasChosen(kind) { Button("Choose none, so that all come") { own.chosen.subtract(own.items(kind)) }.padding(.vertical, 6) }
+                ForEach(found, id: \.item) { item, title, words in
+                    Button { own.turn(item) } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(title).foregroundStyle(Color.primary)
+                                Text(words).font(.callout).foregroundStyle(Color.secondary)
+                            }
+                            Spacer()
+                            if own.chosen.contains(item) { Image(systemName: "checkmark").bold() }
+                        }
+                    }
+                    .accessibilityAddTraits(own.chosen.contains(item) ? .isSelected : [])
+                }
+            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s"), the easy ones first") }
+        }
+        .font(.title3)
+        .navigationTitle(kind.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $search, prompt: "Title or composer")
+    }
+}
+#endif

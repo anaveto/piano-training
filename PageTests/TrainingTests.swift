@@ -138,7 +138,7 @@ import Vision
     /// The test piano finds melody after melody: each one is followed by the next, without a pedal or a button.
     @Test func melodyAfterMelody() async throws {
         for step in ["loud", "leave", "perfect"] { Drawn.step(step) }; defer { Drawn.step("silent") }
-        let app = try await open(.byEar, #"{"waitForPedal":false,"autoByEar":false,"byEar":{"chosen":["melody:1"]}}"#)
+        let app = try await open(.byEar, #"{"waitForPedal":false,"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#)
         var turns: [String] = []
         try await app.wait(60, "no four melodies in a minute") {
             if let turn = ["Listen", "Play"].first(where: { app.one($0) != nil }), turns.last != turn { turns.append(turn) }

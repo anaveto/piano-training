@@ -135,7 +135,8 @@ struct VerdictPanel: View {
         switch verdict.stage {
         case .asked: ActButton("Incorrect", .left, settings) { verdict.act(.left) }
         case .marking: ActButton("Back", .left, settings) { verdict.act(.left) }
-        case .told, nil: EmptyView()
+        case .told: if verdict.differs { ActButton("Mine is right", .left, settings) { verdict.act(.left) } }
+        case nil: EmptyView()
         }
     }
 
@@ -177,7 +178,7 @@ struct VerdictPanel: View {
 struct VerdictRows: Rowed {
     @Stored var settings
     var subject: Subject?
-    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. “Skip” leaves yours out. In free tempo nothing is judged, so you are not asked. Only the app's counts for levels, tempo and Automatic practice."
+    static let about = "After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. “Skip” leaves yours out. In free tempo nothing is judged, so you are not asked. The app's counts for levels, tempo and Automatic practice; where yours is another one, “Mine is right” makes yours count."
 
     var rows: some Part {
         if let subject {

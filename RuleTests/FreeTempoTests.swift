@@ -70,6 +70,21 @@ import Testing
         reader.stop()
     }
 
+    /// Leaving notes out and Transposing are played freely there, also where the app played them first: nothing is looked for. After the last note it stays until the player says that it is over, and then it counts.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [Subject.spare, .transposing], [false, true]) func thePlayerEndsIt(_ subject: Subject, _ listens: Bool) throws {
+        let own = try Sitting(subject, #"{"autoTransposing":false,"\#(subject == .spare ? "spare" : "transposing")":{"isFree":true,"listens":\#(listens),"music":["tunes"]}}"#), reader = own.reader, number = listens ? 1 : 0, hand = own.hand
+        hand.ends = false
+        let passage = reader.passages[number], notes = passage.piece.notes, moments = Set(notes.indices.filter { passage.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start }.map { notes[$0].start }).count
+        hand.go(Clock.now + 300) { hand.free == (number, moments) }
+        #expect(hand.free == (number, moments) && moments > 1, "\(hand.free) of \(moments)")
+        hand.go(Clock.now + 3)
+        #expect(reader.playing == number && !passage.isDone && reader.asksDone && reader.answered == number)
+        hand.ends = true
+        try own.until { $0.reader.answered > number }
+        #expect(passage.score.count > 1 && passage.score.points == Double(passage.score.count) && passage.extras.isEmpty, "\(passage.id): \(passage.score)")
+        reader.stop()
+    }
+
     /// Before its first key the pedal pauses it, as it did while a count-off stood there; after the first key it says that the round is over. The button can say so at any time.
     @Test(arguments: [Subject.rhythm, .technique, .harmony]) func thePedalBeforeTheFirstKey(_ subject: Subject) throws {
         let own = try Sitting(subject, #"{"harmony":{"isFree":false}}"#), reader = own.reader

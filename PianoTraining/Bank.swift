@@ -296,7 +296,14 @@ struct Piece {
 
     /// How many quarter notes a beat of such a metre has.
     static func quarters(_ beats: Int, _ unit: Int) -> Double { isCompound(beats, unit) ? 12 / Double(unit) : 1 }
-    func tempo(_ quarters: Int) -> String { metre.tempo(quarters) }
+    /// In quarter notes where its bars have beats of several lengths.
+    func tempo(_ quarters: Int) -> String { pulse.tempo(quarters) }
+    var pulse: Metre { Set(counted.map(\.metre.quarters)).count > 1 ? Metre([4], 4) : metre }
+    /// The bar in which a tick lies, from 0, and how that one is counted.
+    func bar(at tick: Int) -> (number: Int, metre: Metre) {
+        let number = max(0, min(begins.count - 2, begins.lastIndex { $0 <= tick } ?? 0))
+        return (number, counted.isEmpty ? Metre(beats, unit) : counted[number].metre)
+    }
 }
 
 /// A major or minor key by its signature, from seven flats to seven sharps.
@@ -312,8 +319,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
     var sharps: Int { rawValue % 15 - 7 }
     /// Of the other mode with the same signature.
     var relative: MusicKey { MusicKey(rawValue: (rawValue + 15) % 30) }
-    /// The key so many half steps above, from five flats to six sharps.
-    func moved(by shift: Int) -> MusicKey { MusicKey(rawValue: ((sharps + 7 * shift + 5) % 12 + 12) % 12 + 2 + (isMinor ? 15 : 0)) }
+    /// The key so many half steps above, from five flats to six sharps; an octave away it is the same one.
+    func moved(by shift: Int) -> MusicKey { shift % 12 == 0 ? self : MusicKey(rawValue: ((sharps + 7 * shift + 5) % 12 + 12) % 12 + 2 + (isMinor ? 15 : 0)) }
 
     var name: String {
         let place = sharps + (isMinor ? 4 : 1)
@@ -354,12 +361,15 @@ extension Piece {
     /// Rests go with the last of them.
     func secret(_ share: Double, _ hand: Int?, rests: Bool) -> Set<Int> {
         let own = notes.indices.filter { (notes[$0].key > 0 || rests && share >= 1) && ![.grace, .ornament].contains(notes[$0].touch) && (hand == nil || notes[$0].staff == hand) }
-        func order(_ index: Int) -> UInt64 {
-            let note = notes[index], begin = note.start == 0 ? UInt64(1) << 63 : 0
-            return begin | (UInt64(note.start / 10 * 2 + note.staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
-        }
-        let moments = Dictionary(grouping: own, by: order).sorted { $0.key < $1.key }
+        let moments = Dictionary(grouping: own) { Self.order(notes[$0].start, notes[$0].staff) }.sorted { $0.key < $1.key }
         return Set(moments.prefix(Int((share * Double(moments.count)).rounded())).flatMap(\.value))
+    }
+    /// The same share of the chord symbols that stand at these ticks, one mostly with the note under it.
+    static func secret(_ share: Double, of ticks: [Int]) -> Set<Int> {
+        Set(ticks.sorted { order($0, 0) < order($1, 0) }.prefix(Int((share * Double(ticks.count)).rounded())))
+    }
+    private static func order(_ start: Int, _ staff: Int) -> UInt64 {
+        (start == 0 ? UInt64(1) << 63 : 0) | (UInt64(start / 10 * 2 + staff + 1) &* 0x9E37_79B9_7F4A_7C15) >> 1
     }
 
     /// The first hidden one of the notes that a beam, slur or tie is over, unless it joins others that are seen: it comes up with that one. It would tell of notes that are only heard.

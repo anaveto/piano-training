@@ -38,6 +38,7 @@ extension URL {
     Waiting.shared.end()
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
+    (EarMusic.shared, EarMusic.readsBeside) = (EarMusic(), false)
 }
 
 /// What the bundle of the tests lacks. Without it every sheet is empty, and the first test that takes its first row would end the program without a word (31 December 2026).

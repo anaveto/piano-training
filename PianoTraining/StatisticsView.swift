@@ -130,7 +130,7 @@ struct ProgressPage: OpenPage {
     let subject: Subject
     nonisolated var page: String { subject.rawValue }
     let color: Color
-    /// Of Sight reading and Chord notation, for the levels.
+    /// Of Sight reading, Chord notation and Notes and chords by ear, for what is known.
     var course: Course?
     @State private var chosen: String?
 
@@ -146,6 +146,7 @@ struct ProgressPage: OpenPage {
             }
             if let course, subject == .keys, !course.curve.isEmpty { ReadingLevels(course: course) }
             if let course, subject == .chords { Section { LabeledContent("Reads the symbols of tunes", value: "up to level \(course.settings.symbolLevel(of: course.items(.known)))") } }
+            if let course, subject == .notes { Section { LabeledContent("Chords of tunes known by ear", value: course.tuneChords) } }
             if !parts.isEmpty { Section("By what is asked") { rows(parts) } }
             Section("Most errors, all time") { rows(subject.ranked(statistics.allTime(subject))) }
         }

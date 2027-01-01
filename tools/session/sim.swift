@@ -62,7 +62,7 @@ func sheet(_ voices: [(Int, String)], time: (Int, Int) = (4, 4), sharps: Int = 0
         if e.d {
             let own = p.own(e.k, at: e.t)
             if let m = p.match(own, at: e.t) { p.press(m.due, late: m.late, velocity: e.v, struck: e.k); p.add(press: e.k, at: e.t, for: m.due); held[e.k] = .some(m.due) } else if e.t > p.start - p.reach { p.add(press: e.k, at: e.t, as: p.pressWrong(own, at: e.t)); held[e.k] = .some(nil) }
-        } else if let h = held.removeValue(forKey: e.k), let due = h { p.release(due, at: e.t) }
+        } else if let h = held.removeValue(forKey: e.k) { if let due = h { p.release(due, at: e.t) } else { p.lift(e.k, at: e.t) } }
     }
     press(until: p.end + tail)
     to(p.end + tail)

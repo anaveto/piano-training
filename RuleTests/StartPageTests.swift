@@ -35,6 +35,21 @@ import Testing
         #expect(try settings(saved).leadsStart() == StartState(isEmpty: isEmpty))
     }
 
+    /// From beginning to end only a tune can be played that is there as a whole.
+    @Test(arguments: [("left", false), ("whole", true)]) func aTuneWithoutItsWholeSongIsPlayedInParts(_ way: String, _ isEmpty: Bool) throws {
+        let tune = try #require(LeadBook.shared.tunes.first { $0.song == nil }).id
+        #expect(try settings(#"{"autoLeads":false,"leads":{"ways":["\#(way)"],"tunes":["\#(tune)"]}}"#).leadsStart().isEmpty == isEmpty)
+    }
+
+    @Test func leavingNotesOutNeedsKeysAndMusic() {
+        var own = Settings()
+        #expect(own.spareStart == StartState(isEmpty: false))
+        own.spare.reading.chosen = []
+        #expect(own.spareStart == StartState(isEmpty: true))
+        (own.spare.reading.chosen, own.spare.keys) = (nil, [])
+        #expect(own.spareStart == StartState(isEmpty: true))
+    }
+
     /// By hand: a rhythm, or the two of a polyrhythm; keys, but where any key counts; and in real pieces one that stands in some.
     @Test(arguments: [
         ("{}", false), (#"{"skills":[]}"#, true), (#"{"kind":"Echo"}"#, false), (#"{"kind":"Echo","skills":[]}"#, true), (#"{"kind":"Polyrhythm","skills":[]}"#, false),

@@ -10,6 +10,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     var isAttended: Bool { get }
     /// It came to its end by itself.
     var isAtEnd: Bool { get }
+    /// Nothing of what is chosen can be asked or played, and the page says so: other settings, or another keyboard, begin it anew.
+    var isOut: Bool { get }
     /// The right pedal is a part of what is played.
     var usesRightPedal: Bool { get }
     /// What the player says before the app does, where the settings ask for it. After an exercise or an answer the engine gives nothing away, asks with
@@ -52,6 +54,7 @@ enum Turn: Equatable { case listen, soon(Int), play }
 
 extension Engine {
     var isAtEnd: Bool { false }
+    var isOut: Bool { false }
     var usesRightPedal: Bool { false }
     func hasTapped(_ settings: Settings) -> Bool { false }
     var isTapped: Bool { get { false } set {} }
@@ -76,6 +79,8 @@ let nothingToAsk = "Nothing of what is chosen can be asked here. Choose somethin
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be asked.
+    var onEmpty: (() -> Void)? { get set }
     /// Said where the page says what to do: of a question that went with a change of the settings, or that nothing can be asked.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
@@ -158,7 +163,7 @@ extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
     /// lower end where nothing else stands then.
     @Entry var sign: PedalSign?
-    /// Said above what to do, until a key is struck: which question went, as the new settings no longer ask for it.
+    /// Said above what to do: until a key is struck, which question went, as the new settings no longer ask for it; or that nothing can be asked.
     @Entry var gone: String?
     /// What was chosen in a break begins, unless the pedal is waited for.
     @Entry var goOn: () -> Void = {}

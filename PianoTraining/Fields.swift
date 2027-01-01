@@ -12,9 +12,9 @@ enum Field: String, Codable, CaseIterable, Identifiable {
         self = switch area.home {
         case .technique: .technique
         case .passages: .pieces
-        case .keys, .transposing: .reading
+        case .keys, .spare, .transposing: .reading
         case .solo, .leads: .improvising
-        case .notes, .byEar: .ear
+        case .notes, .byEar, .shift: .ear
         case .chords, .theory, .harmony: .theory
         case .rhythm: .rhythm
         }
@@ -25,9 +25,9 @@ enum Field: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .technique: [.technique, .passages]
         case .pieces: [.passages]
-        case .reading: [.keys, .transposing]
+        case .reading: [.keys, .spare, .transposing]
         case .improvising: [.solo, .leads]
-        case .ear: [.byEar, .notes]
+        case .ear: [.byEar, .shift, .notes]
         case .theory: [.theory, .chords, .harmony]
         case .rhythm: [.rhythm]
         }
@@ -132,10 +132,10 @@ struct Rota {
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
-    static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .transposing, .chords].contains(subject) || subject == .byEar && part == Quiz.Kind.melody.rawValue }
+    static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .spare, .transposing, .chords].contains(subject) || [.byEar, .shift].contains(subject) && [Quiz.Kind.melody, .whole, .phrase, .memory].contains { $0.rawValue == part } }
 
     /// Over within some seconds, so that some of them in a row are one thing: questions, melodies that are looked for and progressions in free tempo.
-    static func isBrief(_ subject: Subject, _ settings: Settings) -> Bool { [.notes, .chords, .theory].contains(subject) || subject == .byEar && settings.byEar.isFree || subject == .harmony && settings.harmony.isFree }
+    static func isBrief(_ subject: Subject, _ settings: Settings) -> Bool { [.notes, .chords, .theory].contains(subject) || subject == .byEar && settings.byEar.isFree || subject == .shift || subject == .harmony && settings.harmony.isFree }
 
     /// What can come is looked up once for each decision.
     final class Memo { var open: [String: [Practice.Need]] = [:], level: [Field: Double?] = [:] }
@@ -165,13 +165,14 @@ struct Rota {
             (need.isMidway, need.isNew) = (course.isMidway(own.area.part), own.isNew)
             return need
         }
-        for part in course.parts where Self.isEndless(subject, part) && !Area(subject: subject, part: part).isOff(settings) && !list.contains(where: { $0.part == part }) {
+        // Of Leaving notes out one step is worked on at a time, and a whole tune by ear comes once the phrases go well.
+        for part in course.parts where subject != .spare && Self.isEndless(subject, part) && (!Quiz.isWhole(part) || course.hasWork(part)) && !Area(subject: subject, part: part).isOff(settings) && !list.contains(where: { $0.part == part }) {
             var need = need(course, part, course.isTrained(part) ? .free : .area, "Other music each time")
             if course.last(part) == nil { (need.last, need.isNew) = (course.lastNew * 1000, true) }
             list.append(need)
         }
         // When each area had its turn, all of them together.
-        if list.isEmpty, [.solo, .leads].contains(subject), !course.isSpent { list = [need(course, nil, .free, "It never runs out")] }
+        if list.isEmpty, [.solo, .leads, .spare].contains(subject), !course.isSpent { list = [need(course, nil, .free, "It never runs out")] }
         return list
     }
 
@@ -302,7 +303,7 @@ struct Rota {
     }
 
     /// The trainings in the order in which they have their check-up.
-    static let checks: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .transposing, .solo]
+    static let checks: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .shift, .keys, .spare, .technique, .harmony, .leads, .transposing, .solo]
 }
 
 extension Course {
