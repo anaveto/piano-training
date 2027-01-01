@@ -39,9 +39,14 @@ struct SiteView: View {
                 SettingsButton(shows: $showsSettings)
             }
             .sheet(isPresented: $showsSettings) { SettingsMenu(page: "Pedals") }
+            .sheet(isPresented: Binding { site.second != nil } set: { if !$0 { site.closeSecond() } }) {
+                NavigationStack {
+                    if let second = site.second { SitePage(view: second).navigationTitle(site.owner).navigationBarTitleDisplayMode(.inline).toolbar { Button("Close") { site.closeSecond() } } }
+                }
+            }
             .onActs { acts in
                 let all = own.acts.filter(acts.contains)
-                if !all.isEmpty, !showsSettings { site.press(all) }
+                if !all.isEmpty, !showsSettings, site.second == nil { site.press(all) }
                 return !all.isEmpty
             }
             .onChange(of: midi.connected?.name, initial: true) { site.keyboard = midi.connected?.name }
@@ -80,6 +85,10 @@ private struct SitePage: UIViewRepresentable {
     private(set) var fault: String?
     /// Its sound did not come back by itself (SiteSound.swift): only loaded again it has one.
     private(set) var isSilent = false
+    /// What the site opened as a window of its own. It lies over the page until one of them closes it.
+    private(set) var second: WKWebView?
+    /// Whose page is in it: nobody writes a password without seeing that.
+    private(set) var owner = ""
     /// The name of the one that is connected.
     @ObservationIgnored var keyboard: String? { didSet { tellKeyboard() } }
     @ObservationIgnored private var presses = SitePress()
@@ -103,9 +112,12 @@ private struct SitePage: UIViewRepresentable {
 
     func open() {
         log.notice("\(self.site.name, privacy: .public): loaded anew")
-        (fault, isSilent) = (nil, false)
+        (fault, isSilent, second) = (nil, false, nil)
         view.load(URLRequest(url: view.url ?? site.page))
     }
+
+    /// Gone by hand: the page that opened it sees that it is closed.
+    func closeSecond() { second = nil }
 
     // MARK: The pedals
 
@@ -152,6 +164,10 @@ private struct SitePage: UIViewRepresentable {
     // MARK: The browser
 
     func webView(_ view: WKWebView, didCommit navigation: WKNavigation?) {
+        guard view === self.view else {
+            owner = view.url?.host() ?? ""
+            return log.notice("\(self.site.name, privacy: .public): \(self.owner, privacy: .public) opens in a second window")
+        }
         log.notice("\(self.site.name, privacy: .public): \(view.url?.path() ?? "?") opens")
         (fault, isSilent) = (nil, false)
         tellKeyboard()
@@ -159,17 +175,26 @@ private struct SitePage: UIViewRepresentable {
     func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError error: Error) {
         log.error("\(self.site.name, privacy: .public): not reached, \(error)")
         // One that another page took the place of is none.
-        if (error as? URLError)?.code != .cancelled, (error as NSError).domain == NSURLErrorDomain { fault = error.localizedDescription }
+        if (error as? URLError)?.code != .cancelled, (error as NSError).domain == NSURLErrorDomain { (fault, second) = (error.localizedDescription, nil) }
     }
     func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
         log.error("\(self.site.name, privacy: .public): the browser stopped, the page is loaded again")
         view.reload()
     }
-    // A link that would open another window opens here.
+    /// A link that would open another window opens here. What a script opens gets a window of its own, which speaks with the page that it came from: so "Continue with Google", "Apple" and "Facebook" hand over who has signed in.
     func webView(_ view: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if action.targetFrame == nil { view.load(action.request) }
-        return nil
+        guard view === self.view, action.navigationType == .other else {
+            if action.targetFrame == nil { view.load(action.request) }
+            return nil
+        }
+        // Nothing that the app adds to the site reaches the page of another one, where a password is written. WebKit loads the address by itself.
+        configuration.userContentController = WKUserContentController()
+        let second = WKWebView(frame: .zero, configuration: configuration)
+        (second.navigationDelegate, second.uiDelegate) = (self, self)
+        (self.second, owner) = (second, "")
+        return second
     }
+    func webViewDidClose(_ view: WKWebView) { if view === second { second = nil } }
     func webView(_ view: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
         type == .microphone && (origin.host == site.host || origin.host.hasSuffix(".\(site.host)")) ? .grant : .prompt
     }

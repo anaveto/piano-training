@@ -72,11 +72,56 @@ import WebKit
         try await again.close()
     }
 
+    /// "Continue with Google", "Apple" and "Facebook" each open a window of their own, which hands the sign-in over to the page and closes. What the app adds to the site is not in it.
+    @Test func aWindowOfItsOwn() async throws {
+        let app = try await open(Self.opens("window.open('/second', 'sign-in', 'width=500,height=600')"), and: #"<button style="position:fixed;inset:0" onclick="opener.postMessage('signed in, ' + typeof pianoTraining + ' ' + typeof webkit?.messageHandlers?.site, '*'); close()">Sign in</button>"#)
+        try await press(app)
+        try await app.wait(long, "the second window") { pages(app).contains { $0.url?.path() == "/second" && !$0.isLoading } }
+        try await app.see("Close")
+        // Whose page it is stands over it.
+        try await app.see("localhost")
+        // Over it the pedals press nothing on the page below.
+        Drawn.step("pedal")
+        try await app.wait(long, "the second window has its place") { pages(app).last.map { $0.bounds.width > 300 && !$0.isLoading } ?? false }
+        try await app.touch(middle(app, try #require(pages(app).last)))
+        try await wait(app, "the sign-in") { $0.last?.hasPrefix("signed in") == true }
+        #expect(try await said(app) == ["pressed", "signed in, undefined undefined"])
+        try await app.gone("Close")
+        try await app.close()
+    }
+
+    /// Closed by hand, the page knows it and is as it was.
+    @Test func theWindowIsClosedByHand() async throws {
+        let app = try await open(Self.opens("const own = window.open('/second'), look = setInterval(() => { if (own.closed) { clearInterval(look); tell('closed') } }, 50)"), and: "<p>second</p>")
+        try await press(app)
+        try await app.tap("Close")
+        try await wait(app, "it is closed") { $0 == ["pressed", "closed"] }
+        #expect(Web.asked.count == 1)
+        try await app.close()
+    }
+
+    /// A link that would open another window opens on the page, as before.
+    @Test func aLinkToAnotherWindow() async throws {
+        let app = try await open(#"<meta name="viewport" content="width=device-width"><a target="_blank" href="/second" style="position:fixed;inset:0;background:#fff">there</a>"#, and: "<p>second</p>")
+        try await app.touch(middle(app, try #require(page(app))))
+        try await app.wait(long, "the link") { Web.asked.last?.path() == "/second" }
+        #expect(pages(app).count == 1 && app.one("Close") == nil)
+        try await app.close()
+    }
+
     // MARK: The stand-in
 
-    private func open(_ html: String) async throws -> Visit {
+    private static func opens(_ script: String) -> String { head + "<script>addEventListener('message', event => tell(event.data))</script><button style=\"position:fixed;inset:0 0 100px 0\" onclick=\"tell('pressed'); \(script)\">Continue</button><script>show('played')</script>" }
+    private func press(_ app: Visit) async throws {
+        try await app.touch(middle(app, try #require(page(app))))
+        try await wait(app, "the button") { $0 == ["pressed"] }
+    }
+    private func middle(_ app: Visit, _ page: WKWebView) -> CGPoint { let frame = page.convert(page.bounds, to: app.drawn.window); return CGPoint(x: frame.midX, y: frame.midY) }
+    private func pages(_ app: Visit) -> [WKWebView] { app.drawn.views(WKWebView.self, in: app.drawn.window) }
+
+    private func open(_ html: String, and second: String = "") async throws -> Visit {
         Web.begin()
-        Self.served = try Served(["/": ("text/html; charset=utf-8", Data(html.utf8))])
+        Self.served = try Served(["/": ("text/html; charset=utf-8", Data(html.utf8)), "/second": ("text/html; charset=utf-8", Data(second.utf8))])
         Web.page = try await Self.served!.address("/")
         SiteBrowser.close()
         let app = try await Visit()
@@ -86,7 +131,8 @@ import WebKit
         return app
     }
     private static var served: Served?
-    private func page(_ app: Visit) -> WKWebView? { app.drawn.views(WKWebView.self).first }
+    /// The page of the site, also while a second window lies over it.
+    private func page(_ app: Visit) -> WKWebView? { pages(app).first }
     private func said(_ app: Visit) async throws -> [String] { try await #require(page(app)).evaluateJavaScript("told") as? [String] ?? [] }
     private func wait(_ app: Visit, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: ([String]) -> Bool) async throws {
         var last: [String] = []

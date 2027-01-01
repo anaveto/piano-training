@@ -117,7 +117,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - After 30 minutes of practice Automatic practice suggests a short break, between two areas. The same reminder can be had in every training, where it is off at first.
 - A message comes only where the next exercise is counted off or the next question asked. It stops nothing and goes with the first key. If it is set so, it waits for the player, and the music waits with it. The middle pedal takes it away.
 - Where two buttons stand on the page, the left pedal presses the left one and the right pedal the right one.
-- All this is how it begins. Under “Pedals” in the settings each act has a line of its own: start and go on, pause, done, hear it again, each button of an answer, a message, each button of Sight Reading Factory. A line takes one or more pedals, any keys of the piano, or none; one pedal or key may stand in several lines, and does what the page has a use for at that moment. Where two buttons that stand side by side share a pedal, the line of the second one says which goes first.
+- All this is how it begins. Under “Pedals” in the settings each act has a line of its own: start and go on, pause, done, hear it again, each button of an answer, a message, each button of Sight Reading Factory and of Piano Marvel. A line takes one or more pedals, any keys of the piano, or none; one pedal or key may stand in several lines, and does what the page has a use for at that moment. Where two buttons that stand side by side share a pedal, the line of the second one says which goes first.
 
 ## Time
 

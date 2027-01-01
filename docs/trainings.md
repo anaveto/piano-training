@@ -96,7 +96,7 @@ The [site](https://pianomarvel.com/en/nextgen/dashboard) of that name on a page 
 - At first the middle pedal plays and stops, the right one goes to the next piece, the left one plays again. "Play" is the one of practice and assessment that was played last. Each can be changed in the settings.
 - While a piece is played the right and the left pedal press nothing there: they belong to the music. In the sight reading test "Play" is there while the time to look runs, and "Next" after the score.
 - The site listens to a piano only in Chrome, Edge, Opera and Firefox, so the page calls itself Chrome. It has what the site asks for: Web MIDI, with the keyboard that is connected.
-- "Continue with Google" and "Apple" on its sign-in page open a second window, which the page does not have; e-mail and password need none.
+- What a site opens as a window of its own, as "Continue with Google", "Apple" and "Facebook" do on the sign-in page, lies over the page with the name of its owner above it, and goes when it is done or closed by hand. Nothing that the app adds to a site is in it. A link that would open another window opens on the page.
 
 ## Listening
 
