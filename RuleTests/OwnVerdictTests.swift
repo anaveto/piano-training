@@ -1,0 +1,204 @@
+import Foundation
+import Testing
+
+/// The player's own verdict: what the two verdicts say, what counts as found, what is counted of it, and when it goes on.
+@MainActor struct OwnVerdictTests {
+    init() { begin() }
+
+    /// One that is asked for, and what it did since.
+    @MainActor private final class Case {
+        let verdict = OwnVerdict()
+        var judged = 0, went = 0
+        init(_ isCorrect: Bool, _ mistakes: [OwnVerdict.Place] = [], hasMore: Bool = false, marks: Bool = true, goesOn: Bool = false, counts: Bool = true, near: Nearness = .beat, places: [Int: [OwnVerdict.Place]] = [:]) {
+            var settings = Settings()
+            settings.verdictNear = near
+            verdict.ask(.solo, settings, .init(marks: marks, goesOn: goesOn, counts: counts, places: { places[$0] ?? [] }, judge: { [self] in
+                judged += 1
+                // Four beats of 480 ticks a bar.
+                return .init(isCorrect: isCorrect, mistakes: mistakes, hasMore: hasMore) { ($0 / 480, $0 / 1920) }
+            }, goOn: { [self] in went += 1 }))
+        }
+    }
+    private func notes(_ count: Int) -> [OwnVerdict.Place] { (0..<count).map { .init(note: $0, tick: 480 * $0) } }
+
+    // MARK: What it says
+
+    @Test(arguments: [(true, 0, "You: correct. The app: correct."), (false, 1, "You: correct. The app: incorrect. 1 mistake."), (false, 3, "You: correct. The app: incorrect. 3 mistakes."), (false, 0, "You: correct. The app: incorrect.")])
+    func whoSaysCorrectIsToldTheMistakes(_ isCorrect: Bool, _ mistakes: Int, _ said: String) {
+        let own = Case(isCorrect, notes(mistakes))
+        #expect(own.verdict.said == nil && own.judged == 0)
+        own.verdict.act(.right)
+        #expect(own.verdict.said == said && own.verdict.stage == .told && own.judged == 1)
+    }
+
+    @Test(arguments: [(false, 3, 2, "You: incorrect. The app: incorrect. Found 2 of 3."), (false, 3, 0, "You: incorrect. The app: incorrect."), (false, 0, 1, "You: incorrect. The app: incorrect."), (true, 0, 0, "You: incorrect. The app: correct."), (true, 0, 2, "You: incorrect. The app: correct.")])
+    func whoSaysIncorrectIsToldWhatWasFound(_ isCorrect: Bool, _ mistakes: Int, _ marked: Int, _ said: String) {
+        let own = Case(isCorrect, notes(mistakes))
+        own.verdict.act(.left)
+        #expect(own.verdict.stage == .marking && own.judged == 0, "the app's verdict comes after the marks")
+        notes(marked).forEach(own.verdict.mark)
+        own.verdict.act(.confirm)
+        #expect(own.verdict.said == said)
+    }
+
+    /// One note alone has no place to point at.
+    @Test func withNothingToMarkItIsJudgedAtOnce() {
+        let own = Case(false, notes(1), marks: false)
+        own.verdict.act(.left)
+        #expect(own.verdict.stage == .told && own.verdict.said == "You: incorrect. The app: incorrect.")
+    }
+
+    // MARK: What counts as found
+
+    private static let wrong = OwnVerdict.Place(note: 5, tick: 2400, staff: 0)
+    /// The wrong note is on the second beat of the second bar, in the upper staff.
+    @Test(arguments: [
+        ("the note itself", OwnVerdict.Place(note: 5, tick: 2400, staff: 0), [Nearness.note, .beat, .bar]), ("another note of its beat", .init(note: 6, tick: 2640, staff: 0), [.beat, .bar]),
+        ("another beat of its bar", .init(note: 7, tick: 2880, staff: 0), [.bar]), ("the bar before", .init(note: 3, tick: 1440, staff: 0), []), ("its beat in the other staff", .init(note: 8, tick: 2400, staff: 1), []),
+        ("a place on its beat without a note", .init(note: nil, tick: 2400, staff: 0), [.note, .beat, .bar]),
+    ] as [(String, OwnVerdict.Place, [Nearness])]) func howNearAMarkHasToBe(_ name: String, _ mark: OwnVerdict.Place, _ found: [Nearness]) {
+        for near in Nearness.allCases {
+            let own = Case(false, [Self.wrong], near: near)
+            own.verdict.act(.left)
+            own.verdict.mark(mark)
+            own.verdict.act(.right)
+            #expect(own.verdict.said?.hasSuffix("Found \(found.contains(near) ? 1 : 0) of 1.") == true, "\(name), by \(near): \(own.verdict.said ?? "-")")
+        }
+    }
+
+    /// The staff of a key too many is only guessed: a mark on its beat in the other one is right, too.
+    @Test(arguments: [(2400, 1), (2880, 0)]) func aKeyTooManyIsFoundInEitherStaff(_ tick: Int, _ found: Int) {
+        let own = Case(false, [.init(note: nil, tick: 2400, staff: 0)], near: .note)
+        own.verdict.act(.left)
+        own.verdict.mark(.init(note: 8, tick: tick, staff: 1))
+        own.verdict.act(.right)
+        #expect(own.verdict.said?.hasSuffix("Found \(found) of 1.") == true, "\(own.verdict.said ?? "-")")
+    }
+
+    // MARK: Marked by a key
+
+    /// The key marks its first note; again, and the mark goes on to its next one; past the last it is gone.
+    @Test func theSameKeyMovesItsMarkOn() {
+        let (first, second, other) = (OwnVerdict.Place(note: 0), OwnVerdict.Place(note: 2, tick: 960), OwnVerdict.Place(note: 1, tick: 480)), own = Case(false, places: [60: [first, second], 62: [other]])
+        own.verdict.act(.left)
+        var marks: [Set<OwnVerdict.Place>] = []
+        for key in [60, 60, 60, 60, 62] {
+            #expect(own.verdict.key(key))
+            marks.append(own.verdict.marks)
+        }
+        #expect(marks == [[first], [second], [], [first], [first, other]])
+    }
+
+    /// After another key it begins anew: the mark that stands stays, and the next free place is taken.
+    @Test func afterAnotherKeyItsMarkStays() {
+        let (first, second, other) = (OwnVerdict.Place(note: 0), OwnVerdict.Place(note: 2, tick: 960), OwnVerdict.Place(note: 1, tick: 480)), own = Case(false, places: [60: [first, second], 62: [other]])
+        own.verdict.act(.left)
+        for key in [60, 62, 60] { own.verdict.key(key) }
+        #expect(own.verdict.marks == [first, second, other])
+    }
+
+    @Test func aKeyThatIsNowhereOnThePageMarksNothing() {
+        let own = Case(false, places: [60: [.init(note: 0)]])
+        #expect(own.verdict.key(60) && own.verdict.marks.isEmpty, "before the player says that it was wrong nothing is marked")
+        own.verdict.act(.left)
+        #expect(own.verdict.key(61) && own.verdict.marks.isEmpty)
+    }
+
+    @Test func thePedalThatSaidIncorrectTakesItBack() {
+        let own = Case(false, notes(2))
+        own.verdict.act(.left)
+        own.verdict.mark(notes(1)[0])
+        own.verdict.act(.left)
+        #expect(own.verdict.stage == .asked && own.verdict.isCorrect == nil && own.verdict.marks.isEmpty && own.judged == 0)
+        own.verdict.act(.confirm)
+        #expect(own.verdict.stage == .asked, "the middle pedal says neither")
+    }
+
+    /// Where nothing tells that the answer is whole, one more key belongs to it, and the verdict is asked for later.
+    @Test(arguments: [true, false]) func aKeyGoesOnWithAnAnswerWithoutAnEnd(_ goesOn: Bool) {
+        let own = Case(false, goesOn: goesOn)
+        #expect(own.verdict.key(60) != goesOn && own.verdict.isOpen != goesOn)
+        #expect(own.judged == 0 && own.went == 0)
+    }
+
+    // MARK: When it goes on
+
+    /// Both say correct, and nothing more is to be read: after two seconds. Else the player says when.
+    @Test(arguments: [(true, false, true), (true, true, false), (false, false, false)]) func itGoesOnByItselfWhereAllWasRight(_ isCorrect: Bool, _ hasMore: Bool, _ goesOn: Bool) async {
+        let own = Case(isCorrect, notes(isCorrect ? 0 : 1), hasMore: hasMore)
+        own.verdict.act(.right)
+        await go(1.9)
+        #expect(own.went == 0 && own.verdict.isOpen)
+        await go(0.2)
+        #expect((own.went == 1) == goesOn && own.verdict.isOpen != goesOn)
+        await go(60)
+        own.verdict.act(.confirm)
+        #expect(own.went == 1 && !own.verdict.isOpen, "once, whoever was first")
+    }
+
+    @Test func whoWasWrongAboutARightAnswerGoesOnByAPedal() async {
+        let own = Case(true)
+        own.verdict.act(.left)
+        own.verdict.act(.right)
+        await go(60)
+        #expect(own.went == 0 && own.verdict.stage == .told)
+        own.verdict.act(.left)
+        #expect(own.went == 0, "the left pedal says nothing there")
+        own.verdict.act(.right)
+        #expect(own.went == 1)
+    }
+
+    /// Under another page it waits, and goes on two seconds after that one is gone.
+    @Test func underAnotherPageItWaits() async {
+        let own = Case(true)
+        own.verdict.act(.right)
+        await go(1)
+        own.verdict.hold()
+        await go(60)
+        #expect(own.went == 0)
+        own.verdict.resume()
+        await go(1.9)
+        #expect(own.went == 0)
+        await go(0.2)
+        #expect(own.went == 1)
+    }
+
+    /// The question was left before the two seconds were over.
+    @Test func whatWasLeftDoesNotGoOn() async {
+        let own = Case(true)
+        own.verdict.act(.right)
+        own.verdict.drop()
+        await go(60)
+        #expect(own.went == 0 && !own.verdict.isOpen)
+    }
+
+    // MARK: What is counted
+
+    @Test func howOftenThePlayerWasRightIsCounted() {
+        for (app, own) in [(true, true), (false, true), (false, false)] { Case(app, notes(app ? 0 : 1), marks: false).verdict.act(own ? .right : .left) }
+        #expect(OwnVerdict.tally(.solo).words == "Your verdict was right 2 of 3 times")
+        #expect(OwnVerdict.tally(.keys).asked == 0, "each training has its own count")
+        // The notes had stood there: that says nothing of the player's ear.
+        Case(true, counts: false).verdict.act(.right)
+        #expect(OwnVerdict.tally(.solo).asked == 3)
+    }
+
+    // MARK: Where it is asked for
+
+    /// All of them, then one less: the others go on asking. With the last one back it is all again, also of a later version.
+    @Test func oneIsSwitchedOffAfterAll() {
+        var settings = Settings()
+        settings.askVerdicts(true)
+        settings.askVerdict(false, in: .solo)
+        #expect(Subject.allCases.filter { !settings.asksVerdict($0) } == [.solo] && !settings.verdictEverywhere)
+        settings.askVerdict(true, in: .solo)
+        #expect(Subject.allCases.allSatisfy(settings.asksVerdict) && settings.verdictEverywhere)
+    }
+    @Test func oneAloneIsSwitchedOn() {
+        var settings = Settings()
+        settings.askVerdict(true, in: .solo)
+        #expect(Subject.allCases.filter(settings.asksVerdict) == [.solo])
+        settings.askVerdict(false, in: .solo)
+        #expect(!Subject.allCases.contains(where: settings.asksVerdict))
+    }
+}

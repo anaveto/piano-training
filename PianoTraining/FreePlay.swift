@@ -31,7 +31,8 @@ struct FreePlay: Equatable {
 
     mutating func pedal(_ isDown: Bool, at time: Double) {
         hasPedal = isDown
-        guard !isDown, let struck = pedalled.values.max() else { return }
+        guard !isDown,   // no fault: a pedal that goes down was up before, and then it holds nothing
+              let struck = pedalled.values.max() else { return }
         pedalled = [:]
         end(struck, at: time)
     }

@@ -82,6 +82,15 @@ enum PullPhase { case began, moved, ended }
         }
     }
 
+    /// What a finger does goes to whoever shows the bars, who may do something at each change: only where it changed them. A page that was asked and chose a note in their place keeps that.
+    static func hand(_ chosen: () -> Range<Int>?, to take: (Range<Int>?) -> Void, _ act: (inout Range<Int>?) -> Felt?) -> Felt? {
+        let old = chosen()
+        var new = old
+        let felt = act(&new)
+        if new != old { take(new) }
+        return felt
+    }
+
     /// Also where the system took the finger from a handle. One that rests on something else meanwhile keeps that.
     mutating func end() { fixed = nil }
 }

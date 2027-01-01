@@ -51,6 +51,18 @@ import Testing
         try await app.close()
     }
 
+    /// The same in a bar that is chosen: the finger has the note, and the bar does not come back.
+    @Test func notesAreDrawnFromAChosenBar() async throws {
+        let app = try await open(), above = try app.note(1, 1), below = try app.note(1, 1, "left")
+        try await app.hand.fingerTap(at: CGPoint(x: above.x, y: (above.y + below.y) / 2))
+        try await app.wait(5, "the bar") { app.state == "Bar 1" && app.one("Repeat begins", .button) != nil }
+        try await app.draw(try app.note(1, 1, "left"), try app.note(2, 1, "left"), rests: true)
+        #expect(app.state == "3 notes in bars 1 to 2")
+        try await app.tap("Slur")
+        #expect(app.here == ["Slur C–G, bars 1 to 2"])
+        try await app.close()
+    }
+
     /// The middle of a name takes that thing away and nothing else.
     @Test func aNameTakesItsThingAway() async throws {
         var sheet = Self.page

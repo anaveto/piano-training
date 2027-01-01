@@ -84,6 +84,92 @@ import Testing
         #expect(eras.count > 2 && eras.filter { $0.area != nil }.allSatisfy { [.baroque, .romantic].contains($0.work.era) }, "\(eras.map(\.id))")
     }
 
+    /// Beside the many: two pieces that live from rubato, by composers of their own, and a waltz of the classical time, which does not.
+    private static let singing = made(composers: (0..<13).map { ["name": "Composer \($0)"] }, works: (0..<10).flatMap { c in (1...11).map { level in
+        ["id": "\(c)-\(level)", "c": c, "t": "Piece \(level)", "era": c % 5, "play": Double(level), "read": Double(level) * 0.8, "bars": 24, "trains": [["dynamics", "leaps", "runs", "chords"][(c + level) % 4]: 90], "scores": [["typed", "x"]]] as [String: Any]
+    } } + [["id": "nocturne", "c": 10, "t": "Nocturne", "era": 2, "play": 5.0, "bars": 30, "tags": ["nocturne"]], ["id": "mazurka", "c": 11, "t": "Mazurka", "era": 2, "play": 5.0, "bars": 30, "tags": ["mazurka"]], ["id": "minuet", "c": 12, "t": "Waltz", "era": 1, "play": 5.0, "bars": 30, "tags": ["waltz"]]])
+    private func chosen(_ wish: NextPieces.Wish) -> [NextPieces.Pick] { NextPieces(list: Self.singing, own: [], unwanted: [], weak: [.dynamics, .leaps, .runs, .chords].map { .init(area: $0, share: nil, text: "\($0): hardly practised yet") }, reads: 4, day: 9000).picks(wish) }
+
+    /// One area that the user chose: several pieces for it, each by another composer, and none to read at sight.
+    @Test func whatTheUserChoseToWorkOn() {
+        let picks = chosen(.init(focus: [.leaps]))
+        #expect(picks.count == 4 && Set(picks.map(\.work.c)).count == 4, "\(picks.map(\.id))")
+        #expect(picks.allSatisfy { $0.area == .leaps && !$0.isSight && $0.reason == "Leaps" && $0.work.strength(.leaps) == 90 }, "\(picks.map(\.reason))")
+    }
+    /// Rubato stands in no score: pieces of a time and a kind that live from it.
+    @Test func whatIsChosenBesideTheAreas() {
+        let picks = chosen(.init(aims: ["rubato"]))
+        #expect(Set(picks.map(\.id)) == ["nocturne", "mazurka"] && picks.allSatisfy { $0.reason == "Rubato" && $0.area == nil && !$0.isSight }, "\(picks.map(\.id))")
+    }
+    /// With reading chosen, too, one to read comes last.
+    @Test func readingIsChosenBesideAnAim() {
+        let picks = chosen(.init(aims: ["rubato", "sight"]))
+        #expect(picks.dropLast().allSatisfy { $0.reason == "Rubato" } && picks.count == 3 && picks.last?.isSight == true, "\(picks.map(\.reason))")
+    }
+    /// Reading alone: five to choose from, by five composers, none longer than 40 bars.
+    @Test func readingAloneIsChosen() {
+        let picks = chosen(.init(aims: ["sight"]))
+        #expect(picks.count == 5 && Set(picks.map(\.work.c)).count == 5 && picks.allSatisfy { $0.isSight && $0.area == nil && $0.work.bars! <= 40 }, "\(picks.map(\.id))")
+    }
+
+    /// Well below the hardest that were played, so that each is learned in a short time; before any was played, a step above what is read.
+    @Test func howHardTheNextOnesAre() {
+        func centre(_ levels: [Double], days: [Int] = [], reads: Double? = nil) -> Double {
+            let own = levels.enumerated().map { index, level in
+                var one = OwnPiece(id: "own-\(index)", title: "A", composer: "B")
+                (one.state, one.level) = (.can, level)
+                if days.indices.contains(index) { (one.begun, one.learned) = (Date(timeIntervalSinceReferenceDate: 0), Date(timeIntervalSinceReferenceDate: 86400 * Double(days[index]))) }
+                return one
+            }
+            return NextPieces(list: Self.many, own: own, unwanted: [], weak: [], reads: reads, day: 9000).centre
+        }
+        #expect(centre([], reads: 4) == 5 && centre([]) == 3 && centre([], reads: 11) == 8)
+        #expect((5.0...6.5).contains(centre([2, 5, 9])), "\(centre([2, 5, 9])), of 9 at most")
+        #expect(centre([1]) == 1)
+        // The last two took a few days each: a little harder. Two months each: a little easier.
+        #expect(centre([8, 9], days: [5, 5]) > centre([8, 9], days: [20, 20]) && centre([8, 9], days: [60, 60]) < centre([8, 9], days: [20, 20]))
+        #expect(centre([8, 9], days: [20, 20]) == centre([8, 9]))
+    }
+
+    // MARK: The most listed pieces
+
+    private static let named = made(composers: [["name": "A"]], works: [
+        ["id": "three", "c": 0, "t": "T", "era": 2, "play": 5.5, "lists": 3, "tags": ["waltz"]], ["id": "nine", "c": 0, "t": "T", "era": 0, "play": 5.0, "lists": 9, "rank": 7], ["id": "nineToo", "c": 0, "t": "T", "era": 2, "play": 5.2, "lists": 9, "rank": 2, "tags": ["nocturne", "waltz"]],
+        ["id": "nineUnranked", "c": 0, "t": "T", "play": 5.9, "lists": 9], ["id": "none", "c": 0, "t": "T", "play": 5.0], ["id": "whole", "c": 0, "t": "T", "play": 5.0, "lists": 20, "tags": ["set"]], ["id": "six", "c": 0, "t": "T", "play": 6.0, "lists": 12], ["id": "unknown", "c": 0, "t": "T", "lists": 30],
+    ])
+    private func most(_ filter: PieceList.Most, centre: Double? = nil, without own: Set<String> = []) -> [String] { Self.named.most(filter, centre: centre, without: own).map(\.id) }
+
+    /// Those in the most lists first; of the same number the one with the better place. A whole set is no piece to learn.
+    @Test func theMostListedStandFirst() {
+        #expect(most(.init(level: 5)) == ["nineToo", "nine", "nineUnranked", "three"])
+        #expect(most(.init(level: 6)) == ["six"], "a piece at the edge belongs to the level that begins there")
+        #expect(most(.init()).first == "six" && most(.init()).count == 5)
+        #expect(Self.named.levels == [5, 6])
+    }
+    /// About the user's own level: one below and one above.
+    @Test(arguments: [(5.0, ["nineToo", "nine", "nineUnranked", "three"]), (6.5, ["six", "nineUnranked", "three"]), (7, ["six"])] as [(Double, [String])]) func aboutTheUsersOwnLevel(_ centre: Double, _ ids: [String]) { #expect(most(.init(), centre: centre) == ids) }
+    @Test func someOfThemAlone() {
+        #expect(most(.init(level: 5, eras: [2])) == ["nineToo", "three"])
+        #expect(most(.init(level: 5, kinds: ["nocturne", "fugue"])) == ["nineToo"])
+        #expect(most(.init(level: 5), without: ["nineToo"]) == ["nine", "nineUnranked", "three"])
+    }
+
+    // MARK: Why a piece is liked
+
+    /// The reasons that stand below the stars: its kind, what it trains most of all, its time, whether it is short or long, its key, its composer.
+    @Test(arguments: [
+        ("Nocturne in E minor", 30, ["nocturne", "chords", "set"], ["leaps": 80, "voicing": 95, "runs": 74], ["Nocturne", "Voicing", "Leaps", "Romantic", "Short", "Minor", "Chopin"]),
+        ("Polonaise in A♭ major", 150, ["polonaise"], [:], ["Polonaise", "Romantic", "Long", "Major", "Chopin"]), ("Berceuse", 41, [], ["pedal": 75], ["Pedal", "Romantic", "Chopin"]),
+    ] as [(String, Int, [String], [String: Int], [String])]) func theReasonsOfAPiece(_ title: String, _ bars: Int, _ tags: [String], _ trains: [String: Int], _ names: [String]) throws {
+        let list = made(composers: [["name": "Chopin"]], works: [["id": "one", "c": 0, "t": title, "era": 2, "bars": bars, "tags": tags, "trains": trains]])
+        #expect(list.tags(of: try #require(list["one"])).map(\.name) == names)
+    }
+    /// At most five things that it trains.
+    @Test func notMoreThanFiveThingsThatItTrains() throws {
+        let list = made(composers: [["name": "Chopin"]], works: [["id": "one", "c": 0, "t": "T", "trains": ["leaps": 76, "voicing": 77, "runs": 78, "chords": 79, "octaves": 80, "pedal": 81]]])
+        #expect(list.tags(of: try #require(list["one"])).filter { $0.group == .trains }.map(\.value) == ["pedal", "octaves", "chords", "runs", "voicing"])
+    }
+
     /// What is refused does not come back, nor what stands on the user's list; and with "Only from my books" nothing comes that is in none.
     @Test func refusedAndOnlyFromTheBooks() throws {
         let root = scratch.appending(path: UUID().uuidString), mine = Repertoire(root, Self.many)
