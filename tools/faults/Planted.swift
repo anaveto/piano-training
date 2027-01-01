@@ -42,6 +42,14 @@ enum Planted {
         try? (lines.joined(separator: "\n") + "\n").write(toFile: file, atomically: true, encoding: .utf8)
     }
 
+    /// Ends with the program that started it. When that one was killed, a test that never ends went on for an hour with a core of its own (1 January 2027).
+    private static let starter = DispatchSource.makeProcessSource(identifier: getppid(), eventMask: .exit, queue: .global())
+    static func endsWithItsStarter() {
+        starter.setEventHandler { _exit(98) }
+        starter.resume()
+        if getppid() == 1 { _exit(98) }
+    }
+
     /// One of several conditions that is not looked at.
     static func leftOut(_ number: Int, _ is: Bool) -> Bool { isAwake(number) || `is` }
     static func never(_ number: Int, _ is: Bool) -> Bool { !isAwake(number) && `is` }
@@ -55,6 +63,7 @@ enum Planted {
 @_cdecl("rules_main") func main(_ count: Int32, _ words: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?) -> Int32 {
     // With a fault awake the program may well end in a test: it goes by itself then, and macOS keeps no report of a crash that was wanted.
     if ProcessInfo.processInfo.environment["FAULT"] != nil { Planted.endsQuietly() }
+    Planted.endsWithItsStarter()
     Task { @MainActor in
         let code: CInt = await Testing.__swiftPMEntryPoint()
         Planted.keep()
