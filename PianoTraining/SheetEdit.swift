@@ -114,6 +114,10 @@ extension Sheet {
         if bars[bar].sharps == nil, old.bars[bar].sharps != nil { bars[bar].sharps = old.sharps(at: bar) }
         if bars[bar].time == nil, old.bars[bar].time != nil { bars[bar].time = old.time(at: bar) }
         if bars[bar].swing == nil { bars[bar].swing = old.bars[bar].swing }
+        // A movement begins with the bar that is its first one now, and keeps its name.
+        if old.bars[bar].isFirst == true { bars[bar].isFirst = true }
+        func name(_ bar: Bar) -> [Sign] { (bar.signs ?? []).filter { $0.name == "movement" && $0.tick == 0 } }
+        if name(bars[bar]).isEmpty, !name(old.bars[bar]).isEmpty { bars[bar].signs = name(old.bars[bar]) + (bars[bar].signs ?? []) }
         for staff in 0...1 where !bars[bar].clefs.contains(where: { $0.staff == staff && $0.tick == 0 }) {
             var last = old.bars[bar].clefs.last { $0.staff == staff } ?? old.clef(staff, at: bar)
             last.tick = 0
