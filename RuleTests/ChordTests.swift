@@ -47,6 +47,21 @@ import Testing
         own.stop()
     }
 
+    /// On from a wrong answer, and the page left in the same moment: no other chord is asked.
+    @Test func leftAsItGoesOnNoChordIsAsked() async throws {
+        let settings = try byHand(#"{"verdictEverywhere":true,"chordShowAnswer":true}"#), own = trainer(settings).own
+        own.enter(); own.start(settings)
+        let chord = try await next(own)
+        for key in [60, 61, 62] { own.key(key, true) }
+        for key in [60, 61, 62] { own.key(key, false) }
+        own.verdict.act(.right)
+        try #require(own.verdict.stage == .told && own.correct == false && !own.answer.isEmpty)
+        own.verdict.act(.confirm)
+        own.stop()
+        await go(20)
+        #expect(!own.takesAnswer && (own.chord == nil || own.chord?.id == chord))
+    }
+
     /// "Show answer when incorrect": the notes stand there and sound, and another chord comes without the right keys.
     @Test func aWrongAnswerCanShowTheRightOne() async throws {
         var settings = try byHand(); settings.chordShowAnswer = true

@@ -218,6 +218,9 @@ let left: [(places: String, why: String)] = [
     ("theory.given", "Theory gives no first note"),
 ]
 
+/// Numbers that stand in another measure now, where the one beside the first comes out as the first does, and those that are tried. What got faster went by per cent, by five beats at least: 7 % and 9 % of 60 were five beats as 8 % was.
+let measured: [String: [Any]] = ["push.faster": [20, 30]]
+
 /// Each value of an earlier version is another one than at first: it is read, and stands where it did or moves on.
 func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
     func read(_ all: Any) -> [String: Any]? { (try? Settings(saved: json(all))).map { leaves(object(try! JSONEncoder().encode($0))!) } }
@@ -231,7 +234,7 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
         // Of the kinds of question nothing counts before one says that only some of them come.
         let all = name == "kinds" ? setting(true, (place.split(separator: ".").dropLast().map(String.init) + ["limited"])[...], in: all) : all, base = name == "kinds" ? read(all)! : base
         var fault: String?
-        for other in others(value, known[place] ?? (name == "source" ? known["chordSource"] : nil)) {
+        for other in measured[place] ?? others(value, known[place] ?? (name == "source" ? known["chordSource"] : nil)) {
             guard let now = read(setting(other, place.split(separator: ".").map(String.init)[...], in: all)) else { fault = "\(place) = \(other) is refused"; break }
             fault = same(now[place], other) || Set(now.keys).union(base.keys).contains { !same(now[$0], base[$0]) } ? nil : "\(place) = \(other) is lost"
             if fault == nil { break }

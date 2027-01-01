@@ -101,13 +101,13 @@ extension Asker: Asking {
     var takesTurns: Bool { course.subject != .theory || turn != nil }
 }
 
-extension Soloist: Engine {
+extension Soloist: Engine, HasTiming {
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
     func hold() { if phase == .playing || phase == .said { toggle() } }
 }
 
-extension SightReader: Engine {
+extension SightReader: Engine, HasTiming {
     var isAtEnd: Bool { phase == .stopped }
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
@@ -130,6 +130,23 @@ extension Act {
         if button != nil { return start + pause + " (or \(Act.names(pausing))) pauses." }
         return start + (pausing == own ? "Press it again to pause." : pause + " (or \(Act.names(pausing))) to pause.")
     }
+}
+
+/// The beat of the exercise at hand, as the page shows it: beats a minute, and whether it is played in free tempo in place of it.
+struct Timing: Equatable {
+    /// What can be set by hand.
+    static let range = 20...300, step = 5
+    let tempo: Int, isFree: Bool
+}
+
+/// An engine whose exercises have a beat, which the player may change or leave out at any moment.
+@MainActor protocol HasTiming: AnyObject {
+    /// Nothing where the exercise has no beat by the settings.
+    var timing: Timing? { get }
+    func set(tempo beats: Int)
+    func set(free: Bool)
+    /// What the player changes here is kept as the setting of the training, where nothing else keeps it.
+    var onSetting: ((@escaping (inout Settings) -> Void) -> Void)? { get set }
 }
 
 #if !RULES

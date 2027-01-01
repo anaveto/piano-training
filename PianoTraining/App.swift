@@ -544,7 +544,11 @@ struct HeardView: View {
         switch trainer.part {
         case .notes: EarQuestion(trainer: trainer.notes, settings: settings)
         case .short: AskedView(trainer: trainer.short, settings: settings)
-        case .rows: RowView(reader: trainer.rows, settings: settings)
+        case .rows:
+            VStack(spacing: 0) {
+                TimingBar(engine: trainer.rows)
+                RowView(reader: trainer.rows, settings: settings)
+            }
         }
     }
 }

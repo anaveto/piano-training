@@ -432,6 +432,25 @@ import Testing
         #expect(player.keyboardBeatSound.name == "Claves" && player.ipadBeatSound == .woodblock)
     }
 
+    /// The arrows go through what stands in the list and step over what is hidden, or through the hidden ones alone; at the end they begin anew.
+    @Test func theArrowsStepOverWhatIsHidden() {
+        let list = MetronomeSound.list
+        var hidden = HiddenSounds<MetronomeSound>()
+        #expect(hidden.next(after: list[0]) == list[1] && hidden.next(after: list[0], by: -1) == list.last && hidden.next(after: list.last!) == list[0])
+        for sound in [list[1], list[3]] { hidden.hide(sound) }
+        #expect(hidden.next(after: list[0]) == list[2] && hidden.next(after: list[2], by: -1) == list[0] && hidden.next(after: list[2]) == list[4])
+        #expect(hidden.next(after: list[0], among: true) == list[1] && hidden.next(after: list[1], among: true) == list[3] && hidden.next(after: list[3], among: true) == list[1] && hidden.next(after: list[1], by: -1, among: true) == list[3])
+        hidden.show(list[3])
+        #expect(hidden.next(after: list[1], among: true) == list[1], "the only hidden one stays")
+    }
+    /// One sound is always left.
+    @Test func theLastOneIsNotHidden() {
+        var hidden = HiddenSounds<MetronomeSound>()
+        for sound in MetronomeSound.list { hidden.hide(sound) }
+        #expect(hidden.shown == [MetronomeSound.list.last!] && !hidden.canHide(MetronomeSound.list.last!))
+        #expect(hidden.next(after: MetronomeSound.list.last!) == MetronomeSound.list.last!)
+    }
+
     /// Brought back there, it stays the chosen one.
     @Test func broughtBack() {
         player.hide(drum("Mute Triangle"), true)

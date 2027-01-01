@@ -89,8 +89,8 @@ import Testing
 
     /// Pushed: after a clean one it goes on faster, and the fastest clean tempo is kept.
     @Test func fasterWhenItWasClean() throws {
-        let own = piece(twoBars), session = play(own, pushes: true, 60) { $0.report?.contains("clean at 80, now 86") == true }
-        #expect(session.reader.report?.contains("clean at 80, now 86") == true, "\(session.reader.report ?? "nothing")")
+        let own = piece(twoBars), session = play(own, pushes: true, 60) { $0.report?.contains("clean at 80, now 100") == true }
+        #expect(session.reader.report?.contains("clean at 80, now 100") == true, "\(session.reader.report ?? "nothing")")
         session.reader.stop()
         let part = SightReader.Part(id: own.id, bars: 0..<2, tempo: 80, pushes: true)
         #expect(Speeds.shared.best[part.speed + ":0"]?.tempo == 80, "\(Speeds.shared.best)")
