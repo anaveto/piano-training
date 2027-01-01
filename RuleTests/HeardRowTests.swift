@@ -14,6 +14,71 @@ import Testing
         return (own, player, Hand(own.rows, statistics))
     }
 
+    // MARK: The page goes
+
+    /// The page is left before the first question, with the trainer gone at once: none of the three that ask for it reaches for it, and nothing sounds any more.
+    @Test(arguments: [
+        ("one of two notes", #"{"autoNotes":false,"asksNotes":true,"count":2}"#), ("a row", #"{"autoNotes":false,"asksNotes":false,"heard":{"kinds":["mode"],"chosen":["mode:major"]}}"#),
+        ("by itself", #"{"autoNotes":true,"noteOrder":["interval:u7"]}"#), ("by itself, a note", #"{"autoNotes":true}"#),
+    ], [false, true]) func aPageThatIsLeftAsksNothingMore(_ kind: (String, String), _ isStopped: Bool) async throws {
+        let settings = try Settings(saved: Data(kind.1.utf8)), (reader, player, statistics, _) = session(.notes, settings)
+        var own: EarTrainer? = EarTrainer(player, statistics, reader.course)
+        weak var there = own
+        let (notes, short, rows) = try (#require(own).notes, #require(own).short, #require(own).rows)
+        own?.enter(); own?.start(settings)
+        if isStopped { own?.stop() }
+        own = nil
+        try #require(there == nil, "something else holds it: nothing is shown here")
+        await go(60)
+        #expect(notes.phase == .stopped && short.phase == .stopped && rows.phase == .stopped && player.played.isEmpty && player.performed.isEmpty, "\(notes.phase) \(short.phase) \(rows.phase) \(player.played.count) \(player.performed.count)")
+    }
+    /// Left while a question stands open: the key that comes after that is the last thing that happens.
+    @Test func aPageThatIsLeftAtAQuestionAsksNoOther() async throws {
+        let settings = try Settings(saved: Data(#"{"autoNotes":true,"noteOrder":["interval:u7"],"heard":{"spacing":1}}"#.utf8)), (reader, player, statistics, _) = session(.notes, settings)
+        var own: EarTrainer? = EarTrainer(player, statistics, reader.course)
+        weak var there = own
+        let short = try #require(own).short
+        own?.enter(); own?.start(settings)
+        await go(60) { own?.takesAnswer == true }
+        for _ in 0..<20 where own?.part != .short {
+            await own?.answer(statistics)
+            await go(60) { own?.takesAnswer == true }
+        }
+        try #require(own?.part == .short && short.question != nil)
+        own = nil
+        try #require(there == nil)
+        await short.answer(statistics)
+        await go(60)
+        #expect(short.phase == .stopped)
+    }
+    /// Left while a row is played: it comes to its end, and nobody is there to ask the next one.
+    @Test func aPageThatIsLeftInARowAsksNoOther() async throws {
+        let (first, player, hand) = try trainer("mode", "mode:major", "")
+        var own: EarTrainer? = first
+        weak var there = own
+        await go(10) { own?.takesAnswer == true }
+        let rows = first.rows
+        own = nil
+        _ = consume first
+        try #require(there == nil)
+        hand.go(Clock.now + 200) { rows.phase == .stopped }
+        let count = player.performed.count
+        await go(60)
+        #expect(rows.phase == .stopped && player.performed.count == count)
+    }
+
+    /// The end of a row, told once a note stands there as the question: the note stays.
+    @Test func theEndOfARowThatComesLateChangesNothing() async throws {
+        let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":true}"#.utf8)), (reader, player, statistics, _) = session(.notes, settings), own = EarTrainer(player, statistics, reader.course)
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        let asked = try #require(own.stands), count = player.played.count
+        own.rows.onEnd?()
+        await go(20)
+        #expect(own.takesAnswer && own.stands == asked && player.played.count == count)
+        own.stop()
+    }
+
     // MARK: What it brought
 
     /// The last note is played: the row and what it brought stand there for as long as is set between two questions, and only then the next one is asked.
@@ -81,6 +146,7 @@ import Testing
     @Test(arguments: heard) func switchedOnItTicksAllTheTime(_ subject: Subject, _ saved: String) throws {
         let own = try Sitting(subject, #"{"earMetronome":true,\#(saved)}"#), reader = own.reader
         own.hand.go(Clock.now + 200) { reader.answered >= 2 }
+        try #require(reader.passages.count >= 2)
         for passage in reader.passages[..<2] { #expect(own.player.clicks.contains { $0.at > passage.start + 0.05 && $0.at < passage.end - 0.05 }, "\(passage.tapping?.isHeard == true ? "heard" : "played")") }
         reader.stop()
     }

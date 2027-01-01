@@ -105,6 +105,16 @@ extension Chord {
     }
 }
 
+extension Piece {
+    /// What the player has to strike of it lies on these keys, moved as it is set: by chance, where it does by one of the distances.
+    func lies(on room: Room, _ options: Options) -> Bool {
+        // In the rhythm alone any key counts.
+        if options.rhythmOnly { return true }
+        let own = notes.filter { $0.key > 0 && (options.hands > 1 || $0.staff == options.hands) }.map(\.key)
+        return (!options.transposes ? [0] : options.shift != 0 ? [options.shift] : Options.drawn).contains { by in room.fits(own.map { $0 + by }) }
+    }
+}
+
 extension Question {
     @MainActor private static var found: [Room: [String: Bool]] = [:]
     /// Something of this kind lies on a part of the keys that is set by hand, in one key at least. What is drawn anew each time is looked at some times.

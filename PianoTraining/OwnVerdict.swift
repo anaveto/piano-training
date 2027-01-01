@@ -83,7 +83,8 @@ final class OwnVerdict {
         guard stage == .told, isCorrect == true, let judged, judged.isCorrect, !judged.hasMore else { return }
         task?.cancel()
         task = Task {
-            guard (try? await Task.sleep(for: .seconds(Self.glance))) != nil, !Task.isCancelled else { return }
+            try? await Clock.wait(Self.glance)
+            guard !Task.isCancelled else { return }
             goOn()
         }
     }

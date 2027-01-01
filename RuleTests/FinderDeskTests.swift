@@ -259,6 +259,26 @@ import Testing
         #expect(found.map(\.id) == ["new"])
     }
 
+    /// Other words were written while a file of the earlier ones was on its way: it does not open any more, and nothing is said of it.
+    @Test(arguments: [false, true], [false, true]) func aFileOfEarlierWordsDoesNotOpen(_ isChosen: Bool, _ fails: Bool) async {
+        let gate = Questions()
+        search.library = Archived(files: ["a": ["one.pdf"]], data: Data("pages".utf8)).library {
+            gate.add($0)
+            await gate.opened()
+            if fails { throw URLError(.timedOut) }
+        }
+        var came = 0
+        if isChosen { search.load(.init(name: "one.pdf", size: nil), of: entry()) { _ in came += 1 } } else { search.open(entry()) { _ in came += 1 } }
+        await Scores.until { !gate.all.isEmpty }
+        search.library = Archived(scans: [("new", "Waltzes", "Chopin")]).library()
+        search.look(ScoreWords(title: "Waltzes", composer: "Chopin"))
+        await Scores.until { search.count != nil }
+        gate.isOpen = true
+        await go(0)
+        await Scores.until { found.first?.files != nil }
+        #expect(came == 0 && search.opened == nil && search.files.isEmpty && found.map(\.id) == ["new"])
+    }
+
     @Test func itSaysWhenTheArchiveDoesNotAnswer() async {
         search.library = Archived().library { _ in throw URLError(.timedOut) }
         search.look(words)
