@@ -4,11 +4,8 @@ import UniformTypeIdentifiers
 #if !RULES
 /// The pages of a score before they are printed: paper, size, own fingerings, and the system's print dialogue.
 struct PrintSheet: View, Identifiable {
-    /// The piece whose fingerings are kept.
-    let id: String
-    let title: String, composer: String
-    /// Not read before the pages are made.
-    let file: @Sendable () throws -> Data
+    private let job: PrintJob
+    var id: String { job.id }
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage("printPaper") private var paper = PrintedScore.Paper.a4
@@ -22,16 +19,10 @@ struct PrintSheet: View, Identifiable {
     @State private var chosen: String?
     @State private var printer = Printer()
 
-    init(_ piece: Work) {
-        let kept = Pieces.shared.source(of: piece.id), sheet = piece.sheet
-        self.init(piece.id, piece.sheet.title, piece.sheet.composer) { try sheet.written(over: kept) }
-    }
-    init(_ entry: Pieces.Shelf.Entry, of shelf: Pieces.Shelf) {
-        let kept = Result { try Pieces.shared.file(entry, of: shelf) }
-        self.init(shelf.id.lowercased() + "-" + entry.id, entry.title, entry.composer) { try kept.get() }
-    }
-    private init(_ id: String, _ title: String, _ composer: String, _ file: @escaping @Sendable () throws -> Data) {
-        (self.id, self.title, self.composer, self.file) = (id, title, composer, file)
+    init(_ piece: Work) { self.init(PrintJob(piece)) }
+    init(_ job: PrintJob) {
+        self.job = job
+        let id = job.id
         _fingers = State(initialValue: Pieces.shared.kept(id, "fingers").flatMap {
             do { return try JSONDecoder().decode([String: String].self, from: $0) } catch {
                 log.error("fingerings of \(id) not read, \($0.count) bytes: \(error)")
@@ -74,7 +65,7 @@ struct PrintSheet: View, Identifiable {
         if score != nil { try? await Task.sleep(for: .milliseconds(250)) }
         guard !Task.isCancelled else { return }
         isMaking = true
-        let (file, title, composer, paper, size, fingers, numbers) = (file, title, composer, paper, size, fingers, Store.shared.settings.playing.numbers)
+        let (file, title, composer, paper, size, fingers, numbers) = (job.file, job.title, job.composer, paper, size, fingers, Store.shared.settings.playing.numbers)
         let made = await Task.detached(priority: .userInitiated) { Result { try PrintedScore(file(), title: title, composer: composer, paper: paper, size: size, fingers: fingers, numbers: numbers) } }.value
         guard !Task.isCancelled else { return }
         isMaking = false

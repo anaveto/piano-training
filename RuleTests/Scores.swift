@@ -9,6 +9,8 @@ import Testing
         Originals.shared = Originals(folder.appending(path: "originals"))
         Repertoire.shared = Repertoire(folder, list)
         Books.shared = Books(folder, list, BookTable(nil), Catalogues { _ in Data("<x/>".utf8) })
+        // Nor one of the shelves that lie in this copy of the app.
+        (Pieces.shared.shelves, Pieces.shared.scores) = ([], nil)
         Draft.forget()
         (Inbox.shared.file, Inbox.shared.isOpen) = (nil, false)
         PhotoReader.reader = nil

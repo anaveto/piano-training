@@ -79,7 +79,7 @@ import Testing
 
     /// What the table lacks the catalogues may have: they are asked once the typing has ended, and not for each letter.
     @Test func theCataloguesAreAskedOnceTheTypingHasEnded() async {
-        let asked = Asked()
+        let asked = Questions()
         Self.books { asked.add($0); return Data("<x/>".utf8) }
         let desk = BooksDesk()
         desk.text = "evenin"
@@ -95,7 +95,7 @@ import Testing
         #expect(asked.all.isEmpty)
         await go(0.2)
         await second.value
-        #expect(!asked.all.isEmpty && asked.all.allSatisfy { $0.absoluteString.contains("evening") })
+        #expect(!asked.all.isEmpty && asked.all.allSatisfy { $0.contains("evening") })
         #expect(!desk.isAsking && desk.found.isEmpty && desk.way == .title)
     }
 
@@ -119,7 +119,7 @@ import Testing
 
     /// The answer comes when something else stands in the field.
     @Test func anAnswerToWhatWasTypedBeforeIsNotShown() async {
-        let asked = Asked()
+        let asked = Questions()
         Self.books { asked.add($0); await asked.opened(); return Self.answer([("9790006457106", "Evenings")]) }
         let desk = BooksDesk()
         desk.text = "evening"
@@ -273,18 +273,6 @@ import Testing
         await asks.value
         #expect(desk.found.map(\.id) == [Self.nocturnes])
     }
-}
-
-/// What the catalogues were asked.
-private final class Asked: @unchecked Sendable {
-    private let lock = NSLock()
-    private var own: [URL] = []
-    var all: [URL] { lock.withLock { own } }
-    func add(_ url: URL) { lock.withLock { own.append(url) } }
-    /// The answer is on its way until then.
-    private var opens = false
-    var isOpen: Bool { get { lock.withLock { opens } } set { lock.withLock { opens = newValue } } }
-    func opened() async { while !isOpen { await Task.yield() } }
 }
 
 /// The page of one printed book: what is not known of it, its pieces, and what is put in and taken out.
