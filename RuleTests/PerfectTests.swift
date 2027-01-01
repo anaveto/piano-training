@@ -29,10 +29,10 @@ import Testing
             #expect(said.contains("not clean at 60: bar 1: p too soft · 4 in free tempo, then 40"), "\(said)")
             #expect(colours.first == .off)
         } else {
-            #expect(said.contains("clean at 60, now 65") && !said.contains("not clean"), "\(said)")
+            #expect(said.contains("clean at 60, now 80") && !said.contains("not clean"), "\(said)")
             #expect(colours.allSatisfy { $0 == .right })
             hand.go(Clock.now + 60) { reader.answered >= 3 }
-            #expect(!reader.passages[2].isFree && reader.passages[2].tempo == 65)
+            #expect(!reader.passages[2].isFree && reader.passages[2].tempo == 80)
         }
         reader.stop()
     }

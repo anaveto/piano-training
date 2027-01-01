@@ -78,7 +78,7 @@ struct Drawing {
     func stopClicks() {}
 }
 
-extension Color { static let paper = Color.white, card = Color.white }; extension ShapeStyle where Self == Color { static var reading: Color { .black } }
+extension Color { static let paper = Color.white, card = Color.white, button = Color.white }; extension ShapeStyle where Self == Color { static var reading: Color { .black } }
 
 /// The words in a picture (IdentifyView.swift): a test puts there what is to be read.
 extension PieceSearch {
