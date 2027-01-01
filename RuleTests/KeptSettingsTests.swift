@@ -8,7 +8,8 @@ extension Settings {
             "chordSource": "jazz", "cursor": "Evenly", "verdictNear": "The bar", "technique.order": "Random", "technique.page": "Only what comes next", "technique.dynamics": "Counts", "technique.fingers": "None", "technique.practice": "Off",
             "harmony.order": "Random", "harmony.shown": "Notes", "harmony.pattern": "Broken", "harmony.practice": "Off", "solo.order": "Random", "leads.order": "Random", "transposing.way": "Up", "transposing.hands": "Right alone",
             "transposing.chords": "shell", "rhythm.kind": "Echo", "rhythm.hands": "Both", "rhythm.pair": "Left", "rhythm.on": "Scales", "rhythm.practice": "Off", "playing.practice": "Off", "playing.numbers": "None",
-            "byEar.first": "Never", "shifted.first": "Never", "solo.goal": "change", "spare.step": "tune", "heard.first": "Never", "theory.first": "Never", "options.dynamics": "Counts", "options.melody": "Shown", "options.pedal": "Counts",
+            "byEar.first": "Never", "shifted.first": "Never", "solo.goal": "change", "spare.step": "tune", "spare.music": "Opera and musicals", "heard.first": "Never", "theory.first": "Never", "options.dynamics": "Counts", "options.melody": "Shown", "options.pedal": "Counts",
+            "others.step": "free", "others.part": "upper",
         ]
         let metre: [String: Any] = ["groups": [5], "unit": 4]
         var lists: [String: Any] = [
@@ -17,8 +18,11 @@ extension Settings {
             "byEar.kinds": ["melody"], "shifted.kinds": ["phrase"], "heard.kinds": ["chord"], "theory.kinds": ["name"], "options.hands": 0, "playing.options.hands": 0, "technique.drill.hands": 0,
             "readings": ["evenings": ["kinds": [String](), "metres": [String](), "marks": [String](), "byAmount": true] as [String: Any]], "playing.shade": ["shape": "Fading", "low": 2, "high": 5, "beats": 0] as [String: Any],
         ]
+        for name in ["byEar", "heard", "shifted", "theory"] { lists.merge(["\(name).begins": ["whole": "One phrase"], "\(name).heardKeys": [3], "\(name).far": [2]] as [String: Any]) { $1 } }
+        lists.merge(["others.partners": ["singer"], "others.keys": [2], "others.style": "Rock", "others.pieces": ["a piece"], "others.tunes": ["a tune"], "harmony.rhythms": ["country"], "leads.rhythms": ["country"],
+                     "fingering.reach": [5, 6], "fingering.tooWide": [9, 9]] as [String: Any]) { $1 }
         for name in ["practiceWithout", "practiceWithoutAreas", "hidden", "homeOpen", "verdictIn", "rhythm.against", "leads.tunes", "leads.styles", "reading.kinds", "reading.metres", "reading.marks", "byEar.chosen", "heard.chosen", "shifted.chosen", "theory.chosen"] { lists[name] = ["one"] }
-        for name in ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage", "spare", "shift"] { lists[name + "Order"] = ["one", "two"] }
+        for name in ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage", "spare", "shift", "finding", "perform", "others", "finger"] { lists[name + "Order"] = ["one", "two"] }
 
         func other(_ value: Any, _ path: String) -> Any {
             if let list = lists[path] { return list }
@@ -63,7 +67,7 @@ extension Settings {
     /// Every setting there is, changed to something else.
     @Test func whatWasChangedIsThereAtTheNextStart() throws {
         let own = try Settings.others(), same = Set(Settings().values.map(\.path)).subtracting(own.changes(since: Settings()))
-        #expect(same.isSubset(of: ["harmony.own", "byEar.place", "heard.place", "shifted.place", "theory.place", "byEar.met", "heard.met", "shifted.met", "theory.met"]), "Settings.others() needs another value for these, or this test says nothing of them")
+        #expect(same.isSubset(of: ["harmony.own", "byEar.place", "heard.place", "shifted.place", "theory.place", "byEar.met", "heard.met", "shifted.met", "theory.met", "fingering.speed"]), "Settings.others() needs another value for these, or this test says nothing of them")
         own.save()
         let start = start()
         #expect(start.settings.changes(since: own) == [])

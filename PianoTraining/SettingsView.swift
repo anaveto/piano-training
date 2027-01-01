@@ -72,7 +72,7 @@ extension Settings {
             (theoryRule, theoryOrder) = (first.theoryRule, first.theoryOrder)
             resetQuiz(subject)
         case .mistakes:
-            (findingRule, findingOrder, finding, firstWait) = (first.findingRule, first.findingOrder, first.finding, first.firstWait)
+            (findingRule, findingOrder, finding) = (first.findingRule, first.findingOrder, first.finding)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
             (technique.pieces, technique.piecesFrom) = (first.technique.pieces, first.technique.piecesFrom)
@@ -108,10 +108,11 @@ extension Settings {
         case .performing: (performRule, performOrder, performing) = (first.performRule, first.performOrder, first.performing)
         case .fingers:
             (fingerRule, fingerOrder) = (first.fingerRule, first.fingerOrder)
-            // What the hands reach is no setting, and the stages stand on the page itself.
-            let (reach, tooWide, stages) = (fingering.reach, fingering.tooWide, fingering.stages)
-            fingering = first.fingering
-            (fingering.reach, fingering.tooWide, fingering.stages) = (reach, tooWide, stages)
+            // What the hands reach is no setting, and the stages, the hand, the tempo and the keys stand on the page itself.
+            var own = first.fingering
+            (own.reach, own.tooWide, own.stages) = (fingering.reach, fingering.tooWide, fingering.stages)
+            (own.hands, own.beats, own.keys) = (fingering.hands, fingering.beats, fingering.keys)
+            fingering = own
         case .passages:
             (passageRule, passageOrder) = (first.passageRule, first.passageOrder)
             (playing.practice, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
