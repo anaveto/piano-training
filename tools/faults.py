@@ -128,6 +128,22 @@ class Runner:
         return done
 
 
+def first(run, suite, text):
+    """The tests of a suite without a fault, {test: (passed, seconds)}, and what is said of each that ended the program. After such a one all the others run again: only a program that comes to its end writes down which faults its tests came by.
+    On 1 January 2027 ReadingTests ended at its tenth test of 27, and not a word was said of it."""
+    gone, said = [], []
+    while names := [f".{suite}/{test}(" for test in unit.tests(suite, text) if test not in gone] if gone else [f".{suite}/"]:
+        name = f"first-{suite}" + (f"-{len(gone) + 1}" if gone else ""); reached = f"{run.out}/{suite}.reached"
+        if os.path.exists(reached): os.remove(reached)
+        done, code = run.run(name, names, REACHED=reached)
+        with open(f"{run.out}/{name}.log", errors="replace") as log: end = unit.ended(code, log.read())
+        if not end: return done, said + ([] if done else [suite + ": no test ran"])
+        test = (end[0] or "").split("(")[0]; said.append(f"{suite}: {end[1]} ({run.out}/{name}.log)")
+        if not test or test in gone or sum(" hangs: " in s for s in said) == 3: return done, said + [suite + ": the others did not run to their end"]
+        gone.append(test)
+    return {}, said
+
+
 def drawn(faults, some, number, plant):
     """So many of the faults, the same ones for each `number`, planted anew on their lines alone: with every place of the app in the copy each test wrote down thousands of them,
     and one suite took 17 minutes of the processor (1 January 2027)."""
@@ -166,15 +182,11 @@ def main():
     if not bundle: print(*unit.errors(out + "/build.log"), "NOT BUILT", sep="\n"); return 2
     built = time.time(); run = Runner(bundle, out)
 
-    suites = unit.suites("\n".join(open(f).read() for f in glob.glob(TREE + "/RuleTests/*.swift")))
+    text = "\n".join(open(f).read() for f in glob.glob(TREE + "/RuleTests/*.swift")); suites = unit.suites(text)
     came, seconds, bad = collections.defaultdict(set), {}, []
-    def first(suite):
-        done, code = run.run("first-" + suite, [suite + "/"], REACHED=f"{out}/{suite}.reached")
-        return suite, done, code
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool:
-        for suite, done, code in pool.map(first, suites):
-            seconds.update({t: s for t, (ok, s) in done.items() if ok}); bad += [t for t, (ok, _) in done.items() if not ok]
-            if isinstance(code, str) or not done: bad.append(suite + (": " + code if done else ": no test ran"))
+        for suite, (done, said) in zip(suites, pool.map(lambda suite: first(run, suite, text), suites)):
+            seconds.update({t: s for t, (ok, s) in done.items() if ok}); bad += [t for t, (ok, _) in done.items() if not ok] + said
             if os.path.exists(f"{out}/{suite}.reached"):
                 for line in open(f"{out}/{suite}.reached").read().splitlines():
                     number, *tests = line.split("\t"); came[number] |= set(tests)
