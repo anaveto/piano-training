@@ -76,31 +76,32 @@ import Testing
 
     // MARK: A learned piece
 
-    /// A week after it was played it comes back: its hard spots first, each until it is right once or was tried three times, then the whole of it.
-    @Test func aLearnedPieceComesBack() throws {
-        let bar = "C4:4 E4:4 G4:4 E4:4", today = Date.days(since: 2026), day = today - 7
-        var piece = Work(id: Pieces.newID(), sheet: sheet([(0, Array(repeating: bar, count: 8).joined(separator: " | "))]), source: .hand)
-        piece.way = Way(readings: Array(repeating: .init(day: day - 9, share: 1, slow: 0), count: 2), wholes: [.init(day: day, share: 1, slow: 0)])
-        /// What each try of a bar was.
-        func plays(_ shares: Double...) -> [Work.Play] { shares.map { .init(share: $0, day: day) } }
-        piece.plays = Dictionary(uniqueKeysWithValues: (0..<8).map { ($0, plays(1, 1, 1)) })
-        (piece.plays[1], piece.plays[2], piece.plays[5]) = (plays(0, 0, 1), plays(0, 0, 1), plays(0, 1, 1))
+    /// A week after it was put away it comes back: the whole in free tempo, then with the metronome. Without a mistake it is put away for twice as long; after one in the fifth bar the section with that bar comes, and the piece stays.
+    @Test(arguments: [true, false]) func aLearnedPieceComesBack(_ isRight: Bool) throws {
+        let today = Date.days(since: 2026), turns = PieceTurns.shared
+        var now = today - 1, steps: [PieceTurns.Step] = []
+        (turns.today, Speeds.shared.today) = ({ now }, { now })
+        var piece = Work(id: Pieces.newID(), sheet: sheet([(0, Array(repeating: "C4:4 E4:4 G4:4 E4:4", count: 8).joined(separator: " | "))]), source: .hand)
+        piece.sheet.tempo = 100
+        piece.way = Way(readings: [.init(day: today - 16, share: 1, slow: 0)], wholes: [.init(day: today - 7, share: 1, slow: 0)])
         Pieces.shared.save(piece)
-        #expect(!piece.isBack(on: today - 1))
-        #expect(piece.isBack(on: today) && piece.spots == [1..<3, 5..<6])
-        func play(_ bars: Range<Int>, isRight: Bool = true) throws -> Work.Stage {
-            let own = Sitting(.passages, with: Settings(), .init(id: piece.id, bars: bars, tempo: 100))
-            if !isRight { own.hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] } }
+        func next() -> PieceTurns.Kind? { turns.next(after: steps, level: nil, Settings())?.kind }
+        func play() throws {
+            let step = try #require(turns.next(after: steps, level: nil, Settings())), before = try #require(Pieces.shared[piece.id]).plays
+            let own = Sitting(.passages, with: Settings(), try #require(turns.part(of: step, Settings())))
+            if !isRight, step.kind == .metronome { own.hand.change = { _, tick, key, hit in [Hit(key: tick / 1920 == 4 ? key + 1 : key, on: hit.on, off: hit.off)] } }
             own.hand.go(Clock.now + 120) { own.reader.phase == .stopped }
             #expect(own.reader.phase == .stopped)
-            return try #require(Pieces.shared[piece.id]).next(on: today)
+            turns.finish(step, since: before, Settings())
+            steps.append(step)
         }
-        #expect(piece.next(on: today) == .spot(1..<3))
-        #expect(try play(1..<3) == .spot(5..<6))
-        #expect(try play(5..<6, isRight: false) == .spot(5..<6))
-        #expect(try play(5..<6, isRight: false) == .spot(5..<6))
-        #expect(try play(5..<6, isRight: false) == .whole)
-        _ = try play(0..<8)
-        #expect(Pieces.shared[piece.id]?.isBack(on: today) == false)
+        #expect(next() == nil)
+        now = today
+        #expect(next() == .free)
+        try play()
+        #expect(next() == .metronome)
+        try play()
+        #expect(next() == (isRight ? nil : .section(4..<8)))
+        #expect(turns.turns[piece.id]?.due == (isRight ? today + 14 : nil))
     }
 }
