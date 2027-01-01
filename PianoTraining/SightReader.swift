@@ -457,6 +457,8 @@ final class SightReader {
         // One that is over and waits for the player's verdict is judged as it was played.
         if atVerdict != nil, act != .none { act = .next }
         guard act != .none else { return log.notice("settings \(why, privacy: .public): the exercise goes on") }
+        // The step or the levels that the player sets hold, and no longer what a press brought in their place.
+        if course.subject == .spare, acts.contains(where: { ["spare.step", "spare.levelLow", "spare.levelHigh"].contains($0.path) }) { course.swaps = Swaps() }
         let runs = phase == .playing
         if runs {
             // What is played now is held and judged by what held until now.
@@ -562,7 +564,7 @@ final class SightReader {
         case .spare:
             let own = settings.spare, now = passage.target ?? key
             guard own.keys.isEmpty || own.keys.contains(now), let step = passage.spare?.step, passage.style.map(Shelf(step, .shared, own.reading, own.keys, seen: []).styles.contains) ?? true else { return false }
-            return settings.autoSpare ? isKnown : step == own.step && passage.level.map { $0 > Double(own.levelLow) / 10 - 0.55 && $0 < Double(max(own.levelLow, own.levelHigh)) / 10 + 0.55 } ?? true
+            return settings.autoSpare ? isKnown : step.rawValue == sparing.step && passage.level.map { $0 > sparing.levels.lowerBound - 0.55 && $0 < sparing.levels.upperBound + 0.55 } ?? true
         case .transposing:
             let own = settings.transposing
             guard let item = passage.item, let step = own.step(item) else { return isKnown }
@@ -943,6 +945,7 @@ final class SightReader {
             // What stands there after it was chosen before that.
             takeOff(from: next, run: nil, isChosenAnew: false)
             (heard, rounds, repeated, pace, sought, isLast, series.left, course.loudness) = (nil, [], nil, nil, nil, false, 0, nil)
+            (following, toPlay) = ([], [])
             if !isAutomatic, let said { change(said, number) }
             tell(said, undo)
         }
@@ -1047,7 +1050,12 @@ final class SightReader {
         guard var item else { return nil }
         // Chosen by hand it is all music of a kind: the step with this distance.
         if course.subject == .transposing, !isAutomatic { item = course.path.first { Transposing.kind($0) == Transposing.kind(item) && settings.transposing.step($0)?.by.contains(passage.shift) == true } ?? item }
-        guard course.subject == .technique || course.subject == .passages else { return course.say(level, of: item) }
+        guard course.subject == .technique || course.subject == .passages else {
+            var said = course.say(level, of: item)
+            // Of pages that are chosen by hand harder or easier ones come in any case.
+            if course.subject == .spare, !isAutomatic, said.next == nil { said.isAgain = true }
+            return said
+        }
         if let own = turns[number].map({ runs[$0] }), let exercise = own.climbing { return course.say(level, of: exercise, own.climb.key) }
         guard let (group, key) = Drill.split(item) else { return nil }
         return course.say(level, of: .init(id: group, group: group, keys: course.keysOf[group] ?? [key.rawValue], goal: course.goal(group)), key.rawValue)
@@ -1086,6 +1094,8 @@ final class SightReader {
         case .leads: sheets = next.flatMap(LeadWay.init).map { [($0, Leads.split(said.next ?? said.item)?.sharps ?? 0, nil, nil)] } ?? []
         case .transposing: settings.transposing.music = Set(course.swaps.of(settings.transposing.list).compactMap(Transposing.kind))
         case .byEar, .notes: deck = next.map { [$0] } ?? []
+        // After the last step come harder pages, before the first one easier ones.
+        case .spare where next == nil: course.swaps.move(said.level)
         default: break
         }
     }
@@ -1109,6 +1119,7 @@ final class SightReader {
             while answered < playing { answer() }
             takeOff(from: playing + 1, run: nil, isChosenAnew: !isAutomatic)
             (heard, rounds, repeated, pace, sought, isLast, isWaiting, series.left) = (nil, [], nil, nil, nil, false, false, 0)
+            (following, toPlay) = ([], [])
             if let own = turns[playing] { runs[own].climb.skip() }
             if let own = read[playing] { readings[own].skip() }
             for index in playing..<passages.count { passages[index].isSkipped = true }
@@ -2558,6 +2569,12 @@ final class SightReader {
 
     // MARK: Leaving notes out
 
+    /// The step and the levels that are chosen by hand, with what "Too easy" or "Too hard" brought in their place.
+    private var sparing: (step: String, levels: ClosedRange<Double>) {
+        let own = settings.spare, low = Double(own.levelLow) / 10, levels = course.swaps.of(low...max(low, Double(own.levelHigh) / 10), from: 0.5)
+        return (course.swaps.of([own.step.rawValue])[0], levels.0...levels.1)
+    }
+
     /// The next page, or the next line of the one that was begun. The course names the step. After a stop only the strong beats count, on an easier page.
     private func nextPage() -> Passage? {
         if !following.isEmpty {
@@ -2571,11 +2588,10 @@ final class SightReader {
             return next.passage
         }
         for _ in 0..<5 {
-            let item = settings.autoSpare ? course.next() : settings.spare.step.rawValue
+            let item = settings.autoSpare ? course.next() : sparing.step
             guard let asked = SpareStep(rawValue: item) else { return nil }
             let isLow = settings.autoSpare && !course.isPlacing && asked.hasTune && course.takeStop(), step = isLow ? .strong : asked
-            let own = course.pageLevel(asked), low = Double(settings.spare.levelLow) / 10
-            let level = settings.autoSpare ? own - 0.5...own + 0.5 : low...max(low, Double(settings.spare.levelHigh) / 10)
+            let own = course.pageLevel(asked), level = settings.autoSpare ? own - 0.5...own + 0.5 : sparing.levels
             var shelf = shelves[step] ?? Shelf(step, .shared, settings.spare.reading, settings.spare.keys, seen: course.seen.union(course.reading?.seen ?? []))
             defer { shelves[step] = shelf }
             guard !shelf.isEmpty else { return nil }

@@ -6,7 +6,7 @@ import Testing
 @MainActor struct LevelsTests {
     init() { begin() }
 
-    nonisolated static let paths: [Subject] = [.notes, .byEar, .chords, .theory, .rhythm, .harmony, .leads, .transposing, .solo]
+    nonisolated static let paths: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .rhythm, .harmony, .leads, .transposing, .solo, .spare]
     enum Place: CaseIterable { case first, middle, last }
     enum Before: CaseIterable { case new, begun, almost, known }
 
@@ -49,8 +49,8 @@ import Testing
             let next = own.next()
             #expect(next == said.next ?? item, "\(before): \(said.next ?? "the same") was named, \(next) comes")
             guard let named = said.next else {
-                // Of playing by ear the last level goes on, in other melodies.
-                #expect(place == .last && (subject == .byEar || said.isAgain && [.leads, .transposing].contains(subject) && own.tuneLevel == 2), "\(before): \(said)")
+                // Of playing by ear the last level goes on, in other melodies; of Leaving notes out whole pages, which are no easier than the player can read.
+                #expect(place == .last && ([.byEar, .spare].contains(subject) || said.isAgain && [.leads, .transposing].contains(subject) && own.tuneLevel == 2), "\(before): \(said)")
                 continue
             }
             // In its own area it is harder; only where nothing harder is left in it another area comes, from its beginning.
@@ -264,6 +264,19 @@ import Testing
         for _ in 0..<60 { #expect(!["melody:1", "melody:2", "melody:3", "melody:4"].contains(own.next())) }
     }
 
+    /// Of Leaving notes out each step takes help away: with the whole tune the three before it count as known, and the chord comes.
+    @Test func theStepsBeforeCountAsKnownToo() {
+        let own = course(.spare), said = own.say(.easy, of: "tune")
+        #expect(said.next == "chord" && said.easier == 3 && own.words(said) == "“The whole tune” counts as known, with 3 easier ones. Next: The chord")
+    }
+
+    /// Its first step is too hard: the same on easier pages, as long as there are any.
+    @Test func easierPagesForTheFirstStep() {
+        let own = course(.spare), level = own.pageLevel(.first)
+        #expect(level == 2 && own.words(own.say(.hard, of: "first")) == "“The first beat”: easier music comes" && own.pageLevel(.first) == 1)
+        #expect(own.words(own.say(.hard, of: "first")) == "“The first beat” begins anew: nothing is easier here")
+    }
+
     /// Of Rhythm the easier ones of its group and the plain ones, played in no harder way; three to a beat is another matter than eighths off the beat.
     @Test func whichRhythmsAreEasier() {
         let own = course(.rhythm)
@@ -376,10 +389,10 @@ import Testing
 @MainActor struct LevelSessionTests {
     init() { begin() }
 
-    nonisolated static let trainings: [Subject] = [.notes, .byEar, .chords, .theory, .rhythm, .harmony, .leads, .transposing, .solo, .technique, .keys]
+    nonisolated static let trainings: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .rhythm, .harmony, .leads, .transposing, .solo, .spare, .technique, .keys]
     enum Moment: CaseIterable { case before, during, after }
 
-    private func there(_ subject: Subject) -> Bool { (subject != .leads || LeadBook.isThere) && (subject != .keys || Bank.isThere) }
+    private func there(_ subject: Subject) -> Bool { (subject != .leads || LeadBook.isThere) && (subject != .keys || Bank.isThere) && (subject != .spare || Library.isThere) }
 
     /// It begins, with a check-up long over.
     private func day(_ subject: Subject, _ settings: Settings = Settings(), started: Bool = true) -> Rounds {
@@ -405,7 +418,7 @@ import Testing
     @Test(arguments: trainings, Moment.allCases) func tooEasy(_ subject: Subject, _ moment: Moment) async throws {
         guard there(subject) else { return }
         // A question stands there only once it was begun.
-        let isAsked = [.notes, .chords, .theory].contains(subject), day = day(subject, started: moment != .before || isAsked)
+        let isAsked = [.notes, .shift, .chords, .theory].contains(subject), day = day(subject, started: moment != .before || isAsked)
         try await come(day, moment)
         let old = try #require(day.stands), number = (day.engine as? SightReader)?.playing
         day.press(.easy)
@@ -633,7 +646,7 @@ import Testing
     nonisolated static let byHand: [(Subject, String)] = [
         (.notes, #"{"autoNotes":false}"#), (.chords, #"{"autoChords":false}"#), (.theory, #"{"autoTheory":false}"#), (.byEar, #"{"autoByEar":false}"#), (.rhythm, #"{"autoRhythm":false}"#),
         (.harmony, #"{"autoHarmony":false}"#), (.leads, #"{"autoLeads":false}"#), (.transposing, #"{"autoTransposing":false}"#), (.solo, #"{"autoSolo":false}"#), (.technique, #"{"autoTechnique":false}"#),
-        (.keys, #"{"autoKeys":false}"#)]
+        (.keys, #"{"autoKeys":false}"#), (.shift, #"{"autoShift":false}"#), (.spare, #"{"autoSpare":false}"#)]
 
     /// Opened by itself, with what is chosen: another thing comes, and what is chosen stays as it was set.
     @Test(arguments: byHand, Level.allCases) func openedByItself(_ own: (subject: Subject, saved: String), _ level: Level) async throws {
@@ -652,6 +665,49 @@ import Testing
         #expect(day.courses[own.subject]!.settings == settings)
         day.courses[own.subject]!.begin()
         #expect(day.courses[own.subject]!.swaps.places.isEmpty)
+    }
+
+    nonisolated static let pages: [(step: String, listens: Bool, level: Level, then: String)] = [("stage", false, .hard, "choir"), ("stage", true, .hard, "choir"), ("tune", true, .easy, "chord")]
+
+    /// A page of several lines, or one that the app plays first: what was still to come of it goes with it, also after "Undo".
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: pages) func thePageGoesWithItsLines(_ own: (step: String, listens: Bool, level: Level, then: String)) async throws {
+        let day = try pages(#""step":"\#(own.step)","levelLow":10,"levelHigh":60,"listens":\#(own.listens)"#)
+        #expect(day.stands == own.step)
+        day.press(own.level)
+        #expect(day.stands == own.then)
+        Notices.shared.accept()
+        #expect(day.stands == own.step)
+        day.engine.stop()
+    }
+    private func pages(_ spare: String) throws -> Rounds {
+        let settings = try Settings(saved: Data(#"{"autoSpare":false,"spare":{\#(spare)}}"#.utf8)), day = Rounds([.spare], settings)
+        day.open(.spare, settings)
+        return day
+    }
+
+    /// What the player chooses after a press holds: the first beats, then the whole tune again, which was too easy before.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func whatIsChosenAfterItHolds() throws {
+        let day = try pages(#""step":"tune","levelLow":10,"levelHigh":60"#), reader = try #require(day.engine as? SightReader)
+        day.press(.easy)
+        #expect(day.stands == "chord")
+        var settings = day.courses[.spare]!.settings
+        for step in [SpareStep.first, .tune] {
+            settings.spare.step = step
+            reader.adopt(settings)
+            #expect(day.stands == step.rawValue)
+        }
+        reader.stop()
+    }
+
+    /// Nothing is easier than the first beats: pages come that are a level easier than those that are chosen, and the message says so.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func easierPagesThanChosen() throws {
+        let day = try pages(#""step":"first","levelLow":50,"levelHigh":50"#), reader = try #require(day.engine as? SightReader)
+        func level() throws -> Double { try #require(reader.passages[reader.playing].level) }
+        #expect(try abs(level() - 5) < 0.55)
+        day.press(.hard)
+        #expect(try day.stands == "first" && abs(level() - 4) < 0.55)
+        #expect(Notices.shared.open?.text == "“The first beat”: easier music comes")
+        reader.stop()
     }
 
     /// Of the book alone on four octaves the exercises two grades higher come, one after the other, and each lies on the keys.
