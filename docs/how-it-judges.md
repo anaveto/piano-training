@@ -8,9 +8,9 @@ The app compares each key that is pressed with the written note: which key, when
 - **Yellow:** the right key, but not quite: a little early or late, too short, too long, or uneven. Where loudness, melody or pedal count, also the note at which they did not come.
 - **Red:** wrong or missing. A note is wrong also when the right key follows, late, after a wrong one.
 
-The colors come for a whole bar at a time, once the next bar begins. A note is green up to 100 ms before or after its beat. A key belongs to a note up to 300 ms before or after it.
+The colors come for a whole bar at a time, once the next bar begins. A note is green up to 100 ms before or after its beat, less between fast notes. Each note of a chord counts by itself: only where evenness counts do its notes, and the hands, have to come within 25 ms. A key belongs to a note up to 300 ms before or after it.
 
-An exercise that is green all over is perfect, in every training. One that was not perfect says at once why: "not clean at 60: bar 2 of 4: late by 130 ms". By ear the struck keys on the staff say it by their color, and in words stands only how many notes were missed.
+An exercise is perfect when nothing is red, no beat is uneven and at most one note in ten is yellow. Loudness and pedal that count have to be right as well. One that was not perfect says at once why: "not clean at 60: bar 2 of 4: late by 130 ms". By ear the struck keys on the staff say it by their color, and in words stands only how many notes were missed.
 
 ## Signs
 
@@ -38,10 +38,11 @@ Signs and colors can be switched off.
 
 ## How long a note is held
 
-- **Short.** A note is short when it does not last clearly longer than the next shorter value: a quarter longer than an eighth, a half longer than a quarter. At 60 beats a minute a quarter is green from 0.58 to 1.4 seconds.
+- **Short.** A note is short when it does not last clearly longer than the next shorter value: a quarter longer than an eighth, a half longer than a quarter. At 60 beats a minute a quarter is green from 0.58 to 1.25 seconds where eighths stand beside it, and from 0.2 seconds where no shorter note does.
 - **The same key again.** Before it, 0.4 seconds are free to lift the finger. Where the key is struck again before the note ends, by the other hand, another voice or an ornament, the note may be as short as you like.
-- **Long.** A note is long when it is held on for more than half of its length, a long note for more than half a second.
-- **Staccato** is green up to three quarters of the length.
+- **Long.** A note is long when it is held on for more than a quarter of its length. Notes under 0.6 seconds may be held on for 0.15 seconds, those under 0.3 for half of their length, and no note for more than half a second.
+- **Legato**, under a slur: a note is green with a gap, or an overlap, of up to a fifth of its length, 0.2 seconds of a quarter at 60. Fast notes may leave up to a third.
+- **Staccato** is green up to three quarters of the length, and up to 0.15 seconds at any speed, but never up to the next note: a tenth of the length at least stays silent. Staccatissimo and the stroke are judged like it.
 - **Tenuto** has to last for 60% of the length, whatever stands beside it.
 - **Portato**, dots under a slur or a dot with a line, is green from a fifth of the length up to where the next note begins.
 - **Fermata.** The beat waits for the next key, for 5 seconds at most. The note before it may be held as long as one likes.
@@ -50,12 +51,16 @@ Signs and colors can be switched off.
 
 ## Accents
 
-How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder.
+How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder. In Scales and exercises with "Accent on every ..." an accent that is not at least 5 of 127 steps louder than its neighbors is yellow.
 
 ## Loudness
 
 - Louder or softer than the signs ask for is told after the exercise and is no mistake.
 - "Dynamics: Counts" in the options makes it one, in Sight reading, Learn a piece, and Scales and exercises. The melody above the rest and the pedal have the same choice in Sight reading and Learn a piece.
+- In Sight reading and Learn a piece the first sign has to come within about one step, such as from mp to mf, measured from how hard the player usually strikes. After that only the change counts: louder where the next sign is louder.
+- fp is loud at its own note or chord and soft right after it; the same holds for mfp, ffp and sfp. pf is a little loud, between mf and f. sf, sfz, sff, fz and rf are accents.
+- A hairpin that leads to no sign is taken as one step, such as from p to mp. The words cresc. and dim. are not judged.
+- The pedal, where it counts, has to come down and up within 0.35 seconds of its sign. Without signs it changes with each new bass note.
 - In Learn a piece a single note that is louder or softer than its neighbors counts only with "Dynamics: Counts", or in a passage whose speed is pushed by hand.
 
 ## Ornaments
@@ -65,14 +70,17 @@ How much louder the notes with an accent were than those beside them is told aft
 
 | Ornament | Its keys beside the note |
 | --- | --- |
-| trill, short trill (inverted mordent) | the one above; the one below only at the end, as the trill closes |
-| mordent | the one below |
+| trill, short trill (inverted mordent, in some books upper mordent) | the one above; the one below only at the end, as the trill closes |
+| mordent (in some books lower mordent) | the one below |
 | turn | the one above, then the one below |
 | inverted turn | the one below, then the one above |
 | tremolo on one note, between two notes | none; those of both |
 
-- The key above and the one below are the next notes of the scale, with the sharps and flats of the bar or the one at the ornament. Below, a half step is right as well.
-- A grace note may be left out. Another key in its place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
+- The key above and the one below are the next notes of the scale, with the sharp or flat at the ornament. Where none stands there, the key that an earlier sign in the bar gives and that of the key signature are both right. Below, a half step is right as well.
+- An ornament at a chord is that of its highest note.
+- A grace note may be left out, and when it comes is not judged: up to 0.6 seconds from its place the key counts as the grace note. Another key in its place is a wrong key.
+- After a long grace note, one without a stroke that the file gives its time, the main note is right in two places: on its written beat, and where the small note puts it, after half of its length, or two thirds of a dotted one.
+- The notes of a rolled chord may come one after the other, in any order. In Scales and exercises they have to come from the lowest to the highest: a key before a lower one is yellow, and so is a chord that is struck together.
 - An ornament that is written out in notes is judged note by note.
 - In free tempo no key is wrong, and none in an ornament.
 
@@ -105,7 +113,7 @@ At first they are in free tempo: no beat, no count-off, no practice round, and n
 Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; bossa nova, Latin, funk and tunes in even eighths are not. Ballads and some other tunes are played both ways: there even and swung eighths are both green. A mark in the score comes first, and "Swing" beside each tune, and at each piece in Pieces, turns it on or off.
 
 - How much is expected follows the tempo: 2 to 1 up to 100 beats a minute, 61 to 39 at 180, nearly even at 300.
-- In slow swing even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
+- In slow swing the second eighth is green from 57% to 77% of the beat, and even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
 
 ## Rhythm
 

@@ -403,7 +403,7 @@ struct HiddenSoundsRow: Row {
 /// The tempo of the listen button, from 1 to 500 quarter notes a minute.
 struct MetronomeListenTempoRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Listen tempo", "How fast the listen metronome goes. In 6/8, 9/8 and 12/8 the beats are dotted notes.")
+    let words = Words("Listen tempo", "How fast the listen metronome goes. In 3/8, 6/8, 9/8 and 12/8 the beats are dotted notes.")
 
     #if !RULES
     var body: some View {
@@ -735,7 +735,7 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. A beat is a quarter; in 3/8, 6/8, 9/8 and 12/8 a dotted quarter.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
-    static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
+    static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8 and in 3/8, which has one beat to the bar here. Books also count 3/8 in three. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen keyboard beat and subdivision sounds as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen iPad sounds.")
     static let earMetronome = Words("Metronome by ear", "Ticks while you listen and while you play by ear. Off: only the count-off ticks, and you find the rhythm by ear, too. Reading has a switch of its own.")
     static let metronomeSound = Words("Metronome sound", "What it sounds like: the piano's keyboard beat and subdivision sounds, the iPad beat and subdivision sounds, separate beat and subdivision volumes, and a listen button at any tempo and time signature.")
@@ -751,7 +751,7 @@ extension Words {
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
     static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")
 
-    static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second.")
+    static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second. Each note of a chord counts by itself: where evenness does not count, a chord may come a little apart.")
     static let noteLength = Words("Note length", "A note that you let go too early or hold too long turns yellow.")
     static let octave = Words("The octave has to be right", "An answer or a chord counts only in the right octave. Off: any octave is right, unless the notes are on the page; of chords that follow one another the nearest one is.")
     static let evenness = Words("Evenness", "Each note is compared with the ones around it, and uneven ones turn yellow.")
