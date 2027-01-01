@@ -64,8 +64,8 @@ struct HistoryThing {
     }
 
     /// The pieces of the library and the tunes by their names: a search through all of them for each entry would take a second a page.
-    private static let works = Dictionary(Library.shared.works.map { ($0.id, $0) }) { first, _ in first }
-    private static let tunes = Dictionary(LeadBook.shared.tunes.enumerated().map { ($0.element.id, $0.offset) }) { first, _ in first }
+    private nonisolated static let works = Dictionary(Library.shared.works.map { ($0.id, $0) }) { first, _ in first }
+    private nonisolated static let tunes = Dictionary(LeadBook.shared.tunes.enumerated().map { ($0.element.id, $0.offset) }) { first, _ in first }
     /// "ewld-744/2", or "ewld-744/song" for all of it.
     static func place(_ id: String) -> LeadBook.Place? {
         guard let slash = id.lastIndex(of: "/"), let tune = tunes[String(id[..<slash])] else { return nil }
@@ -82,8 +82,10 @@ struct HistoryThing {
         var met: Set<String> = []
         return all.filter { met.insert($0.title).inserted }
     }
-    private static func steps(_ keys: [Int]) -> [Int] { zip(keys, keys.dropFirst()).map { $1 - $0 } }
-    private static let phrases: [[Int]: [Phrase]] = LeadBook.isThere ? Dictionary(grouping: (1...Phrase.levels).flatMap { level in [false, true].flatMap { minor in Phrase.all(level, minor: minor).filter { $0.isMinor == minor } } }) { steps($0.notes.map(\.semitones)) } : [:]
+    private nonisolated static func steps(_ keys: [Int]) -> [Int] { zip(keys, keys.dropFirst()).map { $1 - $0 } }
+    /// Made beside the page, before its first row stands there.
+    nonisolated static func prepare() { _ = (works.count, tunes.count, phrases.count) }
+    private nonisolated static let phrases: [[Int]: [Phrase]] = LeadBook.isThere ? Dictionary(grouping: (1...Phrase.levels).flatMap { level in [false, true].flatMap { minor in Phrase.all(level, minor: minor).filter { $0.isMinor == minor } } }) { steps($0.notes.map(\.semitones)) } : [:]
 
     // MARK: Its name
 

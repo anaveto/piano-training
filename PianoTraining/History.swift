@@ -207,7 +207,10 @@ final class HistoryReader {
         guard task == nil else { return }
         let folder = folder, sizes = sizes
         task = Task {
-            let files = await Task.detached(priority: .userInitiated) { Self.files(folder) }.value
+            let files = await Task.detached(priority: .userInitiated) {
+                HistoryThing.prepare()
+                return Self.files(folder)
+            }.value
             for (day, size) in files where sizes[day] != size {
                 let own = await Task.detached(priority: .userInitiated) { Self.day(day, folder) }.value
                 guard !Task.isCancelled else { return }

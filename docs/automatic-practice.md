@@ -128,6 +128,12 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 - **Home page.** At the top stand the [keyboards](trainings.md#keyboards), the one in use with a tick. The trainings stand in columns, by what they train. Below them: "Weakest area", the one that is least firm; "Past 7 days", the minutes of each day, today at the end. A tap opens each: the five weakest areas with their reasons; the time of each training, today against its daily target and in the seven days, and a chart of the week.
 - **Skills** shows what the notes and answers say about the player: ledger lines, leaps, accidentals, each interval and kind of chord, each hand, each note value and more, with a share of right ones and its margin. At its top stands what needs attention: what is clearly weaker than the rest, what fell in the past week, and what does not move. The automatic modes then ask more of it.
 - **Statistics** show the time and the results of each training over 7 days, 30 days, 12 months or all time, and in Sight reading the level that is read, day by day.
+- **History**, the clock at the top of the home page and of most start pages, shows what was played, heard and asked, by day, the last of it first.
+  - The same thing on one day is one entry, with each try: "62% → 94%, 3 times". What was skipped, broken off or not answered stands there, too.
+  - It can be searched, and narrowed to one training, to what had mistakes, or to what was left.
+  - An entry shows the notes, each bar in the color of how it went the last time, and what its training says of it. "Practise it" opens it as a piece, with its tempo, hands and bars to choose. "Train it" or "Ask me again" begins its training with this alone. "Listen" plays it. "The whole piece" or "The whole tune" opens all of it, where the app has it.
+  - By ear, a question that was not answered stands there without its name until "Show what it was" is tapped.
+  - The entries begin with the first day of the record. Up to version 39 the record had no lengths of notes, no name of a melody and nothing of what was skipped: there the lengths and the name are found again from the notes, as far as that goes.
 
 ## Settings and records
 
