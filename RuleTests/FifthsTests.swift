@@ -1,3 +1,4 @@
+import CoreText
 import Foundation
 import Testing
 
@@ -70,7 +71,7 @@ import Testing
     /// Both are circled; the major one is played first, and gets its name while the ring stays at the other one.
     @Test(arguments: places) func bothKeys(_ place: Place) async throws {
         let own = try await asked("circle:both:\(place.number)")
-        #expect(own.question?.asks == "A place is circled: play the tonics of its major and its minor key")
+        #expect(own.question?.asks == "A place is circled: play its major and its minor tonic")
         #expect(page(own) == "Circled: major key, \(place.stands) and minor key, \(place.stands). No names")
         await strike(own, 60 + place.tonics[0])
         #expect(own.phase == .answering && page(own) == "Circled: minor key, \(place.stands). major key, \(place.stands): \(place.short[0])")
@@ -116,19 +117,19 @@ import Testing
         ("number", 24, "2 sharps: play the tonic of the minor key", "No names", [11], "B minor"),
         ("number", 7, "No sharps or flats: play the tonic of the major key", "No names", [0], "C major"),
         ("number", 0, "7 flats: play the tonic of the major key", "No names", [11], "C♭ major"),
-        ("last", 10, "A major has one sharp more than D major: play it", "major key, 2 steps clockwise: D. major key, 3 steps clockwise: A", [8], "G♯"),
-        ("last", 6, "F major has one flat more than C major: play it", "major key, at the top: C. major key, 1 step counterclockwise: F", [10], "B♭"),
-        ("last", 29, "A♯ minor has one sharp more than D♯ minor: play it", "minor key, at the bottom: D♯m. minor key, 5 steps counterclockwise: A♯m", [0], "B♯"),
+        ("last", 10, "A major adds one sharp to D major: play it", "major key, 2 steps clockwise: D. major key, 3 steps clockwise: A", [8], "G♯"),
+        ("last", 6, "F major adds one flat to C major: play it", "major key, at the top: C. major key, 1 step counterclockwise: F", [10], "B♭"),
+        ("last", 29, "A♯ minor adds one sharp to D♯ minor: play it", "minor key, at the bottom: D♯m. minor key, 5 steps counterclockwise: A♯m", [0], "B♯"),
         ("up", 4, "Play the tonic a fifth above E♭ major", "Circled: major key, 2 steps counterclockwise. major key, 3 steps counterclockwise: E♭", [10], "B♭ major"),
         ("up", 25, "Play the tonic a fifth above F♯ minor", "Circled: minor key, 4 steps clockwise. minor key, 3 steps clockwise: F♯m", [1], "C♯ minor"),
         ("down", 7, "Play the tonic a fifth below C major", "Circled: major key, 1 step counterclockwise. major key, at the top: C", [5], "F major"),
-        ("near", 7, "Play the tonics of the five keys nearest to C major, as they are circled", "Circled: major key, 1 step counterclockwise. major key, at the top: C", [5, 7, 9, 2, 4], "F major, G major, A minor, D minor, E minor"),
-        ("near", 22, "Play the tonics of the five keys nearest to A minor, as they are circled", "Circled: minor key, 1 step counterclockwise. minor key, at the top: Am", [2, 4, 0, 5, 7], "D minor, E minor, C major, F major, G major"),
-        ("parallel", 10, "A major becomes A minor: play the tonic of the major key with the same signs", "major key, 3 steps clockwise: A", [0], "A minor, as C major: no sharps or flats"),
-        ("parallel", 7, "C major becomes C minor: play the tonic of the major key with the same signs", "major key, at the top: C", [3], "C minor, as E♭ major: 3 flats"),
-        ("round", 7, "All major keys from C major, clockwise: play their tonics", "Circled: major key, at the top. major key, at the top: C", [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5], "C G D A E B F♯ D♭ A♭ E♭ B♭ F"),
-        ("back", 7, "All major keys from C major, counterclockwise: play their tonics", "Circled: major key, at the top. major key, at the top: C", [0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7], "C F B♭ E♭ A♭ D♭ F♯ B E A D G"),
-        ("round", 22, "All minor keys from A minor, clockwise: play their tonics", "Circled: minor key, at the top. minor key, at the top: Am", [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2], "A E B F♯ C♯ G♯ D♯ B♭ F C G D")]
+        ("near", 7, "Play each circled tonic: the keys near C major", "Circled: major key, 1 step counterclockwise. major key, at the top: C", [5, 7, 9, 2, 4], "F major, G major, A minor, D minor, E minor"),
+        ("near", 22, "Play each circled tonic: the keys near A minor", "Circled: minor key, 1 step counterclockwise. minor key, at the top: Am", [2, 4, 0, 5, 7], "D minor, E minor, C major, F major, G major"),
+        ("parallel", 10, "A major becomes minor: play its relative major", "major key, 3 steps clockwise: A", [0], "A minor, as C major: no sharps or flats"),
+        ("parallel", 7, "C major becomes minor: play its relative major", "major key, at the top: C", [3], "C minor, as E♭ major: 3 flats"),
+        ("round", 7, "Play all major tonics from C, clockwise", "Circled: major key, at the top. major key, at the top: C", [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5], "C G D A E B F♯ D♭ A♭ E♭ B♭ F"),
+        ("back", 7, "Play all major tonics from C, counterclockwise", "Circled: major key, at the top. major key, at the top: C", [0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7], "C F B♭ E♭ A♭ D♭ F♯ B E A D G"),
+        ("round", 22, "Play all minor tonics from A, clockwise", "Circled: minor key, at the top. minor key, at the top: Am", [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2], "A E B F♯ C♯ G♯ D♯ B♭ F C G D")]
     /// Asked in words, answered on the keys; before the answer the circle names only what the words name.
     @Test(arguments: rules) func theRules(_ ask: String, _ key: Int, _ asks: String, _ before: String, _ tonics: [Int], _ says: String) async throws {
         let own = try await asked("circle:\(ask)", in: key)
@@ -140,10 +141,10 @@ import Testing
         own.stop()
     }
 
-    nonisolated static let tapped: [(String, Int, String, String, String)] = [("count", 11, "How many sharps or flats has E major?", "4 sharps", "E major: 4 sharps"), ("count", 19, "How many sharps or flats has C minor?", "3 flats", "C minor: 3 flats"),
-                      ("count", 22, "How many sharps or flats has A minor?", "No sharps or flats", "A minor: no sharps or flats"), ("count", 14, "How many sharps or flats has C♯ major?", "7 sharps", "C♯ major: 7 sharps"),
-                      ("other", 13, "What is the other name of F♯ major?", "G♭ major", "F♯ major and G♭ major: the same keys of the piano"), ("other", 0, "What is the other name of C♭ major?", "B major", "C♭ major and B major: the same keys of the piano"),
-                      ("other", 17, "What is the other name of B♭ minor?", "A♯ minor", "B♭ minor and A♯ minor: the same keys of the piano")]
+    nonisolated static let tapped: [(String, Int, String, String, String)] = [("count", 11, "How many sharps or flats has E major?", "4♯", "E major: 4 sharps"), ("count", 19, "How many sharps or flats has C minor?", "3♭", "C minor: 3 flats"),
+                      ("count", 22, "How many sharps or flats has A minor?", "0", "A minor: no sharps or flats"), ("count", 14, "How many sharps or flats has C♯ major?", "7♯", "C♯ major: 7 sharps"),
+                      ("other", 13, "What is the other name of F♯ major?", "G♭", "F♯ major and G♭ major: the same keys of the piano"), ("other", 0, "What is the other name of C♭ major?", "B", "C♭ major and B major: the same keys of the piano"),
+                      ("other", 17, "What is the other name of B♭ minor?", "A♯", "B♭ minor and A♯ minor: the same keys of the piano")]
     /// A number and a second name are no keys: five answers stand there, one is right, and each has a key that stands for it.
     @Test(arguments: tapped) func theTappedOnes(_ ask: String, _ key: Int, _ asks: String, _ right: String, _ says: String) async throws {
         let own = try await asked("circle:\(ask)", in: key), question = try #require(own.question)
@@ -273,11 +274,21 @@ import Testing
 
     // MARK: The page around the circle
 
+    /// Whole in the narrowest window, 352 points of 400, with the largest text, which there is 48 points high and made smaller by four tenths at most.
+    @Test(arguments: Fifths.items) func whatIsAskedStandsOnTwoLines(_ item: String) throws {
+        let font = try #require(CTFontCreateUIFontForLanguage(.emphasizedSystem, 0.6 * 48, nil))
+        for key in Fifths.keys(item) {
+            let asks = try #require(Question.theory(item, in: key, tempo: 90)?.asks), setter = CTFramesetterCreateWithAttributedString(NSAttributedString(string: asks, attributes: [.init(kCTFontAttributeName as String): font]))
+            let lines = CTFrameGetLines(CTFramesetterCreateFrame(setter, CFRange(), CGPath(rect: CGRect(x: 0, y: 0, width: 352, height: 1000), transform: nil), nil))
+            #expect(CFArrayGetCount(lines) <= 2, "\(asks)")
+        }
+    }
+
     /// What is answered by a tap says why no key on the piano does it, and names the keyboard only where there is one.
     @Test(arguments: [("circle:major:3", "Play the note", "Play the note"), ("circle:both:3", "Play the 2 notes: 0 of 2", "Play the 2 notes: 0 of 2"),
-                      ("circle:find", "Tap its place: a key on the piano would not show where it stands", "Tap its place: a key on the piano would not show where it stands"),
-                      ("circle:count", "A number is no key on the piano: tap it, or play its letter", "A number is no key on the piano: tap it"),
-                      ("circle:other", "Both names are one key on the piano: tap the name, or play its letter", "Both names are one key on the piano: tap the name")])
+                      ("circle:find", "Tap its place: no key shows where it stands", "Tap its place: no key shows where it stands"),
+                      ("circle:count", "No key is a number: tap it, or play its letter", "No key is a number: tap it"),
+                      ("circle:other", "Both are one key: tap the name, or play its letter", "Both are one key: tap the name")])
     func howItIsAnswered(_ item: String, _ prompt: String, _ without: String) async throws {
         let (own, settings) = try trainer(item), page = AskedPage(trainer: own, settings: settings)
         own.enter(); own.start(settings)

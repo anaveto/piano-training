@@ -28,12 +28,14 @@ import Testing
         try await see(app, "Circled: major key, 3 steps counterclockwise. No names")
         try await app.drawn.settle()
         #expect(try isBlank(app))
+        let asked = try #require(circle(app)).frame
         Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "circle \(Int(size.width)) asked.png")
         Drawn.step("keys 63")
         try await see(app, "major key, 3 steps counterclockwise: E♭")
         try await app.see("E♭ major")
         try await app.see("Correct")
         #expect(try !isBlank(app))
+        #expect(circle(app)?.frame == asked, "the answer moves the circle or makes it smaller")
         Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "circle \(Int(size.width)) found.png")
         try await app.close()
     }
@@ -57,7 +59,7 @@ import Testing
     @Test(arguments: sizes) func aPlaceIsTapped(_ size: CGSize) async throws {
         let app = try await open("circle:find", in: 4, size)
         try await app.see("Where does E♭ major stand?", within: 20)
-        try await app.see("Tap its place: a key on the piano would not show where it stands")
+        try await app.see("Tap its place: no key shows where it stands")
         let steps = (1...5).map { "\($0) step\($0 == 1 ? "" : "s")" }, places = ["at the top", "at the bottom"] + steps.map { $0 + " clockwise" } + steps.map { $0 + " counterclockwise" }
         try await app.drawn.settle()
         #expect(places.allSatisfy { app.one($0, .button)?.isHittable == true }, "\(places.filter { app.one($0, .button)?.isHittable != true })")
@@ -77,7 +79,7 @@ import Testing
         try await see(app, "No names")
         try await app.drawn.settle()
         Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "circle \(Int(size.width)) count.png")
-        try await app.tap("3 flats", begins: true)
+        try await app.tap("3♭", begins: true)
         try await app.see("Correct")
         try await app.see("E♭ major: 3 flats")
         try await app.close()

@@ -50,6 +50,12 @@ extension Settings {
     /// Of each note that stands there, whether it is right; nothing of what was given. In Theory all of them are black.
     var colors: [[Bool?]] { !isByEar ? [] : (trainer.question?.given ?? []).map { $0.map { _ in nil } } + trainer.tried.map { $0.map(\.isRight) } }
 
+    /// The rows of errors stand beside the question only where that leaves it the width for its words: 400 points are for the rows, 72 for the space around both. In a window
+    /// that is hardly wider than high they stand under it.
+    static func isAcross(_ window: CGSize) -> Bool { window.width > window.height && window.width >= 960 }
+    /// The lines for what is asked. The circle of fifths gives way to a second one.
+    func lines(isNarrow: Bool) -> Int { isNarrow || trainer.question?.fifths != nil ? 2 : 1 }
+
     /// The staves for the whole answer, so that they stay while it grows.
     var room: StaffLayout.Room {
         // On one staff the room is that of the staff and of the ledger lines next to it.
@@ -103,9 +109,9 @@ extension Settings {
             let count = question.answer.count
             if question.hidesCount { return check + "Play the notes one after the other" + (trainer.reached == 0 ? "" : ": \(trainer.reached) so far") }
             switch question.fifths?.ask {
-            case .find: return check + "Tap its place: a key on the piano would not show where it stands"
-            case .count: return check + "A number is no key on the piano: tap it" + (trainer.isTapped ? "" : ", or play its letter")
-            case .other: return check + "Both names are one key on the piano: tap the name" + (trainer.isTapped ? "" : ", or play its letter")
+            case .find: return check + "Tap its place: no key shows where it stands"
+            case .count: return check + "No key is a number: tap it" + (trainer.isTapped ? "" : ", or play its letter")
+            case .other: return check + "Both are one key: tap the name" + (trainer.isTapped ? "" : ", or play its letter")
             default: break
             }
             if !question.choices.isEmpty { return check + (trainer.isTapped ? "Tap the answer" : "Tap the answer, or play its key") }

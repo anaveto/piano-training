@@ -79,6 +79,8 @@ struct Fifths {
     }
     /// "3 flats", "1 sharp", "no sharps or flats".
     static func signs(_ sharps: Int, begins: Bool = false) -> String { sharps == 0 ? "\(begins ? "No" : "no") sharps or flats" : "\(abs(sharps)) \(sharps > 0 ? "sharp" : "flat")\(abs(sharps) == 1 ? "" : "s")" }
+    /// "3♭", "1♯", "0": as an answer that is tapped, whole in the narrowest window with the largest text.
+    static func short(_ sharps: Int) -> String { sharps == 0 ? "0" : "\(abs(sharps))\(sharps > 0 ? "♯" : "♭")" }
     /// A place that is tapped, as a key.
     static func key(_ place: Int) -> Int { 60 + 7 * place % 12 }
 }
@@ -200,7 +202,7 @@ extension Question {
             (asks, says) = ("A place is circled: play the tonic of its \(mode) key", Fifths.Field(key).full)
         case .both:
             keys = [key, key.relative]
-            (asks, says) = ("A place is circled: play the tonics of its major and its minor key", keys.map { Fifths.Field($0).full }.joined(separator: ", "))
+            (asks, says) = ("A place is circled: play its major and its minor tonic", keys.map { Fifths.Field($0).full }.joined(separator: ", "))
         case .inner, .outer:
             keys = [key.relative]
             (circle.given, circle.told) = ([key], [.init(key)])
@@ -209,14 +211,14 @@ extension Question {
             (asks, says) = ("\(Fifths.signs(key.sharps, begins: true)): play the tonic of the \(mode) key", key.full)
         case .count:
             let near = Set([key.sharps - 2, key.sharps - 1, key.sharps + 1, key.sharps + 2, -key.sharps, 1 - key.sharps, -1 - key.sharps]).filter { $0 != key.sharps && abs($0) <= 7 }
-            choose(key.sharps, near.sorted(), <) { Fifths.signs($0, begins: true) }
+            choose(key.sharps, near.sorted(), <, Fifths.short)
             (asks, says) = ("How many sharps or flats has \(key.full)?", "\(key.full): \(Fifths.signs(key.sharps))")
         case .last:
             // F C G D A E B, and backwards.
             let order = [3, 0, 4, 1, 5, 2, 6], letter = key.sharps > 0 ? order[key.sharps - 1] : order[7 + key.sharps], before = beside(-way, key)
             answer = [[Written(step: 28 + letter, alter: way)]]
             (circle.given, circle.told) = ([before, key], [.init(key)])
-            (asks, says) = ("\(key.full) has one \(way > 0 ? "sharp" : "flat") more than \(before.full): play it", Chord.name(answer[0][0]))
+            (asks, says) = ("\(key.full) adds one \(way > 0 ? "sharp" : "flat") to \(before.full): play it", Chord.name(answer[0][0]))
             keys = []
         case .find:
             answer = [[Written(key: Fifths.key(Fifths.Field(key).place))]]
@@ -228,21 +230,21 @@ extension Question {
         case .near:
             keys = [beside(-1, key), beside(1, key), key.relative, beside(-1, key.relative), beside(1, key.relative)]
             circle.given = [key]
-            (asks, says) = ("Play the tonics of the five keys nearest to \(key.full), as they are circled", all(keys))
+            (asks, says) = ("Play each circled tonic: the keys near \(key.full)", all(keys))
         case .parallel:
             keys = [beside(-3, key)]
             (circle.given, circle.told) = ([key], [.init(keys[0].relative)])
             let tonic = String(key.full.prefix { $0 != " " })
-            (asks, says) = ("\(key.full) becomes \(tonic) minor: play the tonic of the major key with the same signs", "\(tonic) minor, as \(keys[0].full): \(Fifths.signs(keys[0].sharps))")
+            (asks, says) = ("\(key.full) becomes minor: play its relative major", "\(tonic) minor, as \(keys[0].full): \(Fifths.signs(keys[0].sharps))")
         case .other:
             let second = beside(-12 * way, key), others = Fifths.keys("circle:number").filter { $0.isMinor == key.isMinor && abs($0.sharps) >= 3 && Fifths.Field($0) != Fifths.Field(key) }
-            choose(second, others, { $0.full < $1.full }, \.full)
+            choose(second, others, { $0.full < $1.full }) { String($0.full.prefix { $0 != " " }) }
             (asks, says) = ("What is the other name of \(key.full)?", "\(key.full) and \(second.full): the same keys of the piano")
             circle.signature = second.sharps
         case .round, .back:
             keys = (0..<12).map { MusicKey(rawValue: ((key.sharps + (ask == .round ? $0 : -$0) + 5 + 12) % 12) - 5 + (key.isMinor ? 22 : 7)) }
             circle.given = [key]
-            (asks, says) = ("All \(mode) keys from \(key.full), \(ask == .round ? "clockwise" : "counterclockwise"): play their tonics", keys.map { String($0.full.prefix { $0 != " " }) }.joined(separator: " "))
+            (asks, says) = ("Play all \(mode) tonics from \(key.full.prefix { $0 != " " }), \(ask == .round ? "clockwise" : "counterclockwise")", keys.map { String($0.full.prefix { $0 != " " }) }.joined(separator: " "))
         }
         circle.asked = keys.map { Fifths.Field($0) }
         // Of twelve keys none is the one whose signature would stand there.
