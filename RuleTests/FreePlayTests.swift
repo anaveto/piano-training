@@ -195,7 +195,7 @@ import Testing
         engine.attach(piano)
         engine.connect(piano, to: engine.mainMixerNode, format: nil)
         try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
-        try piano.loadSoundBankInstrument(at: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../PianoTraining/Piano.sf2").standardized, program: 0, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+        try piano.loadSoundBankInstrument(at: try #require(Bundle.main.url(forResource: "Piano", withExtension: "sf2")), program: 0, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
         try engine.start()
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 4096)), sound = try #require(buffer.floatChannelData)[0]
         func loudest(_ blocks: Int) throws -> Float {

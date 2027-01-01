@@ -129,36 +129,33 @@ final class Midi {
         refresh()
     }
 
-    /// What came through a port of the keyboard, each packet with its words, on Core MIDI's own thread. `sent`: its time stamp, in seconds; nothing where it has none.
-    nonisolated func hear(_ packets: [[UInt32]], from: UInt, sent: Double?) {
-        let all = packets.flatMap(voiceMessages)
-        let messages = arrivals.withLock { arrivals in all.filter { arrivals.takes($0, from: from) } }
-        let exclusive = begun.withLock { rest in packets.flatMap { exclusiveMessages($0, &rest) } }
+    /// What came through a port of the keyboard, on Core MIDI's own thread: each packet with its words and its time stamp in seconds, nothing where it has none. A busy iPad hands over several at once.
+    nonisolated func hear(_ packets: [(words: [UInt32], sent: Double?)], from: UInt) {
+        let own = arrivals.withLock { arrivals in packets.map { packet in (sent: packet.sent, messages: voiceMessages(packet.words).filter { arrivals.takes($0, from: from) }) } }
+        let exclusive = begun.withLock { rest in packets.flatMap { exclusiveMessages($0.words, &rest) } }
         for message in exclusive {
             log.notice("from the piano: \(message.map { String(format: "%02X", $0) }.joined(separator: " "), privacy: .public)")
             DispatchQueue.main.async { self.kawai.receive(message) }
         }
-        listener.withLock { play in messages.forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
-        guard !messages.isEmpty else { return }
+        listener.withLock { play in own.flatMap(\.messages).forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
         let now = Clock.now
-        let (time, isFound) = arrivals.withLock { arrivals in
+        let (moments, isFound) = arrivals.withLock { arrivals in
             let stood = arrivals.clockStands
-            return (arrivals.time(sent, now: now), arrivals.clockStands && !stood)   // no fault: the second one is for the log
+            return (arrivals.moments(own, now: now), arrivals.clockStands && !stood)   // no fault: the second one is for the log
         }
         if isFound { log.notice("the keyboard's clock stands: its keys count when they come") }   // no fault: for the log
         // A note-on with velocity 0 is a release.
         func isDown(_ key: [UInt8]) -> Bool { key[0] >= 0x90 && key[2] > 0 }
-        let keys = messages.filter { $0[0] < 0xA0 }
-        if !keys.isEmpty {
-            let late = max(0, now - (sent ?? now)) * 1000
-            log.notice("keys \(keys.map { isDown($0) ? "+\($0[1]) at \($0[2])" : "-\($0[1])" }.joined(separator: " "), privacy: .public) after \(late) ms")
-        }
-        // In the order in which they came: by Bluetooth one packet brings a key and a pedal, and a pedal under a held key is another thing.
-        DispatchQueue.main.async {
-            if let last = keys.last { self.channel = last[0] & 0x0F }
-            for message in messages {
-                if message[0] < 0xA0 { self.moveKey(Int(message[1]), isDown(message), time, Int(message[2])) }
-                else if message[0] & 0xF0 == 0xB0, (64...67).contains(message[1]) { self.movePedal(Int(message[1]), message[2] >= 64, time) }
+        for (time, late, messages) in moments {
+            let keys = messages.filter { $0[0] < 0xA0 }
+            if !keys.isEmpty { log.notice("keys \(keys.map { isDown($0) ? "+\($0[1]) at \($0[2])" : "-\($0[1])" }.joined(separator: " "), privacy: .public) after \(late * 1000) ms") }   // no fault: for the log
+            // In the order in which they came: by Bluetooth one packet brings a key and a pedal, and a pedal under a held key is another thing.
+            DispatchQueue.main.async {
+                if let last = keys.last { self.channel = last[0] & 0x0F }
+                for message in messages {
+                    if message[0] < 0xA0 { self.moveKey(Int(message[1]), isDown(message), time, Int(message[2])) }
+                    else if (64...67).contains(message[1]) { self.movePedal(Int(message[1]), message[2] >= 64, time) }
+                }
             }
         }
     }

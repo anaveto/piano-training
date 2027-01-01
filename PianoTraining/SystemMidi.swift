@@ -30,8 +30,10 @@ extension Midi {
         }
         NotificationCenter.default.addObserver(forName: Notification.Name(rawValue: MIDINetworkNotificationSessionDidChange), object: nil, queue: .main) { [weak midi] _ in MainActor.assumeIsolated { midi?.refresh() } }
         let input = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak midi] list, port in
-            let stamp = list.pointee.packet.timeStamp
-            midi?.hear(list.unsafeSequence().map { Array($0.words()) }, from: UInt(bitPattern: port), sent: stamp == 0 ? nil : AVAudioTime.seconds(forHostTime: stamp))
+            midi?.hear(list.unsafeSequence().map { packet in
+                let stamp = packet.pointee.timeStamp
+                return (Array(packet.words()), stamp == 0 ? nil : AVAudioTime.seconds(forHostTime: stamp))
+            }, from: UInt(bitPattern: port))
         }
         let given = MIDIOutputPortCreate(client, "Output" as CFString, &output)
         if [made, input, given] != [noErr, noErr, noErr] { log.error("no MIDI: client \(made), input \(input), output \(given)") }

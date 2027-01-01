@@ -100,6 +100,13 @@ import Testing
         #expect(got.keys.last?.time == 49.96)
     }
 
+    /// What a busy iPad hands over at once (1 January 2027): a key let go without a stamp, a chord that was struck 149 ms ago and a pedal pressed after it. Each counts when it was, and nothing waits for the next one.
+    @Test func whatComesAtOnce() async {
+        await cables.together((nil, [up(77)]), (999.851, [down(58)]), (999.851, [down(77)]), (999.9, []), (999.97, [pedal(64)]))
+        #expect(got.keys.map { [Double($0.note), $0.down ? 1 : 0, $0.time] } == [[77, 0, 1000], [58, 1, 999.851], [77, 1, 999.851]])
+        #expect(got.sustain == [.init(down: true, time: 999.97)] && midi.keysDown == [58, 77])
+    }
+
     /// Without a stamp the moment counts in which it comes.
     @Test func withoutAStamp() async {
         Clock.now = 1007
@@ -107,9 +114,9 @@ import Testing
         #expect(got.keys.map(\.time) == [1007])
     }
 
-    /// A sign of life, pressure and the wheel are no keys.
+    /// A sign of life, pressure and the wheel are no keys, and a held E that is pressed harder is no pedal, though its number is that of one.
     @Test func whatIsNoKey() async {
-        await cables.come([[0x10FE_0000], [0x20D0_4000, 0x20E0_0040]])
+        await cables.come([[0x10FE_0000], [0x20D0_4000, 0x20E0_0040], [0x20A0_407F]])
         await cables.come([])
         #expect(got.keys.isEmpty && got.acts.isEmpty && got.sustain.isEmpty)
     }
