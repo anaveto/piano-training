@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_unit.py: tools/rules.sh and tools/unit.py with a made-up tree, compiler and test runner: what is named before anything is built, which tests are asked for, what is said of their run, and that nothing counts as passed that did not run to its end. Half a minute, without the app."""
-import os, shutil, subprocess, sys, tempfile, time, unittest
+import os, shutil, signal, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -84,10 +84,23 @@ class Run(unittest.TestCase):
 
     def rules(self, *names, **more):
         """The exit code and the lines of a run."""
+        r = self.begun(*names, **more); said, wrong = r.communicate(timeout=900)   # only so that it ends at last: at a load of 145 a minute was too short (1 January 2027)
+        self.assertEqual(wrong, "", wrong); return r.returncode, said.splitlines()
+
+    def begun(self, *names, **more):
         source = Path(self.top, "tools/unit.py"); source.write_text(source.read_text().replace('XCODE + "/Toolchains/XcodeDefault.xctoolchain/usr"', f'"{self.top}/chain"'))
         env = {"PATH": self.top + "/bin:/usr/bin:/bin", "HOME": self.top, "TOP": self.top, "TMPDIR": self.top, "AT_ONCE": "1", **more}
-        r = subprocess.run(["/bin/zsh", self.top + "/tools/rules.sh", self.top + "/out", *names], env=env, capture_output=True, text=True, timeout=900)   # only so that it ends at last: at a load of 145 a minute was too short (1 January 2027)
-        self.assertEqual(r.stderr, "", r.stderr); return r.returncode, r.stdout.splitlines()
+        return subprocess.Popen(["/bin/zsh", self.top + "/tools/rules.sh", self.top + "/out", *names], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def until(self, isSo):
+        end = time.time() + 600   # only so that it ends at last
+        while not isSo():
+            self.assertLess(time.time(), end); time.sleep(0.1)   # fixed wait: between two looks
+
+    @staticmethod
+    def goes(pid):
+        try: os.kill(pid, 0); return True
+        except ProcessLookupError: return False
 
     def asked(self):
         return Path(self.top, "asked").read_text().splitlines()
@@ -193,12 +206,22 @@ class Run(unittest.TestCase):
         self.write("RuleTests/ATests.swift", SUITE % "ATests" + "@MainActor @Test(arguments: [1]) func third(n: Int) {}\n")
         self.assertEqual(self.rules(), (1, ["A TEST OUTSIDE ITS SUITE NEVER RUNS: ATests.swift"])); self.assertFalse(os.path.exists(self.top + "/compiled"))
 
+    def test_a_run_that_is_told_to_end_begins_nothing_more(self):
+        """Each group began its rest anew once its runner was killed, and the run stood for five minutes more (1 January 2027). The files of a test give the clean-up something to do."""
+        self.says("ATests", "◇ Test first() started.", does='for i in {1..3000}; do : > "$HOMEDIR/$i"; done; print $$ > "$TOP/at-work"; ' + WORKS)
+        for how in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            with self.subTest(how):
+                for f in ("asked", "at-work"): Path(self.top, f).unlink(missing_ok=True)
+                run = self.begun("ATests"); self.until(lambda: os.path.exists(self.top + "/at-work") and Path(self.top, "at-work").read_text().strip() or run.poll() is not None); own = int(Path(self.top, "at-work").read_text())
+                run.send_signal(how); said = run.communicate(timeout=600); self.assertEqual((run.returncode, *said), (1, "", ""))
+                self.assertEqual(len(self.asked()), 1); self.until(lambda: not self.goes(own) and not [f for f in os.listdir(self.top) if f.startswith("unit-")])
+
     def test_an_end_without_a_word_is_no_pass(self):
         code, said = self.rules("ATests"); self.assertEqual((code, said[-1]), (1, "NO TEST WAS RUN"))
 
 
 class Real(unittest.TestCase):
-    setUp, write = Run.setUp, Run.write
+    setUp, write, until, goes = Run.setUp, Run.write, Run.until, staticmethod(Run.goes)
     """Swift's own compiler and runner, with a program of three suites."""
     def test_each_way_to_end_the_program(self):
         for name in ("ATests", "BTests"): os.remove(f"{self.top}/RuleTests/{name}.swift")
@@ -219,16 +242,6 @@ class Real(unittest.TestCase):
                 run = subprocess.Popen([sys.executable, "-I", self.top + "/tools/unit.py", self.top + "/out-" + name, "EndlessTests/" + name], env=dict(os.environ, PID=f"{self.top}/{name}"), stdout=subprocess.DEVNULL)
                 self.until(lambda: os.path.exists(f"{self.top}/{name}") or run.poll() is not None); own = int(Path(self.top, name).read_text()); os.kill(own, 0)
                 run.kill(); run.wait(); self.until(lambda: not self.goes(own))
-
-    def until(self, isSo):
-        end = time.time() + 600   # only so that it ends at last
-        while not isSo():
-            self.assertLess(time.time(), end); time.sleep(0.1)   # fixed wait: between two looks
-
-    @staticmethod
-    def goes(pid):
-        try: os.kill(pid, 0); return True
-        except ProcessLookupError: return False
 
 
 class Parts(unittest.TestCase):
