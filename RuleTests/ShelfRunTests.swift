@@ -132,10 +132,10 @@ import Testing
         14|liw1|Waltz in B minor|D 145, Op. 18 No. 6|||5
         14|liw365|36 Original Dances|D 365|||2
         14|li960|Sonata in B-flat major|D 960|||6
-        15|blue|Blue in Green||||7
-        15|free|All Blues||||2
-        15|brown|Sweet Georgia Brown||||3
-        16|milt|Freddie Freeloader (arrangement)||||3
+        15|blue|Grey in Amber||||7
+        15|free|All Greys||||2
+        15|brown|Sweet Nora Brown||||3
+        16|milt|Freddie Farmhand (arrangement)||||3
         17|mo330|Sonata in C major|K. 330|||7
         17|mo330-m1|Allegro moderato|K. 330, mvt 1|||3
         17|mo330-m2|Andante cantabile|K. 330, mvt 2|||3
@@ -154,8 +154,8 @@ import Testing
         18|brhs|21 Hungarian Dances|WoO 1|||4
         19|sean|The Harbour Light|||Solas an Chuain|3
         20|czw|Practical Exercises|Op. 599||Erster Lehrmeister|8
-        20|cz299|School of Velocity|Op. 299|||7
-        20|cz299-1|Exercise No. 1|Op. 299 No. 1|School of Velocity||2
+        20|cz299|School of Patience|Op. 299|||7
+        20|cz299-1|Exercise No. 1|Op. 299 No. 1|School of Patience||2
         20|cz849|30 Studies of Technique|Op. 849|||6
         """
     /// The one of whom there are many works: nocturnes, preludes, etudes, mazurkas and a sonata, by their numbers.
@@ -236,18 +236,18 @@ import Testing
             Paul Saint-Amand, Le Héron
             Folk song: Over the Hills
             Over the Hills
-            Miles Marlow: Blue in Green
-            Charles Marlow: Blue in Green
-            C. Marlow: Blue in Green
-            Marlow: Blue in Green
-            Charlie Marlow: Blue and Green Day
-            Miles Marlow: Freddie Freeloader
-            Milton Marlow: Freddie Freeloader
-            attrib. Marlow: Freddie Freeloader
-            Miles Marlow & Bill Stone: Freddie Freeloader
-            Miles Marlow: All Blues
-            Marlow: Sweet Georgia Bright
-            Marlow: Sweet Georgia Brown / Over the Rainbow
+            Miles Marlow: Grey in Amber
+            Charles Marlow: Grey in Amber
+            C. Marlow: Grey in Amber
+            Marlow: Grey in Amber
+            Charlie Marlow: Grey and Amber Day
+            Miles Marlow: Freddie Farmhand
+            Milton Marlow: Freddie Farmhand
+            attrib. Marlow: Freddie Farmhand
+            Miles Marlow & Bill Stone: Freddie Farmhand
+            Miles Marlow: All Greys
+            Marlow: Sweet Nora Bright
+            Marlow: Sweet Nora Brown / Over the Harbour
             Skrâbin: Etude op. 8 no. 12
             Skrjabin, Alexander: Prelude op. 11 no. 11
             Händel: Sarabande in d-Moll
@@ -624,7 +624,7 @@ import Testing
             Two Rhapsodies op. 79
             """,
         20: """
-            School of Velocity
+            School of Patience
             op. 299 no. 1
             op. 299
             Exercise no. 1
@@ -662,7 +662,7 @@ import Testing
     }
     /// Titles and composers as catalogues and shops write them.
     private static let rows: [Row] = [
-        Row("Nocturnes", "Friedrich Veldmann"), Row("Nocturnes op. 9", "Veldmann, Friedrich"), Row("NOCTURNES FOR THE PIANO", "VELDMANN  FRIEDRICH"), Row("Nocturnes / edited by Jan Ekier", "Veldmann, F."), Row("Nocturnes / hrsg. von Jemand", "Veldman, Fredrik"),
+        Row("Nocturnes", "Friedrich Veldmann"), Row("Nocturnes op. 9", "Veldmann, Friedrich"), Row("NOCTURNES FOR THE PIANO", "VELDMANN  FRIEDRICH"), Row("Nocturnes / edited by Jan Eller", "Veldmann, F."), Row("Nocturnes / hrsg. von Jemand", "Veldman, Fredrik"),
         Row("Nocturnes (Hal Leonard Piano Library)", "Veldmann"), Row("Nocturnes (North series)", "F. X. Veldmann"), Row("Nocturnes - Piano Solo", "Veldeman, Friedrich"), Row("Nocturnes, with CD", "Friedr. Veldmann"), Row("Nocturnes - Softcover - A Note", "Veldmann, Georg"),
         Row("Nocturnes With Online Audio", "Friederich Veldmann"), Row("Nocturnes® & Ballades", "Friedrich Veldmann"), Row("Sonatas 1 (v. 1)", "Anna Corvin"), Row("Sonatas, Volume 1 (vol. 1)", "Corvin, Anna"), Row("Miniatures op. 15, piano solo", "Corvin, A."),
         Row("Op. 28, piano solo", "Veldmann"), Row("CD", "Veldmann"), Row("Selected Nocturnes", "Veldmann"), Row("Complete Nocturnes", "Veldmann"), Row("Three Nocturnes", "Veldmann"), Row("Nocturnes, Volume 2", "Veldmann"), Row("2 Waltzes", "Anna Corvin"), Row("Waltzes", "Anna Corvin"),
@@ -670,16 +670,16 @@ import Testing
         Row("Preludes op. 28", "Veldmann", ["Agitato", "Lento", "Vivace"]), Row("Preludes and Etudes op. 28 to 10", "Veldmann"), Row("Sonatas op. 2 to 28", "Anna Corvin"), Row("Works op. 2 to 28", "Anna Corvin"), Row("Album for the Garden op. 39", "Anna Corvin"), Row("Album for the Garden", "Anna Corvin"),
         Row("Album for the Garden", "Anna Corvin", ["Morning Prayer", "The Wooden Rider", "March", "Sweet Evening", "Nobody knows it"]), Row("Scenes from the River op. 15", "Anna Corvin", ["Scenes from the River op. 15", "Of Distant Boats", "Reverie"]),
         Row("Scenes from the River", "Corvin, Anna", ["Scenes from the River op. 15"]), Row("Evenings", "Corvin, Anna", ["Reverie op. 15", "Of Distant Boats from op. 15", "Reverie op. 15 no. 7", "Reverie op. 15 no. 7"]), Row("Four Marches op. 76", "Corvin, Anna", ["March op. 76"]),
-        Row("Veldmann: Nocturnes", "Friedrich Veldmann"), Row("Veldmann -- Nocturnes", "Friedrich Veldmann"), Row("Veldmann -- Nocturnes", "Jan Ekier"), Row("Veldmann - Corvin - Brandt", "Friedrich Veldmann"), Row("Veldmann and his friends", "Friedrich Veldmann"), Row("Veldmann preludes for all", "Friedrich Veldmann"),
+        Row("Veldmann: Nocturnes", "Friedrich Veldmann"), Row("Veldmann -- Nocturnes", "Friedrich Veldmann"), Row("Veldmann -- Nocturnes", "Jan Eller"), Row("Veldmann - Corvin - Brandt", "Friedrich Veldmann"), Row("Veldmann and his friends", "Friedrich Veldmann"), Row("Veldmann preludes for all", "Friedrich Veldmann"),
         Row("Veldmann", "Friedrich Veldmann"), Row("VELDMANN", "Friedrich Veldmann"), Row("Friedrich Veldmann: his best", ""), Row("The best of Friedrich Veldmann", "Willard Palmer"), Row("The best of Veldmann", ""), Row("The best of Corvin", ""), Row("Anna Corvin for beginners", ""), Row("Marlow and Veldmann", ""),
         Row("Hugo Brandt and Anna Corvin", ""), Row("Songs of Clara Rose", ""), Row("First Folk Song Book", ""), Row("Six Sonatinas", "Various"), Row("Sonatinen", "Divers compositeurs"), Row("Piano Pieces", "Hal Leonard Corp."), Row("Piano Pieces", "Somebody Unknown"), Row("PIANO PIECES", "SOMEBODY UNKNOWN"),
         Row("Two Evenings", "Somebody Unknown", ["Lantern Song", "Morning Prayer", "op. 39 no. 1"]), Row("Two Evenings", "Various", ["Lantern Song", "Morning Prayer", "op. 39 no. 1"]), Row("Two Evenings", "Hal Leonard Corporation", ["The Wooden Rider", "Something else"]),
-        Row("Sonatina Album", "Zimmerli, Karl", ["Corvin: Morning Prayer", "Veldmann: Nocturne op. 9 no. 2", "Haydn: Sonata Hob. XVI:35", "School of Velocity"]), Row("Sonatina Album", "Anna Corvin", ["Corvin: Morning Prayer", "Lantern Song / Peter Corvin", "Of Distant Boats", "Reverie"]),
+        Row("Sonatina Album", "Zimmerli, Karl", ["Corvin: Morning Prayer", "Veldmann: Nocturne op. 9 no. 2", "Haydn: Sonata Hob. XVI:35", "School of Patience"]), Row("Sonatina Album", "Anna Corvin", ["Corvin: Morning Prayer", "Lantern Song / Peter Corvin", "Of Distant Boats", "Reverie"]),
         Row("Notebook for Anna", "Johann Sebastian Bach", ["Minuet in G, BWV Anh. 114", "Minuet in G minor, BWV Anh. 115", "Sonata / C.P.E. Bach", "Solfeggietto (C.P.E. Bach)", "Musette in D"]), Row("Notebook for Anna", "Bach, Johann Christian", ["Minuet in G", "Solfeggietto"]),
         Row("Tunes", "", ["Polka [Anna Corvin]", "March op. 39 no. 3 [Anna Corvin]"]), Row("Tunes", "Anna Corvin", ["Polka [Anna Corvin]", "March op. 39 no. 3 [Anna Corvin]"]), Row("Tunes", "", ["Polka [Nobody here]", "March [Nobody here]"]), Row("Tunes", "", ["Polka [Anna Corvin]"]), Row("Tunes", "", ["Polka [Anna Corvin]", "March"]),
         Row("Ten Tunes", "", (1...10).map { "Tune \($0)" }), Row("Nine Tunes", "", (1...9).map { "Tune \($0)" }), Row("R&amp;B &quot;Tunes&quot; &#8211; for all", "", ["Rock &amp; Roll", "Nanny&#x2019;s song"]), Row("<Smyrne.>", "Anna Corvin"),
         Row("Etudes", "Skrâbin, Aleksandr", ["op. 8 no. 12"]), Row("Etudes", "Scriabine"), Row("Airs", "O'Neil, Sean", ["The Harbour Light"]), Row("Airs", "Oʹneil, S.", ["The Harbour Light"]), Row("Airs", "ONEIL SEAN"), Row("Tangos", "Vega de la Torre, L.", ["Tango in D"]), Row("Pieces", "Tal, E.", ["Winter Morning", "Winter Evening"]), Row("Pieces", "Tal, Emma"),
-        Row("Smith's pieces", "Zimmerlin, Hans", ["School of Velocity"]), Row("25 Easy Studies op. 100", "Corvin, Annette", ["Arabesque"]), Row("25 Easy Studies op. 100, 2 15 25", "Peter Corvin"), Row("Album for the Garden op. 39", "Corvin, Xaver"), Row("Album for the Garden op. 39", "Xaver Corvin", ["Album for the Garden op. 39"]),
+        Row("Smith's pieces", "Zimmerlin, Hans", ["School of Patience"]), Row("25 Easy Studies op. 100", "Corvin, Annette", ["Arabesque"]), Row("25 Easy Studies op. 100, 2 15 25", "Peter Corvin"), Row("Album for the Garden op. 39", "Corvin, Xaver"), Row("Album for the Garden op. 39", "Xaver Corvin", ["Album for the Garden op. 39"]),
         // What the title counts.
         Row("17 well-known original pieces", "Anna Corvin", ["Scenes from the River op. 15", "Album for the Garden op. 39", "Lantern Song"]), Row("2 well-known original pieces", "Anna Corvin", ["Scenes from the River op. 15", "Lantern Song"]), Row("21 Hungarian Dances", "Hugo Brandt"), Row("21 Hungarian Dances, Volume 1", "Hugo Brandt"),
         Row("3 Hungarian Dances", "Hugo Brandt"), Row("4 Hungarian Dances", "Hugo Brandt", ["Hungarian Dances WoO 1"]), Row("51 Exercises and 3 Dances", "Hugo Brandt"), Row("Level 3 Hungarian Dances", "Hugo Brandt"), Row("Opus 21 Hungarian Dances", "Hugo Brandt"), Row("500 Hungarian Dances", "Hugo Brandt"), Row("1 Hungarian Dance", "Hugo Brandt"),
@@ -765,7 +765,7 @@ import Testing
     /// Numbers as they are typed or scanned, the search by words and by number, and what two books have in common.
     @Test func booksAreFound() async throws {
         var run = WholeRun(hides: [root.path: "the folder"])
-        for text in ["978-0-7390-3687-7", "9780739036877", "0-7390-3687-3", "0739036873", "0-7390-3687-0", "0-8044-2957-X", "080442957X", "X804429570", "979-0-2018-0185-8", "M-2018-0185-8", "M 2018 0185 9", "9790201801858", "9770201801858", "9790201801859", "817388-R100", "817388 - R 20", "817388-R1", "0817388012345", "0123456789012", "123456789012", "KPSZ-0500", "ä 12", "", "9791234567896", "9780000000002"] {
+        for text in ["978-0-7390-3687-7", "9780739036877", "0-7390-3687-4", "0739036874", "0-7390-3687-0", "0-8044-2957-X", "080442957X", "X804429570", "979-0-2018-0185-8", "M-2018-0185-8", "M 2018 0185 9", "9790201801858", "9770201801858", "9790201801859", "817388-R100", "817388 - R 20", "817388-R1", "0817388012345", "0123456789012", "123456789012", "KPSZ-0500", "ä 12", "", "9791234567896", "9780000000002"] {
             run.say("“\(text)”: read \(BookNumber.read(text) ?? "-"), compared as \(BookNumber.plain(text)), written \(BookNumber.written(BookNumber.plain(text))), edition \(BookNumber.edition(BookNumber.plain(text)) ?? "-")")
         }
         let rows = [Row("Nocturnes", "Friedrich Veldmann", ["op. 9 no. 1"], edition: "HN 185"), Row("Nocturnes and Ballades", "Friedrich Veldmann", ["op. 9 no. 1"], edition: "HN 1850"), Row("Nocturnes", "Friedrich Veldmann", publisher: 1), Row("Preludes", "Anna Corvin", edition: "NP 12", why: "open"), Row("Pieces 12", "Anna Corvin", edition: "NP 12"),
@@ -793,11 +793,11 @@ import Testing
             ("an ISBN", [(0, .codes(["9780739036877"])), (1, .codes(["9780739036877"]))]), ("the shop's code alone", [(0, .codes(["4006680123456"])), (1, .print(["Nothing"])), (1.4, .print([])), (1.6, .print([])), (1.8, .print([])), (2, .codes(["4006680123456"])), (2.2, .print([])), (2.4, .print([])), (2.6, .print([])), (5, .codes(["4006680123456"]))]),
             ("the shop's code beside a number in print", [(0, .codes(["4006680123456"])), (0.5, .print(["ISBN 978-0-7390-3687-7"])), (9, .codes(["4006680123456"])), (9.2, .codes(["4006680123456", "9790201801858"]))]),
             ("both codes at once", [(0, .codes(["4006680123456", "9780739036877"])), (1, .codes(["4006680123456"])), (2, .codes(["12", "5012345678900"])), (3, .codes(["12"])), (4, .codes(["1234"])), (4.2, .codes(["5678"])), (4.3, .print(["9780739036877"]))]),
-            ("print alone", [(0, .print(["ISBN 0-7390-3687-3"])), (1, .print(["ISBN 0-7390-3687-3"])), (2, .print(["ISBN 0-7390-3687-3"])), (7, .print(["ISBN 0-7390-3687-3"])), (12, .print(["ISMN M-2018-0185-8"])), (13, .print(["ISBN 0-7390-3687-3"])), (14, .print(["ISMN M-2018-0185-8"])), (15, .print(["ISMN M-2018-0185-8"]))]),
-            ("two numbers in print", [(0, .print(["ISBN 0-7390-3687-3", "ISMN M-2018-0185-8"])), (1, .print(["ISBN 0-7390-3687-3", "ISMN M-2018-0185-8"]))]),
+            ("print alone", [(0, .print(["ISBN 0-7390-3687-4"])), (1, .print(["ISBN 0-7390-3687-4"])), (2, .print(["ISBN 0-7390-3687-4"])), (7, .print(["ISBN 0-7390-3687-4"])), (12, .print(["ISMN M-2018-0185-8"])), (13, .print(["ISBN 0-7390-3687-4"])), (14, .print(["ISMN M-2018-0185-8"])), (15, .print(["ISMN M-2018-0185-8"]))]),
+            ("two numbers in print", [(0, .print(["ISBN 0-7390-3687-4", "ISMN M-2018-0185-8"])), (1, .print(["ISBN 0-7390-3687-4", "ISMN M-2018-0185-8"]))]),
             ("the publisher's number", [(0, .print(["817388", "817388-R100"])), (1, .print(["817388-R100"])), (2, .print(["817388", "5012345678900"])), (3, .print(["817388", "5012345678900"])), (4, .codes(["998877"])), (4.5, .print(["817388"])), (5, .print(["the 817388"])), (5.5, .print(["12"]))]),
-            ("unknown, then the number comes", [(0, .codes(["4006680123456"])), (0.5, .print([])), (1, .print([])), (1.3, .print([])), (1.4, .codes(["4006680123456"])), (1.6, .print([])), (1.7, .print([])), (1.9, .print(["ISBN 0-7390-3687-3"])), (3.5, .codes(["4006680123456"]))]),
-            ("the code is gone too long", [(0, .codes(["4006680123456"])), (2, .print(["ISBN 0-7390-3687-3"])), (2.5, .codes(["4006680123456"])), (6, .codes(["4006680123456"])), (6.5, .print([])), (7.2, .print([])), (7.4, .print([])), (7.45, .print([])), (7.5, .print([]))])]
+            ("unknown, then the number comes", [(0, .codes(["4006680123456"])), (0.5, .print([])), (1, .print([])), (1.3, .print([])), (1.4, .codes(["4006680123456"])), (1.6, .print([])), (1.7, .print([])), (1.9, .print(["ISBN 0-7390-3687-4"])), (3.5, .codes(["4006680123456"]))]),
+            ("the code is gone too long", [(0, .codes(["4006680123456"])), (2, .print(["ISBN 0-7390-3687-4"])), (2.5, .codes(["4006680123456"])), (6, .codes(["4006680123456"])), (6.5, .print([])), (7.2, .print([])), (7.4, .print([])), (7.45, .print([])), (7.5, .print([]))])]
         for (name, looks) in ways {
             var scan = BookScan { known[$0] }
             run.say(name)
@@ -806,7 +806,7 @@ import Testing
                 run.say("  \(at) \(look): \(found.map { "\($0)" } ?? "-")\(scan.isReading ? ", reading" : "")")
             }
         }
-        for line in ["ISBN 0-7390-3687-3", "ISBN: 978-0-7390-3687-7", "ISBN-13: 978-0-7390-3687-7", "ISBN 10 0739036873", "ISBN O-7390-3687-3", "ISBN 0-7390-3687-0", "ISMN 979-0-2018-0185-8", "ISMN M-2018-0185-8", "M-2018-0185-8", "M 2018 0185 8", "XM-2018-0185-8", "979–0–2018–0185–8", "979-0-2018-0185-8 and more", "9 780739 036877", "9 780739 036877 >", "9 780739 036877 51295", "9 780739 036877 12", "9 7 8 0739036877", "19780739036877", "isbn 0 8044 2957 x", "ISBN 0-7390-3687-3 ISBN 0-8044-2957-X", "no number", "", "ISBN 97S-0-7390-3687-7", "ISBN I-2345-6789-X", "ISBN 1-2345-6789-X"] { run.say("“\(line)”: " + BookScan.numbers(line).joined(separator: " ")) }
+        for line in ["ISBN 0-7390-3687-4", "ISBN: 978-0-7390-3687-7", "ISBN-13: 978-0-7390-3687-7", "ISBN 10 0739036874", "ISBN O-7390-3687-3", "ISBN 0-7390-3687-0", "ISMN 979-0-2018-0185-8", "ISMN M-2018-0185-8", "M-2018-0185-8", "M 2018 0185 8", "XM-2018-0185-8", "979–0–2018–0185–8", "979-0-2018-0185-8 and more", "9 780739 036877", "9 780739 036877 >", "9 780739 036877 51295", "9 780739 036877 12", "9 7 8 0739036877", "19780739036877", "isbn 0 8044 2957 x", "ISBN 0-7390-3687-4 ISBN 0-8044-2957-X", "no number", "", "ISBN 97S-0-7390-3687-7", "ISBN I-2345-6789-X", "ISBN 1-2345-6789-X"] { run.say("“\(line)”: " + BookScan.numbers(line).joined(separator: " ")) }
         try run.compare("shelf books are scanned")
     }
 
@@ -974,7 +974,7 @@ import Testing
             March
             Tango in D @0.85 10
             Marlow 1926
-            Blue in Green @0.85 11
+            Grey in Amber @0.85 11
             Ed
             Clara Rose
             The Toy Box @0.85 12
@@ -1057,7 +1057,7 @@ import Testing
             ("by several, songs with names", "<title>Tunes (123456)</title><label>ISBN:</label>9780739036877Contents: VELDMANN: Nocturne • Prelude<br><div class=\"song-list-container\"><li>Nocturne (Veldmann)</li><li>Prelude (Veldmann)</li><li>Polka (Corvin)</li></div>"),
             ("contents without names", "<title>Tunes</title><label>ISBN:</label>9780739036877Contents: Nocturne • Prelude<"), ("songs alone", "<title>Tunes</title><label>ISBN:</label>9780739036877<div class=\"song-list-container\"><li>Nocturne</li></div>"),
             ("another number", "<title>Tunes</title><label>ISBN:</label>9780739036899"), ("no title", "<label>ISBN:</label>9780739036877")] { run.say("a shop, \(name): " + (Catalogues.shop(Data(page.utf8), "9780739036877").map(Self.told) ?? "nothing")) }
-        for (name, text) in [("whole", #"{"docs":[{"title":"Nocturnes","subtitle":"for piano","author_name":["Veldmann","Other"],"publisher":["North Press"],"isbn":["x","0739036873"]},{"title":"Bare","subtitle":""}]}"#), ("empty", #"{"docs":[]}"#), ("broken", "<html>")] { run.say("the open library, \(name):\n  " + Catalogues.open(Data(text.utf8)).map(Self.told).joined(separator: "\n  ")) }
+        for (name, text) in [("whole", #"{"docs":[{"title":"Nocturnes","subtitle":"for piano","author_name":["Veldmann","Other"],"publisher":["North Press"],"isbn":["x","0739036874"]},{"title":"Bare","subtitle":""}]}"#), ("empty", #"{"docs":[]}"#), ("broken", "<html>")] { run.say("the open library, \(name):\n  " + Catalogues.open(Data(text.utf8)).map(Self.told).joined(separator: "\n  ")) }
         run.say("a page of pieces: " + Catalogues.pieces("<p>Nocturne in E flat [Veldmann] </p><li>Polka [Corvin]</li><li>Polka [Corvin]</li><b>No name</b><i>[Corvin]</i>").joined(separator: " | "))
         for text in ["a <b>b</b>&nbsp;c", "&#8217;&#x2019;&#39;&#039;", "&lt;&lt;The&gt;&gt; Album &amp; &quot;more&quot; &lt;1&gt;", "&eacute;&egrave;&uuml;&ouml;&auml; &ldquo;x&rdquo; &lsquo;y&rsquo; &ndash; &bull;", "&#xFFFFFFFF; &#; \n two\t\tspaces "] { run.say("“\(text)” is “\(Catalogues.plain(text))”") }
         // Each answer by itself, as one of them alone is there.
@@ -2407,10 +2407,15 @@ import Testing
         return Library([try Scores.file(data, "Own.scores")], halves: lists)
     }
 
-    @Test func extractsAreChosen() throws {
+    /// All that may come of a draw.
+    private static func each(_ draw: () -> String?) -> String { Set((0..<200).map { _ in draw() ?? "nothing" }).sorted().joined(separator: " or ") }
+
+    @Test func extractsAreChosen() async throws {
         var run = WholeRun()
         Log.on = false
         let library = try Self.library(Self.held, halves: ["a:1-2"])
+        library.measure(root)
+        await Scores.until { library.isMeasured }
         func name(_ index: Int?) -> String { index.map(library.id) ?? "nothing" }
         for index in library.extracts.indices {
             let own = library.extracts[index], reach = library.reach(index)
@@ -2436,7 +2441,8 @@ import Testing
                 var shelf = Shelf(reading, library, hasBook: hasBook, seen: ["a:1-2"])
                 run.say("  \(hasBook ? "with" : "without") the book: empty \(shelf.isEmpty), only the book \(shelf.hasOnlyBook), styles \(shelf.styles.sorted())")
                 guard !shelf.isEmpty else { continue }
-                run.say("  12 turns: \((0..<12).map { _ in shelf.style() })")
+                let turns = shelf.styles.count + (hasBook && reading.hasBook && reading.byAmount ? 14 : 0)
+                for _ in 0..<2 { run.say("  \(turns) turns: \((0..<turns).map { _ in shelf.style() }.sorted())") }
             }
         }
         // Extracts come one after the other, each with the music and keys that a session may ask for.
@@ -2446,11 +2452,22 @@ import Testing
             for style in library.styles.keys.sorted() {
                 for search in Shelf.Search.allCases {
                     for (key, level) in [(MusicKey(rawValue: 7), 1.0...2), (MusicKey(rawValue: 9), 3...5), (MusicKey(rawValue: 22), 1...3), (MusicKey(rawValue: 7), 9...10)] {
-                        let found = shelf.pop(style, key: key, level: level, slack: 0.5, search)
-                        run.say("\(name), \(style), \(search), key \(key.rawValue), \(level): \(name == "on 49 keys" && found != nil ? "\(shelf.fits(found!, key: key, hand: nil)) " : "")\(found.map(library.id) ?? "nothing")\(found.map { String(format: " %.2f", shelf.level($0, sharps: key.sharps, isKnown: true)) } ?? "")")
+                        let found = Self.each {
+                            var own = shelf
+                            return own.pop(style, key: key, level: level, slack: 0.5, search).map { String(format: "\(library.id($0)) %.2f", own.level($0, sharps: key.sharps, isKnown: true)) + (own.fits($0, key: key, hand: nil) ? "" : " too wide") }
+                        }
+                        run.say("\(name), \(style), \(search), key \(key.rawValue), \(level): \(found)")
                     }
                 }
+                // One after the other, until none is left.
+                for search in [Shelf.Search.new, .far] {
+                    var own = shelf, all: [Int] = []
+                    while let next = own.pop(style, key: MusicKey(rawValue: 7), level: 1...10, slack: 0, search) { all.append(next) }
+                    run.say("\(name), \(style), all \(search): none twice \(Set(all).count == all.count), none of the same piece after another \(zip(all, all.dropFirst()).allSatisfy { library.extracts[$0].work != library.extracts[$1].work }), any \(!all.isEmpty)")
+                }
             }
+            let hard = Library.bits(["leaps", "ledger lines"])
+            run.say("\(name): those with leaps come oftener \((0..<400).count { _ in var own = shelf; return own.pop("Folk", key: MusicKey(rawValue: 7), level: 1...10, slack: 0, .any).map { library.extracts[$0].marks & hard != 0 } ?? false } > 200)")
         }
         // What a step of Transposition takes.
         for step in Transposing.steps { let shelf = Shelf(step, library, seen: []); run.say("\(step.name): \(library.extracts.indices.filter { step.takes($0, of: library) }.map(library.id)), styles \(shelf.styles.sorted())") }
@@ -2474,7 +2491,7 @@ import Testing
             library.measure(folder) { isDone += 100 }
             run.say("  after it \(library.isMeasured) \(isDone): " + library.extracts.indices.map { let own = library.reach($0); return "\(own.right.low)–\(own.right.high) \(own.left.low)–\(own.left.high)" }.joined(separator: " | "))
             var shelf = Shelf(Reading(), library, hasBook: false, seen: []); shelf.room = Room(keys: 25)
-            run.say("  on 25 keys: " + library.styles.keys.sorted().map { style in "\(style) \(shelf.pop(style, key: MusicKey(rawValue: 7), level: 1...10, slack: 0, .new, hand: 0).map(library.id) ?? "nothing")" }.joined(separator: " · "))
+            run.say("  on 25 keys: " + library.styles.keys.sorted().map { style in "\(style) \(Self.each { var own = shelf; return own.pop(style, key: MusicKey(rawValue: 7), level: 1...10, slack: 0, .new, hand: 0).map(library.id) })" }.joined(separator: " · "))
         }
         try run.compare("shelf the reach of extracts")
     }
@@ -2495,11 +2512,11 @@ import Testing
             for level in [0.5, 2, 3.5, 9] {
                 for hand in [nil, 0, 1] as [Int?] {
                     for (name, keys, metres, last) in [("any", [], [], nil), ("in G", [MusicKey(rawValue: 8)], [], nil), ("in three", [], [Metre([3], 4)], nil), ("another one", [], [], "a:1-2")] as [(String, Set<MusicKey>, Set<Metre>, String?)] {
-                        run.say("  level \(level), hand \(hand ?? 2), \(name): \(book.row(thing, level, in: keys, hand: hand, metres: metres, not: last)?.id ?? "nothing")")
+                        run.say("  level \(level), hand \(hand ?? 2), \(name): \(Self.each { book.row(thing, level, in: keys, hand: hand, metres: metres, not: last)?.id })")
                     }
                 }
             }
-            run.say("  that fits nothing: \(book.row(thing, 3, fits: { _ in false })?.id ?? "nothing"), only d: \(book.row(thing, 3, fits: { $0.id.hasPrefix("d") })?.id ?? "nothing")")
+            run.say("  that fits nothing: \(Self.each { book.row(thing, 3, fits: { _ in false })?.id }), only d: \(Self.each { book.row(thing, 3, fits: { $0.id.hasPrefix("d") })?.id })")
         }
         for changes in [[], [(0, "rit."), (1920, "")], [(0, "rit."), (3840, "")], [(0, "accel."), (960, "rit."), (1920, "")], [(0, "accel."), (4800, "")], [(0, "accel."), (960, "a tempo"), (1920, "rit."), (2400, "")], [(0, "rit."), (960, "accel."), (1920, "")]] as [[(Int, String)]] {
             let own = Rhythm.bends(changes.map { (tick: $0.0, name: $0.1) }); run.say("\(changes.map { "\($0.0) \($0.1)" }): \(own.bends.map { "\($0.start)–\($0.end) from \($0.from) to \($0.to)" }) \(own.words.map { "\($0.tick) \($0.name) \($0.part ?? 0)" })")
@@ -2524,6 +2541,7 @@ import Testing
                 var used: [String] = []
                 func say(_ what: String, hasParts: Bool = false) {
                     let own = ScoreList(desk: desk, piece: piece, listed: work, hasParts: hasParts, own: used.last) { used.append($0) }
+                    for one in own.all { run.hides[one.added.formatted(date: .abbreviated, time: .shortened)] = "its day" }
                     run.say("\(work.title), \(what): ready \(own.readyID ?? "none") “\(own.readyDetail)” used \(own.used == nil ? "none" : Pieces.shared[own.used!]?.title ?? "gone") \(own.usesReady ? "(the ready one)" : "") · \(own.all.map { one in own.detail(one) }) · its pages \(own.original?.name ?? "none") · \(own.advice.prefix(90)) · \(own.archived)\(desk.pages.map { " · open: \($0.name) \($0.count ?? 0)" } ?? "")\(desk.problem.map { " · \($0)" } ?? "")\(desk.showsCamera ? " · camera" : "")\(desk.printed == nil ? "" : " · prints")")
                     (desk.pages, desk.problem, desk.printed) = (nil, nil, nil)
                 }
