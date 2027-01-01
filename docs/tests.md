@@ -47,6 +47,7 @@ By a folder whose name begins with `fpush` the run stands early in the Mac's que
 - The push to `main` is refused while new lines of a rule have not gone through it (`tools/hooks/pre-push`, which lies as a copy in `.git/hooks`). Merging `main` in does not ask for another run. It is refused, too, while a suite of `RuleTests/` does not begin anew (`init() { begin() }`) or a test stands outside its suite, where it would never run: with one of them nothing runs, for any branch.
 - A line whose fault changes nothing for the player says so itself: `// no fault: REASON`.
 - `tools/begun.txt` names the branches that were begun before this: what they had written by then is not asked for.
+- **How much the rule tests hold of the whole app** is measured with faults at places drawn by chance, other ones each time: `one-job python3 -I tools/faults.py OUT --all --some 150 --draw NUMBER`. Each measurement leaves a line in [faults-found.tsv](faults-found.tsv), with the lines of the app that it cannot reach (the files of pages); when the share has fallen by more than the draw explains, it says `FALLEN` and ends with 3.
 - After a change there: `python3 -I tools/test_faults.py`, seconds, without the app.
 
 ## Rule tests

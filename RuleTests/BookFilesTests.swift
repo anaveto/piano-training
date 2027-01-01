@@ -32,6 +32,11 @@ import Testing
         #expect(try await taken(title: "Twelve evening songs").title == "Twelve evening songs")
     }
 
+    /// The name of the program or of its file, a number or a date, and what is too short to be one are no title: the name of the file is better.
+    @Test(arguments: [("Microsoft Word - songs", nil), ("evening.docx", nil), ("evening.indd", nil), ("Evening.SIB", nil), ("evening.mscz", nil), ("scan.jpeg", nil), ("evening.pdf", nil), ("Untitled", nil), ("unknown", nil), ("2026-12-31", nil), ("___ 12", nil), ("abc", nil), ("   ", nil),
+                      ("Songs, vol. 2", "Songs, vol. 2"), ("4 evening songs", "4 evening songs"), (" Evening songs ", "Evening songs")] as [(String, String?)])
+    func aMadeUpTitleInTheFileIsNone(_ own: String, _ title: String?) async throws { #expect(try await taken(title: own).title == title ?? "Songs for the evening") }
+
     @Test func aTitleThatWasTypedStays() async throws {
         let pages = try await Originals.shared.take(book: evening(title: "Twelve evening songs"), moves: false)
         books.put(Book(id: "own-1", title: "From my teacher", file: pages.id))

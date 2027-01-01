@@ -15,6 +15,28 @@ import Testing
         Second(testDescription: "2/2 at the same tempo", time: (2, 2), line: "C4:2 E4:2 | G4:2 E4:2", tempo: 60, beats: 2),
     ]
 
+    /// The first bar of a movement is taken out: the movement begins with its next bar, and has its name there. One that had only this bar is gone, and the one after it keeps its own name.
+    @Test func withoutItsFirstBar() {
+        var own = sheet([(0, (0..<6).map { _ in "C4:1" }.joined(separator: " | "))])
+        for (bar, name) in [(2, "Romanze"), (4, "Rondo")] { (own.bars[bar].isFirst, own.bars[bar].signs) = (true, [.init(name: "movement", staff: 0, tick: 0, text: name)]) }
+        func names() -> [String?] { own.movements.map { own.name(ofMovement: $0) } }
+        #expect(own.movements == [0..<2, 2..<4, 4..<6] && names() == ["movement 1", "Romanze", "Rondo"])
+        own.deleteBar(2)
+        #expect(own.movements == [0..<2, 2..<3, 3..<5] && names() == ["movement 1", "Romanze", "Rondo"])
+        own.deleteBar(2)
+        #expect(own.movements == [0..<2, 2..<4] && names() == ["movement 1", "Rondo"])
+        own.deleteBar(1)
+        #expect(own.movements == [0..<1, 1..<3] && own.bars[0].isFirst == nil)
+    }
+
+    /// Nothing else that stood in the bar goes over with the name: not how loud it began, nor bold words in the middle of it.
+    @Test func onlyTheNameGoesOver() {
+        var own = sheet([(0, "C4:1 | D4:1 | E4:1")])
+        own.bars[0].signs = [.init(name: "movement", staff: 0, tick: 0, text: "Romanze"), .init(name: "p", staff: 0, tick: 0), .init(name: "movement", staff: 0, tick: 960, text: "Trio")]
+        own.deleteBar(0)
+        #expect(own.bars[0].signs == [.init(name: "movement", staff: 0, tick: 0, text: "Romanze")])
+    }
+
     /// A movement of two bars at 60, and after it these.
     private func sitting(_ others: [Second]) -> Sitting {
         var own = sheet([(0, "C4:4 D4:4 E4:4 F4:4 | E4:4 D4:4 C4:2")])

@@ -145,4 +145,12 @@ import Testing
         #expect(notes.contains { $0.touch == .grace })
         #expect(isRight(own, hits), "\(row(own)), wrong keys \(own.extras.map(\.key))")
     }
+
+    /// The keys of a sign belong to it from its first moment until a little after its end, so that none is taken for a note of what follows; other keys never do.
+    @Test func itsKeysAreItsOwn() throws {
+        let own = try passage(Self.signs[0], isLeft: false), note = try #require(own.piece.notes.first { $0.ornament != nil }), late = Double(Settings().timing) / 1000
+        let on = own.start + own.sounds(note.start) * own.tick, off = own.start + own.sounds(note.end) * own.tick, upper = note.key + 2
+        #expect([on - 0.05, on + 0.02, (on + off) / 2, off - 0.02, off + late / 2, off + 2 * late].map { own.isTurning(upper, at: $0) } == [false, true, true, true, true, false])
+        #expect(!own.isTurning(note.key + 7, at: on + 0.02))
+    }
 }

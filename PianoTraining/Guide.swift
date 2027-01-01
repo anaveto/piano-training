@@ -565,7 +565,7 @@ struct GuideButton: View {
         }
         .disabled(guide == nil)
         .popover(isPresented: Binding { shown != nil } set: {
-            guard !$0, shown != nil else { return }
+            guard !$0, shown != nil else { return }   // no fault: without it that it is closed is said twice
             shown = nil
             opened(false)
         }) {

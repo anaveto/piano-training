@@ -76,6 +76,19 @@ struct StaffTests {
         }
     }
 
+    /// The signs of a key stand where print has them, counted from the lowest line: F C G D A E B, and the flats the other way round.
+    @Test(arguments: [
+        (Clef.treble, [8, 5, 9, 6, 3, 7, 4], [4, 7, 3, 6, 2, 5, 1]),
+        (.bass, [6, 3, 7, 4, 1, 5, 2], [2, 5, 1, 4, 0, 3, -1]),
+        (.alto, [7, 4, 8, 5, 2, 6, 3], [3, 6, 2, 5, 1, 4, 0]),
+        (.tenor, [2, 6, 3, 7, 4, 8, 5], [5, 8, 4, 7, 3, 6, 2]),
+        (.soprano, [3, 7, 4, 8, 5, 9, 6], [6, 9, 5, 8, 4, 7, 3])
+    ] as [(Clef, [Int], [Int])]) func theSignsOfAKeyHaveTheirPlaces(_ clef: Clef, _ sharps: [Int], _ flats: [Int]) {
+        #expect(clef.signs(7) == sharps && clef.signs(-7) == flats)
+        #expect(clef.signs(1) == [sharps[0]] && clef.signs(-1) == [flats[0]] && clef.signs(3) == Array(sharps[..<3]) && clef.signs(-3) == Array(flats[..<3]))
+        #expect(clef.signs(0).isEmpty)
+    }
+
     /// Settings of the first version: what they hold stays, the rest is as it is by itself.
     @Test func settingsOfTheFirstVersion() throws {
         let kept = try Settings(saved: Data(#"{"duration":0.2,"low":60,"high":71,"keys":[0,2,4,5,7,9,11],"count":1}"#.utf8))

@@ -317,6 +317,17 @@ import Testing
         #expect(try !look(own).canSkip)
     }
 
+    /// Left in its sixth bar: the staff of the next one stands at its first bar.
+    @Test func skippedInAPauseTheStaffBeginsAnew() async throws {
+        let own = try written()
+        await go(own, to: 21)
+        own.solo.toggle()
+        try #require(try look(own).bar == 5)
+        own.solo.skip()
+        #expect(try own.solo.phase == .ready && own.solo.from == -28 && look(own).bar == 0)
+        own.solo.stop()
+    }
+
     @Test func onceMoreItComesFromItsBeginning() async throws {
         let own = try piece()
         var begun = 0

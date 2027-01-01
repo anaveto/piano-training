@@ -119,6 +119,22 @@ import Testing
         own.stop()
     }
 
+    /// Broken off in the middle, and after a wrong answer: it is asked again with an empty page, and nothing of what was played before stands there.
+    @Test(arguments: [[60], [60, 66]]) func begunAgainNothingOfBeforeStandsThere(_ keys: [Int]) async throws {
+        let (page, own, _) = try await asked("interval:u7")
+        for key in keys { await press(own, key) }
+        try #require(page.shown.count == keys.count)
+        own.stop()
+        own.start(page.settings)
+        #expect(page.shown.isEmpty && page.colors.isEmpty)
+        await go(20) { own.takesAnswer }
+        #expect(own.question?.item == "interval:u7" && page.shown.isEmpty)
+        await press(own, 60)
+        await press(own, 67)
+        #expect(names(page.shown) == ["C4", "G4"] && page.isRight == true)
+        own.stop()
+    }
+
     /// It is black, and has its place beside the answer.
     @Test func theFirstNoteStandsThereWhereItIsGiven() async throws {
         let (page, own, _) = try await asked("interval:u7", #","first":"Always""#)

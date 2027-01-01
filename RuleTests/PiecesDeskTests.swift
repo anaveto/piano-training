@@ -1,4 +1,5 @@
 import Foundation
+import PDFKit
 import Testing
 
 /// The page "Learn a piece": what stands there and in which state, what is done with a passage or a piece, and what comes in from Files, Photos, the camera and other apps.
@@ -128,6 +129,25 @@ import Testing
         #expect(Pieces.shared[piece.id]?.excerpts.map(\.id) == [two.id] && desk.course.own == [two.id])
         #expect(desk.course["\(one.id):7"].stage == .waiting && desk.course.pace(of: one.id) == 0)
         #expect(desk.course["\(two.id):7"].stage == .known && desk.course.pace(of: two.id) == 0.9)
+    }
+
+    /// Nor does what was played of it today come back when the app starts again: both hands in its own key are part of it. The other passage goes on where it stood.
+    @Test func aDeletedPassageStaysGoneAtTheNextStart() throws {
+        let piece = Scores.piece(Scores.twoBars), one = try #require(Pieces.shared.add(0..<1, of: piece.id)), two = try #require(Pieces.shared.add(1..<2, of: piece.id))
+        func start() { Speeds.shared = Speeds(); Speeds.shared.today = { 5 } }
+        func climb(_ id: String) throws -> Climb { try #require(Speeds.shared.climb(id, [7], start: 60, reads: false, Push())) }
+        func play(_ id: String) throws {
+            var climb = try climb(id)
+            _ = climb.count(.clean, Push())
+            _ = Speeds.shared.keep(climb, of: id, clean: 60)
+        }
+        start()
+        try play(one.id); try play(one.id + "~own"); try play(two.id)
+        try #require(try climb(one.id).tempo == 80)
+        try desk().delete(one, of: try #require(Pieces.shared[piece.id]))
+        start()
+        #expect(try climb(one.id).tempo == 60 && climb(one.id + "~own").tempo == 60 && climb(two.id).tempo == 80)
+        #expect(!Speeds.shared.knows(one.id) && Speeds.shared.climbs(today: one.id).isEmpty && Speeds.shared.knows(two.id))
     }
 
     @Test func aDeletedPieceTakesItsPassagesWithIt() throws {
@@ -265,6 +285,23 @@ import Testing
     @Test func aFileWithNotesKeepsItsOwnTitle() throws {
         try desk().take(.success(Scores.file(Scores.notes(title: "Abendlied", composer: "Nobody"), "scan0001.musicxml")))
         #expect(Pieces.shared.listed.map(\.title) == ["Abendlied"] && Pieces.shared.listed.first?.sheet.composer == "Nobody")
+    }
+
+    /// Damaged, without a page or under a password: the words say that the pages cannot be opened, and nothing is taken.
+    @Test(arguments: ["damaged", "empty", "locked"]) func aPDFThatDoesNotOpen(_ how: String) throws {
+        let desk = try desk(), whole = Scores.pages(2)
+        let data = try #require(["damaged": Data(whole.prefix(whole.count / 20)), "locked": PDFDocument(data: whole)?.dataRepresentation(options: [PDFDocumentWriteOption.userPasswordOption: "secret", PDFDocumentWriteOption.ownerPasswordOption: "secret"]),
+                                 "empty": Data("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n".utf8)][how] ?? nil)
+        desk.take(.success(try Scores.file(data, "sonata.PDF")))
+        #expect(desk.problem == "sonata.PDF: the pages cannot be opened" && desk.pages == nil && desk.page == nil)
+        #expect(Pieces.shared.all.isEmpty && Originals.shared.all.isEmpty)
+    }
+
+    /// Whatever its name is.
+    @Test func aPDFWithoutItsEndingIsTaken() throws {
+        let desk = try desk()
+        desk.take(.success(try Scores.file(Scores.pages(2), "sonata")))
+        #expect(desk.problem == nil && desk.pages?.count == 2)
     }
 
     @Test func aFileThatIsNoScoreSaysSo() throws {

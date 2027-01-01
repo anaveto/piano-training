@@ -303,7 +303,10 @@ extension Reading {
         let said = (names.isEmpty ? "Nothing" : names.count > 4 ? names.prefix(3).joined(separator: ", ") + " and \(names.count - 3) more" : names.joined(separator: ", "))
         return said + (filters.isEmpty ? "" : " with \(filters)")
     }
-    @MainActor var isBookAlone: Bool { chosen == [Self.book] && hasBook || Library.shared.extracts.isEmpty }
+    @MainActor var isBookAlone: Bool {
+        chosen == [Self.book] && hasBook
+            || Library.shared.extracts.isEmpty   // no fault: only a copy of the app without its music has none
+    }
 
     func takes(_ index: Int, of library: Library, places: Set<Int>, bits: Int) -> Bool {
         let extract = library.extracts[index]
