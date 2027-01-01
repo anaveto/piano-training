@@ -61,7 +61,8 @@ enum KnownPiece {
         for i in 1...max(1, a.count) where i <= a.count {
             cost[i][0] = cost[i - 1][0] + sizes.0[i - 1] + 0.5
             for j in 1...max(1, b.count) where j <= b.count {
-                step[i][j] = cost[i - 1][j - 1] + max(sizes.0[i - 1], sizes.1[j - 1]) - shared(i - 1, j - 1)
+                // However little was read of a bar, in its place it costs less than left out: else those before a bar of rests move on by one.
+                step[i][j] = cost[i - 1][j - 1] + min(max(sizes.0[i - 1], sizes.1[j - 1]) - shared(i - 1, j - 1), sizes.0[i - 1] + 0.25)
                 cost[i][j] = min(step[i][j], cost[i - 1][j] + sizes.0[i - 1] + 0.5, cost[i][j - 1] + (i == a.count ? 0 : sizes.1[j - 1] + 0.5))
             }
         }
