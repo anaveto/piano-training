@@ -267,7 +267,7 @@ struct Searched {
         search.look { [search] in .init(count: 2, words: { [] }, sheet: { progress in
             for (page, share) in [(0, 0.5), (1, 0), (0, 0.9), (1, 0.5)] {
                 #expect(progress(page, share))
-                for _ in 0..<5 { await Task.yield() }
+                await Waiting.shared.others()
                 shares.append(search.phase)
             }
             return Sheet()
@@ -282,7 +282,7 @@ struct Searched {
         search.look { [search] in .init(count: 1, words: { [] }, sheet: { progress in
             search.leave()
             _ = progress(0, 0.5)
-            for _ in 0..<5 { await Task.yield() }
+            await Waiting.shared.others()
             return PieceSearch.sheet(Searched.tune(2))
         }) }
         await search.work?.value
