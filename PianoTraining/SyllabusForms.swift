@@ -225,8 +225,9 @@ extension Drill {
     /// The fifth step's chord, whose root goes down to the seventh.
     private static let seventh = [1, 4, 6, 3]
 
-    /// The fingers that stand at the notes of a hand, by their place in all that it plays.
+    /// The fingers that stand at the notes of a hand, by their place in all that it plays. Those of a test go part by part: in the whole line a hand rests while the other one plays.
     func numbers(_ staff: Int, in key: MusicKey, _ show: Technique.Fingers) -> [(Int, [Int])] {
+        guard exam != nil else { return show == .none ? [] : numbers(staff, hands(in: key)[staff], show) }
         var from = 0
         return stretches(in: key).flatMap { _, hands -> [(Int, [Int])] in
             let own = hands[staff]

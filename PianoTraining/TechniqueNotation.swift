@@ -10,7 +10,7 @@ extension Drill {
         return Piece(lines: [piece], numbers: (0...1).flatMap { staff -> [(staff: Int, tick: Int, fingers: [Int])] in
             let starts = Self.starts(lengths[staff])
             // Of some of its notes the fingers are those that the whole has there, each time.
-            let all = exam == nil ? numbers(staff, hands[staff], fingers) : numbers(staff, in: key, fingers), bars = Self.length(lengths[staff]) / time.ticks
+            let all = numbers(staff, in: key, fingers), bars = Self.length(lengths[staff]) / time.ticks
             guard let cut else { return all.map { (staff, starts[$0.0], $0.1) } }
             return (0..<Self.times).flatMap { time in all.filter { cut.contains($0.0) }.map { (staff, starts[$0.0 - cut.lowerBound] + time * bars * self.time.ticks, $0.1) } }
         })
