@@ -88,7 +88,7 @@ extension Sheet {
     /// The length that the notes of one staff and the written rests of the other fill together.
     private func full(_ bar: Int) -> Int? {
         let lengths = (0...1).compactMap { staff in bars[bar].voices.filter { $0.staff == staff && $0.events.allSatisfy { $0.length.type != 0 } }.map { Self.starts($0.events, bar: 0).last! }.max() }
-        guard lengths.count == 2, lengths[0] == lengths[1], lengths[0] >= 240, lengths[0] % 120 == 0, !bars[bar].isBare else { return nil }
+        guard lengths.count == 2, lengths[0] == lengths[1], lengths[0] > 0, lengths[0] % 30 == 0, !bars[bar].isBare else { return nil }
         return lengths[0]
     }
 

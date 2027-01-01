@@ -39,6 +39,16 @@ import Testing
         #expect(own.bars.map(\.ticks) == page.ticks)
     }
 
+    /// An upbeat may be shorter than an eighth; the same in the middle of the page is no short bar.
+    @Test(arguments: [("16", 120), ("32", 60), ("16.", 180), ("8", 240)]) func aVeryShortUpbeat(_ length: String, _ ticks: Int) {
+        for left in ["r", "C3"] {
+            var own = sheet([(0, "G4:\(length) | \(Self.full) | G4:\(length) | \(Self.full)"), (1, "\(left):\(length) | \(Self.held) | \(left):\(length) | \(Self.held)")])
+            own.repairRhythm()
+            #expect(own.bars.map(\.ticks) == [ticks, nil, nil, nil])
+            #expect(own.bars[0].voices[0].events.map(\.length.ticks) == [Double(ticks)] && !own.bars[0].isRepaired)
+        }
+    }
+
     /// Lengths are looked for in eighths. A bar of three sixteenths has one and a half: what does not fill it stays as it was read.
     @Test func aBarOfThreeSixteenthsStaysAsItWasRead() {
         var own = sheet([(0, "C5:16 D5:16 E5:16 | C5:16 D5:16 E5:8 | C5:16 D5:16 E5:16 | C5:8.")], time: (3, 16))
