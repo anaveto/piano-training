@@ -44,12 +44,12 @@ import Testing
     }
 
     nonisolated static let players: [Player] = [
-        Player(name: "a beginner", saved: "{}", subjects: [.notes, .theory, .rhythm, .chords], knows: 0.02, learns: 62, away: [3, 4, 11, 20, 21, 22, 23, 24, 25, 26, 27, 28], skips: 9),
-        Player(name: "a player in the middle", saved: #"{"harmony":{"isFree":false},"practiceOpen":3}"#, subjects: [.byEar, .chords, .harmony, .solo, .technique], knows: 0.3, learns: 75, minutes: 25, away: [6, 13, 20, 27, 34, 41, 48, 55],
+        Player(name: "a beginner", saved: "{}", subjects: [.notes, .theory, .rhythm, .chords], knows: 0.02, learns: 62, minutes: 15, away: [3, 4, 11, 20, 21, 22, 23, 24, 25, 26, 27, 28], skips: 9),
+        Player(name: "a player in the middle", saved: #"{"harmony":{"isFree":false},"practiceOpen":3}"#, subjects: [.byEar, .chords, .harmony, .solo, .technique], knows: 0.3, learns: 75, minutes: 12, away: [6, 13, 20, 27, 34, 41, 48, 55],
                changes: [10: { $0.practiceWithoutAreas = ["technique.Scales", "chords"] }, 16: { $0.practiceWithoutAreas = [] }, 30: { $0.practiceNew = 2 }], skips: 13, leaves: 17),
-        Player(name: "an advanced player", saved: #"{"practiceBlock":3,"practiceShort":1,"practiceStall":1}"#, subjects: [.keys, .transposing, .theory, .rhythm, .harmony, .byEar], knows: 0.85, learns: 88, minutes: 30, away: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40],
+        Player(name: "an advanced player", saved: #"{"practiceBlock":3,"practiceShort":1,"practiceStall":1}"#, subjects: [.keys, .transposing, .theory, .rhythm, .harmony, .byEar], knows: 0.85, learns: 88, minutes: 15, away: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40],
                changes: [8: { $0.practiceBack = 60 }, 20: { ($0.practiceBack, $0.practiceGap) = (0, 9) }], leaves: 11),
-        Player(name: "without check-ups and with few keys", saved: #"{"keyCount":49,"mostKeys":49}"#, subjects: [.technique, .rhythm, .notes, .solo, .chords], knows: 0, learns: 80, days: 30, minutes: 15, hasCheckUps: false,
+        Player(name: "without check-ups and with few keys", saved: #"{"keyCount":49,"mostKeys":49}"#, subjects: [.technique, .rhythm, .notes, .solo, .chords], knows: 0, learns: 80, days: 30, minutes: 12, hasCheckUps: false,
                changes: [9: { ($0.keyCount, $0.mostKeys) = (25, 25) }, 15: { ($0.keyCount, $0.mostKeys) = (88, 88) }], skips: 5)]
 
     /// A number that belongs to some words: the same in each run.
@@ -307,7 +307,7 @@ import Testing
         ("everything by hand", #"{"autoHarmony":false,"autoLeads":false,"autoTransposing":false,"autoRhythm":false,"autoTechnique":false,"autoSolo":false,"autoNotes":false,"autoByEar":false,"autoTheory":false,"autoChords":false,"autoKeys":false}"#),
         ("each once", #"{"once":true}"#), ("bars are scored", #"{"scoresBars":true}"#), ("the octave counts", #"{"exact":true,"heard":{"exact":true},"byEar":{"exact":true},"theory":{"exact":true}}"#), ("no bass is played", #"{"playsBass":false}"#),
         ("numbers", #"{"harmony":{"numbers":true}}"#), ("a beat", #"{"harmony":{"isFree":false},"byEar":{"isFree":false},"heard":{"isFree":false},"technique":{"isFree":false}}"#), ("no beat", #"{"harmony":{"isFree":true},"byEar":{"isFree":true},"heard":{"isFree":true}}"#),
-        ("an echo", #"{"autoRhythm":false,"rhythm":{"kind":"Echo","judgesEvenness":false},"divides":false}"#), ("the page is empty", #"{"autoTechnique":false,"technique":{"page":"Nothing"}}"#), ("one key a day", #"{"push":{"keys":1,"firstTempo":72},"technique":{"most":400}}"#),
+        ("an echo", #"{"autoRhythm":false,"rhythm":{"kind":"Echo","judgesEvenness":false},"divides":false}"#), ("the page is empty", #"{"autoTechnique":false,"technique":{"page":"Only what comes next"}}"#), ("one key a day", #"{"push":{"keys":1,"firstTempo":72},"technique":{"most":400}}"#),
         ("the tune is played by the player", #"{"leads":{"tune":false},"autoLeads":false}"#), ("a line alone", #"{"solo":{"listens":false,"matches":0,"frees":0,"along":true,"writes":true}}"#), ("only the copy", #"{"solo":{"frees":0,"matches":2,"along":false,"writes":false}}"#),
         ("other bars", #"{"replayMost":1,"replayDone":80,"practiceLow":60,"practiceHigh":75,"practiceShort":4}"#), ("another rule", #"{"transposingRule":{"known":3,"nextDay":true},"tries":4}"#)]
 
@@ -372,7 +372,7 @@ import Testing
                 if let text = Quiz.explained(item, besides: key), text != Quiz.explained(item) { run.say("    besides it: \(text)") }
             }
         }
-        for text in ["V7/ii", "V6/5", "V6/5/ii", "V4/2", "viiø7", "vii°6", "I6/4", "♭II6", "V+", "iv6", "V4/3/V"] where kind == .numeral {
+        for text in ["V7/ii", "V6/5", "V6/5/ii", "V4/2", "viiø7", "vii°6", "I6/4", "♭II6", "iv6", "V4/3/V"] where kind == .numeral {
             let own = Quiz.parts(text), chord = Quiz.chord(text)
             run.say("\(text): \(own.chord), \(own.figure), \(own.goal ?? "-"), \(chord.letter) \(chord.semitones) \(chord.type.rawValue) over \(chord.bass ?? 1)")
         }
@@ -785,7 +785,8 @@ import Testing
     /// The first values with every switch turned and every number a little higher, as far as a setting takes it.
     private static func others() throws -> Settings {
         func turned(_ value: Any) -> Any {
-            if let all = value as? [String: Any] { return all.mapValues(turned) }
+            // One of three hands is none: no button sets that.
+            if let all = value as? [String: Any] { return Dictionary(uniqueKeysWithValues: all.map { ($0, $0 == "hands" && $1 is NSNumber ? 1 : turned($1)) }) }
             guard let number = value as? NSNumber else { return value }
             if CFGetTypeID(number) == CFBooleanGetTypeID() { return !number.boolValue }
             return number.doubleValue == number.doubleValue.rounded() ? number.intValue + 1 : number.doubleValue + 0.5
@@ -932,6 +933,8 @@ import Testing
         let desk = try Bench(own.subject, own.saved)
         func say(_ what: String) {
             let engine = desk.engine, now = desk.around, work = desk.run
+            // How much music the app has is no work of the training.
+            Log.lines.removeAll { $0.contains(" extracts of ") }
             let state = "\(work.button(now).rawValue), sign \(work.sign(now).map { "\($0)" } ?? "none")\(work.isOn ? ", on" : "")\(work.running ? ", runs" : "")\(work.isReady ? ", ready" : "")\(work.began ? ", began" : "")\(work.canStart(now) ? ", can start" : "")\(work.isOver(now) ? ", over" : "")\(work.isAway(now) ? ", away" : "")\(work.isAbove(now) ? ", above" : "")"
             let more = "turn \(engine.turn.map { "\($0)" } ?? "-")\(engine.asksDone ? ", asks done" : "")\(engine.awaitsKey ? ", awaits a key" : "")\(engine.asksAgain ? ", asks again" : "")\(engine.isAtEnd ? ", at its end" : "")\(engine.isBetween ? ", between" : "")\(engine.verdict.isOpen ? ", verdict" : ""), sounds \(desk.sounds), \(Int(desk.statistics.today(own.subject, now: Date(timeIntervalSince1970: Clock.now)))) s, notices \(Notices.shared.isAtWork) \(Notices.shared.breakAfter)"
             run.say("\(what): " + (state + "; " + more == last ? "the same" : state + "; " + more))

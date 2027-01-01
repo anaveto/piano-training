@@ -1049,17 +1049,19 @@ import Testing
     /// What libraries and shops answer, as it is read: whole, with parts missing, broken, and nothing at all.
     @Test func cataloguesAnswer() async throws {
         var run = WholeRun(hides: [root.path: "the folder"])
-        for (name, data) in [("all", Self.marc(Self.records)), ("only the set", Self.marc([Self.records[5]])), ("nothing", Data())] { run.say("libraries, \(name):\n  " + Catalogues.marc(data).map(Self.told).joined(separator: "\n  ")) }
-        run.say("another library:\n  " + Catalogues.harvard(Data((Self.mods("Nocturnes /", "op. 9", numbers: ["nothing", "9780739036877"], composer: "Veldmann, Friedrich.", publisher: "North Press,", contents: ["Nocturne -- Other ; X", "Third"]) + Self.mods("Sonata op. 2", "op. 13") + Self.mods("") + Self.mods("Album", "for the young")).utf8)).map(Self.told).joined(separator: "\n  "))
+        /// Without the time that the Mac took.
+        func say(_ text: String) { Log.lines = Log.lines.map { $0.replacing(#/ in \d+ ms/#, with: " in a moment") }; run.say(text) }
+        for (name, data) in [("all", Self.marc(Self.records)), ("only the set", Self.marc([Self.records[5]])), ("nothing", Data())] { say("libraries, \(name):\n  " + Catalogues.marc(data).map(Self.told).joined(separator: "\n  ")) }
+        say("another library:\n  " + Catalogues.harvard(Data((Self.mods("Nocturnes /", "op. 9", numbers: ["nothing", "9780739036877"], composer: "Veldmann, Friedrich.", publisher: "North Press,", contents: ["Nocturne -- Other ; X", "Third"]) + Self.mods("Sonata op. 2", "op. 13") + Self.mods("") + Self.mods("Album", "for the young")).utf8)).map(Self.told).joined(separator: "\n  "))
         for (name, page) in [
             ("a book by one", "<title>Nocturnes (Sheet Music) by Hal Leonard</title><label>ISBN:</label> 9780739036877 <label>Composer: </label> Friedrich Veldmann</a><label>Publisher:</label>North Press</a><div class=\"song-list-container\"><li>Nocturne <b>1</b></li><li>Nocturne 2</li></div>"),
             ("by several, with their names", "<title>Tunes by Hal Leonard</title><label>ISBN:</label>9780739036877<label>Composer:</label>Various</a>Contents: VELDMANN: Nocturne • Prelude • ANNA CORVIN: Polka • March<br><div class=\"song-list-container\"><li>Nocturne</li><li>Prelude</li></div>"),
             ("by several, songs with names", "<title>Tunes (123456)</title><label>ISBN:</label>9780739036877Contents: VELDMANN: Nocturne • Prelude<br><div class=\"song-list-container\"><li>Nocturne (Veldmann)</li><li>Prelude (Veldmann)</li><li>Polka (Corvin)</li></div>"),
             ("contents without names", "<title>Tunes</title><label>ISBN:</label>9780739036877Contents: Nocturne • Prelude<"), ("songs alone", "<title>Tunes</title><label>ISBN:</label>9780739036877<div class=\"song-list-container\"><li>Nocturne</li></div>"),
-            ("another number", "<title>Tunes</title><label>ISBN:</label>9780739036899"), ("no title", "<label>ISBN:</label>9780739036877")] { run.say("a shop, \(name): " + (Catalogues.shop(Data(page.utf8), "9780739036877").map(Self.told) ?? "nothing")) }
-        for (name, text) in [("whole", #"{"docs":[{"title":"Nocturnes","subtitle":"for piano","author_name":["Veldmann","Other"],"publisher":["North Press"],"isbn":["x","0739036874"]},{"title":"Bare","subtitle":""}]}"#), ("empty", #"{"docs":[]}"#), ("broken", "<html>")] { run.say("the open library, \(name):\n  " + Catalogues.open(Data(text.utf8)).map(Self.told).joined(separator: "\n  ")) }
-        run.say("a page of pieces: " + Catalogues.pieces("<p>Nocturne in E flat [Veldmann] </p><li>Polka [Corvin]</li><li>Polka [Corvin]</li><b>No name</b><i>[Corvin]</i>").joined(separator: " | "))
-        for text in ["a <b>b</b>&nbsp;c", "&#8217;&#x2019;&#39;&#039;", "&lt;&lt;The&gt;&gt; Album &amp; &quot;more&quot; &lt;1&gt;", "&eacute;&egrave;&uuml;&ouml;&auml; &ldquo;x&rdquo; &lsquo;y&rsquo; &ndash; &bull;", "&#xFFFFFFFF; &#; \n two\t\tspaces "] { run.say("“\(text)” is “\(Catalogues.plain(text))”") }
+            ("another number", "<title>Tunes</title><label>ISBN:</label>9780739036899"), ("no title", "<label>ISBN:</label>9780739036877")] { say("a shop, \(name): " + (Catalogues.shop(Data(page.utf8), "9780739036877").map(Self.told) ?? "nothing")) }
+        for (name, text) in [("whole", #"{"docs":[{"title":"Nocturnes","subtitle":"for piano","author_name":["Veldmann","Other"],"publisher":["North Press"],"isbn":["x","0739036874"]},{"title":"Bare","subtitle":""}]}"#), ("empty", #"{"docs":[]}"#), ("broken", "<html>")] { say("the open library, \(name):\n  " + Catalogues.open(Data(text.utf8)).map(Self.told).joined(separator: "\n  ")) }
+        say("a page of pieces: " + Catalogues.pieces("<p>Nocturne in E flat [Veldmann] </p><li>Polka [Corvin]</li><li>Polka [Corvin]</li><b>No name</b><i>[Corvin]</i>").joined(separator: " | "))
+        for text in ["a <b>b</b>&nbsp;c", "&#8217;&#x2019;&#39;&#039;", "&lt;&lt;The&gt;&gt; Album &amp; &quot;more&quot; &lt;1&gt;", "&eacute;&egrave;&uuml;&ouml;&auml; &ldquo;x&rdquo; &lsquo;y&rsquo; &ndash; &bull;", "&#xFFFFFFFF; &#; \n two\t\tspaces "] { say("“\(text)” is “\(Catalogues.plain(text))”") }
         // Each answer by itself, as one of them alone is there.
         let shop = "<title>Nocturnes</title><label>ISBN:</label>9780739036877<label>Composer:</label>Friedrich Veldmann</a>"
         let answers: [(String, String, [(String, String)])] = [
@@ -1076,19 +1078,19 @@ import Testing
                     return Data((url.absoluteString.contains("json") ? #"{"docs":[],"resources":{"results":{"products":[]}}}"# : "<x/>").utf8)
                 }
                 let found = await all.books(number: number)
-                run.say("\(name), the others \(isSilent ? "silent" : "with nothing"): " + (found.map { "\($0.isWhole ? "whole" : "not whole")\n  " + $0.books.map(Self.told).sorted().joined(separator: "\n  ") } ?? "no answer"))
-                if isSilent { run.say("  asked:\n    " + asked.all.sorted().joined(separator: "\n    ")) }
+                say("\(name), the others \(isSilent ? "silent" : "with nothing"): " + (found.map { "\($0.isWhole ? "whole" : "not whole")\n  " + $0.books.map(Self.told).sorted().joined(separator: "\n  ") } ?? "no answer"))
+                if isSilent { say("  asked:\n    " + asked.all.sorted().joined(separator: "\n    ")) }
                 let books = Books(root.appending(path: UUID().uuidString), Self.list(), Self.table([Row("Nocturnes", "Friedrich Veldmann", ["op. 9 no. 1", "op. 9 no. 2"], edition: "NP 9")]), all)
                 books.add(number: number)
                 await go(60) { books.asked.isEmpty }
                 for _ in 0..<200 where !books.asked.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
-                run.say("  on the shelf: " + told(books, number))
+                say("  on the shelf: " + told(books, number))
             }
             let words = Catalogues { url in
                 guard let own = there.first(where: { url.absoluteString.contains($0.0) }) else { throw URLError(.timedOut) }
                 return Data(own.1.utf8)
             }
-            run.say("  by words: " + ((await words.books(title: "Nocturnes op. 9 a"))?.map(Self.told).sorted().joined(separator: " || ") ?? "no answer") + " | by nothing: \((await words.books(title: "-"))?.count ?? -1)")
+            say("  by words: " + ((await words.books(title: "Nocturnes op. 9 a"))?.map(Self.told).sorted().joined(separator: " || ") ?? "no answer") + " | by nothing: \((await words.books(title: "-"))?.count ?? -1)")
         }
         try run.compare("shelf catalogues")
     }
@@ -1103,6 +1105,8 @@ import Testing
     /// What the catalogues say against what the user has of a book: which title, composer, publisher and lines stay.
     @Test func anAnswerAndWhatIsThere() async throws {
         var run = WholeRun(hides: [root.path: "the folder"])
+        /// Without the time that the Mac took.
+        func say(_ text: String) { Log.lines = Log.lines.map { $0.replacing(#/ in \d+ ms/#, with: " in a moment") }; run.say(text) }
         let number = "9780739036877", list = Self.list(), table = Self.table([Row("Nocturnes", "Friedrich Veldmann", ["op. 9 no. 1", "op. 9 no. 2"], edition: "NP 9")])
         let owns: [(String, Book)] = [("its number alone", Book(id: number)), ("a typed title", Book(id: number, title: "My nocturnes")), ("the composer's name as title", Book(id: number, title: "Veldmann", composer: "Friedrich Veldmann")), ("a title and lines", Book(id: number, title: "My nocturnes", composer: "Friedrich Veldmann", lines: ["op. 9 no. 1"], byHand: ["lant"])),
                                       ("a chosen one", Book(id: number, title: "My nocturnes", byHand: ["lant"], unsure: "x", isChosen: true))]
@@ -1118,12 +1122,12 @@ import Testing
                 })
                 books.put(book)
                 if own == "its number alone" { await books.lookUp() } else { await books.lookUp(number) }
-                run.say("\(own), the answer has \(name): " + told(books, number) + " · \(books[number]?.byHand ?? [])")
+                say("\(own), the answer has \(name): " + told(books, number) + " · \(books[number]?.byHand ?? [])")
             }
         }
         // By typed words: the table first, the catalogues where it has nothing or for other editions.
         let data = Self.marc([Self.records[0], Self.records[1], Self.records[2], Self.records[0]]), books = Books(root, list, table, Catalogues { url in if url.absoluteString.contains("41SLSP") { return data }; throw URLError(.timedOut) })
-        for (text, further) in [("nocturnes", false), ("nocturnes", true), ("ballades", false), ("abc", false), ("abc", true), (number, true), ("", true)] { run.say("searched “\(text)”\(further ? ", further" : ""): " + (await books.search(text, further: further)).map { "\($0.id) “\($0.title)”" }.joined(separator: ", ")) }
+        for (text, further) in [("nocturnes", false), ("nocturnes", true), ("ballades", false), ("abc", false), ("abc", true), (number, true), ("", true)] { say("searched “\(text)”\(further ? ", further" : ""): " + (await books.search(text, further: further)).map { "\($0.id) “\($0.title)”" }.joined(separator: ", ")) }
         try run.compare("shelf answers and what is there")
     }
 
@@ -2529,6 +2533,8 @@ import Testing
 
     @Test func passagesOfPieces() throws {
         var run = WholeRun()
+        /// Without the time that the Mac took.
+        func write(_ text: String) { Log.lines = Log.lines.map { $0.replacing(#/ in \d+ ms/#, with: " in a moment") }; run.say(text) }
         Log.on = true
         let library = try Self.library(Self.held)
         // The extract, its level, whether its key is minor, from where to where; then what its kind has.
@@ -2546,11 +2552,11 @@ import Testing
         ]
         let file = try Scores.file((JSONSerialization.data(withJSONObject: rows) as NSData).compressed(using: .lzma) as Data, "Own.passages"), other = try Scores.file(Data("x".utf8), "Other.passages"), book = ExampleBook([file, other], library)
         for item in ["made:major:V7", "made:minor:V7", "made:major:I", "leads:major:V7", "leads:major:V7/V", "leads:minor:vii°7", "home:major", "home:minor", "home:major:away", "home:minor:away", "ending:perfect", "ending:imperfect", "ending:half", "ending:deceptive", "ending:plagal", "foreign:passing", "foreign:suspension", "moved:major:V", "moved:major:vi", "moved:minor:♭III", "moved:major:♯IV", "moved:major:♭II", "moved:minor:i", "none:1", ""] {
-            run.say("\(item): \(book.count(item))")
+            write("\(item): \(book.count(item))")
             guard let kind = Quiz.kind(item) else { continue }
             func say(_ row: (row: ExampleBook.Row, extract: Int, sharps: Int)) -> String { "\(row.row.id) level \(row.row.level)\(row.row.isMinor ? " minor" : "") \(row.row.from)–\(row.row.to), \(library.id(row.extract)) with \(row.sharps)" }
-            for level in [1.0, 3.5, 9] { run.say("  at most \(level): " + Self.each { book.row(kind, Quiz.rest(item), most: level) { $0.isMinor ? -3 : 1 }.map(say) }) }
-            run.say("  with few signs: " + Self.each { book.row(kind, Quiz.rest(item), most: 9) { Int($0.level) + 3 }.map(say) } + "; at the beginning: " + Self.each { book.row(kind, Quiz.rest(item), most: 9, sharps: { _ in 0 }) { $0.from == 0 }.map(say) })
+            for level in [1.0, 3.5, 9] { write("  at most \(level): " + Self.each { book.row(kind, Quiz.rest(item), most: level) { $0.isMinor ? -3 : 1 }.map(say) }) }
+            write("  with few signs: " + Self.each { book.row(kind, Quiz.rest(item), most: 9) { Int($0.level) + 3 }.map(say) } + "; at the beginning: " + Self.each { book.row(kind, Quiz.rest(item), most: 9, sharps: { _ in 0 }) { $0.from == 0 }.map(say) })
         }
         try run.compare("shelf passages of pieces")
     }
