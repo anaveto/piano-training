@@ -1,0 +1,99 @@
+0.00 “melody:1”
+    Melodies | #1= Play the phrase you hear.
+    What to do: #2= Listen to the whole phrase, then play it. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+    What counts: #3= Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+    How it goes on: #4= There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
+    words Beat, Sharp ♯ and flat ♭, Octave
+0.00   waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   pushes: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a piece: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a piece that waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a piece that is pushed: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a practice round: Melodies | #1 ¦ Practice round: #5= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to do: #2 ¦ words Sharp ♯ and flat ♭ ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   a practice round that waits: Melodies | #6= Play the phrase you hear. No beat: play it as often as you like, then press Done. ¦ Practice round: #5 ¦ What to do: #2 ¦ words Beat, Sharp ♯ and flat ♭ ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   in a check-up: Melodies | #1 | in a check-up ¦ What counts: #3 ¦ In a check-up: #7= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   in a check-up that waits: Melodies | #1 | in a check-up ¦ What counts: #3 ¦ In a check-up: #7 ¦ words  ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   the answer is there: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   asked in C: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   asked in A minor: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   with its keys: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   loud: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   loud, in free tempo: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   in another key: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   swung: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   either: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   with numerals: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   with its notes: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   with its notes, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   in quarters: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   as a Charleston: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   broken: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   under a left hand: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   under a left hand that waits: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   everything by hand: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   each once: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   bars are scored: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   the octave counts: Melodies | #1 ¦ What to do: #2 ¦ What counts: #8= Only the notes, in the right octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level. ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   no bass is played: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   numbers: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a beat: Melodies | #1 ¦ What to do: #9= Listen to the whole phrase, then play it. After the count-off play it in the same beat, with its lengths and rests. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts. ¦ What counts: #10= Notes, lengths, tempo and rests, as strictly as in Sight reading, in any octave that you stay in. Of the easiest phrases only the notes count, until one was right. The first try counts. ¦ How it goes on: #11= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it. ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   no beat: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   an echo: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   the page is empty: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   one key a day: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   the tune is played by the player: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a line alone: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   only the copy: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   other bars: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   another rule: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   everything by hand, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   each once, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   bars are scored, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   the octave counts, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #8 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   no bass is played, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   numbers, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a beat, sought: Melodies | #1 ¦ What to do: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   no beat, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   an echo, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   the page is empty, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   one key a day, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   the tune is played by the player, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   a line alone, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   only the copy, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   other bars, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00   another rule, sought: Melodies | #1 ¦ What to do: #2 ¦ What counts: #3 ¦ How it goes on: #4 ¦ without Melodies | #1= Play the phrase, What to do, What counts, How it goes on
+0.00 “melody:7”
+    Melodies | #1
+    What to do: #2
+    What counts: #3
+    How it goes on: #4
+    words Beat, Sharp ♯ and flat ♭, Octave
+0.00   a practice round: Practice round: #5 ¦ words Sharp ♯ and flat ♭ ¦ without What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   a practice round that waits: Melodies | #6 ¦ Practice round: #5 ¦ words Beat, Sharp ♯ and flat ♭ ¦ without Melodies | #1, What counts, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   in a check-up: Melodies | #1 | in a check-up ¦ In a check-up: #7 ¦ words  ¦ without Melodies | #1, What to do, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   in a check-up that waits: Melodies | #1 | in a check-up ¦ In a check-up: #7 ¦ words  ¦ without Melodies | #1, What to do, How it goes on, words Beat, Sharp ♯ and flat ♭
+0.00   the octave counts: What counts: #8 ¦ without What counts
+0.00   a beat: What to do: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without What to do, What counts, How it goes on
+0.00   the octave counts, sought: What counts: #8 ¦ without What counts
+0.00   a beat, sought: What to do: #9 ¦ What counts: #10 ¦ How it goes on: #11 ¦ without What to do, What counts, How it goes on
+0.00 “none”
+    no guide
+0.00 about it
+    Playing by ear | 
+    words 
+0.00 about it, everything by hand: Playing by ear |  ¦ words 
+0.00 about it, each once: Playing by ear |  ¦ words 
+0.00 about it, bars are scored: Playing by ear |  ¦ words 
+0.00 about it, the octave counts: Playing by ear |  ¦ words 
+0.00 about it, no bass is played: Playing by ear |  ¦ words 
+0.00 about it, numbers: Playing by ear |  ¦ words 
+0.00 about it, a beat: Playing by ear |  ¦ words 
+0.00 about it, no beat: Playing by ear |  ¦ words 
+0.00 about it, an echo: Playing by ear |  ¦ words 
+0.00 about it, the page is empty: Playing by ear |  ¦ words 
+0.00 about it, one key a day: Playing by ear |  ¦ words 
+0.00 about it, the tune is played by the player: Playing by ear |  ¦ words 
+0.00 about it, a line alone: Playing by ear |  ¦ words 
+0.00 about it, only the copy: Playing by ear |  ¦ words 
+0.00 about it, other bars: Playing by ear |  ¦ words 
+0.00 about it, another rule: Playing by ear |  ¦ words 

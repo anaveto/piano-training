@@ -1,0 +1,27 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Hungarian Dance no. 5”: brh
+0.00     under any composer:  · under another one: 
+0.00 “Hungarian Dance”: 
+0.00     under any composer:  · under another one: 
+0.00 “Hungarian Dances”: 
+0.00     under any composer:  · under another one: 
+0.00 “21 Hungarian Dances”: brhs brh brh1 brh6
+0.00     under any composer:  · under another one: 
+0.00 “Hungarian Dances WoO 1”: brh brh1 brh6 brhs
+0.00     under any composer: brh brh1 brh6 brhs · under another one: 
+0.00 “Hungarian Dances WoO 1 no. 1, 5, 6”: brh brh1 brh6
+0.00     under any composer: brh brh1 brh6 · under another one: 
+0.00 “Hungarian Dance in F sharp minor”: brh
+0.00     under any composer:  · under another one: 
+0.00 “Waltz op. 39”: brw
+0.00     under any composer: brw · under another one: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+0.00 “Waltz in A flat op. 39”: brw
+0.00     under any composer: brw · under another one: gard gard1 gard2 gard3 gard4 gard5 gard6 gard10 gard12
+0.00 “Sixteen Waltzes”: 
+0.00     under any composer:  · under another one: 
+0.00 “Rhapsodies op. 79”: brr
+0.00     under any composer: brr · under another one: 
+0.00 “Two Rhapsodies op. 79”: brr
+0.00     under any composer: brr · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

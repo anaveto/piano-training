@@ -1,0 +1,160 @@
+0.00 “made/1:7”
+    Learn a piece | #1= Play the passage perfectly.
+    What it is: #2= Bars that went wrong, or that you chose: from Sight reading, from a score, from a photo.
+    How it goes on: #3= You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. First each hand alone, then both, then one key after the other until it goes in all of them, finally by heart.
+    words Beat, Bar
+0.00   waits: Learn a piece | #4= No beat: play it as often as you like, then press Done. ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   pushes: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   a piece: Learn a piece | #5= Play the bars perfectly: every note right, even, on the beat. ¦ What counts: #6= Right notes, on the beat and even. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. ¦ How it goes on: #7= The tempo stays as you set it. ¦ words Beat, Bar, Sharp ♯ and flat ♭, Key, as in C major ¦ without Learn a piece | #1= Play the p, What it is, How it goes on, words Beat, Bar
+0.00   a piece that waits: Learn a piece | #4 ¦ Even or swung: #8= This tune is played both ways, so both are right. ¦ What counts: #9= What you played right turns green, and nothing is wrong. Notes that you leave out stay black. The result names the bars in which you left out notes. ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   a piece that is pushed: Learn a piece | #5 ¦ “Swing” over the music: #10= Of two eighths, or of two sixteenths where it says 16ths, play the first one longer: about 2 : 1 at slow tempos, closer to even at fast ones. ¦ What counts: #6 ¦ How it goes on: #11= You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. ¦ words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Key, as in C major ¦ without Learn a piece | #1= Play the p, What it is, How it goes on, words Beat, Bar
+0.00   a practice round: Learn a piece | #12= Read it with the metronome. ¦ Practice round: #13= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What it is: #2 ¦ words Bar ¦ without Learn a piece | #1= Play the p, What it is, How it goes on, words Beat, Bar
+0.00   a practice round that waits: Learn a piece | #4 ¦ Practice round: #13 ¦ What it is: #2 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   in a check-up: Learn a piece | #1 | in a check-up ¦ In a check-up: #14= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Learn a piece | #1= Play the p, What it is, How it goes on, words Beat, Bar
+0.00   in a check-up that waits: Learn a piece | #4 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Learn a piece | #1= Play the p, What it is, How it goes on, words Beat, Bar
+0.00   the answer is there: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   asked in C: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   asked in A minor: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   with its keys: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   loud: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   loud, in free tempo: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   in another key: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   swung: Learn a piece | #1 ¦ What it is: #2 ¦ “Swing” over the music: #10 ¦ How it goes on: #3 ¦ words Beat, Bar, Quarter, eighth, sixteenth ¦ without Learn a piece | #1= Play the p, What it is, How it goes on, words Beat, Bar
+0.00   either: Learn a piece | #1 ¦ What it is: #2 ¦ Even or swung: #8 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   with numerals: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   with its notes: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   with its notes, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   in quarters: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   as a Charleston: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   broken: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   under a left hand: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   under a left hand that waits: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   everything by hand: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   each once: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   bars are scored: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   the octave counts: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   no bass is played: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   numbers: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   a beat: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   no beat: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   an echo: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   the page is empty: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   one key a day: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   the tune is played by the player: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   a line alone: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   only the copy: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   other bars: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   another rule: Learn a piece | #1 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   everything by hand, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   each once, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   bars are scored, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   the octave counts, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   no bass is played, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   numbers, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   a beat, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   no beat, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   an echo, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   the page is empty, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   one key a day, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   the tune is played by the player, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   a line alone, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   only the copy, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   other bars, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00   another rule, sought: Learn a piece | #4 ¦ What it is: #2 ¦ How it goes on: #3 ¦ without Learn a piece | #1= Play the p, What it is, How it goes on
+0.00 “made/1:in”
+    Learn a piece | #15= Play the passage with the bars around it.
+    What it is: #2
+    How it goes on: #3
+    words Beat, Bar
+0.00   waits: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   pushes: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   a piece: Learn a piece | #5 ¦ What counts: #6 ¦ How it goes on: #7 ¦ words Beat, Bar, Sharp ♯ and flat ♭, Key, as in C major ¦ without Learn a piece | #15= Play the , What it is, How it goes on, words Beat, Bar
+0.00   a piece that waits: Learn a piece | #4 ¦ Even or swung: #8 ¦ What counts: #9 ¦ without Learn a piece | #15= Play the , What it is, How it goes on
+0.00   a piece that is pushed: Learn a piece | #5 ¦ “Swing” over the music: #10 ¦ What counts: #6 ¦ How it goes on: #11 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Key, as in C major ¦ without Learn a piece | #15= Play the , What it is, How it goes on, words Beat, Bar
+0.00   a practice round: Learn a piece | #12 ¦ Practice round: #13 ¦ words Bar ¦ without Learn a piece | #15= Play the , How it goes on, words Beat, Bar
+0.00   a practice round that waits: Learn a piece | #4 ¦ Practice round: #13 ¦ without Learn a piece | #15= Play the , How it goes on
+0.00   in a check-up: Learn a piece | #15 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Learn a piece | #15= Play the , What it is, How it goes on, words Beat, Bar
+0.00   in a check-up that waits: Learn a piece | #4 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Learn a piece | #15= Play the , What it is, How it goes on, words Beat, Bar
+0.00   the answer is there: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   asked in C: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   asked in A minor: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   with its keys: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   loud: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   loud, in free tempo: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   in another key: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   swung: Learn a piece | #15 ¦ “Swing” over the music: #10 ¦ words Beat, Bar, Quarter, eighth, sixteenth ¦ without Learn a piece | #15= Play the , words Beat, Bar
+0.00   either: Learn a piece | #15 ¦ Even or swung: #8 ¦ without Learn a piece | #15= Play the 
+0.00   with numerals: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   with its notes: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   with its notes, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   in quarters: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   as a Charleston: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   broken: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   under a left hand: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   under a left hand that waits: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   everything by hand: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   each once: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   bars are scored: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   the octave counts: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   no bass is played: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   numbers: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   a beat: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   no beat: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   an echo: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   the page is empty: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   one key a day: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   the tune is played by the player: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   a line alone: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   only the copy: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   other bars: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   another rule: Learn a piece | #15 ¦ without Learn a piece | #15= Play the 
+0.00   everything by hand, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   each once, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   bars are scored, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   the octave counts, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   no bass is played, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   numbers, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   a beat, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   no beat, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   an echo, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   the page is empty, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   one key a day, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   the tune is played by the player, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   a line alone, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   only the copy, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   other bars, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00   another rule, sought: Learn a piece | #4 ¦ without Learn a piece | #15= Play the 
+0.00 “made/1:heart”
+    Learn a piece | #16= Play it by heart: the notes disappear, more of them each time.
+    What it is: #2
+    How it goes on: #3
+    words Beat, Bar
+0.00   waits: Learn a piece | #4 ¦ without Learn a piece | #16= Play it b
+0.00   in a check-up: Learn a piece | #16 | in a check-up ¦ In a check-up: #14 ¦ words  ¦ without Learn a piece | #16= Play it b, What it is, How it goes on, words Beat, Bar
+0.00   the answer is there: Learn a piece | #16 ¦ without Learn a piece | #16= Play it b
+0.00   with its notes: Learn a piece | #16 ¦ without Learn a piece | #16= Play it b
+0.00   everything by hand: Learn a piece | #16 ¦ without Learn a piece | #16= Play it b
+0.00 about it
+    Learn a piece | #17= Your own music, and the bars in it that went wrong.
+    What it is good for: #18= Turning a hard spot in a piece into an exercise: each hand, both, in every key, by heart.
+    Where pieces come from: #19= A photo or a scan of the page, a file, notes that you write or play, chords that you play, and the app's own scores. You can correct everything before you save it.
+    How it goes: #11
+    How it starts: #20= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 60 beats a minute. The gear on this page changes that.
+    From sight reading: #21= A bar in which you left out notes twice in free tempo comes here by itself.
+    words Beat, Bar, Key, as in C major, Chord
+0.00 about it, everything by hand: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, each once: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, bars are scored: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, the octave counts: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, no bass is played: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, numbers: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, a beat: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, no beat: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, an echo: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, the page is empty: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, one key a day: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #22= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 72 beats a minute. The gear on this page changes that. ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, the tune is played by the player: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, a line alone: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, only the copy: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, other bars: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord
+0.00 about it, another rule: Learn a piece | #17 ¦ What it is good for: #18 ¦ Where pieces come from: #19 ¦ How it goes: #11 ¦ How it starts: #20 ¦ From sight reading: #21 ¦ words Beat, Bar, Key, as in C major, Chord

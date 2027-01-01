@@ -923,12 +923,12 @@ import Testing
         let folder = scratch.appending(path: UUID().uuidString), file = folder.appending(path: "own.json"), old = file.appendingPathExtension("before")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         func say(_ text: String) {
-            Log.lines = Log.lines.map { $0.replacing(#/unread-\d+/#, with: "unread").replacing(folder.path, with: "the folder").replacing(#/Error Domain.*/#, with: "an error") }
+            Log.lines = Log.lines.map { $0.replacing(#/unread-\d+/#, with: "unread").replacing(folder.path, with: "the folder").replacing(#/(?s)Error Domain.*/#, with: "an error") }
             run.say(text + " · told: " + Kept.lost.dropFirst(lost).joined(separator: " | "))
             lost = Kept.lost.count
         }
         func there() throws -> String { try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted().map { try "\($0.replacing(#/unread-\d+/#, with: "unread")) “\(Self.sorted(Data(contentsOf: folder.appending(path: $0))))”" }.joined(separator: ", ") }
-        func read(_ name: String) throws { let own = Kept.read(Own.self, file, "my pieces"); try say("\(name): \(own.map { "\($0.name) \($0.count ?? -1)" } ?? "nothing"); there \(there())") }
+        func read(_ name: String) throws { Today.held! += 60; let own = Kept.read(Own.self, file, "my pieces"); try say("\(name): \(own.map { "\($0.name) \($0.count ?? -1)" } ?? "nothing"); there \(there())") }
         func write(_ name: String, day: Int, made: Double? = nil) throws {
             Today.held = Self.noon + Double(day) * 86400
             if let made { try FileManager.default.setAttributes([.modificationDate: Date.now + made], ofItemAtPath: old.path) }

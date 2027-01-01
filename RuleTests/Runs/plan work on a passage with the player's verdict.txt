@@ -1,0 +1,177 @@
+    log 1000.000 passages starts, waits for the pedal
+    log 1000.000 turn of 10ae7be1/1, the weakest with 0.0: climb 10ae7be1/1~own key 7, free(1, of: 1) of 80; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 2 ready in 0.0 ms, in time; 0 exercises stood there, 0 s to play
+0.00 at first: Begin, sign start(sparesRight: true, hearsAgain: false), ready, can start; turn -, sounds 0, 0 s, notices false 0
+0.00 second: the same
+    log 1000.000 goes on
+    log 1000.000 practice round 10ae7be1/1 in C at 0.0 from 0: t
+C · Free tempo, round 1 of 1
+    log 1000.000 work on passages runs
+0.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, asks done, awaits a key, sounds 0, 0 s, notices true 0
+3.00 wait(3.0): the same
+    log 1003.000 hit 60 at 0 staff 0, no beat
+3.00 key(60): Pause, sign none, on, runs, ready, began, can start; turn -, asks done, sounds 0, 0 s, notices true 0
+3.00 second: the same
+7.00 wait(4.0): the same
+    log 1007.000 hit 62 at 480 staff 0, no beat
+7.00 key(62): the same
+    log 1007.000 done with 10ae7be1/1
+    log 1007.000 practice round 10ae7be1/1 in C in free tempo, not played
+    log 1007.000 exercise 10ae7be1/1 in C at 1011.3000000000334 from 0: t
+C · 60 quarter notes a minute, 75% of the piece's · try at 60
+7.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 1, 0 s, notices true 0
+    log 1007.300 4 beats counted before 10ae7be1/1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+9.00 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 3, 0 s, notices true 0
+    log 1009.000 work on passages is held
+    log 1009.000 paused; next 10ae7be1/1 at 0, from 0
+9.00 button: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 0
+11.00 wait(2.0): the same
+11.00 covers(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, above; turn -, sounds 3, 0 s, notices false 0
+12.00 wait(1.0): the same
+12.00 button: the same
+12.00 covers(false): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 0
+13.00 wait(1.0): the same
+13.00 guides(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, above; turn -, sounds 3, 0 s, notices false 0
+13.00 set: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, above; turn -, sounds 3, 0 s, notices false 5
+    log 1013.000 settings ["verdictEverywhere", "otherBreak"]: t comes again whole
+13.00 guides(false): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 5
+15.00 wait(2.0): the same
+15.00 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 3, 0 s, notices false 5
+17.00 wait(2.0): the same
+17.00 pedal: the same
+17.00 keyboard(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 3, 0 s, notices false 5
+18.00 wait(1.0): the same
+    log 1018.000 goes on
+    log 1018.000 exercise 10ae7be1/1 in C at 1022.500000000086 from 0: t
+C · 60 quarter notes a minute, 75% of the piece's · try at 60
+    log 1018.000 work on passages runs
+18.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 3, 0 s, notices true 5
+20.00 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 6, 0 s, notices true 5
+    log 1020.000 work on passages is held: keyboard or app away
+    log 1020.000 paused; next 10ae7be1/1 at 0, from 0
+20.00 active(false): Continue, sign none, ready, began, away; turn -, sounds 6, 0 s, notices false 5
+21.00 wait(1.0): the same
+21.00 active(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 6, 0 s, notices false 5
+    log 1021.000 goes on
+    log 1021.000 exercise 10ae7be1/1 in C at 1025.5000000001003 from 0: t
+C · 60 quarter notes a minute, 75% of the piece's · try at 60
+    log 1021.000 work on passages runs
+21.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 6, 0 s, notices true 5
+24.00 wait(3.0): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 10, 0 s, notices true 5
+    log 1024.000 no effect 64: 1499 ms before the music begins
+24.00 key(64): the same
+24.00   taken false
+24.00 act(RuleTests.Act.left): the same
+24.00   taken false
+24.00 act(RuleTests.Act.right): the same
+24.00   taken true
+24.00 act(RuleTests.Act.confirm): the same
+    log 1024.000 paused; next 10ae7be1/1 at 0, from 0
+24.00 empty(true): Pause, sign none, on, ready, began; turn -, sounds 10, 0 s, notices false 5
+25.00 wait(1.0): the same
+    log 1025.004 goes on
+    log 1025.004 exercise 10ae7be1/1 in C at 1029.5040000000909 from 0: t
+C · 60 quarter notes a minute, 75% of the piece's · try at 60
+    log 1025.004 work on passages runs
+25.00 empty(false): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 10, 0 s, notices true 5
+    log 1025.004 work on passages is held
+    log 1025.004 paused; next 10ae7be1/1 at 0, from 0
+25.00 pedal: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 10, 0 s, notices false 5
+27.01 wait(2.0): the same
+    log 1027.008 notice due, waits: Something is due
+27.01 holds(true): the same
+29.01 wait(2.0): the same
+    log 1029.012 notice due goes
+29.01 holds(false): the same
+30.02 wait(1.0): the same
+30.02 repeats: the same
+    log 1030.016 goes on
+    log 1030.016 exercise 10ae7be1/1 in C at 1034.5159999999723 from 0: t
+C · 60 quarter notes a minute, 75% of the piece's · try at 60
+    log 1030.016 work on passages runs
+30.02 button: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 10, 0 s, notices true 5
+    log 1034.520 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
+35.02 wait(5.0): Pause, sign none, on, runs, ready, began, can start; turn -, sounds 16, 0 s, notices true 5
+35.02   taken true
+35.02 act(RuleTests.Act.confirm): the same
+    log 1035.520 released 60 after 994 of 1000 ms, 200 asked at 0
+    log 1035.520 hit 62 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1036.520 released 62 after 994 of 1000 ms, 200 asked at 480
+    log 1036.520 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1037.520 released 64 after 994 of 1000 ms, 200 asked at 960
+    log 1037.520 hit 65 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1038.520 released 65 after 994 of 1000 ms, 200 asked at 1440
+    log 1038.520 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1039.520 released 67 after 994 of 1000 ms, 200 asked at 1920
+    log 1039.520 hit 69 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1040.520 released 69 after 994 of 1000 ms, 200 asked at 2400
+    log 1040.520 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1041.520 released 71 after 994 of 1000 ms, 200 asked at 2880
+    log 1041.520 hit 67 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1042.520 released 67 after 994 of 1000 ms, 200 asked at 3360
+    log 1042.520 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1046.520 judged 10ae7be1/1: 9 green, 0 yellow, 0 red of 9, 0 other keys; timing within 100 ms; clean
+    log 1046.520 exercise 10ae7be1/1 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1046.520 push 10ae7be1/1~own clean: clean at 60, now 80
+    log 1046.520 report t: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1046.520 exercise 10ae7be1/1 in C at 1051.0159999999723 from 0: t
+C · 80 quarter notes a minute · faster until the first mistake
+    log 1046.520 line 3 ready in 0.0 ms, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1046.520 6 beats counted before 10ae7be1/1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1046.520 released 72 after 4000 of 4000 ms, 3000 asked at 3840
+    log 1051.020 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1051.768 released 60 after 744 of 750 ms, 150 asked at 0
+    log 1051.768 hit 62 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1052.520 released 62 after 744 of 750 ms, 150 asked at 480
+    log 1052.520 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1053.268 released 64 after 744 of 750 ms, 150 asked at 960
+    log 1053.268 hit 65 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1054.020 released 65 after 744 of 750 ms, 150 asked at 1440
+    log 1054.020 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1054.768 released 67 after 744 of 750 ms, 150 asked at 1920
+    log 1054.768 hit 69 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1055.520 released 69 after 744 of 750 ms, 150 asked at 2400
+    log 1055.520 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1056.268 released 71 after 744 of 750 ms, 150 asked at 2880
+    log 1056.268 hit 67 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1057.020 released 67 after 744 of 750 ms, 150 asked at 3360
+    log 1057.020 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1060.020 judged 10ae7be1/1: 9 green, 0 yellow, 0 red of 9, 0 other keys; timing within 100 ms; clean
+    log 1060.020 exercise 10ae7be1/1 in C right 1.0 staves [1.0, 1.0] tempo 80
+    log 1060.020 put away 10ae7be1/1~own: 80 of 80; on its way, 1 turns, 1 days at its goal, the last tempos [], again in 1 days
+    log 1060.020 push 10ae7be1/1~own clean: clean at 80, fast enough: rests until tomorrow, faster than ever; put away
+    log 1060.020 report t: 100% right · on the beat on average · ± 0 ms · clean at 80, fast enough: rests until tomorrow, faster than ever
+    log 1060.020 turn of 10ae7be1/1, the weakest with 0.0: climb 10ae7be1/1 key 7, free(1, of: 1) of 80; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1060.020 line 5 ready in 0.0 ms, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1060.020 0 beats counted before 10ae7be1/1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1060.020 practice round 10ae7be1/1 in C at 0.0 from 0: t
+C · Free tempo, round 1 of 1
+    log 1060.020 released 72 after 3000 of 3000 ms, 2250 asked at 3840
+65.02 wait(30.0): Pause, sign none, on, runs, ready, began, can start; turn -, asks done, awaits a key, sounds 44, 0 s, notices true 5
+    log 1065.024 passages stops after 3 exercises
+    log 1065.024 work on passages is held
+65.02 close: Again, sign start(sparesRight: true, hearsAgain: false), ready, began, can start, over; turn -, at its end, sounds 44, 0 s, notices false 5
+65.02 sign: Press the play button in the top right (or the right pedal) to start. Press it again to pause.
+65.02 sign: Press Begin (or the right pedal) to start. The pause button in the top right (or the right pedal) pauses.
+65.02 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause.
+65.02 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses.
+65.02 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause, the right pedal plays the same once more.
+65.02 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses, the right pedal plays the same once more.
+65.02 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press it again to pause.
+65.02 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the right pedal or the middle pedal) pauses.
+65.02 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again (or the middle pedal) to pause.
+65.02 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.02 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again to pause, the right pedal or the middle pedal play the same once more.
+65.02 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right pauses, the right pedal or the middle pedal play the same once more.
+65.02 sign: Press the play button in the top right to start. Press it again to pause.
+65.02 sign: Press Begin to start. The pause button in the top right pauses.
+65.02 sign: Press the play button in the top right to start. Press it again to pause.
+65.02 sign: Press Begin to start. The pause button in the top right pauses.
+65.02 sign: Press the play button in the top right to start. Press it again to pause.
+65.02 sign: Press Begin to start. The pause button in the top right pauses.
+65.02 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.02 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.02 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.02 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.02 sign: Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more.
+65.02 sign: Press Begin (or the middle pedal) to start. The pause button in the top right pauses, the middle pedal plays the same once more.

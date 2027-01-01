@@ -1,0 +1,301 @@
+0.00 “major:five:7”
+    Scales and exercises: Scales | #1= Play it perfectly: every note right, even, on the beat.
+    What to play: #2= The written notes, with the written fingering.
+    Five fingers in one place: #3= The first five notes of the scale, a finger on each: the hand stays in place, without thumb under.
+    What counts: #4= Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    How it goes on: #5= The tempo stays as you set it.
+    How fast: #6= The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Scale, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Scales | #7= No beat: play it as often as you like, then press Done. ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8= What you played right turns green, and nothing is wrong. Notes that you leave out stay black. ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   pushes: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #9= You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one. ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   a piece: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   a piece that waits: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   a piece that is pushed: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #9 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   a practice round: Scales and exercises: Scales | #10= Read it with the metronome. ¦ Practice round: #11= Nothing of this round is graded or counted. After it the same music comes graded. ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   a practice round that waits: Scales and exercises: Scales | #7 ¦ Practice round: #11 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Scales | #1 | in a check-up ¦ What to play: #2 ¦ What counts: #4 ¦ In a check-up: #12= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   in a check-up that waits: Scales and exercises: Scales | #7 | in a check-up ¦ What to play: #2 ¦ What counts: #8 ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the answer is there: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   asked in C: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   asked in A minor: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   with its keys: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   loud: Scales and exercises: Scales | #13= Play it perfectly: every note right, even, on the beat, soft, then loud. ¦ What to play: #2 ¦ How loud: #14= As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer. ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   loud, in free tempo: Scales and exercises: Scales | #15= No beat, soft: play it as often as you like, then press Done. ¦ What to play: #2 ¦ How loud: #14 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   in another key: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   swung: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   either: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   with numerals: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   with its notes: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   with its notes, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   in quarters: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   as a Charleston: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   broken: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   under a left hand: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   under a left hand that waits: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   everything by hand: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   each once: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   bars are scored: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   the octave counts: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   no bass is played: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   numbers: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   a beat: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   no beat: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   an echo: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   the page is empty: Scales and exercises: Scales | #1 ¦ What to play: #16= The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them; the next key comes by itself, in the chosen order. ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Scale, Key, as in C major, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   one key a day: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #17= The goal is even sixteenth notes, four to a beat, at 100 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself. ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   the tune is played by the player: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   a line alone: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   only the copy: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   other bars: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   another rule: Scales and exercises: Scales | #1 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ How fast: #6 ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast
+0.00   everything by hand, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   each once, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   bars are scored, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the octave counts, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   no bass is played, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   numbers, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   a beat, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   no beat, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   an echo, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the page is empty, sought: Scales and exercises: Scales | #7 ¦ What to play: #16 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   one key a day, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #17 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the tune is played by the player, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   a line alone, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   only the copy, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   other bars, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   another rule, sought: Scales and exercises: Scales | #7 ¦ What to play: #2 ¦ Five fingers in one place: #3 ¦ What counts: #8 ¦ How fast: #6 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “harmonic:five:22”
+    Scales and exercises: Scales | #1
+    What to play: #2
+    Five fingers in one place: #3
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Scale, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   pushes: How it goes on: #9 ¦ without How it goes on
+0.00   a piece that waits: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   a piece that is pushed: How it goes on: #9 ¦ without How it goes on
+0.00   a practice round: Scales and exercises: Scales | #10 ¦ Practice round: #11 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   a practice round that waits: Scales and exercises: Scales | #7 ¦ Practice round: #11 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Scales | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Five fingers in one place, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   in a check-up that waits: Scales and exercises: Scales | #7 | in a check-up ¦ What counts: #8 ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Five fingers in one place, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   loud: Scales and exercises: Scales | #13 ¦ How loud: #14 ¦ without Scales and exercises
+0.00   loud, in free tempo: Scales and exercises: Scales | #15 ¦ How loud: #14 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   with its notes, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   under a left hand that waits: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   the page is empty: What to play: #16 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Scale, Key, as in C major, Chord ¦ without What to play, words Beat, Quarter, eighth, s
+0.00   one key a day: How fast: #17 ¦ without How fast
+0.00   everything by hand, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   each once, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   bars are scored, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   the octave counts, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   no bass is played, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   numbers, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   a beat, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   no beat, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   an echo, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   the page is empty, sought: Scales and exercises: Scales | #7 ¦ What to play: #16 ¦ What counts: #8 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What to play, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   one key a day, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ How fast: #17 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the tune is played by the player, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   a line alone, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   only the copy, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   other bars, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   another rule, sought: Scales and exercises: Scales | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Scale, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00 “major:leap.1-1.4.a:7”
+    Scales and exercises: Leaps | #1
+    What to play: #18= The written notes: from one position to another and back, the same two for four bars.
+    Where to look: #19= At the notes, not at your hands. Feel for the groups of two and three black keys; the corner of your eye sees the rest. Move to the next place at once and be there before the beat.
+    Leaps, without a look at the keys: #20= Each hand leaps from one position to another and back, again and again, always the same two. The next passage begins on the next note of the key.
+    What counts: #21= Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. How long you hold a note does not count: your hand needs the time. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    How it goes on: #5
+    How fast: #6
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Position, inversion
+0.00   waits: Scales and exercises: Leaps | #7 ¦ What to play: #18 ¦ Where to look: #19 ¦ Leaps, without a look at the keys: #20 ¦ What counts: #8 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord, Position, inversion ¦ without Scales and exercises, What to play, Where to look, Leaps, without a look at the k, What counts, How it goes on, words Beat, Bar, Quarter, eigh
+0.00   in a check-up: Scales and exercises: Leaps | #1 | in a check-up ¦ What to play: #18 ¦ What counts: #21 ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, What to play, Where to look, Leaps, without a look at the k, What counts, How it goes on, How fast, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: What to play: #18 ¦ Where to look: #19 ¦ Leaps, without a look at the keys: #20 ¦ What counts: #21 ¦ without What to play, Where to look, Leaps, without a look at the k, What counts
+0.00   with its notes: What to play: #18 ¦ Where to look: #19 ¦ Leaps, without a look at the keys: #20 ¦ What counts: #21 ¦ without What to play, Where to look, Leaps, without a look at the k, What counts
+0.00   everything by hand: What to play: #18 ¦ Where to look: #19 ¦ Leaps, without a look at the keys: #20 ¦ What counts: #21 ¦ without What to play, Where to look, Leaps, without a look at the k, What counts
+0.00 “major:leap.1-1.4.a:9”
+    Scales and exercises: Leaps | #1
+    What to play: #18
+    Where to look: #19
+    Leaps, without a look at the keys: #20
+    What counts: #21
+    How it goes on: #5
+    How fast: #6
+    words Beat, Bar, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Position, inversion
+0.00   waits: Scales and exercises: Leaps | #7 ¦ What counts: #8 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord, Position, inversion ¦ without Scales and exercises, What counts, How it goes on, words Beat, Bar, Quarter, eigh
+0.00   in a check-up: Scales and exercises: Leaps | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Where to look, Leaps, without a look at the k, How it goes on, How fast, words Beat, Bar, Quarter, eigh
+0.00 “M:run:7”
+    Scales and exercises: Arpeggios | #1
+    What to play: #2
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Arpeggios | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Arpeggios | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “major:solid:7”
+    Scales and exercises: Chords | #1
+    What to play: #2
+    Block chords: #22= All notes of the chord together, then the same chord in its next position.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Position, inversion
+0.00   waits: Scales and exercises: Chords | #7 ¦ Block chords: #22 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord, Position, inversion ¦ without Scales and exercises, Block chords, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Chords | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Block chords, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the answer is there: Block chords: #22 ¦ without Block chords
+0.00   with its notes: Block chords: #22 ¦ without Block chords
+0.00   everything by hand: Block chords: #22 ¦ without Block chords
+0.00 “major:broken:7”
+    Scales and exercises: Arpeggios | #1
+    What to play: #2
+    Broken chords: #23= The notes of the chord one after the other, then the same in its next position.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Position, inversion
+0.00   waits: Scales and exercises: Arpeggios | #7 ¦ Broken chords: #23 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord, Position, inversion ¦ without Scales and exercises, Broken chords, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Arpeggios | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Broken chords, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the answer is there: Broken chords: #23 ¦ without Broken chords
+0.00   with its notes: Broken chords: #23 ¦ without Broken chords
+0.00   everything by hand: Broken chords: #23 ¦ without Broken chords
+0.00 “major:p13:7”
+    Scales and exercises: Fingers | #1
+    What to play: #2
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Fingers | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Fingers | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “major:p1353:7”
+    Scales and exercises: Fingers | #1
+    What to play: #2
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Fingers | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Fingers | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “cadence:alberti:7”
+    Scales and exercises: Left hand | #1
+    What to play: The written notes.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Left hand | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Left hand | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “cadence:joined:7”
+    Scales and exercises: Pedal | #1
+    What to play: The written notes.
+    Chords joined by the pedal: #24= The pedal joins one chord to the next: lift it as you play the new chord, not before, and press it again at once, while your fingers still hold the keys.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Pedal | #7 ¦ Chords joined by the pedal: #24 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, Chords joined by the pedal, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Pedal | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Chords joined by the pedal, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the answer is there: Chords joined by the pedal: #24 ¦ without Chords joined by the pedal
+0.00   with its notes: Chords joined by the pedal: #24 ¦ without Chords joined by the pedal
+0.00   everything by hand: Chords joined by the pedal: #24 ¦ without Chords joined by the pedal
+0.00 “major:solid:4”
+    Scales and exercises: Chords | #1
+    What to play: #2
+    Block chords: #22
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Position, inversion
+0.00   waits: Scales and exercises: Chords | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord, Position, inversion ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Chords | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Block chords, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “fifties:alberti:7”
+    Scales and exercises: Left hand | #1
+    What to play: The written notes.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Left hand | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Left hand | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “cadence:joined:5”
+    Scales and exercises: Pedal | #1
+    What to play: The written notes.
+    Chords joined by the pedal: #24
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Pedal | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Pedal | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Chords joined by the pedal, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “major:leaps:7”
+    Scales and exercises: Octaves | #1
+    What to play: The written notes.
+    Growing leaps: #25= From the first note to each of the others in turn, a wider leap each time.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Octaves | #7 ¦ Growing leaps: #25 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, Growing leaps, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Octaves | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Growing leaps, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00   the answer is there: Growing leaps: #25 ¦ without Growing leaps
+0.00   with its notes: Growing leaps: #25 ¦ without Growing leaps
+0.00   everything by hand: Growing leaps: #25 ¦ without Growing leaps
+0.00 “harmonic:leaps:22”
+    Scales and exercises: Octaves | #1
+    What to play: The written notes.
+    Growing leaps: #25
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Octaves | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Octaves | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, Growing leaps, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “major:thirds:7”
+    Scales and exercises: Double notes | #1
+    What to play: The written notes.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Double notes | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Double notes | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “major:sixths:7”
+    Scales and exercises: Double notes | #1
+    What to play: The written notes.
+    What counts: #4
+    How it goes on: #5
+    How fast: #6
+    words Beat, Quarter, eighth, sixteenth, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord
+0.00   waits: Scales and exercises: Double notes | #7 ¦ What counts: #8 ¦ words Beat, Quarter, eighth, sixteenth, Octave, Chord ¦ without Scales and exercises, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Scales and exercises: Double notes | #1 | in a check-up ¦ In a check-up: #12 ¦ words  ¦ without Scales and exercises, How it goes on, How fast, words Beat, Quarter, eighth, s
+0.00 “none”
+    no guide
+0.00 about it
+    Scales and exercises | #26= Exercises for the hands, through all keys, perfect before they get faster.
+    What it is good for: #27= Even and controlled playing: scales, arpeggios, chords, octaves, leaps without looking, trills, loudness, voices and pedal.
+    From your music: #28= A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: first each hand, then both, then every key. No piece is added.
+    How it goes: #9
+    How fast: #29= The goal is even sixteenth notes at 120 beats a minute; slower for chords, octaves and leaps.
+    How it starts: #30= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 60 beats a minute. The gear on this page changes that.
+    By hand: #31= Switch “Automatic” off to choose everything on this page.
+    words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, everything by hand: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, each once: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, bars are scored: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, the octave counts: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, no bass is played: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, numbers: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, a beat: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, no beat: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, an echo: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, the page is empty: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, one key a day: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #32= You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. Each day has one key, the one that waited longest. ¦ How fast: #33= The goal is even sixteenth notes at 100 beats a minute; slower for chords, octaves and leaps. ¦ How it starts: #34= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 72 beats a minute. The gear on this page changes that. ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, the tune is played by the player: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, a line alone: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, only the copy: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, other bars: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord
+0.00 about it, another rule: Scales and exercises | #26 ¦ What it is good for: #27 ¦ From your music: #28 ¦ How it goes: #9 ¦ How fast: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Bar, Quarter, eighth, sixteenth, Octave, Key, as in C major, Chord

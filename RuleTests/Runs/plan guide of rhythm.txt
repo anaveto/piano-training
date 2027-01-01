@@ -1,0 +1,250 @@
+0.00 “quarters:1”
+    Rhythm: Quarters and halves | #1= Play the written rhythm with one hand, on any key.
+    On the page: #2= The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+    The metronome: #3= Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+    What counts: #4= When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+    How it goes on: #5= The tempo stays as you set it.
+    In which order: #6= What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   pushes: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #7= You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a piece: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a piece that waits: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a piece that is pushed: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #7 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a practice round: Rhythm: Quarters and halves | #1 ¦ Practice round: #8= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ The metronome: #3 ¦ In which order: #6 ¦ words Quarter, eighth, sixteenth, Dotted note, Scale, Chord ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   a practice round that waits: Rhythm: Quarters and halves | #9= Play the written rhythm with one hand, on any key. No beat: play it as often as you like, then press Done. ¦ Practice round: #8 ¦ On the page: #2 ¦ In which order: #6 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   in a check-up: Rhythm: Quarters and halves | #1 | in a check-up ¦ On the page: #2 ¦ What counts: #4 ¦ In a check-up: #10= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   in a check-up that waits: Rhythm: Quarters and halves | #1 | in a check-up ¦ On the page: #2 ¦ What counts: #4 ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   the answer is there: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   asked in C: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   asked in A minor: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   with its keys: Rhythm: Quarters and halves | #11= Play the written rhythm with one hand, with the written notes. ¦ On the page: #12= The upper staff is for the right hand, the lower one for the left. The keys count, too. ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   loud: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   loud, in free tempo: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   in another key: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   swung: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   either: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   with numerals: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   with its notes: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   with its notes, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   in quarters: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   as a Charleston: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   broken: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   under a left hand: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   under a left hand that waits: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   everything by hand: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   each once: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   bars are scored: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   the octave counts: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   no bass is played: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   numbers: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a beat: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   no beat: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   an echo: Rhythm: Quarters and halves | #13= Listen, then play the same rhythm, on any key. ¦ On the page: #2 ¦ What counts: #14= When you press each key, against the beat, and how long you hold it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. ¦ How it goes on: #15= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. It sounds before each round. Skip leaves it. ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   the page is empty: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   one key a day: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   the tune is played by the player: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a line alone: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   only the copy: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   other bars: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   another rule: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ The metronome: #3 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   everything by hand, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   each once, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   bars are scored, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   the octave counts, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   no bass is played, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   numbers, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a beat, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   no beat, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   an echo, sought: Rhythm: Quarters and halves | #13 ¦ On the page: #2 ¦ What counts: #14 ¦ How it goes on: #15 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   the page is empty, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   one key a day, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   the tune is played by the player, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   a line alone, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   only the copy, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   other bars, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00   another rule, sought: Rhythm: Quarters and halves | #1 ¦ On the page: #2 ¦ What counts: #4 ¦ How it goes on: #5 ¦ In which order: #6 ¦ without Rhythm, On the page, The metronome, What counts, How it goes on, In which order
+0.00 “quarters:2”
+    Rhythm: Quarters and halves | #16= One hand plays the rhythm, the other the beat, on any key.
+    On the page: #2
+    The metronome: #3
+    What counts: #4
+    How it goes on: #5
+    In which order: #6
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   pushes: Rhythm: Quarters and halves | #16 ¦ How it goes on: #7 ¦ without Rhythm, How it goes on
+0.00   a piece: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   a piece that waits: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   a piece that is pushed: Rhythm: Quarters and halves | #16 ¦ How it goes on: #7 ¦ without Rhythm, How it goes on
+0.00   a practice round: Rhythm: Quarters and halves | #16 ¦ Practice round: #8 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord ¦ without Rhythm, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   a practice round that waits: Rhythm: Quarters and halves | #17= One hand plays the rhythm, the other the beat, on any key. No beat: play it as often as you like, then press Done. ¦ Practice round: #8 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord ¦ without Rhythm, The metronome, What counts, How it goes on, words Beat, Quarter, eighth, s
+0.00   in a check-up: Rhythm: Quarters and halves | #16 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   in a check-up that waits: Rhythm: Quarters and halves | #16 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   the answer is there: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   asked in C: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   asked in A minor: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   with its keys: Rhythm: Quarters and halves | #18= One hand plays the rhythm, the other the beat, with the written notes. ¦ On the page: #12 ¦ without Rhythm, On the page
+0.00   loud: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   loud, in free tempo: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   in another key: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   swung: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   either: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   with numerals: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   with its notes: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   with its notes, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   in quarters: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   as a Charleston: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   broken: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   under a left hand: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   under a left hand that waits: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   everything by hand: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   each once: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   bars are scored: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   the octave counts: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   no bass is played: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   numbers: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   a beat: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   no beat: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   an echo: Rhythm: Quarters and halves | #13 ¦ What counts: #14 ¦ How it goes on: #15 ¦ without Rhythm, The metronome, What counts, How it goes on
+0.00   the page is empty: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   one key a day: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   the tune is played by the player: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   a line alone: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   only the copy: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   other bars: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   another rule: Rhythm: Quarters and halves | #16 ¦ without Rhythm
+0.00   everything by hand, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   each once, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   bars are scored, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   the octave counts, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   no bass is played, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   numbers, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   a beat, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   no beat, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   an echo, sought: Rhythm: Quarters and halves | #13 ¦ What counts: #14 ¦ How it goes on: #15 ¦ without Rhythm, The metronome, What counts, How it goes on
+0.00   the page is empty, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   one key a day, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   the tune is played by the player, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   a line alone, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   only the copy, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   other bars, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00   another rule, sought: Rhythm: Quarters and halves | #16 ¦ without Rhythm, The metronome
+0.00 “quarters:5”
+    Rhythm: Quarters and halves | #16
+    On the page: #2
+    The metronome: #3
+    What counts: #4
+    How it goes on: #5
+    In which order: #6
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: without The metronome
+0.00   in a check-up: Rhythm: Quarters and halves | #16 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00 “quarters:4”
+    Rhythm: Quarters and halves | #19= Quarters and halves in a real piece: play what is written, in time.
+    On the page: #20= The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. As they go well, the bars around the rhythm get harder. If only one hand plays, the app plays the other one.
+    The metronome: #3
+    What counts: #4
+    How it goes on: #21= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+    In which order: #6
+    words Beat, Bar, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: Rhythm: Quarters and halves | #19 ¦ On the page: #20 ¦ How it goes on: #21 ¦ without Rhythm, On the page, The metronome, How it goes on
+0.00   in a check-up: Rhythm: Quarters and halves | #19 | in a check-up ¦ On the page: #20 ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, On the page, The metronome, How it goes on, In which order, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Rhythm: Quarters and halves | #19 ¦ On the page: #20 ¦ How it goes on: #21 ¦ without Rhythm, On the page, How it goes on
+0.00   with its notes: Rhythm: Quarters and halves | #19 ¦ On the page: #20 ¦ How it goes on: #21 ¦ without Rhythm, On the page, How it goes on
+0.00   everything by hand: Rhythm: Quarters and halves | #19 ¦ On the page: #22= The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one. ¦ How it goes on: #21 ¦ without Rhythm, On the page, How it goes on
+0.00 “offbeats:1”
+    Rhythm: Eighths off the beat | #1
+    On the page: #2
+    The metronome: #3
+    What counts: #4
+    How it goes on: #5
+    In which order: #6
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: without The metronome
+0.00   in a check-up: Rhythm: Eighths off the beat | #1 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00 “offbeats:2”
+    Rhythm: Eighths off the beat | #16
+    On the page: #2
+    The metronome: #3
+    What counts: #4
+    How it goes on: #5
+    In which order: #6
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: without The metronome
+0.00   in a check-up: Rhythm: Eighths off the beat | #16 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00 “offbeats:5”
+    Rhythm: Eighths off the beat | #16
+    On the page: #2
+    The metronome: #3
+    What counts: #4
+    How it goes on: #5
+    In which order: #6
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: without The metronome
+0.00   in a check-up: Rhythm: Eighths off the beat | #16 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00 “offbeats:4”
+    Rhythm: Eighths off the beat | #23= Eighths off the beat in a real piece: play what is written, in time.
+    On the page: #20
+    The metronome: #3
+    What counts: #4
+    How it goes on: #21
+    In which order: #6
+    words Beat, Bar, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: Rhythm: Eighths off the beat | #23 ¦ without Rhythm, The metronome
+0.00   in a check-up: Rhythm: Eighths off the beat | #23 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Bar, Quarter, eigh
+0.00   the answer is there: Rhythm: Eighths off the beat | #23 ¦ without Rhythm
+0.00   with its notes: Rhythm: Eighths off the beat | #23 ¦ without Rhythm
+0.00   everything by hand: Rhythm: Eighths off the beat | #23 ¦ On the page: #22 ¦ without Rhythm, On the page
+0.00 “3v2:0”
+    Rhythm: 3 against 2 | #24= Both hands at once: 3 even notes in the right hand against 2 in the left.
+    On the page: #2
+    The metronome: #3
+    What counts: #4
+    How it goes on: #5
+    In which order: #6
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: Rhythm: 3 against 2 | #24 ¦ without Rhythm, The metronome
+0.00   in a check-up: Rhythm: 3 against 2 | #24 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   the answer is there: Rhythm: 3 against 2 | #24 ¦ without Rhythm
+0.00   with its notes: Rhythm: 3 against 2 | #24 ¦ without Rhythm
+0.00   everything by hand: Rhythm: 3 against 2 | #24 ¦ without Rhythm
+0.00 “2v5:0”
+    Rhythm: 2 against 5 | #25= Both hands at once: 2 even notes in the right hand against 5 in the left.
+    On the page: #2
+    The metronome: #3
+    What counts: #4
+    How it goes on: #5
+    In which order: #6
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Sharp ♯ and flat ♭, Scale, Key, as in C major, Chord
+0.00   waits: Rhythm: 2 against 5 | #25 ¦ without Rhythm, The metronome
+0.00   in a check-up: Rhythm: 2 against 5 | #25 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Rhythm, The metronome, How it goes on, In which order, words Beat, Quarter, eighth, s
+0.00   the answer is there: Rhythm: 2 against 5 | #25 ¦ without Rhythm
+0.00   with its notes: Rhythm: 2 against 5 | #25 ¦ without Rhythm
+0.00   everything by hand: Rhythm: 2 against 5 | #25 ¦ without Rhythm
+0.00 “none”
+    no guide
+0.00 about it
+    Rhythm | #26= Written rhythms, first for one hand, then for both.
+    What it is good for: #27= Keeping the beat, dividing it evenly, and playing two rhythms at once.
+    How hard: #28= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well. You work on a weak rhythm until it is perfect.
+    In which order: #29= What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first. Where even the easiest are hard, the hand that has the rhythm begins alone and the app plays the other one; then both hands play.
+    How it starts: #30= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 60 beats a minute. The gear on this page changes that.
+    By hand: #31= Switch “Automatic” off to choose everything on this page.
+    words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, everything by hand: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, each once: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, bars are scored: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, the octave counts: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, no bass is played: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, numbers: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, a beat: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, no beat: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, an echo: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, the page is empty: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, one key a day: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #32= Each exercise starts with a practice round, in free tempo, which is not graded. Then it comes in time. A new one begins at 72 beats a minute. The gear on this page changes that. ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, the tune is played by the player: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, a line alone: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, only the copy: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, other bars: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #33= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. You work on a weak rhythm until it is perfect. ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord
+0.00 about it, another rule: Rhythm | #26 ¦ What it is good for: #27 ¦ How hard: #28 ¦ In which order: #29 ¦ How it starts: #30 ¦ By hand: #31 ¦ words Beat, Quarter, eighth, sixteenth, Dotted note, Scale, Chord

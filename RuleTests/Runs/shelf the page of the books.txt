@@ -1,0 +1,115 @@
+1.00 typed: “” finds ; below it title
+  
+2.00 return: “” finds ; below it title
+  
+3.00 typed: “ev” finds “Evening pieces”, “Evening pieces for two”; below it further
+  
+4.00 return: “ev” finds “Evening pieces”, “Evening pieces for two”; below it further
+  
+5.00 typed: “evening” finds “Evening pieces”, “Evening pieces for two”; below it further
+  
+6.00 return: “evening” finds “Evening pieces”, “Evening pieces for two”; below it further
+  
+7.00 typed: “two pieces” finds “Evening pieces for two”, “Two Pieces”; below it further
+  
+8.00 return: “two pieces” finds “Evening pieces for two”, “Two Pieces”; below it further
+  
+9.00 typed: “zzzz” finds ; below it title
+  
+10.00 return: “zzzz” finds ; below it title
+  
+11.00 typed: “silent song” finds ; below it title
+  
+12.00 return: “silent song” finds ; below it title
+  
+13.00 typed: “9790000000015” finds “Two Pieces”; below it further
+  
+14.00 return: “” finds “Two Pieces” (mine); below it further
+  9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+15.00 typed: “100200” finds “Evening pieces”; below it further
+  9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+16.00 return: “” finds “Evening pieces” (mine); below it further
+  100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+17.00 typed: “9790000000213” finds ; below it title
+  100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+18.00 return: “9790000000213” finds ; below it title
+  100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+19.00 typed: “9799999000006” finds ; below it title
+  100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+20.00 return: “9799999000006” finds ; below it title
+  100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+21.00 typed: “100300” finds “Evening pieces for two”; below it further
+  100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+22.00 return: “” finds “Evening pieces for two” (mine); below it further
+  100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 more is asked: “evening” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it looks, asks, has all
+  100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 more: “evening” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all
+  100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 typed on meanwhile: “other” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all
+  100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 a book by its title: “” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all
+  own book 1 “A book of mine” · Its pieces were not found · Nothing else goes with it. | 100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 the same again: “” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all
+  own book 1 “A book of mine” · Its pieces were not found · Nothing else goes with it. | 100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 files are taken: “” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all, takes
+  own book 1 “A book of mine” · Its pieces were not found · Nothing else goes with it. | 100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 files: “” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all; Broken.pdf: the pages cannot be opened
+  own book 2 “Two pages of it” · 2 pages · Nothing else goes with it. | own book 3 “Songs of the river” · 3 pieces · 6 pages · Nothing else goes with it. | own book 1 “A book of mine” · Its pieces were not found · Nothing else goes with it. | 100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+23.00 a file that is not there: true
+23.00 own book 2: Delete? Its file goes with it. Notes that were read from it stay.
+23.00 own book 3: Delete? Its file goes with it. Notes that were read from it stay.
+23.00 own book 1: Remove? Nothing else goes with it.
+23.00 100300: Remove? Nothing else goes with it.
+23.00 100200: Remove? Nothing else goes with it.
+23.00 9790000000015: Remove? Nothing else goes with it.
+23.00 its page: “Songs of the river” ["Evening song 1–2", "Silent river 3–4", "The long road 5–6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 searched “river”: “Songs of the river” ["Silent river 3–4"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 searched “x”: “Songs of the river” []; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 searched “”: “Songs of the river” ["Evening song 1–2", "Silent river 3–4", "The long road 5–6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1–2", "Silent river 3–4", "The long road 5–6"]; add “” at “1”: false; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “0”: false; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “0”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “7”: false; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “7”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “x”: false; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “x”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1–2", " 1–2", "Silent river 3–4", "The long road 5–6"]; add “New one” at “2”: true; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1", " 1", "New one 2", "Silent river 3–4", "The long road 5–6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1", " 1", "New one 2", "Silent river 3–4", "The long road 5–6"]; add “Last one” at “6”: true; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1", " 1", "New one 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 typed: “Songs of the river” ["Evening song 1", " 1", "New one 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “Another” at “2”: true; The page is counted from the first page of the file.; open nothing
+23.00 added: “Songs of the river” ["Evening song 1", " 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 its title is “  ”: “Songs of the river” ["Evening song 1", " 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 its title is “ Songs of the sea ”: “Songs of the sea” ["Evening song 1", " 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+23.00 opened: “Songs of the sea” ["Evening song 1", " 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open Evening song [0]
+23.00 opened: “Songs of the sea” ["Evening song 1", " 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open Songs of the sea [0]
+23.00 the whole book: “Songs of the sea” ["Evening song 1", " 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open Songs of the sea [0]
+23.00 notes were read: “Songs of the sea” ["Evening song 1", " 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 opens them: true
+24.00 taken out: “Songs of the sea” [" 1", "New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 taken out: “Songs of the sea” ["New one 2", "Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 taken out: “Songs of the sea” ["Another 2", "Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 taken out: “Songs of the sea” ["Silent river 3–4", "The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 taken out: “Songs of the sea” ["The long road 5", "Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 taken out: “Songs of the sea” ["Last one 6"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 taken out: “Songs of the sea” []; add “” at “”: false; The file does not say what is in it. Add its pieces by title and page. The page is counted from the first page of the file.; open nothing
+24.00 other pieces: “Songs of the sea” ["A 1", "B 5–6", "C 5"]; add “” at “”: false; The page is counted from the first page of the file.; open nothing
+24.00 removed: “” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all; The file was not opened: The file doesn’t exist.
+  own book 3 “Songs of the sea” · 3 pieces · 6 pages · Nothing else goes with it. | own book 1 “A book of mine” · Its pieces were not found · Nothing else goes with it. | 100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+24.00 removed: “” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all; The file was not opened: The file doesn’t exist.
+  own book 1 “A book of mine” · Its pieces were not found · Nothing else goes with it. | 100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+24.00 removed: “” finds “Evening pieces” (mine), “Evening pieces for two” (mine); below it nothing, has all; The file was not opened: The file doesn’t exist.
+  100300 “Evening pieces for two” · Its pieces were not found · Nothing else goes with it. | 100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+24.00 removed: “” finds “Evening pieces” (mine), “Evening pieces for two”; below it nothing, has all; The file was not opened: The file doesn’t exist.
+  100200 “Evening pieces” · 1 piece · Nothing else goes with it. | 9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+24.00 removed: “” finds “Evening pieces”, “Evening pieces for two”; below it nothing, has all; The file was not opened: The file doesn’t exist.
+  9790000000015 “Two Pieces” · 3 pieces · Nothing else goes with it.
+24.00 removed: “” finds “Evening pieces”, “Evening pieces for two”; below it nothing, has all; The file was not opened: The file doesn’t exist.
+  
+24.00 files that are left: 0
+24.00 Scan the barcode on the back of a book, one book after the other. Without a barcode, type the title or the number above.
+24.00 Type the title of a book above, or the number under its barcode.

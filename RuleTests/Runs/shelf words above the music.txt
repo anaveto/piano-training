@@ -1,0 +1,178 @@
+    log 1000.000 list of pieces: 15 works, 0 bare titles, 0 with a score
+0.00 “Friedrich Veldmann” “Op. 9 No. 1”: veldmann-op9-1
+0.00 “Friedrich Veldmann” “Op. 9, Nr. 2”: veldmann-op9-2
+0.00 “Friedrich Veldmann” “opus 9 n° 2”: veldmann-op9-2
+0.00 “Friedrich Veldmann” “Oeuvre 9”: veldmann-op9
+0.00 “Friedrich Veldmann” “op.9/2”: veldmann-op9-2
+0.00 “Friedrich Veldmann” “Op. 3”: nothing
+0.00 “Friedrich Veldmann” “Op: 3 No 1”: nothing
+0.00 “Friedrich Veldmann” “Sonata No. 2, Op. 30”: nothing
+0.00 “Friedrich Veldmann” “Op. 30 No. 2”: nothing
+0.00 “Friedrich Veldmann” “Op 3, 1”: nothing
+0.00 “Friedrich Veldmann” “BWV 774”: nothing
+0.00 “Friedrich Veldmann” “BWV Anh. 114”: nothing
+0.00 “Friedrich Veldmann” “bwv anh 114”: nothing
+0.00 “Friedrich Veldmann” “KV 545”: nothing
+0.00 “Friedrich Veldmann” “K.545”: nothing
+0.00 “Friedrich Veldmann” “k 545”: nothing
+0.00 “Friedrich Veldmann” “D. 899 No. 2”: nothing
+0.00 “Friedrich Veldmann” “D 899, 2”: nothing
+0.00 “Friedrich Veldmann” “D. 899”: nothing
+0.00 “Friedrich Veldmann” “Hob. XVI:35”: nothing
+0.00 “Friedrich Veldmann” “Hob XVI/35”: nothing
+0.00 “Friedrich Veldmann” “WoO 59”: nothing
+0.00 “Friedrich Veldmann” “woo. 59”: nothing
+0.00 “Friedrich Veldmann” “Op. 1”: nothing
+0.00 “Friedrich Veldmann” “Op. 5”: nothing
+0.00 “Friedrich Veldmann” “Op. 1234”: nothing
+0.00 “Friedrich Veldmann” “No. 2”: nothing
+0.00 “Friedrich Veldmann” “”: nothing
+0.00 “VELDMANN” “Op. 9 No. 1”: veldmann-op9-1
+0.00 “VELDMANN” “Op. 9, Nr. 2”: veldmann-op9-2
+0.00 “VELDMANN” “opus 9 n° 2”: veldmann-op9-2
+0.00 “VELDMANN” “Oeuvre 9”: veldmann-op9
+0.00 “VELDMANN” “op.9/2”: veldmann-op9-2
+0.00 “VELDMANN” “Op. 3”: nothing
+0.00 “VELDMANN” “Op: 3 No 1”: nothing
+0.00 “VELDMANN” “Sonata No. 2, Op. 30”: nothing
+0.00 “VELDMANN” “Op. 30 No. 2”: nothing
+0.00 “VELDMANN” “Op 3, 1”: nothing
+0.00 “VELDMANN” “BWV 774”: nothing
+0.00 “VELDMANN” “BWV Anh. 114”: nothing
+0.00 “VELDMANN” “bwv anh 114”: nothing
+0.00 “VELDMANN” “KV 545”: nothing
+0.00 “VELDMANN” “K.545”: nothing
+0.00 “VELDMANN” “k 545”: nothing
+0.00 “VELDMANN” “D. 899 No. 2”: nothing
+0.00 “VELDMANN” “D 899, 2”: nothing
+0.00 “VELDMANN” “D. 899”: nothing
+0.00 “VELDMANN” “Hob. XVI:35”: nothing
+0.00 “VELDMANN” “Hob XVI/35”: nothing
+0.00 “VELDMANN” “WoO 59”: nothing
+0.00 “VELDMANN” “woo. 59”: nothing
+0.00 “VELDMANN” “Op. 1”: nothing
+0.00 “VELDMANN” “Op. 5”: nothing
+0.00 “VELDMANN” “Op. 1234”: nothing
+0.00 “VELDMANN” “No. 2”: nothing
+0.00 “VELDMANN” “”: nothing
+0.00 “Anna Corvin (1870-1930)” “Op. 9 No. 1”: nothing
+0.00 “Anna Corvin (1870-1930)” “Op. 9, Nr. 2”: nothing
+0.00 “Anna Corvin (1870-1930)” “opus 9 n° 2”: nothing
+0.00 “Anna Corvin (1870-1930)” “Oeuvre 9”: nothing
+0.00 “Anna Corvin (1870-1930)” “op.9/2”: nothing
+0.00 “Anna Corvin (1870-1930)” “Op. 3”: corvin-op3
+0.00 “Anna Corvin (1870-1930)” “Op: 3 No 1”: corvin-op3-1
+0.00 “Anna Corvin (1870-1930)” “Sonata No. 2, Op. 30”: corvin-op30
+0.00 “Anna Corvin (1870-1930)” “Op. 30 No. 2”: nothing
+0.00 “Anna Corvin (1870-1930)” “Op 3, 1”: corvin-op3-1
+0.00 “Anna Corvin (1870-1930)” “BWV 774”: corvin-bwv774
+0.00 “Anna Corvin (1870-1930)” “BWV Anh. 114”: corvin-bwvanh114
+0.00 “Anna Corvin (1870-1930)” “bwv anh 114”: corvin-bwvanh114
+0.00 “Anna Corvin (1870-1930)” “KV 545”: corvin-k545
+0.00 “Anna Corvin (1870-1930)” “K.545”: corvin-k545
+0.00 “Anna Corvin (1870-1930)” “k 545”: corvin-k545
+0.00 “Anna Corvin (1870-1930)” “D. 899 No. 2”: corvin-d899-2
+0.00 “Anna Corvin (1870-1930)” “D 899, 2”: corvin-d899-2
+0.00 “Anna Corvin (1870-1930)” “D. 899”: nothing
+0.00 “Anna Corvin (1870-1930)” “Hob. XVI:35”: corvin-hobxvi-35
+0.00 “Anna Corvin (1870-1930)” “Hob XVI/35”: corvin-hobxvi-35
+0.00 “Anna Corvin (1870-1930)” “WoO 59”: corvin-woo59
+0.00 “Anna Corvin (1870-1930)” “woo. 59”: corvin-woo59
+0.00 “Anna Corvin (1870-1930)” “Op. 1”: nothing
+0.00 “Anna Corvin (1870-1930)” “Op. 5”: nothing
+0.00 “Anna Corvin (1870-1930)” “Op. 1234”: nothing
+0.00 “Anna Corvin (1870-1930)” “No. 2”: nothing
+0.00 “Anna Corvin (1870-1930)” “”: nothing
+0.00 “Jan van den Berg” “Op. 9 No. 1”: nothing
+0.00 “Jan van den Berg” “Op. 9, Nr. 2”: nothing
+0.00 “Jan van den Berg” “opus 9 n° 2”: nothing
+0.00 “Jan van den Berg” “Oeuvre 9”: nothing
+0.00 “Jan van den Berg” “op.9/2”: nothing
+0.00 “Jan van den Berg” “Op. 3”: nothing
+0.00 “Jan van den Berg” “Op: 3 No 1”: nothing
+0.00 “Jan van den Berg” “Sonata No. 2, Op. 30”: nothing
+0.00 “Jan van den Berg” “Op. 30 No. 2”: nothing
+0.00 “Jan van den Berg” “Op 3, 1”: nothing
+0.00 “Jan van den Berg” “BWV 774”: nothing
+0.00 “Jan van den Berg” “BWV Anh. 114”: nothing
+0.00 “Jan van den Berg” “bwv anh 114”: nothing
+0.00 “Jan van den Berg” “KV 545”: nothing
+0.00 “Jan van den Berg” “K.545”: nothing
+0.00 “Jan van den Berg” “k 545”: nothing
+0.00 “Jan van den Berg” “D. 899 No. 2”: nothing
+0.00 “Jan van den Berg” “D 899, 2”: nothing
+0.00 “Jan van den Berg” “D. 899”: nothing
+0.00 “Jan van den Berg” “Hob. XVI:35”: nothing
+0.00 “Jan van den Berg” “Hob XVI/35”: nothing
+0.00 “Jan van den Berg” “WoO 59”: nothing
+0.00 “Jan van den Berg” “woo. 59”: nothing
+0.00 “Jan van den Berg” “Op. 1”: berg-op1
+0.00 “Jan van den Berg” “Op. 5”: nothing
+0.00 “Jan van den Berg” “Op. 1234”: nothing
+0.00 “Jan van den Berg” “No. 2”: nothing
+0.00 “Jan van den Berg” “”: nothing
+0.00 “Tal” “Op. 9 No. 1”: nothing
+0.00 “Tal” “Op. 9, Nr. 2”: nothing
+0.00 “Tal” “opus 9 n° 2”: nothing
+0.00 “Tal” “Oeuvre 9”: nothing
+0.00 “Tal” “op.9/2”: nothing
+0.00 “Tal” “Op. 3”: nothing
+0.00 “Tal” “Op: 3 No 1”: nothing
+0.00 “Tal” “Sonata No. 2, Op. 30”: nothing
+0.00 “Tal” “Op. 30 No. 2”: nothing
+0.00 “Tal” “Op 3, 1”: nothing
+0.00 “Tal” “BWV 774”: nothing
+0.00 “Tal” “BWV Anh. 114”: nothing
+0.00 “Tal” “bwv anh 114”: nothing
+0.00 “Tal” “KV 545”: nothing
+0.00 “Tal” “K.545”: nothing
+0.00 “Tal” “k 545”: nothing
+0.00 “Tal” “D. 899 No. 2”: nothing
+0.00 “Tal” “D 899, 2”: nothing
+0.00 “Tal” “D. 899”: nothing
+0.00 “Tal” “Hob. XVI:35”: nothing
+0.00 “Tal” “Hob XVI/35”: nothing
+0.00 “Tal” “WoO 59”: nothing
+0.00 “Tal” “woo. 59”: nothing
+0.00 “Tal” “Op. 1”: nothing
+0.00 “Tal” “Op. 5”: nothing
+0.00 “Tal” “Op. 1234”: nothing
+0.00 “Tal” “No. 2”: nothing
+0.00 “Tal” “”: nothing
+0.00 “Nobody at all” “Op. 9 No. 1”: nothing
+0.00 “Nobody at all” “Op. 9, Nr. 2”: nothing
+0.00 “Nobody at all” “opus 9 n° 2”: nothing
+0.00 “Nobody at all” “Oeuvre 9”: nothing
+0.00 “Nobody at all” “op.9/2”: nothing
+0.00 “Nobody at all” “Op. 3”: nothing
+0.00 “Nobody at all” “Op: 3 No 1”: nothing
+0.00 “Nobody at all” “Sonata No. 2, Op. 30”: nothing
+0.00 “Nobody at all” “Op. 30 No. 2”: nothing
+0.00 “Nobody at all” “Op 3, 1”: nothing
+0.00 “Nobody at all” “BWV 774”: nothing
+0.00 “Nobody at all” “BWV Anh. 114”: nothing
+0.00 “Nobody at all” “bwv anh 114”: nothing
+0.00 “Nobody at all” “KV 545”: nothing
+0.00 “Nobody at all” “K.545”: nothing
+0.00 “Nobody at all” “k 545”: nothing
+0.00 “Nobody at all” “D. 899 No. 2”: nothing
+0.00 “Nobody at all” “D 899, 2”: nothing
+0.00 “Nobody at all” “D. 899”: nothing
+0.00 “Nobody at all” “Hob. XVI:35”: nothing
+0.00 “Nobody at all” “Hob XVI/35”: nothing
+0.00 “Nobody at all” “WoO 59”: nothing
+0.00 “Nobody at all” “woo. 59”: nothing
+0.00 “Nobody at all” “Op. 1”: nothing
+0.00 “Nobody at all” “Op. 5”: nothing
+0.00 “Nobody at all” “Op. 1234”: nothing
+0.00 “Nobody at all” “No. 2”: nothing
+0.00 “Nobody at all” “”: nothing
+0.00 ["Veldmann", "Op. 9", "No. 1"]: veldmann-op9-1
+0.00 ["Veldmann", "Op. 9", "Nr. 2", "No. 1"]: veldmann-op9-2
+0.00 ["Veldmann", "Op. 9", "No. 3"]: nothing
+0.00 ["Corvin and Veldmann", "Op. 9 No. 1"]: veldmann-op9-1
+0.00 ["Corvin and Veldmann", "Op. 3"]: corvin-op3
+0.00 []: nothing
+0.00 ["Veldmann Op. 77 Op. 9"]: veldmann-op9
+0.00 ["VELDMANN", "ＯＰ. 9"]: veldmann-op9
+0.00 ["Véldmann", "Óp. 9 no. 1"]: veldmann-op9-1

@@ -1,0 +1,178 @@
+0.00 scale:major: Major scale, 15 keys from C♭ to C♯
+  Whole steps, but half steps from 3 to 4 and from 7 to 8. From C: C D E F G A B C.
+0.00   C♭: Optional("Play C♭ major scale, up to the octave") → C♭ D♭ E♭ F♭ G♭ A♭ B♭ C♭ | C♭4 D♭4 E♭4 F♭4 G♭4 A♭4 B♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C major scale, up to the octave") → C D E F G A B C | C4 D4 E4 F4 G4 A4 B4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Whole steps, but half steps from 3 to 4 and from 7 to 8. From G: G A B C D E F♯ G.
+0.00   C♯: Optional("Play C♯ major scale, up to the octave") → C♯ D♯ E♯ F♯ G♯ A♯ B♯ C♯ | C♯4 D♯4 E♯4 F♯4 G♯4 A♯4 B♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:minor: Natural minor scale, 15 keys from A♭m to A♯m
+  The notes of the major scale that begins three half steps higher. From C: C D E♭ F G A♭ B♭ C.
+0.00   A♭m: Optional("Play A♭ natural minor scale, up to the octave") → A♭ B♭ C♭ D♭ E♭ F♭ G♭ A♭ | A♭4 B♭4 C♭5 D♭5 E♭5 F♭5 G♭5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A natural minor scale, up to the octave") → A B C D E F G A | A3 B3 C4 D4 E4 F4 G4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ natural minor scale, up to the octave") → A♯ B♯ C♯ D♯ E♯ F♯ G♯ A♯ | A♯3 B♯3 C♯4 D♯4 E♯4 F♯4 G♯4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:harmonic: Harmonic minor scale, 15 keys from A♭m to A♯m
+  Natural minor with a high 7, so that a half step leads home. From C: C D E♭ F G A♭ B C.
+0.00   A♭m: Optional("Play A♭ harmonic minor scale, up to the octave") → A♭ B♭ C♭ D♭ E♭ F♭ G A♭ | A♭4 B♭4 C♭5 D♭5 E♭5 F♭5 G5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A harmonic minor scale, up to the octave") → A B C D E F G♯ A | A3 B3 C4 D4 E4 F4 G♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ harmonic minor scale, up to the octave") → A♯ B♯ C♯ D♯ E♯ F♯ G𝄪 A♯ | A♯3 B♯3 C♯4 D♯4 E♯4 F♯4 G𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:melodic: Melodic minor scale, 15 keys from A♭m to A♯m
+  Upwards 6 and 7 are high, as in major; downwards it is natural minor. From C: C D E♭ F G A B C.
+0.00   A♭m: Optional("Play A♭ melodic minor scale, up to the octave") → A♭ B♭ C♭ D♭ E♭ F G A♭ | A♭4 B♭4 C♭5 D♭5 E♭5 F5 G5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Dm: Optional("Play D melodic minor scale, up to the octave") → D E F G A B C♯ D | D4 E4 F4 G4 A4 B4 C♯5 D5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A melodic minor scale, up to the octave") → A B C D E F♯ G♯ A | A3 B3 C4 D4 E4 F♯4 G♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ melodic minor scale, up to the octave") → A♯ B♯ C♯ D♯ E♯ F𝄪 G𝄪 A♯ | A♯3 B♯3 C♯4 D♯4 E♯4 F𝄪4 G𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:sixthDiminished: Major sixth-diminished scale, 15 keys from C♭ to C♯
+  Major with one more note, between 5 and 6. From C: C D E F G A♭ A B C.
+0.00   C♭: Optional("Play C♭ major sixth-diminished, up to the octave") → C♭ D♭ E♭ F♭ G♭ A𝄫 A♭ B♭ C♭ | C♭4 D♭4 E♭4 F♭4 G♭4 A𝄫4 A♭4 B♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C major sixth-diminished, up to the octave") → C D E F G A♭ A B C | C4 D4 E4 F4 G4 A♭4 A4 B4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Major with one more note, between 5 and 6. From G: G A B C D E♭ E F♯ G.
+0.00   F♯: Optional("Play F♯ major sixth-diminished, up to the octave") → F♯ G♯ A♯ B C♯ D D♯ E♯ F♯ | F♯4 G♯4 A♯4 B4 C♯5 D5 D♯5 E♯5 F♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C♯: Optional("Play C♯ major sixth-diminished, up to the octave") → C♯ D♯ E♯ F♯ G♯ A A♯ B♯ C♯ | C♯4 D♯4 E♯4 F♯4 G♯4 A4 A♯4 B♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:chromatic: Chromatic scale, 15 keys from C♭ to C♯
+  Every key, black and white: twelve half steps. From C: C C♯ D D♯ E F F♯ G G♯ A A♯ B C.
+0.00   C♭: Optional("Play C♭ chromatic scale, up to the octave") → C♭ C D♭ D E♭ F♭ F G♭ G A♭ A B♭ C♭ | C♭4 C4 D♭4 D4 E♭4 F♭4 F4 G♭4 G4 A♭4 A4 B♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   B♭: Optional("Play B♭ chromatic scale, up to the octave") → B♭ B C C♯ D E♭ E F F♯ G G♯ A B♭ | B♭3 B3 C4 C♯4 D4 E♭4 E4 F4 F♯4 G4 G♯4 A4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C chromatic scale, up to the octave") → C C♯ D D♯ E F F♯ G G♯ A A♯ B C | C4 C♯4 D4 D♯4 E4 F4 F♯4 G4 G♯4 A4 A♯4 B4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Every key, black and white: twelve half steps. From G: G G♯ A A♯ B C C♯ D D♯ E E♯ F♯ G.
+0.00   C♯: Optional("Play C♯ chromatic scale, up to the octave") → C♯ C𝄪 D♯ D𝄪 E♯ F♯ F𝄪 G♯ G𝄪 A♯ A𝄪 B♯ C♯ | C♯4 C𝄪4 D♯4 D𝄪4 E♯4 F♯4 F𝄪4 G♯4 G𝄪4 A♯4 A𝄪4 B♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:bebop: Bebop dominant scale, 15 keys from C♭ to C♯
+  Both sevenths, so that in eighths the chord notes fall on the beat. From C: C D E F G A B♭ B C.
+0.00   C♭: Optional("Play C♭ bebop dominant, up to the octave") → C♭ D♭ E♭ F♭ G♭ A♭ B𝄫 B♭ C♭ | C♭4 D♭4 E♭4 F♭4 G♭4 A♭4 B𝄫4 B♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C bebop dominant, up to the octave") → C D E F G A B♭ B C | C4 D4 E4 F4 G4 A4 B♭4 B4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Both sevenths, so that in eighths the chord notes fall on the beat. From G: G A B C D E F F♯ G.
+0.00   B: Optional("Play B bebop dominant, up to the octave") → B C♯ D♯ E F♯ G♯ A A♯ B | B3 C♯4 D♯4 E4 F♯4 G♯4 A4 A♯4 B4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C♯: Optional("Play C♯ bebop dominant, up to the octave") → C♯ D♯ E♯ F♯ G♯ A♯ B B♯ C♯ | C♯4 D♯4 E♯4 F♯4 G♯4 A♯4 B4 B♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:lydian: Lydian scale, 15 keys from C♭ to C♯
+  Major with ♯4. The same notes as a major scale from its 4th note. From C: C D E F♯ G A B C.
+0.00   C♭: Optional("Play F♭ Lydian scale, up to the octave") → F♭ G♭ A♭ B♭ C♭ D♭ E♭ F♭ | F♭4 G♭4 A♭4 B♭4 C♭5 D♭5 E♭5 F♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   E♭: Optional("Play A♭ Lydian scale, up to the octave") → A♭ B♭ C D E♭ F G A♭ | A♭4 B♭4 C5 D5 E♭5 F5 G5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play F Lydian scale, up to the octave") → F G A B C D E F | F4 G4 A4 B4 C5 D5 E5 F5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C♯: Optional("Play F♯ Lydian scale, up to the octave") → F♯ G♯ A♯ B♯ C♯ D♯ E♯ F♯ | F♯4 G♯4 A♯4 B♯4 C♯5 D♯5 E♯5 F♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:mixolydian: Mixolydian scale, 15 keys from C♭ to C♯
+  Major with ♭7. The same notes as a major scale from its 5th note. From C: C D E F G A B♭ C.
+0.00   C♭: Optional("Play G♭ Mixolydian scale, up to the octave") → G♭ A♭ B♭ C♭ D♭ E♭ F♭ G♭ | G♭4 A♭4 B♭4 C♭5 D♭5 E♭5 F♭5 G♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play G Mixolydian scale, up to the octave") → G A B C D E F G | G4 A4 B4 C5 D5 E5 F5 G5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   E: Optional("Play B Mixolydian scale, up to the octave") → B C♯ D♯ E F♯ G♯ A B | B3 C♯4 D♯4 E4 F♯4 G♯4 A4 B4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C♯: Optional("Play G♯ Mixolydian scale, up to the octave") → G♯ A♯ B♯ C♯ D♯ E♯ F♯ G♯ | G♯4 A♯4 B♯4 C♯5 D♯5 E♯5 F♯5 G♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:dorian: Dorian scale, 15 keys from A♭m to A♯m
+  Natural minor with a high 6. The same notes as a major scale from its 2nd note. From C: C D E♭ F G A B♭ C.
+0.00   A♭m: Optional("Play D♭ Dorian scale, up to the octave") → D♭ E♭ F♭ G♭ A♭ B♭ C♭ D♭ | D♭4 E♭4 F♭4 G♭4 A♭4 B♭4 C♭5 D♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Fm: Optional("Play B♭ Dorian scale, up to the octave") → B♭ C D♭ E♭ F G A♭ B♭ | B♭3 C4 D♭4 E♭4 F4 G4 A♭4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play D Dorian scale, up to the octave") → D E F G A B C D | D4 E4 F4 G4 A4 B4 C5 D5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play D♯ Dorian scale, up to the octave") → D♯ E♯ F♯ G♯ A♯ B♯ C♯ D♯ | D♯4 E♯4 F♯4 G♯4 A♯4 B♯4 C♯5 D♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:minorSixthDiminished: Minor sixth-diminished scale, 15 keys from A♭m to A♯m
+  Melodic minor upwards with one more note, between 5 and 6. From C: C D E♭ F G A♭ A B C.
+0.00   A♭m: Optional("Play A♭ minor sixth-diminished, up to the octave") → A♭ B♭ C♭ D♭ E♭ F♭ F G A♭ | A♭4 B♭4 C♭5 D♭5 E♭5 F♭5 F5 G5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A minor sixth-diminished, up to the octave") → A B C D E F F♯ G♯ A | A3 B3 C4 D4 E4 F4 F♯4 G♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   F♯m: Optional("Play F♯ minor sixth-diminished, up to the octave") → F♯ G♯ A B C♯ D D♯ E♯ F♯ | F♯4 G♯4 A4 B4 C♯5 D5 D♯5 E♯5 F♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ minor sixth-diminished, up to the octave") → A♯ B♯ C♯ D♯ E♯ F♯ F𝄪 G𝄪 A♯ | A♯3 B♯3 C♯4 D♯4 E♯4 F♯4 F𝄪4 G𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:phrygian: Phrygian scale, 15 keys from A♭m to A♯m
+  Natural minor with a low 2. The same notes as a major scale from its 3rd note. From C: C D♭ E♭ F G A♭ B♭ C.
+0.00   A♭m: Optional("Play E♭ Phrygian scale, up to the octave") → E♭ F♭ G♭ A♭ B♭ C♭ D♭ E♭ | E♭4 F♭4 G♭4 A♭4 B♭4 C♭5 D♭5 E♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   B♭m: Optional("Play F Phrygian scale, up to the octave") → F G♭ A♭ B♭ C D♭ E♭ F | F4 G♭4 A♭4 B♭4 C5 D♭5 E♭5 F5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play E Phrygian scale, up to the octave") → E F G A B C D E | E4 F4 G4 A4 B4 C5 D5 E5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play E♯ Phrygian scale, up to the octave") → E♯ F♯ G♯ A♯ B♯ C♯ D♯ E♯ | E♯4 F♯4 G♯4 A♯4 B♯4 C♯5 D♯5 E♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:jazz: Jazz minor scale, 15 keys from A♭m to A♯m
+  Melodic minor as it goes up, the same way down. From C: C D E♭ F G A B C.
+0.00   A♭m: Optional("Play A♭ jazz minor scale, up to the octave") → A♭ B♭ C♭ D♭ E♭ F G A♭ | A♭4 B♭4 C♭5 D♭5 E♭5 F5 G5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A jazz minor scale, up to the octave") → A B C D E F♯ G♯ A | A3 B3 C4 D4 E4 F♯4 G♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Bm: Optional("Play B jazz minor scale, up to the octave") → B C♯ D E F♯ G♯ A♯ B | B3 C♯4 D4 E4 F♯4 G♯4 A♯4 B4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ jazz minor scale, up to the octave") → A♯ B♯ C♯ D♯ E♯ F𝄪 G𝄪 A♯ | A♯3 B♯3 C♯4 D♯4 E♯4 F𝄪4 G𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:majorPentatonic: Major pentatonic scale, 15 keys from C♭ to C♯
+  Five notes: 1 2 3 5 6, counted along the major scale. From C: C D E G A C.
+0.00   C♭: Optional("Play C♭ major pentatonic, up to the octave") → C♭ D♭ E♭ G♭ A♭ C♭ | C♭4 D♭4 E♭4 G♭4 A♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   G♭: Optional("Play G♭ major pentatonic, up to the octave") → G♭ A♭ B♭ D♭ E♭ G♭ | G♭4 A♭4 B♭4 D♭5 E♭5 G♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C major pentatonic, up to the octave") → C D E G A C | C4 D4 E4 G4 A4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Five notes: 1 2 3 5 6, counted along the major scale. From G: G A B D E G.
+0.00   C♯: Optional("Play C♯ major pentatonic, up to the octave") → C♯ D♯ E♯ G♯ A♯ C♯ | C♯4 D♯4 E♯4 G♯4 A♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:minorPentatonic: Minor pentatonic scale, 15 keys from A♭m to A♯m
+  Five notes: 1 ♭3 4 5 ♭7, counted along the major scale. From C: C E♭ F G B♭ C.
+0.00   A♭m: Optional("Play A♭ minor pentatonic, up to the octave") → A♭ C♭ D♭ E♭ G♭ A♭ | A♭4 C♭5 D♭5 E♭5 G♭5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A minor pentatonic, up to the octave") → A C D E G A | A3 C4 D4 E4 G4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Em: Optional("Play E minor pentatonic, up to the octave") → E G A B D E | E4 G4 A4 B4 D5 E5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ minor pentatonic, up to the octave") → A♯ C♯ D♯ E♯ G♯ A♯ | A♯3 C♯4 D♯4 E♯4 G♯4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:lydianDominant: Lydian dominant scale, 15 keys from C♭ to C♯
+  Major with ♯4 and ♭7. The same notes as a rising melodic minor scale from its 4th note. From C: C D E F♯ G A B♭ C.
+0.00   C♭: Optional("Play C♭ Lydian dominant scale, up to the octave") → C♭ D♭ E♭ F G♭ A♭ B𝄫 C♭ | C♭4 D♭4 E♭4 F4 G♭4 A♭4 B𝄫4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C Lydian dominant scale, up to the octave") → C D E F♯ G A B♭ C | C4 D4 E4 F♯4 G4 A4 B♭4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Major with ♯4 and ♭7. The same notes as a rising melodic minor scale from its 4th note. From G: G A B C♯ D E F G.
+0.00   C♯: Optional("Play C♯ Lydian dominant scale, up to the octave") → C♯ D♯ E♯ F𝄪 G♯ A♯ B C♯ | C♯4 D♯4 E♯4 F𝄪4 G♯4 A♯4 B4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:locrian: Locrian scale, 15 keys from A♭m to A♯m
+  Natural minor with a low 2 and a low 5. The same notes as a major scale from its 7th note. From C: C D♭ E♭ F G♭ A♭ B♭ C.
+0.00   A♭m: Optional("Play B♭ Locrian scale, up to the octave") → B♭ C♭ D♭ E♭ F♭ G♭ A♭ B♭ | B♭3 C♭4 D♭4 E♭4 F♭4 G♭4 A♭4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play B Locrian scale, up to the octave") → B C D E F G A B | B3 C4 D4 E4 F4 G4 A4 B4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play B♯ Locrian scale, up to the octave") → B♯ C♯ D♯ E♯ F♯ G♯ A♯ B♯ | B♯3 C♯4 D♯4 E♯4 F♯4 G♯4 A♯4 B♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:minorBlues: Minor blues scale, 15 keys from A♭m to A♯m
+  The minor pentatonic scale and ♯4, the blue note. From C: C E♭ F F♯ G B♭ C.
+0.00   A♭m: Optional("Play A♭ minor blues, up to the octave") → A♭ C♭ D♭ D E♭ G♭ A♭ | A♭4 C♭5 D♭5 D5 E♭5 G♭5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A minor blues, up to the octave") → A C D D♯ E G A | A3 C4 D4 D♯4 E4 G4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ minor blues, up to the octave") → A♯ C♯ D♯ D𝄪 E♯ G♯ A♯ | A♯3 C♯4 D♯4 D𝄪4 E♯4 G♯4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:majorBlues: Major blues scale, 15 keys from C♭ to C♯
+  The major pentatonic scale and the low third before the high one. From C: C D D♯ E G A C.
+0.00   C♭: Optional("Play C♭ major blues, up to the octave") → C♭ D♭ D E♭ G♭ A♭ C♭ | C♭4 D♭4 D4 E♭4 G♭4 A♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   F: Optional("Play F major blues, up to the octave") → F G G♯ A C D F | F4 G4 G♯4 A4 C5 D5 F5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C major blues, up to the octave") → C D D♯ E G A C | C4 D4 D♯4 E4 G4 A4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: The major pentatonic scale and the low third before the high one. From G: G A A♯ B D E G.
+0.00   C♯: Optional("Play C♯ major blues, up to the octave") → C♯ D♯ D𝄪 E♯ G♯ A♯ C♯ | C♯4 D♯4 D𝄪4 E♯4 G♯4 A♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:halfWhole: Half-whole diminished scale, 15 keys from A♭m to A♯m
+  A half step and a whole step in turn: eight notes. From C: C D♭ E♭ E F♯ G A B♭ C.
+0.00   A♭m: Optional("Play C♭ half-whole diminished scale, up to the octave") → C♭ D𝄫 E𝄫 E♭ F G♭ A♭ B𝄫 C♭ | C♭4 D𝄫4 E𝄫4 E♭4 F4 G♭4 A♭4 B𝄫4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play C half-whole diminished scale, up to the octave") → C D♭ E♭ E F♯ G A B♭ C | C4 D♭4 E♭4 E4 F♯4 G4 A4 B♭4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: A half step and a whole step in turn: eight notes. From G: G A♭ B♭ B C♯ D E F G.
+0.00   D♯m: Optional("Play F♯ half-whole diminished scale, up to the octave") → F♯ G A A♯ B♯ C♯ D♯ E F♯ | F♯4 G4 A4 A♯4 B♯4 C♯5 D♯5 E5 F♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play C♯ half-whole diminished scale, up to the octave") → C♯ D E E♯ F𝄪 G♯ A♯ B C♯ | C♯4 D4 E4 E♯4 F𝄪4 G♯4 A♯4 B4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:wholeTone: Whole tone scale, 15 keys from C♭ to C♯
+  Whole steps only: six notes. From C: C D E F♯ G♯ B♭ C.
+0.00   C♭: Optional("Play C♭ whole tone scale, up to the octave") → C♭ D♭ E♭ F G B𝄫 C♭ | C♭4 D♭4 E♭4 F4 G4 B𝄫4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   B♭: Optional("Play B♭ whole tone scale, up to the octave") → B♭ C D E F♯ A♭ B♭ | B♭3 C4 D4 E4 F♯4 A♭4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C whole tone scale, up to the octave") → C D E F♯ G♯ B♭ C | C4 D4 E4 F♯4 G♯4 B♭4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Whole steps only: six notes. From G: G A B C♯ D♯ F G.
+0.00   C♯: Optional("Play C♯ whole tone scale, up to the octave") → C♯ D♯ E♯ F𝄪 G𝄪 B C♯ | C♯4 D♯4 E♯4 F𝄪4 G𝄪4 B4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:wholeHalf: Whole-half diminished scale, 15 keys from A♭m to A♯m
+  A whole step and a half step in turn: eight notes. From C: C D E♭ F G♭ A♭ A B C.
+0.00   A♭m: Optional("Play A♭ whole-half diminished scale, up to the octave") → A♭ B♭ C♭ D♭ E𝄫 F♭ F G A♭ | A♭4 B♭4 C♭5 D♭5 E𝄫5 F♭5 F5 G5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A whole-half diminished scale, up to the octave") → A B C D E♭ F F♯ G♯ A | A3 B3 C4 D4 E♭4 F4 F♯4 G♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   G♯m: Optional("Play G♯ whole-half diminished scale, up to the octave") → G♯ A♯ B C♯ D E E♯ F𝄪 G♯ | G♯4 A♯4 B4 C♯5 D5 E5 E♯5 F𝄪5 G♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ whole-half diminished scale, up to the octave") → A♯ B♯ C♯ D♯ E F♯ F𝄪 G𝄪 A♯ | A♯3 B♯3 C♯4 D♯4 E4 F♯4 F𝄪4 G𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:altered: Altered scale, 15 keys from A♭m to A♯m
+  Natural minor with a low 2, a low 4 and a low 5. The same notes as a rising melodic minor scale from its 7th note. From C: C D♭ E♭ F♭ G♭ A♭ B♭ C.
+0.00   A♭m: Optional("Play B♭ altered scale, up to the octave") → B♭ C♭ D♭ E𝄫 F♭ G♭ A♭ B♭ | B♭3 C♭4 D♭4 E𝄫4 F♭4 G♭4 A♭4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Cm: Optional("Play D altered scale, up to the octave") → D E♭ F G♭ A♭ B♭ C D | D4 E♭4 F4 G♭4 A♭4 B♭4 C5 D5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play B altered scale, up to the octave") → B C D E♭ F G A B | B3 C4 D4 E♭4 F4 G4 A4 B4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play B♯ altered scale, up to the octave") → B♯ C♯ D♯ E F♯ G♯ A♯ B♯ | B♯3 C♯4 D♯4 E4 F♯4 G♯4 A♯4 B♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:minor6Pentatonic: Minor 6 pentatonic scale, 15 keys from A♭m to A♯m
+  Five notes: 1 ♭3 4 5 6, counted along the major scale. From C: C E♭ F G A C.
+0.00   A♭m: Optional("Play A♭ minor 6 pentatonic, up to the octave") → A♭ C♭ D♭ E♭ F A♭ | A♭4 C♭5 D♭5 E♭5 F5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A minor 6 pentatonic, up to the octave") → A C D E F♯ A | A3 C4 D4 E4 F♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C♯m: Optional("Play C♯ minor 6 pentatonic, up to the octave") → C♯ E F♯ G♯ A♯ C♯ | C♯4 E4 F♯4 G♯4 A♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ minor 6 pentatonic, up to the octave") → A♯ C♯ D♯ E♯ F𝄪 A♯ | A♯3 C♯4 D♯4 E♯4 F𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:hirajoshi: Hirajoshi scale, 15 keys from A♭m to A♯m
+  Five notes: 1 2 ♭3 5 ♭6, counted along the major scale. From C: C D E♭ G A♭ C.
+0.00   A♭m: Optional("Play A♭ Hirajoshi, up to the octave") → A♭ B♭ C♭ E♭ F♭ A♭ | A♭4 B♭4 C♭5 E♭5 F♭5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Fm: Optional("Play F Hirajoshi, up to the octave") → F G A♭ C D♭ F | F4 G4 A♭4 C5 D♭5 F5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A Hirajoshi, up to the octave") → A B C E F A | A3 B3 C4 E4 F4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ Hirajoshi, up to the octave") → A♯ B♯ C♯ E♯ F♯ A♯ | A♯3 B♯3 C♯4 E♯4 F♯4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:kumoi: Kumoi scale, 15 keys from A♭m to A♯m
+  Five notes: 1 2 ♭3 5 6, counted along the major scale. From C: C D E♭ G A C.
+0.00   A♭m: Optional("Play A♭ Kumoi, up to the octave") → A♭ B♭ C♭ E♭ F A♭ | A♭4 B♭4 C♭5 E♭5 F5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A Kumoi, up to the octave") → A B C E F♯ A | A3 B3 C4 E4 F♯4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   F♯m: Optional("Play F♯ Kumoi, up to the octave") → F♯ G♯ A C♯ D♯ F♯ | F♯4 G♯4 A4 C♯5 D♯5 F♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ Kumoi, up to the octave") → A♯ B♯ C♯ E♯ F𝄪 A♯ | A♯3 B♯3 C♯4 E♯4 F𝄪4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:locrian2: Locrian ♮2 scale, 15 keys from A♭m to A♯m
+  Natural minor with a low 5. The same notes as a rising melodic minor scale from its 6th note. From C: C D E♭ F G♭ A♭ B♭ C.
+0.00   A♭m: Optional("Play A♭ Locrian ♮2 scale, up to the octave") → A♭ B♭ C♭ D♭ E𝄫 F♭ G♭ A♭ | A♭4 B♭4 C♭5 D♭5 E𝄫5 F♭5 G♭5 A♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   B♭m: Optional("Play B♭ Locrian ♮2 scale, up to the octave") → B♭ C D♭ E♭ F♭ G♭ A♭ B♭ | B♭3 C4 D♭4 E♭4 F♭4 G♭4 A♭4 B♭4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   Am: Optional("Play A Locrian ♮2 scale, up to the octave") → A B C D E♭ F G A | A3 B3 C4 D4 E♭4 F4 G4 A4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   A♯m: Optional("Play A♯ Locrian ♮2 scale, up to the octave") → A♯ B♯ C♯ D♯ E F♯ G♯ A♯ | A♯3 B♯3 C♯4 D♯4 E4 F♯4 G♯4 A♯4 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:augmentedScale: Augmented scale, 15 keys from C♭ to C♯
+  Three half steps and one half step in turn: six notes. From C: C D♯ E G G♯ B C.
+0.00   C♭: Optional("Play C♭ augmented scale, up to the octave") → C♭ D E♭ G♭ G B♭ C♭ | C♭4 D4 E♭4 G♭4 G4 B♭4 C♭5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C: Optional("Play C augmented scale, up to the octave") → C D♯ E G G♯ B C | C4 D♯4 E4 G4 G♯4 B4 C5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00     besides it: Three half steps and one half step in turn: six notes. From G: G A♯ B D D♯ F♯ G.
+0.00   D: Optional("Play D augmented scale, up to the octave") → D E♯ F♯ A A♯ C♯ D | D4 E♯4 F♯4 A4 A♯4 C♯5 D5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00   C♯: Optional("Play C♯ augmented scale, up to the octave") → C♯ D𝄪 E♯ G♯ G𝄪 B♯ C♯ | C♯4 D𝄪4 E♯4 G♯4 G𝄪4 B♯4 C♯5 | given  | names  | lacks [] may [] others [] | signature 0   line hides its count
+0.00 scale:none: no name, 1 keys from C to C
+  not explained
+0.00   C: none
+0.00 scale:: no name, 1 keys from C to C
+  not explained
+0.00   C: none

@@ -2425,7 +2425,7 @@ import Testing
             let own = library.extracts[index], reach = library.reach(index)
             run.say("\(library.title(index)) · \(library.id(index)) · \(own.metre)\(own.isMinor ? " minor" : "")\(own.changes ? " changes" : "") · swing \(own.swing) · marks \(Library.difficulties.indices.filter { own.marks >> $0 & 1 == 1 }.map { Library.difficulties[$0] }) · levels \([-7, 0, 3, 7].map { library.level(index, sharps: $0) }) · right \(reach.right) left \(reach.left) in \(reach.sharps)")
             for hands in [[0], [1], [0, 1]] { for inPlace in [false, true] where library.isLine(index, hands, inPlace: inPlace) { run.say("  a line in \(hands)\(inPlace ? ", under five fingers" : "")") } }
-            let fits = [25, 37, 49, 61, 76, 88].map { keys in [nil, 0, 1].map { hand in reach.fits(Room(keys: keys), sharps: 2, by: 3, hand: hand) ? "1" : "0" }.joined() }
+            let fits = [25, 37, 49, 61, 76, 88].map { keys in [nil, 0, 1].map { hand in reach.fits(Room(keys: keys), sharps: 2, by: 3, hand: hand) ? "x" : "-" }.joined() }
             run.say("  fits on 25 to 88 keys, both hands, right, left: \(fits.joined(separator: " "))")
             for (sharps, hand) in [(0, nil), (2, 0), (-3, 1)] as [(Int, Int?)] where own.layout == .two {
                 let text = (try? library.sheet(index, in: MusicKey(rawValue: sharps + 7), alone: hand)).map { sheet in sheet.bars.map { "\($0.notes)" }.joined(separator: " / ") } ?? "not read"
