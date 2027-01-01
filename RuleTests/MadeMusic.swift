@@ -167,10 +167,12 @@ import Foundation
             let all = (0..<3).map { place -> [String: Any] in
                 let sharps = [0, -1, 1, -2, 2, -3][number % 6], level = 1 + (number + 3 * place) % 8, chords = dice.one(isMinor ? minor : major), (own, _) = sheet(min(5, level), &dice, time: time, sharps: sharps, isMinor: isMinor, bars: 8)
                 let bars = own.bars.enumerated().map { bar, own -> [String: Any] in
-                    let notes = own.voices[0].events.map { event -> [Int] in
+                    var notes = own.voices[0].events.map { event -> [Int] in
                         let top = event.pitches.first
                         return [top?.step ?? -1, top?.alter ?? 0, event.length.type, event.length.dots, event.length.actual, event.length.normal, top?.isTied == true ? 1 : 0]
                     }
+                    // A tie that goes to another note, as in 5 of the 9,648 ties in the app's tunes.
+                    if number % 7 == 4, bar == 2 { notes[notes.count - 1][6] = 1 }
                     func change(_ tick: Int, _ index: Int) -> [Any] {
                         let chord = bar == 7 ? chords.first { $0.semitones == 0 }! : chords[index % chords.count]
                         // Now and then the third is the bass.

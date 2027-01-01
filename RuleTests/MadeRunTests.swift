@@ -118,9 +118,20 @@ import Testing
         try run.compare(isTheory ? "questions of theory" : "questions by ear")
     }
 
+    /// Melodies by ear where the app has no tunes.
+    @Test func melodiesThatAreMadeUp() throws {
+        var run = WholeRun()
+        for level in 1...Phrase.levels { run.say("level \(level)\n" + (Phrase.made(level, minor: level % 2 == 0).prefix(8) + Phrase.made(level, minor: level % 2 == 1).prefix(2)).map(Self.told).joined(separator: "\n")) }
+        try run.compare("melodies that are made up")
+    }
+
     // MARK: In words
 
-    private static func told(_ own: Question) -> String {
+    static func told(_ own: Phrase) -> String {
+        "  \(own.title)\(own.isMinor ? "minor" : "major") \(own.time.beats)/\(own.time.unit), upbeat \(own.upbeat), \(own.source ?? "-"): " + own.notes.map { "\($0.letters)/\($0.semitones)@\($0.start)+\($0.length)" }.joined(separator: " ")
+    }
+
+    static func told(_ own: Question) -> String {
         func written(_ all: [[Written]]) -> String { all.map { $0.map { "\($0.key)/\($0.step)" }.joined(separator: "+") }.joined(separator: " ") }
         func some(_ name: String, _ value: Any?) -> String { value.map { ", \(name) \($0)" } ?? "" }
         var lines = ["\(own.key.name), \(own.kind): \(own.says) | asks \(own.asks ?? "-") | names \(own.names) | choices \(own.choices) | signature \(own.signature)"]

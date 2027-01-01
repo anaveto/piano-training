@@ -39,6 +39,23 @@ import Testing
         plan("three against two in real pieces", .rhythm, #"{"autoRhythm":false,"gap":1,"gapSame":1,"rhythm":{"kind":"Polyrhythm","on":"In real pieces","tempo":80}}"#, seconds: 60),
     ]
 
+    /// The melodies by ear that come out of the tunes, each level in major and minor, and how a question brings one.
+    @Test func melodiesOfTunes() throws {
+        var run = WholeRun()
+        for level in 1...Phrase.levels {
+            for isMinor in [false, true] {
+                let all = Phrase.all(level, minor: isMinor)
+                try #require(all.first?.source != nil, "too few tunes are made for \(Phrase.levels) levels")
+                run.say("level \(level), \(all.count):\n" + all.map(MadeRunTests.told).joined(separator: "\n"))
+                for (number, given) in [(0, true), (1, false)] {
+                    guard let own = Question("melody:\(level)", in: MusicKey(rawValue: isMinor ? 22 + number : 7 - number), tempo: 90, given: given, phrase: number) else { run.say("no question"); continue }
+                    run.say(MadeRunTests.told(own))
+                }
+            }
+        }
+        try run.compare("melodies of tunes")
+    }
+
     @Test(arguments: plans) func nothingIsDifferent(_ plan: RunTests.Plan) throws {
         try #require(Library.shared.works.first?.composer == MadeMusic.composer, "the app's own music is there: this suite runs in a program of its own (tools/unit.py, apart)")
         try RunTests.compare(plan)
