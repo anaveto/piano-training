@@ -127,16 +127,74 @@ import Testing
         reader.start(settings, waiting: false)
         let first = reader.passages[0], half = first.piece.ticks / 2
         hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
-        hand.go(Clock.now + 600) { reader.playing == 6 }
+        // The last notes of an exercise are judged a moment after the next one has begun, and are in the share that is shown a moment later.
+        hand.go(Clock.now + 600) { reader.answered == 6 && reader.passages[5].scoreShown.count == reader.passages[5].score.count }
+        try #require(reader.answered == 6 && reader.passages[6].scoreShown.count == 0)
+        try #require(reader.passages.count > 6, "\(reader.passages.count) exercises, phase \(reader.phase), playing \(reader.playing)")
         let counted = reader.passages[..<6].enumerated().filter { ![1, 2].contains($0.offset) }.map(\.element.score), share = counted.map(\.points).reduce(0, +) / Double(counted.map(\.count).reduce(0, +))
         try #require(reader.passages[2].id == first.id && reader.passages[3].id != first.id && first.score.points < Double(first.score.count))
         let shown = try #require(reader.accuracy)
-        #expect(abs(shown - share) < 0.001, "\(shown), not \(share); \(reader.passages[..<8].map { "\($0.isFree) \($0.isAgain) \($0.score)" })")
+        #expect(abs(shown - share) < 0.001, "\(shown), not \(share); \(reader.passages.prefix(8).map { "\($0.isFree) \($0.isAgain) \($0.score)" })")
         reader.stop()
     }
 
-    /// A pause just after an exercise that failed, before its round in free tempo begins: it goes on with that round, and nothing of the exercise comes again.
-    @Test func aPauseBeforeTheRoundInFreeTempo() throws {
+    /// A pause after the last note of an exercise, while its last beat still counts: it goes on with the next one from its beginning, and nothing of the one before comes again.
+    @Test func aPauseAfterTheLastNote() throws {
+        let settings = book(), (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        hand.go(Clock.now + 200) { reader.passages[0].next == nil }
+        try #require(reader.playing == 0 && reader.answered == 0 && Clock.now < reader.passages[0].end && !reader.passages[1].isFree)
+        reader.pause()
+        #expect(reader.playing == 1 && reader.rows[reader.current].passage === reader.passages[1], "it stands at \(reader.playing)")
+        reader.resume()
+        hand.again()
+        hand.go(Clock.now + 200) { reader.answered == 2 }
+        #expect(reader.passages[..<2].allSatisfy { $0.score.points == Double($0.score.count) && $0.score.count > 0 }, "\(reader.passages[..<2].map(\.account))")
+        reader.stop()
+    }
+
+    /// A pause while the last notes of an exercise are still held: it is over and is judged at once, and the round in free tempo that follows a failure stands there. The last beat does not come again.
+    @Test func aPauseWhileTheLastNotesAreHeld() throws {
+        var settings = book()
+        settings.once = false
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number > 0 ? [hit] : tick < half ? [] : [Hit(key: hit.key, on: hit.on, off: hit.off + 3)] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { Clock.now > first.end + 0.05 }
+        try #require(reader.playing == 0 && reader.answered == 0 && reader.passages.count == 1, "\(reader.answered) judged, \(reader.passages.count) exercises")
+        reader.pause()
+        #expect(reader.answered == 1 && reader.playing == 1 && reader.passages[1].isFree, "it stands at \(reader.playing)")
+        #expect(reader.rows[reader.current].passage === reader.passages[1])
+        reader.resume()
+        hand.again()
+        hand.go(Clock.now + 20) { reader.asksDone }
+        #expect(reader.playing == 1 && reader.asksDone && reader.answered == 1)
+        reader.stop()
+    }
+
+    /// A pause while the beats before a round in free tempo are counted, where that is set: that round still comes, and not the one in time behind it.
+    @Test func aPauseInTheCountOffOfARoundInFreeTempo() throws {
+        var settings = book()
+        (settings.once, settings.countsFree) = (false, true)
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { reader.playing == 1 }
+        try #require(reader.passages[1].isFree && !reader.passages[1].isScheduled && !reader.passages[2].isFree)
+        reader.pause()
+        #expect(reader.playing == 1, "it stands at \(reader.playing)")
+        reader.resume()
+        hand.go(Clock.now + 20) { reader.asksDone }
+        #expect(reader.playing == 1 && reader.asksDone)
+        reader.stop()
+    }
+
+    /// A pause in the moment after the player has said that a round in free tempo is over: it does not come again.
+    @Test func aPauseJustAfterARoundInFreeTempo() throws {
         var settings = book()
         settings.once = false
         let (reader, _, _, hand) = session(.keys, settings)
@@ -144,13 +202,13 @@ import Testing
         let first = reader.passages[0], half = first.piece.ticks / 2
         hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
         hand.ends = false
-        hand.go(Clock.now + 200) { reader.answered == 1 }
-        try #require(reader.passages[1].isFree && !reader.passages[1].isScheduled)
+        hand.go(Clock.now + 200) { reader.answered == 1 && reader.asksDone }
+        try #require(reader.playing == 1 && reader.passages[1].isFree && !reader.passages[2].isFree)
+        hand.go(Clock.now + 30)
+        reader.done()
+        try #require(reader.passages[1].isDone && reader.playing == 1, "it stands at \(reader.playing)")
         reader.pause()
-        #expect(reader.playing == 1, "it stands at \(reader.playing)")
-        reader.resume()
-        hand.go(Clock.now + 20) { reader.passages[1].isScheduled }
-        #expect(reader.playing == 1 && reader.passages[1].isScheduled && reader.answered == 1)
+        #expect(reader.playing == 2, "it stands at \(reader.playing)")
         reader.stop()
     }
 

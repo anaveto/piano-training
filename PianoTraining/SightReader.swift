@@ -773,10 +773,11 @@ final class SightReader {
         // One that is to be heard first is heard from its beginning.
         func isHeard(_ number: Int) -> Bool { passages[number].tapping?.isHeard == true && Self.now < passages[number].end }
         // What was judged or skipped is over, however much of it is open.
-        let left = near.indices.first(where: { $0 >= answered && (passages[$0].isFree ? passages[$0].isScheduled && !passages[$0].isDone : passages[$0].next != nil || isHeard($0)) }) ?? playing, beats = passages[left].beats
-        // One in free tempo goes on where it stood.
+        let left = near.indices.first(where: { $0 >= answered && (passages[$0].isFree || passages[$0].next != nil || isHeard($0)) }) ?? playing, beats = passages[left].beats
+        // One in free tempo goes on where it stood; one that was not begun stands there from its beginning.
         if passages[left].isFree {
             (playing, from) = (left, 0)
+            current = row(at: passages[left].place)
             if let own = free[left], let since = own.since { free[left] = (nil, own.spent + max(0, touched - since)) }
             log.notice("paused in \(self.passages[left].id, privacy: .public)")
             return
@@ -2567,7 +2568,7 @@ final class SightReader {
     private func shaded(_ piece: Piece, _ hand: Int?) -> (piece: Piece, shade: Shade?) {
         guard settings.options.dynamics != .no, !settings.options.rhythmOnly, !piece.hasLevels, Int.random(in: 0..<100) < settings.options.shaded else { return (piece, nil) }
         let hands = hand ?? settings.options.hands
-        let shade = Shades.shared.next { $0.fits(piece.ticks, notesPerBeat: piece.density, hands: hands < 2 ? 1 : 2, chords: piece.hasChords) && (course.subject != .keys || $0.beats == 0 || $0.beats > 3) }
+        let shade = Shades.shared.next { $0.fits(piece.ticks, notesPerBeat: piece.density, hands: hands < 2 ? 1 : 2, chords: piece.hasChords) && ($0.beats == 0 || $0.beats > 3) }
         return (shade.map(piece.shaded) ?? piece, shade)
     }
 

@@ -143,7 +143,8 @@ func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
     def test_what_runs_from_the_main_queue_is_reached_by_its_test(self):
         with tempfile.TemporaryDirectory() as home:
             faults.unit.begin(self.bundle, ["later"], home + "/log", home, REACHED=home + "/reached").wait(timeout=60)
-            self.assertEqual([(l.split("\t")[0], "later()" in l) for l in Path(home + "/reached").read_text().splitlines()], [("3", True), ("4", True)])
+            # What the queue runs is in no test for Swift: all that ran are tried for it, this one too.
+            self.assertEqual(faults.met(Path(home + "/reached").read_text(), ["later", "another"]), {"3": {"RuleTests.later()/Ends.swift:7:2"}, "4": {"later", "another"}})
 
     def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
 
@@ -175,6 +176,30 @@ class Tried(unittest.TestCase):
     def test_it_stands_or_ends(self):
         self.assertEqual(self.tried(self.TESTS, code="it computed 99 s"), ("found: it stands still", [20]))
         self.assertEqual(self.tried(self.TESTS, ends=self.TESTS[30]), ("found: it ends the program", [20, 30]))
+
+
+class Measured(unittest.TestCase):
+    """Each draw leaves a line, and a share that has fallen is told."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup); self.table = folder.name + "/found.tsv"
+
+    def draw(self, found, drawn=150, number=2, when="2027-01-01 12:00 UTC"):
+        return faults.measured(self.table, (when, "abc1234"), number, 22233, faults.collections.Counter({"found": found, "found by none": drawn - found}), (5762, 63278))
+
+    def test_the_first_draw_leaves_its_line(self):
+        self.assertEqual(self.draw(49), "")
+        self.assertEqual(Path(self.table).read_text(), faults.TITLES + "2027-01-01 12:00 UTC\tabc1234\t2\t22233\t150\t49\t101\t0\t5762\t63278\n")
+    def test_a_share_that_fell_is_told(self):
+        self.draw(135); self.assertEqual(self.draw(115, when="2027-01-02 02:00 UTC"), "FALLEN: 115 of 150 found, and 135 of 150 on 2027-01-01 12:00 UTC (abc1234)")
+    def test_what_the_draw_explains_is_not(self):
+        self.draw(135); self.assertEqual([self.draw(128), self.draw(140), self.draw(140)], ["", "", ""]); self.assertEqual(len(Path(self.table).read_text().splitlines()), 5)
+    def test_all_found_and_one_missed(self):
+        self.draw(150); self.assertEqual([self.draw(149), self.draw(150)], ["", ""])
+    def test_another_number_of_faults(self):
+        self.draw(135); self.assertEqual(self.draw(30, 50)[:7], "FALLEN:")
+
+    def test_the_lines_of_pages_are_counted(self):
+        rules = set(faults.ruled()); left, every = faults.outside(rules); self.assertTrue(0 < left < every); self.assertEqual(faults.outside(set(os.listdir(faults.TREE + "/PianoTraining")))[0], 0)
 
 
 class First(unittest.TestCase):

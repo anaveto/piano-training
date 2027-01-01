@@ -35,6 +35,7 @@ import Testing
         ("C5:8 D5:8 E5:8 r:16 F5:16 A5:2", [4, 4], [2]), ("C5:8 D5:8 E5:8t F5:8t G5:8t A5:2", [4, 4], [2, 3]), ("C5:8 D5:8 E5:8 F5:8 G5:16 A5:16 B5:16 C6:16 D6:8 E6:8", [4, 4], [4, 4, 2]),
         ("C5:16 D5:16 E5:8 F5:8 G5:8 A5:8 B5:8 C6:8 D6:8", [4, 4], [3, 2, 4]), ("C5:8 D5:8 E5:8 F5:16 G5:16", [2, 4], [2, 3]), ("C5:8 D5:8 E5:8 F5:16 G5:16 A5:2", [2, 2], [2, 3]),
         ("C5:8 D5:8 E5:8 F5:8 G5:8 A5:8", [3, 4], [2, 2, 2]), ("C5:8 D5:8 E5:8 F5:8 G5:16 A5:16 B5:8", [6, 8], [3, 4]),
+        ("C5:8 D5:8 E5:8 F5:8 G5:8 A5:8 B5:8 C6:8", [2, 2], [4, 4]), ("C5:8 D5:8 E5:8 F5:8", [4, 8], [2, 2]), ("C5:8 D5:8 D5:16g E5:8 F5:8 A5:2", [4, 4], [4]),
     ]
 
     /// Plain eighths go together over half a bar in 4/4; with anything shorter in this half, or a triplet, each beat has its own beam, also before the shorter notes.
@@ -42,6 +43,9 @@ import Testing
         let found = try beams(sheet([(0, bar)], time: (time[0], time[1])))
         #expect(found == groups.flatMap { ["begin"] + Array(repeating: "continue", count: $0 - 2) + ["end"] }, "\(found)")
     }
+
+    /// An upbeat of three eighths ends with the bar: the first one stands before a beat and alone, the other two are a beat.
+    @Test func anUpbeatThatBeginsBesideTheBeat() throws { #expect(try beams(sheet([(0, "C5:8 D5:8 E5:8 | F5:1")], pickup: 720)) == ["begin", "end"]) }
 
     /// A damaged file is read or refused; the number that takes a whole number over its end is one of these.
     @Test(arguments: ["nan", "inf", "1e99", "-9223372036854775808", "2147483647"]) func numbersOutOfRange(_ number: String) throws {

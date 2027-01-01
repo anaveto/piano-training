@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_unit.py: tools/rules.sh and tools/unit.py with a made-up tree, compiler and test runner: what is named before anything is built, which tests are asked for, what is said of their run, and that nothing counts as passed that did not run to its end. Half a minute, without the app."""
-import os, shutil, subprocess, sys, tempfile, unittest, unittest.mock
+import os, shutil, subprocess, sys, tempfile, time, unittest, unittest.mock
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -21,6 +21,8 @@ for name in ${(M)@:#\\.*/*}; do
 done
 print "✔ Test run with some tests in some suites passed after 0.001 seconds."; exit $code
 '''
+# At work without an end, as long as the run is there that started it.
+WORKS = "while [[ $(ps -o ppid= -p $$) -ne 1 ]]; do for i in {1..20000}; do :; done; done"
 PASSES = ["◇ Test first() started.", "✔ Test first() passed after 0.001 seconds."]
 # Each way in which a test can end its program, between tests that pass.
 ENDS = """import Foundation
@@ -50,6 +52,16 @@ struct WellTests {
     init() { begin() }
     @Test func aFirst() {}
     @Test func fails() { #expect(nothing(1).count == 1) }
+}
+"""
+ENDLESS = """import Foundation
+import Testing
+func begin() {}
+func here() { try! "\\(getpid())".write(toFile: ProcessInfo.processInfo.environment["PID"]!, atomically: true, encoding: .utf8) }
+struct EndlessTests {
+    init() { begin() }
+    @Test func works() { here(); while ProcessInfo.processInfo.environment["NEVER"] == nil {} }
+    @Test func waits() async { here(); await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in } }
 }
 """
 
@@ -156,7 +168,7 @@ class Run(unittest.TestCase):
     def test_of_a_suite_with_three_that_hang_the_rest_is_named(self):
         """Each takes HANG seconds, five minutes as a rule."""
         names = ["one", "two", "three", "four", "five"]; self.write("RuleTests/ATests.swift", "struct ATests {\n    init() { begin() }\n" + "".join(f"    @Test func {n}() {{}}\n" for n in names) + "}\n")
-        for name, n in zip(["ATests", *(f"ATests/{n}" for n in names[1:])], names): self.says(name, f"◇ Test {n}() started.", does="while :; do :; done")
+        for name, n in zip(["ATests", *(f"ATests/{n}" for n in names[1:])], names): self.says(name, f"◇ Test {n}() started.", does=WORKS)
         self.says("BTests", *PASSES); code, said = self.rules(HANG="1")
         self.assertEqual((code, [l.split(" hangs")[0] for l in said[:3]], said[3]), (1, [f"✘ Test {n}()" for n in names[:3]], "✘ Not run after three that hang: ATests/four ATests/five")); self.assertIn("1 passed, 3 failed", said[4])
 
@@ -165,16 +177,16 @@ class Run(unittest.TestCase):
         return self.rules("ATests", HANG=hang)
 
     def test_a_test_that_computes_without_end_is_ended_and_named(self):
-        code, said = self.hangs("while :; do :; done", "3")
+        code, said = self.hangs(WORKS, "3")
         self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: \d+ s went by without a line of its log, \d+ s of them without work"); self.assertEqual((code, said[1].split(";")[0]), (1, "1 passed, 1 failed"))
 
     def test_a_test_that_stands_is_ended_and_named(self):
-        code, said = self.hangs("zmodload zsh/zselect; zselect -t 100000", "5")   # fixed wait: stands for a test that never goes on
+        code, said = self.hangs("zmodload zsh/zselect; zselect -t 9000", "5")   # fixed wait: stands for a test that never goes on
         self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: \d+ s went by without a line of its log, \d+ s of them without work"); self.assertEqual(code, 1)
 
     def test_a_test_that_waits_for_ever_and_computes_a_little_is_ended_and_named(self):
         # As one that a planted fault left asking whether something is so: 20 s of work in 90 minutes, and nothing ended it (1 January 2027).
-        code, said = self.hangs("zmodload zsh/zselect; while :; do for i in {1..2000}; do :; done; zselect -t 20; done", "5")   # fixed wait: stands for what never comes
+        code, said = self.hangs("zmodload zsh/zselect; while [[ $(ps -o ppid= -p $$) -ne 1 ]]; do for i in {1..2000}; do :; done; zselect -t 20; done", "5")   # fixed wait: stands for what never comes
         self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: \d+ s went by without a line of its log"); self.assertEqual(code, 1)
 
     def test_a_test_outside_its_suite_is_named_and_nothing_is_built(self):
@@ -197,6 +209,26 @@ class Real(unittest.TestCase):
         self.assertEqual(ends, [at("aFirst()") + "99", at("cNil()") + "99", at("dCase(n:)").replace(" ended", " passing 1 argument n → 2 ended") + "99", at("fLeaves()") + "0", at("gDeep()") + "99", at("hWaits()") + "99", ends[6], at("kLast()") + "99", at("only()") + "99"], r.stdout + r.stderr)
         self.assertRegex(ends[6], r"Test (iLater\(\)( was over, then it)?|jPasses\(\)) ended the program with 0$"); self.assertEqual(r.returncode, 1)
         self.assertTrue(any("fails() recorded an issue" in l for l in r.stdout.splitlines()))
+
+    def test_it_ends_with_the_run_that_started_it(self):
+        """Killed by its own caller, a run of this file left one at work for an hour (1 January 2027)."""
+        for name in ("ATests", "BTests"): os.remove(f"{self.top}/RuleTests/{name}.swift")
+        self.write("RuleTests/EndlessTests.swift", ENDLESS); shutil.copy(HERE + "/faults/Planted.swift", self.top + "/tools/faults/Planted.swift")
+        for name in ("works", "waits"):
+            with self.subTest(name):
+                run = subprocess.Popen([sys.executable, "-I", self.top + "/tools/unit.py", self.top + "/out-" + name, "EndlessTests/" + name], env=dict(os.environ, PID=f"{self.top}/{name}"), stdout=subprocess.DEVNULL)
+                self.until(lambda: os.path.exists(f"{self.top}/{name}") or run.poll() is not None); own = int(Path(self.top, name).read_text()); os.kill(own, 0)
+                run.kill(); run.wait(); self.until(lambda: not self.goes(own))
+
+    def until(self, isSo):
+        end = time.time() + 600   # only so that it ends at last
+        while not isSo():
+            self.assertLess(time.time(), end); time.sleep(0.1)   # fixed wait: between two looks
+
+    @staticmethod
+    def goes(pid):
+        try: os.kill(pid, 0); return True
+        except ProcessLookupError: return False
 
 
 class Held(unittest.TestCase):

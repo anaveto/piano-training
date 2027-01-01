@@ -302,7 +302,7 @@ import Testing
     }
 
     /// How loud new music is to be played is chosen by what it has: nothing for two hands where one plays, and in reading no change within two beats. What went wrong last comes first, if it suits.
-    @Test(arguments: [(Shade(low: 2), true), (Shade(shape: .growing, beats: 4), true), (Shade(shape: .right), false), (Shade(shape: .arch, beats: 2), false)]) func aLoudnessThatSuitsTheMusic(_ shade: Shade, _ comes: Bool) throws {
+    @Test(arguments: [(Shade(low: 2), true), (Shade(shape: .growing, beats: 4), true), (Shade(shape: .right), false)]) func aLoudnessThatSuitsTheMusic(_ shade: Shade, _ comes: Bool) throws {
         Kept.set([shade.id: Shades.Mark()], "shades")
         Shades.shared = Shades()
         let own = try Sitting(.keys, shaded: #""autoKeys":false,"once":true,"options":{"dynamics":"Counts","shaded":100,"hands":0}"#)
@@ -310,6 +310,18 @@ import Testing
         let found = own.reader.passages.compactMap(\.shade)
         #expect(!found.isEmpty && found.contains(shade) == comes, "\(found.map(\.name))")
         own.reader.stop()
+    }
+    /// Forte and piano every two beats: while reading it would come too quickly, however much is played in that time.
+    @Test func noQuickChangeWhileReading() throws {
+        let shade = Shade(shape: .echo, beats: 2)
+        Kept.set([shade.id: Shades.Mark()], "shades")
+        Shades.shared = Shades()
+        let own = try Sitting(.keys, #"{"autoKeys":false,"once":true,"gap":1,"gapSame":1,"options":{"dynamics":"Counts","shaded":100,"hands":0}}"#)
+        defer { own.reader.stop() }
+        try own.until { $0.reader.playing == 12 }
+        let all = own.reader.passages.map(\.piece)
+        try #require(all.contains { shade.fits($0.ticks, notesPerBeat: $0.density, hands: 1, chords: $0.hasChords) }, "\(all.map { ($0.ticks / 480, $0.density) })")
+        #expect(!own.reader.passages.contains { $0.shade == shade }, "\(own.reader.passages.compactMap { $0.shade?.name })")
     }
     /// An exercise of Technique may change its loudness within two beats.
     @Test func aQuickChangeInTechnique() throws {

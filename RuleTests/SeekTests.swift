@@ -264,12 +264,12 @@ import Testing
         hand.go(Clock.now + 100) { reader.answered >= 2 }
         #expect((reader.score.right, reader.score.answers) == (right, 1), "\(own.account)")
     }
-    /// "Skip" as soon as the next one sounds: the last note of the one before is still missing, and it does not count as right.
-    @Test func leftBeforeItsLastNote() throws {
-        let (reader, hand) = try reader(12, #","tempo":200,"isFree":false"#), last = reader.passages[1].piece.notes.filter { $0.key > 0 }.map(\.start).max()
+    /// A line that is counted as over while its last note could still come, as late as the settings let it: it was not played, and the line is not right.
+    @Test func itsLastNoteIsStillOpen() throws {
+        let (reader, hand) = try reader(12, #","tempo":200,"isFree":false"#, besides: #","reach":2000,"timing":1000"#), last = reader.passages[1].piece.notes.filter { $0.key > 0 }.map(\.start).max()
         hand.change = { number, tick, _, hit in number == 1 && tick == last ? [] : [hit] }
-        hand.go(Clock.now + 200) { reader.playing == 2 }
-        reader.skip()
+        hand.go(Clock.now + 200) { reader.answered == 2 }
+        try #require(reader.passages[1].next == last, "it is over: \(reader.passages[1].account)")
         #expect((reader.score.right, reader.score.answers) == (0, 1), "\(reader.passages[1].account)")
         reader.stop()
     }
