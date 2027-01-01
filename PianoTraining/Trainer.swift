@@ -437,7 +437,7 @@ final class Trainer {
             statistics.add(.notes, question.map { ("\($0)", false) })
             statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes, source: row.source, says: row.title))
         }
-        (asked, strokes, tries, phase, incorrect, isShifted, isApart) = (nil, [], [], .shown, false, false, false)
+        (asked, judging, strokes, tries, phase, incorrect, isShifted, isApart) = (nil, nil, [], [], .shown, false, false, false)
         hush()
         run {
             self.sound()
@@ -875,7 +875,7 @@ final class ChordTrainer {
             statistics.add(.chords, [(item, false)])
             statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoChords))
         }
-        (asked, correct, isTurned, answer) = (nil, nil, false, lying(chord))
+        (asked, judging, correct, isTurned, answer) = (nil, nil, nil, false, lying(chord))
         goOn(playing: true)
     }
 
