@@ -190,7 +190,7 @@ import Testing
         let desk = try open(Scores.engraved([[7, 5, 3, 1]]))
         await prepare(desk, cleans: false)
         #expect(desk.engraved.map(\.name) == ["Page 1"] && desk.hasNotes)
-        #expect(desk.engravedNote == "The notes are in the file: they come as they are printed.")
+        #expect(desk.engravedNote == "The notes are in the file: notes, rests, ties, slurs and fingers come as they are printed. Loudness, words, chord symbols, endings and some ornaments are not read.")
         var came: [Work] = []
         for _ in 0..<2 { desk.use(try #require(desk.engraved.first)) { came.append($0) } }
         #expect(came.count == 2 && came[0].id == came[1].id && Pieces.shared.all.map(\.id) == [came[0].id], "the same one again")
@@ -202,7 +202,7 @@ import Testing
     @Test func ofSeveralPiecesOneIsTaken() async throws {
         let desk = try open(Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]]))
         await prepare(desk, cleans: false)
-        #expect(desk.engraved.map(\.name) == ["All 3", "Page 1", "Page 2", "Page 3"] && desk.engravedNote == "The notes are in the file: they come as they are printed. These pages hold 3 pieces.")
+        #expect(desk.engraved.map(\.name) == ["All 3", "Page 1", "Page 2", "Page 3"] && desk.engravedNote == "The notes are in the file: notes, rests, ties, slurs and fingers come as they are printed. Loudness, words, chord symbols, endings and some ornaments are not read. These pages hold 3 pieces.")
         var came: [Work] = []
         desk.use(desk.engraved[2]) { came.append($0) }
         desk.use(desk.engraved[3]) { came.append($0) }
