@@ -34,7 +34,7 @@ A new rule gets a rule test, a new page a drawing. A page test by taps comes onl
     tools/rules.sh OUTPUT_DIR
     tools/rules.sh OUTPUT_DIR SessionTests HarmonyTests/minor
 
-It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed.
+It builds the scheme `Rules` and runs the suites in four groups beside each other, each with kept settings of its own; the last line says how many passed. A test that hangs is ended and named: it has computed for 300 s, or stood for as long. One that only waits for a core on a busy Mac goes on. After a change of `tools/rules.sh`: `python3 -I tools/rules_test.py`, 40 s, without Xcode.
 
 The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. Player, log and drawing are replaced by `tools/session/stubs.swift`, which the check programs use, too.
 
@@ -50,7 +50,7 @@ Tests use [Swift Testing](https://developer.apple.com/documentation/testing): on
 
 `Drawn(page, Drawn.upright)` puts a page into a window of the app, as large as an iPad held that way, and gives back its picture, the places of its buttons and which of them cover each other (`PageTests/Drawing.swift`). `through` goes from its top to its end, a screen at a time. `tools/test.sh OUTPUT_DIR PageTests.PagesTests` runs one group. With `CASES=FILE`, whose lines read `PageTests.TrainingTests anotherPedal()`, only these cases of a group run, for example those that have just failed.
 
-`Visit(settings)` begins with the first page and goes on with a finger: `tap`, `back`, `step` (the plus and minus of a number), `scroll(to:)`, `see` (`PageTests/Visit.swift`). Each touch goes through the system to what lies there, as one on the screen does ([Hammer](https://github.com/lyft/Hammer), only in these tests), so that a covered button fails. Nothing waits by the clock: each step goes on as soon as the page stands still. What another app or the system itself has to do (Photos, Files, the print dialogue) needs a test by taps.
+`Visit(settings)` begins with the first page and goes on with a finger: `tap`, `back`, `step` (the plus and minus of a number), `scroll(to:)`, `see` (`PageTests/Visit.swift`). Each touch goes through the system to what lies there, as one on the screen does ([Hammer](https://github.com/lyft/Hammer), only in these tests), so that a covered button fails. Nothing waits by the clock: each step goes on as soon as the page stands still. `Drawn.step("pedal")` tells the test piano what to do; it reads the step in the app's log, after what the app said before it. What another app or the system itself has to do (Photos, Files, the print dialogue) needs a test by taps.
 
 ## Versions
 

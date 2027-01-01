@@ -20,7 +20,7 @@ import Testing
 
     /// By chord symbols, whose notes come up afterwards.
     @Test func chordSymbols() throws {
-        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[1]
+        let own = try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"progressions":["ii7-V7-Imaj7*2"],"voicings":["rootless"]}}"#), first = own.reader.passages[0]
         #expect(own.names == ["ii7 V7 Imaj7"])
         #expect(Array(symbols(own).prefix(3)) == ["Dm7", "G7", "Cmaj7"])
         #expect(first.secret == Set(first.piece.notes.indices))
