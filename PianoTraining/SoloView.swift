@@ -98,7 +98,7 @@ struct SoloStage: View {
                     Text(look.title).font(.title.bold())
                     Text(look.about).foregroundStyle(.secondary)
                 }
-                .lineLimit(1).minimumScaleFactor(0.77)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.77)
                 TimingBar(engine: trainer)
                 if let plate, settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.

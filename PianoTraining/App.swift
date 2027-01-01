@@ -953,22 +953,17 @@ struct CourseView: View {
         Text("Learning")
         ForEach(at.learning.prefix(count), id: \.self) { item in
             let right = at.steps(item)
-            HStack(spacing: 10) {
-                Text(course.short(item)).bold()
-                if course.needed(item) > 8 {
-                    Text("\(right) of \(course.needed(item))").foregroundStyle(.secondary).monospacedDigit()
-                } else {
-                    HStack(spacing: 5) {
-                        ForEach(0..<course.needed(item), id: \.self) {
-                            Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11)
-                        }
-                    }
-                }
-            }
+            Fact(name: Text(course.short(item)).bold(), value: steps(right, of: course.needed(item)))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
         }
         if let more = at.more(than: count) { Text(more).foregroundStyle(.secondary) }
+    }
+
+    @ViewBuilder private func steps(_ right: Int, of needed: Int) -> some View {
+        if needed > 8 { Text("\(right) of \(needed)").foregroundStyle(.secondary).monospacedDigit() } else {
+            HStack(spacing: 5) { ForEach(0..<needed, id: \.self) { Circle().fill($0 < right ? Color.accentColor : Color.track).frame(width: 11, height: 11) } }
+        }
     }
 
     private var known: some View { ForEach(at.known, id: \.name) { fact($0.name, $0.value) } }
