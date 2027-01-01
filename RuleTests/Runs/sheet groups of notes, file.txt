@@ -1,0 +1,216 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0
+  0: C5:8*3/2 D5:8*3/2 E5:8*3/2 F5:4*3/2 E5:8*3/2 D5:4 r:4
+  1: C3:4 C3:8*3/2 E3:8*3/2 G3:8*3/2 C3:2
+bar 1
+  0: C5:16*5/4 D5:16*5/4 E5:16*5/4 F5:16*5/4 G5:16*5/4 A5:8*7/4 B5:8*7/4 A5:8*7/4 G5:8*7/4 F5:8*7/4 E5:8*7/4 D5:8*7/4 C5:4
+  1: C3:1
+bar 2
+  0: r:8*3/2 C5:8*3/2 D5:8*3/2 E5:8*3/2 F5:8*3/2 r:8*3/2 G5:2
+  1: C3:2*3/2 D3:2*3/2 E3:2*3/2
+bar 3
+  0: C5:8*3/2 D5:8*3/2 r:8 E5:4 r:4 C5:8
+  1: C3:4*3/2 D3:4*3/2 E3:4*3/2 C3:2
+bar 4
+  0: C5:4*3/2 E5:4*3/2 G5:4*3/2 C5:8*5/4 D5:8*5/4 E5:8*5/4 F5:8*5/4 G5:8*5/4
+  1: C3:2 C3:2
+bar 5
+  0: C5:8*3/2 D5:8g E5:8*3/2 F5:8*3/2 C5:16*3/2 D5:16*3/2 E5:16*3/2 D5:8 C5:2
+  1: C3:1
+bar 6
+  0: s160 D5:8*3/2 E5:8*3/2 C5:8*3/2 s320 G5:2
+  1: G3:8*3/2 A3:8*3/2 B3:8*3/2 C3:2.
+bar 7
+  0: C5:8*3/2 D5:16*3/2 E5:16*3/2 F5:8*3/2 C5:2.
+  1: r:4*3/2 C3:8*3/2 C3:2.
+bar 8
+  0: C5:16*6/4 D5:16*6/4 E5:16*6/4 D5:16*6/4 E5:16*6/4 F5:16*6/4 G5:2.
+  1: C3:1
+bar 9
+  0: C5:32*9/8 D5:32*9/8 C5:32*9/8 D5:32*9/8 C5:32*9/8 D5:32*9/8 C5:32*9/8 D5:32*9/8 C5:32*9/8 G5:2.
+  1: C3:1
+bar 10
+  0: C5:8*3/2/off D5:8*3/2/on E5:8*3/2 r:4*3/2 C5:8*3/2 r:2
+  1: r:8*3/2 r:8*3/2 C3:8*3/2 C3:2.
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=F alter=0 octave=5) duration=320 voice=1 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(rest duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=E alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 beam[number:1]=continue)
+  note(pitch(step=G alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:2]
+  note(pitch(step=C alter=0 octave=5) duration=96 voice=1 type=16th time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=begin beam[number:2]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=96 voice=1 type=16th time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=96 voice=1 type=16th time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=F alter=0 octave=5) duration=96 voice=1 type=16th time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=G alter=0 octave=5) duration=96 voice=1 type=16th time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=end beam[number:2]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=A alter=0 octave=5) duration=137 voice=1 type=eighth time-modification(actual-notes=7 normal-notes=4) staff=1 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=B alter=0 octave=5) duration=137 voice=1 type=eighth time-modification(actual-notes=7 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=A alter=0 octave=5) duration=137 voice=1 type=eighth time-modification(actual-notes=7 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=G alter=0 octave=5) duration=138 voice=1 type=eighth time-modification(actual-notes=7 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=F alter=0 octave=5) duration=137 voice=1 type=eighth time-modification(actual-notes=7 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=137 voice=1 type=eighth time-modification(actual-notes=7 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=D alter=0 octave=5) duration=137 voice=1 type=eighth time-modification(actual-notes=7 normal-notes=4) staff=1 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:3]
+  note(rest duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=F alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end)
+  note(rest duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=G alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=640 voice=5 type=half time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=D alter=0 octave=3) duration=640 voice=5 type=half time-modification(actual-notes=3 normal-notes=2) staff=2)
+  note(pitch(step=E alter=0 octave=3) duration=640 voice=5 type=half time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:stop]))
+measure[number:4]
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  note(rest duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(rest duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  backup(duration=1760)
+  note(pitch(step=C alter=0 octave=3) duration=320 voice=5 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=D alter=0 octave=3) duration=320 voice=5 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=2)
+  note(pitch(step=E alter=0 octave=3) duration=320 voice=5 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:5]
+  note(pitch(step=C alter=0 octave=5) duration=320 voice=1 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=E alter=0 octave=5) duration=320 voice=1 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=1)
+  note(pitch(step=G alter=0 octave=5) duration=320 voice=1 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=C alter=0 octave=5) duration=192 voice=1 type=eighth time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=192 voice=1 type=eighth time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=192 voice=1 type=eighth time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=F alter=0 octave=5) duration=192 voice=1 type=eighth time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=continue)
+  note(pitch(step=G alter=0 octave=5) duration=192 voice=1 type=eighth time-modification(actual-notes=5 normal-notes=4) staff=1 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:6]
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:yes type:start]))
+  note(grace pitch(step=D alter=0 octave=5) voice=1 type=eighth staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue)
+  note(pitch(step=F alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=C alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin beam[number:2]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue beam[number:2]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:7]
+  note[print-object:no](rest duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:no show-number:none type:start] tuplet[bracket:no show-number:none type:stop]))
+  note(pitch(step=D alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end)
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:stop]))
+  note[print-object:no](rest duration=320 voice=1 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:no show-number:none type:start] tuplet[bracket:no show-number:none type:stop]))
+  note(pitch(step=G alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=G alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=A alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 beam[number:1]=continue)
+  note(pitch(step=B alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+measure[number:8]
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue beam[number:2]=begin notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=E alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue beam[number:2]=end notations(tuplet[bracket:no type:start]))
+  note(pitch(step=F alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=C alter=0 octave=5) duration=1440 voice=1 type=half dot staff=1)
+  backup(duration=1920)
+  note(rest duration=320 voice=5 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=C alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+measure[number:9]
+  note(pitch(step=C alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=6 normal-notes=4) staff=1 beam[number:1]=begin beam[number:2]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=6 normal-notes=4) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=6 normal-notes=4) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=D alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=6 normal-notes=4) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=6 normal-notes=4) staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=F alter=0 octave=5) duration=80 voice=1 type=16th time-modification(actual-notes=6 normal-notes=4) staff=1 beam[number:1]=end beam[number:2]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=G alter=0 octave=5) duration=1440 voice=1 type=half dot staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:10]
+  note(pitch(step=C alter=0 octave=5) duration=53 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=begin beam[number:2]=begin beam[number:3]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=54 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=continue beam[number:2]=continue beam[number:3]=continue)
+  note(pitch(step=C alter=0 octave=5) duration=53 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=continue beam[number:2]=continue beam[number:3]=continue)
+  note(pitch(step=D alter=0 octave=5) duration=53 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=continue beam[number:2]=continue beam[number:3]=continue)
+  note(pitch(step=C alter=0 octave=5) duration=54 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=continue beam[number:2]=continue beam[number:3]=continue)
+  note(pitch(step=D alter=0 octave=5) duration=53 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=continue beam[number:2]=continue beam[number:3]=continue)
+  note(pitch(step=C alter=0 octave=5) duration=53 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=continue beam[number:2]=continue beam[number:3]=continue)
+  note(pitch(step=D alter=0 octave=5) duration=54 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=continue beam[number:2]=continue beam[number:3]=continue)
+  note(pitch(step=C alter=0 octave=5) duration=53 voice=1 type=32nd time-modification(actual-notes=9 normal-notes=8) staff=1 beam[number:1]=end beam[number:2]=end beam[number:3]=end notations(tuplet[bracket:no type:stop]))
+  note(pitch(step=G alter=0 octave=5) duration=1440 voice=1 type=half dot staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:11]
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=begin notations(tuplet[bracket:no type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 beam[number:1]=end notations(tuplet[bracket:no type:stop]))
+  note(rest duration=320 voice=1 type=quarter time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:start]))
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:stop]))
+  note(rest duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(rest duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:start]))
+  note(rest duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=160 voice=5 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=2 notations(tuplet[bracket:yes type:stop]))
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0; bar 11 right: 1. of 6: C5:8t3/2-apart D5:8t3/2-joined E5:8t3/2 … → C5:8t3/2 D5:8t3/2 E5:8t3/2 …
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:8*3/2 D5:8*3/2 E5:8*3/2 F5:4*3/2 E5:8*3/2 D5:4 r:4
+  1: C3:4 C3:8*3/2 E3:8*3/2 G3:8*3/2 C3:2
+bar 1
+  0: C5:16*5/4 D5:16*5/4 E5:16*5/4 F5:16*5/4 G5:16*5/4 A5:8*7/4 B5:8*7/4 A5:8*7/4 G5:8*7/4 F5:8*7/4 E5:8*7/4 D5:8*7/4 C5:4
+  1: C3:1
+bar 2
+  0: r:8*3/2 C5:8*3/2 D5:8*3/2 E5:8*3/2 F5:8*3/2 r:8*3/2 G5:2
+  1: C3:2*3/2 D3:2*3/2 E3:2*3/2
+bar 3
+  0: C5:8*3/2 D5:8*3/2 r:8 E5:4 r:4 C5:8
+  1: C3:4*3/2 D3:4*3/2 E3:4*3/2 C3:2
+bar 4
+  0: C5:4*3/2 E5:4*3/2 G5:4*3/2 C5:8*5/4 D5:8*5/4 E5:8*5/4 F5:8*5/4 G5:8*5/4
+  1: C3:2 C3:2
+bar 5
+  0: C5:8*3/2 D5:8g E5:8*3/2 F5:8*3/2 C5:16*3/2 D5:16*3/2 E5:16*3/2 D5:8 C5:2
+  1: C3:1
+bar 6
+  0: s160 D5:8*3/2 E5:8*3/2 C5:8*3/2 s320 G5:2
+  1: G3:8*3/2 A3:8*3/2 B3:8*3/2 C3:2.
+bar 7
+  0: C5:8*3/2 D5:16*3/2 E5:16*3/2 F5:8*3/2 C5:2.
+  1: r:4*3/2 C3:8*3/2 C3:2.
+bar 8
+  0: C5:16*6/4 D5:16*6/4 E5:16*6/4 D5:16*6/4 E5:16*6/4 F5:16*6/4 G5:2.
+  1: C3:1
+bar 9
+  0: C5:32*9/8 D5:32*9/8 C5:32*9/8 D5:32*9/8 C5:32*9/8 D5:32*9/8 C5:32*9/8 D5:32*9/8 C5:32*9/8 G5:2.
+  1: C3:1
+bar 10
+  0: C5:8*3/2 D5:8*3/2 E5:8*3/2 r:4*3/2 C5:8*3/2 r:2
+  1: r:8*3/2 r:8*3/2 C3:8*3/2 C3:2.
+0.00 with a bar more: 1 bars put in, bars 1 to 12

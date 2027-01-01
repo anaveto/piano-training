@@ -1,0 +1,28 @@
+0.00 page: markings
+0.00   6 staves, 6 with a clef, lines 12.0 points apart, 48 of 48 heads found again
+0.00   bar 3: "Menuetto"
+0.00   bar 1: "Andante"
+0.00   bar 5: "allegro"
+0.00   bar 1: "Pesante"
+0.00   bar 5: "Ped."
+0.00   bar 5: "Little piece Op."
+0.00   bar 1: "cresc."
+0.00   bar 5: "calando"
+0.00   bar 3: "ritard."
+0.00   bar 4: "p sempre"
+0.00   bar 2: "dolce"
+0.00   bar 6: "D.C. al Fine"
+0.00   bar 4: "Ped. legato"
+0.00   bar 4: "a tempo"
+0.00   bar 6: "legato"
+0.00   bar 2: "m. d."
+0.00   bar 2: "m.s."
+0.00   22 places read for words, taken for none: "mf" 1.0: no whole word, "Led." 1.0: pedal, "legato" 1.0: there already, "Little" 1.0 "piece" 1.0: heading, "Anon." 1.0 "Op." 1.0: heading
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | tempo "Andante" right 0 | words "Pesante" left 0 below | words "cresc." right 480
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | words "dolce" right 0 above | words "m. d." right 960 | words "m.s." left 1440 below | light-heavy
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4 | movement "Menuetto" right 0 | tempo "ritard." right 960
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | words "p sempre" right 0 | words "Ped. legato" left 480 below | words "a tempo" right 480 above
+0.00   bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | words "legato" left 960 | tempo "allegro" right 0 | words "Ped." left 0 below | words "Little piece Op." left 480 below | words "calando" right 960
+0.00   bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | jump "D.C. al Fine" right 480 | words "legato" left 480 below

@@ -1,0 +1,91 @@
+0.00 {}: offer true Notes and chords by ear. New: not learned yet; notices ["lost: one"]; empty []; shown ["keys", "leads", "transposing", "notes", "byEar", "chords", "harmony", "theory", "technique", "rhythm", "solo", "passages"]
+0.00   tunes true music true: ["byEar", "chords", "harmony", "keys", "leads", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   tunes false music true: ["byEar", "chords", "harmony", "keys", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   tunes true music false: ["byEar", "chords", "harmony", "leads", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   1 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Listening (notes Notes and chords by ear, byEar Playing by ear) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Technique (technique Scales and exercises, rhythm Rhythm) Making music (solo Improvisation, freePlay Free play) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   2 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play) / Listening (notes Notes and chords by ear, byEar Playing by ear) Technique (technique Scales and exercises, rhythm Rhythm) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   3 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Technique (technique Scales and exercises, rhythm Rhythm) / Listening (notes Notes and chords by ear, byEar Playing by ear) Pieces (passages Learn a piece, repertoire Repertoire) / Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play)
+0.00 {"hidden":["keys","leads","transposing","freePlay"]}: offer true Notes and chords by ear. New: not learned yet; notices ["lost: one"]; empty []; shown ["notes", "byEar", "chords", "harmony", "theory", "technique", "rhythm", "solo", "passages"]
+0.00   tunes true music true: ["byEar", "chords", "harmony", "keys", "leads", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   tunes false music true: ["byEar", "chords", "harmony", "keys", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   tunes true music false: ["byEar", "chords", "harmony", "leads", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   1 columns: Listening (notes Notes and chords by ear, byEar Playing by ear) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Technique (technique Scales and exercises, rhythm Rhythm) Making music (solo Improvisation) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   2 columns: Listening (notes Notes and chords by ear, byEar Playing by ear) Technique (technique Scales and exercises, rhythm Rhythm) Pieces (passages Learn a piece, repertoire Repertoire) / Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation)
+0.00   3 columns: Listening (notes Notes and chords by ear, byEar Playing by ear) Pieces (passages Learn a piece, repertoire Repertoire) / Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation) / Technique (technique Scales and exercises, rhythm Rhythm)
+0.00 {"practiceWithout":["notes","chords","keys","leads"]}: offer true Notes and chords by ear: Higher or lower. New: not learned yet; notices ["lost: one"]; empty []; shown ["keys", "leads", "transposing", "notes", "byEar", "chords", "harmony", "theory", "technique", "rhythm", "solo", "passages"]
+0.00   tunes true music true: ["byEar", "harmony", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   tunes false music true: ["byEar", "harmony", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   tunes true music false: ["byEar", "harmony", "notes", "rhythm", "solo", "technique", "theory", "transposing"]
+0.00   1 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Listening (notes Notes and chords by ear, byEar Playing by ear) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Technique (technique Scales and exercises, rhythm Rhythm) Making music (solo Improvisation, freePlay Free play) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   2 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play) / Listening (notes Notes and chords by ear, byEar Playing by ear) Technique (technique Scales and exercises, rhythm Rhythm) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   3 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Technique (technique Scales and exercises, rhythm Rhythm) / Listening (notes Notes and chords by ear, byEar Playing by ear) Pieces (passages Learn a piece, repertoire Repertoire) / Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play)
+0.00 {"technique":{"chosen":true,"materials":["major"],"keys":[15]}}: offer true Notes and chords by ear. New: not learned yet; notices ["lost: one", "Left out of Automatic practice, because nothing goes with what is chosen there: Scales and exercises"]; empty ["technique"]; shown ["keys", "leads", "transposing", "notes", "byEar", "chords", "harmony", "theory", "technique", "rhythm", "solo", "passages"]
+0.00   tunes true music true: ["byEar", "chords", "harmony", "keys", "leads", "notes", "rhythm", "solo", "theory", "transposing"]
+0.00   tunes false music true: ["byEar", "chords", "harmony", "keys", "notes", "rhythm", "solo", "theory", "transposing"]
+0.00   tunes true music false: ["byEar", "chords", "harmony", "leads", "notes", "rhythm", "solo", "theory", "transposing"]
+0.00   1 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Listening (notes Notes and chords by ear, byEar Playing by ear) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Technique (technique Scales and exercises, rhythm Rhythm) Making music (solo Improvisation, freePlay Free play) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   2 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play) / Listening (notes Notes and chords by ear, byEar Playing by ear) Technique (technique Scales and exercises, rhythm Rhythm) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   3 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Technique (technique Scales and exercises, rhythm Rhythm) / Listening (notes Notes and chords by ear, byEar Playing by ear) Pieces (passages Learn a piece, repertoire Repertoire) / Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play)
+0.00 {"keyCount":25,"mostKeys":25,"technique":{"chosen":true,"materials":["major"],"forms":["Scale or arpeggio"],"keys":[9]},"rhythm":{"chosen":true,"skills":[]}}: offer true Notes and chords by ear. New: not learned yet; notices ["lost: one", "Left out of Automatic practice until a keyboard with more keys is connected: Scales and exercises"]; empty ["technique"]; shown ["keys", "leads", "transposing", "notes", "byEar", "chords", "harmony", "theory", "technique", "rhythm", "solo", "passages"]
+0.00   tunes true music true: ["byEar", "chords", "harmony", "keys", "leads", "notes", "rhythm", "solo", "theory", "transposing"]
+0.00   tunes false music true: ["byEar", "chords", "harmony", "keys", "notes", "rhythm", "solo", "theory", "transposing"]
+0.00   tunes true music false: ["byEar", "chords", "harmony", "leads", "notes", "rhythm", "solo", "theory", "transposing"]
+0.00   1 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Listening (notes Notes and chords by ear, byEar Playing by ear) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Technique (technique Scales and exercises, rhythm Rhythm) Making music (solo Improvisation, freePlay Free play) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   2 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play) / Listening (notes Notes and chords by ear, byEar Playing by ear) Technique (technique Scales and exercises, rhythm Rhythm) Pieces (passages Learn a piece, repertoire Repertoire)
+0.00   3 columns: Reading (keys Sight reading, leads Lead sheets, transposing Transposing at sight) Technique (technique Scales and exercises, rhythm Rhythm) / Listening (notes Notes and chords by ear, byEar Playing by ear) Pieces (passages Learn a piece, repertoire Repertoire) / Theory (chords Chord notation, harmony Progressions, theory Keys, intervals, analysis) Making music (solo Improvisation, freePlay Free play)
+0.00 widths 300 11 359 11 360 21 699 21 700 22 799 22 800 32 1200 32
+0.00 switch of 1, 100 in 320: none none
+0.00 switch of 1, 100 in 500: none none
+0.00 switch of 1, 100 in 768: none none
+0.00 switch of 1, 100 in 1024: none none
+0.00 switch of 1, 100 in 1194: none none
+0.00 switch of 1, 400 in 320: none none
+0.00 switch of 1, 400 in 500: none none
+0.00 switch of 1, 400 in 768: none none
+0.00 switch of 1, 400 in 1024: none none
+0.00 switch of 1, 400 in 1194: none none
+0.00 switch of 1, 700 in 320: none none
+0.00 switch of 1, 700 in 500: none none
+0.00 switch of 1, 700 in 768: none none
+0.00 switch of 1, 700 in 1024: none none
+0.00 switch of 1, 700 in 1194: none none
+0.00 switch of 2, 100 in 320: row menu
+0.00 switch of 2, 100 in 500: row menu
+0.00 switch of 2, 100 in 768: bar menu
+0.00 switch of 2, 100 in 1024: bar menu
+0.00 switch of 2, 100 in 1194: bar menu
+0.00 switch of 2, 400 in 320: menu menu
+0.00 switch of 2, 400 in 500: row menu
+0.00 switch of 2, 400 in 768: row menu
+0.00 switch of 2, 400 in 1024: bar menu
+0.00 switch of 2, 400 in 1194: bar menu
+0.00 switch of 2, 700 in 320: menu menu
+0.00 switch of 2, 700 in 500: menu menu
+0.00 switch of 2, 700 in 768: row menu
+0.00 switch of 2, 700 in 1024: row menu
+0.00 switch of 2, 700 in 1194: bar menu
+0.00 switch of 3, 100 in 320: row menu
+0.00 switch of 3, 100 in 500: row menu
+0.00 switch of 3, 100 in 768: bar menu
+0.00 switch of 3, 100 in 1024: bar menu
+0.00 switch of 3, 100 in 1194: bar menu
+0.00 switch of 3, 400 in 320: menu menu
+0.00 switch of 3, 400 in 500: row menu
+0.00 switch of 3, 400 in 768: row menu
+0.00 switch of 3, 400 in 1024: bar menu
+0.00 switch of 3, 400 in 1194: bar menu
+0.00 switch of 3, 700 in 320: menu menu
+0.00 switch of 3, 700 in 500: menu menu
+0.00 switch of 3, 700 in 768: row menu
+0.00 switch of 3, 700 in 1024: row menu
+0.00 switch of 3, 700 in 1194: bar menu
+0.00 opened: Sight reading, open none, 0.0, number 0
+0.00 turned: Sight reading, open Sight reading, 20.0, number 0
+0.00 another: Lead sheets, open none, 20.0, number 1
+0.00 turned: Lead sheets, open Lead sheets, 0.0, number 1
+0.00 the same: Lead sheets, open Lead sheets, 0.0, number 1
+0.00 free play: Free play, open Free play, 0.0, number 2
+0.00 a true: ["a"]
+0.00 b true: ["a", "b"]
+0.00 a false: ["b"]
+0.00 c false: ["b"]

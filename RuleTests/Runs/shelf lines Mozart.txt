@@ -1,0 +1,57 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Sonata K. 330”: mo330 mo330-m1 mo330-m2
+0.00     under any composer: mo330 mo330-m1 mo330-m2 · under another one: 
+0.00 “Sonata KV 330”: mo330 mo330-m1 mo330-m2
+0.00     under any composer: mo330 mo330-m1 mo330-m2 · under another one: 
+0.00 “Sonata K 330 (300h)”: mo330 mo330-m1 mo330-m2
+0.00     under any composer: mo330 mo330-m1 mo330-m2 · under another one: 
+0.00 “Sonata KV 330/300h”: mo330 mo330-m1 mo330-m2
+0.00     under any composer: mo330 mo330-m1 mo330-m2 · under another one: 
+0.00 “Sonata KV 300h”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonata K. 330-331”: mo330 mo330-m1 mo330-m2 mo331 mo331-m1 mo331-m3
+0.00     under any composer: mo330 mo330-m1 mo330-m2 mo331 mo331-m1 mo331-m3 · under another one: 
+0.00 “Sonata in C major, K. 330 (I)”: mo330-m1
+0.00     under any composer:  · under another one: 
+0.00 “Sonata K. 330 (III: Rondo alla Turca)”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonata K. 331 (III: Rondo alla Turca)”: mo331-m3
+0.00     under any composer: mo331-m3 · under another one: 
+0.00 “Rondo alla Turca”: mo331-m3
+0.00     under any composer: mo331-m3 · under another one: 
+0.00 “Turkish March”: mo331-m3
+0.00     under any composer: mo331-m3 · under another one: 
+0.00 “Rondo”: 
+0.00     under any composer:  · under another one: 
+0.00 “Rondo from Sonata K. 331”: 
+0.00     under any composer:  · under another one: 
+0.00 “Prelude and Fugue K. 394/383a”: mo394
+0.00     under any composer:  · under another one: 
+0.00 “K. 394 (383a)”: mo394
+0.00     under any composer:  · under another one: 
+0.00 “K. 15mm”: 
+0.00     under any composer:  · under another one: 
+0.00 “K. 15”: mo15 mo15b
+0.00     under any composer:  · under another one: 
+0.00 “K. 15 no. 2”: mo15b
+0.00     under any composer:  · under another one: 
+0.00 “K. 15a”: 
+0.00     under any composer:  · under another one: 
+0.00 “Minuet K. 2”: mo2
+0.00     under any composer: mo2 · under another one: 
+0.00 “Minuet in F”: mo2
+0.00     under any composer:  · under another one: 
+0.00 “1st movement from Sonata K. 331”: mo331-m1
+0.00     under any composer:  · under another one: 
+0.00 “1st and 2nd movement: K. 330 ; 3. Satz: KV 331”: mo330-m2
+0.00     under any composer:  · under another one: 
+0.00 “KV 330 ; 3. Satz: KV 331”: mo331-m3
+0.00     under any composer:  · under another one: 
+0.00 “KV 330, 331 und 2”: mo330 mo330-m1 mo330-m2 mo331 mo331-m1 mo331-m3 mo2
+0.00     under any composer:  · under another one: 
+0.00 “KV 1999”: 
+0.00     under any composer:  · under another one: 
+0.00 “k 330”: 
+0.00     under any composer:  · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

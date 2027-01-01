@@ -1,0 +1,119 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 34, line 1 at 30.4
+line 0: 3 bars ["75.2", "128.6", "182"], scale 1, staves ["5", "27.6"], from 0 to 28, right 182.1, 9 notes, touching []
+  words label "  ", voltaBracket "1,3", voltaBracket "2"
+  system 12.6 4.8 0.2 22.9 drawn 24
+  grpSym 10.2 16.2 1.8 11.3 filled 16 round
+  grpSym 10.2 5 1.8 11.3 filled 16 round
+  label 6.7 17.1 2.2 0 "2"
+  clef 13.6 2.7 4.4 11.4 sign 74 0.65
+  meterSig 19.7 4.9 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.2 2.8 3.3 sign 126 0.65
+  notehead 27 6.6 1.9 1.6 sign 157 0.65
+  stem 27 7.6 0.2 5.6 drawn 16
+  notehead 51.1 6.6 1.9 1.6 sign 157 0.65
+  stem 51.1 7.6 0.2 5.6 drawn 16
+  clef 13.6 21.1 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21.1 2.8 3.3 sign 126 0.65
+  meterSig 19.7 24.4 2.8 3.3 sign 126 0.65
+  notehead 27 24.4 2.7 1.6 sign 156 0.65
+  barLine 75 4.8 0.2 6.7 drawn 24
+  barLine 75 21 0.2 6.7 drawn 24
+  barLine 75 11.3 0.2 10 drawn 24
+  voltaBracket 75.8 0.7 4.5 3.3 "3"
+  voltaBracket 75.1 0 52.1 0.1 drawn 12
+  voltaBracket 75.1 0 0.1 3.5 drawn 12
+  voltaBracket 127 0 0.1 3.5 drawn 12
+  notehead 79 5.8 1.9 1.6 sign 157 0.65
+  stem 79 6.8 0.2 5.6 drawn 16
+  notehead 103 6.6 1.9 1.6 sign 157 0.65
+  stem 103 7.6 0.2 5.6 drawn 16
+  notehead 79 24.4 2.7 1.6 sign 156 0.65
+  barLine 126.9 4.8 0.2 6.7 drawn 24
+  barLine 127.8 4.5 0.8 7.3 drawn 81
+  barLine 126 7.1 0.7 0.7 sign 64 0.65
+  barLine 126 8.7 0.7 0.7 sign 64 0.65
+  barLine 126.9 21 0.2 6.7 drawn 24
+  barLine 127.8 20.7 0.8 7.3 drawn 81
+  barLine 126 23.3 0.7 0.7 sign 64 0.65
+  barLine 126 24.9 0.7 0.7 sign 64 0.65
+  barLine 126.9 11.3 0.2 10 drawn 24
+  barLine 127.8 11 0.8 10.5 drawn 81
+  voltaBracket 129.3 0.7 1.8 2.7 "1"
+  voltaBracket 128.4 0 53.6 0.1 drawn 12
+  voltaBracket 128.4 0 0.1 3.5 drawn 12
+  voltaBracket 181.9 0 0.1 3.5 drawn 12
+  notehead 132.3 4.9 1.9 1.6 sign 157 0.65
+  stem 132.3 6 0.2 5.6 drawn 16
+  notehead 156.4 6.6 1.9 1.6 sign 157 0.65
+  stem 156.4 7.6 0.2 5.6 drawn 16
+  notehead 132.3 24.4 2.7 1.6 sign 156 0.65
+  barLine 180.3 4.8 0.2 6.7 drawn 24
+  barLine 181.2 4.5 0.8 7.3 drawn 81
+  barLine 179.4 7.1 0.7 0.7 sign 64 0.65
+  barLine 179.4 8.7 0.7 0.7 sign 64 0.65
+  barLine 180.3 21 0.2 6.7 drawn 24
+  barLine 181.2 20.7 0.8 7.3 drawn 81
+  barLine 179.4 23.3 0.7 0.7 sign 64 0.65
+  barLine 179.4 24.9 0.7 0.7 sign 64 0.65
+  barLine 180.3 11.3 0.2 10 drawn 24
+  barLine 181.2 11 0.8 10.5 drawn 81
+line 1: 4 bars ["49.9", "93.5", "138.5", "182"], scale 1, staves ["43.9", "66.6"], from 35.7 to 67, right 182.1, 12 notes, touching []
+  words voltaBracket "4", mNum "4", voltaBracket "1,2,3", voltaBracket "4"
+  system 0 43.8 0.2 22.9 drawn 24
+  grpSym -2.4 55.2 1.8 11.3 filled 16 round
+  grpSym -2.4 44 1.8 11.3 filled 16 round
+  voltaBracket 6.9 38.9 2 2.7 "1"
+  voltaBracket 6.2 38.2 43.2 0.1 drawn 12
+  voltaBracket 6.2 38.2 0.1 3.5 drawn 12
+  mNum -0.8 39.7 1.6 2.1 "1"
+  clef 1.1 41.6 4.4 11.4 sign 74 0.65
+  notehead 9.5 43.1 1.9 1.6 sign 157 0.65
+  stem 9.5 44.1 0.2 5.6 drawn 16
+  notehead 29.6 45.5 1.9 1.6 sign 157 0.65
+  stem 29.6 46.5 0.2 5.6 drawn 16
+  clef 1 60 4.5 5.8 sign 92 0.65
+  notehead 9.5 63.4 2.7 1.6 sign 156 0.65
+  barLine 49.7 43.8 0.2 6.7 drawn 24
+  barLine 49.7 60 0.2 6.7 drawn 24
+  barLine 49.7 50.3 0.2 10 drawn 24
+  notehead 53 42.3 1.9 1.6 sign 157 0.65
+  stem 53 43.3 0.2 5.6 drawn 16
+  notehead 73.2 45.5 1.9 1.6 sign 157 0.65
+  stem 73.2 46.5 0.2 5.6 drawn 16
+  notehead 53 63.4 2.7 1.6 sign 156 0.65
+  barLine 93.2 43.8 0.2 6.7 drawn 24
+  barLine 93.2 60 0.2 6.7 drawn 24
+  barLine 93.2 50.3 0.2 10 drawn 24
+  voltaBracket 94 36.5 7.5 3.3 "5"
+  voltaBracket 93.3 35.7 43.7 0.1 drawn 12
+  voltaBracket 93.3 35.7 0.1 3.5 drawn 12
+  voltaBracket 136.8 35.7 0.1 3.5 drawn 12
+  ledgerLines 96 42.2 3 0.2 drawn 20
+  notehead 96.6 41.5 1.9 1.6 sign 157 0.65
+  stem 96.6 42.5 0.2 5.6 drawn 16
+  notehead 116.7 45.5 1.9 1.6 sign 157 0.65
+  stem 116.7 46.5 0.2 5.6 drawn 16
+  notehead 96.6 63.4 2.7 1.6 sign 156 0.65
+  barLine 136.8 43.8 0.2 6.7 drawn 24
+  barLine 137.6 43.5 0.8 7.3 drawn 81
+  barLine 135.8 46 0.7 0.7 sign 64 0.65
+  barLine 135.8 47.6 0.7 0.7 sign 64 0.65
+  barLine 136.8 60 0.2 6.7 drawn 24
+  barLine 137.6 59.7 0.8 7.3 drawn 81
+  barLine 135.8 62.2 0.7 0.7 sign 64 0.65
+  barLine 135.8 63.8 0.7 0.7 sign 64 0.65
+  barLine 136.8 50.3 0.2 10 drawn 24
+  barLine 137.6 50 0.8 10.5 drawn 81
+  voltaBracket 139.1 36.5 2 2.7 "1"
+  voltaBracket 138.3 35.7 43.5 0.1 drawn 12
+  voltaBracket 138.3 35.7 0.1 3.5 drawn 12
+  ledgerLines 141 42.2 3 0.2 drawn 20
+  notehead 141.6 40.7 1.9 1.6 sign 157 0.65
+  stem 141.6 41.7 0.2 5.6 drawn 16
+  notehead 161.7 45.5 1.9 1.6 sign 157 0.65
+  stem 161.7 46.5 0.2 5.6 drawn 16
+  notehead 141.6 63.4 2.7 1.6 sign 156 0.65
+  barLine 181.8 43.8 0.2 6.7 drawn 24
+  barLine 181.8 60 0.2 6.7 drawn 24
+  barLine 181.8 50.3 0.2 10 drawn 24

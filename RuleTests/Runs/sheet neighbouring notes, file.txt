@@ -1,0 +1,189 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0
+  0: C5+D5:4 F4+G4:4 C5+D5+E5:4 E4+F4+G4:4
+  1: C3+D3:2 A3+B3:2
+bar 1
+  0: C#5+D#5:4 Eb5+F5:4. F#4+G#4+A4:8 B4+C5+G5:4
+  1: G3+A3+B3:1
+bar 2
+  0: C5+D5:2. G4'1+A4'2+B4'3+C5'4:4
+  1: C3'5+D3'4+G3'2+A3'1:2. r:4
+bar 3
+  0: C5:4 D5:4 E5+F5:2
+  0: B4:4 C5:4 D5+G4:2
+  1: F3+G3:4 G3+A3:4 C3+D3:2
+bar 4
+  0: C5:2 C5:4. D5:8
+  0: C5:4 C5:4 C5:4. C5:8
+  1: C3+D3:1
+bar 5
+  0: G4+A4+D5+E5:1
+  0: F4+G4:1
+  1: C3+D3+E3+F3:1
+bar 6
+  0: C5+D5:8 D5+E5:8 E5+F5:8 F5+G5:8 C5+C#5:4 E5+Eb5:4
+  1: B2+C3:8 C3+D3:8 D3+E3:8 E3+F3:8 F#3+G3:4 Ab3+B3:4
+bar 7
+  0: C5~+D5~:2 C5+D5:2
+  1: G3+A3:1
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=4) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=G alter=0 octave=4) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=4) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=F alter=0 octave=4) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=G alter=0 octave=4) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(chord pitch(step=D alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=A alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(chord pitch(step=B alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:2]
+  note(pitch(step=C alter=1 octave=5) duration=480 voice=1 type=quarter accidental=sharp staff=1)
+  note(chord pitch(step=D alter=1 octave=5) duration=480 voice=1 type=quarter accidental=sharp staff=1)
+  note(pitch(step=E alter=-1 octave=5) duration=720 voice=1 type=quarter dot accidental=flat staff=1)
+  note(chord pitch(step=F alter=0 octave=5) duration=720 voice=1 type=quarter dot staff=1)
+  note(pitch(step=F alter=1 octave=4) duration=240 voice=1 type=eighth accidental=sharp staff=1)
+  note(chord pitch(step=G alter=1 octave=4) duration=240 voice=1 type=eighth accidental=sharp staff=1)
+  note(chord pitch(step=A alter=0 octave=4) duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=B alter=0 octave=4) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(chord pitch(step=G alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=G alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  note(chord pitch(step=A alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  note(chord pitch(step=B alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:3]
+  note(pitch(step=C alter=0 octave=5) duration=1440 voice=1 type=half dot staff=1)
+  note(chord pitch(step=D alter=0 octave=5) duration=1440 voice=1 type=half dot accidental=natural staff=1)
+  note(pitch(step=G alter=0 octave=4) duration=480 voice=1 type=quarter accidental=natural staff=1 notations(technical(fingering[placement:above]=1)))
+  note(chord pitch(step=A alter=0 octave=4) duration=480 voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=2)))
+  note(chord pitch(step=B alter=0 octave=4) duration=480 voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=3)))
+  note(chord pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=4)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2 notations(technical(fingering[placement:below]=5)))
+  note(chord pitch(step=D alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2 notations(technical(fingering[placement:below]=4)))
+  note(chord pitch(step=G alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2 notations(technical(fingering[placement:below]=2)))
+  note(chord pitch(step=A alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2 notations(technical(fingering[placement:below]=1)))
+  note(rest duration=480 voice=5 type=quarter staff=2)
+measure[number:4]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(chord pitch(step=F alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=B alter=0 octave=4) duration=480 voice=2 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=2 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=960 voice=2 type=half staff=1)
+  note(chord pitch(step=G alter=0 octave=4) duration=960 voice=2 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=F alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+  note(chord pitch(step=G alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+  note(chord pitch(step=A alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(chord pitch(step=D alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:5]
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=720 voice=1 type=quarter dot staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=2 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=2 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=720 voice=2 type=quarter dot staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=2 type=eighth staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  note(chord pitch(step=D alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:6]
+  note(pitch(step=G alter=0 octave=4) duration=1920 voice=1 type=whole staff=1)
+  note(chord pitch(step=A alter=0 octave=4) duration=1920 voice=1 type=whole staff=1)
+  note(chord pitch(step=D alter=0 octave=5) duration=1920 voice=1 type=whole staff=1)
+  note(chord pitch(step=E alter=0 octave=5) duration=1920 voice=1 type=whole staff=1)
+  backup(duration=1920)
+  note(pitch(step=F alter=0 octave=4) duration=1920 voice=2 type=whole staff=1)
+  note(chord pitch(step=G alter=0 octave=4) duration=1920 voice=2 type=whole staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  note(chord pitch(step=D alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  note(chord pitch(step=E alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  note(chord pitch(step=F alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:7]
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(chord pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=continue)
+  note(chord pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=continue)
+  note(chord pitch(step=F alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(chord pitch(step=G alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(chord pitch(step=C alter=1 octave=5) duration=480 voice=1 type=quarter accidental=sharp staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(chord pitch(step=E alter=-1 octave=5) duration=480 voice=1 type=quarter accidental=flat staff=1)
+  backup(duration=1920)
+  note(pitch(step=B alter=0 octave=2) duration=240 voice=5 type=eighth staff=2 beam[number:1]=begin)
+  note(chord pitch(step=C alter=0 octave=3) duration=240 voice=5 type=eighth staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=240 voice=5 type=eighth staff=2 beam[number:1]=continue)
+  note(chord pitch(step=D alter=0 octave=3) duration=240 voice=5 type=eighth staff=2)
+  note(pitch(step=D alter=0 octave=3) duration=240 voice=5 type=eighth staff=2 beam[number:1]=continue)
+  note(chord pitch(step=E alter=0 octave=3) duration=240 voice=5 type=eighth staff=2)
+  note(pitch(step=E alter=0 octave=3) duration=240 voice=5 type=eighth staff=2 beam[number:1]=end)
+  note(chord pitch(step=F alter=0 octave=3) duration=240 voice=5 type=eighth staff=2)
+  note(pitch(step=F alter=1 octave=3) duration=480 voice=5 type=quarter accidental=sharp staff=2)
+  note(chord pitch(step=G alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+  note(pitch(step=A alter=-1 octave=3) duration=480 voice=5 type=quarter accidental=flat staff=2)
+  note(chord pitch(step=B alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+measure[number:8]
+  note(pitch(step=C alter=0 octave=5) duration=960 tie[type:start] voice=1 type=half accidental=natural staff=1 notations(tied[type:start]))
+  note(chord pitch(step=D alter=0 octave=5) duration=960 tie[type:start] voice=1 type=half staff=1 notations(tied[type:start]))
+  note(pitch(step=C alter=0 octave=5) duration=960 tie[type:stop] voice=1 type=half staff=1 notations(tied[type:stop]))
+  note(chord pitch(step=D alter=0 octave=5) duration=960 tie[type:stop] voice=1 type=half staff=1 notations(tied[type:stop]))
+  backup(duration=1920)
+  note(pitch(step=G alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  note(chord pitch(step=A alter=0 octave=3) duration=1920 voice=5 type=whole accidental=natural staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0; bar 4 right: 7. of 7: … C5:4 D5+G4:2 → … C5:4 G4+D5:2; bar 7 right: 6. of 6: … C5+C#5:4 E5+Eb5:4 → … C5+C#5:4 Eb5+E5:4
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5+D5:4 F4+G4:4 C5+D5+E5:4 E4+F4+G4:4
+  1: C3+D3:2 A3+B3:2
+bar 1
+  0: C#5+D#5:4 Eb5+F5:4. F#4+G#4+A4:8 B4+C5+G5:4
+  1: G3+A3+B3:1
+bar 2
+  0: C5+D5:2. G4'1+A4'2+B4'3+C5'4:4
+  1: C3'5+D3'4+G3'2+A3'1:2. r:4
+bar 3
+  0: C5:4 D5:4 E5+F5:2
+  0: B4:4 C5:4 G4+D5:2
+  1: F3+G3:4 G3+A3:4 C3+D3:2
+bar 4
+  0: C5:2 C5:4. D5:8
+  0: C5:4 C5:4 C5:4. C5:8
+  1: C3+D3:1
+bar 5
+  0: G4+A4+D5+E5:1
+  0: F4+G4:1
+  1: C3+D3+E3+F3:1
+bar 6
+  0: C5+D5:8 D5+E5:8 E5+F5:8 F5+G5:8 C5+C#5:4 Eb5+E5:4
+  1: B2+C3:8 C3+D3:8 D3+E3:8 E3+F3:8 F#3+G3:4 Ab3+B3:4
+bar 7
+  0: C5~+D5~:2 C5+D5:2
+  1: G3+A3:1
+0.00 with a bar more: 1 bars put in, bars 1 to 9

@@ -1,0 +1,45 @@
+0.00 "Made up" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: A4:4 G#4:4 A4:2
+  1: A2:1
+bar 1
+  0: E4:2 G#4:2
+  1: r:0
+bar 2
+  0: E4:1
+  1: E2:1
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<3)], missing [], 25 lines d977a93c4f078b83
+0.00 as it is, over its file: the file itself, changed: 26 lines cd3bbc1db07f5b5
+0.00 "Made up" "" by "" "" from "" "", 3 bars, free 4 4 0
+0.00 notes n0 0 0:0:69, n1 0 0:480:68, n2 0 0:960:69, n3 0 0:0:45, n4 1 1:0:64, n5 1 1:960:68, n6 2 2:0:64, n7 2 2:0:40
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=2 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=A octave=4) duration=2 voice=1 type=quarter staff=1)
+  note[id:n1](pitch(step=G alter=1 octave=4) duration=2 voice=1 type=quarter staff=1)
+  note[id:n2](pitch(step=A octave=4) duration=4 voice=1 type=half staff=1)
+  backup(duration=8)
+  note[id:n3](pitch(step=A octave=2) duration=8 voice=5 type=whole staff=2)
+measure[number:2]
+  note[id:n4](pitch(step=E octave=4) duration=4 voice=1 type=half staff=1)
+  note[id:n5](pitch(step=G alter=1 octave=4) duration=4 voice=1 type=half staff=1)
+measure[number:3]
+  note[id:n6](pitch(step=E octave=4) duration=8 voice=1 type=whole staff=1)
+  backup(duration=8)
+  note[id:n7](pitch(step=E octave=2) duration=8 voice=5 type=whole staff=2)
+0.00 lines at [1, 2, 5]
+20 lines faec14fca7e2f5eb
+0.00 lines at [0, 3, 99]
+18 lines d40b3677ecc3d503
+0.00 with fingers of one's own:   note[id:n0](pitch(step=A octave=4) duration=2 voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n4](pitch(step=E octave=4) duration=4 voice=1 type=half staff=1 notations(technical(fingering[placement:above]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 31.4
+line 0: 3 bars ["85.6", "139.9", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 30, right 182.1, 8 notes, touching []
+  63 lines 54a163ea3e745149

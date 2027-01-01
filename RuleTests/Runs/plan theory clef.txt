@@ -1,0 +1,237 @@
+0.00 clef:soprano:7: C5 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 7 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → C♭5 | C♭5 | given C♭5 | names C♭5 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → C5 | C5 | given C5 | names C5 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → C♯5 | C♯5 | given C♯5 | names C♯5 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:9: E5 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 9 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → E♭5 | E♭5 | given E♭5 | names E♭5 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → E5 | E5 | given E5 | names E5 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → E♯5 | E♯5 | given E♯5 | names E♯5 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:1: D4 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 1 letter above it.
+0.00   C♭: Optional("Play the note, soprano clef") → D♭4 | D♭4 | given D♭4 | names D♭4 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → D4 | D4 | given D4 | names D4 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → D♯4 | D♯4 | given D♯4 | names D♯4 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:2: E4 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 2 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → E♭4 | E♭4 | given E♭4 | names E♭4 | lacks [] may [] others [] | signature -7  soprano
+0.00   F: Optional("Play the note, soprano clef") → E4 | E4 | given E4 | names E4 | lacks [] may [] others [] | signature -1  soprano
+0.00   C: Optional("Play the note, soprano clef") → E4 | E4 | given E4 | names E4 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → E♯4 | E♯4 | given E♯4 | names E♯4 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:4: G4 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 4 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → G♭4 | G♭4 | given G♭4 | names G♭4 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → G4 | G4 | given G4 | names G4 | lacks [] may [] others [] | signature 0  soprano
+0.00   F♯: Optional("Play the note, soprano clef") → G♯4 | G♯4 | given G♯4 | names G♯4 | lacks [] may [] others [] | signature 6  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → G♯4 | G♯4 | given G♯4 | names G♯4 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:5: A4 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 5 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → A♭4 | A♭4 | given A♭4 | names A♭4 | lacks [] may [] others [] | signature -7  soprano
+0.00   B♭: Optional("Play the note, soprano clef") → A4 | A4 | given A4 | names A4 | lacks [] may [] others [] | signature -2  soprano
+0.00   C: Optional("Play the note, soprano clef") → A4 | A4 | given A4 | names A4 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → A♯4 | A♯4 | given A♯4 | names A♯4 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:6: B4 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 6 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → B♭4 | B♭4 | given B♭4 | names B♭4 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → B4 | B4 | given B4 | names B4 | lacks [] may [] others [] | signature 0  soprano
+0.00   B: Optional("Play the note, soprano clef") → B4 | B4 | given B4 | names B4 | lacks [] may [] others [] | signature 5  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → B♯4 | B♯4 | given B♯4 | names B♯4 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:8: D5 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 8 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → D♭5 | D♭5 | given D♭5 | names D♭5 | lacks [] may [] others [] | signature -7  soprano
+0.00   E♭: Optional("Play the note, soprano clef") → D5 | D5 | given D5 | names D5 | lacks [] may [] others [] | signature -3  soprano
+0.00   C: Optional("Play the note, soprano clef") → D5 | D5 | given D5 | names D5 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → D♯5 | D♯5 | given D♯5 | names D♯5 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:0: C4 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is middle C itself.
+0.00   C♭: Optional("Play the note, soprano clef") → C♭4 | C♭4 | given C♭4 | names C♭4 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → C4 | C4 | given C4 | names C4 | lacks [] may [] others [] | signature 0  soprano
+0.00   E: Optional("Play the note, soprano clef") → C♯4 | C♯4 | given C♯4 | names C♯4 | lacks [] may [] others [] | signature 4  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → C♯4 | C♯4 | given C♯4 | names C♯4 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:-1: B3 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 1 letter below it.
+0.00   C♭: Optional("Play the note, soprano clef") → B♭3 | B♭3 | given B♭3 | names B♭3 | lacks [] may [] others [] | signature -7  soprano
+0.00   A♭: Optional("Play the note, soprano clef") → B♭3 | B♭3 | given B♭3 | names B♭3 | lacks [] may [] others [] | signature -4  soprano
+0.00   C: Optional("Play the note, soprano clef") → B3 | B3 | given B3 | names B3 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → B♯3 | B♯3 | given B♯3 | names B♯3 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:3: F4 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 3 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → F♭4 | F♭4 | given F♭4 | names F♭4 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → F4 | F4 | given F4 | names F4 | lacks [] may [] others [] | signature 0  soprano
+0.00   A: Optional("Play the note, soprano clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 3  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:alto:3: B3 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 1 letter below it.
+0.00   C♭: Optional("Play the note, alto clef") → B♭3 | B♭3 | given B♭3 | names B♭3 | lacks [] may [] others [] | signature -7  alto
+0.00   D♭: Optional("Play the note, alto clef") → B♭3 | B♭3 | given B♭3 | names B♭3 | lacks [] may [] others [] | signature -5  alto
+0.00   C: Optional("Play the note, alto clef") → B3 | B3 | given B3 | names B3 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → B♯3 | B♯3 | given B♯3 | names B♯3 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:alto:5: D4 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 1 letter above it.
+0.00   C♭: Optional("Play the note, alto clef") → D♭4 | D♭4 | given D♭4 | names D♭4 | lacks [] may [] others [] | signature -7  alto
+0.00   C: Optional("Play the note, alto clef") → D4 | D4 | given D4 | names D4 | lacks [] may [] others [] | signature 0  alto
+0.00   D: Optional("Play the note, alto clef") → D4 | D4 | given D4 | names D4 | lacks [] may [] others [] | signature 2  alto
+0.00   C♯: Optional("Play the note, alto clef") → D♯4 | D♯4 | given D♯4 | names D♯4 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:alto:2: A3 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 2 letters below it.
+0.00   C♭: Optional("Play the note, alto clef") → A♭3 | A♭3 | given A♭3 | names A♭3 | lacks [] may [] others [] | signature -7  alto
+0.00   G♭: Optional("Play the note, alto clef") → A♭3 | A♭3 | given A♭3 | names A♭3 | lacks [] may [] others [] | signature -6  alto
+0.00   C: Optional("Play the note, alto clef") → A3 | A3 | given A3 | names A3 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → A♯3 | A♯3 | given A♯3 | names A♯3 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:alto:1: G3 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 3 letters below it.
+0.00   C♭: Optional("Play the note, alto clef") → G♭3 | G♭3 | given G♭3 | names G♭3 | lacks [] may [] others [] | signature -7  alto
+0.00   C: Optional("Play the note, alto clef") → G3 | G3 | given G3 | names G3 | lacks [] may [] others [] | signature 0  alto
+0.00   G: Optional("Play the note, alto clef") → G3 | G3 | given G3 | names G3 | lacks [] may [] others [] | signature 1  alto
+0.00   C♯: Optional("Play the note, alto clef") → G♯3 | G♯3 | given G♯3 | names G♯3 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:tenor:6: C4 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is middle C itself.
+0.00   C♭: Optional("Play the note, tenor clef") → C♭4 | C♭4 | given C♭4 | names C♭4 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → C4 | C4 | given C4 | names C4 | lacks [] may [] others [] | signature 0  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → C♯4 | C♯4 | given C♯4 | names C♯4 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:alto:0: F3 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 4 letters below it.
+0.00   C♭: Optional("Play the note, alto clef") → F♭3 | F♭3 | given F♭3 | names F♭3 | lacks [] may [] others [] | signature -7  alto
+0.00   C: Optional("Play the note, alto clef") → F3 | F3 | given F3 | names F3 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → F♯3 | F♯3 | given F♯3 | names F♯3 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:tenor:5: B3 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 1 letter below it.
+0.00   C♭: Optional("Play the note, tenor clef") → B♭3 | B♭3 | given B♭3 | names B♭3 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → B3 | B3 | given B3 | names B3 | lacks [] may [] others [] | signature 0  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → B♯3 | B♯3 | given B♯3 | names B♯3 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:alto:8: G4 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 4 letters above it.
+0.00   C♭: Optional("Play the note, alto clef") → G♭4 | G♭4 | given G♭4 | names G♭4 | lacks [] may [] others [] | signature -7  alto
+0.00   F: Optional("Play the note, alto clef") → G4 | G4 | given G4 | names G4 | lacks [] may [] others [] | signature -1  alto
+0.00   C: Optional("Play the note, alto clef") → G4 | G4 | given G4 | names G4 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → G♯4 | G♯4 | given G♯4 | names G♯4 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:tenor:7: D4 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 1 letter above it.
+0.00   C♭: Optional("Play the note, tenor clef") → D♭4 | D♭4 | given D♭4 | names D♭4 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → D4 | D4 | given D4 | names D4 | lacks [] may [] others [] | signature 0  tenor
+0.00   F♯: Optional("Play the note, tenor clef") → D♯4 | D♯4 | given D♯4 | names D♯4 | lacks [] may [] others [] | signature 6  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → D♯4 | D♯4 | given D♯4 | names D♯4 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:alto:-1: E3 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 5 letters below it.
+0.00   C♭: Optional("Play the note, alto clef") → E♭3 | E♭3 | given E♭3 | names E♭3 | lacks [] may [] others [] | signature -7  alto
+0.00   B♭: Optional("Play the note, alto clef") → E♭3 | E♭3 | given E♭3 | names E♭3 | lacks [] may [] others [] | signature -2  alto
+0.00   C: Optional("Play the note, alto clef") → E3 | E3 | given E3 | names E3 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → E♯3 | E♯3 | given E♯3 | names E♯3 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:tenor:4: A3 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 2 letters below it.
+0.00   C♭: Optional("Play the note, tenor clef") → A♭3 | A♭3 | given A♭3 | names A♭3 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → A3 | A3 | given A3 | names A3 | lacks [] may [] others [] | signature 0  tenor
+0.00   B: Optional("Play the note, tenor clef") → A♯3 | A♯3 | given A♯3 | names A♯3 | lacks [] may [] others [] | signature 5  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → A♯3 | A♯3 | given A♯3 | names A♯3 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:alto:9: A4 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 5 letters above it.
+0.00   C♭: Optional("Play the note, alto clef") → A♭4 | A♭4 | given A♭4 | names A♭4 | lacks [] may [] others [] | signature -7  alto
+0.00   E♭: Optional("Play the note, alto clef") → A♭4 | A♭4 | given A♭4 | names A♭4 | lacks [] may [] others [] | signature -3  alto
+0.00   C: Optional("Play the note, alto clef") → A4 | A4 | given A4 | names A4 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → A♯4 | A♯4 | given A♯4 | names A♯4 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:alto:-2: D3 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 6 letters below it.
+0.00   C♭: Optional("Play the note, alto clef") → D♭3 | D♭3 | given D♭3 | names D♭3 | lacks [] may [] others [] | signature -7  alto
+0.00   C: Optional("Play the note, alto clef") → D3 | D3 | given D3 | names D3 | lacks [] may [] others [] | signature 0  alto
+0.00   E: Optional("Play the note, alto clef") → D♯3 | D♯3 | given D♯3 | names D♯3 | lacks [] may [] others [] | signature 4  alto
+0.00   C♯: Optional("Play the note, alto clef") → D♯3 | D♯3 | given D♯3 | names D♯3 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:tenor:3: G3 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 3 letters below it.
+0.00   C♭: Optional("Play the note, tenor clef") → G♭3 | G♭3 | given G♭3 | names G♭3 | lacks [] may [] others [] | signature -7  tenor
+0.00   A♭: Optional("Play the note, tenor clef") → G3 | G3 | given G3 | names G3 | lacks [] may [] others [] | signature -4  tenor
+0.00   C: Optional("Play the note, tenor clef") → G3 | G3 | given G3 | names G3 | lacks [] may [] others [] | signature 0  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → G♯3 | G♯3 | given G♯3 | names G♯3 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:tenor:9: F4 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 3 letters above it.
+0.00   C♭: Optional("Play the note, tenor clef") → F♭4 | F♭4 | given F♭4 | names F♭4 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → F4 | F4 | given F4 | names F4 | lacks [] may [] others [] | signature 0  tenor
+0.00   A: Optional("Play the note, tenor clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 3  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:tenor:2: F3 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 4 letters below it.
+0.00   C♭: Optional("Play the note, tenor clef") → F♭3 | F♭3 | given F♭3 | names F♭3 | lacks [] may [] others [] | signature -7  tenor
+0.00   D♭: Optional("Play the note, tenor clef") → F3 | F3 | given F3 | names F3 | lacks [] may [] others [] | signature -5  tenor
+0.00   C: Optional("Play the note, tenor clef") → F3 | F3 | given F3 | names F3 | lacks [] may [] others [] | signature 0  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → F♯3 | F♯3 | given F♯3 | names F♯3 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:tenor:10: G4 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 4 letters above it.
+0.00   C♭: Optional("Play the note, tenor clef") → G♭4 | G♭4 | given G♭4 | names G♭4 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → G4 | G4 | given G4 | names G4 | lacks [] may [] others [] | signature 0  tenor
+0.00   D: Optional("Play the note, tenor clef") → G4 | G4 | given G4 | names G4 | lacks [] may [] others [] | signature 2  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → G♯4 | G♯4 | given G♯4 | names G♯4 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:tenor:1: E3 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 5 letters below it.
+0.00   C♭: Optional("Play the note, tenor clef") → E♭3 | E♭3 | given E♭3 | names E♭3 | lacks [] may [] others [] | signature -7  tenor
+0.00   G♭: Optional("Play the note, tenor clef") → E♭3 | E♭3 | given E♭3 | names E♭3 | lacks [] may [] others [] | signature -6  tenor
+0.00   C: Optional("Play the note, tenor clef") → E3 | E3 | given E3 | names E3 | lacks [] may [] others [] | signature 0  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → E♯3 | E♯3 | given E♯3 | names E♯3 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:tenor:-1: C3 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 7 letters below it.
+0.00   C♭: Optional("Play the note, tenor clef") → C♭3 | C♭3 | given C♭3 | names C♭3 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → C3 | C3 | given C3 | names C3 | lacks [] may [] others [] | signature 0  tenor
+0.00   G: Optional("Play the note, tenor clef") → C3 | C3 | given C3 | names C3 | lacks [] may [] others [] | signature 1  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → C♯3 | C♯3 | given C♯3 | names C♯3 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:soprano:-2: A3 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 2 letters below it.
+0.00   C♭: Optional("Play the note, soprano clef") → A♭3 | A♭3 | given A♭3 | names A♭3 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → A3 | A3 | given A3 | names A3 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → A♯3 | A♯3 | given A♯3 | names A♯3 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:soprano:10: F5 in the soprano clef, 15 keys from C♭ to C♯
+  The soprano clef marks middle C, on the first line from below. Each line and each space from there is one letter further: this one is 10 letters above it.
+0.00   C♭: Optional("Play the note, soprano clef") → F♭5 | F♭5 | given F♭5 | names F♭5 | lacks [] may [] others [] | signature -7  soprano
+0.00   C: Optional("Play the note, soprano clef") → F5 | F5 | given F5 | names F5 | lacks [] may [] others [] | signature 0  soprano
+0.00   C♯: Optional("Play the note, soprano clef") → F♯5 | F♯5 | given F♯5 | names F♯5 | lacks [] may [] others [] | signature 7  soprano
+0.00 clef:alto:4: C4 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is middle C itself.
+0.00   C♭: Optional("Play the note, alto clef") → C♭4 | C♭4 | given C♭4 | names C♭4 | lacks [] may [] others [] | signature -7  alto
+0.00   C: Optional("Play the note, alto clef") → C4 | C4 | given C4 | names C4 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → C♯4 | C♯4 | given C♯4 | names C♯4 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:alto:6: E4 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 2 letters above it.
+0.00   C♭: Optional("Play the note, alto clef") → E♭4 | E♭4 | given E♭4 | names E♭4 | lacks [] may [] others [] | signature -7  alto
+0.00   F: Optional("Play the note, alto clef") → E4 | E4 | given E4 | names E4 | lacks [] may [] others [] | signature -1  alto
+0.00   C: Optional("Play the note, alto clef") → E4 | E4 | given E4 | names E4 | lacks [] may [] others [] | signature 0  alto
+0.00   C♯: Optional("Play the note, alto clef") → E♯4 | E♯4 | given E♯4 | names E♯4 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:alto:7: F4 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 3 letters above it.
+0.00   C♭: Optional("Play the note, alto clef") → F♭4 | F♭4 | given F♭4 | names F♭4 | lacks [] may [] others [] | signature -7  alto
+0.00   C: Optional("Play the note, alto clef") → F4 | F4 | given F4 | names F4 | lacks [] may [] others [] | signature 0  alto
+0.00   F♯: Optional("Play the note, alto clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 6  alto
+0.00   C♯: Optional("Play the note, alto clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:tenor:8: E4 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 2 letters above it.
+0.00   C♭: Optional("Play the note, tenor clef") → E♭4 | E♭4 | given E♭4 | names E♭4 | lacks [] may [] others [] | signature -7  tenor
+0.00   B♭: Optional("Play the note, tenor clef") → E♭4 | E♭4 | given E♭4 | names E♭4 | lacks [] may [] others [] | signature -2  tenor
+0.00   C: Optional("Play the note, tenor clef") → E4 | E4 | given E4 | names E4 | lacks [] may [] others [] | signature 0  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → E♯4 | E♯4 | given E♯4 | names E♯4 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:alto:10: B4 in the alto clef, 15 keys from C♭ to C♯
+  The alto clef marks middle C, on the third line from below. Each line and each space from there is one letter further: this one is 6 letters above it.
+0.00   C♭: Optional("Play the note, alto clef") → B♭4 | B♭4 | given B♭4 | names B♭4 | lacks [] may [] others [] | signature -7  alto
+0.00   C: Optional("Play the note, alto clef") → B4 | B4 | given B4 | names B4 | lacks [] may [] others [] | signature 0  alto
+0.00   B: Optional("Play the note, alto clef") → B4 | B4 | given B4 | names B4 | lacks [] may [] others [] | signature 5  alto
+0.00   C♯: Optional("Play the note, alto clef") → B♯4 | B♯4 | given B♯4 | names B♯4 | lacks [] may [] others [] | signature 7  alto
+0.00 clef:tenor:0: D3 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 6 letters below it.
+0.00   C♭: Optional("Play the note, tenor clef") → D♭3 | D♭3 | given D♭3 | names D♭3 | lacks [] may [] others [] | signature -7  tenor
+0.00   E♭: Optional("Play the note, tenor clef") → D3 | D3 | given D3 | names D3 | lacks [] may [] others [] | signature -3  tenor
+0.00   C: Optional("Play the note, tenor clef") → D3 | D3 | given D3 | names D3 | lacks [] may [] others [] | signature 0  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → D♯3 | D♯3 | given D♯3 | names D♯3 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:tenor:-2: B2 in the tenor clef, 15 keys from C♭ to C♯
+  The tenor clef marks middle C, on the fourth line from below. Each line and each space from there is one letter further: this one is 8 letters below it.
+0.00   C♭: Optional("Play the note, tenor clef") → B♭2 | B♭2 | given B♭2 | names B♭2 | lacks [] may [] others [] | signature -7  tenor
+0.00   C: Optional("Play the note, tenor clef") → B2 | B2 | given B2 | names B2 | lacks [] may [] others [] | signature 0  tenor
+0.00   E: Optional("Play the note, tenor clef") → B2 | B2 | given B2 | names B2 | lacks [] may [] others [] | signature 4  tenor
+0.00   C♯: Optional("Play the note, tenor clef") → B♯2 | B♯2 | given B♯2 | names B♯2 | lacks [] may [] others [] | signature 7  tenor
+0.00 clef:none: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: none
+0.00   A♭: none
+0.00   C: none
+0.00   C♯: none
+0.00 clef:: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: none
+0.00   C: none
+0.00   A: none
+0.00   C♯: none

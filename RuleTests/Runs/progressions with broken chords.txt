@@ -1,0 +1,760 @@
+    log 1000.000 harmony starts
+    log 1000.000 climb set/I*2:root/broken/1 key 7, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 practice round I*2:root:notes:broken in C at 0.0 from 0: One chord: I
+C · bass note, left hand · broken · Free tempo, round 1 of 1
+0.00 what to do, number 1: Progressions | Left hand: only the note that the symbol names, D for Dm7. One note after the other. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The notes, with the chord symbols above them.
+  What to play: One chord for each symbol. Left hand: only the note that the symbol names, D for Dm7. One note after the other.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
+  I: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
+  From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
+    log 1000.004 hit 48 at 0 staff 1, no beat
+    log 1000.304 hit 48 at 1920 staff 1, no beat
+    log 1000.604 done with I*2:root:notes:broken
+    log 1000.604 practice round I*2:root:notes:broken in C in free tempo
+    log 1000.604 exercise I*2:root:notes:broken in C at 1004.904 from 0: One chord: I
+C · bass note, left hand · broken · 60 quarter notes a minute · try at 60
+0.60 playing, exercise 0, row 0 · 0 of 0 · says Free tempo: now at 60
+    log 1000.904 4 beats counted before I*2:root:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+0.90 what to do, number 2: Progressions | Left hand: only the note that the symbol names, D for Dm7. One note after the other.
+  On the page: The notes, with the chord symbols above them.
+  What to play: One chord for each symbol. Left hand: only the note that the symbol names, D for Dm7. One note after the other.
+  What the app plays: Only the metronome.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
+  I: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
+  What counts: The right keys, in the written octave, on the beat, and held for their full length. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+0.90 playing, exercise 1, row 1 · count 4 · 0 of 0 · says Free tempo: now at 60
+1.90 playing, exercise 1, row 1 · count 3 · 0 of 0 · says Free tempo: now at 60
+2.90 playing, exercise 1, row 1 · count 2 · 0 of 0 · says Free tempo: now at 60
+3.90 playing, exercise 1, row 1 · count 1 · 0 of 0 · says Free tempo: now at 60
+    log 1004.904 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+4.90 playing, exercise 1, row 1 · 0 of 0 · says Free tempo: now at 60
+    log 1008.856 released 48 after 3950 of 4000 ms, 3000 asked at 0
+    log 1008.904 hit 48 0 ms at 1920 staff 1, green, 120 ms allowed
+8.90 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says Free tempo: now at 60
+    log 1012.904 judged I*2:root:notes:broken: 2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1012.904 exercise I*2:root:notes:broken in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1012.904 push set/I*2:root/broken/1 clean: clean at 60, now 80
+    log 1012.904 report One chord in C: 100% right · clean at 60, now 80
+    log 1012.904 exercise I*2:root:notes:broken in C at 1017.404 from 0: One chord: I
+C · bass note, left hand · broken · 80 quarter notes a minute · faster until the first mistake
+    log 1012.904 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1012.904 6 beats counted before I*2:root:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1012.904 released 48 after 4000 of 4000 ms, 3000 asked at 1920
+12.90 playing, exercise 2, row 2 · count 6 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 60, now 80
+13.66 playing, exercise 2, row 2 · count 5 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 60, now 80
+14.40 playing, exercise 2, row 2 · count 4 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 60, now 80
+15.16 playing, exercise 2, row 2 · count 3 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 60, now 80
+15.90 playing, exercise 2, row 2 · count 2 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 60, now 80
+16.66 playing, exercise 2, row 2 · count 1 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 60, now 80
+    log 1017.404 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+17.40 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 60, now 80
+    log 1020.356 released 48 after 2950 of 3000 ms, 2250 asked at 0
+    log 1020.404 hit 48 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1023.404 judged I*2:root:notes:broken: 2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1023.404 exercise I*2:root:notes:broken in C right 1.0 staves [1.0, 1.0] tempo 80
+    log 1023.404 push set/I*2:root/broken/1 clean: clean at 80, now 100, faster than ever
+    log 1023.404 report One chord in C: 100% right · clean at 80, now 100, faster than ever
+    log 1023.404 exercise I*2:root:notes:broken in C at 1027.604 from 0: One chord: I
+C · bass note, left hand · broken · 100 quarter notes a minute · faster until the first mistake
+    log 1023.404 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1023.404 7 beats counted before I*2:root:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1023.404 released 48 after 3000 of 3000 ms, 2250 asked at 1920
+23.40 playing, exercise 3, row 3 · count 7 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+24.00 playing, exercise 3, row 3 · count 6 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+24.60 playing, exercise 3, row 3 · count 5 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+25.00 the player: pause
+    log 1025.000 paused; next I*2:root:notes:broken at 0, from 0
+25.00 paused, exercise 3, row 3 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+28.00 the player: goOn
+    log 1028.000 goes on
+    log 1028.000 exercise I*2:root:notes:broken in C at 1032.700 from 0: One chord: I
+C · bass note, left hand · broken · 100 quarter notes a minute · faster until the first mistake
+28.00 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+28.50 playing, exercise 3, row 3 · count 7 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+29.10 playing, exercise 3, row 3 · count 6 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+29.70 playing, exercise 3, row 3 · count 5 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+30.30 playing, exercise 3, row 3 · count 4 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+30.90 playing, exercise 3, row 3 · count 3 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+31.50 playing, exercise 3, row 3 · count 2 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+32.10 playing, exercise 3, row 3 · count 1 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+    log 1032.704 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+32.70 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 80, now 100, faster than ever
+    log 1035.052 released 48 after 2350 of 2400 ms, 1800 asked at 0
+    log 1035.104 hit 48 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1037.504 judged I*2:root:notes:broken: 2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1037.504 exercise I*2:root:notes:broken in C right 1.0 staves [1.0, 1.0] tempo 100
+    log 1037.504 push set/I*2:root/broken/1 clean: clean at 100, now 120, faster than ever
+    log 1037.504 report One chord in C: 100% right · clean at 100, now 120, faster than ever
+    log 1037.504 exercise I*2:root:notes:broken in C at 1041.500 from 0: One chord: I
+C · bass note, left hand · broken · 120 quarter notes a minute · faster until the first mistake
+    log 1037.504 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1037.504 8 beats counted before I*2:root:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1037.504 released 48 after 2399 of 2399 ms, 1800 asked at 1920
+37.50 playing, exercise 4, row 4 · count 8 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+38.00 playing, exercise 4, row 4 · count 7 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+38.50 playing, exercise 4, row 4 · count 6 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+39.00 playing, exercise 4, row 4 · count 5 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+39.50 playing, exercise 4, row 4 · count 4 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+40.00 playing, exercise 4, row 4 · count 3 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+40.50 playing, exercise 4, row 4 · count 2 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+41.00 playing, exercise 4, row 4 · count 1 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+    log 1041.504 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+41.50 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 100, now 120, faster than ever
+    log 1043.452 released 48 after 1950 of 2000 ms, 1500 asked at 0
+    log 1043.592 hit 48 89 ms at 1920 staff 1, green, 120 ms allowed
+    log 1045.504 judged I*2:root:notes:broken: 2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1045.504 exercise I*2:root:notes:broken in C right 1.0 staves [1.0, 1.0] tempo 120
+    log 1045.504 push set/I*2:root/broken/1 clean: clean at 120, fast enough: rests until tomorrow, faster than ever; put away
+    log 1045.504 report One chord in C: 100% right · clean at 120, fast enough: rests until tomorrow, faster than ever
+    log 1045.504 climb set/I*2:root/broken/1 key 12, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1045.504 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1045.504 0 beats counted before I*2:root:notes:broken, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1045.504 practice round I*2:root:notes:broken in B at 0.0 from 0: One chord: I
+B · bass note, left hand · broken · Free tempo, round 1 of 1
+    log 1045.504 hit 47 at 0 staff 1, no beat
+    log 1045.504 released 48 after 1910 of 2000 ms, 1500 asked at 1920
+45.50 what to do: number 1
+45.50 playing, exercise 5, row 5 · asks whether it is done · share 1000 · 0 of 0 · says One chord in C: 100% right · clean at 120, fast enough: rests until tomorrow, faster than ever
+    log 1045.808 hit 47 at 1920 staff 1, no beat
+    log 1046.112 done with I*2:root:notes:broken
+    log 1046.112 practice round I*2:root:notes:broken in B in free tempo
+    log 1046.112 exercise I*2:root:notes:broken in B at 1050.578 from 0: One chord: I
+B · bass note, left hand · broken · 72 quarter notes a minute · try at 72
+46.11 playing, exercise 5, row 5 · share 1000 · 0 of 0 · says Free tempo: now at 72
+    log 1046.416 5 beats counted before I*2:root:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+46.42 what to do: number 2
+46.42 playing, exercise 6, row 6 · count 5 · share 1000 · 0 of 0 · says Free tempo: now at 72
+47.25 playing, exercise 6, row 6 · count 4 · share 1000 · 0 of 0 · says Free tempo: now at 72
+48.08 playing, exercise 6, row 6 · count 3 · share 1000 · 0 of 0 · says Free tempo: now at 72
+48.92 playing, exercise 6, row 6 · count 2 · share 1000 · 0 of 0 · says Free tempo: now at 72
+49.75 playing, exercise 6, row 6 · count 1 · share 1000 · 0 of 0 · says Free tempo: now at 72
+    log 1050.580 hit 47 0 ms at 0 staff 1, green, 120 ms allowed
+50.58 playing, exercise 6, row 6 · share 1000 · 0 of 0 · says Free tempo: now at 72
+    log 1053.864 released 47 after 3283 of 3333 ms, 2500 asked at 0
+    log 1053.916 hit 47 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1057.248 judged I*2:root:notes:broken: 2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1057.248 exercise I*2:root:notes:broken in B right 1.0 staves [1.0, 1.0] tempo 72
+    log 1057.248 push set/I*2:root/broken/1 clean: clean at 72, now 92
+    log 1057.248 report One chord in B: 100% right · clean at 72, now 92
+    log 1057.248 exercise I*2:root:notes:broken in B at 1061.810 from 0: One chord: I
+B · bass note, left hand · broken · 92 quarter notes a minute · faster until the first mistake
+    log 1057.248 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1057.248 7 beats counted before I*2:root:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1057.248 released 47 after 3333 of 3333 ms, 2500 asked at 1920
+57.25 playing, exercise 7, row 7 · count 7 · share 1000 · 0 of 0 · says One chord in B: 100% right · clean at 72, now 92
+57.90 playing, exercise 7, row 7 · count 6 · share 1000 · 0 of 0 · says One chord in B: 100% right · clean at 72, now 92
+58.55 playing, exercise 7, row 7 · count 5 · share 1000 · 0 of 0 · says One chord in B: 100% right · clean at 72, now 92
+59.20 playing, exercise 7, row 7 · count 4 · share 1000 · 0 of 0 · says One chord in B: 100% right · clean at 72, now 92
+59.86 playing, exercise 7, row 7 · count 3 · share 1000 · 0 of 0 · says One chord in B: 100% right · clean at 72, now 92
+60.00 the player: skip
+    log 1060.004 paused; next I*2:root:notes:broken at 0, from 0
+    log 1060.004 skipped: I*2:root:notes:broken
+    log 1060.004 climb set/I*2:position/broken/1 key 7, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1060.004 line 10 ready, in time; 1 exercises stood there, 5 s to play
+    log 1060.004 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 1 of 1
+60.00 what to do, number 3: Progressions | Left hand: the whole chord from its root up, D F A C for Dm7. One note after the other. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The notes, with the chord symbols above them.
+  What to play: One chord for each symbol. Left hand: the whole chord from its root up, D F A C for Dm7. One note after the other.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
+  I: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
+  From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+60.00 playing, exercise 8, row 8 · asks whether it is done · share 1000 · 0 of 0 · says One chord in B: 100% right · clean at 72, now 92
+    log 1060.008 hit 48 at 0 staff 1, no beat
+    log 1060.312 hit 55 at 240 staff 1, no beat
+    log 1060.616 hit 52 at 480 staff 1, no beat
+    log 1060.920 hit 55 at 720 staff 1, no beat
+    log 1061.224 hit 48 at 960 staff 1, no beat
+    log 1061.528 hit 55 at 1200 staff 1, no beat
+    log 1061.832 hit 52 at 1440 staff 1, no beat
+    log 1062.052 missed 47 at 0 staff 1, waited 240 ms
+    log 1062.136 hit 55 at 1680 staff 1, no beat
+    log 1062.440 hit 48 at 1920 staff 1, no beat
+    log 1062.744 hit 55 at 2160 staff 1, no beat
+    log 1063.048 hit 52 at 2400 staff 1, no beat
+    log 1063.352 hit 55 at 2640 staff 1, no beat
+    log 1063.656 hit 48 at 2880 staff 1, no beat
+    log 1063.960 hit 55 at 3120 staff 1, no beat
+    log 1064.264 hit 52 at 3360 staff 1, no beat
+    log 1064.568 hit 55 at 3600 staff 1, no beat
+    log 1064.660 missed 47 at 1920 staff 1, waited 240 ms
+    log 1064.872 done with I*2:position:notes:broken
+    log 1064.872 practice round I*2:position:notes:broken in C in free tempo
+    log 1064.872 exercise I*2:position:notes:broken in C at 1069.171 from 0: One chord: I
+C · chord on its root, left hand · broken · 60 quarter notes a minute · try at 60
+64.87 playing, exercise 8, row 8 · share 1000 · 0 of 0 · says Free tempo: now at 60
+    log 1065.176 4 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+65.18 what to do, number 4: Progressions | Left hand: the whole chord from its root up, D F A C for Dm7. One note after the other.
+  On the page: The notes, with the chord symbols above them.
+  What to play: One chord for each symbol. Left hand: the whole chord from its root up, D F A C for Dm7. One note after the other.
+  What the app plays: Only the metronome.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
+  I: The small signs under the symbols are the places of the chords in the key: I is the chord on the first note of the key, V the one on the fifth. Small letters are minor chords, ° and ø diminished ones. You play the same progression in every key.
+  What counts: The right keys, in the written octave, on the beat, and held for their full length. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+65.18 playing, exercise 9, row 9 · count 4 · share 1000 · 0 of 0 · says Free tempo: now at 60
+66.18 playing, exercise 9, row 9 · count 3 · share 1000 · 0 of 0 · says Free tempo: now at 60
+67.18 playing, exercise 9, row 9 · count 2 · share 1000 · 0 of 0 · says Free tempo: now at 60
+68.18 playing, exercise 9, row 9 · count 1 · share 1000 · 0 of 0 · says Free tempo: now at 60
+    log 1069.176 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+69.18 playing, exercise 9, row 9 · share 1000 · 0 of 0 · says Free tempo: now at 60
+    log 1069.676 released 48 after 494 of 500 ms, 100 asked at 0
+    log 1069.676 hit 55 0 ms at 240 staff 1, green, 120 ms allowed
+    log 1070.176 released 55 after 494 of 500 ms, 100 asked at 240
+    log 1070.176 hit 52 0 ms at 480 staff 1, green, 120 ms allowed
+    log 1070.676 released 52 after 494 of 500 ms, 100 asked at 480
+    log 1070.676 hit 55 0 ms at 720 staff 1, green, 120 ms allowed
+    log 1071.176 released 55 after 494 of 500 ms, 100 asked at 720
+    log 1071.176 hit 48 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1071.676 released 48 after 494 of 500 ms, 100 asked at 960
+    log 1071.676 hit 55 0 ms at 1200 staff 1, green, 120 ms allowed
+    log 1072.176 released 55 after 494 of 500 ms, 100 asked at 1200
+    log 1072.176 hit 52 0 ms at 1440 staff 1, green, 120 ms allowed
+    log 1072.676 released 52 after 494 of 500 ms, 100 asked at 1440
+    log 1072.676 hit 55 0 ms at 1680 staff 1, green, 120 ms allowed
+    log 1073.176 released 55 after 494 of 500 ms, 100 asked at 1680
+    log 1073.176 hit 48 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1073.676 released 48 after 494 of 500 ms, 100 asked at 1920
+    log 1073.676 hit 55 0 ms at 2160 staff 1, green, 120 ms allowed
+    log 1074.176 released 55 after 494 of 500 ms, 100 asked at 2160
+    log 1074.176 hit 52 0 ms at 2400 staff 1, green, 120 ms allowed
+    log 1074.676 released 52 after 494 of 500 ms, 100 asked at 2400
+    log 1074.676 hit 55 0 ms at 2640 staff 1, green, 120 ms allowed
+    log 1075.176 released 55 after 494 of 500 ms, 100 asked at 2640
+    log 1075.176 hit 48 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1075.676 released 48 after 494 of 500 ms, 100 asked at 2880
+    log 1075.676 hit 55 0 ms at 3120 staff 1, green, 120 ms allowed
+    log 1076.176 released 55 after 494 of 500 ms, 100 asked at 3120
+    log 1076.176 hit 52 0 ms at 3360 staff 1, green, 120 ms allowed
+    log 1076.676 released 52 after 494 of 500 ms, 100 asked at 3360
+    log 1076.676 hit 55 0 ms at 3600 staff 1, green, 120 ms allowed
+    log 1077.176 judged I*2:position:notes:broken: 16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1077.176 exercise I*2:position:notes:broken in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1077.176 push set/I*2:position/broken/1 clean: clean at 60, now 80
+    log 1077.176 report One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1077.176 exercise I*2:position:notes:broken in C at 1081.671 from 0: One chord: I
+C · chord on its root, left hand · broken · 80 quarter notes a minute · faster until the first mistake
+    log 1077.176 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1077.176 6 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1077.176 released 55 after 500 of 500 ms, 100 asked at 3600
+77.18 playing, exercise 10, row 10 · count 6 · share 1000 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+77.92 playing, exercise 10, row 10 · count 5 · share 1000 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+78.68 playing, exercise 10, row 10 · count 4 · share 1000 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+79.42 playing, exercise 10, row 10 · count 3 · share 1000 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+80.18 playing, exercise 10, row 10 · count 2 · share 1000 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+80.92 playing, exercise 10, row 10 · count 1 · share 1000 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1081.676 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+81.68 playing, exercise 10, row 10 · share 1000 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1082.048 released 48 after 369 of 375 ms, 75 asked at 0
+    log 1082.048 hit 55 0 ms at 240 staff 1, green, 120 ms allowed
+    log 1082.424 released 55 after 369 of 375 ms, 75 asked at 240
+    log 1082.424 hit 52 0 ms at 480 staff 1, green, 120 ms allowed
+    log 1082.800 hit 55 0 ms at 720 staff 1, green, 120 ms allowed
+    log 1082.948 held too long 52 at 480 staff 1, 525 ms allowed
+    log 1083.136 released 52 after 712 of 375 ms, 75 asked at 480
+    log 1083.176 released 55 after 369 of 375 ms, 75 asked at 720
+    log 1083.176 hit 48 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1083.548 released 48 after 369 of 375 ms, 75 asked at 960
+    log 1083.548 hit 55 0 ms at 1200 staff 1, green, 120 ms allowed
+    log 1083.924 released 55 after 369 of 375 ms, 75 asked at 1200
+    log 1083.924 hit 52 0 ms at 1440 staff 1, green, 120 ms allowed
+    log 1084.300 released 52 after 369 of 375 ms, 75 asked at 1440
+    log 1084.300 hit 55 0 ms at 1680 staff 1, green, 120 ms allowed
+    log 1084.676 released 55 after 369 of 375 ms, 75 asked at 1680
+    log 1084.676 hit 48 0 ms at 1920 staff 1, green, 120 ms allowed
+84.68 playing, exercise 10, row 10 · share 985 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1085.048 hit 55 0 ms at 2160 staff 1, green, 120 ms allowed
+    log 1085.200 held too long 48 at 1920 staff 1, 525 ms allowed
+    log 1085.388 released 48 after 712 of 375 ms, 75 asked at 1920
+    log 1085.424 released 55 after 369 of 375 ms, 75 asked at 2160
+    log 1085.424 hit 52 0 ms at 2400 staff 1, green, 120 ms allowed
+    log 1085.800 released 52 after 369 of 375 ms, 75 asked at 2400
+    log 1085.800 hit 55 0 ms at 2640 staff 1, green, 120 ms allowed
+    log 1086.176 released 55 after 369 of 375 ms, 75 asked at 2640
+    log 1086.176 hit 48 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1086.548 released 48 after 369 of 375 ms, 75 asked at 2880
+    log 1086.548 hit 55 0 ms at 3120 staff 1, green, 120 ms allowed
+    log 1086.924 released 55 after 369 of 375 ms, 75 asked at 3120
+    log 1086.924 hit 52 0 ms at 3360 staff 1, green, 120 ms allowed
+    log 1087.300 released 52 after 369 of 375 ms, 75 asked at 3360
+    log 1087.300 hit 55 0 ms at 3600 staff 1, green, 120 ms allowed
+    log 1087.676 judged I*2:position:notes:broken: 14 green, 2 yellow, 0 red of 16, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 2 of 16 yellow for time or length, 10 % allowed; yellow at 480 staff 1: E long, held 712 instead of 375 ms, green up to 525 ms; yellow at 1920 staff 1: C long, held 712 instead of 375 ms, green up to 525 ms
+    log 1087.676 exercise I*2:position:notes:broken in C right 0.937 staves [1.0, 0.937] tempo 80
+    log 1087.676 push set/I*2:position/broken/1 mistake: not clean at 80: 4 in free tempo, then 60
+    log 1087.676 report 94% right · not clean at 80: bar 1 of 2: E long, held 712 instead of 375 ms; bar 2 of 2: C long, held 712 instead of 375 ms · 4 in free tempo, then 60
+    log 1087.676 line 16 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1087.676 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1087.676 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 1 of 4
+    log 1087.676 hit 48 at 0 staff 1, no beat
+    log 1087.676 released 55 after 375 of 375 ms, 75 asked at 3600
+87.68 what to do: number 3
+87.68 playing, exercise 11, row 11 · asks whether it is done · share 985 · 0 of 0 · says 94% right · not clean at 80: bar 1 of 2: E long, held 712 instead of 375 ms; bar 2 of 2: C long, held 712 instead of 375 ms · 4 in free tempo, then 60 · figures on the beat on average · ± 0 ms
+87.68 playing, exercise 11, row 11 · asks whether it is done · share 976 · 0 of 0 · says 94% right · not clean at 80: bar 1 of 2: E long, held 712 instead of 375 ms; bar 2 of 2: C long, held 712 instead of 375 ms · 4 in free tempo, then 60 · figures on the beat on average · ± 0 ms
+    log 1087.980 hit 55 at 240 staff 1, no beat
+    log 1088.284 hit 52 at 480 staff 1, no beat
+    log 1088.588 hit 55 at 720 staff 1, no beat
+    log 1088.892 hit 48 at 960 staff 1, no beat
+    log 1089.196 hit 55 at 1200 staff 1, no beat
+    log 1089.500 hit 52 at 1440 staff 1, no beat
+    log 1089.804 hit 55 at 1680 staff 1, no beat
+    log 1090.108 hit 48 at 1920 staff 1, no beat
+    log 1090.412 hit 55 at 2160 staff 1, no beat
+    log 1090.716 hit 52 at 2400 staff 1, no beat
+    log 1091.020 hit 55 at 2640 staff 1, no beat
+    log 1091.324 hit 48 at 2880 staff 1, no beat
+    log 1091.628 hit 55 at 3120 staff 1, no beat
+    log 1091.932 hit 52 at 3360 staff 1, no beat
+    log 1092.236 hit 55 at 3600 staff 1, no beat
+    log 1092.540 done with I*2:position:notes:broken
+    log 1092.540 practice round I*2:position:notes:broken in C in free tempo
+    log 1092.540 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1092.540 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 2 of 4
+92.54 playing, exercise 12, row 12 · asks whether it is done · share 976 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1092.844 hit 48 at 0 staff 1, no beat
+    log 1093.148 hit 55 at 240 staff 1, no beat
+    log 1093.452 hit 52 at 480 staff 1, no beat
+    log 1093.756 hit 55 at 720 staff 1, no beat
+    log 1094.060 hit 48 at 960 staff 1, no beat
+    log 1094.364 hit 55 at 1200 staff 1, no beat
+    log 1094.668 hit 52 at 1440 staff 1, no beat
+    log 1094.972 hit 55 at 1680 staff 1, no beat
+    log 1095.276 hit 48 at 1920 staff 1, no beat
+    log 1095.580 hit 55 at 2160 staff 1, no beat
+    log 1095.884 hit 52 at 2400 staff 1, no beat
+    log 1096.188 hit 55 at 2640 staff 1, no beat
+    log 1096.492 hit 48 at 2880 staff 1, no beat
+    log 1096.796 hit 55 at 3120 staff 1, no beat
+    log 1097.100 hit 52 at 3360 staff 1, no beat
+    log 1097.404 hit 55 at 3600 staff 1, no beat
+    log 1097.708 done with I*2:position:notes:broken
+    log 1097.708 practice round I*2:position:notes:broken in C in free tempo
+    log 1097.708 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1097.708 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 3 of 4
+97.71 playing, exercise 13, row 13 · asks whether it is done · share 976 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1098.012 hit 48 at 0 staff 1, no beat
+    log 1098.316 hit 55 at 240 staff 1, no beat
+    log 1098.620 hit 52 at 480 staff 1, no beat
+    log 1098.924 hit 55 at 720 staff 1, no beat
+    log 1099.228 hit 48 at 960 staff 1, no beat
+    log 1099.532 hit 55 at 1200 staff 1, no beat
+    log 1099.836 hit 52 at 1440 staff 1, no beat
+    log 1100.140 hit 55 at 1680 staff 1, no beat
+    log 1100.444 hit 48 at 1920 staff 1, no beat
+    log 1100.748 hit 55 at 2160 staff 1, no beat
+    log 1101.052 hit 52 at 2400 staff 1, no beat
+    log 1101.356 hit 55 at 2640 staff 1, no beat
+    log 1101.660 hit 48 at 2880 staff 1, no beat
+    log 1101.964 hit 55 at 3120 staff 1, no beat
+    log 1102.268 hit 52 at 3360 staff 1, no beat
+    log 1102.572 hit 55 at 3600 staff 1, no beat
+    log 1102.876 done with I*2:position:notes:broken
+    log 1102.876 practice round I*2:position:notes:broken in C in free tempo
+    log 1102.876 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1102.876 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 4 of 4
+102.88 playing, exercise 14, row 14 · asks whether it is done · share 976 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1103.180 hit 48 at 0 staff 1, no beat
+    log 1103.484 hit 55 at 240 staff 1, no beat
+    log 1103.788 hit 52 at 480 staff 1, no beat
+    log 1104.092 hit 55 at 720 staff 1, no beat
+    log 1104.396 hit 48 at 960 staff 1, no beat
+    log 1104.700 hit 55 at 1200 staff 1, no beat
+    log 1105.004 hit 52 at 1440 staff 1, no beat
+    log 1105.308 hit 55 at 1680 staff 1, no beat
+    log 1105.612 hit 48 at 1920 staff 1, no beat
+    log 1105.916 hit 55 at 2160 staff 1, no beat
+    log 1106.220 hit 52 at 2400 staff 1, no beat
+    log 1106.524 hit 55 at 2640 staff 1, no beat
+    log 1106.828 hit 48 at 2880 staff 1, no beat
+    log 1107.132 hit 55 at 3120 staff 1, no beat
+    log 1107.436 hit 52 at 3360 staff 1, no beat
+    log 1107.740 hit 55 at 3600 staff 1, no beat
+    log 1108.044 done with I*2:position:notes:broken
+    log 1108.044 practice round I*2:position:notes:broken in C in free tempo
+    log 1108.044 exercise I*2:position:notes:broken in C at 1112.343 from 0: One chord: I
+C · chord on its root, left hand · broken · 60 quarter notes a minute · faster again, below 80
+108.04 playing, exercise 14, row 14 · share 976 · 0 of 0 · says Free tempo: now at 60
+    log 1108.348 4 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+108.35 what to do: number 4
+108.35 playing, exercise 15, row 15 · count 4 · share 976 · 0 of 0 · says Free tempo: now at 60
+109.35 playing, exercise 15, row 15 · count 3 · share 976 · 0 of 0 · says Free tempo: now at 60
+110.35 playing, exercise 15, row 15 · count 2 · share 976 · 0 of 0 · says Free tempo: now at 60
+111.35 playing, exercise 15, row 15 · count 1 · share 976 · 0 of 0 · says Free tempo: now at 60
+    log 1112.348 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+112.35 playing, exercise 15, row 15 · share 976 · 0 of 0 · says Free tempo: now at 60
+    log 1112.848 released 48 after 494 of 500 ms, 100 asked at 0
+    log 1112.848 hit 55 0 ms at 240 staff 1, green, 120 ms allowed
+    log 1113.348 released 55 after 494 of 500 ms, 100 asked at 240
+    log 1113.348 hit 52 0 ms at 480 staff 1, green, 120 ms allowed
+    log 1113.848 released 52 after 494 of 500 ms, 100 asked at 480
+    log 1113.848 hit 55 0 ms at 720 staff 1, green, 120 ms allowed
+    log 1114.348 released 55 after 494 of 500 ms, 100 asked at 720
+    log 1114.348 hit 48 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1114.848 released 48 after 494 of 500 ms, 100 asked at 960
+    log 1114.848 hit 55 0 ms at 1200 staff 1, green, 120 ms allowed
+    log 1115.348 released 55 after 494 of 500 ms, 100 asked at 1200
+    log 1115.348 hit 52 0 ms at 1440 staff 1, green, 120 ms allowed
+    log 1115.848 released 52 after 494 of 500 ms, 100 asked at 1440
+    log 1115.848 hit 55 0 ms at 1680 staff 1, green, 120 ms allowed
+    log 1116.348 released 55 after 494 of 500 ms, 100 asked at 1680
+    log 1116.348 hit 48 0 ms at 1920 staff 1, green, 120 ms allowed
+116.35 playing, exercise 15, row 15 · share 980 · 0 of 0 · says Free tempo: now at 60
+    log 1116.848 released 48 after 494 of 500 ms, 100 asked at 1920
+    log 1116.848 hit 55 0 ms at 2160 staff 1, green, 120 ms allowed
+    log 1117.348 released 55 after 494 of 500 ms, 100 asked at 2160
+    log 1117.348 hit 52 0 ms at 2400 staff 1, green, 120 ms allowed
+    log 1117.848 released 52 after 494 of 500 ms, 100 asked at 2400
+    log 1117.848 hit 55 0 ms at 2640 staff 1, green, 120 ms allowed
+    log 1118.348 released 55 after 494 of 500 ms, 100 asked at 2640
+    log 1118.348 hit 48 0 ms at 2880 staff 1, green, 120 ms allowed
+    log 1118.848 released 48 after 494 of 500 ms, 100 asked at 2880
+    log 1118.848 hit 55 0 ms at 3120 staff 1, green, 120 ms allowed
+    log 1119.348 released 55 after 494 of 500 ms, 100 asked at 3120
+    log 1119.348 hit 52 0 ms at 3360 staff 1, green, 120 ms allowed
+    log 1119.848 released 52 after 494 of 500 ms, 100 asked at 3360
+    log 1119.848 hit 55 0 ms at 3600 staff 1, green, 120 ms allowed
+    log 1120.348 judged I*2:position:notes:broken: 16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+    log 1120.348 exercise I*2:position:notes:broken in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1120.348 push set/I*2:position/broken/1 clean: clean at 60, now 70
+    log 1120.348 report One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+    log 1120.348 exercise I*2:position:notes:broken in C at 1124.629 from 0: One chord: I
+C · chord on its root, left hand · broken · 70 quarter notes a minute · faster again, below 80
+    log 1120.348 line 17 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1120.348 5 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1120.348 released 55 after 500 of 500 ms, 100 asked at 3600
+120.35 playing, exercise 16, row 16 · count 5 · share 980 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+120.35 playing, exercise 16, row 16 · count 5 · share 983 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+121.20 playing, exercise 16, row 16 · count 4 · share 983 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+122.06 playing, exercise 16, row 16 · count 3 · share 983 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+122.92 playing, exercise 16, row 16 · count 2 · share 983 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+123.78 playing, exercise 16, row 16 · count 1 · share 983 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+    log 1124.632 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+124.63 playing, exercise 16, row 16 · share 983 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+    log 1125.060 released 48 after 423 of 428 ms, 85 asked at 0
+    log 1125.060 hit 55 0 ms at 240 staff 1, green, 120 ms allowed
+    log 1125.488 released 55 after 423 of 428 ms, 85 asked at 240
+    log 1125.488 wrong 40 at 480; the nearest open note is 52 at 480 staff 1, 0 ms
+    log 1125.728 missed 52 at 480 staff 1, waited 240 ms
+    log 1125.916 hit 55 0 ms at 720 staff 1, green, 120 ms allowed
+    log 1126.348 released 55 after 423 of 428 ms, 85 asked at 720
+    log 1126.348 hit 48 0 ms at 960 staff 1, green, 120 ms allowed
+    log 1126.776 released 48 after 423 of 428 ms, 85 asked at 960
+    log 1126.776 hit 55 0 ms at 1200 staff 1, green, 120 ms allowed
+    log 1127.204 released 55 after 428 of 428 ms, 85 asked at 1200
+    log 1127.292 hit 52 89 ms at 1440 staff 1, green, 120 ms allowed
+    log 1127.632 released 52 after 333 of 428 ms, 85 asked at 1440
+    log 1127.632 hit 55 0 ms at 1680 staff 1, green, 120 ms allowed
+    log 1128.060 released 55 after 423 of 428 ms, 85 asked at 1680
+    log 1128.060 wrong 36 at 1919; the nearest open note is 48 at 1920 staff 1, 0 ms
+128.06 playing, exercise 16, row 16 · share 970 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+128.06 playing, exercise 16, row 16 · share 955 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+    log 1128.300 missed 48 at 1920 staff 1, waited 240 ms
+128.30 playing, exercise 16, row 16 · share 970 · 0 of 0 · says One chord in C: 100% right · on the beat on average · ± 0 ms · clean at 60, now 70
+    log 1128.488 hit 55 0 ms at 2160 staff 1, green, 120 ms allowed
+    log 1128.916 released 55 after 423 of 428 ms, 85 asked at 2160
+    log 1128.916 hit 52 0 ms at 2400 staff 1, green, 120 ms allowed
+    log 1129.348 released 52 after 423 of 428 ms, 85 asked at 2400
+    log 1129.348 hit 55 0 ms at 2640 staff 1, green, 120 ms allowed
+    log 1129.776 released 55 after 428 of 428 ms, 85 asked at 2640
+    log 1129.864 hit 48 89 ms at 2880 staff 1, green, 120 ms allowed
+    log 1130.204 released 48 after 333 of 428 ms, 85 asked at 2880
+    log 1130.204 hit 55 0 ms at 3120 staff 1, green, 120 ms allowed
+    log 1130.632 released 55 after 423 of 428 ms, 85 asked at 3120
+    log 1130.632 hit 52 0 ms at 3360 staff 1, green, 120 ms allowed
+    log 1131.060 released 52 after 423 of 428 ms, 85 asked at 3360
+    log 1131.060 hit 55 0 ms at 3600 staff 1, green, 120 ms allowed
+    log 1131.488 judged I*2:position:notes:broken: 14 green, 0 yellow, 2 red of 16, 2 other keys; timing within 120 ms, 100 % of the way to the next note; 2 wrong; red at 480 staff 1: E played an octave too low; red at 1920 staff 1: C played an octave too low
+    log 1131.488 exercise I*2:position:notes:broken in C right 0.875 staves [1.0, 0.875] tempo 70
+    log 1131.488 push set/I*2:position/broken/1 mistake: not clean at 70: 4 in free tempo, then 60
+    log 1131.488 report 88% right · not clean at 70: bar 1 of 2: E played an octave too low; bar 2 of 2: C played an octave too low · 4 in free tempo, then 60
+    log 1131.488 line 22 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1131.488 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1131.488 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 1 of 4
+    log 1131.488 hit 48 at 0 staff 1, no beat
+    log 1131.488 released 55 after 428 of 428 ms, 85 asked at 3600
+131.49 what to do: number 3
+131.49 playing, exercise 17, row 17 · asks whether it is done · share 970 · 0 of 0 · says 88% right · not clean at 70: bar 1 of 2: E played an octave too low; bar 2 of 2: C played an octave too low · 4 in free tempo, then 60 · figures 13 ms late on average · ± 31 ms
+131.49 playing, exercise 17, row 17 · asks whether it is done · share 959 · 0 of 0 · says 88% right · not clean at 70: bar 1 of 2: E played an octave too low; bar 2 of 2: C played an octave too low · 4 in free tempo, then 60 · figures 13 ms late on average · ± 31 ms
+    log 1131.792 hit 55 at 240 staff 1, no beat
+    log 1132.096 hit 52 at 480 staff 1, no beat
+    log 1132.400 hit 55 at 720 staff 1, no beat
+    log 1132.704 hit 48 at 960 staff 1, no beat
+    log 1133.008 hit 55 at 1200 staff 1, no beat
+    log 1133.312 hit 52 at 1440 staff 1, no beat
+    log 1133.616 hit 55 at 1680 staff 1, no beat
+    log 1133.920 hit 48 at 1920 staff 1, no beat
+    log 1134.224 hit 55 at 2160 staff 1, no beat
+    log 1134.528 hit 52 at 2400 staff 1, no beat
+    log 1134.832 hit 55 at 2640 staff 1, no beat
+    log 1135.136 hit 48 at 2880 staff 1, no beat
+    log 1135.440 hit 55 at 3120 staff 1, no beat
+    log 1135.744 hit 52 at 3360 staff 1, no beat
+    log 1136.048 hit 55 at 3600 staff 1, no beat
+    log 1136.352 done with I*2:position:notes:broken
+    log 1136.352 practice round I*2:position:notes:broken in C in free tempo
+    log 1136.352 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1136.352 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 2 of 4
+136.35 playing, exercise 18, row 18 · asks whether it is done · share 959 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1136.656 hit 48 at 0 staff 1, no beat
+    log 1136.960 hit 55 at 240 staff 1, no beat
+    log 1137.264 hit 52 at 480 staff 1, no beat
+    log 1137.568 hit 55 at 720 staff 1, no beat
+    log 1137.872 hit 48 at 960 staff 1, no beat
+    log 1138.176 hit 55 at 1200 staff 1, no beat
+    log 1138.480 hit 52 at 1440 staff 1, no beat
+    log 1138.784 hit 55 at 1680 staff 1, no beat
+    log 1139.088 hit 48 at 1920 staff 1, no beat
+    log 1139.392 hit 55 at 2160 staff 1, no beat
+    log 1139.696 hit 52 at 2400 staff 1, no beat
+    log 1140.000 hit 55 at 2640 staff 1, no beat
+    log 1140.304 hit 48 at 2880 staff 1, no beat
+    log 1140.608 hit 55 at 3120 staff 1, no beat
+    log 1140.912 hit 52 at 3360 staff 1, no beat
+    log 1141.216 hit 55 at 3600 staff 1, no beat
+    log 1141.520 done with I*2:position:notes:broken
+    log 1141.520 practice round I*2:position:notes:broken in C in free tempo
+    log 1141.520 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1141.520 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 3 of 4
+141.52 playing, exercise 19, row 19 · asks whether it is done · share 959 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1141.824 hit 48 at 0 staff 1, no beat
+    log 1142.128 free 43: not what comes at 240
+    log 1142.432 free 52: not what comes at 240
+    log 1142.736 hit 55 at 240 staff 1, no beat
+    log 1143.040 free 48: no place in the music is certain
+    log 1143.344 free 55: no place in the music is certain
+    log 1143.648 free 52: no place in the music is certain
+    log 1143.952 free 55: no place in the music is certain
+    log 1144.256 free 48: no place in the music is certain
+    log 1144.560 free 55: no place in the music is certain
+    log 1144.864 free 52: no place in the music is certain
+    log 1145.168 free 43: no place in the music is certain
+    log 1145.472 free 48: no place in the music is certain
+    log 1145.776 free 55: no place in the music is certain
+    log 1146.080 free: from 0 on once more
+    log 1146.080 hit 52 at 480 staff 1, no beat
+    log 1146.384 hit 55 at 720 staff 1, no beat
+    log 1146.688 done with I*2:position:notes:broken
+    log 1146.688 practice round I*2:position:notes:broken in C in free tempo
+    log 1146.688 0 beats counted before I*2:position:notes:broken, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1146.688 practice round I*2:position:notes:broken in C at 0.0 from 0: One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 4 of 4
+146.69 playing, exercise 20, row 20 · asks whether it is done · share 959 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1146.992 hit 48 at 0 staff 1, no beat
+    log 1147.296 hit 55 at 240 staff 1, no beat
+    log 1147.600 hit 52 at 480 staff 1, no beat
+    log 1147.904 hit 55 at 720 staff 1, no beat
+    log 1148.208 hit 48 at 960 staff 1, no beat
+    log 1148.512 hit 55 at 1200 staff 1, no beat
+    log 1148.816 hit 52 at 1440 staff 1, no beat
+    log 1149.120 hit 55 at 1680 staff 1, no beat
+    log 1149.424 hit 48 at 1920 staff 1, no beat
+    log 1149.728 hit 55 at 2160 staff 1, no beat
+    log 1150.004 harmony stops after 20 exercises
+150.00 stopped, exercise 20, row 20 · share 959 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+150.00 exercise 0: I*2:root:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · bass note, left hand · broken · Free tempo, round 1 of 1, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+1920:48l 1920+1920:0 1920+1920:48l
+  marks ----, 0.0 of 0
+  signs 
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 2, 0 other keys; no beat; clean
+150.00 exercise 1: I*2:root:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · bass note, left hand · broken · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+1920:0 0+1920:48l 1920+1920:0 1920+1920:48l
+  marks -g-g, 2.0 of 2
+  signs 
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 2: I*2:root:notes:broken, C, 80 a minute, 3840 long, One chord: I
+C · bass note, left hand · broken · 80 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+1920:0 0+1920:48l 1920+1920:0 1920+1920:48l
+  marks -g-g, 2.0 of 2
+  signs 
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 3: I*2:root:notes:broken, C, 100 a minute, 3840 long, One chord: I
+C · bass note, left hand · broken · 100 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+1920:0 0+1920:48l 1920+1920:0 1920+1920:48l
+  marks -g-g, 2.0 of 2
+  signs 
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 4: I*2:root:notes:broken, C, 120 a minute, 3840 long, One chord: I
+C · bass note, left hand · broken · 120 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+1920:0 0+1920:48l 1920+1920:0 1920+1920:48l
+  marks -g-g, 2.0 of 2
+  signs 
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 5: I*2:root:notes:broken, B, 72 a minute, 3840 long, One chord: I
+B · bass note, left hand · broken · Free tempo, round 1 of 1, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+1920:47l 1920+1920:0 1920+1920:47l
+  marks ----, 0.0 of 0
+  signs 
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 2, 0 other keys; no beat; clean
+150.00 exercise 6: I*2:root:notes:broken, B, 72 a minute, 3840 long, One chord: I
+B · bass note, left hand · broken · 72 quarter notes a minute · try at 72, all by the player, hand both
+  notes 0+1920:0 0+1920:47l 1920+1920:0 1920+1920:47l
+  marks -g-g, 2.0 of 2
+  signs 
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 7: I*2:root:notes:broken, B, 92 a minute, 3840 long, One chord: I
+B · bass note, left hand · broken · 92 quarter notes a minute · faster until the first mistake, all by the player, hand both, skipped
+  notes 0+1920:0 0+1920:47l 1920+1920:0 1920+1920:47l
+  marks -r--, 0.0 of 0
+  signs 
+  wrong at 0: missed | B missed
+  wrong at 1920: missed | B missed
+  wrong keys 
+  0 green, 0 yellow, 2 red of 2, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 2 wrong; red at 0 staff 1: B missed; red at 1920 staff 1: B missed
+150.00 exercise 8: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 1 of 1, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+150.00 exercise 9: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 16.0 of 16
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 10: I*2:position:notes:broken, C, 80 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · 80 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -ggyggggg-yggggggg, 15.0 of 16
+  signs 
+  off at 480: long | E long, held 712 instead of 375 ms, green up to 525 ms
+  off at 1920: long | C long, held 712 instead of 375 ms, green up to 525 ms
+  wrong keys 
+  14 green, 2 yellow, 0 red of 16, 0 other keys; timing within 120 ms, 100 % of the way to the next note; 2 of 16 yellow for time or length, 10 % allowed; yellow at 480 staff 1: E long, held 712 instead of 375 ms, green up to 525 ms; yellow at 1920 staff 1: C long, held 712 instead of 375 ms, green up to 525 ms
+150.00 exercise 11: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+150.00 exercise 12: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+150.00 exercise 13: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+150.00 exercise 14: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+150.00 exercise 15: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · 60 quarter notes a minute · faster again, below 80, all by the player, hand both
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 16.0 of 16
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 120 ms, 100 % of the way to the next note; clean
+150.00 exercise 16: I*2:position:notes:broken, C, 70 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · 70 quarter notes a minute · faster again, below 80, all by the player, hand both
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -ggrggggg-rggggggg, 14.0 of 16
+  signs 
+  wrong at 480: played E | E played an octave too low
+  wrong at 1920: played C | C played an octave too low
+  wrong keys 40@480 36@1920
+  14 green, 0 yellow, 2 red of 16, 2 other keys; timing within 120 ms, 100 % of the way to the next note; 2 wrong; red at 480 staff 1: E played an octave too low; red at 1920 staff 1: C played an octave too low
+150.00 exercise 17: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+150.00 exercise 18: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+150.00 exercise 19: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggg-------------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  4 green, 0 yellow, 0 red of 16, 2 other keys; no beat; not to its end
+150.00 exercise 20: I*2:position:notes:broken, C, 60 a minute, 3840 long, One chord: I
+C · chord on its root, left hand · broken · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:0 0+240:48l 240+240:55l 480+240:52l 720+240:55l 960+240:48l 1200+240:55l 1440+240:52l 1680+240:55l 1920+1920:0 1920+240:48l 2160+240:55l 2400+240:52l 2640+240:55l 2880+240:48l 3120+240:55l 3360+240:52l 3600+240:55l
+  marks -gggggggg-gg------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  10 green, 0 yellow, 0 red of 16, 0 other keys; no beat; not to its end
+150.00 the app played 
+150.00 beats 0.90! 1.90 2.90 3.90 4.90! 5.90 6.90 7.90 8.90! 9.90 10.90 11.90 12.90! 13.65 14.40! 15.15 15.90 16.65 17.40! 18.15 18.90 19.65 20.40! 21.15 21.90 22.65 23.40! 24.00 24.60 25.20! 28.50 29.10 29.70 30.30! 30.90 31.50 32.10 32.70! 33.30 33.90 34.50 35.10! 35.70 36.30 36.90 37.50! 38.00 38.50 39.00 39.50! 40.00 40.50 41.00 41.50! 42.00 42.50 43.00 43.50! 44.00 44.50 45.00 46.41 47.25! 48.08 48.91 49.75 50.58! 51.41 52.25 53.08 53.91! 54.75 55.58 56.41 57.25! 57.90 58.55 59.20! 59.85 65.17! 66.17 67.17 68.17 69.17! 70.17 71.17 72.17 73.17! 74.17 75.17 76.17 77.17! 77.92 78.67! 79.42 80.17 80.92 81.67! 82.42 83.17 83.92 84.67! 85.42 86.17 86.92 108.34! 109.34 110.34 111.34 112.34! 113.34 114.34 115.34 116.34! 117.34 118.34 119.34 120.34! 121.20! 122.06 122.92 123.77 124.63! 125.49 126.34 127.20 128.06! 128.92 129.77 130.63
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:root:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,66,1,0],[1920,48,1,2,0,-1,60,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:root:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,3950,61,1,0],[1920,48,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:root:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,2950,68,1,0],[1920,48,1,2,0,-1,62,1,0]],"share":1,"tempo":80,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:root:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,2350,63,1,0],[1920,48,1,2,0,-1,66,1,0]],"share":1,"tempo":100,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:root:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,1950,61,1,0],[1920,48,1,2,89,-1,64,1,0]],"share":1,"tempo":120,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:root:notes:broken","key":12,"kind":"practice round","notes":[[0,47,1,2,0,-1,62,1,0],[1920,47,1,2,0,-1,65,1,0]],"tempo":72,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:root:notes:broken","key":12,"kind":"progression","notes":[[0,47,1,2,0,3283,60,1,0],[1920,47,1,2,0,-1,63,1,0]],"share":1,"tempo":72,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,65,1,0],[240,55,1,2,0,-1,68,1,0],[480,52,1,2,0,-1,68,1,0],[720,55,1,2,0,-1,65,1,0],[960,48,1,2,0,-1,62,1,0],[1200,55,1,2,0,-1,65,1,0],[1440,52,1,2,0,-1,62,1,0],[1680,55,1,2,0,-1,62,1,0],[1920,48,1,2,0,-1,68,1,0],[2160,55,1,2,0,-1,62,1,0],[2400,52,1,2,0,-1,68,1,0],[2640,55,1,2,0,-1,68,1,0],[2880,48,1,2,0,-1,62,1,0],[3120,55,1,2,0,-1,65,1,0],[3360,52,1,2,0,-1,65,1,0],[3600,55,1,2,0,-1,65,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,494,63,1,0],[240,55,1,2,0,494,66,1,0],[480,52,1,2,0,494,63,1,0],[720,55,1,2,0,494,63,1,0],[960,48,1,2,0,494,66,1,0],[1200,55,1,2,0,494,60,1,0],[1440,52,1,2,0,494,60,1,0],[1680,55,1,2,0,494,60,1,0],[1920,48,1,2,0,494,63,1,0],[2160,55,1,2,0,494,66,1,0],[2400,52,1,2,0,494,66,1,0],[2640,55,1,2,0,494,66,1,0],[2880,48,1,2,0,494,60,1,0],[3120,55,1,2,0,494,63,1,0],[3360,52,1,2,0,494,63,1,0],[3600,55,1,2,0,-1,60,1,0]],"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,369,67,1,0],[240,55,1,2,0,369,61,1,0],[480,52,1,1,0,712,61,1,0],[720,55,1,2,0,369,61,1,0],[960,48,1,2,0,369,64,1,0],[1200,55,1,2,0,369,67,1,0],[1440,52,1,2,0,369,64,1,0],[1680,55,1,2,0,369,64,1,0],[1920,48,1,1,0,712,61,1,0],[2160,55,1,2,0,369,64,1,0],[2400,52,1,2,0,369,61,1,0],[2640,55,1,2,0,369,61,1,0],[2880,48,1,2,0,369,64,1,0],[3120,55,1,2,0,369,61,1,0],[3360,52,1,2,0,369,67,1,0],[3600,55,1,2,0,-1,67,1,0]],"share":0.937,"tempo":80,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,65,1,0],[240,55,1,2,0,-1,68,1,0],[480,52,1,2,0,-1,65,1,0],[720,55,1,2,0,-1,65,1,0],[960,48,1,2,0,-1,68,1,0],[1200,55,1,2,0,-1,62,1,0],[1440,52,1,2,0,-1,62,1,0],[1680,55,1,2,0,-1,62,1,0],[1920,48,1,2,0,-1,65,1,0],[2160,55,1,2,0,-1,68,1,0],[2400,52,1,2,0,-1,68,1,0],[2640,55,1,2,0,-1,68,1,0],[2880,48,1,2,0,-1,62,1,0],[3120,55,1,2,0,-1,65,1,0],[3360,52,1,2,0,-1,65,1,0],[3600,55,1,2,0,-1,62,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[240,55,1,2,0,-1,63,1,0],[480,52,1,2,0,-1,63,1,0],[720,55,1,2,0,-1,63,1,0],[960,48,1,2,0,-1,66,1,0],[1200,55,1,2,0,-1,60,1,0],[1440,52,1,2,0,-1,60,1,0],[1680,55,1,2,0,-1,66,1,0],[1920,48,1,2,0,-1,63,1,0],[2160,55,1,2,0,-1,66,1,0],[2400,52,1,2,0,-1,63,1,0],[2640,55,1,2,0,-1,63,1,0],[2880,48,1,2,0,-1,60,1,0],[3120,55,1,2,0,-1,63,1,0],[3360,52,1,2,0,-1,60,1,0],[3600,55,1,2,0,-1,60,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,67,1,0],[240,55,1,2,0,-1,61,1,0],[480,52,1,2,0,-1,67,1,0],[720,55,1,2,0,-1,67,1,0],[960,48,1,2,0,-1,61,1,0],[1200,55,1,2,0,-1,64,1,0],[1440,52,1,2,0,-1,64,1,0],[1680,55,1,2,0,-1,64,1,0],[1920,48,1,2,0,-1,67,1,0],[2160,55,1,2,0,-1,61,1,0],[2400,52,1,2,0,-1,61,1,0],[2640,55,1,2,0,-1,61,1,0],[2880,48,1,2,0,-1,64,1,0],[3120,55,1,2,0,-1,67,1,0],[3360,52,1,2,0,-1,67,1,0],[3600,55,1,2,0,-1,64,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,62,1,0],[240,55,1,2,0,-1,65,1,0],[480,52,1,2,0,-1,65,1,0],[720,55,1,2,0,-1,65,1,0],[960,48,1,2,0,-1,68,1,0],[1200,55,1,2,0,-1,62,1,0],[1440,52,1,2,0,-1,62,1,0],[1680,55,1,2,0,-1,68,1,0],[1920,48,1,2,0,-1,65,1,0],[2160,55,1,2,0,-1,68,1,0],[2400,52,1,2,0,-1,65,1,0],[2640,55,1,2,0,-1,65,1,0],[2880,48,1,2,0,-1,62,1,0],[3120,55,1,2,0,-1,65,1,0],[3360,52,1,2,0,-1,62,1,0],[3600,55,1,2,0,-1,62,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,494,60,1,0],[240,55,1,2,0,494,63,1,0],[480,52,1,2,0,494,60,1,0],[720,55,1,2,0,494,60,1,0],[960,48,1,2,0,494,63,1,0],[1200,55,1,2,0,494,60,1,0],[1440,52,1,2,0,494,66,1,0],[1680,55,1,2,0,494,66,1,0],[1920,48,1,2,0,494,60,1,0],[2160,55,1,2,0,494,63,1,0],[2400,52,1,2,0,494,63,1,0],[2640,55,1,2,0,494,63,1,0],[2880,48,1,2,0,494,66,1,0],[3120,55,1,2,0,494,60,1,0],[3360,52,1,2,0,494,60,1,0],[3600,55,1,2,0,-1,60,1,0]],"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"progression","notes":[[0,48,1,2,0,423,64,1,0],[240,55,1,2,0,423,67,1,0],[480,52,1,0,-9999,-1,-1,1,0],[720,55,1,2,0,423,67,1,0],[960,48,1,2,0,423,61,1,0],[1200,55,1,2,0,428,64,1,0],[1440,52,1,2,89,333,64,1,0],[1680,55,1,2,0,423,61,1,0],[1920,48,1,0,-9999,-1,-1,1,0],[2160,55,1,2,0,423,61,1,0],[2400,52,1,2,0,423,67,1,0],[2640,55,1,2,0,428,67,1,0],[2880,48,1,2,89,333,64,1,0],[3120,55,1,2,0,423,67,1,0],[3360,52,1,2,0,423,64,1,0],[3600,55,1,2,0,-1,64,1,0]],"share":0.875,"tempo":70,"wrong":[[480,40,1],[1919,36,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,62,1,0],[240,55,1,2,0,-1,65,1,0],[480,52,1,2,0,-1,62,1,0],[720,55,1,2,0,-1,62,1,0],[960,48,1,2,0,-1,65,1,0],[1200,55,1,2,0,-1,62,1,0],[1440,52,1,2,0,-1,68,1,0],[1680,55,1,2,0,-1,68,1,0],[1920,48,1,2,0,-1,62,1,0],[2160,55,1,2,0,-1,65,1,0],[2400,52,1,2,0,-1,65,1,0],[2640,55,1,2,0,-1,65,1,0],[2880,48,1,2,0,-1,68,1,0],[3120,55,1,2,0,-1,62,1,0],[3360,52,1,2,0,-1,62,1,0],[3600,55,1,2,0,-1,62,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,66,1,0],[240,55,1,2,0,-1,60,1,0],[480,52,1,2,0,-1,60,1,0],[720,55,1,2,0,-1,60,1,0],[960,48,1,2,0,-1,63,1,0],[1200,55,1,2,0,-1,66,1,0],[1440,52,1,2,0,-1,66,1,0],[1680,55,1,2,0,-1,63,1,0],[1920,48,1,2,0,-1,60,1,0],[2160,55,1,2,0,-1,63,1,0],[2400,52,1,2,0,-1,60,1,0],[2640,55,1,2,0,-1,60,1,0],[2880,48,1,2,0,-1,66,1,0],[3120,55,1,2,0,-1,60,1,0],[3360,52,1,2,0,-1,66,1,0],[3600,55,1,2,0,-1,66,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I*2:position:notes:broken","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[240,55,1,2,0,-1,64,1,0],[480,52,1,2,0,-1,64,1,0],[720,55,1,2,0,-1,64,1,0],[960,48,1,-1,-9999,-1,-1,1,0],[1200,55,1,-1,-9999,-1,-1,1,0],[1440,52,1,-1,-9999,-1,-1,1,0],[1680,55,1,-1,-9999,-1,-1,1,0],[1920,48,1,-1,-9999,-1,-1,1,0],[2160,55,1,-1,-9999,-1,-1,1,0],[2400,52,1,-1,-9999,-1,-1,1,0],[2640,55,1,-1,-9999,-1,-1,1,0],[2880,48,1,-1,-9999,-1,-1,1,0],[3120,55,1,-1,-9999,-1,-1,1,0],[3360,52,1,-1,-9999,-1,-1,1,0],[3600,55,1,-1,-9999,-1,-1,1,0]],"tempo":60,"wrong":[[240,43,1],[240,52,1]]}
+150.00 file /statistics/2026-11-06.json
+  {"harmony I*2:position":{"count":64,"points":61},"harmony I*2:root":{"count":10,"points":10}}

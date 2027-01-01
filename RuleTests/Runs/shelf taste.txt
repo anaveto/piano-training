@@ -1,0 +1,43 @@
+    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
+0.00 rated none: 
+0.00   as it is, hidden []: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   much, hidden ["Key:minor", "Period:Baroque"]: g0 hidden [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 25.00 ["+Waltz"] · g8 -25.00 ["-Jazz"] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 hidden [] · g44 0.00 []
+0.00   a little, hidden ["Length:long"]: g0 0.00 [] · g1 hidden [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00 rated one liked: Composer:Ada Alder 0.167, Key:minor 0.167, Kind:nocturne 0.167
+0.00   as it is, hidden []: g0 5.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 1.67 [] · g12 0.00 [] · g21 0.00 [] · g25 1.67 [] · g44 0.00 []
+0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   much, hidden ["Key:minor", "Period:Baroque"]: g0 hidden [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 25.00 ["+Waltz"] · g8 -25.00 ["-Jazz"] · g9 4.17 [] · g12 0.00 [] · g21 0.00 [] · g25 hidden [] · g44 0.00 []
+0.00   a little, hidden ["Length:long"]: g0 2.50 [] · g1 hidden [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.83 [] · g12 0.00 [] · g21 0.00 [] · g25 0.83 [] · g44 0.00 []
+0.00 rated one in the middle: 
+0.00   as it is, hidden []: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   much, hidden ["Key:minor", "Period:Baroque"]: g0 hidden [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 25.00 ["+Waltz"] · g8 -25.00 ["-Jazz"] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 hidden [] · g44 0.00 []
+0.00   a little, hidden ["Length:long"]: g0 0.00 [] · g1 hidden [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00 rated one in the middle with reasons: Kind:nocturne 0.250, Period:Romantic -0.250
+0.00   as it is, hidden []: g0 2.50 ["+Nocturne"] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 -2.50 ["-Romantic"] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 -2.50 ["-Romantic"]
+0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   much, hidden ["Key:minor", "Period:Baroque"]: g0 hidden ["+Nocturne"] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 25.00 ["+Waltz"] · g8 -25.00 ["-Jazz"] · g9 -6.25 ["-Romantic"] · g12 0.00 [] · g21 0.00 [] · g25 hidden [] · g44 -6.25 ["-Romantic"]
+0.00   a little, hidden ["Length:long"]: g0 1.25 ["+Nocturne"] · g1 hidden [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 -1.25 ["-Romantic"] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 -1.25 ["-Romantic"]
+0.00 rated one disliked: Composer:Bo Birk -0.167, Key:major -0.167, Kind:etude -0.167, Length:long -0.167, Period:20th century -0.167, What it trains:chords -0.167
+0.00   as it is, hidden []: g0 0.00 [] · g1 -10.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 -1.67 [] · g12 0.00 [] · g21 -5.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   much, hidden ["Key:minor", "Period:Baroque"]: g0 hidden [] · g1 -25.00 [] · g2 0.00 [] · g3 0.00 [] · g7 25.00 ["+Waltz"] · g8 -25.00 ["-Jazz"] · g9 -4.17 [] · g12 0.00 [] · g21 -12.50 [] · g25 hidden [] · g44 0.00 []
+0.00   a little, hidden ["Length:long"]: g0 0.00 [] · g1 hidden [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 -0.83 [] · g12 0.00 [] · g21 -2.50 [] · g25 0.00 [] · g44 0.00 []
+0.00 rated one that the list does not have: Key:minor 0.250
+0.00   as it is, hidden []: g0 2.50 ["+Minor"] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 2.50 ["+Minor"] · g44 0.00 []
+0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   much, hidden ["Key:minor", "Period:Baroque"]: g0 hidden ["+Minor"] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 25.00 ["+Waltz"] · g8 -25.00 ["-Jazz"] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 hidden ["+Minor"] · g44 0.00 []
+0.00   a little, hidden ["Length:long"]: g0 1.25 ["+Minor"] · g1 hidden [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 0.00 [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 1.25 ["+Minor"] · g44 0.00 []
+0.00 rated many: Composer:Bo Birk 0.000, Composer:Clara Castell 0.000, Composer:Erik Ekholm 0.083, Composer:F. Farr 0.042, Composer:Hanna Hartwig -0.042, Composer:Ida Ibsen Holm -0.083, Key:major 0.028, Key:minor -0.278, Kind:dance 0.111, Kind:etude -0.125, Kind:jazz 0.028, Kind:mazurka 0.111, Kind:nocturne -0.222, Kind:rag -0.111, Kind:romance -0.250, Kind:song -0.250, Kind:waltz 0.000, Length:long -0.024, Length:short 0.476, Period:20th century -0.139, Period:Baroque -0.278, Period:Modern 0.133, Period:Romantic 0.278, What it trains:arpeggios -0.111, What it trains:chords 0.056, What it trains:counterpoint -0.056, What it trains:cross -0.083, What it trains:double -0.222, What it trains:dynamics 0.167, What it trains:leaps -0.042, What it trains:octaves -0.083, What it trains:ornaments 0.083, What it trains:pedal 0.167, What it trains:repeated -0.056, What it trains:runs -0.167, What it trains:syncopation -0.000, What it trains:voicing 0.000
+0.00   as it is, hidden []: g0 -5.00 ["-Minor"] · g1 -2.04 [] · g2 -1.11 [] · g3 7.48 ["+Short"] · g7 -0.97 [] · g8 4.43 ["+Short"] · g9 9.48 ["+Short", "+Romantic"] · g12 4.35 ["+Short"] · g21 1.85 ["+Short"] · g25 -13.19 ["-Baroque", "-Minor", "-Song", "-Romance"] · g44 3.93 ["+Short", "+Romantic"]
+0.00   off, hidden ["Kind:jazz"]: g0 0.00 [] · g1 0.00 [] · g2 0.00 [] · g3 0.00 [] · g7 0.00 [] · g8 hidden [] · g9 0.00 [] · g12 0.00 [] · g21 0.00 [] · g25 0.00 [] · g44 0.00 []
+0.00   much, hidden ["Key:minor", "Period:Baroque"]: g0 hidden ["-Minor"] · g1 -5.11 [] · g2 -2.78 [] · g3 18.71 ["+Short"] · g7 22.57 ["+Waltz"] · g8 -14.62 ["-Jazz", "+Short"] · g9 23.71 ["+Short", "+Romantic"] · g12 10.86 ["+Short"] · g21 4.61 ["+Short"] · g25 hidden ["-Baroque", "-Minor", "-Song", "-Romance"] · g44 9.82 ["+Short", "+Romantic"]
+0.00   a little, hidden ["Length:long"]: g0 -2.50 ["-Minor"] · g1 hidden [] · g2 -0.56 [] · g3 3.74 ["+Short"] · g7 -0.49 [] · g8 2.21 ["+Short"] · g9 4.74 ["+Short", "+Romantic"] · g12 2.17 ["+Short"] · g21 0.92 ["+Short"] · g25 -6.60 ["-Baroque", "-Minor", "-Song", "-Romance"] · g44 1.96 ["+Short", "+Romantic"]
+0.00 Kind:jazz: Kind, jazz, Jazz
+0.00 What it trains:leaps: What it trains, leaps, Leaps
+0.00 What it trains:unknown: What it trains, unknown, unknown
+0.00 nothing: none
+0.00 No:such: none
+0.00 :: none
+0.00 Kind:a:b: Kind, a:b, A:b

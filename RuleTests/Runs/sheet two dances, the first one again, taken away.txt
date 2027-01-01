@@ -1,0 +1,49 @@
+0.00 all bars: 0 notes, ["“Bourrée I”", "Final bar line, bar 4", "“Bourrée II”", "“Bourrée I da capo”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00   without Final bar line, bar 4: bar 4: - bar line light-heavy
+0.00   without “Bourrée II”: bar 5: - movement “Bourrée II” at 0
+0.00   without “Bourrée I da capo”: bar 8: - jump “Bourrée I da capo” at 1920
+0.00 the right hand: 0 notes, ["“Bourrée I”", "Final bar line, bar 4", "“Bourrée II”", "“Bourrée I da capo”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00   without Final bar line, bar 4: bar 4: - bar line light-heavy
+0.00 the left hand of a bar: 0 notes, ["Final bar line"]
+0.00   without Final bar line: bar 4: - bar line light-heavy
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, ["“Bourrée I”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00 to the left hand: 2 notes, ["“Bourrée I”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00 to the left hand, from there: 2 notes, ["“Bourrée I”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00 over the bar line: 3 notes, ["“Bourrée I”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00 over the bar line, from there: 3 notes, ["“Bourrée I”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00 to the last bar: 15 notes, ["“Bourrée I”", "“Bourrée II”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00   without “Bourrée II”: bar 5: - movement “Bourrée II” at 0
+0.00 to the last bar, from there: 15 notes, ["“Bourrée I”", "“Bourrée II”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00   without “Bourrée II”: bar 5: - movement “Bourrée II” at 0
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, ["“Bourrée I”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00 0.0: 1 notes, ["“Bourrée I”"]
+0.00   without “Bourrée I”: bar 1: - movement “Bourrée I” at 0
+0.00 0.1: 1 notes, []
+0.00 1.0: 1 notes, []
+0.00 1.1: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 3.0: 1 notes, []
+0.00 3.1: 1 notes, []
+0.00 4.0: 1 notes, ["“Bourrée II”"]
+0.00   without “Bourrée II”: bar 5: - movement “Bourrée II” at 0
+0.00 4.1: 1 notes, []
+0.00 5.0: 1 notes, []
+0.00 5.1: 1 notes, []
+0.00 6.0: 1 notes, []
+0.00 6.1: 1 notes, []
+0.00 7.0: 1 notes, []
+0.00 7.1: 1 notes, []

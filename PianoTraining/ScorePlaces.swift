@@ -57,7 +57,7 @@ struct ScoreWords {
     let title: String, composer: String
 
     private static let idle = #"\b(pour (le )?piano( seul)?|for (the )?piano( solo)?|für (das )?(klavier|pianoforte)|per (il )?(pianoforte|piano)|para piano|piano solo)\b"#
-    private static let number = #"\b((Op(us|\.)?|No\.?|Nr\.?|K(V|\.|k\.)?|BWV|BuxWV|WoO|D\.?|S\.?|L\.?|HWV|RV|BB|Sz\.?|Wq|B\.?|Anh\.?|Hob\.?) ?([XVI]+[:/])?\d+[a-z]?|Op\. ?posth\.?)(?=\W|$)"#
+    private static let number = #"\b((Op(us|\.)?|No\.?|Nr\.?|K(V|\.|k\.)?|BWV|BuxWV|WoO|D\.?|S\.?|L\.?|HWV|RV|BB|Sz\.?|Wq|B\.?|Anh\.?|Hob\.?) ?([XVI]+[:/])?\d+[a-z]?(/\d+[a-z]?)?|Op\. ?posth\.?)(?=\W|$)"#
     private static let key = #"\bin [A-H]([- ](sharp|flat)|♯|♭)?([- ](major|minor))?\b"#
 
     private static func without(_ text: String, _ patterns: String...) -> String {

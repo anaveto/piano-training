@@ -1,0 +1,432 @@
+    log 1000.000 passages starts: the piece
+    log 1000.000 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1000.000 line 4 ready, in time; 1 exercises stood there, 19 s to play
+    log 1000.000 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1000.000 line 6 ready, in time; 2 exercises stood there, 45 s to play
+    log 1000.000 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1000.000 line 8 ready, in time; 3 exercises stood there, 72 s to play
+    log 1000.000 exercise the piece in C at 1007.7 from 0: Made for the tests
+C · 100 quarter notes a minute
+    log 1000.000 exercise the piece in C at 1034.100 from 0: Made for the tests
+C · 100 quarter notes a minute
+    log 1000.000 exercise the piece in C at 1060.500 from 0: Made for the tests
+C · 100 quarter notes a minute
+    log 1000.000 exercise the piece in C at 1086.900 from 0: Made for the tests
+C · 100 quarter notes a minute
+0.00 what to do, number 1: Learn a piece | Play the bars perfectly: every note right, even, on the beat.
+  What counts: Right notes, on the beat and even. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: The tempo stays as you set it.
+0.00 playing, exercise 0, row 0 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 7 · 0 of 0
+4.10 playing, exercise 0, row 0 · count 6 · 0 of 0
+4.70 playing, exercise 0, row 0 · count 5 · 0 of 0
+5.30 playing, exercise 0, row 0 · count 4 · 0 of 0
+5.90 playing, exercise 0, row 0 · count 3 · 0 of 0
+6.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+7.10 playing, exercise 0, row 0 · count 1 · hidden to 1920 · 0 of 0
+    log 1007.300 the app plays 24 notes of the piece at 1007.7
+    log 1007.700 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+7.70 playing, exercise 0, row 0 · hidden to 1920 · 0 of 0
+    log 1008.300 released 72 after 595 of 600 ms, 345 asked at 0
+    log 1008.300 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1008.600 released 74 after 294 of 299 ms, 180 asked at 480
+    log 1008.600 hit 76 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1008.900 released 76 after 295 of 300 ms, 180 asked at 720
+    log 1008.900 hit 77 0 ms at 960 staff 0, green, 100 ms allowed
+9.50 playing, exercise 0, row 0 · hidden to 3840 · 0 of 0
+    log 1009.800 released 77 after 894 of 899 ms, 540 asked at 960
+    log 1009.800 hit 79 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1010.100 released 79 after 294 of 299 ms, 180 asked at 1680
+    log 1010.100 hit 81 0 ms at 1920 staff 0, green, 100 ms allowed
+10.10 playing, exercise 0, row 0 · hidden to 3840 · share 1000 · 0 of 0
+    log 1011.300 released 81 after 1195 of 1200 ms, 720 asked at 1920
+    log 1011.300 hit 79 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1011.900 released 79 after 600 of 600 ms, 345 asked at 2880
+11.90 playing, exercise 0, row 0 · hidden to 5760 · share 1000 · 0 of 0
+    log 1012.500 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1012.500 hit 76 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1013.100 released 72 after 595 of 600 ms, 345 asked at 3840
+    log 1013.100 released 76 after 595 of 600 ms, 345 asked at 3840
+    log 1013.100 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1013.100 hit 77 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1013.700 released 74 after 595 of 600 ms, 345 asked at 4320
+    log 1013.700 released 77 after 595 of 600 ms, 345 asked at 4320
+    log 1013.700 hit 76 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1013.700 hit 79 0 ms at 4800 staff 0, green, 100 ms allowed
+14.30 playing, exercise 0, row 0 · hidden to 7680 · share 1000 · 0 of 0
+    log 1014.900 released 76 after 1195 of 1200 ms, 720 asked at 4800
+    log 1014.900 released 79 after 1195 of 1200 ms, 720 asked at 4800
+    log 1014.900 hit 77 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1015.100 released 77 after 194 of 199 ms, 120 asked at 5760
+    log 1015.100 hit 79 0 ms at 5920 staff 0, green, 100 ms allowed
+    log 1015.300 released 79 after 195 of 200 ms, 120 asked at 5920
+    log 1015.300 hit 81 0 ms at 6080 staff 0, green, 100 ms allowed
+    log 1015.500 released 81 after 194 of 199 ms, 120 asked at 6080
+    log 1015.500 hit 79 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1016.100 released 79 after 595 of 600 ms, 345 asked at 6240
+    log 1016.100 hit 77 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1016.400 released 77 after 295 of 300 ms, 180 asked at 6720
+    log 1016.400 hit 76 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1016.700 released 76 after 294 of 299 ms, 180 asked at 6960
+    log 1016.700 hit 74 0 ms at 7200 staff 0, green, 100 ms allowed
+16.70 playing, exercise 0, row 0 · hidden to 9600 · share 1000 · 0 of 0
+    log 1017.300 released 74 after 595 of 600 ms, 345 asked at 7200
+    log 1017.300 hit 76 0 ms at 7680 staff 0, green, 100 ms allowed
+17.30 playing, exercise 0, row 1 · hidden to 9600 · share 1000 · 0 of 0
+    log 1019.100 released 76 after 1799 of 1799 ms, 1290 asked at 7680
+19.10 playing, exercise 0, row 1 · hidden to 11520 · share 1000 · 0 of 0
+    log 1019.700 hit 79 0 ms at 9600 staff 0, green, 75 ms allowed
+    log 1019.852 released 79 after 144 of 149 ms, 30 asked at 9600
+    log 1019.852 hit 77 0 ms at 9720 staff 0, green, 75 ms allowed
+    log 1020.000 released 77 after 144 of 149 ms, 30 asked at 9720
+    log 1020.000 hit 76 0 ms at 9840 staff 0, green, 75 ms allowed
+    log 1020.152 released 76 after 145 of 150 ms, 30 asked at 9840
+    log 1020.152 hit 74 0 ms at 9960 staff 0, green, 75 ms allowed
+    log 1020.300 released 74 after 144 of 149 ms, 30 asked at 9960
+    log 1020.300 hit 72 0 ms at 10080 staff 0, green, 75 ms allowed
+    log 1020.900 released 72 after 595 of 600 ms, 345 asked at 10080
+    log 1020.900 hit 71 0 ms at 10560 staff 0, green, 100 ms allowed
+    log 1021.500 released 71 after 594 of 599 ms, 345 asked at 10560
+    log 1021.500 hit 67 0 ms at 11040 staff 0, green, 100 ms allowed
+21.50 playing, exercise 0, row 1 · hidden to 13440 · share 1000 · 0 of 0
+    log 1022.100 released 67 after 595 of 600 ms, 345 asked at 11040
+    log 1022.100 hit 72 0 ms at 11520 staff 0, green, 100 ms allowed
+    log 1023.900 released 72 after 1800 of 1800 ms, 1290 asked at 11520
+23.90 playing, exercise 0, row 1 · hidden to 15360 · share 1000 · 0 of 0
+    log 1024.500 hit 72 0 ms at 13440 staff 0, green, 100 ms allowed
+    log 1026.900 7 beats counted before the piece, 0 silent, 5 to look: as set; set are 4 at 60 for the same key
+    log 1026.900 released 72 after 2400 of 2400 ms, 1800 asked at 13440
+26.90 playing, exercise 1, row 2 · share 1000 · 0 of 0
+    log 1027.204 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1027.204 exercise the piece in C at 1113.300 from 0: Made for the tests
+C · 100 quarter notes a minute
+    log 1027.204 line 10 ready, in time; 3 exercises stood there, 72 s to play
+    log 1027.900 judged the piece: 30 green, 0 yellow, 0 red of 30, 0 other keys; timing within 100 ms; clean
+    log 1027.900 exercise the piece in C right 1.0 staves [1.0, 1.0] tempo 100
+    log 1027.900 whole piece the piece: 1000 of 1000 right, tempo 100 of 80: a play-through
+    log 1027.900 report 100% right · clean
+27.90 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says 100% right · clean
+29.90 playing, exercise 1, row 2 · count 7 · share 1000 · 0 of 0 · says 100% right · clean
+30.50 playing, exercise 1, row 2 · count 6 · share 1000 · 0 of 0 · says 100% right · clean
+31.10 playing, exercise 1, row 2 · count 5 · share 1000 · 0 of 0 · says 100% right · clean
+31.70 playing, exercise 1, row 2 · count 4 · share 1000 · 0 of 0 · says 100% right · clean
+32.30 playing, exercise 1, row 2 · count 3 · share 1000 · 0 of 0 · says 100% right · clean
+32.90 playing, exercise 1, row 2 · count 2 · share 1000 · 0 of 0 · says 100% right · clean
+33.50 playing, exercise 1, row 2 · count 1 · hidden to 1920 · share 1000 · 0 of 0 · says 100% right · clean
+    log 1033.704 the app plays 24 notes of the piece at 1034.100
+    log 1034.104 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+34.10 playing, exercise 1, row 2 · hidden to 1920 · share 1000 · 0 of 0 · says 100% right · clean
+    log 1034.704 released 72 after 594 of 599 ms, 345 asked at 0
+    log 1034.704 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1035.004 released 74 after 295 of 300 ms, 180 asked at 480
+    log 1035.004 hit 76 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1035.304 released 76 after 294 of 299 ms, 180 asked at 720
+    log 1035.304 hit 77 0 ms at 960 staff 0, green, 100 ms allowed
+35.90 playing, exercise 1, row 2 · hidden to 3840 · share 1000 · 0 of 0 · says 100% right · clean
+    log 1036.204 hit 79 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1036.428 held too long 77 at 960 staff 0, 1125 ms allowed
+    log 1036.504 released 79 after 295 of 300 ms, 180 asked at 1680
+    log 1036.504 hit 81 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1037.012 released 77 after 1709 of 899 ms, 540 asked at 960
+37.02 playing, exercise 1, row 2 · hidden to 3840 · share 986 · 0 of 0 · says 100% right · clean
+    log 1037.704 hit 79 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1038.004 held too long 81 at 1920 staff 0, 1500 ms allowed
+    log 1038.304 released 79 after 600 of 600 ms, 345 asked at 2880
+38.30 playing, exercise 1, row 2 · hidden to 5760 · share 986 · 0 of 0 · says 100% right · clean
+    log 1038.452 rest not kept at 3360 staff 0: [81] still down
+    log 1038.784 released 81 after 2279 of 1199 ms, 720 asked at 1920
+    log 1038.904 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1038.904 hit 76 0 ms at 3840 staff 0, green, 100 ms allowed
+38.90 playing, exercise 1, row 2 · hidden to 5760 · share 961 · 0 of 0 · says 100% right · clean
+    log 1039.504 released 72 after 595 of 600 ms, 345 asked at 3840
+    log 1039.504 released 76 after 595 of 600 ms, 345 asked at 3840
+    log 1039.504 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1039.504 hit 77 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1040.104 released 74 after 594 of 599 ms, 345 asked at 4320
+    log 1040.104 released 77 after 594 of 599 ms, 345 asked at 4320
+    log 1040.104 hit 76 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1040.104 hit 79 0 ms at 4800 staff 0, green, 100 ms allowed
+40.70 playing, exercise 1, row 2 · hidden to 7680 · share 961 · 0 of 0 · says 100% right · clean
+    log 1041.304 released 76 after 1194 of 1200 ms, 720 asked at 4800
+    log 1041.304 released 79 after 1194 of 1200 ms, 720 asked at 4800
+    log 1041.304 hit 77 0 ms at 5760 staff 0, green, 100 ms allowed
+41.30 playing, exercise 1, row 2 · hidden to 7680 · share 966 · 0 of 0 · says 100% right · clean
+    log 1041.504 hit 79 0 ms at 5920 staff 0, green, 100 ms allowed
+    log 1041.604 held too long 77 at 5760 staff 0, 300 ms allowed
+    log 1041.684 released 77 after 380 of 200 ms, 120 asked at 5760
+    log 1041.704 released 79 after 194 of 199 ms, 120 asked at 5920
+    log 1041.704 hit 81 0 ms at 6080 staff 0, green, 100 ms allowed
+    log 1041.784 released 81 after 79 of 200 ms, 120 asked at 6080
+    log 1041.784 too short 81 at 6080 staff 0: the key came up after 79 ms, 120 asked
+    log 1041.804 wrong 81 at 6160; the nearest open note is 79 at 6240 staff 0, -99 ms
+    log 1041.904 hit 79 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1042.504 released 79 after 595 of 600 ms, 345 asked at 6240
+    log 1042.504 hit 77 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1042.804 released 77 after 294 of 299 ms, 180 asked at 6720
+    log 1042.804 hit 76 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1043.104 released 76 after 294 of 299 ms, 180 asked at 6960
+    log 1043.104 hit 74 0 ms at 7200 staff 0, green, 100 ms allowed
+43.10 playing, exercise 1, row 2 · hidden to 9600 · share 966 · 0 of 0 · says 100% right · clean
+    log 1043.704 released 74 after 594 of 599 ms, 345 asked at 7200
+    log 1043.704 hit 76 0 ms at 7680 staff 0, green, 100 ms allowed
+43.70 playing, exercise 1, row 2 · hidden to 9600 · share 933 · 0 of 0 · says 100% right · clean
+43.71 playing, exercise 1, row 3 · hidden to 9600 · share 933 · 0 of 0 · says 100% right · clean
+    log 1045.504 released 76 after 1800 of 1800 ms, 1290 asked at 7680
+45.50 playing, exercise 1, row 3 · hidden to 11520 · share 933 · 0 of 0 · says 100% right · clean
+    log 1046.104 hit 79 0 ms at 9600 staff 0, green, 75 ms allowed
+46.10 playing, exercise 1, row 3 · hidden to 11520 · share 934 · 0 of 0 · says 100% right · clean
+    log 1046.252 released 79 after 144 of 150 ms, 30 asked at 9600
+    log 1046.252 hit 77 0 ms at 9720 staff 0, green, 75 ms allowed
+    log 1046.404 released 77 after 144 of 149 ms, 30 asked at 9720
+    log 1046.404 hit 76 0 ms at 9840 staff 0, green, 75 ms allowed
+    log 1046.552 released 76 after 144 of 150 ms, 30 asked at 9840
+    log 1046.552 wrong 86 at 9960; the nearest open note is 74 at 9960 staff 0, 0 ms
+    log 1046.704 hit 72 0 ms at 10080 staff 0, green, 75 ms allowed
+    log 1046.852 missed 74 at 9960 staff 0, waited 300 ms
+    log 1047.304 released 72 after 595 of 600 ms, 345 asked at 10080
+    log 1047.304 hit 71 0 ms at 10560 staff 0, green, 100 ms allowed
+    log 1047.904 released 71 after 599 of 599 ms, 345 asked at 10560
+47.91 playing, exercise 1, row 3 · hidden to 13440 · share 934 · 0 of 0 · says 100% right · clean
+    log 1047.992 hit 67 89 ms at 11040 staff 0, green, 100 ms allowed
+    log 1048.504 released 67 after 505 of 600 ms, 345 asked at 11040
+    log 1048.504 hit 72 0 ms at 11520 staff 0, green, 100 ms allowed
+48.50 playing, exercise 1, row 3 · hidden to 13440 · share 925 · 0 of 0 · says 100% right · clean
+    log 1050.304 released 72 after 1799 of 1799 ms, 1290 asked at 11520
+50.30 playing, exercise 1, row 3 · hidden to 15360 · share 925 · 0 of 0 · says 100% right · clean
+    log 1050.904 hit 72 0 ms at 13440 staff 0, green, 100 ms allowed
+50.90 playing, exercise 1, row 3 · hidden to 15360 · share 926 · 0 of 0 · says 100% right · clean
+    log 1053.304 7 beats counted before the piece, 0 silent, 5 to look: as set; set are 4 at 60 for the same key
+    log 1053.304 released 72 after 2400 of 2400 ms, 1800 asked at 13440
+53.30 playing, exercise 2, row 4 · share 926 · 0 of 0 · says 100% right · clean
+53.31 playing, exercise 2, row 4 · share 927 · 0 of 0 · says 100% right · clean
+    log 1053.608 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1053.608 exercise the piece in C at 1139.700 from 0: Made for the tests
+C · 100 quarter notes a minute
+    log 1053.608 line 12 ready, in time; 3 exercises stood there, 72 s to play
+    log 1054.304 judged the piece: 25 green, 4 yellow, 1 red of 30, 2 other keys; timing within 100 ms; 3 wrong, 4 of 30 yellow for time or length, 10 % allowed; yellow at 960 staff 0: F long, held 1709 instead of 900 ms, green up to 1125 ms; red at 3360 staff 0: A key is still down in the rest; yellow at 5760 staff 0: F long, held 380 instead of 200 ms, green up to 300 ms; yellow at 6080 staff 0: A short, held 80 of 200 ms, a sixteenth is 150 ms, green from 120 ms; red at 6160 staff 0: A extra: there is no note there; red at 9960 staff 0: D played an octave too high; yellow at 11040 staff 0: G late by 90 ms beside its neighbours
+    log 1054.304 exercise the piece in C right 0.843 staves [0.843, 1.0] tempo 100
+    log 1054.304 whole piece the piece: 870 of 1000 right, tempo 100 of 80: none, 950 and four fifths of the tempo are asked for
+    log 1054.304 report 84% right · 3 wrong notes · bars 4, 6 again
+54.30 playing, exercise 2, row 4 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+56.30 playing, exercise 2, row 4 · count 7 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+56.90 playing, exercise 2, row 4 · count 6 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+57.50 playing, exercise 2, row 4 · count 5 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+58.10 playing, exercise 2, row 4 · count 4 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+58.70 playing, exercise 2, row 4 · count 3 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+59.30 playing, exercise 2, row 4 · count 2 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+59.90 playing, exercise 2, row 4 · count 1 · hidden to 1920 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1060.104 the app plays 24 notes of the piece at 1060.500
+    log 1060.504 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+60.50 playing, exercise 2, row 4 · hidden to 1920 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1061.104 released 72 after 594 of 599 ms, 345 asked at 0
+    log 1061.104 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1061.404 released 74 after 295 of 300 ms, 180 asked at 480
+    log 1061.404 hit 76 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1061.704 released 76 after 294 of 299 ms, 180 asked at 720
+    log 1061.704 hit 77 0 ms at 960 staff 0, green, 100 ms allowed
+62.30 playing, exercise 2, row 4 · hidden to 3840 · share 919 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1062.604 released 77 after 894 of 899 ms, 540 asked at 960
+    log 1062.604 hit 79 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1062.904 released 79 after 295 of 300 ms, 180 asked at 1680
+    log 1062.904 hit 81 0 ms at 1920 staff 0, green, 100 ms allowed
+62.90 playing, exercise 2, row 4 · hidden to 3840 · share 925 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1064.104 released 81 after 1194 of 1199 ms, 720 asked at 1920
+    log 1064.104 hit 79 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1064.704 released 79 after 600 of 600 ms, 345 asked at 2880
+64.70 playing, exercise 2, row 4 · hidden to 5760 · share 925 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1065.304 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1065.304 hit 76 0 ms at 3840 staff 0, green, 100 ms allowed
+65.30 playing, exercise 2, row 4 · hidden to 5760 · share 928 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1065.904 released 72 after 595 of 600 ms, 345 asked at 3840
+    log 1065.904 released 76 after 595 of 600 ms, 345 asked at 3840
+    log 1065.904 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1065.904 hit 77 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1066.504 released 74 after 594 of 599 ms, 345 asked at 4320
+    log 1066.504 released 77 after 594 of 599 ms, 345 asked at 4320
+    log 1066.504 hit 76 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1066.504 hit 79 0 ms at 4800 staff 0, green, 100 ms allowed
+67.10 playing, exercise 2, row 4 · hidden to 7680 · share 928 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1067.704 released 76 after 1194 of 1200 ms, 720 asked at 4800
+    log 1067.704 released 79 after 1194 of 1200 ms, 720 asked at 4800
+    log 1067.704 hit 77 0 ms at 5760 staff 0, green, 100 ms allowed
+67.70 playing, exercise 2, row 4 · hidden to 7680 · share 933 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1067.904 released 77 after 194 of 200 ms, 120 asked at 5760
+    log 1067.904 hit 79 0 ms at 5920 staff 0, green, 100 ms allowed
+    log 1068.104 released 79 after 194 of 199 ms, 120 asked at 5920
+    log 1068.104 hit 81 0 ms at 6080 staff 0, green, 100 ms allowed
+    log 1068.304 released 81 after 194 of 200 ms, 120 asked at 6080
+    log 1068.304 hit 79 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1068.904 released 79 after 595 of 600 ms, 345 asked at 6240
+    log 1068.904 hit 77 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1069.204 released 77 after 294 of 299 ms, 180 asked at 6720
+    log 1069.204 hit 76 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1069.504 released 76 after 294 of 299 ms, 180 asked at 6960
+    log 1069.504 hit 74 0 ms at 7200 staff 0, green, 100 ms allowed
+69.50 playing, exercise 2, row 4 · hidden to 9600 · share 933 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1070.104 released 74 after 594 of 599 ms, 345 asked at 7200
+    log 1070.104 hit 76 0 ms at 7680 staff 0, green, 100 ms allowed
+70.10 playing, exercise 2, row 4 · hidden to 9600 · share 939 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+70.11 playing, exercise 2, row 5 · hidden to 9600 · share 939 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1071.904 released 76 after 1800 of 1800 ms, 1290 asked at 7680
+71.90 playing, exercise 2, row 5 · hidden to 11520 · share 939 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1072.504 hit 79 0 ms at 9600 staff 0, green, 75 ms allowed
+72.50 playing, exercise 2, row 5 · hidden to 11520 · share 940 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1072.652 released 79 after 144 of 150 ms, 30 asked at 9600
+    log 1072.652 hit 77 0 ms at 9720 staff 0, green, 75 ms allowed
+    log 1072.804 released 77 after 144 of 149 ms, 30 asked at 9720
+    log 1072.804 hit 76 0 ms at 9840 staff 0, green, 75 ms allowed
+    log 1072.952 released 76 after 144 of 150 ms, 30 asked at 9840
+    log 1072.952 hit 74 0 ms at 9960 staff 0, green, 75 ms allowed
+    log 1073.104 released 74 after 144 of 149 ms, 30 asked at 9960
+    log 1073.104 hit 72 0 ms at 10080 staff 0, green, 75 ms allowed
+    log 1073.704 released 72 after 595 of 600 ms, 345 asked at 10080
+    log 1073.704 hit 71 0 ms at 10560 staff 0, green, 100 ms allowed
+    log 1074.304 released 71 after 594 of 599 ms, 345 asked at 10560
+    log 1074.304 hit 67 0 ms at 11040 staff 0, green, 100 ms allowed
+74.31 playing, exercise 2, row 5 · hidden to 13440 · share 940 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1074.904 released 67 after 595 of 600 ms, 345 asked at 11040
+    log 1074.904 hit 72 0 ms at 11520 staff 0, green, 100 ms allowed
+74.90 playing, exercise 2, row 5 · hidden to 13440 · share 944 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1076.704 released 72 after 1799 of 1799 ms, 1290 asked at 11520
+76.70 playing, exercise 2, row 5 · hidden to 15360 · share 944 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1077.304 hit 72 0 ms at 13440 staff 0, green, 100 ms allowed
+77.30 playing, exercise 2, row 5 · hidden to 15360 · share 945 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1079.704 7 beats counted before the piece, 0 silent, 5 to look: as set; set are 4 at 60 for the same key
+    log 1079.704 released 72 after 2400 of 2400 ms, 1800 asked at 13440
+79.70 playing, exercise 3, row 6 · share 945 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+79.71 playing, exercise 3, row 6 · share 946 · 0 of 0 · says 84% right · 3 wrong notes · bars 4, 6 again
+    log 1080.008 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1080.008 exercise the piece in C at 1166.100 from 0: Made for the tests
+C · 100 quarter notes a minute
+    log 1080.008 line 14 ready, in time; 3 exercises stood there, 72 s to play
+    log 1080.704 judged the piece: 30 green, 0 yellow, 0 red of 30, 0 other keys; timing within 100 ms; clean
+    log 1080.704 exercise the piece in C right 1.0 staves [1.0, 1.0] tempo 100
+    log 1080.704 whole piece the piece: 1000 of 1000 right, tempo 100 of 80: a play-through
+    log 1080.704 report 100% right · clean
+80.70 playing, exercise 3, row 6 · share 946 · 0 of 0 · says 100% right · clean
+82.70 playing, exercise 3, row 6 · count 7 · share 946 · 0 of 0 · says 100% right · clean
+83.30 playing, exercise 3, row 6 · count 6 · share 946 · 0 of 0 · says 100% right · clean
+83.90 playing, exercise 3, row 6 · count 5 · share 946 · 0 of 0 · says 100% right · clean
+84.50 playing, exercise 3, row 6 · count 4 · share 946 · 0 of 0 · says 100% right · clean
+85.10 playing, exercise 3, row 6 · count 3 · share 946 · 0 of 0 · says 100% right · clean
+85.70 playing, exercise 3, row 6 · count 2 · share 946 · 0 of 0 · says 100% right · clean
+86.30 playing, exercise 3, row 6 · count 1 · hidden to 1920 · share 946 · 0 of 0 · says 100% right · clean
+    log 1086.504 the app plays 24 notes of the piece at 1086.900
+    log 1086.904 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+86.90 playing, exercise 3, row 6 · hidden to 1920 · share 946 · 0 of 0 · says 100% right · clean
+    log 1087.504 released 72 after 594 of 599 ms, 345 asked at 0
+    log 1087.504 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1087.804 released 74 after 295 of 300 ms, 180 asked at 480
+    log 1087.804 hit 76 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1088.104 released 76 after 294 of 299 ms, 180 asked at 720
+    log 1088.104 hit 77 0 ms at 960 staff 0, green, 100 ms allowed
+88.70 playing, exercise 3, row 6 · hidden to 3840 · share 946 · 0 of 0 · says 100% right · clean
+    log 1089.004 released 77 after 894 of 899 ms, 540 asked at 960
+    log 1089.004 hit 79 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1089.304 released 79 after 295 of 300 ms, 180 asked at 1680
+    log 1089.304 hit 81 0 ms at 1920 staff 0, green, 100 ms allowed
+89.30 playing, exercise 3, row 6 · hidden to 3840 · share 948 · 0 of 0 · says 100% right · clean
+    log 1090.504 released 81 after 1194 of 1199 ms, 720 asked at 1920
+    log 1090.504 hit 79 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1091.104 released 79 after 600 of 600 ms, 345 asked at 2880
+91.10 playing, exercise 3, row 6 · hidden to 5760 · share 948 · 0 of 0 · says 100% right · clean
+    log 1091.704 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1091.704 hit 76 0 ms at 3840 staff 0, green, 100 ms allowed
+91.70 playing, exercise 3, row 6 · hidden to 5760 · share 949 · 0 of 0 · says 100% right · clean
+    log 1092.304 released 72 after 595 of 600 ms, 345 asked at 3840
+    log 1092.304 released 76 after 595 of 600 ms, 345 asked at 3840
+    log 1092.304 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1092.304 hit 77 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1092.904 released 74 after 594 of 599 ms, 345 asked at 4320
+    log 1092.904 released 77 after 594 of 599 ms, 345 asked at 4320
+    log 1092.904 hit 76 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1092.904 hit 79 0 ms at 4800 staff 0, green, 100 ms allowed
+93.50 playing, exercise 3, row 6 · hidden to 7680 · share 949 · 0 of 0 · says 100% right · clean
+    log 1094.104 released 76 after 1194 of 1200 ms, 720 asked at 4800
+    log 1094.104 released 79 after 1194 of 1200 ms, 720 asked at 4800
+    log 1094.104 hit 77 0 ms at 5760 staff 0, green, 100 ms allowed
+94.10 playing, exercise 3, row 6 · hidden to 7680 · share 952 · 0 of 0 · says 100% right · clean
+    log 1094.304 released 77 after 194 of 200 ms, 120 asked at 5760
+    log 1094.304 hit 79 0 ms at 5920 staff 0, green, 100 ms allowed
+    log 1094.504 released 79 after 194 of 199 ms, 120 asked at 5920
+    log 1094.504 hit 81 0 ms at 6080 staff 0, green, 100 ms allowed
+    log 1094.704 released 81 after 194 of 200 ms, 120 asked at 6080
+    log 1094.704 hit 79 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1095.304 released 79 after 595 of 600 ms, 345 asked at 6240
+    log 1095.304 hit 77 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1095.604 released 77 after 294 of 299 ms, 180 asked at 6720
+    log 1095.604 hit 76 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1095.904 released 76 after 294 of 299 ms, 180 asked at 6960
+    log 1095.904 hit 74 0 ms at 7200 staff 0, green, 100 ms allowed
+95.90 playing, exercise 3, row 6 · hidden to 9600 · share 952 · 0 of 0 · says 100% right · clean
+    log 1096.504 released 74 after 594 of 599 ms, 345 asked at 7200
+    log 1096.504 hit 76 0 ms at 7680 staff 0, green, 100 ms allowed
+96.50 playing, exercise 3, row 6 · hidden to 9600 · share 955 · 0 of 0 · says 100% right · clean
+96.51 playing, exercise 3, row 7 · hidden to 9600 · share 955 · 0 of 0 · says 100% right · clean
+    log 1098.304 released 76 after 1800 of 1800 ms, 1290 asked at 7680
+98.30 playing, exercise 3, row 7 · hidden to 11520 · share 955 · 0 of 0 · says 100% right · clean
+    log 1098.904 hit 79 0 ms at 9600 staff 0, green, 75 ms allowed
+98.90 playing, exercise 3, row 7 · hidden to 11520 · share 956 · 0 of 0 · says 100% right · clean
+    log 1099.052 released 79 after 144 of 150 ms, 30 asked at 9600
+    log 1099.052 hit 77 0 ms at 9720 staff 0, green, 75 ms allowed
+    log 1099.204 released 77 after 144 of 149 ms, 30 asked at 9720
+    log 1099.204 hit 76 0 ms at 9840 staff 0, green, 75 ms allowed
+    log 1099.352 released 76 after 144 of 150 ms, 30 asked at 9840
+    log 1099.352 hit 74 0 ms at 9960 staff 0, green, 75 ms allowed
+    log 1099.504 released 74 after 144 of 149 ms, 30 asked at 9960
+    log 1099.504 hit 72 0 ms at 10080 staff 0, green, 75 ms allowed
+    log 1100.004 judged the piece: 26 green, 0 yellow, 0 red of 30, 0 other keys; timing within 100 ms; not to its end
+    log 1100.004 exercise the piece in C right 1.0 staves [1.0, 1.0] tempo 100
+    log 1100.004 whole piece the piece: 1000 of 1000 right, tempo 100 of 80: a play-through
+    log 1100.004 report 100% right
+    log 1100.004 passages stops after 4 exercises
+100.00 stopped, exercise 3, row 7 · hidden to 11520 · share 956 · 0 of 0 · says 100% right
+100.00 exercise 0: the piece, C, 100 a minute, 15360 long, Made for the tests
+C · 100 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l 7680+1440:76 7680+0:76 9120+480:0 7680+480:48l 8160+480:52l 8640+480:55l 9120+480:52l 9600+120:79 9720+120:77 9840+120:76 9960+120:74 10080+480:72 10560+480:71 11040+480:67 9600+960:55l 10560+480:53l 11040+480:50l 11520+1440:72 12960+480:0 11520+480:52l 12000+480:55l 12480+960:60l 13440+1920:72 13440+1920:48l 13440+1920:55l
+  marks ggggg--ggg---gggggg----ggggggg---ggg----ggggggg---gg---g--, 30.0 of 30
+  signs 
+
+  wrong keys 
+  30 green, 0 yellow, 0 red of 30, 0 other keys; timing within 100 ms; clean
+100.00 exercise 1: the piece, C, 100 a minute, 15360 long, Made for the tests
+C · 100 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l 7680+1440:76 7680+0:76 9120+480:0 7680+480:48l 8160+480:52l 8640+480:55l 9120+480:52l 9600+120:79 9720+120:77 9840+120:76 9960+120:74 10080+480:72 10560+480:71 11040+480:67 9600+960:55l 10560+480:53l 11040+480:50l 11520+1440:72 12960+480:0 11520+480:52l 12000+480:55l 12480+960:60l 13440+1920:72 13440+1920:48l 13440+1920:55l
+  marks gggyg--ggr---gggggg----ygygggg---ggg----gggrggy---gg---g--, 27.0 of 32
+  signs 
+  off at 960: long | F long, held 1709 instead of 900 ms, green up to 1125 ms
+  off at 5760: long | F long, held 380 instead of 200 ms, green up to 300 ms
+  off at 6080: short | A short, held 80 of 200 ms, a sixteenth is 150 ms, green from 120 ms
+  wrong at 9960: played D | D played an octave too high
+  off at 11040: late | G late by 90 ms beside its neighbours
+  wrong at 3360: held into rest | A key is still down in the rest
+  wrong at 6160: extra | A extra: there is no note there
+  wrong keys 81@6160 86@9960
+  25 green, 4 yellow, 1 red of 30, 2 other keys; timing within 100 ms; 3 wrong, 4 of 30 yellow for time or length, 10 % allowed; yellow at 960 staff 0: F long, held 1709 instead of 900 ms, green up to 1125 ms; red at 3360 staff 0: A key is still down in the rest; yellow at 5760 staff 0: F long, held 380 instead of 200 ms, green up to 300 ms; yellow at 6080 staff 0: A short, held 80 of 200 ms, a sixteenth is 150 ms, green from 120 ms; red at 6160 staff 0: A extra: there is no note there; red at 9960 staff 0: D played an octave too high; yellow at 11040 staff 0: G late by 90 ms beside its neighbours
+100.00 exercise 2: the piece, C, 100 a minute, 15360 long, Made for the tests
+C · 100 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l 7680+1440:76 7680+0:76 9120+480:0 7680+480:48l 8160+480:52l 8640+480:55l 9120+480:52l 9600+120:79 9720+120:77 9840+120:76 9960+120:74 10080+480:72 10560+480:71 11040+480:67 9600+960:55l 10560+480:53l 11040+480:50l 11520+1440:72 12960+480:0 11520+480:52l 12000+480:55l 12480+960:60l 13440+1920:72 13440+1920:48l 13440+1920:55l
+  marks ggggg--ggg---gggggg----ggggggg---ggg----ggggggg---gg---g--, 30.0 of 30
+  signs 
+
+  wrong keys 
+  30 green, 0 yellow, 0 red of 30, 0 other keys; timing within 100 ms; clean
+100.00 exercise 3: the piece, C, 100 a minute, 15360 long, Made for the tests
+C · 100 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l 7680+1440:76 7680+0:76 9120+480:0 7680+480:48l 8160+480:52l 8640+480:55l 9120+480:52l 9600+120:79 9720+120:77 9840+120:76 9960+120:74 10080+480:72 10560+480:71 11040+480:67 9600+960:55l 10560+480:53l 11040+480:50l 11520+1440:72 12960+480:0 11520+480:52l 12000+480:55l 12480+960:60l 13440+1920:72 13440+1920:48l 13440+1920:55l
+  marks ggggg--ggg---gggggg----ggggggg---ggg----------------------, 26.0 of 26
+  signs 
+
+  wrong keys 
+  26 green, 0 yellow, 0 red of 30, 0 other keys; timing within 100 ms; not to its end
+100.00 the app played 24 24 24 24
+100.00 beats 3.50 4.10 4.70 5.30! 5.90 6.50 7.10 7.70! 8.30 8.90 9.50 12.50! 13.10 13.70 14.30 17.30! 17.90 18.50 19.10 22.10! 22.70 23.30 23.90 29.90 30.50 31.10 31.70! 32.30 32.90 33.50 34.10! 34.70 35.30 35.90 38.90! 39.50 40.10 40.70 43.70! 44.30 44.90 45.50 48.50! 49.10 49.70 50.30 56.30 56.90 57.50 58.10! 58.70 59.30 59.90 60.50! 61.10 61.70 62.30 65.30! 65.90 66.50 67.10 70.10! 70.70 71.30 71.90 74.90! 75.50 76.10 76.70 82.70 83.30 83.90 84.50! 85.10 85.70 86.30 86.90! 87.50 88.10 88.70 91.70! 92.30 92.90 93.50 96.50! 97.10 97.70 98.30
+100.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","hand":0,"key":7,"kind":"piece","notes":[[0,72,0,2,0,595,60,0,0],[480,74,0,2,0,294,66,0,0],[720,76,0,2,0,295,60,0,0],[960,77,0,2,0,894,63,0,0],[1680,79,0,2,0,294,66,0,0],[1920,81,0,2,0,1195,63,0,1],[2880,79,0,2,0,600,63,0,0],[3840,72,0,2,0,595,63,0,0],[3840,76,0,2,0,595,60,0,0],[4320,74,0,2,0,595,60,0,0],[4320,77,0,2,0,595,60,0,0],[4800,76,0,2,0,1195,63,0,0],[4800,79,0,2,0,1195,63,0,0],[5760,77,0,2,0,194,63,0,0],[5920,79,0,2,0,195,64,0,0],[6080,81,0,2,0,194,62,0,1],[6240,79,0,2,0,595,60,0,0],[6720,77,0,2,0,295,60,0,0],[6960,76,0,2,0,294,66,0,0],[7200,74,0,2,0,595,66,0,0],[7680,76,0,2,0,1799,63,0,0],[9600,79,0,2,0,144,63,0,0],[9720,77,0,2,0,144,63,0,0],[9840,76,0,2,0,145,63,0,0],[9960,74,0,2,0,144,60,0,0],[10080,72,0,2,0,595,60,0,0],[10560,71,0,2,0,594,63,0,0],[11040,67,0,2,0,595,66,0,0],[11520,72,0,2,0,1800,63,0,0],[13440,72,0,2,0,2400,63,0,0]],"share":1,"tempo":100,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.965,"exercise":"the piece","hand":0,"key":7,"kind":"piece","notes":[[0,72,0,2,0,594,67,0,0],[480,74,0,2,0,295,61,0,0],[720,76,0,2,0,294,67,0,0],[960,77,0,1,0,1709,61,0,0],[1680,79,0,2,0,295,64,0,0],[1920,81,0,2,0,2279,61,0,1],[2880,79,0,2,0,600,67,0,0],[3840,72,0,2,0,595,61,0,0],[3840,76,0,2,0,595,64,0,0],[4320,74,0,2,0,594,64,0,0],[4320,77,0,2,0,594,64,0,0],[4800,76,0,2,0,1194,61,0,0],[4800,79,0,2,0,1194,61,0,0],[5760,77,0,1,0,380,61,0,0],[5920,79,0,2,0,194,68,0,0],[6080,81,0,1,0,79,60,0,1],[6240,79,0,2,0,595,64,0,0],[6720,77,0,2,0,294,64,0,0],[6960,76,0,2,0,294,61,0,0],[7200,74,0,2,0,594,64,0,0],[7680,76,0,2,0,1800,67,0,0],[9600,79,0,2,0,144,61,0,0],[9720,77,0,2,0,144,67,0,0],[9840,76,0,2,0,144,61,0,0],[9960,74,0,0,-9999,-1,-1,0,0],[10080,72,0,2,0,595,64,0,0],[10560,71,0,2,0,599,67,0,0],[11040,67,0,1,89,505,64,0,0],[11520,72,0,2,0,1799,67,0,0],[13440,72,0,2,0,2400,61,0,0]],"share":0.843,"tempo":100,"uneven":[],"wrong":[[6160,81,0],[9960,86,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","hand":0,"key":7,"kind":"piece","notes":[[0,72,0,2,0,594,62,0,0],[480,74,0,2,0,295,68,0,0],[720,76,0,2,0,294,62,0,0],[960,77,0,2,0,894,65,0,0],[1680,79,0,2,0,295,68,0,0],[1920,81,0,2,0,1194,65,0,1],[2880,79,0,2,0,600,65,0,0],[3840,72,0,2,0,595,65,0,0],[3840,76,0,2,0,595,62,0,0],[4320,74,0,2,0,594,62,0,0],[4320,77,0,2,0,594,62,0,0],[4800,76,0,2,0,1194,65,0,0],[4800,79,0,2,0,1194,65,0,0],[5760,77,0,2,0,194,65,0,0],[5920,79,0,2,0,194,66,0,0],[6080,81,0,2,0,194,64,0,1],[6240,79,0,2,0,595,62,0,0],[6720,77,0,2,0,294,62,0,0],[6960,76,0,2,0,294,68,0,0],[7200,74,0,2,0,594,68,0,0],[7680,76,0,2,0,1800,65,0,0],[9600,79,0,2,0,144,65,0,0],[9720,77,0,2,0,144,65,0,0],[9840,76,0,2,0,144,65,0,0],[9960,74,0,2,0,144,62,0,0],[10080,72,0,2,0,595,62,0,0],[10560,71,0,2,0,594,65,0,0],[11040,67,0,2,0,595,68,0,0],[11520,72,0,2,0,1799,65,0,0],[13440,72,0,2,0,2400,65,0,0]],"share":1,"tempo":100,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","hand":0,"key":7,"kind":"piece","notes":[[0,72,0,2,0,594,60,0,0],[480,74,0,2,0,295,63,0,0],[720,76,0,2,0,294,60,0,0],[960,77,0,2,0,894,63,0,0],[1680,79,0,2,0,295,66,0,0],[1920,81,0,2,0,1194,63,0,1],[2880,79,0,2,0,600,60,0,0],[3840,72,0,2,0,595,63,0,0],[3840,76,0,2,0,595,66,0,0],[4320,74,0,2,0,594,66,0,0],[4320,77,0,2,0,594,60,0,0],[4800,76,0,2,0,1194,63,0,0],[4800,79,0,2,0,1194,63,0,0],[5760,77,0,2,0,194,63,0,0],[5920,79,0,2,0,194,61,0,0],[6080,81,0,2,0,194,62,0,1],[6240,79,0,2,0,595,66,0,0],[6720,77,0,2,0,294,60,0,0],[6960,76,0,2,0,294,63,0,0],[7200,74,0,2,0,594,66,0,0],[7680,76,0,2,0,1800,60,0,0],[9600,79,0,2,0,144,63,0,0],[9720,77,0,2,0,144,60,0,0],[9840,76,0,2,0,144,63,0,0],[9960,74,0,2,0,144,60,0,0],[10080,72,0,2,0,-1,66,0,0],[10560,71,0,-1,-9999,-1,-1,0,0],[11040,67,0,-1,-9999,-1,-1,0,0],[11520,72,0,-1,-9999,-1,-1,0,0],[13440,72,0,-1,-9999,-1,-1,0,0]],"share":1,"tempo":100,"uneven":[],"wrong":[]}
+100.00 file /statistics/2026-11-06.json
+  {"passages Made for the tests":{"count":118,"points":113}}

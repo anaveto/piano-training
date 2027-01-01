@@ -1,0 +1,115 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, movement "Bourrée I" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+  0: D5:2 C5:2
+  1: C3:1
+bar 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 3
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+bar 4
+movement "Bourrée II" of 0 at 0, first true
+  0: G5:2 C5:2
+  1: C3:1
+bar 5
+  0: A5:2 C5:2
+  1: C3:1
+bar 6
+  0: B5:2 C5:2
+  1: C3:1
+bar 7
+jump "Bourrée I da capo" of 0 at 1920
+  0: C5:2 C5:2
+  1: C3:1
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  direction[placement:above](direction-type(words[font-size:16 font-weight:bold]=Bourrée I) staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:2]
+  note(pitch(step=D alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:3]
+  note(pitch(step=E alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:4]
+  note(pitch(step=F alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+  barline[location:right](bar-style=light-heavy)
+measure[number:1]
+  direction[placement:above](direction-type(words[font-size:16 font-weight:bold]=Bourrée II) staff=1)
+  note(pitch(step=G alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:2]
+  note(pitch(step=A alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:3]
+  note(pitch(step=B alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:4]
+  forward(duration=1920)
+  direction[placement:above](direction-type(words[font-weight:bold]=Bourrée I da capo) staff=1 sound[dacapo:yes])
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, movement "Bourrée I" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+  0: D5:2 C5:2
+  1: C3:1
+bar 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 3
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+bar 4
+movement "Bourrée II" of 0 at 0, first true
+  0: G5:2 C5:2
+  1: C3:1
+bar 5
+  0: A5:2 C5:2
+  1: C3:1
+bar 6
+  0: B5:2 C5:2
+  1: C3:1
+bar 7
+jump "Bourrée I da capo" of 0 at 1920
+  0: C5:2 C5:2
+  1: C3:1
+0.00 with a bar more: 1 bars put in, bars 1 to 9

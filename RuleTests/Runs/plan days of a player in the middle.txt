@@ -1,0 +1,290 @@
+0.00 day 0
+0.00   Chord notation · checkUp · Check-up: finds where to begin → 15 in 300 s, 100% right, 5 min, Learned: 0 of 2508 taken as learned, each comes back on two days; next: E
+0.00   Playing by ear · checkUp · Check-up: finds where to begin → 15 in 300 s, 87% right, 5 min, Learned: 0 of 12 taken as learned, each comes back on two days; next: Melodies, about level 6.3 by ear
+0.00   Scales and exercises · checkUp · Check-up: finds where to begin → 1 in 228 s, 100% right, 4 min, Learned: scales go at 72 notes a minute; what is new begins at 60 beats a minute
+0.00 day 1
+0.00   Chord notation · area · Among the weakest: 2% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: G, D, Am
+0.00   Progressions · checkUp · Check-up: finds where to begin → 3 in 468 s, 100% right, 8 min, Learned: 3 of 7785 taken as learned, each comes back on two days; next: Two chords: I V in G, chord on its root, left hand
+0.00 day 2
+0.00   Improvisation · checkUp · Check-up: finds where to begin → 15 in 300 s, 100% right, 5 min, Learned: 0 of 7065 taken as learned, each comes back on two days; next: Two chords: I IV in D, two notes
+0.00   Progressions: Chord on its root, left hand · area · New: not learned yet → 2 in 240 s, 100% right, 4 min, Learned: One chord in G, chord on its root, left hand, Two chords: I V in G, chord on its root, left hand
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00 day 3
+0.00   Chord notation · area · Among the weakest: 4% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: C, F, A, G7
+0.00   Playing by ear: Melodies · area · Among the weakest: 24% learned, last worked on 4 days ago → 12 in 231 s, 83% right, 4 min, Learned: Melodies, about level 0.5 by ear, Melodies, about level 1.0 by ear
+0.00   Scales and exercises: Leaps · area · New: not learned yet → 2 in 384 s, 100% right, 6 min, Learned: C major: leaps, note to note, up to a third, A minor: leaps, note to note, up to a third
+0.00 day 4
+0.00   Progressions: Root and close chord · area · New: not learned yet → 2 in 240 s, 100% right, 4 min, Learned: One chord in G, root and close chord, Two chords: I IV in G, root and close chord
+0.00   Improvisation: Chord tones · area · New: not learned yet → 2 in 37 s, 100% right, 1 min
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Improvisation: Scale of each chord · area · New: not learned yet → 15 in 300 s, 100% right, 5 min
+0.00 day 5
+0.00   Chord notation · area · Among the weakest: 6% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: Em, E, C7, Gm7
+0.00   Playing by ear: Melodies · area · 28% learned, last worked on 2 days ago → 1 in 20 s, 100% right, < 1 min
+0.00   Improvisation: Chord tones · area · Among the weakest: 1% learned, last worked on 6 days ago → 15 in 300 s, 100% right, 5 min, Learned: One chord in C, chord tones, Two chords: I V in C, chord tones
+0.00   Scales and exercises: Leaps · area · Among the weakest: 1% learned, last worked on 2 days ago → 1 in 252 s, 100% right, 4 min, Learned: C major: leaps, note to note, up to a third
+0.00 day 7
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 3% learned, last worked on 8 days ago → 2 in 240 s, 100% right, 4 min, Learned: Two chords: I V in G, bass note, left hand, Two minor chords: i iv in Em, bass note, left hand
+0.00   Improvisation: Two notes · area · Among the weakest: 6% learned, last worked on 5 days ago → 15 in 300 s, 80% right, 5 min, Learned: One chord in C, two notes, One chord in G, two notes, One chord in F, two notes, One chord in D, two notes, Two chords: I V in C, two notes, One chord in E♭, two notes, One chord in B♭, two notes, Two chords: I V in F, two notes, Two chords: I V in D, two notes, Two chords: I V in E♭, two notes, Two chords: I V in B♭, two notes
+0.00 day 8
+0.00   Chord notation · area · Among the weakest: 7% learned, last worked on 3 days ago → 15 in 300 s, 100% right, 5 min, Learned: B♭, Fmaj7
+0.00   Playing by ear: Melodies · area · 28% learned, last worked on 5 days ago → 15 in 300 s, 80% right, 5 min, Learned: Melodies, about level 1.5 by ear, Melodies, about level 2.2 by ear, Melodies, about level 4.0 by ear
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 2% learned, last worked on 6 days ago → 2 in 240 s, 100% right, 4 min, Learned: Two chords: I IV in G, chord on its root, left hand, One minor chord in Am, chord on its root, left hand
+0.00 day 9
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 2 in 40 s, 50% right, 1 min
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 4% learned, last worked on 5 days ago → 15 in 300 s, 100% right, 5 min, Learned: One chord in C, scale of each chord, One chord in G, scale of each chord, One chord in F, scale of each chord, One chord in D, scale of each chord, Two chords: I V in C, scale of each chord, Two chords: I V in G, scale of each chord, Two chords: I V in F, scale of each chord, Two chords: I V in D, scale of each chord, Two chords: I IV in C, scale of each chord, One chord in A, scale of each chord, Two chords: I IV in G, scale of each chord, Two chords: I IV in D, scale of each chord
+0.00   Progressions: Root and close chord · area · Among the weakest: 2% learned, last worked on 5 days ago → 2 in 384 s, 100% right, 6 min, Learned: Two chords: I V in G, root and close chord, One minor chord in Am, root and close chord
+0.00   the weakest: Scales and exercises: Dynamics (New: not learned yet) | Chord notation (Among the weakest: 9% learned) | Playing by ear: Melodies (41% learned) | Progressions: Root and close chord (4% learned; it had its turn today) | Progressions: Bass note, left hand (4% learned; Progressions had its turn today) | Progressions: Chord on its root, left hand (5% learned; Progressions had its turn today) | Improvisation: Chord tones (5% learned; Improvisation had its turn today) | Scales and exercises: Leaps (5% learned; it comes on another day)
+0.00   next: Scales and exercises: Dynamics, New: not learned yet
+0.00   skills: 
+0.00   Playing by ear: 0 of 12, 0.410
+0.00   Chord notation: 0 of 2508, 0.087
+0.00   Progressions: 0 of 7785, 0.014
+0.00   Improvisation: 0 of 7065, 0.039
+0.00   Scales and exercises: 0 of 8040, 0.137, newest Leaps, note to note, up to a fifth
+0.00   3 days in a row, 6 at the most, 9 days, today 0 min 0 min 6 min 5 min 1 min
+0.00 day 10
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Playing by ear: Melodies · area · 40% learned, last worked on 2 days ago → 15 in 300 s, 87% right, 5 min, Learned: Melodies, about level 4.7 by ear, Melodies, about level 5.4 by ear, Melodies, about level 6.3 by ear
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 4% learned, last worked on 3 days ago → 2 in 240 s, 100% right, 4 min, Learned: I IV I V in G, bass note, left hand, I IV V I in G, bass note, left hand
+0.00 day 11
+0.00   Improvisation: Chord tones · area · Among the weakest: 5% learned, last worked on 6 days ago → 15 in 300 s, 87% right, 5 min, Learned: One chord in G, chord tones, One chord in F, chord tones, One chord in D, chord tones, Two chords: I V in G, chord tones, Two chords: I V in F, chord tones, Two chords: I V in D, chord tones, One chord in A, chord tones, Two chords: I IV in G, chord tones, One chord in E, chord tones, Two chords: I IV in D, chord tones, Two chords: I V in A, chord tones
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 4% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min, Learned: ii7 V7 Imaj7 in F, chord on its root, left hand
+0.00   Scales and exercises: Leaps · area · Among the weakest: 5% learned, last worked on 6 days ago → 1 in 252 s, 100% right, 4 min, Learned: G major: leaps, note to note, up to a third
+0.00 day 12
+0.00   Playing by ear: Melodies · area · 58% learned, last worked on 2 days ago → 10 in 200 s, 80% right, 3 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 4% learned, last worked on 3 days ago → 3 in 288 s, 100% right, 5 min, Learned: ii7 V7 Imaj7 in F, root and close chord, ii7–V7 Imaj7 in F, root and close chord, II7 ii7 V7 Imaj7 in F, root and close chord
+0.00   Improvisation: Two notes · area · Among the weakest: 9% learned, last worked on 5 days ago → 15 in 300 s, 93% right, 5 min, Learned: Two chords: I IV in C, two notes, Two chords: I IV in G, two notes
+0.00 day 14
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 4% learned, last worked on 4 days ago → 2 in 156 s, 100% right, 3 min, Learned: ii7–V7 Imaj7 in F, bass note, left hand, II7 ii7 V7 Imaj7 in F, bass note, left hand
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 8% learned, last worked on 5 days ago → 15 in 300 s, 87% right, 5 min
+0.00   Playing by ear: Melodies · area · 59% learned, last worked on 2 days ago → 15 in 300 s, 80% right, 5 min, Learned: Melodies, about level 2.8 by ear, Melodies, about level 7.6 by ear
+0.00 day 15
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 5% learned, last worked on 5 days ago → 2 in 384 s, 100% right, 6 min, Learned: v7 I7 IVmaj7 in C, bass note, left hand, I V IV I in G, bass note, left hand
+0.00   Improvisation: Chord tones · area · Among the weakest: 8% learned, last worked on 4 days ago → 15 in 300 s, 93% right, 5 min
+0.00   Scales and exercises: Arpeggios · area · New, and among the weakest: 15% learned → 1 in 252 s, 100% right, 4 min
+0.00 day 16
+0.00   Chord notation · area · Among the weakest: 8% learned, last worked on 8 days ago → 15 in 300 s, 100% right, 5 min, Learned: D7, Dm7, F6
+0.00   Playing by ear: Melodies · area · 58% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 5% learned, last worked on 5 days ago → 2 in 240 s, 100% right, 4 min, Learned: ii7–V7 Imaj7 in F, chord on its root, left hand, II7 ii7 V7 Imaj7 in F, chord on its root, left hand
+0.00 day 17
+0.00   Scales and exercises: Scales · area · Among the weakest: 12% learned, last worked on 17 days ago → 2 in 240 s, 100% right, 4 min
+0.00   Improvisation: Two notes · area · Among the weakest: 14% learned, last worked on 5 days ago → 15 in 300 s, 93% right, 5 min, Learned: Two chords: I V in G, two notes, One chord in A, two notes
+0.00   Progressions: Root and close chord · area · Among the weakest: 5% learned, last worked on 5 days ago → 1 in 252 s, 100% right, 4 min, Learned: v7 I7 IVmaj7 in C, root and close chord
+0.00 day 18
+0.00   Chord notation · area · Among the weakest: 10% learned, last worked on 2 days ago → 1 in 17 s, 100% right, < 1 min
+0.00   Playing by ear: Melodies · area · 74% learned, last worked on 2 days ago → 2 in 43 s, 100% right, 1 min
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 6% learned, last worked on 3 days ago → 2 in 240 s, 100% right, 4 min, Learned: Four chords in G, bass note, left hand, IV I V vi in G, bass note, left hand
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 11% learned, last worked on 4 days ago → 15 in 300 s, 93% right, 5 min
+0.00 day 19
+0.00   Chord notation · area · Among the weakest: 10% learned, last worked on 3 days ago → 15 in 300 s, 93% right, 5 min, Learned: Am7, F7, Am7♭5
+0.00   Playing by ear: Melodies · area · 71% learned, last worked on 3 days ago → 10 in 200 s, 80% right, 3 min, Learned: Melodies, about level 3.4 by ear
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 6% learned, last worked on 3 days ago → 2 in 240 s, 100% right, 4 min, Learned: iii7 VI7 ii7 V7 in F, chord on its root, left hand, v7 I7 IVmaj7 in C, chord on its root, left hand
+0.00   the weakest: Improvisation: Chord tones (Among the weakest: 11% learned, last worked on 4 days ago) | Scales and exercises: Chords (New, and among the weakest: 15% learned) | Scales and exercises: Dynamics (0% learned; it comes on another day) | Scales and exercises: Leaps (5% learned; it comes on another day) | Progressions: Root and close chord (6% learned; Progressions had its turn today) | Progressions: Bass note, left hand (6% learned; Progressions had its turn today) | Progressions: Chord on its root, left hand (7% learned; it had its turn today) | Chord notation (11% learned; it had its turn today)
+0.00   next: Improvisation: Chord tones, Among the weakest: 11% learned, last worked on 4 days ago
+0.00   skills: 
+0.00   Playing by ear: 7 of 12, 0.710
+0.00   Chord notation: 0 of 2508, 0.109
+0.00   Progressions: 0 of 7785, 0.021
+0.00   Improvisation: 24 of 7065, 0.076
+0.00   Scales and exercises: 0 of 8040, 0.143, newest Leaps, note to note, up to a fifth
+0.00   6 days in a row, 6 at the most, 18 days, today 3 min 5 min 4 min 0 min 0 min
+0.00 day 21
+0.00   Scales and exercises: Leaps · area · Among the weakest: 5% learned, last worked on 10 days ago → 2 in 240 s, 100% right, 4 min, Learned: C major: leaps, note to note, up to a fifth, D minor: leaps, note to note, up to a third
+0.00   Progressions: Root and close chord · area · Among the weakest: 6% learned, last worked on 4 days ago → 2 in 240 s, 100% right, 4 min, Learned: Two minor chords: i iv in Em, root and close chord, vi7 II7 ii7 V7 in F, root and close chord
+0.00   Improvisation: Chord tones · area · Among the weakest: 10% learned, last worked on 6 days ago → 15 in 300 s, 100% right, 5 min, Learned: Two chords: I IV in C, chord tones, One minor chord in Am, chord tones
+0.00 day 22
+0.00   Chord notation · area · Among the weakest: 10% learned, last worked on 3 days ago → 15 in 300 s, 93% right, 5 min, Learned: Dm, Bm
+0.00   Playing by ear: Melodies · area · 62% learned, last worked on 3 days ago → 9 in 186 s, 56% right, 3 min
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 6% learned, last worked on 4 days ago → 2 in 216 s, 100% right, 4 min, Learned: iii7 VI7 ii7 V7 in F, bass note, left hand, vi7 II7 ii7 V7 in F, bass note, left hand
+0.00 day 23
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 8% learned, last worked on 5 days ago → 12 in 237 s, 100% right, 4 min, Learned: One chord in F, scale of each chord, I IV V I in C, scale of each chord
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 6% learned, last worked on 4 days ago → 2 in 360 s, 100% right, 6 min, Learned: One chord in C, chord on its root, left hand, Two minor chords: i iv in Am, chord on its root, left hand
+0.00   Chord notation · area · Among the weakest: 12% learned → 1 in 14 s, 100% right, < 1 min
+0.00   Scales and exercises: Chords · area · New, and among the weakest: 15% learned → 2 in 240 s, 100% right, 4 min, Learned: C major triad, block chords, A minor triad, block chords
+0.00 day 24
+0.00   Chord notation · area · Among the weakest: 12% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: B, D7♭9, D/F♯
+0.00   Playing by ear: Melodies · area · 58% learned, last worked on 2 days ago → 9 in 180 s, 78% right, 3 min, Learned: Melodies, about level 0.5 by ear, Melodies, about level 9.5 by ear
+0.00   Progressions: Root and close chord · area · Among the weakest: 6% learned, last worked on 3 days ago → 2 in 240 s, 100% right, 4 min, Learned: iii7 VI7 ii7 V7 in F, root and close chord, I IV I V in G, root and close chord
+0.00 day 25
+0.00   Improvisation: Two notes · area · Among the weakest: 8% learned, last worked on 8 days ago → 14 in 277 s, 100% right, 5 min, Learned: Two chords: I V in D, two notes
+0.00   Scales and exercises: Octaves · area · New, and among the weakest: 17% learned → 2 in 240 s, 100% right, 4 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 6% learned, last worked on 3 days ago → 2 in 240 s, 100% right, 4 min, Learned: vi IV V I in C, bass note, left hand, vi IV I V in G, bass note, left hand
+0.00 day 26
+0.00   Chord notation · area · Among the weakest: 13% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: C9, F♯dim7
+0.00   Playing by ear: Melodies · area · 60% learned, last worked on 2 days ago → 9 in 183 s, 67% right, 3 min
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 2 in 40 s, 100% right, 1 min
+0.00   Improvisation: Chord tones · area · Among the weakest: 10% learned, last worked on 5 days ago → 9 in 180 s, 100% right, 3 min, Learned: Two chords: I V in A, chord tones, Two chords: I IV in A, chord tones
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 8% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min, Learned: Two chords: I V in C, chord on its root, left hand
+0.00 day 28
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 7% learned, last worked on 4 days ago → 3 in 288 s, 100% right, 5 min, Learned: iiø7 V7♭9 i7 in Gm, root and close chord, iiø7–V7♭9 i7 in Gm, root and close chord, I IV V I in G, root and close chord
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 10% learned, last worked on 5 days ago → 10 in 200 s, 100% right, 3 min, Learned: Two chords: I V in C, scale of each chord, One chord in B♭, scale of each chord, I IV V I in G, scale of each chord
+0.00   Chord notation · area · Among the weakest: 14% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: B♭7, G7♯5
+0.00 day 29
+0.00   Playing by ear: Melodies · area · 55% learned, last worked on 3 days ago → 1 in 14 s, 100% right, < 1 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 7% learned, last worked on 4 days ago → 1 in 264 s, 100% right, 4 min, Learned: viiø7 III7 vi7 in B♭, bass note, left hand
+0.00   Improvisation: Chord tones · area · Among the weakest: 11% learned, last worked on 3 days ago → 11 in 220 s, 91% right, 4 min, Learned: One chord in B♭, chord tones, Two chords: I V in B♭, chord tones
+0.00   Chord notation · area · Among the weakest: 15% learned → 15 in 300 s, 100% right, 5 min, Learned: Cm7, A7, E♭
+0.00   the weakest: Scales and exercises: Double notes (New, and among the weakest: 28% learned) | Scales and exercises: Dynamics (0% learned; it comes on another day) | Progressions: Bass note, left hand (7% learned; it had its turn today) | Progressions: Root and close chord (8% learned; Progressions had its turn today) | Progressions: Chord on its root, left hand (9% learned; Progressions had its turn today) | Scales and exercises: Leaps (10% learned; it comes on another day) | Scales and exercises: Arpeggios (12% learned; it comes on another day) | Scales and exercises: Scales (15% learned; it comes on another day)
+0.00   next: Scales and exercises: Double notes, New, and among the weakest: 28% learned
+0.00   skills: 
+0.00   Playing by ear: 5 of 12, 0.555
+0.00   Chord notation: 1 of 2508, 4% of all written ones, 0.162
+0.00   Progressions: 0 of 7785, 0.027
+0.00   Improvisation: 37 of 7065, 0.084
+0.00   Scales and exercises: 0 of 8040, 0.242, newest Leaps, note to note, up to a third
+0.00   2 days in a row, 6 at the most, 26 days, today < 1 min 5 min 4 min 4 min 0 min
+0.00 day 30
+0.00   Scales and exercises: Double notes · area · New, and among the weakest: 28% learned → 1 in 252 s, 100% right, 4 min
+0.00   Playing by ear: Melodies · area · 54% learned, last worked on 4 days ago → 15 in 300 s, 80% right, 5 min
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 9% learned, last worked on 4 days ago → 2 in 360 s, 100% right, 6 min, Learned: Two chords: I IV in C, chord on its root, left hand, One minor chord in Em, chord on its root, left hand
+0.00 day 31
+0.00   Chord notation · area · Among the weakest: 16% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: Em7, Cm6
+0.00   Improvisation: Two notes · area · Among the weakest: 17% learned, last worked on 6 days ago → 9 in 186 s, 100% right, 3 min, Learned: Two chords: I IV in C, two notes, One chord in A♭, two notes
+0.00   Progressions: Root and close chord · area · Among the weakest: 8% learned, last worked on 3 days ago → 1 in 264 s, 100% right, 4 min, Learned: I V IV I in G, root and close chord
+0.00 day 32
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Playing by ear: Melodies · area · 68% learned, last worked on 2 days ago → 13 in 251 s, 77% right, 4 min, Learned: Melodies, about level 5.4 by ear
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 7% learned, last worked on 3 days ago → 1 in 264 s, 100% right, 4 min, Learned: Fifties in C, bass note, left hand
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 15% learned, last worked on 4 days ago → 14 in 277 s, 100% right, 5 min
+0.00 day 33
+0.00   Chord notation · area · Among the weakest: 17% learned, last worked on 2 days ago → 9 in 180 s, 89% right, 3 min, Learned: Fm7, E♭7, G7sus4
+0.00   Scales and exercises: Arpeggios · area · Among the weakest: 11% learned, last worked on 18 days ago → 3 in 468 s, 100% right, 8 min
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 10% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min
+0.00 day 35
+0.00   Improvisation: Chord tones · area · Among the weakest: 12% learned, last worked on 6 days ago → 1 in 17 s, 100% right, < 1 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 8% learned, last worked on 4 days ago → 1 in 252 s, 100% right, 4 min, Learned: Imaj7 VI7 ii7 V7 in F, root and close chord
+0.00   Chord notation · area · Among the weakest: 17% learned, last worked on 2 days ago → 2 in 49 s, 100% right, 1 min
+0.00   Scales and exercises: Fingers · area · New, and among the weakest: 29% learned → 1 in 228 s, 100% right, 4 min
+0.00   Playing by ear: Melodies · area · 54% learned, last worked on 3 days ago → 15 in 300 s, 93% right, 5 min, Learned: Melodies, about level 3.4 by ear, Melodies, about level 4.0 by ear, Melodies, about level 4.7 by ear
+0.00 day 36
+0.00   Improvisation: Chord tones · area · Among the weakest: 12% learned, last worked on 7 days ago → 9 in 186 s, 100% right, 3 min, Learned: Two chords: I IV in F, chord tones, Two chords: I V in E, chord tones
+0.00   Chord notation · area · Among the weakest: 17% learned, last worked on 3 days ago → 15 in 300 s, 100% right, 5 min, Learned: F♯m, Cmaj7, D7♯9
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 7% learned, last worked on 4 days ago → 1 in 252 s, 100% right, 4 min, Learned: Rhythm changes, middle in B♭, bass note, left hand
+0.00 day 37
+0.00   Scales and exercises: Pedal · area · New, and among the weakest: 18% learned → 1 in 252 s, 100% right, 4 min, Learned: C major: I–IV–V7–I, chords joined by the pedal
+0.00   Playing by ear: Melodies · area · 69% learned, last worked on 2 days ago → 9 in 183 s, 67% right, 3 min, Learned: Melodies, about level 1.0 by ear, Melodies, about level 9.5 by ear
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 10% learned, last worked on 4 days ago → 3 in 252 s, 100% right, 4 min, Learned: ii7 V7 Imaj7 in E♭, chord on its root, left hand, ii7–V7 Imaj7 in C, chord on its root, left hand
+0.00   Chord notation · area · Among the weakest: 18% learned → 15 in 300 s, 100% right, 5 min
+0.00 day 38
+0.00   Improvisation: Two notes · area · Among the weakest: 17% learned, last worked on 7 days ago → 10 in 200 s, 100% right, 3 min, Learned: Two chords: I IV in F, two notes, One chord in E, two notes
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 8% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 19% learned → 2 in 40 s, 100% right, 1 min
+0.00   Playing by ear: Melodies · area · 68% learned → 9 in 186 s, 78% right, 3 min
+0.00 day 39
+0.00   Chord notation · area · Among the weakest: 18% learned, last worked on 2 days ago → 1 in 14 s, 100% right, < 1 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 7% learned, last worked on 3 days ago → 2 in 384 s, 100% right, 6 min, Learned: One chord in C, bass note, left hand, ii7 V7 Imaj7 in E♭, bass note, left hand
+0.00   Scales and exercises: Leaps · area · Among the weakest: 9% learned, last worked on 18 days ago → 2 in 240 s, 100% right, 4 min, Learned: A minor: leaps, note to note, up to a third, C major: find a note from off the keys
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 15% learned, last worked on 7 days ago → 15 in 300 s, 100% right, 5 min, Learned: Two chords: I V in B♭, scale of each chord, Two chords: I IV in F, scale of each chord
+0.00   the weakest: Playing by ear: Melodies (71% learned) | Scales and exercises: Dynamics (0% learned; Scales and exercises had its turn today) | Progressions: Root and close chord (8% learned; Progressions had its turn today) | Progressions: Bass note, left hand (10% learned; it had its turn today) | Progressions: Chord on its root, left hand (12% learned; Progressions had its turn today) | Scales and exercises: Scales (12% learned; Scales and exercises had its turn today) | Scales and exercises: Arpeggios (12% learned; Scales and exercises had its turn today) | Scales and exercises: Fingers (13% learned; Scales and exercises had its turn today)
+0.00   next: Playing by ear: Melodies, 71% learned
+0.00   skills: 
+0.00   Playing by ear: 6 of 12, 0.708
+0.00   Chord notation: 1 of 2508, 4% of all written ones, 0.187
+0.00   Progressions: 0 of 7785, 0.034
+0.00   Improvisation: 47 of 7065, 0.096
+0.00   Scales and exercises: 0 of 8040, 0.245, newest Harmonic minor scale
+0.00   5 days in a row, 6 at the most, 35 days, today 0 min < 1 min 6 min 5 min 4 min
+0.00 day 40
+0.00   Chord notation · area · Among the weakest: 18% learned, last worked on 3 days ago → 15 in 300 s, 100% right, 5 min, Learned: A♭, Gm, F6, A♭7♯11
+0.00   Playing by ear: Melodies · area · 67% learned, last worked on 2 days ago → 10 in 200 s, 80% right, 3 min
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 12% learned, last worked on 3 days ago → 2 in 360 s, 100% right, 6 min, Learned: iii7 VI7 ii7 V7 in E♭, chord on its root, left hand
+0.00 day 42
+0.00   Scales and exercises: Scales · area · Among the weakest: 12% learned, last worked on 25 days ago → 2 in 312 s, 100% right, 5 min
+0.00   Improvisation: Chord tones · area · Among the weakest: 12% learned, last worked on 6 days ago → 10 in 200 s, 90% right, 3 min, Learned: One chord in E♭, chord tones, Two chords: I V in E♭, chord tones
+0.00   Progressions: Root and close chord · area · Among the weakest: 8% learned, last worked on 4 days ago → 1 in 252 s, 100% right, 4 min, Learned: One chord in C, root and close chord
+0.00 day 43
+0.00   Chord notation · area · Among the weakest: 19% learned, last worked on 3 days ago → 15 in 300 s, 100% right, 5 min, Learned: E7, G♭, E♭maj7, B♭m7
+0.00   Playing by ear: Melodies · area · 65% learned, last worked on 3 days ago → 2 in 31 s, 100% right, 1 min
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 9% learned, last worked on 4 days ago → 2 in 372 s, 100% right, 6 min, Learned: Two chords: I IV in C, bass note, left hand, Two minor chords: i iv in Am, bass note, left hand
+0.00 day 44
+0.00   Improvisation: Two notes · area · Among the weakest: 18% learned, last worked on 6 days ago → 9 in 180 s, 100% right, 3 min, Learned: Two chords: I IV in D, two notes, One minor chord in Am, two notes
+0.00   Playing by ear: Melodies · area · 64% learned, last worked on 4 days ago → 9 in 183 s, 78% right, 3 min, Learned: Melodies, about level 2.8 by ear, Melodies, about level 6.3 by ear
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 12% learned, last worked on 4 days ago → 1 in 240 s, 100% right, 4 min, Learned: II7 ii7 V7 Imaj7 in C, chord on its root, left hand
+0.00   Chord notation · area · Among the weakest: 21% learned → 1 in 20 s, 100% right, < 1 min
+0.00   Scales and exercises: Left hand · area · New, and among the weakest: 41% learned → 1 in 228 s, 100% right, 4 min
+0.00 day 45
+0.00   Chord notation · area · Among the weakest: 20% learned, last worked on 2 days ago → 15 in 300 s, 93% right, 5 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 9% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min, Learned: iii7 VI7 ii7 V7 in E♭, root and close chord
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 17% learned, last worked on 6 days ago → 15 in 300 s, 93% right, 5 min, Learned: One chord in E♭, scale of each chord, Two chords: I V in E♭, scale of each chord, One chord in E, scale of each chord, Two chords: I IV in E♭, scale of each chord, Two chords: I IV in B♭, scale of each chord, Two chords: I V in A, scale of each chord, Two chords: I V in A♭, scale of each chord
+0.00 day 46
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Playing by ear: Melodies · area · 60% learned, last worked on 2 days ago → 10 in 200 s, 80% right, 3 min, Learned: Melodies, about level 4.0 by ear
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 10% learned, last worked on 3 days ago → 2 in 240 s, 100% right, 4 min, Learned: ♭VI7 V7♭9 i7 in Gm, bass note, left hand, Backdoor in F, bass note, left hand
+0.00   Improvisation: Chord tones · area · Among the weakest: 14% learned, last worked on 4 days ago → 13 in 260 s, 100% right, 4 min, Learned: One chord in A♭, chord tones
+0.00 day 47
+0.00   Chord notation · area · Among the weakest: 21% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min, Learned: Cm, C♯m, B7
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 12% learned, last worked on 3 days ago → 2 in 228 s, 100% right, 4 min, Learned: One chord in D, chord on its root, left hand
+0.00   Scales and exercises: Octaves · area · Among the weakest: 22% learned, last worked on 22 days ago → 3 in 468 s, 100% right, 8 min
+0.00 day 49
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 9% learned, last worked on 4 days ago → 1 in 240 s, 100% right, 4 min, Learned: Two chords: I IV in C, root and close chord
+0.00   Improvisation: Two notes · area · Among the weakest: 20% learned, last worked on 5 days ago → 15 in 300 s, 100% right, 5 min, Learned: Two chords: I IV in E♭, two notes
+0.00   the weakest: Chord notation (Among the weakest: 21% learned, last worked on 2 days ago) | Playing by ear: Melodies (55% learned, last worked on 3 days ago) | Scales and exercises: Dynamics (0% learned; it had its turn today) | Scales and exercises: Arpeggios (10% learned; Scales and exercises had its turn today) | Progressions: Root and close chord (10% learned; it had its turn today) | Progressions: Bass note, left hand (11% learned; Progressions had its turn today) | Scales and exercises: Fingers (11% learned; Scales and exercises had its turn today) | Progressions: Chord on its root, left hand (14% learned; Progressions had its turn today)
+0.00   next: Chord notation, Among the weakest: 21% learned, last worked on 2 days ago
+0.00   skills: 
+0.00   Playing by ear: 5 of 12, 0.547
+0.00   Chord notation: 1 of 2508, 4% of all written ones, 0.215
+0.00   Progressions: 0 of 7785, 0.039
+0.00   Improvisation: 55 of 7065, 0.111
+0.00   Scales and exercises: 0 of 8040, 0.204, newest Minor triad, broken chords
+0.00   1 days in a row, 6 at the most, 43 days, today 0 min 0 min 4 min 5 min 3 min
+0.00 day 50
+0.00   Chord notation · area · Among the weakest: 21% learned, last worked on 3 days ago → 15 in 300 s, 100% right, 5 min, Learned: B♭maj7, D♭, A♭7
+0.00   Playing by ear: Melodies · area · 52% learned, last worked on 4 days ago → 15 in 300 s, 87% right, 5 min, Learned: Melodies, about level 4.7 by ear, Melodies, about level 5.4 by ear
+0.00   Improvisation: Guide tones · area · New: not learned yet → 1 in 26 s, 100% right, < 1 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 10% learned, last worked on 4 days ago → 2 in 360 s, 100% right, 6 min, Learned: Two chords: I V in C, bass note, left hand, i ♭VI ♭VII i in Am, bass note, left hand
+0.00 day 51
+0.00   Improvisation: Guide tones · area · Among the weakest: 1% learned, last worked on 52 days ago → 15 in 300 s, 100% right, 5 min, Learned: One chord in C, guide tones
+0.00   Scales and exercises: Fingers · area · Among the weakest: 10% learned, last worked on 16 days ago → 2 in 384 s, 100% right, 6 min
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 13% learned, last worked on 4 days ago → 2 in 384 s, 100% right, 6 min, Learned: Two chords: I IV in D, chord on its root, left hand
+0.00 day 52
+0.00   Chord notation · area · Among the weakest: 22% learned, last worked on 2 days ago → 15 in 300 s, 100% right, 5 min
+0.00   Playing by ear: Melodies · area · 73% learned, last worked on 2 days ago → 9 in 186 s, 78% right, 3 min
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 10% learned, last worked on 3 days ago → 3 in 324 s, 100% right, 5 min, Learned: Two chords: I V in C, root and close chord, One minor chord in Em, root and close chord
+0.00 day 53
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 17% learned, last worked on 8 days ago → 9 in 183 s, 100% right, 3 min, Learned: One chord in A♭, scale of each chord, Two chords: I V in E, scale of each chord
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 12% learned, last worked on 3 days ago → 1 in 192 s, 100% right, 3 min
+0.00   Scales and exercises: Arpeggios · area · Among the weakest: 9% learned, last worked on 20 days ago → 2 in 240 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 23% learned → 15 in 300 s, 100% right, 5 min, Learned: Bm7, A♭maj7, Fm, Gmaj7
+0.00 day 54
+0.00   Playing by ear: Melodies · area · 67% learned, last worked on 2 days ago → 11 in 226 s, 91% right, 4 min, Learned: Melodies, about level 3.4 by ear
+0.00   Improvisation: Chord tones · area · Among the weakest: 15% learned, last worked on 8 days ago → 10 in 200 s, 100% right, 3 min, Learned: Two chords: I IV in E♭, chord tones, Two chords: I IV in B♭, chord tones
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 252 s, 100% right, 4 min, Learned: iii7 VI7 ii7 V7 in C, chord on its root, left hand
+0.00   Chord notation · area · Among the weakest: 24% learned → 2 in 37 s, 50% right, 1 min
+0.00   Scales and exercises: Chords · area · 27% learned, last worked on 31 days ago → 1 in 108 s, 100% right, 2 min
+0.00 day 56
+0.00   Scales and exercises: Dynamics · area · New: not learned yet → 9 in 180 s, 67% right, 3 min
+0.00   Improvisation: Guide tones · area · Among the weakest: 5% learned, last worked on 5 days ago → 15 in 300 s, 93% right, 5 min, Learned: One chord in G, guide tones, One chord in F, guide tones, Two chords: I V in C, guide tones, One chord in E♭, guide tones, One chord in B♭, guide tones, Two chords: I V in G, guide tones, Two chords: I V in F, guide tones, Two chords: I V in D, guide tones, Two chords: I IV in C, guide tones, Two chords: I V in E♭, guide tones, Two chords: I V in B♭, guide tones, One chord in A, guide tones
+0.00   Progressions: Root and close chord · area · Among the weakest: 11% learned, last worked on 4 days ago → 3 in 408 s, 100% right, 7 min, Learned: ii7 V7 Imaj7 in E♭, root and close chord, ii7–V7 Imaj7 in E♭, root and close chord, II7 ii7 V7 Imaj7 in C, root and close chord
+0.00 day 57
+0.00   Chord notation · area · Among the weakest: 22% learned, last worked on 4 days ago → 15 in 300 s, 100% right, 5 min, Learned: C6, G♯m
+0.00   Playing by ear: Melodies · area · 68% learned, last worked on 3 days ago → 9 in 186 s, 67% right, 3 min
+0.00   Progressions: Bass note, left hand · area · Among the weakest: 11% learned, last worked on 4 days ago → 1 in 240 s, 100% right, 4 min, Learned: I IV I V in C, bass note, left hand
+0.00 day 58
+0.00   Scales and exercises: Leaps · area · Among the weakest: 12% learned, last worked on 19 days ago → 2 in 252 s, 100% right, 4 min, Learned: G major: leaps, note to note, up to a third, C major: find a note from off the keys, G major: find a note from off the keys, F major: find a note from off the keys, D major: find a note from off the keys, E♭ major: find a note from off the keys, B♭ major: find a note from off the keys, A major: find a note from off the keys, A♭ major: find a note from off the keys, E major: find a note from off the keys, D♭ major: find a note from off the keys, B major: find a note from off the keys
+0.00   Improvisation: Two notes · area · Among the weakest: 21% learned, last worked on 9 days ago → 9 in 180 s, 89% right, 3 min, Learned: Two chords: I IV in B♭, two notes, Two chords: I V in A, two notes
+0.00   Progressions: Chord on its root, left hand · area · Among the weakest: 14% learned, last worked on 4 days ago → 2 in 432 s, 100% right, 7 min, Learned: v7 I7 IVmaj7 in E♭, chord on its root, left hand, Two minor chords: i iv in Em, chord on its root, left hand
+0.00 day 59
+0.00   Chord notation · area · Among the weakest: 24% learned, last worked on 2 days ago → 15 in 300 s, 93% right, 5 min, Learned: D♭7, E♭6
+0.00   Playing by ear: Melodies · area · 63% learned, last worked on 2 days ago → 10 in 200 s, 70% right, 3 min, Learned: Melodies, about level 1.0 by ear
+0.00   Improvisation: Scale of each chord · area · Among the weakest: 18% learned, last worked on 6 days ago → 2 in 40 s, 100% right, 1 min
+0.00   Progressions: Root and close chord · area · Among the weakest: 13% learned, last worked on 3 days ago → 1 in 192 s, 100% right, 3 min
+0.00   the weakest: Improvisation: Scale of each chord (Among the weakest: 18% learned, last worked on 6 days ago) | Scales and exercises: Double notes (Among the weakest: 22% learned, last worked on 29 days ago) | Scales and exercises: Dynamics (0% learned; it comes on another day) | Improvisation: Guide tones (9% learned; it comes on another day) | Progressions: Bass note, left hand (12% learned; Progressions had its turn today) | Scales and exercises: Arpeggios (12% learned; it comes on another day) | Progressions: Root and close chord (13% learned; it had its turn today) | Scales and exercises: Scales (14% learned; it comes on another day)
+0.00   next: Improvisation: Scale of each chord, Among the weakest: 18% learned, last worked on 6 days ago
+0.00   skills: 
+0.00   Playing by ear: 4 of 12, 0.555
+0.00   Chord notation: 2 of 2508, 12% of all written ones, 0.249
+0.00   Progressions: 0 of 7785, 0.045
+0.00   Improvisation: 60 of 7065, 0.117
+0.00   Scales and exercises: 0 of 8040, 0.206, newest Minor triad, broken chords
+0.00   4 days in a row, 6 at the most, 52 days, today 3 min 5 min 3 min 1 min 0 min
+0.00 what it says at last: Keys with 4 signs and more 78% of 27, 0 days ago | Melodies 80% of 131, 0 days ago | Keys with up to 3 signs 81% of 104, 0 days ago | On A♭ 95% of 20, 0 days ago | Cm7 and the like 96% of 25, 0 days ago | On F 97% of 29, 0 days ago | C7 and the like 97% of 31, 0 days ago | C and the like 98% of 44, 0 days ago | Cm and the like 100% of 29, 0 days ago | Cmaj7 and the like 100% of 20, 0 days ago | On C 100% of 18, 2 days ago | On E♭ 100% of 15, 0 days ago | On G 100% of 18, 0 days ago | On E 92% of 12, 0 days ago | C6 and the like 92% of 13, 0 days ago | On B 92% of 13, 0 days ago | With a bass note 100% of 1, 12 days ago | C7sus4 and the like 100% of 3, 9 days ago | C7♭9 and the like 100% of 2, 16 days ago | C7♯11 and the like 100% of 4, 9 days ago | C7♯5 and the like 100% of 2, 12 days ago | C7♯9 and the like 100% of 3, 14 days ago | C9 and the like 100% of 2, 6 days ago | Cdim7 and the like 100% of 1, 14 days ago | Cm6 and the like 100% of 2, 12 days ago | Cm7♭5 and the like 100% of 1, 23 days ago | On D♭ 100% of 12, 0 days ago | On B♭ 100% of 14, 0 days ago | On D 100% of 13, 0 days ago | On G♭ 100% of 12, 2 days ago | On A 100% of 6, 7 days ago

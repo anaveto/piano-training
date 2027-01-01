@@ -1,0 +1,733 @@
+    log 1000.000 keys starts
+    log 1000.000 extract m25:9-4 in D♭: Classical, level 2.4, 2.2 to 3.2 asked, search new
+    log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 ERROR extract m8:13-4/3 in D♭: not four voices
+    log 1000.000 ERROR extract m18:13-4/3 in D♭: not four voices
+    log 1000.000 extract m33:9-4 in D♭: Four parts, level 2.4, 2.2 to 3.2 asked, search new
+    log 1000.000 line 2 ready, in time; 1 exercises stood there, 12 s to play
+    log 1000.000 extract m24:13-4 in Gm: Romantic, level 2.16, 2.2 to 3.2 asked, search new
+    log 1000.000 line 3 ready, in time; 2 exercises stood there, 24 s to play
+    log 1000.000 ERROR extract m3:1-4/4 in Gm: not four voices
+    log 1000.000 extract m38:5-4 in Gm: Four parts, level 3.16, 2.2 to 3.2 asked, search new
+    log 1000.000 line 4 ready, in time; 3 exercises stood there, 40 s to play
+    log 1000.000 exercise m25:9-4 in D♭ at 0.0 from 0: Made for the tests: Piece 25, bars 9 to 12
+D♭ · level 2.1 to read · in free tempo
+0.00 what to do, number 1: Sight reading | No beat: play it as often as you like, then press Done. Look ahead.
+  On the page: Harder music than in time. Bars in which you left out notes come back once.
+  What counts: What you played right turns green, and nothing is wrong. Notes that you leave out stay black.
+  What helps: While it counts, look at signature, metre and the hardest bar. Keep your eyes ahead of your hands.
+0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
+    log 1000.004 hit 73 at 0 staff 0, no beat
+    log 1000.004 free 60: not what comes at 0
+    log 1000.004 hit 53 at 0 staff 1, no beat
+    log 1000.304 hit 54 at 960 staff 1, no beat
+    log 1000.304 free 60: not what comes at 960
+    log 1000.604 hit 78 at 1440 staff 0, no beat
+    log 1000.604 hit 56 at 1440 staff 1, no beat
+    log 1000.904 hit 77 at 1920 staff 0, no beat
+    log 1001.204 hit 56 at 2400 staff 1, no beat
+    log 1001.504 free 87: not what comes at 2880
+    log 1001.504 hit 56 at 2880 staff 1, no beat
+    log 1001.804 hit 73 at 3840 staff 0, no beat
+    log 1001.804 hit 56 at 3840 staff 1, no beat
+    log 1001.804 free 60: not what comes at 4320
+    log 1002.104 hit 73 at 4320 staff 0, no beat
+    log 1002.104 hit 56 at 4320 staff 1, no beat
+    log 1002.404 hit 73 at 4800 staff 0, no beat
+    log 1002.704 hit 49 at 5280 staff 1, no beat
+    log 1003.004 done with m25:9-4
+    log 1003.004 judged m25:9-4: 14 green, 0 yellow, 2 red of 16, 4 other keys; no beat; 2 wrong; red at 0 staff 1: C is not asked for here; red at 960 staff 0: E♭ missed; red at 960 staff 1: C is not asked for here; red at 2880 staff 0: E♭ missed; red at 2880 staff 0: E♭ is not asked for here; red at 4320 staff 1: C is not asked for here
+    log 1003.004 exercise m25:9-4 in D♭ right 0.875 staves [0.75, 1.0] tempo 60
+    log 1003.004 level in free tempo 2.7 to 2.647: 0.875 at 2.4
+    log 1003.004 report Free tempo · 244 quarter notes a minute · once more: bars 1 to 3
+    log 1003.004 line 5 ready, in time; 4 exercises stood there, 40 s to play
+    log 1003.004 exercise m33:9-4 in D♭ at 0.0 from 0: Made for the tests: Piece 33, bars 9 to 12
+D♭ · level 2.1 to read · in free tempo
+3.00 playing, exercise 1, row 1 · asks whether it is done · 0 of 0 · says Free tempo · 244 quarter notes a minute · once more: bars 1 to 3
+    log 1003.304 hit 53 at 0 staff 1, no beat
+    log 1003.304 hit 63 at 0 staff 0, no beat
+    log 1003.604 hit 51 at 480 staff 1, no beat
+    log 1003.604 hit 61 at 480 staff 0, no beat
+    log 1003.904 hit 65 at 1440 staff 0, no beat
+    log 1003.904 free 37: not what comes at 1440
+    log 1004.204 hit 66 at 1920 staff 0, no beat
+    log 1004.204 hit 49 at 1920 staff 1, no beat
+    log 1004.504 hit 68 at 2880 staff 0, no beat
+    log 1004.504 hit 49 at 2880 staff 1, no beat
+    log 1004.804 hit 53 at 3360 staff 1, no beat
+    log 1005.104 hit 66 at 3840 staff 0, no beat
+    log 1005.404 hit 54 at 4320 staff 1, no beat
+    log 1005.404 free 77: not what comes at 4320
+    log 1005.704 hit 49 at 4800 staff 1, no beat
+    log 1006.004 hit 61 at 5280 staff 0, no beat
+    log 1006.304 done with m33:9-4
+    log 1006.304 judged m33:9-4: 14 green, 0 yellow, 2 red of 16, 2 other keys; no beat; 2 wrong; red at 1440 staff 1: D♭ missed; red at 1440 staff 1: D♭ is not asked for here; red at 4320 staff 0: F missed; red at 4320 staff 0: F is not asked for here
+    log 1006.304 exercise m33:9-4 in D♭ right 0.875 staves [0.875, 0.875] tempo 60
+    log 1006.304 level in free tempo 2.647 to 2.610: 0.875 at 2.4
+    log 1006.304 report Free tempo · 244 quarter notes a minute · once more: bars 2 to 4
+    log 1006.304 line 6 ready, in time; 4 exercises stood there, 37 s to play
+    log 1006.304 exercise m24:13-4 in Gm at 0.0 from 0: Made for the tests: Piece 24, bars 13 to 16
+Gm · level 1.7 to read · in free tempo
+6.30 playing, exercise 2, row 2 · asks whether it is done · 0 of 0 · says Free tempo · 244 quarter notes a minute · once more: bars 2 to 4
+    log 1006.604 free 34: not what comes at 0
+    log 1006.604 hit 67 at 0 staff 0, no beat
+    log 1006.904 free 61: not what comes at 0
+    log 1007.204 hit 48 at 960 staff 1, no beat
+    log 1007.504 hit 69 at 1440 staff 0, no beat
+    log 1007.504 hit 45 at 1440 staff 1, no beat
+    log 1007.504 free 61: not what comes at 1920
+    log 1007.804 hit 67 at 1920 staff 0, no beat
+    log 1007.804 hit 43 at 1920 staff 1, no beat
+    log 1008.104 hit 67 at 2880 staff 0, no beat
+    log 1008.104 hit 43 at 2880 staff 1, no beat
+    log 1008.404 hit 69 at 3840 staff 0, no beat
+    log 1008.404 hit 43 at 3840 staff 1, no beat
+    log 1008.404 free 61: not what comes at 4320
+    log 1008.704 hit 43 at 4320 staff 1, no beat
+    log 1009.004 hit 70 at 4800 staff 0, no beat
+    log 1009.304 hit 67 at 5280 staff 0, no beat
+    log 1009.304 hit 43 at 5280 staff 1, no beat
+    log 1009.604 hit 69 at 5760 staff 0, no beat
+    log 1009.604 free 61: not what comes at 5760
+    log 1009.604 hit 43 at 5760 staff 1, no beat
+    log 1009.904 hit 45 at 6240 staff 1, no beat
+    log 1009.904 hit 70 at 6240 staff 0, no beat
+    log 1010.204 hit 67 at 6720 staff 0, no beat
+    log 1010.204 hit 43 at 6720 staff 1, no beat
+    log 1010.504 done with m24:13-4
+    log 1010.504 judged m24:13-4: 20 green, 0 yellow, 2 red of 22, 5 other keys; no beat; 2 wrong; red at 0 staff 1: B♭ missed; red at 0 staff 1: B♭ is not asked for here; red at 0 staff 0: D♭ is not asked for here; red at 480 staff 0: G missed; red at 1920 staff 0: D♭ is not asked for here; red at 4320 staff 0: D♭ is not asked for here; red at 5760 staff 0: D♭ is not asked for here
+    log 1010.504 exercise m24:13-4 in Gm right 0.909 staves [0.909, 0.909] tempo 60
+    log 1010.504 level in free tempo 2.610 to 2.564: 0.909 at 2.16
+    log 1010.504 report Free tempo · 233 quarter notes a minute · once more: bar 1
+    log 1010.504 line 7 ready, in time; 4 exercises stood there, 30 s to play
+    log 1010.504 exercise m38:5-4 in Gm at 0.0 from 0: Made for the tests: Piece 38, bars 5 to 8
+Gm · level 3.0 to read · in free tempo
+10.50 playing, exercise 3, row 3 · asks whether it is done · 0 of 0 · says Free tempo · 233 quarter notes a minute · once more: bar 1
+    log 1010.804 hit 57 at 0 staff 1, no beat
+    log 1010.804 hit 67 at 0 staff 0, no beat
+    log 1010.804 hit 67 at 720 staff 0, no beat
+    log 1011.104 hit 67 at 1440 staff 0, no beat
+    log 1011.104 free 43: not what comes at 1440
+    log 1011.404 hit 57 at 1440 staff 1, no beat
+    log 1011.404 free: from 0 on once more
+    log 1011.704 hit 57 at 1440 staff 1, no beat
+    log 1011.704 hit 67 at 1440 staff 0, no beat
+    log 1011.704 hit 69 at 2160 staff 0, no beat
+    log 1011.704 hit 55 at 2160 staff 1, no beat
+    log 1012.004 free 79: not what comes at 2880
+    log 1012.004 hit 55 at 2880 staff 1, no beat
+    log 1012.304 hit 57 at 3600 staff 1, no beat
+    log 1012.304 hit 70 at 3600 staff 0, no beat
+    log 1012.604 hit 67 at 4320 staff 0, no beat
+    log 1012.604 free 60: not what comes at 4320
+    log 1012.904 hit 67 at 5040 staff 0, no beat
+    log 1012.904 hit 55 at 5040 staff 1, no beat
+    log 1013.204 done with m38:5-4
+    log 1013.204 judged m38:5-4: 13 green, 0 yellow, 3 red of 16, 3 other keys; no beat; 3 wrong; red at 720 staff 1: G missed; red at 1440 staff 1: G is not asked for here; red at 2880 staff 0: G missed; red at 2880 staff 0: G is not asked for here; red at 4320 staff 1: G missed; red at 4320 staff 1: C is not asked for here
+    log 1013.204 exercise m38:5-4 in Gm right 0.812 staves [0.875, 0.75] tempo 60
+    log 1013.204 level in free tempo 2.564 to 2.686: 0.812 at 3.16
+    log 1013.204 report Free tempo · 200 dotted quarter notes a minute · once more: bars 1 to 4
+    log 1013.204 line 8 ready, in time; 4 exercises stood there, 22 s to play
+    log 1013.204 exercise m25:9-4 in D♭ at 0.0 from 0: Made for the tests: Piece 25, bars 9 to 12
+D♭ · bars 1 to 3 once more
+13.20 playing, exercise 4, row 4 · asks whether it is done · 0 of 0 · says Free tempo · 200 dotted quarter notes a minute · once more: bars 1 to 4
+    log 1013.504 hit 73 at 0 staff 0, no beat
+    log 1013.504 hit 53 at 0 staff 1, no beat
+    log 1013.804 hit 54 at 960 staff 1, no beat
+    log 1013.804 hit 75 at 960 staff 0, no beat
+    log 1014.104 hit 78 at 1440 staff 0, no beat
+    log 1014.104 free 60: not what comes at 1440
+    log 1014.104 hit 56 at 1440 staff 1, no beat
+    log 1014.404 hit 77 at 1920 staff 0, no beat
+    log 1014.704 hit 56 at 2400 staff 1, no beat
+    log 1015.004 free 60: not what comes at 2880
+    log 1015.004 hit 56 at 2880 staff 1, no beat
+    log 1015.304 hit 73 at 3840 staff 0, no beat
+    log 1015.304 hit 56 at 3840 staff 1, no beat
+    log 1015.604 done with m25:9-4
+    log 1015.604 judged m25:9-4: 11 green, 0 yellow, 1 red of 12, 2 other keys; no beat; 1 wrong; red at 1440 staff 1: C is not asked for here; red at 2880 staff 0: E♭ missed; red at 2880 staff 1: C is not asked for here
+    log 1015.604 exercise m25:9-4 in D♭ right 0.916 staves [0.833, 1.0] tempo 60
+    log 1015.604 exercise made of m25:9-4: bar 3, d5225aca
+    log 1015.604 report Free tempo · 267 quarter notes a minute · wrong again: now an exercise in “Learn a piece”, bar 3
+    log 1015.604 extract m31:9-4 in E♭m: Folk, level 3.48, 2.186 to 3.186 asked, search new
+    log 1015.604 line 9 ready, in time; 4 exercises stood there, 25 s to play
+    log 1015.604 exercise m33:9-4 in D♭ at 0.0 from 0: Made for the tests: Piece 33, bars 9 to 12
+D♭ · bars 2 to 4 once more
+15.60 playing, exercise 5, row 5 · asks whether it is done · 0 of 0 · says Free tempo · 267 quarter notes a minute · wrong again: now an exercise in “Learn a piece”, bar 3
+    log 1015.904 hit 65 at 0 staff 0, no beat
+    log 1015.904 hit 49 at 0 staff 1, no beat
+    log 1016.204 hit 49 at 480 staff 1, no beat
+    log 1016.204 hit 49 at 1440 staff 1, no beat
+    log 1016.504 hit 68 at 1440 staff 0, no beat
+    log 1016.504 free 60: not what comes at 1920
+    log 1016.804 hit 53 at 1920 staff 1, no beat
+    log 1017.104 hit 66 at 2400 staff 0, no beat
+    log 1017.404 free 42: not what comes at 2880
+    log 1017.404 hit 65 at 2880 staff 0, no beat
+    log 1017.704 free 37: not what comes at 2880
+    log 1018.004 hit 61 at 3840 staff 0, no beat
+    log 1018.304 done with m33:9-4
+    log 1018.304 judged m33:9-4: 9 green, 0 yellow, 3 red of 12, 3 other keys; no beat; 3 wrong; red at 480 staff 0: G♭ missed; red at 1920 staff 0: C is not asked for here; red at 2880 staff 1: G♭ missed; red at 2880 staff 1: G♭ is not asked for here; red at 2880 staff 1: D♭ is not asked for here; red at 3360 staff 1: D♭ missed
+    log 1018.304 exercise m33:9-4 in D♭ right 0.75 staves [0.833, 0.666] tempo 60
+    log 1018.304 report Free tempo · 229 quarter notes a minute · not clean yet
+    log 1018.304 extract m17:13-4 in E♭m: Jazz, level 3.48, 2.186 to 3.186 asked, search new
+    log 1018.304 line 10 ready, in time; 4 exercises stood there, 24 s to play
+    log 1018.304 exercise m24:13-4 in Gm at 0.0 from 0: Made for the tests: Piece 24, bars 13 to 16
+Gm · bar 1 once more
+18.30 playing, exercise 6, row 6 · asks whether it is done · 0 of 0 · says Free tempo · 229 quarter notes a minute · not clean yet
+    log 1018.604 free 61: not what comes at 0
+    log 1018.604 hit 67 at 0 staff 0, no beat
+    log 1018.904 hit 67 at 480 staff 0, no beat
+    log 1019.204 hit 48 at 960 staff 1, no beat
+    log 1019.504 hit 69 at 1440 staff 0, no beat
+    log 1019.504 hit 45 at 1440 staff 1, no beat
+    log 1019.804 done with m24:13-4
+    log 1019.804 judged m24:13-4: 5 green, 0 yellow, 1 red of 6, 1 other keys; no beat; 1 wrong; red at 0 staff 1: B♭ missed; red at 0 staff 0: D♭ is not asked for here
+    log 1019.804 exercise m24:13-4 in Gm right 0.833 staves [1.0, 0.666] tempo 60
+    log 1019.804 report Free tempo · not clean yet
+    log 1019.804 ERROR extract m13:13-4/3 in B: not four voices
+    log 1019.804 extract m23:9-4 in B: Four parts, level 2.4, 2.186 to 3.186 asked, search new
+    log 1019.804 line 11 ready, in time; 4 exercises stood there, 36 s to play
+    log 1019.804 exercise m38:5-4 in Gm at 0.0 from 0: Made for the tests: Piece 38, bars 5 to 8
+Gm · bars 1 to 4 once more
+19.80 playing, exercise 7, row 7 · asks whether it is done · 0 of 0 · says Free tempo · not clean yet
+20.00 the player: skip
+    log 1020.000 skipped: m38:5-4
+    log 1020.000 extract m28:9-4 in B: Four parts, level 2.4, 2.186 to 3.186 asked, search new
+    log 1020.000 line 12 ready, in time; 4 exercises stood there, 32 s to play
+    log 1020.000 exercise m31:9-4 in E♭m at 0.0 from 0: Made for the tests: Piece 31, bars 9 to 12
+E♭m · level 3.3 to read · in free tempo
+20.00 playing, exercise 8, row 8 · asks whether it is done · 0 of 0 · says Free tempo · not clean yet
+    log 1020.104 hit 51 at 0 staff 1, no beat
+    log 1020.404 hit 63 at 0 staff 0, no beat
+    log 1020.704 hit 63 at 240 staff 0, no beat
+    log 1021.004 hit 63 at 480 staff 0, no beat
+    log 1021.004 hit 66 at 720 staff 0, no beat
+    log 1021.304 hit 51 at 960 staff 1, no beat
+    log 1021.304 hit 68 at 960 staff 0, no beat
+    log 1021.604 hit 65 at 1920 staff 0, no beat
+    log 1021.604 hit 53 at 1920 staff 1, no beat
+    log 1021.904 hit 66 at 2160 staff 0, no beat
+    log 1022.204 hit 68 at 2400 staff 0, no beat
+    log 1022.504 hit 66 at 2640 staff 0, no beat
+    log 1022.804 hit 51 at 2880 staff 1, no beat
+    log 1022.804 hit 63 at 2880 staff 0, no beat
+    log 1023.104 done with m31:9-4
+    log 1023.104 judged m31:9-4: 14 green, 0 yellow, 0 red of 14, 0 other keys; no beat; clean
+    log 1023.104 exercise m31:9-4 in E♭m right 1.0 staves [1.0, 1.0] tempo 60
+    log 1023.104 level in free tempo 2.686 to 3.149: 1.0 at 3.48
+    log 1023.104 report Free tempo · 133 quarter notes a minute
+    log 1023.104 extract m36:9-4 in A♭: Folk, level 3.32, 2.649 to 3.649 asked, search new
+    log 1023.104 line 13 ready, in time; 4 exercises stood there, 40 s to play
+    log 1023.104 exercise m17:13-4 in E♭m at 0.0 from 0: Made for the tests: Piece 17, bars 13 to 16
+E♭m · level 3.3 to read · in free tempo
+23.10 playing, exercise 9, row 9 · asks whether it is done · 0 of 0 · says Free tempo · 133 quarter notes a minute
+    log 1023.404 hit 51 at 0 staff 1, no beat
+    log 1023.404 hit 77 at 0 staff 0, no beat
+    log 1023.704 hit 75 at 240 staff 0, no beat
+    log 1024.004 hit 54 at 480 staff 1, no beat
+    log 1024.004 hit 77 at 480 staff 0, no beat
+    log 1024.308 hit 75 at 720 staff 0, no beat
+    log 1024.612 hit 78 at 960 staff 0, no beat
+    log 1025.220 hit 80 at 1920 staff 0, no beat
+    log 1025.220 hit 51 at 1920 staff 1, no beat
+    log 1025.524 hit 51 at 2400 staff 1, no beat
+    log 1025.828 hit 53 at 2880 staff 1, no beat
+    log 1025.828 hit 83 at 2880 staff 0, no beat
+    log 1026.132 hit 85 at 3360 staff 0, no beat
+    log 1026.132 hit 51 at 3360 staff 1, no beat
+    log 1026.436 hit 82 at 3840 staff 0, no beat
+    log 1026.740 free 60: not what comes at 3840
+    log 1026.740 hit 51 at 3840 staff 1, no beat
+    log 1027.044 hit 51 at 4800 staff 1, no beat
+    log 1027.044 hit 78 at 5760 staff 0, no beat
+    log 1027.348 hit 51 at 5760 staff 1, no beat
+    log 1027.348 hit 75 at 6720 staff 0, no beat
+    log 1027.652 done with m17:13-4
+    log 1027.652 judged m17:13-4: 20 green, 0 yellow, 3 red of 23, 1 other keys; no beat; 3 wrong; red at 1440 staff 1: F missed; red at 3840 staff 1: C♮ is not asked for here; red at 4800 staff 0: A♭ missed; red at 6720 staff 1: E♭ missed
+    log 1027.652 exercise m17:13-4 in E♭m right 0.869 staves [0.916, 0.818] tempo 60
+    log 1027.652 level in free tempo 3.149 to 3.278: 0.869 at 3.48
+    log 1027.652 report Free tempo · 213 quarter notes a minute · once more: bars 1 to 4
+    log 1027.652 line 14 ready, in time; 4 exercises stood there, 40 s to play
+    log 1027.652 exercise m23:9-4 in B at 0.0 from 0: Made for the tests: Piece 23, bars 9 to 12
+B · level 2.1 to read · in free tempo
+27.65 playing, exercise 10, row 10 · asks whether it is done · 0 of 0 · says Free tempo · 213 quarter notes a minute · once more: bars 1 to 4
+    log 1027.956 hit 49 at 0 staff 1, no beat
+    log 1028.260 hit 47 at 480 staff 1, no beat
+    log 1028.564 hit 75 at 960 staff 0, no beat
+    log 1028.564 hit 47 at 960 staff 1, no beat
+    log 1028.868 hit 47 at 1440 staff 1, no beat
+    log 1029.172 hit 47 at 1920 staff 1, no beat
+    log 1029.476 hit 78 at 2400 staff 0, no beat
+    log 1029.780 hit 47 at 2880 staff 1, no beat
+    log 1029.780 free 60: not what comes at 2880
+    log 1029.780 hit 71 at 2880 staff 0, no beat
+    log 1030.084 done with m23:9-4
+    log 1030.084 judged m23:9-4: 9 green, 0 yellow, 2 red of 11, 1 other keys; no beat; 2 wrong; red at 0 staff 0: C♯ missed; red at 1920 staff 0: E missed; red at 2880 staff 1: C♮ is not asked for here
+    log 1030.084 exercise m23:9-4 in B right 0.818 staves [0.6, 1.0] tempo 60
+    log 1030.084 level in free tempo 3.278 to 2.966: 0.818 at 2.4
+    log 1030.084 report Free tempo · 197 quarter notes a minute · once more: bars 1 to 3
+    log 1030.084 line 15 ready, in time; 4 exercises stood there, 48 s to play
+    log 1030.084 exercise m28:9-4 in B at 0.0 from 0: Made for the tests: Piece 28, bars 9 to 12
+B · level 2.1 to read · in free tempo
+30.08 playing, exercise 11, row 11 · asks whether it is done · 0 of 0 · says Free tempo · 197 quarter notes a minute · once more: bars 1 to 3
+    log 1030.388 hit 51 at 0 staff 1, no beat
+    log 1030.388 free 60: not what comes at 0
+    log 1030.996 hit 47 at 960 staff 1, no beat
+    log 1030.996 hit 71 at 960 staff 0, no beat
+    log 1031.300 hit 47 at 1440 staff 1, no beat
+    log 1031.604 hit 49 at 1920 staff 1, no beat
+    log 1031.604 free 83: not what comes at 1920
+    log 1031.908 hit 73 at 2880 staff 0, no beat
+    log 1031.908 hit 52 at 2880 staff 1, no beat
+    log 1031.908 free 60: not what comes at 3360
+    log 1032.212 hit 76 at 3360 staff 0, no beat
+    log 1032.516 free 39: not what comes at 3840
+    log 1032.516 hit 75 at 3840 staff 0, no beat
+    log 1032.820 free 60: not what comes at 3840
+    log 1033.124 hit 76 at 4800 staff 0, no beat
+    log 1033.124 hit 47 at 4800 staff 1, no beat
+    log 1033.428 hit 78 at 5280 staff 0, no beat
+    log 1033.428 hit 47 at 5280 staff 1, no beat
+    log 1033.732 hit 51 at 5760 staff 1, no beat
+    log 1033.732 hit 75 at 5760 staff 0, no beat
+    log 1034.036 free 37: not what comes at 6240
+    log 1034.340 hit 71 at 6720 staff 0, no beat
+    log 1034.644 hit 47 at 7200 staff 1, no beat
+    log 1034.948 done with m28:9-4
+    log 1034.948 judged m28:9-4: 17 green, 0 yellow, 6 red of 23, 6 other keys; no beat; 6 wrong; red at 0 staff 0: B missed; red at 0 staff 1: C♮ is not asked for here; red at 480 staff 0: C♯ missed; red at 1920 staff 0: B missed; red at 1920 staff 0: B is not asked for here; red at 3360 staff 1: C♮ is not asked for here; red at 3840 staff 1: D♯ missed; red at 3840 staff 1: D♯ is not asked for here; red at 3840 staff 1: C♮ is not asked for here; red at 4320 staff 1: C♯ missed; red at 6240 staff 1: C♯ missed; red at 6240 staff 1: C♯ is not asked for here
+    log 1034.948 exercise m28:9-4 in B right 0.739 staves [0.727, 0.75] tempo 60
+    log 1034.948 level in free tempo 2.966 to 2.630: 0.739 at 2.4
+    log 1034.948 report Free tempo · 211 quarter notes a minute · once more: bars 1 to 4
+    log 1034.948 line 16 ready, in time; 4 exercises stood there, 38 s to play
+    log 1034.948 exercise m36:9-4 in A♭ at 0.0 from 0: Made for the tests: Piece 36, bars 9 to 12
+A♭ · level 3.2 to read · in free tempo
+34.95 playing, exercise 12, row 12 · asks whether it is done · 0 of 0 · says Free tempo · 211 quarter notes a minute · once more: bars 1 to 4
+    log 1035.252 hit 68 at 0 staff 0, no beat
+    log 1035.556 hit 70 at 240 staff 0, no beat
+    log 1035.860 hit 61 at 480 staff 1, no beat
+    log 1035.860 hit 72 at 480 staff 0, no beat
+    log 1036.164 hit 70 at 960 staff 0, no beat
+    log 1036.468 hit 60 at 1440 staff 1, no beat
+    log 1036.772 hit 73 at 1920 staff 0, no beat
+    log 1036.772 hit 61 at 1920 staff 1, no beat
+    log 1037.076 hit 75 at 2880 staff 0, no beat
+    log 1037.076 hit 58 at 2880 staff 1, no beat
+    log 1037.380 hit 77 at 3360 staff 0, no beat
+    log 1037.684 hit 75 at 3600 staff 0, no beat
+    log 1037.988 hit 73 at 3840 staff 0, no beat
+    log 1037.988 hit 60 at 3840 staff 1, no beat
+    log 1038.292 hit 75 at 4800 staff 0, no beat
+    log 1038.292 hit 58 at 4800 staff 1, no beat
+    log 1038.596 hit 72 at 5040 staff 0, no beat
+    log 1038.900 hit 73 at 5280 staff 0, no beat
+    log 1038.900 hit 56 at 5280 staff 1, no beat
+    log 1039.204 hit 75 at 5760 staff 0, no beat
+    log 1039.204 hit 58 at 5760 staff 1, no beat
+    log 1039.508 hit 77 at 6000 staff 0, no beat
+    log 1039.812 hit 56 at 6240 staff 1, no beat
+    log 1039.812 hit 79 at 6240 staff 0, no beat
+40.00 the player: timed
+    log 1040.116 hit 68 at 7200 staff 0, no beat
+    log 1040.116 hit 56 at 7200 staff 1, no beat
+    log 1040.420 done with m36:9-4
+    log 1040.420 judged m36:9-4: 26 green, 0 yellow, 1 red of 27, 0 other keys; no beat; 1 wrong; red at 0 staff 1: C missed
+    log 1040.420 exercise m36:9-4 in A♭ right 0.962 staves [1.0, 0.909] tempo 60
+    log 1040.420 level in free tempo 2.630 to 3.006: 0.962 at 3.32
+    log 1040.420 report Free tempo · 185 quarter notes a minute · once more: bar 1
+    log 1040.420 line 17 ready, in time; 4 exercises stood there, 38 s to play
+    log 1040.420 exercise m17:13-4 in E♭m at 0.0 from 0: Made for the tests: Piece 17, bars 13 to 16
+E♭m · bars 1 to 4 once more
+40.42 playing, exercise 13, row 13 · asks whether it is done · 0 of 0 · says Free tempo · 185 quarter notes a minute · once more: bar 1
+    log 1040.724 hit 51 at 0 staff 1, no beat
+    log 1040.724 hit 77 at 0 staff 0, no beat
+    log 1041.028 hit 75 at 240 staff 0, no beat
+    log 1041.332 hit 54 at 480 staff 1, no beat
+    log 1041.332 hit 77 at 480 staff 0, no beat
+    log 1041.636 hit 75 at 720 staff 0, no beat
+    log 1042.244 hit 53 at 1440 staff 1, no beat
+    log 1042.548 hit 80 at 1920 staff 0, no beat
+    log 1042.548 hit 51 at 1920 staff 1, no beat
+    log 1042.548 hit 51 at 2400 staff 1, no beat
+    log 1042.852 free 51: no place in the music is certain
+    log 1043.156 hit 53 at 2880 staff 1, no beat
+    log 1043.156 hit 83 at 2880 staff 0, no beat
+    log 1043.460 hit 85 at 3360 staff 0, no beat
+    log 1043.460 hit 51 at 3360 staff 1, no beat
+    log 1043.764 hit 51 at 3840 staff 1, no beat
+    log 1043.764 hit 82 at 3840 staff 0, no beat
+    log 1044.068 hit 80 at 4800 staff 0, no beat
+    log 1044.068 free 39: not what comes at 4800
+    log 1044.372 hit 78 at 5760 staff 0, no beat
+    log 1044.372 free 60: not what comes at 5760
+    log 1044.676 hit 51 at 5760 staff 1, no beat
+    log 1044.676 hit 75 at 6720 staff 0, no beat
+    log 1044.980 done with m17:13-4
+    log 1044.980 judged m17:13-4: 20 green, 0 yellow, 3 red of 23, 2 other keys; no beat; 3 wrong; red at 960 staff 0: G♭ missed; red at 4800 staff 1: E♭ missed; red at 4800 staff 1: E♭ is not asked for here; red at 5760 staff 1: C♮ is not asked for here; red at 6720 staff 1: E♭ missed
+    log 1044.980 exercise m17:13-4 in E♭m right 0.869 staves [0.916, 0.818] tempo 60
+    log 1044.980 report Free tempo · 213 quarter notes a minute · not clean yet
+    log 1044.980 extract m0:5-4 in A♭: Classical, level 3.32, 2.506 to 3.506 asked, search new
+    log 1044.980 line 18 ready, in time; 4 exercises stood there, 26 s to play
+    log 1044.980 exercise m23:9-4 in B at 0.0 from 0: Made for the tests: Piece 23, bars 9 to 12
+B · bars 1 to 3 once more
+44.98 playing, exercise 14, row 14 · asks whether it is done · 0 of 0 · says Free tempo · 213 quarter notes a minute · not clean yet
+    log 1045.284 hit 73 at 0 staff 0, no beat
+    log 1045.284 hit 49 at 0 staff 1, no beat
+    log 1045.588 hit 47 at 480 staff 1, no beat
+    log 1045.892 hit 75 at 960 staff 0, no beat
+    log 1045.892 hit 47 at 960 staff 1, no beat
+    log 1046.196 hit 47 at 1440 staff 1, no beat
+    log 1046.500 hit 76 at 1920 staff 0, no beat
+    log 1046.500 hit 47 at 1920 staff 1, no beat
+    log 1046.804 hit 78 at 2400 staff 0, no beat
+    log 1047.108 done with m23:9-4
+    log 1047.108 judged m23:9-4: 9 green, 0 yellow, 0 red of 9, 0 other keys; no beat; clean
+    log 1047.108 exercise m23:9-4 in B right 1.0 staves [1.0, 1.0] tempo 60
+    log 1047.108 report Free tempo · 197 quarter notes a minute · clean the second time
+    log 1047.108 ERROR extract m38:1-4/4 in D♯m: not four voices
+    log 1047.108 extract m3:5-4 in D♯m: Four parts, level 3.48, 2.506 to 3.506 asked, search new
+    log 1047.108 line 19 ready, in time; 4 exercises stood there, 36 s to play
+    log 1047.108 exercise m28:9-4 in B at 0.0 from 0: Made for the tests: Piece 28, bars 9 to 12
+B · bars 1 to 4 once more
+47.11 playing, exercise 15, row 15 · asks whether it is done · 0 of 0 · says Free tempo · 197 quarter notes a minute · clean the second time
+    log 1047.412 hit 51 at 0 staff 1, no beat
+    log 1047.412 hit 71 at 0 staff 0, no beat
+    log 1047.716 hit 73 at 480 staff 0, no beat
+    log 1048.020 hit 47 at 960 staff 1, no beat
+    log 1048.020 hit 71 at 960 staff 0, no beat
+    log 1048.020 hit 71 at 1920 staff 0, no beat
+    log 1048.324 hit 47 at 1440 staff 1, no beat
+    log 1048.628 hit 49 at 1920 staff 1, no beat
+    log 1048.628 free 60: not what comes at 1920
+    log 1048.932 hit 73 at 2880 staff 0, no beat
+    log 1048.932 hit 52 at 2880 staff 1, no beat
+    log 1049.236 free 88: not what comes at 3360
+    log 1049.540 free 60: not what comes at 3360
+    log 1049.540 free 75: not what comes at 3360
+    log 1049.844 free 49: not what comes at 3360
+    log 1050.148 hit 76 at 3360 staff 0, no beat
+    log 1050.148 free: from 3840 on once more
+    log 1050.148 hit 75 at 3840 staff 0, no beat
+    log 1050.148 hit 49 at 4320 staff 1, no beat
+    log 1050.148 hit 47 at 4800 staff 1, no beat
+    log 1050.148 hit 76 at 4800 staff 0, no beat
+    log 1050.452 hit 78 at 5280 staff 0, no beat
+    log 1050.452 hit 47 at 5280 staff 1, no beat
+    log 1050.452 free 60: not what comes at 5760
+    log 1050.756 free 39: not what comes at 5760
+    log 1050.756 hit 75 at 5760 staff 0, no beat
+    log 1051.060 free 60: not what comes at 5760
+    log 1051.364 hit 71 at 6720 staff 0, no beat
+    log 1051.668 hit 47 at 7200 staff 1, no beat
+    log 1051.972 done with m28:9-4
+    log 1051.972 judged m28:9-4: 20 green, 0 yellow, 3 red of 23, 8 other keys; no beat; 3 wrong; red at 1920 staff 1: C♮ is not asked for here; red at 3360 staff 0: E is not asked for here; red at 3360 staff 1: C♮ is not asked for here; red at 3360 staff 0: D♯ is not asked for here; red at 3360 staff 1: C♯ is not asked for here; red at 3840 staff 1: D♯ missed; red at 5760 staff 1: D♯ missed; red at 5760 staff 1: C♮ is not asked for here; red at 5760 staff 1: D♯ is not asked for here; red at 5760 staff 1: C♮ is not asked for here; red at 6240 staff 1: C♯ missed
+    log 1051.972 exercise m28:9-4 in B right 0.869 staves [1.0, 0.75] tempo 60
+    log 1051.972 report Free tempo · 197 quarter notes a minute · not clean yet
+    log 1051.972 ERROR extract m38:1-4/3 in D♯m: not four voices
+    log 1051.972 ERROR extract m3:1-4/3 in D♯m: not four voices
+    log 1051.972 extract m24:1-4 in D♯m: Romantic, level 5.48, 2.506 to 3.506 asked, search far
+    log 1051.972 line 20 ready, in time; 4 exercises stood there, 28 s to play
+    log 1051.972 exercise m36:9-4 in A♭ at 0.0 from 0: Made for the tests: Piece 36, bars 9 to 12
+A♭ · bar 1 once more
+51.97 playing, exercise 16, row 16 · asks whether it is done · 0 of 0 · says Free tempo · 197 quarter notes a minute · not clean yet
+    log 1052.276 hit 60 at 0 staff 1, no beat
+    log 1052.276 hit 68 at 0 staff 0, no beat
+    log 1052.580 hit 70 at 240 staff 0, no beat
+    log 1052.580 free 62: not what comes at 480
+    log 1052.884 hit 61 at 480 staff 1, no beat
+    log 1052.884 hit 72 at 480 staff 0, no beat
+    log 1053.492 hit 60 at 1440 staff 1, no beat
+    log 1053.796 done with m36:9-4
+    log 1053.796 judged m36:9-4: 6 green, 0 yellow, 1 red of 7, 1 other keys; no beat; 1 wrong; red at 480 staff 1: D♮ is not asked for here; red at 960 staff 0: B♭ missed
+    log 1053.796 exercise m36:9-4 in A♭ right 0.857 staves [0.75, 1.0] tempo 60
+    log 1053.796 report Free tempo · 148 quarter notes a minute · not clean yet
+    log 1053.796 extract m29:9-4 in E: Romantic, level 3.32, 2.506 to 3.506 asked, search new
+    log 1053.796 line 21 ready, in time; 4 exercises stood there, 40 s to play
+    log 1053.796 exercise m0:5-4 in A♭ at 0.0 from 0: Made for the tests: Piece 0, bars 5 to 8
+A♭ · level 3.2 to read · in free tempo
+53.80 playing, exercise 17, row 17 · asks whether it is done · 0 of 0 · says Free tempo · 148 quarter notes a minute · not clean yet
+    log 1054.100 hit 44 at 0 staff 1, no beat
+    log 1054.100 hit 56 at 0 staff 0, no beat
+    log 1054.404 hit 58 at 480 staff 0, no beat
+    log 1054.708 hit 46 at 960 staff 1, no beat
+    log 1054.708 hit 61 at 960 staff 0, no beat
+    log 1055.012 hit 58 at 1200 staff 0, no beat
+    log 1055.316 hit 44 at 1440 staff 1, no beat
+    log 1055.316 hit 56 at 1440 staff 0, no beat
+    log 1055.620 hit 46 at 1920 staff 1, no beat
+    log 1055.620 free 62: not what comes at 1920
+    log 1055.620 free 62: not what comes at 1920
+    log 1055.924 hit 60 at 2880 staff 0, no beat
+    log 1055.924 free 62: not what comes at 2880
+    log 1056.228 hit 46 at 3840 staff 1, no beat
+    log 1056.228 hit 63 at 3840 staff 0, no beat
+    log 1056.532 hit 60 at 4320 staff 0, no beat
+    log 1056.836 hit 44 at 4800 staff 1, no beat
+    log 1056.836 hit 63 at 4800 staff 0, no beat
+    log 1057.140 hit 65 at 5280 staff 0, no beat
+    log 1057.444 hit 67 at 5760 staff 0, no beat
+    log 1057.444 hit 44 at 5760 staff 1, no beat
+    log 1057.748 hit 68 at 6000 staff 0, no beat
+    log 1058.052 hit 67 at 6240 staff 0, no beat
+    log 1058.356 hit 44 at 6720 staff 1, no beat
+    log 1058.356 free 44: no place in the music is certain
+    log 1058.356 free 56: no place in the music is certain
+    log 1058.660 done with m0:5-4
+    log 1058.660 judged m0:5-4: 21 green, 0 yellow, 3 red of 24, 3 other keys; no beat; 3 wrong; red at 1920 staff 0: B♭ missed; red at 1920 staff 0: D♮ is not asked for here; red at 1920 staff 0: D♮ is not asked for here; red at 2880 staff 1: C missed; red at 2880 staff 0: D♮ is not asked for here; red at 6720 staff 0: A♭ missed
+    log 1058.660 exercise m0:5-4 in A♭ right 0.875 staves [0.866, 0.888] tempo 60
+    log 1058.660 level in free tempo 3.006 to 3.138: 0.875 at 3.32
+    log 1058.660 report Free tempo · 197 quarter notes a minute · once more: bars 2 to 4
+    log 1058.660 line 22 ready, in time; 4 exercises stood there, 36 s to play
+    log 1058.660 exercise m3:5-4 in D♯m at 0.0 from 0: Made for the tests: Piece 3, bars 5 to 8
+D♯m · level 3.3 to read · in free tempo
+58.66 playing, exercise 18, row 18 · asks whether it is done · 0 of 0 · says Free tempo · 197 quarter notes a minute · once more: bars 2 to 4
+    log 1058.964 hit 51 at 0 staff 1, no beat
+    log 1058.964 hit 75 at 0 staff 0, no beat
+    log 1059.268 hit 75 at 240 staff 0, no beat
+    log 1059.572 hit 53 at 480 staff 1, no beat
+    log 1059.572 hit 77 at 480 staff 0, no beat
+    log 1059.876 hit 75 at 720 staff 0, no beat
+    log 1059.876 free 60: not what comes at 960
+    log 1060.004 keys stops after 18 exercises
+60.00 stopped, exercise 18, row 18 · 0 of 0 · says Free tempo · 197 quarter notes a minute · once more: bars 2 to 4
+60.00 exercise 0: m25:9-4, D♭, 60 a minute, 5760 long, Made for the tests: Piece 25, bars 9 to 12
+D♭ · level 2.1 to read · in free tempo, all by the player, hand both
+  notes 0+960:73 960+480:75 0+960:53l 960+480:54l 1440+480:78 1920+960:77 1440+960:56l 2400+480:56l 2880+960:75 3840+480:73 2880+960:56l 3840+480:56l 4320+480:73 4800+960:73 4320+960:56l 5280+480:49l
+  marks g-gggggg-ggggggg, 14.0 of 16
+  signs 
+  wrong at 960: missed | E♭ missed
+  wrong at 2880: missed | E♭ missed
+  wrong at 0: wrong key | C is not asked for here
+  wrong at 960: wrong key | C is not asked for here
+  wrong at 2880: wrong key | E♭ is not asked for here
+  wrong at 4320: wrong key | C is not asked for here
+  wrong keys 
+  14 green, 0 yellow, 2 red of 16, 4 other keys; no beat; 2 wrong; red at 0 staff 1: C is not asked for here; red at 960 staff 0: E♭ missed; red at 960 staff 1: C is not asked for here; red at 2880 staff 0: E♭ missed; red at 2880 staff 0: E♭ is not asked for here; red at 4320 staff 1: C is not asked for here
+60.00 exercise 1: m33:9-4, D♭, 60 a minute, 5760 long, Made for the tests: Piece 33, bars 9 to 12
+D♭ · level 2.1 to read · in free tempo, all by the player, hand both
+  notes 0+480:63 480+960:61 0+480:53l 480+960:51l 1440+480:65 1920+960:66 1440+480:49l 1920+960:49l 2880+960:68 3840+480:66 2880+480:49l 3360+960:53l 4320+960:65 5280+480:61 4320+480:54l 4800+960:49l
+  marks gggggg-ggggg-ggg, 14.0 of 16
+  signs 
+  wrong at 1440: missed | D♭ missed
+  wrong at 4320: missed | F missed
+  wrong at 1440: wrong key | D♭ is not asked for here
+  wrong at 4320: wrong key | F is not asked for here
+  wrong keys 
+  14 green, 0 yellow, 2 red of 16, 2 other keys; no beat; 2 wrong; red at 1440 staff 1: D♭ missed; red at 1440 staff 1: D♭ is not asked for here; red at 4320 staff 0: F missed; red at 4320 staff 0: F is not asked for here
+60.00 exercise 2: m24:13-4, Gm, 60 a minute, 7680 long, Made for the tests: Piece 24, bars 13 to 16
+Gm · level 1.7 to read · in free tempo, all by the player, hand both
+  notes 0+480:67 480+960:67 1440+480:69 0+960:46l 960+480:48l 1440+480:45l 1920+960:67 2880+960:67 1920+960:43l 2880+960:43l 3840+960:69 4800+480:70 5280+480:67 3840+480:43l 4320+960:43l 5280+480:43l 5760+480:69 6240+480:70 6720+960:67 5760+480:43l 6240+480:45l 6720+960:43l
+  marks g-g-gggggggggggggggggg, 20.0 of 22
+  signs 
+  wrong at 0: missed | B♭ missed
+  wrong at 480: missed | G missed
+  wrong at 0: wrong key | B♭ is not asked for here
+  wrong at 0: wrong key | D♭ is not asked for here
+  wrong at 1920: wrong key | D♭ is not asked for here
+  wrong at 4320: wrong key | D♭ is not asked for here
+  wrong at 5760: wrong key | D♭ is not asked for here
+  wrong keys 
+  20 green, 0 yellow, 2 red of 22, 5 other keys; no beat; 2 wrong; red at 0 staff 1: B♭ missed; red at 0 staff 1: B♭ is not asked for here; red at 0 staff 0: D♭ is not asked for here; red at 480 staff 0: G missed; red at 1920 staff 0: D♭ is not asked for here; red at 4320 staff 0: D♭ is not asked for here; red at 5760 staff 0: D♭ is not asked for here
+60.00 exercise 3: m38:5-4, Gm, 60 a minute, 5760 long, Made for the tests: Piece 38, bars 5 to 8
+Gm · level 3.0 to read · in free tempo, all by the player, hand both
+  notes 0+720:67 720+720:67 0+720:57l 720+720:55l 1440+720:67 2160+720:69 1440+720:57l 2160+720:55l 2880+720:67 3600+720:70 2880+720:55l 3600+720:57l 4320+720:67 5040+720:67 4320+720:55l 5040+720:55l
+  marks ggg-gggg-ggggg-g, 13.0 of 16
+  signs level(5.0)@0
+  wrong at 720: missed | G missed
+  wrong at 2880: missed | G missed
+  wrong at 4320: missed | G missed
+  wrong at 1440: wrong key | G is not asked for here
+  wrong at 2880: wrong key | G is not asked for here
+  wrong at 4320: wrong key | C is not asked for here
+  wrong keys 
+  13 green, 0 yellow, 3 red of 16, 3 other keys; no beat; 3 wrong; red at 720 staff 1: G missed; red at 1440 staff 1: G is not asked for here; red at 2880 staff 0: G missed; red at 2880 staff 0: G is not asked for here; red at 4320 staff 1: G missed; red at 4320 staff 1: C is not asked for here
+60.00 exercise 4: m25:9-4, D♭, 60 a minute, 4320 long, Made for the tests: Piece 25, bars 9 to 12
+D♭ · bars 1 to 3 once more, all by the player, hand both
+  notes 0+960:73 960+480:75 0+960:53l 960+480:54l 1440+480:78 1920+960:77 1440+960:56l 2400+480:56l 2880+960:75 3840+480:73 2880+960:56l 3840+480:56l
+  marks gggggggg-ggg, 11.0 of 12
+  signs 
+  wrong at 2880: missed | E♭ missed
+  wrong at 1440: wrong key | C is not asked for here
+  wrong at 2880: wrong key | C is not asked for here
+  wrong keys 
+  11 green, 0 yellow, 1 red of 12, 2 other keys; no beat; 1 wrong; red at 1440 staff 1: C is not asked for here; red at 2880 staff 0: E♭ missed; red at 2880 staff 1: C is not asked for here
+60.00 exercise 5: m33:9-4, D♭, 60 a minute, 4320 long, Made for the tests: Piece 33, bars 9 to 12
+D♭ · bars 2 to 4 once more, all by the player, hand both
+  notes 0+480:65 480+960:66 0+480:49l 480+960:49l 1440+960:68 2400+480:66 1440+480:49l 1920+960:53l 2880+960:65 3840+480:61 2880+480:54l 3360+960:49l
+  marks g-gggggggg--, 9.0 of 12
+  signs 
+  wrong at 480: missed | G♭ missed
+  wrong at 2880: missed | G♭ missed
+  wrong at 3360: missed | D♭ missed
+  wrong at 1920: wrong key | C is not asked for here
+  wrong at 2880: wrong key | G♭ is not asked for here
+  wrong at 2880: wrong key | D♭ is not asked for here
+  wrong keys 
+  9 green, 0 yellow, 3 red of 12, 3 other keys; no beat; 3 wrong; red at 480 staff 0: G♭ missed; red at 1920 staff 0: C is not asked for here; red at 2880 staff 1: G♭ missed; red at 2880 staff 1: G♭ is not asked for here; red at 2880 staff 1: D♭ is not asked for here; red at 3360 staff 1: D♭ missed
+60.00 exercise 6: m24:13-4, Gm, 60 a minute, 1920 long, Made for the tests: Piece 24, bars 13 to 16
+Gm · bar 1 once more, all by the player, hand both
+  notes 0+480:67 480+960:67 1440+480:69 0+960:46l 960+480:48l 1440+480:45l
+  marks ggg-gg, 5.0 of 6
+  signs 
+  wrong at 0: missed | B♭ missed
+  wrong at 0: wrong key | D♭ is not asked for here
+  wrong keys 
+  5 green, 0 yellow, 1 red of 6, 1 other keys; no beat; 1 wrong; red at 0 staff 1: B♭ missed; red at 0 staff 0: D♭ is not asked for here
+60.00 exercise 7: m38:5-4, Gm, 60 a minute, 5760 long, Made for the tests: Piece 38, bars 5 to 8
+Gm · bars 1 to 4 once more, all by the player, hand both, skipped
+  notes 0+720:67 720+720:67 0+720:57l 720+720:55l 1440+720:67 2160+720:69 1440+720:57l 2160+720:55l 2880+720:67 3600+720:70 2880+720:55l 3600+720:57l 4320+720:67 5040+720:67 4320+720:55l 5040+720:55l
+  marks ----------------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  0 green, 0 yellow, 0 red of 16, 0 other keys; no beat; not to its end
+60.00 exercise 8: m31:9-4, E♭m, 60 a minute, 3840 long, Made for the tests: Piece 31, bars 9 to 12
+E♭m · level 3.3 to read · in free tempo, all by the player, hand both
+  notes 0+240:63 240+240:63 480+240:63 720+240:66 0+960:51l 960+960:68 960+960:51l 1920+240:65 2160+240:66 2400+240:68 2640+240:66 1920+960:53l 2880+960:63 2880+960:51l
+  marks gggggggggggggg, 14.0 of 14
+  signs 
+
+  wrong keys 
+  14 green, 0 yellow, 0 red of 14, 0 other keys; no beat; clean
+60.00 exercise 9: m17:13-4, E♭m, 60 a minute, 7680 long, Made for the tests: Piece 17, bars 13 to 16
+E♭m · level 3.3 to read · in free tempo, all by the player, hand both
+  notes 0+240:77 240+240:75 480+240:77 720+240:75 960+960:78 0+480:51l 480+960:54l 1440+480:53l 1920+960:80 2880+480:83 3360+480:85 1920+480:51l 2400+480:51l 2880+480:53l 3360+480:51l 3840+960:82 4800+960:80 3840+960:51l 4800+960:51l 5760+960:78 6720+960:75 5760+960:51l 6720+960:51l
+  marks ggggggg-gggggggg-ggggg-, 20.0 of 23
+  signs level(2.0)@0
+  wrong at 1440: missed | F missed
+  wrong at 4800: missed | A♭ missed
+  wrong at 6720: missed | E♭ missed
+  wrong at 3840: wrong key | C♮ is not asked for here
+  wrong keys 
+  20 green, 0 yellow, 3 red of 23, 1 other keys; no beat; 3 wrong; red at 1440 staff 1: F missed; red at 3840 staff 1: C♮ is not asked for here; red at 4800 staff 0: A♭ missed; red at 6720 staff 1: E♭ missed
+60.00 exercise 10: m23:9-4, B, 60 a minute, 3840 long, Made for the tests: Piece 23, bars 9 to 12
+B · level 2.1 to read · in free tempo, all by the player, hand both
+  notes 0+960:73 0+480:49l 480+480:47l 960+960:75 960+480:47l 1440+480:47l 1920+480:76 2400+480:78 1920+960:47l 2880+960:71 2880+960:47l
+  marks -ggggg-gggg, 9.0 of 11
+  signs level(3.0)@0
+  wrong at 0: missed | C♯ missed
+  wrong at 1920: missed | E missed
+  wrong at 2880: wrong key | C♮ is not asked for here
+  wrong keys 
+  9 green, 0 yellow, 2 red of 11, 1 other keys; no beat; 2 wrong; red at 0 staff 0: C♯ missed; red at 1920 staff 0: E missed; red at 2880 staff 1: C♮ is not asked for here
+60.00 exercise 11: m28:9-4, B, 60 a minute, 7680 long, Made for the tests: Piece 28, bars 9 to 12
+B · level 2.1 to read · in free tempo, all by the player, hand both
+  notes 0+480:71 480+480:73 960+960:71 0+960:51l 960+480:47l 1440+480:47l 1920+960:71 2880+480:73 3360+480:76 1920+960:49l 2880+960:52l 3840+960:75 4800+480:76 5280+480:78 3840+480:51l 4320+480:49l 4800+480:47l 5280+480:47l 5760+960:75 6720+960:71 5760+480:51l 6240+960:49l 7200+480:47l
+  marks --gggg-ggggggg--ggggg-g, 17.0 of 23
+  signs level(2.0)@0
+  wrong at 0: missed | B missed
+  wrong at 480: missed | C♯ missed
+  wrong at 1920: missed | B missed
+  wrong at 3840: missed | D♯ missed
+  wrong at 4320: missed | C♯ missed
+  wrong at 6240: missed | C♯ missed
+  wrong at 0: wrong key | C♮ is not asked for here
+  wrong at 1920: wrong key | B is not asked for here
+  wrong at 3360: wrong key | C♮ is not asked for here
+  wrong at 3840: wrong key | D♯ is not asked for here
+  wrong at 3840: wrong key | C♮ is not asked for here
+  wrong at 6240: wrong key | C♯ is not asked for here
+  wrong keys 
+  17 green, 0 yellow, 6 red of 23, 6 other keys; no beat; 6 wrong; red at 0 staff 0: B missed; red at 0 staff 1: C♮ is not asked for here; red at 480 staff 0: C♯ missed; red at 1920 staff 0: B missed; red at 1920 staff 0: B is not asked for here; red at 3360 staff 1: C♮ is not asked for here; red at 3840 staff 1: D♯ missed; red at 3840 staff 1: D♯ is not asked for here; red at 3840 staff 1: C♮ is not asked for here; red at 4320 staff 1: C♯ missed; red at 6240 staff 1: C♯ missed; red at 6240 staff 1: C♯ is not asked for here
+60.00 exercise 12: m36:9-4, A♭, 60 a minute, 7680 long, Made for the tests: Piece 36, bars 9 to 12
+A♭ · level 3.2 to read · in free tempo, all by the player, hand both
+  notes 0+240:68 240+240:70 480+480:72 960+960:70 0+480:60l 480+960:61l 1440+480:60l 1920+960:73 2880+480:75 3360+240:77 3600+240:75 1920+960:61l 2880+960:58l 3840+960:73 4800+240:75 5040+240:72 5280+480:73 3840+960:60l 4800+480:58l 5280+480:56l 5760+240:75 6000+240:77 6240+960:79 7200+480:68 5760+480:58l 6240+960:56l 7200+480:56l
+  marks gggg-gggggggggggggggggggggg, 26.0 of 27
+  signs 
+  wrong at 0: missed | C missed
+  wrong keys 
+  26 green, 0 yellow, 1 red of 27, 0 other keys; no beat; 1 wrong; red at 0 staff 1: C missed
+60.00 exercise 13: m17:13-4, E♭m, 60 a minute, 7680 long, Made for the tests: Piece 17, bars 13 to 16
+E♭m · bars 1 to 4 once more, all by the player, hand both
+  notes 0+240:77 240+240:75 480+240:77 720+240:75 960+960:78 0+480:51l 480+960:54l 1440+480:53l 1920+960:80 2880+480:83 3360+480:85 1920+480:51l 2400+480:51l 2880+480:53l 3360+480:51l 3840+960:82 4800+960:80 3840+960:51l 4800+960:51l 5760+960:78 6720+960:75 5760+960:51l 6720+960:51l
+  marks gggg-ggggggggggggg-ggg-, 20.0 of 23
+  signs 
+  wrong at 960: missed | G♭ missed
+  wrong at 4800: missed | E♭ missed
+  wrong at 6720: missed | E♭ missed
+  wrong at 4800: wrong key | E♭ is not asked for here
+  wrong at 5760: wrong key | C♮ is not asked for here
+  wrong keys 
+  20 green, 0 yellow, 3 red of 23, 2 other keys; no beat; 3 wrong; red at 960 staff 0: G♭ missed; red at 4800 staff 1: E♭ missed; red at 4800 staff 1: E♭ is not asked for here; red at 5760 staff 1: C♮ is not asked for here; red at 6720 staff 1: E♭ missed
+60.00 exercise 14: m23:9-4, B, 60 a minute, 2880 long, Made for the tests: Piece 23, bars 9 to 12
+B · bars 1 to 3 once more, all by the player, hand both
+  notes 0+960:73 0+480:49l 480+480:47l 960+960:75 960+480:47l 1440+480:47l 1920+480:76 2400+480:78 1920+960:47l
+  marks ggggggggg, 9.0 of 9
+  signs 
+
+  wrong keys 
+  9 green, 0 yellow, 0 red of 9, 0 other keys; no beat; clean
+60.00 exercise 15: m28:9-4, B, 60 a minute, 7680 long, Made for the tests: Piece 28, bars 9 to 12
+B · bars 1 to 4 once more, all by the player, hand both
+  notes 0+480:71 480+480:73 960+960:71 0+960:51l 960+480:47l 1440+480:47l 1920+960:71 2880+480:73 3360+480:76 1920+960:49l 2880+960:52l 3840+960:75 4800+480:76 5280+480:78 3840+480:51l 4320+480:49l 4800+480:47l 5280+480:47l 5760+960:75 6720+960:71 5760+480:51l 6240+960:49l 7200+480:47l
+  marks gggggggggggggg-ggggg--g, 20.0 of 23
+  signs 
+  wrong at 3840: missed | D♯ missed
+  wrong at 5760: missed | D♯ missed
+  wrong at 6240: missed | C♯ missed
+  wrong at 1920: wrong key | C♮ is not asked for here
+  wrong at 3360: wrong key | E is not asked for here
+  wrong at 3360: wrong key | C♮ is not asked for here
+  wrong at 3360: wrong key | D♯ is not asked for here
+  wrong at 3360: wrong key | C♯ is not asked for here
+  wrong at 5760: wrong key | C♮ is not asked for here
+  wrong at 5760: wrong key | D♯ is not asked for here
+  wrong at 5760: wrong key | C♮ is not asked for here
+  wrong keys 
+  20 green, 0 yellow, 3 red of 23, 8 other keys; no beat; 3 wrong; red at 1920 staff 1: C♮ is not asked for here; red at 3360 staff 0: E is not asked for here; red at 3360 staff 1: C♮ is not asked for here; red at 3360 staff 0: D♯ is not asked for here; red at 3360 staff 1: C♯ is not asked for here; red at 3840 staff 1: D♯ missed; red at 5760 staff 1: D♯ missed; red at 5760 staff 1: C♮ is not asked for here; red at 5760 staff 1: D♯ is not asked for here; red at 5760 staff 1: C♮ is not asked for here; red at 6240 staff 1: C♯ missed
+60.00 exercise 16: m36:9-4, A♭, 60 a minute, 1920 long, Made for the tests: Piece 36, bars 9 to 12
+A♭ · bar 1 once more, all by the player, hand both
+  notes 0+240:68 240+240:70 480+480:72 960+960:70 0+480:60l 480+960:61l 1440+480:60l
+  marks ggg-ggg, 6.0 of 7
+  signs 
+  wrong at 960: missed | B♭ missed
+  wrong at 480: wrong key | D♮ is not asked for here
+  wrong keys 
+  6 green, 0 yellow, 1 red of 7, 1 other keys; no beat; 1 wrong; red at 480 staff 1: D♮ is not asked for here; red at 960 staff 0: B♭ missed
+60.00 exercise 17: m0:5-4, A♭, 60 a minute, 7680 long, Made for the tests: Piece 0, bars 5 to 8
+A♭ · level 3.2 to read · in free tempo, all by the player, hand both
+  notes 0+480:56 480+480:58 960+240:61 1200+240:58 1440+480:56 0+960:44l 960+480:46l 1440+480:44l 1920+960:58 2880+960:60 1920+960:46l 2880+960:48l 3840+480:63 4320+480:60 4800+480:63 5280+480:65 3840+960:46l 4800+960:44l 5760+240:67 6000+240:68 6240+480:67 6720+960:56 5760+960:44l 6720+960:44l
+  marks gggggggg-gg-ggggggggg-gg, 21.0 of 24
+  signs level(2.0)@0 louder@0 level(5.0)@6720
+  wrong at 1920: missed | B♭ missed
+  wrong at 2880: missed | C missed
+  wrong at 6720: missed | A♭ missed
+  wrong at 1920: wrong key | D♮ is not asked for here
+  wrong at 1920: wrong key | D♮ is not asked for here
+  wrong at 2880: wrong key | D♮ is not asked for here
+  wrong keys 
+  21 green, 0 yellow, 3 red of 24, 3 other keys; no beat; 3 wrong; red at 1920 staff 0: B♭ missed; red at 1920 staff 0: D♮ is not asked for here; red at 1920 staff 0: D♮ is not asked for here; red at 2880 staff 1: C missed; red at 2880 staff 0: D♮ is not asked for here; red at 6720 staff 0: A♭ missed
+60.00 exercise 18: m3:5-4, D♯m, 60 a minute, 3840 long, Made for the tests: Piece 3, bars 5 to 8
+D♯m · level 3.3 to read · in free tempo, all by the player, hand both
+  notes 0+240:75 240+240:75 480+240:77 720+240:75 0+480:51l 480+480:53l 960+480:77 1440+240:80 1680+240:82 960+480:54l 1440+480:53l 1920+240:83 2160+240:80 2400+480:82 1920+480:51l 2400+480:51l 2880+960:75 2880+960:51l
+  marks gggggg------------, 6.0 of 6
+  signs level(5.0)@0 softer@0 level(2.0)@2880
+  wrong at 960: wrong key | C♮ is not asked for here
+  wrong keys 
+  6 green, 0 yellow, 0 red of 18, 1 other keys; no beat; not to its end; red at 960 staff 1: C♮ is not asked for here
+60.00 the app played 
+60.00 beats 
+60.00 file /course/keys.json
+  {"asked":0,"day":{"day":309,"done":[],"parts":{},"tries":{"~made":1}},"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"levels":{"~free":3.138},"read":{"~free":10},"seen":["m31:9-4","m23:9-4","m24:13-4","m28:9-4","m0:5-4","m36:9-4","m25:9-4","m17:13-4","m33:9-4","m38:5-4"],"times":[],"version":3}
+60.00 file /course/keys.json.before
+  {"asked":0,"items":{"2:7":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"2:22":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"levels":{"~free":2.647},"read":{"~free":1},"seen":["m25:9-4"],"times":[],"version":3}
+60.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m25:9-4","figures":{"":[0.875,16]},"key":2,"kind":"free","notes":[[0,53,1,2,0,-1,63,1,0],[0,73,0,2,0,-1,63,0,0],[960,54,1,2,0,-1,68,1,0],[960,75,0,0,-9999,-1,-1,0,0],[1440,56,1,2,0,-1,66,1,0],[1440,78,0,2,0,-1,63,0,0],[1920,77,0,2,0,-1,66,0,0],[2400,56,1,2,0,-1,64,1,0],[2880,56,1,2,0,-1,65,1,0],[2880,75,0,0,-9999,-1,-1,0,0],[3840,56,1,2,0,-1,63,1,0],[3840,73,0,2,0,-1,68,0,0],[4320,56,1,2,0,-1,64,1,0],[4320,73,0,2,0,-1,60,0,0],[4800,73,0,2,0,-1,61,0,0],[5280,49,1,2,0,-1,64,1,0]],"share":0.875,"tempo":60,"wrong":[[0,60,1],[960,60,1],[2880,87,0],[4320,60,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m33:9-4","figures":{"":[0.875,16]},"key":2,"kind":"free","notes":[[0,53,1,2,0,-1,66,1,0],[0,63,0,2,0,-1,64,0,0],[480,51,1,2,0,-1,66,1,0],[480,61,0,2,0,-1,64,0,0],[1440,49,1,0,-9999,-1,-1,1,0],[1440,65,0,2,0,-1,60,0,0],[1920,49,1,2,0,-1,68,1,0],[1920,66,0,2,0,-1,64,0,0],[2880,49,1,2,0,-1,66,1,0],[2880,68,0,2,0,-1,63,0,0],[3360,53,1,2,0,-1,61,1,0],[3840,66,0,2,0,-1,64,0,0],[4320,54,1,2,0,-1,66,1,0],[4320,65,0,0,-9999,-1,-1,0,0],[4800,49,1,2,0,-1,66,1,0],[5280,61,0,2,0,-1,62,0,0]],"share":0.875,"tempo":60,"wrong":[[1440,37,1],[4320,77,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m24:13-4","figures":{"":[0.909,22]},"key":20,"kind":"free","notes":[[0,46,1,0,-9999,-1,-1,1,0],[0,67,0,2,0,-1,61,0,0],[480,67,0,0,-9999,-1,-1,0,0],[960,48,1,2,0,-1,66,1,0],[1440,45,1,2,0,-1,63,1,0],[1440,69,0,2,0,-1,66,0,0],[1920,43,1,2,0,-1,63,1,0],[1920,67,0,2,0,-1,61,0,0],[2880,43,1,2,0,-1,65,1,0],[2880,67,0,2,0,-1,68,0,0],[3840,43,1,2,0,-1,63,1,0],[3840,69,0,2,0,-1,63,0,0],[4320,43,1,2,0,-1,64,1,0],[4800,70,0,2,0,-1,68,0,0],[5280,43,1,2,0,-1,62,1,0],[5280,67,0,2,0,-1,118,0,0],[5760,43,1,2,0,-1,63,1,0],[5760,69,0,2,0,-1,63,0,0],[6240,45,1,2,0,-1,61,1,0],[6240,70,0,2,0,-1,67,0,0],[6720,43,1,2,0,-1,61,1,0],[6720,67,0,2,0,-1,64,0,0]],"share":0.909,"tempo":60,"wrong":[[0,34,1],[0,61,0],[1920,61,0],[4320,61,0],[5760,61,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m38:5-4","figures":{"":[0.812,16]},"key":20,"kind":"free","notes":[[0,57,1,2,0,-1,62,1,0],[0,67,0,2,0,-1,60,0,0],[720,55,1,0,-9999,-1,-1,1,0],[720,67,0,2,0,-1,60,0,0],[1440,57,1,2,0,-1,61,1,0],[1440,67,0,2,0,-1,66,0,0],[2160,55,1,2,0,-1,66,1,0],[2160,69,0,2,0,-1,62,0,0],[2880,55,1,2,0,-1,63,1,0],[2880,67,0,0,-9999,-1,-1,0,0],[3600,57,1,2,0,-1,62,1,0],[3600,70,0,2,0,-1,64,0,0],[4320,55,1,0,-9999,-1,-1,1,0],[4320,67,0,2,0,-1,66,0,0],[5040,55,1,2,0,-1,64,1,0],[5040,67,0,2,0,-1,63,0,0]],"shade":"level:5-5:0","share":0.812,"tempo":60,"wrong":[[1440,43,1],[2880,79,0],[4320,60,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m25:9-4","figures":{"":[0.917,12]},"key":2,"kind":"free","notes":[[0,53,1,2,0,-1,67,1,0],[0,73,0,2,0,-1,63,0,0],[960,54,1,2,0,-1,68,1,0],[960,75,0,2,0,-1,62,0,0],[1440,56,1,2,0,-1,66,1,0],[1440,78,0,2,0,-1,63,0,0],[1920,77,0,2,0,-1,61,0,0],[2400,56,1,2,0,-1,64,1,0],[2880,56,1,2,0,-1,118,1,0],[2880,75,0,0,-9999,-1,-1,0,0],[3840,56,1,2,0,-1,63,1,0],[3840,73,0,2,0,-1,63,0,0]],"share":0.916,"tempo":60,"wrong":[[1440,60,1],[2880,60,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m33:9-4","figures":{"":[0.75,12]},"key":2,"kind":"free","notes":[[0,49,1,2,0,-1,63,1,0],[0,65,0,2,0,-1,65,0,0],[480,49,1,2,0,-1,60,1,0],[480,66,0,0,-9999,-1,-1,0,0],[1440,49,1,2,0,-1,60,1,0],[1440,68,0,2,0,-1,64,0,0],[1920,53,1,2,0,-1,66,1,0],[2400,66,0,2,0,-1,118,0,0],[2880,54,1,0,-9999,-1,-1,1,0],[2880,65,0,2,0,-1,63,0,0],[3360,49,1,0,-9999,-1,-1,1,0],[3840,61,0,2,0,-1,63,0,0]],"share":0.75,"tempo":60,"wrong":[[1920,60,0],[2880,42,1],[2880,37,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m24:13-4","figures":{"":[0.832,6]},"key":20,"kind":"free","notes":[[0,46,1,0,-9999,-1,-1,1,0],[0,67,0,2,0,-1,61,0,0],[480,67,0,2,0,-1,62,0,0],[960,48,1,2,0,-1,66,1,0],[1440,45,1,2,0,-1,63,1,0],[1440,69,0,2,0,-1,61,0,0]],"share":0.833,"tempo":60,"wrong":[[0,61,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m31:9-4","figures":{"":[1,14]},"key":16,"kind":"free","notes":[[0,51,1,2,0,-1,61,1,0],[0,63,0,2,0,-1,61,0,0],[240,63,0,2,0,-1,61,0,0],[480,63,0,2,0,-1,66,0,0],[720,66,0,2,0,-1,62,0,0],[960,51,1,2,0,-1,68,1,0],[960,68,0,2,0,-1,64,0,0],[1920,53,1,2,0,-1,67,1,0],[1920,65,0,2,0,-1,62,0,0],[2160,66,0,2,0,-1,61,0,0],[2400,68,0,2,0,-1,63,0,0],[2640,66,0,2,0,-1,62,0,0],[2880,51,1,2,0,-1,68,1,0],[2880,63,0,2,0,-1,63,0,0]],"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m17:13-4","figures":{"":[0.87,23]},"key":16,"kind":"free","notes":[[0,51,1,2,0,-1,60,1,0],[0,77,0,2,0,-1,64,0,0],[240,75,0,2,0,-1,68,0,0],[480,54,1,2,0,-1,61,1,0],[480,77,0,2,0,-1,61,0,0],[720,75,0,2,0,-1,60,0,0],[960,78,0,2,0,-1,118,0,0],[1440,53,1,0,-9999,-1,-1,1,0],[1920,51,1,2,0,-1,60,1,0],[1920,80,0,2,0,-1,64,0,1],[2400,51,1,2,0,-1,61,1,0],[2880,53,1,2,0,-1,64,1,0],[2880,83,0,2,0,-1,62,0,2],[3360,51,1,2,0,-1,68,1,0],[3360,85,0,2,0,-1,60,0,2],[3840,51,1,2,0,-1,67,1,0],[3840,82,0,2,0,-1,61,0,1],[4800,51,1,2,0,-1,118,1,0],[4800,80,0,0,-9999,-1,-1,0,1],[5760,51,1,2,0,-1,63,1,0],[5760,78,0,2,0,-1,63,0,0],[6720,51,1,0,-9999,-1,-1,1,0],[6720,75,0,2,0,-1,61,0,0]],"shade":"level:2-2:0","share":0.869,"tempo":60,"wrong":[[3840,60,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m23:9-4","figures":{"":[0.817,11]},"key":12,"kind":"free","notes":[[0,49,1,2,0,-1,62,1,0],[0,73,0,0,-9999,-1,-1,0,0],[480,47,1,2,0,-1,66,1,0],[960,47,1,2,0,-1,63,1,0],[960,75,0,2,0,-1,64,0,0],[1440,47,1,2,0,-1,64,1,0],[1920,47,1,2,0,-1,65,1,0],[1920,76,0,0,-9999,-1,-1,0,0],[2400,78,0,2,0,-1,63,0,0],[2880,47,1,2,0,-1,63,1,0],[2880,71,0,2,0,-1,66,0,0]],"shade":"level:3-3:0","share":0.818,"tempo":60,"wrong":[[2880,60,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m28:9-4","figures":{"":[0.738,23]},"key":12,"kind":"free","notes":[[0,51,1,2,0,-1,62,1,0],[0,71,0,0,-9999,-1,-1,0,0],[480,73,0,0,-9999,-1,-1,0,0],[960,47,1,2,0,-1,66,1,0],[960,71,0,2,0,-1,60,0,0],[1440,47,1,2,0,-1,63,1,0],[1920,49,1,2,0,-1,61,1,0],[1920,71,0,0,-9999,-1,-1,0,0],[2880,52,1,2,0,-1,63,1,0],[2880,73,0,2,0,-1,66,0,0],[3360,76,0,2,0,-1,67,0,0],[3840,51,1,0,-9999,-1,-1,1,0],[3840,75,0,2,0,-1,61,0,0],[4320,49,1,0,-9999,-1,-1,1,0],[4800,47,1,2,0,-1,62,1,0],[4800,76,0,2,0,-1,66,0,0],[5280,47,1,2,0,-1,63,1,0],[5280,78,0,2,0,-1,64,0,0],[5760,51,1,2,0,-1,67,1,0],[5760,75,0,2,0,-1,61,0,0],[6240,49,1,0,-9999,-1,-1,1,0],[6720,71,0,2,0,-1,65,0,0],[7200,47,1,2,0,-1,68,1,0]],"shade":"level:2-2:0","share":0.739,"tempo":60,"wrong":[[0,60,1],[1920,83,0],[3360,60,1],[3840,39,1],[3840,60,1],[6240,37,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m36:9-4","figures":{"":[0.962,27]},"key":3,"kind":"free","notes":[[0,60,1,0,-9999,-1,-1,1,1],[0,68,0,2,0,-1,61,0,0],[240,70,0,2,0,-1,63,0,0],[480,61,1,2,0,-1,60,1,1],[480,72,0,2,0,-1,65,0,0],[960,70,0,2,0,-1,118,0,0],[1440,60,1,2,0,-1,64,1,1],[1920,61,1,2,0,-1,68,1,1],[1920,73,0,2,0,-1,67,0,0],[2880,58,1,2,0,-1,66,1,0],[2880,75,0,2,0,-1,62,0,0],[3360,77,0,2,0,-1,60,0,0],[3600,75,0,2,0,-1,68,0,0],[3840,60,1,2,0,-1,65,1,1],[3840,73,0,2,0,-1,63,0,0],[4800,58,1,2,0,-1,66,1,0],[4800,75,0,2,0,-1,62,0,0],[5040,72,0,2,0,-1,63,0,0],[5280,56,1,2,0,-1,66,1,0],[5280,73,0,2,0,-1,62,0,0],[5760,58,1,2,0,-1,64,1,0],[5760,75,0,2,0,-1,60,0,0],[6000,77,0,2,0,-1,62,0,0],[6240,56,1,2,0,-1,64,1,0],[6240,79,0,2,0,-1,64,0,0],[7200,56,1,2,0,-1,66,1,0],[7200,68,0,2,0,-1,61,0,0]],"share":0.962,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m17:13-4","figures":{"":[0.87,23]},"key":16,"kind":"free","notes":[[0,51,1,2,0,-1,64,1,0],[0,77,0,2,0,-1,64,0,0],[240,75,0,2,0,-1,63,0,0],[480,54,1,2,0,-1,65,1,0],[480,77,0,2,0,-1,65,0,0],[720,75,0,2,0,-1,60,0,0],[960,78,0,0,-9999,-1,-1,0,0],[1440,53,1,2,0,-1,60,1,0],[1920,51,1,2,0,-1,60,1,0],[1920,80,0,2,0,-1,64,0,1],[2400,51,1,2,0,-1,61,1,0],[2880,53,1,2,0,-1,68,1,0],[2880,83,0,2,0,-1,66,0,2],[3360,51,1,2,0,-1,68,1,0],[3360,85,0,2,0,-1,64,0,2],[3840,51,1,2,0,-1,60,1,0],[3840,82,0,2,0,-1,61,0,1],[4800,51,1,0,-9999,-1,-1,1,0],[4800,80,0,2,0,-1,62,0,1],[5760,51,1,2,0,-1,67,1,0],[5760,78,0,2,0,-1,63,0,0],[6720,51,1,0,-9999,-1,-1,1,0],[6720,75,0,2,0,-1,61,0,0]],"share":0.869,"tempo":60,"wrong":[[4800,39,1],[5760,60,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m23:9-4","figures":{"":[1,9]},"key":12,"kind":"free","notes":[[0,49,1,2,0,-1,66,1,0],[0,73,0,2,0,-1,60,0,0],[480,47,1,2,0,-1,66,1,0],[960,47,1,2,0,-1,67,1,0],[960,75,0,2,0,-1,64,0,0],[1440,47,1,2,0,-1,64,1,0],[1920,47,1,2,0,-1,118,1,0],[1920,76,0,2,0,-1,60,0,0],[2400,78,0,2,0,-1,67,0,0]],"share":1,"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m28:9-4","figures":{"":[0.87,23]},"key":12,"kind":"free","notes":[[0,51,1,2,0,-1,62,1,0],[0,71,0,2,0,-1,62,0,0],[480,73,0,2,0,-1,60,0,0],[960,47,1,2,0,-1,66,1,0],[960,71,0,2,0,-1,60,0,0],[1440,47,1,2,0,-1,67,1,0],[1920,49,1,2,0,-1,65,1,0],[1920,71,0,2,0,-1,60,0,0],[2880,52,1,2,0,-1,63,1,0],[2880,73,0,2,0,-1,66,0,0],[3360,76,0,2,0,-1,66,0,0],[3840,51,1,0,-9999,-1,-1,1,0],[3840,75,0,2,0,-1,65,0,0],[4320,49,1,2,0,-1,62,1,0],[4800,47,1,2,0,-1,62,1,0],[4800,76,0,2,0,-1,66,0,0],[5280,47,1,2,0,-1,63,1,0],[5280,78,0,2,0,-1,64,0,0],[5760,51,1,0,-9999,-1,-1,1,0],[5760,75,0,2,0,-1,61,0,0],[6240,49,1,0,-9999,-1,-1,1,0],[6720,71,0,2,0,-1,118,0,0],[7200,47,1,2,0,-1,63,1,0]],"share":0.869,"tempo":60,"wrong":[[1920,60,1],[3360,88,0],[3360,60,1],[3360,75,0],[3360,49,1],[5760,60,1],[5760,39,1],[5760,60,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m36:9-4","figures":{"":[0.856,7]},"key":3,"kind":"free","notes":[[0,60,1,2,0,-1,60,1,1],[0,68,0,2,0,-1,61,0,0],[240,70,0,2,0,-1,63,0,0],[480,61,1,2,0,-1,64,1,1],[480,72,0,2,0,-1,118,0,0],[960,70,0,0,-9999,-1,-1,0,0],[1440,60,1,2,0,-1,68,1,1]],"share":0.857,"tempo":60,"wrong":[[480,62,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"m0:5-4","figures":{"":[0.875,24]},"key":3,"kind":"free","notes":[[0,44,1,2,0,-1,66,1,0],[0,56,0,2,0,-1,65,0,-2],[480,58,0,2,0,-1,63,0,-1],[960,46,1,2,0,-1,65,1,0],[960,61,0,2,0,-1,64,0,0],[1200,58,0,2,0,-1,118,0,-1],[1440,44,1,2,0,-1,118,1,0],[1440,56,0,2,0,-1,64,0,-2],[1920,46,1,2,0,-1,63,1,0],[1920,58,0,0,-9999,-1,-1,0,-1],[2880,48,1,0,-9999,-1,-1,1,0],[2880,60,0,2,0,-1,66,0,-1],[3840,46,1,2,0,-1,63,1,0],[3840,63,0,2,0,-1,68,0,0],[4320,60,0,2,0,-1,118,0,-1],[4800,44,1,2,0,-1,64,1,0],[4800,63,0,2,0,-1,66,0,0],[5280,65,0,2,0,-1,64,0,0],[5760,44,1,2,0,-1,62,1,0],[5760,67,0,2,0,-1,62,0,0],[6000,68,0,2,0,-1,61,0,0],[6240,67,0,2,0,-1,63,0,0],[6720,44,1,2,0,-1,60,1,0],[6720,56,0,0,-9999,-1,-1,0,-2]],"shade":"growing:2-5:0","share":0.875,"tempo":60,"wrong":[[1920,62,0],[1920,62,0],[2880,62,0]]}
+60.00 file /statistics/2026-11-06.json
+  {"keys 2":{"count":56,"points":48},"keys 3":{"count":58,"points":53},"keys 12":{"count":66,"points":55},"keys 16":{"count":60,"points":54},"keys 20":{"count":44,"points":38},"keys 28":{"count":6,"points":6}}

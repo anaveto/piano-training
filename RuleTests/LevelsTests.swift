@@ -660,11 +660,13 @@ import Testing
         let day = try asking(subject), verdict = day.engine.verdict
         try await come(day, to: press.stage)
         try #require(day.isCheckUp)
-        let number = (day.engine as? SightReader)?.playing
+        let number = (day.engine as? SightReader)?.playing, score = { (day.engine as? any Asking)?.score.answers ?? 0 }, answers = score()
         day.press(press.level)
         #expect(!verdict.isOpen)
         await go(20) { day.isOpen || day.practice.stage != .training }
         #expect(day.isOpen || day.practice.stage != .training)
+        // What was played before it does not count besides the press.
+        #expect(score() - answers <= (press.stage != .told && press.level == .hard ? 1 : 0))
         if let number, let reader = day.engine as? SightReader, reader.phase == .playing { #expect(reader.playing > number && reader.atVerdict == nil) }
         day.engine.stop()
     }

@@ -1,0 +1,119 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “BWV 846-869”: wtc1 wtc2 wtc3 wtc24
+0.00     under any composer: wtc1 wtc2 wtc3 wtc24 · under another one: 
+0.00 “BWV 846-BWV 848”: wtc1 wtc2 wtc3
+0.00     under any composer: wtc1 wtc2 wtc3 · under another one: 
+0.00 “BWV 846-48”: wtc1 wtc2 wtc3
+0.00     under any composer: wtc1 wtc2 wtc3 · under another one: 
+0.00 “BWV 846–7”: wtc1 wtc2
+0.00     under any composer: wtc1 wtc2 · under another one: 
+0.00 “BWV 846 to 847”: wtc1 wtc2
+0.00     under any composer: wtc1 wtc2 · under another one: 
+0.00 “BWV 846 bis 847”: wtc1 wtc2
+0.00     under any composer: wtc1 wtc2 · under another one: 
+0.00 “BWV 846 & 847”: wtc1 wtc2
+0.00     under any composer: wtc1 wtc2 · under another one: 
+0.00 “BWV 846, 847, 848”: wtc1 wtc2 wtc3
+0.00     under any composer: wtc1 wtc2 wtc3 · under another one: 
+0.00 “BWV 846; 847”: wtc1 wtc2
+0.00     under any composer: wtc1 wtc2 · under another one: 
+0.00 “BWV 846 und BWV 869”: wtc1 wtc24
+0.00     under any composer: wtc1 wtc24 · under another one: 
+0.00 “BWV 846a”: wtc1
+0.00     under any composer: wtc1 · under another one: 
+0.00 “BWV 12-900”: 
+0.00     under any composer:  · under another one: 
+0.00 “BWV 772-786”: inv1 inv8 inv
+0.00     under any composer: inv1 inv8 inv · under another one: 
+0.00 “BWV 772”: inv1
+0.00     under any composer: inv1 · under another one: 
+0.00 “BWV 779”: inv8
+0.00     under any composer: inv8 · under another one: 
+0.00 “BWV 787”: 
+0.00     under any composer:  · under another one: 
+0.00 “BWV 772-786 no. 8”: 
+0.00     under any composer:  · under another one: 
+0.00 “Two-part Inventions”: inv inv1 inv8
+0.00     under any composer: inv inv1 inv8 · under another one: 
+0.00 “Invention no. 8 in F major”: inv8
+0.00     under any composer:  · under another one: 
+0.00 “Invention in F”: inv8
+0.00     under any composer:  · under another one: 
+0.00 “Invention 1”: 
+0.00     under any composer:  · under another one: 
+0.00 “Inventions”: inv1 inv8 inv
+0.00     under any composer:  · under another one: 
+0.00 “15 Inventions, BWV 772-786”: inv1 inv8 inv
+0.00     under any composer: inv1 inv8 inv · under another one: 
+0.00 “The Well-Tempered Clavier”: 
+0.00     under any composer:  · under another one: 
+0.00 “The Well-Tempered Clavier, selections”: 
+0.00     under any composer:  · under another one: 
+0.00 “Prelude and Fugue in C”: wtc1
+0.00     under any composer:  · under another one: 
+0.00 “Prelude & Fugue in C sharp”: wtc3
+0.00     under any composer:  · under another one: 
+0.00 “Präludium und Fuge c-Moll”: wtc2
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in C minor”: pre999
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in C minor, BWV 999”: pre999
+0.00     under any composer: pre999 · under another one: 
+0.00 “Prelude in B minor”: wtc24
+0.00     under any composer:  · under another one: 
+0.00 “Partita no. 1”: par1 par1-m1 par1-m2 par1-m5 par1-m6
+0.00     under any composer:  · under another one: 
+0.00 “Partita no. 1, BWV 825”: par1 par1-m1 par1-m2 par1-m5 par1-m6
+0.00     under any composer: par1 par1-m1 par1-m2 par1-m5 par1-m6 · under another one: 
+0.00 “Gigue from Partita no. 1, BWV 825”: par1-m6
+0.00     under any composer: par1-m6 · under another one: 
+0.00 “Gigue from Partita BWV 825”: par1-m6
+0.00     under any composer: par1-m6 · under another one: 
+0.00 “Gigue aus der Partita Nr. 1”: 
+0.00     under any composer:  · under another one: 
+0.00 “Menuet I (from Partita BWV 825)”: 
+0.00     under any composer:  · under another one: 
+0.00 “Partita BWV 825 (II)”: par1-m2
+0.00     under any composer: par1-m2 · under another one: 
+0.00 “Partita BWV 825 (II: Allemande)”: par1-m2
+0.00     under any composer: par1-m2 · under another one: 
+0.00 “Partita BWV 825, 2nd movement”: par1-m2
+0.00     under any composer: par1-m2 · under another one: 
+0.00 “Partita BWV 825, sixth movement”: 
+0.00     under any composer:  · under another one: 
+0.00 “Partita BWV 825, 1. Satz”: par1-m1
+0.00     under any composer: par1-m1 · under another one: 
+0.00 “Partita BWV 825 : erster Satz”: par1-m1
+0.00     under any composer: par1-m1 · under another one: 
+0.00 “Partita BWV 825, excerpts”: par1
+0.00     under any composer: par1 · under another one: 
+0.00 “Gigue”: par1-m6
+0.00     under any composer:  · under another one: 
+0.00 “Allemande”: par1-m2
+0.00     under any composer:  · under another one: 
+0.00 “Minuet in G”: men114
+0.00     under any composer:  · under another one: 
+0.00 “Minuet in G minor”: men115
+0.00     under any composer:  · under another one: 
+0.00 “Menuett G-dur BWV Anh. 114”: men114
+0.00     under any composer: men114 · under another one: 
+0.00 “Menuet, BWV Anh 114-115”: men114 men115
+0.00     under any composer: men114 men115 · under another one: 
+0.00 “Menuet, BWV Anhang 126”: mus
+0.00     under any composer: mus · under another one: 
+0.00 “Musette, BWV App. 126”: mus
+0.00     under any composer: mus · under another one: 
+0.00 “Musette in D, BWV Anh. II 126”: 
+0.00     under any composer:  · under another one: 
+0.00 “Musette”: mus
+0.00     under any composer:  · under another one: 
+0.00 “Air on a string”: air
+0.00     under any composer: air · under another one: 
+0.00 “Air”: 
+0.00     under any composer:  · under another one: 
+0.00 “Aria”: air
+0.00     under any composer:  · under another one: 
+0.00 “Sarabande”: 
+0.00     under any composer:  · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

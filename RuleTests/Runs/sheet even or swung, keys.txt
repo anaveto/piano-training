@@ -1,0 +1,48 @@
+0.00 in -7: 47...78 8 lines 4645c9729f72f555, -7 -, fits true
+0.00 in -6: "Made up" by "", 80 a minute, either true
+bar 0
+metre 4/4, key -6
+  0: Gb4:8 Ab4:8 Bb4:8 Cb5:8 Db5:2
+  1: Gb2:1
+bar 1
+  0: Gb4:1
+  1: Gb2:1, fits true
+0.00 in -5: 49...80 8 lines aeedd36cd80c379a, -5 -, fits true
+0.00 in -4: 44...75 8 lines 1929eb5454539d11, -4 -, fits true
+0.00 in -3: 51...82 8 lines 4e04043ccc1bcb2b, -3 -, fits true
+0.00 in -2: 46...77 8 lines ed4ad28152ea7942, -2 -, fits true
+0.00 in -1: 41...72 8 lines 8b70d05bc02f9e39, -1 -, fits true
+0.00 in 0: 48...79 8 lines 5540c33de4d8fabf, 0 -, fits true
+0.00 in 1: "Made up" by "", 80 a minute, either true
+bar 0
+metre 4/4, key 1
+  0: G4:8 A4:8 B4:8 C5:8 D5:2
+  1: G2:1
+bar 1
+  0: G4:1
+  1: G2:1, fits true
+0.00 in 2: 50...81 8 lines d98dc46e5ede52a9, 2 -, fits true
+0.00 in 3: 45...76 8 lines c3de2a50ce81fe0a, 3 -, fits true
+0.00 in 4: 52...83 8 lines 37d6dd848bfd6967, 4 -, fits true
+0.00 in 5: 47...78 8 lines 7dafa03984c65895, 5 -, fits true
+0.00 in 6: 42...73 8 lines a12ebebc38523a42, 6 -, fits true
+0.00 in 7: 49...80 8 lines 88eb71e34ae513e4, 7 -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute, either true
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:8 D5:8 E5:8 F5:8 G5:2
+  1: C3:1
+bar 1
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 5 lines 7f489dd311c6847c, slurs 0
+0.00 bars 1..<2 alone
+"Made up" by "", 80 a minute, either true
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:1
+  1: C3:1
+0.00 without the beat after them 5 lines 42d62dde13196be1, slurs 0
+0.00 without what earlier versions did not keep: 8 lines 5540c33de4d8fabf, fitted 8 lines 5540c33de4d8fabf, loose groups [0, 0], in bar 99 0

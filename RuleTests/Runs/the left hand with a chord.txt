@@ -1,0 +1,1101 @@
+    log 1000.000 technique starts
+    log 1000.000 climb majorBlues:run:1o3:cadence:w60 key 2, graded(60) of 140; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 1004.5 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 60 quarter notes a minute · try at 60
+0.00 what to do, number 1: Scales and exercises: Scales | Play it perfectly: every note right, even, on the beat, left hand f, right hand p.
+  What to play: The written notes, with the written fingering.
+  How loud: As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.
+  What counts: Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 53 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 56 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 61 0 ms at 0 staff 0, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1004.836 released 61 after 328 of 333 ms, 66 asked at 0
+    log 1004.836 hit 63 0 ms at 160 staff 0, green, 100 ms allowed
+    log 1005.168 hit 64 0 ms at 320 staff 0, green, 100 ms allowed
+    log 1005.300 released 64 after 133 of 333 ms, 66 asked at 320
+    log 1005.320 held too long 63 at 160 staff 0, 483 ms allowed
+    log 1005.336 wrong 64 at 399; the nearest open note is 65 at 480 staff 0, -166 ms
+    log 1005.468 released 63 after 633 of 333 ms, 66 asked at 160
+    log 1005.500 hit 65 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1005.836 released 65 after 328 of 333 ms, 66 asked at 480
+    log 1005.836 hit 68 0 ms at 640 staff 0, green, 100 ms allowed
+    log 1006.168 released 68 after 328 of 333 ms, 66 asked at 640
+    log 1006.168 hit 70 0 ms at 800 staff 0, green, 100 ms allowed
+    log 1006.500 released 70 after 328 of 333 ms, 66 asked at 800
+    log 1006.500 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1006.836 released 73 after 328 of 333 ms, 66 asked at 960
+    log 1006.836 hit 70 0 ms at 1120 staff 0, green, 100 ms allowed
+    log 1007.168 released 70 after 328 of 333 ms, 66 asked at 1120
+    log 1007.168 hit 68 0 ms at 1280 staff 0, green, 100 ms allowed
+    log 1007.500 released 68 after 328 of 333 ms, 66 asked at 1280
+    log 1007.500 hit 65 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1007.836 hit 64 0 ms at 1600 staff 0, green, 100 ms allowed
+    log 1007.856 wrong 60 at 1604; the nearest open note is 63 at 1760 staff 0, -313 ms
+    log 1007.984 held too long 65 at 1440 staff 0, 483 ms allowed
+    log 1008.136 released 65 after 633 of 333 ms, 66 asked at 1440
+    log 1008.168 released 64 after 328 of 333 ms, 66 asked at 1600
+    log 1008.168 hit 63 0 ms at 1760 staff 0, green, 100 ms allowed
+    log 1008.452 released 49 after 3950 of 4000 ms, 3000 asked at 0
+    log 1008.452 released 53 after 3950 of 4000 ms, 3000 asked at 0
+    log 1008.452 released 56 after 3950 of 4000 ms, 3000 asked at 0
+    log 1008.500 released 63 after 328 of 333 ms, 66 asked at 1760
+    log 1008.500 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1008.500 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1008.500 hit 61 0 ms at 1920 staff 0, green, 100 ms allowed
+8.50 playing, exercise 0, row 0 · share 824 · 0 of 0
+8.50 playing, exercise 0, row 0 · share 794 · 0 of 0
+    log 1008.520 wrong 60 at 1927; the nearest open note is 49 at 1920 staff 1, 19 ms
+    log 1008.800 missed 49 at 1920 staff 1, waited 300 ms
+    log 1012.500 judged majorBlues:run:1o3:cadence:w60:leftLouder: 14 green, 4 yellow, 1 red of 19, 3 other keys; timing within 100 ms; 3 wrong, 2 of 19 yellow for time or length, 10 % allowed, uneven: 2 notes too loud; yellow at 160 staff 0: E♭ long, held 633 instead of 333 ms, green up to 483 ms; red at 399 staff 0: E♮ extra: there is no note there; yellow at 1280 staff 0: A♭ loud, 53 of 127 steps above its neighbours; yellow at 1440 staff 0: F long, held 633 instead of 333 ms, green up to 483 ms; red at 1604 staff 0: C extra: there is no note there; yellow at 1760 staff 0: E♭ loud, 54 of 127 steps above its neighbours; red at 1920 staff 1: C played instead of D♭
+    log 1012.500 report dynamics 0 of 1 (the left hand no louder than the other)
+    log 1012.500 exercise majorBlues:run:1o3:cadence:w60:leftLouder in D♭ right 0.761 staves [0.733, 0.833] tempo 60
+    log 1012.500 push majorBlues:run:1o3:cadence:w60 mistake: not clean at 60: 4 in free tempo, then 40
+    log 1012.500 report 76% right · not clean at 60: bar 1 of 2: E♮ extra: there is no note there; in all 2 notes too loud · 4 in free tempo, then 40 · dynamics 0 of 1 (the left hand no louder than the other)
+    log 1012.500 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1012.500 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1012.500 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4
+    log 1012.500 released 61 after 4000 of 4000 ms, 3000 asked at 1920
+    log 1012.500 hit 61 at 0 staff 0, no beat
+    log 1012.500 hit 49 at 0 staff 1, no beat
+    log 1012.500 released 53 after 4000 of 4000 ms, 3000 asked at 1920
+    log 1012.500 hit 53 at 0 staff 1, no beat
+    log 1012.500 released 56 after 4000 of 4000 ms, 3000 asked at 1920
+    log 1012.500 hit 56 at 0 staff 1, no beat
+12.50 what to do, number 2: Scales and exercises: Scales | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What to play: The written notes, with the written fingering.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+12.50 playing, exercise 1, row 1 · asks whether it is done · share 762 · 0 of 0 · says 76% right · not clean at 60: bar 1 of 2: E♮ extra: there is no note there; in all 2 notes too loud · 4 in free tempo, then 40 · dynamics 0 of 1 (the left hand no louder than the other) · figures time ± 0 ms · loudness ± 21
+    log 1012.800 hit 63 at 160 staff 0, no beat
+    log 1013.100 hit 64 at 320 staff 0, no beat
+    log 1013.400 hit 65 at 480 staff 0, no beat
+    log 1013.700 free 60: not what comes at 640
+    log 1014.000 free 70: not what comes at 640
+    log 1014.300 free 73: no place in the music is certain
+    log 1014.900 hit 68 at 640 staff 0, no beat
+    log 1015.200 free 65: no place in the music is certain
+    log 1015.200 free 65: no place in the music is certain
+    log 1015.500 free: from 1120 on once more
+    log 1015.500 hit 70 at 1120 staff 0, no beat
+    log 1015.500 hit 68 at 1280 staff 0, no beat
+    log 1015.500 hit 65 at 1440 staff 0, no beat
+    log 1015.500 hit 64 at 1600 staff 0, no beat
+    log 1015.800 hit 63 at 1760 staff 0, no beat
+    log 1016.100 hit 61 at 1920 staff 0, no beat
+    log 1016.100 hit 49 at 1920 staff 1, no beat
+    log 1016.100 hit 53 at 1920 staff 1, no beat
+    log 1016.100 hit 56 at 1920 staff 1, no beat
+    log 1016.400 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1016.400 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1016.400 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1016.400 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4
+16.40 playing, exercise 2, row 2 · asks whether it is done · share 762 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1016.700 hit 61 at 0 staff 0, no beat
+    log 1016.700 free 60: not what comes at 0
+    log 1016.700 hit 53 at 0 staff 1, no beat
+    log 1017.000 hit 63 at 160 staff 0, no beat
+    log 1017.300 hit 64 at 320 staff 0, no beat
+    log 1017.600 hit 65 at 480 staff 0, no beat
+    log 1017.900 hit 68 at 640 staff 0, no beat
+    log 1018.200 hit 70 at 800 staff 0, no beat
+    log 1018.500 hit 73 at 960 staff 0, no beat
+    log 1018.500 free 60: not what comes at 1120
+    log 1018.800 hit 70 at 1120 staff 0, no beat
+    log 1019.100 hit 68 at 1280 staff 0, no beat
+    log 1019.400 hit 65 at 1440 staff 0, no beat
+    log 1019.700 hit 64 at 1600 staff 0, no beat
+    log 1020.000 hit 63 at 1760 staff 0, no beat
+    log 1020.300 hit 61 at 1920 staff 0, no beat
+    log 1020.300 free 37: not what comes at 1920
+    log 1020.300 hit 53 at 1920 staff 1, no beat
+    log 1020.300 hit 56 at 1920 staff 1, no beat
+    log 1020.600 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1020.600 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1020.600 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1020.600 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4
+20.60 playing, exercise 3, row 3 · asks whether it is done · share 762 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1020.900 hit 49 at 0 staff 1, no beat
+    log 1020.900 hit 53 at 0 staff 1, no beat
+    log 1020.900 hit 56 at 0 staff 1, no beat
+    log 1021.200 hit 63 at 160 staff 0, no beat
+    log 1021.500 hit 64 at 320 staff 0, no beat
+    log 1021.800 hit 65 at 480 staff 0, no beat
+    log 1022.100 hit 68 at 640 staff 0, no beat
+    log 1022.400 hit 70 at 800 staff 0, no beat
+    log 1022.700 hit 73 at 960 staff 0, no beat
+    log 1023.000 free 82: not what comes at 1120
+    log 1023.300 free 68: not what comes at 1120
+    log 1023.600 free 65: no place in the music is certain
+    log 1023.900 free: from 1280 on once more
+    log 1023.900 hit 68 at 1280 staff 0, no beat
+    log 1023.900 hit 65 at 1440 staff 0, no beat
+    log 1023.900 hit 64 at 1600 staff 0, no beat
+    log 1024.204 hit 63 at 1760 staff 0, no beat
+    log 1024.508 hit 61 at 1920 staff 0, no beat
+    log 1024.508 hit 49 at 1920 staff 1, no beat
+    log 1024.508 hit 53 at 1920 staff 1, no beat
+    log 1024.508 hit 56 at 1920 staff 1, no beat
+    log 1024.812 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1024.812 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1024.812 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1024.812 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4
+24.81 playing, exercise 4, row 4 · asks whether it is done · share 762 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1025.116 hit 61 at 0 staff 0, no beat
+    log 1025.116 hit 49 at 0 staff 1, no beat
+    log 1025.116 hit 49 at 1920 staff 1, no beat
+    log 1025.116 hit 53 at 1920 staff 1, no beat
+    log 1025.116 free 44: not what comes at 1920
+    log 1025.420 free 63: no place in the music is certain
+    log 1025.724 hit 53 at 0 staff 1, no beat
+    log 1025.724 hit 63 at 160 staff 0, no beat
+    log 1025.724 hit 64 at 320 staff 0, no beat
+    log 1026.028 hit 65 at 480 staff 0, no beat
+    log 1026.028 free 60: not what comes at 640
+    log 1026.332 hit 68 at 640 staff 0, no beat
+    log 1026.636 hit 70 at 800 staff 0, no beat
+    log 1026.940 hit 73 at 960 staff 0, no beat
+    log 1027.244 hit 70 at 1120 staff 0, no beat
+    log 1027.852 free 65: not what comes at 1280
+    log 1028.156 free 64: no place in the music is certain
+    log 1028.764 free 61: no place in the music is certain
+    log 1028.764 free: from 0 on once more
+    log 1028.764 hit 53 at 0 staff 1, no beat
+    log 1028.764 hit 56 at 0 staff 1, no beat
+    log 1029.068 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1029.068 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1029.068 exercise majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 1030.867 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 40 quarter notes a minute · try at 40
+29.07 playing, exercise 4, row 4 · share 762 · 0 of 0 · says Free tempo: now at 40
+    log 1029.372 1 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+29.37 what to do: number 1
+29.37 playing, exercise 5, row 5 · count 1 · share 762 · 0 of 0 · says Free tempo: now at 40
+    log 1030.872 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1030.872 hit 53 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1030.872 hit 56 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1030.872 wrong 73 at 0; the nearest open note is 61 at 0 staff 0, 0 ms
+30.87 playing, exercise 5, row 5 · share 762 · 0 of 0 · says Free tempo: now at 40
+    log 1031.172 missed 61 at 0 staff 0, waited 300 ms
+    log 1031.460 hit 63 89 ms at 160 staff 0, green, 100 ms allowed
+    log 1031.872 released 63 after 404 of 500 ms, 100 asked at 160
+    log 1031.872 hit 64 0 ms at 320 staff 0, green, 100 ms allowed
+    log 1031.892 wrong 60 at 326; the nearest open note is 65 at 480 staff 0, -480 ms
+    log 1032.372 released 64 after 500 of 500 ms, 100 asked at 320
+    log 1032.672 missed 65 at 480 staff 0, waited 300 ms
+    log 1032.672 far too late 65 299 ms at 480 staff 0
+    log 1032.872 hit 68 0 ms at 640 staff 0, green, 100 ms allowed
+    log 1033.372 released 68 after 494 of 500 ms, 100 asked at 640
+    log 1033.372 hit 70 0 ms at 800 staff 0, green, 100 ms allowed
+    log 1033.872 released 70 after 494 of 500 ms, 100 asked at 800
+    log 1033.872 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1034.372 released 73 after 494 of 500 ms, 100 asked at 960
+    log 1034.372 hit 70 0 ms at 1120 staff 0, green, 100 ms allowed
+    log 1034.872 released 70 after 494 of 500 ms, 100 asked at 1120
+    log 1034.872 hit 68 0 ms at 1280 staff 0, green, 100 ms allowed
+    log 1034.972 released 68 after 99 of 500 ms, 100 asked at 1280
+    log 1034.972 too short 68 at 1280 staff 0: the key came up after 99 ms, 100 asked
+    log 1035.460 hit 65 89 ms at 1440 staff 0, green, 100 ms allowed
+    log 1035.800 hit 64 -69 ms at 1600 staff 0, green, 100 ms allowed
+    log 1035.872 released 65 after 410 of 500 ms, 100 asked at 1440
+    log 1036.372 released 64 after 564 of 500 ms, 100 asked at 1600
+    log 1036.372 hit 63 0 ms at 1760 staff 0, green, 100 ms allowed
+    log 1036.472 released 63 after 99 of 500 ms, 100 asked at 1760
+    log 1036.472 too short 63 at 1760 staff 0: the key came up after 99 ms, 100 asked
+    log 1036.800 released 53 after 5924 of 6000 ms, 4800 asked at 0
+    log 1036.800 hit 53 -69 ms at 1920 staff 1, green, 100 ms allowed
+    log 1036.820 released 49 after 5950 of 6000 ms, 4800 asked at 0
+    log 1036.820 released 56 after 5950 of 6000 ms, 4800 asked at 0
+    log 1036.872 hit 49 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1036.872 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1036.872 hit 61 0 ms at 1920 staff 0, green, 100 ms allowed
+36.87 playing, exercise 5, row 5 · share 743 · 0 of 0 · says Free tempo: now at 40
+    log 1042.872 judged majorBlues:run:1o3:cadence:w60:leftLouder: 11 green, 6 yellow, 2 red of 19, 2 other keys; timing within 100 ms; 3 wrong, 6 of 19 yellow for time or length, 10 % allowed, uneven: 1 beat uneven; red at 0 staff 0: D♭ played an octave too high; yellow at 160 staff 0: E♭ late by 90 ms beside its neighbours; red at 326 staff 0: C extra: there is no note there; red at 480 staff 0: F late by 300 ms: too far off to count; yellow at 1280 staff 0: A♭ short, held 100 of 500 ms, green from 100 ms; yellow at 1440 staff 0: F late by 90 ms beside its neighbours; yellow at 1600 staff 0: E♮ early by 70 ms beside its neighbours; yellow at 1760 staff 0: E♭ short, held 100 of 500 ms, green from 100 ms; yellow at 1920 staff 1: F not together with its chord, 70 ms before it
+    log 1042.872 report dynamics 0 of 1 (the left hand no louder than the other)
+    log 1042.872 exercise majorBlues:run:1o3:cadence:w60:leftLouder in D♭ right 0.7 staves [0.607, 0.916] tempo 40
+    log 1042.872 push majorBlues:run:1o3:cadence:w60 mistake: not clean at 40: 4 in free tempo, then 20
+    log 1042.872 report 70% right · not clean at 40: bar 1 of 2: D♭ played an octave too high; in all 1 beat uneven · 4 in free tempo, then 20 · dynamics 0 of 1 (the left hand no louder than the other)
+    log 1042.872 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1042.872 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1042.872 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4
+    log 1042.872 released 61 after 6003 of 6000 ms, 4800 asked at 1920
+    log 1042.872 hit 61 at 0 staff 0, no beat
+    log 1042.872 released 49 after 6003 of 6000 ms, 4800 asked at 1920
+    log 1042.872 hit 49 at 0 staff 1, no beat
+    log 1042.872 released 53 after 6073 of 6000 ms, 4800 asked at 1920
+    log 1042.872 released 56 after 6003 of 6000 ms, 4800 asked at 1920
+    log 1042.872 hit 56 at 0 staff 1, no beat
+42.87 what to do: number 2
+42.87 playing, exercise 6, row 6 · asks whether it is done · share 732 · 0 of 0 · says 70% right · not clean at 40: bar 1 of 2: D♭ played an octave too high; in all 1 beat uneven · 4 in free tempo, then 20 · dynamics 0 of 1 (the left hand no louder than the other) · figures time ± 48 ms · loudness ± 2
+    log 1043.176 hit 63 at 160 staff 0, no beat
+    log 1043.176 free 60: not what comes at 320
+    log 1043.480 hit 64 at 320 staff 0, no beat
+    log 1043.784 hit 65 at 480 staff 0, no beat
+    log 1044.088 hit 68 at 640 staff 0, no beat
+    log 1044.392 hit 70 at 800 staff 0, no beat
+    log 1044.696 hit 73 at 960 staff 0, no beat
+    log 1045.000 hit 70 at 1120 staff 0, no beat
+    log 1045.304 free 80: not what comes at 1280
+    log 1045.608 free 65: not what comes at 1280
+    log 1045.608 free 60: not what comes at 1280
+    log 1045.912 free 64: no place in the music is certain
+    log 1046.216 free 75: no place in the music is certain
+    log 1046.520 free 61: no place in the music is certain
+    log 1046.520 free 60: no place in the music is certain
+    log 1046.520 free: from 0 on once more
+    log 1046.520 hit 53 at 0 staff 1, no beat
+    log 1046.824 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1046.824 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1046.824 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1046.824 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4
+46.82 playing, exercise 7, row 7 · asks whether it is done · share 732 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1047.128 hit 61 at 0 staff 0, no beat
+    log 1047.128 hit 49 at 0 staff 1, no beat
+    log 1047.128 hit 53 at 0 staff 1, no beat
+    log 1047.128 hit 56 at 0 staff 1, no beat
+    log 1047.432 hit 63 at 160 staff 0, no beat
+    log 1047.736 hit 64 at 320 staff 0, no beat
+    log 1048.040 hit 65 at 480 staff 0, no beat
+    log 1048.344 hit 68 at 640 staff 0, no beat
+    log 1048.648 hit 70 at 800 staff 0, no beat
+    log 1048.952 hit 73 at 960 staff 0, no beat
+    log 1049.256 free 60: not what comes at 1120
+    log 1049.560 free 68: not what comes at 1120
+    log 1049.864 free 65: no place in the music is certain
+    log 1050.168 free: from 1280 on once more
+    log 1050.168 hit 68 at 1280 staff 0, no beat
+    log 1050.168 hit 65 at 1440 staff 0, no beat
+    log 1050.168 hit 64 at 1600 staff 0, no beat
+    log 1050.472 hit 63 at 1760 staff 0, no beat
+    log 1050.776 hit 49 at 1920 staff 1, no beat
+    log 1050.776 hit 53 at 1920 staff 1, no beat
+    log 1050.776 hit 56 at 1920 staff 1, no beat
+    log 1051.080 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1051.080 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1051.080 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1051.080 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4
+51.08 playing, exercise 8, row 8 · asks whether it is done · share 732 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1051.384 hit 61 at 0 staff 0, no beat
+    log 1051.384 hit 49 at 0 staff 1, no beat
+    log 1051.384 free 41: not what comes at 0
+    log 1051.384 free 60: not what comes at 0
+    log 1051.688 hit 63 at 160 staff 0, no beat
+    log 1051.992 hit 64 at 320 staff 0, no beat
+    log 1052.296 hit 65 at 480 staff 0, no beat
+    log 1052.600 hit 68 at 640 staff 0, no beat
+    log 1052.600 free 60: not what comes at 800
+    log 1053.208 free 73: not what comes at 800
+    log 1053.512 hit 70 at 800 staff 0, no beat
+    log 1053.816 free 68: no place in the music is certain
+    log 1054.120 free: from 960 on once more
+    log 1054.120 hit 73 at 960 staff 0, no beat
+    log 1054.120 hit 70 at 1120 staff 0, no beat
+    log 1054.120 hit 68 at 1280 staff 0, no beat
+    log 1054.120 hit 65 at 1440 staff 0, no beat
+    log 1054.424 hit 64 at 1600 staff 0, no beat
+    log 1054.728 hit 63 at 1760 staff 0, no beat
+    log 1055.032 hit 61 at 1920 staff 0, no beat
+    log 1055.032 hit 49 at 1920 staff 1, no beat
+    log 1055.032 free 49: no place in the music is certain
+    log 1055.032 free 53: no place in the music is certain
+    log 1055.032 free 44: no place in the music is certain
+    log 1055.336 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1055.336 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1055.336 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1055.336 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4
+55.34 playing, exercise 9, row 9 · asks whether it is done · share 732 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1055.640 free 60: not what comes at 0
+    log 1055.640 hit 49 at 0 staff 1, no beat
+    log 1055.640 free 60: not what comes at 0
+    log 1055.640 hit 53 at 0 staff 1, no beat
+    log 1055.640 hit 56 at 0 staff 1, no beat
+    log 1055.944 hit 63 at 160 staff 0, no beat
+    log 1056.248 hit 64 at 320 staff 0, no beat
+    log 1056.552 hit 65 at 480 staff 0, no beat
+    log 1056.856 hit 68 at 640 staff 0, no beat
+    log 1057.160 hit 70 at 800 staff 0, no beat
+    log 1057.464 hit 73 at 960 staff 0, no beat
+    log 1057.768 hit 70 at 1120 staff 0, no beat
+    log 1058.072 hit 68 at 1280 staff 0, no beat
+    log 1058.376 hit 65 at 1440 staff 0, no beat
+    log 1058.680 hit 64 at 1600 staff 0, no beat
+    log 1058.984 hit 63 at 1760 staff 0, no beat
+    log 1059.288 free 73: not what comes at 1920
+    log 1059.288 hit 49 at 1920 staff 1, no beat
+    log 1059.288 hit 53 at 1920 staff 1, no beat
+    log 1059.288 hit 56 at 1920 staff 1, no beat
+    log 1059.592 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1059.592 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1059.592 exercise majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 1062.891 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 20 quarter notes a minute · try at 20
+59.59 playing, exercise 9, row 9 · share 732 · 0 of 0 · says Free tempo: now at 20
+    log 1059.896 1 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+59.90 what to do: number 1
+59.90 playing, exercise 10, row 10 · count 1 · share 732 · 0 of 0 · says Free tempo: now at 20
+    log 1062.896 hit 53 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1062.896 hit 56 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1062.896 hit 61 0 ms at 0 staff 0, green, 100 ms allowed
+62.90 playing, exercise 10, row 10 · share 732 · 0 of 0 · says Free tempo: now at 20
+    log 1063.196 missed 49 at 0 staff 1, waited 300 ms
+    log 1063.196 far too late 49 299 ms at 0 staff 1
+    log 1063.896 hit 63 0 ms at 160 staff 0, green, 100 ms allowed
+    log 1064.144 held too long 61 at 0 staff 0, 1250 ms allowed
+    log 1064.796 released 61 after 1900 of 1000 ms, 200 asked at 0
+    log 1064.824 hit 64 -69 ms at 320 staff 0, green, 100 ms allowed
+    log 1064.896 released 63 after 1000 of 1000 ms, 200 asked at 160
+    log 1065.896 released 64 after 1064 of 1000 ms, 200 asked at 320
+    log 1065.896 hit 65 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1066.896 released 65 after 994 of 1000 ms, 200 asked at 480
+    log 1066.896 hit 68 0 ms at 640 staff 0, green, 100 ms allowed
+    log 1067.676 released 56 after 4779 of 12000 ms, 10800 asked at 0
+    log 1067.676 too short 56 at 0 staff 1: the key came up after 4779 ms, 10800 asked
+    log 1067.896 released 68 after 994 of 1000 ms, 200 asked at 640
+    log 1067.896 wrong 82 at 800; the nearest open note is 70 at 800 staff 0, 0 ms
+    log 1068.196 missed 70 at 800 staff 0, waited 300 ms
+    log 1068.868 wrong 56 at 956; the nearest open note is 73 at 960 staff 0, -24 ms
+    log 1068.896 hit 73 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1069.896 released 73 after 994 of 1000 ms, 200 asked at 960
+    log 1069.896 hit 70 0 ms at 1120 staff 0, green, 100 ms allowed
+    log 1070.896 released 70 after 994 of 1000 ms, 200 asked at 1120
+    log 1070.896 wrong 60 at 1280; the nearest open note is 68 at 1280 staff 0, 0 ms
+    log 1071.196 missed 68 at 1280 staff 0, waited 300 ms
+    log 1071.896 hit 65 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1072.896 released 65 after 1000 of 1000 ms, 200 asked at 1440
+    log 1073.196 missed 64 at 1600 staff 0, waited 300 ms
+    log 1073.896 wrong 60 at 1760; the nearest open note is 63 at 1760 staff 0, 0 ms
+    log 1074.196 missed 63 at 1760 staff 0, waited 300 ms
+    log 1074.844 released 53 after 11950 of 12000 ms, 10800 asked at 0
+    log 1074.896 hit 49 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1074.896 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1074.896 hit 61 0 ms at 1920 staff 0, green, 100 ms allowed
+74.90 playing, exercise 10, row 10 · share 675 · 0 of 0 · says Free tempo: now at 20
+    log 1075.196 missed 53 at 1920 staff 1, waited 300 ms
+    log 1086.896 judged majorBlues:run:1o3:cadence:w60:leftLouder: 10 green, 3 yellow, 6 red of 19, 4 other keys; timing within 100 ms; 7 wrong, 2 of 19 yellow for time or length, 10 % allowed, uneven: 1 note too loud; red at 0 staff 1: D♭ late by 300 ms: too far off to count; yellow at 0 staff 1: A♭ short, held 4.78 of 12 s, a triplet eighth is 1 s, green from 10.8 s; yellow at 0 staff 0: D♭ long, held 1.9 instead of 1 s, green up to 1.25 s; yellow at 480 staff 0: F loud, 55 of 127 steps above its neighbours; red at 800 staff 0: B♭ played an octave too high; red at 956 staff 1: A♭ extra: there is no note there; red at 1280 staff 0: C played instead of A♭; red at 1600 staff 0: E♮ missed; red at 1760 staff 0: C played instead of E♭; red at 1920 staff 1: F missed
+    log 1086.896 report dynamics 0 of 1 (the left hand no louder than the other)
+    log 1086.896 exercise majorBlues:run:1o3:cadence:w60:leftLouder in D♭ right 0.575 staves [0.615, 0.5] tempo 20
+    log 1086.896 push majorBlues:run:1o3:cadence:w60 mistake: not clean at 20: 4 in free tempo, then it rests until tomorrow
+    log 1086.896 report 57% right · not clean at 20: bar 1 of 2: D♭ late by 300 ms: too far off to count; in all 1 note too loud · 4 in free tempo, then it rests until tomorrow · dynamics 0 of 1 (the left hand no louder than the other)
+    log 1086.896 line 15 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1086.896 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1086.896 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4
+    log 1086.896 released 61 after 12003 of 12000 ms, 10800 asked at 1920
+    log 1086.896 hit 61 at 0 staff 0, no beat
+    log 1086.896 released 49 after 12003 of 12000 ms, 10800 asked at 1920
+    log 1086.896 hit 49 at 0 staff 1, no beat
+    log 1086.896 hit 53 at 0 staff 1, no beat
+    log 1086.896 released 56 after 12003 of 12000 ms, 10800 asked at 1920
+    log 1086.896 hit 56 at 0 staff 1, no beat
+86.90 what to do: number 2
+86.90 playing, exercise 11, row 11 · asks whether it is done · share 680 · 0 of 0 · says 57% right · not clean at 20: bar 1 of 2: D♭ late by 300 ms: too far off to count; in all 1 note too loud · 4 in free tempo, then it rests until tomorrow · dynamics 0 of 1 (the left hand no louder than the other) · figures time ± 23 ms · loudness ± 18
+    log 1087.200 hit 63 at 160 staff 0, no beat
+    log 1087.504 hit 64 at 320 staff 0, no beat
+    log 1087.808 hit 65 at 480 staff 0, no beat
+    log 1088.112 hit 68 at 640 staff 0, no beat
+    log 1088.416 hit 70 at 800 staff 0, no beat
+    log 1088.720 hit 73 at 960 staff 0, no beat
+    log 1089.024 hit 70 at 1120 staff 0, no beat
+    log 1089.328 hit 68 at 1280 staff 0, no beat
+    log 1089.632 hit 65 at 1440 staff 0, no beat
+    log 1089.936 hit 64 at 1600 staff 0, no beat
+    log 1090.240 hit 63 at 1760 staff 0, no beat
+    log 1090.544 hit 61 at 1920 staff 0, no beat
+    log 1090.544 hit 49 at 1920 staff 1, no beat
+    log 1090.544 hit 53 at 1920 staff 1, no beat
+    log 1090.544 hit 56 at 1920 staff 1, no beat
+    log 1090.848 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1090.848 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1090.848 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1090.848 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4
+90.85 playing, exercise 12, row 12 · asks whether it is done · share 680 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1091.152 hit 61 at 0 staff 0, no beat
+    log 1091.152 hit 49 at 0 staff 1, no beat
+    log 1091.152 free 60: not what comes at 0
+    log 1091.152 hit 56 at 0 staff 1, no beat
+    log 1091.456 hit 63 at 160 staff 0, no beat
+    log 1091.760 hit 64 at 320 staff 0, no beat
+    log 1092.064 hit 65 at 480 staff 0, no beat
+    log 1092.368 hit 68 at 640 staff 0, no beat
+    log 1092.672 hit 70 at 800 staff 0, no beat
+    log 1093.584 free 68: no place in the music is certain
+    log 1093.584 free 68: no place in the music is certain
+    log 1093.888 free: from 1120 on once more
+    log 1093.888 hit 70 at 1120 staff 0, no beat
+    log 1093.888 hit 68 at 1280 staff 0, no beat
+    log 1093.888 hit 65 at 1440 staff 0, no beat
+    log 1094.192 free 76: not what comes at 1600
+    log 1094.496 free 63: not what comes at 1600
+    log 1094.496 free 63: not what comes at 1600
+    log 1094.800 free 61: no place in the music is certain
+    log 1094.800 free 49: no place in the music is certain
+    log 1094.800 free 41: no place in the music is certain
+    log 1094.800 free 60: no place in the music is certain
+    log 1095.104 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1095.104 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1095.104 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1095.104 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4
+95.10 playing, exercise 13, row 13 · asks whether it is done · share 680 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1095.408 hit 61 at 0 staff 0, no beat
+    log 1095.408 hit 49 at 0 staff 1, no beat
+    log 1095.408 hit 53 at 0 staff 1, no beat
+    log 1095.408 hit 56 at 0 staff 1, no beat
+    log 1095.712 hit 63 at 160 staff 0, no beat
+    log 1096.016 hit 64 at 320 staff 0, no beat
+    log 1096.320 hit 65 at 480 staff 0, no beat
+    log 1096.624 hit 68 at 640 staff 0, no beat
+    log 1096.928 hit 70 at 800 staff 0, no beat
+    log 1097.232 hit 73 at 960 staff 0, no beat
+    log 1097.536 hit 70 at 1120 staff 0, no beat
+    log 1097.840 hit 68 at 1280 staff 0, no beat
+    log 1098.144 hit 65 at 1440 staff 0, no beat
+    log 1098.448 hit 64 at 1600 staff 0, no beat
+    log 1098.752 hit 63 at 1760 staff 0, no beat
+    log 1099.056 free 60: not what comes at 1920
+    log 1099.056 hit 49 at 1920 staff 1, no beat
+    log 1099.056 free 60: not what comes at 1920
+    log 1099.056 hit 53 at 1920 staff 1, no beat
+    log 1099.056 hit 56 at 1920 staff 1, no beat
+    log 1099.360 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1099.360 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1099.360 0 beats counted before majorBlues:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1099.360 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4
+99.36 playing, exercise 14, row 14 · asks whether it is done · share 680 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1099.664 hit 61 at 0 staff 0, no beat
+    log 1099.664 hit 49 at 0 staff 1, no beat
+    log 1099.664 hit 53 at 0 staff 1, no beat
+    log 1099.664 hit 53 at 1920 staff 1, no beat
+    log 1099.664 hit 56 at 1920 staff 1, no beat
+    log 1099.968 hit 56 at 0 staff 1, no beat
+    log 1099.968 hit 63 at 160 staff 0, no beat
+    log 1100.272 hit 64 at 320 staff 0, no beat
+    log 1100.880 free 68: not what comes at 480
+    log 1101.184 free 60: not what comes at 480
+    log 1101.488 free 85: not what comes at 480
+    log 1101.792 free 70: no place in the music is certain
+    log 1101.792 free 60: no place in the music is certain
+    log 1102.096 free 68: no place in the music is certain
+    log 1102.400 free 65: no place in the music is certain
+    log 1102.704 free: from 1120 on once more
+    log 1102.704 hit 70 at 1120 staff 0, no beat
+    log 1102.704 hit 68 at 1280 staff 0, no beat
+    log 1102.704 hit 65 at 1440 staff 0, no beat
+    log 1102.704 hit 64 at 1600 staff 0, no beat
+    log 1103.008 hit 63 at 1760 staff 0, no beat
+    log 1103.312 hit 61 at 1920 staff 0, no beat
+    log 1103.312 hit 49 at 1920 staff 1, no beat
+    log 1103.312 hit 53 at 1920 staff 1, no beat
+    log 1103.312 hit 56 at 1920 staff 1, no beat
+    log 1103.312 free: from 0 on once more
+    log 1103.616 done with majorBlues:run:1o3:cadence:w60:leftLouder
+    log 1103.616 practice round majorBlues:run:1o3:cadence:w60:leftLouder in D♭ in free tempo, not played
+    log 1103.616 majorBlues:run:1o3:cadence:w60 had its turn today
+    log 1103.616 climb maj9:run:1o3:cadence:w60 key 2, graded(60) of 140; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1103.616 exercise maj9:run:1o3:cadence:w60:leftLouder in D♭ at 1104.915 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 60 quarter notes a minute · try at 60
+    log 1103.616 line 16 ready, in time; 1 exercises stood there, 0 s to play
+103.62 playing, exercise 14, row 14 · share 680 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1103.920 1 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+103.92 what to do, number 3: Scales and exercises: Arpeggios | Play it perfectly: every note right, even, on the beat, left hand f, right hand p.
+  What to play: The written notes, with the written fingering.
+  How loud: As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.
+  What counts: Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+103.92 playing, exercise 15, row 15 · count 1 · share 680 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1104.920 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1104.920 hit 53 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1104.920 hit 56 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1104.920 hit 60 0 ms at 0 staff 1, green, 100 ms allowed
+104.92 playing, exercise 15, row 15 · share 680 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1104.940 wrong 62 at 9; the nearest open note is 61 at 0 staff 0, 19 ms
+    log 1105.008 hit 61 89 ms at 0 staff 0, green, 100 ms allowed
+    log 1105.252 released 61 after 238 of 333 ms, 66 asked at 0
+    log 1105.252 hit 63 0 ms at 160 staff 0, green, 100 ms allowed
+    log 1105.584 released 63 after 328 of 333 ms, 66 asked at 160
+    log 1105.584 hit 65 0 ms at 320 staff 0, green, 100 ms allowed
+    log 1105.920 released 65 after 328 of 333 ms, 66 asked at 320
+    log 1105.920 hit 68 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1106.252 released 68 after 328 of 333 ms, 66 asked at 480
+    log 1106.252 hit 72 0 ms at 640 staff 0, green, 100 ms allowed
+    log 1106.584 released 72 after 328 of 333 ms, 66 asked at 640
+    log 1106.584 hit 73 0 ms at 800 staff 0, green, 100 ms allowed
+    log 1106.920 released 73 after 328 of 333 ms, 66 asked at 800
+    log 1106.920 hit 72 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1107.252 released 72 after 328 of 333 ms, 66 asked at 960
+    log 1107.252 hit 68 0 ms at 1120 staff 0, green, 100 ms allowed
+    log 1107.584 released 68 after 328 of 333 ms, 66 asked at 1120
+    log 1107.584 hit 65 0 ms at 1280 staff 0, green, 100 ms allowed
+    log 1107.920 hit 63 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1108.068 held too long 65 at 1280 staff 0, 483 ms allowed
+    log 1108.220 released 65 after 633 of 333 ms, 66 asked at 1280
+    log 1108.252 released 63 after 328 of 333 ms, 66 asked at 1440
+    log 1108.252 hit 61 0 ms at 1600 staff 0, green, 100 ms allowed
+    log 1108.320 released 61 after 66 of 333 ms, 66 asked at 1600
+    log 1108.320 too short 61 at 1600 staff 0: the key came up after 66 ms, 66 asked
+    log 1108.920 judged maj9:run:1o3:cadence:w60:leftLouder: 11 green, 4 yellow, 0 red of 15, 1 other keys; timing within 100 ms; 1 wrong, 3 of 15 yellow for time or length, 10 % allowed, uneven: 1 note out of time, 1 note too loud; yellow at 0 staff 0: D♭ late by 90 ms beside its neighbours; red at 9 staff 0: D♮ extra: there is no note there; yellow at 1120 staff 0: A♭ loud, 57 of 127 steps above its neighbours; yellow at 1280 staff 0: F long, held 633 instead of 333 ms, green up to 483 ms; yellow at 1600 staff 0: D♭ short, held 67 of 333 ms, green from 67 ms
+    log 1108.920 report dynamics 1 of 1
+    log 1108.920 exercise maj9:run:1o3:cadence:w60:leftLouder in D♭ right 0.812 staves [0.75, 1.0] tempo 60
+    log 1108.920 push maj9:run:1o3:cadence:w60 mistake: not clean at 60: 4 in free tempo, then 40
+    log 1108.920 report 81% right · not clean at 60: D♮ extra: there is no note there; in all 1 note out of time, 1 note too loud · 4 in free tempo, then 40 · dynamics 1 of 1
+    log 1108.920 line 21 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1108.920 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1108.920 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4
+    log 1108.920 hit 61 at 0 staff 0, no beat
+    log 1108.920 free 62: not what comes at 0
+    log 1108.920 released 49 after 4003 of 4000 ms, 3000 asked at 0
+    log 1108.920 hit 49 at 0 staff 1, no beat
+    log 1108.920 released 53 after 4003 of 4000 ms, 3000 asked at 0
+    log 1108.920 hit 53 at 0 staff 1, no beat
+    log 1108.920 released 56 after 4003 of 4000 ms, 3000 asked at 0
+    log 1108.920 hit 56 at 0 staff 1, no beat
+    log 1108.920 released 60 after 4003 of 4000 ms, 3000 asked at 0
+    log 1108.920 hit 60 at 0 staff 1, no beat
+108.92 what to do, number 4: Scales and exercises: Arpeggios | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What to play: The written notes, with the written fingering.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+108.92 playing, exercise 16, row 16 · asks whether it is done · share 708 · 0 of 0 · says 81% right · not clean at 60: D♮ extra: there is no note there; in all 1 note out of time, 1 note too loud · 4 in free tempo, then 40 · dynamics 1 of 1 · figures time ± 20 ms · loudness ± 18
+    log 1109.528 free 65: not what comes at 160
+    log 1109.832 free 62: not what comes at 160
+    log 1110.136 free 72: not what comes at 160
+    log 1110.440 free 73: no place in the music is certain
+    log 1110.744 free: from 640 on once more
+    log 1110.744 hit 72 at 640 staff 0, no beat
+    log 1110.744 hit 73 at 800 staff 0, no beat
+    log 1110.744 hit 72 at 960 staff 0, no beat
+    log 1111.048 hit 68 at 1120 staff 0, no beat
+    log 1111.352 hit 65 at 1280 staff 0, no beat
+    log 1111.656 hit 63 at 1440 staff 0, no beat
+    log 1111.960 free 73: not what comes at 1600
+    log 1112.264 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1112.264 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1112.264 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1112.264 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4
+112.26 playing, exercise 17, row 17 · asks whether it is done · share 708 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1112.568 hit 61 at 0 staff 0, no beat
+    log 1112.568 hit 49 at 0 staff 1, no beat
+    log 1112.568 hit 53 at 0 staff 1, no beat
+    log 1112.568 hit 56 at 0 staff 1, no beat
+    log 1112.568 hit 60 at 0 staff 1, no beat
+    log 1112.872 hit 63 at 160 staff 0, no beat
+    log 1113.176 hit 65 at 320 staff 0, no beat
+    log 1113.480 hit 68 at 480 staff 0, no beat
+    log 1113.784 hit 72 at 640 staff 0, no beat
+    log 1114.088 hit 73 at 800 staff 0, no beat
+    log 1114.088 free 62: not what comes at 960
+    log 1114.392 hit 72 at 960 staff 0, no beat
+    log 1114.696 hit 68 at 1120 staff 0, no beat
+    log 1115.000 hit 65 at 1280 staff 0, no beat
+    log 1115.304 free 62: not what comes at 1440
+    log 1115.608 free 61: no place in the music is certain
+    log 1115.912 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1115.912 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1115.912 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1115.912 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4
+115.91 playing, exercise 18, row 18 · asks whether it is done · share 708 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1116.216 hit 61 at 0 staff 0, no beat
+    log 1116.216 hit 49 at 0 staff 1, no beat
+    log 1116.216 hit 53 at 0 staff 1, no beat
+    log 1116.216 hit 56 at 0 staff 1, no beat
+    log 1116.216 free 62: not what comes at 0
+    log 1116.520 free 75: not what comes at 0
+    log 1116.824 free 65: not what comes at 0
+    log 1117.128 free 68: no place in the music is certain
+    log 1117.128 free 68: no place in the music is certain
+    log 1117.432 free: from 320 on once more
+    log 1117.432 hit 65 at 320 staff 0, no beat
+    log 1117.432 hit 68 at 480 staff 0, no beat
+    log 1117.432 hit 72 at 640 staff 0, no beat
+    log 1117.432 free 62: not what comes at 800
+    log 1117.736 hit 73 at 800 staff 0, no beat
+    log 1118.040 hit 72 at 960 staff 0, no beat
+    log 1118.344 hit 68 at 1120 staff 0, no beat
+    log 1118.648 hit 65 at 1280 staff 0, no beat
+    log 1118.952 hit 63 at 1440 staff 0, no beat
+    log 1119.256 hit 61 at 1600 staff 0, no beat
+    log 1119.560 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1119.560 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1119.560 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1119.560 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4
+119.56 playing, exercise 19, row 19 · asks whether it is done · share 708 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1119.864 hit 61 at 0 staff 0, no beat
+    log 1119.864 hit 53 at 0 staff 1, no beat
+    log 1119.864 free 62: not what comes at 0
+    log 1119.864 hit 56 at 0 staff 1, no beat
+    log 1119.864 hit 60 at 0 staff 1, no beat
+    log 1120.168 hit 63 at 160 staff 0, no beat
+    log 1120.472 hit 65 at 320 staff 0, no beat
+    log 1120.472 free 62: not what comes at 480
+    log 1120.776 hit 68 at 480 staff 0, no beat
+    log 1121.080 hit 72 at 640 staff 0, no beat
+    log 1121.384 hit 73 at 800 staff 0, no beat
+    log 1121.688 hit 72 at 960 staff 0, no beat
+    log 1122.296 free 65: not what comes at 1120
+    log 1122.600 free 63: no place in the music is certain
+    log 1122.600 free 63: no place in the music is certain
+    log 1122.904 free: from 1280 on once more
+    log 1122.904 hit 65 at 1280 staff 0, no beat
+    log 1122.904 hit 63 at 1440 staff 0, no beat
+    log 1122.904 hit 61 at 1600 staff 0, no beat
+    log 1123.208 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1123.208 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1123.208 exercise maj9:run:1o3:cadence:w60:leftLouder in D♭ at 1125.007 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 40 quarter notes a minute · try at 40
+123.21 playing, exercise 19, row 19 · share 708 · 0 of 0 · says Free tempo: now at 40
+    log 1123.512 1 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+123.51 what to do: number 3
+123.51 playing, exercise 20, row 20 · count 1 · share 708 · 0 of 0 · says Free tempo: now at 40
+    log 1124.940 hit 56 -69 ms at 0 staff 1, green, 100 ms allowed
+    log 1125.012 hit 49 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1125.012 hit 60 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1125.012 hit 61 0 ms at 0 staff 0, green, 100 ms allowed
+125.01 playing, exercise 20, row 20 · share 708 · 0 of 0 · says Free tempo: now at 40
+    log 1125.312 missed 53 at 0 staff 1, waited 300 ms
+    log 1125.312 far too late 53 299 ms at 0 staff 1
+    log 1125.512 released 61 after 494 of 500 ms, 100 asked at 0
+    log 1125.512 hit 63 0 ms at 160 staff 0, green, 100 ms allowed
+    log 1126.012 released 63 after 500 of 500 ms, 100 asked at 160
+    log 1126.212 released 49 after 1200 of 6000 ms, 4800 asked at 0
+    log 1126.212 too short 49 at 0 staff 1: the key came up after 1200 ms, 4800 asked
+    log 1126.312 missed 65 at 320 staff 0, waited 300 ms
+    log 1126.312 far too late 65 299 ms at 320 staff 0
+    log 1126.512 hit 68 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1127.012 released 68 after 494 of 500 ms, 100 asked at 480
+    log 1127.012 hit 72 0 ms at 640 staff 0, green, 100 ms allowed
+    log 1127.412 released 60 after 2400 of 6000 ms, 4800 asked at 0
+    log 1127.412 too short 60 at 0 staff 1: the key came up after 2400 ms, 4800 asked
+    log 1127.512 released 72 after 494 of 500 ms, 100 asked at 640
+    log 1127.512 hit 73 0 ms at 800 staff 0, green, 100 ms allowed
+    log 1128.012 released 73 after 494 of 500 ms, 100 asked at 800
+    log 1128.012 wrong 60 at 960; the nearest open note is 72 at 960 staff 0, 0 ms
+    log 1128.012 hit 72 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1128.512 released 72 after 494 of 500 ms, 100 asked at 960
+    log 1128.512 hit 68 0 ms at 1120 staff 0, green, 100 ms allowed
+    log 1128.612 released 68 after 99 of 500 ms, 100 asked at 1120
+    log 1128.612 too short 68 at 1120 staff 0: the key came up after 99 ms, 100 asked
+    log 1129.100 hit 65 89 ms at 1280 staff 0, green, 100 ms allowed
+    log 1129.512 released 65 after 404 of 500 ms, 100 asked at 1280
+    log 1129.512 hit 63 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1130.012 released 63 after 494 of 500 ms, 100 asked at 1440
+    log 1130.012 wrong 62 at 1600; the nearest open note is 61 at 1600 staff 0, 0 ms
+    log 1130.312 missed 61 at 1600 staff 0, waited 300 ms
+    log 1131.012 judged maj9:run:1o3:cadence:w60:leftLouder: 7 green, 5 yellow, 3 red of 15, 2 other keys; timing within 100 ms; 4 wrong, 5 of 15 yellow for time or length, 10 % allowed; yellow at 0 staff 1: D♭ short, held 1.2 of 6 s, a triplet eighth is 0.5 s, green from 4.8 s; red at 0 staff 1: F late by 300 ms: too far off to count; yellow at 0 staff 1: A♭ not together with its chord, 70 ms before it; yellow at 0 staff 1: C short, held 2.4 of 6 s, a triplet eighth is 0.5 s, green from 4.8 s; red at 320 staff 0: F late by 300 ms: too far off to count; red at 960 staff 1: C extra: there is no note there; yellow at 1120 staff 0: A♭ short, held 100 of 500 ms, green from 100 ms; yellow at 1280 staff 0: F late by 90 ms beside its neighbours; red at 1600 staff 0: D♮ played instead of D♭
+    log 1131.012 report dynamics 0 of 1 (the left hand no louder than the other)
+    log 1131.012 exercise maj9:run:1o3:cadence:w60:leftLouder in D♭ right 0.593 staves [0.727, 0.3] tempo 40
+    log 1131.012 push maj9:run:1o3:cadence:w60 mistake: not clean at 40: 4 in free tempo, then 20
+    log 1131.012 report 59% right · not clean at 40: F late by 300 ms: too far off to count; C extra: there is no note there; 6 more · 4 in free tempo, then 20 · dynamics 0 of 1 (the left hand no louder than the other)
+    log 1131.012 line 26 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1131.012 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1131.012 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4
+    log 1131.012 hit 61 at 0 staff 0, no beat
+    log 1131.012 free 37: not what comes at 0
+    log 1131.012 hit 53 at 0 staff 1, no beat
+    log 1131.012 released 56 after 6073 of 6000 ms, 4800 asked at 0
+    log 1131.012 hit 56 at 0 staff 1, no beat
+    log 1131.012 hit 60 at 0 staff 1, no beat
+131.01 what to do: number 4
+131.01 playing, exercise 21, row 21 · asks whether it is done · share 688 · 0 of 0 · says 59% right · not clean at 40: F late by 300 ms: too far off to count; C extra: there is no note there; 6 more · 4 in free tempo, then 20 · dynamics 0 of 1 (the left hand no louder than the other) · figures time ± 31 ms · loudness ± 2
+    log 1131.316 hit 63 at 160 staff 0, no beat
+    log 1131.620 hit 65 at 320 staff 0, no beat
+    log 1131.924 hit 68 at 480 staff 0, no beat
+    log 1132.228 hit 72 at 640 staff 0, no beat
+    log 1132.532 hit 73 at 800 staff 0, no beat
+    log 1133.140 free 80: not what comes at 960
+    log 1133.444 free 65: not what comes at 960
+    log 1133.444 free 62: not what comes at 960
+    log 1133.748 free 63: no place in the music is certain
+    log 1134.052 free: from 1280 on once more
+    log 1134.052 hit 65 at 1280 staff 0, no beat
+    log 1134.052 hit 63 at 1440 staff 0, no beat
+    log 1134.052 hit 61 at 1600 staff 0, no beat
+    log 1134.356 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1134.356 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1134.356 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1134.356 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4
+134.36 playing, exercise 22, row 22 · asks whether it is done · share 688 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1134.660 hit 61 at 0 staff 0, no beat
+    log 1134.660 hit 49 at 0 staff 1, no beat
+    log 1134.660 hit 53 at 0 staff 1, no beat
+    log 1134.660 hit 56 at 0 staff 1, no beat
+    log 1134.660 hit 60 at 0 staff 1, no beat
+    log 1134.964 free 62: not what comes at 160
+    log 1135.268 free 65: not what comes at 160
+    log 1135.572 free 68: no place in the music is certain
+    log 1135.876 free: from 320 on once more
+    log 1135.876 hit 65 at 320 staff 0, no beat
+    log 1135.876 hit 68 at 480 staff 0, no beat
+    log 1135.876 hit 72 at 640 staff 0, no beat
+    log 1136.180 hit 73 at 800 staff 0, no beat
+    log 1136.484 hit 72 at 960 staff 0, no beat
+    log 1136.788 hit 68 at 1120 staff 0, no beat
+    log 1137.092 hit 65 at 1280 staff 0, no beat
+    log 1137.396 hit 63 at 1440 staff 0, no beat
+    log 1137.700 hit 61 at 1600 staff 0, no beat
+    log 1137.700 free: from 0 on once more
+    log 1138.004 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1138.004 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo, not played
+    log 1138.004 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1138.004 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4
+138.00 playing, exercise 23, row 23 · asks whether it is done · share 688 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1138.308 hit 61 at 0 staff 0, no beat
+    log 1138.308 hit 49 at 0 staff 1, no beat
+    log 1138.308 hit 53 at 0 staff 1, no beat
+    log 1138.308 hit 56 at 0 staff 1, no beat
+    log 1138.308 hit 60 at 0 staff 1, no beat
+    log 1138.612 hit 63 at 160 staff 0, no beat
+    log 1138.916 hit 65 at 320 staff 0, no beat
+    log 1139.220 hit 68 at 480 staff 0, no beat
+    log 1139.220 free 62: not what comes at 640
+    log 1139.524 hit 72 at 640 staff 0, no beat
+    log 1139.828 hit 73 at 800 staff 0, no beat
+    log 1140.132 free 84: not what comes at 960
+    log 1140.436 free 68: not what comes at 960
+    log 1140.740 free 65: no place in the music is certain
+    log 1141.044 free: from 1120 on once more
+    log 1141.044 hit 68 at 1120 staff 0, no beat
+    log 1141.044 hit 65 at 1280 staff 0, no beat
+    log 1141.044 hit 63 at 1440 staff 0, no beat
+    log 1141.348 hit 61 at 1600 staff 0, no beat
+    log 1141.652 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1141.652 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1141.652 0 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1141.652 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ at 0.0 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4
+141.65 playing, exercise 24, row 24 · asks whether it is done · share 688 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1141.956 hit 61 at 0 staff 0, no beat
+    log 1141.956 hit 49 at 0 staff 1, no beat
+    log 1141.956 hit 53 at 0 staff 1, no beat
+    log 1141.956 hit 56 at 0 staff 1, no beat
+    log 1141.956 hit 60 at 0 staff 1, no beat
+    log 1142.260 hit 63 at 160 staff 0, no beat
+    log 1142.564 hit 65 at 320 staff 0, no beat
+    log 1142.868 hit 68 at 480 staff 0, no beat
+    log 1143.172 hit 72 at 640 staff 0, no beat
+    log 1143.476 hit 73 at 800 staff 0, no beat
+    log 1143.780 hit 72 at 960 staff 0, no beat
+    log 1144.084 hit 68 at 1120 staff 0, no beat
+    log 1144.388 hit 65 at 1280 staff 0, no beat
+    log 1144.692 hit 63 at 1440 staff 0, no beat
+    log 1144.692 free 62: not what comes at 1600
+    log 1144.996 hit 61 at 1600 staff 0, no beat
+    log 1145.300 done with maj9:run:1o3:cadence:w60:leftLouder
+    log 1145.300 practice round maj9:run:1o3:cadence:w60:leftLouder in D♭ in free tempo
+    log 1145.300 exercise maj9:run:1o3:cadence:w60:leftLouder in D♭ at 1148.599 from 0: D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 20 quarter notes a minute · try at 20
+145.30 playing, exercise 24, row 24 · share 688 · 0 of 0 · says Free tempo: now at 20
+    log 1145.604 1 beats counted before maj9:run:1o3:cadence:w60:leftLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+145.60 what to do: number 3
+145.60 playing, exercise 25, row 25 · count 1 · share 688 · 0 of 0 · says Free tempo: now at 20
+    log 1148.604 wrong 62 at 0; the nearest open note is 49 at 0 staff 1, 0 ms
+    log 1148.604 hit 53 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1148.604 hit 60 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1148.604 hit 61 0 ms at 0 staff 0, green, 100 ms allowed
+148.60 playing, exercise 25, row 25 · share 688 · 0 of 0 · says Free tempo: now at 20
+    log 1148.624 wrong 62 at 3; the nearest open note is 49 at 0 staff 1, 19 ms
+    log 1148.904 missed 49 at 0 staff 1, waited 300 ms
+    log 1148.904 missed 56 at 0 staff 1, waited 300 ms
+    log 1149.604 released 61 after 994 of 1000 ms, 200 asked at 0
+    log 1149.604 hit 63 0 ms at 160 staff 0, green, 100 ms allowed
+    log 1150.004 technique stops after 25 exercises
+150.00 stopped, exercise 25, row 25 · share 688 · 0 of 0 · says Free tempo: now at 20
+150.00 exercise 0: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 60 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks gyggggggyygyggggrgg, 16.0 of 21
+  signs level(2.0)@0 level(5.0)@0
+  off at 160: long | E♭ long, held 633 instead of 333 ms, green up to 483 ms
+  off at 1280: loud | A♭ loud, 53 of 127 steps above its neighbours
+  off at 1440: long | F long, held 633 instead of 333 ms, green up to 483 ms
+  off at 1760: loud | E♭ loud, 54 of 127 steps above its neighbours
+  wrong at 1920: played C | C played instead of D♭
+  wrong at 400: extra | E♮ extra: there is no note there
+  wrong at 1605: extra | C extra: there is no note there
+  wrong keys 64@400 60@1605 60@1928
+  14 green, 4 yellow, 1 red of 19, 3 other keys; timing within 100 ms; 3 wrong, 2 of 19 yellow for time or length, 10 % allowed, uneven: 2 notes too loud; yellow at 160 staff 0: E♭ long, held 633 instead of 333 ms, green up to 483 ms; red at 399 staff 0: E♮ extra: there is no note there; yellow at 1280 staff 0: A♭ loud, 53 of 127 steps above its neighbours; yellow at 1440 staff 0: F long, held 633 instead of 333 ms, green up to 483 ms; red at 1604 staff 0: C extra: there is no note there; yellow at 1760 staff 0: E♭ loud, 54 of 127 steps above its neighbours; red at 1920 staff 1: C played instead of D♭
+150.00 exercise 1: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks gggg---gggggggggggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 19, 2 other keys; no beat; not to its end
+150.00 exercise 2: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks gggggggggggg-g-g-gg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 19, 3 other keys; no beat; not to its end
+150.00 exercise 3: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks -gggggg-ggggggggggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 19, 2 other keys; no beat; not to its end
+150.00 exercise 4: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks g-----------ggg----, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  4 green, 0 yellow, 0 red of 19, 3 other keys; no beat; not to its end
+150.00 exercise 5: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 40 quarter notes a minute · try at 40, all by the player, hand both
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks rygrggggyyyygggggyg, 14.0 of 20
+  signs level(2.0)@0 level(5.0)@0
+  wrong at 0: played D♭ | D♭ played an octave too high
+  off at 160: late | E♭ late by 90 ms beside its neighbours
+  wrong at 480: late | F late by 300 ms: too far off to count
+  off at 1280: short | A♭ short, held 100 of 500 ms, green from 100 ms
+  off at 1440: late | F late by 90 ms beside its neighbours
+  off at 1600: early | E♮ early by 70 ms beside its neighbours
+  off at 1760: short | E♭ short, held 100 of 500 ms, green from 100 ms
+  off at 1920: not together | F not together with its chord, 70 ms before it
+  wrong at 326: extra | C extra: there is no note there
+  wrong keys 73@0 60@326
+  11 green, 6 yellow, 2 red of 19, 2 other keys; timing within 100 ms; 3 wrong, 6 of 19 yellow for time or length, 10 % allowed, uneven: 1 beat uneven; red at 0 staff 0: D♭ played an octave too high; yellow at 160 staff 0: E♭ late by 90 ms beside its neighbours; red at 326 staff 0: C extra: there is no note there; red at 480 staff 0: F late by 300 ms: too far off to count; yellow at 1280 staff 0: A♭ short, held 100 of 500 ms, green from 100 ms; yellow at 1440 staff 0: F late by 90 ms beside its neighbours; yellow at 1600 staff 0: E♮ early by 70 ms beside its neighbours; yellow at 1760 staff 0: E♭ short, held 100 of 500 ms, green from 100 ms; yellow at 1920 staff 1: F not together with its chord, 70 ms before it
+150.00 exercise 6: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks g------------g-----, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  2 green, 0 yellow, 0 red of 19, 4 other keys; no beat; not to its end
+150.00 exercise 7: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks ggggggg-ggggggg-ggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 19, 2 other keys; no beat; not to its end
+150.00 exercise 8: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks ggggg-ggggggg--gg--, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  14 green, 0 yellow, 0 red of 19, 4 other keys; no beat; not to its end
+150.00 exercise 9: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks -gggggggggggggg-ggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 19, 3 other keys; no beat; not to its end
+150.00 exercise 10: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 20 quarter notes a minute · try at 20, all by the player, hand both
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks yggygrggrgrrrgyggrg, 11.5 of 20
+  signs level(2.0)@0 level(5.0)@0
+  wrong at 0: late | D♭ late by 300 ms: too far off to count
+  off at 0: short | A♭ short, held 4.78 of 12 s, a triplet eighth is 1 s, green from 10.8 s
+  off at 0: long | D♭ long, held 1.9 instead of 1 s, green up to 1.25 s
+  off at 480: loud | F loud, 55 of 127 steps above its neighbours
+  wrong at 800: played B♭ | B♭ played an octave too high
+  wrong at 1280: played C | C played instead of A♭
+  wrong at 1600: missed | E♮ missed
+  wrong at 1760: played C | C played instead of E♭
+  wrong at 1920: missed | F missed
+  wrong at 956: extra | A♭ extra: there is no note there
+  wrong keys 82@800 56@956 60@1280 60@1760
+  10 green, 3 yellow, 6 red of 19, 4 other keys; timing within 100 ms; 7 wrong, 2 of 19 yellow for time or length, 10 % allowed, uneven: 1 note too loud; red at 0 staff 1: D♭ late by 300 ms: too far off to count; yellow at 0 staff 1: A♭ short, held 4.78 of 12 s, a triplet eighth is 1 s, green from 10.8 s; yellow at 0 staff 0: D♭ long, held 1.9 instead of 1 s, green up to 1.25 s; yellow at 480 staff 0: F loud, 55 of 127 steps above its neighbours; red at 800 staff 0: B♭ played an octave too high; red at 956 staff 1: A♭ extra: there is no note there; red at 1280 staff 0: C played instead of A♭; red at 1600 staff 0: E♮ missed; red at 1760 staff 0: C played instead of E♭; red at 1920 staff 1: F missed
+150.00 exercise 11: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks ggggggggggggggggggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  19 green, 0 yellow, 0 red of 19, 0 other keys; no beat; clean
+150.00 exercise 12: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks gggggg-ggg--g-g----, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 19, 4 other keys; no beat; not to its end
+150.00 exercise 13: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks ggggggggggggggg-ggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  18 green, 0 yellow, 0 red of 19, 2 other keys; no beat; not to its end
+150.00 exercise 14: majorBlues:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 3840 long, D♭ major blues
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:64 480+160:65 640+160:68 800+160:70 960+160:73 1120+160:70 1280+160:68 1440+160:65 1600+160:64 1760+160:63 0+1920:49l 0+1920:53l 0+1920:56l 1920+1920:61 1920+1920:49l 1920+1920:53l 1920+1920:56l
+  marks --------------g----, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  1 green, 0 yellow, 0 red of 19, 3 other keys; no beat; not to its end
+150.00 exercise 15: maj9:run:1o3:cadence:w60:leftLouder, D♭, 60 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks yggggggyygyggggg, 13.0 of 16
+  signs level(2.0)@0 level(5.0)@0
+  off at 0: late | D♭ late by 90 ms beside its neighbours
+  off at 1120: loud | A♭ loud, 57 of 127 steps above its neighbours
+  off at 1280: long | F long, held 633 instead of 333 ms, green up to 483 ms
+  off at 1600: short | D♭ short, held 67 of 333 ms, green from 67 ms
+  wrong at 10: extra | D♮ extra: there is no note there
+  wrong keys 62@10
+  11 green, 4 yellow, 0 red of 15, 1 other keys; timing within 100 ms; 1 wrong, 3 of 15 yellow for time or length, 10 % allowed, uneven: 1 note out of time, 1 note too loud; yellow at 0 staff 0: D♭ late by 90 ms beside its neighbours; red at 9 staff 0: D♮ extra: there is no note there; yellow at 1120 staff 0: A♭ loud, 57 of 127 steps above its neighbours; yellow at 1280 staff 0: F long, held 633 instead of 333 ms, green up to 483 ms; yellow at 1600 staff 0: D♭ short, held 67 of 333 ms, green from 67 ms
+150.00 exercise 16: maj9:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks g---gggggg--gggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 15, 5 other keys; no beat; not to its end
+150.00 exercise 17: maj9:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks ggggggggg---gggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  13 green, 0 yellow, 0 red of 15, 2 other keys; no beat; not to its end
+150.00 exercise 18: maj9:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks g-ggggggggg-ggg-, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  13 green, 0 yellow, 0 red of 15, 4 other keys; no beat; not to its end
+150.00 exercise 19: maj9:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks ggggggg-ggg--ggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  13 green, 0 yellow, 0 red of 15, 3 other keys; no beat; not to its end
+150.00 exercise 20: maj9:run:1o3:cadence:w60:leftLouder, D♭, 40 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 40 quarter notes a minute · try at 40, all by the player, hand both
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks ggrggggyygrgyryy, 9.5 of 16
+  signs level(2.0)@0 level(5.0)@0
+  off at 0: short | D♭ short, held 1.2 of 6 s, a triplet eighth is 0.5 s, green from 4.8 s
+  wrong at 0: late | F late by 300 ms: too far off to count
+  off at 0: not together | A♭ not together with its chord, 70 ms before it
+  off at 0: short | C short, held 2.4 of 6 s, a triplet eighth is 0.5 s, green from 4.8 s
+  wrong at 320: late | F late by 300 ms: too far off to count
+  off at 1120: short | A♭ short, held 100 of 500 ms, green from 100 ms
+  off at 1280: late | F late by 90 ms beside its neighbours
+  wrong at 1600: played D♮ | D♮ played instead of D♭
+  wrong at 960: extra | C extra: there is no note there
+  wrong keys 60@960 62@1600
+  7 green, 5 yellow, 3 red of 15, 2 other keys; timing within 100 ms; 4 wrong, 5 of 15 yellow for time or length, 10 % allowed; yellow at 0 staff 1: D♭ short, held 1.2 of 6 s, a triplet eighth is 0.5 s, green from 4.8 s; red at 0 staff 1: F late by 300 ms: too far off to count; yellow at 0 staff 1: A♭ not together with its chord, 70 ms before it; yellow at 0 staff 1: C short, held 2.4 of 6 s, a triplet eighth is 0.5 s, green from 4.8 s; red at 320 staff 0: F late by 300 ms: too far off to count; red at 960 staff 1: C extra: there is no note there; yellow at 1120 staff 0: A♭ short, held 100 of 500 ms, green from 100 ms; yellow at 1280 staff 0: F late by 90 ms beside its neighbours; red at 1600 staff 0: D♮ played instead of D♭
+150.00 exercise 21: maj9:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks gggggg--ggg--ggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  12 green, 0 yellow, 0 red of 15, 4 other keys; no beat; not to its end
+150.00 exercise 22: maj9:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks g---------------, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  1 green, 0 yellow, 0 red of 15, 2 other keys; no beat; not to its end
+150.00 exercise 23: maj9:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks gggggg-gggg-gggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  14 green, 0 yellow, 0 red of 15, 3 other keys; no beat; not to its end
+150.00 exercise 24: maj9:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks ggggggggggg-gggg, 0.0 of 0
+  signs level(2.0)@0 level(5.0)@0
+
+  wrong keys 
+  15 green, 0 yellow, 0 red of 15, 1 other keys; no beat; clean
+150.00 exercise 25: maj9:run:1o3:cadence:w60:leftLouder, D♭, 20 a minute, 1920 long, D♭ major ninth arpeggio
+left hand plays ii–V–I · 1 octave · swing 60 : 40 · left hand f, right hand p · 20 quarter notes a minute · try at 20, all by the player, hand both
+  notes 0+160:61 160+160:63 320+160:65 480+160:68 640+160:72 800+160:73 960+160:72 1120+160:68 1280+160:65 1440+160:63 1600+160:61 1760+160:0 0+1920:49l 0+1920:53l 0+1920:56l 0+1920:60l
+  marks ----------------, 4.0 of 6
+  signs level(2.0)@0 level(5.0)@0
+  wrong at 0: played D♮ | D♮ played instead of D♭
+  wrong at 0: played D♮ | D♮ played instead of A♭
+  wrong keys 62@0 62@3
+  4 green, 0 yellow, 2 red of 15, 2 other keys; timing within 100 ms; not to its end, 2 wrong; red at 0 staff 1: D♮ played instead of D♭; red at 0 staff 1: D♮ played instead of A♭
+150.00 the app played 
+150.00 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 29.37 30.87! 32.37 33.87 35.37 36.87! 38.37 39.87 41.37 59.89 62.89! 65.89 68.89 71.89 74.89! 77.89 80.89 83.89 103.92 104.92! 105.92 106.92 107.92 123.51 125.01! 126.51 128.01 129.51 145.60 148.60!
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.888,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"technique","notes":[[0,49,1,2,0,3950,60,1,0],[0,53,1,2,0,3950,63,1,0],[0,56,1,2,0,3950,67,1,0],[0,61,0,2,0,328,64,0,0],[160,63,0,1,0,633,61,0,0],[320,64,0,2,0,133,60,0,0],[480,65,0,2,0,328,63,0,0],[640,68,0,2,0,328,68,0,0],[800,70,0,2,0,328,65,0,0],[960,73,0,2,0,328,61,0,0],[1120,70,0,2,0,328,66,0,0],[1280,68,0,1,0,328,118,0,0],[1440,65,0,1,0,633,61,0,0],[1600,64,0,2,0,328,63,0,0],[1760,63,0,1,0,328,118,0,0],[1920,49,1,0,-9999,-1,-1,1,0],[1920,53,1,2,0,-1,63,1,0],[1920,56,1,2,0,-1,63,1,0],[1920,61,0,2,0,-1,64,0,0]],"shade":"left:2-5:0","shaded":0,"share":0.761,"tempo":60,"uneven":["2 notes too loud"],"wrong":[[399,64,0],[1604,60,0],[1927,60,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,68,1,0],[0,53,1,2,0,-1,66,1,0],[0,56,1,2,0,-1,66,1,0],[0,61,0,2,0,-1,67,0,0],[160,63,0,2,0,-1,60,0,0],[320,64,0,2,0,-1,63,0,0],[480,65,0,2,0,-1,62,0,0],[640,68,0,-1,0,-1,64,0,0],[800,70,0,-1,-9999,-1,-1,0,0],[960,73,0,-1,-9999,-1,-1,0,0],[1120,70,0,2,0,-1,64,0,0],[1280,68,0,2,0,-1,64,0,0],[1440,65,0,2,0,-1,60,0,0],[1600,64,0,2,0,-1,62,0,0],[1760,63,0,2,0,-1,64,0,0],[1920,49,1,2,0,-1,68,1,0],[1920,53,1,2,0,-1,62,1,0],[1920,56,1,2,0,-1,66,1,0],[1920,61,0,2,0,-1,63,0,0]],"tempo":40,"wrong":[[640,60,0],[640,70,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,-1,-9999,-1,-1,1,0],[0,53,1,2,0,-1,118,1,0],[0,56,1,-1,-9999,-1,-1,1,0],[0,61,0,2,0,-1,66,0,0],[160,63,0,2,0,-1,63,0,0],[320,64,0,2,0,-1,62,0,0],[480,65,0,2,0,-1,61,0,0],[640,68,0,2,0,-1,61,0,0],[800,70,0,2,0,-1,63,0,0],[960,73,0,2,0,-1,63,0,0],[1120,70,0,2,0,-1,68,0,0],[1280,68,0,2,0,-1,67,0,0],[1440,65,0,2,0,-1,63,0,0],[1600,64,0,2,0,-1,65,0,0],[1760,63,0,2,0,-1,67,0,0],[1920,49,1,-1,-9999,-1,-1,1,0],[1920,53,1,2,0,-1,65,1,0],[1920,56,1,2,0,-1,118,1,0],[1920,61,0,2,0,-1,66,0,0]],"tempo":40,"wrong":[[0,60,0],[1120,60,0],[1920,37,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,61,1,0],[0,53,1,2,0,-1,64,1,0],[0,56,1,2,0,-1,68,1,0],[0,61,0,-1,-9999,-1,-1,0,0],[160,63,0,2,0,-1,62,0,0],[320,64,0,2,0,-1,61,0,0],[480,65,0,2,0,-1,64,0,0],[640,68,0,2,0,-1,60,0,0],[800,70,0,2,0,-1,66,0,0],[960,73,0,2,0,-1,62,0,0],[1120,70,0,-1,-9999,-1,-1,0,0],[1280,68,0,2,0,-1,66,0,0],[1440,65,0,2,0,-1,62,0,0],[1600,64,0,2,0,-1,64,0,0],[1760,63,0,2,0,-1,66,0,0],[1920,49,1,2,0,-1,61,1,0],[1920,53,1,2,0,-1,64,1,0],[1920,56,1,2,0,-1,64,1,0],[1920,61,0,2,0,-1,118,0,0]],"tempo":40,"wrong":[[1120,82,0],[1120,68,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,60,1,0],[0,53,1,2,0,-1,63,1,0],[0,56,1,2,0,-1,67,1,0],[0,61,0,2,0,-1,64,0,0],[160,63,0,-1,0,-1,61,0,0],[320,64,0,-1,0,-1,64,0,0],[480,65,0,-1,0,-1,63,0,0],[640,68,0,-1,0,-1,63,0,0],[800,70,0,-1,0,-1,118,0,0],[960,73,0,-1,0,-1,65,0,0],[1120,70,0,-1,0,-1,61,0,0],[1280,68,0,-1,-9999,-1,-1,0,0],[1440,65,0,-1,-9999,-1,-1,0,0],[1600,64,0,-1,-9999,-1,-1,0,0],[1760,63,0,-1,-9999,-1,-1,0,0],[1920,49,1,-1,0,-1,60,1,0],[1920,53,1,-1,0,-1,67,1,0],[1920,56,1,-1,-9999,-1,-1,1,0],[1920,61,0,-1,-9999,-1,-1,0,0]],"tempo":40,"wrong":[[1920,44,1],[640,60,0],[1280,65,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.764,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"technique","notes":[[0,49,1,2,0,5950,63,1,0],[0,53,1,2,0,5924,66,1,0],[0,56,1,2,0,5950,61,1,0],[0,61,0,0,-9999,-1,-1,0,0],[160,63,0,1,89,404,64,0,0],[320,64,0,2,0,500,63,0,0],[480,65,0,0,-9999,-1,-1,0,0],[640,68,0,2,0,494,62,0,0],[800,70,0,2,0,494,64,0,0],[960,73,0,2,0,494,64,0,0],[1120,70,0,2,0,494,60,0,0],[1280,68,0,1,0,99,68,0,0],[1440,65,0,1,89,410,64,0,0],[1600,64,0,1,-69,564,66,0,0],[1760,63,0,1,0,99,68,0,0],[1920,49,1,2,0,-1,68,1,0],[1920,53,1,1,-69,-1,66,1,0],[1920,56,1,2,0,-1,66,1,0],[1920,61,0,2,0,-1,67,0,0]],"shade":"left:2-5:0","shaded":0,"share":0.699,"tempo":40,"uneven":["1 beat uneven"],"wrong":[[0,73,0],[326,60,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,-1,0,-1,62,1,0],[0,53,1,2,0,-1,118,1,0],[0,56,1,-1,0,-1,60,1,0],[0,61,0,2,0,-1,66,0,0],[160,63,0,-1,0,-1,63,0,0],[320,64,0,-1,0,-1,62,0,0],[480,65,0,-1,0,-1,65,0,0],[640,68,0,-1,0,-1,61,0,0],[800,70,0,-1,0,-1,67,0,0],[960,73,0,-1,0,-1,63,0,0],[1120,70,0,-1,0,-1,68,0,0],[1280,68,0,-1,-9999,-1,-1,0,0],[1440,65,0,-1,-9999,-1,-1,0,0],[1600,64,0,-1,-9999,-1,-1,0,0],[1760,63,0,-1,-9999,-1,-1,0,0],[1920,49,1,-1,-9999,-1,-1,1,0],[1920,53,1,-1,-9999,-1,-1,1,0],[1920,56,1,-1,-9999,-1,-1,1,0],[1920,61,0,-1,-9999,-1,-1,0,0]],"tempo":20,"wrong":[[320,60,0],[1280,80,0],[1280,65,0],[1280,60,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,61,1,0],[0,53,1,2,0,-1,68,1,0],[0,56,1,2,0,-1,68,1,0],[0,61,0,2,0,-1,60,0,0],[160,63,0,2,0,-1,62,0,0],[320,64,0,2,0,-1,65,0,0],[480,65,0,2,0,-1,64,0,0],[640,68,0,2,0,-1,64,0,0],[800,70,0,2,0,-1,66,0,0],[960,73,0,2,0,-1,66,0,0],[1120,70,0,-1,-9999,-1,-1,0,0],[1280,68,0,2,0,-1,61,0,0],[1440,65,0,2,0,-1,62,0,0],[1600,64,0,2,0,-1,64,0,0],[1760,63,0,2,0,-1,61,0,0],[1920,49,1,2,0,-1,61,1,0],[1920,53,1,2,0,-1,64,1,0],[1920,56,1,2,0,-1,68,1,0],[1920,61,0,-1,-9999,-1,-1,0,0]],"tempo":20,"wrong":[[1120,60,0],[1120,68,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,64,1,0],[0,53,1,-1,-9999,-1,-1,1,0],[0,56,1,-1,-9999,-1,-1,1,0],[0,61,0,2,0,-1,68,0,0],[160,63,0,2,0,-1,65,0,0],[320,64,0,2,0,-1,64,0,0],[480,65,0,2,0,-1,63,0,0],[640,68,0,2,0,-1,63,0,0],[800,70,0,-1,0,-1,61,0,0],[960,73,0,2,0,-1,118,0,0],[1120,70,0,2,0,-1,61,0,0],[1280,68,0,2,0,-1,60,0,0],[1440,65,0,2,0,-1,65,0,0],[1600,64,0,2,0,-1,67,0,0],[1760,63,0,2,0,-1,60,0,0],[1920,49,1,2,0,-1,60,1,0],[1920,53,1,-1,-9999,-1,-1,1,0],[1920,56,1,-1,-9999,-1,-1,1,0],[1920,61,0,2,0,-1,68,0,0]],"tempo":20,"wrong":[[0,41,1],[0,60,0],[800,60,0],[800,73,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,63,1,0],[0,53,1,2,0,-1,61,1,0],[0,56,1,2,0,-1,61,1,0],[0,61,0,-1,-9999,-1,-1,0,0],[160,63,0,2,0,-1,64,0,0],[320,64,0,2,0,-1,63,0,0],[480,65,0,2,0,-1,66,0,0],[640,68,0,2,0,-1,62,0,0],[800,70,0,2,0,-1,68,0,0],[960,73,0,2,0,-1,64,0,0],[1120,70,0,2,0,-1,60,0,0],[1280,68,0,2,0,-1,68,0,0],[1440,65,0,2,0,-1,64,0,0],[1600,64,0,2,0,-1,66,0,0],[1760,63,0,2,0,-1,68,0,0],[1920,49,1,2,0,-1,63,1,0],[1920,53,1,2,0,-1,66,1,0],[1920,56,1,2,0,-1,61,1,0],[1920,61,0,-1,-9999,-1,-1,0,0]],"tempo":20,"wrong":[[0,60,0],[0,60,0],[1920,73,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.923,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"technique","notes":[[0,49,1,0,-9999,-1,-1,1,0],[0,53,1,2,0,11950,60,1,0],[0,56,1,1,0,4779,60,1,0],[0,61,0,1,0,1900,61,0,0],[160,63,0,2,0,1000,63,0,0],[320,64,0,2,-69,1064,66,0,0],[480,65,0,1,0,994,118,0,0],[640,68,0,2,0,994,65,0,0],[800,70,0,0,-9999,-1,-1,0,0],[960,73,0,2,0,994,67,0,0],[1120,70,0,2,0,994,63,0,0],[1280,68,0,0,-9999,-1,-1,0,0],[1440,65,0,2,0,1000,63,0,0],[1600,64,0,0,-9999,-1,-1,0,0],[1760,63,0,0,-9999,-1,-1,0,0],[1920,49,1,2,0,-1,62,1,0],[1920,53,1,0,-9999,-1,-1,1,0],[1920,56,1,2,0,-1,60,1,0],[1920,61,0,2,0,-1,61,0,0]],"shade":"left:2-5:0","shaded":0,"share":0.574,"tempo":20,"uneven":["1 note too loud"],"wrong":[[800,82,0],[956,56,1],[1280,60,0],[1760,60,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,65,1,0],[0,53,1,2,0,-1,68,1,0],[0,56,1,2,0,-1,63,1,0],[0,61,0,2,0,-1,60,0,0],[160,63,0,2,0,-1,66,0,0],[320,64,0,2,0,-1,118,0,0],[480,65,0,2,0,-1,64,0,0],[640,68,0,2,0,-1,64,0,0],[800,70,0,2,0,-1,61,0,0],[960,73,0,2,0,-1,66,0,0],[1120,70,0,2,0,-1,62,0,0],[1280,68,0,2,0,-1,61,0,0],[1440,65,0,2,0,-1,66,0,0],[1600,64,0,2,0,-1,68,0,0],[1760,63,0,2,0,-1,61,0,0],[1920,49,1,2,0,-1,61,1,0],[1920,53,1,2,0,-1,68,1,0],[1920,56,1,2,0,-1,68,1,0],[1920,61,0,2,0,-1,60,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,64,1,0],[0,53,1,-1,-9999,-1,-1,1,0],[0,56,1,2,0,-1,62,1,0],[0,61,0,2,0,-1,63,0,0],[160,63,0,2,0,-1,118,0,0],[320,64,0,2,0,-1,64,0,0],[480,65,0,2,0,-1,67,0,0],[640,68,0,2,0,-1,63,0,0],[800,70,0,2,0,-1,60,0,0],[960,73,0,-1,-9999,-1,-1,0,0],[1120,70,0,2,0,-1,61,0,0],[1280,68,0,2,0,-1,60,0,0],[1440,65,0,2,0,-1,118,0,0],[1600,64,0,-1,-9999,-1,-1,0,0],[1760,63,0,-1,-9999,-1,-1,0,0],[1920,49,1,-1,-9999,-1,-1,1,0],[1920,53,1,-1,-9999,-1,-1,1,0],[1920,56,1,-1,-9999,-1,-1,1,0],[1920,61,0,-1,-9999,-1,-1,0,0]],"tempo":20,"wrong":[[0,60,0],[1600,76,0],[1600,63,0],[1600,63,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,63,1,0],[0,53,1,2,0,-1,61,1,0],[0,56,1,2,0,-1,61,1,0],[0,61,0,2,0,-1,62,0,0],[160,63,0,2,0,-1,64,0,0],[320,64,0,2,0,-1,67,0,0],[480,65,0,2,0,-1,66,0,0],[640,68,0,2,0,-1,66,0,0],[800,70,0,2,0,-1,68,0,0],[960,73,0,2,0,-1,68,0,0],[1120,70,0,2,0,-1,64,0,0],[1280,68,0,2,0,-1,63,0,0],[1440,65,0,2,0,-1,64,0,0],[1600,64,0,2,0,-1,61,0,0],[1760,63,0,2,0,-1,63,0,0],[1920,49,1,2,0,-1,63,1,0],[1920,53,1,2,0,-1,61,1,0],[1920,56,1,2,0,-1,61,1,0],[1920,61,0,-1,-9999,-1,-1,0,0]],"tempo":20,"wrong":[[1920,60,0],[1920,60,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"majorBlues:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,-1,0,-1,66,1,0],[0,53,1,-1,0,-1,60,1,0],[0,56,1,2,0,-1,60,1,0],[0,61,0,-1,0,-1,61,0,0],[160,63,0,-1,0,-1,67,0,0],[320,64,0,-1,0,-1,66,0,0],[480,65,0,-1,-9999,-1,-1,0,0],[640,68,0,-1,-9999,-1,-1,0,0],[800,70,0,-1,-9999,-1,-1,0,0],[960,73,0,-1,-9999,-1,-1,0,0],[1120,70,0,-1,0,-1,63,0,0],[1280,68,0,-1,0,-1,62,0,0],[1440,65,0,-1,0,-1,67,0,0],[1600,64,0,-1,0,-1,60,0,0],[1760,63,0,-1,0,-1,62,0,0],[1920,49,1,-1,0,-1,62,1,0],[1920,53,1,-1,0,-1,60,1,0],[1920,56,1,-1,0,-1,60,1,0],[1920,61,0,-1,0,-1,61,0,0]],"tempo":20,"wrong":[[480,68,0],[480,60,0],[480,85,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.866,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"technique","notes":[[0,49,1,2,0,-1,118,1,0],[0,53,1,2,0,-1,63,1,0],[0,56,1,2,0,-1,63,1,0],[0,60,1,2,0,-1,61,1,1],[0,61,0,1,89,238,64,0,0],[160,63,0,2,0,328,66,0,0],[320,65,0,2,0,328,63,0,0],[480,68,0,2,0,328,68,0,0],[640,72,0,2,0,328,62,0,0],[800,73,0,2,0,328,61,0,0],[960,72,0,2,0,328,63,0,0],[1120,68,0,1,0,328,118,0,0],[1280,65,0,1,0,633,61,0,0],[1440,63,0,2,0,328,60,0,0],[1600,61,0,1,0,66,68,0,0]],"shade":"left:2-5:0","shaded":1,"share":0.812,"tempo":60,"uneven":["1 note out of time","1 note too loud"],"wrong":[[9,62,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,64,1,0],[0,53,1,2,0,-1,62,1,0],[0,56,1,2,0,-1,62,1,0],[0,60,1,2,0,-1,60,1,1],[0,61,0,2,0,-1,63,0,0],[160,63,0,-1,-9999,-1,-1,0,0],[320,65,0,-1,-9999,-1,-1,0,0],[480,68,0,-1,-9999,-1,-1,0,0],[640,72,0,2,0,-1,61,0,0],[800,73,0,2,0,-1,64,0,0],[960,72,0,2,0,-1,66,0,0],[1120,68,0,2,0,-1,64,0,0],[1280,65,0,2,0,-1,60,0,0],[1440,63,0,2,0,-1,68,0,0],[1600,61,0,-1,-9999,-1,-1,0,0]],"tempo":40,"wrong":[[0,62,0],[160,65,0],[160,62,0],[160,72,0],[1600,73,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,67,1,0],[0,53,1,2,0,-1,61,1,0],[0,56,1,2,0,-1,65,1,0],[0,60,1,2,0,-1,68,1,1],[0,61,0,2,0,-1,62,0,0],[160,63,0,2,0,-1,68,0,0],[320,65,0,2,0,-1,61,0,0],[480,68,0,2,0,-1,61,0,0],[640,72,0,2,0,-1,64,0,0],[800,73,0,2,0,-1,63,0,0],[960,72,0,2,0,-1,118,0,0],[1120,68,0,2,0,-1,67,0,0],[1280,65,0,2,0,-1,63,0,0],[1440,63,0,-1,-9999,-1,-1,0,0],[1600,61,0,-1,-9999,-1,-1,0,0]],"tempo":40,"wrong":[[960,62,0],[1440,62,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,66,1,0],[0,53,1,2,0,-1,64,1,0],[0,56,1,2,0,-1,64,1,0],[0,60,1,-1,-9999,-1,-1,1,1],[0,61,0,2,0,-1,65,0,0],[160,63,0,-1,-9999,-1,-1,0,0],[320,65,0,2,0,-1,64,0,0],[480,68,0,2,0,-1,60,0,0],[640,72,0,2,0,-1,63,0,0],[800,73,0,2,0,-1,62,0,0],[960,72,0,2,0,-1,64,0,0],[1120,68,0,2,0,-1,66,0,0],[1280,65,0,2,0,-1,62,0,0],[1440,63,0,2,0,-1,61,0,0],[1600,61,0,2,0,-1,60,0,0]],"tempo":40,"wrong":[[0,62,0],[0,75,0],[0,65,0],[800,62,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,-1,-9999,-1,-1,1,0],[0,53,1,2,0,-1,63,1,0],[0,56,1,2,0,-1,63,1,0],[0,60,1,2,0,-1,61,1,1],[0,61,0,2,0,-1,64,0,0],[160,63,0,2,0,-1,61,0,0],[320,65,0,2,0,-1,63,0,0],[480,68,0,2,0,-1,63,0,0],[640,72,0,2,0,-1,62,0,0],[800,73,0,2,0,-1,65,0,0],[960,72,0,2,0,-1,67,0,0],[1120,68,0,-1,-9999,-1,-1,0,0],[1280,65,0,2,0,-1,61,0,0],[1440,63,0,2,0,-1,60,0,0],[1600,61,0,2,0,-1,68,0,0]],"tempo":40,"wrong":[[0,62,0],[480,62,0],[1120,65,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.833,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"technique","notes":[[0,49,1,1,0,1200,68,1,0],[0,53,1,0,-9999,-1,-1,1,0],[0,56,1,1,-69,-1,66,1,0],[0,60,1,1,0,2400,60,1,1],[0,61,0,2,0,494,63,0,0],[160,63,0,2,0,500,60,0,0],[320,65,0,0,-9999,-1,-1,0,0],[480,68,0,2,0,494,62,0,0],[640,72,0,2,0,494,65,0,0],[800,73,0,2,0,494,64,0,0],[960,72,0,2,0,494,66,0,0],[1120,68,0,1,0,99,68,0,0],[1280,65,0,1,89,404,64,0,0],[1440,63,0,2,0,494,63,0,0],[1600,61,0,0,-9999,-1,-1,0,0]],"shade":"left:2-5:0","shaded":0,"share":0.593,"tempo":40,"uneven":[],"wrong":[[960,60,1],[1600,62,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,-1,-9999,-1,-1,1,0],[0,53,1,2,0,-1,65,1,0],[0,56,1,2,0,-1,118,1,0],[0,60,1,2,0,-1,63,1,1],[0,61,0,2,0,-1,66,0,0],[160,63,0,2,0,-1,68,0,0],[320,65,0,2,0,-1,65,0,0],[480,68,0,2,0,-1,61,0,0],[640,72,0,2,0,-1,64,0,0],[800,73,0,2,0,-1,63,0,0],[960,72,0,-1,-9999,-1,-1,0,0],[1120,68,0,-1,-9999,-1,-1,0,0],[1280,65,0,2,0,-1,63,0,0],[1440,63,0,2,0,-1,62,0,0],[1600,61,0,2,0,-1,61,0,0]],"tempo":20,"wrong":[[0,37,1],[960,80,0],[960,65,0],[960,62,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,-1,0,-1,61,1,0],[0,53,1,-1,0,-1,64,1,0],[0,56,1,-1,0,-1,64,1,0],[0,60,1,-1,0,-1,62,1,1],[0,61,0,2,0,-1,60,0,0],[160,63,0,-1,-9999,-1,-1,0,0],[320,65,0,-1,0,-1,64,0,0],[480,68,0,-1,0,-1,64,0,0],[640,72,0,-1,0,-1,63,0,0],[800,73,0,-1,0,-1,66,0,0],[960,72,0,-1,0,-1,68,0,0],[1120,68,0,-1,0,-1,61,0,0],[1280,65,0,-1,0,-1,62,0,0],[1440,63,0,-1,0,-1,61,0,0],[1600,61,0,-1,0,-1,60,0,0]],"tempo":20,"wrong":[[160,62,0],[160,65,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,60,1,0],[0,53,1,2,0,-1,63,1,0],[0,56,1,2,0,-1,67,1,0],[0,60,1,2,0,-1,61,1,1],[0,61,0,2,0,-1,64,0,0],[160,63,0,2,0,-1,61,0,0],[320,65,0,2,0,-1,63,0,0],[480,68,0,2,0,-1,63,0,0],[640,72,0,2,0,-1,66,0,0],[800,73,0,2,0,-1,118,0,0],[960,72,0,-1,-9999,-1,-1,0,0],[1120,68,0,2,0,-1,60,0,0],[1280,65,0,2,0,-1,65,0,0],[1440,63,0,2,0,-1,64,0,0],[1600,61,0,2,0,-1,63,0,0]],"tempo":20,"wrong":[[640,62,0],[960,84,0],[960,68,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"maj9:run:1o3:cadence:w60:leftLouder","key":2,"kind":"practice round","notes":[[0,49,1,2,0,-1,68,1,0],[0,53,1,2,0,-1,66,1,0],[0,56,1,2,0,-1,66,1,0],[0,60,1,2,0,-1,64,1,1],[0,61,0,2,0,-1,67,0,0],[160,63,0,2,0,-1,60,0,0],[320,65,0,2,0,-1,66,0,0],[480,68,0,2,0,-1,62,0,0],[640,72,0,2,0,-1,118,0,0],[800,73,0,2,0,-1,64,0,0],[960,72,0,2,0,-1,61,0,0],[1120,68,0,2,0,-1,68,0,0],[1280,65,0,2,0,-1,64,0,0],[1440,63,0,2,0,-1,63,0,0],[1600,61,0,2,0,-1,62,0,0]],"tempo":20,"wrong":[[1600,62,0]]}
+150.00 file /statistics/2026-11-06.json
+  {"technique maj9:run":{"count":38,"points":26.5},"technique majorBlues:run":{"count":61,"points":41.5}}
+kept touch: -3.378

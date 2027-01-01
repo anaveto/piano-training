@@ -1,0 +1,41 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Impromptu op. 90 no. 3”: li1
+0.00     under any composer: li1 · under another one: 
+0.00 “Impromptu D 899”: li1 li2
+0.00     under any composer: li1 li2 · under another one: 
+0.00 “Impromptu D. 899 no. 3”: li1
+0.00     under any composer: li1 · under another one: 
+0.00 “Impromptus op. 90 no. 3 (D. 899)”: li1
+0.00     under any composer: li1 · under another one: 
+0.00 “Impromptu in G flat”: li1
+0.00     under any composer:  · under another one: 
+0.00 “Op. 18 No. 6 (D. 145)”: liw1
+0.00     under any composer:  · under another one: 
+0.00 “Waltz D. 145”: liw1
+0.00     under any composer: liw1 · under another one: 
+0.00 “in D 899”: 
+0.00     under any composer:  · under another one: 
+0.00 “no. D 899”: li1 li2
+0.00     under any composer:  · under another one: 
+0.00 “d 899”: 
+0.00     under any composer:  · under another one: 
+0.00 “Moment musical op. 94 no. 3”: limom
+0.00     under any composer: limom · under another one: 
+0.00 “Moment musical no. 3”: limom
+0.00     under any composer: limom · under another one: 
+0.00 “Moments musicaux D 780”: limom
+0.00     under any composer:  · under another one: 
+0.00 “Moments musicaux”: 
+0.00     under any composer:  · under another one: 
+0.00 “36 Dances D 365”: liw365
+0.00     under any composer: liw365 · under another one: 
+0.00 “Dances D 365 no. 4”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonata D 960”: li960
+0.00     under any composer: li960 · under another one: 
+0.00 “Sonata D. 960, D. 899”: li960 li1 li2
+0.00     under any composer: li960 li1 li2 · under another one: 
+0.00 “Sonata”: li960
+0.00     under any composer:  · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

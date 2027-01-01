@@ -1,0 +1,72 @@
+0.00 turned by -3.0: 1R beside by -3 and 0, heads 0.9 0.7 0.9 0.8; 1L beside by -3 and 0, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and 0, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and 0, heads 0.9 0.8 1.0 0.8
+0.00 turned by -3.0, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.8, 2 0.4
+0.00 turned by -3.0, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.5
+0.00 turned by -3.0, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by -2.0: 1R beside by -3 and 0, heads 0.9 0.7 0.9 0.9; 1L beside by -3 and 0, heads 0.8 0.9 0.8 1.0; 2R beside by -3 and 0, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and 0, heads 0.9 0.8 1.0 0.7
+0.00 turned by -2.0, signs before the second note of bar 1: -1 0.6, 0 0.6, 1 0.9, 2 0.4
+0.00 turned by -2.0, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 turned by -2.0, read with two faults: marked 2 known, bars 1 to 1, right: The score of the piece has C for D in bar 1. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by -1.0: 1R beside by -3 and 0, heads 0.9 0.7 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.7 0.9; 2R beside by -3 and 0, heads 0.9 0.6 0.9 0.8; 2L beside by -3 and -3, heads 1.0 0.7 0.9 0.8
+0.00 turned by -1.0, signs before the second note of bar 1: -1 0.6, 0 0.6, 1 0.9, 2 0.5
+0.00 turned by -1.0, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.5
+0.00 turned by -1.0, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by -0.6: 1R beside by 0 and -3, heads 0.9 0.7 0.9 0.8; 1L beside by 0 and -3, heads 0.8 0.9 0.8 1.0; 2R beside by 0 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by 0 and -3, heads 1.0 0.9 1.0 0.9
+0.00 turned by -0.6, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 turned by -0.6, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 turned by -0.6, read with two faults: marked 2 known, bars 1 to 1, right: The score of the piece has C for D in bar 1. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by -0.3: 1R beside by -3 and -3, heads 1.0 0.7 1.0 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 1.0 0.8 0.9 0.9; 2L beside by -3 and -3, heads 1.0 0.8 0.9 0.8
+0.00 turned by -0.3, signs before the second note of bar 1: -1 0.6, 0 0.6, 1 0.8, 2 0.5
+0.00 turned by -0.3, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.4, 2 0.3
+0.00 turned by -0.3, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by 0.0: 1R beside by -3 and -3, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and -3, heads 0.9 0.8 0.9 0.8
+0.00 turned by 0.0, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 turned by 0.0, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 turned by 0.0, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by 0.3: 1R beside by -3 and -3, heads 1.0 0.7 1.0 0.7; 1L beside by -3 and -3, heads 0.9 0.9 0.9 0.9; 2R beside by -3 and -3, heads 1.0 0.8 1.0 0.9; 2L beside by -3 and -3, heads 1.0 0.9 1.0 0.9
+0.00 turned by 0.3, signs before the second note of bar 1: -1 0.5, 0 0.6, 1 0.8, 2 0.5
+0.00 turned by 0.3, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.3
+0.00 turned by 0.3, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by 0.6: 1R beside by -3 and 0, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and 0, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and 0, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and 0, heads 0.9 0.8 0.9 0.8
+0.00 turned by 0.6, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 turned by 0.6, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 turned by 0.6, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by 1.0: 1R beside by 0 and -3, heads 1.0 0.7 0.9 0.8; 1L beside by 0 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by 0 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by 0 and -3, heads 1.0 0.8 0.9 0.8
+0.00 turned by 1.0, signs before the second note of bar 1: -1 0.5, 0 0.7, 1 0.9, 2 0.5
+0.00 turned by 1.0, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 turned by 1.0, read with two faults: marked 2 known, bars 1 to 1, right: The score of the piece has C for D in bar 1. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by 2.0: 1R beside by 0 and -3, heads 0.9 0.6 0.9 0.8; 1L beside by 0 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by 0 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by 0 and -3, heads 0.9 0.8 0.9 0.8
+0.00 turned by 2.0, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 turned by 2.0, signs before the second note of bar 2: -1 0.9, 0 0.8, 1 0.5, 2 0.4
+0.00 turned by 2.0, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned by 3.0: 1R beside by 0 and 0, heads 0.9 0.7 0.9 0.8; 1L beside by 0 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by 0 and 0, heads 1.0 0.7 0.9 0.8; 2L beside by 0 and -3, heads 0.9 0.7 0.9 0.7
+0.00 turned by 3.0, signs before the second note of bar 1: -1 0.6, 0 0.6, 1 0.8, 2 0.5
+0.00 turned by 3.0, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 turned by 3.0, read with two faults: marked 2 known, bars 1 to 1, right: The score of the piece has C for D in bar 1. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 darker to one corner by 0.3: 1R beside by -3 and -3, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and -3, heads 0.9 0.8 0.9 0.8
+0.00 darker to one corner by 0.3, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 darker to one corner by 0.3, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 darker to one corner by 0.3, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 darker to one corner by 0.6: 1R beside by -3 and -3, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and -3, heads 0.9 0.8 0.9 0.8
+0.00 darker to one corner by 0.6, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 darker to one corner by 0.6, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 darker to one corner by 0.6, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 darker to one corner by 0.85: 1R beside by -3 and -3, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and -3, heads 0.9 0.8 0.9 0.8
+0.00 darker to one corner by 0.85, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 darker to one corner by 0.85, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 darker to one corner by 0.85, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 a shadow of 0.3: 1R beside by -3 and -3, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and -3, heads 0.9 0.8 0.9 0.8
+0.00 a shadow of 0.3, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 a shadow of 0.3, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 a shadow of 0.3, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 a shadow of 0.6: 1R beside by -3 and -3, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and -3, heads 1.0 0.8 1.0 0.8
+0.00 a shadow of 0.6, signs before the second note of bar 1: -1 0.5, 0 0.7, 1 0.9, 2 0.5
+0.00 a shadow of 0.6, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 a shadow of 0.6, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 a shadow of 0.85: 1R beside by -3 and -3, heads 0.9 0.8 0.9 0.8; 1L beside by -3 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by -3 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by -3 and -3, heads 0.9 0.8 0.9 0.8
+0.00 a shadow of 0.85, signs before the second note of bar 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 a shadow of 0.85, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 a shadow of 0.85, read with two faults: changed 0 known, bars 1 to 1, right: C for D in bar 1, as the piece is known. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4
+0.00 turned and darker: 1R beside by 0 and -3, heads 1.0 0.7 0.9 0.8; 1L beside by 0 and -3, heads 0.8 0.9 0.8 0.9; 2R beside by 0 and -3, heads 0.9 0.7 0.9 0.8; 2L beside by 0 and -3, heads 1.0 0.8 0.9 0.8
+0.00 turned and darker, signs before the second note of bar 1: -1 0.5, 0 0.7, 1 0.9, 2 0.5
+0.00 turned and darker, signs before the second note of bar 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 turned and darker, read with two faults: marked 2 known, bars 1 to 1, right: The score of the piece has C for D in bar 1. Was R D5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4, is R C5/4 D#5/4 E5/4 D5/4 ; L B2/4 C3/4 B2/4 A2/4; marked 3 known, bars 2 to 2, right: The score of the piece has D♭ for D in bar 2. Was R E5/4 D5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4, is R E5/4 Db5/4 C5/4 D5/4 ; L A2/4 B2/4 C3/4 B2/4

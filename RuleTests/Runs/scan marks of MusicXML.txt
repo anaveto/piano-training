@@ -1,0 +1,134 @@
+0.00 <articulations><staccato/></articulations>: ["staccato"]
+0.00   alone <articulations><staccato/></articulations>
+0.00   before a note <articulations><staccato/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><staccatissimo/></articulations>: ["staccatissimo"]
+0.00   alone <articulations><staccatissimo/></articulations>
+0.00   before a note <articulations><staccatissimo/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><spiccato/></articulations>: ["spiccato"]
+0.00   alone <articulations><spiccato/></articulations>
+0.00   before a note <articulations><spiccato/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><tenuto/></articulations>: ["tenuto"]
+0.00   alone <articulations><tenuto/></articulations>
+0.00   before a note <articulations><tenuto/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><detached-legato/></articulations>: ["detached-legato"]
+0.00   alone <articulations><detached-legato/></articulations>
+0.00   before a note <articulations><detached-legato/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><accent/></articulations>: ["accent"]
+0.00   alone <articulations><accent/></articulations>
+0.00   before a note <articulations><accent/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><strong-accent/></articulations>: ["strong-accent"]
+0.00   alone <articulations><strong-accent/></articulations>
+0.00   before a note <articulations><strong-accent/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><stress/></articulations>: ["stress"]
+0.00   alone <articulations><stress/></articulations>
+0.00   before a note <articulations><stress/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><unstress/></articulations>: ["unstress"]
+0.00   alone <articulations><unstress/></articulations>
+0.00   before a note <articulations><unstress/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><breath-mark/></articulations>: ["breath-mark"]
+0.00   alone <articulations><breath-mark/></articulations>
+0.00   before a note <articulations><breath-mark/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <articulations><caesura/></articulations>: ["caesura"]
+0.00   alone <articulations><caesura/></articulations>
+0.00   before a note <articulations><caesura/></articulations><ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><trill-mark/></ornaments>: ["trill-mark"]
+0.00   alone <ornaments><trill-mark/></ornaments>
+0.00   before a note <ornaments><trill-mark/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><mordent/></ornaments>: ["mordent"]
+0.00   alone <ornaments><mordent/></ornaments>
+0.00   before a note <ornaments><mordent/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><inverted-mordent/></ornaments>: ["inverted-mordent"]
+0.00   alone <ornaments><inverted-mordent/></ornaments>
+0.00   before a note <ornaments><inverted-mordent/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><turn/></ornaments>: ["turn"]
+0.00   alone <ornaments><turn/></ornaments>
+0.00   before a note <ornaments><turn/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><inverted-turn/></ornaments>: ["inverted-turn"]
+0.00   alone <ornaments><inverted-turn/></ornaments>
+0.00   before a note <ornaments><inverted-turn/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><delayed-turn/></ornaments>: ["delayed-turn"]
+0.00   alone <ornaments><delayed-turn/></ornaments>
+0.00   before a note <ornaments><delayed-turn/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><delayed-inverted-turn/></ornaments>: ["delayed-inverted-turn"]
+0.00   alone <ornaments><delayed-inverted-turn/></ornaments>
+0.00   before a note <ornaments><delayed-inverted-turn/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><schleifer/></ornaments>: ["schleifer"]
+0.00   alone <ornaments><schleifer/></ornaments>
+0.00   before a note <ornaments><schleifer/><tremolo type="start">2</tremolo></ornaments>
+0.00 <arpeggiate/>: ["arpeggiate"]
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <arpeggiate direction="down"/>: ["arpeggiate-down"]
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <non-arpeggiate/>: ["non-arpeggiate"]
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <fermata/>: ["fermata"]
+0.00   alone <fermata/>
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments><fermata/>
+0.00 <glissando type="start"/>: ["glissando"]
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments><glissando line-type="wavy" number="1" type="start"/>
+0.00 <glissando type="stop"/>: []
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <slide type="start"/>: ["slide"]
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments><slide line-type="solid" number="1" type="start"/>
+0.00 <dynamics><p/></dynamics>: []
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><tremolo type="single">3</tremolo></ornaments>: ["tremolo-3"]
+0.00   alone <ornaments><tremolo type="single">3</tremolo></ornaments>
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><tremolo type="start">2</tremolo></ornaments>: ["tremolo-to-2"]
+0.00   alone <ornaments><tremolo type="single">2</tremolo></ornaments>
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><tremolo type="stop">2</tremolo></ornaments>: []
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><tremolo> </tremolo></ornaments>: ["tremolo-3"]
+0.00   alone <ornaments><tremolo type="single">3</tremolo></ornaments>
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><tremolo>9</tremolo></ornaments>: ["tremolo-4"]
+0.00   alone <ornaments><tremolo type="single">4</tremolo></ornaments>
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><wavy-line type="start"/></ornaments>: ["wavy-line"]
+0.00   alone <ornaments><wavy-line number="1" type="start"/></ornaments>
+0.00   before a note <ornaments><wavy-line number="1" type="start"/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><wavy-line type="continue"/></ornaments>: []
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><wavy-line type="stop"/></ornaments>: ["wavy-line-end"]
+0.00   alone <ornaments><wavy-line number="1" type="stop"/></ornaments>
+0.00   before a note <ornaments><wavy-line number="1" type="stop"/><tremolo type="start">2</tremolo></ornaments>
+0.00 <ornaments><trill-mark/><accidental-mark>sharp</accidental-mark></ornaments>: ["above sharp", "trill-mark"]
+0.00   alone <ornaments><trill-mark/><accidental-mark placement="above">sharp</accidental-mark></ornaments>
+0.00   before a note <ornaments><trill-mark/><tremolo type="start">2</tremolo><accidental-mark placement="above">sharp</accidental-mark></ornaments>
+0.00 <ornaments><turn/><accidental-mark placement="below">flat</accidental-mark></ornaments>: ["below flat", "turn"]
+0.00   alone <ornaments><turn/><accidental-mark placement="below">flat</accidental-mark></ornaments>
+0.00   before a note <ornaments><turn/><tremolo type="start">2</tremolo><accidental-mark placement="below">flat</accidental-mark></ornaments>
+0.00 <ornaments><accidental-mark>slash</accidental-mark></ornaments>: []
+0.00   alone 
+0.00   before a note <ornaments><tremolo type="start">2</tremolo></ornaments>
+0.00 <grace slash="yes"/>: ["slash"]
+0.00 <grace slash="no"/>: []
+0.00 <grace steal-time-following="50"/>: ["long"]
+0.00 <cue/>: ["cue"]
+0.00 : []
+0.00 <fingering>3</fingering>: 3
+0.00 <fingering>4</fingering><fingering> 5 </fingering>: 4-5
+0.00 <fingering> </fingering>: nothing
+0.00 <fingering>1</fingering><fingering/>: 1
+0.00 <up-bow/>: nothing
+0.00 two halves: in turn
+0.00 no tremolo: each alone
+0.00 a small one: each alone
+0.00 a rest: each alone
+0.00 whole notes: each alone
+0.00 a triplet: each alone
+0.00 five in four and five in two: each alone
+0.00 as it is: bar 1: 4/4 | right 0 C5(3):4 {staccato}, 480 D5:4 {accent}, 960 E5:4 {fermata}, 1440 F5:4 {above sharp, glissando, tremolo-3, turn} | left 0 C3:1 | octave 1 right 0 to the end | p right 0 above | crescendo right 0 | pedal start left 0 | words "dolce" right 0 | sfz right 0 | a repeat begins | played 2 times | ending 1 | light-light / bar 2: right 0 C5:1 | left 0 C3:1, finger below true
+0.00 the notes alone: bar 1: 4/4 | right 0 C5:4 {staccato}, 480 D5:4 {accent}, 960 E5:4 {fermata}, 1440 F5:4 {above sharp, turn} | left 0 C3:1 | p right 0 | crescendo right 0 | pedal start left 0 / bar 2: right 0 C5:1 | left 0 C3:1, finger below as usual
+0.00 fingers as usual: bar 1: 4/4 | right 0 C5(3):4 {staccato}, 480 D5:4 {accent}, 960 E5:4 {fermata}, 1440 F5:4 {above sharp, glissando, tremolo-3, turn} | left 0 C3:1 | octave 1 right 0 to the end | p right 0 above | crescendo right 0 | pedal start left 0 | words "dolce" right 0 | sfz right 0 | a repeat begins | played 2 times | ending 1 | light-light / bar 2: right 0 C5:1 | left 0 C3:1, finger below as usual

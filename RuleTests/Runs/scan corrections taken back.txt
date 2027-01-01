@@ -1,0 +1,168 @@
+0.00 made:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: clef G2 left 960 | right 0 G6:4, 480 F6:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 B4:2 | octave 1 right 0 to the end
+0.00   bar 3: right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E##5:1 | left 0 C3:1
+0.00   change 0, made: 8va in bars 1 to 2, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 2, made: Treble clef from bar 2 on, left hand. [clef] 2/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0 clef G2 at 960
+0.00   change 3, made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   doubt 7, not made: Two readings of bar 5, left hand. [bar] 
+0.00 the first, third and fourth taken back, the doubt made:
+0.00   bar 1: 4/4 | right 0 C#5:4, 480 D5:4, 960 E5:4, 1440 F5:4 | left 0 C3:2, 960 G3:2
+0.00   bar 2: right 0 G5:4, 480 F5:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 D3:2 | octave 1 right 960 to the end
+0.00   bar 3: right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 C3:2, 960 G3:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E5:1 | left 0 C3:1
+0.00   change 0, not made: 8va in bars 1 to 2, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 2, not made: Treble clef from bar 2 on, left hand. [clef] 2/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0 clef G2 at 960
+0.00   change 3, not made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   doubt 7, not made: Two readings of bar 5, left hand. [bar] 
+0.00 all on:
+0.00   bar 1: 4/4 | right 0 C#5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: clef G2 left 960 | right 0 G6:4, 480 F6:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 B4:2 | octave 1 right 0 to the end
+0.00   bar 3: right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E##5:1 | left 0 C3:1
+0.00   change 0, made: 8va in bars 1 to 2, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 2, made: Treble clef from bar 2 on, left hand. [clef] 2/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0 clef G2 at 960
+0.00   change 3, made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   doubt 7, not made: Two readings of bar 5, left hand. [bar] 
+0.00 all off:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 F5:4 | left 0 C3:2, 960 G3:2
+0.00   bar 2: right 0 G5:4, 480 F5:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 D3:2 | octave 1 right 960 to the end
+0.00   bar 3: right 0 C5:2, 960 E5:2 | left 0 C3:2, 960 G3:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {inverted-turn}, 960 F5:4, 1440 G5:4 | left 0 F3:2, 960 D3:2 | octave -1 left 0 to the end
+0.00   bar 5: right 0 C5+E5:1 | left 0 C3:1
+0.00   change 0, not made: 8va in bars 1 to 2, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0
+0.00   change 1, not made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 2, not made: Treble clef from bar 2 on, left hand. [clef] 2/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0; 3/1/0 by 12, 0 to 0 clef G2 at 960
+0.00   change 3, not made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, not made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, not made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   doubt 7, not made: Two readings of bar 5, left hand. [bar] 
+0.00 without the second bar:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: clef G2 left 0 | right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 3: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 4: right 0 C5+E##5:1 | left 0 C3:1
+0.00   change 1, made: No 8vb in bar 3, left hand. [octaveLine] 3/1/0 by 7, 0 to 0; 3/1/0 by 7, 0 to 0
+0.00   change 3, made: Double sharp before E in bar 4, right hand. [doubleSign] 4/0/1 by 0, 0 to 2; 4/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 3, right hand. [turn] 3/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 2, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00 with an empty bar:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: right 0 rest:0 | left 0 rest:0
+0.00   bar 3: clef G2 left 0 | right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E##5:1 | left 0 C3:1
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 3, made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00 with the next page, before its bars are there:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: right 0 rest:0 | left 0 rest:0
+0.00   bar 3: clef G2 left 0 | right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E##5:1 | left 0 C3:1
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 3, made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   change 5, made: 8va in bars 6 to 7, right hand. [octaveLine] 6/0/0 by 7, 0 to 0; 6/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0
+0.00   doubt 11, not made: No flat to be seen before C in bar 6, right hand. It may be a finger number. [sign] 6/0/0 by 0, 0 to 1
+0.00   doubt 12, not made: Two readings of bar 10, left hand. [bar] 
+0.00 with the next page:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: right 0 rest:0 | left 0 rest:0
+0.00   bar 3: clef G2 left 0 | right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E##5:1 | left 0 C3:1
+0.00   bar 6: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 7: right 0 G6:4, 480 F6:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 D3:2 | octave 1 right 0 to the end
+0.00   bar 8: right 0 C5:2, 960 E5:2 | left 0 C3:2, 960 G3:2
+0.00   bar 9: right 0 D5:4, 480 E5:4 {inverted-turn}, 960 F5:4, 1440 G5:4 | left 0 F3:2, 960 D3:2 | octave -1 left 0 to the end
+0.00   bar 10: right 0 C5+E5:1 | left 0 C3:1
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 3, made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   change 5, made: 8va in bars 6 to 7, right hand. [octaveLine] 6/0/0 by 7, 0 to 0; 6/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0
+0.00   doubt 11, not made: No flat to be seen before C in bar 6, right hand. It may be a finger number. [sign] 6/0/0 by 0, 0 to 1
+0.00   doubt 12, not made: Two readings of bar 10, left hand. [bar] 
+0.00 with one more:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: right 0 rest:0 | left 0 rest:0
+0.00   bar 3: clef G2 left 0 | right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E##5:1 | left 0 C3:1
+0.00   bar 6: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 7: right 0 G6:4, 480 F6:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 D3:2 | octave 1 right 0 to the end
+0.00   bar 8: right 0 C5:2, 960 E5:2 | left 0 C3:2, 960 G3:2
+0.00   bar 9: right 0 D5:4, 480 E5:4 {inverted-turn}, 960 F5:4, 1440 G5:4 | left 0 F3:2, 960 D3:2 | octave -1 left 0 to the end
+0.00   bar 10: right 0 C5+E##5:1 | left 0 C3:1
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 3, made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   change 5, made: 8va in bars 6 to 7, right hand. [octaveLine] 6/0/0 by 7, 0 to 0; 6/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0
+0.00   doubt 11, not made: No flat to be seen before C in bar 6, right hand. It may be a finger number. [sign] 6/0/0 by 0, 0 to 1
+0.00   doubt 12, not made: Two readings of bar 10, left hand. [bar] 
+0.00   change 9, made: Double sharp before E in bar 10, right hand. [doubleSign] 10/0/1 by 0, 0 to 2; 10/0/5 by 0, 0 to 2
+0.00 the one of the next page taken back:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:2, 960 G3:2 | octave 1 right 960 to the end
+0.00   bar 2: right 0 rest:0 | left 0 rest:0
+0.00   bar 3: clef G2 left 0 | right 0 C5:4, 480 D5:4, 960 E5:2 | left 0 A4:2, 960 E5:2
+0.00   bar 4: right 0 D5:4, 480 E5:4 {turn}, 960 F5:4, 1440 G5:4 | left 0 F4:2, 960 D4:2
+0.00   bar 5: right 0 C5+E##5:1 | left 0 C3:1
+0.00   bar 6: 4/4 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 F5:4 | left 0 C3:2, 960 G3:2
+0.00   bar 7: right 0 G5:4, 480 F5:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 D3:2 | octave 1 right 960 to the end
+0.00   bar 8: right 0 C5:2, 960 E5:2 | left 0 C3:2, 960 G3:2
+0.00   bar 9: right 0 D5:4, 480 E5:4 {inverted-turn}, 960 F5:4, 1440 G5:4 | left 0 F3:2, 960 D3:2 | octave -1 left 0 to the end
+0.00   bar 10: right 0 C5+E##5:1 | left 0 C3:1
+0.00   change 1, made: No 8vb in bar 4, left hand. [octaveLine] 4/1/0 by 7, 0 to 0; 4/1/0 by 7, 0 to 0
+0.00   change 3, made: Double sharp before E in bar 5, right hand. [doubleSign] 5/0/1 by 0, 0 to 2; 5/0/5 by 0, 0 to 2
+0.00   change 4, made: Turn in bar 4, right hand. [turn] 4/0/0 by 0, 0 to 0 inverted-turn becomes turn
+0.00   change 5, made: Another rhythm in bar 3, left hand. [known] 
+0.00   doubt 6, not made: No flat to be seen before C in bar 1, right hand. It may be a finger number. [sign] 1/0/0 by 0, 0 to 1
+0.00   change 5, not made: 8va in bars 6 to 7, right hand. [octaveLine] 6/0/0 by 7, 0 to 0; 6/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0; 7/0/0 by 7, 0 to 0
+0.00   doubt 11, not made: No flat to be seen before C in bar 6, right hand. It may be a finger number. [sign] 6/0/0 by 0, 0 to 1
+0.00   doubt 12, not made: Two readings of bar 10, left hand. [bar] 
+0.00   change 9, made: Double sharp before E in bar 10, right hand. [doubleSign] 10/0/1 by 0, 0 to 2; 10/0/5 by 0, 0 to 2
+0.00 over a bar without a note:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E6:4, 1440 F6:4 | left 0 C3:1 | octave 1 right 960 to the end
+0.00   bar 2: right 0 rest:1 | left 0 C3:1 | octave 1 right 0 to the end
+0.00   bar 3: right 0 G6:4, 480 F5:4, 960 E5:2 | left 0 C3:1 | octave 1 right 0 to 480
+0.00   change 0, made: 8va in bars 1 to 3, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0; 3/0/0 by 7, 0 to 0
+0.00 one of its notes deleted, then taken back:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 F5:4 | left 0 C3:1
+0.00   bar 2: right 0 rest:1 | left 0 C3:1
+0.00   bar 3: right 0 G5:4, 480 F5:4, 960 E5:2 | left 0 C3:1
+0.00   change 0, not made: 8va in bars 1 to 3, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0; 3/0/0 by 7, 0 to 0
+0.00 the only one of the last bar deleted, then made again:
+0.00   bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 F6:4 | left 0 C3:1 | octave 1 right 960 to the end
+0.00   bar 2: right 0 rest:1 | left 0 C3:1 | octave 1 right 0 to the end
+0.00   bar 3: right 0 F5:4, 480 E5:2 | left 0 C3:1
+0.00   change 0, made: 8va in bars 1 to 3, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0; 3/0/0 by 7, 0 to 0
+0.00 none: 0
+0.00 chords bar 1: 4/4 | right 0 C5+E5+G5:2, 960 C5:2 | left 0 rest:0
+0.00 the notes alone bar 1: 4/4 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 F5:4 | left 0 C3:2, 960 G3:2 / bar 2: right 0 G5:4, 480 F5:4, 960 E5:4, 1440 D5:4 | left 0 F3:2, 960 D3:2 / bar 3: right 0 C5:2, 960 E5:2 | left 0 C3:2, 960 G3:2 / bar 4: right 0 D5:4, 480 E5:4 {inverted-turn}, 960 F5:4, 1440 G5:4 | left 0 F3:2, 960 D3:2 / bar 5: right 0 C5+E5:1 | left 0 C3:1

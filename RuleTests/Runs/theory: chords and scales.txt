@@ -1,0 +1,1008 @@
+    log 1000.000 theory starts
+0.00 nothing asked, playing · 0 of 0 · turn - · gone -
+    log 1000.500 quiz numeral:major:ii asked in C♯
+    log 1000.500 on the page: Play ii in C♯ major, 0 signs, notes []; the answer is [[63, 66, 70]]
+    log 1000.500 heard 63+66+70 last=0.0
+0.50 what to do, number 1: Roman numerals | Play the chord at this place in the key, in any position.
+  ii in major: On the 2nd note of the major key: a minor chord. In C major: Dm, D F A.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+0.50 answering numeral:major:ii C♯ Play ii in C♯ major signs 0 figures - given  answer 63/29+66/31+70/33 names [] says D♯m choices [] done 0 reached 0 tried [] open 0 strays · 0 of 0 · turn - · gone -
+    log 1000.560 quiz numeral:major:ii correct
+    log 1000.560 answer after 0.059 s, any time is quick
+    log 1000.560 course ii in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+0.90 the player, 0: right
+0.90 shown numeral:major:ii C♯ Play ii in C♯ major signs 0 figures - given  answer 63/29+66/31+70/33 names [] says D♯m choices [] done 1 reached 1 tried [] found answer shown 0 strays · 1 of 1 · turn - · gone -
+    log 1001.760 heard 63+66+70 last=0.0
+    log 1003.960 quiz numeral:minor:V4/3 asked in C♯m
+    log 1003.960 on the page: Play V4/3 in C♯ minor, 0 signs, notes []; the answer is [[63, 66, 68, 72]]
+    log 1003.960 heard 63+66+68+72 last=0.0
+3.96 what to do, number 2: Roman numerals | Play the chord at this place in the key, in any position.
+  V4/3 in minor: V7 with its fifth as the lowest note: that is what 4/3 says. In C minor: G7/D, D F G B.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+3.96 answering numeral:minor:V4/3 C♯m Play V4/3 in C♯ minor signs 0 figures - given  answer 63/29+66/31+68/32+72/34 names [] says G♯7/D♯ choices [] done 0 reached 0 tried [] open 0 strays · 1 of 1 · turn - · gone -
+    log 1004.020 quiz numeral:minor:V4/3 correct
+    log 1004.020 answer after 0.059 s, any time is quick
+    log 1004.020 course V4/3 in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+4.36 the player, 1: right
+4.36 shown numeral:minor:V4/3 C♯m Play V4/3 in C♯ minor signs 0 figures - given  answer 63/29+66/31+68/32+72/34 names [] says G♯7/D♯ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 2 of 2 · turn - · gone -
+    log 1005.220 heard 63+66+68+72 last=0.0
+    log 1007.420 quiz numeral:minor:iv asked in Em
+    log 1007.420 on the page: Play iv in E minor, 0 signs, notes []; the answer is [[57, 60, 64]]
+    log 1007.420 heard 57+60+64 last=0.0
+7.42 what to do, number 3: Roman numerals | Play the chord at this place in the key, in any position.
+  iv in minor: On the 4th note of the minor key: a minor chord. In C minor: Fm, F A♭ C.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+7.42 answering numeral:minor:iv Em Play iv in E minor signs 0 figures - given  answer 57/26+60/28+64/30 names [] says Am choices [] done 0 reached 0 tried [] open 0 strays · 2 of 2 · turn - · gone -
+    log 1007.480 quiz numeral:minor:iv correct
+    log 1007.480 answer after 0.059 s, any time is quick
+    log 1007.480 course iv in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+7.82 the player, 2: right
+7.82 shown numeral:minor:iv Em Play iv in E minor signs 0 figures - given  answer 57/26+60/28+64/30 names [] says Am choices [] done 1 reached 1 tried [] found answer shown 0 strays · 3 of 3 · turn - · gone -
+    log 1008.680 heard 57+60+64 last=0.0
+    log 1010.880 quiz numeral:major:ii7 asked in G
+    log 1010.880 on the page: Play ii7 in G major, 0 signs, notes []; the answer is [[57, 60, 64, 67]]
+    log 1010.880 heard 57+60+64+67 last=0.0
+10.88 what to do, number 4: Roman numerals | Play the chord at this place in the key, in any position.
+  ii7 in major: On the 2nd note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Dm7, D F A C.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+10.88 answering numeral:major:ii7 G Play ii7 in G major signs 0 figures - given  answer 57/26+60/28+64/30+67/32 names [] says Am7 choices [] done 0 reached 0 tried [] open 0 strays · 3 of 3 · turn - · gone -
+    log 1010.880 quiz numeral:major:ii7 incorrect after 0, [57, 60, 64, 68]
+    log 1010.880 answer after 0.0 s, any time is quick
+    log 1010.880 course ii7 in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+11.28 answering numeral:major:ii7 G Play ii7 in G major signs 0 figures - given  answer 57/26+60/28+64/30+67/32 names [] says Am7 choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 3 of 4 · turn - · gone -
+    log 1011.340 quiz numeral:major:ii7 correct
+11.68 the player, 3: wrong, then right
+11.68 shown numeral:major:ii7 G Play ii7 in G major signs 0 figures - given  answer 57/26+60/28+64/30+67/32 names [] says Am7 choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 3 of 4 · turn - · gone -
+    log 1012.540 heard 57+60+64+67 last=0.0
+    log 1014.740 quiz scale:locrian2 asked in Fm
+    log 1014.740 on the page: Play F Locrian ♮2 scale, up to the octave, 0 signs, notes []; the answer is [[65], [67], [68], [70], [71], [73], [75], [77]]
+    log 1014.740 heard 65 67 68 70 71 73 75 77 last=0.0
+14.74 what to do, number 5: Scales and modes | Play the scale from its tonic up to the octave.
+  Locrian ♮2 scale: Natural minor with a low 5. The same notes as a rising melodic minor scale from its 6th note. From C: C D E♭ F G♭ A♭ B♭ C.
+  What to do: You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave.
+14.74 answering scale:locrian2 Fm Play F Locrian ♮2 scale, up to the octave signs 0 figures - given  answer 65/31 67/32 68/33 70/34 71/35 73/36 75/37 77/38 names [] says F G A♭ B♭ C♭ D♭ E♭ F choices [] done 0 reached 0 tried [] open 0 strays · 3 of 4 · turn - · gone -
+    log 1017.540 quiz scale:locrian2 correct
+    log 1017.540 answer after 2.799 s, any time is quick
+    log 1017.540 course Locrian ♮2 scale right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+17.94 the player, 4: right
+17.94 shown scale:locrian2 Fm Play F Locrian ♮2 scale, up to the octave signs 0 figures - given  answer 65/31 67/32 68/33 70/34 71/35 73/36 75/37 77/38 names [] says F G A♭ B♭ C♭ D♭ E♭ F choices [] done 8 reached 8 tried [] found answer shown 0 strays · 4 of 5 · turn - · gone -
+    log 1018.740 heard 65 67 68 70 71 73 75 77 last=2.333
+    log 1023.273 quiz numeral:major:V4/2 asked in A♭
+    log 1023.273 on the page: Play V4/2 in A♭ major, 0 signs, notes []; the answer is [[73, 75, 79, 82]]
+    log 1023.273 heard 73+75+79+82 last=0.0
+23.27 what to do, number 6: Roman numerals | Play the chord at this place in the key, in any position.
+  V4/2 in major: V7 with its seventh as the lowest note: that is what 4/2 says. In C major: G7/F, F G B D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+23.27 answering numeral:major:V4/2 A♭ Play V4/2 in A♭ major signs 0 figures - given  answer 73/36+75/37+79/39+82/41 names [] says E♭7/D♭ choices [] done 0 reached 0 tried [] open 0 strays · 4 of 5 · turn - · gone -
+    log 1023.833 quiz numeral:major:V4/2 correct
+    log 1023.833 answer after 0.559 s, any time is quick
+    log 1023.833 course V4/2 in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+24.17 the player, 5: once more, then right
+24.17 shown numeral:major:V4/2 A♭ Play V4/2 in A♭ major signs 0 figures - given  answer 73/36+75/37+79/39+82/41 names [] says E♭7/D♭ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 5 of 6 · turn - · gone -
+    log 1025.033 heard 73+75+79+82 last=0.0
+    log 1027.233 quiz numeral:major:IV7 asked in C
+    log 1027.233 on the page: Play IV7 in C major, 0 signs, notes []; the answer is [[53, 57, 60, 63]]
+    log 1027.233 heard 53+57+60+63 last=0.0
+27.23 what to do, number 7: Roman numerals | Play the chord at this place in the key, in any position.
+  IV7 in major: On the 4th note of the major key: a major chord with a low seventh, a whole step below the octave. In G major: C7, C E G B♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+27.23 answering numeral:major:IV7 C Play IV7 in C major signs 0 figures - given  answer 53/24+57/26+60/28+63/30 names [] says F7 choices [] done 0 reached 0 tried [] open 0 strays · 5 of 6 · turn - · gone -
+    log 1027.233 quiz numeral:major:IV7 skipped
+27.23 the player, 6: skip
+27.23 what to do: nothing
+27.23 nothing asked, playing · 5 of 6 · turn - · gone -
+    log 1027.233 quiz numeral:major:i7 asked in C♭
+    log 1027.233 on the page: Play i7 in C♭ major, 0 signs, notes []; the answer is [[59, 62, 66, 69]]
+    log 1027.233 heard 59+62+66+69 last=0.0
+27.23 what to do, number 8: Roman numerals | Play the chord at this place in the key, in any position.
+  i7 in major: On the 1st note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Cm7, C E♭ G B♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+27.23 answering numeral:major:i7 C♭ Play i7 in C♭ major signs 0 figures - given  answer 59/28+62/30+66/32+69/34 names [] says C♭m7 choices [] done 0 reached 0 tried [] open 0 strays · 5 of 6 · turn - · gone -
+    log 1027.233 answer after 0.0 s, any time is quick
+    log 1027.233 course i7 in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+27.23 the player, 7: I don't know
+27.23 shown numeral:major:i7 C♭ Play i7 in C♭ major signs 0 figures - given  answer 59/28+62/30+66/32+69/34 names [] says C♭m7 choices [] done 1 reached 1 tried [] passed answer shown 0 strays · 5 of 7 · turn - · gone -
+    log 1028.433 heard 59+62+66+69 last=0.0
+    log 1030.633 quiz scale:harmonic asked in Em
+    log 1030.633 on the page: Play E harmonic minor scale, up to the octave, 0 signs, notes []; the answer is [[64], [66], [67], [69], [71], [72], [75], [76]]
+    log 1030.633 heard 64 66 67 69 71 72 75 76 last=0.0
+30.63 what to do, number 9: Scales and modes | Play the scale from its tonic up to the octave.
+  Harmonic minor scale: Natural minor with a high 7, so that a half step leads home. From C: C D E♭ F G A♭ B C.
+  What to do: You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave.
+30.63 answering scale:harmonic Em Play E harmonic minor scale, up to the octave signs 0 figures - given  answer 64/30 66/31 67/32 69/33 71/34 72/35 75/36 76/37 names [] says E F♯ G A B C D♯ E choices [] done 0 reached 0 tried [] open 0 strays · 5 of 7 · turn - · gone -
+    log 1030.633 quiz scale:harmonic incorrect after 0, [60]
+    log 1030.633 answer after 0.0 s, any time is quick
+    log 1030.633 course Harmonic minor scale wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+30.83 answering scale:harmonic Em Play E harmonic minor scale, up to the octave signs 0 figures - given  answer 64/30 66/31 67/32 69/33 71/34 72/35 75/36 76/37 names [] says E F♯ G A B C D♯ E choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 5 of 8 · turn - · gone -
+    log 1032.033 heard 64 66 67 69 71 72 75 76 last=0.0
+    log 1039.633 quiz scale:harmonic correct
+40.03 the player, 8: one key and a rest, then right
+40.03 shown scale:harmonic Em Play E harmonic minor scale, up to the octave signs 0 figures - given  answer 64/30 66/31 67/32 69/33 71/34 72/35 75/36 76/37 names [] says E F♯ G A B C D♯ E choices [] done 8 reached 8 tried [] helps found answer shown 0 strays · 5 of 8 · turn - · gone -
+    log 1040.833 heard 64 66 67 69 71 72 75 76 last=2.333
+    log 1045.367 quiz numeral:minor:♭VII asked in Am
+    log 1045.367 on the page: Play ♭VII in A minor, 0 signs, notes []; the answer is [[55, 59, 62]]
+    log 1045.367 heard 55+59+62 last=0.0
+45.37 what to do, number 10: Roman numerals | Play the chord at this place in the key, in any position.
+  ♭VII in minor: On the 7th note of the minor key: a major chord. In C minor: B♭, B♭ D F.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+45.37 answering numeral:minor:♭VII Am Play ♭VII in A minor signs 0 figures - given  answer 55/25+59/27+62/29 names [] says G choices [] done 0 reached 0 tried [] open 0 strays · 5 of 8 · turn - · gone -
+    log 1045.367 quiz numeral:minor:♭VII incorrect after 0, [55, 59, 63]
+    log 1045.367 answer after 0.0 s, any time is quick
+    log 1045.367 course ♭VII in minor wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+45.77 answering numeral:minor:♭VII Am Play ♭VII in A minor signs 0 figures - given  answer 55/25+59/27+62/29 names [] says G choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 5 of 9 · turn - · gone -
+    log 1046.967 heard 55+59+62 last=0.0
+    log 1048.767 quiz numeral:minor:♭VII incorrect after 0, [55, 59, 63]
+    log 1050.367 heard 55+59+62 last=0.0
+    log 1052.167 quiz numeral:minor:♭VII incorrect after 0, [55, 59, 63]
+    log 1053.767 heard 55+59+62 last=0.0
+55.57 the player, 9: wrong three times
+    log 1055.567 theory stops
+55.57 stopped numeral:minor:♭VII Am Play ♭VII in A minor signs 0 figures - given  answer 55/25+59/27+62/29 names [] says G choices [] done 0 reached 0 tried [] helps answer shown missed 0 strays · 5 of 9 · turn - · gone -
+    log 1055.567 no effect 64: theory is stopped
+    log 1055.567 theory starts
+55.57 the player, 10: stopped and begun again
+55.57 playing numeral:minor:♭VII Am Play ♭VII in A minor signs 0 figures - given  answer 55/25+59/27+62/29 names [] says G choices [] done 0 reached 0 tried [] missed 0 strays · 5 of 9 · turn - · gone -
+    log 1056.067 the open question once more
+    log 1056.067 quiz numeral:minor:♭VII asked in Am
+    log 1056.067 on the page: Play ♭VII in A minor, 0 signs, notes [[55, 59, 62]], the answer, as help; the answer is [[55, 59, 62]], counted already
+    log 1056.067 heard 55+59+62 last=0.0
+56.07 answering numeral:minor:♭VII Am Play ♭VII in A minor signs 0 figures - given  answer 55/25+59/27+62/29 names [] says G choices [] done 0 reached 0 tried [] helps answer shown open 0 strays · 5 of 9 · turn - · gone -
+    log 1056.127 quiz numeral:minor:♭VII correct
+56.47 the player, 11: right
+56.47 shown numeral:minor:♭VII Am Play ♭VII in A minor signs 0 figures - given  answer 55/25+59/27+62/29 names [] says G choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 5 of 9 · turn - · gone -
+    log 1057.327 heard 55+59+62 last=0.0
+    log 1059.527 quiz numeral:minor:iv6 asked in A♯m
+    log 1059.527 on the page: Play iv6 in A♯ minor, 0 signs, notes []; the answer is [[66, 70, 75]]
+    log 1059.527 heard 66+70+75 last=0.0
+59.53 what to do, number 11: Roman numerals | Play the chord at this place in the key, in any position.
+  iv6 in minor: iv with its third as the lowest note: that is what 6 says. In C minor: Fm/A♭, A♭ C F.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+59.53 answering numeral:minor:iv6 A♯m Play iv6 in A♯ minor signs 0 figures - given  answer 66/31+70/33+75/36 names [] says D♯m/F♯ choices [] done 0 reached 0 tried [] open 0 strays · 5 of 9 · turn - · gone -
+    log 1059.587 quiz numeral:minor:iv6 correct
+    log 1059.587 answer after 0.059 s, any time is quick
+    log 1059.587 course iv6 in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+59.93 the player, 12: right
+59.93 shown numeral:minor:iv6 A♯m Play iv6 in A♯ minor signs 0 figures - given  answer 66/31+70/33+75/36 names [] says D♯m/F♯ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 6 of 10 · turn - · gone -
+    log 1060.787 heard 66+70+75 last=0.0
+    log 1062.987 quiz tones:dim7 asked in C♭
+    log 1062.987 on the page: Play the third and the seventh of C♭dim7, 0 signs, notes []; the answer is [[62, 68]]
+    log 1062.987 heard 62+68 last=0.0
+62.99 what to do, number 12: Guide tones, relatives, substitutes | Play the notes or the chord asked for.
+  Third and seventh of dim7: The two notes that tell you what kind of chord it is; root and fifth do not. Of Cdim7: E♭ B𝄫.
+  What to do: Guide tones are the third and the seventh. The relative key has the same signature. The substitute for V7 is a tritone away. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+62.99 answering tones:dim7 C♭ Play the third and the seventh of C♭dim7 signs 0 figures - given  answer 62/30+68/33 names [] says E𝄫 A♭ choices [] done 0 reached 0 tried [] open 0 strays · 6 of 10 · turn - · gone -
+    log 1063.047 quiz tones:dim7 correct
+    log 1063.047 answer after 0.059 s, any time is quick
+    log 1063.047 course Third and seventh of dim7 right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+63.39 the player, 13: right
+63.39 shown tones:dim7 C♭ Play the third and the seventh of C♭dim7 signs 0 figures - given  answer 62/30+68/33 names [] says E𝄫 A♭ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 7 of 11 · turn - · gone -
+    log 1064.247 heard 62+68 last=0.0
+    log 1066.447 quiz numeral:minor:V/♭VI asked in Fm
+    log 1066.447 on the page: Play V/♭VI in F minor, 0 signs, notes []; the answer is [[56, 60, 63]]
+    log 1066.447 heard 56+60+63 last=0.0
+66.45 what to do, number 13: Roman numerals | Play the chord at this place in the key, in any position.
+  V/♭VI in minor: The V of another key, as if ♭VI were home. In C minor ♭VI is A♭; its V is E♭, E♭ G B♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+66.45 answering numeral:minor:V/♭VI Fm Play V/♭VI in F minor signs 0 figures - given  answer 56/26+60/28+63/30 names [] says A♭ choices [] done 0 reached 0 tried [] open 0 strays · 7 of 11 · turn - · gone -
+    log 1066.447 quiz numeral:minor:V/♭VI incorrect after 0, [56, 60, 64]
+    log 1066.447 answer after 0.0 s, any time is quick
+    log 1066.447 course V/♭VI in minor wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+66.85 answering numeral:minor:V/♭VI Fm Play V/♭VI in F minor signs 0 figures - given  answer 56/26+60/28+63/30 names [] says A♭ choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 7 of 12 · turn - · gone -
+    log 1066.907 quiz numeral:minor:V/♭VI correct
+67.25 the player, 14: wrong, then right
+67.25 shown numeral:minor:V/♭VI Fm Play V/♭VI in F minor signs 0 figures - given  answer 56/26+60/28+63/30 names [] says A♭ choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 7 of 12 · turn - · gone -
+    log 1068.107 heard 56+60+63 last=0.0
+    log 1070.307 quiz numeral:major:♭iii°7 asked in E
+    log 1070.307 on the page: Play ♭iii°7 in E major, 0 signs, notes []; the answer is [[55, 58, 61, 64]]
+    log 1070.307 heard 55+58+61+64 last=0.0
+70.31 what to do, number 14: Roman numerals | Play the chord at this place in the key, in any position.
+  ♭iii°7 in major: On the 3rd note of the major key, a half step lower: a chord of thirds of 3 half steps each (°7). In C major: E♭dim7, E♭ G♭ B𝄫 D𝄫.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+70.31 answering numeral:major:♭iii°7 E Play ♭iii°7 in E major signs 0 figures - given  answer 55/25+58/27+61/29+64/31 names [] says Gdim7 choices [] done 0 reached 0 tried [] open 0 strays · 7 of 12 · turn - · gone -
+    log 1070.367 quiz numeral:major:♭iii°7 correct
+    log 1070.367 answer after 0.059 s, any time is quick
+    log 1070.367 course ♭iii°7 in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+70.71 the player, 15: right
+70.71 shown numeral:major:♭iii°7 E Play ♭iii°7 in E major signs 0 figures - given  answer 55/25+58/27+61/29+64/31 names [] says Gdim7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 8 of 13 · turn - · gone -
+    log 1071.567 heard 55+58+61+64 last=0.0
+    log 1073.767 quiz numeral:minor:V/iv asked in A♭m
+    log 1073.767 on the page: Play V/iv in A♭ minor, 0 signs, notes []; the answer is [[56, 60, 63]]
+    log 1073.767 heard 56+60+63 last=0.0
+73.77 what to do, number 15: Roman numerals | Play the chord at this place in the key, in any position.
+  V/iv in minor: The V of another key, as if iv were home. In C minor iv is Fm; its V is C, C E G.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+73.77 answering numeral:minor:V/iv A♭m Play V/iv in A♭ minor signs 0 figures - given  answer 56/26+60/28+63/30 names [] says A♭ choices [] done 0 reached 0 tried [] open 0 strays · 8 of 13 · turn - · gone -
+    log 1074.327 quiz numeral:minor:V/iv correct
+    log 1074.327 answer after 0.559 s, any time is quick
+    log 1074.327 course V/iv in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+74.67 the player, 16: once more, then right
+74.67 shown numeral:minor:V/iv A♭m Play V/iv in A♭ minor signs 0 figures - given  answer 56/26+60/28+63/30 names [] says A♭ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 9 of 14 · turn - · gone -
+    log 1075.527 heard 56+60+63 last=0.0
+    log 1077.727 quiz numeral:major:vii°7/V asked in C
+    log 1077.727 on the page: Play vii°7/V in C major, 0 signs, notes []; the answer is [[54, 57, 60, 63]]
+    log 1077.727 heard 54+57+60+63 last=0.0
+77.73 what to do, number 16: Roman numerals | Play the chord at this place in the key, in any position.
+  vii°7/V in major: The vii°7 of another key, as if V were home. In G major V is D; its vii°7 is C♯dim7, C♯ E G B♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+77.73 answering numeral:major:vii°7/V C Play vii°7/V in C major signs 0 figures - given  answer 54/24+57/26+60/28+63/30 names [] says F♯dim7 choices [] done 0 reached 0 tried [] open 0 strays · 9 of 14 · turn - · gone -
+    log 1077.727 quiz numeral:major:vii°7/V skipped
+77.73 the player, 17: skip
+77.73 what to do: nothing
+77.73 nothing asked, playing · 9 of 14 · turn - · gone -
+    log 1077.727 quiz numeral:major:V6/5/vi asked in G
+    log 1077.727 on the page: Play V6/5/vi in G major, 0 signs, notes []; the answer is [[63, 66, 69, 71]]
+    log 1077.727 heard 63+66+69+71 last=0.0
+77.73 what to do, number 17: Roman numerals | Play the chord at this place in the key, in any position.
+  V6/5/vi in major: V7 of the key of vi with its third as the lowest note: that is what 6/5 says. In C major: E7/G♯, G♯ B D E.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+77.73 answering numeral:major:V6/5/vi G Play V6/5/vi in G major signs 0 figures - given  answer 63/29+66/31+69/33+71/34 names [] says B7/D♯ choices [] done 0 reached 0 tried [] open 0 strays · 9 of 14 · turn - · gone -
+    log 1077.727 answer after 0.0 s, any time is quick
+    log 1077.727 course V6/5/vi in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+77.73 the player, 18: I don't know
+77.73 shown numeral:major:V6/5/vi G Play V6/5/vi in G major signs 0 figures - given  answer 63/29+66/31+69/33+71/34 names [] says B7/D♯ choices [] done 1 reached 1 tried [] passed answer shown 0 strays · 9 of 15 · turn - · gone -
+    log 1078.927 heard 63+66+69+71 last=0.0
+    log 1081.127 quiz numeral:major:ii6 asked in A♭
+    log 1081.127 on the page: Play ii6 in A♭ major, 0 signs, notes []; the answer is [[61, 65, 70]]
+    log 1081.127 heard 61+65+70 last=0.0
+81.13 what to do, number 18: Roman numerals | Play the chord at this place in the key, in any position.
+  ii6 in major: ii with its third as the lowest note: that is what 6 says. In C major: Dm/F, F A D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+81.13 answering numeral:major:ii6 A♭ Play ii6 in A♭ major signs 0 figures - given  answer 61/29+65/31+70/34 names [] says B♭m/D♭ choices [] done 0 reached 0 tried [] open 0 strays · 9 of 15 · turn - · gone -
+    log 1081.127 quiz numeral:major:ii6 incorrect after 0, [60]
+    log 1081.127 answer after 0.0 s, any time is quick
+    log 1081.127 course ii6 in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+81.33 answering numeral:major:ii6 A♭ Play ii6 in A♭ major signs 0 figures - given  answer 61/29+65/31+70/34 names [] says B♭m/D♭ choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 9 of 16 · turn - · gone -
+    log 1082.527 heard 61+65+70 last=0.0
+    log 1087.387 quiz numeral:major:ii6 correct
+87.73 the player, 19: one key and a rest, then right
+87.73 shown numeral:major:ii6 A♭ Play ii6 in A♭ major signs 0 figures - given  answer 61/29+65/31+70/34 names [] says B♭m/D♭ choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 9 of 16 · turn - · gone -
+    log 1088.587 heard 61+65+70 last=0.0
+    log 1090.787 quiz scale:lydian asked in A♭
+    log 1090.787 on the page: Play D♭ Lydian scale, up to the octave, 0 signs, notes []; the answer is [[61], [63], [65], [67], [68], [70], [72], [73]]
+    log 1090.787 heard 61 63 65 67 68 70 72 73 last=0.0
+90.79 what to do, number 19: Scales and modes | Play the scale from its tonic up to the octave.
+  Lydian scale: Major with ♯4. The same notes as a major scale from its 4th note. From C: C D E F♯ G A B C.
+  What to do: You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave.
+90.79 answering scale:lydian A♭ Play D♭ Lydian scale, up to the octave signs 0 figures - given  answer 61/29 63/30 65/31 67/32 68/33 70/34 72/35 73/36 names [] says D♭ E♭ F G A♭ B♭ C D♭ choices [] done 0 reached 0 tried [] open 0 strays · 9 of 16 · turn - · gone -
+    log 1090.787 quiz scale:lydian incorrect after 0, [62]
+    log 1090.787 answer after 0.0 s, any time is quick
+    log 1090.787 course Lydian scale wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+91.19 answering scale:lydian A♭ Play D♭ Lydian scale, up to the octave signs 0 figures - given  answer 61/29 63/30 65/31 67/32 68/33 70/34 72/35 73/36 names [] says D♭ E♭ F G A♭ B♭ C D♭ choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 9 of 17 · turn - · gone -
+    log 1092.387 heard 61 63 65 67 68 70 72 73 last=0.0
+    log 1094.187 quiz scale:lydian incorrect after 0, [62]
+    log 1095.787 heard 61 63 65 67 68 70 72 73 last=0.0
+    log 1097.587 quiz scale:lydian incorrect after 0, [62]
+    log 1099.187 heard 61 63 65 67 68 70 72 73 last=0.0
+100.99 the player, 20: wrong three times
+    log 1100.987 theory stops
+100.99 stopped scale:lydian A♭ Play D♭ Lydian scale, up to the octave signs 0 figures - given  answer 61/29 63/30 65/31 67/32 68/33 70/34 72/35 73/36 names [] says D♭ E♭ F G A♭ B♭ C D♭ choices [] done 0 reached 0 tried [] helps answer shown missed 0 strays · 9 of 17 · turn - · gone -
+    log 1100.987 no effect 64: theory is stopped
+    log 1100.987 theory starts
+100.99 the player, 21: stopped and begun again
+100.99 playing scale:lydian A♭ Play D♭ Lydian scale, up to the octave signs 0 figures - given  answer 61/29 63/30 65/31 67/32 68/33 70/34 72/35 73/36 names [] says D♭ E♭ F G A♭ B♭ C D♭ choices [] done 0 reached 0 tried [] missed 0 strays · 9 of 17 · turn - · gone -
+    log 1101.487 the open question once more
+    log 1101.487 quiz scale:lydian asked in A♭
+    log 1101.487 on the page: Play D♭ Lydian scale, up to the octave, 0 signs, notes [[61], [63], [65], [67], [68], [70], [72], [73]], the answer, as help; the answer is [[61], [63], [65], [67], [68], [70], [72], [73]], counted already
+    log 1101.487 heard 61 63 65 67 68 70 72 73 last=0.0
+101.49 answering scale:lydian A♭ Play D♭ Lydian scale, up to the octave signs 0 figures - given  answer 61/29 63/30 65/31 67/32 68/33 70/34 72/35 73/36 names [] says D♭ E♭ F G A♭ B♭ C D♭ choices [] done 0 reached 0 tried [] helps answer shown open 0 strays · 9 of 17 · turn - · gone -
+    log 1104.287 quiz scale:lydian correct
+104.69 the player, 22: right
+104.69 shown scale:lydian A♭ Play D♭ Lydian scale, up to the octave signs 0 figures - given  answer 61/29 63/30 65/31 67/32 68/33 70/34 72/35 73/36 names [] says D♭ E♭ F G A♭ B♭ C D♭ choices [] done 8 reached 8 tried [] helps found answer shown 0 strays · 9 of 17 · turn - · gone -
+    log 1105.487 heard 61 63 65 67 68 70 72 73 last=2.333
+    log 1110.020 quiz numeral:major:V/V asked in C♭
+    log 1110.020 on the page: Play V/V in C♭ major, 0 signs, notes []; the answer is [[61, 65, 68]]
+    log 1110.020 heard 61+65+68 last=0.0
+110.02 what to do, number 20: Roman numerals | Play the chord at this place in the key, in any position.
+  V/V in major: The V of another key, as if V were home. In C major V is G; its V is D, D F♯ A.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+110.02 answering numeral:major:V/V C♭ Play V/V in C♭ major signs 0 figures - given  answer 61/29+65/31+68/33 names [] says D♭ choices [] done 0 reached 0 tried [] open 0 strays · 9 of 17 · turn - · gone -
+    log 1110.080 quiz numeral:major:V/V correct
+    log 1110.080 answer after 0.059 s, any time is quick
+    log 1110.080 course V/V in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+110.42 the player, 23: right
+110.42 shown numeral:major:V/V C♭ Play V/V in C♭ major signs 0 figures - given  answer 61/29+65/31+68/33 names [] says D♭ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 10 of 18 · turn - · gone -
+    log 1111.280 heard 61+65+68 last=0.0
+    log 1113.480 quiz numeral:minor:v asked in Fm
+    log 1113.480 on the page: Play v in F minor, 0 signs, notes []; the answer is [[60, 63, 67]]
+    log 1113.480 heard 60+63+67 last=0.0
+113.48 what to do, number 21: Roman numerals | Play the chord at this place in the key, in any position.
+  v in minor: On the 5th note of the minor key: a minor chord. In C minor: Gm, G B♭ D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+113.48 answering numeral:minor:v Fm Play v in F minor signs 0 figures - given  answer 60/28+63/30+67/32 names [] says Cm choices [] done 0 reached 0 tried [] open 0 strays · 10 of 18 · turn - · gone -
+    log 1113.540 quiz numeral:minor:v correct
+    log 1113.540 answer after 0.059 s, any time is quick
+    log 1113.540 course v in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+113.88 the player, 24: right
+113.88 shown numeral:minor:v Fm Play v in F minor signs 0 figures - given  answer 60/28+63/30+67/32 names [] says Cm choices [] done 1 reached 1 tried [] found answer shown 0 strays · 11 of 19 · turn - · gone -
+    log 1114.740 heard 60+63+67 last=0.0
+    log 1116.940 quiz numeral:major:V6/5/V asked in E
+    log 1116.940 on the page: Play V6/5/V in E major, 0 signs, notes []; the answer is [[58, 61, 64, 66]]
+    log 1116.940 heard 58+61+64+66 last=0.0
+116.94 what to do, number 22: Roman numerals | Play the chord at this place in the key, in any position.
+  V6/5/V in major: V7 of the key of V with its third as the lowest note: that is what 6/5 says. In C major: D7/F♯, F♯ A C D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+116.94 answering numeral:major:V6/5/V E Play V6/5/V in E major signs 0 figures - given  answer 58/26+61/28+64/30+66/31 names [] says F♯7/A♯ choices [] done 0 reached 0 tried [] open 0 strays · 11 of 19 · turn - · gone -
+    log 1116.940 quiz numeral:major:V6/5/V incorrect after 0, [58, 61, 64, 67]
+    log 1116.940 answer after 0.0 s, any time is quick
+    log 1116.940 course V6/5/V in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+117.34 answering numeral:major:V6/5/V E Play V6/5/V in E major signs 0 figures - given  answer 58/26+61/28+64/30+66/31 names [] says F♯7/A♯ choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 11 of 20 · turn - · gone -
+    log 1117.400 quiz numeral:major:V6/5/V correct
+117.74 the player, 25: wrong, then right
+117.74 shown numeral:major:V6/5/V E Play V6/5/V in E major signs 0 figures - given  answer 58/26+61/28+64/30+66/31 names [] says F♯7/A♯ choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 11 of 20 · turn - · gone -
+    log 1118.600 heard 58+61+64+66 last=0.0
+    log 1120.800 quiz figures:7/# asked in Em
+    log 1120.800 on the page: Play the figured bass in E minor, 1 signs, notes [[59]]; the answer is [[59, 63, 66, 69]]
+    log 1120.800 heard 59+63+66+69 last=0.0
+120.80 what to do, number 23: Figured bass | Play the chord that the figures ask for over the bass note.
+  Figured bass 7/♯: The chord has 3, 5 and 7, counted from the bass note up. A sign alone (♯, ♮ or ×) raises the 3 by a half step. Over G: G B D F.
+  What to do: The figures count from the bass note up: 6 is a chord in first inversion, 6 4 one in second, 7 one with a seventh. A sign without a number is for the third above the bass: in minor it makes the leading note. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+120.80 answering figures:7/# Em Play the figured bass in E minor signs 1 figures 7/♯ given 59/27 answer 59/27+63/29+66/31+69/33 names [] says B D♯ F♯ A choices [] done 0 reached 0 tried [] open 0 strays · 11 of 20 · turn - · gone -
+    log 1120.860 quiz figures:7/# correct
+    log 1120.860 answer after 0.059 s, any time is quick
+    log 1120.860 course Figured bass 7/♯ right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+121.20 the player, 26: right
+121.20 shown figures:7/# Em Play the figured bass in E minor signs 1 figures 7/♯ given 59/27 answer 59/27+63/29+66/31+69/33 names [] says B D♯ F♯ A choices [] done 1 reached 1 tried [] found answer shown 0 strays · 12 of 21 · turn - · gone -
+    log 1122.060 heard 59+63+66+69 last=0.0
+    log 1124.260 quiz numeral:major:♭III7 asked in C♯
+    log 1124.260 on the page: Play ♭III7 in C♯ major, 0 signs, notes []; the answer is [[52, 56, 59, 62]]
+    log 1124.260 heard 52+56+59+62 last=0.0
+124.26 what to do, number 24: Roman numerals | Play the chord at this place in the key, in any position.
+  ♭III7 in major: On the 3rd note of the major key, a half step lower: a major chord with a low seventh, a whole step below the octave. In C major: E♭7, E♭ G B♭ D♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+124.26 answering numeral:major:♭III7 C♯ Play ♭III7 in C♯ major signs 0 figures - given  answer 52/23+56/25+59/27+62/29 names [] says E7 choices [] done 0 reached 0 tried [] open 0 strays · 12 of 21 · turn - · gone -
+    log 1124.820 quiz numeral:major:♭III7 correct
+    log 1124.820 answer after 0.559 s, any time is quick
+    log 1124.820 course ♭III7 in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+125.16 the player, 27: once more, then right
+125.16 shown numeral:major:♭III7 C♯ Play ♭III7 in C♯ major signs 0 figures - given  answer 52/23+56/25+59/27+62/29 names [] says E7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 13 of 22 · turn - · gone -
+    log 1126.020 heard 52+56+59+62 last=0.0
+    log 1128.220 quiz tones:m7♭5 asked in A♭m
+    log 1128.220 on the page: Play the third and the seventh of A♭m7♭5, 0 signs, notes []; the answer is [[71, 78]]
+    log 1128.220 heard 71+78 last=0.0
+128.22 what to do, number 25: Guide tones, relatives, substitutes | Play the notes or the chord asked for.
+  Third and seventh of m7♭5: The two notes that tell you what kind of chord it is; root and fifth do not. Of Cm7♭5: E♭ B♭.
+  What to do: Guide tones are the third and the seventh. The relative key has the same signature. The substitute for V7 is a tritone away. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+128.22 answering tones:m7♭5 A♭m Play the third and the seventh of A♭m7♭5 signs 0 figures - given  answer 71/35+78/39 names [] says C♭ G♭ choices [] done 0 reached 0 tried [] open 0 strays · 13 of 22 · turn - · gone -
+    log 1128.220 quiz tones:m7♭5 skipped
+128.22 the player, 28: skip
+128.22 what to do: nothing
+128.22 nothing asked, playing · 13 of 22 · turn - · gone -
+    log 1128.220 quiz numeral:major:Vmaj7 asked in C♭
+    log 1128.220 on the page: Play Vmaj7 in C♭ major, 0 signs, notes []; the answer is [[54, 58, 61, 65]]
+    log 1128.220 heard 54+58+61+65 last=0.0
+128.22 what to do, number 26: Roman numerals | Play the chord at this place in the key, in any position.
+  Vmaj7 in major: On the 5th note of the major key: a major chord with a high seventh, a half step below the octave. In C major: Gmaj7, G B D F♯.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+128.22 answering numeral:major:Vmaj7 C♭ Play Vmaj7 in C♭ major signs 0 figures - given  answer 54/25+58/27+61/29+65/31 names [] says G♭maj7 choices [] done 0 reached 0 tried [] open 0 strays · 13 of 22 · turn - · gone -
+    log 1128.220 answer after 0.0 s, any time is quick
+    log 1128.220 course Vmaj7 in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+128.22 the player, 29: I don't know
+128.22 shown numeral:major:Vmaj7 C♭ Play Vmaj7 in C♭ major signs 0 figures - given  answer 54/25+58/27+61/29+65/31 names [] says G♭maj7 choices [] done 1 reached 1 tried [] passed answer shown 0 strays · 13 of 23 · turn - · gone -
+    log 1129.420 heard 54+58+61+65 last=0.0
+    log 1131.620 quiz numeral:major:vi asked in A♭
+    log 1131.620 on the page: Play vi in A♭ major, 0 signs, notes []; the answer is [[53, 56, 60]]
+    log 1131.620 heard 53+56+60 last=0.0
+131.62 what to do, number 27: Roman numerals | Play the chord at this place in the key, in any position.
+  vi in major: On the 6th note of the major key: a minor chord. In C major: Am, A C E.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+131.62 answering numeral:major:vi A♭ Play vi in A♭ major signs 0 figures - given  answer 53/24+56/26+60/28 names [] says Fm choices [] done 0 reached 0 tried [] open 0 strays · 13 of 23 · turn - · gone -
+    log 1137.880 quiz numeral:major:vi correct
+    log 1137.880 answer after 6.259 s, any time is quick
+    log 1137.880 course vi in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+138.22 the player, 30: one key and a rest, then right
+138.22 shown numeral:major:vi A♭ Play vi in A♭ major signs 0 figures - given  answer 53/24+56/26+60/28 names [] says Fm choices [] done 1 reached 1 tried [] found answer shown 0 strays · 14 of 24 · turn - · gone -
+    log 1139.080 heard 53+56+60 last=0.0
+    log 1141.280 quiz numeral:major:vii°6/4 asked in C
+    log 1141.280 on the page: Play vii°6/4 in C major, 0 signs, notes []; the answer is [[65, 71, 74]]
+    log 1141.280 heard 65+71+74 last=0.0
+141.28 what to do, number 28: Roman numerals | Play the chord at this place in the key, in any position.
+  vii°6/4 in major: vii° with its fifth as the lowest note: that is what 6/4 says. In G major: F♯dim/C, C F♯ A.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+141.28 answering numeral:major:vii°6/4 C Play vii°6/4 in C major signs 0 figures - given  answer 65/31+71/34+74/36 names [] says Bdim/F choices [] done 0 reached 0 tried [] open 0 strays · 14 of 24 · turn - · gone -
+    log 1141.280 quiz numeral:major:vii°6/4 incorrect after 0, [65, 71, 75]
+    log 1141.280 answer after 0.0 s, any time is quick
+    log 1141.280 course vii°6/4 in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+141.68 what to do, number 29: Roman numerals | Play the chord at this place in the key, in any position.
+  vii°6/4 in major: vii° with its fifth as the lowest note: that is what 6/4 says. In C major: Bdim/F, F B D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+141.68 answering numeral:major:vii°6/4 C Play vii°6/4 in C major signs 0 figures - given  answer 65/31+71/34+74/36 names [] says Bdim/F choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 14 of 25 · turn - · gone -
+    log 1142.880 heard 65+71+74 last=0.0
+    log 1144.680 quiz numeral:major:vii°6/4 incorrect after 0, [65, 71, 75]
+    log 1146.280 heard 65+71+74 last=0.0
+    log 1148.080 quiz numeral:major:vii°6/4 incorrect after 0, [65, 71, 75]
+    log 1149.680 heard 65+71+74 last=0.0
+151.48 the player, 31: wrong three times
+    log 1151.480 theory stops
+151.48 stopped numeral:major:vii°6/4 C Play vii°6/4 in C major signs 0 figures - given  answer 65/31+71/34+74/36 names [] says Bdim/F choices [] done 0 reached 0 tried [] helps answer shown missed 0 strays · 14 of 25 · turn - · gone -
+    log 1151.480 no effect 64: theory is stopped
+    log 1151.480 theory starts
+151.48 the player, 32: stopped and begun again
+151.48 what to do: number 28
+151.48 playing numeral:major:vii°6/4 C Play vii°6/4 in C major signs 0 figures - given  answer 65/31+71/34+74/36 names [] says Bdim/F choices [] done 0 reached 0 tried [] missed 0 strays · 14 of 25 · turn - · gone -
+    log 1151.980 the open question once more
+    log 1151.980 quiz numeral:major:vii°6/4 asked in C
+    log 1151.980 on the page: Play vii°6/4 in C major, 0 signs, notes [[65, 71, 74]], the answer, as help; the answer is [[65, 71, 74]], counted already
+    log 1151.980 heard 65+71+74 last=0.0
+151.98 what to do: number 29
+151.98 answering numeral:major:vii°6/4 C Play vii°6/4 in C major signs 0 figures - given  answer 65/31+71/34+74/36 names [] says Bdim/F choices [] done 0 reached 0 tried [] helps answer shown open 0 strays · 14 of 25 · turn - · gone -
+    log 1152.040 quiz numeral:major:vii°6/4 correct
+152.38 the player, 33: right
+152.38 shown numeral:major:vii°6/4 C Play vii°6/4 in C major signs 0 figures - given  answer 65/31+71/34+74/36 names [] says Bdim/F choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 14 of 25 · turn - · gone -
+    log 1153.240 heard 65+71+74 last=0.0
+    log 1155.440 quiz numeral:major:vii°7 asked in G
+    log 1155.440 on the page: Play vii°7 in G major, 0 signs, notes []; the answer is [[54, 57, 60, 63]]
+    log 1155.440 heard 54+57+60+63 last=0.0
+155.44 what to do, number 30: Roman numerals | Play the chord at this place in the key, in any position.
+  vii°7 in major: On the 7th note of the major key: a chord of thirds of 3 half steps each (°7). In C major: Bdim7, B D F A♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+155.44 answering numeral:major:vii°7 G Play vii°7 in G major signs 0 figures - given  answer 54/24+57/26+60/28+63/30 names [] says F♯dim7 choices [] done 0 reached 0 tried [] open 0 strays · 14 of 25 · turn - · gone -
+    log 1155.500 quiz numeral:major:vii°7 correct
+    log 1155.500 answer after 0.059 s, any time is quick
+    log 1155.500 course vii°7 in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+155.84 the player, 34: right
+155.84 shown numeral:major:vii°7 G Play vii°7 in G major signs 0 figures - given  answer 54/24+57/26+60/28+63/30 names [] says F♯dim7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 15 of 26 · turn - · gone -
+    log 1156.700 heard 54+57+60+63 last=0.0
+    log 1158.900 quiz scale:locrian asked in A♯m
+    log 1158.900 on the page: Play B♯ Locrian scale, up to the octave, 0 signs, notes []; the answer is [[60], [61], [63], [65], [66], [68], [70], [72]]
+    log 1158.900 heard 60 61 63 65 66 68 70 72 last=0.0
+158.90 what to do, number 31: Scales and modes | Play the scale from its tonic up to the octave.
+  Locrian scale: Natural minor with a low 2 and a low 5. The same notes as a major scale from its 7th note. From C: C D♭ E♭ F G♭ A♭ B♭ C.
+  What to do: You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave.
+158.90 answering scale:locrian A♯m Play B♯ Locrian scale, up to the octave signs 0 figures - given  answer 60/27 61/28 63/29 65/30 66/31 68/32 70/33 72/34 names [] says B♯ C♯ D♯ E♯ F♯ G♯ A♯ B♯ choices [] done 0 reached 0 tried [] open 0 strays · 15 of 26 · turn - · gone -
+    log 1161.700 quiz scale:locrian correct
+    log 1161.700 answer after 2.800 s, any time is quick
+    log 1161.700 course Locrian scale right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+162.10 the player, 35: right
+162.10 shown scale:locrian A♯m Play B♯ Locrian scale, up to the octave signs 0 figures - given  answer 60/27 61/28 63/29 65/30 66/31 68/32 70/33 72/34 names [] says B♯ C♯ D♯ E♯ F♯ G♯ A♯ B♯ choices [] done 8 reached 8 tried [] found answer shown 0 strays · 16 of 27 · turn - · gone -
+    log 1162.900 heard 60 61 63 65 66 68 70 72 last=2.333
+    log 1167.433 quiz numeral:major:V7/V asked in E
+    log 1167.433 on the page: Play V7/V in E major, 0 signs, notes []; the answer is [[54, 58, 61, 64]]
+    log 1167.433 heard 54+58+61+64 last=0.0
+167.43 what to do, number 32: Roman numerals | Play the chord at this place in the key, in any position.
+  V7/V in major: The V7 of another key, as if V were home. In C major V is G; its V7 is D7, D F♯ A C.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+167.43 answering numeral:major:V7/V E Play V7/V in E major signs 0 figures - given  answer 54/24+58/26+61/28+64/30 names [] says F♯7 choices [] done 0 reached 0 tried [] open 0 strays · 16 of 27 · turn - · gone -
+    log 1167.433 quiz numeral:major:V7/V incorrect after 0, [54, 58, 61, 65]
+    log 1167.433 answer after 0.0 s, any time is quick
+    log 1167.433 course V7/V in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+167.83 answering numeral:major:V7/V E Play V7/V in E major signs 0 figures - given  answer 54/24+58/26+61/28+64/30 names [] says F♯7 choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 16 of 28 · turn - · gone -
+    log 1167.893 quiz numeral:major:V7/V correct
+168.23 the player, 36: wrong, then right
+168.23 shown numeral:major:V7/V E Play V7/V in E major signs 0 figures - given  answer 54/24+58/26+61/28+64/30 names [] says F♯7 choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 16 of 28 · turn - · gone -
+    log 1169.093 heard 54+58+61+64 last=0.0
+    log 1171.293 quiz cadence:minor:deceptive asked in Em
+    log 1171.293 on the page: Play a deceptive cadence in E minor, 0 signs, notes []; the answer is [[59, 63, 66], [60, 64, 67]]
+    log 1171.293 heard 59+63+66 60+64+67 last=0.0
+171.29 what to do, number 33: Cadences | Play the chords one after the other, in any position.
+  Deceptive cadence in minor: After V comes not home but a chord close to it: a surprise. In C minor: G – A♭.
+  What to do: Perfect: V–I. Plagal: IV–I. Half: it stops on V. Deceptive: V goes to vi instead of I. Neapolitan: ♭II before V. Numerals, where there are any, name the chords. Any octave and any position will do. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+171.29 answering cadence:minor:deceptive Em Play a deceptive cadence in E minor signs 0 figures - given  answer 59/27+63/29+66/31 60/28+64/30+67/32 names ["V", "♭VI"] says B – C choices [] done 0 reached 0 tried [] open 0 strays · 16 of 28 · turn - · gone -
+    log 1171.753 quiz cadence:minor:deceptive correct
+    log 1171.753 answer after 0.460 s, any time is quick
+    log 1171.753 course Deceptive cadence in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+172.09 the player, 37: right
+172.09 shown cadence:minor:deceptive Em Play a deceptive cadence in E minor signs 0 figures - given  answer 59/27+63/29+66/31 60/28+64/30+67/32 names ["V", "♭VI"] says B – C choices [] done 2 reached 2 tried [] found answer shown 0 strays · 17 of 29 · turn - · gone -
+    log 1172.953 heard 59+63+66 60+64+67 last=0.666
+    log 1175.820 quiz numeral:minor:Ger+6 asked in Am
+    log 1175.820 on the page: Play Ger+6 in A minor, 0 signs, notes []; the answer is [[53, 57, 60, 63]]
+    log 1175.820 heard 53+57+60+63 last=0.0
+175.82 what to do, number 34: Roman numerals | Play the chord at this place in the key, in any position.
+  Ger+6 in minor: German sixth: ♭6, 1, ♭3 and ♯4. It leads to V: the lowest and the highest note each move out a half step, to 5. In C minor: A♭ C E♭ F♯.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+175.82 answering numeral:minor:Ger+6 Am Play Ger+6 in A minor signs 0 figures - given  answer 53/24+57/26+60/28+63/29 names [] says F A C D♯ choices [] done 0 reached 0 tried [] open 0 strays · 17 of 29 · turn - · gone -
+    log 1176.380 quiz numeral:minor:Ger+6 correct
+    log 1176.380 answer after 0.559 s, any time is quick
+    log 1176.380 course Ger+6 in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+176.72 the player, 38: once more, then right
+176.72 shown numeral:minor:Ger+6 Am Play Ger+6 in A minor signs 0 figures - given  answer 53/24+57/26+60/28+63/29 names [] says F A C D♯ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 18 of 30 · turn - · gone -
+    log 1177.580 heard 53+57+60+63 last=0.0
+    log 1179.780 quiz numeral:major:V/ii asked in C♯
+    log 1179.780 on the page: Play V/ii in C♯ major, 0 signs, notes []; the answer is [[58, 62, 65]]
+    log 1179.780 heard 58+62+65 last=0.0
+179.78 what to do, number 35: Roman numerals | Play the chord at this place in the key, in any position.
+  V/ii in major: The V of another key, as if ii were home. In C major ii is Dm; its V is A, A C♯ E.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+179.78 answering numeral:major:V/ii C♯ Play V/ii in C♯ major signs 0 figures - given  answer 58/26+62/28+65/30 names [] says A♯ choices [] done 0 reached 0 tried [] open 0 strays · 18 of 30 · turn - · gone -
+    log 1179.780 quiz numeral:major:V/ii skipped
+179.78 the player, 39: skip
+179.78 what to do: nothing
+179.78 nothing asked, playing · 18 of 30 · turn - · gone -
+    log 1179.780 quiz numeral:major:V/vi asked in C
+    log 1179.780 on the page: Play V/vi in C major, 0 signs, notes []; the answer is [[52, 56, 59]]
+    log 1179.780 heard 52+56+59 last=0.0
+179.78 what to do, number 36: Roman numerals | Play the chord at this place in the key, in any position.
+  V/vi in major: The V of another key, as if vi were home. In G major vi is Em; its V is B, B D♯ F♯.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+179.78 answering numeral:major:V/vi C Play V/vi in C major signs 0 figures - given  answer 52/23+56/25+59/27 names [] says E choices [] done 0 reached 0 tried [] open 0 strays · 18 of 30 · turn - · gone -
+    log 1179.780 answer after 0.0 s, any time is quick
+    log 1179.780 course V/vi in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+179.78 the player, 40: I don't know
+179.78 what to do, number 37: Roman numerals | Play the chord at this place in the key, in any position.
+  V/vi in major: The V of another key, as if vi were home. In C major vi is Am; its V is E, E G♯ B.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+179.78 shown numeral:major:V/vi C Play V/vi in C major signs 0 figures - given  answer 52/23+56/25+59/27 names [] says E choices [] done 1 reached 1 tried [] passed answer shown 0 strays · 18 of 31 · turn - · gone -
+    log 1180.980 heard 52+56+59 last=0.0
+    log 1183.180 quiz numeral:minor:i7 asked in A♯m
+    log 1183.180 on the page: Play i7 in A♯ minor, 0 signs, notes []; the answer is [[58, 61, 65, 68]]
+    log 1183.180 heard 58+61+65+68 last=0.0
+183.18 what to do, number 38: Roman numerals | Play the chord at this place in the key, in any position.
+  i7 in minor: On the 1st note of the minor key: a minor chord with a low seventh, a whole step below the octave. In C minor: Cm7, C E♭ G B♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+183.18 answering numeral:minor:i7 A♯m Play i7 in A♯ minor signs 0 figures - given  answer 58/26+61/28+65/30+68/32 names [] says A♯m7 choices [] done 0 reached 0 tried [] open 0 strays · 18 of 31 · turn - · gone -
+    log 1183.180 quiz numeral:minor:i7 incorrect after 0, [60]
+    log 1183.180 answer after 0.0 s, any time is quick
+    log 1183.180 course i7 in minor wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+183.38 answering numeral:minor:i7 A♯m Play i7 in A♯ minor signs 0 figures - given  answer 58/26+61/28+65/30+68/32 names [] says A♯m7 choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 18 of 32 · turn - · gone -
+    log 1184.580 heard 58+61+65+68 last=0.0
+    log 1189.440 quiz numeral:minor:i7 correct
+189.78 the player, 41: one key and a rest, then right
+189.78 shown numeral:minor:i7 A♯m Play i7 in A♯ minor signs 0 figures - given  answer 58/26+61/28+65/30+68/32 names [] says A♯m7 choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 18 of 32 · turn - · gone -
+    log 1190.640 heard 58+61+65+68 last=0.0
+    log 1192.840 quiz numeral:major:V4/2/IV asked in G
+    log 1192.840 on the page: Play V4/2/IV in G major, 0 signs, notes []; the answer is [[65, 67, 71, 74]]
+    log 1192.840 heard 65+67+71+74 last=0.0
+192.84 what to do, number 39: Roman numerals | Play the chord at this place in the key, in any position.
+  V4/2/IV in major: V7 of the key of IV with its seventh as the lowest note: that is what 4/2 says. In C major: C7/B♭, B♭ C E G.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+192.84 answering numeral:major:V4/2/IV G Play V4/2/IV in G major signs 0 figures - given  answer 65/31+67/32+71/34+74/36 names [] says G7/F choices [] done 0 reached 0 tried [] open 0 strays · 18 of 32 · turn - · gone -
+    log 1192.840 quiz numeral:major:V4/2/IV incorrect after 0, [65, 67, 71, 75]
+    log 1192.840 answer after 0.0 s, any time is quick
+    log 1192.840 course V4/2/IV in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+193.24 answering numeral:major:V4/2/IV G Play V4/2/IV in G major signs 0 figures - given  answer 65/31+67/32+71/34+74/36 names [] says G7/F choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 18 of 33 · turn - · gone -
+    log 1194.440 heard 65+67+71+74 last=0.0
+    log 1196.240 quiz numeral:major:V4/2/IV incorrect after 0, [65, 67, 71, 75]
+    log 1197.840 heard 65+67+71+74 last=0.0
+    log 1199.640 quiz numeral:major:V4/2/IV incorrect after 0, [65, 67, 71, 75]
+    log 1201.240 heard 65+67+71+74 last=0.0
+203.04 the player, 42: wrong three times
+    log 1203.040 theory stops
+203.04 stopped numeral:major:V4/2/IV G Play V4/2/IV in G major signs 0 figures - given  answer 65/31+67/32+71/34+74/36 names [] says G7/F choices [] done 0 reached 0 tried [] helps answer shown missed 0 strays · 18 of 33 · turn - · gone -
+    log 1203.040 no effect 64: theory is stopped
+    log 1203.040 theory starts
+203.04 the player, 43: stopped and begun again
+203.04 playing numeral:major:V4/2/IV G Play V4/2/IV in G major signs 0 figures - given  answer 65/31+67/32+71/34+74/36 names [] says G7/F choices [] done 0 reached 0 tried [] missed 0 strays · 18 of 33 · turn - · gone -
+    log 1203.540 the open question once more
+    log 1203.540 quiz numeral:major:V4/2/IV asked in G
+    log 1203.540 on the page: Play V4/2/IV in G major, 0 signs, notes [[65, 67, 71, 74]], the answer, as help; the answer is [[65, 67, 71, 74]], counted already
+    log 1203.540 heard 65+67+71+74 last=0.0
+203.54 answering numeral:major:V4/2/IV G Play V4/2/IV in G major signs 0 figures - given  answer 65/31+67/32+71/34+74/36 names [] says G7/F choices [] done 0 reached 0 tried [] helps answer shown open 0 strays · 18 of 33 · turn - · gone -
+    log 1203.600 quiz numeral:major:V4/2/IV correct
+203.94 the player, 44: right
+203.94 shown numeral:major:V4/2/IV G Play V4/2/IV in G major signs 0 figures - given  answer 65/31+67/32+71/34+74/36 names [] says G7/F choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 18 of 33 · turn - · gone -
+    log 1204.800 heard 65+67+71+74 last=0.0
+    log 1207.000 quiz figures:6 asked in C♯
+    log 1207.000 on the page: Play the figured bass in C♯ major, 7 signs, notes [[51]]; the answer is [[51, 54, 60]]
+    log 1207.000 heard 51+54+60 last=0.0
+207.00 what to do, number 40: Figured bass | Play the chord that the figures ask for over the bass note.
+  Figured bass 6: The chord has 3 and 6, counted from the bass note up. Over E: E G C.
+  What to do: The figures count from the bass note up: 6 is a chord in first inversion, 6 4 one in second, 7 one with a seventh. A sign without a number is for the third above the bass: in minor it makes the leading note. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+207.00 answering figures:6 C♯ Play the figured bass in C♯ major signs 7 figures 6 given 51/22 answer 51/22+54/24+60/27 names [] says D♯ F♯ B♯ choices [] done 0 reached 0 tried [] open 0 strays · 18 of 33 · turn - · gone -
+    log 1207.060 quiz figures:6 correct
+    log 1207.060 answer after 0.059 s, any time is quick
+    log 1207.060 course Figured bass 6 right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+207.40 the player, 45: right
+207.40 shown figures:6 C♯ Play the figured bass in C♯ major signs 7 figures 6 given 51/22 answer 51/22+54/24+60/27 names [] says D♯ F♯ B♯ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 19 of 34 · turn - · gone -
+    log 1208.260 heard 51+54+60 last=0.0
+    log 1210.460 quiz tones:m7 asked in Am
+    log 1210.460 on the page: Play the third and the seventh of Am7, 0 signs, notes []; the answer is [[60, 67]]
+    log 1210.460 heard 60+67 last=0.0
+210.46 what to do, number 41: Guide tones, relatives, substitutes | Play the notes or the chord asked for.
+  Third and seventh of m7: The two notes that tell you what kind of chord it is; root and fifth do not. Of Cm7: E♭ B♭.
+  What to do: Guide tones are the third and the seventh. The relative key has the same signature. The substitute for V7 is a tritone away. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+210.46 answering tones:m7 Am Play the third and the seventh of Am7 signs 0 figures - given  answer 60/28+67/32 names [] says C G choices [] done 0 reached 0 tried [] open 0 strays · 19 of 34 · turn - · gone -
+    log 1210.520 quiz tones:m7 correct
+    log 1210.520 answer after 0.059 s, any time is quick
+    log 1210.520 course Third and seventh of m7 right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+210.86 the player, 46: right
+210.86 shown tones:m7 Am Play the third and the seventh of Am7 signs 0 figures - given  answer 60/28+67/32 names [] says C G choices [] done 1 reached 1 tried [] found answer shown 0 strays · 20 of 35 · turn - · gone -
+    log 1211.720 heard 60+67 last=0.0
+    log 1213.920 quiz numeral:major:V4/2/V asked in E
+    log 1213.920 on the page: Play V4/2/V in E major, 0 signs, notes []; the answer is [[64, 66, 70, 73]]
+    log 1213.920 heard 64+66+70+73 last=0.0
+213.92 what to do, number 42: Roman numerals | Play the chord at this place in the key, in any position.
+  V4/2/V in major: V7 of the key of V with its seventh as the lowest note: that is what 4/2 says. In C major: D7/C, C D F♯ A.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+213.92 answering numeral:major:V4/2/V E Play V4/2/V in E major signs 0 figures - given  answer 64/30+66/31+70/33+73/35 names [] says F♯7/E choices [] done 0 reached 0 tried [] open 0 strays · 20 of 35 · turn - · gone -
+    log 1213.920 quiz numeral:major:V4/2/V incorrect after 0, [64, 66, 70, 74]
+    log 1213.920 answer after 0.0 s, any time is quick
+    log 1213.920 course V4/2/V in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+214.32 answering numeral:major:V4/2/V E Play V4/2/V in E major signs 0 figures - given  answer 64/30+66/31+70/33+73/35 names [] says F♯7/E choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 20 of 36 · turn - · gone -
+    log 1214.380 quiz numeral:major:V4/2/V correct
+214.72 the player, 47: wrong, then right
+214.72 shown numeral:major:V4/2/V E Play V4/2/V in E major signs 0 figures - given  answer 64/30+66/31+70/33+73/35 names [] says F♯7/E choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 20 of 36 · turn - · gone -
+    log 1215.580 heard 64+66+70+73 last=0.0
+    log 1217.780 quiz numeral:minor:V4/2 asked in Em
+    log 1217.780 on the page: Play V4/2 in E minor, 0 signs, notes []; the answer is [[69, 71, 75, 78]]
+    log 1217.780 heard 69+71+75+78 last=0.0
+217.78 what to do, number 43: Roman numerals | Play the chord at this place in the key, in any position.
+  V4/2 in minor: V7 with its seventh as the lowest note: that is what 4/2 says. In C minor: G7/F, F G B D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+217.78 answering numeral:minor:V4/2 Em Play V4/2 in E minor signs 0 figures - given  answer 69/33+71/34+75/36+78/38 names [] says B7/A choices [] done 0 reached 0 tried [] open 0 strays · 20 of 36 · turn - · gone -
+    log 1217.840 quiz numeral:minor:V4/2 correct
+    log 1217.840 answer after 0.059 s, any time is quick
+    log 1217.840 course V4/2 in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+218.18 the player, 48: right
+218.18 shown numeral:minor:V4/2 Em Play V4/2 in E minor signs 0 figures - given  answer 69/33+71/34+75/36+78/38 names [] says B7/A choices [] done 1 reached 1 tried [] found answer shown 0 strays · 21 of 37 · turn - · gone -
+    log 1219.040 heard 69+71+75+78 last=0.0
+    log 1221.240 quiz scale:halfWhole asked in A♭m
+    log 1221.240 on the page: Play C♭ half-whole diminished scale, up to the octave, 0 signs, notes []; the answer is [[59], [60], [62], [63], [65], [66], [68], [69], [71]]
+    log 1221.240 heard 59 60 62 63 65 66 68 69 71 last=0.0
+221.24 what to do, number 44: Scales and modes | Play the scale from its tonic up to the octave.
+  Half-whole diminished scale: A half step and a whole step in turn: eight notes. From C: C D♭ E♭ E F♯ G A B♭ C.
+  What to do: You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave.
+221.24 answering scale:halfWhole A♭m Play C♭ half-whole diminished scale, up to the octave signs 0 figures - given  answer 59/28 60/29 62/30 63/30 65/31 66/32 68/33 69/34 71/35 names [] says C♭ D𝄫 E𝄫 E♭ F G♭ A♭ B𝄫 C♭ choices [] done 0 reached 0 tried [] open 0 strays · 21 of 37 · turn - · gone -
+    log 1224.940 quiz scale:halfWhole correct
+    log 1224.940 answer after 3.700 s, any time is quick
+    log 1224.940 course Half-whole diminished scale right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+225.34 the player, 49: once more, then right
+225.34 shown scale:halfWhole A♭m Play C♭ half-whole diminished scale, up to the octave signs 0 figures - given  answer 59/28 60/29 62/30 63/30 65/31 66/32 68/33 69/34 71/35 names [] says C♭ D𝄫 E𝄫 E♭ F G♭ A♭ B𝄫 C♭ choices [] done 9 reached 9 tried [] found answer shown 0 strays · 22 of 38 · turn - · gone -
+    log 1226.140 heard 59 60 62 63 65 66 68 69 71 last=2.666
+    log 1231.007 quiz cadence:minor:two asked in Am
+    log 1231.007 on the page: Play iiø7–V7–i7 in A minor, 0 signs, notes []; the answer is [[59, 62, 65, 69], [52, 56, 59, 62], [57, 60, 64, 67]]
+    log 1231.007 heard 59+62+65+69 52+56+59+62 57+60+64+67 last=0.0
+231.01 what to do, number 45: Cadences | Play the chords one after the other, in any position.
+  ii–V–I in minor: The usual ending in jazz: each root is a fifth below the one before. In C minor: Dm7♭5 – G7 – Cm7.
+  What to do: Perfect: V–I. Plagal: IV–I. Half: it stops on V. Deceptive: V goes to vi instead of I. Neapolitan: ♭II before V. Numerals, where there are any, name the chords. Any octave and any position will do. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+231.01 answering cadence:minor:two Am Play iiø7–V7–i7 in A minor signs 0 figures - given  answer 59/27+62/29+65/31+69/33 52/23+56/25+59/27+62/29 57/26+60/28+64/30+67/32 names ["iiø7", "V7", "i7"] says Bm7♭5 – E7 – Am7 choices [] done 0 reached 0 tried [] open 0 strays · 22 of 38 · turn - · gone -
+    log 1231.007 quiz cadence:minor:two skipped
+231.01 the player, 50: skip
+231.01 what to do: nothing
+231.01 nothing asked, playing · 22 of 38 · turn - · gone -
+    log 1231.007 quiz numeral:minor:V7 asked in A♭m
+    log 1231.007 on the page: Play V7 in A♭ minor, 0 signs, notes []; the answer is [[63, 67, 70, 73]]
+    log 1231.007 heard 63+67+70+73 last=0.0
+231.01 what to do, number 46: Roman numerals | Play the chord at this place in the key, in any position.
+  V7 in minor: On the 5th note of the minor key: a major chord with a low seventh, a whole step below the octave. In C minor: G7, G B D F.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+231.01 answering numeral:minor:V7 A♭m Play V7 in A♭ minor signs 0 figures - given  answer 63/30+67/32+70/34+73/36 names [] says E♭7 choices [] done 0 reached 0 tried [] open 0 strays · 22 of 38 · turn - · gone -
+    log 1231.007 answer after 0.0 s, any time is quick
+    log 1231.007 course V7 in minor wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+231.01 the player, 51: I don't know
+231.01 shown numeral:minor:V7 A♭m Play V7 in A♭ minor signs 0 figures - given  answer 63/30+67/32+70/34+73/36 names [] says E♭7 choices [] done 1 reached 1 tried [] passed answer shown 0 strays · 22 of 39 · turn - · gone -
+    log 1232.207 heard 63+67+70+73 last=0.0
+    log 1234.407 quiz tones:tritone asked in G
+    log 1234.407 on the page: Play the tritone substitute of G7, 0 signs, notes []; the answer is [[61, 65, 68, 71]]
+    log 1234.407 heard 61+65+68+71 last=0.0
+234.41 what to do, number 47: Guide tones, relatives, substitutes | Play the notes or the chord asked for.
+  Tritone substitute: Another chord of the same kind whose root is six half steps away: both have the same third and seventh, swapped. For C7: G♭7.
+  What to do: Guide tones are the third and the seventh. The relative key has the same signature. The substitute for V7 is a tritone away. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+234.41 answering tones:tritone G Play the tritone substitute of G7 signs 0 figures - given  answer 61/29+65/31+68/33+71/35 names [] says D♭7 choices [] done 0 reached 0 tried [] open 0 strays · 22 of 39 · turn - · gone -
+    log 1234.407 quiz tones:tritone incorrect after 0, [60]
+    log 1234.407 answer after 0.0 s, any time is quick
+    log 1234.407 course Tritone substitute wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+234.61 answering tones:tritone G Play the tritone substitute of G7 signs 0 figures - given  answer 61/29+65/31+68/33+71/35 names [] says D♭7 choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 22 of 40 · turn - · gone -
+    log 1235.807 heard 61+65+68+71 last=0.0
+    log 1240.667 quiz tones:tritone correct
+241.01 the player, 52: one key and a rest, then right
+241.01 shown tones:tritone G Play the tritone substitute of G7 signs 0 figures - given  answer 61/29+65/31+68/33+71/35 names [] says D♭7 choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 22 of 40 · turn - · gone -
+    log 1241.867 heard 61+65+68+71 last=0.0
+    log 1244.067 quiz numeral:major:vii° asked in C♭
+    log 1244.067 on the page: Play vii° in C♭ major, 0 signs, notes []; the answer is [[58, 61, 64]]
+    log 1244.067 heard 58+61+64 last=0.0
+244.07 what to do, number 48: Roman numerals | Play the chord at this place in the key, in any position.
+  vii° in major: On the 7th note of the major key: a diminished chord (°), minor with a low fifth. In C major: Bdim, B D F.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+244.07 answering numeral:major:vii° C♭ Play vii° in C♭ major signs 0 figures - given  answer 58/27+61/29+64/31 names [] says B♭dim choices [] done 0 reached 0 tried [] open 0 strays · 22 of 40 · turn - · gone -
+    log 1244.067 quiz numeral:major:vii° incorrect after 0, [58, 61, 65]
+    log 1244.067 answer after 0.0 s, any time is quick
+    log 1244.067 course vii° in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+244.47 answering numeral:major:vii° C♭ Play vii° in C♭ major signs 0 figures - given  answer 58/27+61/29+64/31 names [] says B♭dim choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 22 of 41 · turn - · gone -
+    log 1245.667 heard 58+61+64 last=0.0
+    log 1247.467 quiz numeral:major:vii° incorrect after 0, [58, 61, 65]
+    log 1249.067 heard 58+61+64 last=0.0
+    log 1250.867 quiz numeral:major:vii° incorrect after 0, [58, 61, 65]
+    log 1252.467 heard 58+61+64 last=0.0
+254.27 the player, 53: wrong three times
+    log 1254.267 theory stops
+254.27 stopped numeral:major:vii° C♭ Play vii° in C♭ major signs 0 figures - given  answer 58/27+61/29+64/31 names [] says B♭dim choices [] done 0 reached 0 tried [] helps answer shown missed 0 strays · 22 of 41 · turn - · gone -
+    log 1254.267 no effect 64: theory is stopped
+    log 1254.267 theory starts
+254.27 the player, 54: stopped and begun again
+254.27 playing numeral:major:vii° C♭ Play vii° in C♭ major signs 0 figures - given  answer 58/27+61/29+64/31 names [] says B♭dim choices [] done 0 reached 0 tried [] missed 0 strays · 22 of 41 · turn - · gone -
+    log 1254.767 the open question once more
+    log 1254.767 quiz numeral:major:vii° asked in C♭
+    log 1254.767 on the page: Play vii° in C♭ major, 0 signs, notes [[58, 61, 64]], the answer, as help; the answer is [[58, 61, 64]], counted already
+    log 1254.767 heard 58+61+64 last=0.0
+254.77 answering numeral:major:vii° C♭ Play vii° in C♭ major signs 0 figures - given  answer 58/27+61/29+64/31 names [] says B♭dim choices [] done 0 reached 0 tried [] helps answer shown open 0 strays · 22 of 41 · turn - · gone -
+    log 1254.827 quiz numeral:major:vii° correct
+255.17 the player, 55: right
+255.17 shown numeral:major:vii° C♭ Play vii° in C♭ major signs 0 figures - given  answer 58/27+61/29+64/31 names [] says B♭dim choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 22 of 41 · turn - · gone -
+    log 1256.027 heard 58+61+64 last=0.0
+    log 1258.227 quiz numeral:major:viiø7 asked in C♯
+    log 1258.227 on the page: Play viiø7 in C♯ major, 0 signs, notes []; the answer is [[60, 63, 66, 70]]
+    log 1258.227 heard 60+63+66+70 last=0.0
+258.23 what to do, number 49: Roman numerals | Play the chord at this place in the key, in any position.
+  viiø7 in major: On the 7th note of the major key: a minor chord with a low fifth and a low seventh (ø). In C major: Bm7♭5, B D F A.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+258.23 answering numeral:major:viiø7 C♯ Play viiø7 in C♯ major signs 0 figures - given  answer 60/27+63/29+66/31+70/33 names [] says B♯m7♭5 choices [] done 0 reached 0 tried [] open 0 strays · 22 of 41 · turn - · gone -
+    log 1258.287 quiz numeral:major:viiø7 correct
+    log 1258.287 answer after 0.059 s, any time is quick
+    log 1258.287 course viiø7 in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+258.63 the player, 56: right
+258.63 shown numeral:major:viiø7 C♯ Play viiø7 in C♯ major signs 0 figures - given  answer 60/27+63/29+66/31+70/33 names [] says B♯m7♭5 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 23 of 42 · turn - · gone -
+    log 1259.487 heard 60+63+66+70 last=0.0
+    log 1261.687 quiz numeral:major:vi7 asked in A♭
+    log 1261.687 on the page: Play vi7 in A♭ major, 0 signs, notes []; the answer is [[53, 56, 60, 63]]
+    log 1261.687 heard 53+56+60+63 last=0.0
+261.69 what to do, number 50: Roman numerals | Play the chord at this place in the key, in any position.
+  vi7 in major: On the 6th note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Am7, A C E G.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+261.69 answering numeral:major:vi7 A♭ Play vi7 in A♭ major signs 0 figures - given  answer 53/24+56/26+60/28+63/30 names [] says Fm7 choices [] done 0 reached 0 tried [] open 0 strays · 23 of 42 · turn - · gone -
+    log 1261.747 quiz numeral:major:vi7 correct
+    log 1261.747 answer after 0.059 s, any time is quick
+    log 1261.747 course vi7 in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+262.09 the player, 57: right
+262.09 shown numeral:major:vi7 A♭ Play vi7 in A♭ major signs 0 figures - given  answer 53/24+56/26+60/28+63/30 names [] says Fm7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 24 of 43 · turn - · gone -
+    log 1262.947 heard 53+56+60+63 last=0.0
+    log 1265.147 quiz numeral:major:♭VImaj7 asked in E
+    log 1265.147 on the page: Play ♭VImaj7 in E major, 0 signs, notes []; the answer is [[60, 64, 67, 71]]
+    log 1265.147 heard 60+64+67+71 last=0.0
+265.15 what to do, number 51: Roman numerals | Play the chord at this place in the key, in any position.
+  ♭VImaj7 in major: On the 6th note of the major key, a half step lower: a major chord with a high seventh, a half step below the octave. In C major: A♭maj7, A♭ C E♭ G.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+265.15 answering numeral:major:♭VImaj7 E Play ♭VImaj7 in E major signs 0 figures - given  answer 60/28+64/30+67/32+71/34 names [] says Cmaj7 choices [] done 0 reached 0 tried [] open 0 strays · 24 of 43 · turn - · gone -
+    log 1265.547 quiz numeral:major:♭VImaj7 incorrect after 0, [60, 64, 67, 72]
+    log 1265.547 answer after 0.400 s, any time is quick
+    log 1265.547 course ♭VImaj7 in major wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+265.55 answering numeral:major:♭VImaj7 E Play ♭VImaj7 in E major signs 0 figures - given  answer 60/28+64/30+67/32+71/34 names [] says Cmaj7 choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 24 of 44 · turn - · gone -
+    log 1265.607 quiz numeral:major:♭VImaj7 correct
+265.95 the player, 58: wrong, then right
+265.95 shown numeral:major:♭VImaj7 E Play ♭VImaj7 in E major signs 0 figures - given  answer 60/28+64/30+67/32+71/34 names [] says Cmaj7 choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 24 of 44 · turn - · gone -
+    log 1266.807 heard 60+64+67+71 last=0.0
+    log 1269.007 quiz numeral:major:V7 asked in C♭
+    log 1269.007 on the page: Play V7 in C♭ major, 0 signs, notes []; the answer is [[54, 58, 61, 64]]
+    log 1269.007 heard 54+58+61+64 last=0.0
+269.01 what to do, number 52: Roman numerals | Play the chord at this place in the key, in any position.
+  V7 in major: On the 5th note of the major key: a major chord with a low seventh, a whole step below the octave. In C major: G7, G B D F.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+269.01 answering numeral:major:V7 C♭ Play V7 in C♭ major signs 0 figures - given  answer 54/25+58/27+61/29+64/31 names [] says G♭7 choices [] done 0 reached 0 tried [] open 0 strays · 24 of 44 · turn - · gone -
+    log 1269.067 quiz numeral:major:V7 correct
+    log 1269.067 answer after 0.059 s, any time is quick
+    log 1269.067 course V7 in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+269.41 the player, 59: right
+269.41 shown numeral:major:V7 C♭ Play V7 in C♭ major signs 0 figures - given  answer 54/25+58/27+61/29+64/31 names [] says G♭7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 25 of 45 · turn - · gone -
+    log 1270.267 heard 54+58+61+64 last=0.0
+    log 1272.467 quiz numeral:major:V asked in C♯
+    log 1272.467 on the page: Play V in C♯ major, 0 signs, notes []; the answer is [[56, 60, 63]]
+    log 1272.467 heard 56+60+63 last=0.0
+272.47 what to do, number 53: Roman numerals | Play the chord at this place in the key, in any position.
+  V in major: On the 5th note of the major key: a major chord. In C major: G, G B D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+272.47 answering numeral:major:V C♯ Play V in C♯ major signs 0 figures - given  answer 56/25+60/27+63/29 names [] says G♯ choices [] done 0 reached 0 tried [] open 0 strays · 25 of 45 · turn - · gone -
+    log 1273.027 quiz numeral:major:V correct
+    log 1273.027 answer after 0.559 s, any time is quick
+    log 1273.027 course V in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+273.37 the player, 60: once more, then right
+273.37 shown numeral:major:V C♯ Play V in C♯ major signs 0 figures - given  answer 56/25+60/27+63/29 names [] says G♯ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 26 of 46 · turn - · gone -
+    log 1274.227 heard 56+60+63 last=0.0
+    log 1276.427 quiz scale:minor6Pentatonic asked in C♯m
+    log 1276.427 on the page: Play C♯ minor 6 pentatonic, up to the octave, 0 signs, notes []; the answer is [[61], [64], [66], [68], [70], [73]]
+    log 1276.427 heard 61 64 66 68 70 73 last=0.0
+276.43 what to do, number 54: Scales and modes | Play the scale from its tonic up to the octave.
+  Minor 6 pentatonic scale: Five notes: 1 ♭3 4 5 6, counted along the major scale. From C: C E♭ F G A C.
+  What to do: You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave.
+276.43 answering scale:minor6Pentatonic C♯m Play C♯ minor 6 pentatonic, up to the octave signs 0 figures - given  answer 61/28 64/30 66/31 68/32 70/33 73/35 names [] says C♯ E F♯ G♯ A♯ C♯ choices [] done 0 reached 0 tried [] open 0 strays · 26 of 46 · turn - · gone -
+    log 1276.427 quiz scale:minor6Pentatonic skipped
+276.43 the player, 61: skip
+276.43 what to do: nothing
+276.43 nothing asked, playing · 26 of 46 · turn - · gone -
+    log 1276.427 quiz numeral:minor:vii°6/5 asked in C♯m
+    log 1276.427 on the page: Play vii°6/5 in C♯ minor, 0 signs, notes []; the answer is [[63, 66, 69, 72]]
+    log 1276.427 heard 63+66+69+72 last=0.0
+276.43 what to do, number 55: Roman numerals | Play the chord at this place in the key, in any position.
+  vii°6/5 in minor: vii°7 with its third as the lowest note: that is what 6/5 says. In C minor: Bdim7/D, D F A♭ B.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+276.43 answering numeral:minor:vii°6/5 C♯m Play vii°6/5 in C♯ minor signs 0 figures - given  answer 63/29+66/31+69/33+72/34 names [] says B♯dim7/D♯ choices [] done 0 reached 0 tried [] open 0 strays · 26 of 46 · turn - · gone -
+    log 1276.427 answer after 0.0 s, any time is quick
+    log 1276.427 course vii°6/5 in minor wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+276.43 the player, 62: I don't know
+276.43 shown numeral:minor:vii°6/5 C♯m Play vii°6/5 in C♯ minor signs 0 figures - given  answer 63/29+66/31+69/33+72/34 names [] says B♯dim7/D♯ choices [] done 1 reached 1 tried [] passed answer shown 0 strays · 26 of 47 · turn - · gone -
+    log 1277.627 heard 63+66+69+72 last=0.0
+    log 1279.827 quiz numeral:minor:V7/♭VI asked in Am
+    log 1279.827 on the page: Play V7/♭VI in A minor, 0 signs, notes []; the answer is [[60, 64, 67, 70]]
+    log 1279.827 heard 60+64+67+70 last=0.0
+279.83 what to do, number 56: Roman numerals | Play the chord at this place in the key, in any position.
+  V7/♭VI in minor: The V7 of another key, as if ♭VI were home. In C minor ♭VI is A♭; its V7 is E♭7, E♭ G B♭ D♭.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+279.83 answering numeral:minor:V7/♭VI Am Play V7/♭VI in A minor signs 0 figures - given  answer 60/28+64/30+67/32+70/34 names [] says C7 choices [] done 0 reached 0 tried [] open 0 strays · 26 of 47 · turn - · gone -
+    log 1286.087 quiz numeral:minor:V7/♭VI correct
+    log 1286.087 answer after 6.259 s, any time is quick
+    log 1286.087 course V7/♭VI in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+286.43 the player, 63: one key and a rest, then right
+286.43 shown numeral:minor:V7/♭VI Am Play V7/♭VI in A minor signs 0 figures - given  answer 60/28+64/30+67/32+70/34 names [] says C7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 27 of 48 · turn - · gone -
+    log 1287.287 heard 60+64+67+70 last=0.0
+    log 1289.487 quiz scale:phrygian asked in Am
+    log 1289.487 on the page: Play E Phrygian scale, up to the octave, 0 signs, notes []; the answer is [[64], [65], [67], [69], [71], [72], [74], [76]]
+    log 1289.487 heard 64 65 67 69 71 72 74 76 last=0.0
+289.49 what to do, number 57: Scales and modes | Play the scale from its tonic up to the octave.
+  Phrygian scale: Natural minor with a low 2. The same notes as a major scale from its 3rd note. From C: C D♭ E♭ F G A♭ B♭ C.
+  What to do: You know a mode by its place in the major scale: Dorian from the second note, Mixolydian from the fifth, and so on. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave.
+289.49 answering scale:phrygian Am Play E Phrygian scale, up to the octave signs 0 figures - given  answer 64/30 65/31 67/32 69/33 71/34 72/35 74/36 76/37 names [] says E F G A B C D E choices [] done 0 reached 0 tried [] open 0 strays · 27 of 48 · turn - · gone -
+    log 1289.487 quiz scale:phrygian incorrect after 0, [65]
+    log 1289.487 answer after 0.0 s, any time is quick
+    log 1289.487 course Phrygian scale wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+289.89 answering scale:phrygian Am Play E Phrygian scale, up to the octave signs 0 figures - given  answer 64/30 65/31 67/32 69/33 71/34 72/35 74/36 76/37 names [] says E F G A B C D E choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 27 of 49 · turn - · gone -
+    log 1291.087 heard 64 65 67 69 71 72 74 76 last=0.0
+    log 1292.887 quiz scale:phrygian incorrect after 0, [65]
+    log 1294.487 heard 64 65 67 69 71 72 74 76 last=0.0
+    log 1296.287 quiz scale:phrygian incorrect after 0, [65]
+    log 1297.887 heard 64 65 67 69 71 72 74 76 last=0.0
+299.69 the player, 64: wrong three times
+    log 1299.687 theory stops
+299.69 stopped scale:phrygian Am Play E Phrygian scale, up to the octave signs 0 figures - given  answer 64/30 65/31 67/32 69/33 71/34 72/35 74/36 76/37 names [] says E F G A B C D E choices [] done 0 reached 0 tried [] helps answer shown missed 0 strays · 27 of 49 · turn - · gone -
+    log 1299.687 no effect 64: theory is stopped
+    log 1299.687 theory starts
+299.69 the player, 65: stopped and begun again
+299.69 playing scale:phrygian Am Play E Phrygian scale, up to the octave signs 0 figures - given  answer 64/30 65/31 67/32 69/33 71/34 72/35 74/36 76/37 names [] says E F G A B C D E choices [] done 0 reached 0 tried [] missed 0 strays · 27 of 49 · turn - · gone -
+    log 1300.187 the open question once more
+    log 1300.187 quiz scale:phrygian asked in Am
+    log 1300.187 on the page: Play E Phrygian scale, up to the octave, 0 signs, notes [[64], [65], [67], [69], [71], [72], [74], [76]], the answer, as help; the answer is [[64], [65], [67], [69], [71], [72], [74], [76]], counted already
+    log 1300.187 heard 64 65 67 69 71 72 74 76 last=0.0
+300.19 answering scale:phrygian Am Play E Phrygian scale, up to the octave signs 0 figures - given  answer 64/30 65/31 67/32 69/33 71/34 72/35 74/36 76/37 names [] says E F G A B C D E choices [] done 0 reached 0 tried [] helps answer shown open 0 strays · 27 of 49 · turn - · gone -
+    log 1302.987 quiz scale:phrygian correct
+303.39 the player, 66: right
+303.39 shown scale:phrygian Am Play E Phrygian scale, up to the octave signs 0 figures - given  answer 64/30 65/31 67/32 69/33 71/34 72/35 74/36 76/37 names [] says E F G A B C D E choices [] done 8 reached 8 tried [] helps found answer shown 0 strays · 27 of 49 · turn - · gone -
+    log 1304.187 heard 64 65 67 69 71 72 74 76 last=2.333
+    log 1308.720 quiz numeral:major:V6/ii asked in G
+    log 1308.720 on the page: Play V6/ii in G major, 0 signs, notes []; the answer is [[56, 59, 64]]
+    log 1308.720 heard 56+59+64 last=0.0
+308.72 what to do, number 58: Roman numerals | Play the chord at this place in the key, in any position.
+  V6/ii in major: V of the key of ii with its third as the lowest note: that is what 6 says. In C major: A/C♯, C♯ E A.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+308.72 answering numeral:major:V6/ii G Play V6/ii in G major signs 0 figures - given  answer 56/25+59/27+64/30 names [] says E/G♯ choices [] done 0 reached 0 tried [] open 0 strays · 27 of 49 · turn - · gone -
+    log 1308.780 quiz numeral:major:V6/ii correct
+    log 1308.780 answer after 0.059 s, any time is quick
+    log 1308.780 course V6/ii in major right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+309.12 the player, 67: right
+309.12 shown numeral:major:V6/ii G Play V6/ii in G major signs 0 figures - given  answer 56/25+59/27+64/30 names [] says E/G♯ choices [] done 1 reached 1 tried [] found answer shown 0 strays · 28 of 50 · turn - · gone -
+    log 1309.980 heard 56+59+64 last=0.0
+    log 1312.180 quiz numeral:minor:♭IIImaj7 asked in A♭m
+    log 1312.180 on the page: Play ♭IIImaj7 in A♭ minor, 0 signs, notes []; the answer is [[59, 63, 66, 70]]
+    log 1312.180 heard 59+63+66+70 last=0.0
+312.18 what to do, number 59: Roman numerals | Play the chord at this place in the key, in any position.
+  ♭IIImaj7 in minor: On the 3rd note of the minor key: a major chord with a high seventh, a half step below the octave. In C minor: E♭maj7, E♭ G B♭ D.
+  What to do: The numeral says which note of the key the chord is built on; small letters are minor chords, ° and ø diminished ones. V7/ii is the V7 of the key of ii. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+312.18 answering numeral:minor:♭IIImaj7 A♭m Play ♭IIImaj7 in A♭ minor signs 0 figures - given  answer 59/28+63/30+66/32+70/34 names [] says C♭maj7 choices [] done 0 reached 0 tried [] open 0 strays · 28 of 50 · turn - · gone -
+    log 1312.240 quiz numeral:minor:♭IIImaj7 correct
+    log 1312.240 answer after 0.059 s, any time is quick
+    log 1312.240 course ♭IIImaj7 in minor right: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+312.58 the player, 68: right
+312.58 shown numeral:minor:♭IIImaj7 A♭m Play ♭IIImaj7 in A♭ minor signs 0 figures - given  answer 59/28+63/30+66/32+70/34 names [] says C♭maj7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · 29 of 51 · turn - · gone -
+    log 1313.440 heard 59+63+66+70 last=0.0
+    log 1315.640 quiz tones:maj7 asked in C♯
+    log 1315.640 on the page: Play the third and the seventh of C♯maj7, 0 signs, notes []; the answer is [[65, 72]]
+    log 1315.640 heard 65+72 last=0.0
+315.64 what to do, number 60: Guide tones, relatives, substitutes | Play the notes or the chord asked for.
+  Third and seventh of maj7: The two notes that tell you what kind of chord it is; root and fifth do not. Of Cmaj7: E B.
+  What to do: Guide tones are the third and the seventh. The relative key has the same signature. The substitute for V7 is a tritone away. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave.
+315.64 answering tones:maj7 C♯ Play the third and the seventh of C♯maj7 signs 0 figures - given  answer 65/30+72/34 names [] says E♯ B♯ choices [] done 0 reached 0 tried [] open 0 strays · 29 of 51 · turn - · gone -
+    log 1315.640 quiz tones:maj7 incorrect after 0, [65, 73]
+    log 1315.640 answer after 0.0 s, any time is quick
+    log 1315.640 course Third and seventh of maj7 wrong: waiting 0; learning ["The key D", "The key A", "The key G"] known 0
+316.04 answering tones:maj7 C♯ Play the third and the seventh of C♯maj7 signs 0 figures - given  answer 65/30+72/34 names [] says E♯ B♯ choices [] done 0 reached 0 tried [] helps wrong answer shown open 0 strays · 29 of 52 · turn - · gone -
+    log 1316.100 quiz tones:maj7 correct
+316.44 the player, 69: wrong, then right
+316.44 shown tones:maj7 C♯ Play the third and the seventh of C♯maj7 signs 0 figures - given  answer 65/30+72/34 names [] says E♯ B♯ choices [] done 1 reached 1 tried [] helps found answer shown 0 strays · 29 of 52 · turn - · gone -
+    log 1316.440 theory stops
+316.44 what to do: nothing
+316.44 nothing asked, stopped · 29 of 52 · turn - · gone -
+316.44 the app played 3 4 3 4 8 4 4 8 3 3 2 3 4 3 4 3 8 3 3 4 4 4 4 3 3 4 8 4 6 4 3 4 4 3 2 4 4 9 4 4 3 4 4 4 4 3 4 4 8 3 4
+316.44 file /course/theory.json
+  {"ahead":{"numeral":0},"asked":52,"began":{"numeral":309},"day":{"day":309,"done":[],"parts":{"cadence":1,"figures":2,"numeral":39,"scale":6,"tones":4},"tries":{}},"items":{"cadence:minor:deceptive":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"figures:6":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"figures:7\/#":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"name:A":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"name:D":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"name:G":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"numeral:major:♭iii°7":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"numeral:major:♭III7":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","s … 6217 signs, all of them: 172721aa498e4e08
+316.44 file /course/theory.json.before
+  {"asked":1,"day":{"day":309,"done":[],"parts":{"numeral":1},"tries":{}},"items":{"name:A":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"name:D":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"name:G":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+316.44 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:ii","kind":"theory","notes":[63,66,70],"played":[63,66,70],"right":true,"seconds":0.059,"symbol":"14","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:V4\/3","kind":"theory","notes":[63,66,68,72],"played":[63,66,68,72],"right":true,"seconds":0.059,"symbol":"26","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:iv","kind":"theory","notes":[57,60,64],"played":[57,60,64],"right":true,"seconds":0.059,"symbol":"23","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:ii7","kind":"theory","notes":[57,60,64,67],"played":[57,60,64,68],"right":false,"seconds":0,"symbol":"8","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"scale:locrian2","kind":"theory","notes":[65,67,68,70,71,73,75,77],"played":[65,67,68,70,71,73,75,77],"right":true,"seconds":2.799,"symbol":"18","velocities":[-1,-1,-1,-1,-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V4\/2","kind":"theory","notes":[73,75,79,82],"played":[73,75,79,82],"right":true,"seconds":0.559,"symbol":"3","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:i7","kind":"theory","notes":[59,62,66,69],"played":[],"right":false,"symbol":"0","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"scale:harmonic","kind":"theory","notes":[64,66,67,69,71,72,75,76],"played":[60],"right":false,"seconds":0,"symbol":"23","velocities":[-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:♭VII","kind":"theory","notes":[55,59,62],"played":[55,59,63],"right":false,"seconds":0,"symbol":"22","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:iv6","kind":"theory","notes":[66,70,75],"played":[66,70,75],"right":true,"seconds":0.059,"symbol":"29","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"tones:dim7","kind":"theory","notes":[62,68],"played":[62,68],"right":true,"seconds":0.059,"symbol":"0","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:V\/♭VI","kind":"theory","notes":[56,60,63],"played":[56,60,64],"right":false,"seconds":0,"symbol":"18","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:♭iii°7","kind":"theory","notes":[55,58,61,64],"played":[55,58,61,64],"right":true,"seconds":0.059,"symbol":"11","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:V\/iv","kind":"theory","notes":[56,60,63],"played":[56,60,63],"right":true,"seconds":0.559,"symbol":"15","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V6\/5\/vi","kind":"theory","notes":[63,66,69,71],"played":[],"right":false,"symbol":"8","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:ii6","kind":"theory","notes":[61,65,70],"played":[60],"right":false,"seconds":0,"symbol":"3","velocities":[-1]}
+  {"at":1793966400,"automatic":false,"chord":"scale:lydian","kind":"theory","notes":[61,63,65,67,68,70,72,73],"played":[62],"right":false,"seconds":0,"symbol":"3","velocities":[-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V\/V","kind":"theory","notes":[61,65,68],"played":[61,65,68],"right":true,"seconds":0.059,"symbol":"0","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:v","kind":"theory","notes":[60,63,67],"played":[60,63,67],"right":true,"seconds":0.059,"symbol":"18","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V6\/5\/V","kind":"theory","notes":[58,61,64,66],"played":[58,61,64,67],"right":false,"seconds":0,"symbol":"11","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"figures:7\/#","kind":"theory","notes":[59,63,66,69],"played":[59,63,66,69],"right":true,"seconds":0.059,"symbol":"23","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:♭III7","kind":"theory","notes":[52,56,59,62],"played":[52,56,59,62],"right":true,"seconds":0.559,"symbol":"14","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:Vmaj7","kind":"theory","notes":[54,58,61,65],"played":[],"right":false,"symbol":"0","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:vi","kind":"theory","notes":[53,56,60],"played":[60,53,56,60],"right":true,"seconds":6.259,"symbol":"3","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:vii°6\/4","kind":"theory","notes":[65,71,74],"played":[65,71,75],"right":false,"seconds":0,"symbol":"7","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:vii°7","kind":"theory","notes":[54,57,60,63],"played":[54,57,60,63],"right":true,"seconds":0.059,"symbol":"8","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"scale:locrian","kind":"theory","notes":[60,61,63,65,66,68,70,72],"played":[60,61,63,65,66,68,70,72],"right":true,"seconds":2.800,"symbol":"29","velocities":[-1,-1,-1,-1,-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V7\/V","kind":"theory","notes":[54,58,61,64],"played":[54,58,61,65],"right":false,"seconds":0,"symbol":"11","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"cadence:minor:deceptive","kind":"theory","notes":[59,63,66,60,64,67],"played":[59,63,66,60,64,67],"right":true,"seconds":0.460,"symbol":"23","velocities":[-1,-1,-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:Ger+6","kind":"theory","notes":[53,57,60,63],"played":[53,57,60,63],"right":true,"seconds":0.559,"symbol":"22","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V\/vi","kind":"theory","notes":[52,56,59],"played":[],"right":false,"symbol":"7","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:i7","kind":"theory","notes":[58,61,65,68],"played":[60],"right":false,"seconds":0,"symbol":"29","velocities":[-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V4\/2\/IV","kind":"theory","notes":[65,67,71,74],"played":[65,67,71,75],"right":false,"seconds":0,"symbol":"8","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"figures:6","kind":"theory","notes":[51,54,60],"played":[51,54,60],"right":true,"seconds":0.059,"symbol":"14","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"tones:m7","kind":"theory","notes":[60,67],"played":[60,67],"right":true,"seconds":0.059,"symbol":"22","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V4\/2\/V","kind":"theory","notes":[64,66,70,73],"played":[64,66,70,74],"right":false,"seconds":0,"symbol":"11","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:V4\/2","kind":"theory","notes":[69,71,75,78],"played":[69,71,75,78],"right":true,"seconds":0.059,"symbol":"23","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"scale:halfWhole","kind":"theory","notes":[59,60,62,63,65,66,68,69,71],"played":[59,60,62,63,65,66,68,69,71],"right":true,"seconds":3.700,"symbol":"15","velocities":[-1,-1,-1,-1,-1,-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:V7","kind":"theory","notes":[63,67,70,73],"played":[],"right":false,"symbol":"15","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"tones:tritone","kind":"theory","notes":[61,65,68,71],"played":[60],"right":false,"seconds":0,"symbol":"8","velocities":[-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:vii°","kind":"theory","notes":[58,61,64],"played":[58,61,65],"right":false,"seconds":0,"symbol":"0","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:viiø7","kind":"theory","notes":[60,63,66,70],"played":[60,63,66,70],"right":true,"seconds":0.059,"symbol":"14","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:vi7","kind":"theory","notes":[53,56,60,63],"played":[53,56,60,63],"right":true,"seconds":0.059,"symbol":"3","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:♭VImaj7","kind":"theory","notes":[60,64,67,71],"played":[60,64,67,72],"right":false,"seconds":0.400,"symbol":"11","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V7","kind":"theory","notes":[54,58,61,64],"played":[54,58,61,64],"right":true,"seconds":0.059,"symbol":"0","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V","kind":"theory","notes":[56,60,63],"played":[56,60,63],"right":true,"seconds":0.559,"symbol":"14","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:vii°6\/5","kind":"theory","notes":[63,66,69,72],"played":[],"right":false,"symbol":"26","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:V7\/♭VI","kind":"theory","notes":[60,64,67,70],"played":[60,60,64,67,70],"right":true,"seconds":6.259,"symbol":"22","velocities":[-1,-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"scale:phrygian","kind":"theory","notes":[64,65,67,69,71,72,74,76],"played":[65],"right":false,"seconds":0,"symbol":"22","velocities":[-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:major:V6\/ii","kind":"theory","notes":[56,59,64],"played":[56,59,64],"right":true,"seconds":0.059,"symbol":"8","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"numeral:minor:♭IIImaj7","kind":"theory","notes":[59,63,66,70],"played":[59,63,66,70],"right":true,"seconds":0.059,"symbol":"15","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"tones:maj7","kind":"theory","notes":[65,72],"played":[65,73],"right":false,"seconds":0,"symbol":"14","velocities":[-1,-1]}
+316.44 file /statistics/2026-11-06.json
+  {"theory cadence:minor:deceptive":{"count":1,"points":1},"theory figures:6":{"count":1,"points":1},"theory figures:7\/#":{"count":1,"points":1},"theory numeral:major:♭iii°7":{"count":1,"points":1},"theory numeral:major:♭III7":{"count":1,"points":1},"theory numeral:major:♭VImaj7":{"count":1,"points":0},"theory numeral:major:i7":{"count":1,"points":0},"theory numeral:major:ii":{"count":1,"points":1},"theory numeral:major:ii6":{"count":1,"points":0},"theory numeral:major:ii7":{"count":1,"points":0},"theory numeral:major:V":{"count":1,"points":1},"theory numeral:major:V\/V":{"count":1,"points":1},"theory numeral:major:V\/vi":{"count":1,"points":0},"theory numeral:major:V4\/2":{"count":1,"points":1},"theory numeral:major:V4\/2\/IV":{"count":1,"points":0},"theory numeral:major:V4\/2\/V":{"count":1,"points":0},"theory numeral:major:V6\/5\/V":{"count":1,"points":0},"theory numeral:major:V6\/5\/vi":{"count":1,"points":0},"theory numeral:major:V6\/ii":{"count":1,"points":1},"theory numeral:major:V7":{"count":1,"points":1},"theory numeral:major:V7\/V":{"count":1,"points":0},"theory numeral:major:vi":{"count":1,"points":1},"theory numeral:major:vi7":{"count":1,"points":1},"theory numeral:major:vii°":{"count":1,"points":0},"theory numeral:major:vii°6\/4":{"count":1,"points":0},"theory numeral:major:vii°7":{"count":1,"points":1},"theory numeral:major:viiø7":{"count":1,"points":1},"theory numeral:major:Vmaj7":{"count":1,"points":0},"theory numeral:minor:♭IIImaj7":{"count":1,"points":1},"theory numeral:minor:♭VII":{"count":1,"points":0},"theory numeral:minor:Ger+6":{"count":1,"points":1},"theory numeral:minor:i7":{"count":1,"points":0},"theory numeral:minor:iv":{"count":1,"points":1},"theory numeral:minor:iv6":{"count":1,"points":1},"theory numeral:minor:v":{"count":1,"points":1},"theory numeral:minor:V\/♭VI":{"count":1,"points":0},"theory numeral:minor:V\/iv":{"count":1,"points":1},"theory numeral:minor:V4\/2":{"count":1,"points":1},"theory numeral:minor:V4\/3":{"count":1,"points":1},"theory numeral:minor:V7":{"count":1,"points":0},"theory numeral:minor:V7\/♭VI":{"count":1,"points":1},"theory numeral:minor:vii°6\/5":{"count":1,"points":0},"theory scale:halfWhole":{"count":1,"points":1},"theory scale:harmonic":{"count":1,"points":0},"theory scale:locrian":{"count":1,"points":1},"theory scale:locrian2":{"count":1,"points":1},"theory scale:lydian":{"count":1,"points":0},"theory scale:phrygian":{"count":1,"points":0},"theory tones:dim7":{"count":1,"points":1},"theory tones:m7":{"count":1,"points":1},"theory tones:maj7":{"count":1,"points":0},"theory tones:tritone":{"count":1,"points":0}}

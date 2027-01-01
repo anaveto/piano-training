@@ -1,0 +1,273 @@
+0.00 “five:1”
+    Transposing at sight | #1= First the tune as it is written. After it the same one comes in another key.
+    On the page: #2= A tune for one hand that you have played before, or one that comes as it is written first.
+    What to play: #3= Every note as far up or down as the line above the music says. The page stays in its own key.
+    A way to do it: #4= Put your hand on its new place with the same fingers. Then go as the line goes: a step up on the page is a step up in the other key, a leap of a fifth a leap of a fifth.
+    What counts: #5= The right keys, in the octave that the distance gives, on the beat, and held as long as they are written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. A wrong key is drawn where it would stand on this page; the name beside it is that of the key that was played.
+    How it goes on: #6= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it. What goes well gets faster and harder; what was right 4 times, the last time on another day, is known, and the next step comes in.
+    From easy to hard: #7= First a tune that you know, under five fingers, then new ones; one line; a tune over the notes I and V, then over the chords I, ii, IV and V; a line in each hand; tunes over chords; lead sheets; hymns; accompaniments; parts for wind instruments. In each of them first a whole step away, then a half step, then thirds, and first the keys that most music is in.
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth
+0.00   waits: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   pushes: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a piece: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a piece that waits: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a piece that is pushed: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a practice round: Transposing at sight | #1 ¦ Practice round: #8= Nothing of this round is graded or counted. After it the same music comes graded. ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ From easy to hard: #7 ¦ words Half step, Chord, Third, fifth, seventh, ninth ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   a practice round that waits: Transposing at sight | #9= First the tune as it is written. After it the same one comes in another key. No beat: play it as often as you like, then press Done. ¦ Practice round: #8 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ From easy to hard: #7 ¦ words Beat, Half step, Chord, Third, fifth, seventh, ninth ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #2 ¦ What to play: #3 ¦ What counts: #5 ¦ In a check-up: #10= Nothing is explained yet: what you do not know is explained when you work on it. ¦ words  ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   in a check-up that waits: Transposing at sight | #1 | in a check-up ¦ On the page: #2 ¦ What to play: #3 ¦ What counts: #5 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   asked in C: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   asked in A minor: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   with its keys: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   loud: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   loud, in free tempo: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   in another key: Transposing at sight | #11= Play it in E♭ major, not in the key that is written. ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #12= The right keys of E♭ major, in the octave that the distance gives, on the beat, and held as long as they are written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. A wrong key is drawn where it would stand on this page; the name beside it is that of the key that was played. ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   swung: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   either: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   with numerals: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   with its notes: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   with its notes, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   in quarters: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   as a Charleston: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   broken: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   under a left hand: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   under a left hand that waits: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   everything by hand: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #13= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it. ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   each once: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #14= Each passage comes once, and then the next one, however it went. What goes well gets faster and harder; what was right 4 times, the last time on another day, is known, and the next step comes in. ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   bars are scored: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   the octave counts: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   no bass is played: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   numbers: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a beat: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   no beat: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   an echo: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   the page is empty: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   one key a day: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   the tune is played by the player: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a line alone: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   only the copy: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   other bars: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #14 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   another rule: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #15= From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it. What goes well gets faster and harder; what was right 3 times, the last time on another day, is known, and the next step comes in. ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   everything by hand, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #13 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   each once, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #14 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   bars are scored, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   the octave counts, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   no bass is played, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   numbers, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a beat, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   no beat, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   an echo, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   the page is empty, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   one key a day, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   the tune is played by the player, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   a line alone, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   only the copy, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #6 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   other bars, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #14 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00   another rule, sought: Transposing at sight | #1 ¦ On the page: #2 ¦ What to play: #3 ¦ A way to do it: #4 ¦ What counts: #5 ¦ How it goes on: #15 ¦ From easy to hard: #7 ¦ without Transposing at sight | #1= Fir, On the page, What to play, A way to do it, What counts, How it goes on, From easy to hard
+0.00 “line:5”
+    Transposing at sight | #1
+    On the page: #16= One line. A tune for one hand.
+    What to play: #3
+    A way to do it: #17= Put your hand on its new place with the same fingers. Then go as the line goes: a step up on the page is a step up in the other key, a leap of a fifth a leap of a fifth. A third by another clef: the treble staff read as if it were the bass staff, only two octaves up, gives a third up. The bass staff read as if it were the treble staff, two octaves down, gives a third down. The signs are those of the key that is played.
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Clef
+0.00   waits: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   pushes: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a piece: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a piece that waits: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a piece that is pushed: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a practice round: Practice round: #8 ¦ On the page: #16 ¦ A way to do it: #17 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Clef ¦ without On the page, A way to do it, What counts, How it goes on, words Beat, Half step, Sharp ♯
+0.00   a practice round that waits: Transposing at sight | #9 ¦ Practice round: #8 ¦ On the page: #16 ¦ A way to do it: #17 ¦ without Transposing at sight | #1, On the page, A way to do it, What counts, How it goes on
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #16 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   in a check-up that waits: Transposing at sight | #1 | in a check-up ¦ On the page: #16 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   asked in C: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   asked in A minor: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   with its keys: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   loud: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   loud, in free tempo: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   in another key: Transposing at sight | #11 ¦ On the page: #16 ¦ A way to do it: #17 ¦ What counts: #12 ¦ without Transposing at sight | #1, On the page, A way to do it, What counts
+0.00   swung: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   either: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   with numerals: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   with its notes: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   with its notes, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   in quarters: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   as a Charleston: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   broken: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   under a left hand: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   under a left hand that waits: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   everything by hand: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #13 ¦ without On the page, A way to do it, How it goes on
+0.00   each once: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #14 ¦ without On the page, A way to do it, How it goes on
+0.00   bars are scored: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   the octave counts: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   no bass is played: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   numbers: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a beat: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   no beat: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   an echo: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   the page is empty: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   one key a day: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   the tune is played by the player: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a line alone: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   only the copy: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   other bars: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #14 ¦ without On the page, A way to do it, How it goes on
+0.00   another rule: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #15 ¦ without On the page, A way to do it, How it goes on
+0.00   everything by hand, sought: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #13 ¦ without On the page, A way to do it, How it goes on
+0.00   each once, sought: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #14 ¦ without On the page, A way to do it, How it goes on
+0.00   bars are scored, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   the octave counts, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   no bass is played, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   numbers, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a beat, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   no beat, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   an echo, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   the page is empty, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   one key a day, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   the tune is played by the player, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   a line alone, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   only the copy, sought: On the page: #16 ¦ A way to do it: #17 ¦ without On the page, A way to do it
+0.00   other bars, sought: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #14 ¦ without On the page, A way to do it, How it goes on
+0.00   another rule, sought: On the page: #16 ¦ A way to do it: #17 ¦ How it goes on: #15 ¦ without On the page, A way to do it, How it goes on
+0.00 “chords:9”
+    Transposing at sight | #1
+    On the page: #18= A tune over the notes I and V, all written out.
+    What to play: #3
+    A way to do it: #19= Read each chord and note by its place in the key: 1 is home, 5 the fifth note, V the chord on it. Then play the same place in the other key.
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth
+0.00   waits: On the page: #18 ¦ A way to do it: #19 ¦ without On the page, A way to do it
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #18 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: On the page: #18 ¦ A way to do it: #19 ¦ without On the page, A way to do it
+0.00   with its notes: On the page: #18 ¦ A way to do it: #19 ¦ without On the page, A way to do it
+0.00   everything by hand: On the page: #18 ¦ A way to do it: #19 ¦ How it goes on: #13 ¦ without On the page, A way to do it, How it goes on
+0.00 “lines:11”
+    Transposing at sight | #1
+    On the page: #20= A line in each hand. One note at a time in each hand.
+    What to play: #3
+    A way to do it: #17
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Clef
+0.00   waits: On the page: #20 ¦ without On the page
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #20 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: On the page: #20 ¦ without On the page
+0.00   with its notes: On the page: #20 ¦ without On the page
+0.00   everything by hand: On the page: #20 ¦ How it goes on: #13 ¦ without On the page, How it goes on
+0.00 “tunes:14”
+    Transposing at sight | #1
+    On the page: #21= A tune over chords. A tune with chords that are written out.
+    What to play: #3
+    A way to do it: #19
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth
+0.00   waits: On the page: #21 ¦ without On the page
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #21 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: On the page: #21 ¦ without On the page
+0.00   with its notes: On the page: #21 ¦ without On the page
+0.00   everything by hand: On the page: #21 ¦ How it goes on: #13 ¦ without On the page, How it goes on
+0.00 “leads:17”
+    Transposing at sight | #1
+    On the page: #22= A lead sheet. A tune with chord symbols above it. You move the symbols to the other key in your head, too. Of the chords only the first one is written out, for the place to begin. The symbols are written in the key of the page, too. The right notes of a bar appear when the next one begins.
+    What to play: #3
+    A way to do it: #19
+    What counts: #23= The right keys, in the octave that the distance gives, those of the chords in any octave, on the beat, and held as long as they are written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. A wrong key is drawn where it would stand on this page; the name beside it is that of the key that was played.
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Bar, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth
+0.00   waits: On the page: #22 ¦ What counts: #23 ¦ without On the page, What counts
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #22 ¦ What counts: #23 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, What counts, How it goes on, From easy to hard, words Beat, Bar, Half step, Sh
+0.00   the answer is there: On the page: #22 ¦ What counts: #23 ¦ without On the page, What counts
+0.00   with its notes: On the page: #22 ¦ What counts: #23 ¦ without On the page, What counts
+0.00   everything by hand: On the page: #22 ¦ What counts: #23 ¦ How it goes on: #13 ¦ without On the page, What counts, How it goes on
+0.00 “hymns:20”
+    Transposing at sight | #1
+    On the page: A hymn. Four voices.
+    What to play: #3
+    A way to do it: #19
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   everything by hand: How it goes on: #13 ¦ without How it goes on
+0.00 “songs:24”
+    Transposing at sight | #1
+    On the page: #24= A song’s accompaniment. What the piano plays under a singer, for a voice that wants it higher or lower.
+    What to play: #3
+    A way to do it: #19
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth
+0.00   waits: On the page: #24 ¦ without On the page
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #24 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: On the page: #24 ¦ without On the page
+0.00   with its notes: On the page: #24 ¦ without On the page
+0.00   everything by hand: On the page: #24 ¦ How it goes on: #13 ¦ without On the page, How it goes on
+0.00 “parts:27”
+    Transposing at sight | #1
+    On the page: #25= A part for a wind instrument. For clarinet, trumpet, horn or saxophone. It sounds lower than it is written, and you play it as it sounds.
+    What to play: #3
+    A way to do it: #17
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth, Clef
+0.00   waits: On the page: #25 ¦ without On the page
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #25 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: On the page: #25 ¦ without On the page
+0.00   with its notes: On the page: #25 ¦ without On the page
+0.00   everything by hand: On the page: #25 ¦ How it goes on: #13 ¦ without On the page, How it goes on
+0.00 “all:29”
+    Transposing at sight | #1
+    On the page: #26= Music of all kinds. Every style, both hands.
+    What to play: #3
+    A way to do it: #19
+    What counts: #5
+    How it goes on: #6
+    From easy to hard: #7
+    words Beat, Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Chord, Third, fifth, seventh, ninth
+0.00   waits: On the page: #26 ¦ without On the page
+0.00   in a check-up: Transposing at sight | #1 | in a check-up ¦ On the page: #26 ¦ In a check-up: #10 ¦ words  ¦ without Transposing at sight | #1, On the page, A way to do it, How it goes on, From easy to hard, words Beat, Half step, Sharp ♯
+0.00   the answer is there: On the page: #26 ¦ without On the page
+0.00   with its notes: On the page: #26 ¦ without On the page
+0.00   everything by hand: On the page: #26 ¦ How it goes on: #13 ¦ without On the page, How it goes on
+0.00 “none”
+    no guide
+0.00 about it
+    Transposing at sight | #27= Music played in another key than the one that is written, at first sight except for the first tunes.
+    What it is good for: #28= Playing for a singer who wants a song higher or lower, playing from the part of a clarinet or a horn, and hearing a key as places around a home note.
+    How hard: #29= So hard that you get 80 to 90% right: easier after mistakes, harder when it goes well.
+    By interval and finger: #4
+    By place in the key: #19
+    A half step by the same letters: #30= The letters stay and only the signature changes: a page in D is played in D♭ as if it had five flats in place of its two sharps. A sign before a note moves it by a half step from there.
+    A third by another clef: #31= A third by another clef: the treble staff read as if it were the bass staff, only two octaves up, gives a third up. The bass staff read as if it were the treble staff, two octaves down, gives a third down. The signs are those of the key that is played.
+    From easy to hard: #7
+    Beside Sight reading: #32= “Transpose at sight” there asks the same of the music of that training. Neither changes how hard the other one is.
+    By hand: #33= Switch “Automatic” off to choose everything on this page.
+    words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, everything by hand: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, each once: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, bars are scored: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, the octave counts: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, no bass is played: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, numbers: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, a beat: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, no beat: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, an echo: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, the page is empty: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, one key a day: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, the tune is played by the player: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, a line alone: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, only the copy: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, other bars: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #34= So hard that you get 60 to 75% right: easier after mistakes, harder when it goes well. ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef
+0.00 about it, another rule: Transposing at sight | #27 ¦ What it is good for: #28 ¦ How hard: #29 ¦ By interval and finger: #4 ¦ By place in the key: #19 ¦ A half step by the same letters: #30 ¦ A third by another clef: #31 ¦ From easy to hard: #7 ¦ Beside Sight reading: #32 ¦ By hand: #33 ¦ words Half step, Sharp ♯ and flat ♭, Octave, Key, as in C major, Signature, Chord, Third, fifth, seventh, ninth, Clef

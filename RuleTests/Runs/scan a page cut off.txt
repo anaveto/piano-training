@@ -1,0 +1,12 @@
+0.00 page: cut off at the left and below
+0.00   3 staves, 0 with a clef, lines 12.0 points apart, 16 of 16 heads found again
+0.00   bar 1: "ante"
+0.00   2 places read for words, taken for none: "dolce" 1.0: far from the notes
+0.00   8 fingers, 0 places not sure, 0 of them likely
+0.00   1 hairpins
+0.00   1 slurs seen, 0 by the reader, 1 kept
+0.00   bar 1: right 0 C5(1):4, 480 D5(2):4, 960 E5(3):4, 1440 D5(4):4 | left 0 B2(5):4, 480 C3(4):4, 960 B2(3):4, 1440 A2(2):4 | words "ante" right 0 above | crescendo right 0 | stop right 960
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4 {mordent}, 480 C5:4, 960 D5:4, 1440 A4:4 {turn} | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 G5:8g, 480 E5:4, 960 F5:4 {inverted-mordent}, 1440 G5:8g, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   slurs 2/0/0 to 2/0/1

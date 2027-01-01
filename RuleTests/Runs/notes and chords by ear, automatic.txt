@@ -1,0 +1,856 @@
+    log 1000.000 notes starts
+0.00 what to do, number 1: Notes and chords by ear | Listen, then play the same notes.
+  What to do: Listen. When the sign at the top says “Play”, find the note on the piano and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What helps: Sing the note before you play it. New notes come one by one, among the ones you know.
+  From easy to hard: One note at a time, then more octaves, then two or more notes in a row.
+0.00 notes playing [] played [] tried [] 0 strays · 0 of 0 · turn listen · gone -
+    log 1000.500 next C4: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.500 question [60] new
+    log 1000.500 sound [60] duration=0.2 spacing=0.2
+0.50 notes playing [60] played [] tried [] new 0 strays open · 0 of 0 · turn listen · gone -
+0.50 notes answering [60] played [] tried [] new 0 strays open · 0 of 0 · turn listen · gone -
+    log 1000.500 played [60] correct=true
+    log 1000.700 sound [60] duration=0.2 spacing=0.2
+0.90 the player, 0: right
+0.90 notes shown [60] played [60] tried ["60g"] new named 0 strays · 0 of 0 · turn listen · gone -
+0.90 notes shown [60] played [60] tried ["60g"] new named 0 strays · 0 of 0 · turn - · gone -
+    log 1001.100 next Higher or lower, an octave apart: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1001.100 notes stops
+    log 1001.100 quiz side:12 asked in D
+    log 1001.100 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]]
+    log 1001.100 heard 50 last=0.799
+1.10 what to do, number 2: Higher or lower | Two notes: is the second one higher, lower or the same?
+  What to do: The first note is on the staff. Higher notes are to the right on the piano, lower ones to the left. Hum both notes: does your voice go up or down? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: Only the direction: any key above or below the first note, or the same key.
+1.10 playing side:12 D - signs 0 figures - given 62/29 answer 50/22 names [] says Lower: D4 – D3 choices [] done 0 reached 0 tried [] open 0 strays · 0 of 0 · turn listen · gone -
+2.05 answering side:12 D - signs 0 figures - given 62/29 answer 50/22 names [] says Lower: D4 – D3 choices [] done 0 reached 0 tried [] open 0 strays · 0 of 0 · turn listen · gone -
+    log 1002.050 quiz side:12 correct
+    log 1002.050 answer after 0.0 s, any time is quick
+    log 1002.050 course Higher or lower, an octave apart right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+2.45 the player, 1: right
+2.45 shown side:12 D - signs 0 figures - given 62/29 answer 50/22 names [] says Lower: D4 – D3 choices [] done 1 reached 1 tried [["61g"]] found answer shown 0 strays · 1 of 1 · turn - · gone -
+    log 1002.850 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1002.850 notes stops
+    log 1002.850 question [60]
+    log 1002.850 sound [60] duration=0.2 spacing=0.2
+2.85 what to do: number 1
+2.85 notes playing [60] played [] tried [] 0 strays open · 1 of 1 · turn listen · gone -
+2.85 notes answering [60] played [] tried [] 0 strays open · 1 of 1 · turn listen · gone -
+    log 1002.850 played [60] correct=true
+    log 1002.850 answer after 0.0 s, any time is quick
+    log 1002.850 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1003.050 sound [60] duration=0.2 spacing=0.2
+3.25 the player, 2: right
+3.25 notes shown [60] played [60] tried ["60g"] 0 strays · 2 of 2 · turn listen · gone -
+3.25 notes shown [60] played [60] tried ["60g"] 0 strays · 2 of 2 · turn - · gone -
+    log 1003.450 next E4: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1003.450 question [64] new
+    log 1003.450 sound [64] duration=0.2 spacing=0.2
+3.45 notes playing [64] played [] tried [] new 0 strays open · 2 of 2 · turn listen · gone -
+3.45 notes answering [64] played [] tried [] new 0 strays open · 2 of 2 · turn listen · gone -
+    log 1003.450 played [65] correct=false
+    log 1003.650 sound [64] duration=0.2 spacing=0.2
+3.85 notes answering [64] played [] tried ["65r"] wrong new 0 strays open · 2 of 2 · turn listen · gone -
+    log 1003.850 played [64] correct=true
+    log 1004.050 sound [64] duration=0.2 spacing=0.2
+4.25 the player, 3: wrong, then right
+4.25 notes shown [64] played [64] tried ["64g"] new named 0 strays · 2 of 2 · turn listen · gone -
+4.25 notes shown [64] played [64] tried ["64g"] new named 0 strays · 2 of 2 · turn - · gone -
+    log 1004.450 next Higher or lower, an octave apart: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1004.450 notes stops
+    log 1004.450 quiz side:12 asked in C
+    log 1004.450 on the page: no words, 0 signs, notes [[60]]; the answer is [[48]]
+    log 1004.450 heard 48 last=0.799
+4.45 what to do: number 2
+4.45 playing side:12 C - signs 0 figures - given 60/28 answer 48/21 names [] says Lower: C4 – C3 choices [] done 0 reached 0 tried [] open 0 strays · 2 of 2 · turn listen · gone -
+5.40 answering side:12 C - signs 0 figures - given 60/28 answer 48/21 names [] says Lower: C4 – C3 choices [] done 0 reached 0 tried [] open 0 strays · 2 of 2 · turn listen · gone -
+    log 1005.400 quiz side:12 correct
+    log 1005.400 answer after 0.0 s, any time is quick
+    log 1005.400 course Higher or lower, an octave apart right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+5.80 the player, 4: right
+5.80 shown side:12 C - signs 0 figures - given 60/28 answer 48/21 names [] says Lower: C4 – C3 choices [] done 1 reached 1 tried [["59g"]] found answer shown 0 strays · 3 of 3 · turn - · gone -
+    log 1006.200 next E4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1006.200 notes stops
+    log 1006.200 question [64]
+    log 1006.200 sound [64] duration=0.2 spacing=0.2
+6.20 what to do: number 1
+6.20 notes playing [64] played [] tried [] 0 strays open · 3 of 3 · turn listen · gone -
+6.20 notes answering [64] played [] tried [] 0 strays open · 3 of 3 · turn listen · gone -
+    log 1006.200 question played again
+    log 1006.200 sound [64] duration=0.2 spacing=0.2
+6.70 notes answering [64] played [] tried [] 0 strays open · 3 of 3 · turn play · gone -
+    log 1006.700 played [64] correct=true
+    log 1006.700 answer after 0.5 s, any time is quick
+    log 1006.700 course E4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1006.900 sound [64] duration=0.2 spacing=0.2
+7.10 the player, 5: once more, then right
+7.10 notes shown [64] played [64] tried ["64g"] 0 strays · 4 of 4 · turn listen · gone -
+7.10 notes shown [64] played [64] tried ["64g"] 0 strays · 4 of 4 · turn - · gone -
+    log 1007.300 next Higher or lower, an octave apart: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1007.300 notes stops
+    log 1007.300 quiz side:12 asked in B♭
+    log 1007.300 on the page: no words, 0 signs, notes [[58]]; the answer is [[58]]
+    log 1007.300 heard 58 last=0.799
+7.30 what to do: number 2
+7.30 playing side:12 B♭ - signs 0 figures - given 58/27 answer 58/27 names [] says The same: B♭3 – B♭3 choices [] done 0 reached 0 tried [] open 0 strays · 4 of 4 · turn listen · gone -
+8.25 answering side:12 B♭ - signs 0 figures - given 58/27 answer 58/27 names [] says The same: B♭3 – B♭3 choices [] done 0 reached 0 tried [] open 0 strays · 4 of 4 · turn listen · gone -
+    log 1008.250 quiz side:12 skipped
+8.25 the player, 6: skip
+8.25 what to do: nothing
+8.25 nothing asked, playing · 4 of 4 · turn listen · gone -
+    log 1008.250 next C4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1008.250 notes stops
+    log 1008.250 question [60]
+    log 1008.250 sound [60] duration=0.2 spacing=0.2
+8.25 what to do: number 1
+8.25 notes playing [60] played [] tried [] 0 strays open · 4 of 4 · turn listen · gone -
+8.25 notes answering [60] played [] tried [] 0 strays open · 4 of 4 · turn listen · gone -
+    log 1008.250 answer after 0.0 s, any time is quick
+    log 1008.250 course C4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+8.25 the player, 7: I don't know
+8.25 notes shown [60] played [] tried [] 0 strays · 4 of 5 · turn - · gone -
+    log 1008.250 sound [60] duration=0.2 spacing=0.2
+8.25 notes shown [60] played [] tried [] 0 strays · 4 of 5 · turn listen · gone -
+8.45 notes shown [60] played [] tried [] 0 strays · 4 of 5 · turn - · gone -
+    log 1008.650 next Higher or lower, an octave apart: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1008.650 notes stops
+    log 1008.650 quiz side:12 asked in E♭
+    log 1008.650 on the page: no words, 0 signs, notes [[75]]; the answer is [[63]]
+    log 1008.650 heard 63 last=0.799
+8.65 what to do: number 2
+8.65 playing side:12 E♭ - signs 0 figures - given 75/37 answer 63/30 names [] says Lower: E♭5 – E♭4 choices [] done 0 reached 0 tried [] open 0 strays · 4 of 5 · turn listen · gone -
+9.60 answering side:12 E♭ - signs 0 figures - given 75/37 answer 63/30 names [] says Lower: E♭5 – E♭4 choices [] done 0 reached 0 tried [] open 0 strays · 4 of 5 · turn listen · gone -
+    log 1009.600 quiz side:12 correct
+    log 1009.600 answer after 0.0 s, any time is quick
+    log 1009.600 course Higher or lower, an octave apart right: learning 2; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+9.80 shown side:12 E♭ - signs 0 figures - given 75/37 answer 63/30 names [] says Lower: E♭5 – E♭4 choices [] done 1 reached 1 tried [["60g"]] found answer shown 0 strays · 5 of 6 · turn - · gone -
+    log 1010.400 next E4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1010.400 notes stops
+    log 1010.400 question [64]
+    log 1010.400 sound [64] duration=0.2 spacing=0.2
+15.80 what to do: number 1
+15.80 notes answering [64] played [] tried [] 0 strays open · 5 of 6 · turn play · gone -
+    log 1015.800 played [64] correct=true
+    log 1015.800 answer after 5.400 s, any time is quick
+    log 1015.800 course E4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1016.000 sound [64] duration=0.2 spacing=0.2
+16.20 the player, 8: one key and a rest, then right
+16.20 notes shown [64] played [64] tried ["64g"] 0 strays · 6 of 7 · turn listen · gone -
+16.20 notes shown [64] played [64] tried ["64g"] 0 strays · 6 of 7 · turn - · gone -
+    log 1016.400 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1016.400 question [60]
+    log 1016.400 sound [60] duration=0.2 spacing=0.2
+16.40 notes playing [60] played [] tried [] 0 strays open · 6 of 7 · turn listen · gone -
+16.40 notes answering [60] played [] tried [] 0 strays open · 6 of 7 · turn listen · gone -
+    log 1016.400 played [61] correct=false
+    log 1016.400 answer after 0.0 s, any time is quick
+    log 1016.400 course C4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1016.600 sound [60] duration=0.2 spacing=0.2
+16.80 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 6 of 8 · turn listen · gone -
+19.80 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 6 of 8 · turn play · gone -
+    log 1019.800 played [61] correct=false
+    log 1020.000 sound [60] duration=0.2 spacing=0.2
+20.20 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 6 of 8 · turn listen · gone -
+23.20 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 6 of 8 · turn play · gone -
+    log 1023.200 played [61] correct=false
+    log 1023.400 sound [60] duration=0.2 spacing=0.2
+23.60 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 6 of 8 · turn listen · gone -
+26.60 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 6 of 8 · turn play · gone -
+26.60 the player, 9: wrong three times
+    log 1026.600 notes stops
+26.60 notes stopped [60] played [] tried ["61r"] missed 0 strays · 6 of 8 · turn - · gone -
+    log 1026.600 no effect 64: notes is stopped
+    log 1026.600 notes starts
+26.60 the player, 10: stopped and begun again
+26.60 notes playing [60] played [] tried [] missed 0 strays · 6 of 8 · turn listen · gone -
+    log 1027.100 question [60]
+    log 1027.100 sound [60] duration=0.2 spacing=0.2
+27.10 notes playing [60] played [] tried [] 0 strays open · 6 of 8 · turn listen · gone -
+27.10 notes answering [60] played [] tried [] 0 strays open · 6 of 8 · turn listen · gone -
+    log 1027.100 played [60] correct=true
+    log 1027.300 sound [60] duration=0.2 spacing=0.2
+27.50 the player, 11: right
+27.50 notes shown [60] played [60] tried ["60g"] 0 strays · 6 of 8 · turn - · gone -
+    log 1027.700 next E4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1027.700 question [64]
+    log 1027.700 sound [64] duration=0.2 spacing=0.2
+27.70 notes playing [64] played [] tried [] 0 strays open · 6 of 8 · turn listen · gone -
+27.70 notes answering [64] played [] tried [] 0 strays open · 6 of 8 · turn listen · gone -
+    log 1027.700 played [64] correct=true
+    log 1027.700 answer after 0.0 s, any time is quick
+    log 1027.700 course E4 right: learning 2; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1027.900 sound [64] duration=0.2 spacing=0.2
+28.10 the player, 12: right
+28.10 notes shown [64] played [64] tried ["64g"] 0 strays · 7 of 9 · turn - · gone -
+    log 1028.300 next Higher or lower, an octave apart: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1028.300 notes stops
+    log 1028.300 quiz side:12 asked in F
+    log 1028.300 on the page: no words, 0 signs, notes [[77]]; the answer is [[65]]
+    log 1028.300 heard 65 last=0.799
+28.30 what to do: number 2
+28.30 playing side:12 F - signs 0 figures - given 77/38 answer 65/31 names [] says Lower: F5 – F4 choices [] done 0 reached 0 tried [] open 0 strays · 7 of 9 · turn listen · gone -
+29.25 answering side:12 F - signs 0 figures - given 77/38 answer 65/31 names [] says Lower: F5 – F4 choices [] done 0 reached 0 tried [] open 0 strays · 7 of 9 · turn listen · gone -
+    log 1029.250 quiz side:12 correct
+    log 1029.250 answer after 0.0 s, any time is quick
+    log 1029.250 course Higher or lower, an octave apart right: learning 2; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+29.65 the player, 13: right
+29.65 shown side:12 F - signs 0 figures - given 77/38 answer 65/31 names [] says Lower: F5 – F4 choices [] done 1 reached 1 tried [["76g"]] found answer shown 0 strays · 8 of 10 · turn - · gone -
+    log 1030.050 next C4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1030.050 notes stops
+    log 1030.050 question [60]
+    log 1030.050 sound [60] duration=0.2 spacing=0.2
+30.05 what to do: number 1
+30.05 notes playing [60] played [] tried [] 0 strays open · 8 of 10 · turn listen · gone -
+30.05 notes answering [60] played [] tried [] 0 strays open · 8 of 10 · turn listen · gone -
+    log 1030.050 played [61] correct=false
+    log 1030.050 answer after 0.0 s, any time is quick
+    log 1030.050 course C4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1030.250 sound [60] duration=0.2 spacing=0.2
+30.45 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 8 of 11 · turn play · gone -
+    log 1030.450 played [60] correct=true
+    log 1030.650 sound [60] duration=0.2 spacing=0.2
+30.85 the player, 14: wrong, then right
+30.85 notes shown [60] played [60] tried ["60g"] 0 strays · 8 of 11 · turn - · gone -
+    log 1031.050 next Higher or lower, an octave apart: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1031.050 notes stops
+    log 1031.050 quiz side:12 asked in G
+    log 1031.050 on the page: no words, 0 signs, notes [[55]]; the answer is [[43]]
+    log 1031.050 heard 43 last=0.799
+31.05 what to do: number 2
+31.05 playing side:12 G - signs 0 figures - given 55/25 answer 43/18 names [] says Lower: G3 – G2 choices [] done 0 reached 0 tried [] open 0 strays · 8 of 11 · turn listen · gone -
+32.00 answering side:12 G - signs 0 figures - given 55/25 answer 43/18 names [] says Lower: G3 – G2 choices [] done 0 reached 0 tried [] open 0 strays · 8 of 11 · turn listen · gone -
+    log 1032.000 quiz side:12 correct
+    log 1032.000 answer after 0.0 s, any time is quick
+    log 1032.000 course Higher or lower, an octave apart right: learning 3; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+32.40 the player, 15: right
+32.40 shown side:12 G - signs 0 figures - given 55/25 answer 43/18 names [] says Lower: G3 – G2 choices [] done 1 reached 1 tried [["54g"]] found answer shown 0 strays · 9 of 12 · turn - · gone -
+    log 1032.800 next E4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1032.800 notes stops
+    log 1032.800 question [64]
+    log 1032.800 sound [64] duration=0.2 spacing=0.2
+32.80 what to do: number 1
+32.80 notes playing [64] played [] tried [] 0 strays open · 9 of 12 · turn listen · gone -
+32.80 notes answering [64] played [] tried [] 0 strays open · 9 of 12 · turn listen · gone -
+    log 1032.800 question played again
+    log 1032.800 sound [64] duration=0.2 spacing=0.2
+33.30 notes answering [64] played [] tried [] 0 strays open · 9 of 12 · turn play · gone -
+    log 1033.300 played [64] correct=true
+    log 1033.300 answer after 0.5 s, any time is quick
+    log 1033.300 course E4 right: learning 2; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1033.500 sound [64] duration=0.2 spacing=0.2
+33.70 the player, 16: once more, then right
+33.70 notes shown [64] played [64] tried ["64g"] 0 strays · 10 of 13 · turn - · gone -
+    log 1033.900 next C4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1033.900 question [60]
+    log 1033.900 sound [60] duration=0.2 spacing=0.2
+33.90 notes playing [60] played [] tried [] 0 strays open · 10 of 13 · turn listen · gone -
+33.90 notes answering [60] played [] tried [] 0 strays open · 10 of 13 · turn listen · gone -
+    log 1033.900 notes [60] skipped
+33.90 the player, 17: skip
+33.90 notes playing [60] played [] tried [] 0 strays · 10 of 13 · turn listen · gone -
+    log 1033.900 next E4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1033.900 question [64]
+    log 1033.900 sound [64] duration=0.2 spacing=0.2
+33.90 notes playing [64] played [] tried [] 0 strays open · 10 of 13 · turn listen · gone -
+33.90 notes answering [64] played [] tried [] 0 strays open · 10 of 13 · turn listen · gone -
+    log 1033.900 answer after 0.0 s, any time is quick
+    log 1033.900 course E4 wrong: learning 0; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+33.90 the player, 18: I don't know
+33.90 notes shown [64] played [] tried [] 0 strays · 10 of 14 · turn - · gone -
+    log 1033.900 sound [64] duration=0.2 spacing=0.2
+33.90 notes shown [64] played [] tried [] 0 strays · 10 of 14 · turn listen · gone -
+34.10 notes shown [64] played [] tried [] 0 strays · 10 of 14 · turn - · gone -
+    log 1034.300 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1034.300 question [60]
+    log 1034.300 sound [60] duration=0.2 spacing=0.2
+34.30 notes playing [60] played [] tried [] 0 strays open · 10 of 14 · turn listen · gone -
+34.30 notes answering [60] played [] tried [] 0 strays open · 10 of 14 · turn listen · gone -
+    log 1034.300 played [60] correct=true
+    log 1034.300 answer after 0.0 s, any time is quick
+    log 1034.300 course C4 right: learning 1; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1034.500 sound [60] duration=0.2 spacing=0.2
+34.50 notes shown [60] played [60] tried ["60g"] 0 strays · 11 of 15 · turn listen · gone -
+    log 1034.900 next E4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1034.900 question [64]
+    log 1034.900 sound [64] duration=0.2 spacing=0.2
+40.50 notes answering [64] played [] tried [] 0 strays open · 11 of 15 · turn play · gone -
+    log 1040.500 played [64] correct=true
+    log 1040.500 answer after 5.599 s, any time is quick
+    log 1040.500 course E4 right: learning 0; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1040.700 sound [64] duration=0.2 spacing=0.2
+40.90 the player, 19: one key and a rest, then right
+40.90 notes shown [64] played [64] tried ["64g"] 0 strays · 12 of 16 · turn - · gone -
+    log 1041.100 next C4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1041.100 question [60]
+    log 1041.100 sound [60] duration=0.2 spacing=0.2
+41.10 notes playing [60] played [] tried [] 0 strays open · 12 of 16 · turn listen · gone -
+41.10 notes answering [60] played [] tried [] 0 strays open · 12 of 16 · turn listen · gone -
+    log 1041.100 played [61] correct=false
+    log 1041.100 answer after 0.0 s, any time is quick
+    log 1041.100 course C4 wrong: learning 0; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1041.300 sound [60] duration=0.2 spacing=0.2
+41.50 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 12 of 17 · turn play · gone -
+    log 1044.500 played [61] correct=false
+    log 1044.700 sound [60] duration=0.2 spacing=0.2
+    log 1047.900 played [61] correct=false
+    log 1048.100 sound [60] duration=0.2 spacing=0.2
+51.30 the player, 20: wrong three times
+    log 1051.300 notes stops
+51.30 notes stopped [60] played [] tried ["61r"] missed 0 strays · 12 of 17 · turn - · gone -
+    log 1051.300 no effect 64: notes is stopped
+    log 1051.300 notes starts
+51.30 the player, 21: stopped and begun again
+51.30 notes playing [60] played [] tried [] missed 0 strays · 12 of 17 · turn listen · gone -
+    log 1051.800 question [60]
+    log 1051.800 sound [60] duration=0.2 spacing=0.2
+51.80 notes playing [60] played [] tried [] 0 strays open · 12 of 17 · turn listen · gone -
+51.80 notes answering [60] played [] tried [] 0 strays open · 12 of 17 · turn listen · gone -
+    log 1051.800 played [60] correct=true
+    log 1052.000 sound [60] duration=0.2 spacing=0.2
+52.20 the player, 22: right
+52.20 notes shown [60] played [60] tried ["60g"] 0 strays · 12 of 17 · turn - · gone -
+    log 1052.400 next Higher or lower, an octave apart: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1052.400 notes stops
+    log 1052.400 quiz side:12 asked in D♭
+    log 1052.400 on the page: no words, 0 signs, notes [[73]]; the answer is [[73]]
+    log 1052.400 heard 73 last=0.799
+52.40 what to do: number 2
+52.40 playing side:12 D♭ - signs 0 figures - given 73/36 answer 73/36 names [] says The same: D♭5 – D♭5 choices [] done 0 reached 0 tried [] open 0 strays · 12 of 17 · turn listen · gone -
+53.35 answering side:12 D♭ - signs 0 figures - given 73/36 answer 73/36 names [] says The same: D♭5 – D♭5 choices [] done 0 reached 0 tried [] open 0 strays · 12 of 17 · turn listen · gone -
+    log 1053.350 quiz side:12 correct
+    log 1053.350 answer after 0.0 s, any time is quick
+    log 1053.350 course Higher or lower, an octave apart right: learning 3; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+53.75 the player, 23: right
+53.75 shown side:12 D♭ - signs 0 figures - given 73/36 answer 73/36 names [] says The same: D♭5 – D♭5 choices [] done 1 reached 1 tried [["73g"]] found answer shown 0 strays · 13 of 18 · turn - · gone -
+    log 1054.150 next E4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1054.150 notes stops
+    log 1054.150 question [64]
+    log 1054.150 sound [64] duration=0.2 spacing=0.2
+54.15 what to do: number 1
+54.15 notes playing [64] played [] tried [] 0 strays open · 13 of 18 · turn listen · gone -
+54.15 notes answering [64] played [] tried [] 0 strays open · 13 of 18 · turn listen · gone -
+    log 1054.150 played [64] correct=true
+    log 1054.150 answer after 0.0 s, any time is quick
+    log 1054.150 course E4 right: learning 1; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1054.350 sound [64] duration=0.2 spacing=0.2
+54.55 the player, 24: right
+54.55 notes shown [64] played [64] tried ["64g"] 0 strays · 14 of 19 · turn - · gone -
+    log 1054.750 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1054.750 question [60]
+    log 1054.750 sound [60] duration=0.2 spacing=0.2
+54.75 notes playing [60] played [] tried [] 0 strays open · 14 of 19 · turn listen · gone -
+54.75 notes answering [60] played [] tried [] 0 strays open · 14 of 19 · turn listen · gone -
+    log 1054.750 played [61] correct=false
+    log 1054.750 answer after 0.0 s, any time is quick
+    log 1054.750 course C4 wrong: learning 0; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1054.950 sound [60] duration=0.2 spacing=0.2
+55.15 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 14 of 20 · turn play · gone -
+    log 1055.150 played [60] correct=true
+    log 1055.350 sound [60] duration=0.2 spacing=0.2
+55.55 the player, 25: wrong, then right
+55.55 notes shown [60] played [60] tried ["60g"] 0 strays · 14 of 20 · turn - · gone -
+    log 1055.750 next Higher or lower, an octave apart: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1055.750 notes stops
+    log 1055.750 quiz side:12 asked in C♯
+    log 1055.750 on the page: no words, 0 signs, notes [[61]]; the answer is [[61]]
+    log 1055.750 heard 61 last=0.799
+55.75 what to do: number 2
+55.75 playing side:12 C♯ - signs 0 figures - given 61/28 answer 61/28 names [] says The same: C♯4 – C♯4 choices [] done 0 reached 0 tried [] open 0 strays · 14 of 20 · turn listen · gone -
+56.70 answering side:12 C♯ - signs 0 figures - given 61/28 answer 61/28 names [] says The same: C♯4 – C♯4 choices [] done 0 reached 0 tried [] open 0 strays · 14 of 20 · turn listen · gone -
+    log 1056.700 quiz side:12 correct
+    log 1056.700 answer after 0.0 s, any time is quick
+    log 1056.700 course Higher or lower, an octave apart right: learning 3; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+57.10 the player, 26: right
+57.10 shown side:12 C♯ - signs 0 figures - given 61/28 answer 61/28 names [] says The same: C♯4 – C♯4 choices [] done 1 reached 1 tried [["61g"]] found answer shown 0 strays · 15 of 21 · turn - · gone -
+    log 1057.500 next E4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1057.500 notes stops
+    log 1057.500 question [64]
+    log 1057.500 sound [64] duration=0.2 spacing=0.2
+57.50 what to do: number 1
+57.50 notes playing [64] played [] tried [] 0 strays open · 15 of 21 · turn listen · gone -
+57.50 notes answering [64] played [] tried [] 0 strays open · 15 of 21 · turn listen · gone -
+    log 1057.500 question played again
+    log 1057.500 sound [64] duration=0.2 spacing=0.2
+58.00 notes answering [64] played [] tried [] 0 strays open · 15 of 21 · turn play · gone -
+    log 1058.000 played [64] correct=true
+    log 1058.000 answer after 0.5 s, any time is quick
+    log 1058.000 course E4 right: learning 1; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1058.200 sound [64] duration=0.2 spacing=0.2
+58.40 the player, 27: once more, then right
+58.40 notes shown [64] played [64] tried ["64g"] 0 strays · 16 of 22 · turn - · gone -
+    log 1058.600 next C4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1058.600 question [60]
+    log 1058.600 sound [60] duration=0.2 spacing=0.2
+58.60 notes playing [60] played [] tried [] 0 strays open · 16 of 22 · turn listen · gone -
+58.60 notes answering [60] played [] tried [] 0 strays open · 16 of 22 · turn listen · gone -
+    log 1058.600 notes [60] skipped
+58.60 the player, 28: skip
+58.60 notes playing [60] played [] tried [] 0 strays · 16 of 22 · turn listen · gone -
+    log 1058.600 next E4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1058.600 question [64]
+    log 1058.600 sound [64] duration=0.2 spacing=0.2
+58.60 notes playing [64] played [] tried [] 0 strays open · 16 of 22 · turn listen · gone -
+58.60 notes answering [64] played [] tried [] 0 strays open · 16 of 22 · turn listen · gone -
+    log 1058.600 answer after 0.0 s, any time is quick
+    log 1058.600 course E4 wrong: learning 0; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+58.60 the player, 29: I don't know
+58.60 notes shown [64] played [] tried [] 0 strays · 16 of 23 · turn - · gone -
+    log 1058.600 sound [64] duration=0.2 spacing=0.2
+58.60 notes shown [64] played [] tried [] 0 strays · 16 of 23 · turn listen · gone -
+58.80 notes shown [64] played [] tried [] 0 strays · 16 of 23 · turn - · gone -
+    log 1059.000 next C4: its turn; 2 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1059.000 question [60]
+    log 1059.000 sound [60] duration=0.2 spacing=0.2
+59.00 notes playing [60] played [] tried [] 0 strays open · 16 of 23 · turn listen · gone -
+59.00 notes answering [60] played [] tried [] 0 strays open · 16 of 23 · turn listen · gone -
+    log 1059.000 played [60] correct=true
+    log 1059.000 answer after 0.0 s, any time is quick
+    log 1059.000 course C4 right: learning 1; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1059.200 sound [60] duration=0.2 spacing=0.2
+59.20 notes shown [60] played [60] tried ["60g"] 0 strays · 17 of 24 · turn listen · gone -
+    log 1059.600 next E4: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1059.600 question [64]
+    log 1059.600 sound [64] duration=0.2 spacing=0.2
+65.20 notes answering [64] played [] tried [] 0 strays open · 17 of 24 · turn play · gone -
+    log 1065.200 played [64] correct=true
+    log 1065.200 answer after 5.599 s, quick up to 1.0 s
+    log 1065.200 course E4 slow: learning 0; learning ["C4", "E4", "Higher or lower, an octave apart"] known 0
+    log 1065.400 sound [64] duration=0.2 spacing=0.2
+65.60 the player, 30: one key and a rest, then right
+65.60 notes shown [64] played [64] tried ["64g"] 0 strays · 18 of 25 · turn - · gone -
+    log 1065.800 next Higher or lower, an octave apart: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1065.800 notes stops
+    log 1065.800 quiz side:12 asked in F♯
+    log 1065.800 on the page: no words, 0 signs, notes [[54]]; the answer is [[66]]
+    log 1065.800 heard 66 last=0.799
+65.80 what to do: number 2
+65.80 playing side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 0 reached 0 tried [] open 0 strays · 18 of 25 · turn listen · gone -
+66.75 answering side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 0 reached 0 tried [] open 0 strays · 18 of 25 · turn listen · gone -
+    log 1066.750 quiz side:12 incorrect after 0, [53]
+    log 1066.750 answer after 0.0 s, any time is quick
+    log 1066.750 course Higher or lower, an octave apart wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+67.15 answering side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 0 reached 0 tried [["53r"]] wrong open 0 strays · 18 of 26 · turn play · gone -
+    log 1068.150 heard 66 last=0.799
+    log 1070.150 quiz side:12 incorrect after 0, [53]
+    log 1071.550 heard 66 last=0.799
+    log 1073.550 quiz side:12 incorrect after 0, [53]
+    log 1074.950 heard 66 last=0.799
+76.95 the player, 31: wrong three times
+    log 1076.950 notes stops
+76.95 stopped side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 0 reached 0 tried [["53r"]] missed 0 strays · 18 of 26 · turn - · gone -
+    log 1076.950 no effect 64: notes is stopped
+    log 1076.950 notes starts
+76.95 the player, 32: stopped and begun again
+76.95 playing side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 0 reached 0 tried [] missed 0 strays · 18 of 26 · turn listen · gone -
+    log 1077.450 the open question once more
+    log 1077.450 quiz side:12 asked in F♯
+    log 1077.450 on the page: no words, 0 signs, notes [[54]]; the answer is [[66]], counted already
+    log 1077.450 heard 66 last=0.799
+77.45 playing side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 0 reached 0 tried [] open 0 strays · 18 of 26 · turn listen · gone -
+78.40 answering side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 0 reached 0 tried [] open 0 strays · 18 of 26 · turn listen · gone -
+    log 1078.400 quiz side:12 correct
+78.80 the player, 33: right
+78.80 shown side:12 F♯ - signs 0 figures - given 54/24 answer 66/31 names [] says Higher: F♯3 – F♯4 choices [] done 1 reached 1 tried [["55g"]] found answer shown 0 strays · 18 of 26 · turn - · gone -
+    log 1079.200 next C4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1079.200 notes stops
+    log 1079.200 question [60]
+    log 1079.200 sound [60] duration=0.2 spacing=0.2
+79.20 what to do: number 1
+79.20 notes playing [60] played [] tried [] 0 strays open · 18 of 26 · turn listen · gone -
+79.20 notes answering [60] played [] tried [] 0 strays open · 18 of 26 · turn listen · gone -
+    log 1079.200 played [60] correct=true
+    log 1079.200 answer after 0.0 s, quick up to 1.0 s
+    log 1079.200 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1079.400 sound [60] duration=0.2 spacing=0.2
+79.60 the player, 34: right
+79.60 notes shown [60] played [60] tried ["60g"] 0 strays · 19 of 27 · turn - · gone -
+    log 1079.800 next E4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1079.800 question [64]
+    log 1079.800 sound [64] duration=0.2 spacing=0.2
+79.80 notes playing [64] played [] tried [] 0 strays open · 19 of 27 · turn listen · gone -
+79.80 notes answering [64] played [] tried [] 0 strays open · 19 of 27 · turn listen · gone -
+    log 1079.800 played [64] correct=true
+    log 1079.800 answer after 0.0 s, quick up to 1.0 s
+    log 1079.800 course E4 right: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1080.000 sound [64] duration=0.2 spacing=0.2
+80.20 the player, 35: right
+80.20 notes shown [64] played [64] tried ["64g"] 0 strays · 20 of 28 · turn - · gone -
+    log 1080.400 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1080.400 question [60]
+    log 1080.400 sound [60] duration=0.2 spacing=0.2
+80.40 notes playing [60] played [] tried [] 0 strays open · 20 of 28 · turn listen · gone -
+80.40 notes answering [60] played [] tried [] 0 strays open · 20 of 28 · turn listen · gone -
+    log 1080.400 played [61] correct=false
+    log 1080.400 answer after 0.0 s, quick up to 1.0 s
+    log 1080.400 course C4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1080.600 sound [60] duration=0.2 spacing=0.2
+80.80 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 20 of 29 · turn play · gone -
+    log 1080.800 played [60] correct=true
+    log 1081.000 sound [60] duration=0.2 spacing=0.2
+81.20 the player, 36: wrong, then right
+81.20 notes shown [60] played [60] tried ["60g"] 0 strays · 20 of 29 · turn - · gone -
+    log 1081.400 next E4: one that is known, between the others; 2 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1081.400 question [64]
+    log 1081.400 sound [64] duration=0.2 spacing=0.2
+81.40 notes playing [64] played [] tried [] 0 strays open · 20 of 29 · turn listen · gone -
+81.40 notes answering [64] played [] tried [] 0 strays open · 20 of 29 · turn listen · gone -
+    log 1081.400 played [64] correct=true
+    log 1081.400 answer after 0.0 s, quick up to 1.0 s
+    log 1081.400 course E4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1081.600 sound [64] duration=0.2 spacing=0.2
+81.80 the player, 37: right
+81.80 notes shown [64] played [64] tried ["64g"] 0 strays · 21 of 30 · turn - · gone -
+    log 1082.000 next Higher or lower, an octave apart: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1082.000 notes stops
+    log 1082.000 quiz side:12 asked in D
+    log 1082.000 on the page: no words, 0 signs, notes [[62]]; the answer is [[50]]
+    log 1082.000 heard 50 last=0.799
+82.00 what to do: number 2
+82.00 playing side:12 D - signs 0 figures - given 62/29 answer 50/22 names [] says Lower: D4 – D3 choices [] done 0 reached 0 tried [] open 0 strays · 21 of 30 · turn listen · gone -
+82.95 answering side:12 D - signs 0 figures - given 62/29 answer 50/22 names [] says Lower: D4 – D3 choices [] done 0 reached 0 tried [] open 0 strays · 21 of 30 · turn listen · gone -
+    log 1082.950 question played again
+    log 1082.950 heard 50 last=0.799
+    log 1083.450 quiz side:12 correct
+    log 1083.450 answer after 0.5 s, any time is quick
+    log 1083.450 course Higher or lower, an octave apart right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+83.85 the player, 38: once more, then right
+83.85 shown side:12 D - signs 0 figures - given 62/29 answer 50/22 names [] says Lower: D4 – D3 choices [] done 1 reached 1 tried [["61g"]] found answer shown 0 strays · 22 of 31 · turn - · gone -
+    log 1084.250 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1084.250 notes stops
+    log 1084.250 question [60]
+    log 1084.250 sound [60] duration=0.2 spacing=0.2
+84.25 what to do: number 1
+84.25 notes playing [60] played [] tried [] 0 strays open · 22 of 31 · turn listen · gone -
+84.25 notes answering [60] played [] tried [] 0 strays open · 22 of 31 · turn listen · gone -
+    log 1084.250 notes [60] skipped
+84.25 the player, 39: skip
+84.25 notes playing [60] played [] tried [] 0 strays · 22 of 31 · turn listen · gone -
+    log 1084.250 next E4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1084.250 question [64]
+    log 1084.250 sound [64] duration=0.2 spacing=0.2
+84.25 notes playing [64] played [] tried [] 0 strays open · 22 of 31 · turn listen · gone -
+84.25 notes answering [64] played [] tried [] 0 strays open · 22 of 31 · turn listen · gone -
+    log 1084.250 answer after 0.0 s, quick up to 1.0 s
+    log 1084.250 course E4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+84.25 the player, 40: I don't know
+84.25 notes shown [64] played [] tried [] 0 strays · 22 of 32 · turn - · gone -
+    log 1084.250 sound [64] duration=0.2 spacing=0.2
+84.25 notes shown [64] played [] tried [] 0 strays · 22 of 32 · turn listen · gone -
+84.45 notes shown [64] played [] tried [] 0 strays · 22 of 32 · turn - · gone -
+    log 1084.650 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1084.650 question [60]
+    log 1084.650 sound [60] duration=0.2 spacing=0.2
+84.65 notes playing [60] played [] tried [] 0 strays open · 22 of 32 · turn listen · gone -
+84.65 notes answering [60] played [] tried [] 0 strays open · 22 of 32 · turn listen · gone -
+    log 1084.650 played [60] correct=true
+    log 1084.650 answer after 0.0 s, quick up to 1.0 s
+    log 1084.650 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1084.850 sound [60] duration=0.2 spacing=0.2
+84.85 notes shown [60] played [60] tried ["60g"] 0 strays · 23 of 33 · turn listen · gone -
+    log 1085.250 next Higher or lower, an octave apart: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1085.250 notes stops
+    log 1085.250 quiz side:12 asked in E♭
+    log 1085.250 on the page: no words, 0 signs, notes [[63]]; the answer is [[51]]
+    log 1085.250 heard 51 last=0.799
+90.85 what to do: number 2
+90.85 answering side:12 E♭ - signs 0 figures - given 63/30 answer 51/23 names [] says Lower: E♭4 – E♭3 choices [] done 0 reached 0 tried [] open 0 strays · 23 of 33 · turn play · gone -
+    log 1090.850 quiz side:12 correct
+    log 1090.850 answer after 4.649 s, any time is quick
+    log 1090.850 course Higher or lower, an octave apart right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+91.25 the player, 41: one key and a rest, then right
+91.25 shown side:12 E♭ - signs 0 figures - given 63/30 answer 51/23 names [] says Lower: E♭4 – E♭3 choices [] done 1 reached 1 tried [["62g"]] found answer shown 0 strays · 24 of 34 · turn - · gone -
+    log 1091.650 next E4: one that is known, between the others; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1091.650 notes stops
+    log 1091.650 question [64]
+    log 1091.650 sound [64] duration=0.2 spacing=0.2
+91.65 what to do: number 1
+91.65 notes playing [64] played [] tried [] 0 strays open · 24 of 34 · turn listen · gone -
+91.65 notes answering [64] played [] tried [] 0 strays open · 24 of 34 · turn listen · gone -
+    log 1091.650 played [65] correct=false
+    log 1091.650 answer after 0.0 s, quick up to 1.0 s
+    log 1091.650 course E4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1091.850 sound [64] duration=0.2 spacing=0.2
+92.05 notes answering [64] played [] tried ["65r"] wrong 0 strays open · 24 of 35 · turn play · gone -
+    log 1095.050 played [65] correct=false
+    log 1095.250 sound [64] duration=0.2 spacing=0.2
+    log 1098.450 played [65] correct=false
+    log 1098.650 sound [64] duration=0.2 spacing=0.2
+101.85 the player, 42: wrong three times
+    log 1101.850 notes stops
+101.85 notes stopped [64] played [] tried ["65r"] missed 0 strays · 24 of 35 · turn - · gone -
+    log 1101.850 no effect 64: notes is stopped
+    log 1101.850 notes starts
+101.85 the player, 43: stopped and begun again
+101.85 notes playing [64] played [] tried [] missed 0 strays · 24 of 35 · turn listen · gone -
+    log 1102.350 question [64]
+    log 1102.350 sound [64] duration=0.2 spacing=0.2
+102.35 notes playing [64] played [] tried [] 0 strays open · 24 of 35 · turn listen · gone -
+102.35 notes answering [64] played [] tried [] 0 strays open · 24 of 35 · turn listen · gone -
+    log 1102.350 played [64] correct=true
+    log 1102.550 sound [64] duration=0.2 spacing=0.2
+102.75 the player, 44: right
+102.75 notes shown [64] played [64] tried ["64g"] 0 strays · 24 of 35 · turn - · gone -
+    log 1102.950 next Higher or lower, an octave apart: its turn; 2 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1102.950 notes stops
+    log 1102.950 quiz side:12 asked in A
+    log 1102.950 on the page: no words, 0 signs, notes [[69]]; the answer is [[57]]
+    log 1102.950 heard 57 last=0.799
+102.95 what to do: number 2
+102.95 playing side:12 A - signs 0 figures - given 69/33 answer 57/26 names [] says Lower: A4 – A3 choices [] done 0 reached 0 tried [] open 0 strays · 24 of 35 · turn listen · gone -
+103.90 answering side:12 A - signs 0 figures - given 69/33 answer 57/26 names [] says Lower: A4 – A3 choices [] done 0 reached 0 tried [] open 0 strays · 24 of 35 · turn listen · gone -
+    log 1103.900 quiz side:12 correct
+    log 1103.900 answer after 0.0 s, any time is quick
+    log 1103.900 course Higher or lower, an octave apart right: learning 2; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+104.30 the player, 45: right
+104.30 shown side:12 A - signs 0 figures - given 69/33 answer 57/26 names [] says Lower: A4 – A3 choices [] done 1 reached 1 tried [["68g"]] found answer shown 0 strays · 25 of 36 · turn - · gone -
+    log 1104.700 next C4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1104.700 notes stops
+    log 1104.700 question [60]
+    log 1104.700 sound [60] duration=0.2 spacing=0.2
+104.70 what to do: number 1
+104.70 notes playing [60] played [] tried [] 0 strays open · 25 of 36 · turn listen · gone -
+104.70 notes answering [60] played [] tried [] 0 strays open · 25 of 36 · turn listen · gone -
+    log 1104.700 played [60] correct=true
+    log 1104.700 answer after 0.0 s, quick up to 1.0 s
+    log 1104.700 course C4 right: learning 2; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1104.900 sound [60] duration=0.2 spacing=0.2
+105.10 the player, 46: right
+105.10 notes shown [60] played [60] tried ["60g"] 0 strays · 26 of 37 · turn - · gone -
+    log 1105.300 next Higher or lower, an octave apart: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1105.300 notes stops
+    log 1105.300 quiz side:12 asked in B
+    log 1105.300 on the page: no words, 0 signs, notes [[71]]; the answer is [[83]]
+    log 1105.300 heard 83 last=0.799
+105.30 what to do: number 2
+105.30 playing side:12 B - signs 0 figures - given 71/34 answer 83/41 names [] says Higher: B4 – B5 choices [] done 0 reached 0 tried [] open 0 strays · 26 of 37 · turn listen · gone -
+106.25 answering side:12 B - signs 0 figures - given 71/34 answer 83/41 names [] says Higher: B4 – B5 choices [] done 0 reached 0 tried [] open 0 strays · 26 of 37 · turn listen · gone -
+    log 1106.250 quiz side:12 incorrect after 0, [70]
+    log 1106.250 answer after 0.0 s, any time is quick
+    log 1106.250 course Higher or lower, an octave apart wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+106.65 answering side:12 B - signs 0 figures - given 71/34 answer 83/41 names [] says Higher: B4 – B5 choices [] done 0 reached 0 tried [["70r"]] wrong open 0 strays · 26 of 38 · turn play · gone -
+    log 1106.650 quiz side:12 correct
+107.05 the player, 47: wrong, then right
+107.05 shown side:12 B - signs 0 figures - given 71/34 answer 83/41 names [] says Higher: B4 – B5 choices [] done 1 reached 1 tried [["72g"]] found answer shown 0 strays · 26 of 38 · turn - · gone -
+    log 1107.450 next C4: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1107.450 notes stops
+    log 1107.450 question [60]
+    log 1107.450 sound [60] duration=0.2 spacing=0.2
+107.45 what to do: number 1
+107.45 notes playing [60] played [] tried [] 0 strays open · 26 of 38 · turn listen · gone -
+107.45 notes answering [60] played [] tried [] 0 strays open · 26 of 38 · turn listen · gone -
+    log 1107.450 played [60] correct=true
+    log 1107.450 answer after 0.0 s, quick up to 1.0 s
+    log 1107.450 course C4 right: learning 2; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1107.650 sound [60] duration=0.2 spacing=0.2
+107.85 the player, 48: right
+107.85 notes shown [60] played [60] tried ["60g"] 0 strays · 27 of 39 · turn - · gone -
+    log 1108.050 next E4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1108.050 question [64]
+    log 1108.050 sound [64] duration=0.2 spacing=0.2
+108.05 notes playing [64] played [] tried [] 0 strays open · 27 of 39 · turn listen · gone -
+108.05 notes answering [64] played [] tried [] 0 strays open · 27 of 39 · turn listen · gone -
+    log 1108.050 question played again
+    log 1108.050 sound [64] duration=0.2 spacing=0.2
+108.55 notes answering [64] played [] tried [] 0 strays open · 27 of 39 · turn play · gone -
+    log 1108.550 played [64] correct=true
+    log 1108.550 answer after 0.5 s, quick up to 1.0 s
+    log 1108.550 course E4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1108.750 sound [64] duration=0.2 spacing=0.2
+108.95 the player, 49: once more, then right
+108.95 notes shown [64] played [64] tried ["64g"] 0 strays · 28 of 40 · turn - · gone -
+    log 1109.150 next C4: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1109.150 question [60]
+    log 1109.150 sound [60] duration=0.2 spacing=0.2
+109.15 notes playing [60] played [] tried [] 0 strays open · 28 of 40 · turn listen · gone -
+109.15 notes answering [60] played [] tried [] 0 strays open · 28 of 40 · turn listen · gone -
+    log 1109.150 notes [60] skipped
+109.15 the player, 50: skip
+109.15 notes playing [60] played [] tried [] 0 strays · 28 of 40 · turn listen · gone -
+    log 1109.150 next E4: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1109.150 question [64]
+    log 1109.150 sound [64] duration=0.2 spacing=0.2
+109.15 notes playing [64] played [] tried [] 0 strays open · 28 of 40 · turn listen · gone -
+109.15 notes answering [64] played [] tried [] 0 strays open · 28 of 40 · turn listen · gone -
+    log 1109.150 answer after 0.0 s, quick up to 1.0 s
+    log 1109.150 course E4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+109.15 the player, 51: I don't know
+109.15 notes shown [64] played [] tried [] 0 strays · 28 of 41 · turn - · gone -
+    log 1109.150 sound [64] duration=0.2 spacing=0.2
+109.15 notes shown [64] played [] tried [] 0 strays · 28 of 41 · turn listen · gone -
+109.35 notes shown [64] played [] tried [] 0 strays · 28 of 41 · turn - · gone -
+    log 1109.550 next C4: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1109.550 question [60]
+    log 1109.550 sound [60] duration=0.2 spacing=0.2
+109.55 notes playing [60] played [] tried [] 0 strays open · 28 of 41 · turn listen · gone -
+109.55 notes answering [60] played [] tried [] 0 strays open · 28 of 41 · turn listen · gone -
+    log 1109.550 played [60] correct=true
+    log 1109.550 answer after 0.0 s, quick up to 1.0 s
+    log 1109.550 course C4 right: learning 2; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1109.750 sound [60] duration=0.2 spacing=0.2
+109.75 notes shown [60] played [60] tried ["60g"] 0 strays · 29 of 42 · turn listen · gone -
+    log 1110.150 next Higher or lower, an octave apart: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1110.150 notes stops
+    log 1110.150 quiz side:12 asked in B♭
+    log 1110.150 on the page: no words, 0 signs, notes [[70]]; the answer is [[58]]
+    log 1110.150 heard 58 last=0.799
+115.75 what to do: number 2
+115.75 answering side:12 B♭ - signs 0 figures - given 70/34 answer 58/27 names [] says Lower: B♭4 – B♭3 choices [] done 0 reached 0 tried [] open 0 strays · 29 of 42 · turn play · gone -
+    log 1115.750 quiz side:12 correct
+    log 1115.750 answer after 4.649 s, any time is quick
+    log 1115.750 course Higher or lower, an octave apart right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+116.15 the player, 52: one key and a rest, then right
+116.15 shown side:12 B♭ - signs 0 figures - given 70/34 answer 58/27 names [] says Lower: B♭4 – B♭3 choices [] done 1 reached 1 tried [["69g"]] found answer shown 0 strays · 30 of 43 · turn - · gone -
+    log 1116.550 next C4: its turn; 2 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1116.550 notes stops
+    log 1116.550 question [60]
+    log 1116.550 sound [60] duration=0.2 spacing=0.2
+116.55 what to do: number 1
+116.55 notes playing [60] played [] tried [] 0 strays open · 30 of 43 · turn listen · gone -
+116.55 notes answering [60] played [] tried [] 0 strays open · 30 of 43 · turn listen · gone -
+    log 1116.550 played [61] correct=false
+    log 1116.550 answer after 0.0 s, quick up to 1.0 s
+    log 1116.550 course C4 wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1116.750 sound [60] duration=0.2 spacing=0.2
+116.95 notes answering [60] played [] tried ["61r"] wrong 0 strays open · 30 of 44 · turn play · gone -
+    log 1119.950 played [61] correct=false
+    log 1120.150 sound [60] duration=0.2 spacing=0.2
+    log 1123.350 played [61] correct=false
+    log 1123.550 sound [60] duration=0.2 spacing=0.2
+126.75 the player, 53: wrong three times
+    log 1126.750 notes stops
+126.75 notes stopped [60] played [] tried ["61r"] missed 0 strays · 30 of 44 · turn - · gone -
+    log 1126.750 no effect 64: notes is stopped
+    log 1126.750 notes starts
+126.75 the player, 54: stopped and begun again
+126.75 notes playing [60] played [] tried [] missed 0 strays · 30 of 44 · turn listen · gone -
+    log 1127.250 question [60]
+    log 1127.250 sound [60] duration=0.2 spacing=0.2
+127.25 notes playing [60] played [] tried [] 0 strays open · 30 of 44 · turn listen · gone -
+127.25 notes answering [60] played [] tried [] 0 strays open · 30 of 44 · turn listen · gone -
+    log 1127.250 played [60] correct=true
+    log 1127.450 sound [60] duration=0.2 spacing=0.2
+127.65 the player, 55: right
+127.65 notes shown [60] played [60] tried ["60g"] 0 strays · 30 of 44 · turn - · gone -
+    log 1127.850 next E4: its turn; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1127.850 question [64]
+    log 1127.850 sound [64] duration=0.2 spacing=0.2
+127.85 notes playing [64] played [] tried [] 0 strays open · 30 of 44 · turn listen · gone -
+127.85 notes answering [64] played [] tried [] 0 strays open · 30 of 44 · turn listen · gone -
+    log 1127.850 played [64] correct=true
+    log 1127.850 answer after 0.0 s, quick up to 1.0 s
+    log 1127.850 course E4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1128.050 sound [64] duration=0.2 spacing=0.2
+128.25 the player, 56: right
+128.25 notes shown [64] played [64] tried ["64g"] 0 strays · 31 of 45 · turn - · gone -
+    log 1128.450 next C4: before its turn, as nothing waits; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 64
+    log 1128.450 question [60]
+    log 1128.450 sound [60] duration=0.2 spacing=0.2
+128.45 notes playing [60] played [] tried [] 0 strays open · 31 of 45 · turn listen · gone -
+128.45 notes answering [60] played [] tried [] 0 strays open · 31 of 45 · turn listen · gone -
+    log 1128.450 played [60] correct=true
+    log 1128.450 answer after 0.0 s, quick up to 1.0 s
+    log 1128.450 course C4 right: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1128.650 sound [60] duration=0.2 spacing=0.2
+128.85 the player, 57: right
+128.85 notes shown [60] played [60] tried ["60g"] 0 strays · 32 of 46 · turn - · gone -
+    log 1129.050 next Higher or lower, an octave apart: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 60
+    log 1129.050 notes stops
+    log 1129.050 quiz side:12 asked in A♭
+    log 1129.050 on the page: no words, 0 signs, notes [[56]]; the answer is [[44]]
+    log 1129.050 heard 44 last=0.799
+129.05 what to do: number 2
+129.05 playing side:12 A♭ - signs 0 figures - given 56/26 answer 44/19 names [] says Lower: A♭3 – A♭2 choices [] done 0 reached 0 tried [] open 0 strays · 32 of 46 · turn listen · gone -
+130.00 answering side:12 A♭ - signs 0 figures - given 56/26 answer 44/19 names [] says Lower: A♭3 – A♭2 choices [] done 0 reached 0 tried [] open 0 strays · 32 of 46 · turn listen · gone -
+    log 1130.000 quiz side:12 incorrect after 0, [57]
+    log 1130.000 answer after 0.0 s, any time is quick
+    log 1130.000 course Higher or lower, an octave apart wrong: learning 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+130.40 answering side:12 A♭ - signs 0 figures - given 56/26 answer 44/19 names [] says Lower: A♭3 – A♭2 choices [] done 0 reached 0 tried [["57r"]] wrong open 0 strays · 32 of 47 · turn play · gone -
+    log 1130.400 quiz side:12 correct
+130.80 the player, 58: wrong, then right
+130.80 shown side:12 A♭ - signs 0 figures - given 56/26 answer 44/19 names [] says Lower: A♭3 – A♭2 choices [] done 1 reached 1 tried [["55g"]] found answer shown 0 strays · 32 of 47 · turn - · gone -
+    log 1131.200 next C4: one that is known, between the others; 1 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1131.200 notes stops
+    log 1131.200 question [60]
+    log 1131.200 sound [60] duration=0.2 spacing=0.2
+131.20 what to do: number 1
+131.20 notes playing [60] played [] tried [] 0 strays open · 32 of 47 · turn listen · gone -
+131.20 notes answering [60] played [] tried [] 0 strays open · 32 of 47 · turn listen · gone -
+    log 1131.200 played [60] correct=true
+    log 1131.200 answer after 0.0 s, quick up to 1.0 s
+    log 1131.200 course C4 right: learning 1; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1131.400 sound [60] duration=0.2 spacing=0.2
+131.60 the player, 59: right
+131.60 notes shown [60] played [60] tried ["60g"] 0 strays · 33 of 48 · turn - · gone -
+    log 1131.600 notes stops
+131.60 notes stopped [60] played [60] tried ["60g"] 0 strays · 33 of 48 · turn - · gone - · told
+131.60 the app played 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+131.60 file /course/notes.json
+  {"ahead":{"":0},"asked":48,"began":{"":309},"day":{"day":309,"done":[],"parts":{"":34,"side":14},"tries":{}},"items":{"60":{"due":309,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":1,"when":51},"64":{"due":309,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":1,"when":48},"side:12":{"due":309,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":0,"when":50}},"seen":[],"times":[0,0.5,5.400,0,0.5,0,5.599,0,0.5,0,5.599,0,0,0,0,0,0,0.5,0,0,0,0],"trained":{"":309},"version":3}
+131.60 file /course/notes.json.before
+  {"asked":0,"items":{"60":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+131.60 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[50],"played":[61],"right":true,"seconds":0,"symbol":"9","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[48],"played":[59],"right":true,"seconds":0,"symbol":"7","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0.5,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[],"right":false,"velocities":[]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[63],"played":[60],"right":true,"seconds":0,"symbol":"4","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":5.400,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[65],"played":[76],"right":true,"seconds":0,"symbol":"6","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[43],"played":[54],"right":true,"seconds":0,"symbol":"8","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0.5,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[],"right":false,"velocities":[]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":5.599,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[73],"played":[73],"right":true,"seconds":0,"symbol":"2","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[61],"played":[61],"right":true,"seconds":0,"symbol":"14","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0.5,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[],"right":false,"velocities":[]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":5.599,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[66],"played":[53],"right":false,"seconds":0,"symbol":"13","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[50],"played":[61],"right":true,"seconds":0.5,"symbol":"9","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[],"right":false,"velocities":[]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[51],"played":[62],"right":true,"seconds":4.649,"symbol":"4","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[65],"right":false,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[65],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[65],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[57],"played":[68],"right":true,"seconds":0,"symbol":"10","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[83],"played":[70],"right":false,"seconds":0,"symbol":"12","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0.5,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[],"right":false,"velocities":[]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[58],"played":[69],"right":true,"seconds":4.649,"symbol":"5","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[61],"right":false,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[64],"played":[64],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[44],"played":[57],"right":false,"seconds":0,"symbol":"3","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+131.60 file /statistics/2026-11-06.json
+  {"notes 60":{"count":17,"points":10},"notes 64":{"count":17,"points":12},"notes side:12":{"count":14,"points":11}}

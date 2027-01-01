@@ -762,13 +762,17 @@ struct Phrase {
     /// The first level whose phrases are as hard as this one.
     static func step(_ level: Double) -> Int { (read.firstIndex { ($0.last?.level ?? 0) >= level } ?? levels - 1) + 1 }
 
-    /// Without tunes in the app they are made up: steps along the scale, with more notes and more leaps from level to level.
     static func all(_ level: Int, minor: Bool) -> [Phrase] {
         guard (1...levels).contains(level) else { return [] }
         if !read.isEmpty {
             let own = read[level - 1].filter { $0.isMinor == minor }
             return own.isEmpty ? read[level - 1] : own
         }
+        return made(level, minor: minor)
+    }
+
+    /// Without tunes in the app they are made up: steps along the scale, with more notes and more leaps from level to level.
+    static func made(_ level: Int, minor: Bool) -> [Phrase] {
         let scale = minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]
         return (0..<40).map { _ in
             var place = [0, 2, 4, 7].randomElement()!, start = 0, notes: [Note] = []

@@ -1,0 +1,64 @@
+0.00 ["Evening Song", "Ottokar Weidenbruck"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Evening Song", "O. E. Weidenbruck"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Evening Song", "von O. Weidenbruck"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Evening Song", "Weidenbruck"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Evening Song", "Weidenbrucl"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Evening Song", "O. Weidenbrxcl"]: Evening Song by nobody
+0.00 ["Evening Song", "Otokar Weidenbruck"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Evening Song", "Peter Weidenbruck"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Evening Song", "Frau Weidenbruck"]: Evening Song by nobody
+0.00 ["Evening Song", "Peter Paul Weidenbruck"]: Evening Song by nobody
+0.00 ["Evening Song", "Eva Tann"]: Evening Song by Eva Tann
+0.00 ["Evening Song", "Peter Tann"]: Evening Song by nobody
+0.00 ["Evening Song", "Jan Ruh"]: Evening Song by nobody
+0.00 ["Evening Song", "Amselhof 1811"]: Evening Song by Amselhof
+0.00 ["Evening Song", "music by Klara Lindenqvist"]: Evening Song by Klara Lindenqvist
+0.00 ["Evening Song", "a b c d e f g Weidenbruck"]: Evening Song by nobody
+0.00 ["Ottokar Weidenbruck", "Evening Song"]: Evening Song by Ottokar Emil Weidenbruck
+0.00 ["Ottokar Weidenbruck"]: no title
+0.00 ["EVENING SONG"]: Evening Song by nobody
+0.00 ["EVENING Song"]: EVENING Song by nobody
+0.00 ["Allegro moderato", "Evening Song"]: Evening Song by nobody
+0.00 ["No. 5", "Song"]: Song by nobody
+0.00 ["abc", "Evening"]: Evening by nobody
+0.00 ["1234 5678 9 12 Evening", "Morning"]: Morning by nobody
+0.00 [""]: no title
+0.00 []: no title
+0.00 ["Evening Song", "(in G)"]: Evening Song (in G) by nobody
+0.00 ["Evening Song", "(in G"]: Evening Song by nobody
+0.00 ["Evening Song", "in G)"]: Evening Song by nobody
+0.00 “(in G)” under the title by -0.05 to -0.01: Evening Song
+0.00 “(in G)” under the title by 0.01 to 0.07: Evening Song (in G)
+0.00 “(in G)” under the title by 0.09 to 0.15: Evening Song
+0.00 the larger line: Large Title by nobody
+0.00 “Allegro” is no title
+0.00 “Allegro moderato” is no title
+0.00 “1dagio cautabile” is no title
+0.00 “Allegzo” is no title
+0.00 “Lento x” is no title
+0.00 “Presto e leg” is a title
+0.00 “Presto e le” is no title
+0.00 “Presto lege” is a title
+0.00 “Evening Song” is a title
+0.00 “Evening” is a title
+0.00 “Song without haste” is a title
+0.00 “Slowly and with much feeling” is no title
+0.00 “Slowly, as in a dream of far away” is a title
+0.00 “Andante con moto quasi una barcarole” is no title
+0.00 “Quasi dreaming under far trees” is a title
+0.00 “Gewidmet an E. T.” is no title
+0.00 “For my friend, dedicated” is no title
+0.00 “Dédiée à E.” is no title
+0.00 “Sämtliche Werke” is no title
+0.00 “Œuvres” is a title
+0.00 “Collected Works” is no title
+0.00 “Works for winter” is a title
+0.00 “12” is no title
+0.00 “a 1 2” is no title
+0.00 “” is no title
+0.00 “Mäßig” is no title
+0.00 “mit Ausdruck” is no title
+0.00 “Lebhaft!” is no title
+0.00 “TEMPO DI MARCIA” is no title
+0.00 “Tempo de Xyzzy” is a title
+0.00 “Ped.” is no title

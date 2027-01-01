@@ -1,0 +1,80 @@
+    log 1000.000 transposing starts
+    log 1000.000 check-up of transposing begins, kinds five line chords lines tunes leads hymns songs parts all
+    log 1000.000 check-up asks A tune that you know, moved a whole step, a fourth or a fifth; 0 answered
+    log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 no exercise after the 1 on the page: the check-up asks no more for now; an answer decides
+    log 1000.000 exercise five:-7:first:0:444264 in B♭ at 1004.5 from 0: First steps: one hand, three notes
+B♭ · level 0.0 to read · 60 quarter notes a minute · check-up
+0.00 what to do, number 1: Transposing at sight | Play it in E♭, not in the key that is written.
+  On the page: A tune for one hand that you have played before, or one that comes as it is written first.
+  What to play: Every note as far up or down as the line above the music says. The page stays in its own key.
+  What counts: The right keys of E♭, in the octave that the distance gives, on the beat, and held as long as they are written. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound. A wrong key is drawn where it would stand on this page; the name beside it is that of the key that was played.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 58 0 ms at 0 staff 1, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1005.500 released 58 after 995 of 1000 ms, 200 asked at 0
+    log 1005.500 hit 60 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1006.500 released 60 after 995 of 1000 ms, 200 asked at 480
+    log 1006.500 hit 58 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1007.500 released 58 after 995 of 1000 ms, 200 asked at 960
+    log 1007.500 hit 60 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1008.500 released 60 after 995 of 1000 ms, 200 asked at 1440
+    log 1008.500 hit 62 0 ms at 1920 staff 1, green, 100 ms allowed
+8.50 playing, exercise 0, row 0 · share 1000 · 0 of 0
+    log 1009.500 released 62 after 995 of 1000 ms, 200 asked at 1920
+    log 1009.500 hit 60 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1010.500 released 60 after 995 of 1000 ms, 200 asked at 2400
+    log 1010.500 hit 58 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1011.500 released 58 after 995 of 1000 ms, 200 asked at 2880
+    log 1011.500 hit 60 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1012.500 released 60 after 995 of 1000 ms, 200 asked at 3360
+    log 1012.500 hit 62 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1013.500 released 62 after 995 of 1000 ms, 200 asked at 3840
+    log 1013.500 hit 60 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1014.500 released 60 after 995 of 1000 ms, 200 asked at 4320
+    log 1014.500 hit 62 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1015.500 released 62 after 995 of 1000 ms, 200 asked at 4800
+    log 1015.500 hit 60 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1016.500 released 60 after 995 of 1000 ms, 200 asked at 5280
+    log 1016.500 hit 58 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1020.500 judged five:-7:first:0:444264: 13 green, 0 yellow, 0 red of 13, 0 other keys; timing within 100 ms, -7 half steps from the page; clean
+    log 1020.500 exercise five:-7:first:0:444264 in B♭ right 1.0 staves [1.0, 1.0] tempo 60
+    log 1020.500 report 100% right · in E♭
+    log 1020.500 tempo of five:1 60.0 to 80.405: 1.0
+    log 1020.500 check-up A tune that you know, moved a whole step, a fourth or a fifth 1.0: five easy, verdict open
+    log 1020.500 check-up asks A tune over the chords I, ii, IV and V, a half or whole step up or down, harder; 1 answered
+    log 1020.500 check-up asks A tune over the notes I and V, a whole step up or down, harder; 1 answered
+    log 1020.500 check-up asks A tune over the chords I, ii, IV and V, a half or whole step up or down, harder; 1 answered
+    log 1020.500 check-up asks A tune over the notes I and V, a whole step up or down, harder; 1 answered
+    log 1020.500 check-up asks A tune over the chords I, ii, IV and V, a half or whole step up or down, harder; 1 answered
+    log 1020.500 check-up asks A tune over the notes I and V, a whole step up or down, harder; 1 answered
+    log 1020.500 check-up asks A tune over the chords I, ii, IV and V, a half or whole step up or down, harder; 1 answered
+    log 1020.500 check-up asks A tune over the notes I and V, a whole step up or down, harder; 1 answered
+    log 1020.500 no exercise after the 1 on the page: nothing was found; the last one stands there
+    log 1020.500 transposing stops after 1 exercises: the last one is over
+20.50 what to do: nothing
+20.50 stopped, exercise 0, row 0 · share 1000 · 0 of 0 · says 100% right · in E♭
+20.50 stopped, exercise 0, row 0 · share 1000 · 0 of 0 · says 100% right · in E♭
+20.50 exercise 0: five:-7:first:0:444264, B♭, 60 a minute, 7680 long, First steps: one hand, three notes
+B♭ · level 0.0 to read · 60 quarter notes a minute · check-up, all by the player, hand both
+  notes 0+1920:0 0+480:58l 480+480:60l 960+480:58l 1440+480:60l 1920+1920:0 1920+480:62l 2400+480:60l 2880+480:58l 3360+480:60l 3840+1920:0 3840+480:62l 4320+480:60l 4800+480:62l 5280+480:60l 5760+1920:0 5760+1920:58l
+  marks ggggggggggggggg--, 13.0 of 13
+  signs 
+
+  wrong keys 
+  13 green, 0 yellow, 0 red of 13, 0 other keys; timing within 100 ms, -7 half steps from the page; clean
+20.50 the app played 
+20.50 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 12.50! 13.50 14.50 15.50 16.50! 17.50 18.50 19.50
+20.50 file /course/transposing.json
+  {"asked":0,"items":{"five:1":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"five:2":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"levels":{"~tune":2.799,"five:1":80.405},"placement":{"asked":["chords:10","five:1","chords:9"],"good":["five:1"],"high":0,"isHard":true,"kinds":{"five":{"easy":1,"easyRight":1,"hard":0,"hardRight":0}},"levels":[],"low":0,"missed":[],"plan":["five","line","chords","lines","tunes","leads","hymns","songs","parts","all"],"questions":1,"rules":2,"seconds":20.500,"size":29,"told":0.253,"written":20.5},"seen":["first:0:444264"],"times":[],"version":3}
+20.50 file /course/transposing.json.before
+  {"asked":0,"items":{"five:1":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"five:2":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"levels":[],"low":0,"missed":[],"questions":0,"rules":2,"size":29},"seen":[],"times":[],"version":3}
+20.50 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"five:-7:first:0:444264","key":5,"kind":"transposed","notes":[[0,58,1,2,0,995,66,1,0],[480,60,1,2,0,995,63,1,1],[960,58,1,2,0,995,63,1,0],[1440,60,1,2,0,995,66,1,1],[1920,62,1,2,0,995,63,1,1],[2400,60,1,2,0,995,63,1,1],[2880,58,1,2,0,995,63,1,0],[3360,60,1,2,0,995,60,1,1],[3840,62,1,2,0,995,63,1,1],[4320,60,1,2,0,995,66,1,1],[4800,62,1,2,0,995,60,1,1],[5280,60,1,2,0,995,63,1,1],[5760,58,1,2,0,-1,63,1,0]],"share":1,"tempo":60,"wrong":[]}
+20.50 file /statistics/2026-11-06.json
+  {"transposing five:1":{"count":13,"points":13}}

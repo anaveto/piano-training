@@ -1,6 +1,6 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_unit.py: tools/rules.sh and tools/unit.py with a made-up tree, compiler and test runner: what is named before anything is built, which tests are asked for, what is said of their run, and that nothing counts as passed that did not run to its end. Half a minute, without the app."""
-import os, shutil, signal, subprocess, sys, tempfile, time, unittest
+import os, shutil, signal, subprocess, sys, tempfile, time, unittest, unittest.mock
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -244,6 +244,27 @@ class Real(unittest.TestCase):
                 run.kill(); run.wait(); self.until(lambda: not self.goes(own))
 
 
+class Held(unittest.TestCase):
+    """A program of tests that does nothing at all, looked at every two seconds; the clock is the list of these moments."""
+    def watched(self, moments):
+        clock, ended = iter(moments), []
+        class Tests:
+            pid = 0
+            def wait(self, limit=None):
+                if limit is None or not left[0]: return 0
+                left[0] -= 1; raise subprocess.TimeoutExpired("tests", limit)
+        left = [len(moments) - 1]
+        with tempfile.NamedTemporaryFile() as log, unittest.mock.patch.object(unit, "spent", lambda pid: (0.0, 0.0)), unittest.mock.patch.object(unit.time, "time", lambda: next(clock)), \
+                unittest.mock.patch.object(unit.os, "killpg", lambda *_: ended.append(True)):
+            return unit.watch(Tests(), log.name, 300, 120), bool(ended)
+
+    def test_one_that_stands_is_ended(self):
+        code, ended = self.watched([1000 + 2 * n for n in range(100)]); self.assertTrue(ended); self.assertIn("without work", code)
+
+    def test_ten_minutes_held_are_no_time_for_it(self):
+        self.assertEqual(self.watched([1000 + 2 * n + (600 if n > 20 else 0) for n in range(50)]), (0, False))
+
+
 class Parts(unittest.TestCase):
     def test_the_time_in_which_a_test_waits_for_a_core_does_not_count(self):
         for what, passed, worked, ready, counts in [
@@ -256,6 +277,11 @@ class Parts(unittest.TestCase):
 
     def test_suites_never_measured_are_spread_and_no_group_is_empty(self):
         self.assertEqual(unit.groups(["A", "B", "C"], {}, 2), [["A", "C"], ["B"]]); self.assertEqual(unit.groups(["A"], {}, 4), [["A"]])
+
+    def test_a_suite_with_files_of_its_own_runs_in_a_program_of_its_own(self):
+        self.assertEqual(unit.groups(["A", "MadeMusicRunTests/a", "B", "MadeMusicTests"], {"A": 1, "B": 9}, 1), [["MadeMusicRunTests/a", "MadeMusicTests"], ["B", "A"]])
+        self.assertEqual(unit.groups(["MadeMusicTests"], {}, 4), [["MadeMusicTests"]])
+        self.assertEqual(unit.apart(["RuleTests.A/one()/A.swift:1:1", "RuleTests.MadeMusicTests/two()/M.swift:1:1"]), [["RuleTests.MadeMusicTests/two()/M.swift:1:1"], ["RuleTests.A/one()/A.swift:1:1"]])
 
 
 if __name__ == "__main__":

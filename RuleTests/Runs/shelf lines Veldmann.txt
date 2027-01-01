@@ -1,0 +1,203 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Op. 9 No. 1”: v9-1
+0.00     under any composer:  · under another one: 
+0.00 “op.9/2”: v9-2
+0.00     under any composer:  · under another one: 
+0.00 “Op. 9,2”: v9-2
+0.00     under any composer:  · under another one: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+0.00 “Op. 9, 2”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+0.00 “Op. 9 Nos. 1, 2 & 3”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: 
+0.00 “op. 9 no 1-3”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: 
+0.00 “op. 9 Nr.1 bis 3”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: 
+0.00 “op. 9 no. 1 and 3”: v9-1 v9-3
+0.00     under any composer:  · under another one: 
+0.00 “op. 9 n° 2”: v9-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 9 numero 2”: v9-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 9 to 27”: v9-1 v9-2 v9-3 v27-1 v27-2 v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v25-1 v25-2 v25-3 v25-4 v25-5 v25-6 v25-7 v25-8 v25-9 v25-10 v25-11 v25-12 v10 v23
+0.00     under any composer:  · under another one: river river1 river7 cson13 cson13-m1 cson13-m2 cson13-m3 violin
+0.00 “op. 9 through 10”: v9-1 v9-2 v9-3 v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10
+0.00     under any composer:  · under another one: 
+0.00 “Op. 9 bis op. 10”: v9-1 v9-2 v9-3 v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10
+0.00     under any composer:  · under another one: 
+0.00 “Opus 9 Nr. 2”: v9-2
+0.00     under any composer:  · under another one: 
+0.00 “Oeuvre 9 no. 2”: v9-2
+0.00     under any composer:  · under another one: 
+0.00 “Œuvre 9 no. 2”: v9-2
+0.00     under any composer:  · under another one: 
+0.00 “op. posth. no. 2”: 
+0.00     under any composer:  · under another one: 
+0.00 “op. posthumous 66”: vfan
+0.00     under any composer:  · under another one: 
+0.00 “op. posth. 66”: vfan
+0.00     under any composer:  · under another one: 
+0.00 “Op. Nr. 9”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: 
+0.00 “Op. 9 posth”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: 
+0.00 “op. 27, 28”: v27-1 v27-2 v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+0.00     under any composer:  · under another one: cson28
+0.00 “op. 27 u. 28”: v27-1 v27-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 9 op. 27”: v9-1 v9-2 v9-3 v27-1 v27-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 9, 3 pieces”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: 
+0.00 “op. 9, 2 for piano”: v9-1 v9-2 v9-3
+0.00     under any composer:  · under another one: cson1 cson1-m1 cson1-m2 cson1-m3 cson1-m4
+0.00 “op. 10 book 1 no. 2”: v10-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 10 vol. 1 no. 2”: v10-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 10 vol 1 no 2”: v10-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 10 heft 1 nr 2”: v10-2
+0.00     under any composer:  · under another one: 
+0.00 “op. 10 no. 2, 5”: v10-2 v10-5
+0.00     under any composer:  · under another one: 
+0.00 “op. 10 no. 2, 5, 9 and 12”: v10-2 v10-5 v10-9 v10-12
+0.00     under any composer:  · under another one: 
+0.00 “op. 10 no. 2, 5 etudes”: v10-2
+0.00     under any composer: v10-2 · under another one: 
+0.00 “op. 28 no. 4-7”: v28-4 v28-5 v28-6 v28-7
+0.00     under any composer:  · under another one: 
+0.00 “op. 28 no. 24-4”: v28-24
+0.00     under any composer:  · under another one: 
+0.00 “op. 28 no 4, 6, 7, 20”: v28-4 v28-6 v28-7 v28-20
+0.00     under any composer:  · under another one: 
+0.00 “Prelude op. 28 no. 99”: 
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in E minor, op. 28”: v28-22
+0.00     under any composer: v28-22 · under another one: cson28
+0.00 “Prelude in E minor”: v28-22
+0.00     under any composer:  · under another one: 
+0.00 “Prelude e-moll”: v28-22
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in E”: v28-9
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in D flat”: v28-3
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in Des-dur”: v28-3
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in B flat major”: v28-21
+0.00     under any composer:  · under another one: 
+0.00 “Prelude B-dur”: v28-21
+0.00     under any composer:  · under another one: 
+0.00 “Prelude h-moll”: v28-12
+0.00     under any composer:  · under another one: 
+0.00 “Prelude cis-moll”: v28-16
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in C#”: v28-1
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in A♭ major”: v28-17
+0.00     under any composer:  · under another one: 
+0.00 “Prelude in F♯ minor”: v28-2
+0.00     under any composer:  · under another one: 
+0.00 “Praeludium op. 28, 15”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+0.00     under any composer:  · under another one: cson28 river river1 river7
+0.00 “24 Preludes”: v28 v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24
+0.00     under any composer:  · under another one: 
+0.00 “Preludes op. 28”: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28
+0.00     under any composer: v28-1 v28-2 v28-3 v28-4 v28-5 v28-6 v28-7 v28-8 v28-9 v28-10 v28-11 v28-12 v28-13 v28-14 v28-15 v28-16 v28-17 v28-18 v28-19 v28-20 v28-21 v28-22 v28-23 v28-24 v28 · under another one: cson28
+0.00 “Nocturnes”: 
+0.00     under any composer:  · under another one: 
+0.00 “Nocturnes op. 9”: v9-1 v9-2 v9-3
+0.00     under any composer: v9-1 v9-2 v9-3 · under another one: 
+0.00 “Nocturne”: 
+0.00     under any composer:  · under another one: 
+0.00 “Nocturne in E flat”: v9-3
+0.00     under any composer:  · under another one: 
+0.00 “Nocturne (Es-dur)”: v9-3
+0.00     under any composer:  · under another one: 
+0.00 “Three Nocturnes, op. 9”: v9-1 v9-2 v9-3
+0.00     under any composer: v9-1 v9-2 v9-3 · under another one: 
+0.00 “12 Etudes, op. 10”: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10
+0.00     under any composer: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10 · under another one: 
+0.00 “Etudes op. 10 and op. 25”: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10 v25-1 v25-2 v25-3 v25-4 v25-5 v25-6 v25-7 v25-8 v25-9 v25-10 v25-11 v25-12
+0.00     under any composer: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10 v25-1 v25-2 v25-3 v25-4 v25-5 v25-6 v25-7 v25-8 v25-9 v25-10 v25-11 v25-12 · under another one: 
+0.00 “Etudes op. 10 & 25”: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10 v25-1 v25-2 v25-3 v25-4 v25-5 v25-6 v25-7 v25-8 v25-9 v25-10 v25-11 v25-12
+0.00     under any composer: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10 v25-1 v25-2 v25-3 v25-4 v25-5 v25-6 v25-7 v25-8 v25-9 v25-10 v25-11 v25-12 · under another one: 
+0.00 “Etudes op. 10, 25”: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10 v25-1 v25-2 v25-3 v25-4 v25-5 v25-6 v25-7 v25-8 v25-9 v25-10 v25-11 v25-12
+0.00     under any composer: v10-1 v10-2 v10-3 v10-4 v10-5 v10-6 v10-7 v10-8 v10-9 v10-10 v10-11 v10-12 v10 v25-1 v25-2 v25-3 v25-4 v25-5 v25-6 v25-7 v25-8 v25-9 v25-10 v25-11 v25-12 · under another one: 
+0.00 “Mazurka op. 7 no. 1”: v7-1
+0.00     under any composer: v7-1 · under another one: 
+0.00 “Mazurkas, op. 7”: v7-1 v7-2 v7-3 v7-4 v7-5
+0.00     under any composer: v7-1 v7-2 v7-3 v7-4 v7-5 · under another one: 
+0.00 “Sonata op. 35”: v35 v35-m1 v35-m3
+0.00     under any composer: v35 v35-m1 v35-m3 · under another one: 
+0.00 “Sonata in B flat minor”: v35 v35-m1 v35-m3
+0.00     under any composer:  · under another one: 
+0.00 “Marche funèbre”: v35-m3
+0.00     under any composer: v35-m3 · under another one: 
+0.00 “Marche funebre from Sonata op. 35”: v35-m3
+0.00     under any composer: v35-m3 · under another one: 
+0.00 “Funeral March (from Sonata op. 35)”: v35
+0.00     under any composer: v35 · under another one: 
+0.00 “Funeral March Sonata”: v35 v35-m1 v35-m3
+0.00     under any composer: v35 v35-m1 v35-m3 · under another one: 
+0.00 “Movement from Sonata op. 35”: 
+0.00     under any composer:  · under another one: 
+0.00 “Third movement from Sonata op. 35”: v35-m3
+0.00     under any composer:  · under another one: 
+0.00 “Sonata op. 35, 3rd movement”: v35-m3
+0.00     under any composer:  · under another one: 
+0.00 “Sonata op. 35, mvt 3”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonata op. 35 (III)”: v35-m3
+0.00     under any composer:  · under another one: 
+0.00 “Sonata op. 35 (III: Marche funèbre)”: v35-m3
+0.00     under any composer: v35-m3 · under another one: 
+0.00 “Sonata op. 35 (IV)”: 
+0.00     under any composer:  · under another one: 
+0.00 “Theme from Sonata op. 35”: 
+0.00     under any composer:  · under another one: 
+0.00 “Ballade no. 1”: v23
+0.00     under any composer:  · under another one: 
+0.00 “Ballade in G minor”: v23
+0.00     under any composer:  · under another one: stud15
+0.00 “Ballade”: 
+0.00     under any composer:  · under another one: stud15
+0.00 “Fantaisie-Impromptu”: vfan
+0.00     under any composer:  · under another one: 
+0.00 “Fantasie Impromptu op. 66”: vfan
+0.00     under any composer: vfan · under another one: 
+0.00 “Impromptu”: 
+0.00     under any composer:  · under another one: 
+0.00 “Minute Waltz”: vwb
+0.00     under any composer: vwb · under another one: 
+0.00 “Waltz "Minute"”: vwb
+0.00     under any composer: vwb · under another one: 
+0.00 “Waltz in A minor”: vwa
+0.00     under any composer:  · under another one: waltz
+0.00 “Waltz in A minor, B. 150”: vwa
+0.00     under any composer: vwa · under another one: waltz
+0.00 “Valse la mineur”: 
+0.00     under any composer:  · under another one: 
+0.00 “Waltz in D flat”: vwb
+0.00     under any composer:  · under another one: 
+0.00 “Waltzes”: vwa vwb
+0.00     under any composer:  · under another one: waltz waltz2
+0.00 “Waltz”: vwa vwb
+0.00     under any composer:  · under another one: waltz waltz2
+0.00 “Polonaise”: 
+0.00     under any composer:  · under another one: 
+0.00 “Polonaise op. 40 no. 1”: 
+0.00     under any composer:  · under another one: 
+0.00 “no. 2 from Nocturnes, op. 9”: v9-2
+0.00     under any composer: v9-2 · under another one: 
+0.00 “No. 2 in E flat from Nocturnes, op. 9”: v9-2
+0.00     under any composer: v9-2 · under another one: 
+0.00 “no. 2 of op. 9”: v9-2
+0.00     under any composer:  · under another one: 
+0.00 “Veldmann: Nocturne”: 
+0.00     under any composer:  · under another one: 
+0.00 “Veldmann: 2”: 
+0.00     under any composer:  · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

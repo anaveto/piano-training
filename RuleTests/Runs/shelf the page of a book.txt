@@ -1,0 +1,190 @@
+0.00 book 9790000000015: “Two Pieces” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 3 pieces
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → []
+1.00 searched “piece”: Anna Corvin false | Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 true | Friedrich Veldmann · Two Pieces · to play 7.5 true | Friedrich Veldmann true | Friedrich Veldmann false | Anna Corvin false
+2.00 searched “zzz”: 
+3.00 searched “”: 
+3.00 turned corvin-op3: “Two Pieces” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-op3"]
+3.00 turned veldmann-op9-1: “Two Pieces” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-op3"]
+3.00 turned corvin-op3: “Two Pieces” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 3 pieces
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → []
+3.00 one put in by hand: “Two Pieces” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-k545"]
+3.00 added “A tune that no list has” by “Friedrich Veldmann”: A tune that no list has · Friedrich Veldmann · Two Pieces
+3.00 added “A tune that no list has” by “Anna Corvin”: A tune that no list has · Anna Corvin · Two Pieces
+3.00 added “one: two” by “Nobody”: one: two · Nobody · Two Pieces
+3.00 added “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title” by “Friedrich Veldmann”: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title · Friedrich Veldmann · Two Pieces
+3.00 no title is typed: true
+3.00 its title is typed: “Evening songs” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-k545"]
+3.00 no pictures: true
+3.00 pictures that do not open: “Evening songs” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-k545"]
+3.00 a picture, nothing read: “Evening songs” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-k545"]
+3.00 a picture is read: “Evening songs” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces · reads
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-k545"]
+3.00 3 pieces read: “Evening songs” · Friedrich Veldmann · North Press · NP 1 · ISMN 979-0-000000015 · 4 pieces · new
+  others []; in it Evening Piece op. 9 no. 1 → ["veldmann-op9-1"] | Morning Piece op. 9 no. 2 → ["veldmann-op9-2", "veldmann-op9-2-1"] | Anna Corvin: A tune that no list has → [] |  → ["corvin-k545"]
+3.00 removed: gone
+3.00 book 9799999000006: “” · ISBN 979-9999000006 · Not known: type its title · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it 
+4.00 searched “piece”: Anna Corvin false | Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 false | Friedrich Veldmann · Two Pieces · to play 7.5 false | Friedrich Veldmann false | Friedrich Veldmann false | Anna Corvin false
+5.00 searched “zzz”: 
+6.00 searched “”: 
+6.00 turned corvin-op3: “” · ISBN 979-9999000006 · 1 piece · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["corvin-op3"]
+6.00 turned veldmann-op9-1: “” · ISBN 979-9999000006 · 2 pieces · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["corvin-op3", "veldmann-op9-1"]
+6.00 turned corvin-op3: “” · ISBN 979-9999000006 · 1 piece · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["veldmann-op9-1"]
+6.00 one put in by hand: “” · ISBN 979-9999000006 · 2 pieces · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+6.00 added “A tune that no list has” by “”: A tune that no list has ·  · ISBN 979-9999000006
+6.00 added “A tune that no list has” by “Anna Corvin”: A tune that no list has · Anna Corvin · ISBN 979-9999000006
+6.00 added “one: two” by “Nobody”: one: two · Nobody · ISBN 979-9999000006
+6.00 added “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title” by “”: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title ·  · ISBN 979-9999000006
+6.00 no title is typed: true
+6.00 its title is typed: “Evening songs” · ISBN 979-9999000006 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+6.00 no pictures: true
+6.00 pictures that do not open: “Evening songs” · ISBN 979-9999000006 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+6.00 a picture, nothing read: “Evening songs” · ISBN 979-9999000006 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+6.00 a picture is read: “Evening songs” · ISBN 979-9999000006 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · reads
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+6.00 3 pieces read: “Evening songs” · ISBN 979-9999000006 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · new
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+6.00 removed: gone
+6.00 book 9799999000013: “” · ISBN 979-9999000013 · Not known: type its title · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it 
+7.00 searched “piece”: Anna Corvin false | Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 false | Friedrich Veldmann · Two Pieces · to play 7.5 false | Friedrich Veldmann false | Friedrich Veldmann false | Anna Corvin false
+8.00 searched “zzz”: 
+9.00 searched “”: 
+9.00 turned corvin-op3: “” · ISBN 979-9999000013 · 1 piece · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["corvin-op3"]
+9.00 turned veldmann-op9-1: “” · ISBN 979-9999000013 · 2 pieces · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["corvin-op3", "veldmann-op9-1"]
+9.00 turned corvin-op3: “” · ISBN 979-9999000013 · 1 piece · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["veldmann-op9-1"]
+9.00 one put in by hand: “” · ISBN 979-9999000013 · 2 pieces · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+9.00 added “A tune that no list has” by “”: A tune that no list has ·  · ISBN 979-9999000013
+9.00 added “A tune that no list has” by “Anna Corvin”: A tune that no list has · Anna Corvin · ISBN 979-9999000013
+9.00 added “one: two” by “Nobody”: one: two · Nobody · ISBN 979-9999000013
+9.00 added “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title” by “”: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title ·  · ISBN 979-9999000013
+9.00 no title is typed: true
+9.00 its title is typed: “Evening songs” · ISBN 979-9999000013 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+9.00 no pictures: true
+9.00 pictures that do not open: “Evening songs” · ISBN 979-9999000013 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+9.00 a picture, nothing read: “Evening songs” · ISBN 979-9999000013 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+9.00 a picture is read: “Evening songs” · ISBN 979-9999000013 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · reads
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+9.00 3 pieces read: “Evening songs” · ISBN 979-9999000013 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · new
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+9.00 removed: gone
+9.00 book 555666: “” · 555666 · Not known: type its title · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it 
+10.00 searched “piece”: Anna Corvin false | Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 false | Friedrich Veldmann · Two Pieces · to play 7.5 false | Friedrich Veldmann false | Friedrich Veldmann false | Anna Corvin false
+11.00 searched “zzz”: 
+12.00 searched “”: 
+12.00 turned corvin-op3: “” · 555666 · 1 piece · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["corvin-op3"]
+12.00 turned veldmann-op9-1: “” · 555666 · 2 pieces · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["corvin-op3", "veldmann-op9-1"]
+12.00 turned corvin-op3: “” · 555666 · 1 piece · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["veldmann-op9-1"]
+12.00 one put in by hand: “” · 555666 · 2 pieces · Only its publisher knows this number. A picture of the contents pages is enough, or type the title of the book, or add its pieces above. · asks for its title
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+12.00 added “A tune that no list has” by “”: A tune that no list has ·  · 555666
+12.00 added “A tune that no list has” by “Anna Corvin”: A tune that no list has · Anna Corvin · 555666
+12.00 added “one: two” by “Nobody”: one: two · Nobody · 555666
+12.00 added “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title” by “”: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title ·  · 555666
+12.00 no title is typed: true
+12.00 its title is typed: “Evening songs” · 555666 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+12.00 no pictures: true
+12.00 pictures that do not open: “Evening songs” · 555666 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+12.00 a picture, nothing read: “Evening songs” · 555666 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+12.00 a picture is read: “Evening songs” · 555666 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · reads
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+12.00 3 pieces read: “Evening songs” · 555666 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · new
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+12.00 removed: gone
+12.00 book own-1: “A book of mine” ·  · Its pieces were not found · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it 
+13.00 searched “piece”: Anna Corvin false | Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 false | Friedrich Veldmann · Two Pieces · to play 7.5 false | Friedrich Veldmann false | Friedrich Veldmann false | Anna Corvin false
+14.00 searched “zzz”: 
+15.00 searched “”: 
+15.00 turned corvin-op3: “A book of mine” ·  · 1 piece · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["corvin-op3"]
+15.00 turned veldmann-op9-1: “A book of mine” ·  · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["corvin-op3", "veldmann-op9-1"]
+15.00 turned corvin-op3: “A book of mine” ·  · 1 piece · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1"]
+15.00 one put in by hand: “A book of mine” ·  · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+15.00 added “A tune that no list has” by “”: A tune that no list has ·  · A book of mine
+15.00 added “A tune that no list has” by “Anna Corvin”: A tune that no list has · Anna Corvin · A book of mine
+15.00 added “one: two” by “Nobody”: one: two · Nobody · A book of mine
+15.00 added “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title” by “”: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title ·  · A book of mine
+15.00 no title is typed: true
+15.00 its title is typed: “Evening songs” ·  · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+15.00 no pictures: true
+15.00 pictures that do not open: “Evening songs” ·  · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+15.00 a picture, nothing read: “Evening songs” ·  · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+15.00 a picture is read: “Evening songs” ·  · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · reads
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+15.00 3 pieces read: “Evening songs” ·  · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · new
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+15.00 removed: gone
+15.00 book 9799999000020: “Known by its title” · ISBN 979-9999000020 · Its pieces were not found · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it 
+16.00 searched “piece”: Anna Corvin false | Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 false | Friedrich Veldmann · Two Pieces · to play 7.5 false | Friedrich Veldmann false | Friedrich Veldmann false | Anna Corvin false
+17.00 searched “zzz”: 
+18.00 searched “”: 
+18.00 turned corvin-op3: “Known by its title” · ISBN 979-9999000020 · 1 piece · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["corvin-op3"]
+18.00 turned veldmann-op9-1: “Known by its title” · ISBN 979-9999000020 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["corvin-op3", "veldmann-op9-1"]
+18.00 turned corvin-op3: “Known by its title” · ISBN 979-9999000020 · 1 piece · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1"]
+18.00 one put in by hand: “Known by its title” · ISBN 979-9999000020 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+18.00 added “A tune that no list has” by “”: A tune that no list has ·  · Known by its title
+18.00 added “A tune that no list has” by “Anna Corvin”: A tune that no list has · Anna Corvin · Known by its title
+18.00 added “one: two” by “Nobody”: one: two · Nobody · Known by its title
+18.00 added “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title” by “”: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: a title ·  · Known by its title
+18.00 no title is typed: true
+18.00 its title is typed: “Evening songs” · ISBN 979-9999000020 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+18.00 no pictures: true
+18.00 pictures that do not open: “Evening songs” · ISBN 979-9999000020 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+18.00 a picture, nothing read: “Evening songs” · ISBN 979-9999000020 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · No piece was read from the picture. Hold the iPad straight above the page, in good light.
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+18.00 a picture is read: “Evening songs” · ISBN 979-9999000020 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · reads
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+18.00 3 pieces read: “Evening songs” · ISBN 979-9999000020 · 2 pieces · What is in this book was not found. A picture of its contents pages is enough, or add its pieces above, one tap each. · new
+  others []; in it  → ["veldmann-op9-1", "corvin-k545"]
+18.00 removed: gone
+18.00 a book: ["9790000000015 “Two Pieces”"]  1 sounds
+18.00 the same: ["9790000000015 “Two Pieces”"]  1 sounds
+18.00 another: ["9790000000015 “Two Pieces”"] reads the number 1 sounds
+18.00 the first again: ["9790000000015 “Two Pieces”"]  1 sounds
+18.00 a code of a shop: ["9790000000015 “Two Pieces”"] reads the number 1 sounds
+18.00 print below it: ["100200 “Evening pieces”", "9790000000015 “Two Pieces”"]  2 sounds
+18.00 a code that is no book: ["100200 “Evening pieces”", "9790000000015 “Two Pieces”"] reads the number 2 sounds
+18.00 nothing: ["100200 “Evening pieces”", "9790000000015 “Two Pieces”"] reads the number 2 sounds
+18.00 two at once: ["100200 “Evening pieces”", "9790000000015 “Two Pieces”"] reads the number 2 sounds
+18.00 words: ["100200 “Evening pieces”", "9790000000015 “Two Pieces”"] reads the number 2 sounds

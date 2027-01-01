@@ -1,0 +1,319 @@
+0.00 a note up two steps: 
+  bar 1 right: 1. of 7: G5:4 A5:4 … → B5:4 A5:4 …
+bar 0
+metre 4/4, key 0
+  0: B5:4 A5:4 B5:4 C6:4
+  0: E5:2 D5:2
+  1: C3:1
+0.00 an octave down: 
+  bar 1 right: 2. of 7: B5:4 A5:4 B5:4 … → B5:4 A4:4 B5:4 …
+bar 0
+metre 4/4, key 0
+  0: B5:4 A4:4 B5:4 C6:4
+  0: E5:2 D5:2
+  1: C3:1
+0.00 below the piano: 
+  bar 1 right: 6. of 7: … | E5:2 D5:2 → … | A0:2 D5:2
+bar 0
+metre 4/4, key 0
+  0: B5:4 A4:4 B5:4 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 above the piano: 
+  bar 2 right: 1. of 8: G5:2 r:2 … → C8:2 r:2 …
+bar 1
+  0: C8:2 r:2
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 a note that is not there: Spot(bar: 0, voice: 0, event: 99, pitch: nil)
+  nothing that can be named
+
+0.00 a chord in its place: 
+  bar 1 right: 1. of 7: B5:4 A4:4 … → C4+E4+G4:4 A4:4 …
+bar 0
+metre 4/4, key 0
+  0: C4+E4+G4:4 A4:4 B5:4 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 other notes in a chord: 
+  bar 1 right: 1. of 7: C4+E4+G4:4 A4:4 … → C#4+F#4+A#4:4 A4:4 …
+bar 0
+metre 4/4, key 0
+  0: C#4+F#4+A#4:4 A4:4 B5:4 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 one of them up to the next: 
+  bar 1 right: 1. of 7: C#4+F#4+A#4:4 A4:4 … → F4+F#4+A#4:4 A4:4 …
+bar 0
+metre 4/4, key 0
+  0: F4+F#4+A#4:4 A4:4 B5:4 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 the lowest one away: 
+  bar 1 right: 1. of 7: F4+F#4+A#4:4 A4:4 … → F#4+A#4:4 A4:4 …
+bar 0
+metre 4/4, key 0
+  0: F#4+A#4:4 A4:4 B5:4 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 a note for the rest of a bar: 
+  bar 3 right: 3. of 6: … | C5:2 E5:2 … → … | C3:2 E5:2 …
+bar 2
+  0: r:0
+  0: C3:2 E5:2
+  0: G4:1
+  1: C3:2 C3:2
+  1: r:0
+0.00 a note in silence: 
+  bar 3 right: 3. of 6: … | C3:2 E5:2 … → … | D3:2 E5:2 …
+bar 2
+  0: r:0
+  0: D3:2 E5:2
+  0: G4:1
+  1: C3:2 C3:2
+  1: r:0
+0.00 one more after it: Spot(bar: 0, voice: 0, event: 2, pitch: nil)
+  bar 1 right: 3. of 7: … A4:4 B5:4 … → … A4:4 A4:4 B5:4 …
+bar 0
+metre 4/4, key 0
+  0: F#4+A#4:4 A4:4 A4:4 B5:4 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 one more after a rest for the bar: Spot(bar: 2, voice: 1, event: 1, pitch: nil)
+  bar 3 right: 3. of 6: … | D3:2 E5:2 | … → … | r:bar r:4 | …
+bar 2
+  0: r:0
+  0: r:0 r:4
+  0: G4:1
+  1: C3:2 C3:2
+  1: r:0
+0.00 three in the time of two: 
+  bar 1 right: 2. of 8: F#4+A#4:4 A4:4 A4:4 B5:4 C6:4 … → F#4+A#4:4 A4:4t3/2 A4:4t3/2 B5:4t3/2 C6:4 …
+bar 0
+metre 4/4, key 0
+  0: F#4+A#4:4 A4:4*3/2 A4:4*3/2 B5:4*3/2 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 plain again from the middle: 
+  bar 1 right: 2. of 8: F#4+A#4:4 A4:4t3/2 A4:4t3/2 B5:4t3/2 C6:4 … → F#4+A#4:4 A4:4 A4:4 B5:4 C6:4 …
+bar 0
+metre 4/4, key 0
+  0: F#4+A#4:4 A4:4 A4:4 B5:4 C6:4
+  0: A0:2 D5:2
+  1: C3:1
+0.00 one alone: 
+  bar 2 right: 1. of 8: C8:2 r:2 … → C8:2t3/2 r:2 …
+bar 1
+  0: C8:2*3/2 r:2
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 all notes of a voice away: 
+  bar 2 right: 1. of 8: C8:2t3/2 r:2 | … → r:bar | …
+bar 1
+  0: r:0
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 a bar after the first: 
+  1 bars put in, bar 2
+bar 1
+  0: r:0
+  1: r:0
+bar 2
+  0: r:0
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+bar 3
+  0: r:0
+  0: r:0 r:4
+  0: G4:1
+  1: C3:2 C3:2
+  1: r:0
+bar 4
+repaired
+  0: G5:1
+  0: s480 E5:4 s480 F5:4
+  0: B4:4 s1440
+  0: D4:1
+  0: A3:1
+  1: C3:1
+  1: G2:2 s960
+bar 5
+repaired
+  0: G5:8 A5:8 B5:8 C6:8 D6:2
+  0: C5:1
+  1: C4^:4 E4^:4 G3:4 C4^:4
+bar 6
+repaired
+  0: E5^:4 F5:4 G5:2
+  1: r:0
+bar 7
+repaired
+  0: C4^+E5:2 D5:2
+  0: F4:1
+  1: C3:1
+0.00 a bar after the last: 
+  1 bars put in, bar 10
+
+0.00 the first bar away: 
+  1 bars taken out, bars 1 to 2
+bar 0
+metre 4/4, key 0
+  0: r:0
+  1: r:0
+bar 1
+  0: r:0
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+bar 2
+  0: r:0
+  0: r:0 r:4
+  0: G4:1
+  1: C3:2 C3:2
+  1: r:0
+bar 3
+repaired
+  0: G5:1
+  0: s480 E5:4 s480 F5:4
+  0: B4:4 s1440
+  0: D4:1
+  0: A3:1
+  1: C3:1
+  1: G2:2 s960
+bar 4
+repaired
+  0: G5:8 A5:8 B5:8 C6:8 D6:2
+  0: C5:1
+  1: C4^:4 E4^:4 G3:4 C4^:4
+bar 5
+repaired
+  0: E5^:4 F5:4 G5:2
+  1: r:0
+bar 6
+repaired
+  0: C4^+E5:2 D5:2
+  0: F4:1
+  1: C3:1
+bar 7
+repaired
+  0: G5:4/hidden F5:2.
+  0: r:0
+  1: C3:1
+  1: C2:4 r:2.
+bar 8
+  0: r:0
+  1: r:0
+0.00 a bar that is not there away: 
+  nothing that can be named
+
+0.00 the last bar away: 
+  1 bars taken out, bar 9
+
+0.00 another clef: 
+  bar 2: + clef G2 left at 0
+bar 1
+clef G2 of 1 at 0
+  0: r:0
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 the old clef again: 
+  bar 2: - clef G2 left at 0
+bar 1
+  0: r:0
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 another metre: 
+  bar 2: + metre 3/4
+bar 1
+metre 3/4
+  0: r:0
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 another key: 
+  bar 1: - key 0, + key -1; bar 2: + key -3
+bar 0
+metre 4/4, key -1
+  0: r:0
+  1: r:0
+bar 1
+metre 3/4, key -3
+  0: r:0
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 written over the bar line: Spot(bar: 3, voice: 0, event: 0, pitch: nil)
+  bar 2 right: 1. of 7: r:bar | … → F4~:2. | …; bar 3 right: 1. of 6: r:bar | … → F4:2. | …
+bar 1
+metre 3/4, key -3
+  0: F4~:2.
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+bar 2
+  0: F4:2.
+  0: r:0 r:4
+  0: G4:1
+  1: C3:2 C3:2
+  1: r:0
+0.00 a short note written: Spot(bar: 1, voice: 0, event: 1, pitch: nil)
+  bar 2 right: 1. of 7: F4~:2. | … → F4+A4:16 r:2 r:8. | …
+bar 1
+metre 3/4, key -3
+  0: F4+A4:16 r:2 r:8.
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 a triplet written: Spot(bar: 1, voice: 0, event: 2, pitch: nil)
+  bar 2 right: 2. of 9: F4+A4:16 r:2 r:8. … → F4+A4:16 F4:8t3/2 r:4t3/2 r:4 r:8. …
+bar 1
+metre 3/4, key -3
+  0: F4+A4:16 F4:8*3/2 r:4*3/2 r:4 r:8.
+  0: s960 C5:4 B4:4
+  0: r:0
+  1: E3:4 F3:4 G3:2
+  1: C3:1
+0.00 a rest written at the end: Spot(bar: 9, voice: 0, event: 0, pitch: nil)
+  2 bars put in, bars 8 to 10
+bar 7
+  0: r:2.
+  0: r:0
+  1: C3:1
+  1: C2:4 r:2.
+0.00 written where nothing is: Spot(bar: 0, voice: 7, event: 0, pitch: nil)
+  nothing that can be named
+
+0.00 before and after: 0.0.0: -, 1.0.0  0.1.0: -, 1.3.0  1.0.0: -, 1.0.1  1.0.1: 1.0.0, 1.0.2  1.0.2: 1.0.1, 1.0.3  1.0.3: 1.0.1, 1.0.4  1.0.4: 1.0.1, 2.0.0  1.1.0: -, 1.1.1  1.1.1: -, 1.1.2  1.1.2: 1.1.1, 2.0.0  1.2.0: -, 2.0.0  1.3.0: -, 1.3.1  1.3.1: 1.3.0, 1.3.2  1.3.2: 1.3.1, 2.3.0  1.4.0: -, 2.3.0  2.0.0: 1.0.1, 3.0.0  2.1.0: 1.0.1, 2.1.1  2.1.1: 1.0.1, 3.0.0  2.2.0: 1.0.1, 3.0.0  2.3.0: 1.3.2, 2.3.1  2.3.1: 2.3.0, 3.5.0  2.4.0: 1.3.2, 3.5.0  3.0.0: 2.0.0, 4.0.0  3.1.0: 2.0.0, 3.1.1  3.1.1: 2.0.0, 3.1.2  3.1.2: 3.1.1, 3.1.3  3.1.3: 3.1.1, 4.0.0  3.2.0: 2.0.0, 3.2.1  3.2.1: 3.2.0, 4.0.0  3.3.0: 2.0.0, 4.0.0  3.4.0: 2.0.0, 4.0.0  3.5.0: 2.3.1, 4.2.0  3.6.0: 2.3.1, 3.6.1  3.6.1: 3.6.0, 4.2.0  4.0.0: 3.0.0, 4.0.1  4.0.1: 4.0.0, 4.0.2  4.0.2: 4.0.1, 4.0.3  4.0.3: 4.0.2, 4.0.4  4.0.4: 4.0.3, 5.0.0  4.1.0: 3.0.0, 5.0.0  4.2.0: 3.5.0, 4.2.1  4.2.1: 4.2.0, 4.2.2  4.2.2: 4.2.1, 4.2.3  4.2.3: 4.2.2, 5.1.0  5.0.0: 4.0.4, 5.0.1  5.0.1: 5.0.0, 5.0.2  5.0.2: 5.0.1, 6.0.0  5.1.0: 4.2.3, 6.2.0  6.0.0: 5.0.2, 6.0.1  6.0.1: 6.0.0, 7.0.0  6.1.0: 5.0.2, 7.0.0  6.2.0: -, 7.2.0  7.0.0: 6.0.1, 8.0.0  7.1.0: 6.0.1, 8.0.0  7.2.0: 6.2.0, 8.1.0  7.3.0: 6.2.0, 7.3.1  7.3.1: 7.3.0, 8.1.0  8.0.0: -, 9.0.0  8.1.0: 7.2.0, 9.1.0  9.0.0: -, -  9.1.0: -, -
+  nothing that can be named
+
+0.00 three bars more: slurs 4
+  3 bars put in, bars 11 to 13
+
+0.00 all bars away: 1
+  12 bars taken out, bars 1 to 13
+bar 0
+metre 4/4, key 0, swing 0
+  0: B5:4 C6:4/)4 r:2
+  1: G3~+C4~:1
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, swing 0
+  0: B5:4 C6:4/)4 r:2
+  1: G3~+C4~:1

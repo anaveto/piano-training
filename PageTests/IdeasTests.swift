@@ -95,7 +95,7 @@ import Testing
             var body: some View { SongsPage(chosen: $chosen) }
         }
         let own = try song(), page = try await Visit(on: NavigationStack { Page() }, size)
-        #expect(page.said("\(Songs.all.count) songs") != nil && page.one("Choose none, so that all come") == nil)
+        #expect(page.said("\(Songs.all.count.formatted()) songs") != nil && page.one("Choose none, so that all come") == nil)
         page.isClear()
         if size == Drawn.upright {
             try await page.search(own.title)
