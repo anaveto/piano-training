@@ -104,9 +104,9 @@ Sight reading takes both kinds, each by itself or both together.
 
 ## Notes out of a PDF
 
-- A PDF that a program for notes made holds each note as a sign of its music font, not as a picture. The app and `tools/engraved.swift` read it from there: notes, rests, voices, ties, slurs, fingerings, fermatas. Nothing is guessed from a picture.
+- A PDF that a program for notes made holds each note as a sign of its music font, not as a picture. The app and `tools/engraved.swift` read it from there: notes, rests, voices, ties, slurs, fingerings, fermatas, accents and the like, trills, turns and mordents. Nothing is guessed from a picture.
 - `tools/engraved.swift` writes MusicXML for the tools above. Its first lines say how it is built and called.
-- Not read: hairpins, dynamics, words, chord symbols, endings, clefs for another octave, and music on more than two staves.
+- Not read: hairpins, dynamics, words, chord symbols, endings, a tremblement (U+E56E), clefs for another octave, and music on more than two staves.
 - A bar that does not come out even is marked, and the page is compared before it becomes a piece. Above one such bar in ten the app reads the pages as a picture instead.
 - LilyPond, and often MuseScore, leave out the "3" of a triplet. Where a metre is written and a bar does not come out even, the reader looks for the fewest changes that make it so: triplets under a beam, notes that stand close but sound one after the other, a dot that belongs to the other voice.
 - A tie begins farther right on its head than it ends on the next one, a slur between two notes of one height does not (`isTie`).

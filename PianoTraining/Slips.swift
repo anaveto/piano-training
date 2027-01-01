@@ -26,7 +26,7 @@ struct Slips {
         let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && (hand == nil || piece.notes[$0].staff == hand) }
         let shortest = own.map { piece.notes[$0].end - piece.notes[$0].start }.min() ?? 0, times = Set(own.map { piece.notes[$0].start }).sorted()
         guard times.count >= 5, own.count <= 120, shortest >= 60, piece.swings.isEmpty, !piece.notes.contains(where: { [.grace, .ornament, .rolled].contains($0.touch) || $0.marks.contains(.fermata) }),
-              !piece.lines.contains(where: { $0.words.contains { $0.parts.contains { Sheet.Sign.isTempo($0.text) } } }),
+              !piece.lines.contains(where: { $0.words.contains { $0.parts.contains { Sheet.Sign.changesTempo($0.text) } } }),
               !piece.lines.contains(where: { $0.glyphs.contains { Self.accents.contains($0.code) } }) else { return nil }
         // Fast notes are heard one by one.
         (self.piece, self.hand, moments, tick) = (piece, hand, times, max(60 / Double(tempo) / Double(Piece.quarter), 0.14 / Double(shortest)))

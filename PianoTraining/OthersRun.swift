@@ -212,6 +212,9 @@ struct OthersRun {
         }
     }
 
+    /// So many of a hundred moments have to come in time in each of the three stages.
+    static func share(_ stage: Int) -> Int { [70, 80, 85][stage - 1] }
+
     /// `volume`: how hard the partner's keys go down at its usual force.
     func result(volume: Int, latest: Double) -> Result {
         var out = Result()
@@ -257,7 +260,7 @@ struct OthersRun {
         out.off.subtract(out.lost)
         out.more = extras(volume)
         let isClose = out.gap.map { $0 <= Double(exercise.limit) } ?? (exercise.step == .band)
-        out.isGood = out.isPlayed && isClose && out.share >= [0.7, 0.8, 0.85][exercise.stage - 1] && out.back == out.slips && out.more.allSatisfy(\.isGood)
+        out.isGood = out.isPlayed && isClose && out.share >= Double(Self.share(exercise.stage)) / 100 && out.back == out.slips && out.more.allSatisfy(\.isGood)
         return out
     }
 
@@ -268,18 +271,21 @@ struct OthersRun {
         var out: [(text: String, isGood: Bool)] = []
         switch exercise.step {
         case .balance:
-            // The mean of both over each two bars: the user under the partner, and softer where that is softer.
+            // The mean of both over each two bars: the user under the partner, and softer where that is softer. In the last stage loud and soft come and go within four bars,
+            // and two bars together are as loud as the next two: there each bar stands for itself.
             var rows: [(own: Double, other: Double)] = []
-            for (a, b) in zip(exercise.lines, exercise.lines.dropFirst()).enumerated().filter({ $0.offset % 2 == 0 }).map({ ($0.element.0.tick, $0.element.1.tick + ($0.element.1.tick - $0.element.0.tick)) }) {
+            let many = exercise.stage == 3 ? 1 : 2
+            for (a, b) in zip(exercise.lines, exercise.lines.dropFirst()).enumerated().filter({ $0.offset % many == 0 }).map({ ($0.element.0.tick, $0.element.0.tick + Double(many) * ($0.element.1.tick - $0.element.0.tick)) }) {
                 let own = presses.filter { press in press.moment.map { a <= exercise.moments[$0].tick && exercise.moments[$0].tick < b } ?? false }.map { Double($0.velocity) }, other = exercise.notes.filter { a <= $0.on && $0.on < b }.map { Double(volume) * $0.force }
                 if own.count > 2, !other.isEmpty { rows.append((own.reduce(0, +) / Double(own.count), other.reduce(0, +) / Double(other.count))) }
             }
             guard rows.count > 1 else { return [] }
             let under = rows.count { $0.own <= $0.other + 3 }, middle = (rows.map(\.other).max()! + rows.map(\.other).min()!) / 2
-            func mean(_ all: [(own: Double, other: Double)]) -> Double { all.map(\.own).reduce(0, +) / Double(max(1, all.count)) }
-            let loud = rows.filter { $0.other >= middle }, soft = rows.filter { $0.other < middle }, less = loud.isEmpty || soft.isEmpty ? 0 : mean(loud) - mean(soft)
+            func mean(_ all: [Double]) -> Double { all.reduce(0, +) / Double(max(1, all.count)) }
+            let loud = rows.filter { $0.other >= middle }, soft = rows.filter { $0.other < middle }, less = mean(loud.map(\.own)) - mean(soft.map(\.own))
             out.append(("softer than \(exercise.partner) in \(under) of \(rows.count) places", 4 * under >= 3 * rows.count))
-            out.append((less >= 6 ? "you went along with loud and soft" : "you did not get softer where \(exercise.partner) did", less >= 6))
+            // Where the partner was hardly softer itself, as far as the user played, nothing is said of it.
+            if !soft.isEmpty, mean(loud.map(\.other)) - mean(soft.map(\.other)) >= 12 { out.append((less >= 6 ? "you went along with loud and soft" : "you did not get softer where \(exercise.partner) did", less >= 6)) }
         case .leads:
             for ask in exercise.asks {
                 let inside = exercise.moments.indices.filter { exercise.moments[$0].tick >= ask.from - 1 && exercise.moments[$0].tick <= ask.to + 1 }, before = exercise.moments.indices.filter { exercise.moments[$0].tick >= ask.from - 8 * beat && exercise.moments[$0].tick <= ask.from + 1 }

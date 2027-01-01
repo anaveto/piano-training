@@ -507,6 +507,8 @@ struct EngravedPage {
         var beamed: [[Int]] = []
         /// These, and the same with the rest beside them.
         private var groups: [[Int]] = []
+        /// Those with a number that says only how many they are.
+        private var numbered: [(run: [Int], actual: Int)] = []
         /// Those under each single beam: a triplet of short notes beside a longer one.
         private var runs: [[Int]] = []
         private mutating func findBeamed() {
@@ -612,14 +614,36 @@ struct EngravedPage {
                 }
                 guard let run = best?.run else { say(number.x, "a triplet without its notes"); continue }
                 counts.insert(CGPoint(x: number.left, y: number.y))
-                let normal = number.normal ?? (number.actual & (number.actual - 1) == 0 ? number.actual / 2 * 3 / (number.actual > 2 ? 2 : 1) : 1 << (Int.bitWidth - 1 - number.actual.leadingZeroBitCount))
-                var sum = 0
-                for index in run {
-                    let before = (sum * normal + number.actual / 2) / number.actual
-                    sum += items[index].plain
-                    (items[index].actual, items[index].normal, items[index].own) = (number.actual, normal, (sum * normal + number.actual / 2) / number.actual - before)
-                }
+                share(run, number.actual, number.normal ?? Self.shares(number.actual).last!)
+                if number.normal == nil { numbered.append((run, number.actual)) }
             }
+        }
+        /// So many notes in the time of so many.
+        private mutating func share(_ run: [Int], _ actual: Int, _ normal: Int) {
+            var sum = 0
+            for index in run {
+                let before = (sum * normal + actual / 2) / actual
+                sum += items[index].plain
+                (items[index].actual, items[index].normal, items[index].own) = (actual, normal, (sum * normal + actual / 2) / actual - before)
+            }
+        }
+        /// In the time of how many others so many notes are, where the page does not say it: five in that of four. In a metre of dotted beats such a beat holds three, six or
+        /// twelve: there five are in the time of three, or of six; the likeliest first.
+        private static func shares(_ count: Int, in time: Sheet.Time = Sheet.Time()) -> [Int] {
+            let plain = count & (count - 1) == 0 ? count / 2 * 3 / (count > 2 ? 2 : 1) : 1 << (Int.bitWidth - 1 - count.leadingZeroBitCount)
+            guard time.beats % 3 == 0, time.unit >= 8 || time.beats > 3, [5, 7, 9, 10, 11, 13, 14, 15].contains(count) else { return [plain] }
+            let dotted = count < 6 ? 3 : count < 12 ? 6 : 12
+            return (4 * dotted < 3 * count ? [dotted, 2 * dotted] : [dotted]) + [plain]
+        }
+        /// The groups of a bar whose number says only how many they are: each kind gets the share with which the bar comes out even.
+        private mutating func share(_ notes: [Int], _ time: Sheet.Time) {
+            let own = numbered.filter { $0.run.allSatisfy(notes.contains) }, kinds = own.map { [$0.actual, $0.run.reduce(0) { $0 + items[$1].plain }] }
+            var ways: [[[Int]: Int]] = [[:]]
+            for kind in Set(kinds).sorted(by: { ($0[0], $0[1]) < ($1[0], $1[1]) }) { ways = ways.flatMap { way in Self.shares(kind[0], in: time).map { way.merging([kind: $0]) { a, _ in a } } } }
+            func take(_ way: [[Int]: Int]) { for (group, kind) in zip(own, kinds) { share(group.run, group.actual, way[kind]!) } }
+            guard ways.count > 1 else { return }
+            let costs = ways.prefix(81).map { way in take(way); return tried(notes, time, Way()).cost }
+            take(ways[costs.firstIndex(of: costs.min()!)!])
         }
 
         // MARK: Clefs, keys, signs
@@ -844,6 +868,7 @@ struct EngravedPage {
                 items[index].isBar = time.ticks <= 1920 || isEmpty || !own.contains { $0 != index && abs(items[$0].x - items[index].x) < gap }
             }
             let notes = own.filter { !items[$0].isGrace && !items[$0].isBar }
+            share(notes, time)
             // A dot beside two voices on one place may be of both or of one of them: the way in which the bar comes out even.
             let dotted = notes.filter { items[$0].dots > 0 }
             let pairs = dotted.flatMap { first in dotted.filter { $0 > first && items[$0].staff == items[first].staff && abs(items[$0].x - items[first].x) < 2.1 * gap && items[$0].isUp != items[first].isUp && isDoubtful(first, $0) }.map { (first, $0) } }.prefix(4)
@@ -859,7 +884,7 @@ struct EngravedPage {
             }
             // A bar that is only shorter, all voices to the same end, is one: an upbeat, or a part of one at a repeat.
             if cost > 0, isMetred, !(cost == 1 && tried(notes, time, best).isShort), let even = even(notes, time, best) { best = even }
-            take(best)
+            take(best, time)
             var (columns, ends, _) = laid(notes, time, best)
             // A triplet whose number is left out: one voice begins a note before its last one ends.
             var last: [Int: Int] = [:]
@@ -884,18 +909,14 @@ struct EngravedPage {
         /// One way to read a bar: how near notes of both staves stand that sound together, which dots count, which notes begin a column of their own or
         /// belong to the one before although they stand farther away, and which beams are triplets or the like without a number.
         private struct Way { var across = 1.0, dots: [Int: Int] = [:], splits: Set<Int> = [], joins: Set<Int> = [], groups: Set<Int> = [] }
-        private mutating func take(_ way: Way) {
+        private mutating func take(_ way: Way, _ time: Sheet.Time) {
             for (index, dots) in way.dots { items[index].dots = dots }
             for group in way.groups {
                 let run = groups[group]
                 guard let count = implied(run) else { continue }
-                let normal = 1 << (Int.bitWidth - 1 - count.leadingZeroBitCount)
-                var sum = 0
-                for index in run {
-                    let before = (sum * normal + count / 2) / count
-                    sum += items[index].plain
-                    (items[index].actual, items[index].normal, items[index].own) = (count, normal, (sum * normal + count / 2) / count - before)
-                }
+                // Without a number it is what fills dotted beats, where there are such.
+                let all = run.reduce(0) { $0 + items[$1].plain }, shares = Self.shares(count, in: time)
+                share(run, count, shares.first { all * $0 % (count * 3 * 1920 / time.unit) == 0 } ?? shares.last!)
             }
         }
         /// How many notes of one kind a beam holds that can be in the time of fewer: a triplet also with a longer and a shorter one.
@@ -909,7 +930,7 @@ struct EngravedPage {
         private mutating func tried(_ notes: [Int], _ time: Sheet.Time, _ way: Way) -> (cost: Int, orphans: Int, isShort: Bool) {
             let kept = items
             defer { items = kept }
-            take(way)
+            take(way, time)
             let own = laid(notes, time, way)
             // A note that begins when nothing on its staff ends.
             let ends = Set(notes.map { [items[$0].staff, items[$0].start + items[$0].ticks] })
@@ -1220,7 +1241,7 @@ struct EngravedPage {
                 guard let own = near.min(by: { far($0) < far($1) }) else { continue }
                 // A fermata over the last bar line is that of the last notes.
                 if name != "fermata", abs(items[own].x - glyph.x) > 2.5 * gap || isOfNotes && items[own].rest != nil { continue }
-                items[own].marks.insert(name)
+                items[own].marks.formUnion(name.split(separator: " ").map(String.init))
             }
         }
 

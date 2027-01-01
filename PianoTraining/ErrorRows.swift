@@ -78,7 +78,7 @@ extension Course {
     }
 
     /// The styles to choose from, with the level of each.
-    var styles: [(name: String, words: String)] { levels.keys.sorted().map { ($0, "\($0), \(Scale.reading.number(levels[$0]!))") } }
+    var styles: [(name: String, words: String)] { levels.keys.sorted().map { ($0, "\(Reading.title($0)), \(Scale.reading.number(levels[$0]!))") } }
 
     /// On the scale, from the level that is read now.
     private func steps(_ off: Double) -> Double {

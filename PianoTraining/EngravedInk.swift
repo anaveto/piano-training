@@ -11,7 +11,7 @@ struct EngravedInk {
         var sign: EngravedSign?
         var x: Double { at.x }
         var y: Double { at.y }
-        var isOrnament: Bool { [.mark("turn"), .mark("trill-mark"), .mark("mordent"), .mark("inverted-mordent")].contains(sign) }
+        var isOrnament: Bool { [.mark("turn"), .mark("trill-mark"), .mark("mordent"), .mark("inverted-mordent"), .mark("inverted-turn")].contains(sign) }
         /// One for quarters of a tone, or by a name that is not known here; brackets around one change nothing.
         var isUnknownAccidental: Bool {
             guard sign == .other else { return false }
@@ -358,6 +358,7 @@ struct EngravedInk {
 /// What a sign of a font for notes means.
 enum EngravedSign: Equatable {
     /// 1 a whole note, 2 a half, 4 all black ones, 0 a double whole note. A rest: 8, 16 ... besides; -1 the rest of a whole bar is a whole rest.
+    /// `mark`: its names in MusicXML, with a space between two that are one sign.
     case clef(String), octave(Int), octaveClef, head(Int), rest(Int), flag(Int, isUp: Bool), accidental(Int), dot, fermata(isAbove: Bool), digit(Int), common, cut, mark(String), pedal(isDown: Bool), other
 
     /// Nothing for a font of letters.
@@ -383,17 +384,22 @@ enum EngravedSign: Equatable {
         0x57: .head(0), 0x77: .head(1), 0xFA: .head(2), 0xCF: .head(4), 0xE3: .rest(0), 0xB7: .rest(1), 0xEE: .rest(2), 0xCE: .rest(4), 0xE4: .rest(8), 0xC5: .rest(16), 0xA8: .rest(32), 0xF4: .rest(64),
         0x6A: .flag(1, isUp: true), 0x4A: .flag(1, isUp: false), 0x72: .flag(2, isUp: true), 0x52: .flag(2, isUp: false), 0x2E: .mark("staccato"), 0x6B: .dot, 0xAA: .dot, 0x55: .fermata(isAbove: true), 0x75: .fermata(isAbove: false),
         0x63: .common, 0x43: .cut, 0x3E: .mark("accent"), 0x2D: .mark("tenuto"), 0x5E: .mark("strong-accent"), 0xA1: .pedal(isDown: true), 0x2A: .pedal(isDown: false), 0x54: .mark("turn"), 0x6D: .mark("inverted-mordent"), 0x4D: .mark("mordent"),
+        0xD9: .mark("trill-mark"), 0x76: .mark("strong-accent"), 0xAE: .mark("staccatissimo"), 0x27: .mark("staccatissimo"), 0xF8: .mark("detached-legato"), 0x3C: .mark("detached-legato"),
+        0xF9: .mark("accent staccato"), 0xDF: .mark("accent staccato"), 0xAC: .mark("strong-accent staccato"), 0xE8: .mark("strong-accent staccato"),
     ].merging((0...9).map { (0x30 + $0, .digit($0)) }) { a, _ in a }
 
     private static let smufl: [Int: EngravedSign] = {
         var out: [Int: EngravedSign] = [0xE050: .clef("G"), 0xE051: .octaveClef, 0xE052: .octaveClef, 0xE053: .octaveClef, 0xE054: .octaveClef, 0xE05C: .clef("C"), 0xE062: .clef("F"), 0xE063: .octaveClef, 0xE064: .octaveClef, 0xE065: .octaveClef, 0xE066: .octaveClef, 0xE07A: .clef("G"), 0xE07B: .clef("C"), 0xE07C: .clef("F"),
             0xE0A0: .head(0), 0xE0A1: .head(0), 0xE0A2: .head(1), 0xE0A3: .head(2), 0xE0A4: .head(4), 0xE260: .accidental(-1), 0xE261: .accidental(0), 0xE262: .accidental(1), 0xE263: .accidental(2), 0xE264: .accidental(-2),
-            0xE1E7: .dot, 0xE4C0: .fermata(isAbove: true), 0xE4C1: .fermata(isAbove: false), 0xE08A: .common, 0xE08B: .cut, 0xE4E2: .rest(0), 0xE650: .pedal(isDown: true), 0xE655: .pedal(isDown: false), 0xE566: .mark("trill-mark"), 0xE567: .mark("turn"), 0xE56C: .mark("inverted-mordent"), 0xE56D: .mark("mordent")]
+            0xE1E7: .dot, 0xE4C0: .fermata(isAbove: true), 0xE4C1: .fermata(isAbove: false), 0xE08A: .common, 0xE08B: .cut, 0xE4E2: .rest(0), 0xE650: .pedal(isDown: true), 0xE655: .pedal(isDown: false), 0xE566: .mark("trill-mark"), 0xE567: .mark("turn"), 0xE568: .mark("inverted-turn"), 0xE569: .mark("inverted-turn"), 0xE56C: .mark("inverted-mordent"), 0xE56D: .mark("mordent")]
         for digit in 0...9 { out[0xE080 + digit] = .digit(digit) }
         for code in 0xE510...0xE513 { out[code] = .octave(8) }
         for code in 0xE514...0xE516 { out[code] = .octave(15) }
         for step in 0..<8 { out[0xE4E3 + step] = .rest(1 << step); out[0xE240 + 2 * step] = .flag(step + 1, isUp: true); out[0xE241 + 2 * step] = .flag(step + 1, isUp: false) }
-        for (step, name) in ["accent", "staccato", "tenuto", "staccatissimo"].enumerated() { let first = [0xE4A0, 0xE4A2, 0xE4A4, 0xE4A6][step]; out[first] = .mark(name); out[first + 1] = .mark(name) }
+        // Each above and below the note: the stroke is "spiccato" in MusicXML, a line with a dot "detached-legato"; the sign of a tie into nothing, E4BA, is none of them.
+        for (step, name) in ["accent", "staccato", "tenuto", "staccatissimo", "staccatissimo", "spiccato", "strong-accent", "strong-accent staccato", "accent staccato", "detached-legato", "accent tenuto", "stress", "unstress", nil, "strong-accent tenuto"].enumerated() {
+            if let name { for code in [0xE4A0 + 2 * step, 0xE4A1 + 2 * step] { out[code] = .mark(name) } }
+        }
         return out
     }()
 
@@ -413,7 +419,8 @@ enum EngravedSign: Equatable {
         case "timesig": return parts[1] == "C44" ? .common : parts[1] == "C22" ? .cut : .other
         case "dots": return .dot
         case "scripts": return ["ufermata": .fermata(isAbove: true), "dfermata": .fermata(isAbove: false), "staccato": .mark("staccato"), "tenuto": .mark("tenuto"), "sforzato": .mark("accent"), "trill": .mark("trill-mark"), "turn": .mark("turn"),
-                                 "prall": .mark("inverted-mordent"), "mordent": .mark("mordent")][parts[1]] ?? .other
+                                 "prall": .mark("inverted-mordent"), "mordent": .mark("mordent"), "reverseturn": .mark("inverted-turn"), "slashturn": .mark("inverted-turn"), "umarcato": .mark("strong-accent"), "dmarcato": .mark("strong-accent"),
+                                 "ustaccatissimo": .mark("staccatissimo"), "dstaccatissimo": .mark("staccatissimo"), "uportato": .mark("detached-legato"), "dportato": .mark("detached-legato")][parts[1]] ?? .other
         default: return .other
         }
     }
