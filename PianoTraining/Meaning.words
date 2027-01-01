@@ -134,7 +134,7 @@ Listen time signature | How many beats a bar the listen metronome has. “Other�
 Listen to the metronome | Plays the beat and subdivision sounds at the chosen tempo and time signature, from the piano when it plays the metronome, else from the iPad. Tap again to stop. | preview the click | play a sample tick | hear the metronome now | try out sounds | test metronome | demo of the ticks | let me hear it | try out the click
 Breaks and messages | When the app suggests a break, and how long a message stands on the page or whether practice waits for you. | reminders | notifications | popups | rest reminders | notices from the app | when it interrupts me | messages settings | alerts
 Your own verdict first |  | grade myself | self assessment | judge myself before the app | ask me if it was right | i want to decide if correct | guess my result | rate my own playing | hide result until i answer | self evaluation | train my own ears for mistakes
-Pedals | Which pedals or keys of the piano start, pause and press the buttons on the page, and whether an exercise waits for them. | foot switch | which pedal starts | pedal functions | assign pedals | left pedal action | use pedal as button | page control by foot | change pedal roles | pedal buttons | pedal starts exercise | control app with foot
+Pedals | Which pedals or keys of the piano start, pause, answer and press the buttons on the page, each to be chosen, and whether an exercise waits for them. | foot switch | which pedal starts | pedal functions | assign pedals | left pedal action | use pedal as button | page control by foot | change pedal roles | pedal buttons | pedal starts exercise | control app with foot | key bindings | rebind | remap the pedals | change the controls | controls as in a video game | which key does what | customise the pedals | assign another key | pedal does the wrong thing
 Numbers instead of numerals | 1 5 6- 4 in place of I V vi IV, as bands in Nashville write chords. In minor the home chord is 6-. | nashville numbers | 1 4 5 instead of roman | roman numerals off | numbers for chords | number system | arabic figures for progressions | write chords as numbers
 Fermatas: the beat waits | After a fermata the metronome waits for your next key and goes on with it, after 5 seconds without one. Not where the app plays along. | hold sign | wait at the fermata | pause sign over a note | metronome stops at hold | bird's eye | beat stops for held note | fermata too short | continue after hold | metronome pause on held notes
 Each passage only once | On: the next one follows however it went. Off: one that was below chords% right the first time stays, in free tempo and in time in turn. The Skip button leaves it. The chords% are “Easier below”. | no repeats of a line | always new music | never the same bars again | do not repeat the passage | new line every time | one try each | stop replaying it | sight read only once
@@ -1510,7 +1510,10 @@ m7♭5 |  | half diminished | m7b5 | minor 7 flat 5 | half-diminished seventh | 
 B♭ minor |  | b flat minor | Bb minor | b-flat minor | key of b flat minor | bb minor key | Bbm | minor b flat | B flat min | practice in b flat minor
 dim7 |  | diminished seventh | dim7 chord | fully diminished | °7 | diminished 7
 F♯ major |  | F# major | f sharp major | F sharp | G flat major | scale of f#
-Starts, pauses and confirms |  | which pedal start stop
+Start and go on | Begins an exercise, and goes on after a pause. On the pages before it presses “Start”, “Begin now”, “Play” or “Practise in every key”. | which pedal start stop | pedal that starts | start with another pedal | start with a key of the piano | go on after a break by foot | choose the start pedal | play button by foot | resume with the pedal
+Pause | The right pedal does not pause where it belongs to the music. | pedal that pauses | pause with another pedal | stop it by foot | pause with a key of the piano | pedal should not pause | which pedal stops | interrupt without hands
+Done in free tempo | Says that you are done with the round, once you have struck a key. | say that i am finished | pedal ends the round | done button by foot | finish a free round | tell it i am done | pedal for next movement
+Hear it again | By ear, in free tempo: plays once more what you look for. | play it once more by pedal | repeat the question by foot | listen again pedal | replay what i look for | hear the tune again with the pedal
 Emaj7♭5 |  | Emaj7b5
 Gmaj7sus4 |  | Gmaj7sus4
 6 |  | add6 chord
@@ -1603,7 +1606,10 @@ Eighths and sixteenths |  | long and two short notes
 Five fingers |  | each finger its own key
 Swing eighths off the beat |  | swing offbeat rhythm
 Three to a beat, dotted |  | siciliano dotted six eight
-Left button |  | left button verdict
+Incorrect, or the first one | The left one of the two buttons. | left button verdict | pedal for incorrect | say wrong by foot | first answer by pedal | left answer pedal | key for incorrect | i was wrong pedal
+Back | From marking the mistakes to the question before it. | pedal goes back | back to the question by foot | undo my verdict with the pedal | leave the marking
+Mine is right | Your verdict counts, and not the app's. | pedal overrules the app | my verdict counts pedal | i am right pedal | disagree with the app by foot
+Take a message away | Also “Not now” and “Go on”. | dismiss messages by pedal | close the message by foot | not now pedal | pedal hides the notice | get rid of a pop-up without hands
 Three to a beat, sixteenths |  | six sixteenths per beat
 Without the middle note |  | lowest highest notes of chord
 Five quarters |  | bars of five beats
@@ -1697,7 +1703,16 @@ Leaps, without a look at the keys | Each hand leaps from one position to another
 Waltz | The bass note on the first beat, the chord on the two others. | oom pah pah | waltz bass | 3/4 accompaniment | waltz left hand
 Broken chords in the pedal | One hand after the other. The pedal holds the whole chord and changes with the first note of the next. | arpeggios with pedal | legato pedal | pedal exercise | sustain pedal practice | syncopated pedalling | legato pedalling arpeggios hand over
 Bass notes held by the pedal | The left hand moves from the bass note up to the chords: the pedal holds the bass and changes with the next one. | pedal holds the bass | stride with pedal | left hand jumps with pedal | bass and chords pedal | pedal sustains low note, jumps
-Right button | It presses the right one. While you play, the right pedal stays a pedal. | page turn pedal right | right pedal of the page turner | right foot switch | bluetooth pedal right | pedal as mouse click
+Correct, or the second one | The right one of the two buttons. | right button verdict | pedal for correct | say right by foot | second answer by pedal | right answer pedal | key for correct | pedal as mouse click | right foot switch
+Confirm | All mistakes are marked. | confirm marks by pedal | pedal confirms | done marking mistakes | which pedal confirms
+Continue | After the app's verdict. | go on after the verdict by pedal | next after the verdict | pedal continues | continue by foot
+The button of a message | Such as “Practise now”. Where a message has none, it goes. | practise now by pedal | accept a message by foot | pedal presses the message | say yes to the message
+The kind before |  | previous kind of mistake by pedal | pedal goes up the list of mistakes
+The next kind |  | next kind of mistake by pedal | pedal goes down the list of mistakes
+Take this kind |  | choose the kind of mistake by pedal | pedal takes the kind
+Start |  | sight reading factory start pedal | start button of the site by foot
+Next |  | sight reading factory next pedal | next exercise of the site by foot | skip the exercise on the site
+Retry |  | sight reading factory retry pedal | play the same exercise again on the site
 Transposing at sight | new music at your level, played in another key than it is written | transpose | play in another key | sight transposition | change the key while reading | read in a different key
 Whole tunes | In every way of playing, from the first bar to the last. Off: four or eight bars at a time. | full song | play the whole song | complete tune | not just a few bars | from start to finish | entire lead sheet | whole form | longer pieces from lead sheets | stop cutting the song | all bars of the tune | full chorus
 Reach of one hand | The widest chord that you have to strike with one hand. Music with a wider one does not come, unless it is rolled. The same in every training with real music. | small hands | hand span | chords too wide | cannot reach a tenth | big stretches | widest interval | octave is my limit | hand size | no tenths | stretch too far | child hands | how far my hand opens

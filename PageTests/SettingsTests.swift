@@ -8,7 +8,7 @@ import Testing
         let app = try await Visit()
         try await app.tap(place.title)
         try await app.tap("Settings")
-        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place == .factory ? "Pedals" : place.title))
+        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place == .site(.factory) ? "Pedals" : place.title))
         try await app.back()
         #expect(app.bar == "Settings")
         try await app.tap("Done")
