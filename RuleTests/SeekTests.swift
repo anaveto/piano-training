@@ -274,6 +274,25 @@ import Testing
         reader.stop()
     }
 
+    /// A key that is still down in a rest after it is red there, and the melody was right all the same.
+    @Test func heldIntoARest() throws {
+        for level in 4...15 {
+            let (reader, hand) = try reader(level, #","tempo":60,"isFree":false"#), own = reader.passages[1], notes = own.piece.notes.indices.filter(own.isPlayed).map { own.piece.notes[$0] }.filter { $0.end > $0.start }
+            func isSung(_ isSo: (Piece.Note) -> Bool) -> Bool { notes.contains { $0.key > 0 && isSo($0) } }
+            func isBetween(_ rest: Piece.Note) -> Bool { rest.key <= 0 && rest.end - rest.start >= 240 && isSung { $0.end == rest.start } && isSung { $0.start >= rest.end } }
+            guard let rest = notes.first(where: isBetween) else { reader.stop(); continue }
+            hand.change = { number, _, _, hit in
+                let begins = own.start + own.sounds(rest.start) * own.tick, ends = own.start + own.sounds(rest.end) * own.tick
+                return [number == 1 && abs(hit.off - begins) < 0.1 ? Hit(key: hit.key, on: hit.on, off: (begins + ends) / 2) : hit]
+            }
+            hand.go(Clock.now + 200) { reader.answered >= 2 }
+            #expect(own.reasons.contains { $0.slips == [.rest] }, "level \(level): \(own.account)")
+            #expect((reader.score.right, reader.score.answers) == (1, 1), "level \(level): \(own.account)")
+            return reader.stop()
+        }
+        Issue.record("no melody has a rest")
+    }
+
     /// A pause while it sounds, with the beat: it is heard whole again before the player's turn.
     @Test func aPauseWithTheBeat() throws {
         let (reader, hand) = try reader(6, #","tempo":60,"isFree":false"#)

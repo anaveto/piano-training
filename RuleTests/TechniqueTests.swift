@@ -305,8 +305,10 @@ import Testing
     @Test(arguments: [(Shade(low: 2), true), (Shade(shape: .growing, beats: 4), true), (Shade(shape: .right), false), (Shade(shape: .arch, beats: 2), false)]) func aLoudnessThatSuitsTheMusic(_ shade: Shade, _ comes: Bool) throws {
         Kept.set([shade.id: Shades.Mark()], "shades")
         Shades.shared = Shades()
-        let own = try Sitting(.keys, shaded: #""autoKeys":false,"options":{"dynamics":"Counts","shaded":100,"hands":0}"#), found = try #require(own.reader.passages.first?.shade)
-        #expect((found == shade) == comes, "\(found.name)")
+        let own = try Sitting(.keys, shaded: #""autoKeys":false,"once":true,"options":{"dynamics":"Counts","shaded":100,"hands":0}"#)
+        try own.until { $0.reader.playing == 6 }
+        let found = own.reader.passages.compactMap(\.shade)
+        #expect(!found.isEmpty && found.contains(shade) == comes, "\(found.map(\.name))")
         own.reader.stop()
     }
     /// An exercise of Technique may change its loudness within two beats.
