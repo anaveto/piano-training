@@ -41,8 +41,8 @@ extension UITests {
         step("pedal")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
         let first = colours(1), second = colours(2), share = accuracy()
-        XCTAssertEqual(Array(first[1...]), [0, 0, 1])
-        XCTAssertGreaterThan(second[2], 0)
+        XCTAssertEqual(first.dropFirst(), [0, 0, 1])
+        XCTAssertGreaterThan(second.dropFirst(2).first ?? 0, 0)
         shot("paused")
         sleep(1)
         XCTAssertEqual(colours(2), second)
@@ -67,7 +67,7 @@ extension UITests {
         shot("the note")
         XCTAssertTrue(empty.waitForExistence(timeout: 10))
         XCTAssertEqual(score().first, 0)
-        XCTAssertGreaterThan(score()[1], 0)
+        XCTAssertGreaterThan(score().dropFirst().first ?? 0, 0)
     }
 
     /// Three trainings follow each other, each begun by the pedal; then its end says what was done.
