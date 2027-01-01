@@ -67,6 +67,18 @@ import Testing
         #expect(rows.phase == .stopped && player.performed.count == count)
     }
 
+    /// The end of a row, told once a note stands there as the question: the note stays.
+    @Test func theEndOfARowThatComesLateChangesNothing() async throws {
+        let settings = try Settings(saved: Data(#"{"autoNotes":false,"asksNotes":true}"#.utf8)), (reader, player, statistics, _) = session(.notes, settings), own = EarTrainer(player, statistics, reader.course)
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        let asked = try #require(own.stands), count = player.played.count
+        own.rows.onEnd?()
+        await go(20)
+        #expect(own.takesAnswer && own.stands == asked && player.played.count == count)
+        own.stop()
+    }
+
     // MARK: What it brought
 
     /// The last note is played: the row and what it brought stand there for as long as is set between two questions, and only then the next one is asked.
