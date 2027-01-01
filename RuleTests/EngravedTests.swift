@@ -332,6 +332,14 @@ import Testing
         #expect(events(leaf).last?.length.type == 1 && sheet(leaf).bars[0].ticks == nil && doubts(leaf).isEmpty)
     }
 
+    /// Small notes come one after the other as they are printed, not from the highest to the lowest.
+    @Test(arguments: [([6, 3], [67, 72]), ([3, 6], [72, 67]), ([5, 2, 7], [69, 74, 65])]) func smallNotesInTheirOrder(_ places: [Int], _ expected: [Int]) {
+        var leaf = PrintedLines()
+        for (number, place) in places.enumerated() { leaf.note(110 + 11 * Double(number), 0, place, size: 0.6, flags: 1) }
+        leaf.note(220, 0, 4, kind: 1, up: nil); leaf.note(220, 1, 4, kind: 1, up: nil)
+        #expect(keys(events(leaf)) == (expected + [71]).map { [$0] })
+    }
+
     /// Two voices that cross, an octave apart, each with its own stem: the one ends at the head of the other. `by`: so far the head of the lower voice stands to the right of the other one.
     @Test(arguments: [-6.5, 0, 3.9, 5.2, 6.5, 7.8]) func voicesThatCrossByAnOctave(by: Double) {
         var leaf = PrintedLines(time: "2/4")

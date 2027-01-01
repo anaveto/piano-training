@@ -1008,7 +1008,7 @@ struct EngravedPage {
         private mutating func voices(_ own: [Int], _ end: Int, _ number: Int) -> [Sheet.Voice] {
             var out: [Sheet.Voice] = []
             for staff in 0..<max(2, staves.count) {
-                let here = own.filter { items[$0].staff == staff }.sorted { (items[$0].start, items[$0].isGrace ? 0 : 1, items[$0].place) < (items[$1].start, items[$1].isGrace ? 0 : 1, items[$1].place) }
+                let here = own.filter { items[$0].staff == staff }.sorted { (items[$0].start, items[$0].isGrace ? items[$0].x : .infinity, items[$0].place) < (items[$1].start, items[$1].isGrace ? items[$1].x : .infinity, items[$1].place) }
                 let whole = here.filter { items[$0].isBar }, notes = here.filter { !items[$0].isBar }
                 // Two voices where two notes sound at once that are not on one stem.
                 var isTwo = !whole.isEmpty && !notes.isEmpty
