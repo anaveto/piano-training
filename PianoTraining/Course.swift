@@ -1153,13 +1153,16 @@ extension Course {
     }
     /// By how many levels something would have to be harder to be right in the middle of the band: 20 points of the share are a level (83 readings, December 2026).
     private func room(_ share: Double) -> Double { max(-2, min(2, (share - middle) / 0.2)) }
+    /// The level that a reading speaks for. All right says "at least so high", however easy it was: it never takes anything from the level.
+    private func atLeast(_ seems: Double, _ old: Double, _ share: Double) -> Double { share >= 1 ? max(old, seems) : seems }
 
-    /// Counts one of the first steps. They are so easy that a good round only says "at least so high": it lifts nothing that stands above them.
+    /// Counts one of the first steps. They are so easy that a good round only says "at least so high": one below the reader's level lifts it to where the
+    /// extracts begin and no further. Without that, one hard extract left the reader with what was too easy: half of the steps that came then counted for nothing.
     func played(first level: Double, _ item: String, share: Double) {
         if isPlacing { return placed(item, share, level: level) }
-        let old = reader ?? level, seems = level + room(share)
+        let old = reader ?? level, own = atLeast(level + room(share), old, share), seems = level < old ? min(own, max(old, FirstSteps.end)) : own
         note(share >= hard)
-        if seems < old || level >= old { move(to: max(lowest, old + 0.3 * (seems - old))) }
+        move(to: max(lowest, old + 0.3 * (seems - old)))
         log.notice("level of the first steps \(old) to \(self.reader ?? old): \(share) at \(level)")
         count(of: item)
         save()
@@ -1191,7 +1194,7 @@ extension Course {
     func played(free id: String, level given: Double, marks: Int, sharps: Int, share: Double) {
         saved.seen.insert(id)
         let level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0))), old = freeLevel, count = saved.read?["~free"] ?? 0
-        let seems = level + room(share)
+        let seems = atLeast(level + room(share), old, share)
         if isOnlyEasier(level, old, seems) { return save() }
         saved.levels = (saved.levels ?? [:]).merging(["~free": min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
         saved.read = (saved.read ?? [:]).merging(["~free": count + 1]) { $1 }
@@ -1200,7 +1203,7 @@ extension Course {
     }
 
     /// On a keyboard with few keys music comes that is far easier than the reader's level, because only that lies on it: it says no more than "at least so high", as the first steps do.
-    private func isOnlyEasier(_ level: Double, _ old: Double, _ seems: Double) -> Bool { !settings.room.isWhole && level < old - 1 && seems < old }
+    private func isOnlyEasier(_ level: Double, _ old: Double, _ seems: Double) -> Bool { !settings.room.isWhole && level < old - 1 && seems <= old }
 
     /// The book's exercises of this grade are about as hard as the extracts that are read now.
     func isNear(grade: Int) -> Bool {
@@ -1227,13 +1230,13 @@ extension Course {
         if shifted {
             let old = shiftedLevel
             if isOnlyEasier(level, old, level + off(share) / 2) { return save() }
-            saved.levels = (saved.levels ?? [:]).merging(["~shifted": min(10, max(1, old + (level + off(share) / 2 - old) * 0.3))]) { $1 }
+            saved.levels = (saved.levels ?? [:]).merging(["~shifted": min(10, max(1, old + (atLeast(level + off(share) / 2, old, share) - old) * 0.3))]) { $1 }
             log.notice("level in another key \(old) to \(self.shiftedLevel): \(share) at \(level)")
             return save()
         }
         if isPlacing { return placed(item, share, level: level) }
         saved.items[item, default: Item()].hand = weakHand(staves)
-        let old = self.level(style), more = room(share), seems = level + more
+        let old = self.level(style), seems = atLeast(level + room(share), old, share), more = seems - level
         if isOnlyEasier(level, old, seems) {
             note(share >= hard)
             log.notice("level \(style, privacy: .public) stays \(old): \(share) at \(level), the easiest that lies on \(self.settings.room.name, privacy: .public)")
