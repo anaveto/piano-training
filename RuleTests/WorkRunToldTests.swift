@@ -359,6 +359,17 @@ import Testing
     }
 }
 
+/// "Too easy" and "Too hard" in the panel for the player's verdict.
+extension WorkRunToldTests {
+    @Test(arguments: [(Level.easy, "Too easy"), (.hard, "Too hard")]) func whatWasTooEasyOrTooHardIsLeftFromThePanel(_ level: Level, _ told: String) {
+        let table = Table(atOnce)
+        table.ask()
+        _ = table.told
+        table.run.leave(level, table.around)
+        #expect(table.told == [told])
+    }
+}
+
 /// A training that only writes down what it is told.
 @MainActor final class Stand: Engine {
     let course: Course, verdict = OwnVerdict()
@@ -371,6 +382,7 @@ import Testing
     func guide(_ settings: Settings) -> Guide? { nil }
     func done() { told.append("is done") }
     func replay() { told.append("plays it again") }
+    func skip(_ level: Level?) { told.append(level?.rawValue ?? "Skip") }
     func hold() { told.append("holds") }
     func stop() { told.append("stops") }
     func adopt(_ settings: Settings) {

@@ -1183,7 +1183,8 @@ extension Sheet {
         }
     }
 
-    fileprivate var cleared: Sheet {
+    /// Its notes and signs alone, without what the app noted of its bars.
+    var cleared: Sheet {
         var out = fitted
         for bar in out.bars.indices { out.bars[bar].isRepaired = false }
         return out

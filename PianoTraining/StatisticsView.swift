@@ -5,6 +5,7 @@ import SwiftUI
 struct ErrorsView: View {
     @Environment(Statistics.self) private var statistics
     @Environment(\.told) private var told
+    @Environment(\.dynamicTypeSize) private var type
     let subject: Subject
     let rows: Int
     /// Of the bars: the one that is set for wrong notes.
@@ -39,7 +40,8 @@ struct ErrorsView: View {
                 .accessibilityLabel("Progress")
             }
             if ranked.isEmpty { Text(statistics.noErrors(subject, told: told)).font(.subheadline).foregroundStyle(.secondary) }
-            ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!) }
+            let table = TallyRow.Table(Array(ranked), type)
+            ForEach(ranked, id: \.name) { TallyRow(name: $0.name, tally: $0.tally, color: color, table: table) }
         }
         .frame(minHeight: 36 + Self.row * Double(rows), alignment: .top)
         // Its line of choices has no room for larger words, and the more height it takes the fewer rows there are.
@@ -50,33 +52,55 @@ struct ErrorsView: View {
 
 /// A bar as long as the number of answers, its red part the wrong ones.
 struct TallyRow: View {
+    /// What all rows of one table have in common: the width of their names and of their numbers, and the longest bar.
+    struct Table {
+        /// A row is as high as this for every text: larger words would lie on the next one.
+        static let largest = DynamicTypeSize.xxLarge
+        let name: Double, number: Double, most: Int
+
+        init(_ rows: [(name: String, tally: Tally)], _ type: DynamicTypeSize) {
+            let size = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(min(type, Self.largest)))).pointSize
+            func widest(_ words: [String], _ font: UIFont) -> Double { words.map { ($0 as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 1 }.max() ?? 0 }
+            name = widest(rows.map(\.name), .boldSystemFont(ofSize: size))
+            number = widest(rows.map(\.tally.wrong), .monospacedDigitSystemFont(ofSize: size, weight: .regular))
+            most = max(1, rows.map(\.tally.count).max() ?? 1)
+        }
+    }
     let name: String
     let tally: Tally
     let color: Color
-    var hasLongNames = false
-    let most: Int
+    let table: Table
 
     var body: some View {
-        GeometryReader { area in
-            let words = hasLongNames ? max(96, area.size.width * 0.4) : 96, room = max(0, area.size.width - words - 120)
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-                Text(name).bold().lineLimit(1).minimumScaleFactor(0.87).frame(width: words, alignment: .leading)
-                HStack(spacing: 0) {
-                    color.frame(width: room * tally.errors / Double(most))
-                    Color.track.frame(width: room * tally.points / Double(most))
-                }
-                .clipShape(.rect(cornerRadius: 4))
-                .frame(width: room, alignment: .leading)
-                Text(tally.wrong).monospacedDigit().foregroundStyle(.secondary).frame(width: 96, alignment: .trailing)
+                Text(name).bold().lineLimit(1).frame(width: table.name, alignment: .leading)
+                bar
+                number
+            }
+            // Where a bar would have no room beside the name it stands below it.
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).bold().fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 12) { bar; number }
             }
         }
         .font(.subheadline)
-        // A row is as high as this for every text: larger words would lie on the next one.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .frame(height: 20)
+        .dynamicTypeSize(...Table.largest)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): \(tally.wrong) wrong")
     }
+
+    private var bar: some View {
+        GeometryReader { area in
+            HStack(spacing: 0) {
+                color.frame(width: area.size.width * tally.errors / Double(table.most))
+                Color.track.frame(width: area.size.width * tally.points / Double(table.most))
+            }
+            .clipShape(.rect(cornerRadius: 4))
+        }
+        .frame(minWidth: 80, idealWidth: 80, maxWidth: .infinity).frame(height: 20)
+    }
+    private var number: some View { Text(tally.wrong).monospacedDigit().foregroundStyle(.secondary).lineLimit(1).frame(width: table.number, alignment: .trailing) }
 }
 
 /// The progress of a training above its own page.
@@ -92,6 +116,7 @@ struct ProgressSheet: View {
 /// The share of right answers on each day, of all or of one note, chord or key, and all of them with their errors.
 struct ProgressPage: OpenPage {
     @Environment(Statistics.self) private var statistics
+    @Environment(\.dynamicTypeSize) private var type
     let subject: Subject
     nonisolated var page: String { subject.rawValue }
     let color: Color
@@ -120,9 +145,10 @@ struct ProgressPage: OpenPage {
     }
 
     private func rows(_ ranked: [(name: String, tally: Tally)]) -> some View {
-        ForEach(ranked, id: \.name) { row in
+        let table = TallyRow.Table(ranked, type)
+        return ForEach(ranked, id: \.name) { row in
             Button { chosen = AnswerSums(statistics: statistics, subject: subject, chosen: chosen).tapped(row.name) } label: {
-                TallyRow(name: row.name, tally: row.tally, color: color, hasLongNames: subject.hasLongNames(ranked.map(\.name)), most: ranked.map(\.tally.count).max()!).padding(.vertical, 4)
+                TallyRow(name: row.name, tally: row.tally, color: color, table: table).padding(.vertical, 4)
             }
             .buttonStyle(.plain)
             .listRowBackground(chosen == row.name ? Color.button.opacity(0.4) : Color.card)

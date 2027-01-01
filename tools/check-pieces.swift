@@ -322,7 +322,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     let course = Course(.passages, Settings(), folder.appending(path: "course")), push = Settings().push
     var day = 0, turns: [String] = [], hearts: [Double] = [], skill: [String: Double] = [:]
     course.today = { day }
-    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+    anew(); Speeds.shared.today = { day }
     course.steer(0.8...0.9)
     for _ in 0..<120 {
         var today: String?

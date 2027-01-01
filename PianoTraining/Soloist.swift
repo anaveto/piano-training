@@ -22,6 +22,8 @@ final class Soloist {
     private(set) var pressed: [Int: Mark] = [:]
     private(set) var sounding: Set<Int> = []
     private(set) var report: String?
+    /// Said until a key is struck: what the new settings no longer ask for.
+    private(set) var gone: String?
     private(set) var strays = 0
     private(set) var points = 0.0
     private(set) var count = 0
@@ -75,7 +77,7 @@ final class Soloist {
 
     /// Counts anew.
     func enter() {
-        (points, count, tallies, report) = (0, 0, [:], nil)
+        (points, count, tallies, report, gone) = (0, 0, [:], nil, nil)
         statistics.begin(.solo)
         course.begin(SkillMap.shared.gaps(.solo))
     }
@@ -112,7 +114,7 @@ final class Soloist {
         let runs = phase == .playing || phase == .said, name = "\(own.exercise.progression.name ?? own.exercise.progression.title) in \(own.exercise.key.name)"
         halt()
         if stays(own) { take(again(own)) } else {
-            report = "“\(name)” is gone: the new settings ask for another key or another tempo"
+            (gone, report) = ("“\(name)” is gone: the new settings ask for another key or another tempo", nil)
             choose()
         }
         anew()
@@ -149,6 +151,7 @@ final class Soloist {
         tempo = beats
         if let item { course.set(tempo: Double(beats), for: item) } else if waiting == nil {
             settings.solo.tempo = beats
+            course.swaps.setTempo()
             onSetting? { $0.solo.tempo = beats }
         }
         again(own, runs, "at \(beats)")
@@ -230,6 +233,7 @@ final class Soloist {
         // Struck again, it ends what it still held.
         if let index = struck.lastIndex(where: { $0.key == note }), struck[index].end == nil { release(index, at: time) }
         guard down else { return pressed[note] = nil }
+        if gone != nil { gone = nil }
         if asksDone {
             struck.append((time, note, velocity, 0, nil))
             awaitsKey = false
@@ -281,15 +285,16 @@ final class Soloist {
         (number, reading, isFree, isLoose) = (number + 1, nil, false, false)
         var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
         if settings.autoSolo {
+            guard !course.isEmpty else { return exercise = nil }
             let next = course.next(not: item)
             chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
             (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
             // Once it is firm the chord symbols are enough. They do not tell the two notes.
             shows = own.shows && (chosen?.way == .few || !course.isFirm(next))
         } else {
-            if deck.isEmpty { deck = own.list.filter { _ in !settings.room.isPart || SoloExercise.lies(on: settings.room) }.reversed() }
+            if deck.isEmpty { deck = course.swaps.of(own).filter { _ in !settings.room.isPart || SoloExercise.lies(on: settings.room) }.reversed() }
             chosen = deck.popLast()
-            (item, tempo, shows) = (nil, own.tempo, own.shows)
+            (item, tempo, shows) = (nil, course.swaps.tempo(own.tempo, course.least), own.shows)
         }
         exercise = chosen.map { made($0.progression, $0.way, $0.key, turn: number, tempo: tempo) }
         from = exercise?.first ?? 0
@@ -327,7 +332,8 @@ final class Soloist {
     private func play(after set: Int? = nil) {
         guard let exercise else {
             log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
-            return stop()
+            stop()
+            return report = "Nothing of what is chosen can be played here"
         }
         halt()
         // A message that waits comes before the count.
@@ -416,22 +422,40 @@ final class Soloist {
         play(after: self.exercise?.key.sharps == exercise.key.sharps ? settings.gapSame : settings.gap)
     }
 
-    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this".
-    func skip() {
-        guard phase != .stopped, !verdict.isOpen else { return }
+    /// The exercise is left, and nothing of it counts: the next one comes. In a check-up it is "I can't play this". `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
+    func skip(_ level: Level? = nil) {
+        guard phase != .stopped, level != nil || !verdict.isOpen, !isCheckUp || verdict.yields() else { return }
         let waits = phase == .ready
-        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) skipped")
+        log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         verdict.drop()
         open = nil
         halt()
         // One that is played once more was answered already.
-        if isCheckUp, let item { course.pass(item) }
+        if isCheckUp { if let item { course.pass(item, isEasy: level == .easy) } } else if let level, let own = exercise { say(level, "\(own.progression.id):\(own.way.rawValue):\(own.key.rawValue)") }
         if isOver?() == true { return stop() }
         choose()
         anew()
         if !waits { play() }
     }
     var isCheckUp: Bool { settings.autoSolo && course.isPlacing }
+
+    private func say(_ level: Level, _ item: String) {
+        let undo = course.wayBack(), said = course.say(level, of: item)
+        (waiting, reading) = (nil, nil)
+        func bring(_ next: String?) { if !settings.autoSolo, let next, let (progression, way) = Solo.split(next), let key = Harmony.key(next) { deck.append((progression, way, key)) } }
+        if !settings.autoSolo {
+            let next = course.swaps.put(said, course)
+            deck.removeAll { "\($0.progression.id):\($0.way.rawValue)" == course.group(item) && level == .easy }
+            bring(next == nil ? level == .hard ? item : nil : said.next)
+        }
+        statistics.note(said, course)
+        course.tell(said) { [weak self] in
+            undo()
+            self?.course.wanted = item
+            bring(item)
+            self?.skip()
+        }
+    }
 
     /// The player says first how it went. A mark is on a chord of the progression, in whichever round something was wrong over it, as the page shows
     /// one round.

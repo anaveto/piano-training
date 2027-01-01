@@ -70,7 +70,7 @@ func go() async throws {
 
     check(list.search("debussy clair de lune").isSure && list.search("Clair de lu").isSure && list.search("shostakowitsch prelude").isSure, "what the list has is not looked up")
     check(!list.search("debussy xqzwv").isSure && !list.search("mier xqzwv boogie").isSure && !list.search("").isSure, "what it has in part is")
-    check(list.guess("The small sad sparrow", by: "Vivian Fine") != nil, "a level for it: about \(list.guess("The small sad sparrow", by: "Vivian Fine") ?? -1)")
+    check(list.guess("The small sad sparrow", by: "Vivian Fine") != nil, "a level for it: \(list.guess("The small sad sparrow", by: "Vivian Fine")?.text ?? "none")")
 
     guard arguments.count > 2 else { return }
     let lines = CommandLine.text(2).split(separator: "\n").map(String.init)

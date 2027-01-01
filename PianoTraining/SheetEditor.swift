@@ -713,7 +713,8 @@ struct SheetEditor: View {
     }
 
     private func sheetLine(_ plate: Plate, _ number: Int) -> SheetLine {
-        SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: listening == nil && recorder == nil ? nil : position, tap: { spot, bar in tap(spot, bar) }, fillsRests: keys == .write)
+        let moves: ((Date) -> Double?)? = listening == nil && recorder == nil ? nil : position
+        return SheetLine(plate: plate, number: number, tint: tint, chosen: marked(plate), position: moves, tap: { spot, bar in tap(spot, bar) }, fillsRests: keys == .write)
     }
 
     /// Handles at the chosen note, or at both ends of what goes from one note to another.

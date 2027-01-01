@@ -120,6 +120,27 @@ import Testing
         try await again.close()
     }
 
+    /// A level that nobody gave says from where to where, in the search, on its page and on the user's list, until the user sets one.
+    @Test func guessedLevel() async throws {
+        let app = try await open(PieceList(Made.packed(["composers": [["name": "Weaver", "given": "Ada"]], "works": [[String: Any]](), "titles": [[0, "The lantern on the pond", 4.7, false, 3, 6]]])))
+        try await app.search("lantern pond")
+        try await app.see("Not graded by anyone")
+        #expect(has(app, "Ada Weaver · to play 3 to 6") && has(app, "The levels are guessed. Two of three pieces lie within what is shown."))
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "search.png")
+        try await app.tap("The lantern on the pond", [], begins: true)
+        try await app.see("Level to play, guessed", begins: true)
+        #expect(has(app, "3 to 6") && !has(app, "4.7"))
+        try await app.back()
+        try await add(app, "The lantern on the pond")
+        try await app.tap("The lantern on the pond", [], begins: true)
+        try await app.scroll(to: "The app’s guess", begins: true)
+        #expect(has(app, "3 to 6") && !has(app, "4.7"))
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "page.png")
+        try await app.step("Level to play", up: true)
+        try await app.wait(5, "the user's own level") { Repertoire.shared.all.first?.isGuessed == false && has(app, "5.2") && !has(app, "The app’s guess") }
+        try await app.close()
+    }
+
     /// A score that the app has, found in the app's own list: it is printed, worked on and learned step by step. The two pictures are those of the release page (tools/release-page.sh).
     @Test(.enabled(if: Bundle.main.url(forResource: "Studies", withExtension: "pieces") != nil)) func aScoreInTheApp() async throws {
         func keep(_ app: Visit, _ name: String) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: name + ".png") }

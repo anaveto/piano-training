@@ -34,11 +34,10 @@ extension UITests {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         step("pedal")
-        XCTAssertTrue(begun)
-        hold(60) { colours(1).first ?? 0 < 10 }
         // The second line, of which the keyboard plays nothing, has begun.
-        hold(40) { colours(2).dropFirst(2).first ?? 0 == 0 }
+        said("missed ")
         step("pedal")
+        said("paused")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
         let second = colours(2), share = accuracy()
         XCTAssertGreaterThan(second.dropFirst(2).first ?? 0, 0)
@@ -50,7 +49,7 @@ extension UITests {
         XCTAssertEqual(colours(1).dropFirst(), [0, 0, 1])
         step("pedal")
         XCTAssertTrue(begun)
-        // The piano plays the rest of the line late or not at all, as the pause fell: the coloured notes become more either way.
+        // The piano leaves out the rest of this line, too: the coloured notes become more.
         func judged(_ colours: [Int]) -> Int { colours.prefix(3).reduce(0, +) }
         hold(40) { judged(colours(2)) <= judged(second) }
         XCTAssertGreaterThan(judged(colours(2)), judged(second))

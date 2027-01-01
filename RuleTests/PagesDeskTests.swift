@@ -202,12 +202,27 @@ import Testing
     @Test func ofSeveralPiecesOneIsTaken() async throws {
         let desk = try open(Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]]))
         await prepare(desk, cleans: false)
-        #expect(desk.engraved.count == 3 && desk.engravedNote == "The notes are in the file: they come as they are printed. These pages hold 3 pieces.")
+        #expect(desk.engraved.map(\.name) == ["All 3", "Page 1", "Page 2", "Page 3"] && desk.engravedNote == "The notes are in the file: they come as they are printed. These pages hold 3 pieces.")
         var came: [Work] = []
-        desk.use(desk.engraved[1]) { came.append($0) }
         desk.use(desk.engraved[2]) { came.append($0) }
+        desk.use(desk.engraved[3]) { came.append($0) }
         #expect(came.map(\.sheet.title) == ["Nocturne, page 2", "Nocturne, page 3"])
         #expect(originals.all.filter { $0.kind == .reading }.map(\.name) == ["page 3 of Nocturnes.pdf", "page 2 of Nocturnes.pdf"])
+    }
+
+    /// The movements of a sonata: all of them as one piece, with its own title and all its pages.
+    @Test func severalAreTakenAsOne() async throws {
+        let desk = try open(Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]]))
+        await prepare(desk, cleans: false)
+        var came: [Work] = []
+        desk.use(desk.engraved[0]) { came.append($0) }
+        let own = try #require(came.first)
+        #expect(own.sheet.title == "Nocturne" && own.sheet.bars.count == 6)
+        #expect(own.sheet.movements == [0..<2, 2..<4, 4..<6])
+        // No choice among the pages: all of them.
+        let pages = try #require(originals.all.first { $0.kind == .reading })
+        let file = try #require(originals.pages(of: own).flatMap(originals.url(of:)).flatMap(PDFDocument.init(url:)))
+        #expect(pages.chosen == nil && file.pageCount == 3)
     }
 
     /// Pages of a book that are the piece: the last one goes to the end of the choice, the one before it ends where it begins.
@@ -215,8 +230,8 @@ import Testing
         let book = try await originals.take(book: Scores.file(Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]]), "Songs.pdf"), moves: false), desk = PagesDesk(book)
         desk.open()
         await prepare(desk, cleans: false)
-        desk.use(desk.engraved[1]) { _ in }
         desk.use(desk.engraved[2]) { _ in }
+        desk.use(desk.engraved[3]) { _ in }
         #expect(originals.all.filter { $0.kind == .reading }.map(\.chosen) == [[2], [1]])
     }
 
@@ -311,6 +326,128 @@ import Testing
         if stops { desk.stop() } else { desk.leave() }
         await desk.reading?.value
         #expect(desk.draft == nil && desk.problem == nil && (desk.progress == nil) == stops)
+    }
+
+    // MARK: Notes without a tap
+
+    /// The page as it opens: its pages are looked at, then it begins by itself where it may. What came of it: the piece, if its notes were in the file.
+    @discardableResult private func opens(_ desk: PagesDesk) async -> Work? {
+        var came: Work?
+        desk.open()
+        await prepare(desk, cleans: false)
+        desk.begin({ false }) { came = $0 }
+        return came
+    }
+
+    /// Pages that were just downloaded for a piece without notes: they are read at once.
+    @Test func newPagesAreReadWithoutATap() async throws {
+        reads()
+        let desk = try open(Scores.pages(2))
+        #expect(await opens(desk) == nil && desk.progress?.of == 2)
+        await Scores.until { desk.draft != nil || desk.problem != nil }
+        #expect(desk.draft?.work.sheet.bars.count == 4)
+    }
+
+    /// Notes that are in the file need no reader.
+    @Test func newNotesInTheFileComeWithoutATap() async throws {
+        let desk = try open(Scores.engraved([[7, 5, 3, 1]])), came = await opens(desk)
+        #expect(came?.sheet.bars.count == 2 && came?.source == .file && desk.progress == nil && Pieces.shared.all.map(\.id) == [came?.id])
+        #expect(await opens(desk) == nil, "they are there already")
+    }
+
+    /// Bars that are not certain are compared with the page first, without a tap too. Left there, they do not come again.
+    @Test func newNotesThatAreNotCertainAreShownOnce() async throws {
+        let desk = try open(Scores.engraved(Array(repeating: [7, 5, 3, 1], count: 9) + [[7, 5, 3, 1, 0]], isOne: true))
+        #expect(await opens(desk) == nil && desk.engraved.count == 1)
+        await Scores.until { desk.draft != nil }
+        #expect(desk.draft?.work.sheet.bars.count == 20 && Pieces.shared.all.isEmpty)
+        desk.draft = nil
+        #expect(!desk.begin({ false }) { _ in })
+    }
+
+    enum Before: CaseIterable { case old, ofABook, withNotes, withOtherNotes, withAReadyScore, aVolume, several, withoutItsPages }
+    /// Pages that were there before, those of a book, and those of a piece that has its notes are for looking and printing; of a volume the pages are chosen first, of several pieces one. The file can have fewer pages than were chosen once.
+    @Test(arguments: Before.allCases) func nothingBeginsByItself(_ before: Before) async throws {
+        reads()
+        var own = before == .ofABook ? try await originals.take(book: Scores.file(Scores.pages(2), "Songs.pdf"), moves: false)
+            : try taken(before == .aVolume ? Scores.pages(17) : before == .several ? Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7]]) : Scores.pages(2))
+        switch before {
+        case .old: own.added = Date(timeIntervalSinceNow: -70)
+        case .withoutItsPages: own.chosen = [24]
+        case .withNotes: Repertoire.shared.put(OwnPiece(id: "chopin-op9-2", title: "Nocturne", composer: "Chopin", work: Scores.piece("C4:4 D4:4 E4:4 F4:4").id))
+        case .withOtherNotes: originals.use(Scores.piece("C4:4 D4:4 E4:4 F4:4").id, for: "chopin-op9-2")
+        case .withAReadyScore:
+            Repertoire.shared = Repertoire(scratch.appending(path: UUID().uuidString), made(composers: [["name": "Chopin"]], works: [["id": "chopin-op9-2", "c": 0, "t": "Nocturne", "scores": [["typed", "x"]]]]))
+            Pieces.shared.scores = try Scores.shelf("Repertoire", "Repertoire", [Scores.Ready(id: "chopin-op9-2", title: "Nocturne", composer: "Chopin")])
+        case .ofABook, .aVolume, .several: break
+        }
+        let desk = PagesDesk(own), came = await opens(desk)
+        #expect(came == nil && desk.reading == nil && desk.progress == nil && desk.document != nil)
+    }
+
+    /// The pages of a volume are chosen, then looked at.
+    @Test func chosenPagesOfAVolumeAreRead() async throws {
+        reads()
+        let desk = try open(Scores.pages(17))
+        desk.tap(3)
+        await opens(desk)
+        #expect(desk.reading == nil, "the choice can still change")
+        desk.isChoosing = false
+        desk.begin({ false }) { _ in }
+        #expect(desk.progress?.of == 1)
+        desk.stop()
+    }
+
+    /// Stopped by the user, whoever began it: it does not begin again, with other pages neither.
+    @Test(arguments: [true, false]) func whatWasStoppedStaysSo(_ isByItself: Bool) async throws {
+        reads()
+        let desk = try open(Scores.pages(3))
+        if isByItself { await opens(desk) } else { desk.start { false } }
+        desk.stop()
+        desk.tap(1)
+        await opens(desk)
+        #expect(desk.progress == nil && desk.draft == nil)
+    }
+
+    /// Other pages are wanted while it reads all: it begins anew with these, and nothing comes of the first reading.
+    @Test func otherPagesAreReadInstead() async throws {
+        reads()
+        let desk = try open(Scores.pages(3))
+        await opens(desk)
+        let first = desk.reading
+        desk.tap(1)
+        #expect(desk.progress == nil && first?.isCancelled == true)
+        await opens(desk)
+        #expect(desk.progress?.of == 1)
+        await Scores.until { desk.draft != nil || desk.problem != nil }
+        #expect(desk.draft?.work.sheet.bars.count == 2)
+    }
+
+    /// A reading that the user asked for goes on, whatever is chosen meanwhile.
+    @Test func aReadingThatWasAskedForGoesOn() async throws {
+        reads()
+        let desk = try open(Scores.pages(3))
+        desk.start { false }
+        desk.tap(1)
+        #expect(desk.progress?.of == 3)
+        await Scores.until { desk.draft != nil || desk.problem != nil }
+        #expect(desk.draft?.work.sheet.bars.count == 6)
+    }
+
+    /// The pages are left while they are looked at.
+    @Test func whatIsLeftDoesNotBegin() async throws {
+        reads()
+        let desk = try open(Scores.pages(2)), opens = Task { await self.opens(desk) }
+        await go(0.1)
+        opens.cancel()
+        await opens.value
+        #expect(desk.reading == nil && desk.progress == nil)
+    }
+
+    /// No reader on this iPad: the pages stay pages.
+    @Test func withoutAReaderNothingBegins() async throws {
+        let desk = try open(Scores.pages(2))
+        #expect(await opens(desk) == nil && desk.reading == nil && desk.problem == nil)
     }
 
     /// Without a reader, and without notes in the file, there is nothing to be read.

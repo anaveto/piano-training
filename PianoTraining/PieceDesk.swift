@@ -2,10 +2,11 @@ import SwiftUI
 
 /// What is chosen of a piece on its page, what is offered for it, and what plays (PieceView in PiecesView.swift).
 @MainActor @Observable final class PieceDesk {
-    /// An exercise of Technique for what a passage needs.
+    /// An exercise for what a passage needs: of Technique, or of two hands that divide the beat differently.
     struct Exercise: Hashable {
         let settings: Settings
-        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings }
+        var subject = Subject.technique
+        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings && a.subject == b.subject }
         func hash(into hasher: inout Hasher) { hasher.combine(settings.technique.materials) }
     }
 
@@ -197,6 +198,15 @@ import SwiftUI
         own.autoTechnique = false
         (own.technique.materials, own.technique.forms, own.technique.drill.repeats) = ([material], [form], repeats)
         drill = Exercise(settings: own)
+    }
+
+    /// Two hands that divide the beat differently: on broken chords.
+    func train(_ ratio: Ratio) {
+        hush()
+        var own = settings
+        own.autoRhythm = false
+        (own.rhythm.kind, own.rhythm.ratio, own.rhythm.switches, own.rhythm.pair, own.rhythm.on) = (.against, ratio, false, .both, .broken)
+        drill = Exercise(settings: own, subject: .rhythm)
     }
 
     // MARK: Listening

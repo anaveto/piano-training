@@ -88,11 +88,14 @@ func check(_ right: Bool, _ what: String) {
         check(!picks.isEmpty && picks.allSatisfy { $0.work.bars.map(stay.bars.contains) ?? (stay == .weeks) }, "to learn in \(stay.rawValue): " + picks.map { "\($0.work.title), \($0.work.bars ?? 0) bars" }.joined(separator: " · "))
     }
     // A level for pieces that nobody has graded, where the list brings it.
-    if list.bare.contains(where: { $0.level != nil }) {
-        check(list.bare.allSatisfy { $0.level.map { (0...11).contains($0) } ?? false }, "every bare title has a level")
+    if list.bare.contains(where: { $0.guess != nil }) {
+        check(list.bare.allSatisfy { $0.guess.map { (0...11).contains($0.level) } ?? false }, "every bare title has a level")
+        // A guess shown as one number would pass for a grading.
+        let bald = list.bare.filter { $0.guess?.isSound != true }, works = list.works.filter { $0.sure ?? 0 >= 4 && $0.play != nil && !Guess(level: $0.play!, span: $0.span).isSound }
+        check(bald.isEmpty && works.isEmpty, "every guessed level says from where to where: \(bald.count) titles and \(works.count) works do not, as \((bald.map(\.title) + works.map(\.title)).prefix(3))")
         for (title, composer, range) in [("Transcendental Étude no. 13", "Franz Liszt", 8.0...11.0), ("Little Waltz for Children", "Unknown Person", 0.0...4.5), ("chopin nocturne in c", "", 5.0...8.5)] {
-            let level = list.guess(title, by: composer)
-            check(level.map(range.contains) ?? false, "\(title), \(composer): about \(level.map { String(format: "%.1f", $0) } ?? "none")")
+            let guess = list.guess(title, by: composer)
+            check(guess.map { range.contains($0.level) && $0.isSound } ?? false, "\(title), \(composer): \(guess.map { "\(String(format: "%.1f", $0.level)), shown as \($0.text)" } ?? "none")")
         }
     }
     // What a piece took corrects its level for the user.
