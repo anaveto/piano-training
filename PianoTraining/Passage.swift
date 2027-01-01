@@ -917,7 +917,7 @@ final class Passage {
             if lies == nil, isBound, let near = right.min(by: { Positions.movement(before, $0) < Positions.movement(before, $1) }) {
                 let isMore = sorted.count > near.count
                 let own = isMore ? Array(sorted.prefix(near.count)) : sorted, bass = place.way?.bass ?? 0
-                let fault: Positions.Fault = hands == nil ? .start : Positions.movement(before, own) > Positions.movement(before, near) ? .far : bass != 0 && Positions.direction(before, own) == bass ? .along : .shared
+                let fault: Positions.Fault = hands == nil ? .start : Positions.movement(before, own) > Positions.movement(before, near) ? .far : bass != 0 && Positions.direction(before, own) == bass ? .along : bass == 0 && Positions.kept(before, own) == Positions.kept(before, near) ? .seventh : .shared
                 for (number, due) in struck.enumerated() { out[due] = Far(near: near, least: Positions.movement(before, near), keys: sorted, moved: Positions.movement(before, own), isFirst: number == 0, fault: fault, was: astray[due]?.was ?? marks[dues[due].notes[0]]) }
             }
             (hands, isRight, open, last) = (lies ?? sorted, lies != nil || !isBound, right, index)
@@ -1234,7 +1234,7 @@ final class Passage {
             case .upLate: "pedal up late"
             case .key(let name, _): "played \(name)"
             case .missed: "missed"
-            case .far(let fault): switch fault { case .far: "not the nearest position"; case .along: "with the bass, not against it"; case .shared: "shared note not kept"; case .start: "not from the note named" }
+            case .far(let fault): switch fault { case .far: "not the nearest position"; case .along: "with the bass, not against it"; case .seventh: "seventh not down"; case .shared: "shared note not kept"; case .start: "not from the note named" }
             case .rest: "held into rest"
             case .apart: "not together"
             case .loud: "loud"
@@ -1280,6 +1280,7 @@ final class Passage {
                     switch far.fault {
                     case .far: "not the position nearest to the chord before: \(names(far.near)) is \(Self.steps(far.least)) away, \(isShifted ? "\(Self.steps(abs(by) / 12, "octave")) \(by > 0 ? "higher" : "lower") it is" : own) \(far.moved)"
                     case .along: "the hand went with the bass, in octaves or fifths beside it. Against the bass it is \(names(far.near)), not \(own)"
+                    case .seventh: "of two equally near positions the one in which the seventh goes down is right: \(names(far.near)), not \(own)"
                     case .shared: "a note that both chords have left its place: \(names(far.near)) keeps it, \(own) does not"
                     case .start: "it begins from \(name(far.near[0])) up, as the page says: \(names(far.near)), not \(own)"
                     }
@@ -1390,7 +1391,7 @@ final class Passage {
         }
         let names = ["wrong": ("wrong note", "wrong notes"), "held into rest": ("rest with a key in it", "rests with a key in them"), "short": ("note let go too soon", "notes let go too soon"),
                      "long": ("note held too long", "notes held too long"), "not the nearest position": ("chord not in the nearest position", "chords not in the nearest position"), "with the bass, not against it": ("chord with the bass, not against it", "chords with the bass, not against it"),
-                     "shared note not kept": ("chord with a shared note moved", "chords with a shared note moved"), "not from the note named": ("first chord not from the note named", "first chords not from the note named"),
+                     "seventh not down": ("chord in which the seventh did not go down", "chords in which the seventh did not go down"), "shared note not kept": ("chord with a shared note moved", "chords with a shared note moved"), "not from the note named": ("first chord not from the note named", "first chords not from the note named"),
                      "pedal up early": ("note let go by the pedal too soon", "notes let go by the pedal too soon"), "pedal up late": ("note held too long by the pedal", "notes held too long by the pedal"),
                      "pedal down late": ("note that the pedal came too late for", "notes that the pedal came too late for"), "not together": ("note not together", "notes not together")]
         guard let most = cost.max(by: { ($0.value.points, $1.key) < ($1.value.points, $0.key) }), most.key != "" else { return nil }

@@ -11,14 +11,14 @@ struct Positions {
     var way: Way?
 
     /// A position that is not right although its notes are.
-    enum Fault { case far, along, shared, start }
-    /// How the hand goes on to the next chord in close position. The nearest one is right; of two equally near ones the one that keeps a shared note where it is, then the one that goes against the bass.
-    /// Three notes of which the next chord has none, over a bass that goes a step, go against it: with it they would run in octaves and fifths beside it (Heacox, Keyboard Training in Harmony, chapter 1, 6;
+    enum Fault { case far, along, seventh, shared, start }
+    /// How the hand goes on to the next chord in close position. The nearest one is right; of two equally near ones the one that keeps a shared note where it is, then the one that goes against the bass,
+    /// or where that leaps, down after a seventh (Keyboard Skills for the Practical Musician, page 21). Where no note is shared and the bass goes a step, the hand goes against it: with it the notes would run in octaves and fifths beside it (Heacox, Keyboard Training in Harmony, chapter 1, 6;
     /// Keyboard Skills for the Practical Musician, page 20).
     struct Way {
         enum Rule { case nearest, against, either }
-        /// 1: the bass goes a step up, -1: down, 0: it stays or leaps, and may leap to either side.
-        let bass: Int, rule: Rule
+        /// 1: the bass goes a step up, -1: down, 0: it stays or leaps, and may leap to either side. `hand`: where the hand goes then, if nothing else decides.
+        let bass: Int, hand: Int, rule: Rule
     }
 
     nonisolated static func right(_ all: [[Int]], after before: [Int], _ way: Way?) -> [[Int]] {
@@ -27,7 +27,7 @@ struct Positions {
             return some.filter { cost($0) == least }
         }
         func nearest(_ some: [[Int]]) -> [[Int]] { least(least(some) { movement(before, $0) }) { -kept(before, $0) } }
-        let near = nearest(all), bass = way?.bass ?? 0, against = bass == 0 ? [] : nearest(all.filter { direction(before, $0) == -bass })
+        let near = nearest(all), hand = way?.hand ?? 0, against = hand == 0 ? [] : nearest(all.filter { direction(before, $0) == hand })
         guard let way, !against.isEmpty else { return near }
         switch way.rule {
         case .against: return against
@@ -204,16 +204,17 @@ enum Voicing: String, Codable, CaseIterable {
         return chords.indices.map { index in
             guard index > 0 else { return nil }
             let from = chords[index - 1], to = chords[index], by = ((low[index] - low[index - 1]) % 12 + 12) % 12, root = (to.semitones - from.semitones + 12) % 12, step = by == 1 || by == 2 ? 1 : by == 10 || by == 11 ? -1 : 0
-            func has(_ chord: Numeral, _ notes: [Int]) -> Bool { chord.type.intervals.map(\.semitones).sorted() == notes }
+            func has(_ chord: Numeral, _ notes: Set<Int>) -> Bool { notes.isSubset(of: chord.type.intervals.map(\.semitones)) }
+            let hand = step != 0 ? -step : from.type.intervals.contains { $0.letters == 6 } ? -1 : 0
             let isApart = Set(from.type.intervals.map { $0.semitones % 12 }).isDisjoint(with: to.type.intervals.map { ($0.semitones + root) % 12 })
-            // In the other ways of playing, those of jazz, chords a second apart often go side by side (Smith, Jazz Theory, page 43); with a seventh two such chords of one key share a note.
-            guard step != 0, isApart, [.close, .left].contains(self), from.type.intervals.count == 3, to.type.intervals.count == 3 else { return .init(bass: step, rule: .nearest) }
+            // In the other ways of playing, those of jazz, chords a second apart often go side by side (Smith, Jazz Theory, page 43).
+            guard step != 0, isApart, [.close, .left].contains(self) else { return .init(bass: step, hand: hand, rule: .nearest) }
             let isMajor = has(from, [0, 4, 7])
             // A leading note goes up to its goal, and not down by an augmented second: V and VI in minor, back as well (Heacox, 20), and the root of a diminished chord.
-            if isMajor && has(to, [0, 4, 7]) && (root == 1 || root == 11) || has(from, [0, 3, 6]) && root == 1 { return .init(bass: step, rule: .nearest) }
+            if isMajor && has(to, [0, 4, 7]) && (root == 1 || root == 11) || has(from, [0, 3, 6]) && root == 1 { return .init(bass: step, hand: hand, rule: .nearest) }
             // V vi, and the same two chords as ♭VII i: books let the leading note go up with the bass where it is on top, and songs always (Hutchinson, 26.7.4; Keyboard Skills, page 20, on I V vi IV).
-            if isMajor, has(to, [0, 3, 7]), root == 2, from.semitones == 7 || from.semitones == 10 { return .init(bass: step, rule: .either) }
-            return .init(bass: step, rule: .against)
+            if isMajor, has(to, [0, 3, 7]), root == 2, from.semitones == 7 || from.semitones == 10 { return .init(bass: step, hand: hand, rule: .either) }
+            return .init(bass: step, hand: hand, rule: .against)
         }
     }
 
@@ -241,7 +242,7 @@ enum Voicing: String, Codable, CaseIterable {
                             }
                             // As `Positions.right` has it: what decides between equally near ones is less than a half step in all.
                             if let last = out.last, let way = ways[number], !near.isEmpty {
-                                let from = near.flatMap { last[$0].map(\.key) }.sorted(), to = near.flatMap { hands[$0].map(\.key) }.sorted(), isAlong = way.bass != 0 && Positions.direction(from, to) != -way.bass
+                                let from = near.flatMap { last[$0].map(\.key) }.sorted(), to = near.flatMap { hands[$0].map(\.key) }.sorted(), isAlong = way.hand != 0 && Positions.direction(from, to) != way.hand
                                 cost -= 0.2 * Double(Positions.kept(from, to))
                                 if isAlong { cost += way.rule == .against ? 1000 : 0.15 }
                             }

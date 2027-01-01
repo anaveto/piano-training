@@ -267,18 +267,27 @@ import Testing
         reader.stop()
     }
 
-    /// The position that the page names is the one that counts, in any octave; on its root the same chord is wrong then, and it is told.
-    @Test(arguments: [([59, 64, 67], true), ([71, 76, 79], true), ([64, 67, 71], false)]) func theNamedBeginningCounts(_ keys: [Int], _ isRight: Bool) throws {
-        let exercise = try #require(HarmonyExercise(Progression.all.first { $0.id == "i*2" }!, .close, in: MusicKey(rawValue: 23), tempo: 60, rounds: 1, start: 2, isFree: true))
-        let own = chosen(["i*2"], .close, [23]), reader = own.reader, passage = reader.passages[0]
-        try #require(exercise.begins == "right hand from B up")
-        passage.tapping?.positions = exercise.positions
-        own.hand.due = .infinity
-        own.hand.go(Clock.now + 1)
-        for key in [40] + keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1) }
+    /// The position that the page names is the one that counts, in any octave; the same chord from its next note up is wrong then, and it is told. 0: as on the page, 12: an octave higher, 1: turned.
+    @Test(arguments: [0, 12, 1]) func theNamedBeginningCounts(_ other: Int) throws {
+        var settings = Settings()
+        (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.varied) = (true, ["I-V-vi-IV"], [.close], 0)
+        // What is known begins elsewhere in half of its draws: the first sitting in which it does.
+        let named = (0..<40).lazy.map { _ -> (r: SightReader, hand: Hand) in
+            let folder = scratch.appending(path: UUID().uuidString)
+            session(.harmony, settings, in: folder).r.course.know(harmony: "I-V-vi-IV:close:7")
+            let own = session(.harmony, settings, in: folder)
+            own.r.course.today = { 400 }
+            own.r.start(settings, waiting: false)
+            return (own.r, own.hand)
+        }.first { $0.r.passages[0].symbols.first?.more.contains("right hand from") == true }
+        let (reader, hand) = try #require(named), passage = reader.passages[0], page = first(passage), low = passage.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.start == 0 }.map(\.key)
+        hand.due = .infinity
+        hand.go(Clock.now + 1)
+        for key in low + (other == 1 ? [page[1], page[2], page[0] + 12] : page.map { $0 + other }) { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1) }
         Clock.now += 0.5; reader.advance(to: Clock.now)
-        let notes = passage.piece.notes.indices.filter { passage.piece.notes[$0].staff == 0 && passage.piece.notes[$0].key > 0 }
-        #expect(!notes.isEmpty && notes.allSatisfy { passage.marks[$0] == (isRight ? .right : .wrong) })
+        let notes = passage.piece.notes.indices.filter { passage.piece.notes[$0].staff == 0 && passage.piece.notes[$0].key > 0 && passage.piece.notes[$0].start == 0 }
+        #expect(!notes.isEmpty && notes.allSatisfy { passage.marks[$0] == (other == 1 ? .wrong : .right) }, "\(page)")
+        #expect(passage.reasons.flatMap(\.info).contains { $0.contains("as the page says") } == (other == 1), "\(passage.reasons.map(\.info))")
         reader.stop()
     }
 

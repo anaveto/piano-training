@@ -81,14 +81,20 @@ import Testing
 
     /// Of two equally near positions the one that keeps the shared note: C E G B to Dm7 is C D F A, and not D F A C.
     @Test func aSharedNoteStays() {
-        let all = turned([62, 65, 69, 72]), way = Positions.Way(bass: 1, rule: .nearest)
+        let all = turned([62, 65, 69, 72]), way = Positions.Way(bass: 1, hand: -1, rule: .nearest)
         #expect(moved([60, 64, 67, 71], [60, 62, 65, 69]) == moved([60, 64, 67, 71], [62, 65, 69, 72]))
         #expect(Positions.right(all, after: [60, 64, 67, 71], way) == [[60, 62, 65, 69]])
     }
 
+    /// G7♭9 to Cm7 over their roots, both 6 half steps away with no shared note: F goes down to E♭ and A♭ to G ("fa goes down to mi", Keyboard Skills for the Practical Musician, page 21).
+    @Test func aSeventhGoesDown() throws {
+        let chords = [Numeral("V7♭9"), Numeral("i7")], way = try #require(Voicing.close.ways(chords, in: MusicKey(rawValue: 19))[1])
+        #expect(Positions.right(turned([60, 63, 67, 70]), after: [59, 62, 65, 68], way) == [[58, 60, 63, 67]])
+    }
+
     /// All progressions in all keys, from each beginning: three notes over a bass that goes a step never go with it, apart from what the books let go up with its leading note.
     @Test(arguments: [Voicing.close, .left]) func noPageRunsBesideTheBass(_ voicing: Voicing) {
-        let led: Set = ["V vi", "♭VII i", "V ♭VI", "♭VI V", "V VI", "VI V"], scale = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
+        let led: Set = ["V vi", "♭VII i", "V ♭VI", "♭VI V", "V ♭VI7", "V VI", "VI V"], scale = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
         var count = 0, odd: [String] = []
         for progression in Progression.all where voicing.suits(progression) { for key in progression.keys { for start in 0..<4 {
             guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, start: start, isFree: true) else { continue }
@@ -96,11 +102,11 @@ import Testing
             for index in hands.indices.dropFirst() {
                 let (from, to) = (hands[index - 1], hands[index]), (a, b) = (progression.chords[index - 1], progression.chords[index]), names = own.symbols.prefix(hands.count).map(\.name)
                 func low(_ name: String) -> Int { let note = name.split(separator: "/").last!; return scale[String(note.prefix(1))]! + (note.dropFirst().hasPrefix("♭") ? -1 : note.dropFirst().hasPrefix("♯") ? 1 : 0) }
-                guard names.count == hands.count, from.count == 3, to.count == 3, !led.contains("\(a.text) \(b.text)"), !a.text.contains("°"), Set(from.map { $0 % 12 }).isDisjoint(with: to.map { $0 % 12 }) else { continue }
+                guard names.count == hands.count, from.count == 3, !led.contains("\(a.text) \(b.text)"), !a.text.contains("°"), Set(from.map { $0 % 12 }).isDisjoint(with: to.map { $0 % 12 }) else { continue }
                 let bass = (low(names[index]) - low(names[index - 1]) + 24) % 12
                 guard [1, 2, 10, 11].contains(bass) else { continue }
                 count += 1
-                if (to.reduce(0, +) > from.reduce(0, +)) == (bass < 3) { odd.append("\(progression.id) in \(key.name): \(from), then \(to)") }
+                if (to.reduce(0, +) * from.count > from.reduce(0, +) * to.count) == (bass < 3) { odd.append("\(progression.id) in \(key.name): \(from), then \(to)") }
             }
         } } }
         #expect(odd.isEmpty && count > 1000, "\(odd.count) of \(count): \(odd.prefix(5))")
