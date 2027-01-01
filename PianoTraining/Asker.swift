@@ -1037,7 +1037,6 @@ final class Asker {
 
     private func end() {
         log.notice("nothing of \(self.course.subject.rawValue, privacy: .public) can be asked; left out: \(self.missing.sorted(), privacy: .public)")
-        question = nil
         stop()
         (isOut, gone) = (true, nothingToAsk)
         onEmpty?()
