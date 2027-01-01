@@ -217,7 +217,7 @@ import Testing
         put("melody:2", .known, in: own)
         let said = own.say(.easy, of: "melody:4")
         #expect(said.easier == 2 && own.words(said).hasSuffix(", with 2 easier ones. Next: " + own.title("melody:5")), "\(own.words(said))")
-        #expect(["melody:1", "melody:3"].allSatisfy { own[$0].stage == .learning && own[$0].isTaken == true && own[$0].due > 100 } && own["melody:2"].stage == .known && own["melody:6"].stage == .waiting)
+        #expect(["melody:1", "melody:3"].allSatisfy { own[$0].stage == .learning && own[$0].isTaken == true && own[$0].due > 100 } && own["melody:2"].stage == .known && own["melody:12"].stage == .waiting)
         for _ in 0..<60 { #expect(!["melody:1", "melody:2", "melody:3", "melody:4"].contains(own.next())) }
     }
 

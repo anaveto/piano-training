@@ -68,12 +68,15 @@ extension Course {
         case .keys: Self.key(one).flatMap { own in Self.key(other).map { own.key == $0.key && own.grade > $0.grade } } ?? false
         case .leads: rank(one) > rank(other)
         case .rhythm where part(of: one) != part(of: other):
-            [Skill.Group.plain, Rhythm.split(one)?.skill?.group].contains(Rhythm.split(other)?.skill?.group) && areaLevel(one) ?? 0 > areaLevel(other) ?? 0 && Rhythm.step(one) >= Rhythm.step(other)
+            isAkin(one, after: other) && areaLevel(one) ?? 0 > areaLevel(other) ?? 0 && Rhythm.step(one) >= Rhythm.step(other)
         // So many notes in a row stand between the single notes of other octaves.
         case .notes where one.hasPrefix("x") != other.hasPrefix("x"): false
         default: part(of: things[one]![0]) == part(of: things[other]![0]) && isAbove(one, other)
         }
     }
+
+    /// Of two rhythms: one group, or the other is a plain one, from which all go on.
+    private func isAkin(_ one: String, after other: String) -> Bool { [.plain, Rhythm.split(one)?.skill?.group].contains(Rhythm.split(other)?.skill?.group) }
 
     /// What still waits: that for which it waited may be known by now, or gone with the settings.
     func look() {
@@ -96,8 +99,9 @@ extension Course {
             others = up ? others.filter { rank($0) > at } : others.filter { rank($0) < at }.reversed()
             return near + (up ? whole(others.map(home)) : others)
         }
-        let areas = others.compactMap { thing in areaLevel(thing).map { (area: home(thing), level: $0) } }.filter { up ? $0.level > height : $0.level < height }.enumerated()
-            .sorted { (up ? $0.element.level : -$0.element.level, $0.offset) < (up ? $1.element.level : -$1.element.level, $1.offset) }.map(\.element.area)
+        // On from a rhythm its group comes first, too.
+        let areas = others.compactMap { thing in areaLevel(thing).map { (area: home(thing), level: $0, isNear: subject != .rhythm || !up || isAkin(thing, after: own)) } }.filter { up ? $0.level > height : $0.level < height }
+            .enumerated().sorted { ($0.element.isNear ? 0 : 1, up ? $0.element.level : -$0.element.level, $0.offset) < ($1.element.isNear ? 0 : 1, up ? $1.element.level : -$1.element.level, $1.offset) }.map(\.element.area)
         // An easier area: the same progression there, or one that is no harder; of a rhythm how it begins.
         return near + (up ? whole(areas) : whole(areas).filter { hardness($0) <= hard || subject == .rhythm }.map { (thing: $0, isSame: $0.prefix { $0 != ":" } == own.prefix { $0 != ":" }) }.enumerated()
             .sorted { (areas.firstIndex(of: home($0.element.thing))!, $0.element.isSame ? 0 : 1, $0.offset) < (areas.firstIndex(of: home($1.element.thing))!, $1.element.isSame ? 0 : 1, $1.offset) }.map(\.element.thing))
