@@ -79,7 +79,8 @@ import Testing
             try await turn(chart.rawValue)
             try await app.drawn.settle()
             let staff = try #require(app.one("Sheet music")).frame, key = try #require(app.one("Key: C major", begins: true)).frame
-            #expect(staff.height > 190 && staff.minX >= 0 && staff.maxX <= size.width && staff.maxY <= size.height && staff.minY >= key.maxY, "\(chart): \(staff)")
+            // As high as the narrowest window lets it be, where that is less.
+            #expect(staff.height > min(190, 0.45 * staff.width) && staff.minX >= 0 && staff.maxX <= size.width && staff.maxY <= size.height && staff.minY >= key.maxY, "\(chart): \(staff)")
             let cells = app.all.filter { $0.label == "Circle of fifths" && !$0.traits.contains(.button) || $0.label!.hasPrefix("I, C") || $0.label!.hasPrefix("Minor second") }.map(\.frame)
             #expect(cells.allSatisfy { isBeside ? $0.minX >= staff.maxX : $0.minY >= staff.maxY }, "\(chart): \(cells) over \(staff)")
             picture(app, "charts \(Int(size.width)) \(chart.rawValue)")

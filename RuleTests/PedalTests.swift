@@ -115,9 +115,10 @@ import Testing
     @Test func pedWithALine() throws {
         var own = music(3)
         _ = try own.put("pedal-line", on: Pick(bars: 0..<2))
-        own.bars[0].signs![0].line = .signed
+        try #require(own.bars[0].signs?.isEmpty == false, "no pedal in the first bar")
+        own.bars[0].signs?[0].line = .signed
         let file = try own.file(), pedals = try #require(Node.read(file)).every("pedal")
-        #expect(pedals.map { "\($0.attributes["type"]!) \($0.attributes["line"]!) \($0.attributes["sign"]!)" } == ["start yes yes", "stop yes no"])
+        #expect(pedals.map { pedal in ["type", "line", "sign"].map { pedal.attributes[$0] ?? "none" }.joined(separator: " ") } == ["start yes yes", "stop yes no"])
         #expect(try signs(Sheet(file: file)) == ["1:0 start line after Ped.", "2:1920 stop line"])
         let row = try own.engraved(theEngraver).piece.lines[0], line = try #require(lines(row).first), ped = try #require(row.glyphs.first { $0.code == 0xE650 })
         #expect(lines(row).count == 1 && !line.begins && line.ends && line.from > ped.x + 4 * Engraver.space && line.from < ped.x + 6 * Engraver.space)
@@ -154,7 +155,7 @@ import Testing
         let page = try own.engraved(theEngraver).piece, rows = page.lines.map(lines)
         #expect(rows.map { $0.map { [$0.begins, $0.ends] } } == [[[true, true], [true, false]], [[false, false]], [[false, true]]])
         for (row, own) in zip(page.lines, rows) {
-            let right = row.columns.last!.x
+            let right = try #require(row.columns.last).x
             for line in own { #expect(line.from < line.to && line.y > row.staves[1] + 4 * Engraver.space && line.y < row.height) }
             let last = try #require(own.last, "no line on this row")
             if !last.ends { #expect(abs(last.to - right) < Engraver.space / 2, "up to the end of the row") }
@@ -184,14 +185,15 @@ import Testing
         for (bar, tick, name) in [(0, 960, "start"), (0, 1200, "change"), (0, 1440, "change"), (0, 1680, "change"), (1, 0, "change"), (1, 240, "change"), (1, 480, "stop")] {
             own.bars[bar].signs = (own.bars[bar].signs ?? []) + [Sheet.Sign(name: "pedal " + name, staff: 1, tick: tick, line: .whole)]
         }
-        for (tick, name) in [(960, "start"), (1440, "stop")] { own.bars[1].signs!.append(Sheet.Sign(name: "pedal " + name, staff: 1, tick: tick)) }
+        for (tick, name) in [(960, "start"), (1440, "stop")] { own.bars[1].signs = (own.bars[1].signs ?? []) + [Sheet.Sign(name: "pedal " + name, staff: 1, tick: tick)] }
         for (tick, name) in [(0, "start"), (960, "stop")] { own.bars[2].signs = (own.bars[2].signs ?? []) + [Sheet.Sign(name: "pedal " + name, staff: 0, tick: tick, line: .whole)] }
         let row = try own.engraved(theEngraver).piece.lines[0], all = lines(row), low = all.filter { $0.y > row.staves[1] }, high = all.filter { $0.y < row.staves[1] }
         #expect(low.count == 6 && Set(low.map(\.y)).count == 1 && low.allSatisfy { $0.from < $0.to } && low.map(\.notches) == [1, 2, 2, 2, 2, 1])
         #expect(low.first?.begins == true && low.last?.ends == true)
         #expect(high.count == 1 && high[0].y > row.staves[0] + 4 * Engraver.space && high[0].begins && high[0].ends)
         #expect(row.glyphs.count { $0.code == 0xE650 } == 1 && row.glyphs.count { $0.code == 0xE655 } == 1)
-        #expect(row.glyphs.first { $0.code == 0xE650 }!.x > low.last!.to)
+        let sign = try #require(row.glyphs.first { $0.code == 0xE650 }), before = try #require(low.last)
+        #expect(sign.x > before.to)
     }
 
     /// Files begin a pedal as a line and end it with a star, or the other way round: it ends as it began. The next one may begin before the last one has an end.
@@ -227,7 +229,8 @@ import Testing
         #expect(all.allSatisfy { !$0.begins && $0.ends && $0.from < $0.to })
         #expect(zip(peds, all).allSatisfy { $0 + 4 * Engraver.space < $1.from })
         #expect(zip(all, peds.dropFirst()).allSatisfy { $0.to < $1 })
-        #expect(all[7].to <= Int(row.columns.last!.x))
+        let right = try #require(row.columns.last).x
+        #expect(all[7].to <= Int(right))
     }
 
     /// A bar that is parted over two rows: a line that is down goes on in the second one, one that has ended does not.
@@ -279,12 +282,13 @@ import Testing
         for line in print.lines {
             let pedals = line.marks.filter { line.groups[$0.group].kind == "pedal" }
             #expect(pedals.count == line.bars.count * (id == "pedal" ? 2 : 1))
-            let end = pedals.map(\.box.maxX).max()!, right = line.bars.last!.upperBound
+            let end = try #require(pedals.map(\.box.maxX).max(), "no pedal on this row"), right = try #require(line.bars.last).upperBound
             #expect(end <= right + 1 && end > right - 400, "\(end) of \(right)")
         }
         for row in try own.engraved(theEngraver).piece.lines {
-            let right = row.columns.last!.x, star = row.glyphs.filter { $0.code == 0xE655 }.map { $0.x + 9 * Engraver.space / 5 }.max()
-            #expect(star.map { $0 <= right && $0 > right - Engraver.space } ?? (lines(row).last!.to < right))
+            let right = try #require(row.columns.last).x, star = row.glyphs.filter { $0.code == 0xE655 }.map { $0.x + 9 * Engraver.space / 5 }.max()
+            let end = lines(row).last.map { $0.to < right }
+            #expect(star.map { $0 <= right && $0 > right - Engraver.space } ?? end ?? false, "neither a star nor a line, or after the end of the row")
         }
     }
 

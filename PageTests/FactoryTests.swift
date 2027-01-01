@@ -104,7 +104,8 @@ import WebKit
     /// Without a connection it says so, and a tap tries again.
     @Test func notReached() async throws {
         Web.begin()
-        Web.page = URL(string: "http://localhost:1/")
+        // Nobody answers there. Port 1 is no page for WebKit: it refuses it by itself, with a fault of its own.
+        Web.page = URL(string: "http://localhost:2/")
         SiteBrowser.close()
         let app = try await Visit()
         try await app.tap("Sight Reading Factory")

@@ -790,9 +790,11 @@ extension Visit {
         try await hand.fingerTap(at: middle("Bar \(bar)", place))
         try await drawn.settle()
     }
-    /// Presses a button as VoiceOver does it.
+    /// Presses a button as VoiceOver does it. One in the bar at the top is there twice, and only one of the two answers.
     func activate(_ name: String, _ place: SourceLocation = #_sourceLocation) throws {
-        func find(_ one: NSObject) -> NSObject? { one.accessibilityLabel == name && one.accessibilityTraits.contains(.button) ? one : Drawn.children(one).lazy.compactMap(find).first }
-        #expect(try #require(find(drawn.window), "\(name) is not there", sourceLocation: place).accessibilityActivate(), "\(name) does nothing", sourceLocation: place)
+        func all(_ one: NSObject) -> [NSObject] { (one.accessibilityLabel == name && one.accessibilityTraits.contains(.button) ? [one] : []) + Drawn.children(one).flatMap(all) }
+        let found = all(drawn.window)
+        try #require(!found.isEmpty, "\(name) is not there", sourceLocation: place)
+        #expect(found.contains { $0.accessibilityActivate() }, "\(name) does nothing", sourceLocation: place)
     }
 }

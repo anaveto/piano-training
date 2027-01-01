@@ -94,6 +94,7 @@ private struct Acts: ViewModifier {
         while !isSo() {
             guard left > 0 else {
                 Issue.record("not within \(seconds) s: \(what); there: \(all.filter(\.isHittable).compactMap(\.label).prefix(60))", sourceLocation: place)
+                if let picture = drawn.picture.pngData() { Attachment.record([UInt8](picture), named: "not there.png") }
                 return false
             }
             let turn = Date.now, worked = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
