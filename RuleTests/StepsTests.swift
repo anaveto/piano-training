@@ -43,6 +43,11 @@ import Testing
     /// One that was never clean goes down in large steps, and is put away at the third failure; one that has a slowest tempo is tried there once more, and then put away.
     @Test(arguments: [(0, ["60x", "40x", "20x"]), (40, ["60x", "40x", "40x"]), (60, ["60x", "60x"])]) func neverClean(_ least: Int, _ rounds: [String]) { #expect(day(new(least: least), upTo: 0) == rounds) }
 
+    /// "20, 4 free", away till tomorrow: where no slowest tempo is set, a mistake as slowly as the app plays ends the day at once, on each day. Only a slowest tempo that is set is tried once more.
+    @Test(arguments: [(0, 20, ["20x"]), (60, 60, ["60x", "60x"])]) func neverCleanTheNextDay(_ least: Int, _ tried: Int, _ rounds: [String]) {
+        #expect(day(Climb(day: 2, start: 60, tried: tried, least: least, reads: false, Push()), upTo: 0) == rounds)
+    }
+
     /// After a mistake at 80 the day would end below that. Set by hand to 90, which goes well, it goes on from there.
     @Test func byHandAboveTheMistake() {
         var climb = new()
