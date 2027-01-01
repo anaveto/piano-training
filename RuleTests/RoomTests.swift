@@ -762,7 +762,7 @@ import Testing
             _ = finder.act(question.wrong == 0 ? .left : .right)
             for _ in 0...(try #require(question.places(key, on: room).firstIndex { $0.note == mistake.note })) { finder.key(room.near(key), true); finder.key(room.near(key), false) }
             for _ in 0...(try #require(finder.kinds.firstIndex(of: mistake.kind))) { _ = finder.act(.right) }
-            _ = finder.act(.confirm)
+            _ = finder.act(.middle)
             #expect(finder.isCorrect == true, "\(number): \(mistake.words), \(finder.marks)")
             let wanted = try #require(finder.wanted)
             #expect((wanted + [key]).allSatisfy { room.range.contains(room.near($0)) })

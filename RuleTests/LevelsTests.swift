@@ -642,7 +642,7 @@ import Testing
         try #require(verdict.isOpen, "nobody asks")
         // A single note has no place to mark: there the app's verdict comes at once.
         if stage != .asked { verdict.act(.left) }
-        if stage == .told, verdict.isAsking { verdict.act(.confirm) }
+        if stage == .told, verdict.isAsking { verdict.act(.middle) }
     }
 
     /// Also there one press is enough: the question how it went is gone, what was played counts by the press, and the next one is asked or counted off by itself.

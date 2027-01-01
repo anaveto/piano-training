@@ -262,7 +262,7 @@ import Testing
         ([66, 1060], nil, true, false, false, "Press the play button in the top right (or the middle pedal or the key C4) to start. Press it again to pause."),
         ([66], nil, false, false, false, "Press the play button in the top right to start. Press it again to pause."),
         ([64], nil, true, true, false, "Press the play button in the top right (or the right pedal) to start. Press the button again to pause."),
-        ([66, 64], nil, true, true, false, "Press the play button in the top right (or the middle pedal or the right pedal) to start. Press the button again (or the middle pedal) to pause."),
+        ([66, 64], nil, true, true, false, "Press the play button in the top right (or the middle or right pedal) to start. Press the button again (or the middle pedal) to pause."),
         ([66], nil, true, false, true, "Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more."),
         ([66], "“Start”", true, false, false, "Press “Start” (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses."),
     ] as [([Int], String?, Bool, Bool, Bool, String)])

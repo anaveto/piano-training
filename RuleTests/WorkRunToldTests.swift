@@ -109,9 +109,9 @@ import Testing
         #expect(table.pedal(64) && !table.run.running)
     }
 
-    @Test(arguments: [Act.left, .right]) func theOtherActsAreForThePageBelow(_ act: Act) {
+    @Test(arguments: [[Act].left, .right]) func theOtherActsAreForThePageBelow(_ acts: [Act]) {
         let table = Table(atOnce)
-        #expect(!table.pedal(66, act) && table.run.running)
+        #expect(!table.pedal(66, acts) && table.run.running)
     }
 
     // MARK: The end, and between two parts
@@ -424,9 +424,9 @@ import Testing
     func look() { while run.look(around) {} }
     func change(_ what: (inout WorkRun.Around) -> Void) { what(&around); look() }
     func toggle() { run.toggle(around); look() }
-    func pedal(_ number: Int = 67, _ act: Act = .confirm) -> Bool {
+    func pedal(_ number: Int = 67, _ acts: [Act] = .middle) -> Bool {
         defer { look() }
-        return run.act(act, pressed: number, around)
+        return run.act(acts, pressed: number, around)
     }
     /// The player is asked for the own verdict.
     func ask() {

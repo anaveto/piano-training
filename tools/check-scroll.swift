@@ -10,7 +10,7 @@ import SwiftUI
     @ObservationIgnored var pressed = 66
     @ObservationIgnored var onKey: ((Int, Bool, Double, Int) -> Void)?
     @ObservationIgnored var onSustain: ((Bool, Double) -> Void)?
-    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: (Act) -> Bool)] = []
+    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: ([Act]) -> Bool)] = []
 }
 struct MetronomeButton: View { var body: some View { EmptyView() } }
 struct SettingsButton: View { @Binding var shows: Bool; var body: some View { EmptyView() } }

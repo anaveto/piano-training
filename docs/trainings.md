@@ -83,11 +83,20 @@ The page stays in its key, and the player plays it in another one, whose name st
 
 No training of the app's own: the [site](https://www.sightreadingfactory.com) of that name opens on the page, and whoever has an account there signs in once. Nothing of it is judged or counted here.
 
-- The pedal that starts and pauses in the trainings, the middle one at first, presses “Start” and “Next” there. Where both stand on the page all the time, they take turns; where neither does, it sends the site's own shortcut for the next exercise. A second press within half a second counts as one with the first.
-- A button that is grey, hidden or covered is not pressed. The other pedals and the keys press nothing.
+- The middle pedal presses “Start” there, the right one “Next”, the left one “Retry”; each can have other pedals and keys. A pedal presses its own button and no other: where that one is not on the page, as “Start” is not when the next exercise failed to load, nothing happens. A second press of the same pedal within half a second counts as one with the first.
+- A button that is grey, hidden or covered is not pressed.
 - The site hears the keys and the right pedal as from a keyboard that is connected to it (Web MIDI), which iPadOS does not offer by itself.
 - After a break, as when the app was in the background, the sound of the site comes back by itself; iPadOS leaves it dead, and "Start" would wait for it for ever. Should it stay away, the page says so. A button in the bar loads the page again at any time.
 - All of this holds on this page, not in the separate Sight Reading Factory app.
+
+### Piano Marvel
+
+The [site](https://pianomarvel.com/en/nextgen/dashboard) of that name on a page of the same kind: whoever has an account there signs in once, and its scores stay there.
+
+- At first the middle pedal plays and stops, the right one goes to the next piece, the left one plays again. "Play" is the one of practice and assessment that was played last. Each can be changed in the settings.
+- While a piece is played the right and the left pedal press nothing there: they belong to the music. In the sight reading test "Play" is there while the time to look runs, and "Next" after the score.
+- The site listens to a piano only in Chrome, Edge, Opera and Firefox, so the page calls itself Chrome. It has what the site asks for: Web MIDI, with the keyboard that is connected.
+- What a site opens as a window of its own, as "Continue with Google", "Apple" and "Facebook" do on the sign-in page, lies over the page with the name of its owner above it, and goes when it is done or closed by hand. Nothing that the app adds to a site is in it. A link that would open another window opens on the page.
 
 ## Listening
 

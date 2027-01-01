@@ -75,8 +75,8 @@ final class Midi {
     @ObservationIgnored var onKey: ((_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) -> Void)?
     /// A key went down on whatever page, after `onKey`; not one that did an act.
     @ObservationIgnored var onStruck: (() -> Void)?
-    /// What the pedals and keys with an act do on the pages that stand open; the one on top has them. `false`: it has no use for this one.
-    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: (Act) -> Bool)] = []
+    /// What the pedals and keys with an act do on the pages that stand open; the one on top has them. It gets all acts of the one that was pressed. `false`: it has no use for any.
+    @ObservationIgnored var pedalActions: [(id: ObjectIdentifier, action: ([Act]) -> Bool)] = []
     /// The same for the record of the sound.
     @ObservationIgnored var onMoved: (() -> Void)?
     @ObservationIgnored var acts = Settings().acts
@@ -171,8 +171,8 @@ final class Midi {
         guard down, !learns(number), let own = acts[number] else { return }
         pressed = number
         // Under what still sounds from the last keys the right pedal is a pedal.
-        if own == .confirm || number != 64 || keysDown.isEmpty { act(own) }
-        if own == .confirm { onMoved?() }
+        act(number != 64 || keysDown.isEmpty ? own : own.filter { !$0.isButton })
+        if own.contains(.start) || own.contains(.pause) { onMoved?() }
     }
 
     private func moveKey(_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) {
@@ -204,9 +204,9 @@ final class Midi {
     }
 
     /// What the app says by itself stands above every page.
-    @discardableResult private func act(_ act: Act) -> Bool {
-        let isUsed = Notices.shared.act(act) || pedalActions.last?.action(act) == true
-        if isUsed { log.notice("act \("\(act)", privacy: .public)") }   // no fault: for the log
+    @discardableResult private func act(_ acts: [Act]) -> Bool {
+        let message = Notices.shared.act(acts), isUsed = !message.rest.isEmpty && pedalActions.last?.action(message.rest) == true || message.isUsed
+        if isUsed { log.notice("used for one of \(acts.map(\.rawValue).joined(separator: " "), privacy: .public)") }   // no fault: for the log
         return isUsed
     }
 

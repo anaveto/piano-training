@@ -2003,17 +2003,17 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             }
             if way != "right" {
                 answer(question, by: 1, counts: 1, "wrong in the new key")
-                trainer.verdict.act(.confirm)
+                trainer.verdict.act(.middle)
                 wait(12) { trainer.phase == .answering && trainer.question?.isAgain == true }
                 guard let back = trainer.question, back.key == heard, back.goal.count == 1 else { odd.append("not asked where it was heard"); expect("\(item), own verdict first, \(way): \(odd)", false); trainer.stop(); continue }
                 if player.performed.last?.notes.map(\.key) != sounded { odd.append("it does not sound again") }
                 if way == "a mistake in each go" {
                     answer(back, by: 1, counts: 1, "wrong where it was heard")
-                    trainer.verdict.act(.confirm)
+                    trainer.verdict.act(.middle)
                     wait(12) { trainer.phase == .answering }
                 }
                 answer(back, by: 0, counts: 1, "right where it was heard")
-                trainer.verdict.act(.confirm)
+                trainer.verdict.act(.middle)
                 wait(12) { trainer.phase == .answering && trainer.question?.key == question.key }
                 guard let goal = trainer.question, goal.key == question.key, goal.notes == question.notes else { odd.append("not asked in the new key"); expect("\(item), own verdict first, \(way): \(odd)", false); trainer.stop(); continue }
             }
@@ -2039,7 +2039,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if trainer.verdict.stage == .marking { trainer.verdict.act(.right) }
             if trainer.verdict.judged?.isCorrect != (off == 0) || trainer.score.answers != 0 { odd.append("\(trainer.verdict.said ?? "nothing said"), \(trainer.score.answers) counted") }
             if off == 0 { break }
-            trainer.verdict.act(.confirm)
+            trainer.verdict.act(.middle)
             wait(12) { trainer.phase == .answering }
         }
         if trainer.phase != .shown || question.map({ trainer.course.isNew($0.item) }) != false { odd.append("\(trainer.phase), still new") }
@@ -3045,7 +3045,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
                 if reader.answered > 0 { reports[reader.answered - 1] = reader.report ?? "" }
                 return reader.answered >= count || reader.verdict.isOpen || way.pauses && reader.playing != last && Clock.now > reader.passages[reader.playing].start + 2 && (reader.passages[reader.playing].isFree || reader.passages[reader.playing].start > 0)
             }
-            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.confirm) } else if way.pauses, reader.answered < count, reader.playing != last {
+            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.middle) } else if way.pauses, reader.answered < count, reader.playing != last {
                 (last, paused) = (reader.playing, paused + 1)
                 let own = reader.passages[reader.playing]
                 reader.pause(); Clock.now += 5
@@ -3083,7 +3083,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         reader.isOver = { _ in true }
         for _ in 0..<20 where reader.phase != .stopped {
             hand.go(Clock.now + 60) { reader.phase == .stopped || reader.verdict.isOpen }
-            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.confirm) }
+            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.middle) }
         }
         if reader.phase != .stopped { odd.append("it does not end") }
         expect("Transposition, \(way.name): \(reader.answered) of \(reader.passages.count) exercises\(odd.isEmpty ? "" : "; \(odd.count) \(odd.prefix(5))")", reader.answered >= count && odd.isEmpty)
@@ -3516,7 +3516,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         reader.start(settings, waiting: false)
         for _ in 0..<40 where reader.answered < 4 {
             hand.go(Clock.now + 60) { reader.answered >= 4 || reader.verdict.isOpen }
-            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.confirm) }
+            if reader.verdict.isOpen { reader.verdict.act(.right); reader.verdict.act(.middle) }
         }
         reader.stop()
         let scores = [0, 2].map { reader.passages[$0].score }, points = scores[0].points + scores[1].points, count = scores[0].count + scores[1].count

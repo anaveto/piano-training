@@ -160,7 +160,7 @@ private struct SessionView: View {
             .overlay(alignment: .bottom) { if case let .start(sparesRight, hearsAgain) = card.sign { PedalSign(settings: practice.settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Begin now”", pauses: block.subject.pauses).padding(.bottom, 28) } }
             .toolbar { SettingsButton(shows: $isSet) }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
-            .onPedal { card.pedal() }
+            .onPedal(.start) { card.pedal() }
             .onAppear { card.opened() }
             .onChange(of: practice.settings) { card.told() }
             .task(id: card.runs) { await card.wait() }
