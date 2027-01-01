@@ -18,6 +18,7 @@
 			decoder.onnx,
 			encoder.onnx,
 			FewBarsView.swift,
+			FreePlayView.swift,
 			IdentifyView.swift,
 			KeyboardsView.swift,
 			LearningView.swift,
