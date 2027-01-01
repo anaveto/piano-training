@@ -2282,8 +2282,10 @@ final class SightReader {
             heard = nil
             return next
         }
+        let began = Self.now
         for _ in 0..<tries {
             guard var own = repeated ?? question() else { return nil }
+            let found = Self.now
             repeated = nil
             own.stays = stays(own)
             do {
@@ -2291,6 +2293,8 @@ final class SightReader {
                 _ = try lying(answer)
                 (asked[passages.count], heard) = (own, answer)
                 log.notice("quiz \(own.question.item, privacy: .public) asked in \(own.question.key.name, privacy: .public), time \(own.time)\(self.isAlone(own) ? ", notes alone" : "", privacy: .public)")
+                // Up to 36.8 the first one after a start waited for the phrases of all tunes, 0.4 to 0.6 s on the iPad.
+                if Self.now - began > 0.1 { log.notice("slow: the question was found in \(Int((found - began) * 1000)) ms, its notes written in \(Int((Self.now - found) * 1000)) ms") }
                 return example
             } catch {
                 log.error("by ear \(own.question.item, privacy: .public): \(error, privacy: .public)")

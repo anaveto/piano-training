@@ -82,6 +82,8 @@ final class LeadBook {
     })
 
     init(_ files: [URL] = Bundle.main.urls(forResourcesWithExtension: "leads", subdirectory: nil) ?? []) {
+        let began = ProcessInfo.processInfo.systemUptime
+        defer { log.notice("\(self.tunes.count) tunes read in \(Int((ProcessInfo.processInfo.systemUptime - began) * 1000)) ms\(Thread.isMainThread ? ", and a page waited" : "", privacy: .public)") }
         let tunes = files.sorted { $0.lastPathComponent < $1.lastPathComponent }.flatMap { url -> [Tune] in
             do { return try JSONDecoder().decode([Tune].self, from: (Data(contentsOf: url) as NSData).decompressed(using: .lzma) as Data) } catch {
                 log.error("\(url.lastPathComponent, privacy: .public): \(error, privacy: .public)")
