@@ -35,8 +35,8 @@ struct Positions {
         case .nearest: return near.contains(against[0]) ? against : near
         }
     }
-    /// How many notes stay where they are.
-    nonisolated static func kept(_ a: [Int], _ b: [Int]) -> Int { Set(a).intersection(b).count }
+    /// How many notes stay where they are, each in its own finger; what was a hand's upper note and is its lower one then has not stayed.
+    nonisolated static func kept(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? zip(a, b).filter { $0 == $1 }.count : Set(a).intersection(b).count }
     /// 1: the hand goes up, -1: down.
     nonisolated static func direction(_ a: [Int], _ b: [Int]) -> Int { (b.reduce(0, +) * a.count - a.reduce(0, +) * b.count).signum() }
 
@@ -240,9 +240,9 @@ enum Voicing: String, Codable, CaseIterable {
                             guard let before = out.last?[staff], !before.isEmpty else { return sum + off }
                             // The bass goes where it has to.
                             let isBass = staff == 1 && own.count == 1 && self != .drop2
-                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + (near.contains(staff) ? 0.02 * off : 0.25 * max(0, off - 3))
+                            return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + (near.contains(staff) ? 0.002 * off : 0.25 * max(0, off - 3))
                         }
-                        // As `Positions.right` has it: what decides between equally near ones is less than a half step in all.
+                        // As `Positions.right` has it: what decides between equally near ones is less than a half step in all, and the middle of the keys only between those that are both right.
                         if let last = out.last, let way = ways[number], !near.isEmpty {
                             let from = near.flatMap { last[$0].map(\.key) }.sorted(), to = near.flatMap { hands[$0].map(\.key) }.sorted(), isAlong = way.hand != 0 && Positions.direction(from, to) != way.hand
                             cost -= 0.2 * Double(Positions.kept(from, to))

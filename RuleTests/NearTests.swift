@@ -92,6 +92,34 @@ import Testing
         #expect(Positions.right(turned([60, 63, 67, 70]), after: [59, 62, 65, 68], way) == [[58, 60, 63, 67]])
     }
 
+    /// A♭7 to F7 for two hands without their roots, 12 half steps up or down and no shared note: G♭ goes down to F (the same page 21).
+    @Test func aSeventhGoesDownInBothHands() throws {
+        let hands = try #require(Voicing.spread.voiced([Numeral("I7"), Numeral("VI7")], in: MusicKey(rawValue: 3))), all = hands.map { $0.flatMap { $0 }.map(\.key).sorted() }
+        #expect(moved(all[0], all[1]) == 12 && all[1].reduce(0, +) < all[0].reduce(0, +), "\(all)")
+    }
+
+    /// Open chords, E♭m to B♭m, both 20 half steps away: B♭ was the fifth and would be the root, in another finger. So it has not stayed, and both are right.
+    @Test func aNoteInAnotherFingerHasNotStayed() {
+        let all = [[46, 53, 61, 70], [58, 65, 70, 73]], before = [51, 58, 66, 75]
+        #expect(all.map { moved(before, $0) } == [20, 20])
+        #expect(Positions.right(all, after: before, .init(bass: 0, hand: 0, rule: .nearest)) == all)
+    }
+
+    /// What the page has is right, in every key: of two equally near positions, too, the one that is asked for. Chords in fourths have one form and turn back at the end of the keys (tools/check-near.swift).
+    @Test(arguments: Voicing.allCases.filter { !$0.near.isEmpty && $0 != .fourths }) func thePageHasTheRightOne(_ voicing: Voicing) {
+        var count = 0, odd: [String] = []
+        for progression in Progression.all where voicing.suits(progression) { for key in progression.keys {
+            let hands = voicing.voiced(progression.chords, in: key)!, ways = voicing.ways(progression.chords, in: key)
+            let page = hands.map { own in voicing.near.flatMap { own[$0].map(\.key) }.sorted() }
+            for index in page.indices.dropFirst() where progression.chords[index].text != progression.chords[index - 1].text {
+                let all = voicing.positions(hands[index], progression.chords[index], in: key).flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 }
+                count += 1
+                if !Positions.right(all, after: page[index - 1], ways[index]).contains(page[index]) { odd.append("\(progression.id) in \(key.name): \(page[index - 1]), then \(page[index])") }
+            }
+        } }
+        #expect(odd.isEmpty && count > 1000, "\(odd.count) of \(count): \(odd.prefix(5))")
+    }
+
     /// All progressions in all keys, from each beginning: three notes over a bass that goes a step never go with it, apart from what the books let go up with its leading note.
     @Test(arguments: [Voicing.close, .left]) func noPageRunsBesideTheBass(_ voicing: Voicing) {
         let led: Set = ["V vi", "♭VII i", "V ♭VI", "♭VI V", "V ♭VI7", "V VI", "VI V"], scale = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11]
