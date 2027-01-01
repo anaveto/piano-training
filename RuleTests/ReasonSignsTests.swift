@@ -63,6 +63,11 @@ import Testing
         let box = try #require(signs([entry(500)], among: [wall(0, 1000, bottom: 99), wall(0, 1000, top: 141)], staves: [100]).first).box
         #expect(Self.upper.contains(box))
     }
+    /// A gap a little farther off is better than the lines.
+    @Test func itStandsOnTheLinesOnlyWhereThereIsNoGap() throws {
+        let box = try #require(signs([entry(500)], among: [wall(0, 1000, bottom: 99), wall(0, 1000, top: 141, bottom: 185), wall(0, 1000, top: 205)], staves: [100]).first).box
+        #expect(box.minY > 185 && box.maxY < 205)
+    }
     @Test func inANarrowGapItIsSmaller() throws {
         let box = try #require(signs([entry(500, [.extra])], among: [wall(0, 492.5), wall(507.5, 1000)]).first).box
         #expect(box.height == 12 && box.minX >= 492.5 && box.maxX <= 507.5)
@@ -122,14 +127,16 @@ import Testing
     // MARK: On a page that was played
 
     /// A piece of two bars as the hand has played it: some keys otherwise, the rest as written.
-    private func played(_ change: @escaping (_ key: Int, _ hit: Hit) -> [Hit]) -> Row {
-        let work = Work(id: Pieces.newID(), sheet: sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:1"), (1, "C3:2 G3:2 | C3:1")]), source: .hand)
+    private func played(_ right: String = "C5:4 D5:4 E5:4 F5:4 | G5:1", _ change: @escaping (_ key: Int, _ hit: Hit) -> [Hit]) -> Row {
+        let work = Work(id: Pieces.newID(), sheet: sheet([(0, right), (1, "C3:2 G3:2 | C3:1")]), source: .hand)
         Pieces.shared.save(work)
-        let own = Sitting(.passages, with: Settings(), .init(id: work.id, bars: 0..<2, tempo: 60)), first = own.reader.passages[0]
+        let own = Sitting(.passages, with: Settings(), .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: 60)), first = own.reader.passages[0]
         own.hand.change = { _, _, key, hit in change(key, hit) }
-        own.hand.go(Clock.now + 60) { own.reader.phase == .stopped }
-        let line = first.piece.lines[0]
-        return Row(id: 0, passage: first, line: line, drawing: Drawing(line, of: first.piece), edges: line.edges)
+        own.hand.go(Clock.now + 200) { own.reader.phase == .stopped }
+        return row(first, first.piece.lines[0])
+    }
+    private func row(_ passage: Passage, _ line: Piece.Line) -> Row {
+        Row(id: 0, passage: passage, line: line, drawing: Drawing(line, of: passage.piece), edges: line.edges)
     }
     private func note(_ key: Int, _ row: Row) throws -> Int { try #require(row.passage.piece.notes.firstIndex { $0.key == key }) }
     /// Points in a unit of the engraving.
@@ -147,6 +154,34 @@ import Testing
     @Test func theLeftHandHasItsOwn() throws {
         let all = played { key, hit in key == 55 || key == 76 ? [Hit(key: key + 1, on: hit.on, off: hit.off)] : [hit] }.reasons(scale)
         #expect(all.map(\.staff) == [0, 1] && all.map(\.place) == [2, 1])
+    }
+    /// A chord that comes late is late once, and not once for each of its notes.
+    @Test func ofAChordEachReasonStandsOnce() throws {
+        let all = played("C4+E4+G4:4 D5:4 E5:4 F5:4 | G5:1") { key, hit in [60, 64, 67].contains(key) ? [Hit(key: key, on: hit.on + 0.3, off: hit.off + 0.3)] : [hit] }.reasons(scale)
+        #expect(all.map(\.slips) == [[.late]] && all.first?.place == 0)
+    }
+    /// A wrong key in the first bar and one in the last: each has its sign in its own line.
+    @Test func eachLineHasItsOwnSigns() throws {
+        let plain = Array(repeating: "C5:8 D5:8 E5:8 F5:8 G5:8 F5:8 E5:8 D5:8", count: 10), text = (["A5:4 r:4 r:2"] + plain + ["r:2 r:4 B5:4"]).joined(separator: " | ")
+        let first = played(text) { key, hit in key == 81 || key == 83 ? [Hit(key: key + 2, on: hit.on, off: hit.off)] : [hit] }, lines = first.passage.piece.lines
+        try #require(lines.count > 1)
+        let counts = lines.map { row(first.passage, $0).reasons(scale).count }
+        #expect(counts == [1] + Array(repeating: 0, count: lines.count - 2) + [1], "\(counts)")
+    }
+    /// The player says first how it went.
+    @Test func beforeTheOwnVerdictThereIsNoSign() {
+        let row = played { key, hit in key == 72 ? [Hit(key: 73, on: hit.on, off: hit.off)] : key == 76 ? [hit, Hit(key: 90, on: hit.on + 0.5, off: hit.on + 0.6)] : [hit] }
+        #expect(row.reasons(scale).count == 2)
+        row.passage.isWithheld = true
+        #expect(row.reasons(scale).isEmpty)
+    }
+    /// By ear they would tell the answer.
+    @Test func byEarNoSignStandsThere() throws {
+        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120,"isFree":false}}"#)
+        own.hand.change = { _, _, key, hit in [Hit(key: key + 1, on: hit.on, off: hit.off)] }
+        own.hand.go(Clock.now + 200) { own.reader.report != nil }
+        let passage = try #require(own.reader.passages.first { !$0.reasons.isEmpty })
+        #expect(row(passage, passage.piece.lines[0]).reasons(scale).isEmpty)
     }
     /// Two keys at once are one mistake to the eye; they belong to no note.
     @Test func keysTooManyStruckTogetherAreOneSign() throws {
@@ -178,6 +213,14 @@ import Testing
         tap(signs[0])
         told.close()
         #expect(told.open == nil)
+    }
+    /// The same mistake at the same place of another line is another sign.
+    @Test func aSignOfAnotherLineOpensInItsPlace() throws {
+        let row = twoMistakes(), (told, _, signs) = told(row), other = UUID(), box = try #require(signs.first)
+        told.lines[other] = (row, wide(row), CGRect(x: 50, y: 700, width: scale * (400 + wide(row)), height: 200))
+        told.tap(CGPoint(x: box.midX, y: box.midY))
+        told.tap(CGPoint(x: box.midX, y: box.midY + 400))
+        #expect(told.open?.line == other)
     }
     /// A finger is not a needle.
     @Test(arguments: [(21.0, true), (23, false)]) func aTapBesideASignIsMeantForIt(_ far: Double, _ opens: Bool) throws {
@@ -217,6 +260,13 @@ import Testing
         let row = twoMistakes(), (told, _, _) = told(row), verdict = asked(), number = try note(76, row), head = try #require(row.drawing.heads[number])
         #expect(told.marks(point(head.x + 60, head.y), for: verdict) && verdict.marks == [.init(note: number, tick: 960, staff: 0)])
         #expect(told.marks(point(head.x, head.y), for: verdict) && verdict.marks.isEmpty && told.open == nil)
+    }
+    /// A mark is taken away by a tap near it, also where a note is a little nearer.
+    @Test func aMarkThatStandsThereComesFirst() throws {
+        let row = twoMistakes(), (told, _, _) = told(row), verdict = asked(), head = try #require(row.drawing.heads[note(74, row)]), extra = OwnVerdict.Place(note: nil, tick: 480, staff: 0)
+        let at = try #require(row.middle(of: extra)), near = CGPoint(x: head.x, y: head.y + 0.45 * (at.y - head.y))
+        verdict.mark(extra)
+        #expect(told.marks(point(near.x, near.y), for: verdict) && verdict.marks.isEmpty)
     }
     /// Far from every note: a key too many, in the staff that is nearest, at its moment.
     @Test(arguments: [0, 1]) func aTapBesideTheNotesIsAKeyTooMany(_ staff: Int) throws {
