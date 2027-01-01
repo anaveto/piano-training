@@ -78,7 +78,7 @@ struct Drawing {
 extension Color { static let paper = Color.white, card = Color.white }; extension ShapeStyle where Self == Color { static var reading: Color { .black } }
 
 /// The words in a picture (IdentifyView.swift): a test puts there what is to be read.
-enum PieceSearch {
+extension PieceSearch {
     nonisolated(unsafe) static var seen: [KnownPiece.Line] = []
     nonisolated static func words(_ picture: UIImage) async -> [KnownPiece.Line] { seen }
 }
