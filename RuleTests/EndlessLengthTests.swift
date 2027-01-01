@@ -3,6 +3,8 @@ import Testing
 
 /// Files of others, and of the reader of pictures, whose lengths are no numbers or none that can be: until 1 January 2027 they ended the program. Each way of reading them has its case.
 @MainActor struct EndlessLengthTests {
+    init() { begin() }
+
     private static func file(divisions: String = "1", _ first: String, _ second: String) -> Data {
         Data("<score-partwise><part-list><score-part id=\"P1\"/></part-list><part id=\"P1\"><measure number=\"1\"><attributes><divisions>\(divisions)</divisions></attributes>\(first)</measure><measure number=\"2\">\(second)</measure></part></score-partwise>".utf8)
     }
