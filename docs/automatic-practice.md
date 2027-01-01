@@ -15,6 +15,11 @@ One tap on the home page, and the app leads through all trainings in many short 
     - It begins at the first tempo, or at 80% of what was clean in the key before, if that is slower. A scale that was played before the app had levels counts for those of one octave, and the check-up for all levels below the one it found.
     - Octaves, double notes, finger patterns, left hand, leaps and pedal come beside it, one a day, each after 24 days of practice, and earlier when something of it goes wrong in music. When all of the syllabus is reached they come by turns, and with them the scales, modes and chords that it does not have.
     - Who would rather have all groups take turns switches off "Key of the day" under Areas.
+- **Whole pieces** are learned in cycles, hands together; see [Step by step](repertoire.md#step-by-step). The steps come by themselves, in the order of the cycle, and the next one follows in the same session while there is time.
+    - After a cycle another piece has its turn, one that was begun before or a new one. The whole comes once a day, a section not on two days in a row.
+    - A piece with more than 95% right is put away for a week, then for two and so on. What comes back takes its place in the 15% of the time that what you know may have.
+    - New pieces come once the check-up of Sight reading is done: as hard as what you read in free tempo, up to 40 bars, only what lies on the keys of your keyboard. In the first reading, less than half the tempo or fewer than 80% of the notes right puts such a piece back, and the next one is half a level easier. What you chose yourself comes first and stays.
+    - One piece is left out like an area. "New pieces in Automatic practice" and "Learned in cycles" in the settings have the numbers.
 - **Something new.** The next new area of a training begins when all that were begun in it had their turn since the last new one, one a day at most.
 - **Bars that the player added.** Exercises from a photo, a piece or written by hand belong to technique, passages marked in a piece to pieces. They take turns with those of the app.
 - **Short days.** What a day did not reach comes first on the next one, and so does what the player left before anything of it was finished. On the same day that comes once more, after all others of its field.
