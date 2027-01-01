@@ -119,14 +119,15 @@ import Testing
 
     @Test func eachTrainingStandsUnderItsCategory() {
         #expect(Category.allCases.map { $0.places.map(\.title) } == [
-            ["Sight reading", "Lead sheets", "Transposing at sight"], ["Notes and chords by ear", "Playing by ear"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
+            ["Sight reading", "Lead sheets", "Transposing at sight", "Sight Reading Factory"], ["Notes and chords by ear", "Playing by ear"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
             ["Scales and exercises", "Rhythm"], ["Improvisation", "Free play"], ["Learn a piece", "Repertoire"]])
     }
 
     @Test func aSwitchedOffTrainingLeavesItsCard() {
         var settings = Settings()
-        settings.hidden = ["rhythm", "freePlay", "repertoire"]
+        settings.hidden = ["rhythm", "factory", "freePlay", "repertoire"]
         #expect(Category.technique.places(settings) == [.training(.technique)])
+        #expect(!Category.reading.places(settings).contains(.factory))
         #expect(Category.music.places(settings) == [.training(.solo)])
         #expect(Category.pieces.places(settings) == [.training(.passages)])
         #expect(settings.shown == Subject.there.filter { $0 != .rhythm })

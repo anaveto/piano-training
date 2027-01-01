@@ -66,18 +66,18 @@ extension Settings {
 
 // MARK: The cards, and the pages behind them
 
-/// What a line on a card of the home screen opens: a training, or what is none, free play and the list of pieces.
+/// What a line on a card of the home screen opens: a training, or what is none, the site of Sight Reading Factory, free play and the list of pieces.
 enum Place: Hashable, Identifiable {
-    case training(Subject), freePlay, repertoire
+    case training(Subject), factory, freePlay, repertoire
 
-    var id: String { switch self { case .training(let subject): subject.rawValue; case .freePlay: "freePlay"; case .repertoire: "repertoire" } }
-    var title: String { switch self { case .training(let subject): subject.title; case .freePlay: "Free play"; case .repertoire: "Repertoire" } }
+    var id: String { switch self { case .training(let subject): subject.rawValue; case .factory: "factory"; case .freePlay: "freePlay"; case .repertoire: "repertoire" } }
+    var title: String { switch self { case .training(let subject): subject.title; case .factory: "Sight Reading Factory"; case .freePlay: "Free play"; case .repertoire: "Repertoire" } }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
 }
 
 extension Category {
     var places: [Place] {
-        among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces &&
+        among(Subject.there).map(Place.training) + (self == .reading ? [.factory] : self == .music ? [.freePlay] : self == .pieces &&
             PieceList.isThere   // no fault: the tests run where the list of pieces is; a copy of the app without it has no such page
             ? [.repertoire] : [])
     }

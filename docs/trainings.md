@@ -54,6 +54,15 @@ The page stays in its key, and the player plays it in another one, whose name st
 - A wrong key is named as it was played, with the note that is written. In a pause an exercise that went wrong stands there once more in the key that was to be played.
 - Music, distances, signs, hands and tempo can be chosen. The option in Sight reading goes its own way.
 
+### Sight Reading Factory
+
+No training of the app's own: the [site](https://www.sightreadingfactory.com) of that name opens on the page, and whoever has an account there signs in once. Nothing of it is judged or counted here.
+
+- The pedal that starts and pauses in the trainings, the middle one at first, presses “Start” and “Next” there. Where both stand on the page all the time, they take turns; where neither does, it sends the site's own shortcut for the next exercise. A second press within half a second counts as one with the first.
+- A button that is grey, hidden or covered is not pressed. The other pedals and the keys press nothing.
+- The site hears the keys and the right pedal as from a keyboard that is connected to it (Web MIDI), which iPadOS does not offer by itself.
+- The app presses nothing in the separate Sight Reading Factory app: iPadOS lets no app do that.
+
 ## Listening
 
 In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign. What the app plays begins at once, without a count-off: beats are counted only before the player plays in time.

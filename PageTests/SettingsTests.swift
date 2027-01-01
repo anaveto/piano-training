@@ -3,12 +3,12 @@ import Testing
 
 /// The one menu of the settings: how each page leads to it, and what it does with what is changed there.
 @MainActor @Suite(.serialized) struct SettingsTests {
-    /// From each training, the pieces and the repertoire it opens at the page of that one, from Free play at the sound, and leads up to the whole menu.
+    /// From each training, the pieces and the repertoire it opens at the page of that one, from Free play at the sound, from Sight Reading Factory at the pedals, and leads up to the whole menu.
     @Test(arguments: Category.allCases.flatMap(\.places)) func opensAtItsTraining(_ place: Place) async throws {
         let app = try await Visit()
         try await app.tap(place.title)
         try await app.tap("Settings")
-        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place.title))
+        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place == .factory ? "Pedals" : place.title))
         try await app.back()
         #expect(app.bar == "Settings")
         try await app.tap("Done")
