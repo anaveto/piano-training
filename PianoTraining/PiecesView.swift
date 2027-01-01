@@ -205,6 +205,7 @@ struct PieceView: OpenPage {
                 Divider()
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        if !desk.changes.isEmpty { later(piece) } else if desk.isOld { older }
                         if let plate {
                             if let missing = PieceDesk.missing(plate.engraving.missing, of: piece) { Text(missing).foregroundStyle(.secondary) }
                             LazyVStack(spacing: 16) {
@@ -256,12 +257,38 @@ struct PieceView: OpenPage {
         .modifier(ReturnCount(work: id, isPlayed: desk.part != nil))
         .fullScreenCover(item: $desk.draft, onDismiss: { course.adopt(settings) }) { SheetEditor(player: player, draft: $0) }
         .task(id: piece?.sheet) { await engrave() }
+        .task(id: piece) { await desk.look() }
 
         .onPedal { desk.pedal(isConnected) }
         .onAppear {
             pieces.complete(id)
         }
         .onDisappear { desk.hush() }
+    }
+
+    /// What the app reads better by now in the picture that the notes were read from.
+    private func later(_ piece: Work) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(desk.later(piece), id: \.self) { Text($0) }
+            HStack(spacing: 12) {
+                Button(desk.lookWord, systemImage: "doc.viewfinder") { desk.look(at: piece) }.buttonStyle(.tall)
+                if let word = desk.backWord { Button(word, systemImage: "arrow.uturn.backward") { Task { await desk.settle(takesBack: true) } }.buttonStyle(.tall) }
+                Button(desk.leaveWord, systemImage: "checkmark") { Task { await desk.settle(takesBack: false) } }.buttonStyle(.tall)
+            }
+        }
+        .font(.title3)
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.card, in: .rect(cornerRadius: 16))
+    }
+
+    private var older: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("The app reads photos better than on the day when it read this one. If you let it read the photo again, your notes stay as they are, and you choose bar by bar.")
+            if let progress = desk.progress { ProgressView(value: progress).frame(maxWidth: 420) } else { Button("Read the photo again", systemImage: "arrow.clockwise") { Task { await desk.readAgain() } }.buttonStyle(.tall) }
+        }
+        .font(.title3)
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.card, in: .rect(cornerRadius: 16))
     }
 
     private func engrave() async {

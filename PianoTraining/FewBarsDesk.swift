@@ -173,13 +173,14 @@ import SwiftUI
                 guard !stop.isSet else { return }
                 guard let few = bars.read(own, of: all, from: cut.origin, scale: scale, below: head) else { throw Sheet.Unfit("no notes in these bars") }
                 log.notice("\(own.count) bars chosen, \(few.count) of \(all.bars.count) read are kept")
-                var (sheet, fixes) = all.few(few, found.fixes)
+                var (sheet, fixes) = all.few(few, found.fixes), reading = found.kept
+                reading.few = few
                 // A title stands over the music, not in it.
                 let names = KnownPiece.names([], seen.words.filter { $0.y * page.size.height < bars.lines[0].frame.minY }, .shared)
                 (sheet.title, sheet.composer) = (names.first.map { BarSource.alone($0.title) } ?? BarSource.name("Photo of"), names.first?.composer ?? "")
                 let kept = await Task.detached(priority: .userInitiated) { Self.covered(part, cut, bars, own, scale, head) }.value
                 guard !stop.isSet else { return }
-                draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, names: names, photo: found.number, isNew: true)
+                draft = Draft(Work(id: Pieces.newID(), sheet: sheet, source: .picture, isExercise: true), picture: kept, fixes: fixes, names: names, photo: found.number, kept: reading, isNew: true)
                 show()
             } catch {
                 guard !stop.isSet else { return }

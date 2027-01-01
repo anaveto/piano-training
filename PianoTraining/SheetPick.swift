@@ -151,13 +151,24 @@ extension Sheet {
             }.sorted { ($0.start, $0.isGrace ? 0 : 1) < ($1.start, $1.isGrace ? 0 : 1) }
         }
         let key = key(at: bar), before = bar > 0 && sharps(at: bar - 1) == sharps(at: bar) ? Dictionary(rows(bar - 1).map { ($0.line, $0.pitch.alter) }) { $1 } : [:]
-        let held = bar > 0 ? Set(rows(bar - 1).filter { $0.pitch.isTied }.map { $0.line }) : []
+        // The note that a tie goes to has no sign of its own; the next one there is struck again.
+        var held = bar > 0 ? Set(rows(bar - 1).filter { $0.pitch.isTied }.map { $0.line }) : []
         var now: [Line: Int] = [:], out: [Spot: (isShown: Bool, usual: Int)] = [:]
-        for own in rows(bar) {
-            let usual = now[own.line] ?? key.sign(ofStep: own.pitch.step)
-            if now[own.line] == nil, held.contains(own.line), before[own.line] == own.pitch.alter { out[own.spot] = (false, own.pitch.alter); continue }
+        // As on the page: F and F♯ struck together have both their sign, and so has the next note there.
+        struct Moment: Hashable { let start: Int, isGrace: Bool, line: Line }
+        let all = rows(bar), heads = all.reduce(into: [Moment: Set<Int>]()) { $0[Moment(start: $1.start, isGrace: $1.isGrace, line: $1.line), default: []].insert($1.pitch.alter) }
+        var isOpen: Set<Line> = []
+        for own in all {
+            let usual = now[own.line] ?? key.sign(ofStep: own.pitch.step), isTwo = heads[Moment(start: own.start, isGrace: own.isGrace, line: own.line)]!.count > 1, isUnsure = isTwo || isOpen.contains(own.line)
+            if isTwo { isOpen.insert(own.line) } else { isOpen.remove(own.line) }
+            defer { if own.pitch.isTied { held.insert(own.line) } }
+            if !own.isGrace, held.remove(own.line) != nil, now[own.line] ?? before[own.line] == own.pitch.alter {
+                out[own.spot] = (own.pitch.sign == true, own.pitch.alter)
+                if own.pitch.sign == true { now[own.line] = own.pitch.alter }
+                continue
+            }
             let reminder = now[own.line] == nil && (before[own.line] ?? own.pitch.alter) != own.pitch.alter
-            out[own.spot] = (own.pitch.alter != usual || (own.pitch.sign ?? reminder), usual)
+            out[own.spot] = (own.pitch.alter != usual || isUnsure || (own.pitch.sign ?? reminder), usual)
             now[own.line] = own.pitch.alter
         }
         return out
@@ -232,6 +243,24 @@ extension Sheet {
         if range.count == bars.count { throw Pick.Refusal("One bar has to stay.") }
         for bar in range.reversed() { deleteBar(bar) }
         dropLooseSlurs()
+        dropLooseLines()
+    }
+
+    /// Of a pedal line whose beginning is gone the end goes, too, as nothing shows it; at a notch it begins.
+    mutating func dropLooseLines() {
+        guard bars.contains(where: { $0.signs?.contains { $0.line != nil } == true }) else { return }
+        var isDown = false
+        for bar in bars.indices where bars[bar].signs != nil {
+            bars[bar].signs = bars[bar].signs!.compactMap { sign in
+                guard sign.isPedal else { return sign }
+                defer { isDown = !sign.lifts }
+                if sign.line == nil || isDown { return sign }
+                var own = sign
+                if own.name == "pedal change" { own.name = "pedal start" }
+                return own.lifts ? nil : own
+            }
+            bars[bar].sortSigns()
+        }
     }
 
     /// Each run of notes changes places with the one before it in its voice, or after it.
@@ -262,12 +291,6 @@ extension Sheet {
             }
         }
         return out.isEmpty ? choice : Pick(out)
-    }
-
-    /// So many in the time of so many others, or plain again where all of them are that already.
-    mutating func tuplet(_ actual: Int, _ normal: Int, on choice: Pick) {
-        let own = chosen(choice, rests: true).filter { event($0.spot)!.length.type > 0 && !event($0.spot)!.isGrace }, isOn = own.allSatisfy { event($0.spot)!.length.actual == actual && event($0.spot)!.length.normal == normal }
-        for note in own { change(note.spot) { ($0.length.actual, $0.length.normal) = isOn ? (1, 1) : (actual, normal) } }
     }
 
     /// The signature from a bar on. `follows`: the notes keep their places on the page and take its signs, as where a picture was misread; otherwise they keep their pitch.
@@ -316,8 +339,8 @@ extension Sheet {
         case "light-light", "light-heavy": return bars[range.upperBound - 1].edge == id
         case "segno", "coda": return bars[range.lowerBound].signs?.contains { $0.name == id } == true
         case "D.C.", "D.C. al Fine", "D.S.", "D.S. al Coda", "To Coda", "Fine": return bars[range.upperBound - 1].signs?.contains { $0.name == "jump" && $0.text == id } == true
-        case "crescendo", "diminuendo": return spans(choice).allSatisfy { own in hairpins.contains { $0.name == id && $0.from == own.from && $0.to == own.to } } && !own.isEmpty
-        case "pedal", "pedal-bars", "treble", "bass", "tuplet", "words", "tempo", "metronome", "harmony", "rehearsal": return false
+        case "crescendo", "diminuendo": return spans(choice).allSatisfy { own in let hands = hands(choice, own); return hairpins.contains { $0.name == id && $0.from == own.from && $0.to == own.to && hands.contains($0.staff) } } && !own.isEmpty
+        case "pedal", "pedal-bars", "pedal-line", "pedal-line-bars", "treble", "bass", "tuplet", "words", "tempo", "metronome", "harmony", "rehearsal": return false
         case _ where NoteSign.levels.contains(id): return !own.isEmpty && spans(choice).allSatisfy { own in let at = place(own.from); return bars[at.bar].signs?.contains { $0.name == id && $0.tick == at.tick && $0.staff == own.staff } == true }
         default:
             let fitting = fitting(id, own.map(\.spot))
@@ -365,10 +388,10 @@ extension Sheet {
         case "D.C.", "D.C. al Fine", "D.S.", "D.S. al Coda", "To Coda", "Fine":
             let bar = range.upperBound - 1, last = bars[bar].voices.filter { $0.staff == 0 }.flatMap { voice in zip(voice.events, Self.starts(voice.events, bar: ticks(of: bar))).filter { $0.0.gap == nil && !$0.0.isGrace }.map(\.1) }.max() ?? 0
             sign(Sign(name: "jump", staff: 0, tick: last, text: id), in: bar, isOn: !isOn) { $0.name == "jump" && $0.text == id }
-        case "crescendo", "diminuendo": for own in spans(choice) { hairpin(id, own, !isOn) }
-        case "pedal", "pedal-bars": pedal(choice, inBars: id == "pedal-bars")
+        case "crescendo", "diminuendo": for own in spans(choice) { hairpin(id, own, hands(choice, own), !isOn) }
+        case "pedal", "pedal-bars", "pedal-line", "pedal-line-bars": pedal(choice, inBars: id.hasSuffix("-bars"), line: id.hasPrefix("pedal-line") ? .whole : nil)
         case "treble", "bass": return (choice, try clef(id == "treble" ? "G" : "F", on: choice, rereads: rereads))
-        case "tuplet": tuplet(3, 2, on: choice)
+        case "tuplet": return (choice, try group(3, on: choice))
         case _ where NoteSign.levels.contains(id):
             for own in spans(choice) {
                 let at = place(own.from)
@@ -424,6 +447,9 @@ extension Sheet {
         }
     }
 
+    /// The hands that a sign over this time is for.
+    private func hands(_ choice: Pick, _ time: Stretch) -> Set<Int> { Set(stretches(choice).filter { $0.from < time.to && $0.to > time.from }.map(\.staff)) }
+
     private struct Hairpin { let name: String, number: Int, staff: Int, from: Int, to: Int }
     private var hairpins: [Hairpin] {
         var out: [Hairpin] = [], open: [Int: (sign: Sign, at: Int)] = [:], begun = 0
@@ -431,15 +457,15 @@ extension Sheet {
             for sign in bars[bar].signs ?? [] where sign.isHairpin {
                 if sign.name != "stop" { open[sign.number] = (sign, begun + sign.tick) } else if let own = open.removeValue(forKey: sign.number) { out.append(Hairpin(name: own.sign.name, number: sign.number, staff: own.sign.staff, from: own.at, to: begun + sign.tick)) }
             }
-            begun += ticks(of: bar)
+            begun += length(of: bar)
         }
         return out
     }
 
-    private mutating func hairpin(_ name: String, _ own: Stretch, _ isOn: Bool) {
-        // Another one in its place goes.
-        let all = hairpins
-        for old in all where old.from < own.to && old.to > own.from {
+    private mutating func hairpin(_ name: String, _ own: Stretch, _ hands: Set<Int>, _ isOn: Bool) {
+        // Another one in its place goes; that of the other hand alone stays.
+        let near = hairpins.filter { $0.from <= own.to && $0.to >= own.from }, all = near.filter { hands.contains($0.staff) && $0.from < own.to && $0.to > own.from }
+        for old in all {
             for (tick, isEnd) in [(old.from, false), (old.to, true)] {
                 let at = place(tick, isEnd: isEnd)
                 bars[at.bar].signs?.removeAll { $0.isHairpin && $0.number == old.number && $0.tick == at.tick && ($0.name == "stop") == isEnd }
@@ -447,34 +473,37 @@ extension Sheet {
             }
         }
         guard isOn, own.to > own.from else { return }
-        let from = place(own.from), to = place(own.to, isEnd: true)
-        bars[from.bar].signs = (bars[from.bar].signs ?? []) + [Sign(name: name, staff: own.staff, tick: from.tick)]
-        bars[to.bar].signs = (bars[to.bar].signs ?? []) + [Sign(name: "stop", staff: own.staff, tick: to.tick)]
+        let from = place(own.from), to = place(own.to, isEnd: true), number = (1...).first { number in !near.contains { $0.number == number && $0.staff != own.staff } }!
+        bars[from.bar].signs = (bars[from.bar].signs ?? []) + [Sign(name: name, number: number, staff: own.staff, tick: from.tick)]
+        bars[to.bar].signs = (bars[to.bar].signs ?? []) + [Sign(name: "stop", number: number, staff: own.staff, tick: to.tick)]
         bars[from.bar].sortSigns()
         bars[to.bar].sortSigns()
     }
 
-    /// One pedal from the beginning to the end, or a new one in each bar; the same once more takes it away.
-    private mutating func pedal(_ choice: Pick, inBars: Bool) {
+    /// One pedal from the beginning to the end, or a new one in each bar; the same once more takes it away. `line`: how it is drawn.
+    private mutating func pedal(_ choice: Pick, inBars: Bool, line: Sign.Line?) {
         for own in spans(choice) where own.to > own.from {
-            let begins = begins, from = place(own.from), to = place(own.to, isEnd: true)
-            var moves: [(tick: Int, name: String)] = bars.indices.flatMap { bar in (bars[bar].signs ?? []).filter { $0.name.hasPrefix("pedal ") }.map { (begins[bar] + $0.tick, $0.name) } }
-            let old = moves.filter { $0.tick >= own.from && $0.tick <= own.to }
-            // It is down already where this one begins, and stays so after it.
-            let isDown = moves.last { $0.tick < own.from }.map { $0.name != "pedal stop" } ?? false, isLater = (moves.last { $0.tick <= own.to }?.name ?? "pedal stop") != "pedal stop"
-            var new = [(tick: own.from, name: isDown ? "pedal change" : "pedal start")]
-            if inBars { new += begins.filter { $0 > own.from && $0 < own.to }.map { ($0, "pedal change") } }
-            new.append((own.to, isLater ? "pedal change" : "pedal stop"))
-            for bar in from.bar...to.bar { bars[bar].signs?.removeAll { $0.name.hasPrefix("pedal ") && begins[bar] + $0.tick >= own.from && begins[bar] + $0.tick <= own.to } }
-            // One that begins right after it stays.
-            if let next = old.last, next.tick == own.to, next.name == "pedal start", place(own.to).bar != to.bar { new[new.count - 1].name = "pedal stop"; let at = place(own.to); bars[at.bar].signs = (bars[at.bar].signs ?? []) + [Sign(name: "pedal start", staff: 1, tick: at.tick)]; bars[at.bar].sortSigns() }
-            moves = new
-            if old.map(\.tick) == new.map(\.tick), zip(old, new).allSatisfy({ $0.name == $1.name }) { moves = [] }
-            for move in moves {
-                let at = move.tick == own.to ? to : place(move.tick)
-                bars[at.bar].signs = (bars[at.bar].signs ?? []) + [Sign(name: move.name, staff: 1, tick: at.tick)]
+            typealias Move = (tick: Int, name: String, line: Sign.Line?)
+            let begins = begins, moves: [Move] = bars.indices.flatMap { bar in (bars[bar].signs ?? []).filter(\.isPedal).map { (begins[bar] + $0.tick, $0.name, $0.line) } }
+            func down(_ move: Move?) -> Move? { move.flatMap { ["pedal stop", "pedal discontinue"].contains($0.name) ? nil : $0 } }
+            /// One that ends where this one begins is another.
+            func isHere(_ move: Move) -> Bool { move.tick > own.from && move.tick <= own.to || move.tick == own.from && move.name != "pedal stop" }
+            // What is down already where this one begins, and what stays so after it.
+            let new: Move = (own.from, "pedal start", line), old = moves.filter(isHere), before = down(moves.last { $0.tick <= own.from && !isHere($0) }), after = down(moves.last { $0.tick <= own.to })
+            /// One goes up as the next one goes down: one sign where both are drawn alike, unless the next one was there as one of its own.
+            func turn(_ last: Move?, _ next: Move?, _ tick: Int) -> [Move] {
+                if let last, let next, (last.line == nil) == (next.line == nil), !(tick == own.to && next.tick == tick && next.name == "pedal start") { return [(tick, "pedal change", next.line.map { _ in .whole })] }
+                return (last.map { [(tick, "pedal stop", $0.line.map { _ in .whole })] } ?? []) + (next.map { [(tick, "pedal start", $0.line)] } ?? [])
             }
-            for bar in from.bar...to.bar { bars[bar].sortSigns() }
+            let all = turn(before, new, own.from) + (inBars ? begins.filter { $0 > own.from && $0 < own.to }.flatMap { turn(new, new, $0) } : []) + turn(new, after, own.to)
+            let isOn = old.count == all.count && zip(old, all).allSatisfy { $0 == $1 }, range = place(own.from).bar...place(own.to).bar
+            for bar in range { bars[bar].signs?.removeAll { $0.isPedal && isHere((begins[bar] + $0.tick, $0.name, nil)) } }
+            for move in isOn ? before == nil || after?.tick == own.to ? turn(nil, after, own.to) : [] : all {
+                let at = place(move.tick, isEnd: move.name == "pedal stop")
+                bars[at.bar].signs = (bars[at.bar].signs ?? []) + [Sign(name: move.name, staff: 1, tick: at.tick, line: move.line)]
+                bars[at.bar].sortSigns()
+            }
+            for bar in range { bars[bar].sortSigns() }
         }
     }
 
@@ -587,7 +616,7 @@ extension Sheet {
     mutating func put(_ up: Int, over own: Stretch) throws {
         let begins = begins
         for bar in bars.indices where begins[bar] < own.to && begins[bar + 1] > own.from {
-            let whole = ticks(of: bar), from = max(0, own.from - begins[bar]), to = min(whole, own.to - begins[bar])
+            let whole = length(of: bar), from = max(0, own.from - begins[bar]), to = min(whole, own.to - begins[bar])
             for voice in bars[bar].voices.indices {
                 let starts = Self.starts(bars[bar].voices[voice].events, bar: whole), staff = bars[bar].voices[voice].staff
                 for event in bars[bar].voices[voice].events.indices where starts[event] >= from && starts[event] < to {
@@ -604,7 +633,7 @@ extension Sheet {
 
     /// The line alone, without its notes. What was there before and after it stays; gives what was there in its place.
     @discardableResult mutating func draw(_ up: Int, staff: Int, in bar: Int, from: Int, to: Int) -> [Octaves] {
-        let whole = ticks(of: bar), old = (bars[bar].octaves ?? []).filter { $0.staff == staff && $0.from < to && $0.to ?? whole > from }.map { Octaves(staff: staff, from: max(from, $0.from), to: min(to, $0.to ?? whole), up: $0.up) }
+        let whole = length(of: bar), old = (bars[bar].octaves ?? []).filter { $0.staff == staff && $0.from < to && $0.to ?? whole > from }.map { Octaves(staff: staff, from: max(from, $0.from), to: min(to, $0.to ?? whole), up: $0.up) }
         var lines = (bars[bar].octaves ?? []).flatMap { old -> [Octaves] in
             guard old.staff == staff else { return [old] }
             var before = old, after = old
@@ -691,7 +720,7 @@ extension Sheet {
     /// Notes that are an ornament written out become one note with its sign; all others get the sign each.
     private mutating func mark(_ id: String, on choice: Pick, isOn: Bool) throws -> (choice: Pick, text: String?) {
         guard NoteSign.marks.contains(id) || id == "tremolo-3" else { throw Pick.Refusal("No such sign.") }
-        let rests = id == "fermata" && choice.bars == nil, own = chosen(choice, rests: rests)
+        let rests = id == "fermata" && choice.bars == nil, own = chosen(choice, rests: rests).filter { rests || !event($0.spot)!.pitches.isEmpty }
         guard !own.isEmpty else { throw Pick.Refusal("Choose a note: a rest has no such sign.") }
         if isOn {
             for note in own { change(note.spot) { event in event.marks.remove(id); if Self.turning.contains(id) { event.marks = event.marks.filter { !$0.hasPrefix("above ") && !$0.hasPrefix("below ") } } } }

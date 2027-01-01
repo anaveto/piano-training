@@ -171,7 +171,7 @@ final class PagesDesk {
             var pictures: [UIImage] = []
             var work = work, top = 0.0
             for number in pages.chosen ?? [] {
-                guard let page = own.page(at: number), let picture = await Drawer.shared.picture(page, Self.size(of: page)).map({ PhotoReader.upright($0, most: Self.height) }) else { continue }
+                guard let page = own.page(at: number), let picture = await Self.picture(of: page) else { continue }
                 // Places on the page become places in the picture.
                 let box = page.bounds(for: .cropBox), scale = picture.size.width / (page.rotation % 180 == 0 ? box.width : box.height)
                 for bar in work.sheet.bars.indices where one.pages[bar] == number {
@@ -192,9 +192,9 @@ final class PagesDesk {
 
     /// As high as a page is read. The checks take smaller ones: to look at each point of them takes seconds there.
     static var height: CGFloat = 2600
-    private static func size(of page: PDFPage) -> CGSize {
-        let box = page.bounds(for: .cropBox), scale = height / max(box.width, box.height)
-        return CGSize(width: box.width * scale, height: box.height * scale)
+    static func picture(of page: PDFPage) async -> UIImage? {
+        let box = page.bounds(for: .cropBox), most = height, scale = most / max(box.width, box.height)
+        return await Drawer.shared.picture(page, CGSize(width: box.width * scale, height: box.height * scale)).map { PhotoReader.upright($0, most: most) }
     }
 
     /// Page after page, each as large as the reader takes it.
@@ -209,7 +209,7 @@ final class PagesDesk {
                 return !Task.isCancelled
             } page: { place in
                 guard let page = own.page(at: numbers[place]) else { return nil }
-                return await Drawer.shared.picture(page, Self.size(of: page)).map { PhotoReader.upright($0, most: Self.height) }
+                return await Self.picture(of: page)
             }
             guard !Task.isCancelled else { return }
             progress = nil
@@ -218,10 +218,12 @@ final class PagesDesk {
             // The name of a file counts only where the pages say none.
             if taken.piece != nil || !taken.composer.isEmpty || sheet.title.isEmpty { (sheet.title, sheet.composer) = (taken.title, taken.composer) }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
+            var kept = found.kept
+            for page in kept.pages.indices { kept.pages[page].number = kept.pages[page].number.map { numbers[$0] } }
             (read, source) = (work.id, nil)
             // Not over the print dialogue.
             while isPrinting() { try? await Clock.wait(0.3) }
-            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
+            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, kept: kept, isNew: true)
         }
     }
 
