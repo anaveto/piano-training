@@ -384,5 +384,13 @@ import Testing
         let signs = sheet(leaf).bars.map { $0.signs ?? [] }
         #expect(signs.map { $0.map(\.tick) } == place.ticks && signs.joined().map(\.name) == [isDown ? "pedal start" : "pedal stop"])
     }
+
+    /// A fermata over the rest of a whole bar is kept, and it is that of its own staff.
+    @Test(arguments: [0, 1]) func aFermataOverARestOfTheBar(staff: Int) {
+        var leaf = PrintedLines()
+        for staff in 0...1 { leaf.sign(.rest(1), 260, staff, 2) }
+        leaf.sign(.fermata(isAbove: true), 260, staff, -3)
+        #expect(events(leaf, staff).map(\.marks) == [["fermata"]] && events(leaf, 1 - staff).map(\.marks) == [[]])
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }
