@@ -246,7 +246,7 @@ final class Soloist {
             // Once it is firm the chord symbols are enough. They do not tell the two notes.
             shows = own.shows && (chosen?.way == .few || !course.isFirm(next))
         } else {
-            if deck.isEmpty { deck = course.swaps.of(own).reversed() }
+            if deck.isEmpty { deck = course.swaps.of(own).filter { _ in !settings.room.isPart || SoloExercise.lies(on: settings.room) }.reversed() }
             chosen = deck.popLast()
             (item, tempo, shows) = (nil, course.swaps.tempo(own.tempo), own.shows)
         }
@@ -261,8 +261,9 @@ final class Soloist {
         var out = SoloExercise(progression, way, in: key, bars: own.bars, turn: turn, chords: own.chords, bass: own.bass,
                             plan: .init(listens: own.listens || isFree, matches: own.matches, frees: isAgain ? 0 : own.frees, along: own.along, rest: own.rest),
                             // After a line that was heard as between two rounds in one key; in free tempo there is no beat to keep.
-                            count: isFree && !settings.countsFree ? 0 : counted(way != .fours && (own.listens || isFree) ? settings.gapSame : settings.countdown, tempo))
-        if !settings.room.holdsBoth { out.middle = 0 }
+                            count: isFree && !settings.countsFree ? 0 : counted(way != .fours && (own.listens || isFree) ? settings.gapSame : settings.countdown, tempo), on: settings.room)
+        out.lie(on: settings.room)
+        if !settings.room.holdsBoth || settings.room.isPart && (out.line + out.phrases).contains(where: { $0.key < out.middle }) { out.middle = 0 }
         return out
     }
 
