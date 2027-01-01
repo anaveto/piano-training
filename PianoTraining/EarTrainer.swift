@@ -68,6 +68,7 @@ final class EarTrainer: Asking {
     var awaitsKey: Bool { part == .rows && rows.awaitsKey }
     func done() { rows.done() }
     var asksAgain: Bool { part == .rows && rows.asksAgain }
+    var willAskAgain: Bool? { part == .rows ? rows.willAskAgain : nil }
     func replay() { rows.replay() }
     var strays: Int { notes.strays + short.strays + rows.strays }
     /// In a pause, unless the question that waits there was missed.

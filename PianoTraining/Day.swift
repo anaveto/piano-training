@@ -3,7 +3,11 @@ import os
 
 extension Date {
     /// A day of practice ends in the night: who plays on after midnight is still in the same one, and what was put away until tomorrow stays away.
-    var ofPractice: Date { addingTimeInterval(-3600 * Double(UserDefaults.standard.object(forKey: "dayBegins") as? Int ?? 4)) }
+    var ofPractice: Date {
+        let own = addingTimeInterval(-3600 * Double(UserDefaults.standard.object(forKey: "dayBegins") as? Int ?? 4)), zone = Calendar.current.timeZone
+        // By the clock on the wall, in the night in which it changes too.
+        return own.addingTimeInterval(Double(zone.secondsFromGMT(for: self) - zone.secondsFromGMT(for: own)))
+    }
     static var practice: Date { practice(at: now) }
     /// Practice that goes on past that hour still belongs to the day on which it began, until nothing was played for half an hour.
     static func practice(at now: Date) -> Date {

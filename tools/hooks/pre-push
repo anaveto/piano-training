@@ -1,0 +1,4 @@
+#!/bin/sh
+# git runs it before a push: git config core.hooksPath is not set, a copy lies in the hooks of the repository (docs/branches.md).
+top=$(git rev-parse --show-toplevel)
+[ ! -f "$top/tools/faults.py" ] || exec /usr/bin/python3 -I "$top/tools/faults.py" --push

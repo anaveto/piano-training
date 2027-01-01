@@ -25,6 +25,45 @@ import Testing
         #expect([there, back].allSatisfy { line in ["→", "+ ", "- "].contains { line.contains($0) } }, "\(there) | \(back)")
     }
 
+    // MARK: More notes
+
+    /// An empty bar has a rest over all of it. What is put after it comes onto the page, and the bar is a quarter too long, as after a note.
+    @MainActor @Test(arguments: [(4, 4, 1), (3, 4, 1), (6, 8, 1), (5, 4, 2)]) func aNoteAfterTheRestOfAnEmptyBar(beats: Int, unit: Int, rests: Int) throws {
+        var empty = sheet([(0, "C5:1"), (1, "C3:1")])
+        empty.bars = [Sheet.Bar()]
+        empty.bars[0].time = Sheet.Time(beats: beats, unit: unit)
+        #expect(empty.excess(0) == 0)
+        let next = empty.insert(after: Spot(bar: 0, voice: 0, event: 0, pitch: nil))
+        _ = empty.write([Sheet.Pitch(step: 35, alter: 0)], Sheet.Length(), at: next)
+        #expect(next.event == rests && empty.excess(0) == 480)
+        #expect(try empty.fitted.engraved(theEngraver).piece.notes.map(\.key).filter { $0 > 0 } == [72])
+    }
+
+    /// Whatever is pressed on the rest of an empty bar, or on what was put after it: the page is drawn again and the piece can be written.
+    @MainActor @Test(arguments: [(4, 4), (6, 8), (5, 4)]) func everyButtonOnAnEmptyBarLeavesAPage(beats: Int, unit: Int) throws {
+        var empty = sheet([(0, "C5:1"), (1, "C3:1")])
+        empty.bars = [Sheet.Bar(), Sheet.Bar()]
+        empty.bars[0].time = Sheet.Time(beats: beats, unit: unit)
+        var added = empty
+        let rest = Spot(bar: 0, voice: 0, event: 0, pitch: nil), next = added.insert(after: rest)
+        typealias Way = (name: String, how: (inout Sheet, Spot) throws -> Void)
+        var ways: [Way] = NoteSign.all.filter { $0.group != .words && !$0.id.contains(" ") }.map { sign in (sign.id, { _ = try $0.put(sign.id, on: Pick([$1])) }) }
+        ways += [1, 2, 4, 8, 16].map { type in ("length \(type)", { _ = $0.write([], Sheet.Length(type: type), at: $1) }) }
+        ways += [("note after it", { _ = $0.insert(after: $1) }), ("two notes after it", { sheet, spot in _ = sheet.insert(after: sheet.insert(after: spot)) }), ("later", { _ = try $0.shift(Pick([$1]), later: true) }), ("earlier", { _ = try $0.shift(Pick([$1]), later: false) }),
+                 ("five", { _ = try $0.group(5, on: Pick([$1])) }), ("fit", { _ = $0.fit($1.bar) }), ("delete", { $0.delete($1) }), ("a key", { $0.set($1, keys: [72]) })]
+        for (start, spot) in [(empty, rest), (added, rest), (added, next)] {
+            for way in ways {
+                var own = start
+                // What the editor refuses, it says; the page stays as it was.
+                do { try way.how(&own, spot) } catch is Pick.Refusal { continue }
+                #expect(throws: Never.self, "\(way.name) at \(spot.event)") {
+                    _ = try own.fitted.engraved(theEngraver, empty: true)
+                    _ = try Sheet(file: own.fitted.file())
+                }
+            }
+        }
+    }
+
     // MARK: Slurs
 
     /// Two short ones that were read in place of it go with it.
@@ -120,6 +159,27 @@ import Testing
         #expect(page.event(at(3, 3).notes.first!)?.pitches.map(\.key) == [pitch("D5").key])
     }
 
+    /// Lit where the page has one, and only there: at the note struck after a held one, at two on one line together and at the note after them.
+    @MainActor @Test(arguments: [("F#5:1~ | F#5:4 F#5:4 F#5:2", 2), ("F#5:2~ F#5:4 F5:4", 2), ("F5+F#5:2 F5:4 F5:4", 3), ("F#5:1 | F5:1", 2)]) func anAccidentalIsLitWhereThePageHasIt(_ notes: String, _ count: Int) throws {
+        let own = sheet([(0, notes)])
+        #expect(try signs(on: own) == count)
+        #expect(own.bars.indices.flatMap { own.shownSigns($0).values }.count { $0.isShown } == count)
+    }
+    @MainActor private func signs(on own: Sheet) throws -> Int { try own.engraved(theEngraver).piece.lines.flatMap(\.glyphs).count { (0xE260...0xE264).contains($0.code) } }
+
+    /// A held note needs no sign; one that is put there is seen all the same, and goes again.
+    @MainActor @Test func aSharpOnAHeldNoteIsSeen() throws {
+        var own = sheet([(0, "F#5:1~ | F#5:1")])
+        let held = Pick([Spot(bar: 1, voice: 0, event: 0, pitch: 0)])
+        #expect(try !own.has("sharp", held) && signs(on: own) == 1)
+        for (isOn, count) in [(true, 2), (false, 1)] {
+            _ = try own.put("sharp", on: held)
+            let there = try signs(on: own), again = try Sheet(file: own.file())
+            #expect(own.has("sharp", held) == isOn && there == count)
+            #expect(try signs(on: again) == count && own.event(held.notes.first!)?.pitches.map(\.key) == [78])
+        }
+    }
+
     /// The natural sign that a page needs after a sharp is lit as well, and can go.
     @Test mutating func aNaturalSignThatWasReadIsLit() throws {
         page.bars[5].voices[0].events = events("C#5:2 C5:4 E5:4")
@@ -170,6 +230,40 @@ import Testing
         told(from: old, "bar 2")
         try take(name, of: row)
         #expect(page == old)
+    }
+
+    /// Each hand has its own at the same time, one over the end of a line: both stand on the page, and one goes without the other.
+    @MainActor @Test mutating func louderInOneHandAndSofterInTheOther() throws {
+        let right = from(1, 1, to: 1, 3), left = from(1, 1, to: 5, 1, left: true), old = page
+        _ = try page.put("crescendo", on: right)
+        let alone = page
+        _ = try page.put("diminuendo", on: left)
+        #expect(page.has("crescendo", right) && page.has("diminuendo", left) && !page.has("diminuendo", right) && !page.has("crescendo", left))
+        /// From where to where in each hand, all parts of one put together.
+        func shown(_ sheet: Sheet, _ staff: Int, _ kind: Piece.Sign.Kind) throws -> Int { try sheet.engraved(theEngraver).piece.signs.filter { $0.staff == staff && $0.kind == kind }.map { $0.end - $0.start }.reduce(0, +) }
+        let ofRight = try [shown(page, 0, .louder), shown(page, 0, .softer)], ofLeft = try [shown(page, 1, .louder), shown(page, 1, .softer)]
+        #expect(ofRight == [960, 0] && ofLeft == [0, 5 * 1920])
+        // Other programs give both the same number, and so did what the app kept before.
+        let file = String(decoding: try page.file(), as: UTF8.self), same = file.replacing(#/(<wedge[^>]*number=")\d/#) { $0.output.1 + "1" }
+        let read = try Sheet(file: Data(same.utf8))
+        #expect(same != file && read.bars.map(\.signs) == page.bars.map(\.signs))
+        var kept = page
+        for bar in kept.bars.indices { for place in (kept.bars[bar].signs ?? []).indices { kept.bars[bar].signs![place].number = 1 } }
+        for _ in 1...2 {
+            kept.numberHairpins()
+            #expect(kept == page)
+        }
+        _ = try page.put("diminuendo", on: left)
+        #expect(page == alone)
+        _ = try page.put("diminuendo", on: left)
+        try take("Louder", of: right)
+        #expect(!page.has("crescendo", right) && page.has("diminuendo", left))
+        // For both hands there is one, in place of those of each.
+        page = old
+        _ = try page.put("crescendo", on: right)
+        _ = try page.put("diminuendo", on: left)
+        _ = try page.put("crescendo", on: bars(1, 5))
+        #expect(page.bars.flatMap { $0.signs ?? [] }.filter(\.isHairpin).map(\.name) == ["crescendo", "stop"])
     }
 
     /// The left hand's chord of bar 9 is rolled: lit, away and back.

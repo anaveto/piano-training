@@ -323,11 +323,11 @@ extension Sheet {
     /// Bars as MusicXML for one line, and what each of its notes is here. `isFile`: for other programs, and for this one to read again.
     private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false, continues: Bool = false) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
-        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
+        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: [Int: Int] = [:]
         let metres = metres
         // The slurs of each event by numbers, the same one again only where the slur before it has ended, also in the order of the file: in an earlier bar, or
-        // before it in its voice. Hairpins that the line before left open go on from its first note.
-        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:], numbers: [Slur] = []
+        // before it in its voice. Hairpins that the line before left open go on from its first note, each at its own staff.
+        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: Sign] = [:], numbers: [Slur] = []
         for own in slurs(in: range, of: all).sorted(by: { ($0.from, $0.to) < ($1.from, $1.to) }) {
             let bar = own.from.bar, voice = own.from.voice
             let index = numbers.firstIndex { $0.to.bar < bar || $0.to.bar == bar && $0.to.event < own.from.event && [$0.from, $0.to, own.to].allSatisfy { $0.bar != bar || $0.voice == voice } } ?? numbers.count
@@ -336,7 +336,7 @@ extension Sheet {
             curves[own.to, default: ([], [])].stops.append(index + 1)
         }
         for bar in bars[..<range.lowerBound] {
-            for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign.name }
+            for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign }
         }
         // The glissandos of each voice that go to its next note.
         var glides: [Int: [String]] = [:], crosses = false
@@ -379,9 +379,9 @@ extension Sheet {
             // Octave lines of its own; the engraver adds others.
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
             if number == range.lowerBound {
-                for (own, name) in hairpins.sorted(by: { $0.key < $1.key }) where !(bar.signs ?? []).contains(where: { $0.tick == 0 && $0.number == own && $0.isHairpin }) {
-                    measure.children.append(Sign(name: name, number: own, staff: 0, tick: 0).node())
-                    open.insert(own)
+                for (own, sign) in hairpins.sorted(by: { $0.key < $1.key }) where !(bar.signs ?? []).contains(where: { $0.tick == 0 && $0.number == own && $0.isHairpin }) {
+                    measure.children.append(Sign(name: sign.name, number: own, staff: sign.staff, tick: 0).node())
+                    open[own] = sign.staff
                 }
             }
             // A hairpin that goes on in the next line ends with this one.
@@ -415,16 +415,16 @@ extension Sheet {
             for var sign in isFile ? bar.signs ?? [] : signs(number, on: range, continues: continues) {
                 sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
-                if isStop, open.remove(sign.number) == nil { continue }
+                if isStop, open.removeValue(forKey: sign.number) == nil { continue }
                 // Longer than a line: the rest would not be seen, and pushes the notes together.
                 if !isFile, let text = sign.text, text.count > 110 { sign.text = text.prefix(109) + "…" }
                 go(to: sign.tick)
-                if sign.isHairpin, !isStop { open.insert(sign.number) }
+                if sign.isHairpin, !isStop { open[sign.number] = sign.staff }
                 measure.children.append(sign.node())
             }
             if number == range.upperBound - 1, !isFile {
                 go(to: whole)
-                open.sorted().forEach { measure.children.append(Sign(name: "stop", number: $0, staff: 0, tick: whole).node()) }
+                open.sorted { $0.key < $1.key }.forEach { measure.children.append(Sign(name: "stop", number: $0.key, staff: $0.value, tick: whole).node()) }
             }
             // The clefs of a staff stand in one voice, in the order of their times, one that begins something at each of them: behind a longer note a clef would come too late.
             // Where there is none, or it begins on the other staff, they have a voice of their own that is not seen; so they do beside a rest that only fills the staff.

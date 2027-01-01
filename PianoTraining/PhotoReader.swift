@@ -1,6 +1,5 @@
 import PDFKit
 import SwiftUI
-import VisionKit
 #if canImport(PhotoScore)
 import PhotoScore
 #endif
@@ -9,13 +8,19 @@ import PhotoScore
 enum PhotoReader {
     private static let models = ["segnet", "staff_pieces", "staff_relations", "encoder", "decoder"].map { Bundle.main.url(forResource: $0, withExtension: "onnx") }
 
-    static var isThere: Bool {
-        #if canImport(PhotoScore)
-        models.allSatisfy { $0 != nil }
-        #else
-        false
-        #endif
-    }
+    static var isThere: Bool { reader != nil }
+    static let nothingRead = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
+    typealias Reader = @Sendable (UIImage, Int, PhotoNote, _ progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place], words: String)
+    /// Reads one picture; `words`: what it wrote itself. A test puts its own here: the Mac has none.
+    #if canImport(PhotoScore)
+    nonisolated(unsafe) static var reader: Reader? = {
+        guard models.allSatisfy({ $0 != nil }) else { return nil }
+        let own: Reader = { try await read($0, $1, $2, progress: $3) }
+        return own
+    }()
+    #else
+    nonisolated(unsafe) static var reader: Reader?
+    #endif
 
     /// The picture upright, and no larger than a page needs.
     static func upright(_ picture: UIImage, most: CGFloat = 3000) -> UIImage {
@@ -69,9 +74,16 @@ enum PhotoReader {
                     note.say("page \(number + 1): is read as it is")
                 }
                 do {
-                    if let texts, texts[number] == nil { throw Sheet.Unfit("no notes") }
-                    let (sheet, own, unclear, words) = try await read(picture, texts?[number], number + 1, note) { progress(number, $0) }
-                    text = words
+                    let sheet: Sheet, own: ScanFixes, unclear: [Sheet.Place]
+                    if let texts {
+                        guard let words = texts[number] else { throw Sheet.Unfit("no notes") }
+                        text = words
+                        (sheet, own, unclear) = try await corrected(words, picture, number + 1, note)
+                    } else {
+                        guard let reader else { throw Sheet.Unfit("no reader of pictures") }
+                        let found = try await reader(picture, number + 1, note) { progress(number, $0) }
+                        (sheet, own, unclear, text) = (found.sheet, found.fixes, found.unclear, found.words)
+                    }
                     out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
                     out.fixes.add(own, bars: out.sheet.bars.count, down: top)
                     if out.sheet.bars.isEmpty { out.sheet = sheet.moved(down: top) } else { out.sheet.append(sheet.moved(down: top)) }
@@ -118,7 +130,7 @@ enum PhotoReader {
         guard picture.map({ abs(Double($0.height) - tops.last!) < 2 }) ?? (file != nil) else { throw Sheet.Unfit("its picture is gone, or another one") }
         var found = try await read(kept.pages.count, from: "the kept reading of \(piece.id)", texts: kept.pages.map(\.text), keepsEmpty: true, knows: piece.isExercise != true, progress: { _, _ in true }) { page in
             if let picture { return picture.cropping(to: CGRect(x: 0, y: tops[page], width: Double(picture.width), height: kept.pages[page].height)).map { UIImage(cgImage: $0) } }
-            guard let own = kept.pages[page].number.flatMap({ file?.page(at: $0) }), let drawn = await ScorePages.picture(of: own), let image = drawn.cgImage else { return nil }
+            guard let own = kept.pages[page].number.flatMap({ file?.page(at: $0) }), let drawn = await PagesDesk.picture(of: own), let image = drawn.cgImage else { return nil }
             let turned = await Task.detached(priority: .utility) {
                 let turns = ScanTurn.needed(image).turns
                 return turns == 0 ? drawn : ScanTurn.turned(image, turns).map { UIImage(cgImage: $0) } ?? drawn
@@ -152,6 +164,14 @@ enum PhotoReader {
         if !Store.shared.settings.correctsScans { found.fixes.set(false, in: &found.sheet) }
         found.kept.number = 0
         Pieces.shared.take(found.sheet, found.kept, of: id, corrects: Store.shared.settings.correctsScans)
+    }
+
+    /// What the app's corrections make of what the reader wrote, beside whatever the user does.
+    private static func corrected(_ words: String, _ picture: UIImage, _ page: Int, _ note: PhotoNote) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place]) {
+        try await Task.detached(priority: .utility) {
+            guard let image = picture.cgImage else { throw CocoaError(.fileReadCorruptFile) }
+            return try ScanRepair.corrected(Data(words.utf8), image) { note.say("page \(page): \($0)") }
+        }.value
     }
 
     /// One picture alone, for a part of a page.
@@ -199,18 +219,10 @@ enum PhotoReader {
         return own.isEmpty ? [upright(picture)] : own
     }
 
+    #if canImport(PhotoScore)
     /// Takes some seconds. `progress`: 0 to 1; false ends it. With what the app sees otherwise than the reader (ScanRepair.swift, ScanSigns.swift).
-    private static func read(_ picture: UIImage, _ text: String?, _ page: Int, _ note: PhotoNote, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place], words: String) {
-        if let text {
-            // Beside whatever the user does.
-            return try await Task.detached(priority: .utility) {
-                guard let image = picture.cgImage else { throw CocoaError(.fileReadCorruptFile) }
-                let own = try ScanRepair.corrected(Data(text.utf8), image) { note.say("page \(page): \($0)") }
-                return (own.sheet, own.fixes, own.unclear, text)
-            }.value
-        }
-        #if canImport(PhotoScore)
-        return try await Task.detached(priority: .userInitiated) {
+    private static func read(_ picture: UIImage, _ page: Int, _ note: PhotoNote, progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place], words: String) {
+        try await Task.detached(priority: .userInitiated) {
             let began = SystemClock.now()
             guard let image = picture.cgImage else { throw CocoaError(.fileReadCorruptFile) }
             let width = image.width, height = image.height
@@ -240,12 +252,8 @@ enum PhotoReader {
             let own = try ScanRepair.corrected(Data(words.utf8), image) { note.say("page \(page): \($0)") }
             return (own.sheet, own.fixes, own.unclear, words)
         }.value
-        #else
-        throw Sheet.Unfit("no reader of pictures")
-        #endif
     }
 
-    #if canImport(PhotoScore)
     private static func withBytes<Out>(_ files: [Data], _ body: (UnsafePointer<PhotoBytes>) -> Out) -> Out {
         func go(_ index: Int, _ all: [PhotoBytes]) -> Out {
             guard index < files.count else { return all.withUnsafeBufferPointer { body($0.baseAddress!) } }
@@ -285,44 +293,3 @@ extension UIImage {
 }
 
 private enum SystemClock { static func now() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e9 } }
-
-/// The camera that finds the page and flattens it.
-struct Scanner: UIViewControllerRepresentable {
-    @Environment(\.dismiss) private var dismiss
-    let take: (UIImage) -> Void
-    /// Each page by itself, where they are no music.
-    var takeEach: (([UIImage]) -> Void)?
-
-    static let isThere = VNDocumentCameraViewController.isSupported
-
-    func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
-        let camera = VNDocumentCameraViewController()
-        camera.delegate = context.coordinator
-        return camera
-    }
-
-    func updateUIViewController(_ camera: VNDocumentCameraViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
-        let owner: Scanner
-        init(_ owner: Scanner) { self.owner = owner }
-
-        /// The pages one below the other.
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
-            let pages = (0..<scan.pageCount).map { scan.imageOfPage(at: $0) }
-            owner.dismiss()
-            if pages.isEmpty { return }
-            if let each = owner.takeEach { return each(pages) }
-            owner.take(PhotoReader.joined(pages.map { PhotoReader.upright($0, most: PhotoReader.height(of: pages.count)) }))
-        }
-
-        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { owner.dismiss() }
-
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            log.error("camera: \(error, privacy: .public)")
-            owner.dismiss()
-        }
-    }
-}

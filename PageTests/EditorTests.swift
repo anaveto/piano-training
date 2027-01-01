@@ -41,6 +41,26 @@ import Testing
         try await app.close()
     }
 
+    /// Each hand has its own at the same time; its name says which, and takes away that one alone.
+    @Test func aHairpinInEachHand() async throws {
+        let app = try await open()
+        try await app.tap(note: 1, 1)
+        try await app.tap("Loudness")
+        for (name, hand, bar, last) in [("Louder", "right", 1, 4), ("Softer", "left", 2, 1)] {
+            try await app.tap(note: 1, 1, hand)
+            try await app.tap(name)
+            #expect(app.said == "Tap the note where it ends.")
+            try await app.tap(note: bar, last, hand)
+            #expect(app.isOn(name) && app.said == nil)
+        }
+        try await app.tap(note: 1, 1)
+        #expect(app.here == ["Louder, right hand", "Softer, left hand"])
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "hairpin-in-each-hand.png")
+        try await app.tap("Take away: Softer, left hand")
+        #expect(app.here == ["Louder"])
+        try await app.close()
+    }
+
     /// The pedal as a line has its buttons beside the ones of Ped., held both ways: from note to note, and new in each bar. Its name takes it away.
     @Test func aPedalLineIsTappedFromNoteToNote() async throws {
         let app = try await open()
@@ -175,7 +195,9 @@ import Testing
             if app.chosen != place { try await app.tap(note: 3, 3) }
             try app.activate(name)
             try await app.drawn.settle()
-            #expect(app.chosen == place || app.state?.hasPrefix("Rest, bar 3") == true, "\(name): \(app.chosen), \(app.state ?? "")")
+            // The note itself goes one place on, and stays the chosen one.
+            let now = ["Earlier": ["bar 3, right hand, 2"], "Later": ["bar 3, right hand, 4"]][name] ?? place
+            #expect(app.chosen == now && (now == place || app.state == "E5, bar 3, right hand") || app.state?.hasPrefix("Rest, bar 3") == true, "\(name): \(app.chosen), \(app.state ?? "")")
             for _ in 0..<4 where app.canUndo { try await app.tap("Undo") }
             #expect(app.chosen == place && !app.canUndo, "Undo after \(name)")
         }
@@ -197,8 +219,7 @@ import Testing
         try await app.tap("Row down")
         #expect(app.chosen.count == 1 && app.chosen != ["bar 1, right hand, 1"], "\(app.chosen)")
         try await go("Row up", "bar 1, right hand, 1")
-        try await app.draw([try app.middle("Note right")], rests: 2)
-        #expect(app.chosen.count == 1 && !(1...3).contains { app.chosen == ["bar 1, right hand, \($0)"] }, "held down it goes on: \(app.chosen)")
+        try await app.hold("Note right", 30, "held down it goes on") { app.chosen.count == 1 && !(1...3).contains { app.chosen == ["bar 1, right hand, \($0)"] } }
         for _ in 0..<13 where app.state?.contains("bar 12") != true { try await app.tap("Bar right"); #expect(app.chosen.count == 1, "in view: \(app.state ?? "")") }
         try await go("Bar right", "bar 12, right hand, 1")
         #expect(app.said == "Nothing comes after it." && !app.canUndo)
@@ -302,6 +323,15 @@ import Testing
         #expect(!app.isOn("Short grace note"))
         try await app.tap("Stroke at all small notes", [])
         #expect(app.isOn("Short grace note"))
+        try await app.close()
+    }
+
+    /// A finger that rests right on a note of the chosen bars takes the note, and goes on from it.
+    @Test func aNoteOfTheChosenBarsIsTaken() async throws {
+        let app = try await open(bars: 0..<3)
+        #expect(app.state == "Bars 1 to 3")
+        try await app.draw(try app.note(1, 1, "left"), try app.note(2, 1, "left"), rests: true)
+        #expect(app.state == "3 notes, bars 1 to 2, left hand")
         try await app.close()
     }
 
@@ -673,6 +703,22 @@ import Testing
         }
         #expect([5: app.one("Make it fit") != nil, 6: app.here.count == 5, 9: app.one("Stroke at all small notes") != nil][bar] == true, "\(app.state ?? "nothing")")
         for group in NoteSign.Group.allCases.map(\.rawValue) where group != "Keyboard" { try await press(group); #expect(app.isOn(group)); look(group) }
+        try await app.close()
+    }
+
+    /// Between the arrows, or below them where the window is narrow, there is room for the whole name of the step.
+    @Test(arguments: [320, 375, 507, 744, 820, 1180]) func everyStepShowsItsName(_ width: Double) async throws {
+        let app = try await open(Self.page, CGSize(width: width, height: 1000)), all = app.drawn.controls.map(\.frame)
+        for (steps, ways) in [(Step.along, ["left", "right"]), (Step.upright, ["up", "down"])] {
+            for name in steps.map(\.rawValue) {
+                let arrows = try ways.map { way in try #require(app.one("\(name) \(way)"), "\(name) \(way)").frame }, own = arrows[0].union(arrows[1])
+                let wide = (name as NSString).size(withAttributes: [.font: UIFont.preferredFont(forTextStyle: .callout)]).width
+                let below = (all.filter { $0.minY > own.midY && $0.minX < own.maxX && $0.maxX > own.minX && $0.minY >= own.maxY - 1 }.map(\.minY).min() ?? .infinity) - own.maxY
+                #expect(arrows[1].minX - arrows[0].maxX >= wide - 1 || below >= UIFont.preferredFont(forTextStyle: .caption1).lineHeight, "\(name): \(arrows), \(below) below")
+            }
+        }
+        #expect(app.drawn.faults.isEmpty)
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "steps-\(Int(width)).png")
         try await app.close()
     }
 
