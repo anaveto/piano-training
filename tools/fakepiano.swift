@@ -307,7 +307,7 @@ func handleLine(_ line: String) throws {
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("STEP ") { return try obey(String(text.dropFirst(5))) }
-    if let one = text.firstMatch(of: /^(?:exercise|practice round) (.+?) in .+? at [\d.]+ from (\d+)/) { coming = try (String(one.1), whole(one.2)) }
+    if let one = text.firstMatch(of: #/^(?:exercise|practice round) (.+?) in .+? at [\d.]+ from (\d+)/#) { coming = try (String(one.1), whole(one.2)) }
     if text.hasPrefix("paused; ") { paused = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9 }
     if text.hasPrefix("notes start=") { if !silent { try read(text) }; return }
     if text.contains(" stops after ") {
