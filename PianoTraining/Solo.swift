@@ -151,7 +151,7 @@ struct SoloExercise {
     /// Mulholland and Hojnacki, Harmony 2 (Berklee), on secondary and extended dominants, and Open Music Theory, "Chord-Scale Theory" and "ii–V–I".
     static func scales(_ chords: [Numeral], _ index: Int, in key: MusicKey, moves: Bool = false) -> (own: Set<Int>, more: Set<Int>) {
         let chord = chords[index], next = chords[(index + 1) % chords.count], before = chords[(index + chords.count - 1) % chords.count]
-        let root = (home(key) + chord.semitones) % 12, own = scale(chord, in: key)
+        let root = (home(key) + chord.semitones) % 12, own = scale(chord, in: key), kinds = chord.type.intervals.map(\.semitones)
         func by(_ steps: [Int]) -> Set<Int> { Set(steps.map { (root + $0) % 12 }) }
         // A progression that goes into another key has arrived there with its last chord.
         if moves, index == chords.count - 1 { return (by(chord.isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]), []) }
@@ -164,7 +164,8 @@ struct SoloExercise {
         if !chord.isMinor, !chord.isDominant, index > 0, before.isDominant, before.falls(to: chord) { return own == notes(key) ? (own, by([5])) : (by([0, 2, 4, 5, 7, 9, 11]), []) }
         // i with a major IV and without the sixth of the minor scale, as in i7 IV7: Dorian (Open Music Theory, "Modal Schemas").
         if key.isMinor, chord.semitones == 0, chord.isMinor, chords.contains(where: { $0.semitones == 5 && !$0.isMinor }), !chords.contains(where: { $0.semitones == 5 && $0.isMinor || $0.semitones == 8 }) { return (by([0, 2, 3, 5, 7, 9, 10]), []) }
-        return (own, [])
+        // i6: both sevenths. Harmony 2 takes the melodic minor scale, others Dorian.
+        return (own, kinds.contains(3) && kinds.contains(9) && !kinds.contains(6) ? by([10, 11]) : [])
     }
 
     /// The tonic of a key, 0 to 11, and its notes.
@@ -215,11 +216,13 @@ struct SoloExercise {
             func classes(_ steps: [Int]) -> Set<Int> { Set(steps.map { ($0 + low) % 12 }) }
             let third = kinds.first { (3...5).contains($0) } ?? kinds[1], seventh = kinds.first { (9...11).contains($0) }
             var (scale, more) = Self.scales(progression.chords, number % progression.chords.count, in: key, moves: progression.group == .moving)
-            // In a blues the notes of its scale fit over the three main chords.
-            if progression.group == .blues, [0, 5, 7].contains(chord.semitones) {
-                let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
-                if kinds == [0, 4, 7, 10], !key.isMinor { scale = classes([0, 2, 4, 5, 7, 9, 10]) }
-                scale.formUnion([0, 3, 5, 6, 7, 10].map { (home + $0) % 12 })
+            // In a blues the notes of its scale fit from the first bar to the last, and are marked over the three main chords.
+            if progression.group == .blues {
+                let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12, blues = [0, 3, 5, 6, 7, 10].map { (home + $0) % 12 }
+                if [0, 5, 7].contains(chord.semitones) {
+                    if kinds == [0, 4, 7, 10], !key.isMinor { scale = classes([0, 2, 4, 5, 7, 9, 10]) }
+                    scale.formUnion(blues)
+                } else { more.formUnion(blues) }
             }
             var tones = classes(kinds), altered: Set<Int> = []
             if way == .few {

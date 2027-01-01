@@ -155,7 +155,7 @@ import Testing
 
     /// Mulholland and Hojnacki, "Harmony 2" (Berklee), on tensions: 9 and 13 before a major chord and in a row of dominants, ♭9, ♯9 and ♭13 before a minor one. Open Music Theory, "Chord-Scale Theory": Mixolydian on dominants,
     /// Ionian on major chords, as in Coltrane's changes; "Modal Schemas": Dorian where i and a major IV take turns; "ii–V–I": each in its own key. Wikipedia, "Tritone substitution": the Lydian dominant scale.
-    @Test(arguments: [("I-V-IV-I", 0, "C D E F G A B", ""), ("III7*2-VI7*2-II7*2-V7*2", 0, "E G♭ A♭ A B D♭ D", ""), ("III7*2-VI7*2-II7*2-V7*2", 1, "A B D♭ D E G♭ G", ""), ("iii7-VI7-ii7-V7", 1, "A D♭ E G", "B♭ C F"),
+    @Test(arguments: [("I-V-IV-I", 0, "C D E F G A B", ""), ("i-i(maj7)-i7-i6", 3, "C D E♭ F G A", "B B♭"), ("III7*2-VI7*2-II7*2-V7*2", 0, "E G♭ A♭ A B D♭ D", ""), ("III7*2-VI7*2-II7*2-V7*2", 1, "A B D♭ D E G♭ G", ""), ("iii7-VI7-ii7-V7", 1, "A D♭ E G", "B♭ C F"),
                       ("viiø7-III7-vi7*2", 1, "E A♭ A B D", "F G C"), ("i7-IV7", 0, "C D E♭ F G A B♭", ""), ("ii7-♭II7-Imaj7*2", 1, "D♭ E♭ F G A♭ B♭ B", ""), ("I-IV-V-VI7-II*2", 4, "D E G♭ G A B D♭", ""),
                       ("I-V-I-I7-IV*2", 4, "F G A B♭ C D E", ""), ("I-IV-V-♭VI7-♭II*2", 4, "D♭ E♭ F G♭ A♭ B♭ C", ""), ("Imaj7*½-♭III7*½-♭VImaj7*½-VII7*½-IIImaj7*½-V7*½-Imaj7", 3, "B D♭ E♭ E G♭ A♭ A", ""),
                       ("Imaj7*½-♭III7*½-♭VImaj7*½-VII7*½-IIImaj7*½-V7*½-Imaj7", 2, "A♭ B♭ C D♭ E♭ F G", "")])
@@ -165,8 +165,8 @@ import Testing
     }
 
     /// Wikipedia, "Blues scale": "It can be played for the entire duration of a twelve bar blues progression."
-    @Test func theBluesScaleFitsOverEachChordOfABlues() throws {
-        let own = try #require(Progression.named["I7*4-IV7*2-I7*2-V7-IV7-I7-V7"]), exercise = SoloExercise(own, .scale, in: MusicKey(rawValue: 7))
+    @Test(arguments: Progression.all.filter { $0.group == .blues }.map(\.id)) func theBluesScaleFitsOverEachChordOfABlues(_ id: String) throws {
+        let own = try #require(Progression.named[id]), exercise = SoloExercise(own, .scale, in: MusicKey(rawValue: own.isMinor ? 19 : 7))
         for moment in exercise.moments { for note in classes("C E♭ F G♭ G B♭") { #expect(exercise.fits(60 + note, at: moment.from + 1), "\(Self.names[note]) over \(moment.symbol)") } }
     }
 
