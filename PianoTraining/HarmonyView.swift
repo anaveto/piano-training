@@ -5,22 +5,48 @@ import SwiftUI
 struct HarmonyView: View {
     let player: Player
     let statistics: Statistics
-    let course: Course
+    let course: Course, leads: Course
+    /// "In a song", and the progressions that have one.
+    @State private var sings = false
+    @State private var sequences: [Together.Sequence] = []
     @Stored var settings
 
-    init(_ player: Player, _ statistics: Statistics, _ course: Course) {
-        (self.player, self.statistics, self.course) = (player, statistics, course)
+    init(_ player: Player, _ statistics: Statistics, _ course: Course, leads: Course) {
+        (self.player, self.statistics, self.course, self.leads) = (player, statistics, course, leads)
     }
 
     private var own: Harmony { settings.harmony }
+    /// Lead sheets with what is set on its page, at the tempo that it has reached.
+    private var song: Settings {
+        var own = settings
+        if own.autoLeads { own.leads.tempo = Int(leads.tempo(harmony: LeadWay.position.rawValue).rounded()) }
+        own.autoLeads = false
+        return own
+    }
 
     var body: some View {
         let start = settings.harmonyStart
         SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: start.isEmpty, note: start.note) {
             HarmonyStart(course: course)
-            if !settings.autoHarmony || own.chosen { HarmonyMaterial() }
+            if LeadBook.isThere {
+                Section {
+                    Button { sings = true } label: {
+                        LabeledContent { Text(sequences.first?.name(numbers: own.numbers) ?? "None of these is in a tune") } label: { Label("In a song", systemImage: "music.note.list") }.padding(.vertical, 6)
+                    }
+                    .disabled(sequences.isEmpty)
+                } footer: { Text("A tune that has these chords, and you play them under it: eight bars first, then all of it.") }
+            }
+            if !settings.autoHarmony || own.chosen {
+                HarmonyMaterial()
+                StyleRows(chosen: $settings.harmony.rhythms, about: HarmonyMaterial.styles)
+            }
             HarmonyWays()
         } more: { HarmonyBeat() }
+        .navigationDestination(isPresented: $sings) { Same(SightReadingView(player, statistics, leads, song, waiting: settings.waitForPedal, for: sequences)) }
+        .task(id: "\(settings.autoHarmony) \(own.groups) \(own.keys.map(\.rawValue).sorted()) \(sings)") {
+            guard LeadBook.isThere, !sings else { return }
+            sequences = Together.inSongs(Together.played(course, settings), leads.settings.leads)
+        }
     }
 }
 #endif
@@ -71,9 +97,7 @@ struct ProgressionPicker: View {
             ForEach(Progression.Group.allCases, id: \.self) { group in
                 let row = ProgressionRow(group, source)
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(group.rawValue).foregroundStyle(.secondary)
-                        Spacer()
+                    Beside { Text(group.rawValue).foregroundStyle(.secondary) } content: {
                         Button(row.button(chosen)) { chosen = row.turned(chosen) }
                         .buttonStyle(.borderless).accessibilityLabel("\(row.button(chosen)) of \(group.rawValue)")
                     }
@@ -126,13 +150,12 @@ struct HarmonyWays: Rowed {
 struct HarmonyBeat: Rowed {
     @Stored var settings
     private var own: Harmony { settings.harmony }
-    /// Some of it has a beat.
-    private var hasBeat: Bool { !own.isFree || !own.fitting.isEmpty && (settings.autoHarmony || !own.waits) }
+    private var hasBeat: Bool { own.hasBeat(settings.autoHarmony) }
 
     var rows: some Part {
                 Section {
                     Toggle(.chordsFree, isOn: $settings.harmony.isFree).padding(.vertical, 6)
-                    When(!settings.autoHarmony && !own.waits, own.waits ? "Free tempo" : "Automatic", "off") { Tempo(.tempo, usual: nil, $settings.harmony.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+                    When(!settings.autoHarmony && hasBeat, settings.autoHarmony ? "Automatic" : "Free tempo", "off") { Tempo(.tempo, usual: nil, $settings.harmony.tempo, 20...300) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
                     When(hasBeat, "Free tempo", "off") {
                     OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
                     OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
@@ -147,8 +170,9 @@ struct HarmonyBeat: Rowed {
                     OnStart { MetronomeListenTimeSignatureRow().padding(.vertical, 6) }
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
+                    Drums(settings: $settings)
                     }
-                    Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
+                    Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row. In Automatic practice you play it once.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("Beat") }
@@ -158,6 +182,7 @@ struct HarmonyBeat: Rowed {
 
 /// Which progressions, voicings and keys.
 struct HarmonyMaterial: View {
+    static let styles = "Each progression that is chosen comes in each of these styles."
     @Stored var settings
     private var own: Harmony { settings.harmony }
 

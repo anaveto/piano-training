@@ -6,7 +6,11 @@ struct RhythmBook {
     /// `hands`: which have it, 1 the right one, 2 the left one, 3 both.
     /// `density`: how many notes one hand has in a beat at most. `isUneven`: 9/8 with beats of two and of three eighths; `changes`: where the tempo changes, "rit.", "accel."
     /// or "a tempo", and at last the end of the extract.
-    struct Row { let id: String, extract: Int, level: Double, hands: Int, isPlain: Bool, key: MusicKey, metre: String, density: Int, isUneven: Bool, changes: [(tick: Int, name: String)] }
+    /// Of Fingering `hands` are those that play; besides the bars of the extract that come, and the fingers printed there (`Fingering.numbers`).
+    struct Row {
+        let id: String, extract: Int, level: Double, hands: Int, isPlain: Bool, key: MusicKey, metre: String, reach: Int, density: Int
+        var isUneven = false, changes: [(tick: Int, name: String)] = [], from = 0, bars = 0, printed = ""
+    }
 
     private static let files = Bundle.main.urls(forResourcesWithExtension: "rhythms", subdirectory: nil) ?? []
     /// What there are extracts for, by the name of the rhythm or of the ratio.
@@ -21,23 +25,21 @@ struct RhythmBook {
             guard let data = try? (Data(contentsOf: url) as NSData).decompressed(using: .lzma) as Data, let all = try? JSONSerialization.jsonObject(with: data) as? [String: [[Any]]] else { log.error("rhythms not read: \(url.lastPathComponent, privacy: .public)"); continue }
             read.merge(all) { $0 + $1 }
         }
-        let wanted = Set(read.values.joined().compactMap { $0.first as? String })
-        var numbers: [String: Int] = [:]
-        for index in library.extracts.indices where library.extracts[index].layout == .two {
-            let id = library.id(index)
-            if wanted.contains(id) { numbers[id] = index }
-        }
+        let numbers = library.named(Set(read.values.joined().compactMap { $0.first as? String }))
         for (thing, all) in read {
             rows[thing] = all.compactMap { row in
                 guard row.count > 5, let id = row[0] as? String, let number = numbers[id], let level = (row[1] as? NSNumber)?.doubleValue, let hands = row[2] as? Int, let sharps = row[4] as? Int, let density = row[5] as? Int else { return nil }
-                let changes = (row.count > 7 ? row[7] as? [[Any]] : nil)?.compactMap { own in (own.first as? Int).map { (tick: $0, name: own.count > 1 ? own[1] as? String ?? "" : "") } }
-                return Row(id: id, extract: number, level: level, hands: hands, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), metre: library.extracts[number].metre, density: density,
-                           isUneven: row.count > 6 && row[6] as? Int == 240, changes: changes ?? [])
+                var out = Row(id: id, extract: number, level: level, hands: hands, isPlain: row[3] as? Int == 1, key: MusicKey(rawValue: sharps + (library.extracts[number].isMinor ? 22 : 7)), metre: library.extracts[number].metre, reach: library.extracts[number].reach, density: density)
+                if row.count > 8, let from = row[6] as? Int, let bars = row[7] as? Int, let printed = row[8] as? String { (out.from, out.bars, out.printed) = (from, bars, printed) } else {
+                    out.isUneven = row.count > 6 && row[6] as? Int == 240
+                    out.changes = (row.count > 7 ? row[7] as? [[Any]] : nil)?.compactMap { own in (own.first as? Int).map { (tick: $0, name: own.count > 1 ? own[1] as? String ?? "" : "") } } ?? []
+                }
+                return out
             }.sorted { $0.level < $1.level }
         }
     }
 
-    func all(_ thing: String) -> [Row] { rows[thing] ?? [] }
+    func all(_ thing: String) -> [Row] { rows[thing]?.filter { $0.reach <= Library.shared.reach } ?? [] }
 
     /// One about as hard as `level`, with little beside the rhythm as long as there are such; where all are harder, one of the easiest. In one of the metres and one of
     /// the keys, if there is any. `hand`: with the rhythm in this hand.
@@ -64,7 +66,7 @@ extension Rhythm {
 
     /// An extract with it, in the key in which it was written, about as hard as `level`. `tempo`: beats a minute where a beat has three notes at most; slower where it has more, down to half,
     /// but for `isExact`. `hand`: this hand has the rhythm and plays alone, the app plays the other one.
-    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, least: Int = 0, on room: Room = .whole, _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
+    static func exercise(_ item: String, level: Double, in keys: Set<MusicKey> = [], hand: Int? = nil, metres: Set<Metre> = [], not last: String? = nil, tempo: Double, isExact: Bool = false, bending: Bending = Bending(), least: Int = 0, on room: Room = .whole, _ library: Library = .shared, _ book: RhythmBook = .shared) -> RhythmExercise? {
         // Until all extracts are measured, once for each edition of the music, each one is unpacked to be measured: some of them are enough.
         var open = 40
         func fits(_ row: RhythmBook.Row) -> Bool {
@@ -85,7 +87,7 @@ extension Rhythm {
         var next = RhythmExercise(item: item, title: name(item)!, details: [library.title(row.extract)], sheet: sheet, hand: hand, isAccompanied: hand != nil, on: .pieces, level: row.level, metre: Metre(metre[0], metre[1]), share: share)
         next.piece = .init(extract: row.extract, id: row.id, key: row.key)
         next.single = [1: 0, 2: 1][row.hands]
-        (next.bends, next.words) = bends(row.changes)
+        (next.bends, next.words) = bends(row.changes, bending)
         return next
     }
 
@@ -97,10 +99,10 @@ extension Rhythm {
     }
 
     /// How the tempo changes at such words: evenly up to the next one or the end, over two bars and more a little further. After an accelerando a ritardando leads back.
-    static func bends(_ changes: [(tick: Int, name: String)]) -> (bends: [Bend], words: [RhythmExercise.Word]) {
+    static func bends(_ changes: [(tick: Int, name: String)], _ bending: Bending = Bending()) -> (bends: [Bend], words: [RhythmExercise.Word]) {
         var bends: [Bend] = [], words: [RhythmExercise.Word] = [], now = 1.0
         for (own, next) in zip(changes, changes.dropFirst()) {
-            let isLong = next.tick - own.tick >= 3840, to = own.name == "a tempo" ? 1 : own.name == "accel." ? (isLong ? 1.6 : 1.4) : now > 1 ? 1 : isLong ? 0.6 : 0.7
+            let isLong = next.tick - own.tick >= 3840, isFaster = own.name == "accel.", to = own.name == "a tempo" || !isFaster && now > 1 ? 1 : bending.end(isFaster: isFaster, isLong: isLong)
             if own.name != "a tempo" { bends.append(Bend(start: own.tick, end: next.tick, from: now, to: to)) }
             words.append(.init(tick: own.tick, name: own.name, part: own.name == "a tempo" ? nil : to))
             now = to
@@ -115,7 +117,7 @@ extension RhythmExercise {
         guard let own = piece else { return (self, try sheet.engraved(engraver, flows: true).piece) }
         let page = try library.piece(own.extract, in: own.key)
         var next = self
-        next.metre = Set(page.counted.map(\.metre.quarters)).count == 1 ? page.metre : Metre([4], 4)
+        next.metre = page.countedAs
         next.details.append(next.metre.tempo(sheet.tempo))
         return (next, page)
     }

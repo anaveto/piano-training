@@ -19,7 +19,7 @@ struct Press { let key: Int, on: Double, off: Double }
         passage.advance(to: event.time)
         if !event.down {
             if let hold = held.removeValue(forKey: event.key) {
-                if let due = hold { passage.release(due, at: event.time) }
+                if let due = hold { passage.release(due, at: event.time) } else { passage.lift(event.key, at: event.time) }
             }
         } else if let match = passage.match(passage.own(event.key, at: event.time), at: event.time) {
             passage.press(match.due, late: match.late); held[event.key] = .some(match.due)
@@ -33,13 +33,15 @@ struct Press { let key: Int, on: Double, off: Double }
 
 /// What a player presses: one key for the notes of all voices that begin on it together, until the last of them ends
 /// or the key is due again.
-@MainActor func score(_ passage: Passage) -> [Press] {
+/// `adorns`: which ornaments and grace notes are played, too, by the key of their note and its beginning.
+@MainActor func score(_ passage: Passage, adorns: (Int, Int, Bool) -> Bool = { _, _, _ in true }) -> [Press] {
     let notes = passage.piece.notes.indices.filter { passage.isPlayed($0) }.map { passage.piece.notes[$0] }.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace }
-    return Dictionary(grouping: notes) { [$0.key, $0.start] }.map { place, group in
+    let plain = Dictionary(grouping: notes) { [$0.key, $0.start] }.map { place, group in
         let next = notes.filter { $0.key == place[0] && $0.start > place[1] }.map(\.start).min() ?? .max
-        return Press(key: place[0] + passage.shift, on: passage.start + passage.sounds(place[1]) * passage.tick,
+        return Press(key: place[0] + passage.shift + passage.lift, on: passage.start + passage.sounds(place[1]) * passage.tick,
                      off: passage.start + passage.sounds(min(group.map(\.end).max()!, next)) * passage.tick)
-    }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+    }
+    return passage.adorned(plain.map { ($0.key, $0.on, $0.off) }, asked: adorns).map { Press(key: $0.key, on: $0.on, off: $0.off) }.sorted { ($0.on, $0.key) < ($1.on, $1.key) }
 }
 
 func say(_ ok: Bool, _ text: String) { print(ok ? "ok  " : "BAD ", text) }

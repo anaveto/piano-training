@@ -61,12 +61,15 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
     /// What is not left out as too wide can be asked, and what has to be found stands and sounds between the two keys.
     @Test(arguments: parts) func everyQuestionLiesThere(_ keys: Int, _ low: Int, _ high: Int) throws {
         let own = settings(keys, low, high), room = own.room
-        for (subject, quiz) in [(Subject.notes, own.heard), (.byEar, own.byEar), (.theory, own.theory)] {
-            for item in quiz.path where room.takes(item, of: subject) {
+        for (subject, quiz) in [(Subject.notes, own.heard), (.byEar, own.byEar), (.shift, own.shifted), (.theory, own.theory)] {
+            // Whole tunes have a test of their own (RoomTests), and bars of real pieces are looked for when they come.
+            for item in quiz.path where room.takes(item, of: subject) && Quiz.kind(item).map({ !$0.isWhole && $0.base != .hands }) == true {
                 let every = quiz.keys(for: item, all: true)
                 var question: Question?
                 for _ in 0..<room.draws where question == nil {
-                    let next = subject == .theory ? Question.theory(item, in: every.randomElement()!, tempo: 90, most: 10) : Question(item, in: every.randomElement()!, tempo: 90, given: true)
+                    let key = every.randomElement()!
+                    let next = subject == .theory ? Question.theory(item, in: key, tempo: 90, most: 10) : subject == .shift ? .shifted(item, in: key, heard: Shift.other(than: key, among: every), tempo: 90, given: true, on: room)
+                        : Question(item, in: key, tempo: 90, given: true)
                     if next?.fits(room) == true { question = next?.lying(on: room) }
                 }
                 let asked = try #require(question, "\(item) is never found on \(room.name)")
@@ -78,12 +81,12 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
     }
 
     /// Five answers in each training that asks, on the keys that are left: all right. Where nothing fits it says so and does not begin.
-    @Test(arguments: [Subject.notes, .byEar, .chords, .theory], parts) func answeredThere(_ subject: Subject, _ part: (keys: Int, low: Int, high: Int)) async {
+    @Test(arguments: [Subject.notes, .byEar, .shift, .chords, .theory], parts) func answeredThere(_ subject: Subject, _ part: (keys: Int, low: Int, high: Int)) async {
         let own = settings(part.keys, part.low, part.high), statistics = Statistics(scratch.appending(path: UUID().uuidString)), course = Course(subject, own, scratch.appending(path: UUID().uuidString)), player = Player()
         guard !course.isEmpty else { #expect(course.lacksKeys && own.room.keys < 12); return }
         let engine: any Asking = switch subject {
         case .chords: ChordTrainer(player, statistics, course)
-        case .theory: Asker(player, statistics, course)
+        case .theory, .shift: Asker(player, statistics, course)
         default: EarTrainer(player, statistics, course)
         }
         engine.enter(); engine.start(own)
@@ -101,13 +104,21 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
         (own.solo.progressions, own.solo.ways) = (Set(Progression.all.map(\.id)), Set(SoloWay.allCases))
         let room = own.room
         guard SoloExercise.lies(on: room) else { #expect(room.keys < 12); return }
-        for (number, piece) in own.solo.list.enumerated() {
-            var exercise = SoloExercise(piece.progression, piece.way, in: piece.key, turn: number, plan: .init(), on: room)
+        for (number, item) in own.solo.list.enumerated() where Songs.split(item) == nil {
+            let piece = try #require(Solo.split(item)), key = try #require(Harmony.key(item))
+            var exercise = SoloExercise(piece.progression, piece.way, in: key, turn: number, plan: .init(), on: room)
             exercise.lie(on: room)
             let line = exercise.line.map(\.key), all = line + exercise.phrases.map(\.key)
-            try #require(!all.isEmpty && all.allSatisfy { $0 >= low && $0 <= high }, "\(piece.progression.id) \(piece.way) in \(piece.key.name): \(all)")
-            if room.keys >= 24 { try #require(zip(line, line.dropFirst()).allSatisfy { abs($0 - $1) <= 12 }, "\(piece.progression.id) \(piece.way) in \(piece.key.name) leaps: \(line)") }
+            try #require(!all.isEmpty && all.allSatisfy { $0 >= low && $0 <= high }, "\(piece.progression.id) \(piece.way) in \(key.name): \(all)")
+            if room.keys >= 24 { try #require(zip(line, line.dropFirst()).allSatisfy { abs($0 - $1) <= 12 }, "\(piece.progression.id) \(piece.way) in \(key.name) leaps: \(line)") }
         }
+    }
+
+    /// What is answered in words takes no keys. The root that comes next, or the next notes of a pattern, is played: an octave has each of them, and with less they wait.
+    @Test(arguments: [(1, false), (11, false), (12, true)]) func chainsAndPatternsInRealPieces(_ keys: Int, _ isPlayed: Bool) {
+        let room = Room(keys: 88, only: 60...59 + keys)
+        #expect(["chain:fifths", "modal:dorian", "long:sonata:coda"].allSatisfy { room.takes($0, of: .theory) })
+        #expect(room.takes("carry:fifths", of: .theory) == isPlayed)
     }
 }
 

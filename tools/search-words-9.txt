@@ -51,8 +51,6 @@ latin clave type rhythm | latin clave tpye rhythm
 tablet click between beats | tablet clik between beats
 = Trading fours
 swap solos with the computer | swap solos with the computr
-= Next area without progress for
-stuck on topic, move on | stuk on topic, move on
 = A session ends after
 auto stop after minutes | auto stpo after minutes
 = Scale degrees
@@ -171,7 +169,7 @@ countdown before quiz starts | countdwon before quiz starts
 how strict are slurs | how strct are slurs
 = Sound and keyboard
 speaker and MIDI setup | speaker and MIDI setpu
-= An area has its turn for at most
+= A session takes about
 time limit per topic | time limt per topic
 = Too long: slow notes
 overholding long notes, milliseconds | overholding long notes, miliseconds

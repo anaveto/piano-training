@@ -104,7 +104,7 @@ run() {
   local stream=$!
   # Into a file: of a pipe that is full for a moment xcodebuild leaves pieces out, and with them steps of the test piano (2026-12-31: 27 holes in 95,736 lines, and 46 in 14,036 with a smaller pipe).
   : > "$out/$test.told"
-  TEST_RUNNER_STEPS="$out/$test.steps" command xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" $only \
+  TEST_RUNNER_STEPS="$out/$test.steps" TEST_RUNNER_PIANO="$out/$test.piano.log" command xcodebuild $common $version -collect-test-diagnostics never -destination "platform=iOS Simulator,id=$sim" $only \
     -resultBundlePath "$out/$test.xcresult" test-without-building > "$out/$test.told" 2>&1 &
   local build=$! told line= part= over=
   exec {told}< "$out/$test.told"
@@ -136,7 +136,7 @@ import datetime, json, os, sys
 name = sys.argv[1] + "/Library/Application Support/times.json"; os.makedirs(os.path.dirname(name), exist_ok=True); saved = json.load(open(name)) if os.path.exists(name) else {}; today = (datetime.datetime.now() - datetime.timedelta(hours=4)).date()
 for back in range(7):
     day = saved.setdefault(str(today - datetime.timedelta(back)), {})
-    for place, subject in enumerate(["byEar", "harmony", "leads", "transposing", "theory", "rhythm", "technique", "passages", "solo"]):
+    for place, subject in enumerate(["byEar", "harmony", "leads", "transposing", "theory", "rhythm", "technique", "passages", "solo", "spare"]):
         if (back + place) % 4: day[subject] = day.get(subject, 0) + 60 * (4 + (3 * back + 5 * place) % 9)
 json.dump(saved, open(name, "w"))
 PY

@@ -13,7 +13,8 @@ struct Stops: Equatable {
     /// From so many stops on a range is a large one. Fewer are gone through with the plus and minus.
     static let many = 25
     static func areMany(_ range: ClosedRange<Int>, _ step: Int) -> Bool { (range.upperBound - range.lowerBound) / one(step) >= many }
-    private static func one(_ step: Int) -> Int { step < 20 ? 1 : step / 5 }
+    /// By fives and tens it went only to be quicker. Other steps have their meaning, as eight bars or a quarter of one: these stay.
+    private static func one(_ step: Int) -> Int { [5: 1, 10: 1, 20: 4, 50: 10, 100: 20][step] ?? step }
 
     /// `step`: how far a plus went. The ends are always among them; where there is none, the wheel has the first two thousand.
     init(_ range: ClosedRange<Int>, step: Int = 1) {
@@ -21,6 +22,8 @@ struct Stops: Equatable {
         let whole = stride(from: range.lowerBound / by * by, through: last, by: by).filter { $0 > range.lowerBound && $0 < last }
         (self.range, jump, all) = (range, 10 * by, [range.lowerBound] + whole + (last > range.lowerBound ? [last] : []))
     }
+    /// Before the first number one stop that stands for none, ten before it.
+    init(noneOr numbers: ClosedRange<Int>) { (range, jump, all) = (numbers.lowerBound - 10...numbers.upperBound, 10, [numbers.lowerBound - 10] + numbers) }
     /// Every number up to a hundred, above it each tenth one.
     init(upTo most: Int) {
         (range, jump) = (1...max(1, most), 10)
@@ -50,9 +53,16 @@ struct Spinner: View {
     @ScaledMetric(relativeTo: .title3) private var width: CGFloat = 52
 
     /// On the wheel stands the number as the page writes it, or the name where it has one, as a key.
-    init(_ name: String, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
-        let typing = Typing(range: range, text: text), hasNumber = typing.isThere, stops = Stops(range, step: step)
-        self.init(name, value, stops, by: "\(stops.jump)", label: { hasNumber ? typing.shown($0).formatted(.number.precision(.fractionLength(0...1)).grouping(.never)) : text($0) }, text: text)
+    init(_ name: String, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) { self.init(name, value, Stops(range, step: step), text: text) }
+    init(_ name: String, _ value: Binding<Int>, _ stops: Stops, text: @escaping (Int) -> String) {
+        let typing = Typing(range: stops.range, text: text), last = stops.all.last!, hasNumber = typing.isThere
+        func said(_ number: Double) -> String { number.formatted(.number.precision(.fractionLength(0...1)).grouping(.never)) }
+        // By how much the number on the page changes, which may be a tenth of the one that is kept.
+        self.init(name, value, stops, by: hasNumber && stops.range.contains(last - stops.jump) ? said(typing.shown(last) - typing.shown(last - stops.jump)) : "\(stops.jump)", label: { value in
+            // What stands for none has no number, as "as it goes" before 20.
+            if value > 1, value == stops.range.lowerBound, Typing.numbers(text(value)).isEmpty { return "–" }
+            return hasNumber ? said(typing.shown(value)) : text(value)
+        }, text: text)
     }
     init(_ name: String, _ value: Binding<Int>, _ stops: Stops, by: String, label: @escaping (Int) -> String, text: @escaping (Int) -> String) {
         (self.name, _value, self.stops, self.by, self.label, self.text) = (name, value, stops, by, label, text)
@@ -103,6 +113,7 @@ struct Spun: View {
 
 /// A tempo: a few usual ones to tap, and under them the spinner over the whole line.
 struct Tempo: Row {
+    @Environment(\.isTight) private var isTight
     let words: Words
     @Binding var value: Int
     let range: ClosedRange<Int>
@@ -124,10 +135,9 @@ struct Tempo: Row {
     #if !RULES
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            (isTight ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))) {
                 Text(words.name)
-                Spacer(minLength: 12)
-                typed.spoken.foregroundStyle(.secondary).monospacedDigit().multilineTextAlignment(.trailing)
+                typed.spoken.foregroundStyle(.secondary).monospacedDigit().multilineTextAlignment(isTight ? .leading : .trailing).frame(maxWidth: .infinity, alignment: isTight ? .leading : .trailing)
             }
             Explanation(about: words.about)
             ViewThatFits(in: .horizontal) {

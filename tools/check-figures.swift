@@ -156,7 +156,7 @@ func ledgers(_ piece: Piece) -> [Int] { piece.drawn.compactMap { $0.map { abs($0
     let engraver = Library().engraver!, book = LeadBook([Bundle.main.bundleURL.appending(path: "Standards.leads"), Bundle.main.bundleURL.appending(path: "OpenEWLD.leads")])
     var count = 0, over: [Int: Int] = [:], sheets = 0, unfit = 0
     for index in stride(from: 0, to: book.all.count, by: every) { for way in LeadWay.allCases { for sharps in [-5, 0, 6] {
-        guard let own = LeadExercise(book.tunes[book.all[index].tune], book.all[index].extract, way, sharps: sharps, tempo: 80) else { continue }
+        guard let own = LeadExercise(book.tunes[book.all[index].tune], book.all[index].extract!, way, sharps: sharps, tempo: 80) else { continue }
         guard let piece = try? own.sheet.engraved(engraver, flows: true).piece else { unfit += 1; continue }
         sheets += 1
         for lines in ledgers(piece) { count += 1; if lines > 3 { over[lines, default: 0] += 1 } }
@@ -257,14 +257,14 @@ func ledgers(_ piece: Piece) -> [Int] { piece.drawn.compactMap { $0.map { abs($0
     } }
     try technique("major:leap.1-1.36.a", hardest.key, "leap-three-octaves", seed: hardest.seed)
     let book = LeadBook([Bundle.main.bundleURL.appending(path: "Standards.leads")])
-    let sheets = stride(from: 0, to: book.all.count, by: 7).flatMap { index in [-5, 0, 6].compactMap { LeadExercise(book.tunes[book.all[index].tune], book.all[index].extract, .block, sharps: $0, tempo: 80)?.sheet } }
+    let sheets = stride(from: 0, to: book.all.count, by: 7).flatMap { index in [-5, 0, 6].compactMap { LeadExercise(book.tunes[book.all[index].tune], book.all[index].extract!, .block, sharps: $0, tempo: 80)?.sheet } }
     func top(_ sheet: Sheet) -> Int { sheet.bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }.max() ?? 0 }
     draw(try sheets.max { top($0) < top($1) }!.engraved(engraver, flows: true).piece, "lead-sheet-highest", to: folder)
     try technique("M:run", 6, "arpeggio-widest", speed: 480)
     try technique("major:run", 4, "scale-widest", speed: 480)
     try technique("major:leap.1-1.48.a", 5, "leap-four-octaves-B-flat")
     try technique("major:octaves", 0, "octaves-left-lowest", speed: 480)
-    let rhythm = Rhythm.exercise(Skill.all[8], with: [], in: Skill.all[8].metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 0)
+    let ties = Skill.named["ties"]!, rhythm = Rhythm.exercise(ties, with: [], in: ties.metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 0)
     draw(try rhythm.sheet.engraved(engraver, flows: true).piece, "rhythm", to: folder)
     let progression = Progression.all[3], voicing = Voicing.allCases.first { $0.suits(progression) }!
     draw(try HarmonyExercise(progression, voicing, in: progression.keys[5], tempo: 60, start: 0)!.sheet.engraved(engraver, flows: true).piece, "progression", to: folder)

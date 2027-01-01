@@ -1,0 +1,318 @@
+import Foundation
+import Testing
+
+/// "In C: the legato pentascale, staccato, broken chords, block chords; the next day the next key."
+@MainActor struct KeyOfTheDayTests {
+    init() { begin() }
+
+    nonisolated static let first = ["major:pentascale-1-apart", "major:pentascale-staccato-1-apart", "major:brokenSteps-1-apart", "major:steps-1-apart"]
+    nonisolated static let firstInMinor = first.map { $0.replacingOccurrences(of: "major", with: "minor") }
+
+    @Test func aKeyADay() {
+        let learner = Learner()
+        for (key, ids) in [("C", Self.first), ("G", Self.first), ("D", Self.first), ("Am", Self.firstInMinor), ("A", Self.first)] {
+            let day = learner.practise(upTo: 30)
+            #expect(day.map(\.id) == ids && day.allSatisfy { $0.key == key && $0.level == "Preparatory A" }, "\(day)")
+            #expect(learner.course.nextTurn(learner.settings.push) == nil && !learner.course.hasWork(Area.keys))
+            learner.nextDay()
+        }
+    }
+
+    /// Whatever a day has room for: what is left of a key comes first on the next one, no exercise comes in two keys on a day, and none again before it had its turn in all keys.
+    @Test(arguments: 1...5) func whatIsLeftComesFirst(_ aDay: Int) {
+        let learner = Learner(), order = Syllabus.keys.map(\.name)
+        var all: [Learner.Done] = []
+        while all.count < 96 {
+            let day = learner.practise(upTo: 30, most: aDay)
+            #expect(day.count == min(aDay, 4), "\(all.count): \(day)")
+            guard !day.isEmpty else { return }
+            #expect(Set(day.map { $0.id.drop { $0 != ":" } }).count == day.count, "twice on a day: \(day)")
+            all += day
+            learner.nextDay()
+        }
+        #expect(Set(all.prefix(96).map { "\($0.key) \($0.id)" }).count == 96)
+        // One key after the other, in the order of the syllabus.
+        #expect(all.prefix(96).map { order.firstIndex(of: $0.key)! } == (0..<96).map { $0 / 4 })
+    }
+
+    /// Where the target was reached the next level comes with the next visit of that key, and not in the other keys. Contrary motion opens with the scale. The scales themselves would go on from quarter to eighth notes:
+    /// these wait for the other keys.
+    @Test func theNextLevelOfAKey() {
+        let learner = Learner()
+        #expect(learner.practise(upTo: 120).map(\.clean) == [100, 100, 60, 72])
+        for _ in 1..<24 { learner.nextDay(); _ = learner.practise(upTo: 30) }
+        learner.nextDay()
+        let day = learner.practise(upTo: 30)
+        #expect(Set(day.map(\.key)) == ["C"])
+        #expect(day.map(\.id) == ["major:contrary-1-both", "M:broken-1-apart", "M:solid-1-apart"], "\(day)")
+        learner.nextDay()
+        #expect(learner.practise(upTo: 30).map(\.id) == Self.first)
+    }
+
+    /// In a further key an exercise begins at four fifths of what was clean in the last one, and no faster than at 60.
+    @Test(arguments: [(40, 32), (50, 40), (100, 60)]) func itBeginsWhereTheLastKeyWas(_ able: Int, _ first: Int) {
+        let learner = Learner()
+        let before = learner.practise(upTo: able)
+        #expect(before[0].first == 60)
+        learner.nextDay()
+        let next = learner.practise(upTo: able)
+        #expect(next[0].id == before[0].id && next[0].first == min(60, Int((0.8 * Double(before[0].clean)).rounded())) && abs(next[0].first - first) <= 4, "\(before[0]), \(next[0])")
+    }
+
+    /// The app is closed in the middle of an exercise: it goes on with the same one, in the same key and at the same tempo.
+    @Test func closedInTheMiddle() throws {
+        let home = scratch.appending(path: UUID().uuidString), learner = Learner(in: home)
+        _ = learner.practise(upTo: 30)
+        learner.nextDay()
+        _ = learner.work(upTo: 30)
+        let open = try #require(learner.work(upTo: 200, rounds: 3))
+        #expect(open.key == "G" && open.id == Self.first[1])
+        learner.course.flush()
+        let again = Learner(in: home, day: 2)
+        #expect(again.course.isMidway(Area.keys))
+        guard case .climb(let own, let climb)? = again.course.nextTurn(again.settings.push) else { Issue.record("nothing comes"); return }
+        #expect(own.id == open.id && MusicKey(rawValue: climb.key).name == "G" && climb.say(climb.tempo) == 100, "\(own.id) \(climb.account)")
+        #expect(again.practise(upTo: 30).count == 3)
+    }
+
+    /// A chord with a rest after it has two beats: 60 beats are 30 chords, and the page counts as the metronome does.
+    @Test func aRestAfterEachChord() async throws {
+        let home = scratch.appending(path: UUID().uuidString), today = Date.days(since: 2026), learner = Learner(in: home.appending(path: "course"), day: today)
+        for id in Self.first.prefix(3) { #expect(learner.work(upTo: 120)?.id == id) }
+        learner.course.flush()
+        let (reader, _, _, hand) = session(.technique, Settings(), in: home)
+        reader.start(Settings(), waiting: false)
+        hand.go(Clock.now + 300) { reader.passages.contains { !$0.isPractice } }
+        let graded = try #require(reader.passages.first { !$0.isPractice })
+        #expect(graded.item == "major:steps-1-apart:7" && graded.tempo == 60, "\(graded.item ?? "") at \(graded.tempo)")
+        reader.stop()
+    }
+
+    // MARK: Real pieces
+
+    /// "The end goal is always real pieces": once an exercise was clean at the tempo of its level some bars with its pattern come right after it, in this key where there are such. Each pattern has them once a day, and none
+    /// comes while the exercise is slower.
+    @Test(.enabled(if: !figuresInPieces.isEmpty, "this copy of the app has no pieces for the exercises"), arguments: [30, 120]) func realPieces(_ able: Int) {
+        let learner = Learner()
+        for key in ["C", "G"] {
+            let before = learner.pieces.count, day = learner.practise(upTo: able), came = learner.pieces.dropFirst(before), patterns = came.compactMap { Figures.name($0) }
+            #expect(Set(patterns) == (able < 60 ? [] : Set(day.compactMap { Figures.name($0.id) })) && Set(patterns).count == patterns.count, "\(key): \(came)")
+            for id in came { #expect(learner.course.fast(id).map(\.name) == [key]) }
+            learner.nextDay()
+        }
+        #expect(able < 60 || learner.pieces.first == Self.first[0])
+    }
+
+    /// Where it was clean at that tempo when it was played last: in C on the first day, nowhere after a slower one in G, in D on the third.
+    @Test func whereItWasReached() {
+        let learner = Learner(), id = Self.first[0]
+        var all: [[String]] = []
+        for (able, count) in [(100, 1), (30, 50), (120, 50)] {
+            _ = learner.practise(upTo: able, most: count)
+            all.append(learner.course.fast(id).map(\.name))
+            learner.nextDay()
+        }
+        #expect(all == [["C"], [], ["D"]])
+        #expect(learner.course.reached(inKeys: id).speed == 100)
+    }
+
+    // MARK: Where somebody stands
+
+    private func learner(scale: Double, clean: [String: Int] = [:]) throws -> Learner {
+        let home = scratch.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: ["version": 2, "items": [String: Any](), "asked": 1, "times": [Double](), "seen": [String](), "isPlaced": true, "levels": ["major:run": scale]]).write(to: home.appending(path: "technique.json"))
+        Kept.set(clean.mapValues { Speeds.Last(tempo: $0, day: 1, isOver: true) }, "lastSpeeds")
+        Speeds.shared = Speeds()
+        return Learner(in: home, day: 9)
+    }
+
+    /// Who plays the scales of a level in the check-up begins at that level in every key; who plays slower than the first one at the first.
+    @Test(arguments: [(82.0, "Preparatory A"), (130, "Preparatory B"), (250, "Level 6"), (480, "Level 10")]) func theCheckUpGivesTheLevel(_ scale: Double, _ level: String) throws {
+        let learner = try learner(scale: scale)
+        for _ in 0..<2 {
+            let day = learner.practise(upTo: 30)
+            #expect(day.contains { $0.id.contains(":pentascale-1") || $0.id.contains(":scale-") } && day.first { $0.id.contains(":pentascale-1") || $0.id.contains(":scale-") && !$0.id.contains("chromatic") }?.level == level, "\(day)")
+            learner.nextDay()
+        }
+    }
+
+    /// A scale from before this was there counts in its key, where one octave is asked for; its key had its turn.
+    @Test func whatWasPlayedBefore() throws {
+        let learner = try learner(scale: 82, clean: ["major:run:8": 130, "major:run:7": 90])
+        let day = learner.practise(upTo: 30)
+        #expect(day.map(\.key) == Array(repeating: "D", count: 4) && day.map(\.id) == Self.first, "\(day)")
+        #expect(learner.course.step(.legato, Syllabus.keys[1]) == 3 && learner.course.step(.legato, Syllabus.keys[0]) == 0)
+    }
+
+    // MARK: On fewer keys
+
+    /// What comes lies on the keys that there are, in each key that has something for them, as the levels go up.
+    @Test(arguments: [25, 49, 61]) func whatComesLiesOnTheKeys(_ keys: Int) throws {
+        var settings = Settings()
+        (settings.keyCount, settings.mostKeys) = (keys, 88)
+        let learner = Learner(settings)
+        var levels: Set<String> = []
+        for day in 1...60 {
+            let own = learner.practise(upTo: 120)
+            // Nothing more lies there: scales come by themselves again.
+            if own.isEmpty { #expect(!learner.course.isInKeys("Scales") || Syllabus.keys.allSatisfy { learner.course.lines(in: $0).allSatisfy { $0 == .chromatic } }, "nothing on day \(day)") }
+            for one in own {
+                let key = try #require(Syllabus.keys.first { $0.name == one.key }), drill = try #require(Drill(one.id)), all = drill.hands(in: key).joined().joined().map(\.key)
+                #expect(settings.room.fits(all), "\(one.id) in \(one.key) on \(keys) keys")
+                #expect(drill.fitted(in: key, settings.room).octaves == drill.octaves)
+                levels.insert(one.level)
+            }
+            learner.nextDay()
+        }
+        #expect(levels.count > 1, "\(levels)")
+    }
+
+    // MARK: Beside the other groups
+
+    private func areas(_ learner: Learner) -> Set<String> { Set(learner.course.areas(new: 1).map(\.area.part)) }
+
+    /// While the key has something left it comes alone; then the groups that the syllabus does not have. Scales, chords and arpeggios come no more by themselves.
+    @Test func whatTheKeyLeavesRoomFor() {
+        let learner = Learner()
+        #expect(areas(learner) == [Area.keys])
+        _ = learner.practise(upTo: 30, most: 3)
+        #expect(areas(learner) == [Area.keys])
+        _ = learner.practise(upTo: 30)
+        let others = areas(learner)
+        #expect(!others.isEmpty && others.isDisjoint(with: [Area.keys, "Scales", "Chords", "Arpeggios"]), "\(others)")
+    }
+
+    /// The key never runs out on short days: each of the other groups has its turn all the same, after so many days of practice, and one a day.
+    @Test(arguments: [24, 5]) func theOtherGroupsComeBesideIt(_ after: Int) throws {
+        var settings = Settings(); settings.plan.others = after
+        let learner = Learner(settings, focus: nil)
+        for day in 1...after {
+            #expect(areas(learner) == [Area.keys], "day \(day)")
+            _ = learner.practise(upTo: 30, most: 2)
+            learner.nextDay()
+        }
+        let own = areas(learner)
+        #expect(own.contains(Area.keys) && own.count > 1 && own.isDisjoint(with: ["Scales", "Chords", "Arpeggios"]), "\(own)")
+        let other = try #require(own.subtracting([Area.keys]).sorted().first)
+        learner.course.train(other)
+        #expect(areas(learner) == [Area.keys])
+        learner.nextDay()
+        #expect(areas(learner).count > 1 && !areas(learner).contains(other), "the same again: \(areas(learner))")
+    }
+
+    // MARK: Too easy, too hard
+
+    private func now(_ learner: Learner, _ name: String? = nil) -> (exercise: Course.Exercise, climb: Climb)? {
+        guard case .climb(let own, let climb)? = name.map({ learner.course.turn(inKeys: $0, learner.settings.push) }) ?? learner.course.nextTurn(learner.settings.push) else { return nil }
+        return (own, climb)
+    }
+
+    /// "If something is too easy, treat it as known and go on to the next difficulty increment; if something is too hard, fall back to the previous difficulty increment": in the same key, at once, and the harder one is back once the easier one was clean.
+    @Test func upAndDownInTheKey() throws {
+        let learner = Learner(), course = learner.course, first = try #require(now(learner))
+        let up = course.say(.easy, of: first.exercise, first.climb.key), second = try #require(now(learner))
+        #expect(second.exercise.level == "Preparatory B" && second.climb.key == first.climb.key && Syllabus.lines[second.exercise.id] == .legato)
+        #expect(up.next.map(course.title)?.hasSuffix(", Preparatory B") == true && course.words(up).contains("counts as known. Next: "), "\(course.words(up))")
+        let down = course.say(.hard, of: second.exercise, second.climb.key), third = try #require(now(learner))
+        #expect(third.exercise.level == "Preparatory A" && third.exercise.id == first.exercise.id && third.climb.key == first.climb.key)
+        #expect(course.words(down).contains("waits. Next: "), "\(course.words(down))")
+        #expect(learner.work(upTo: 200)?.clean == 100, "no faster than the easier level asks")
+        #expect(course.step(.legato, Syllabus.keys[0]) == 1)
+        let rest = learner.practise(upTo: 30)
+        #expect(rest.map(\.id) == Array(Self.first.dropFirst()), "\(rest)")
+    }
+
+    /// From the first level to the last and back, press by press, none left out.
+    @Test(arguments: ["C", "Am"], [Syllabus.Line.legato, .brokenTriads, .solidTriads, .chromatic, .arpeggio]) func pressByPress(_ name: String, _ line: Syllabus.Line) throws {
+        let learner = Learner(), course = learner.course, key = try #require(Syllabus.keys.first { $0.name == name }), all = try #require(Syllabus.steps[key.rawValue]?[line]), wanted = all.map(\.target.level.name)
+        var up: [String] = [], down: [String] = [], last: (exercise: Course.Exercise, climb: Climb)?
+        while up.count < 40, let own = now(learner, all[0].name) {
+            last = own; up.append(own.exercise.level ?? "")
+            guard course.say(.easy, of: own.exercise, own.climb.key).next != nil else { break }
+        }
+        #expect(up == wanted)
+        while down.count < 40, let own = last, course.say(.hard, of: own.exercise, own.climb.key).next != nil {
+            last = now(learner, all[0].name); down.append(last?.exercise.level ?? "")
+        }
+        #expect(down == Array(wanted.dropLast().reversed()))
+    }
+
+    /// Nothing is easier than the first level: it comes slower and slower, then it rests, and the key goes on with its next exercise. Tomorrow it is there again.
+    @Test func slowerAtTheFirstLevel() throws {
+        let learner = Learner(), first = try #require(now(learner)).exercise
+        var tempos: [Int] = [], isAgain = true
+        while isAgain, tempos.count < 40, let own = now(learner), own.exercise.id == first.id {
+            tempos.append(own.climb.tempo)
+            _ = Speeds.shared.keep(own.climb, of: first.id, clean: nil)
+            isAgain = learner.course.say(.hard, of: own.exercise, own.climb.key).isAgain
+        }
+        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(tempos)")
+        #expect(now(learner)?.exercise.id == Self.first[1])
+        learner.nextDay()
+        #expect(learner.practise(upTo: 30).contains { $0.id == first.id && $0.key == "C" })
+    }
+
+    /// A press by mistake: the key stands as it stood.
+    @Test(arguments: Level.allCases) func undone(_ level: Level) throws {
+        let learner = Learner(), course = learner.course
+        if level == .hard { _ = learner.work(upTo: 200) }
+        func all() -> String { "\(course.visits) \(course.held) \(course.wanted ?? "") \(Syllabus.Line.allCases.map { course.step($0, Syllabus.keys[0]) }) \(Speeds.shared.last.sorted { $0.key < $1.key })" }
+        let own = try #require(now(learner)), old = all(), back = course.wayBack()
+        _ = course.say(level, of: own.exercise, own.climb.key)
+        #expect(all() != old)
+        back()
+        #expect(all() == old)
+    }
+
+    /// Switched off, or with exercises that are chosen by hand, Technique is as it was.
+    @Test func withoutIt() {
+        var off = Settings(), chosen = Settings()
+        (off.leavesAreas, off.practiceWithoutAreas) = (true, ["technique.\(Area.keys)"])
+        chosen.technique.chosen = true
+        for (settings, name) in [(off, "off"), (chosen, "chosen")] {
+            let course = Learner(settings, focus: nil).course
+            #expect(!course.hasWork(Area.keys) && !course.areas(new: 9).contains { $0.area.part == Area.keys }, "\(name)")
+            guard case .climb(let own, _)? = course.nextTurn(settings.push) else { Issue.record("nothing comes: \(name)"); continue }
+            #expect(Syllabus.lines[own.id] == nil, "\(own.id)")
+        }
+        #expect(!Learner(chosen).course.parts.contains(Area.keys) && Learner(off).course.parts.contains(Area.keys))
+    }
+
+    /// In a day of Automatic practice technique is every third session while the key has something left, and not more often.
+    @Test func everyThirdSession() throws {
+        let learner = Learner(focus: nil), settings = learner.settings, turns = Turns(isKept: false)
+        var courses = Dictionary(uniqueKeysWithValues: [Subject.theory, .rhythm, .byEar].map { ($0, Course($0, settings, scratch.appending(path: UUID().uuidString))) })
+        courses.values.forEach { $0.today = { 1 } }
+        courses[.technique] = learner.course
+        var fields: [Field] = [], parts: [String?] = []
+        for _ in 0..<12 {
+            let next = try #require(Rota(courses: courses, all: courses, turns: turns, settings: settings, without: []).next())
+            fields.append(Field(next.area)); parts.append(next.subject == .technique ? next.part : nil)
+            turns.begin(fields.last!, Rota.line(next), next.area.id, isNew: true, 1)
+            turns.spend(300, fields.last!, 1)
+            if next.subject == .technique, next.part == Area.keys { learner.course.focus(on: Area.keys); _ = learner.work(upTo: 30); learner.course.focus(on: nil) } else { courses[next.subject]!.train(next.part ?? "") }
+        }
+        #expect(fields.indices.filter { fields[$0] == .technique }.prefix(4) == [0, 3, 6, 9], "\(fields)")
+        #expect(parts.compactMap { $0 }.prefix(4) == [Area.keys, Area.keys, Area.keys, Area.keys], "\(parts)")
+    }
+
+    // MARK: What the pages say
+
+    @Test func itsWords() {
+        let learner = Learner()
+        #expect(learner.course.keyWords == "C major: 4 exercises")
+        #expect(learner.course.newest == "C major legato pentascale")
+        #expect(learner.course.atWork.isEmpty)
+        _ = learner.practise(upTo: 50, most: 3)
+        #expect(learner.course.keyWords == "C major: 1 exercise left")
+        #expect(learner.course.atWork.map(\.name).prefix(2) == ["C major legato pentascale", "C major staccato pentascale"] && learner.course.atWork[0].share == 0.5, "\(learner.course.atWork)")
+        _ = learner.practise(upTo: 50)
+        #expect(learner.course.keyWords == nil)
+    }
+
+    /// Each name belongs to one line, or a turn would be put away in another one.
+    @Test func eachNameHasItsLine() {
+        for (key, lines) in Syllabus.steps { for (line, steps) in lines { for step in steps { #expect(Syllabus.lines[step.target.id] == line, "\(step.item) in \(key)") } } }
+    }
+}

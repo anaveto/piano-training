@@ -43,9 +43,19 @@ private struct SessionView: View {
                         switch block.subject {
                         case .notes: AskingBlock(trainer: EarTrainer(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
-                        case .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
+                        case .shift, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
+                        case .mistakes: AskingBlock(trainer: MistakeFinder(player, statistics, courses.mistakes), practice: practice) { FoundView(finder: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
-                        case .byEar, .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        case .fingers: Walls(player, statistics, courses.fingers, practice.settings, waiting: practice.waits, practice: practice) { FingerBlock(practice, player, statistics, courses.fingers, waiting: $0, ask: $1) }
+                        case .others: OthersBlock(practice, player, statistics, courses.others)
+                        case .performing: TakePage(step: block.part.flatMap(Performing.Step.init) ?? .take, player: player, courses: courses, practice: practice)
+                        // A step of a whole piece has no wall before it.
+                        case .passages where block.piece != nil: SightReadingView(player, statistics, courses.passages, practice.settings, waiting: practice.waits, practice: practice, part: practice.part)
+                        case .technique, .passages, .rhythm, .harmony:
+                            Walls(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice) { SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: $0, practice: practice, ask: $1) }
+                        // Melodies follow each other on the page; with whole tunes the questions take turns.
+                        case .byEar where block.part != Quiz.Kind.melody.rawValue: AskingBlock(trainer: EarTrainer(player, statistics, courses.byEar), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
+                        case .byEar, .leads, .keys, .transposing, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -146,7 +156,7 @@ private struct SessionView: View {
                 .font(.title3).padding(.top, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) { if case let .start(sparesRight, hearsAgain) = card.sign { PedalSign(settings: practice.settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Begin now”").padding(.bottom, 28) } }
+            .overlay(alignment: .bottom) { if case let .start(sparesRight, hearsAgain) = card.sign { PedalSign(settings: practice.settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Begin now”", pauses: block.subject.pauses).padding(.bottom, 28) } }
             .toolbar { SettingsButton(shows: $isSet) }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
             .onPedal { card.pedal() }
@@ -167,11 +177,12 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
         question(trainer)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
-                trainer.isOver = { practice.closes { trainer.score.share } }
+                practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
 }
@@ -189,11 +200,60 @@ private struct SoloBlock: View {
         SoloStage(trainer: trainer, settings: practice.settings)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
-                trainer.isOver = { practice.closes { trainer.accuracy } }
+                practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
+    }
+}
+
+private struct OthersBlock: View {
+    @State private var trainer: Duettist
+    private let practice: Practice
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course) {
+        self.practice = practice
+        _trainer = State(initialValue: Duettist(player, statistics, course))
+    }
+
+    var body: some View {
+        // As with Improvisation: what is empty never appears, and would never start.
+        ZStack { OthersStage(trainer: trainer, settings: practice.settings) }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
+            .onAppear {
+                trainer.enter()
+                practice.attend(trainer)
+            }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
+    }
+}
+
+/// The same for Fingering.
+private struct FingerBlock: View {
+    @State private var trainer: Fingerer
+    private let practice: Practice, waiting: Bool, ask: StopButton.Ask
+
+    init(_ practice: Practice, _ player: Player, _ statistics: Statistics, _ course: Course, waiting: Bool, ask: @escaping StopButton.Ask) {
+        (self.practice, self.waiting, self.ask) = (practice, waiting, ask)
+        _trainer = State(initialValue: Fingerer(player, statistics, course))
+    }
+
+    var body: some View {
+        ZStack { FingerStage(trainer: trainer, settings: practice.settings) }
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
+            .onAppear {
+                trainer.enter()
+                practice.attend(trainer)
+            }
+            .work(trainer, practice.settings, waiting: waiting, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            .toolbar { StopButton(stands: trainer.stands, ask: ask) }
     }
 }

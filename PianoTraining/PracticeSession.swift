@@ -26,7 +26,7 @@ extension WorkRun.Sign {
     var head: String { block.id == 0 ? "First" : "Next" }
     var reason: String { hasKeyboard ? block.reason : "Keyboard disconnected" }
     /// How to start it at once; not where nothing waits for the pedal.
-    var sign: WorkRun.Sign? { practice.settings.waitForPedal && hasKeyboard ? .before(block.subject, practice.settings) : nil }
+    var sign: WorkRun.Sign? { practice.asksPedal && hasKeyboard ? .before(block.subject, practice.settings) : nil }
 
     func pedal() { if hasKeyboard, !isSet { practice.begin(started: true) } }
 
@@ -57,8 +57,18 @@ extension Practice {
     /// Asked before each question: the page changes when the one at hand is done with. `share`: how much was right.
     func closes(_ share: @escaping () -> Double?) -> Bool {
         guard isOver() else { return false }
-        Task { finish(share: share()) }
+        then { self.finish(share: share()) }
         return true
+    }
+    /// What was ended meanwhile does not end the one after it.
+    private func then(_ ends: @escaping () -> Void) {
+        let own = block?.id
+        Task { if block?.id == own { ends() } }
+    }
+
+    /// Nothing of it can be asked any more: where nothing was answered either, it is not taken again today.
+    func leaves(_ share: @escaping () -> Double?) {
+        then { self.finish(share: share(), isEmpty: share() == nil) }
     }
 
     // MARK: The line over an area
@@ -75,7 +85,7 @@ extension Practice {
         guard let subject = block?.home else { return }
         settle?()
         let tallies = statistics.session(subject).values.reduce(Tally(), +)
-        finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count))
+        finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count), isSkipped: true)
     }
     func notToday(_ statistics: Statistics) {
         leaveOut()

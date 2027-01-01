@@ -109,7 +109,9 @@ struct Arrivals {
             // One that goes has shown it by then, each key with its own time: there it is the iPad that was late with the second of two keys (1 January 2027: 240 ms on a busy one).
             clockStands = true
         }
-        return clockStands || now - sent > 0.25 ? now : sent
+        // Where the iPad stood still, a clock that goes still tells when each key moved, however long ago: 967 ms on 1 January 2027, and right keys became wrong ones. A stamp that came before tells nothing new.
+        let isOwn = onTime >= 3 && now - first < 0.05
+        return clockStands || now - sent > 0.25 && !isOwn ? now : sent
     }
 
     /// What came together, each packet with its own time: a busy iPad hands over several at once, and a release without a stamp stood before two notes that were 149 ms old (1 January 2027). Keys of one moment stay together. `late`: how old their stamp is, whether it counts or not.

@@ -17,9 +17,10 @@ struct Plate {
     let edges: [[Double]]
     let beats: Beats
 
-    init(_ sheet: Sheet, most: Int = 4, tolerant: Bool = true, empty: Bool = false, stops: Set<Int> = []) throws {
+    /// `above`: another one's part of the same bars, over these.
+    init(_ sheet: Sheet, most: Int = 4, tolerant: Bool = true, empty: Bool = false, stops: Set<Int> = [], above: Sheet? = nil) throws {
         guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
-        let own = try sheet.engraved(engraver, most: most, tolerant: tolerant, flows: true, empty: empty, stops: stops)
+        let own = try sheet.engraved(engraver, most: most, tolerant: tolerant, flows: true, empty: empty, stops: stops, above: above)
         (engraving, begins, drawings) = (own, sheet.begins, own.piece.lines.map { Drawing($0, of: own.piece) })
         (edges, beats) = (own.piece.lines.map(\.edges), Beats(own.piece))
         guard !own.reasons.isEmpty else { return }
@@ -30,10 +31,37 @@ struct Plate {
 
     /// Music that is no sheet, as an extract to read; notes that are left out, with their stems.
     init(_ piece: Piece, without hidden: Set<Int> = []) {
-        let begins = Array(stride(from: 0, to: piece.ticks, by: piece.bar)) + [piece.ticks]
+        let begins = piece.begins
         engraving = Engraving(piece: piece, spots: [], lines: piece.lines.map { line in (begins.lastIndex { $0 <= line.start } ?? 0)..<max(1, begins.firstIndex { $0 >= line.end } ?? begins.count - 1) })
         (self.begins, drawings, edges, beats) = (begins, piece.lines.map { Drawing($0, of: piece, secret: hidden) }, piece.lines.map(\.edges), Beats(piece))
     }
+
+    /// A group of notes of one hand, from the tick of its first to that of its last one.
+    struct Bracket: Equatable { let staff: Int, from: Int, to: Int }
+    struct Arrow: Equatable { let staff: Int, tick: Int }
+
+    /// The same with fingers above the upper staff and below the lower one, from the lowest note up, brackets over groups of a hand, and arrows to single notes.
+    func numbered(_ numbers: [(staff: Int, tick: Int, fingers: [Int])], groups: [Bracket] = [], arrows: [Arrow] = []) -> Plate {
+        // A row of its own for the brackets, outside the numbers.
+        let rows = numbers.map { row -> (staff: Int, tick: Int, fingers: [Int]) in
+            guard groups.contains(where: { $0.staff == row.staff }) || arrows.contains(where: { $0.staff == row.staff }) else { return row }
+            return (row.staff, row.tick, row.staff == 0 ? row.fingers + [0] : [0] + row.fingers)
+        }
+        let own = Piece(lines: [engraving.piece], numbers: rows), lines = own.lines.map { line -> Piece.Line in
+            let space = Engraver.space, strokes = groups.filter { $0.from < line.end && $0.to >= line.start }.flatMap { group -> [Piece.Stroke] in
+                let left = Int(line.x(Double(max(line.start, group.from)))), right = Int(line.x(Double(group.to))) + space * 5 / 4, y = group.staff == 0 ? space : line.height - space, end = group.staff == 0 ? y + space * 2 / 3 : y - space * 2 / 3
+                return [.init(note: -1, x1: left, y1: y, x2: right, y2: y, width: 24), .init(note: -1, x1: left, y1: y, x2: left, y2: end, width: 24), .init(note: -1, x1: right, y1: y, x2: right, y2: end, width: 24)]
+            }
+            let heads = arrows.filter { $0.tick >= line.start && $0.tick < line.end }.flatMap { arrow -> [Piece.Stroke] in
+                let x = Int(line.x(Double(arrow.tick))) + space * 5 / 8, side = arrow.staff == 0 ? 1 : -1, begin = arrow.staff == 0 ? space : line.height - space, tip = begin + side * space * 3 / 2, back = tip - side * space * 2 / 3
+                return [.init(note: -1, x1: x, y1: begin, x2: x, y2: tip, width: 30), .init(note: -1, x1: x - space / 2, y1: back, x2: x, y2: tip, width: 30), .init(note: -1, x1: x + space / 2, y1: back, x2: x, y2: tip, width: 30)]
+            }
+            return .init(start: line.start, end: line.end, height: line.height, staves: line.staves, columns: line.columns, glyphs: line.glyphs, strokes: line.strokes + strokes + heads, shapes: line.shapes, words: line.words)
+        }
+        let plain = engraving.piece, piece = Piece(exercise: own.exercise, key: own.key, beats: own.beats, unit: own.unit, upbeat: plain.upbeat, ticks: own.ticks, notes: own.notes, lines: lines, signs: own.signs, sung: plain.sung, swings: plain.swings, extras: plain.extras, counted: plain.counted)
+        return Plate(Engraving(piece: piece, spots: engraving.spots, lines: engraving.lines, missing: engraving.missing), begins, piece.lines.map { Drawing($0, of: piece) }, edges, beats)
+    }
+    private init(_ engraving: Engraving, _ begins: [Int], _ drawings: [Drawing], _ edges: [[Double]], _ beats: Beats) { (self.engraving, self.begins, self.drawings, self.edges, self.beats) = (engraving, begins, drawings, edges, beats) }
 
     /// The notes of the drawing that stand for a note, or a chord, of the sheet.
     func notes(_ spot: Engraving.Spot) -> Set<Int> {
@@ -61,7 +89,7 @@ struct PlateLine {
 
     /// The colour behind a bar, and where it can be chosen: from above the upper staff to below the lower one.
     func box(_ bar: Int) -> CGRect {
-        let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+        let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves.last!) + 6 * Drawing.space
         return CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: bottom - top)
     }
     /// All of them, as parts of the width of the line.
@@ -102,13 +130,8 @@ struct PlateLine {
         return line.glyphs.first { $0.note >= 0 && Self.plain($0.code) == 0xE4E3 && span.contains(Double($0.x)) && abs(Double($0.y) - place.y) < 5 * Drawing.space }.map { plate.engraving.spots[$0.note] }
     }
 
-    /// The head of a note, or of any note of a chord.
-    func head(_ handle: Engraving.Spot) -> Piece.Glyph? {
-        line.heads.first { let own = plate.engraving.spots[$0.note]; return own.place == handle.place && (handle.pitch == nil || own.pitch == handle.pitch) }
-    }
-
     /// Without what makes a sign small.
-    private static func plain(_ code: Int) -> Int { code >= 0x12000 ? code - 0x4000 : code >= 0x10000 ? code - 0x2000 : code }
+    static func plain(_ code: Int) -> Int { code >= 0x12000 ? code - 0x4000 : code >= 0x10000 ? code - 0x2000 : code }
 
     // MARK: What stands there
 
@@ -125,12 +148,4 @@ struct PlateLine {
     }
     /// Above a bar that can be chosen.
     static func label(_ name: Int) -> String { name == 0 ? "Upbeat" : "\(name)" }
-}
-
-/// A finger that holds the chosen note: it goes up or down by whole steps.
-enum HandleSteps {
-    /// A finger that only trembles holds still. `height`: how far it went down; `step`: the height of one step.
-    static func steps(_ old: Int?, _ height: Double, _ step: Double) -> Int? { old != nil || abs(height) > 6 ? Int((-height / step).rounded()) : nil }
-    /// What is told of it: each new number of steps, and the last one once more when the finger is gone.
-    static func told(_ old: Int?, _ new: Int?) -> (steps: Int, isOver: Bool)? { new.map { ($0, false) } ?? old.map { ($0, true) } }
 }

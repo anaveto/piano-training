@@ -44,6 +44,13 @@ extension Sheet {
         let sharps = sharps(at: spot.bar)
         change(spot) { event in
             let old = event.pitches, isAcross = old.first?.isAcross ?? false
+            // One key for one note of a chord: the others stay.
+            if let own = spot.pitch, old.count > 1, old.indices.contains(own), keys.count == 1 {
+                var new = Pitch(key: keys[0], sharps: sharps)
+                (new.isAcross, new.finger) = (old[own].isAcross, old[own].finger)
+                event.pitches[own] = new
+                return event.gap = nil
+            }
             event.pitches = keys.sorted().map { var new = Pitch(key: $0, sharps: sharps); new.isAcross = isAcross; return new }
             if old.count == event.pitches.count { for index in old.indices { event.pitches[index].finger = old[index].finger } }
             event.gap = nil
@@ -68,32 +75,22 @@ extension Sheet {
         guard let event = event(spot) else { return spot }
         var new = Event(pitches: event.pitches, length: event.length.type == 0 ? Length() : event.length)
         for index in new.pitches.indices { new.pitches[index].isTied = false }
-        bars[spot.bar].voices[spot.voice].events.insert(new, at: spot.event + 1)
+        var before = [event]
+        // A rest for the whole bar that something follows has a length.
+        if event.length.type == 0, event.gap == nil {
+            before = Self.lengths(ticks(of: spot.bar)).map { Event(length: $0) }
+            before[0].marks = event.marks
+        }
+        bars[spot.bar].voices[spot.voice].events.replaceSubrange(spot.event...spot.event, with: before + [new])
         bars[spot.bar].isRepaired = false
-        return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + 1, pitch: nil)
+        return Spot(bar: spot.bar, voice: spot.voice, event: spot.event + before.count, pitch: nil)
     }
 
-    /// Three equal ones from here on in the time of two, or plain again; one alone where the next two are of other lengths.
-    mutating func triplet(_ spot: Spot) {
-        guard let event = event(spot) else { return }
-        let events = bars[spot.bar].voices[spot.voice].events, own = event.length.isTuplet
-        var places = [spot.event]
-        for next in events.indices.dropFirst(spot.event + 1) where !events[next].isGrace {
-            guard places.count < 3, events[next].length == event.length, events[next].gap == nil else { break }
-            places.append(next)
-        }
-        // Inside a triplet: all of it.
-        if own {
-            for before in stride(from: spot.event - 1, through: 0, by: -1) {
-                guard places.count < 3, events[before].length == event.length else { break }
-                places.append(before)
-            }
-        }
-        for place in places.count == 3 || own ? places : [spot.event] {
-            bars[spot.bar].voices[spot.voice].events[place].length.actual = own ? 1 : 3
-            bars[spot.bar].voices[spot.voice].events[place].length.normal = own ? 1 : 2
-        }
-        bars[spot.bar].isRepaired = false
+    /// The places in the picture so much further down.
+    func moved(down: CGFloat) -> Sheet {
+        var own = self
+        for bar in own.bars.indices { for voice in own.bars[bar].voices.indices { for event in own.bars[bar].voices[voice].events.indices { own.bars[bar].voices[voice].events[event].spot?.y += down } } }
+        return own
     }
 
     /// The bars of the next page after its own.
@@ -167,7 +164,9 @@ extension Sheet {
         var spot = spot, left = Int(length.ticks.rounded())
         let all = left
         while left > 2 {
-            let start = Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event], own = min(left, max(30, ticks(of: spot.bar) - start))
+            let whole = ticks(of: spot.bar), start = Self.starts(bars[spot.bar].voices[spot.voice].events, bar: whole)[spot.event]
+            // What stands behind a full bar is there because the user put it there: it makes the bar longer.
+            let own = start < whole ? min(left, max(30, whole - start)) : left
             let parts = own == all ? [length] : Self.lengths(own)
             for (index, part) in parts.enumerated() {
                 spot = put(pitches.map { var new = $0; new.isTied = index + 1 < parts.count || own < left; return new }, part, at: spot)

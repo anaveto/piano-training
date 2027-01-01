@@ -45,7 +45,8 @@ func turns(_ climb: [String: Any]) -> [(key: String, clean: Int?, failed: Int?)]
     let speeds = Speeds(), shades = Shades(), wish = Kept.defaults(NextPieces.Wish.self, "nextPieces", "what you chose for new pieces"), settings = (own.data(forKey: "settings")).map { data in Result { try Settings(saved: data) } }
     let statistics = Statistics(root.appending(path: "statistics")), pieces = Pieces(root.appending(path: "pieces"))
     Pieces.shared = pieces
-    let repertoire = Repertoire(root), books = Books(root), known = Known.read(root)
+    let repertoire = Repertoire(root), books = Books(root), known = Known.read(root), recordings = Recordings(root.appending(path: "recordings"))
+    let beside = state.files.keys.filter { $0.hasPrefix("takes/") }.compactMap { path in pieces[String(path.dropFirst(6).dropLast(5))].map { (path, SideBySide($0, Performances(nil), recordings, folder: root.appending(path: "takes")).own.count) } }
     let courses = Subject.allCases.map { Course($0, (try? settings?.get()) ?? Settings(), root.appending(path: "course")) }
     courses.forEach { $0.flush() }
     Log.on = false
@@ -83,6 +84,8 @@ func turns(_ climb: [String: Any]) -> [(key: String, clean: Int?, failed: Int?)]
     expect("\(name): the paired keyboards, each with its keys", paired.all.map(\.keys) == (was?["all"] as? [[String: Any]] ?? []).map { $0["keys"] as? Int } && paired.used == was?["used"] as? String, "\(paired)")
     expect("\(name): your books", books.all.count >= (file("books.json") as? [Any])?.count ?? 0)
     expect("\(name): the pieces that you named", known.count == (file("known.json") as? [Any])?.count ?? 0)
+    expect("\(name): your recordings", recordings.all.count == (file("recordings/list.json") as? [Any])?.count ?? 0)
+    for (path, count) in beside { expect("\(name): your playings beside a pianist", count == (file(path) as? [Any])?.count) }
     // Their list opens the pages with what only an iPad has: here its entries by themselves.
     for one in (file("originals/originals.json") as? [String: Any])?["all"] as? [Any] ?? [] { expect("\(name): one of your scores", (try? JSONDecoder().decode(Taken.self, from: json(one))) != nil, "\(one)") }
     expect("\(name): \(pieces.all.count) pieces", pieces.all.count == state.files.keys.filter { $0.hasPrefix("pieces/") }.count)
@@ -216,10 +219,13 @@ let left: [(places: String, why: String)] = [
     ("practiceLong technique.groupsADay technique.keysADay technique.step playing.step playing.first playing.newKeys push.first push.confirms push.clean push.failed push.step push.alone push.fallen push.tries", "one exercise in one key at a time, up its ladder"),
     ("isTheory place met", "says what a training is, nobody chooses it"),
     ("theory.given", "Theory gives no first note"),
+    ("playing.apart", "both hands play a new passage from the beginning, where each hand alone was the rule; the switch for it is another one"),
+    ("practiceShort practiceStall practiceGap practiceOpen", "a session has one length, what waited longest comes first, and what is weak keeps nothing new out"),
 ]
 
 /// Numbers that stand in another measure now, where the one beside the first comes out as the first does, and those that are tried. What got faster went by per cent, by five beats at least: 7 % and 9 % of 60 were five beats as 8 % was.
-let measured: [String: [Any]] = ["push.faster": [20, 30]]
+/// The eight levels of loudness count together, each above the one before: others, and not one fewer.
+let measured: [String: [Any]] = ["push.faster": [20, 30], "levels": [[20, 30, 42, 54, 66, 80, 94, 108]]]
 
 /// Each value of an earlier version is another one than at first: it is read, and stands where it did or moves on.
 func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
@@ -257,13 +263,17 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
             _ = speeds.keep(climb, of: id, clean: turn == "c" ? climb.clean.last : nil)
         }
     }
-    let skill = Skill.all[8], bars = "rhythm/\(skill.id):1"
+    let skill = Skill.named["ties"]!, bars = "rhythm/\(skill.id):1"
     speeds.today = { 300 }; play("major:run", [7, 8, 6], "fcccmffffcc" + "ccm"); play(bars, [0], "fccmffffcc")
     speeds.today = { 301 }; play("major:run", [7, 8, 6], "ccm"); play("major:leaps", [7, 8, 6], "fmfmfmff"); play(bars, [0], "cm"); play("passage:a", [0], "fcccm")
     speeds.settle("major:run", [7, 8, 6], goal: 144, days: 3, gaps: (3, { days, _ in 2 * days }), stuck: (4, 7))
     speeds.note([(3, 0), (4, 1)], of: "major:run", 8)
     speeds.turnPage("major:run", [7])
     speeds.keep(Rhythm.exercise(skill, with: [], in: skill.metres, bars: 2, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 1), of: "\(skill.id):1")
+    // One that stands at its second step.
+    let steps = Rhythm.steps("dotted:1")
+    var second = Rhythm.exercise(Skill.named["dotted"]!, with: [], in: [Metre([4], 4)], bars: 2, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, step: steps[1], seed: 1); second.step = 1
+    speeds.keep(second, of: "dotted:1"); speeds.learned(step: 0, of: "rhythm/dotted:1", isLast: false)
     let shades = Shades()
     shades.today = { 20_000 }
     for (place, shade) in Shades.all.prefix(3).enumerated() { shades.played(shade, right: 2 - place % 2, of: 2) }
@@ -293,6 +303,12 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
     let books = Books(root)
     books.put(Book(id: "own-book", title: "A book", composer: "Nobody", lines: ["Made up"], added: piece.added))
     try! Known.write([Known(id: "own-1", title: "Made up", composer: "Nobody", [.init(time: 0, key: 60, length: 0.5), .init(time: 0.5, key: 62, length: 0.5)])], root)
+    let recordings = Recordings(root.appending(path: "recordings")), played = [60, 62, 64, 65, 67, 65, 64, 62].enumerated().map { Stroke(key: $1, on: Double($0) / 2, off: Double($0) / 2 + 0.45, velocity: 70) }
+    try! recordings.add(played, player: "Nobody", piece: "made0001", title: "Made up")
+    try! recordings.choose("aaaaaaaaaaa", player: "Nobody", title: "Made up", place: "jazz/Made up", hasScore: false, start: 5)
+    let beside = SideBySide(piece, Performances(nil), recordings, folder: root.appending(path: "takes"))
+    for stroke in played { beside.key(stroke.key, true, stroke.on, stroke.velocity); beside.key(stroke.key, false, stroke.off, 0) }
+    beside.end(at: 9, on: .whole)
     let keyboards = Keyboards(root.appending(path: "keyboards.json"))
     keyboards.pair("ble:made-up-1", "Made-up piano"); keyboards.output = .keyboard
     keyboards.pair("ble:made-up-2", "Made-up 25"); keyboards.refuse("usb:made-up-3")

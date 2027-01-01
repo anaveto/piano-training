@@ -154,10 +154,10 @@ private struct PieceChoice: View {
 
     var body: some View {
         let all = Pieces.shared.listed
-        if all.count == 1 { PieceBars(piece: all[0], done: done) } else {
+        if all.count == 1 { page(all[0]) } else {
             PaperList {
                 ForEach(FewBarsDesk.pieces(search)) { piece in
-                    NavigationLink { Same(PieceBars(piece: piece, done: done)) } label: {
+                    NavigationLink { Same(page(piece)) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(piece.title)
                             Text(FewBarsDesk.about(piece)).font(.body).foregroundStyle(.secondary)
@@ -171,16 +171,21 @@ private struct PieceChoice: View {
             .navigationBarTitleDisplayMode(.inline)
         }
     }
+
+    private func page(_ piece: Work) -> some OpenPage { PieceBars(piece) { bars in if let bars { KeepButtons(isReady: true) { done(piece.exercise(bars), $0) } } } }
 }
 
-private struct PieceBars: OpenPage {
+/// The notes of a piece, in which bars are chosen. Below them stands which, and what is done with them.
+struct PieceBars<Buttons: View>: OpenPage {
     let piece: Work
     nonisolated var page: String { piece.id }
-    let done: (Work, Bool) -> Void
+    let buttons: (Range<Int>?) -> Buttons
     @State private var plate: Plate?
     @State private var isBad = false
     @State private var places = BarPlaces()
     @State private var chosen: Range<Int>?
+
+    init(_ piece: Work, chosen: Range<Int>? = nil, @ViewBuilder buttons: @escaping (Range<Int>?) -> Buttons) { (self.piece, self.buttons, _chosen) = (piece, buttons, State(initialValue: chosen)) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -199,7 +204,7 @@ private struct PieceBars: OpenPage {
             Divider()
             HStack(spacing: 16) {
                 Text(chosen.map { piece.sheet.name($0).capitalizedFirst } ?? "Tap a bar. For several, rest your finger on the first one and draw to the last one.").frame(maxWidth: .infinity, alignment: chosen == nil ? .center : .leading)
-                if let chosen { KeepButtons(isReady: true) { done(piece.exercise(chosen), $0) } }
+                buttons(chosen)
             }
             .font(.title3).frame(minHeight: 56).padding(.horizontal, 20).padding(.vertical, 12).background(Color.card)
         }
@@ -264,7 +269,7 @@ struct OwnExercisesRows: View {
                     Text("Make an exercise from your music").bold()
                     Explanation(about: "Choose the bars in the picture of a page. Only these are read and corrected. They are practised here and in Automatic practice, in every key.")
                 }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 12)], spacing: 12) {
+                Tiles(most: 4) {
                     if PhotoReader.isThere {
                         if Scanner.isThere { way("Camera", "camera") { own.showsCamera = true } }
                         PictureWay(own: own)

@@ -178,26 +178,38 @@ struct RhythmMaterial: View {
     }
 
     #if !RULES
+    /// The new metre as far as it is written, and what is added to it.
+    @ViewBuilder private func groups(_ metre: Metre) -> some View {
+        Text(metre.draft).frame(minWidth: 200, alignment: .leading)
+        ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.isFull) }
+        Picker("Each beat", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
+    }
+    @ViewBuilder private func ends(_ metre: Metre) -> some View {
+        Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)
+        Button("Add") {
+            settings.rhythm.add(metre)
+            self.metre = nil
+        }
+        .buttonStyle(.borderless).disabled(metre.groups.isEmpty)
+    }
+
     @ViewBuilder private var metres: some View {
         Section {
             chips(own.allMetres, width: 150, \.name, on: { own.metres.contains($0) }) { settings.rhythm.metres.formSymmetricDifference([$0]) }.padding(.vertical, 6)
             if let metre {
-                HStack(spacing: 12) {
-                    Text(metre.draft).frame(minWidth: 200, alignment: .leading)
-                    ForEach([2, 3, 4], id: \.self) { group in Button("+\(group)") { self.metre?.groups.append(group) }.buttonStyle(.tall).disabled(metre.isFull) }
-                    Picker("Each beat", nil, selection: Binding { metre.unit } set: { self.metre?.unit = $0 }) { ForEach([4, 8, 16], id: \.self) { Text("/\($0)") } }.pickerStyle(.segmented).fixedSize()
-                    Spacer()
-                    Button("Cancel") { self.metre = nil }.buttonStyle(.borderless)
-                    Button("Add") {
-                        settings.rhythm.add(metre)
-                        self.metre = nil
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        groups(metre)
+                        Spacer(minLength: 0)
+                        ends(metre)
                     }
-                    .buttonStyle(.borderless).disabled(metre.groups.isEmpty)
+                    Flow(gap: 12) { groups(metre); ends(metre) }
                 }
                 .padding(.vertical, 6)
             } else {
-                HStack(spacing: 24) {
-                    Button("Another metre", systemImage: "plus") { metre = Metre([], 8) }
+                Flow(gap: 24) {
+                    // No Label: in a list its words keep to the width that the list gives them, here one letter.
+                    Button { metre = Metre([], 8) } label: { HStack(spacing: 6) { Image(systemName: "plus"); Text("Another metre") } }.accessibilityLabel("Another metre")
                     if !own.own.isEmpty {
                         Button("Remove your own ones", role: .destructive) { leaves = true }.foregroundStyle(.badText)
                             .confirmationDialog("Remove your own metres?", isPresented: $leaves, titleVisibility: .visible) {

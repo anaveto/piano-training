@@ -64,6 +64,25 @@ import Testing
         try await app.close()
     }
 
+    /// A time signature that is not in the list is written into the field behind "Other…", and stands in the row; what cannot be read cannot be left with "Done".
+    @Test(arguments: [DynamicTypeSize.large, .accessibility5]) func anotherTimeSignature(_ type: DynamicTypeSize) async throws {
+        let app = try await page(type: type), row = "Listen time signature"
+        func shown() -> String { app.all.filter { $0.label!.hasPrefix(row) }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " ") }
+        try await app.scroll(to: row, .button, begins: true)
+        try await app.choose("Other…", from: row)
+        try await app.write("2+2+3+2+2", in: row)
+        #expect(player.listenMetre == .fourFour)
+        try await app.type("/8")
+        try await app.see("11/8 (2+2+3+2+2)")
+        try await app.tap("Done with the time signature")
+        try await app.wait(5, "\(shown())") { player.listenMetre == Metre([2, 2, 3, 2, 2], 8) && shown().contains("11/8 (2+2+3+2+2)") }
+        isKept()
+        // At the largest text three entries stand whole in the menu.
+        try await app.choose("4/4", from: row)
+        try await app.wait(5, "\(shown())") { player.listenMetre == .fourFour && shown().contains("4/4") }
+        try await app.close()
+    }
+
     /// Listening, the arrows go from sound to sound and the clicks go on: the piano plays the one that stands there, each kind at its own loudness.
     @Test func arrowsWhileListening() async throws {
         (player.subdivisionLevel, player.listenTempo) = (50, 200)
@@ -166,29 +185,29 @@ import Testing
     @Test func hiddenSounds() async throws {
         player.keyboardBeatSound = try #require(PianoDrumSound(note: 80))
         let app = try await page()
-        try await app.scroll(to: "Hide Mute Triangle, keyboard beat sound")
-        try await app.tap("Hide Mute Triangle, keyboard beat sound")
+        // The rows do not all stand on the page at once.
+        func press(_ name: String) async throws { try await app.scroll(to: name, .button); try await app.tap(name) }
+        try await press("Hide Mute Triangle, keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Open Triangle" && player.hiddenKeyboard.away.map(\.name) == ["Mute Triangle"])
-        try await app.tap("Previous keyboard beat sound")
+        try await press("Previous keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Open Cuica")
-        try await app.scroll(to: "Show 1 hidden sounds")
-        try await app.tap("Show 1 hidden sounds")
-        try await app.tap("Next keyboard beat sound")
+        try await press("Show 1 hidden sounds")
+        try await press("Next keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Mute Triangle")
-        try await app.tap("Bring back Mute Triangle, keyboard beat sound")
-        try await app.tap("Done with hidden sounds")
+        try await press("Bring back Mute Triangle, keyboard beat sound")
+        try await press("Done with hidden sounds")
         #expect(player.keyboardBeatSound.name == "Mute Triangle" && player.hiddenKeyboard.away.isEmpty)
-        try await app.tap("Hide Mute Triangle, keyboard beat sound")
-        try await app.tap("Hide Korg KDM-3, iPad beat sound")
+        try await press("Hide Mute Triangle, keyboard beat sound")
+        try await press("Hide Korg KDM-3, iPad beat sound")
         #expect(player.ipadBeatSound.name == "Piano Marvel" && player.ipadSubdivisionSound.name == "Piano Marvel")
         try await app.see("Show 2 hidden sounds")
         isKept()
         // Looked at only: the choice is the one of before.
         let before = player.keyboardBeatSound
-        try await app.tap("Show 2 hidden sounds")
-        try await app.tap("Next keyboard beat sound")
+        try await press("Show 2 hidden sounds")
+        try await press("Next keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Mute Triangle")
-        try await app.tap("Done with hidden sounds")
+        try await press("Done with hidden sounds")
         #expect(player.keyboardBeatSound == before)
         try await app.close()
     }

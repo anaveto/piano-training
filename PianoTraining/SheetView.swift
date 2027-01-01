@@ -3,21 +3,20 @@ import SwiftUI
 /// One line of a sheet that can be touched: which bar, and which note is nearest.
 struct SheetLine: View {
     static let width = PlateLine.width
+    /// So many heads of notes, each a space high, are as high as a line is wide.
+    static let heads = width / Drawing.space
 
     let plate: Plate
     let number: Int
     /// The colour behind a bar, and the notes that are chosen.
     var tint: (Int) -> Color? = { _ in nil }
-    var chosen: Set<Int> = [], hidden: Set<Int> = []
+    var chosen: Set<Int> = [], hidden: Set<Int> = [], colors: [Int: Color] = [:]
     /// Where the bar that moves stands, in ticks, at a time.
     var position: ((Date) -> Double?)?
     var cursor = Cursor.notes
     var tap: ((Engraving.Spot?, Int) -> Void)?
     /// Notes are written next: a tap anywhere on the staff of an empty bar means its rest, not the bar.
     var fillsRests = false
-    /// The one chosen note, which a finger drags up or down by so many steps; true at the end. A finger that comes down anywhere else scrolls.
-    var handle: Engraving.Spot?
-    var drag: ((Engraving.Spot, Int, Bool) -> Void)?
 
     fileprivate var own: PlateLine { PlateLine(plate: plate, number: number) }
     private var line: Piece.Line { own.line }
@@ -34,7 +33,7 @@ struct SheetLine: View {
                     guard let color = tint(bar) else { continue }
                     context.fill(Path(roundedRect: own.box(bar), cornerRadius: Drawing.space / 2), with: .color(color))
                 }
-                plate.drawings[number].draw(in: context) { hidden.contains($0) ? nil : chosen.contains($0) ? .color(.accentColor) : .foreground }
+                plate.drawings[number].draw(in: context) { hidden.contains($0) ? nil : chosen.contains($0) ? .color(.accentColor) : colors[$0].map { .color($0) } ?? .foreground }
             }
             .contentShape(.rect)
             .gesture(SpatialTapGesture().onEnded { value in
@@ -42,14 +41,6 @@ struct SheetLine: View {
                 tap?(hit.spot, hit.bar)
             }, isEnabled: tap != nil)
             .overlay {
-                if let handle, let drag, let head = own.head(handle) {
-                    let middle = CGPoint(x: (Double(head.x) + 0.6 * Drawing.space + Drawing.margin) * scale, y: Double(head.y) * scale)
-                    Handle(step: scale * Drawing.space / 2) { drag(handle, $0, $1) } tap: { place in
-                        let own = own.hit(CGPoint(x: middle.x - Handle.size.width / 2 + place.x, y: middle.y - Handle.size.height / 2 + place.y), width: area.size.width, reach: 3)
-                        tap?(own.spot ?? handle, own.bar)
-                    }
-                    .position(middle)
-                }
                 if let position {
                     MovingBar(line: line, width: Self.width) { date in own.cursor(position(date), cursor) }
                 }
@@ -113,23 +104,5 @@ struct SheetLine: View {
             // The bars themselves have their names (BarChoice.swift).
             .accessibilityHidden(true)
         }
-    }
-}
-
-/// What a finger takes hold of at the chosen note: it goes up or down by whole steps. A tap goes to the note under the finger, which may be the one beside it.
-private struct Handle: View {
-    static let size = CGSize(width: 44, height: 56)
-    let step: Double
-    let drag: (Int, Bool) -> Void, tap: (CGPoint) -> Void
-    /// Falls back to nothing also when the system ends the finger's way.
-    @GestureState private var steps: Int?
-
-    var body: some View {
-        Color.clear.frame(width: Self.size.width, height: Self.size.height).contentShape(.rect)
-            // The page's measure: the note itself moves under the finger.
-            .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
-                .updating($steps) { value, steps, _ in steps = HandleSteps.steps(steps, value.translation.height, step) })
-            .simultaneousGesture(SpatialTapGesture().onEnded { tap($0.location) })
-            .onChange(of: steps) { old, new in if let (steps, isOver) = HandleSteps.told(old, new) { drag(steps, isOver) } }
     }
 }

@@ -93,11 +93,11 @@ import Testing
     @Test(arguments: [true, false]) func theNotesThatFit(_ isAsked: Bool) throws {
         let own = try Soloing("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", isAsked ? "" : #","shows":false"#)
         #expect(own.solo.shows == isAsked)
-        #expect(own.solo.guide?.task == Guide.of(.solo, "I7*4-IV7*2-I7*2-V7-IV7-I7-V7:scale", own.settings, .init(shown: isAsked ? .notes : .symbols, isCheckUp: false))?.task)
+        #expect(own.solo.guide?.task == Guide.of(.solo, "I7*4-IV7*2-I7*2-V7-IV7-I7-V7:scale", own.settings, .init(shown: isAsked ? .notes : .symbols, step: .own, isCheckUp: false))?.task)
         own.solo.stop()
     }
 
-    /// By itself the easiest comes first, with nothing learned of it; what was right without a mistake counts as the first two of the times that are needed.
+    /// By itself the easiest comes first, with nothing learned of it. An idea is copied, then changed, and then one like it is played: also without a mistake it goes on by one of these.
     @Test func easiestFirst() async throws {
         let own = try Soloing(saved: "{}"), course = own.solo.course, first = try #require(course.learning.first)
         #expect(course.name(first).hasPrefix("One chord in C"))
@@ -107,7 +107,7 @@ import Testing
         own.solo.toggle()
         await own.until { $0.solo.phase == .said }
         #expect(own.says("^C: 100% right"), "\(own.solo.report ?? "nothing")")
-        #expect(course[first].steps == own.settings.easySteps)
+        #expect(course[first].steps == 1 && own.settings.easySteps == 2)
         own.solo.stop()
     }
 
@@ -121,6 +121,25 @@ import Testing
         #expect((1..<25).contains(taps))
         #expect(!own.solo.course.isPlacing)
         own.solo.stop()
+    }
+
+    /// Over one of the two that are chosen there is no exercise: the other one comes each time. With none left it stops, and the page says so.
+    @Test func noExerciseOverIt() throws {
+        let own = try Soloing(saved: #"{"autoSolo":false,"solo":{"progressions":["I-V-vi-IV","vi-IV-I-V"],"ways":["tones"],"keys":[7]}}"#), solo = own.solo, first = try #require(solo.exercise?.progression.id)
+        solo.lacks = { !$0.hasPrefix(first + ":") }
+        for number in 1...3 {
+            solo.skip()
+            #expect(solo.exercise?.progression.id == first, "after \(number)")
+        }
+        solo.lacks = { _ in true }
+        solo.skip()
+        #expect(solo.phase == .stopped && solo.exercise == nil && solo.report == "Nothing of what is chosen can be played here")
+        #expect(solo.isOut)
+        // What had none comes again once the page begins it anew.
+        solo.lacks = { _ in false }
+        solo.start(own.settings, waiting: false)
+        #expect(!solo.isOut && solo.exercise != nil && solo.report == nil)
+        solo.stop()
     }
 }
 
@@ -148,7 +167,7 @@ import Testing
     }
 
     convenience init(_ way: String, _ progression: String, _ more: String = "", keys: Int = 88) throws {
-        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"tempo":180\#(more)}}"#, keys: keys)
+        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"goal":"own","tempo":180\#(more)}}"#, keys: keys)
     }
 
     var stage: SoloExercise.Stage? { solo.phase == .playing ? solo.exercise?.stage(at: solo.beat) : nil }
@@ -170,10 +189,10 @@ import Testing
     private func plan() {
         played = player.performed.count
         guard let exercise = solo.exercise, let from = player.performed.last?.at else { return }
-        let swing = settings.solo.swing, tempo = Double(solo.tempo), begin = from + exercise.lead * 60 / tempo
+        let swing = settings.solo.swing, tempo = Double(solo.tempo), begin = from - exercise.first * 60 / tempo
         func time(_ beat: Double) -> Double { begin + (exercise.isSwung ? SoloExercise.swung(beat, swing) : beat) * 60 / tempo }
         var notes = exercise.line + exercise.line.map { .init(key: $0.key, on: $0.on + exercise.copied, off: $0.off + exercise.copied, force: $0.force) }
-        if notes.isEmpty {
+        if notes.isEmpty || exercise.way == .fours {
             notes = stride(from: 0, to: exercise.beats, by: 0.5).filter(exercise.isUsers).enumerated().map { index, beat in
                 let open = exercise.moments[exercise.moment(at: beat)].scale, near = 72 + index % 5
                 return .init(key: (55...88).filter { open.contains($0 % 12) }.min { (abs($0 - near), $0) < (abs($1 - near), $1) }!, on: beat, off: beat + 0.4, force: 1)

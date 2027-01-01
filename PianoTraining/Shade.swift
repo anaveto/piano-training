@@ -141,6 +141,8 @@ final class Shades {
     @ObservationIgnored var today: () -> Int = { Date.days(since: 1970) }
     @ObservationIgnored private let isKept: Bool
     @ObservationIgnored private var before = ""
+    /// The one that comes next, whatever else has its turn.
+    @ObservationIgnored private var wanted: String?
 
     init(isKept: Bool = true) {
         self.isKept = isKept
@@ -149,6 +151,10 @@ final class Shades {
 
     /// The next one that goes with the exercise, or nothing where none does.
     func next(_ fits: (Shade) -> Bool) -> Shade? {
+        if let own = Self.all.first(where: { $0.id == wanted }), fits(own) {
+            (wanted, before) = (nil, own.id)
+            return own
+        }
         let day = today()
         // New ones come in order, a few at a time.
         let begun = Self.all.filter { marks[$0.id] != nil }, weak = begun.filter { marks[$0.id]!.streak < 2 }.count
@@ -164,12 +170,34 @@ final class Shades {
         return next
     }
 
+    /// Too easy: it is firm, and the next one of the list has its turn. Too hard: it begins anew after the one before it. What comes; nothing at the ends.
+    func say(_ level: Level, _ shade: Shade) -> Shade? {
+        guard let place = Self.all.firstIndex(of: shade) else { return nil }
+        let day = today(), isEasy = level == .easy, next = isEasy ? Self.all[(place + 1)...].first { marks[$0.id]?.streak ?? 0 < 2 } : place > 0 ? Self.all[place - 1] : nil
+        var mark = marks[shade.id] ?? Mark()
+        (mark.streak, mark.last) = (isEasy ? Self.days.count - 1 : 0, day)
+        marks[shade.id] = isEasy || next == nil ? mark : nil
+        if !isEasy, let next { marks[next.id, default: Mark()].streak = 0 }
+        wanted = next?.id
+        keep()
+        return next
+    }
+    /// The way back to how all of it stood.
+    func remember() -> () -> Void {
+        let old = marks
+        return { [weak self] in
+            self?.marks = old
+            self?.keep()
+        }
+    }
+    private func keep() { if isKept { Kept.set(marks, "shades") } }
+
     func played(_ shade: Shade, right: Int, of count: Int) {
         guard count > 0 else { return }
         var mark = marks[shade.id] ?? Mark()
         (mark.streak, mark.tries, mark.right, mark.last) = (right == count ? mark.streak + 1 : 0, mark.tries + 1, mark.right + Double(right) / Double(count), today())
         marks[shade.id] = mark
-        if isKept { Kept.set(marks, "shades") }
+        keep()
     }
 }
 

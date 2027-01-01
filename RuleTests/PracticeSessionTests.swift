@@ -56,6 +56,21 @@ import Testing
         #expect(try card(session { ($0.practiceWithout, $0.waitForPedal) = (alone, false) }.practice).sign == nil)
     }
 
+    /// What follows in the same session comes as the next exercise of a training does: nothing asks for the pedal. Each new session waits for it again, and its card says so.
+    @Test func onlyANewSessionWaitsForThePedal() throws {
+        let practice = Rounds([.chords, .theory, .byEar]).practice
+        practice.start()
+        var signs: [Bool: Set<Bool>] = [:]
+        while practice.blocks.count < 12, practice.stage == .card, let block = practice.block {
+            signs[block.goesOn, default: []].insert(try card(practice).sign != nil)
+            practice.begin()
+            signs[block.goesOn, default: []].insert(practice.waits)
+            while !practice.isOver() { Clock.now += 5; practice.practise() }
+            practice.finish(share: 1)
+        }
+        #expect(signs == [false: [true], true: [false]])
+    }
+
     @Test func thePedalStartsItAtOnce() throws {
         let practice = session().practice
         try card(practice).pedal()
@@ -103,6 +118,16 @@ import Testing
         task.cancel()
         await go(10)
         #expect(practice.stage == .card)
+    }
+
+    /// Nothing of it can be asked any more: it ends. Where something was answered it was practised, and comes again; else it does not come again today.
+    @Test(arguments: [(nil, true), (0.5, false)] as [(Double?, Bool)]) func aTrainingWithNothingLeftToAskEnds(_ share: Double?, _ isGone: Bool) async {
+        let practice = session().practice
+        practice.begin()
+        #expect(practice.stage == .training)
+        practice.leaves { share }
+        await go(1) { practice.stage != .training }
+        #expect(practice.stage != .training && practice.blocks[0].share == share && practice.without.contains(.theory) == isGone)
     }
 
     // MARK: Messages come between two areas
@@ -226,14 +251,15 @@ import Testing
         #expect(practice.without == [left] && practice.block?.subject != left && practice.block != nil)
     }
 
-    /// Asked before each question: while there is time the next one comes, then the page changes with what was right.
+    /// Asked before each question: a round that was begun goes on to its end, also past the time; then the page changes with what was right.
     @Test func itEndsWithTheShareOfWhatWasRight() async {
-        let practice = session { ($0.practiceShort, $0.practiceBlock) = (1, 1) }.practice
+        let practice = session { ($0.practiceBlock, $0.plan.round) = (1, 3) }.practice
         practice.begin()
         #expect(!practice.closes { 0.75 })
         await go(1)
         #expect(practice.stage == .training)
         for _ in 0..<9 { practice.practise(); Clock.now += 15 }
+        #expect(!practice.closes { 0.75 } && !practice.closes { 0.75 }, "the second and the third question")
         #expect(practice.closes { 0.75 })
         await go(1)
         #expect(practice.stage != .training && practice.blocks[0].share == 0.75)

@@ -23,6 +23,9 @@ final class PagesDesk {
     @ObservationIgnored private var read = ""
     /// The pages of it, where they are not all.
     @ObservationIgnored private var source: Taken?
+    @ObservationIgnored private let opened = Date()
+    /// The notes were taken or read without a tap.
+    @ObservationIgnored private var hasBegun = false
 
     init(_ taken: Taken) { self.taken = taken }
 
@@ -84,6 +87,11 @@ final class PagesDesk {
 
     func take(_ pages: [Int]) {
         if !pages.isEmpty || isChoosing { chosen = pages }
+        // A reading that began by itself begins anew with the pages that are wanted.
+        if hasBegun, progress != nil {
+            stop()
+            (reading, hasBegun) = (nil, false)
+        }
         written = PageNumbers.name(chosen)
         if !chosen.isEmpty, taken.isBook != true { Originals.shared.choose(chosen, of: taken) }
     }
@@ -122,18 +130,34 @@ final class PagesDesk {
 
     // MARK: The notes
 
+    /// They came in a moment before the page opened, and the piece has no notes, neither in the app nor from another file.
+    private var isAwaited: Bool {
+        guard taken.isBook != true, taken.added.timeIntervalSince(opened) > -60 else { return false }
+        let own = taken.piece.flatMap { Repertoire.shared[$0]?.work }, listed = taken.piece.flatMap { Repertoire.shared.list[$0] }
+        return Originals.shared.use(of: ScorePiece(id: taken.piece, title: taken.title, composer: taken.composer), own) == nil && listed.flatMap(Pieces.shared.score) == nil
+    }
+
+    /// Their notes without a tap, once the pages are chosen: out of the file, or read. It happens once: what the user stopped or left does not begin again. Whether it began.
+    @discardableResult func begin(_ isPrinting: @escaping () -> Bool, done: (Work) -> Void) -> Bool {
+        guard !Task.isCancelled, isAwaited, !hasBegun, !isChoosing, reading == nil, !chosen.isEmpty, engraved.count < 2 else { return false }
+        if let own = engraved.first { use(own, done: done) } else if PhotoReader.isThere { start(isPrinting) } else { return false }
+        hasBegun = true
+        return true
+    }
+
     /// What is said of the notes that the file holds.
-    var engravedNote: String { "The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved.count, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "") }
+    var engravedNote: String { "The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved[0].parts, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "") }
 
     /// The notes that the file holds, as a piece; the same one again if it was opened before.
     @discardableResult func use(_ one: EngravedPiece, done: (Work) -> Void) -> Task<Void, Never>? {
         var pages = taken
         // The pages that are its own.
-        let next = engraved.first { ($0.page, $0.line) > (one.page, one.line) && $0.page > one.page }?.page ?? chosen.max().map { $0 + 1 } ?? one.page + 1
-        (pages.name, pages.chosen) = ("\(one.name.prefix(1).lowercased() + one.name.dropFirst()) of \(taken.name)", chosen.filter { $0 >= one.page && $0 < next })
+        let next = one.parts > 1 ? nil : engraved.first { $0.page > one.page }?.page
+        let end = next ?? chosen.max().map { $0 + 1 } ?? one.page + 1
+        (pages.name, pages.chosen) = ("\(one.name.prefix(1).lowercased() + one.name.dropFirst()) of \(taken.name)", chosen.filter { $0 >= one.page && $0 < end })
         if let there = Originals.shared.reading(of: pages, pages.name) { done(there); return nil }
         var sheet = one.sheet
-        (sheet.title, sheet.composer) = (engraved.count == 1 ? taken.title : "\(taken.title), \(one.name.prefix(1).lowercased() + one.name.dropFirst())", taken.composer)
+        (sheet.title, sheet.composer) = (engraved.count == 1 || one.parts > 1 ? taken.title : "\(taken.title), \(one.name.prefix(1).lowercased() + one.name.dropFirst())", taken.composer)
         let work = Work(id: Pieces.newID(), sheet: sheet, source: .file)
         guard let first = one.doubts.first else {
             Pieces.shared.save(work)
@@ -147,7 +171,7 @@ final class PagesDesk {
             var pictures: [UIImage] = []
             var work = work, top = 0.0
             for number in pages.chosen ?? [] {
-                guard let page = own.page(at: number), let picture = await Drawer.shared.picture(page, Self.size(of: page)).map({ PhotoReader.upright($0, most: Self.height) }) else { continue }
+                guard let page = own.page(at: number), let picture = await Self.picture(of: page) else { continue }
                 // Places on the page become places in the picture.
                 let box = page.bounds(for: .cropBox), scale = picture.size.width / (page.rotation % 180 == 0 ? box.width : box.height)
                 for bar in work.sheet.bars.indices where one.pages[bar] == number {
@@ -168,9 +192,9 @@ final class PagesDesk {
 
     /// As high as a page is read. The checks take smaller ones: to look at each point of them takes seconds there.
     static var height: CGFloat = 2600
-    private static func size(of page: PDFPage) -> CGSize {
-        let box = page.bounds(for: .cropBox), scale = height / max(box.width, box.height)
-        return CGSize(width: box.width * scale, height: box.height * scale)
+    static func picture(of page: PDFPage) async -> UIImage? {
+        let box = page.bounds(for: .cropBox), most = height, scale = most / max(box.width, box.height)
+        return await Drawer.shared.picture(page, CGSize(width: box.width * scale, height: box.height * scale)).map { PhotoReader.upright($0, most: most) }
     }
 
     /// Page after page, each as large as the reader takes it.
@@ -185,7 +209,7 @@ final class PagesDesk {
                 return !Task.isCancelled
             } page: { place in
                 guard let page = own.page(at: numbers[place]) else { return nil }
-                return await Drawer.shared.picture(page, Self.size(of: page)).map { PhotoReader.upright($0, most: Self.height) }
+                return await Self.picture(of: page)
             }
             guard !Task.isCancelled else { return }
             progress = nil
@@ -194,10 +218,12 @@ final class PagesDesk {
             // The name of a file counts only where the pages say none.
             if taken.piece != nil || !taken.composer.isEmpty || sheet.title.isEmpty { (sheet.title, sheet.composer) = (taken.title, taken.composer) }
             let work = Work(id: Pieces.newID(), sheet: sheet, source: .picture)
+            var kept = found.kept
+            for page in kept.pages.indices { kept.pages[page].number = kept.pages[page].number.map { numbers[$0] } }
             (read, source) = (work.id, nil)
             // Not over the print dialogue.
             while isPrinting() { try? await Clock.wait(0.3) }
-            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, isNew: true)
+            draft = Draft(work, picture: PhotoReader.joined(found.pages), fixes: found.fixes, names: found.names, photo: found.number, kept: kept, isNew: true)
         }
     }
 

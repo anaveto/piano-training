@@ -51,6 +51,36 @@ import Testing
         #expect(report.hasPrefix("iiø7 V7♭9 i7 in Cm: 100% right"))
     }
 
+    /// With the metronome they take turns, one a day, and a new one comes once each had its turn since the last new one, although none gets beyond 60 beats a minute.
+    @Test func aNewOneWhenEachHadItsTurn() throws {
+        var day = 0, turns: [String] = []
+        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        var settings = Settings(); settings.harmony.isFree = false
+        let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString)), push = settings.push
+        course.today = { day }; course.hasOneKey = true
+        while day < 40 {
+            course.begin()
+            let group = Harmony.group(course.next()), id = Course.id(harmony: group)
+            var climb = try #require(course.climb(harmony: group), "\(group) on day \(day)"), rounds = 0
+            while !climb.isOver, rounds < 100 {
+                var turn = Climb.Turn.free
+                if case .graded(let tempo) = climb.round { turn = tempo <= 60 ? .clean : .mistake }
+                rounds += 1
+                _ = climb.count(turn, push)
+                _ = Speeds.shared.keep(climb, of: id, clean: turn == .clean ? climb.clean.last : nil)
+            }
+            course.played(harmony: "\(group):\(climb.key)", share: 1, climb: climb)
+            turns.append(group)
+            day += 1
+        }
+        let new = turns.indices.filter { !turns[..<$0].contains(turns[$0]) }
+        for (last, next) in zip(new, new.dropFirst() + [turns.count]) { #expect(next - last <= Set(turns[...last]).count, "after day \(last): \(turns)") }
+        for (number, own) in turns.enumerated() {
+            guard let last = turns[..<number].lastIndex(of: own) else { continue }
+            #expect(Set(turns[..<last]).subtracting(turns[last..<number]).isEmpty, "\(own) on day \(number) before others: \(turns)")
+        }
+    }
+
     // MARK: One's own
 
     /// Chords that were played: each has its name, the last ones are taken back and played again, and then they come in one key after the other.
@@ -96,6 +126,18 @@ import Testing
         #expect(try session.report("% right").contains("100% right"))
     }
 
+    /// In the first steps and in each progression, voicing and key the left hand stays under all that the right one has in the same bar.
+    @Test func handsKeepTheirPlace() {
+        for progression in Progression.all { for voicing in Voicing.allCases where voicing.suits(progression) { for key in progression.keys {
+            guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1) else { Issue.record("\(progression.title), \(voicing), \(key.name): none"); continue }
+            #expect(barWhereHandsMeet(own.sheet) == nil, "\(progression.title), \(voicing), \(key.name)")
+        } } }
+        for stage in FirstSteps.Stage.allCases { for key in (0..<30).map({ MusicKey(rawValue: $0) }) { for seed in 0..<5 {
+            let own = FirstSteps(level: (Double(stage.rawValue) + 0.5) / Double(FirstSteps.Stage.allCases.count), key: key, seed: seed)
+            #expect(barWhereHandsMeet(own.sheet) == nil, "\(own.id)")
+        } } }
+    }
+
     /// "I can't play this" to everything ends the check-up, in progressions and in lead sheets.
     @Test(arguments: [Subject.harmony, .leads]) func checkUpWithoutAnAnswer(_ subject: Subject) throws {
         guard Subject.there.contains(subject) else { return }
@@ -106,5 +148,14 @@ import Testing
         while own.reader.isCheckUp, own.reader.phase != .stopped, taps < 25 { own.reader.pass(); taps += 1; own.hand.go(Clock.now + 1) }
         #expect((1..<25).contains(taps))
         #expect(!own.reader.isCheckUp)
+    }
+}
+
+/// The first bar in which the left hand comes up to the lowest key of the right one or over it, at whatever moment of the bar.
+func barWhereHandsMeet(_ sheet: Sheet) -> Int? {
+    sheet.bars.indices.first { bar in
+        func keys(_ staff: Int) -> [Int] { sheet.bars[bar].voices.filter { $0.staff == staff }.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }
+        guard let right = keys(0).min(), let left = keys(1).max() else { return false }
+        return left >= right
     }
 }

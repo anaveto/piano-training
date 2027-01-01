@@ -27,6 +27,26 @@ struct ScanFixes: Equatable {
         set(true, in: &sheet)
     }
 
+    /// What a later version read otherwise in a piece that was saved, and what of it the user has not decided after a look at it.
+    init(_ changes: [ScanKept.Change], in sheet: Sheet) {
+        let all = sheet.unslurred
+        items = changes.enumerated().compactMap { id, own in
+            // A draft that comes back after the system ended the app may have it the other way already.
+            func stands(_ bars: [Sheet.Bar]) -> Bool { all.dropFirst(own.bar).prefix(bars.count).elementsEqual(bars) }
+            var own = own
+            if !stands(own.isMade ? own.swap.now : own.swap.was), stands(own.isMade ? own.swap.was : own.swap.now) { own.isMade.toggle() }
+            guard own.bar + (own.isMade ? own.swap.now : own.swap.was).count <= all.count else { return nil }
+            let bars = own.bar...own.bar + (own.isMade ? own.swap.now : own.swap.was).count - 1, (text, staff) = own.swap.words, name = "bar\(bars.count == 1 ? "" : "s") \(bars.lowerBound + 1)\(bars.count == 1 ? "" : " to \(bars.upperBound + 1)")"
+            return Item(change: .init(id: id, kind: .later, bars: bars, staff: staff, text: own.isOffer ? "The app now reads \(name) otherwise: \(text). Yours stays unless you correct it." : "Read better in \(name): \(text).", notes: [], swap: own.swap), isMade: own.isMade, isDoubt: own.isOffer, id: id)
+        }
+    }
+    func open(of changes: [ScanKept.Change]) -> [ScanKept.Change] {
+        items.compactMap { item in
+            guard item.change.kind == .later, changes.indices.contains(item.change.id), changes[item.change.id].isMade == item.isMade, let swap = item.change.swap else { return nil }
+            return .init(bar: item.change.bars.lowerBound, swap: swap, isMade: item.isMade, isOffer: item.isDoubt)
+        }
+    }
+
     /// Those of the next page, whose bars come after so many, and which stands so much further down in the picture.
     mutating func add(_ other: ScanFixes, bars: Int, down: CGFloat) {
         let first = items.count
@@ -47,7 +67,7 @@ struct ScanFixes: Equatable {
     /// After bars have come or gone; what belonged to a bar that is gone goes with it.
     mutating func follow(from old: Sheet, to new: Sheet) {
         guard !items.isEmpty, old.bars.count != new.bars.count else { return }
-        let places = Work.places(from: old.bars, to: new.bars)
+        let places = Work.places(from: old.unslurred, to: new.unslurred)
         items = items.compactMap { item in item.change.moved(down: 0) { places[$0] }.map { var own = item; own.change = $0; return own } }
     }
 
@@ -63,6 +83,14 @@ struct ScanFixes: Equatable {
     mutating func toggle(_ index: Int, in sheet: inout Sheet) {
         sheet.apply(items[index].change, isMade: !items[index].isMade, lines: &items[index].lines)
         items[index].isMade.toggle()
+        guard let swap = items[index].change.swap, swap.was.count != swap.now.count else { return }
+        // Bars came or went with it.
+        let first = items[index].change.bars.lowerBound, count = items[index].isMade ? swap.now.count : swap.was.count, more = count - items[index].change.bars.count
+        items = items.enumerated().map { place, item in
+            var item = item
+            item.change = place == index ? item.change.with(first...first + count - 1) : item.change.moved(down: 0) { $0 > first ? $0 + more : $0 } ?? item.change
+            return item
+        }
     }
 }
 
@@ -71,8 +99,9 @@ extension ScanRepair.Change {
     fileprivate func moved(down: CGFloat, _ bar: (Int) -> Int?) -> ScanRepair.Change? {
         guard let first = bar(bars.lowerBound), let last = bar(bars.upperBound), first <= last else { return nil }
         let notes = notes.compactMap { note in bar(note.bar).map { Note(bar: $0, voice: note.voice, spot: CGPoint(x: note.spot.x, y: note.spot.y + down), rank: note.rank, steps: note.steps, was: note.was, now: note.now) } }
-        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, text: text, notes: notes, clef: clef, mark: mark, swap: swap)
+        return ScanRepair.Change(id: id, kind: kind, bars: first...last, staff: staff, text: text, notes: notes, clef: clef, mark: mark, swap: swap?.moved(bar))
     }
+    fileprivate func with(_ bars: ClosedRange<Int>) -> ScanRepair.Change { ScanRepair.Change(id: id, kind: kind, bars: bars, staff: staff, text: text, notes: notes, clef: clef, mark: mark, swap: swap) }
 }
 
 extension Sheet {
@@ -96,7 +125,8 @@ extension Sheet {
                 }
             }
         }
-        for bar in change.bars where out.bars.indices.contains(bar) { out.bars[bar].sortSigns() }
+        // Bars that were taken over whole stand as they were, to the order of their signs.
+        if change.swap?.arcs == nil { for bar in change.bars where out.bars.indices.contains(bar) { out.bars[bar].sortSigns() } }
         self = out
     }
 

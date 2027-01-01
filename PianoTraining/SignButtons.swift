@@ -3,7 +3,7 @@ import SwiftUI
 /// What was touched last in the editor, for its log.
 @MainActor enum Touched { static var name = "" }
 
-/// A button that shows its sign as it looks on the page, or a word or a picture.
+/// A button that shows its sign as it looks on the page, or a word or a picture. A single word becomes smaller where it has no room; in two lines it would break.
 struct SignButton: View {
     let name: String
     var glyphs: [UInt16] = [], text: String?, image: String?
@@ -16,7 +16,7 @@ struct SignButton: View {
     var body: some View {
         Button { Touched.name = name; go() } label: {
             Group {
-                if !glyphs.isEmpty { SignPicture(glyphs: glyphs).padding(.horizontal, 4) } else if let image { Image(systemName: image) } else { Text(text ?? name).font(.callout).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.6).padding(.horizontal, 3) }
+                if !glyphs.isEmpty { SignPicture(glyphs: glyphs).padding(.horizontal, 4) } else if let image { Image(systemName: image) } else { Text(text ?? name).font(.callout).lineLimit((text ?? name).contains(" ") ? 2 : 1).multilineTextAlignment(.center).minimumScaleFactor(0.6).padding(.horizontal, 3) }
             }
             .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44)
             .background(isOn ? Color.button : Color.paper, in: .rect(cornerRadius: 8))
@@ -40,7 +40,7 @@ struct SignPicture: View {
             for code in glyphs {
                 let path = Glyph.path(code)
                 all.addPath(path.offsetBy(dx: x, dy: 0))
-                x += path.boundingRect.maxX + ((0xEAA0...0xEAAF).contains(code) ? 0 : 0.1)
+                x += path.boundingRect.maxX + ((0xEAA0...0xEAAF).contains(code) || [0xE656, 0xE672].contains(code) ? 0 : 0.1)
             }
             if isWave {
                 all = all.applying(CGAffineTransform(rotationAngle: -.pi / 2))

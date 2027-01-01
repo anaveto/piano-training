@@ -70,6 +70,21 @@ import Testing
         reader.stop()
     }
 
+    /// Leaving notes out and Transposing are played freely there, also where the app played them first: nothing is looked for. After the last note it stays until the player says that it is over, and then it counts.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [Subject.spare, .transposing], [false, true]) func thePlayerEndsIt(_ subject: Subject, _ listens: Bool) throws {
+        let own = try Sitting(subject, #"{"autoTransposing":false,"\#(subject == .spare ? "spare" : "transposing")":{"isFree":true,"listens":\#(listens),"music":["tunes"]}}"#), reader = own.reader, number = listens ? 1 : 0, hand = own.hand
+        hand.ends = false
+        let passage = reader.passages[number], notes = passage.piece.notes, moments = Set(notes.indices.filter { passage.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start }.map { notes[$0].start }).count
+        hand.go(Clock.now + 300) { hand.free == (number, moments) }
+        #expect(hand.free == (number, moments) && moments > 1, "\(hand.free) of \(moments)")
+        hand.go(Clock.now + 3)
+        #expect(reader.playing == number && !passage.isDone && reader.asksDone && reader.answered == number)
+        hand.ends = true
+        try own.until { $0.reader.answered > number }
+        #expect(passage.score.count > 1 && passage.score.points == Double(passage.score.count) && passage.extras.isEmpty, "\(passage.id): \(passage.score)")
+        reader.stop()
+    }
+
     /// Before its first key the pedal pauses it, as it did while a count-off stood there; after the first key it says that the round is over. The button can say so at any time.
     @Test(arguments: [Subject.rhythm, .technique, .harmony]) func thePedalBeforeTheFirstKey(_ subject: Subject) throws {
         let own = try Sitting(subject, #"{"harmony":{"isFree":false}}"#), reader = own.reader
@@ -178,5 +193,50 @@ import Testing
         // It was begun: the pedal ends it, and does not pause.
         #expect(!solo.awaitsKey)
         solo.stop()
+    }
+
+    /// Two bars in 4/4 for a round of Fingering or at a wall.
+    private func round(_ tempo: Int) throws -> (rounds: RoundPlayer, player: Player, passage: Passage) {
+        let player = Player(), piece = try sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:1")]).engraved(theEngraver, tolerant: true).piece
+        return (RoundPlayer(player, Statistics(scratch.appending(path: UUID().uuidString))), player, Passage(piece, Settings(), tempo: tempo, extract: ("x", "", 1)))
+    }
+
+    /// Fingering, and the hard spot at a wall: the first key may come at once.
+    @Test func aRoundByItself() async throws {
+        let (rounds, player, passage) = try round(60)
+        try await rounds.wait(passage.practice(isFree: true, keepsSecret: true), Settings(), look: 2)
+        #expect(rounds.isFree && rounds.beat == nil && player.clicks.isEmpty && Clock.now == 1000)
+    }
+
+    /// Switched on, three beats at 60 tick there, a second apart, and a key counts when they are over.
+    @Test func aRoundByItselfSwitchedOn() async throws {
+        let (rounds, player, passage) = try round(60), set = try Settings(saved: Data(#"{"countsFree":true,"countdown":3}"#.utf8))
+        let task = Task { try await rounds.wait(passage.practice(isFree: true, keepsSecret: true), set, look: 0) }
+        await go(60) { player.clicks.count == 3 }
+        let first = try #require(player.clicks.first).at
+        #expect(!rounds.isFree && rounds.beat != nil)
+        await go(60) { rounds.isFree }
+        #expect(player.clicks.map { ($0.at - first).rounded() } == [0, 1, 2] && abs(Clock.now - first - 3) < 0.01 && rounds.beat == nil)
+        try await task.value
+    }
+
+    /// "four beats at 60 bpm", so "at 60bpm, four beats. at 30bpm, two beats. at 120bpm, eight beats", else over it "by as little as possible".
+    @Test(arguments: [(30, 2), (60, 4), (100, 7), (120, 8), (200, 14)]) func aRoundInTime(_ tempo: Int, _ beats: Int) async throws {
+        let (rounds, player, passage) = try round(tempo)
+        var set = Settings()
+        (set.countdown, set.metronome) = (4, false)
+        let task = Task { try await rounds.play(passage, set, look: 0) }
+        await go(60) { (rounds.beat ?? -1) >= 0 }
+        #expect(player.clicks.count == beats)
+        task.cancel()
+        _ = await task.result
+    }
+
+    /// With a partner the same time is counted, and the strong beat is where a bar begins.
+    @Test(arguments: [(30, [false, false]), (60, [true, false, false, false]), (90, [false, false, true, false, false, false]), (120, [true, false, false, false, true, false, false, false])])
+    func withAPartner(_ tempo: Int, _ beats: [Bool]) throws {
+        let text = #"{"id": "x", "title": "Together", "composer": "", "kind": "song", "tempo": \#(tempo), "bars": 2, "changes": [], "cuts": [["strict", 0, 2, 20, 1]], "own": [0], "other": [1], "at": 0, "size": 0}"#
+        let piece = try JSONDecoder().decode(DuetPiece.self, from: Data(text.utf8)), own = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:1"), (1, "C4:1 | E4:1")]), other = sheet([(0, "E5:1 | C5:1")])
+        #expect(try #require(OthersExercise(.strict, 1, piece, piece.cuts[0], (own, other, []), curves: [], turn: 0, tempo: 1)).countOff(4) == beats)
     }
 }

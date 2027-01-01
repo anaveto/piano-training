@@ -56,6 +56,22 @@ import Testing
         try await app.close()
     }
 
+    /// What two hands play against each other in the chosen bars opens as an exercise of its own.
+    @Test func threeAgainstTwo() async throws {
+        Made.begin()
+        var sheet = Made.sheet(2)
+        func row(_ count: Int, _ length: Sheet.Length, _ step: Int) -> [Sheet.Event] { (0..<count).map { number in var own = Sheet.Event(length: length); own.pitches = [.init(step: step + number % 3, alter: 0)]; return own } }
+        sheet.bars[0].voices = [.init(staff: 0, events: row(8, .init(type: 8), 28)), .init(staff: 1, events: row(12, .init(type: 8, actual: 3, normal: 2), 16))]
+        Pieces.shared.save(Work(id: Pieces.newID(), sheet: sheet, source: .hand))
+        let app = try await Visit()
+        try await open(app, 2)
+        try await app.touch(bar(app, 1))
+        try await app.tap("3 against 2")
+        try await app.wait(20, "the rhythm does not open: \(app.bar ?? "no title")") { app.bar == "Rhythm" && app.one("Line 1, ", begins: true) != nil }
+        #expect(app.says("2 against 3") || app.says("3 against 2"))
+        try await app.close()
+    }
+
     /// In free tempo to its report, listened to, and pushed: faster after a clean one, which the page remembers.
     @Test func playedByItself() async throws {
         Made.begin()
@@ -79,6 +95,29 @@ import Testing
         try await app.close()
     }
 
+    /// Step by step: the whole in free tempo is played to its end, and the next step is the first section, with both hands. Another step can be taken before it.
+    @Test func learnedInCycles() async throws {
+        Made.begin()
+        let own = Made.piece(6)
+        Drawn.step("perfect")
+        let app = try await Visit()
+        try await open(app, 6)
+        try await app.tap("Step by step")
+        try await app.see("Cycle 1")
+        func isNext(_ name: String) -> Bool { app.one(name, begins: true)?.traits.contains(.selected) == true }
+        #expect(isNext("The whole piece in free tempo") && !isNext("Bars 1 to 4") && app.one("Bars 5 to 6", begins: true) != nil, "\(app.all.compactMap(\.label))")
+        try await app.tap("The whole piece in free tempo", begins: true)
+        try await app.see("Free tempo · ", begins: true, within: 60)
+        try await app.back()
+        try await app.wait(5, "the first section is next") { isNext("Bars 1 to 4") }
+        #expect(!isNext("The whole piece in free tempo") && app.all.contains { $0.label!.contains("100% of the notes right") }, "\(app.all.compactMap(\.label))")
+        let turn = try #require(PieceTurns.shared.turns[own.id])
+        #expect(turn.left == [.section(0..<4), .section(4..<6)] && turn.isOwn && turn.isBegun, "\(turn)")
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "cycle.png")
+        try await app.tap("Bars 5 to 6", begins: true)
+        try await app.wait(20, "it plays") { app.one("Pause", .button) != nil }
+    }
+
     /// "Pause" keeps the music where it stands, at the first line, in the middle, past the first page and at the last line: from the first picture of the screen on, with lines of one height and of several.
     /// And with small music, where the second line stands so high that the bar of the page would cover it.
     @Test(arguments: [(1, 40, false, 100), (4, 40, true, 100), (3, 12, false, 100), (10, 80, false, 100), (10, 40, true, 100), (2, 24, false, 40)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool, _ size: Int) async throws {
@@ -98,16 +137,25 @@ import Testing
             app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.minY > page.minY }.min { $0.frame.minY < $1.frame.minY }.map { (Int($0.label!.dropFirst(5).prefix { $0.isNumber }) ?? 0, $0.frame.minY) } ?? (0, 0)
         }
         try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 206 }
-        // It has come to rest there.
-        var played = top(), since = Date.now
-        try await app.wait(3, "the lines rest") {
-            let now = top(); if now != played { (played, since) = (now, .now) }
-            guard since.timeIntervalSinceNow < -0.4 else { return false }
-            // The music waits until the button is pressed: on a full Mac that took longer than a line.
-            Clock.now = Clock.now
-            return true
+        // The music waits from here on, and the lines come to rest where it stands. On a full Mac the page is behind the music: read before it waited, the line was often the one before.
+        Clock.now = Clock.now; defer { Clock.release() }
+        func rest() async throws -> (line: Int, at: CGFloat) {
+            var stands = top(), since = Date.now, looks = 0
+            try await app.wait(3, "the lines rest") {
+                let now = top(); if now != stands { (stands, since, looks) = (now, .now, 0) }
+                looks += 1
+                return looks > 8 && since.timeIntervalSinceNow < -0.4
+            }
+            return stands
         }
-        defer { Clock.release() }
+        // Half a second into a line: before that the last notes of the line before can still be played, and the break goes back to them.
+        var played = try await rest(), before = 0
+        repeat {
+            var steps = 0
+            try await app.wait(5, "half a second of the music") { Clock.now += 0.1; steps += 1; return steps == 5 }
+            before = played.line
+            played = try await rest()
+        } while played.line != before
         /// Each picture of the screen, once the lines can be scrolled.
         final class Watch: NSObject {
             let draw: () -> UIImage?
@@ -130,7 +178,7 @@ import Testing
         Places.listen(); defer { Places.seen = nil }
         // What is drawn: the dark points of each strip of the page, the first one that of the bar with the tempo.
         func strips(_ picture: UIImage) -> [Int] { stride(from: page.minY, to: page.maxY, by: 50).map { picture.count(in: CGRect(x: 0, y: $0, width: page.width, height: 50)) { $0 + $1 + $2 < 300 } } }
-        let before = strips(app.drawn.picture)
+        let shown = strips(app.drawn.picture)
         try await app.tap("Pause")
         try await app.wait(5, "no break") { watch.drawn.count == 12 && !stood.isEmpty }
         ticks.invalidate()
@@ -146,8 +194,8 @@ import Testing
         print("BREAK line \(line) of \(bars): line \(played.line) at \(played.at), then line \(now.line) at \(now.at), seen \(stood.map { "\($0.line) at \(Int($0.at))" }); \(all.map { zip($0, last).map { abs($0 - $1) }.max()! }) of \(last.max()!)")
         func isLike(_ one: [Int], _ other: [Int]) -> Bool { zip(one, other).allSatisfy { abs($0 - $1) * 20 <= last.max()! } }
         // On a full Mac the first pictures are still those of the page before the break, without "As written".
-        #expect(all.drop { isLike($0, before) }.allSatisfy { isLike($0, last) }, "other music is drawn at first: \(all.prefix(4)), before \(before), at last \(last)")
-        #expect(isLike([before[0]], [last[0]]), "the music is seen through the bar: \(last[0]) dark points, before \(before[0])")
+        #expect(all.drop { isLike($0, shown) }.allSatisfy { isLike($0, last) }, "other music is drawn at first: \(all.prefix(4)), before \(shown), at last \(last)")
+        #expect(isLike([shown[0]], [last[0]]), "the music is seen through the bar: \(last[0]) dark points, before \(shown[0])")
         // They can be drawn down to the first one.
         try await app.drag(CGPoint(x: 410, y: 300), CGPoint(x: 410, y: 700), 0.3)
         if line > 1 { try await app.wait(5, "the lines do not move") { top().line < line || top().at > played.at + 100 } }

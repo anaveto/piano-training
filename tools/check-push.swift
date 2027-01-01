@@ -26,7 +26,8 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
 }
 
 @MainActor func run() {
-    let push = Push()
+    // With a limit of ten minutes, which nobody has who does not set it.
+    var push = Push(); push.minutes = 10
     func new(_ most: Int = 400) -> Climb { Climb(day: 1, start: 60, most: most, push) }
 
     let never = day(new()) { _, _ in false }
@@ -152,6 +153,22 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     turn([7])
     say(far.records["a"]!.due - today == 266, "ten days late and still right: after \(far.records["a"]!.due - today) days")
 
+    // While a wall of it is worked on, a day that ends at the lower goal counts no day at its tempo; the first one after the wall counts.
+    let held = Speeds(isKept: false)
+    var counted: [Int] = []
+    held.today = { today }
+    for isHeld in [true, true, false] {
+        while var climb = held.climb("h", [7], start: 60, most: 100, isHeld: isHeld, push) {
+            let tempo = climb.tempo, isGraded = climb.round == .graded(tempo)
+            _ = climb.count(isGraded ? .clean : .free, push)
+            _ = held.keep(climb, of: "h", clean: isGraded ? tempo : nil)
+        }
+        counted.append(held.last["h:7"]?.goals ?? 0)
+        today += 1
+    }
+    today -= 3
+    say(counted == [0, 0, 1], "two days at a wall, one after it: days at its tempo \(counted)")
+
     // "Play it anyway": each key of today once more, and nothing of it is kept.
     today += 1
     turn([7, 8, 6]) { $0 != 6 }
@@ -169,6 +186,41 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     say(far.failed("a", [6]) && !far.failed("a", [7, 8]), "the key that was not clean comes first the next day")
     today += 1
     say(extra().count == 1, "not played today: the key that waited longest: \(extra())")
+
+    // At a wall the turns count, not the days between them: the same turns on every day, every second or third one, and with a holiday in between.
+    let rule = Wall.Rule(), stand = (0..<rule.turns + 1).map { _ in Wall.Turn(day: 0, clean: [60, 80, 90], missed: [[96, 5, 0]]) }
+    for (name, days) in [("every day", (0...rule.turns).map { $0 }), ("every second day", (0...rule.turns).map { 2 * $0 }), ("every third day", (0...rule.turns).map { 3 * $0 }), ("with four weeks off", (0...rule.turns).map { $0 + ($0 > 3 ? 28 : 0) })] {
+        let turns = zip(stand, days).map { turn, day in Wall.Turn(day: day, clean: turn.clean, missed: turn.missed) }, gap = Wall.gap(days)
+        let found = Wall.found(turns, goal: 120, rule), usual = days[1] - days[0]
+        var wall = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: days.last!)
+        // Of four changes two come one after the other, and each of the others after a rest.
+        (wall.table, wall.answer) = ([Wall.Kind.turn, .black, .grouped, .fingers].map { .init(kind: $0) }, .place)
+        var way: [String] = [], now = days.last!
+        while way.count < 12, wall.step != .seldom {
+            wall.again(rule, now, gap: gap)
+            way.append(wall.step == .ways ? "\(wall.change + 1)" : "\(wall.step.rawValue) \(wall.away / gap)")
+            now = max(now, wall.due)
+        }
+        say(found?.tempo == 90 && found?.place == 5 && gap == usual && way == ["2", "rest \(rule.rest)", "3", "rest \(rule.rest)", "4", "rest \(rule.rest)", "seldom \(rule.turns)"] && wall.away == rule.turns * usual,
+            "\(rule.turns) turns \(name): a wall at 90; after the first change \(way.joined(separator: ", ")) turns, the last one \(wall.away) days")
+        say(Wall.found(Array(turns.dropLast(2)), goal: 120, rule) == nil, "two turns fewer \(name): none yet")
+    }
+    // Rhythms: of three places one comes more often than by chance, or it does not.
+    let each = (0...rule.turns).map { $0 }
+    func rhythm(_ places: [Int]) -> Wall? { Wall.found(each.map { Wall.Turn(day: $0, clean: [60, 80, 90], missed: [[96, places[$0 % places.count], 0]]) }, goal: 120, odds: .among(3), rule).map { Wall(key: 0, tempo: $0.tempo, place: $0.place, hand: $0.hand, day: 0) } }
+    say(rhythm([20])?.place == 20 && rhythm([0, 20, 40]) == nil && Wall.found(each.map { Wall.Turn(day: $0, clean: [60, 90], missed: [[96, 0, 0]]) }, goal: 120, odds: .among(1), rule) == nil, "a rhythm: always the same one of its three places is a wall, any of them is none, and one place alone tells nothing")
+    say(rhythm([20])!.most(120, rule) == 90 * rule.cap / 100, "meanwhile it comes at \(90 * rule.cap / 100) at most")
+    // Where all of it is changed: each change has a rest after it, and what helped at one place says nothing of another.
+    var changed = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), went: [String] = []
+    (changed.table, changed.answer) = ([Wall.Kind.grouped, .fingers].map { .init(kind: $0) }, .all)
+    for _ in 0..<2 { changed.compared(isBetter: false, words: "new", 0); went.append(changed.step.rawValue); changed.again(rule, 7, gap: 1); went.append(changed.step.rawValue); changed.again(rule, 28, gap: 1); went.append(changed.step.rawValue) }
+    var here = Wall(key: 7, tempo: 90, place: 5, hand: 0, day: 0), there = here
+    (here.kept, here.answer) = (0, .place)
+    there = Wall(key: 7, tempo: 92, place: 12, hand: 0, day: 9)
+    say(went == ["whole", "rest", "ways", "whole", "rest", "seldom"] && here.isElsewhere(there, near: 1) && !here.isElsewhere(Wall(key: 7, tempo: 92, place: 6, hand: 0, day: 9), near: 1), "a change in all of it: \(went.joined(separator: ", "))")
+    // Four notes in any order: the steps between them, on the way up and turned over on the way down.
+    let four = Drill("major:orders")!.with(.init(order: 0, four: [1, 2, 3, 4])).fitted(in: MusicKey(rawValue: 7)), plain: Drill = { var own = four; own.isMixed = false; return own }()
+    say(Set(plain.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }) == [12, 23, 34, Drill.seam] && Set(four.shapes(0, in: MusicKey(rawValue: 7)).compactMap { $0 }).count > 5 && plain.marks(in: MusicKey(rawValue: 7)) == [112, 123, 134, 160], "1 2 3 4 has the steps \(plain.marks(in: MusicKey(rawValue: 7))), an order for each group \(four.marks(in: MusicKey(rawValue: 7)))")
 }
 MainActor.assumeIsolated { run() }
 print(bad == 0 ? "PASS" : "FAIL: \(bad)")

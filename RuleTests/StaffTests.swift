@@ -30,13 +30,13 @@ struct StaffTests {
         #expect(found == spelled.count)
     }
 
-    /// A row has as many notes as are set, is never the one before, and has no note twice in a row while there is another one.
+    /// A row has as many notes as are set and is never the one before. In a row a note may follow itself, as in a tune; between two rows it does not.
     @Test(arguments: [([60, 62, 64, 65, 67, 69, 71], 1), (Array(60...71), 3), ([60, 64], 1), ([60, 64, 67], 2), ([60], 1), ([60], 3), ([60, 64], 2), ([60, 64], 5)])
     func rowsThatAreAsked(_ notes: [Int], _ count: Int) {
         var before: [Int] = [], bad: [[Int]] = []
         for _ in 0..<3000 {
-            let row = nextQuestion(from: notes, count: count, after: before), all = (before.last.map { [$0] } ?? []) + row
-            let isNew = notes.count == 1 || row != before, moves = notes.count < 3 && count > 1 || notes.count == 1 || zip(all, all.dropFirst()).allSatisfy { $0 != $1 }
+            let row = nextQuestion(from: notes, count: count, after: before)
+            let isNew = notes.count == 1 || row != before, moves = notes.count < 3 && count > 1 || notes.count == 1 || row.first != before.last && (count < 3 || Set(row).count > 1)
             if row.count != count || !isNew || !moves { bad.append(row) }
             before = row
         }

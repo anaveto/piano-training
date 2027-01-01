@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// The way in which a piece is learned, step by step, with what each step brought. Every step can be taken at any time.
+/// How a piece is learned in cycles: where it stands, what comes next, and what each step brought. Every step can be taken at any time.
 struct LearningView: OpenPage {
     @Environment(Midi.self) private var midi
     let player: Player
@@ -19,27 +19,23 @@ struct LearningView: OpenPage {
     var body: some View {
         PaperList {
             if let piece {
-                let steps = LearningSteps(piece: piece), back = steps.back, hard = steps.hard
+                let steps = LearningSteps(piece: piece), whole = steps.whole, hard = steps.hard
                 if midi.connected == nil { Text("Connect the keyboard to begin.").foregroundStyle(.secondary) }
-                if !back.isEmpty {
+                if !whole.isEmpty {
                     Section {
-                        ForEach(back, id: \.stage) { row($0) }
-                    } header: { Text("It comes back today") } footer: { Text("The bars that were the hardest come first, then the whole piece.") }
+                        ForEach(whole, id: \.kind) { row($0) }
+                        if let tempos = steps.tempos { TempoCurve(tempos: tempos, first: piece.sheet.number(0), count: piece.way?.curve?.count ?? 0) }
+                    } header: { Text(steps.standing) } footer: { Text(steps.turn.cycle == 1 ? "First the whole piece in free tempo, then each section with the metronome." : "The whole piece in free tempo, once with the metronome, then each section that had a mistake.") }
                 }
                 Section {
-                    ForEach(steps.readings, id: \.stage) { row($0) }
-                } header: { Text("Read it") }
-                Section {
-                    ForEach(steps.sections, id: \.stage) { row($0) }
+                    ForEach(steps.sections, id: \.kind) { row($0) }
                     Button("Change the sections") { changes = true }
-                } header: { Text("Section by section") } footer: { Text("With the metronome, faster when it is clean. A section is secure after three right times in a row, and done when the first try on a later day is right too.") }
-                if !hard.isEmpty {
-                    Section { ForEach(hard, id: \.stage) { row($0) } } header: { Text("Hard spots") }
+                } header: { Text(whole.isEmpty ? steps.standing : "Section by section") } footer: {
+                    Text("Hands together: in free tempo first, then with the metronome, faster when it is clean, up to the tempo of the piece. Each section has some beats more before and after it, so that you practise the way into the next one, too.")
                 }
-                Section {
-                    ForEach(steps.whole, id: \.stage) { row($0) }
-                    if let tempos = steps.tempos { TempoCurve(tempos: tempos, first: piece.sheet.number(0), count: piece.way?.curve?.count ?? 0) }
-                } header: { Text("All together") }
+                if !hard.isEmpty {
+                    Section { ForEach(hard, id: \.kind) { row($0) } } header: { Text("Hard spots") }
+                }
             }
         }
         .font(.title3)
@@ -49,20 +45,20 @@ struct LearningView: OpenPage {
         .navigationDestination(item: $turn.part) { Same(SightReadingView(player, statistics, course, settings, waiting: false, part: $0)) }
         .modifier(ReturnCount(work: id, isPlayed: turn.part != nil))
         .sheet(isPresented: $changes) { SectionsView(id: id) }
-        .onAppear { turn.finish(id) }
+        .onAppear { turn.finish(settings) }
     }
 
     private func row(_ own: LearningSteps.Row) -> some View {
         let isNext = own.isNext
-        return Button { go(own.stage) } label: {
+        return Button { go(own.kind) } label: {
             HStack(spacing: 14) {
                 Image(systemName: own.image)
                     .opacity(midi.connected == nil ? 0.35 : 1)
-                    .foregroundStyle(own.isReached ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
+                    .foregroundStyle(own.isDone ? Color.good : isNext ? Color.accentColor : Color.track).font(.title2)
                     // A check mark would tell that the row is selected, which is said of the next one only.
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(own.title.capitalizedFirst).foregroundStyle(midi.connected == nil ? Color.reading : .primary).bold(isNext)
+                    Text(own.title).foregroundStyle(midi.connected == nil ? Color.reading : .primary).bold(isNext)
                     Text(own.text).font(.body).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -76,11 +72,11 @@ struct LearningView: OpenPage {
         .accessibilityAddTraits(isNext ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func go(_ stage: Work.Stage) {
+    private func go(_ kind: PieceTurns.Kind) {
         guard let piece else { return }
-        turn.begin(stage, of: piece)
+        turn.begin(kind, of: piece, settings)
         guard let own = turn.part else { return }
-        log.notice("step by step \(id, privacy: .public): \(String(describing: stage), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
+        log.notice("step by step \(id, privacy: .public): \(String(describing: kind), privacy: .public), tempo \(own.tempo) of \(piece.sheet.tempo)\(own.pushes || own.isFree ? "" : ", steady", privacy: .public)")
     }
 }
 

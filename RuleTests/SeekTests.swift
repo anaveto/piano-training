@@ -8,7 +8,7 @@ import Testing
 
     /// Every melody of one level, one after the other, by hand.
     private func reader(_ level: Int, _ more: String = "", besides: String = "") throws -> (reader: SightReader, hand: Hand) {
-        let settings = try Settings(saved: Data(#"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:\#(level)"]\#(more)}\#(besides)}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
+        let settings = try Settings(saved: Data(#"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:\#(level)"]\#(more)}\#(besides)}"#.utf8)), reader = SightReader(player, statistics, Course(.byEar, settings, folder))
         reader.enter(); reader.start(settings, waiting: false)
         return (reader, Hand(reader, statistics))
     }
@@ -155,6 +155,20 @@ import Testing
         #expect(!stopped.isThrough && !stopped.isFound, "\(stopped)")
     }
 
+    /// Four wrong keys for the second note and then all of it right, in a line whose second and third notes come again at its end: one note was not found at once, not four.
+    @Test func aLineWithTheSameNotesTwice() {
+        let steps: [Set<Int>] = [[60], [62], [64], [65], [67], [62], [64]]
+        func after(_ keys: [Int]) -> Seeking { keys.enumerated().reduce(into: Seeking(steps, octaves: .one)) { $0.hear($1.element, at: Double($1.offset)) } }
+        let found = after([60, 61, 73, 61, 73, 62, 64, 65, 67, 62, 64])
+        #expect(found.isFound && found.sorts.filter { $0 == .wrong }.count == 4 && abs(found.share - 6 / 7.0) < 0.001, "\(found.share) \(found)")
+        // Played on to the end past two wrong keys, both count, also once it was heard again and found.
+        var on = after([60, 61, 64, 66, 67, 62, 64])
+        #expect(on.isThrough && abs(on.share - 5 / 7.0) < 0.001, "\(on.share) \(on)")
+        on.rest()
+        for (index, key) in [60, 62, 64, 65, 67, 62, 64].enumerated() { on.hear(key, at: 20 + Double(index)) }
+        #expect(on.isFound && abs(on.share - 5 / 7.0) < 0.001, "\(on.share) \(on)")
+    }
+
     /// "Once more" just before the next melody: that one sounds after the repeat, however long the search took, and is not looked for unheard.
     @Test func whatWasAboutToSoundIsHeardAfterwards() throws {
         let (reader, hand) = try reader(3)
@@ -277,7 +291,9 @@ import Testing
     /// A check-up asks in the same way, and nothing is heard again by itself after a wrong key.
     @Test func inACheckUp() throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        let settings = Settings(), course = Course(.byEar, settings, folder), reader = SightReader(player, statistics, course)
+        var settings = Settings()
+        (settings.byEar.kinds, settings.byEar.limited) = ([.melody], true)
+        let course = Course(.byEar, settings, folder), reader = SightReader(player, statistics, course)
         reader.enter(); reader.start(settings, waiting: false)
         let hand = Hand(reader, statistics)
         try #require(course.isPlacing)
@@ -347,7 +363,7 @@ import Testing
     /// Where the player answers in time nothing is counted before the app's part, and the set beats before the player's: melodies with free tempo off, and rhythms to echo. In each round.
     @Test(arguments: ["melody", "rhythm"]) func theCountIsForThePlayer(_ what: String) throws {
         var settings = Settings()
-        (settings.autoByEar, settings.byEar.chosen, settings.byEar.isFree) = (false, ["melody:6"], false)
+        (settings.autoByEar, settings.byEar.kinds, settings.byEar.chosen, settings.byEar.isFree) = (false, [.melody], ["melody:6"], false)
         (settings.autoRhythm, settings.rhythm.kind, settings.rhythm.practice) = (false, .echo, .off)
         let reader = SightReader(player, statistics, Course(what == "melody" ? .byEar : .rhythm, settings, folder))
         reader.enter(); reader.start(settings, waiting: false)

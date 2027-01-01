@@ -79,7 +79,8 @@ import Testing
         Drawn.step("silent")
         UserDefaults.standard.set(true, forKey: "checkUp"); defer { UserDefaults.standard.removeObject(forKey: "checkUp") }
         let app = try await Visit()
-        func question() -> String? { app.all.compactMap(\.label).first { $0.hasPrefix("Check-up, question") } }
+        // Its number: "Listen" and "Play the note" behind it come and go.
+        func question() -> String? { app.all.compactMap(\.label).first { $0.hasPrefix("Check-up, question") }?.components(separatedBy: ":")[0] }
         try await app.tap("Notes and chords by ear")
         try await app.tap("Begin")
         try await app.wait(10, "a question") { question() != nil }

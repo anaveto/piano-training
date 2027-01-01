@@ -5,7 +5,8 @@ import Testing
 @MainActor struct NothingLeftTests {
     init() { begin() }
 
-    private static let trainings = Subject.allCases.filter { $0 != .passages }
+    /// Learn a piece has the player's own pieces; a performance is no work that goes on by itself.
+    private static let trainings = Subject.allCases.filter { ![.passages, .performing].contains($0) }
     /// One key, and an octave: hardly anything lies on them. While the music is not measured yet, sight reading looks for seconds for what lies on one key; the book has its own test.
     private func few(_ subject: Subject) -> [ClosedRange<Int>] { subject == .keys ? [60...71] : [60...60, 60...71] }
 
@@ -31,6 +32,9 @@ import Testing
         case let own as ChordTrainer: asks(own.chord != nil, own.chord != nil, own.gone)
         case let own as EarTrainer: own.part == .notes ? asks(own.notes.phase != .stopped, !own.notes.question.isEmpty, own.gone) : own.part == .short ? asks(own.short.phase != .stopped, own.short.question != nil, own.gone) : nil
         case let own as Soloist: own.phase == .stopped ? own.exercise != nil ? "it has ended, and an exercise stands there" : own.report == nil ? "it has ended without a word" : nil : own.exercise == nil ? "it runs, and nothing is to be played" : nil
+        case let own as MistakeFinder: asks(own.phase != .stopped, own.question != nil, own.isOut ? nothingToAsk : nil)
+        case let own as Fingerer: asks(own.phase != .stopped, own.line != nil, own.isOut ? nothingToAsk : nil)
+        case let own as Duettist: asks(own.phase != .stopped, own.exercise != nil, own.isOut ? nothingToAsk : nil)
         default: "another training"
         }
     }
@@ -58,6 +62,25 @@ import Testing
             #expect(fault == nil, "\(fault ?? "") on \(keys.count) keys")
             desk.engine.stop()
         }
+    }
+
+    /// What asks says why nothing comes, also after a key; Automatic practice hears of it and goes on. With all keys back it asks again.
+    @Test(arguments: [Subject.byEar, .shift, .chords]) func whereNothingLiesOnTheKeysTheReasonStaysUntilTheyAreBack(_ subject: Subject) async throws {
+        let desk = try desk(subject, settings(subject, true)), own = try #require(desk.engine as? any Asking)
+        var told = 0
+        own.onEmpty = { told += 1 }
+        desk.pedal()
+        await desk.go(3)
+        desk.around.settings = try settings(subject, true, 60...60)
+        desk.look()
+        await desk.go(1)
+        desk.press(60)
+        #expect(own.isOut && own.gone == nothingToAsk && told == 1)
+        desk.around.settings = try settings(subject, true)
+        desk.look()
+        await desk.go(3)
+        #expect(!own.isOut && own.gone != nothingToAsk && fault(desk) == nil, "\(fault(desk) ?? "")")
+        own.stop()
     }
 
     /// Automatic, but only with what is chosen, and nothing is.
@@ -100,9 +123,9 @@ import Testing
     }
 
     /// Whichever training asks: where nothing is left there is no next one, in the check-up and after it. It ended the app.
-    @Test(arguments: [Subject.chords, .transposing], [true, false]) func whereNothingIsLeftThereIsNoNextOne(_ subject: Subject, _ isPlacing: Bool) throws {
+    @Test(arguments: [Subject.chords, .transposing, .mistakes, .others], [true, false]) func whereNothingIsLeftThereIsNoNextOne(_ subject: Subject, _ isPlacing: Bool) throws {
         var settings = try Settings(saved: Data(Self.bare.utf8))
-        settings.keyRange = 60...60
+        (settings.keyRange, settings.others.steps) = (60...60, [])
         let course = Course(subject, settings, scratch.appending(path: UUID().uuidString))
         if !isPlacing { course.leaveCheckUp() }
         try #require(course.path.isEmpty)

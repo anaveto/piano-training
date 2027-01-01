@@ -3,8 +3,8 @@ import Foundation
 /// A passage of a real piece that Theory asks about: which key, which chord, how it ends, where it goes, which note is foreign to its chord. What
 /// is right comes from experts who named the harmony of whole pieces; tools/make-theory.py holds it against the notes and makes the file.
 struct Example {
-    /// The extract, as it is named in the library, with its number there; in this key it is written.
-    let id: String, extract: Int, key: MusicKey
+    /// The extract, as it is named in the library, with its number there; nothing for a passage of a tune. In this key it is written.
+    let id: String, extract: Int?, key: MusicKey
     /// What is asked for, in ticks; nothing for the whole passage. `isNote`: only the highest note that begins there.
     let marked: Range<Int>?, isNote: Bool
     /// Where the music stops until the answer is there, and to where it is heard.
@@ -16,17 +16,42 @@ struct Example {
     var isSecret = false
     /// The notes of the chord that is marked, from the lowest one up, and those that may be missing.
     var tones: [Int] = [], free: Set<Int> = []
+    /// Bars of a tune with its chord symbols (SongExamples.swift); and the drawing with those that wait for the answer.
+    var song: SongPassage?
+    private(set) var open: Piece?
+    /// What sounds, one part after the other, where it is not what is asked for.
+    var heard: [Range<Int>] = []
+    /// An extract with its signs, which sound, too; and the notes that get the colour, those of one hand with these keys that begin where the marked part does.
+    var sheet: Sheet?, only: (staff: Int, keys: Set<Int>)?
+    /// Chords that sound in place of the left hand, from where the marked part begins.
+    var under: [(ticks: Range<Int>, keys: [Int])] = []
+    /// No chord is looked for in the coloured notes.
+    var isFree = false
+    /// Its title, where it is a passage of a whole piece, and the bars that begin a line in any case.
+    var named: String?, stops: Set<Int> = []
 
-    var title: String { Library.shared.title(extract) }
+    var title: String { extract.map { Library.shared.title($0) } ?? song.map { "“\($0.tune.title)”\($0.tune.by.isEmpty ? "" : ", " + $0.tune.by)" } ?? named ?? "" }
+
+    /// With another part of it marked.
+    func moved(to part: Range<Int>) -> Example {
+        var out = Example(id: id, extract: extract, key: key, marked: part, isNote: isNote)
+        (out.song, out.sheet, out.named, out.stops) = (song, sheet, named, stops)
+        return out
+    }
 
     /// Draws it, and gives what sounds: from what is asked for on, or all of it.
     mutating func engrave(tempo: Int) throws -> [Sheet.Sounding] {
-        let piece = try Library.shared.piece(extract, in: key), notes = piece.notes
+        guard let piece = try sheet.flatMap({ sheet in try Library.shared.engraver.map { try sheet.engraved($0, flows: true, stops: stops).piece } }) ?? extract.map({ try Library.shared.piece($0, in: key) }) ?? song?.piece(in: key, until: stop) else { throw Music.Unfit("no passage") }
+        open = stop == nil ? nil : try song?.piece(in: key)
+        let notes = piece.notes
         let all = notes.indices.filter { notes[$0].key > 0 }
         // A note is heard with the two beats around it.
         var from = 0, to = piece.ticks
         chosen = []
-        if let marked, isNote {
+        if let marked, let only {
+            chosen = Set(all.filter { notes[$0].start == marked.lowerBound && notes[$0].staff == only.staff && only.keys.contains(notes[$0].key) })
+            (from, to) = (max(0, marked.lowerBound - 960), end ?? marked.upperBound + 960)
+        } else if let marked, isNote {
             let own = all.filter { notes[$0].start == marked.lowerBound && notes[$0].staff == 0 }
             if let top = own.max(by: { notes[$0].key < notes[$1].key }) { chosen = [top] }
             (from, to) = (max(0, marked.lowerBound - 960), marked.upperBound + 960)
@@ -38,11 +63,16 @@ struct Example {
         // With the rests: they would stand alone.
         if let stop { hidden = Set(notes.indices.filter { notes[$0].start >= stop }) }
         self.piece = piece
+        if let sheet { return sheet.sounding(tempo: tempo) }
         let tick = 60 / Double(tempo) / 480
-        var sounds: [Sheet.Sounding] = []
-        for note in all.map({ notes[$0] }) where note.start < to && note.end > from {
-            let on = Double(max(note.start, from) - from) * tick, off = Double(min(note.end, to) - from) * tick
-            sounds.append(Sheet.Sounding(key: note.key, on: on, off: off))
+        var sounds: [Sheet.Sounding] = [], begun = 0.0
+        for part in heard.isEmpty ? [from..<to] : heard {
+            for (ticks, keys) in under { sounds += keys.map { Sheet.Sounding(key: $0, on: begun + Double(ticks.lowerBound - part.lowerBound) * tick, off: begun + Double(ticks.upperBound - part.lowerBound) * tick) } }
+            for note in all.map({ notes[$0] }) where (under.isEmpty || note.staff == 0) && note.start < part.upperBound && note.end > part.lowerBound {
+                let on = Double(max(note.start, part.lowerBound) - part.lowerBound) * tick, off = Double(min(note.end, part.upperBound) - part.lowerBound) * tick
+                sounds.append(Sheet.Sounding(key: note.key, on: begun + on, off: begun + off))
+            }
+            begun += Double(part.count) * tick + 0.8
         }
         return sounds
     }
@@ -53,6 +83,8 @@ struct ExampleBook {
     struct Row { let id: String, level: Double, isMinor: Bool, from: Int, to: Int, more: [Any] }
 
     static let isThere = Bundle.main.urls(forResourcesWithExtension: "passages", subdirectory: nil)?.isEmpty == false
+    /// Passages of tunes, and the tunes.
+    static let hasSongs = LeadBook.isThere && Bundle.main.url(forResource: "Songs", withExtension: "passages") != nil
     static let shared = ExampleBook((Bundle.main.urls(forResourcesWithExtension: "passages", subdirectory: nil) ?? []))
 
     private var rows: [Quiz.Kind: [String: [Row]]] = [:]
@@ -63,19 +95,17 @@ struct ExampleBook {
         for url in files {
             guard let data = try? (Data(contentsOf: url) as NSData).decompressed(using: .lzma) as Data, let all = try? JSONSerialization.jsonObject(with: data) as? [String: [[Any]]] else { log.error("passages not read: \(url.lastPathComponent, privacy: .public)"); continue }
             for (name, own) in all {
-                guard let kind = ["chord": Quiz.Kind.made, "lead": .leads, "key": .home, "cadence": .ending, "note": .foreign, "move": .moved][name] else { continue }
+                guard let kind = ["chord": Quiz.Kind.made, "lead": .leads, "key": .home, "cadence": .ending, "note": .foreign, "move": .moved, "chart": .chart, "aims": .aims, "suits": .suits, "returns": .returns, "built": .built, "part": .section, "repeats": .repeats, "onward": .onward, "between": .between, "goes": .goes, "ornament": .ornament, "sign": .sign, "word": .word, "chain": .chain, "pattern": .pattern, "swap": .swap, "modal": .modal, "modern": .modern, "subject": .subject, "long": .long][name] else { continue }
                 for row in own {
                     guard row.count > 5, let id = row[0] as? String, let level = (row[1] as? NSNumber)?.doubleValue, let isMinor = (row[2] as? NSNumber)?.boolValue, let from = row[3] as? Int, let to = row[4] as? Int else { continue }
                     let read = Row(id: id, level: level, isMinor: isMinor, from: from, to: to, more: Array(row[5...]))
                     rows[kind, default: [:]][Self.group(kind, read), default: []].append(read)
+                    // Two chords in turns need no question how they go on.
+                    if kind == .pattern || kind == .chain, Self.group(kind, read) != "between" { rows[.carry, default: [:]][Self.group(kind, read), default: []].append(read) }
                 }
             }
         }
-        let wanted = Set(rows.values.flatMap { $0.values.joined().map(\.id) })
-        for index in library.extracts.indices where library.extracts[index].layout == .two {
-            let id = library.id(index)
-            if wanted.contains(id) { numbers[id] = index }
-        }
+        numbers = library.named(Set(rows.values.flatMap { $0.values.joined().map(\.id) }))
     }
 
     /// What the row belongs to, as it stands behind the kind in the name of an item: "major:V7", "minor:away", "half", "passing", "major:♭III".
@@ -88,7 +118,8 @@ struct ExampleBook {
             return (isMinor(8) ? "minor:" : "major:") + own.chord + (own.goal.map { "/" + $0 } ?? "")
         case .home: return (isMinor(2) ? "minor" : "major") + (isMinor(3) ? ":away" : "")
         case .ending: return ["PAC": "perfect", "IAC": "imperfect", "HC": "half", "DC": "deceptive", "PC": "plagal"][more[3] as? String ?? ""] ?? ""
-        case .foreign: return more[0] as? String ?? ""
+        case .foreign, .returns, .built, .section, .repeats, .goes, .ornament, .sign, .word, .chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long: return more[0] as? String ?? ""
+        case .chart, .aims, .suits, .onward, .between: return (row.isMinor ? "minor:" : "major:") + (more[[.onward, .between].contains(kind) ? 0 : 3] as? String ?? "")
         case .moved:
             let to = Self.tonic(more, 0), from = Self.tonic(more, 4), letters = (to.letter - from.letter + 7) % 7, semitones = (to.semitones - from.semitones + 12) % 12
             let off = (semitones - [0, 2, 4, 5, 7, 9, 11][letters] + 18) % 12 - 6, name = ["I", "II", "III", "IV", "V", "VI", "VII"][letters]
@@ -101,10 +132,10 @@ struct ExampleBook {
     static func tonic(_ more: [Any], _ place: Int) -> (letter: Int, semitones: Int) { (more[place] as? Int ?? 0, more[place + 1] as? Int ?? 0) }
 
     /// One of the group, at most this hard; where there is none so easy, one of the easiest. `sharps`: the signature that it has when the question comes in its key.
-    func row(_ kind: Quiz.Kind, _ group: String, most level: Double, sharps: (Row) -> Int, where fits: (Row) -> Bool = { _ in true }) -> (row: Row, extract: Int, sharps: Int)? {
-        let all = (rows[kind]?[group] ?? []).filter { abs(sharps($0)) <= 7 && numbers[$0.id] != nil && fits($0) }, easy = all.filter { $0.level <= level }
+    func row(_ kind: Quiz.Kind, _ group: String, most level: Double, sharps: (Row) -> Int, where fits: (Row) -> Bool = { _ in true }) -> (row: Row, extract: Int?, sharps: Int)? {
+        let all = (rows[kind]?[group] ?? []).filter { abs(sharps($0)) <= 7 && (numbers[$0.id] != nil || SongPassage.isTune($0.id) && LeadBook.isThere || ReadyScores.isThere($0.id)) && fits($0) }, easy = all.filter { $0.level <= level }
         guard let row = easy.count >= 6 ? easy.randomElement() : all.sorted(by: { $0.level < $1.level }).prefix(6).randomElement() else { return nil }
-        return (row, numbers[row.id]!, sharps(row))
+        return (row, numbers[row.id], sharps(row))
     }
 
     func count(_ item: String) -> Int { Quiz.kind(item).flatMap { rows[$0]?[Quiz.rest(item)]?.count } ?? 0 }
@@ -155,16 +186,37 @@ extension Question {
             case .made: signature(ExampleBook.tonic(row.more, 7))
             case .moved: signature(ExampleBook.tonic(row.more, 4))
             case .leads: signature(ExampleBook.tonic(row.more, 6))
-            case .foreign: row.isMinor == key.isMinor ? key.sharps : 99
+            case .goes: (row.more[7] as? Int == 1) == key.isMinor ? signature(ExampleBook.tonic(row.more, 5)) : 99
+            case .foreign, .chart, .aims, .suits, .onward, .between, .ornament, .sign, .word: row.isMinor == key.isMinor ? key.sharps : 99
+            // A tune in minor stands in the key with the same signs.
+            case .returns, .built, .section, .repeats, .chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long: key.sharps
             default: signature(ExampleBook.tonic(row.more, 0))
             }
         }
         // The help goes step by step: its notes are gathered, then it is named, then it is to be found in a passage without any mark.
         func bar(_ row: ExampleBook.Row) -> Int { row.more.count > 11 ? row.more[11] as? Int ?? 0 : 0 }
         let sought = kind == .made && level >= 7 ? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) { bar($0) > 0 } : nil
-        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps) else { return nil }
-        let isWhole = kind == .home || kind == .moved
+        guard let (row, extract, signs) = sought ?? ExampleBook.shared.row(kind, rest, most: level, sharps: sharps, where: { kind == .suits ? suits($0, in: key) : kind != .carry || $0.goesOnInKey }) else { return nil }
+        let isWhole = kind == .home || kind == .moved || kind == .modal
         out.example = Example(id: row.id, extract: extract, key: MusicKey(rawValue: signs + (row.isMinor ? 22 : 7)), marked: isWhole ? nil : row.from..<row.to, isNote: kind == .foreign)
+        let isOfKind = [.chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long].contains(kind)
+        if ReadyScores.isThere(row.id) {
+            guard let passage = PiecePassage(row.id), var sheet = try? passage.sheet.transposed(to: signs) else { return nil }
+            sheet.isMinor = row.isMinor
+            (out.example!.sheet, out.example!.stops, out.example!.named) = (sheet, passage.stops, passage.title)
+            if isOfKind { return out.ask(row) ? out : nil }
+        } else if extract == nil {
+            guard var song = SongPassage(row.id) else { return nil }
+            if kind == .repeats { song.page = SongPassage.Page(row.more) }
+            if [.returns, .built, .section, .repeats].contains(kind) {
+                song.first = kind == .repeats ? 0 : row.more[1] as? Int
+                out.example = Example(id: row.id, extract: nil, key: out.example!.key, marked: row.from - song.silent..<row.to - song.silent, isNote: false)
+            }
+            out.example!.song = song
+            if isOfKind { return out.ask(row) ? out : nil }
+            if kind != .leads { return out.ask(row, song) ? out : nil }
+        }
+        if let extract, [.goes, .ornament, .sign, .word].contains(kind) { return out.ask(row, extract) ? out : nil }
         /// A chord by its root, from the tonic of the major key with this signature.
         func chord(_ letter: Int, _ semitones: Int, _ type: ChordType) -> [Written] {
             let root = Numeral(letter: letter, semitones: semitones, type: type).root(in: MusicKey(rawValue: signs + 7))
@@ -243,6 +295,8 @@ extension Question {
     /// What is asked for is there: the note, or a chord with all its notes and the right one at the bottom.
     private var isAsked: Bool {
         guard let example, let piece = example.piece, example.marked != nil else { return example != nil }
+        // The lines are counted.
+        if let song = example.song, song.first != nil { return piece.lines.count == song.lines }
         let keys = example.chosen.map { piece.notes[$0].key }
         guard let low = keys.min() else { return false }
         // And what follows a dominant begins with a note of its goal.

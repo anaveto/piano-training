@@ -290,4 +290,36 @@ import Testing
         #expect(reader.answered > number + 1)
         reader.stop()
     }
+
+    /// A style is a rhythm, and keeps its beat. Chosen by hand beside the same chords without one: those wait for their keys, the style is counted off, and then those come again.
+    @Test func aStyleKeepsItsBeat() throws {
+        let own = chosen(["I-IV-V-I"]) { ($0.harmony.rhythms, $0.harmony.practice, $0.listens) = (["country"], .off, false) }, reader = own.reader
+        #expect(reader.passages[0].isSought && reader.passages[0].caption?.contains("in free tempo") == true)
+        own.hand.go(Clock.now + 120) { reader.playing == 1 && reader.passages[1].isScheduled }
+        let style = try #require(reader.passages.last)
+        #expect(reader.playing == 1 && !style.isFree && style.caption?.contains("country") == true && style.caption?.contains("a minute") == true, "\(style.caption ?? "")")
+        own.hand.go(Clock.now + 3600) { reader.passages.count > 2 && reader.passages.last!.isFree }
+        #expect(reader.passages.last!.isSought && !own.player.clicks.isEmpty)
+        reader.stop()
+    }
+
+    /// The same in Automatic practice: it is worked on its ladder, faster from round to round.
+    @Test func aStyleInAutomaticPractice() throws {
+        var settings = Settings()
+        (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.rhythms, settings.harmony.keys, settings.harmony.practice, settings.listens) = (true, ["I-IV-V-I"], [], ["country"], [MusicKey(rawValue: 7)], .off, false)
+        let own = Sitting(.harmony, with: settings), reader = own.reader
+        own.hand.go(Clock.now + 300) { reader.playing == 2 }
+        #expect(reader.passages.count > 2 && reader.passages.allSatisfy { !$0.isFree } && reader.passages[1].tempo > reader.passages[0].tempo, "\(reader.passages.map(\.tempo))")
+        reader.stop()
+    }
+
+    /// Chords that wait for their keys have no tempo at which they could stop; a style has.
+    @Test func noWallWithoutABeat() {
+        var settings = Settings()
+        (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.rhythms, settings.harmony.keys) = (true, ["I-IV-V-I"], [.close], ["country"], [MusicKey(rawValue: 7)])
+        let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString))
+        Speeds.shared = Speeds(isKept: false)
+        for way in ["close", "country"] { Speeds.shared.stop(Wall(key: 0, tempo: 60, place: 2, hand: 2, day: course.today()), Course.id(harmony: "I-IV-V-I:\(way)")) }
+        #expect(course.wallTurn?.id == Course.id(harmony: "I-IV-V-I:country"))
+    }
 }

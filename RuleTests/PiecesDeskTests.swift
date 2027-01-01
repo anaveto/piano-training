@@ -139,6 +139,16 @@ import Testing
         #expect(desk.course["\(stays.id):7"].stage == .known && desk.course.pace(of: stays.id) == 0.9)
     }
 
+    /// Its performances go with it, those of another piece stay.
+    @Test func aDeletedPieceTakesItsPerformancesWithIt() throws {
+        let piece = Scores.piece(Scores.twoBars), other = Scores.piece(Scores.twoBars), before = Takes.shared
+        defer { Takes.shared = before }
+        Takes.shared = Takes(scratch.appending(path: UUID().uuidString))
+        for own in [piece, other] { Takes.shared.add(.init(day: 1, work: own.id, title: own.title, verdict: .init(), line: "", more: "", isRight: true), [], pedal: []) }
+        try desk().delete(piece)
+        #expect(Takes.shared.of(piece.id).isEmpty && Takes.shared.of(other.id).count == 1)
+    }
+
     // MARK: The page opens
 
     @Test func whatWasNotConfirmedComesBack() throws {

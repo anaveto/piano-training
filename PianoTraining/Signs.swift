@@ -2,12 +2,13 @@ import Foundation
 
 /// Every sign that a sheet can hold: for the buttons of the note editor, its info button and Theory.
 struct NoteSign: Identifiable, Hashable {
-    enum Group: String, CaseIterable { case notes = "Notes", ornaments = "Ornaments", octaves = "Octaves", fingers = "Fingers", loudness = "Loudness", touch = "Touch", order = "Repeats", words = "Words", bars = "Bars", keys = "Keyboard" }
+    enum Group: String, CaseIterable { case notes = "Notes", groups = "Groups", ornaments = "Ornaments", octaves = "Octaves", fingers = "Fingers", loudness = "Loudness", touch = "Touch", order = "Repeats", words = "Words", bars = "Bars", keys = "Keyboard" }
     /// What the app does with it when the piece is played by the user.
     enum Judged: String {
         case yes = "It counts when you play."
         case beginning = "When you play, its beginning counts, not how it is carried out."
-        case keys = "When you play, its beginning and its keys count, not how many or how fast. Left out, the note stays green."
+        case keys = "When you play, its beginning and its keys count, not how many or how fast. Left out, the note turns red."
+        case small = "When you play, one of the small notes is enough, and when it comes does not count. Left out altogether, the note after them turns red."
         case shown = "The app shows it and plays it to you; when you play, it does not count."
         case page = "The app shows it; it changes nothing in what is played or judged."
         case order = "“Listen” follows it. When you play, the bars come once each, in the order of the page."
@@ -29,21 +30,21 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "double-sharp", name: "Double sharp", group: .notes, glyphs: [0xE263], meaning: "Two half steps higher.", judged: .yes),
         .init(id: "flat-flat", name: "Double flat", group: .notes, glyphs: [0xE264], meaning: "Two half steps lower.", judged: .yes),
         .init(id: "tie", name: "Tie", group: .notes, text: "Tie", meaning: "Held on into the next note of the same pitch, which is not struck again.", judged: .yes),
-        .init(id: "tuplet", name: "Tuplet", group: .notes, glyphs: [0xE885, 0xE88A, 0xE884], meaning: "So many notes in the time of so many others: 3 in the time of 2, 5 in the time of 4.", judged: .yes),
-        .init(id: "join", name: "Join", group: .notes, text: "Join", meaning: "The chosen eighths, or shorter notes, stand under one beam.", judged: .page),
-        .init(id: "separate", name: "Separate", group: .notes, text: "Separate", meaning: "The chosen eighths, or shorter notes, have a beam of their own, apart from the notes beside them.", judged: .page),
+        .init(id: "tuplet", name: "Tuplet", group: .groups, glyphs: [0xE885, 0xE88A, 0xE884], meaning: "So many notes in the time of so many others: 3 in the time of 2, 5 in the time of 4, 12 in the time of 8.", judged: .yes),
+        .init(id: "join", name: "Join", group: .groups, text: "Join", meaning: "The chosen eighths, or shorter notes, stand under one beam.", judged: .page),
+        .init(id: "separate", name: "Split", group: .groups, text: "Split", meaning: "The chosen eighths, or shorter notes, have a beam of their own, apart from the notes beside them.", judged: .page),
         .init(id: "treble", name: "Treble clef", group: .notes, glyphs: [0xE050], meaning: "Its curl goes round the line of the G above middle C.", judged: .yes),
         .init(id: "bass", name: "Bass clef", group: .notes, glyphs: [0xE062], meaning: "Its two dots stand around the line of the F below middle C.", judged: .yes),
         // Ornaments.
         .init(id: "trill-mark", name: "Trill", group: .ornaments, glyphs: [0xE566], meaning: "The note and the one above it in quick turns, as long as the note lasts.", judged: .keys),
         .init(id: "arpeggiate", name: "Rolled chord", group: .ornaments, glyphs: [0xEAA9, 0xEAA9, 0xEAA9], meaning: "The notes of the chord quickly one after the other, from the lowest up.", judged: .beginning),
-        .init(id: "grace-short", name: "Short grace note", group: .ornaments, glyphs: [0xE560], meaning: "A small note with a stroke through its stem: as short as possible, just before the note after it.", judged: .shown),
+        .init(id: "grace-short", name: "Short grace note", group: .ornaments, glyphs: [0xE560], meaning: "A small note with a stroke through its stem: as short as possible, just before the note after it.", judged: .small),
         .init(id: "mordent", name: "Mordent", group: .ornaments, glyphs: [0xE56D], meaning: "The note, the one below it, and the note again, quickly.", judged: .keys),
         .init(id: "inverted-mordent", name: "Inverted mordent", group: .ornaments, glyphs: [0xE56C], meaning: "The note, the one above it, and the note again, quickly. Also called a short trill.", judged: .keys),
         .init(id: "turn", name: "Turn", group: .ornaments, glyphs: [0xE567], meaning: "Around the note: the one above, the note, the one below, the note.", judged: .keys),
         .init(id: "delayed-turn", name: "Turn after the note", group: .ornaments, glyphs: [0xECA5, 0xE567], meaning: "The sign stands to the right of the note: first the note, and the turn at the end of its time.", judged: .keys),
         .init(id: "inverted-turn", name: "Inverted turn", group: .ornaments, glyphs: [0xE568], meaning: "Around the note from below: the one below, the note, the one above, the note.", judged: .keys),
-        .init(id: "grace-long", name: "Long grace note", group: .ornaments, glyphs: [0xE562], meaning: "A small note without a stroke, on the beat: it takes half of the time of the note after it.", judged: .shown),
+        .init(id: "grace-long", name: "Long grace note", group: .ornaments, glyphs: [0xE562], meaning: "A small note without a stroke, on the beat: it takes half of the time of the note after it.", judged: .small),
         .init(id: "arpeggiate-down", name: "Rolled downwards", group: .ornaments, glyphs: [0xEAAA, 0xEAAA, 0xEAAE], meaning: "The notes of the chord quickly one after the other, from the highest down.", judged: .beginning),
         .init(id: "non-arpeggiate", name: "Not rolled", group: .ornaments, text: "[ :", meaning: "All notes of the chord together, where others around it are rolled.", judged: .shown),
         .init(id: "tremolo-3", name: "Tremolo", group: .ornaments, glyphs: [0xE222], meaning: "The note or chord again and again, as fast as thirty-seconds.", judged: .keys),
@@ -93,6 +94,8 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "loudness", name: "Other loudness", group: .loudness, text: "mfp", meaning: "Any other letters of loudness, such as mfp, sff or ppppp.", judged: .shown),
         .init(id: "pedal", name: "Pedal", group: .loudness, glyphs: [0xE650], meaning: "The right pedal down from Ped. to the star.", judged: .yes),
         .init(id: "pedal-bars", name: "Pedal, new in each bar", group: .loudness, glyphs: [0xE650, 0xE655], meaning: "The right pedal down, up and down again where each bar begins, and up at the end.", judged: .yes),
+        .init(id: "pedal-line", name: "Pedal line", group: .loudness, glyphs: [0xE672, 0xE673], meaning: "The right pedal down from the beginning of the line to its end.", judged: .yes),
+        .init(id: "pedal-line-bars", name: "Pedal line, new in each bar", group: .loudness, glyphs: [0xE672, 0xE656, 0xE673], meaning: "The right pedal down along the line, and up and down again at each notch, where a bar begins.", judged: .yes),
         // Touch.
         .init(id: "staccato", name: "Staccato", group: .touch, glyphs: [0xE4A2], meaning: "Short: about half of the note's time.", judged: .yes),
         .init(id: "slur", name: "Slur", group: .touch, text: "Slur", meaning: "Legato: each note goes over into the next one without a gap.", judged: .yes),

@@ -39,7 +39,7 @@ for progression in Progression.all {
             for start in 0..<voicing.forms(progression.chords[0].type).count {
                 guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, start: start) else { fail("\(progression.title) \(voicing) \(key.name): none"); continue }
                 count += 1
-                let voiced = voicing.voiced(progression.chords, in: key, start: start)!
+                let voiced = voicing.voiced(progression.chords, in: key, start: start, bars: HarmonyExercise.bars(progression.chords))!
                 for (chord, hands) in zip(progression.chords, voiced) {
                     let root = chord.root(in: key), base = Sheet.Pitch(step: root.letter, alter: root.alter).key
                     let tones = Set(chord.type.intervals.map { ($0.semitones + base) % 12 }), all = hands.flatMap { $0 }
@@ -117,7 +117,8 @@ MainActor.assumeIsolated {
     let engraver = Engraver.own
     var settings = Settings(), played = 0, added = 0
     settings.judgeRests = false
-    let all = Harmony().items().enumerated().filter { $0.offset % parts == part }.map(\.element)
+    // The styles have a check of their own (check-styles.swift).
+    let all = Harmony().items().filter { Harmony.style($0) == nil }.enumerated().filter { $0.offset % parts == part }.map(\.element)
     for (index, item) in all.enumerated() {
         let (progression, voicing) = Harmony.split(item)!, pattern = Harmony.Pattern.allCases[index % 4]
         do {

@@ -3,16 +3,20 @@ import Foundation
 /// The trainings' automatic modes.
 @MainActor
 struct Courses {
-    let notes: Course, byEar: Course, chords: Course, harmony: Course, leads: Course, transposing: Course, theory: Course, keys: Course, rhythm: Course, technique: Course, passages: Course, solo: Course
+    let notes: Course, byEar: Course, chords: Course, harmony: Course, leads: Course, transposing: Course, theory: Course, keys: Course, rhythm: Course, technique: Course, passages: Course, solo: Course, shift: Course, spare: Course, mistakes: Course, performing: Course, fingers: Course, others: Course
 
     /// `folder`: where the progress is kept.
     init(_ settings: Settings, _ folder: URL = .applicationSupportDirectory.appending(path: "course")) {
         func course(_ subject: Subject) -> Course { Course(subject, settings, folder) }
         (notes, chords, keys, technique, harmony, byEar) = (course(.notes), course(.chords), course(.keys), course(.technique), course(.harmony), course(.byEar))
         (theory, leads, transposing, solo, rhythm, passages) = (course(.theory), course(.leads), course(.transposing), course(.solo), course(.rhythm), course(.passages))
+        (shift, spare, mistakes, performing) = (course(.shift), course(.spare), course(.mistakes), course(.performing))
+        (fingers, others) = (course(.fingers), course(.others))
+        // How hard its pages are hangs on what is read in Sight reading.
+        (spare.reading, others.reading) = (keys, keys)
     }
 
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo } }
+    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .performing: performing; case .fingers: fingers; case .others: others } }
 
     /// Every training goes on by these settings.
     func adopt(_ settings: Settings) { for subject in Subject.allCases { self[subject].adopt(settings) } }
@@ -20,16 +24,21 @@ struct Courses {
     /// Those whose selection holds nothing that could be played: they would show an empty page.
     func empty(_ settings: Settings) -> [Subject] {
         Subject.there.filter { subject in
-            guard subject != .passages, !settings.practiceWithout.contains(subject.rawValue) else { return false }
+            guard ![.passages, .performing].contains(subject), !settings.practiceWithout.contains(subject.rawValue) else { return false }
             return subject == .keys && settings.reading.isEmpty || self[subject].isEmpty
         }
     }
 
     /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage. `hasTunes`, `hasMusic`: whether this app has tunes and music to play from, where a test says it.
     func all(_ settings: Settings, hasTunes: Bool? = nil, hasMusic: Bool? = nil) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
+        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .shift: shift, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
         if hasTunes ?? LeadBook.isThere { all[.leads] = leads }
+        if hasMusic ?? Fingering.isThere { all[.fingers] = fingers }
+        if hasMusic ?? Others.isThere { all[.others] = others }
+        if hasMusic ?? Finding.isThere { all[.mistakes] = mistakes }
+        if hasMusic ?? !performing.path.isEmpty { all[.performing] = performing }
         if hasMusic ?? (Bank.isThere || !Library.shared.extracts.isEmpty) { all[.keys] = keys }
+        if hasMusic ?? !Library.shared.extracts.isEmpty { all[.spare] = spare }
         let empty = empty(settings)
         all = all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
         // Passages of pieces, and the exercises that were made in Technique.
@@ -66,20 +75,20 @@ extension Settings {
 
 // MARK: The cards, and the pages behind them
 
-/// What a line on a card of the home screen opens: a training, or what is none, free play and the list of pieces.
+/// What a line on a card of the home screen opens: a training, or what is none, the site of Sight Reading Factory, free play and the two lists of pieces.
 enum Place: Hashable, Identifiable {
-    case training(Subject), freePlay, repertoire
+    case training(Subject), factory, freePlay, repertoire, performances
 
-    var id: String { switch self { case .training(let subject): subject.rawValue; case .freePlay: "freePlay"; case .repertoire: "repertoire" } }
-    var title: String { switch self { case .training(let subject): subject.title; case .freePlay: "Free play"; case .repertoire: "Repertoire" } }
+    var id: String { switch self { case .training(let subject): subject.rawValue; case .factory: "factory"; case .freePlay: "freePlay"; case .repertoire: "repertoire"; case .performances: "performances" } }
+    var title: String { switch self { case .training(let subject): subject.title; case .factory: "Sight Reading Factory"; case .freePlay: "Free play"; case .repertoire: "Repertoire"; case .performances: "Great performances" } }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
+    static let lists: [Place] = (PieceList.isThere ? [.repertoire] : [])   // no fault: the tests run where the list of pieces is; a copy of the app without it has no such page
+        + (Performances.isThere ? [.performances] : [])   // no fault: the same for the recordings
 }
 
 extension Category {
     var places: [Place] {
-        among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces &&
-            PieceList.isThere   // no fault: the tests run where the list of pieces is; a copy of the app without it has no such page
-            ? [.repertoire] : [])
+        among(Subject.there).map(Place.training) + (self == .reading ? [.factory] : self == .music ? [.freePlay] : self == .pieces ? Place.lists : [])
     }
 
     /// Without those that were switched off.

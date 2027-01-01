@@ -46,13 +46,25 @@ import Testing
         let tempo = Spinner("Tempo", .constant(60), 20...300) { "\($0) quarter notes a minute" }, key = Spinner("Keys", .constant(60), 36...84) { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }
         let late = Spinner("Late", .constant(300), 0...2000, step: 50) { $0 == 0 ? "never" : "\($0) ms" }
         #expect(tempo.by == "10" && tempo.label(61) == "61" && tempo.text(61) == "61 quarter notes a minute")
-        #expect(key.label(60) == "C4" && late.by == "100" && late.label(310) == "310")
+        #expect(key.label(60) == "C4" && key.by == "10" && late.by == "100" && late.label(310) == "310")
+        let levels = Spinner("Harder", .constant(5), 0...60) { "\(Double($0) / 10)" }
+        #expect(levels.by == "1" && levels.label(15) == "1.5")
+    }
+    /// A tempo that the app may choose: before 20 one stop for that, and ten more from there is 20.
+    @Test func asItGoes() throws {
+        var tempo = 0
+        let row = try #require(OpenMenu().start(SetTempo(tempo: Binding { tempo } set: { tempo = $0 })).first?.row as? Number), stops = try #require(row.stops)
+        #expect(row.says == "as it goes" && stops.all.prefix(3) == [10, 20, 21] && stops.all.last == 240)
+        row.value = try #require(stops.jumped(row.value, 1))
+        #expect(tempo == 20 && row.says == "20 quarter notes a minute")
+        row.value = try #require(stops.jumped(25, -1))
+        #expect(tempo == 0 && row.says == "as it goes" && stops.jumped(row.value, -1) == nil)
     }
 
     // MARK: Where it stands
 
     /// Six half steps up or down, ten tries or 24 notes of one hand keep their plus and minus.
-    @Test(arguments: [(20...300, 1, true), (0...100, 5, true), (40...200, 10, true), (1...30, 1, true), (50...75, 1, true), (50...1000, 50, true), (1...Int.max, 1, true), (-6...6, 1, false), (1...10, 1, false), (1...24, 1, false), (0...16, 1, false)])
+    @Test(arguments: [(20...300, 1, true), (0...100, 5, true), (40...200, 10, true), (1...30, 1, true), (50...75, 1, true), (50...1000, 50, true), (1...Int.max, 1, true), (-6...6, 1, false), (1...10, 1, false), (1...24, 1, false), (0...16, 1, false), (8...64, 8, false), (0...100, 25, false)])
     func largeAndSmall(_ range: ClosedRange<Int>, _ step: Int, _ spins: Bool) {
         #expect(Number("Number", nil, usual: nil, .constant(5), range, step: step) { "\($0)" }.spins == spins)
         #expect(Limit("Limit", nil, usual: nil, on: .constant(true), .constant(5), range, step: step) { "\($0)" }.spins == spins)

@@ -16,8 +16,8 @@ import Testing
         switch course.subject {
         case .chords: course.answer(chord: item, right: isRight, seconds: 2)
         case .notes where Quiz.kind(item) == nil:
-            let question = Int(item).map { [$0] } ?? course.question(item, after: []).notes
-            course.answer(question, isRight ? question : question.dropLast() + [question.last! + 1], seconds: 0.5 * Double(question.count))
+            let row = course.question(item, after: [])
+            course.answer(row, isRight ? row.notes : row.notes.dropLast() + [row.notes.last! + 1], isRight: isRight, seconds: 0.5 * Double(row.notes.count))
         case .notes, .byEar, .theory: course.answer(heard: item, right: isRight, seconds: 2)
         case .rhythm: course.played(rhythm: item, share: isRight ? 0.95 : 0.4, staves: [1, 1], alone: false)
         default: course.played(harmony: item, share: isRight ? 0.95 : 0.4)
@@ -55,6 +55,21 @@ import Testing
         }
     }
 
+    /// Someone who reads as well as this level and has a fifth less right for each level above it begins there, not with music that is too hard.
+    @Test(arguments: [0.1, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 7.5, 8, 8.5, 9, 9.5]) func aReaderBeginsAtTheirLevel(_ reads: Double) {
+        let course = course(.keys)
+        course.begin()
+        var levels: [Double] = []
+        while course.isPlacing, levels.count < 20 {
+            let item = course.next(), first = course.firstStep(), level = first ?? max(1, course.level("Classical"))
+            let share = min(1, max(0.1, 0.85 - (level < 1 && reads < 1 ? 0.5 : 0.2) * (level - reads)))
+            levels.append(level)
+            if first != nil { course.played(first: level, item, share: share) } else { course.played(extract: "\(levels.count)", style: "Classical", level: level, item, share: share, staves: [1, 1], alone: false) }
+        }
+        let found = course.level("Classical")
+        #expect(abs(found - reads) <= 0.7 && levels.count <= 6, "begins at \(found) after \(levels)")
+    }
+
     /// Whoever knows the path up to somewhere is taken to know about as much: the beginning of a kind that goes on through all of it says nothing of its end.
     @Test(arguments: [Subject.notes, .chords, .theory, .rhythm], [0.1, 0.4, 0.8]) func asMuchIsTakenAsKnownAsIs(_ subject: Subject, _ knows: Double) {
         for _ in 0..<10 {
@@ -82,7 +97,8 @@ import Testing
                 answer(course, item, knows != (asked == number))
                 (asked, last) = (asked + 1, item)
             }
-            let share = Double(course.path.filter(course.isFirm).count) / Double(course.path.count)
+            // A whole tune is taken for known by nobody who has not played it.
+            let path = course.path.filter { !Quiz.isWhole($0) }, share = Double(path.filter(course.isFirm).count) / Double(path.count)
             #expect(knows ? share > 0.8 : share < 0.12, "\(share) with question \(number + 1) \(knows ? "wrong" : "right")")
         } }
     }
@@ -238,6 +254,7 @@ import Testing
             answer(course, item, true)
         }
         #expect(asked == ["close", "left"], "\(plan)")
-        #expect(firm(course) == ["root", "position", "close", "left", "open"])
+        // A style between them, which version 35.11 did not ask, goes with those beside it.
+        #expect(Set(firm(course).filter { !$0.hasPrefix("style-") }) == ["root", "position", "close", "left", "open"])
     }
 }

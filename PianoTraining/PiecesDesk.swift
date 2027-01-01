@@ -69,6 +69,7 @@ import SwiftUI
 
     func delete(_ piece: Work) {
         pieces.delete(piece.id)
+        Takes.shared.forget(piece.id)
         course.forget(passages: [piece.id + "/"])
         course.adopt(settings)
     }

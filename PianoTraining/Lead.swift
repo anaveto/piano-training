@@ -14,6 +14,9 @@ struct Tune: Decodable {
             self.type = type
             bass = parts.isAtEnd ? nil : (try parts.decode(Int.self), try parts.decode(Int.self))
         }
+
+        private init(_ other: Change, _ tick: Int) { (self.tick, letter, semitones, type, bass) = (tick, other.letter, other.semitones, other.type, other.bass) }
+        func moved(to tick: Int) -> Change { Change(self, tick) }
     }
     struct Bar: Decodable {
         /// Step, sign, type, dots, two numbers of a triplet, tied to the next; step -1 for a rest.
@@ -24,6 +27,7 @@ struct Tune: Decodable {
     struct Extract: Decodable { let time: [Int], sharps: Int, bars: [Bar], level: Double, number: Int?, swing: [[Int]]? }
 
     let id: String, title: String, by: String, year: String?, styles: [String], from: String, minor: Bool, extracts: [Extract]
+    let song: Song?
     /// It is played even and swung, as ballads are: both are right (tools/sight-reading/swing.py).
     let either: Bool?
 
@@ -49,13 +53,33 @@ struct Tune: Decodable {
 
 /// All tunes in the app: every file NAME.leads.
 final class LeadBook {
+    /// Some bars of a tune, or all of it as it is played.
+    struct Place: Hashable {
+        let tune: Int, extract: Int?
+        var isWhole: Bool { extract == nil }
+    }
+    /// A chord symbol by its place in the key: semitones above the tonic, and its bass note above the root.
+    struct Mark: Hashable {
+        let semitones: Int, type: ChordType, bass: Int?
+        /// As Chord notation names it, with C as 0.
+        func id(tonic: Int) -> String { "\((tonic + semitones) % 12):\(type.rawValue)" + (bass.map { "|\($0)" } ?? "") }
+    }
+
     static let shared = LeadBook()
     /// The public repository has none.
     static let isThere = Bundle.main.url(forResource: nil, withExtension: "leads") != nil
     let tunes: [Tune]
-    /// Each extract: which tune, which of its extracts.
-    let all: [(tune: Int, extract: Int)]
+    private(set) lazy var named = Dictionary(tunes.map { ($0.id, $0) }) { first, _ in first }
+    /// Each extract, and each tune that is there from beginning to end.
+    let all: [Place], songs: [Place]
     let styles: [String]
+    /// The symbols of all tunes, each once, and which of them each place has.
+    let marks: [Mark]
+    private let has: [Place: [Int]]
+    private lazy var steps: [Place: Steps] = Dictionary(uniqueKeysWithValues: (all + songs).map { place in
+        let tune = tunes[place.tune], bars = place.extract.map { tune.extracts[$0].bars } ?? tune.song!.order.map { tune.song!.bars[$0] }
+        return (place, Steps(bars.flatMap(\.c).map { ($0.semitones, $0.type, (($0.bass?.semitones ?? $0.semitones) - $0.semitones + 24) % 12) }))
+    })
 
     init(_ files: [URL] = Bundle.main.urls(forResourcesWithExtension: "leads", subdirectory: nil) ?? []) {
         let tunes = files.sorted { $0.lastPathComponent < $1.lastPathComponent }.flatMap { url -> [Tune] in
@@ -65,19 +89,35 @@ final class LeadBook {
             }
         }
         self.tunes = tunes
-        all = tunes.indices.flatMap { tune in tunes[tune].extracts.indices.map { (tune, $0) } }
+        all = tunes.indices.flatMap { tune in tunes[tune].extracts.indices.map { Place(tune: tune, extract: $0) } }
+        // In a few the symbols stop for dozens of bars: those come in extracts only.
+        songs = tunes.indices.filter { tune in tunes[tune].song.map { own in own.changes.allSatisfy { $0.to - $0.from <= 16 * own.whole } } == true }.map { Place(tune: $0, extract: nil) }
+        var marks: [Mark] = [], number: [Mark: Int] = [:], has: [Place: [Int]] = [:]
+        for place in all + songs {
+            let tune = tunes[place.tune], bars = place.extract.map { tune.extracts[$0].bars } ?? tune.song!.bars
+            has[place] = Set(bars.flatMap(\.c).map { chord -> Int in
+                let bass = chord.bass.map { ($0.semitones - chord.semitones + 24) % 12 }, mark = Mark(semitones: chord.semitones, type: chord.type, bass: bass == 0 ? nil : bass)
+                if number[mark] == nil { number[mark] = marks.count; marks.append(mark) }
+                return number[mark]!
+            }).sorted()
+        }
+        (self.marks, self.has) = (marks, has)
         styles = Dictionary(grouping: tunes.flatMap(\.styles).filter { $0 != "Non-Music" }) { $0 }.sorted { ($1.value.count, $0.key) < ($0.value.count, $1.key) }.map(\.key)
     }
 
-    func id(_ index: Int) -> String {
-        let tune = tunes[all[index].tune], place = all[index].extract
-        return "\(tune.id)/\(tune.extracts[place].number ?? place + 1)"
+    func id(_ place: Place) -> String {
+        let tune = tunes[place.tune]
+        return "\(tune.id)/" + (place.extract.map { "\(tune.extracts[$0].number ?? $0 + 1)" } ?? "song")
     }
-    func level(_ index: Int) -> Double { tunes[all[index].tune].extracts[all[index].extract].level }
-    /// How many of its chords are not among these, "0:m7", in the key with so many sharps.
-    func unread(_ index: Int, sharps: Int, _ reads: Set<String>) -> Int {
-        let tune = tunes[all[index].tune], key = sharps * 7 + (tune.minor ? 9 : 0) + 84
-        return Set(tune.extracts[all[index].extract].bars.flatMap(\.c).map { "\((key + $0.semitones) % 12):\($0.type.rawValue)" }).subtracting(reads).count
+    func level(_ place: Place) -> Double { place.extract.map { tunes[place.tune].extracts[$0].level } ?? tunes[place.tune].level }
+    /// The metre in which the styles have it.
+    func metre(_ place: Place) -> Style.Metre? { Style.Metre(Style.counted(place.extract.map { tunes[place.tune].extracts[$0].time } ?? tunes[place.tune].song!.time)) }
+    /// How many bars it has.
+    func bars(_ place: Place) -> Int { place.extract.map { tunes[place.tune].extracts[$0].bars.count } ?? tunes[place.tune].song!.count }
+    /// Its bars.
+    func music(_ place: Place) -> Tune.Extract {
+        let tune = tunes[place.tune]
+        return place.extract.map { tune.extracts[$0] } ?? tune.song!.extract(0..<tune.song!.count, level: tune.level)
     }
 
     /// The extracts that were played right: their tune in Lead sheets, a phrase of it by ear, or as they are written in Transposition.
@@ -88,9 +128,9 @@ final class LeadBook {
     private static let plain: [Int: Set<String>] = [0: ["", "6", "maj7", "m", "m7"], 2: ["m", "m7"], 5: ["", "6", "maj7", "m", "m7"], 7: ["", "7"]]
 
     /// The extracts for a step of Transposition: any, those with these degrees in the bass, all but one of them at least, or a tune on five notes.
-    func takes(_ step: Transposing.Step) -> [Int] {
-        all.indices.filter { index in
-            let own = tunes[all[index].tune].extracts[all[index].extract]
+    func takes(_ step: Transposing.Step) -> [Place] {
+        all.filter { place in
+            let own = music(place)
             guard step.levels.contains(own.level) else { return false }
             if step.isKnown {
                 let notes = own.bars.flatMap(\.n).filter { $0[0] >= 0 }.map { Sheet.Pitch(step: $0[0], alter: $0[1]) }, steps = notes.map(\.step), keys = notes.map(\.key)
@@ -102,36 +142,150 @@ final class LeadBook {
             }
         }
     }
-    func bars(_ index: Int) -> Int { tunes[all[index].tune].extracts[all[index].extract].bars.count }
 
-    /// The extracts that the settings allow.
-    func takes(_ settings: Leads) -> [Int] {
-        all.indices.filter { index in
-            let tune = tunes[all[index].tune]
+    /// The extracts, or the whole tunes, that the settings allow.
+    func takes(_ settings: Leads, whole: Bool = false) -> [Place] {
+        (whole ? songs : all).filter { place in
+            let tune = tunes[place.tune]
             return (settings.tunes.isEmpty || settings.tunes.contains(tune.id)) && (settings.styles.isEmpty || !settings.styles.isDisjoint(with: tune.styles))
-                && (!settings.byLevel || level(index) >= Double(settings.levelLow) / 10 && level(index) <= Double(settings.levelHigh) / 10)
+                && (!settings.byLevel || level(place) >= Double(settings.levelLow) / 10 && level(place) <= Double(settings.levelHigh) / 10)
         }
+    }
+
+    /// Those of them that a way can take, or the style in its place: a style has its own metre, and where the rhythm is free the app has to know some for the metre.
+    func takes(_ settings: Leads, _ way: LeadWay, _ style: Style?, whole: Bool) -> [Place] {
+        takes(settings, whole: whole).filter { place in style.map { metre(place) == $0.metre } ?? (way.group != .styles || metre(place) != nil) }
+    }
+
+    private func tonic(_ place: Place, _ sharps: Int) -> Int { Together.tonic(MusicKey(rawValue: sharps + (tunes[place.tune].minor ? 22 : 7))) }
+
+    /// The places all of whose chords are known in the key with this signature.
+    func known(_ places: [Place], sharps: Int, _ knows: (String) -> Bool) -> [Place] {
+        var told: [Int: Bool] = [:]
+        return places.filter { place in
+            let tonic = tonic(place, sharps)
+            return has[place]!.allSatisfy { mark in
+                let own = 12 * mark + tonic
+                if told[own] == nil { told[own] = knows(marks[mark].id(tonic: tonic)) }
+                return told[own]!
+            }
+        }
+    }
+
+    /// The same places, those whose chords occur most before the others, as in Chord notation: the rarest chord of a tune decides, then all of them.
+    func byChords(_ places: [Place], sharps: Int, _ source: ChordSource) -> [Place] {
+        places.map { place -> (place: Place, least: Double, all: Double) in
+            let tonic = tonic(place, sharps), shares = has[place]!.map { Together.share(chord: marks[$0].id(tonic: tonic), source) }
+            return (place, shares.min() ?? 0, shares.reduce(0, +) / Double(max(1, shares.count)))
+        }.sorted { ($0.least, $0.all) > ($1.least, $1.all) }.map(\.place)
+    }
+
+    /// One of them near to a level, none of the `recent` ones, and of those one whose chords occur most.
+    func pick(_ places: [Place], near level: Double, not recent: [Place], sharps: Int, _ source: ChordSource) -> Place? {
+        let sorted = places.map { ($0, abs(self.level($0) - level)) }.sorted { $0.1 < $1.1 }, near = max(12, sorted.prefix { $0.1 < 0.6 }.count)
+        let some = sorted.prefix(near).map(\.0), new = some.filter { !recent.contains($0) }
+        return byChords(new.isEmpty ? some : new, sharps: sharps, source).prefix(12).randomElement()
+    }
+}
+
+// MARK: Progressions in tunes
+
+extension LeadBook {
+    /// A chord as a progression looks at it: root and lowest note in half steps above the tonic, and whether it is major (M), minor (m), dominant (7), half or wholly
+    /// diminished (h, d), augmented (+) or minor with a major seventh (x).
+    struct Step: Equatable { let place: Int, low: Int, kind: Character }
+    /// The chords of a tune one after the other, repeats of one as one: as they are, as triads, and as triads over their lowest notes.
+    struct Steps {
+        let full: [Step], plain: [Step], low: [Step]
+
+        init(_ chords: [(semitones: Int, type: ChordType, bass: Int)]) {
+            func merged(_ all: [Step]) -> [Step] { all.reduce(into: []) { if $0.last != $1 { $0.append($1) } } }
+            let all = chords.map { Step(place: $0.semitones % 12, low: ($0.semitones + $0.bass) % 12, kind: Self.kinds[$0.type]!) }
+            full = merged(all.map { Step(place: $0.place, low: $0.place, kind: $0.kind) })
+            plain = merged(all.map { Step(place: $0.place, low: $0.place, kind: Self.triad($0.kind)) })
+            low = merged(all.map { Step(place: $0.place, low: $0.low, kind: Self.triad($0.kind)) })
+        }
+
+        static func triad(_ kind: Character) -> Character { ["7": "M", "h": "d", "x": "m"][kind] ?? kind }
+        static func isMinor(_ type: ChordType) -> Bool { !["M", "7", "+"].contains(kinds[type]!) }
+        private static let kinds = Dictionary(uniqueKeysWithValues: ChordType.allCases.map { type -> (ChordType, Character) in
+            func has(_ letters: Int, _ semitones: Int) -> Bool { type.intervals.contains { $0.letters == letters && $0.semitones == semitones } }
+            if has(2, 3) { return (type, has(4, 6) ? has(6, 10) ? "h" : "d" : has(6, 11) ? "x" : "m") }
+            return (type, has(6, 10) ? "7" : has(4, 8) ? "+" : "M")
+        })
+    }
+
+    /// The places that have a progression, each with the keys in which it stands there, in half steps above that of the tune. It is looked for as
+    /// tools/count-progressions.py counts it. Among triads a seventh or another added note makes no difference; else a sixth chord or a triad may stand for a major or
+    /// minor seventh, not for a dominant one; one with sevenths that ends on the tonic, and a blues, may stand in any key. All others stand in the key of the tune, or in
+    /// the one with the same signature: many tunes in minor have a part in major, and the other way round.
+    func places(of own: Progression) -> [Place: Set<Int>] {
+        let steps = Steps(own.chords.map { chord in
+            (chord.semitones, chord.type, chord.bass.flatMap { bass in chord.type.intervals.first { $0.letters + 1 == bass } ?? chord.type.intervals.last }?.semitones ?? 0)
+        })
+        let isBlues = own.group == .blues, isLow = own.group == .bass, isPlain = own.isTriads || isBlues, isAnywhere = isBlues || !isPlain && !isLow && steps.full.last!.place == 0
+        var looked = isLow ? steps.low : isPlain ? steps.plain : steps.full
+        // The turnaround at the end of a blues is played in many ways.
+        if isBlues, let last = looked.lastIndex(of: looked[0]) { looked = Array(looked[...last]) }
+        // Without a seventh on IV its chords are those of many a folk tune.
+        func four(_ shift: Int) -> Step { Step(place: (shift + 5) % 12, low: (shift + 5) % 12, kind: "7") }
+        let hasSeventh = isBlues && steps.full.contains(four(0))
+        // Among chords with sevenths a triad may be any chord on it, unless the next one on that root is what the sequence is about.
+        let isMixed = !isLow && !isPlain && zip(own.chords, own.chords.dropFirst()).allSatisfy { $0.semitones != $1.semitones }
+        let triads = looked.indices.map { isMixed && ["", "m", "dim"].contains(own.chords[$0].type.rawValue) }
+        func stands(in chords: [Step], at first: Int, _ shift: Int) -> Bool {
+            var next = first
+            for (step, isTriad) in zip(looked, triads) {
+                func fits() -> Bool {
+                    guard next < chords.count else { return false }
+                    return chords[next] == Step(place: (step.place + shift) % 12, low: (step.low + shift) % 12, kind: isTriad ? chords[next].kind : step.kind) && (!isTriad || Steps.triad(chords[next].kind) == step.kind)
+                }
+                guard fits() else { return false }
+                next += 1
+                while isTriad, fits() { next += 1 }
+            }
+            return true
+        }
+        // As its tonic says: one that begins on ii in major is none in minor.
+        let isMinor = own.chords.first { $0.semitones == 0 }.map { Steps.isMinor($0.type) } ?? own.isMinor
+        var out: [Place: Set<Int>] = [:]
+        for (place, all) in self.steps {
+            let chords = isLow ? all.low : isPlain ? all.plain : all.full, own = tunes[place.tune].minor == isMinor ? 0 : isMinor ? 9 : 3
+            for first in 0..<max(0, chords.count - looked.count + 1) {
+                let shift = (chords[first].place - looked[0].place + 12) % 12
+                if isAnywhere || shift == own, !hasSeventh || all.full.contains(four(shift)), stands(in: chords, at: first, shift) { out[place, default: []].insert(shift) }
+            }
+        }
+        return out
     }
 }
 
 /// How a lead sheet is played.
 enum LeadWay: String, Codable, CaseIterable, Identifiable {
-    case bass, position, roots, left, shell, rootless, under, block, guide, spread, stride, walking, fills
-    /// The user plays the tune with chords, or puts the chords under the tune in one hand, or accompanies the tune that the app plays.
-    enum Group: String, CaseIterable { case tune = "Tune and chords", under = "Chords under the tune", accompany = "Accompany the tune" }
+    case bass, position, roots, left, shell, rootless, under, block, guide, spread, stride, walking, fills, yours, whole, heart, chart, named, choice
+    /// The user plays the tune with chords, or puts the chords under the tune in one hand, or accompanies the tune that the app plays, or plays from
+    /// the symbols what the left hand likes, or accompanies a song in a style that is named, or in one of their choice.
+    enum Group: String, CaseIterable { case tune = "Tune and chords", under = "Chords under the tune", accompany = "Accompany the tune", yours = "The left hand is yours", styles = "The rhythm is yours" }
 
     var id: String { rawValue }
-    var group: Group { switch self { case .roots, .left, .shell, .rootless, .stride, .walking, .fills: .tune; case .under: .under; default: .accompany } }
+    var group: Group { switch self { case .roots, .left, .shell, .rootless, .stride, .walking, .fills: .tune; case .under: .under; case .yours, .whole, .heart: .yours; case .named, .choice: .styles; default: .accompany } }
+    /// The tune from beginning to end, not eight bars of it.
+    var isWhole: Bool { [.whole, .heart, .chart, .choice].contains(self) }
+    /// Any notes that tell the chord are right, at any time before the next one.
+    var isFree: Bool { group == .yours || group == .styles }
+    /// What goes well before it in the same key.
+    var before: LeadWay? { [.yours: .left, .whole: .yours, .heart: .whole][self] }
     /// The hand plays what is written, not what it makes of the symbols.
     var isWritten: Bool { self == .walking || self == .fills }
     /// With so many keys at least one tune in twenty fits, by 120 of them for each way (31 December 2026).
     var least: Int { switch self { case .roots, .under, .shell, .stride, .walking: 32; case .fills: 29; default: 25 } }
     /// How the chords lie, but for the roots alone and the chords under the tune.
-    var voicing: Voicing? { [.position: .position, .left: .left, .shell: .shell, .rootless: .rootless, .block: .close, .guide: .guide, .spread: .spread][self] }
+    var voicing: Voicing? { [.chart: .close, .position: .position, .left: .left, .shell: .shell, .rootless: .rootless, .block: .close, .guide: .guide, .spread: .spread][self] }
 
     var name: String {
         ["bass": "Accompany: bass notes", "position": "Accompany: chords on their root", "roots": "Tune and bass notes", "left": "Tune and chords", "shell": "Tune and shells", "rootless": "Tune and rootless chords", "under": "Chords under the tune",
-         "block": "Accompany: root and chord", "guide": "Accompany: root, third and seventh", "spread": "Accompany: rootless, two hands", "stride": "Tune and stride", "walking": "Tune and walking bass", "fills": "Tune with fills"][rawValue]!
+         "block": "Accompany: root and chord", "guide": "Accompany: root, third and seventh", "spread": "Accompany: rootless, two hands", "stride": "Tune and stride", "walking": "Tune and walking bass", "fills": "Tune with fills",
+         "yours": "Tune, left hand yours", "whole": "Whole tune, left hand yours", "heart": "Whole tune from memory", "chart": "Accompany: number chart", "named": "One song, three styles", "choice": "Whole song in your own style"][rawValue]!
     }
     var details: String {
         ["bass": "the left hand plays the note that each symbol names", "position": "the left hand plays each chord from its root up, 1 3 5 or 1 3 5 7, even if the symbol names another bass note",
@@ -139,11 +293,15 @@ enum LeadWay: String, Codable, CaseIterable, Identifiable {
          "rootless": "third, fifth, seventh and ninth", "under": "the right hand has two notes of the chord under the tune at each new chord, the left hand the bass",
          "block": "left hand the root, right hand the chord", "guide": "left hand the root, right hand third and seventh",
          "spread": "third and seventh left, ninth and fifth right",
-         "stride": "the left hand has the bass note on the strong beats and the chord on the others", "walking": "the left hand walks from chord to chord, a note on each beat; it is written out", "fills": "where the tune pauses, the right hand fills in with chord notes, written out; the left hand has the chords"][rawValue]!
+         "stride": "the left hand has the bass note on the strong beats and the chord on the others", "walking": "the left hand walks from chord to chord, a note on each beat; it is written out", "fills": "where the tune pauses, the right hand fills in with chord notes, written out; the left hand has the chords",
+         "yours": "only the tune and the symbols stand there; to each symbol the left hand plays its bass note and the third or seventh, in whatever pattern",
+         "whole": "the same from the first bar to the last, over as many pages as it takes", "heart": "notes and symbols disappear, more of them each time that it goes well, until none is left",
+         "chart": "a whole song as a page of numbers, 1 5 6- 4, four bars to a line; the key is said before the start, each time another one, and you play root and chord", "named": "the app names a style and gives two bars of drums; you accompany eight bars in it, then the same bars in two other styles; those that you choose under “Styles” come first",
+         "choice": "you see the tune, the symbols and the tempo; you choose the style, and another one for the part between, or for the chorus: the app finds where the tune comes back"][rawValue]!
     }
     /// How much harder than the first one, in steps of the path, and how fast against it.
-    var level: Double { [.bass: -2, .position: -1, .roots: 0, .left: 1, .block: 1.5, .shell: 2, .guide: 2.5, .under: 3.5, .rootless: 4.5, .spread: 5.5, .stride: 5, .walking: 6, .fills: 6.5][self]! }
-    var pace: Double { [.bass: 1, .position: 1, .roots: 1, .left: 0.85, .block: 1, .shell: 0.9, .guide: 1, .under: 0.7, .rootless: 0.75, .spread: 0.8, .stride: 0.65, .walking: 0.7, .fills: 0.7][self]! }
+    var level: Double { [.bass: -2, .position: -1, .roots: 0, .left: 1, .block: 1.5, .shell: 2, .guide: 2.5, .under: 3.5, .rootless: 4.5, .spread: 5.5, .stride: 5, .walking: 6, .fills: 6.5, .yours: 1.2, .whole: 2.2, .heart: 3.2, .chart: 4, .named: 8.8, .choice: 9.4][self]! }
+    var pace: Double { [.bass: 1, .position: 1, .roots: 1, .left: 0.85, .block: 1, .shell: 0.9, .guide: 1, .under: 0.7, .rootless: 0.75, .spread: 0.8, .stride: 0.65, .walking: 0.7, .fills: 0.7, .yours: 0.8, .whole: 0.8, .heart: 0.8, .chart: 1, .named: 1, .choice: 1][self]! }
 }
 
 /// The settings of Lead sheets.
@@ -156,6 +314,8 @@ struct Leads: Codable, Equatable {
     var tunes: Set<String> = [], styles: Set<String> = []
     /// Tunes that are swung with this user, or even, against their file.
     var swings: [String: Bool] = [:]
+    /// Every way of playing goes through whole tunes, by hand and with "Only what is chosen".
+    var whole = false
     var byLevel = false
     /// In tenths of the measure of the extracts.
     var levelLow = 0
@@ -171,43 +331,73 @@ struct Leads: Codable, Equatable {
     var timing = 120
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
+    var oneKey = true
     var first = 60
     var most = 120
     var step = 5
+    /// The styles that were chosen (Styles.swift).
+    var rhythms: Set<String> = []
     /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
     var slowest = 0
+
+    func isWhole(_ way: LeadWay, automatic: Bool) -> Bool { way.isWhole || whole && (!automatic || chosen) }
 
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
     mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }
 
-    /// "left:3": a way and a signature. The easy ways and the keys that occur most first.
+    /// "left:3": a way and a signature, "country:3" a style in the place of the way. The easy ways and the keys that occur most first.
     var items: [String] {
         var all: [(level: Double, item: String)] = []
-        for way in LeadWay.allCases where !chosen || ways.isEmpty || ways.contains(way) {
-            for sharps in chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.rawValue):\(sharps)")) }
+        let hasSongs = !LeadBook.isThere || !LeadBook.shared.takes(self, whole: true).isEmpty
+        let isAll = !chosen || ways.isEmpty && rhythms.isEmpty
+        // Of tunes that were chosen no style comes that has another metre.
+        let isCut = LeadBook.isThere && !(tunes.isEmpty && styles.isEmpty && !byLevel)
+        func metres(whole: Bool) -> Set<Style.Metre> { isCut ? Set(LeadBook.shared.takes(self, whole: whole).compactMap(LeadBook.shared.metre)) : [.four, .three, .six] }
+        let parts = metres(whole: isWhole(.block, automatic: true)), songs = metres(whole: true)
+        let own = LeadWay.allCases.filter { way in (isAll || ways.contains(way)) && (hasSongs || !way.isWhole) && (way.group != .styles || !(way.isWhole ? songs : parts).isEmpty) }.map { (id: $0.rawValue, level: $0.level) }
+        // The styles go on from the held chord.
+        for way in own + Style.all.filter({ (isAll || rhythms.contains($0.id)) && parts.contains($0.metre) }).map({ (id: $0.id, level: LeadWay.block.level + $0.level) }) {
+            // Number charts have another key each time (Course.chartKey), so they are one item.
+            for sharps in way.id == LeadWay.chart.rawValue ? [0] : chosen && !keys.isEmpty ? keys.sorted() : Array(-7...7) { all.append((way.level + 0.35 * MusicKey.place(signs: sharps), "\(way.id):\(sharps)")) }
         }
         return all.sorted { ($0.level, $0.item) < ($1.level, $1.item) }.map(\.item)
     }
 
+    /// The chosen ways, and the chosen styles in the place of a way.
+    var plays: [(way: LeadWay, style: Style?)] { LeadWay.allCases.filter(ways.contains).map { ($0, nil) } + Style.all.filter { rhythms.contains($0.id) }.map { (.block, $0) } }
     /// Everything once, but for the tunes: those come by chance.
-    var list: [(way: LeadWay, sharps: Int)] {
+    var list: [(way: LeadWay, style: Style?, sharps: Int)] {
         let own = order.sorted(keys.map { MusicKey(rawValue: $0 + 7) }, minor: false).map(\.sharps)
-        return LeadWay.allCases.filter(ways.contains).flatMap { way in own.map { (way, $0) } }
+        return plays.flatMap { play in own.map { (play.way, play.style, $0) } }
     }
 
     static func split(_ item: String) -> (way: LeadWay, sharps: Int)? {
         let parts = item.split(separator: ":").map(String.init)
-        guard parts.count == 2, let way = LeadWay(rawValue: parts[0]), let sharps = Int(parts[1]) else { return nil }
+        guard parts.count == 2, let way = LeadWay(rawValue: parts[0]) ?? Style.named[parts[0]].map({ _ in .block }), let sharps = Int(parts[1]) else { return nil }
         return (way, sharps)
     }
+    /// The style in the place of the way: root and chord in its rhythm.
+    static func style(_ item: String) -> Style? { Style.named[group(item)] }
     static func group(_ item: String) -> String { String(item.prefix { $0 != ":" }) }
     static func name(_ item: String) -> String? {
-        if let way = LeadWay(rawValue: item) { return way.name }
-        return split(item).map { "\($0.way.name), \(signs($0.sharps))" }
+        guard let name = LeadWay(rawValue: group(item))?.name ?? style(item)?.name else { return nil }
+        return split(item).flatMap { $0.way == .chart ? nil : "\(name), \(signs($0.sharps))" } ?? name
     }
-    static func pace(_ group: String) -> Double { LeadWay(rawValue: group)?.pace ?? 1 }
+    static func pace(_ group: String) -> Double { LeadWay(rawValue: group)?.pace ?? Style.named[group]?.pace ?? 1 }
+    /// Behind which style, or which other way, those come that go on from them.
+    private static let firsts: [LeadWay: String] = [.chart: "push", .named: "shuffle", .choice: "named"]
+    /// The item that has to go well before this one comes: "left:3" before "yours:3".
+    static func before(_ item: String) -> String? {
+        guard let (way, sharps) = split(item) else { return nil }
+        let before = style(item).map { $0.after ?? LeadWay.block.rawValue } ?? way.before?.rawValue ?? firsts[way]
+        return before.map { "\($0):\(sharps)" }
+    }
     static func signs(_ sharps: Int) -> String { sharps == 0 ? "no signs" : "\(abs(sharps)) \(sharps > 0 ? "sharp" : "flat")\(abs(sharps) == 1 ? "" : "s")" }
 }
+
+/// What a free left hand has to play from one symbol to the next: its bass note, and one of the `others`, the third or the seventh; tones, 0 to 11.
+/// `top`: the highest note of the tune over it.
+struct Under { let from: Int, to: Int, bass: Int, others: Set<Int>, top: Int }
 
 /// Some bars of a tune in one key and one way: the notes, and what is written above them.
 struct LeadExercise {
@@ -218,14 +408,25 @@ struct LeadExercise {
     let symbols: [(tick: Int, name: String, form: String)], tensions: [(tick: Int, keys: Set<Int>)]
     /// What the app plays: the tune where the user accompanies it, and the bass where the voicing has none.
     let line: [(key: Int, start: Int, end: Int)], bass: [(key: Int, start: Int, end: Int)]
+    /// Where the left hand is free: what it has to play. The notes of its staff are one way to do so.
+    let unders: [Under]
+    /// In a style: which one, and the drums. Of a number chart: each bar with its chords, as they stand in it.
+    let style: Style?, drums: [Style.Beat], chart: [(tick: Int, names: [String], chords: [String], strokes: [Int])]
     /// In which positions each chord can lie, where they come close to one another. Over a bass note that the symbol names there is one.
     let positions: [Positions]
+    /// How long its notes are held is up to the player.
+    var isPedalled: Bool { way == .chart || style?.isDry == false }
     /// The chord notes, which nobody has to read: by staff, beginning and key.
     private let chords: Set<[Int]>
 
     func isChord(staff: Int, start: Int, key: Int) -> Bool { chords.contains([staff, start, key]) }
 
     /// The tune by the time of each note, the tied ones in one.
+    /// How many beats each chord of a bar has, where they do not share it evenly; in 2/2 how many quarters.
+    static func strokes(_ starts: [Int], of whole: Int, unit: Int) -> [Int] {
+        guard starts.indices.contains(where: { starts[$0] * starts.count != whole * $0 }) else { return [] }
+        return zip(starts, starts.dropFirst() + [whole]).map { ($1 - $0) / min(480, 1920 / unit) }
+    }
     static func line(_ sheet: Sheet, _ whole: Int) -> [(key: Int, start: Int, end: Int)] {
         var line: [(key: Int, start: Int, end: Int)] = [], isHeld = false
         for (index, bar) in sheet.bars.enumerated() {
@@ -250,6 +451,26 @@ struct LeadExercise {
             for (place, (tick, chord)) in here.enumerated() { changes.append((index * whole + tick, index * whole + (place + 1 < here.count ? here[place + 1].0 : whole), chord)) }
         }
         return changes
+    }
+
+    /// The chords, each until the next symbol, over as many bars as that takes; nothing before the first.
+    private static func symbols(_ own: Tune.Extract, _ whole: Int) -> [(from: Int, to: Int, chord: Tune.Change)] {
+        let all = own.bars.enumerated().flatMap { index, bar in bar.c.map { (index * whole + $0.tick, $0) } }
+        return all.indices.map { (all[$0].0, $0 + 1 < all.count ? all[$0 + 1].0 : own.bars.count * whole, all[$0].1) }
+    }
+
+    /// Third and seventh of a chord, which tell it from all others, without the one that is in the bass already; the fourth of a suspended chord and the
+    /// sixth of a sixth chord stand for them. Where that leaves none the root, or the fifth.
+    private static func telling(_ chord: Numeral, over bass: Int, in key: MusicKey) -> [Sheet.Pitch] {
+        let tones = Voicing.tones(chord, in: key), hasThird = tones.contains { $0.degree == 2 }, hasSeventh = tones.contains { $0.degree == 6 }
+        func some(_ fits: (Int) -> Bool) -> [Sheet.Pitch] { tones.filter { fits($0.degree) }.map { Sheet.Pitch(step: $0.letter, alter: $0.alter) }.filter { ($0.key - bass) % 12 != 0 } }
+        return [some { $0 == 2 || $0 == 6 || !hasThird && ($0 == 1 || $0 == 3) || !hasSeventh && $0 == 5 }, some { $0 == 0 }, some { _ in true }].first { !$0.isEmpty } ?? []
+    }
+
+    /// The tones that are not wrong under a chord: its own, those that a chord without its root has besides, and a step to the bass note that comes next.
+    private static func fitting(_ chord: Numeral, over bass: Int, in key: MusicKey) -> Set<Int> {
+        let more = Voicing.rootless.voiced([chord], in: key, mixed: true).map { $0[0].flatMap { $0 } } ?? []
+        return Set((Voicing.tones(chord, in: key).map { Sheet.Pitch(step: $0.letter, alter: $0.alter) } + more).map { ($0.key % 12 + 12) % 12 } + [bass])
     }
 
     /// A left hand over the bass note that the symbol names: the whole chord within an octave above it, without its root where it is a chord of four notes
@@ -281,7 +502,7 @@ struct LeadExercise {
     }
 
     /// A note on each beat of a chord: its root, notes of the chord, and a step below or above the next root before that comes.
-    private static func walk(_ chord: Numeral, in key: MusicKey, from root: Sheet.Pitch, to next: Sheet.Pitch, _ count: Int, under top: Int, after last: Sheet.Pitch?) -> [Sheet.Pitch] {
+    static func walk(_ chord: Numeral, in key: MusicKey, from root: Sheet.Pitch, to next: Sheet.Pitch, _ count: Int, under top: Int, after last: Sheet.Pitch?) -> [Sheet.Pitch] {
         let tones = Voicing.tones(chord, in: key).filter { $0.degree < 7 }
         /// The one that lies nearest to where the hand is.
         func near(_ letter: Int, _ alter: Int, _ to: Int) -> Sheet.Pitch {
@@ -339,22 +560,33 @@ struct LeadExercise {
 
     /// `swings`: whether it is swung, where the user says it.
     init?(_ tune: Tune, _ number: Int, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole) {
-        let own = tune.extracts[number], time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
-        (self.tune, self.way, key) = (tune, way, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
+        self.init(tune, tune.extracts[number], way, sharps: sharps, tempo: tempo, swings: swings, own: accompaniment, start: start, on: room)
+    }
+
+    /// Any bars of it, also those of the whole song.
+    /// `style`: root and chord, or what belongs to the style, in its rhythm.
+    init?(_ tune: Tune, _ own: Tune.Extract, _ way: LeadWay, sharps: Int, tempo: Int, swings: Bool? = nil, own accompaniment: Accompaniment? = nil, start: Int = 0, on room: Room = .whole, style: Style? = nil) {
+        let time = Sheet.Time(beats: own.time[0], unit: own.time[1]), whole = time.ticks
+        (self.tune, self.way, self.style, key) = (tune, way, style, MusicKey(rawValue: sharps + (tune.minor ? 22 : 7)))
         guard var sheet = try? tune.line(own, tempo: tempo, swings: swings).transposed(to: sharps) else {
             log.notice("the tune \(tune.title, privacy: .public) cannot stand in \(sharps) signs")
             return nil
         }
-        let line = Self.line(sheet, whole), changes = Self.changes(own, whole)
+        if let style {
+            guard style.suits(own.time) else { return nil }
+            // It says how the tune is played, too.
+            for bar in sheet.bars.indices { sheet.bars[bar].swing = bar == 0 && style.isSwung ? 8 : nil }
+        }
+        let isFree = way.isFree, line = Self.line(sheet, whole), changes = isFree ? Self.symbols(own, whole) : Self.changes(own, whole)
         var symbols: [(Int, String, String)] = []
-        guard !changes.isEmpty, changes[0].from == 0 else { return nil }
+        // A free left hand and chords without the tune can wait for the first chord.
+        guard !changes.isEmpty, isFree || way.group == .accompany || changes[0].from == 0 else { return nil }
         let numerals = changes.map { Numeral(letter: $0.chord.letter, semitones: $0.chord.semitones, type: $0.chord.type) }, key = key
         func name(_ change: Tune.Change) -> String {
             let chord = Numeral(letter: change.letter, semitones: change.semitones, type: change.type)
             return chord.symbol(in: key) + (change.bass.map { "/" + Numeral.name(chord.low($0.letter, $0.semitones, in: key)) } ?? "")
         }
         symbols = own.bars.enumerated().flatMap { index, bar in bar.c.map { (index * whole + $0.tick, name($0), "") } }
-        tensions = zip(changes, numerals).map { ($0.from, Voicing.tensions($1, in: key)) }
         /// The bass note under each chord, between F1 and E2 or an octave higher.
         let bass = changes.map { change -> Sheet.Pitch in
             let chord = Numeral(letter: change.chord.letter, semitones: change.chord.semitones, type: change.chord.type)
@@ -363,14 +595,29 @@ struct LeadExercise {
             while pitch.key < 41 { pitch.step += 7 }
             return pitch
         }
-        // The lowest note of the tune over each chord: the left hand stays under it.
-        let lowest = changes.map { change in line.filter { $0.start < change.to && $0.end > change.from }.map(\.key).min() ?? 72 }
-        var chords: Set<[Int]> = [], positions: [Positions] = []
+        if isFree {
+            let beat = time.unit == 8 && time.beats % 3 == 0 ? 720 : 1920 / time.unit, tones = bass.map { $0.key % 12 }
+            tensions = changes.indices.flatMap { index -> [(tick: Int, keys: Set<Int>)] in
+                let (from, to) = (changes[index].from, changes[index].to), own = Self.fitting(numerals[index], over: tones[index], in: key)
+                // The first chord may be there before its symbol. The last beat may lead to the next one.
+                guard index + 1 < changes.count else { return [(index == 0 ? 0 : from, own)] }
+                return (to - from > beat ? [(index == 0 ? 0 : from, own)] : []) + [(to - from > beat ? to - beat : index == 0 ? 0 : from, own.union([10, 11, 0, 1, 2].map { (tones[index + 1] + $0) % 12 }))]
+            }
+        } else { tensions = zip(changes, numerals).map { ($0.from, Voicing.tensions($1, in: key)) } }
+        /// The lowest note of the tune from here to there.
+        func low(_ from: Int, _ to: Int) -> Int { line.filter { $0.start < to && $0.end > from }.map(\.key).min() ?? 72 }
+        // The left hand stays under the tune of the whole bars in which its chord stands: neither hand goes where the other one plays just before or after.
+        let bars = changes.map { $0.from / whole...max($0.from, $0.to - 1) / whole }, lowest = bars.map { low($0.lowerBound * whole, ($0.upperBound + 1) * whole) }
+        /// What the chords in the same bars have.
+        func together(_ index: Int, _ keys: (Int) -> [Int]) -> [Int] { changes.indices.filter { bars[$0].overlaps(bars[index]) }.flatMap(keys) }
+        /// A bass note, an octave lower where it would not lie under the right hand.
+        func deep(_ bass: Sheet.Pitch, under low: Int) -> Sheet.Pitch { bass.key < low ? bass : Sheet.Pitch(step: bass.step - 7, alter: bass.alter) }
+        var chords: Set<[Int]> = [], unders: [Under] = [], positions: [Positions] = [], styled: Style.Bars?
         func place(_ hands: [[[Sheet.Pitch]]], _ voicing: Voicing) {
             guard !voicing.near.isEmpty else { return }
             positions = changes.indices.map { index in
                 let isOver = voicing.near == [1] && changes[index].chord.bass != nil
-                return .init(tick: changes[index].from, staves: voicing.near, forms: isOver ? [hands[index][1].map(\.key)] : voicing.positions(hands[index], numerals[index], in: key, mixed: true), under: way.group == .tune ? lowest[index] : nil)
+                return .init(tick: changes[index].from, staves: voicing.near, forms: isOver ? [hands[index][1].map(\.key)] : voicing.positions(hands[index], numerals[index], in: key, mixed: true), under: way.group == .tune ? low(changes[index].from, changes[index].to) : nil)
             }
         }
         func add(_ hands: [[[Sheet.Pitch]]], to sheet: inout Sheet) {
@@ -378,12 +625,19 @@ struct LeadExercise {
                 if way.group == .accompany { sheet.bars[bar].voices = [Sheet.Voice(staff: 0)] }
                 sheet.bars[bar].voices.append(Sheet.Voice(staff: 1))
             }
+            // What comes before the first chord is a rest.
+            var at = 0
+            while at < changes[0].from {
+                let length = Sheet.Length.filling(min(changes[0].from, (at / whole + 1) * whole) - at)
+                for staff in 0...1 where staff == 1 || way.group == .accompany { sheet.bars[at / whole].voices[staff].events.append(Sheet.Event(length: length)) }
+                at += Int(length.plain)
+            }
             for (change, own) in zip(changes, hands) {
                 for staff in 0...1 where staff == 1 || way.group == .accompany {
                     var at = change.from
                     while at < change.to {
-                        // Few lengths take two notes, tied.
-                        let length = Sheet.Length.filling(change.to - at), next = at + Int(length.plain)
+                        // Few lengths take two notes, tied; none goes over a bar line.
+                        let length = Sheet.Length.filling(min(change.to, (at / whole + 1) * whole) - at), next = at + Int(length.plain)
                         sheet.bars[at / whole].voices[staff].events.append(Sheet.Event(pitches: own[staff].map { var pitch = $0; pitch.isTied = next < change.to; return pitch }, length: length))
                         own[staff].forEach { chords.insert([staff, at, $0.key]) }
                         at = next
@@ -391,7 +645,38 @@ struct LeadExercise {
                 }
             }
         }
-        if way == .left, let accompaniment, accompaniment.ticks == whole {
+        if isFree {
+            // One way to play it, for the page to show when a chord was due: the bass note, and over it within an octave what tells the chord.
+            let hands = changes.indices.map { index -> [Sheet.Pitch] in
+                let telling = Self.telling(numerals[index], over: bass[index].key, in: key)
+                func hand(_ low: Sheet.Pitch) -> [Sheet.Pitch] {
+                    [low] + telling.map { tone in
+                        var pitch = tone
+                        while pitch.key <= low.key { pitch.step += 7 }
+                        return pitch
+                    }.filter { $0.key < lowest[index] }.sorted { $0.key < $1.key }
+                }
+                let deep = Sheet.Pitch(step: bass[index].step - 7, alter: bass[index].alter), own = bass[index].key < lowest[index] ? hand(bass[index]) : [], other = hand(deep)
+                unders.append(Under(from: changes[index].from, to: changes[index].to, bass: bass[index].key % 12, others: Set(telling.map { ($0.key % 12 + 12) % 12 }),
+                                    top: line.filter { $0.start < changes[index].to && $0.end > changes[index].from }.map(\.key).max() ?? 128))
+                return own.count > 1 || own.count == other.count ? own : other
+            }
+            add(hands.map { [[], $0] }, to: &sheet)
+        } else if let style {
+            let all = changes.indices.map { index -> Style.Change in
+                let chord = numerals[index]
+                return (changes[index].from, changes[index].to, chord, changes[index].chord.bass.map { chord.low($0.letter, $0.semitones, in: key) } ?? chord.root(in: key))
+            }
+            // A chord between two sixteenths, or one that is shorter, has no place in the pattern.
+            guard all.allSatisfy({ $0.from % 120 == 0 && $0.to - $0.from >= 240 }), let own = style.bars(all, count: sheet.bars.count, in: key, start: start) else { return nil }
+            for bar in sheet.bars.indices {
+                sheet.bars[bar].voices = (0...1).map { Sheet.Voice(staff: $0, events: own.hands[$0][bar]) }
+                for staff in 0...1 {
+                    for (event, at) in zip(own.hands[staff][bar], Sheet.starts(own.hands[staff][bar], bar: whole)) { event.pitches.forEach { chords.insert([staff, bar * whole + at, $0.key]) } }
+                }
+            }
+            styled = own
+        } else if way == .left, let accompaniment, accompaniment.ticks == whole {
             for bar in sheet.bars.indices { sheet.bars[bar].voices.append(Sheet.Voice(staff: 1)) }
             for (index, change) in changes.enumerated() {
                 var at = change.from
@@ -426,15 +711,16 @@ struct LeadExercise {
             for index in hands.indices where changes[index].chord.bass != nil { hands[index][1] = Self.over(bass[index], numerals[index], hands[index][1], in: key, isShell: false, under: under[index]) }
             place(hands, .left)
             add(hands, to: &sheet)
-            guard Self.fill(&sheet, changes.map { ($0.from, $0.to) }, numerals, in: key, whole, over: hands.map { $0[1].last!.key }) else { return nil }
+            guard Self.fill(&sheet, changes.map { ($0.from, $0.to) }, numerals, in: key, whole, over: hands.indices.map { together($0) { [hands[$0][1].last!.key] }.max()! }) else { return nil }
         } else if let voicing = way.voicing {
-            guard var hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, mixed: true, on: way.group == .tune ? .whole : room) else { return nil }
+            guard var hands = voicing.voiced(numerals, in: key, start: start, under: way.group == .tune ? lowest : nil, bars: bars, mixed: true, on: way.group == .tune ? .whole : room) else { return nil }
             // A left hand that has the root alone takes the note behind the stroke; on fewer keys in the octave in which the roots are.
             let low = room.isWhole ? 0 : hands.compactMap { $0[1].first?.key }.min() ?? 0
-            if way == .block || way == .guide {
+            if way == .block || way == .guide || way == .chart {
                 for index in hands.indices where changes[index].chord.bass != nil {
-                    var own = bass[index]
-                    while own.key < low, let first = hands[index][0].first?.key, own.key + 12 < first { own.step += 7 }
+                    let high = together(index) { hands[$0][0].map(\.key) }.min() ?? 127
+                    var own = deep(bass[index], under: high)
+                    while own.key < low, own.key + 12 < high { own.step += 7 }
                     hands[index][1] = [own]
                 }
             }
@@ -446,7 +732,7 @@ struct LeadExercise {
             place(hands, voicing)
             add(hands, to: &sheet)
         } else {
-            add(zip(bass, lowest).map { [[], [$0.key < $1 ? $0 : Sheet.Pitch(step: $0.step - 7, alter: $0.alter)]] }, to: &sheet)
+            add(zip(bass, lowest).map { [[], [deep($0, under: $1)]] }, to: &sheet)
         }
         if way == .under {
             // Two more notes of the chord, the nearest ones under the tune: third and seventh, or of a triad those that the tune does not have.
@@ -458,15 +744,23 @@ struct LeadExercise {
                 let under = few.compactMap { tone -> Sheet.Pitch? in
                     var pitch = Sheet.Pitch(step: tone.letter, alter: tone.alter)
                     while pitch.key + 12 < top.key { pitch.step += 7 }
-                    return pitch.key < top.key && pitch.key > bass[index].key && (top.key - pitch.key) % 12 != 0 ? pitch : nil
+                    return pitch.key < top.key && pitch.key > together(index) { [bass[$0].key] }.max()! && (top.key - pitch.key) % 12 != 0 ? pitch : nil
                 }.sorted { $0.key < $1.key }.suffix(2)
                 guard under.count == 2 else { continue }
                 sheet.bars[bar].voices[0].events[event].pitches = under.map { var pitch = $0; pitch.isTied = false; return pitch } + [top]
                 under.forEach { chords.insert([0, change.from, $0.key]) }
             }
         }
-        (self.sheet, self.symbols, self.chords, self.positions) = (sheet, symbols, chords, positions)
+        (self.sheet, self.symbols, self.chords, self.unders, self.positions) = (sheet, symbols, chords, unders, positions)
         self.line = way.group == .accompany ? line : []
-        self.bass = way.voicing?.needsBass == true && way != .left ? zip(bass, changes).map { ($0.key, $1.from, $1.to) } : []
+        drums = styled?.drums ?? []
+        chart = way != .chart ? [] : own.bars.indices.map { bar in
+            let here = changes.indices.filter { changes[$0].from / whole == bar }
+            return (bar * whole, here.map { index in
+                let own = changes[index].chord, chord = Numeral(letter: own.letter, semitones: own.semitones, type: own.type)
+                return chord.number(isMinor: tune.minor) + (own.bass.map { "/" + Numeral.place($0.letter, $0.semitones, isMinor: tune.minor) } ?? "")
+            }, here.map { index in symbols.first { $0.0 == changes[index].from }?.1 ?? "" }, Self.strokes(here.map { changes[$0].from % whole }, of: whole, unit: own.time[1]))
+        }
+        self.bass = styled?.bass ?? (way.voicing?.needsBass == true && way != .left ? zip(bass, changes).map { ($0.key, $1.from, $1.to) } : [])
     }
 }

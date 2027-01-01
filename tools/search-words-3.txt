@@ -59,7 +59,7 @@ left hand staccato right legato | left hand stacato right legato
 next subject preview | next subjcet preview
 = Known chords
 learned chords | learnd chords
-= An area has its turn for at least
+= A session takes about
 longer on one topic | longer on one topci
 = Scroll to the next line
 page turn scrolling | page trun scrolling
@@ -81,7 +81,7 @@ tap rhythm any key | tap rythm any key
 theory question types | theory qustion types
 = Keys
 key signatures harmony | key signatuers harmony
-= Weak areas of one training at work at a time
+= New areas a day in each training
 too many new things | to many new things
 = Transpose at sight
 transpose from C | transpsoe from C

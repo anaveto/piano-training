@@ -54,7 +54,7 @@ import Testing
     @Test(arguments: [(true, true), (false, false)]) func whatHappensInImprovisation(_ isAutomatic: Bool, _ tellsTheWay: Bool) {
         #expect(OpenMenu { $0.autoSolo = isAutomatic }.startTexts(SoloStart(course: Courses.shared.solo)).map { $0.contains("The most frequent progressions first") } == [tellsTheWay])
     }
-    @Test(arguments: [(true, "; only the first step moves tunes that you have played before."), (false, "The music is new each time.")]) func whatHappensInTransposing(_ isAutomatic: Bool, _ ends: String) {
+    @Test(arguments: [(true, "; only the first step moves tunes that you have played before."), (false, "The music is new each time. The level is that of the key that you play.")]) func whatHappensInTransposing(_ isAutomatic: Bool, _ ends: String) {
         #expect(OpenMenu { $0.autoTransposing = isAutomatic }.startTexts(TransposingStart(course: Courses.shared.transposing)).map { $0.hasSuffix(ends) } == [true])
     }
     @Test(arguments: [(true, Rhythm.Kind.echo, "Play what is written."), (false, .echo, "The page shows only what you played")]) func whatHappensInRhythm(_ isAutomatic: Bool, _ kind: Rhythm.Kind, _ begins: String) {

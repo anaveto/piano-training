@@ -24,7 +24,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let notes = course(.notes), chords = course(.chords), keys = course(.keys)
     let ofNotes = notes.path.filter { Quiz.kind($0) == nil }
     expect("notes begin with C and E, between them higher or lower, all of a path once", notes.learning == ["60", "side:12", "64"] && Array(ofNotes.prefix(3)) == ["60", "64", "67"] && [notes, chords, keys].allSatisfy { Set($0.path).count == $0.path.count })
-    expect("ear: 12 notes, two in a row, two octaves, three to eight in a row", ofNotes.count == 43 && ofNotes[12] == "x2" && ofNotes[13] == "48" && ofNotes[37] == "x3")
+    expect("ear: C4 to G4 on the white keys, rows of two and three, the octave, its black keys, then those around it by use, pairs after half of them", ofNotes.filter { !$0.hasPrefix("r:") }.count == 76 && ofNotes.prefix(16) == ["60", "64", "67", "65", "62", "x2", "x3", "69", "72", "71", "x4", "70", "66", "68", "63", "61"]
+           && ofNotes.compactMap { Int($0) }.dropFirst(13).elementsEqual([55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82])
+           && ofNotes.firstIndex(of: "54")! < ofNotes.firstIndex(of: "p:third:2")! && ofNotes.firstIndex(of: "p:mixed:4")! < ofNotes.firstIndex(of: "73")! && ofNotes.firstIndex(of: "x8") == 75)
     expect("\(FrequentChord.all.count) chords from G and C on", chords.path.count == FrequentChord.all.count && chords.path.contains("0:|4") && chords.learning.map(chords.name) == ["G", "C"])
     expect("150 keys and grades", keys.path.count == 150)
     print("      ", keys.path.prefix(22).map(keys.name).joined(separator: " | "))
@@ -153,14 +155,17 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("the 10 most frequent chords; only chosen ones: \(own.path)", few.path.count == 10 && !own.path.isEmpty && plain.path == ["0:", "9:"] && own.path.contains("0:|4") && own.path.allSatisfy { $0.hasPrefix("0:") || $0.hasPrefix("9:") })
     let none = course(.chords, set { $0.autoChosen = true; $0.chords = [] })
     expect("none chosen: all", none.path.count == FrequentChord.all.count)
-    // Single notes; what is asked besides them stands in turns with them, and Automatic practice trains each by itself.
+    // Single notes and what is made of them; what is asked besides them stands in turns with them, and Automatic practice trains each by itself.
     func singles(_ settings: Settings = Settings()) -> Course { let own = course(.notes, settings); own.focus(on: ""); return own }
     func onlyNotes(_ own: Course) -> [String] { own.path.filter { Quiz.kind($0) == nil } }
     let low = singles(set { $0.autoLow = 36; $0.autoHigh = 59; $0.autoCount = 3 }), tiny = singles(set { $0.autoLow = 61; $0.autoHigh = 61; $0.autoCount = 1 })
-    expect("C2 to B3, at most three in a row", onlyNotes(low).count == 26 && onlyNotes(low).first == "48" && onlyNotes(low).last == "x3" && low.standing.hasPrefix("0 of 12 notes, 0 of "))
+    expect("C2 to B3, at most three in a row", onlyNotes(low).filter { !EarRow.isTogether($0) }.count == 26 && onlyNotes(low).prefix(7) == ["55", "57", "59", "50", "53", "x2", "x3"] && low.standing.hasPrefix("0 of 12 notes, 0 of "))
+    let keyboard = onlyNotes(singles(set { $0.autoLow = 21; $0.autoHigh = 108; $0.autoCount = 20 }))
+    expect("88 keys, up to 20 in a row, the far octaves after both hands; without several notes at once; one note at a time", keyboard.filter { Int($0) != nil }.count == 88 && keyboard.last == "x20" && keyboard.firstIndex(of: "84")! > keyboard.firstIndex(of: "b:33:3")!
+           && onlyNotes(singles(set { $0.autoTogether = false })).count == 43 && onlyNotes(singles(set { $0.autoCount = 1 })).count == 36)
     expect("a single note", onlyNotes(tiny) == ["61"] && tiny.question(after: []).notes == [61] && tiny.room == [61])
     let blind = singles(set { $0.showNew = false })
-    expect("new notes asked at once", !blind.question(after: []).new)
+    expect("new notes asked at once", !blind.question(after: []).isNew)
     let sight = course(.keys, set { $0.autoGrades = [4, 10]; $0.autoKeysChosen = true; $0.sightKeys = MusicKey.major; $0.gradeSigns = 7 })
     expect("grades 4 and 10, major keys, the harder one last", sight.path.count == 30 && sight.path.prefix(14).allSatisfy { $0.hasPrefix("4:") } && sight.path.last!.hasPrefix("10:"))
     let aim = course(.keys, set { ($0.practiceLow, $0.practiceHigh) = (90, 100); $0.tempoStep = 10; $0.slowest = 45; $0.weakHand = false; $0.easySteps = 4 })
@@ -254,9 +259,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     expect("more even by it: \((spreads[0] * 100).rounded() / 100) levels off against \((spreads[1] * 100).rounded() / 100)", spreads[1] < spreads[0])
     // Technique, the automatic mode: one exercise through its keys, then it is put away; another group next; what is at work before what is new.
     let start = day
-    (Speeds.shared, Shades.shared) = (Speeds(isKept: false), Shades(isKept: false))
+    anew()
     Speeds.shared.today = { day }; Shades.shared.today = { day }
-    let drills = course(.technique), push = Push()
+    // Nothing waits for the others here: NoteValuesTests has that.
+    var groups = Settings.byGroups
+    groups.plan.together = 0
+    let drills = course(.technique, groups), push = Push()
+    // As in Automatic practice.
+    drills.hasOneKey = true
     drills.reach("major:run", 300)
     /// Plays one until it is put away; `able`: notes a minute that are clean.
     var marks = false
@@ -269,13 +279,11 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             while !climb.isOver {
                 let tempo = climb.tempo, now = turn(climb, tempo <= able(own, climb.key))
                 climb.seconds += 20
-                _ = climb.count(now, push, isLate: Speeds.shared.climbs(today: own.id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
+                _ = climb.count(now, push)
                 _ = Speeds.shared.keep(climb, of: own.id, clean: now == .clean ? tempo : nil)
                 if marks, now == .mistake, own.variation == nil { Speeds.shared.note([(7, 0), (8, 0), (8, 0)], of: own.id, climb.key) }
             }
             drills.climbed(own, climb)
-            // The next key of it first, while it has time.
-            if Speeds.shared.records[own.id].map({ $0.due <= day }) ?? (own.variation != "part") { continue }
             return own
         }
         return nil
@@ -306,27 +314,10 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var stays: [String?] = []
     for _ in 0..<10 { day += 1; stays.append(climb({ own, _ in own.group == next!.group ? 60 : own.goal })?.group) }
     expect("an exercise that gets no faster comes every day all the same", stays.allSatisfy { $0 == next!.group })
-    // An area in which a key failed comes first on the next day, until that key was clean.
-    do {
-        let kept = (Speeds.shared, Shades.shared, day), own = course(.technique), area = Drill.Family.scales.rawValue
-        (Speeds.shared, Shades.shared, day) = (Speeds(isKept: false), Shades(isKept: false), 500)
-        Speeds.shared.today = { day }; Shades.shared.today = { day }
-        own.reach("major:run", 300); own.focus(on: area)
-        var ranks: [Double] = []
-        for isClean in [false, true] {
-            guard case .climb(let exercise, var climb)? = own.nextTurn(push) else { break }
-            while !climb.isOver { let tempo = climb.tempo, now = turn(climb, isClean); _ = climb.count(now, push); _ = Speeds.shared.keep(climb, of: exercise.id, clean: now == .clean ? tempo : nil) }
-            own.climbed(exercise, climb); own.train(area, seconds: 300)
-            day += 1
-            ranks.append(own.areas(new: 9, most: 99).first { $0.area.part == area }?.rank ?? -1)
-        }
-        expect("the day after a key failed its area goes before all, the day after it was clean no more: \(ranks)", ranks.count == 2 && ranks[0] == 0 && ranks[1] > 0)
-        (Speeds.shared, Shades.shared, day) = kept
-    }
     // Each leap weighs as much as it is frequent in music: whoever has those up to an octave is strong, the widest hardly count.
     for (name, reaches, wanted) in [("up to an octave", 1...12, 0.8...0.9), ("two octaves", 13...24, 0.08...0.16), ("three and four octaves", 25...48, 0.001...0.01)] {
         let kept = Speeds.shared
-        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        anew(); Speeds.shared.today = { day }
         let own = course(.technique)
         for exercise in own.exercises(in: Drill.Family.leaps.rawValue) where reaches.contains(Drill(exercise.group)!.leap.reach) { Speeds.shared.take(exercise.id, exercise.keys, tempo: exercise.goal, due: day, push) }
         let strength = own.strength(Drill.Family.leaps.rawValue)
@@ -423,7 +414,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
            slow == [60, 80, 60, 70, 60, 65, 60] && secondTry.isEmpty && rests && fast == [60, 80, 60, 70])
     day = rhythmDay
     beats.train(beats.parts[0]); beats.focus(on: nil)
-    let now = beats.areas(new: 1, most: 2), later = { day += 1; return beats.areas(new: 1, most: 2) }()
+    let now = beats.areas(new: 1), later = { day += 1; return beats.areas(new: 1) }()
     expect("trained today: only new ones, and not a second one; tomorrow it comes again: \(later.map(\.area.name))", now.isEmpty && later.contains { $0.area.part == beats.parts[0] && !$0.isNew } && later.filter(\.isNew).count == 1)
     day = start
     let hands = course(.keys), left = hands.next()
@@ -464,7 +455,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let rowsFirst = singles(set { $0.noteOrder = ["x4", "x2"] })
     var inside = true
     for _ in 0..<200 {
-        let (question, _) = rowsFirst.question(after: []), room = rowsFirst.room
+        let question = rowsFirst.question(after: []).notes, room = rowsFirst.room
         inside = inside && question.allSatisfy { $0 >= room.min()! && $0 <= room.max()! }
         rowsFirst.answer(question, question, seconds: 1)
     }
@@ -486,7 +477,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         var latest = 0
         for _ in 0..<60 {
             // E is known and not due: only the mistake brings it.
-            let it = singles(set { $0.mistakenWithin = within; $0.noteRule.fresh = 0; $0.noteRule.known = 1 })
+            let it = singles(set { $0.autoCount = 1; $0.mistakenWithin = within; $0.noteRule.fresh = 0; $0.noteRule.known = 1 })
             it.answer([64], [64], seconds: 1); it.answer([60], [64], seconds: 1)
             var waited = 0; while case let question = it.question(after: []).notes, question != [64], waited < 40 { waited += 1; it.answer(question, question, seconds: 1) }
             latest = max(latest, waited)
@@ -514,7 +505,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         ("nine of ten", .chords, 60, 60, { _ in 0.9 }), ("learns: 40 %, 100 % from the 20th time on", .chords, 60, 60, { min(1, 0.4 + 0.03 * Double($0)) }),
         ("learns the notes the same way", .notes, 60, 100, { min(1, 0.4 + 0.03 * Double($0)) }),
     ] as [(String, Subject, Int, Int, (Int) -> Double)] {
-        let it = subject == .notes ? singles() : course(subject), all = subject == .notes ? onlyNotes(it).count : it.path.count; var last = "", twice = 0, waiting = 0, drilled = 0, asked = 0, right = 0, late = 0, times: [String: Int] = [:], ever: Set<String> = [], most = 0
+        let it = subject == .notes ? singles() : course(subject), all = subject == .notes ? onlyNotes(it).filter { !EarRow.isTogether($0) }.count : it.path.count; var last = "", twice = 0, waiting = 0, drilled = 0, asked = 0, right = 0, late = 0, times: [String: Int] = [:], ever: Set<String> = [], most = 0
         for _ in 0..<days {
             it.begin()
             for _ in 0..<perDay {
@@ -544,19 +535,19 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     for _ in 0..<16 {
         ear.begin()
         for _ in 0..<300 {
-            let (question, new) = ear.question(after: previous)
-            if !previous.isEmpty, zip(previous.suffix(1) + question, question).contains(where: { $0 == $1 }) { follows += 1 }
+            let row = ear.question(after: previous), question = row.notes
+            if row.isLine, previous.last == question.first { follows += 1 }
             if question.count > 1, question.contains(where: { ear["\($0)"].steps < 3 }) { unknown += 1 }
             previous = question
-            if new { news.append(question[0]); ear.shown("\(question[0])"); continue }
-            sizes[question.count, default: 0] += 1
-            ear.answer(question, question, seconds: 1)
+            if row.isNew { news.append(question[0]); ear.shown("\(question[0])"); continue }
+            if row.isLine { sizes[question.count, default: 0] += 1 }
+            ear.answer(row, question, isRight: true, seconds: 1)
         }
         day += 1
     }
     let places = news.map { note in onlyNotes(ear).firstIndex(of: "\(note)")! }
     expect("each new note is shown once, near its place in the path", news.count == 36 && Set(news).count == 36 && places.indices.allSatisfy { i in !places[..<i].contains { $0 > places[i] + 3 } })
-    expect("no note follows itself, none unknown in a sequence", follows == 0 && unknown == 0)
+    expect("no row begins with the last note, none unknown in a sequence", follows == 0 && unknown == 0)
     if ear.items(.known).count < 43 { print("stuck:", news.count, ear.standing, ear.learning.map { "\(ear.name($0)) \(ear[$0])" }, "limit", ear.limit("60") ?? 0) }
     expect("up to eight in a row: \(sizes.sorted { $0.key < $1.key }.map { "\($0.key)x\($0.value)" })", ear.longest == 8 && ear.standing.hasPrefix("36 of 36 notes, 8 in a row, 0 of "))
     let mix = course(.notes); mix.focus(on: "")
@@ -566,6 +557,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var order: [Int] = []; for _ in 0..<12 { let next = mix.question(after: order.suffix(1)).notes[0]; order.append(next); mix.answer([next], [next], seconds: 1) }
     expect("D taken for E: both come back: \(order)", after == 0 && order.contains(62) && order.contains(64))
     expect("quick is within twice the usual time: \(mix.limit("60") ?? 0)", mix.limit("60") == 2)
+
+    rows(root)
 
     // Sight reading: 80 to 90 % right. The tempo, one hand alone, exercises played.
     let read = course(.keys), key = "2:7"
@@ -610,6 +603,9 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         let mean = shares.dropFirst(40).reduce(0, +) / 360
         expect("\(name): \(Int(100 * mean)) % right, first 40: \(Int(100 * shares.prefix(40).reduce(0, +) / 40)) %, tempo \(tempi.dropFirst(40).min()!) to \(tempi.max()!), \(it.items(.known).count) known, at last \(it.learning.first.map(it.name) ?? "-")", name.hasPrefix("good") || (0.74...0.88).contains(mean))
     }
+    leadSheets()
+    songs()
+
     // A further key waits until one of the keys went clean at the first tempo.
     func keyed(_ subject: Subject, _ group: (String) -> String) {
         let own = course(subject), first = own.learning[0], name = group(first)
@@ -630,7 +626,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
 
     // Of a progression with the metronome the course names one key, the others come by its ladder; in however many it is at work, it is one of the few that are drilled.
     do {
-        Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+        anew(); Speeds.shared.today = { day }
         let own = course(.harmony, set { ($0.harmony.isFree, $0.harmony.most) = (false, 200) }), group = Harmony.group(own.learning[0]), id = Course.id(harmony: group)
         func begun() -> Set<String> { Set(own.path.filter { own[$0].stage != .waiting }.map(Harmony.group)) }
         let few = begun().count
@@ -688,6 +684,314 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     }
 
     for it in [notes, chords, keys, one, ear, mix, read] { it.flush() }
+
+    /// Improvisation over whole songs; the list `Whole.songs` stands beside the check.
+    func songs() {
+        guard !Songs.all.isEmpty else { return print("     no songs beside the check: nothing of them was looked at") }
+        // One's own ideas are open over one progression; check-ideas.swift has what comes before. Nothing is known of what the player plays.
+        let none = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        (Repertoire.shared, Pieces.shared) = (Repertoire(none), Pieces(none))
+        func opened() -> Course { let own = course(.solo); own.keep(own.path.first { Solo.way($0) == .tones }!, isKnown: true, steps: 0, due: 999); return own }
+        let solo = opened(), chords = course(.chords), harmony = course(.harmony), leads = course(.leads), all = [Subject.solo: solo, .chords: chords, .harmony: harmony, .leads: leads]
+        let isSong = { (item: String) in Songs.split(item) != nil }, before = Array(solo.path.prefix { !isSong($0) })
+        func firm(_ course: Course, _ items: [String]) { for item in items { course.keep(item, isKnown: true, steps: 0, due: 999) } }
+        expect("the areas of Improvisation: the ways over progressions, then the songs: \(solo.parts.joined(separator: " "))", Set(solo.parts.prefix(7)) == Set(SoloWay.allCases.filter { !$0.isOnSongs }.map(\.rawValue)) && solo.parts.suffix(3) == ["half", "varied", "chorus"])
+        expect("the first song is item \(before.count + 1) of \(solo.path.count)", before.count > 7 && Set(solo.path).count == solo.path.count)
+        expect("nothing of a song in the beginning", !solo.learning.contains(where: isSong))
+        solo.startCheckUp()
+        expect("no song in the check-up: \(solo.placement?.plan?.joined(separator: " ") ?? "none")", solo.placement?.plan?.count == 7 && solo.placement?.plan?.contains { SoloWay(rawValue: $0)?.isOnSongs == true } == false)
+        for item in ["I-V-vi-IV:few:7", "I-V-vi-IV:tones:7"] { solo.placed(item, 1) }
+        solo.finishPlacing()
+        expect("nor is one taken as learned after it", !solo.path.contains { isSong($0) && solo[$0].stage != .waiting })
+
+        // What waits.
+        Songs.arrange(all, isStrict: true)
+        expect("Automatic practice: without firm chords all songs wait", Songs.all.allSatisfy { solo.later.contains($0.item(.chorus)) && solo.later.contains($0.item(.half)) } && !solo.hasWork("chorus") && !solo.hasWork("half"))
+        Songs.arrange(all, isStrict: false)
+        let blues = Songs.first(Songs.all, [])!, place = blues.chords.map { chords.path.firstIndex(of: $0) ?? -1 }
+        expect("by itself: then only the choruses do, for the first one, a blues", solo.later == Set(Songs.all.filter { $0.id != blues.id }.map { $0.item(.chorus) }))
+        expect("it is \(blues.title), \(blues.bars) bars; its chords stand at \(place.map { $0 + 1 }.sorted()) in Chord notation", blues.isBlues && blues.bars == 12 && !place.contains(-1))
+        firm(chords, Array(chords.path.prefix(8)))
+        Songs.arrange(all, isStrict: true)
+        expect("no other chorus before it, but tunes", !solo.hasWork("chorus") && solo.hasWork("half"))
+        firm(solo, [blues.item(.chorus)])
+        let known = Set(chords.path.prefix(8)), open = Songs.all.filter { Set($0.chords).isSubset(of: known) }
+        for isStrict in [true, false] {
+            Songs.arrange(all, isStrict: isStrict)
+            expect("eight firm chords open \(open.count) songs, \(isStrict ? "in Automatic practice" : "by itself"): \(open.prefix(4).map(\.title).joined(separator: ", "))", !open.isEmpty && Set(solo.path.filter { isSong($0) && !solo.later.contains($0) }.map { $0.prefix { $0 != ":" } }) == Set((open + [blues]).map { Substring($0.id) }))
+        }
+        expect("a tune is not changed as a whole before its second half was", solo.hasWork("half") && !solo.hasWork("varied"))
+        solo.focus(on: "half")
+        let first = solo.learning.first(where: isSong), easiest = Songs.order(.half, .both).first { song in open.contains { $0.id == song.id } }!
+        expect("the easiest of them comes first: \(first.map(solo.name) ?? "none")", first == easiest.item(.half))
+        firm(solo, [easiest.item(.half)])
+        expect("then that tune can be changed as a whole", solo.hasWork("varied"))
+        solo.focus(on: "varied")
+        expect("and is", solo.learning.first(where: isSong) == easiest.item(.varied))
+        solo.focus(on: "chorus")
+        expect("a chorus over the one whose chords and progressions come most: \(solo.learning.first(where: isSong).map(solo.name) ?? "none")", solo.learning.first(where: isSong) == Songs.order(.chorus, .both).first { song in open.contains { $0.id == song.id } }!.item(.chorus))
+
+        // What comes sooner.
+        let again = opened(), met = Songs.order(.half, .both).filter { song in open.contains { $0.id == song.id } }.last!
+        leads.see(Songs.mark(met.id))
+        firm(again, [blues.item(.chorus)])
+        Songs.arrange([.solo: again, .chords: chords, .harmony: harmony, .leads: leads], isStrict: true)
+        again.focus(on: "half")
+        // As many come at once as the rule says, the others in the order of the path.
+        let begun = again.learning.filter(isSong)
+        expect("a tune that was met in Lead sheets is begun with the first \(begun.count), though it is the last of \(open.count): \(met.title)", begun.count < open.count && begun.contains(met.item(.half)))
+        let ready = Songs.order(.chorus, .both).last { song in open.contains { $0.id == song.id } && !song.progressions.isEmpty }!, items = ready.progressions.compactMap { name in harmony.path.first { item in Harmony.key(item).map { "\(item.prefix { $0 != ":" }):\(Together.tonic($0))" } == name } }
+        firm(harmony, items)
+        Songs.arrange([.solo: again, .chords: chords, .harmony: harmony, .leads: leads], isStrict: true)
+        again.focus(on: "chorus")
+        let choruses = again.learning.filter(isSong), firmOnes = Songs.order(.chorus, .both).filter { song in open.contains { $0.id == song.id } && !song.progressions.isEmpty && Set(song.progressions).isSubset(of: Set(ready.progressions)) }
+        expect("choruses over songs whose progressions are firm are begun first: \(choruses.map(again.name).joined(separator: ", "))", items.count == ready.progressions.count && choruses.count < open.count && Set(firmOnes.prefix(choruses.count).map { $0.item(.chorus) }).isSubset(of: Set(choruses)) && !firmOnes.isEmpty)
+        let part = again.path.first(where: isSong)!
+        again.played(harmony: part, share: 1)
+        expect("a song has a tempo of its own: \(Int(again.tempo(harmony: Harmony.group(part)))) after \(Int(Double(Settings().solo.first) * Solo.pace(part)))", again.tempo(harmony: Harmony.group(part)) > Double(Settings().solo.first) * Solo.pace(part) - 0.01)
+    }
+
+    /// The left hand of one's own comes after tune and chords in the same key, whole tunes after that, and then the same from memory.
+    func leadSheets() {
+        let lead = course(.leads), free = LeadWay.allCases.filter { $0.group == .yours }
+        func way(_ item: String) -> LeadWay { Leads.split(item)!.way }
+        expect("lead sheets: three ways with a free left hand in \(Set(lead.path.filter { way($0) == .yours }).count) keys", free == [.yours, .whole, .heart] && free.allSatisfy { own in lead.path.filter { way($0) == own }.count == 15 })
+        var first: [LeadWay: Int] = [:], early: [String] = [], begun: Set<String> = [], level: [Double] = []
+        for number in 0..<1500 {
+            let item = lead.next()
+            if begun.insert(item).inserted {
+                if let before = Leads.before(item), !lead.isFirm(before) { early.append(item) }
+                if first[way(item)] == nil { first[way(item)] = number }
+            }
+            if way(item) == .yours, level.count < 200 { level.append(lead.tuneLevel(for: item)) }
+            lead.played(harmony: item, share: Double.random(in: 0..<1) < 0.9 ? 1 : 0.6)
+            if number % 12 == 11 { day += 1 }
+        }
+        expect("none before what goes before it \(early.prefix(3))", early.isEmpty)
+        expect("all three come, one after the other: \(free.map { first[$0] ?? -1 }), tune and chords at \(first[.left] ?? -1)", free.allSatisfy { first[$0] != nil } && first[.left]! < first[.yours]! && first[.yours]! < first[.whole]! && first[.whole]! < first[.heart]!)
+        expect("begins with the easiest tunes, whatever came before: \(level.first ?? 0), then up to \(level.max() ?? 0)", level.first == 1 && level.max()! > 2)
+
+        // One tune learned by heart.
+        let own = course(.leads), all: Set<String> = ["A", "B", "C"]
+        expect("nothing learned yet: any tune", own.tuneByHeart(3, among: all) == nil)
+        own.learn("A", "whole:3", share: 0.4)
+        expect("a whole tune that did not go well is not one to learn by heart", own.tuneByHeart(3, among: all) == nil)
+        own.learn("A", "whole:3", share: 1); day += 1; own.learn("B", "whole:3", share: 1)
+        expect("the one that went well last, and only in its key", own.tuneByHeart(3, among: all) == "B" && own.tuneByHeart(-3, among: all) == nil && own.tuneByHeart(3, among: ["A"]) == "A")
+        var hidden = [own.hidden(tune: "A", 3)]
+        own.learn("A", "heart:3", share: 1); hidden.append(own.hidden(tune: "A", 3))
+        expect("then the one that is furthest", own.tuneByHeart(3, among: all) == "A")
+        while hidden.count < own.needed { own.learn("A", "heart:3", share: 1); hidden.append(own.hidden(tune: "A", 3)) }
+        expect("more hidden each time: \(hidden.map { Int((100 * $0).rounded()) }) %", zip(hidden, hidden.dropFirst()).allSatisfy { $0 < $1 } && hidden.last == 1 && hidden.count == own.needed && own.hidden(tune: "B", 3) == 1 / Double(own.needed))
+        let before = own.hidden(tune: "B", 3)
+        own.learn("B", "heart:3", share: 0.5)
+        expect("no more after one that went wrong; two on the page count both", own.hidden(tune: "B", 3) == before && own.hidden(tune: "B", 3, ahead: 1) > before)
+        own.learn("A", "heart:3", share: 1)
+        expect("all of it hidden, and right: no more to come", own.hidden(tune: "A", 3) == 1)
+        expect("known by heart: the other one has its turn", own.tuneByHeart(3, among: all) == "B")
+        own.flush()
+        let again = Course(.leads, Settings(), root.appending(path: "\(number)")); again.today = { day }
+        expect("the same after a restart", again.tuneByHeart(3, among: all) == "B" && again.hidden(tune: "A", 3) == 1)
+
+        // Number charts: one key until one went well, then another one each time, and only keys whose chords are known.
+        let charts = course(.leads); var signs: [Int] = []
+        for share in [0.3, 0.3, 1] + Array(repeating: 0.9, count: 15) { signs.append(charts.chartKey { _ in true }); charts.played(harmony: "chart:0", share: share) }
+        expect("number charts: one item, one key until it went well, then the others, the most frequent first \(signs)", charts.path.filter { way($0) == .chart } == ["chart:0"] && signs.prefix(3) == [0, 0, 0] && Set(signs[2..<17]).count == 15
+               && zip(signs[2..<17], signs[3..<17]).allSatisfy { MusicKey.place(signs: $0) < MusicKey.place(signs: $1) } && signs[17] == 0)
+        expect("only keys whose chords are known, and none known: the first one", (0..<5).allSatisfy { _ in charts.played(harmony: "chart:0", share: 1); return [-1, 0, 1].contains(charts.chartKey { abs($0) < 2 }) } && charts.chartKey { _ in false } == 0)
+
+        // A check-up asks for no whole tune, and takes none as known.
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let new = course(.leads); new.begin()
+        var asked: [String] = []
+        while new.isPlacing, asked.count < 200 { asked.append(new.next()); new.played(harmony: asked.last!, share: 1) }
+        UserDefaults.standard.register(defaults: ["checkUp": false])
+        expect("a check-up of \(asked.count) exercises, all right: \(asked.filter { way($0) == .yours }.count) with a free left hand, no whole tune asked or taken as known", !asked.contains { way($0).isWhole } && !new.path.contains { way($0).isWhole && new.isFirm($0) } && new.path.contains { !way($0).isWhole && new.isFirm($0) })
+
+        // Only keys in which there is a tune whose chords are all firm in Chord notation.
+        guard LeadBook.isThere else { print("       no tunes here: what waits for its chords is not checked"); return }
+        let read = course(.chords), others = course(.leads), book = LeadBook.shared
+        let none = Together.later(read, leads: others)
+        expect("no chord firm: every key waits", none == Set(others.path))
+        var opened: [(chords: Int, some: Int, whole: Int)] = []
+        for round in 0..<4000 {
+            read.answer(chord: read.next(), right: true, seconds: 1)
+            if round % 60 == 59 { day += 1 }
+            guard round % 400 == 399 else { continue }
+            let later = Together.later(read, leads: others), knows = Together.knows(read), open = others.path.filter { !later.contains($0) }
+            opened.append((read.path.filter(read.isFirm).count, open.filter { way($0) == .left }.count, open.filter { way($0) == .whole }.count))
+            for item in open.filter({ [.left, .whole].contains(way($0)) }) {
+                let sharps = Leads.split(item)!.sharps, some = book.known(book.takes(Leads(), whole: way(item).isWhole), sharps: sharps, knows)
+                // Each of its symbols, spelled out, is firm.
+                let odd = some.prefix(5).filter { place in LeadExercise(book.tunes[place.tune], book.music(place), .yours, sharps: sharps, tempo: 80)!.symbols.count == 0 }
+                if some.isEmpty || !odd.isEmpty { expect("a key that is open has a tune: \(item)", false) }
+            }
+        }
+        expect("firm chords, keys with eight bars, keys with a whole tune: \(opened)", zip(opened, opened.dropFirst()).allSatisfy { $0.some <= $1.some } && opened.last!.some > 0 && opened.last!.whole <= opened.last!.some)
+        let from = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
+        for _ in 0..<50 { _ = Together.later(read, leads: others) }
+        print("       what waits for its chords: \(Double((clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - from) / 500_000) / 100) ms of the processor")
+    }
+}
+/// Ear beyond single notes: how rows go on, what waits for what, what an earlier version saved, and what is right.
+@MainActor func rows(_ root: URL) {
+    setvbuf(stdout, nil, _IOLBF, 0)
+    var day = 200, number = 0
+    func course(_ subject: Subject, _ settings: Settings = Settings()) -> Course {
+        number += 1
+        let course = Course(subject, settings, root.appending(path: "rows-\(number)"))
+        course.today = { day }
+        return course
+    }
+    func set(_ change: (inout Settings) -> Void) -> Settings { var own = Settings(); change(&own); return own }
+
+    // Made up: as often as tunes take each step.
+    var steps = [Int](repeating: 0, count: 13), all = 0, last: Int?, ends = 0
+    for _ in 0..<4000 {
+        let row = Steps.row(6, from: Array(48...83), with: Int.random(in: 55...76), after: last)
+        if row.first == last { ends += 1 }
+        last = row.last
+        for (a, b) in zip(row, row.dropFirst()) where abs(a - b) <= 12 { steps[abs(a - b)] += 1; all += 1 }
+    }
+    let shares = steps.map { (1000 * Double($0) / Double(all)).rounded() / 10 }
+    expect("made up: same note, half step ... octave in % \(shares), wanted \(Steps.shares)", ends == 0 && zip(shares, Steps.shares).allSatisfy { abs($0 - $1) < 3 } && shares[2] > shares[1] && shares[1] > shares[3])
+    for pool in [[60, 64], [60, 64, 67], [60, 62, 64, 65, 67]] {
+        let made = (0..<2000).map { _ in Steps.row(3, from: pool, with: pool[0]) }, same = made.flatMap { zip($0, $0.dropFirst()).map { $0 == $1 } }
+        expect("of \(pool.count) notes: all of them, never three times the same, \(100 * same.filter { $0 }.count / same.count) % follow themselves", Set(made.joined()) == Set(pool) && made.allSatisfy { $0.contains(60) && Set($0).count > 1 } && Double(same.filter { $0 }.count) / Double(same.count) < 0.2)
+    }
+
+    // Several at once, made up from the notes that are known.
+    let whole = Array(48...83), items = Settings().noteItems.filter(EarRow.isTogether)
+    /// Each question is what its item says, with known notes only.
+    func fits(_ item: String, _ row: EarRow, _ pool: [Int]) -> Bool {
+        let parts = item.split(separator: ":").map(String.init), count = Int(parts.last!)!, keys = row.moments.map { $0.map(\.key) }
+        guard Set(row.notes).isSubset(of: Set(pool)), keys.allSatisfy({ $0 == $0.sorted() && Set($0).count == $0.count }), row.item == item, !"pm".contains(item.first!) || EarRow.isNear(keys) else { return false }
+        switch parts[0] {
+        case "p": return keys.count == count && keys.allSatisfy { $0.count == 2 && (["third": [3, 4], "octave": [12], "sixth": [8, 9]][parts[1]] ?? Array(1...12)).contains($0[1] - $0[0]) }
+        case "m": return keys.count == count && keys.contains { $0.count == 1 } && keys.contains { parts[1] == "pair" ? $0.count == 2 : $0.count > 2 }
+        case "b": return keys.count == count && keys.contains { $0.count >= Int(parts[1])! / 10 + Int(parts[1])! % 10 }
+        default: return keys.count > count && !row.sounds.isEmpty && Set(row.sounds.map(\.key)) == Set(row.notes)
+        }
+    }
+    var wrong: [String] = []
+    for item in items where !item.hasPrefix("r") {
+        for pool in [whole, whole.filter { Written(key: $0).alter == 0 }] {
+            for _ in 0..<20 { if let row = EarRow.made(item, from: pool), fits(item, { var own = row; own.item = item; return own }(), pool) { continue }; wrong.append(item) }
+        }
+    }
+    expect("made up: \(items.count - 3) items, on all keys and on the white ones; not so: \(wrong)", wrong.isEmpty && items.count == 36)
+
+    // What waits for what.
+    func firm(_ course: Course, _ items: [String]) { for item in items { course.answer(chord: item, right: true, seconds: 1) } }
+    /// Learned as far as the drill goes: so many right answers, each at its time.
+    func learn(_ course: Course, _ items: [String]) {
+        for _ in 0..<60 where !items.allSatisfy(course.isFirm) { firm(course, items); firm(course, Array(repeating: "none", count: 20)) }
+    }
+    /// Ear with these items known, its check-up long ago, as version 36 saved it.
+    func saved(_ items: [String]) -> URL {
+        number += 1
+        let folder = root.appending(path: "rows-\(number)"), item: [String: Any] = ["stage": "known", "steps": 7, "when": 0, "due": day + 5, "gap": 8, "misses": 0, "since": 0, "shown": true]
+        try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try! JSONSerialization.data(withJSONObject: ["version": 3, "asked": 4000, "times": [1.0], "seen": [], "isPlaced": true, "ladder": 3, "items": Dictionary(uniqueKeysWithValues: items.map { ($0, item) })] as [String: Any])
+            .write(to: folder.appending(path: "notes.json"))
+        return folder
+    }
+    func read(_ folder: URL, _ settings: Settings) -> Course { let own = Course(.notes, settings, folder); own.today = { day }; return own }
+    let settings = Settings(), first = course(.notes), notes = first.path.filter { Int($0) != nil }, rows = (2...8).map { "x\($0)" }, others = first.path.filter { Quiz.kind($0) != nil }
+    expect("a row waits for three notes, pairs for twelve", first.waits("x2") && first.waits("p:third:2") && !first.waits("65"))
+    expect("all that is waited for is in the path, and nothing but the new steps and rows waits: \(others.count) other questions", first.path.allSatisfy { EarRow.needs($0).items.allSatisfy(first.path.contains) } && !others.contains(where: first.waits))
+    // Each case has an Ear of its own, where the notes and rows are known, and these.
+    func waits(_ item: String, _ heard: [String], _ settings: Settings = Settings()) -> Bool { read(saved(notes + rows + heard), settings).waits(item) }
+    expect("octaves at once are known, thirds are not: rows of octaves come, those of thirds wait", !waits("p:octave:2", ["interval:t12"]) && waits("p:third:2", ["interval:t12"]) && waits("p:octave:2", []))
+    expect("thirds known, too: they come, longer rows of them and both hands wait", !waits("p:third:2", ["interval:t3", "interval:t4"]) && waits("p:third:3", ["interval:t3", "interval:t4"]) && waits("b:12:1", ["interval:t3", "interval:t4"]))
+    var off = settings; off.leavesAreas = true; off.practiceWithoutAreas = [Area(subject: .notes, part: "interval").id]
+    expect("intervals switched off in Automatic practice: thirds do not wait", !waits("p:third:2", [], off))
+    var limited = settings; limited.heard.limited = true; limited.heard.kinds = [.chord]
+    expect("only chords chosen: thirds do not wait", !waits("p:third:2", [], limited))
+    // Everything known but what waits: single notes go on with that, and Automatic practice finds nothing to do in them, or something else.
+    let stuck = read(saved(notes + rows + ["p:third:2", "p:octave:2"] + others.filter { !$0.hasPrefix("interval:t") }), settings); stuck.focus(on: "")
+    var asked: Set<String> = [], previous: [Int] = []
+    for _ in 0..<200 { let row = stuck.question(after: previous); previous = row.notes; asked.insert(row.item) }
+    let waiting = stuck.items(.waiting).filter(EarRow.isTogether)
+    expect("known but for \(waiting.count) that wait: 200 more questions, none of them of these", !waiting.isEmpty && waiting.allSatisfy(stuck.waits) && asked.isDisjoint(with: waiting) && asked.count > 10)
+    expect("Automatic practice: single notes have work only while something is due or learned", stuck.hasWork("") == (!stuck.due.isEmpty || !stuck.items(.learning).filter { stuck.part(of: $0) == "" }.isEmpty))
+    learn(stuck, others.filter { $0.hasPrefix("interval:t") })
+    expect("intervals learned: what waited comes in: \(stuck.learning)", stuck.items(.waiting).filter(EarRow.isTogether).count < waiting.count && stuck.hasWork(""))
+    // All of it, in the order of the path, by someone who always answers right.
+    let player = course(.notes)
+    var came: [String] = [], questions = 0
+    previous = []
+    while player.items(.waiting).contains(where: EarRow.isTogether), questions < 20000 {
+        if questions % 300 == 0 { day += 1 }
+        let next = player.next(not: previous.last.map { "\($0)" })
+        if Quiz.kind(next) != nil { player.answer(heard: next, right: true, seconds: 1) } else {
+            let row = player.question(next, after: previous); previous = row.notes
+            if row.isNew { player.shown(row.item) } else { player.answer(row, row.notes, isRight: true, seconds: 1) }
+        }
+        questions += 1
+        came += player.path.filter { Quiz.kind($0) == nil && player[$0].stage != .waiting && !came.contains($0) }
+    }
+    let own = player.path.filter { Quiz.kind($0) == nil }
+    expect("with all other questions in turns: all \(own.filter(EarRow.isTogether).count) with several notes at once came in after \(questions) questions", !player.items(.waiting).contains(where: EarRow.isTogether))
+    let places = came.enumerated().map { $0.offset - own.firstIndex(of: $0.element)! }
+    print("    farthest from its place in the path: \(places.map(abs).max() ?? 0); the first with more at once: \(came.firstIndex(where: EarRow.isTogether).map { "\($0) \(came[$0])" } ?? "none")")
+
+    // All that version 36 has, checked up and known.
+    UserDefaults.standard.set(true, forKey: "checkUp")
+    let kept = read(saved(notes + rows + others), settings); kept.begin()
+    expect("an earlier version's progress: \(kept.items(.known).count) known, no second check-up, new ones come in: \(kept.learning)", kept.items(.known).count == 43 + others.count && !kept.isPlacing && !kept.awaitsPlacement && !kept.learning.isEmpty && kept.learning.allSatisfy(EarRow.isTogether))
+    UserDefaults.standard.removeObject(forKey: "checkUp")
+
+    // The first times: the first note stands there, and it is heard twice; then neither.
+    let ways = course(.notes); ways.focus(on: ""); learn(ways, notes + ["x2", "x3", "x4"] + others.filter { $0.hasPrefix("interval:t") })
+    var seen: [Int: (given: Bool, twice: Bool)] = [:]
+    for _ in 0..<4000 where seen.count < 4 {
+        let row = ways.question(after: previous), state = ways[row.item]; previous = row.notes
+        if row.item.hasPrefix("p:"), state.stage == .learning { seen[min(3, state.steps)] = (row.isGiven, row.isTwice) }
+        ways.answer(row, row.notes, isRight: true, seconds: 1)
+    }
+    expect("pairs: the first note stands there once, twice it sounds twice \(seen.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })", seen[0]?.given == true && seen[0]?.twice == true && seen[1]?.given == false && seen[1]?.twice == true && seen[2]?.given == false && seen[2]?.twice == false)
+
+    // What is right.
+    /// Each key goes up when the next but so many come down; nothing: all stay down.
+    func strokes(_ keys: [Int], held: Int? = nil) -> [EarRow.Stroke] {
+        keys.indices.map { index in
+            let up = held.map { index + 1 + $0 }
+            return EarRow.Stroke(key: keys[index], up: up ?? keys.count < keys.count ? up : nil)
+        }
+    }
+    func row(_ keys: [[Int]], _ item: String = "p:third:2") -> EarRow { EarRow(keys.map { $0.map(Written.init) }, item: item) }
+    let pairs = row([[60, 64], [62, 65]])
+    expect("pairs: right in any order inside of each", pairs.judge(strokes([60, 64, 62, 65])).isRight && pairs.judge(strokes([64, 60, 65, 62], held: 1)).isRight && pairs.judge(strokes([60, 64, 62, 65], held: 1)).share == 1)
+    let mixedUp = pairs.judge(strokes([60, 62, 64, 65])), broken = pairs.judge(strokes([60, 64, 62, 65], held: 0)), higher = pairs.judge(strokes([72, 76, 74, 77])), slip = pairs.judge(strokes([60, 64, 62, 66]))
+    expect("wrong: across the pairs, one after the other, another octave, one key", !mixedUp.isRight && !broken.isRight && broken.isApart && !higher.isRight && higher.isShifted && !slip.isRight && !slip.isApart && !slip.isShifted && slip.hits == [true, true, true, false])
+    let line = EarRow([60, 62, 60], item: "x3")
+    expect("a row: only in its order", line.judge(strokes([60, 62, 60], held: 0)).isRight && !line.judge(strokes([60, 60, 62])).isRight && line.judge(strokes([48, 50, 48])).isShifted)
+    let bar = row([[48, 64], [67], [55, 65], [64], [48, 52, 60]], "r:1"), keys = [48, 64, 67, 55, 65, 64, 48, 52, 60]
+    let one = bar.judge(strokes([48, 64, 67, 55, 65, 64, 48, 53, 60], held: 0)), two = bar.judge(strokes([48, 63, 67, 55, 65, 64, 48, 53, 60])), less = bar.judge(strokes([48, 64, 67, 55, 65, 64, 48, 52])), more = bar.judge(strokes([48, 64, 66, 67, 55, 65, 64, 48, 52]))
+    expect("bars of a piece: 85 % are enough; one of nine wrong \(one.share), two wrong \(two.share), one missing \(less.share), one too many and one missing \(more.share)", bar.judge(strokes(keys)).share == 1 && one.isRight && !two.isRight && less.isRight && more.isRight)
+
+    // With the app's own music, where there is some.
+    guard CommandLine.arguments.count > 2 else { return print("    no folder with music: real rows not run") }
+    let files = (try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: CommandLine.arguments[2]), includingPropertiesForKeys: nil)) ?? []
+    func read(_ end: String) -> [URL] { files.filter { $0.pathExtension == end }.map { $0.resolvingSymlinksInPath() }.sorted { $0.path < $1.path } }
+    let music = EarMusic.shared, library = Library(read("scores"))
+    music.take(EarMusic.lines(of: LeadBook(read("leads"))))
+    music.take(library, EarMusic.easy(library))
+    for (name, pool) in [("five notes", [60, 62, 64, 65, 67]), ("C4 to C5", Array(60...72)), ("all", whole)] {
+        for count in [3, 5, 8] {
+            let rows = (0..<300).compactMap { _ in music.row(count, from: pool, with: pool.randomElement()!, after: 60) }, same = rows.flatMap { zip($0.notes, $0.notes.dropFirst()).map { $0 == $1 } }
+            expect("from tunes, \(name), \(count) in a row: \(rows.count / 3) %, of \(Set(rows.compactMap(\.title)).count) tunes, \(100 * same.filter { $0 }.count / max(1, same.count)) % follow themselves", rows.count > 270 && rows.allSatisfy { $0.notes.count == count && Set($0.notes).isSubset(of: Set(pool)) && $0.notes[0] != 60 && Set($0.notes).count > 1 })
+        }
+    }
+    expect("not from three notes, nor rows of two", music.row(3, from: [60, 64, 67], with: 60, after: nil) == nil && music.row(2, from: whole, with: 60, after: nil) == nil)
+    for item in items {
+        let rows = (0..<25).compactMap { _ in music.row(item, from: whole, most: 4 + 4 * Int(item.split(separator: ":").last!)!) }, titles = Set(rows.compactMap(\.title)), bad = rows.filter { !fits(item, $0, whole) }
+        expect("\(item): \(rows.filter { $0.title != nil }.count) of 25 from \(titles.count) extracts, \(rows.map(\.notes.count).min() ?? 0) to \(rows.map(\.notes.count).max() ?? 0) notes", rows.count == 25 && bad.isEmpty)
+        if let own = bad.first { print("      ", own.moments.map { $0.map(\.key) }, own.title ?? "made up") }
+    }
+    expect("with extracts the path ends with bars of pieces", course(.notes).path.suffix(4) == ["x8", "r:1", "r:2", "r:4"])
+    music.take([]); music.take(library, [])
 }
 MainActor.assumeIsolated { go() }
 print(bad == 0 ? "all checks passed" : "\(bad) BAD"); exit(bad == 0 ? 0 : 1)

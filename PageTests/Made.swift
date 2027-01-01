@@ -5,7 +5,7 @@ import Testing
 
 /// Music, lists and books that are made up here, given to the app as it reads its own, and nothing kept from the case before.
 @MainActor enum Made {
-    /// Pieces, scores, repertoire and books are empty; the list of pieces and the table of books are those that are given.
+    /// Pieces, scores, repertoire, takes and books are empty; the list of pieces and the table of books are those that are given.
     static func begin(_ list: PieceList = .init(nil), _ table: BookTable = .init(nil)) {
         let folder = folder
         Pieces.shared = Pieces(folder.appending(path: "pieces"))
@@ -13,6 +13,9 @@ import Testing
         Books.shared = Books(folder, list, table, Catalogues { _ in Data("<x/>".utf8) })
         Repertoire.shared = Repertoire(folder, list)
         Speeds.shared = Speeds(isKept: false)
+        Takes.shared = Takes(folder.appending(path: "performing"))
+        Recordings.shared = Recordings(folder.appending(path: "recordings"))
+        PieceTurns.shared = PieceTurns(isKept: false)
         Wishes.shared.wish = .init()
         Draft.forget()
         for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }
@@ -83,6 +86,20 @@ import Testing
         if !marks.isEmpty { CGPDFContextSetOutline(context, [kCGPDFOutlineChildren as String: marks.map { [kCGPDFOutlineTitle as String: $0.name, kCGPDFOutlineDestination as String: $0.page] as [String: Any] }] as CFDictionary) }
         context.closePDF()
         return data as Data
+    }
+
+    /// Recordings of a piece with the notes of its score, a quarter note in half a second; the bars that are named are louder. As tools/performances packs them.
+    static func performances(_ piece: Work, _ players: [String], video: String? = nil, louder: Range<Int> = 0..<0) throws -> Performances {
+        let notes = Ground(piece.sheet).notes, file = folder.appendingPathExtension("data")
+        var before = 0, columns: [[UInt16]] = [[], []]
+        for note in notes { let on = Int(note.on * 500); columns[0].append(UInt16(on - before)); before = on; columns[1].append(UInt16((note.off - note.on) * 125) - 10) }
+        let plain = columns.reduce(Data()) { out, column in column.reduce(out) { $0 + withUnsafeBytes(of: $1.littleEndian) { Data($0) } } } + Data(notes.map { UInt8($0.key) }) + Data(notes.map { louder.contains(Int($0.on / 4)) ? 95 : 60 })
+        let packed = try (plain as NSData).compressed(using: .lzma) as Data
+        let rows = players.map { player in ["piece": SideBySide.name(piece.id), "id": player, "player": player, "seconds": (notes.last?.off ?? 0) / 2, "part": 2, "offset": 0, "length": packed.count].merging(video.map { ["video": $0, "start": 0] } ?? [:]) { $1 } as [String: Any] }
+        let head = try JSONSerialization.data(withJSONObject: ["performances": rows, "order": [String](), "levels": [String: Double]()] as [String: Any])
+        try (Data("PRF1".utf8) + withUnsafeBytes(of: UInt32(head.count).littleEndian) { Data($0) } + head).write(to: file)
+        try packed.write(to: file.deletingPathExtension().deletingLastPathComponent().appending(path: file.deletingPathExtension().lastPathComponent + "-2.data"))
+        return Performances(file)
     }
 
     /// Packed as the app's own lists.

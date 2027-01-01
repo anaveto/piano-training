@@ -55,7 +55,7 @@ extension Course {
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { !waitsForKeys && (placement != nil || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps || isPostponed) && Self.checksUp && subject != .passages) }
+    var awaitsPlacement: Bool { !waitsForKeys && (placement != nil || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps || isPostponed) && Self.checksUp && ![.passages, .performing].contains(subject)) }
     private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
     /// The check-up goes by kinds; Technique by speeds, and extracts by levels.
     var hasKinds: Bool { !climbs && !readsLevels }
@@ -63,13 +63,21 @@ extension Course {
     /// The kinds of the path in the order in which they come in, with their items, the easy ones first.
     private var kinds: [(name: String, items: [String])] {
         var order: [String] = [], all: [String: [String]] = [:]
-        for item in path {
+        // A whole tune takes too long for a check-up: it comes when its phrases, or its parts, go well.
+        for item in path where !(hasWholes && Quiz.isWhole(item)) && (subject != .leads || Leads.split(item)?.way.isWhole != true) {
             let own = kind(of: item)
+            // A song is played, not taken as learned with another one.
+            if subject == .solo, SoloWay(rawValue: own)?.isOnSongs == true { continue }
+            // Which of two is wrong is asked with the place of it, and one's own playing is not there to order.
+            if subject == .mistakes, ["which", "own"].contains(own) { continue }
             if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
         }
         return order.map { ($0, all[$0]!) }
     }
+
+    /// An exercise is no luck, nor are version, place and kind of a mistake together: one tells.
+    private var isSure: Bool { subject.isPlayed || subject == .mistakes }
 
     /// So many kinds are asked: the first ones all, and of the others one in each stretch, that with the most in it. The last rhythm of the path tells of all.
     private var plan: [String] {
@@ -105,7 +113,7 @@ extension Course {
     /// How fast an exercise of the check-up comes; leaps as fast as it takes for the next ones to come in.
     func placingSpeed(_ group: String) -> Double {
         guard let own = placement else { return speed(group) }
-        if Drill(group)?.form == .reach { return Double(goal(group) * settings.technique.opens) / 100 }
+        if Drill(group)?.form == .reach { return Double(min(limit, goal(group)) * settings.technique.opens) / 100 }
         let runs = runs(own), most = Double(goal(group))
         guard let run = runs[group] else {
             // The first one as the training begins, the second twice as fast; the others as fast as these went.
@@ -187,9 +195,9 @@ extension Course {
         if isLate(own) { return true }
         if subject == .technique { return open(own).isEmpty }
         if hasKinds, own.plan == nil { return false }
-        // Two in a row that tell the same.
-        if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
-        return own.target(isPlayed: subject.isPlayed, looks: gapQuestions, within: near) == nil && deeper(own) == nil
+        // Two in a row that tell the same. From the easiest on it is four steps to the hardest: whoever goes wrong only there needs two more.
+        if readsLevels { return own.levels.count >= 6 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
+        return own.target(isPlayed: isSure, looks: gapQuestions, within: near) == nil && deeper(own) == nil
     }
 
     /// So much of its exercises was played, with what was heard and read before each.
@@ -230,7 +238,7 @@ extension Course {
     var asksMore: Bool { placement.map { waiting.isEmpty && !isDecided($0) } ?? false }
 
     func startCheckUp() {
-        guard subject != .passages, !path.isEmpty else { return }
+        guard ![.passages, .performing].contains(subject), !path.isEmpty else { return }
         isPostponed = false
         placement = Placement(rungs: subject == .technique ? probes.count : 0, size: path.count)
         if hasKinds { (placement!.plan, placement!.kinds) = (plan, [:]) }
@@ -297,7 +305,7 @@ extension Course {
         var isHarder = false
         var part: [String]
         if readsLevels { part = easiest(own) } else {
-            guard let (name, isHard) = own.target(isPlayed: subject.isPlayed, looks: gapQuestions, within: near), var items = kinds.first(where: { $0.name == name })?.items else { return nil }
+            guard let (name, isHard) = own.target(isPlayed: isSure, looks: gapQuestions, within: near), var items = kinds.first(where: { $0.name == name })?.items else { return nil }
             // All in one key.
             if subject == .harmony, let home = path.first.flatMap(Harmony.key) {
                 let same = items.filter { Harmony.key($0) == home }
@@ -314,6 +322,11 @@ extension Course {
             // The first question of a kind is its easiest one, as the training would begin; a harder one from further on with each that went well, up to its middle.
             let easy = Self.easy(items), from = min(items.count - 1, Int(Double(items.count) * min(0.5, 0.15 * Double(own.good?.count ?? 0))))
             part = isHard ? Array(items[from..<min(items.count, from + max(2, items.count / 6))]) : own.kinds?[name]?.easy ?? 0 == 0 ? [items[0]] : Array(items[..<easy])
+            // Few signs at first, also where a kind has several styles with all keys each.
+            if subject == .leads, isHard {
+                let most = 1 + (own.good?.count ?? 0), open = items.filter { abs(Leads.split($0)?.sharps ?? 0) <= most }, few = part.filter(open.contains)
+                if !open.isEmpty { part = few.isEmpty ? Array(open.suffix(2)) : few }
+            }
         }
         let item = part.filter { !own.asked.contains($0) && $0 != last }.randomElement() ?? part.filter { $0 != last }.randomElement() ?? part.randomElement()!
         (placement!.isHard, asks) = (isHarder, .init(item: item, isHard: isHarder, level: placedLevel))
@@ -339,9 +352,13 @@ extension Course {
         return last.isEmpty ? lowest : last.reduce(0, +) / Double(last.count)
     }
 
-    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning.
-    func pass(_ item: String, level: Double? = nil) {
+    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning. "Too easy" is as good as right.
+    func pass(_ item: String, level: Double? = nil, isEasy: Bool = false) {
         guard isPlacing else { return }
+        if isEasy {
+            log.notice("too easy: \(item, privacy: .public)")
+            return subject == .technique ? placed(drill: Drill.split(item)?.group ?? item, 1) : placed(item, 1, level: level)
+        }
         log.notice("not known: \(item, privacy: .public)")
         if subject == .technique { placed(drill: Drill.split(item)?.group ?? item, 0) } else { placed(item, 0, level: level, isUnknown: true) }
     }
@@ -387,7 +404,7 @@ extension Course {
     /// guessed, or be a slip: two have to be right, and two wrong. `isNear`: an exercise of the harder ones that was nearly right.
     private func verdict(_ own: Placement.Kind, of name: String, isUnknown: Bool = false, isNear: Bool = false) -> Int? {
         let right = own.easyRight + own.hardRight, wrong = own.easy + own.hard - right, isOnly = path.lazy.filter { self.kind(of: $0) == name }.prefix(2).count < 2
-        if subject.isPlayed { return wrong > 0 ? own.easyRight > 0 || isNear ? 1 : 0 : own.hardRight > 0 || isOnly ? 2 : nil }
+        if isSure { return wrong > 0 ? own.easyRight > 0 || isNear ? 1 : 0 : own.hardRight > 0 || isOnly ? 2 : nil }
         if right > wrong, right > 1 || isOnly && subject != .notes { return 2 }
         return isUnknown || wrong > 1 ? own.easyRight > 0 ? 1 : 0 : nil
     }
@@ -441,6 +458,7 @@ extension Course {
         }
         if let end = reach(own)?.to { passed.formIntersection(path[..<end]) }
         passed.formUnion(own.good ?? [])
+        if subject == .mistakes { passed.formUnion(path.filter { $0.hasPrefix("which:") && passed.contains($0.replacing("which:", with: "place:")) }) }
         passed.subtract(own.missed)
         settled(path.filter(passed.contains), first: unasked, isWhole: isWhole)
         log.notice("check-up of \(self.subject.rawValue, privacy: .public) over after \(own.questions): \(passed.count) of \(self.path.count), not known \(own.unknown.joined(separator: " "), privacy: .public)")
@@ -469,7 +487,7 @@ extension Course {
         } else {
             // Once the kinds are found, so many halvings are left of what lies between what goes well and what does not.
             let halves = deeper(own) == nil ? 0 : reach(own).map { log2(8 * Double($0.to - $0.from) / Double(path.count)).rounded(.up) } ?? 0
-            rest = max(halves, own.rest(isPlayed: subject.isPlayed, looks: gapQuestions, within: near))
+            rest = max(halves, own.rest(isPlayed: isSure, looks: gapQuestions, within: near))
         }
         // No more than there is time for.
         if let seconds = own.seconds, seconds > 0, own.questions > 0 { rest = min(rest, (Double(60 * settings.practiceCheckUp) - seconds) / seconds * Double(own.questions)) }

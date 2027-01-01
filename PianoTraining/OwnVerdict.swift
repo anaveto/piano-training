@@ -1,8 +1,8 @@
 import Foundation
 import Observation
 
-/// The player says how it went before the app does: right or wrong, and where. Only then the page shows the app's own verdict, by which everything goes
-/// on. Each engine has one; what stands on the page for it (`VerdictPanel`) is the same for all.
+/// The player says how it went before the app does: right or wrong, and where. Only then the page shows the app's own verdict. That one counts, unless the
+/// player says that the app is wrong. Each engine has one; what stands on the page for it (`VerdictPanel`) is the same for all.
 @MainActor @Observable
 final class OwnVerdict {
     /// `asked`: right or wrong? `marking`: the mistakes are pointed out. `told`: the app's verdict stands beside the player's.
@@ -11,6 +11,9 @@ final class OwnVerdict {
     /// Where a mistake is: the number of a note, or none for a key too many; its moment and its staff.
     struct Place: Hashable { var note: Int?, tick = 0, staff = 0 }
 
+    /// "Mine is right": what counts in place of the app's verdict.
+    struct Mine { let isCorrect: Bool, marks: Set<Place> }
+
     /// What the app has found.
     struct Judged {
         let isCorrect: Bool, mistakes: [Place]
@@ -18,6 +21,8 @@ final class OwnVerdict {
         var hasMore = false
         /// The beat and the bar of a moment, by their numbers.
         var part: (Int) -> (beat: Int, bar: Int) = { ($0, $0) }
+        /// The answer counts, once: as the app says where there is nothing else. Where the verdicts differ that waits for the player.
+        var count: (Mine?) -> Void = { _ in }
     }
 
     /// What an engine asks for. `places`: where on the page a key of the piano is written, in order; nothing to mark where one note was all.
@@ -44,6 +49,8 @@ final class OwnVerdict {
     var asksWhere: String { marks.isEmpty ? "Where was it? Tap the place, or play its key" : "\(counted(marks.count, "place")) marked" }
     /// The app's verdict is not known to the player yet.
     var isAsking: Bool { stage == .asked || stage == .marking }
+    /// The two verdicts are not the same: the player may say that the app is wrong.
+    var differs: Bool { stage == .told && judged?.isCorrect != isCorrect }
 
     /// How often the player's verdict was the same as the app's, by training.
     struct Tally: Codable {
@@ -61,7 +68,10 @@ final class OwnVerdict {
     /// The key that made the last mark: the same key once more moves it on.
     @ObservationIgnored private var last: (key: Int, place: Place)?
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var isCounted = false
     @ObservationIgnored var note: (NoteLog.OwnVerdict) -> Void = { _ in }
+    /// "Too easy" and "Too hard" (Levels.swift) stand beside the verdicts, too: they speak of what is over, in place of the player's verdict or after it.
+    @ObservationIgnored var leave: (Level) -> Void = { _ in }
 
     func ask(_ subject: Subject, _ settings: Settings, _ asked: Asked) {
         drop()
@@ -73,7 +83,36 @@ final class OwnVerdict {
     /// The page is left, or the question is given up.
     func drop() {
         task?.cancel()
-        (stage, isCorrect, marks, judged, asked, last) = (nil, nil, [], nil, nil, nil)
+        count()
+        (stage, isCorrect, marks, judged, asked, last, isCounted) = (nil, nil, [], nil, nil, nil, false)
+    }
+
+    /// The answer counts, if it has not yet.
+    private func count(as mine: Mine? = nil) {
+        guard !isCounted, let judged, let isCorrect else { return }
+        isCounted = true
+        note(.init(training: subject.rawValue, own: isCorrect, app: judged.isCorrect, marked: marks.count, found: Self.found(marks, judged, near), mistakes: judged.mistakes.count, overruled: mine.map { _ in true }))
+        judged.count(mine)
+    }
+
+    /// The app is wrong, says the player.
+    private func overrule() {
+        guard differs, let isCorrect else { return }
+        log.notice("the player's verdict counts: \(isCorrect ? "correct" : "incorrect", privacy: .public)")
+        if asked?.counts == true { tally(0, 1) }
+        said = said.map { $0 + " Yours counts." }
+        count(as: Mine(isCorrect: isCorrect, marks: marks))
+        goOn()
+    }
+
+    /// In a check-up "Too easy" and "Too hard" take its place. False: the app has judged already, and it only goes on.
+    func yields() -> Bool {
+        if stage == .told {
+            goOn()
+            return false
+        }
+        drop()
+        return true
     }
 
     /// Another page stands above this one: nothing goes on by itself until `resume`.
@@ -95,16 +134,17 @@ final class OwnVerdict {
         case (.asked, .right): say(true)
         case (.marking, .left): (stage, isCorrect, marks, last) = (.asked, nil, [], nil)
         case (.marking, _): judge()
-        case (.told, .confirm), (.told, .right): goOn()
+        case (.told, .left): overrule()
+        case (.told, _): goOn()
         default: break
         }
     }
 
-    /// The player says nothing this time: the app judges as always, nothing is counted of the player's own, and it goes on.
+    /// The player says nothing this time: the app judges and counts as always, nothing is counted of the player's own, and it goes on.
     func skip() {
         guard isAsking, let asked else { return }
         log.notice("own verdict skipped")
-        _ = asked.judge()
+        asked.judge().count(nil)
         goOn()
     }
 
@@ -143,15 +183,17 @@ final class OwnVerdict {
         let judged = asked.judge(), found = Self.found(marks, judged, near)
         (self.judged, stage) = (judged, .told)
         said = Self.words(isCorrect, judged, marks.isEmpty ? nil : found)
-        if asked.counts {
-            var all = Self.tallies, own = all[subject.rawValue] ?? Tally()
-            (own.asked, own.agreed) = (own.asked + 1, own.agreed + (isCorrect == judged.isCorrect ? 1 : 0))
-            all[subject.rawValue] = own
-            Kept.set(all, "ownVerdicts")
-        }
-        note(.init(training: subject.rawValue, own: isCorrect, app: judged.isCorrect, marked: marks.count, found: found, mistakes: judged.mistakes.count))
+        if asked.counts { tally(1, isCorrect == judged.isCorrect ? 1 : 0) }
+        if !differs { count() }
         log.notice("own verdict \(isCorrect ? "correct" : "incorrect", privacy: .public), the app \(judged.isCorrect ? "correct" : "incorrect", privacy: .public), found \(found) of \(judged.mistakes.count)")
         resume()
+    }
+
+    private func tally(_ asked: Int, _ agreed: Int) {
+        var all = Self.tallies, own = all[subject.rawValue] ?? Tally()
+        (own.asked, own.agreed) = (own.asked + asked, own.agreed + agreed)
+        all[subject.rawValue] = own
+        Kept.set(all, "ownVerdicts")
     }
 
     private func goOn() {
@@ -167,7 +209,7 @@ final class OwnVerdict {
     }
 
     /// How many of the mistakes have a mark on them, or near enough in the same staff. Of a key too many the staff is only guessed, by its height.
-    static func found(_ marks: Set<Place>, _ judged: Judged, _ near: Nearness) -> Int {
+    nonisolated static func found(_ marks: Set<Place>, _ judged: Judged, _ near: Nearness) -> Int {
         judged.mistakes.filter { wrong in
             marks.contains { mark in
                 if mark.note != nil, mark.note == wrong.note { return true }
@@ -186,20 +228,21 @@ final class OwnVerdict {
 
 extension Settings {
     /// Whether the player's own verdict comes first in a training.
-    func asksVerdict(_ subject: Subject) -> Bool { verdictEverywhere || verdictIn.contains(subject.rawValue) }
+    func asksVerdict(_ subject: Subject) -> Bool { subject.hasVerdict && (verdictEverywhere || verdictIn.contains(subject.rawValue)) }
 
     /// In all trainings, also those of a later version, or in none.
     mutating func askVerdicts(_ asks: Bool) { (verdictEverywhere, verdictIn) = (asks, []) }
     /// What is looked for in free tempo is not judged as a whole.
     func isJudged(_ subject: Subject) -> Bool {
-        switch subject { case .byEar: !byEar.isFree; case .harmony: !harmony.isFree; default: true }
+        switch subject { case .byEar: !byEar.isFree; case .harmony: harmony.hasBeat(autoHarmony); default: true }
     }
 
     mutating func askVerdict(_ asks: Bool, in subject: Subject) {
-        if verdictEverywhere { (verdictEverywhere, verdictIn) = (false, Set(Subject.allCases.map(\.rawValue))) }
+        guard subject.hasVerdict else { return }
+        if verdictEverywhere { (verdictEverywhere, verdictIn) = (false, Set(Subject.allCases.filter(\.hasVerdict).map(\.rawValue))) }
         if asks { verdictIn.insert(subject.rawValue) } else { verdictIn.remove(subject.rawValue) }
         // All of them: then also what a later version brings.
-        if verdictIn.count == Subject.allCases.count { (verdictEverywhere, verdictIn) = (true, []) }
+        if verdictIn.count == Subject.allCases.filter(\.hasVerdict).count { (verdictEverywhere, verdictIn) = (true, []) }
     }
 }
 

@@ -84,6 +84,18 @@ struct Room: Equatable, Hashable {
         let first = max(low, min(usual.lowerBound, high - usual.count + 1))
         return first...min(high, first + usual.count - 1)
     }
+    /// What the player is told where something lies so many half steps above the page, or below it.
+    static func octaves(_ lift: Int) -> String? {
+        let own = lift / 12, far = abs(own)
+        return own == 0 ? nil : "Play it \(far == 1 ? "one octave" : "\(["two", "three", "four", "five"][min(far, 5) - 2]) octaves") \(own > 0 ? "higher" : "lower") than written"
+    }
+    /// And where bars need so many keys.
+    func needs(_ needed: Int) -> String { "These bars need \(needed) keys, and \(isPart ? "\(keys) are set for the keyboard in use" : "the keyboard in use has \(keys)")." }
+    /// The keys that there are.
+    var there: String { isPart ? "\(name), which are set for the keyboard in use" : "the \(keys) keys of the keyboard in use" }
+    /// Nothing is there for what is chosen.
+    var nothing: String { "Nothing of this lies on \(there)" }
+    var none: String { "None of your pieces lies on \(there)." }
     /// Where any key counts, and the right hand's keys begin at this one: with a place for both hands on the keys as they are now.
     @MainActor func split(_ key: Int) -> Int {
         let edge = min(5, (keys - 1) / 2), own = (range.lowerBound + edge...range.upperBound - edge).contains(key) ? key : range.lowerBound + keys / 2
@@ -119,13 +131,19 @@ extension Question {
     @MainActor private static var found: [Room: [String: Bool]] = [:]
     /// Something of this kind lies on a part of the keys that is set by hand, in one key at least. What is drawn anew each time is looked at some times.
     @MainActor static func lies(_ item: String, on room: Room) -> Bool {
-        guard let kind = Quiz.kind(item) else { return true }
+        // Of a whole tune its notes tell it, and bars of real pieces are looked for when they come.
+        guard let kind = Quiz.kind(item), !kind.isWhole, kind.base != .hands else { return true }
+        // What is answered in words takes no keys; to look for it reads a whole piece each time, on the page that is open.
+        if Quiz.sort(item) != nil { return true }   // no fault: only longer without it
+        // The root that comes next, or three or four notes out of a real piece.
+        if kind == .carry { return room.keys >= 12 }
         if let known = found[room]?[item] { return known }
-        let draws = [.melody: 40, .voices: 20, .side: 20][kind] ?? (kind.isTheory ? 4 : 1)
+        let draws = [.melody: 40, .phrase: 40, .voices: 20, .side: 20][kind] ?? (kind.isTheory || kind.isShift ? 4 : 1), keys = Quiz().keys(for: item, all: true)
         var made = false, lies = false
-        search: for key in Quiz().keys(for: item, all: true) {
+        search: for key in keys {
             for draw in 0..<draws {
-                guard let own = kind.isTheory ? Question.theory(item, in: key, tempo: 60, most: 10) : Question(item, in: key, tempo: 60, given: true, phrase: draw) else { continue }
+                guard let own = kind.isTheory ? Question.theory(item, in: key, tempo: 60, most: 10) : kind.isShift ? .shifted(item, in: key, heard: Shift.other(than: key, among: keys), tempo: 60, given: true, on: room)
+                    : Question(item, in: key, tempo: 60, given: true, phrase: draw) else { continue }
                 made = true
                 if own.fits(room) { lies = true; break search }
             }
@@ -144,17 +162,53 @@ extension Room {
         switch subject {
         case .technique: return Drill.split(item).map { Drill.lies($0.group, in: $0.key, on: self) } ?? true
         case .harmony: return Voiced.lies(item, on: self)
-        case .leads: return (Leads.split(item)?.way ?? LeadWay(rawValue: Leads.group(item))).map { $0.least <= keys } ?? true
+        case .leads: return (Leads.style(item)?.least ?? LeadWay(rawValue: Leads.group(item))?.least).map { $0 <= keys } ?? true
         case .transposing: return Transposing.least(item) <= keys
         case .chords: return Chord.lies(item, on: self)
-        case .notes, .byEar, .theory: return !isPart || Question.lies(item, on: self)
-        case .solo: return !isPart || SoloExercise.lies(on: self)
+        case .notes, .theory: return !isPart || Question.lies(item, on: self)   // no fault: on a whole keyboard, 25 keys and more, all of it lies, and nothing is looked for
+        case .byEar, .shift: return max(Self.least(tune: item, subject), Self.least(hands: item)) <= keys && (!isPart || Question.lies(item, on: self))
+        case .solo: return Self.least(tune: item, subject) <= keys && (!isPart || SoloExercise.lies(on: self))
+        // Of 916 pages for a choir one in sixty lies on 25 keys, and one in four on 32 (31 December 2026).
+        case .spare: return item != SpareStep.choir.rawValue || keys >= 29
+        // Of 13,066 short pieces of 8 to 24 bars 285 lie on 25 keys, and 3,068 on 37 (31 December 2026).
+        case .performing: return item == Performing.Step.take.rawValue || Pieces.shared.listed.contains { Takes.shared.lacks($0, on: self) == nil }
+        // One that was found on more keys waits for them. Of 148 bars of hard pieces none lies on 25 keys (31 December 2026).
+        case .fingers: return Fingering.Shelf.shared[item]?.ends.map { fits($0) } ?? (keys >= 29 || Fingering.split(item)?.stage != .page)
+        // A mistake is marked by its key, and the beat is played as it is written: each of the twelve has to be there.
+        case .mistakes: return keys >= 12
         default: return true
         }
     }
 }
 
-/// Which progressions lie on few keys; on three octaves from C to C all do. Found once beside everything else, because there are thousands.
+extension Room {
+    @MainActor private static var tunes: [String: Int] = [:]
+
+    /// With so many keys at least one try in twenty finds bars of a real piece as hard as this, over all keys: from level 9 on fewer do on 25 keys, and from 11 on on 32 (1 January 2027). In another key all levels are easier than that.
+    private static func least(hands item: String) -> Int {
+        guard Quiz.kind(item) == .hands, let level = Int(Quiz.rest(item)) else { return 0 }
+        return level <= 8 ? 25 : level <= 10 ? 32 : 37
+    }
+
+    /// With so many keys a whole tune lies there in every key; under it, where that is asked for, an octave for the bass. All else is drawn anew each time.
+    @MainActor private static func least(tune item: String, _ subject: Subject) -> Int {
+        let tune: (id: String, song: Song?, more: Int)
+        if subject == .solo {
+            guard let (own, _) = Songs.split(item) else { return 0 }
+            tune = (own.id, LeadBook.shared.named[own.id]?.song, 0)
+        } else {
+            guard let kind = Quiz.kind(item), kind.isWhole else { return 0 }
+            // At the end a tune in another key goes up in its middle.
+            tune = (Quiz.rest(item), kind.isShift ? Shift.song(item) : LeadBook.shared.named[Quiz.rest(item)]?.song, (kind.base == .whole ? 0 : 12) + (kind.isShift ? 2 : 0))
+        }
+        if let keys = tunes[tune.id] { return keys + tune.more }
+        let notes = tune.song?.written.map(\.note.key) ?? [], keys = notes.isEmpty ? 0 : notes.max()! - notes.min()! + 12
+        tunes[tune.id] = keys
+        return keys + tune.more
+    }
+}
+
+/// Which progressions lie on few keys; on three octaves from C to C all do, and in a style, where some go up to a tenth over the bass, on five. Found once beside everything else, because there are thousands.
 @MainActor enum Voiced {
     private static var found: [Room: [String: Bool]] = [:]
     private static var isAtWork = false
@@ -162,12 +216,13 @@ extension Room {
     private static var waiting: [@MainActor () -> Void] = []
 
     /// Until it is known an item counts as one that does: the exercise itself is looked at when it comes.
-    static func lies(_ item: String, on room: Room) -> Bool { holdsAll(room) || found[room]?[item] != false }
-    /// Three octaves from C to C are among them.
-    private static func holdsAll(_ room: Room) -> Bool { room.keys >= 37 + (12 - room.low % 12) % 12 }
+    static func lies(_ item: String, on room: Room) -> Bool { isSure(item, room) || found[room]?[item] != false }
+    private static func isSure(_ item: String, _ room: Room) -> Bool { holds(Harmony.style(item) == nil ? 3 : 5, room) }
+    /// So many octaves from C to C are among them.
+    private static func holds(_ octaves: Int, _ room: Room) -> Bool { room.keys >= 12 * octaves + 1 + (12 - room.low % 12) % 12 }
 
     /// Nothing is left to be looked at.
-    static func knows(_ items: [String], on room: Room) -> Bool { holdsAll(room) || items.allSatisfy { found[room]?[$0] != nil } }
+    static func knows(_ items: [String], on room: Room) -> Bool { holds(5, room) || items.allSatisfy { isSure($0, room) || found[room]?[$0] != nil } }
 
     /// `done`: not where all is known already.
     static func measure(_ items: [String], on room: Room, then done: @escaping @MainActor () -> Void) {
@@ -175,7 +230,7 @@ extension Room {
         waiting.append(done)
         guard !isAtWork else { return }
         isAtWork = true
-        let known = found[room] ?? [:], left = items.filter { known[$0] == nil }
+        let known = found[room] ?? [:], left = items.filter { known[$0] == nil && !isSure($0, room) }
         DispatchQueue.global(qos: .utility).async {
             let began = ProcessInfo.processInfo.systemUptime, lock = NSLock(), size = 200
             var own: [String: Bool] = [:]
@@ -199,7 +254,7 @@ extension Room {
     /// From one of the places in which its first chord can lie.
     nonisolated static func isLying(_ item: String, _ room: Room) -> Bool {
         guard let (progression, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return true }
-        return (0..<4).contains { HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
+        return (0..<4).contains { HarmonyExercise.lying(progression, voicing, Harmony.style(item), in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
     }
 }
 

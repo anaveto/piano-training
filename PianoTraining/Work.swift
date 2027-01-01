@@ -10,6 +10,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     var isAttended: Bool { get }
     /// It came to its end by itself.
     var isAtEnd: Bool { get }
+    /// Nothing of what is chosen can be asked or played, and the page says so: other settings, or another keyboard, begin it anew.
+    var isOut: Bool { get }
     /// The right pedal is a part of what is played.
     var usesRightPedal: Bool { get }
     /// What the player says before the app does, where the settings ask for it. After an exercise or an answer the engine gives nothing away, asks with
@@ -37,6 +39,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// The same of the question that waits in a pause; `nil`: none is there yet.
     var willAskAgain: Bool? { get }
     func replay()
+    /// What is at hand is left, and the next one comes. `level`: it was too easy or too hard (Levels.swift).
+    func skip(_ level: Level?)
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
@@ -46,10 +50,13 @@ enum Turn: Equatable { case listen, soon(Int), play }
     func stop()
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int)
     func sustain(_ down: Bool, _ time: Double)
+    /// A pedal, or the key that stands for one, while it runs. `false`: it has no use for it now, and the middle one pauses.
+    func act(_ act: Act) -> Bool
 }
 
 extension Engine {
     var isAtEnd: Bool { false }
+    var isOut: Bool { false }
     var usesRightPedal: Bool { false }
     func hasTapped(_ settings: Settings) -> Bool { false }
     var isTapped: Bool { get { false } set {} }
@@ -66,6 +73,7 @@ extension Engine {
     var strays: Int { 0 }
     func hold() { stop() }
     func sustain(_ down: Bool, _ time: Double) {}
+    func act(_ act: Act) -> Bool { false }
 }
 
 let nothingToAsk = "Nothing of what is chosen can be asked here. Choose something else in the settings."
@@ -74,6 +82,8 @@ let nothingToAsk = "Nothing of what is chosen can be asked here. Choose somethin
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be asked.
+    var onEmpty: (() -> Void)? { get set }
     /// Said where the page says what to do: of a question that went with a change of the settings, or that nothing can be asked.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
@@ -103,6 +113,24 @@ extension Asker: Asking {
     var takesTurns: Bool { course.subject != .theory || turn != nil }
 }
 
+extension MistakeFinder: Asking {}
+
+/// Plays round after round, each with a share of its own.
+@MainActor protocol Graded: AnyObject {
+    var accuracy: Double? { get }
+    var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be played.
+    var onEmpty: (() -> Void)? { get set }
+}
+
+extension Soloist: Graded {}
+extension Duettist: Graded {}
+extension Fingerer: Graded {}
+
+extension Duettist: HasTiming {}
+extension Fingerer: HasTiming {}
+extension Waller: HasTiming {}
+
 extension Soloist: Engine, HasTiming {
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
@@ -121,9 +149,10 @@ extension SightReader: Engine, HasTiming {
 extension Act {
     /// What stands before the start and in every pause, in the user's words.
     /// `own`: the pedals and keys that start.
-    static func sign(_ own: [Int], button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false) -> String {
+    static func sign(_ own: [Int], button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false, pauses: Bool = true) -> String {
         let pausing = own.filter { !sparesRight || $0 != 64 }
         let start = "Press \(button ?? "the play button in the top right")\(hasKeyboard ? " (or \(Act.names(own)))" : "") to start. "
+        if !pauses { return start + "There is no pause." }
         // Where another button starts, the one that pauses is not there yet.
         let pause = button == nil ? "Press the button again" : "The pause button in the top right"
         if !hasKeyboard { return start + (button == nil ? "Press it again to pause." : pause + " pauses.") }
@@ -156,6 +185,8 @@ extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
     /// lower end where nothing else stands then.
     @Entry var sign: PedalSign?
+    /// Said above what to do: until a key is struck, which question went, as the new settings no longer ask for it; or that nothing can be asked.
+    @Entry var gone: String?
     /// What was chosen in a break begins, unless the pedal is waited for.
     @Entry var goOn: () -> Void = {}
 }
@@ -209,12 +240,13 @@ struct WorkPage: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
-                // Its place stays at the end, when there is nothing to do any more: the music does not move. A question says by itself what to do.
-                if settings.showsTask, !repeats, !(engine is any Asking) { ZStack { TaskLine(guide: engine.guide(settings)) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
+                // A question says by itself what to do.
+                if settings.showsTask, !repeats, !(engine is any Asking) { TaskLine(guide: engine.guide(settings)).padding(.horizontal, 20).background(Color.paper) }
             }
             .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
             .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
             .environment(\.sign, sign)
+            .environment(\.gone, (engine as? any Asking)?.gone)
             .environment(\.goOn) { run.goOn(now) }
             .overlay {
                 if run.lacksKeys(now) { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
@@ -234,6 +266,7 @@ struct WorkPage: ViewModifier {
                 before = before ?? statistics.today(home)
                 run.tell(now)
                 engine.verdict.note = { statistics.notes.add($0) }
+                engine.verdict.leave = { run.leave($0, now) }
                 midi.onKey = { run.key($0, $1, at: $2, velocity: $3, now) }
                 midi.onSustain = { engine.sustain($0, $1) }
                 practice?.settle = {
@@ -311,6 +344,7 @@ struct PedalSign: View {
     var hearsAgain = false
     /// Where another button starts than the one in the bar: its name.
     var button: String?
+    var pauses = true
     var verdict: (own: OwnVerdict, subject: Subject)?
 
     var body: some View {
@@ -318,7 +352,7 @@ struct PedalSign: View {
     }
 
     private var words: some View {
-        let text = Act.sign(settings[act: .confirm], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain)
+        let text = Act.sign(settings[act: .confirm], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain, pauses: pauses)
         return ViewThatFits(in: .horizontal) {
             Text(text).font(.title2).lineLimit(1)
             // As many lines as it takes: cut off it would not say how to pause.
@@ -344,7 +378,7 @@ struct PedalRows: Rowed {
     var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the play button or the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
+            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. In Sight Reading Factory it presses “Start” and “Next”. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
             ActRow("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left, $settings)
             ActRow("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right, $settings)
         } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.") }
@@ -408,7 +442,7 @@ struct StartButton: View {
                 .disabled(isOff)
             ZStack {
                 if case let .start(sparesRight, hearsAgain) = WorkRun.Sign.before(subject, settings) {
-                    PedalSign(settings: settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Start”").opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
+                    PedalSign(settings: settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Start”", pauses: subject.pauses).opacity(isOff ? 0 : 1).accessibilityHidden(isOff)
                 }
                 // Why it cannot begin; what else keeps it stands on the page.
                 if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary) }

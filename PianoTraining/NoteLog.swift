@@ -21,10 +21,10 @@ final class NoteLog {
 
     /// An exercise of sight reading. `notes`: for each key that was due its beginning in ticks, its number, its staff, 2 for
     /// right, 1 for off, 0 for wrong, the milliseconds that it came late (-9999: it did not come) and was held, and how hard it
-    /// was struck (-1: not known). `wrong`: the tick, the number and the staff of each key that was not asked for.
+    /// was struck (-1: not known); of "spare" also what it was, 0 the bass, 1 of the tune, 2 of the chord. `wrong`: the tick, the number and the staff of each key that was not asked for.
     struct Exercise: Encodable {
         var at = Date.now.timeIntervalSince1970
-        /// Or "technique", "progression", "lead", "transposed"; "practice round" for one that was only read, without a share.
+        /// Or "technique", "progression", "lead", "fingers", "spare" ("spare, no beat" in free tempo), "transposed"; "practice round" for one that was only read, without a share.
         var kind = "reading"
         let exercise: String
         let key: Int, tempo: Int, beat: Int
@@ -41,6 +41,8 @@ final class NoteLog {
         /// The loudness that was asked for, and which part of it was right.
         var shade: String?
         var shaded: Double?
+        /// The fingers with which it was to be played: right hand, left hand, each note from the lowest up.
+        var fingers: String?
         let automatic: Bool
         /// The same music once more, no longer at sight.
         var again: Bool?
@@ -50,7 +52,7 @@ final class NoteLog {
     struct Step: Encodable {
         var at = Date.now.timeIntervalSince1970
         var kind = "practice"
-        /// "choice", "begin", "more", "not today", "end", and "over" for the whole session.
+        /// "choice", "begin", "more", "not today", "turn" to the next area, "end", and "over" for the whole session; "too easy", "too hard" and "undone", also outside of a session: of what is `title`, and what came next is `reason`.
         let event: String
         var training: String?
         var area: String?
@@ -73,6 +75,8 @@ final class NoteLog {
         let training: String
         let own: Bool, app: Bool
         let marked: Int, found: Int, mistakes: Int
+        /// The app was wrong, said the player then: it counted as `own`.
+        var overruled: Bool?
     }
 
     /// How hard each key was struck the last time.

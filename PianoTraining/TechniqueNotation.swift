@@ -10,19 +10,20 @@ extension Drill {
         return Piece(lines: [piece], numbers: (0...1).flatMap { staff -> [(staff: Int, tick: Int, fingers: [Int])] in
             let starts = Self.starts(lengths[staff])
             // Of some of its notes the fingers are those that the whole has there, each time.
-            let all = numbers(staff, hands[staff], fingers), bars = Self.length(lengths[staff]) / time.ticks
+            let all = exam == nil ? numbers(staff, hands[staff], fingers) : numbers(staff, in: key, fingers), bars = Self.length(lengths[staff]) / time.ticks
             guard let cut else { return all.map { (staff, starts[$0.0], $0.1) } }
             return (0..<Self.times).flatMap { time in all.filter { cut.contains($0.0) }.map { (staff, starts[$0.0 - cut.lowerBound] + time * bars * self.time.ticks, $0.1) } }
         })
     }
 
     func sheet(in key: MusicKey) -> Sheet {
-        let hands = hands(in: key).map(part), lengths = cut == nil ? lengths(in: key) : hands.map { $0.isEmpty ? [] : timed($0.count) }, thumbs = thumbs(in: key), bar = time.ticks
+        let key = written(in: key), hands = hands(in: key).map(part), lengths = cut == nil ? lengths(in: key) : hands.map { $0.isEmpty ? [] : timed($0.count) }, thumbs = thumbs(in: key), bar = time.ticks
         var sheet = Sheet()
         (sheet.title, sheet.isMinor) = (name, source.isMinor)
+        let stretches = stretches(in: key)
         // What is held stands in a voice of its own.
         let moving = zip(hands, thumbs).map { line, held in form == .heldOctaves && !held.isEmpty ? line.enumerated().map { $0 < line.count - 1 ? [$1[0], $1.last!] : $1 } : line }
-        let voices = (0...1).map { staff in moving[staff].isEmpty ? [] : bars(moving[staff], lengths[staff], staff) }, count = max(voices[0].count, voices[1].count)
+        let voices = (0...1).map { staff in exam != nil ? stretches.flatMap { own, hands in own.bars(hands[staff].tones, hands[staff].lengths, staff, touched: hands[staff].touched) } : moving[staff].isEmpty ? [] : bars(moving[staff], lengths[staff], staff) }, count = max(voices[0].count, voices[1].count)
         for number in 0..<count {
             var own = Sheet.Bar()
             if number == 0 { (own.time, own.sharps) = (time, key.sharps) }
@@ -31,6 +32,12 @@ extension Drill {
                 if number < thumbs[staff].count { own.voices.append(Sheet.Voice(staff: staff, events: [Sheet.Event(pitches: [Self.pitch(thumbs[staff][number])], length: Sheet.Length(type: 1))])) }
             }
             sheet.bars.append(own)
+        }
+        if exam?.close == .long {
+            // In the last bar but one the root of the dominant goes down to the seventh in a voice of its own, while the two others stay.
+            let last = sheet.bars.count - 2, events = sheet.bars[last].voices[0].events, chord = events[events.count - 2].pitches
+            sheet.bars[last].voices[0].events = events.dropLast(2) + [Sheet.Event(pitches: [chord[0], chord[2]], length: Sheet.Length(type: 2))]
+            sheet.bars[last].voices.append(Sheet.Voice(staff: 0, events: [Sheet.Event(gap: 960), Sheet.Event(pitches: [chord[1]]), events.last!]))
         }
         if form == .reach { writePlaces(&sheet) } else { Self.writeClefs(&sheet) }
         if form.isPedalled {
@@ -46,6 +53,13 @@ extension Drill {
         }
         louder(&sheet, bar, last: lengths.enumerated().filter { !hands[$0.offset].isEmpty }.map { Self.starts($0.element)[min($0.element.count, hands[$0.offset].count) - 1] }.max() ?? 0)
         return sheet
+    }
+
+    /// Which of the notes or chords of the whole exercise begins at this tick or lasts there, also where only some of them come.
+    func origin(at tick: Int, _ staff: Int, in key: MusicKey) -> Int? {
+        guard let cut else { return place(at: tick, staff, in: key) }
+        let hands = hands(in: key), lengths = timed(part(hands[staff].isEmpty ? hands[1 - staff] : hands[staff]).count)
+        return Self.starts(lengths).lastIndex { $0 <= tick % Self.length(lengths) }.map { $0 + cut.lowerBound }
     }
 
     /// The clefs of both staves: another one where the notes have far fewer ledger lines with it, at a bar where it can, else at a beat on which a note begins.
@@ -134,9 +148,9 @@ extension Drill {
 
     private static func pitch(_ tone: Tone) -> Sheet.Pitch { Sheet.Pitch(step: tone.step, alter: tone.alter) }
 
-    /// What a hand plays, bar by bar, with its touch, and rests after a last note that ends before the bar.
-    private func bars(_ groups: [[Tone]], _ lengths: [Sheet.Length], _ staff: Int) -> [[Sheet.Event]] {
-        let starts = Self.starts(lengths), bar = time.ticks, last = groups.count - 1, touch = staff == 1 ? leftTouch ?? touch : touch
+    /// What a hand plays, bar by bar, with its touch, and rests after a last note that ends before the bar. `touched`: only the first ones have the touch.
+    private func bars(_ groups: [[Tone]], _ lengths: [Sheet.Length], _ staff: Int, touched: Int? = nil) -> [[Sheet.Event]] {
+        let starts = Self.starts(lengths), bar = time.ticks, last = groups.count - 1, end = touched.map { $0 - 1 }, touch = staff == 1 ? leftTouch ?? touch : touch
         let isHeld = staff == 1 && hands == 2 && !motion.isParallel
         // Of leaps some places are rests.
         let played = groups.indices.filter { !groups[$0].isEmpty }, first = played.first ?? 0, final = played.last ?? last, rests = played.count < groups.count
@@ -146,9 +160,9 @@ extension Drill {
             if !isHeld, !tones.isEmpty {
                 switch touch {
                 case .legato:
-                    if index == first { event.slurBegins = 1 } else if index == final { event.slurEnds = 1 }
+                    if index == first { event.slurBegins = 1 } else if index == end ?? final { event.slurEnds = 1 }
                 case .pairs: if index < last, !rests { if index % 2 == 0 { event.slurBegins = index + 1 < last ? 1 : 0 } else { event.slurEnds = 1 } }
-                case .staccato: if index < last { event.marks.insert("staccato") }
+                case .staccato: if index < end ?? last { event.marks.insert("staccato") }
                 case .rolled: if tones.count > 1 { event.marks.insert("arpeggiate") }
                 case .plain: break
                 }
@@ -157,13 +171,13 @@ extension Drill {
             out[starts[index] / bar].append(event)
         }
         // To the end of the beat, then of the bar.
-        let end = Int((Double(starts[last]) + lengths[last].ticks).rounded())
+        let done = Int((Double(starts[last]) + lengths[last].ticks).rounded())
         var now = Double(starts[last]) + lengths[last].ticks
-        if end % 480 != 0 {
-            let own = lengths[last], rest = Double(480 - end % 480)
+        if done % 480 != 0 {
+            let own = lengths[last], rest = Double(480 - done % 480)
             let number = max(1, Int((rest / own.ticks).rounded()))
             if abs(Double(number) * own.ticks - rest) < 2 { out[out.count - 1] += Array(repeating: Sheet.Event(length: own), count: number) } else { out[out.count - 1].append(Sheet.Event(length: Sheet.Length(type: rest < 70 ? 32 : rest < 130 ? 16 : 8, dots: rest == 360 || rest == 180 ? 1 : 0))) }
-            now = Double((end / 480 + 1) * 480)
+            now = Double((done / 480 + 1) * 480)
         }
         while Int(now.rounded()) % bar != 0 { out[out.count - 1].append(Sheet.Event()); now += 480 }
         // A bar without a note is written as such, and two rests as one.
@@ -218,8 +232,9 @@ extension Piece {
                 let here = numbers.filter { $0.tick >= line.start + start && $0.tick < line.end + start }, step = Engraver.space * 2
                 // The rows' room, for as many as stand above each other.
                 let room = (0...1).map { staff in (here.filter { $0.staff == staff }.map(\.fingers.count).max() ?? 0) * step }, down = room[0]
+                // 0 keeps the room of a number that is not known yet.
                 let signs = here.flatMap { staff, tick, fingers in
-                    fingers.enumerated().map { place, finger in
+                    fingers.enumerated().filter { $0.element > 0 }.map { place, finger in
                         Glyph(note: -1, code: 0xED10 + finger, x: Int(line.x(Double(tick - start)) + Double(Engraver.space) * 0.3),
                               y: staff == 0 ? down - place * step - Engraver.space / 4 : down + line.height + (fingers.count - place) * step - Engraver.space / 4)
                     }

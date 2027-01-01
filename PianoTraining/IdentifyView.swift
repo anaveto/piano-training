@@ -26,15 +26,15 @@ extension PieceSearch {
 }
 
 extension KnownPiece {
-    /// With what the app holds: its collection, its list and its scores. `pages`: one below the other, as the notes have their places.
-    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place], _ pages: [UIImage]) async -> Found {
+    /// With what the app holds: its collection, its list and its scores. `pages`: one below the other, as the notes have their places. `isQuiet`: nobody waits for it.
+    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place], _ pages: [UIImage], isQuiet: Bool = false) async -> Found {
         let shelf = Pieces.shared.scores
         var words: [Line] = []
         if let first = pages.first { words = await PieceSearch.words(first) }
         let pictures = pictures(pages.map { ($0.cgImage, $0.size.height) })
         let began = Date()
-        let found = await Task.detached(priority: .userInitiated) { [words, pictures] in
-            look(sheet, fixes, unclear, words: words, pictures: pictures, identifier: Identifier(PieceSearch.file), list: .shared) { score($0, in: shelf) }
+        let found = await Task.detached(priority: isQuiet ? .utility : .userInitiated) { [words, pictures] in
+            look(sheet, fixes, unclear, words: words, pictures: pictures, identifier: Identifier(PieceSearch.file), list: .shared, cores: isQuiet ? 1 : 4) { score($0, in: shelf) }
         }.value
         log.notice("known piece: \(found.names.first?.title ?? "none", privacy: .public), \(found.fixes.items.count { $0.change.kind == .known }) bars by it, after \(Date().timeIntervalSince(began)) s")
         return found
@@ -88,9 +88,7 @@ struct IdentifyView: OpenPage {
     @ViewBuilder private var ways: some View {
         switch search.phase {
         case .recording:
-            HStack {
-                Label("Recording", systemImage: "record.circle").foregroundStyle(.badText)
-                Spacer()
+            Beside { Label("Recording", systemImage: "record.circle").foregroundStyle(.badText) } content: {
                 Button("Stop", systemImage: "stop.fill") { search.stop() }.buttonStyle(.main)
             }
         case .reading(let share): ProgressView(value: share) { Text("Reading the notes") }

@@ -3,24 +3,34 @@ import Foundation
 /// What the user improvises with, from the narrowest choice to the widest.
 enum SoloWay: String, Codable, CaseIterable, Identifiable {
     case few, tones, scale, guide, fours, motif, altered
+    /// Over whole songs (SoloSong.swift).
+    case half, varied, chorus
+    static let onSongs = [half, varied, chorus]
+    /// The public repository has no songs.
+    static var there: [SoloWay] { Songs.all.isEmpty ? allCases.filter { !$0.isOnSongs } : allCases }
+    var isOnSongs: Bool { Self.onSongs.contains(self) }
 
     var id: String { rawValue }
-    var name: String { ["few": "Two notes", "altered": "Altered scales", "tones": "Chord tones", "scale": "Scale of each chord", "guide": "Guide tones", "fours": "Trading fours", "motif": "A motif"][rawValue]! }
+    var name: String { ["few": "Two notes", "altered": "Altered scales", "tones": "Chord tones", "scale": "Scale of each chord", "guide": "Guide tones", "fours": "Trading fours", "motif": "A motif",
+                               "half": "A tune, its second half changed", "varied": "A tune, all of it changed", "chorus": "A chorus over a song"][rawValue]! }
     var details: String {
-        ["few": "only two notes, the same over all chords: you only choose the rhythm", "altered": "over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale",
+        ["few": "ideas of two notes, the same over all chords", "altered": "over each dominant chord that leads home, its altered scale, with ♭9, ♯9, ♯11 and ♭13; over the others, their own scale",
          "tones": "only notes of the current chord", "scale": "all notes of the scale that goes with each chord; a half step on the way counts, too", "guide": "each new chord begins with its third or seventh on top; then any notes of its scale",
-         "fours": "the app plays four bars, then you do", "motif": "a short motif in every bar, moved so that it fits the chord"][rawValue]!
+         "fours": "the app plays four bars, then you do", "motif": "a short motif in every bar, moved so that it fits the chord",
+         "half": "the app plays a tune over its chords; you play its first half as it is, and make the second half your own", "varied": "the app plays a tune over its chords; you play it as it is, then changed from beginning to end",
+         "chorus": "you play back the first bars of a tune; then the app plays bass and chords of the whole song, and you improvise over all of it"][rawValue]!
     }
-    var level: Double { [.few: -1.2, .altered: 4.5, .tones: 0, .scale: 1, .guide: 1.8, .fours: 2.4, .motif: 3][self]! }
+    var level: Double { [.few: -1.2, .altered: 4.5, .tones: 0, .scale: 1, .guide: 1.8, .fours: 2.4, .motif: 3, .half: 5, .varied: 6, .chorus: 5.5][self]! }
     /// Two notes are for the beginning; altered scales need a dominant that leads home.
     func suits(_ progression: Progression) -> Bool {
         switch self {
         case .few: [.first, .major, .minor].contains(progression.group)
+        case .half, .varied, .chorus: false
         case .altered: progression.chords.indices.contains { SoloExercise.leadsHome(progression.chords, $0) }
         default: true
         }
     }
-    var pace: Double { [.few: 1, .altered: 0.8, .tones: 1, .scale: 1, .guide: 0.9, .fours: 0.95, .motif: 0.85][self]! }
+    var pace: Double { [.few: 1, .altered: 0.8, .tones: 1, .scale: 1, .guide: 0.9, .fours: 0.95, .motif: 0.85, .half: 0.9, .varied: 0.9, .chorus: 0.9][self]! }
 }
 
 /// The settings of Improvisation.
@@ -29,6 +39,11 @@ struct Solo: Codable, Equatable {
     var ways: Set = [SoloWay.tones]
     var keys = MusicKey.major.union(MusicKey.minor)
     var order = Technique.Order.fourths
+    /// Whole songs, where none is chosen all; how many bars of a tune are varied, 0 for all of them.
+    var songs: Set<String> = []
+    var length = 8
+    /// The signatures in which the chosen songs come, one in minor in minor; none: each in its own key.
+    var songKeys: Set<Int> = []
     /// The notes that fit stand on the keyboard on the page.
     var shows = true
     /// Before the user's own line there is one to copy: the app plays it alone, then along with the user, so many times; then comes the
@@ -46,27 +61,52 @@ struct Solo: Codable, Equatable {
     var bass = true
     /// Of 100, for progressions of jazz and blues: the first of two eighths.
     var swing = 62
+    /// What is done with an idea that was copied, by hand; in the automatic mode the course knows (Course.step).
+    var goal = SoloStep.copy
+    /// The automatic mode does always the same with an idea; nothing: as it goes.
+    var always: SoloStep?
+    /// Of each chord so many notes, by hand, in the way that asks for its notes; 3 for all of them.
+    var notes = 3
+    /// The same, with 0 for all of them.
+    var asked: Int { notes > 2 ? 0 : notes }
     /// The automatic mode, as in Progressions.
     var chosen = false
+    var oneKey = true
     var first = 70
     var most = 120
     var step = 5
     /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
     var slowest = 0
 
+    /// An idea sounds before it is copied, always where it is neither written nor played along: else nobody knows what to copy.
+    func hears(_ step: SoloStep) -> Bool { listens || isUnseen(step) }
+    func isUnseen(_ step: SoloStep) -> Bool { !writes && !along && (step != .own || matches > 0) }
+
+    /// The songs for a way, in their order: without keys of their own those that stand in a chosen one.
+    func songs(_ way: SoloWay, _ source: ChordSource = .both) -> [Songs.Entry] {
+        Songs.order(way, source).filter { (songs.isEmpty || songs.contains($0.id)) && (!songKeys.isEmpty || keys.contains($0.key) || keys.contains($0.key.relative)) }
+    }
+
+    /// A song in each key in which it comes; its own one first, then those that occur most.
+    func items(_ song: Songs.Entry, _ way: SoloWay) -> [String] {
+        guard !songKeys.isEmpty else { return [song.item(way)] }
+        return songKeys.map { MusicKey(rawValue: $0 + (song.key.isMinor ? 22 : 7)) }.sorted { ($0 == song.key ? 0 : 1, $0.place, $0.rawValue) < ($1 == song.key ? 0 : 1, $1.place, $1.rawValue) }.map { song.item(way, in: $0) }
+    }
+
     /// "I-V-vi-IV:tones", as they are listed.
     var groups: [String] { Progression.all.filter { progressions.contains($0.id) }.flatMap { own in SoloWay.allCases.filter { ways.contains($0) && $0.suits(own) }.map { "\(own.id):\($0.rawValue)" } } }
 
-    var list: [(progression: Progression, way: SoloWay, key: MusicKey)] {
+    /// Everything that is chosen once, as `items` has it: the progressions in every key, then the songs in their own.
+    var list: [String] {
         groups.flatMap { group in
-            let (progression, way) = Self.split(group)!, open = Set(progression.keys), own = keys.intersection(open)
-            return order.sorted(Array(own.isEmpty ? Set(keys.map(\.relative)) : own), minor: progression.isMinor).map { (progression, way, $0) }
-        }
+            let progression = Self.split(group)!.progression, open = Set(progression.keys), own = keys.intersection(open)
+            return order.sorted(Array(own.isEmpty ? Set(keys.map(\.relative)) : own), minor: progression.isMinor).map { "\(group):\($0.rawValue)" }
+        } + SoloWay.onSongs.filter(ways.contains).flatMap { way in songs(way).flatMap { items($0, way) } }
     }
 
     /// "I-V-vi-IV:tones:7", the last number the key: the frequent progressions, the narrow choices and the keys that occur most first.
     func items(_ source: ChordSource = .both) -> [String] {
-        let every = chosen && !groups.isEmpty ? Set(groups) : nil
+        let some = chosen ? SoloWay.onSongs.filter(ways.contains) : SoloWay.onSongs, every = chosen && !(groups.isEmpty && some.isEmpty) ? Set(groups) : nil
         var all: [(level: Double, item: String)] = []
         for (own, level) in Progression.ladder(source) {
             for way in SoloWay.allCases where way.suits(own) {
@@ -76,30 +116,53 @@ struct Solo: Codable, Equatable {
                 for key in open.isEmpty ? own.keys : open { all.append((level + way.level + 0.35 * key.place, "\(group):\(key.rawValue)")) }
             }
         }
-        return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
+        let own = all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
+        return Self.woven(own, some.map { way in chosen ? songs(way, source).flatMap { items($0, way) } : Songs.order(way, source).map { $0.item(way) } })
     }
 
+    /// The songs come once the scales of a whole progression were met; from there on every third item is one: a tune, a song to improvise over, a tune that is
+    /// varied as a whole. In Automatic practice, which goes by areas, they are the last ones (Course.divide).
+    private static func woven(_ own: [String], _ songs: [[String]]) -> [String] {
+        let turns = (0..<(songs.map(\.count).max() ?? 0)).flatMap { number in songs.compactMap { $0.count > number ? $0[number] : nil } }
+        guard !turns.isEmpty else { return own }
+        let begin = own.firstIndex { split($0).map { $0.way == .scale && $0.progression.group != .first } ?? false }.map { $0 + 1 } ?? own.count
+        var out = Array(own[..<begin])
+        for number in 0..<max(turns.count, (own.count - begin + 1) / 2) {
+            if number < turns.count { out.append(turns[number]) }
+            out += own[min(own.count, begin + 2 * number)..<min(own.count, begin + 2 * number + 2)]
+        }
+        return out
+    }
+
+    /// Of an item over a progression; those over songs: `Songs.split`.
     static func split(_ item: String) -> (progression: Progression, way: SoloWay)? {
         let parts = item.split(separator: ":").map(String.init)
         guard parts.count > 1, let progression = Progression.named[parts[0]], let way = SoloWay(rawValue: parts[1]) else { return nil }
         return (progression, way)
     }
+    static func way(_ item: String) -> SoloWay? { item.split(separator: ":").dropFirst().first.flatMap { SoloWay(rawValue: String($0)) } }
     static func name(_ item: String) -> String? {
+        if let (song, way) = Songs.split(item) {
+            let key = Harmony.key(item)
+            return "\(song.title)\(key == nil || key == song.key ? "" : " in \(key!.name)"), \(way.name.prefix(1).lowercased())\(way.name.dropFirst())"
+        }
         guard let (progression, way) = split(item) else { return nil }
         return "\(progression.name ?? progression.title)\(Harmony.key(item).map { " in \($0.name)" } ?? ""), \(way.name.prefix(1).lowercased())\(way.name.dropFirst())"
     }
     static func pace(_ group: String) -> Double {
+        if let way = way(group), way.isOnSongs { return way.pace }
         guard let (progression, way) = split(group) else { return 1 }
         return way.pace * (progression.chords.contains { $0.beats < 4 } ? 0.75 : 1)
     }
 }
 
-/// A progression to improvise over in one key: which notes fit when, and what the app plays. All times in beats from the first bar on.
+/// A progression, or a whole song, to improvise over in one key: which notes fit when, and what the app plays. All times in beats from the first bar on.
 struct SoloExercise {
     struct Moment {
         let from: Double, to: Double
         let symbol: String, numeral: String
-        /// Pitch classes: the chord, its third and seventh (of a triad the third alone), and its scale.
+        /// Pitch classes: the root, the chord, its third and seventh (of a triad the third alone), and its scale.
+        var root = 0
         let tones: Set<Int>, guide: Set<Int>, scale: Set<Int>
         /// Of a dominant with its altered scale: the notes that make it one.
         var altered: Set<Int> = []
@@ -108,21 +171,34 @@ struct SoloExercise {
     /// A bar's rhythm, and the way it goes up and down in steps of the scale from its first note.
     struct Motif: Equatable { let beats: [Double], steps: [Int], end: Double }
 
+    /// Of a song all its chords, once.
     let progression: Progression, way: SoloWay, key: MusicKey
+    var tune: Tune?
+    /// Quarter notes of a bar, and of a beat as it is counted.
+    let bar: Double, pulse: Double
     let moments: [Moment]
     let bars: Int
     let backing: [Note]
     /// Of the fours: what the app plays, and in which bars.
-    private(set) var phrases: [Note]
+    var phrases: [Note]
     let motif: Motif?
     let isSwung: Bool
-    /// The line to copy, once round, its beats from 0 on; how many beats that is, how long it is copied, and how long the app plays or counts before the first bar.
-    private(set) var line: [Note] = []
-    private(set) var round = 0.0, copied = 0.0, lead = 4.0
+    /// The line to copy, or the tune, once round, its beats from 0 on; how many beats that is, how long it is copied, and how long the app plays or counts before the first bar.
+    var line: [Note] = []
+    var round = 0.0, copied = 0.0, lead = 4.0
+    /// What is done with it after it was copied, and what is changed of it; where it comes from.
+    var step = SoloStep.own, change = SoloChange.rhythm, source: String?
+    /// Of each chord at most so many different notes; 0 for all of them.
+    var notes = 0
+    /// Of the beats before the first bar those that the app plays; then a bar is counted. Over a song `modelled` more come after that, in which its first bars
+    /// are played back.
+    var listened = 0.0, modelled = 0.0
+    /// Of a tune: where its second half begins; and how it is written.
+    var half = 0.0, score: Sheet?
     /// The beats that are counted before the first bar.
     let count: Int
     /// In beats: a longer silence is a gap.
-    private var rest = 3.0
+    var rest = 3.0
     /// The right hand's keys begin here, where both hands play: what lies below is not its line. On few keys there is one line, wherever it lies.
     var middle = 60
 
@@ -133,10 +209,15 @@ struct SoloExercise {
         for index in phrases.indices { phrases[index].key = place(phrases[index].key) }
     }
 
-    var beats: Double { Double(4 * bars) }
-    /// Where something sounds first: the line that the app plays alone, or the first bar.
-    var first: Double { isHeard ? -lead : 0 }
-    func isUsers(_ beat: Double) -> Bool { way != .fours || Int(beat / 16) % 2 == 1 }
+    var beats: Double { bar * Double(bars) }
+    /// Where something sounds first, or is played back: before the first bar what the app plays alone, and the bars that are copied from it.
+    var first: Double { isHeard ? -lead : -modelled }
+    var counted: Double { Double(count) * pulse }
+    /// As many beats as fill a time in quarter notes.
+    static func counted(_ time: Double, _ pulse: Double = 1) -> Int { Int((time / pulse - 0.001).rounded(.up)) }
+    /// The app plays the line before the beats are counted.
+    var isHeard: Bool { listened > 0 }
+    func isUsers(_ beat: Double) -> Bool { way != .fours || step != .own || Int(beat / 16) % 2 == 1 }
     func moment(at beat: Double) -> Int { moments.lastIndex { $0.from <= beat } ?? 0 }
 
     static let motifs = [
@@ -171,90 +252,126 @@ struct SoloExercise {
     }
 
     /// How an exercise with a line to copy goes: heard first, copied so many times, one's own so many times; the app plays along.
-    struct Plan { var listens = true, matches = 1, frees = 1, along = true, rest = 3 }
+    /// `tunes`: how often a tune is played first; `writes`: it stands on the staff meanwhile.
+    /// `step`: before one's own an idea is copied, once with the app and once alone, or changed the second time.
+    /// `notes`: of each chord so many, where its notes are asked for.
+    struct Plan { var listens = true, matches = 1, frees = 1, along = true, rest = 3, tunes = 1, writes = true, step = SoloStep.own, change = SoloChange.rhythm, notes = 0 }
 
     /// `turn`: which motif, or how the app's phrases go.
-    init(_ progression: Progression, _ way: SoloWay, in key: MusicKey, bars least: Int = 16, turn: Int = 0, chords plays: Bool = true, bass low: Bool = true, plan: Plan? = nil, count: Int = 4, on room: Room = .whole) {
-        let once = max(1, Int((4 / Double(progression.bars)).rounded(.up))), plan = way == .fours ? nil : plan
+    init(_ progression: Progression, _ way: SoloWay, in key: MusicKey, bars least: Int = 16, turn: Int = 0, chords plays: Bool = true, bass low: Bool = true, plan: Plan? = nil, idea: Idea? = nil, count: Int = 4, on room: Room = .whole) {
+        let once = max(1, Int((4 / Double(progression.bars)).rounded(.up)))
+        notes = way == .tones ? plan?.notes ?? 0 : 0
+        var plan = way == .fours && plan?.step ?? .own == .own ? nil : plan
+        if let step = plan?.step, step != .own { (plan!.matches, plan!.frees, self.step) = (1, 1, step) }
         let rounds = plan.map { max(1, $0.matches + $0.frees) * once } ?? max(1, Int((Double(way == .fours ? max(16, least) : least) / Double(progression.bars)).rounded(.up)))
         let all = Array(repeating: progression.chords, count: rounds).flatMap { $0 }
         // Where the app plays first nothing is counted off: the player comes in after its four bars.
-        (self.progression, self.way, self.key, self.count, lead) = (progression, way, key, count, way == .fours ? 0 : Double(count))
+        (self.progression, self.way, self.key, self.count, lead, bar, pulse) = (progression, way, key, count, way == .fours ? 0 : Double(count), 4, 1)
         // Eight bars, or two turns of the fours, at least.
         bars = progression.bars * rounds
         var moments: [Moment] = [], at = 0.0
         // Two that fit over nearly all chords of the key: its fifth, and the note above it, in minor the one below.
         let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12, few = Set([7, key.isMinor ? 5 : 9].map { (home + $0) % 12 })
         for (number, chord) in all.enumerated() {
-            let root = chord.root(in: key), low = Sheet.Pitch(step: 28 + root.letter, alter: root.alter).key, kinds = chord.type.intervals.map(\.semitones)
-            func classes(_ steps: [Int]) -> Set<Int> { Set(steps.map { ($0 + low) % 12 }) }
-            let third = kinds.first { (3...5).contains($0) } ?? kinds[1], seventh = kinds.first { (9...11).contains($0) }
-            var scale = Self.scale(chord, in: key)
-            // In a blues the notes of its scale fit over the three main chords, but for one that rubs against the chord's seventh.
-            if progression.group == .blues, [0, 5, 7].contains(chord.semitones) {
-                let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
-                if kinds == [0, 4, 7, 10], !key.isMinor { scale = classes([0, 2, 4, 5, 7, 9, 10]) }
-                scale.formUnion([0, 3, 5, 6, 7, 10].map { (home + $0) % 12 }.filter { $0 != (low + 11) % 12 })
-            }
-            var tones = classes(kinds), altered: Set<Int> = []
-            if way == .few {
-                // Where neither fits, as over a chord from another key, the root and the fifth of the chord.
-                let own = few.intersection(scale)
-                (tones, scale) = own.isEmpty ? (classes([0, 7]), classes([0, 7])) : (own, own)
-            } else if way == .altered, Self.leadsHome(progression.chords, number % progression.chords.count) {
-                (tones, scale, altered) = (classes([0, 4, 10]), classes([0, 1, 3, 4, 6, 8, 10]), classes([1, 3, 6, 8]))
-            }
-            moments.append(Moment(from: at, to: at + Double(chord.beats), symbol: chord.symbol(in: key), numeral: chord.text, tones: tones, guide: classes([third] + (seventh.map { [$0] } ?? [])), scale: scale, altered: altered))
+            let to = at + Double(chord.beats), symbol = chord.symbol(in: key)
+            moments.append(Self.moment(chord, in: key, from: at, to: to, symbol: symbol, isBlues: progression.group == .blues, few: way == .few ? few : nil,
+                                       isAltered: way == .altered && Self.leadsHome(progression.chords, number % progression.chords.count)))
             at += Double(chord.beats)
         }
         self.moments = moments
         let isJazz = [.jazz, .jazzMinor, .blues].contains(progression.group)
         isSwung = isJazz
-        motif = way == .motif ? Self.motifs[turn % Self.motifs.count] : nil
+        var motif = way == .motif ? Self.motifs[turn % Self.motifs.count] : nil
+        if way == .motif, case .bar(let own, _)? = idea?.kind { motif = own }
+        self.motif = motif
         var backing: [Note] = []
         if plays, let voicing = [Voicing.rootless, .left, .close].first(where: { $0.suits(progression) }), let hands = voicing.voiced(progression.chords, in: key, start: 0) {
-            for (index, moment) in moments.enumerated() {
-                let keys = hands[index % progression.chords.count].flatMap { $0 }.map(\.key)
-                for start in stride(from: moment.from, to: moment.to, by: 4) {
-                    let end = min(moment.to, start + 4)
-                    // Held in songs; on one and on the second half of two in jazz.
-                    let strokes = !isJazz ? [(start, end - 0.1)] : end - start > 2 ? [(start, start + 1.3), (start + 1.5, start + 1.9)] : [(start, start + 0.9)]
-                    for (on, off) in strokes { backing += keys.map { Note(key: $0, on: on, off: off, force: 0.8) } }
-                }
-            }
+            backing += Self.chords(moments, hands.map { $0.flatMap { $0 }.map(\.key) }, isJazz: isJazz)
         }
-        if low {
-            let roots = all.map { chord -> Int in let root = chord.low(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8; return low < 33 ? low + 12 : low }
-            for (index, moment) in moments.enumerated() {
-                let kinds = all[index].bass == nil ? all[index].type.intervals.map(\.semitones) : [0, 12], root = roots[index], next = roots[(index + 1) % roots.count], beats = Int(moment.to - moment.from)
-                let isLow = all[index].bass != nil, fifth = kinds.first { (6...8).contains($0) } ?? (isLow ? 0 : 7), third = kinds.first { (3...5).contains($0) } ?? (isLow ? 0 : 4)
-                for beat in 0..<beats {
-                    let on = moment.from + Double(beat), isLast = beat == beats - 1
-                    if isJazz {
-                        // A walking bass: the chord's notes, and a half step to the next root.
-                        backing.append(Note(key: isLast && beats > 1 ? next + (next > root ? -1 : 1) : root + [0, third, fifth, third, 0, fifth, 12, fifth][beat % 8], on: on, off: on + 0.92, force: 1))
-                    } else if beat % 2 == 0 {
-                        backing.append(Note(key: beat % 4 == 0 ? root : root + (root + fifth > 50 ? fifth - 12 : fifth), on: on, off: on + 1.9, force: 1))
-                    }
-                }
-            }
-        }
+        if low { backing += Self.bass(moments, all.map { ($0, $0.low(in: key)) }, all.map { $0.bass != nil }, isJazz: isJazz) }
         guard let plan else {
             self.backing = backing
             phrases = way == .fours ? Self.phrases(moments, bars, turn, room.window(60...84)) : []
             return
         }
-        let round = Double(4 * once * progression.bars), line = Self.line(moments.filter { $0.from < round }, once * progression.bars, way, motif, turn, room)
+        let round = Double(4 * once * progression.bars), some = moments.filter { $0.from < round }, most = notes, own = idea.flatMap { Self.line($0, some, once * progression.bars, way, in: key, notes: most) }
+        var line = own ?? Self.line(some, once * progression.bars, way, motif, turn, room, notes: most)
+        if own != nil { source = idea?.source }
+        if step == .change {
+            change = plan.change
+            // Over the first chord alone; the player takes it to the others.
+            if change == .place { line = line.filter { $0.on < 4 }.map { Note(key: $0.key, on: $0.on, off: min($0.off, 4), force: $0.force) } }
+        }
         (self.round, self.line, rest) = (round, line, Double(plan.rest))
-        (copied, lead) = (round * Double(plan.matches), (plan.listens ? round : 0) + Double(count))
+        (copied, lead, listened) = (round * Double(plan.matches), (plan.listens ? round : 0) + Double(count), plan.listens ? round : 0)
         func moved(_ notes: [Note], _ beats: Double) -> [Note] { notes.map { Note(key: $0.key, on: $0.on + beats, off: $0.off + beats, force: $0.force) } }
         // Before the first bar it sounds as it will; then the beats are counted without it.
         self.backing = (plan.listens ? moved(backing.filter { $0.on < round }, -lead) : []) + backing
         phrases = (plan.listens ? moved(line, -lead) : []) + (plan.along ? (0..<plan.matches).flatMap { moved(line, round * Double($0)) } : [])
     }
 
-    /// The app plays the line before the beats are counted.
-    var isHeard: Bool { lead > Double(count) }
+    /// What fits over a chord. `few`: only these, where they do; `isBlues`, `isAltered`: as the player hears it.
+    static func moment(_ chord: Numeral, in key: MusicKey, from: Double, to: Double, symbol: String, isBlues: Bool, few: Set<Int>? = nil, isAltered: Bool = false) -> Moment {
+        let root = chord.root(in: key), low = Sheet.Pitch(step: 28 + root.letter, alter: root.alter).key, kinds = chord.type.intervals.map(\.semitones)
+        func classes(_ steps: [Int]) -> Set<Int> { Set(steps.map { ($0 + low) % 12 }) }
+        let third = kinds.first { (3...5).contains($0) } ?? kinds[1], seventh = kinds.first { (9...11).contains($0) }
+        var scale = Self.scale(chord, in: key)
+        // In a blues the notes of its scale fit over the three main chords, but for one that rubs against the chord's seventh.
+        if isBlues, [0, 5, 7].contains(chord.semitones) {
+            let home = ((key.sharps * 7) % 12 + 12 + (key.isMinor ? 9 : 0)) % 12
+            if kinds == [0, 4, 7, 10], !key.isMinor { scale = classes([0, 2, 4, 5, 7, 9, 10]) }
+            scale.formUnion([0, 3, 5, 6, 7, 10].map { (home + $0) % 12 }.filter { $0 != (low + 11) % 12 })
+        }
+        var tones = classes(kinds), altered: Set<Int> = []
+        if let few {
+            // Where neither fits, as over a chord from another key, the root and the fifth of the chord.
+            let own = few.intersection(scale)
+            (tones, scale) = own.isEmpty ? (classes([0, 7]), classes([0, 7])) : (own, own)
+        } else if isAltered {
+            (tones, scale, altered) = (classes([0, 4, 10]), classes([0, 1, 3, 4, 6, 8, 10]), classes([1, 3, 6, 8]))
+        }
+        return Moment(from: from, to: to, symbol: symbol, numeral: chord.text, root: low % 12, tones: tones, guide: classes([third] + (seventh.map { [$0] } ?? [])), scale: scale, altered: altered)
+    }
+
+    /// Held in songs, anew in each bar; on one and on the second half of two in jazz. `hands`: the keys of each chord, once round.
+    static func chords(_ moments: [Moment], _ hands: [[Int]], isJazz: Bool, bar: Double = 4) -> [Note] {
+        moments.enumerated().flatMap { index, moment -> [Note] in
+            var out: [Note] = [], start = moment.from
+            while start < moment.to {
+                let end = min(moment.to, ((start / bar).rounded(.down) + 1) * bar)
+                let strokes = !isJazz ? [(start, end - 0.1)] : end - start > 2 ? [(start, start + 1.3), (start + 1.5, start + 1.9)] : [(start, start + 0.9 * min(1, end - start))]
+                for (on, off) in strokes { out += hands[index % hands.count].map { Note(key: $0, on: on, off: off, force: 0.8) } }
+                start = end
+            }
+            return out
+        }
+    }
+
+    /// Root and fifth in turns, or in jazz a walking bass. `lows`: the chords and their lowest notes; `isLow`: another one than the root.
+    static func bass(_ moments: [Moment], _ lows: [(chord: Numeral, low: (letter: Int, alter: Int))], _ isLow: [Bool], isJazz: Bool, bar: Double = 4, pulse: Double = 1) -> [Note] {
+        let roots = lows.map { own -> Int in let low = 36 + (Sheet.Pitch(step: own.low.letter, alter: own.low.alter).key + 8) % 12 - 8; return low < 33 ? low + 12 : low }
+        let stroke = pulse > 1 ? pulse : bar == 3 ? 3 : 2
+        var out: [Note] = []
+        for (index, moment) in moments.enumerated() {
+            let isLow = isLow[index % isLow.count], kinds = isLow ? [0, 12] : lows[index].chord.type.intervals.map(\.semitones), root = roots[index], next = roots[(index + 1) % roots.count], length = moment.to - moment.from
+            let fifth = kinds.first { (6...8).contains($0) } ?? (isLow ? 0 : 7), third = kinds.first { (3...5).contains($0) } ?? (isLow ? 0 : 4)
+            if isJazz {
+                // The chord's notes, and a half step to the next root.
+                let beats = max(1, Int(length))
+                for beat in 0..<beats {
+                    let on = moment.from + Double(beat), isLast = beat == beats - 1
+                    out.append(Note(key: isLast && beats > 1 ? next + (next > root ? -1 : 1) : root + [0, third, fifth, third, 0, fifth, 12, fifth][beat % 8], on: on, off: on + 0.92 * min(1, length), force: 1))
+                }
+            } else {
+                for number in 0..<max(1, Int((length / stroke).rounded(.up))) {
+                    let on = moment.from + stroke * Double(number)
+                    out.append(Note(key: number % 2 == 0 ? root : root + (root + fifth > 50 ? fifth - 12 : fifth), on: on, off: on + stroke < moment.to + 0.01 ? on + (stroke - 0.1) : moment.to - 0.1, force: 1))
+                }
+            }
+        }
+        return out
+    }
+
     /// The app plays, and the player answers: by the line that is to be copied, or by four bars after its own.
     var isAnswered: Bool { copied > 0 || way == .fours }
     /// In free tempo the app plays up to this beat, and then the player has all the time.
@@ -263,18 +380,19 @@ struct SoloExercise {
     /// What is asked at a beat.
     enum Stage { case count, listen, copy, own, app }
     func stage(at beat: Double) -> Stage {
-        if beat < 0 { return isHeard && beat < -Double(count) ? .listen : .count }
-        return way == .fours ? isUsers(beat) ? .own : .app : beat < copied ? .copy : .own
+        if beat < 0 { return beat >= -modelled ? .copy : isHeard && beat < listened - lead ? .listen : .count }
+        return way == .fours && step == .own ? isUsers(beat) ? .own : .app : beat < copied || step == .copy ? .copy : .own
     }
 
     /// The beats left before the user's part: those that are counted, or as many at the end of the app's four bars.
     func left(at beat: Double) -> Int? {
-        guard count > 0, beat < 0 || !isUsers(beat) else { return nil }
-        return (1...(way == .fours ? min(16, count) : count)).first { let next = beat.rounded(.down) + Double($0); return next >= 0 && next < beats && isUsers(next) }
+        let isBefore = beat < -modelled, next = isBefore ? -modelled : 16 * ((beat / 16).rounded(.down) + 1), left = Int(((next - beat) / pulse).rounded(.up))
+        guard isBefore || beat >= 0 && !isUsers(beat), next < beats, isUsers(next), left <= (isBefore ? count : min(16, count)) else { return nil }
+        return left
     }
 
     /// A line to copy, of the notes that this way of playing asks for: few notes, the same rhythm in each bar, and small steps from one to the next.
-    private static func line(_ moments: [Moment], _ bars: Int, _ way: SoloWay, _ motif: Motif?, _ turn: Int, _ room: Room) -> [Note] {
+    private static func line(_ moments: [Moment], _ bars: Int, _ way: SoloWay, _ motif: Motif?, _ turn: Int, _ room: Room, notes: Int = 0) -> [Note] {
         // A motif goes on from its first note, farther up than down.
         let window = room.window(62...81, under: way == .motif ? 3 : 0, over: way == .motif ? 8 : 0), (low, high) = (window.lowerBound, window.upperBound), middle = (low + high + 1) / 2
         var out: [Note] = [], last = middle
@@ -313,6 +431,10 @@ struct SoloExercise {
                 if way == .few {
                     // The same note some times, then the other one.
                     if out.isEmpty || !own.tones.contains(last % 12) { last = nearest(own.tones) } else if index == beats.count - 1, !isEnd { last = nearest(own.tones, not: last) }
+                } else if notes > 0 {
+                    // The root of each chord; of two notes the other one is its third or what stands there.
+                    let two = own.guide.subtracting([own.root]).min().map { [own.root, $0] } ?? [own.root]
+                    last = nearest([two[notes == 1 ? 0 : index % two.count]])
                 } else if out.isEmpty { last = nearest(own.tones) } else if isStrong, !own.altered.isEmpty {
                     last = nearest(own.altered, not: last)
                 } else if isStrong || way == .tones { last = nearest(own.tones, not: last) } else {
@@ -382,54 +504,37 @@ struct SoloExercise {
         return [own] + (at + 1 < moments.count && own.to - beat <= 0.55 ? [moments[at + 1]] : []) + (at > 0 && beat - own.from <= 0.15 ? [moments[at - 1]] : [])
     }
 
-    func fits(_ key: Int, at beat: Double) -> Bool { near(beat).contains { (way == .tones ? $0.tones : $0.scale).contains(key % 12) } }
-
-    /// Where what is copied ends: a key just before it belongs to one's own.
-    private var border: Double { copied == 0 ? -1 : copied - 0.3 }
+    func fits(_ key: Int, at beat: Double) -> Bool { tune != nil && isTune(key, at: beat) || near(beat).contains { (way == .tones ? $0.tones : $0.scale).contains(key % 12) } }
 
     /// The colour of a key as it goes down, after the ones before: what it counts for at the end.
     func mark(_ key: Int, at beat: Double, after hits: [Hit]) -> Mark {
-        guard round > 0, beat < border else { return fits(key, at: max(0, beat)) ? .right : .wrong }
-        let own = copy(hits.filter { $0.beat < border } + [Hit(key: key, beat: beat)]).fits.last!
-        return own == 1 ? .right : own > 0 ? .off : .wrong
+        func of(_ copy: [Hit], _ starts: [Double], until end: Double = .infinity) -> Mark {
+            let own = matched(copy + [Hit(key: key, beat: beat)], starts, until: end).fits.last!
+            return own == 1 ? .right : own > 0 ? .off : .wrong
+        }
+        // Over a song its first bars are played back before it begins.
+        if modelled > 0, beat <= -early { return of(hits.filter { $0.beat <= -early }, [-modelled], until: modelled) }
+        if copied > 0, beat < border { return of(hits.filter { $0.beat < border }, Array(stride(from: 0, to: copied, by: round))) }
+        if step == .copy { return of(hits.filter { $0.beat >= border }, [copied]) }
+        return fits(key, at: max(0, beat)) ? .right : .wrong
     }
 
-    /// The line as it was copied: what each key counts for, and in words which note was not right.
-    private func copy(_ copy: [Hit]) -> (fits: [Double], met: Double, asked: Int, flaws: [String], wrong: [Double], half: [Double]) {
-        var fits = copy.map { _ in 0.0 }, met = 0.0, asked = 0, flaws: [(at: Double, text: String)] = []
-        guard copied > 0 else { return (fits, met, asked, [], [], []) }
-        for start in stride(from: 0, to: copied, by: round) {
-            for note in line {
-                asked += 1
-                let at = start + note.on
-                // In any octave.
-                let near = copy.indices.filter { fits[$0] == 0 && (copy[$0].key - note.key) % 12 == 0 && abs(copy[$0].beat - at) <= 0.7 }
-                guard let best = near.min(by: { abs(copy[$0].beat - at) < abs(copy[$1].beat - at) }) else { flaws.append((at, "missing")); continue }
-                fits[best] = abs(copy[best].beat - at) <= 0.35 ? 1 : 0.5
-                met += fits[best]
-                if fits[best] < 1 { flaws.append((at, copy[best].beat < at ? "early" : "late")) }
-            }
-        }
-        for index in fits.indices where fits[index] == 0 { flaws.append((max(0, copy[index].beat), "not in the line")) }
-        let half = flaws.filter { ["early", "late"].contains($0.text) }.map(\.at), wrong = flaws.filter { !["early", "late"].contains($0.text) }.map(\.at)
-        // By its place, not by its name: the line may be found by ear.
-        return (fits, met, asked, flaws.sorted { $0.at < $1.at }.map { own in
-            let beat = own.at.truncatingRemainder(dividingBy: 4)
-            return "bar \(Int(own.at / 4) + 1), the note \(beat == beat.rounded() ? "on" : "after") beat \(Int(beat) + 1) \(own.text)"
-        }, wrong, half)
-    }
+    /// Where the user's own begins: a little before the bar, but after the last note of what is copied.
+    var border: Double { copied - edge(round) }
 
     /// What is said at the end. `beat` of a hit without swing.
     /// `isWritten`: the line stands on the staff. By ear the keys were red or yellow as they went down, and nothing tells where in the line it was.
     func judged(_ hits: [Hit], isWritten: Bool = true) -> Result {
+        if tune != nil { return judged(song: hits) }
+        if step != .own { return judged(step: hits, isWritten: isWritten) }
         guard round > 0 else { return judged(own: hits, from: 0) }
-        let hits = hits.filter { $0.beat > -0.55 && $0.beat < beats }, own = hits.filter { $0.beat >= border }, (fits, met, asked, flaws, wrong, half) = copy(hits.filter { $0.beat < border })
+        let hits = hits.filter { $0.beat > -0.55 && $0.beat < beats }, border = copied == 0 ? -1 : border, own = hits.filter { $0.beat >= border }
         var parts: [Double] = [], words: [String] = []
+        let (fits, met, asked, wrong, half, flaws) = matched(hits.filter { $0.beat < border }, copied > 0 ? Array(stride(from: 0, to: copied, by: round)) : [])
         if copied > 0 {
             parts.append(met / Double(max(1, asked + fits.filter { $0 == 0 }.count)))
             words.append("the line: \(Int(met.rounded(.down))) of \(asked) notes")
-            // What kept it from being perfect, one by name.
-            if isWritten, let first = flaws.first { words.append(first + (flaws.count > 1 ? "; \(flaws.count - 1) more" : "")) }
+            if isWritten, let flaw = named(flaws) { words.append(flaw) }
         }
         var result = Result(fits: fits, wrong: wrong, half: half, line: parts.first)
         if beats > copied {
@@ -450,10 +555,40 @@ struct SoloExercise {
         return result
     }
 
+    /// Which notes are those of the line, each time that it is asked from one of `starts` on; what was met, and how many notes there were. What was not right stands by its beats:
+    /// `wrong` is missing or not in the line, `half` early or late; and in words, one after the other.
+    func matched(_ copy: [Hit], _ starts: [Double], until end: Double = .infinity) -> (fits: [Double], met: Double, asked: Int, wrong: [Double], half: [Double], flaws: [String]) {
+        var fits = copy.map { _ in 0.0 }, met = 0.0, asked = 0, flaws: [(at: Double, text: String)] = []
+        guard let begin = starts.first else { return (fits, met, asked, [], [], []) }
+        for start in starts {
+            for note in line where note.on < end {
+                asked += 1
+                let at = start + note.on
+                // In any octave.
+                let near = copy.indices.filter { fits[$0] == 0 && (copy[$0].key - note.key) % 12 == 0 && abs(copy[$0].beat - at) <= 0.7 }
+                guard let best = near.min(by: { abs(copy[$0].beat - at) < abs(copy[$1].beat - at) }) else { flaws.append((at, "missing")); continue }
+                fits[best] = abs(copy[best].beat - at) <= 0.35 ? 1 : 0.5
+                met += fits[best]
+                if fits[best] < 1 { flaws.append((at, copy[best].beat < at ? "early" : "late")) }
+            }
+        }
+        for index in fits.indices where fits[index] == 0 { flaws.append((max(begin, copy[index].beat), "not in the line")) }
+        let half = flaws.filter { ["early", "late"].contains($0.text) }.map(\.at), wrong = flaws.filter { !["early", "late"].contains($0.text) }.map(\.at)
+        // By its place, not by its name: the line may be found by ear.
+        return (fits, met, asked, wrong, half, flaws.sorted { $0.at < $1.at }.map { own in
+            let beat = (own.at - begin).truncatingRemainder(dividingBy: bar) / pulse
+            return "bar \(Int((own.at - begin) / bar) + 1), the note \(beat == beat.rounded() ? "on" : "after") beat \(Int(beat) + 1) \(own.text)"
+        })
+    }
+
+    /// What kept it from being perfect, one by name.
+    func named(_ flaws: [String]) -> String? { flaws.first.map { $0 + (flaws.count > 1 ? "; \(flaws.count - 1) more" : "") } }
+
     /// Silences that are longer than they may be, by how much in all, and the chords that they lie over, by their beats.
-    private func gaps(_ hits: [Hit], from: Double) -> (count: Int, beats: Double, at: [Double]) {
+    func gaps(_ hits: [Hit], from: Double, to end: Double? = nil) -> (count: Int, beats: Double, at: [Double]) {
+        let end = end ?? beats
         func over(_ begin: Double, _ end: Double) -> [Double] { moments.filter { $0.to > begin && $0.from < end }.map { max(begin, $0.from) } }
-        guard !hits.isEmpty else { return (1, beats - from, over(from, beats)) }
+        guard !hits.isEmpty else { return (1, end - from, over(from, end)) }
         var sounds = from, count = 0, sum = 0.0, at: [Double] = []
         func silent(until beat: Double) {
             let more = beat - sounds - rest
@@ -463,17 +598,30 @@ struct SoloExercise {
             silent(until: hit.beat)
             sounds = max(sounds, hit.end ?? hit.beat)
         }
-        silent(until: beats)
+        silent(until: end)
         return (count, sum, at)
     }
 
-    private func judged(own hits: [Hit], from start: Double) -> Result {
+    /// Of each chord, and of each bar of a longer one, the notes that were played most stay, as many as are asked for; how many others there were.
+    private func bounded(_ hits: [Hit], _ fits: inout [Double]) -> Int {
+        var played: [Double: [Int: [Int]]] = [:]
+        for index in hits.indices where fits[index] == 1 {
+            guard let own = near(max(0, hits[index].beat)).first(where: { $0.tones.contains(hits[index].key % 12) }) else { continue }
+            played[max(own.from, 4 * ((hits[index].beat + 0.3) / 4).rounded(.down)), default: [:]][hits[index].key % 12, default: []].append(index)
+        }
+        let others = played.values.flatMap { $0.sorted { ($1.value.count, $0.key) < ($0.value.count, $1.key) }.dropFirst(notes).flatMap(\.value) }
+        for index in others { fits[index] = 0 }
+        return others.count
+    }
+
+    func judged(own hits: [Hit], from start: Double) -> Result {
         let hits = hits.filter { $0.beat > start - 0.55 && $0.beat < beats && isUsers(max(0, $0.beat)) }, moments = moments.filter { $0.from >= start }
         var fits = hits.map { self.fits($0.key, at: max(0, $0.beat)) ? 1.0 : 0 }
         // A half step on the way to a note that fits.
         if way != .tones {
             for index in fits.indices.dropLast() where fits[index] == 0 && fits[index + 1] == 1 && abs(hits[index].key - hits[index + 1].key) == 1 && hits[index + 1].beat - hits[index].beat <= 1.05 { fits[index] = 1 }
         }
+        let many = notes > 0 ? bounded(hits, &fits) : 0
         /// The line between two beats: with both hands that of the right one, and of notes struck together the highest.
         /// `count`: so many notes are looked for. One that goes across the middle has them only with those below it: such a note is nearer to the one beside it in the line than to the
         /// one struck under it. A chord of the left hand stands in for no note that is missing.
@@ -497,7 +645,7 @@ struct SoloExercise {
         var result = Result(fits: fits, right: fits.reduce(0, +), count: fits.count, wrong: zip(hits, fits).filter { $1 == 0 }.map { max(0, $0.0.beat) })
         let share = result.count == 0 ? "no notes" : "\(Int(result.right)) of \(result.count) notes fit"
         switch way {
-        case .few, .tones, .scale, .fours: result.text = share
+        case .few, .tones, .scale, .fours, .half, .varied, .chorus: result.text = share + (many > 0 ? " · more than \(notes == 1 ? "one note" : "two notes") of a chord" : "")
         case .altered:
             // Each dominant asks for one of its altered notes, and every note that does not fit counts.
             let leading = moments.filter { !$0.altered.isEmpty }, plain = leading.filter { own in !line(own.from - 0.15, own.to - 0.1).contains { own.altered.contains($0.hit.key % 12) } }, met = leading.count - plain.count, wrong = fits.filter { $0 == 0 }.count
@@ -545,10 +693,11 @@ struct SoloExercise {
     }
 
     /// Enough was played to say something: a note for every two bars, at least.
-    func isPlayed(_ hits: [Hit]) -> Bool { 2 * hits.filter { $0.beat > -0.55 && isUsers(max(0, $0.beat)) }.count >= (way == .fours ? bars / 2 : bars) }
+    func isPlayed(_ hits: [Hit]) -> Bool { 2 * hits.filter { $0.beat > -early && isUsers(max(0, $0.beat)) }.count >= (change == .place && step == .change ? bars / 2 : way == .fours && step == .own ? bars / 2 : bars) }
 
-    /// For the staff: the line to copy, else the motif on the first chord, one bar.
+    /// For the staff: the tune, the line to copy, else the motif on the first chord, one bar.
     var written: Sheet? {
+        if tune != nil { return score }
         if !line.isEmpty { return sheet(line, bars: Int(round / 4)) }
         guard let motif, let first = moments.first else { return nil }
         let scale = (60...96).filter { first.scale.contains($0 % 12) }

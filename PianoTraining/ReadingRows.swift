@@ -1,6 +1,6 @@
 import Foundation
 
-/// The rows of "What to read" (ReadingView.swift): the styles with their composers and collections, which of them are on, and how much of each is left to read.
+/// The rows of "What to read" (ReadingView.swift), in Sight reading and in Leaving notes out: the styles with their composers and collections, which of them are on, and how much of each is left to read.
 struct ReadingRows {
     struct Row: Identifiable, Equatable {
         /// Style, composer, collection, as far as it goes. A name may have a stroke in it: "AC/DC".
@@ -29,21 +29,39 @@ struct ReadingRows {
     }
 
     func state(_ row: Row, _ reading: Reading) -> State {
-        let on = reading.chosen.map { row.places.intersection($0).count } ?? row.places.count
+        let on = row.places.filter(reading.takes).count
         return on == 0 ? .off : on < row.places.count ? .partly : .on
     }
     /// What is chosen once it is tapped: one that is partly on goes on whole. With all of them on, later ones come too.
-    func turned(_ row: Row, _ reading: Reading) -> Set<String>? {
+    func turned(_ row: Row, _ reading: Reading) -> Reading {
         let every = all.filter { $0.depth == 0 }.reduce(into: Set<String>()) { $0.formUnion($1.places) }
-        let now = reading.chosen ?? every, next = state(row, reading) == .on ? now.subtracting(row.places) : now.union(row.places)
-        return next.isSuperset(of: every) ? nil : next
+        let now = every.filter(reading.takes), next = state(row, reading) == .on ? now.subtracting(row.places) : now.union(row.places)
+        var own = reading
+        (own.chosen, own.others) = (nil, next.isSuperset(of: every) ? true : nil)
+        // All but “Other pieces” is what comes at the first start.
+        if next != every.filter(own.takes) { own.chosen = next }
+        return own
+    }
+
+    /// The levels that are read now, in this style.
+    @MainActor private static func near(_ style: String, _ settings: Settings, _ course: Course) -> ClosedRange<Double> {
+        let isSpare = course.subject == .spare
+        if isSpare ? settings.autoSpare : settings.autoKeys {
+            guard isSpare else { return course.range(style) }
+            let level = course.pageLevel(SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage)
+            return level - 0.5...level + 0.5
+        }
+        let (low, high) = isSpare ? (settings.spare.levelLow, settings.spare.levelHigh) : (settings.levelLow, settings.levelHigh)
+        return Double(low) / 10...Double(max(low, high)) / 10
     }
 
     /// The rows with what is left to read under the filters, whatever is chosen.
     @MainActor mutating func count(_ settings: Settings, _ course: Course, _ library: Library, hasBook: Bool) {
-        var filters = settings.reading
-        filters.chosen = nil
-        let fitting = filters.extracts(of: library), seen = course.seen
+        let isSpare = course.subject == .spare
+        library.reach = settings.handReach
+        var filters = isSpare ? settings.spare.reading : settings.reading
+        (filters.chosen, filters.others) = (nil, true)
+        let fitting = filters.extracts(of: library), seen = course.seen.union(isSpare ? course.reading?.seen ?? [] : [])
         var found: [String: Row] = [:]
         for work in library.works {
             let parts = [work.style, work.composer, work.collection]
@@ -53,7 +71,7 @@ struct ReadingRows {
             }
         }
         for (style, extracts) in fitting {
-            let level = settings.autoKeys ? course.range(style) : Double(settings.levelLow) / 10...max(Double(settings.levelLow), Double(settings.levelHigh)) / 10
+            let level = Self.near(style, settings, course)
             for index in extracts {
                 let work = library.work(index), unread = !seen.contains(library.id(index)), near = unread && level.contains(library.level(index, sharps: 0))
                 for id in [style, "\(style)/\(work.composer)", work.place] {
@@ -63,9 +81,9 @@ struct ReadingRows {
                 }
             }
         }
-        if hasBook { found["Exercises"] = Row(path: ["Exercises"], title: "Bach: BachScholar’s “Sight-Reading & Harmony”", places: [Reading.book]) }
+        if hasBook, !isSpare { found["Exercises"] = Row(path: ["Exercises"], title: "Bach: BachScholar’s “Sight-Reading & Harmony”", places: [Reading.book]) }
         let order = ["Exercises", "Renaissance", "Baroque", "Classical", "Romantic", "Early modern", "Minimalist and new music", "Ragtime", "Jazz and blues", "Latin", "Gospel", "Soul and funk",
-                     "Country", "Pop and rock", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
+                     "Country", "Pop and rock", "Opera", "Musicals", "Film and TV", "Games", "Electronic", "New age", "Hymns", "Four parts", "Folk"]
         func place(_ row: Row) -> Int { order.firstIndex(of: row.path[0]) ?? order.count }
         all = found.values.sorted { place($0) == place($1) ? $0.path.lexicographicallyPrecedes($1.path) : place($0) < place($1) }
     }
@@ -78,5 +96,5 @@ extension Reading {
 
 extension Settings {
     /// Under a name, in the place of what had it before.
-    mutating func keepReading(as name: String) { if !name.isEmpty { readings[name] = reading } }
+    mutating func keep(_ reading: Reading, as name: String) { if !name.isEmpty { readings[name] = reading } }
 }

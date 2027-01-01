@@ -25,6 +25,12 @@ import Testing
         #expect(Act.sign([66, 1060], hasKeyboard: true, hearsAgain: true) == "Press the play button in the top right (or the middle pedal or the key C4) to start. Press the button again to pause, the middle pedal or the key C4 play the same once more.")
     }
 
+    /// A performance goes on to its end: the start page of Performing named a pause button that is not there.
+    @Test func aPerformanceHasNoPause() {
+        #expect(Act.sign([66], button: "“Start”", hasKeyboard: true, pauses: false) == "Press “Start” (or the middle pedal) to start. There is no pause.")
+        #expect(Subject.allCases.filter { !$0.pauses } == [.performing])
+    }
+
     /// Without a keyboard no pedal is named, whichever is chosen.
     @Test(arguments: [[66], [64], [1021], [66, 67]], [(false, false), (true, false), (false, true)]) func withoutAKeyboardTheButtonAlone(_ own: [Int], _ training: (sparesRight: Bool, hearsAgain: Bool)) {
         #expect(Act.sign(own, hasKeyboard: false, sparesRight: training.sparesRight, hearsAgain: training.hearsAgain) == "Press the play button in the top right to start. Press it again to pause.")

@@ -82,6 +82,7 @@ final class WorkRun {
             engine.verdict.act(act)
             return true
         }
+        if running, engine.act(act) { return true }
         guard act == .confirm else { return false }
         // While it is played with, the right pedal says nothing.
         if isOn, pressed == 64, engine.usesRightPedal { return true }
@@ -95,6 +96,12 @@ final class WorkRun {
         if down { now.statistics.notes.strike(note, velocity) }
         now.engine.key(note, down, at: time, velocity: velocity)
         if running, !now.engine.verdict.isOpen { practised(now) }
+    }
+
+    /// "Too easy" or "Too hard" in the panel for the player's verdict. Where the next movement of a piece stands ready then, it begins.
+    func leave(_ level: Level, _ now: Around) {
+        now.engine.skip(level)
+        if (now.engine as? SightReader)?.phase == .ready { now.start(false) }
     }
 
     /// What the page goes by when it asks for `look`.
@@ -159,9 +166,10 @@ final class WorkRun {
 
     /// The player's verdict stays open as long as its question does; where another one comes in a pause, that waits.
     private func adopt(_ now: Around) {
-        let wasOpen = now.engine.verdict.isOpen
+        let wasOpen = now.engine.verdict.isOpen, wasOut = now.engine.isOut
         now.engine.adopt(now.settings)
         if wasOpen, !now.engine.verdict.isOpen, !running { now.engine.hold() }
+        if wasOut, running { now.start(false) }
     }
 
     /// The time of the exercise ends where the player's verdict begins.

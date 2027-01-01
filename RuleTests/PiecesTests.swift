@@ -15,6 +15,14 @@ import Testing
 
     // MARK: What comes
 
+    /// Hands that divide a beat differently are found with who plays which part, so that the exercise is the same.
+    @Test(arguments: [("C5:8t D5:8t E5:8t C5:4 C5:2", "C3:8 G3:8 C3:4 C3:2", 3, 2), ("C5:8 D5:8 C5:4 C5:2", "C3:8t E3:8t G3:8t C3:4 C3:2", 2, 3),
+                      ("C5:8t D5:8t E5:8t C5:4 C5:2", "C3:16 E3:16 G3:16 E3:16 C3:4 C3:2", 3, 4), ("C5:16 D5:16 E5:16 D5:16 C5:4 C5:2", "C3:8t E3:8t G3:8t C3:4 C3:2", 4, 3)])
+    func handsAgainstEachOther(_ right: String, _ left: String, _ above: Int, _ below: Int) {
+        let found = sheet([(0, right), (1, left)]).finds(0..<1).compactMap(\.ratio)
+        #expect(found == [Ratio(right: above, left: below)], "\(found)")
+    }
+
     /// All of a short piece: in its own key, from memory, then in the other 14. Bars of a longer one come within it as well, at the end.
     @Test func keysOfAPassage() throws {
         let short = piece(twoBars), whole = try #require(Pieces.shared.add(0..<2, of: short.id))
@@ -50,13 +58,15 @@ import Testing
         session.reader.stop()
     }
 
-    /// A passage with notes for two hands begins with the right one by itself.
-    @Test func rightHandAloneAtFirst() throws {
+    /// A passage with notes for two hands begins with both; with the right one by itself only where the player wants the hands apart.
+    @Test(arguments: [false, true]) func handsTogetherAtFirst(isApart: Bool) throws {
+        var settings = Settings()
+        settings.pieces.apart = isApart
         let own = piece("E4:4 F4:4 G4:4 E4:4 | D4:4 E4:4 F4:4 D4:4 | C4:4 E4:4 G4:4 E4:4 | D4:4 F4:4 C4:2", "C3:2 E3:2 | G2:2 B2:2 | C3:2 E3:2 | G2:2 C3:2")
         try #require(Pieces.shared.add(1..<4, of: own.id))
-        let session = Sitting(.passages, with: Settings()), first = try #require(session.reader.passages.first)
-        #expect(first.caption?.contains("right hand alone") == true, "\(first.caption ?? "")")
-        #expect(first.piece.notes.indices.filter { first.isPlayed($0) && first.piece.notes[$0].key > 0 }.allSatisfy { first.piece.notes[$0].staff == 0 })
+        let session = Sitting(.passages, with: settings), first = try #require(session.reader.passages.first)
+        #expect(first.caption?.contains("right hand alone") == isApart && first.hand == (isApart ? 0 : nil), "\(first.caption ?? "")")
+        #expect(Set(first.piece.notes.indices.filter { first.isPlayed($0) && first.piece.notes[$0].key > 0 }.map { first.piece.notes[$0].staff }) == (isApart ? [0] : [0, 1]))
         session.hand.go(Clock.now + 30)
         #expect(try #require(session.reader.accuracy) > 0.8)
         session.reader.stop()
@@ -120,6 +130,42 @@ import Testing
         #expect(again.kept(own.id, "fingers") == Data("4".utf8))
         again.delete(own.id); again.flush()
         #expect(Pieces(folder).listed.isEmpty && Pieces(folder).kept(own.id, "fingers") == nil)
+    }
+
+    /// One that was saved while the hairpins of both hands had the same number has them apart after a new start.
+    @Test func hairpinsOfBothHandsAreToldApart() throws {
+        let folder = scratch.appending(path: UUID().uuidString)
+        Pieces.shared = Pieces(folder)
+        var own = piece(twoBars)
+        own.sheet.bars[0].signs = [("crescendo", 0, 0), ("diminuendo", 1, 0), ("stop", 0, 480), ("stop", 1, 960)].map { Sheet.Sign(name: $0.0, staff: $0.1, tick: $0.2) }
+        Pieces.shared.save(own); Pieces.shared.flush()
+        #expect(Pieces(folder)[own.id]?.sheet.bars[0].signs?.map(\.number) == [1, 2, 1, 2])
+    }
+
+    /// A ready score that a later version has right reaches the copy that was opened before, with its passages and what was played of it; swing that the user turned stays turned. One that the user changed stays, and so does one with other bars.
+    @Test func mendedScores() throws {
+        let folder = scratch.appending(path: UUID().uuidString), pieces = Pieces(folder)
+        func file(_ right: String) throws -> Data { try sheet([(0, right), (1, "C3:2 G3:2 | E3:2 C3:2")], title: "In the file").written(over: nil) }
+        let old = try file("C4:1 D4:1 E4:1 F4:1 | G4:2 C5:2"), new = try file("C4:1 D4:1 E4:1 F#4:1 | G4:2 C5:2"), other = try file("C4:1 D4:1 E4:1 F4:1 | G4:2 C5:2 | C4:4")
+        for id in ["repertoire-same", "repertoire-swung", "repertoire-changed", "repertoire-longer", "repertoire-gone"] {
+            var own = Work(id: id, sheet: try Sheet(file: old), source: .own)
+            own.sheet.title = "On the shelf"
+            if id.hasSuffix("changed") { own.sheet.bars[1].voices[0].events[0].pitches[0].finger = "5" }
+            if id.hasSuffix("swung") { own.turnSwing() }
+            own.plays = [0: [.init(share: 1)]]
+            pieces.save(own)
+            pieces.keep(old, "musicxml", of: id)
+        }
+        let before = pieces.all
+        pieces.renew { ["repertoire-same": new, "repertoire-swung": new, "repertoire-changed": new, "repertoire-longer": other][$0] }
+        let same = try #require(pieces["repertoire-same"])
+        #expect(try same.sheet.bars == Sheet(file: new).bars && same.sheet.title == "On the shelf" && same.plays == [0: [.init(share: 1)]] && pieces.kept("repertoire-same", "musicxml") == new)
+        var swung = try #require(pieces["repertoire-swung"])
+        #expect(swung.isSwung)
+        swung.turnSwing()
+        #expect(try swung.sheet.bars == Sheet(file: new).bars)
+        let others = ["repertoire-changed", "repertoire-longer", "repertoire-gone"]
+        #expect(others.allSatisfy { id in pieces[id] == before.first { $0.id == id } && pieces.kept(id, "musicxml") == old })
     }
 
     // MARK: Print

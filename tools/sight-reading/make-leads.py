@@ -7,12 +7,12 @@ are stored by their place in the key, so that both can be moved into every key. 
 together, or where a chord has a kind that PianoTraining/ChordTypes.swift does not know; the reasons are counted. An entry may have "minor", true
 or false, and "tune": of several files with the same one the first that gives an extract is taken. The levels are those of the scale that OTHER.leads has.
 """
-import bisect, collections, json, lzma, sys, xml.etree.ElementTree as ET, zipfile
+import bisect, collections, json, lzma, re, sys, xml.etree.ElementTree as ET, zipfile
 
 KINDS = {"major": "", "minor": "m", "augmented": "aug", "diminished": "dim", "dominant": "7", "major-seventh": "maj7", "minor-seventh": "m7", "diminished-seventh": "dim7",
          "augmented-seventh": "7♯5", "half-diminished": "m7♭5", "major-minor": "m(maj7)", "minor-major": "m(maj7)", "major-sixth": "6", "minor-sixth": "m6", "dominant-ninth": "9",
          "major-ninth": "maj9", "minor-ninth": "m9", "dominant-11th": "11", "minor-11th": "m11", "major-11th": "maj11", "dominant-13th": "13", "major-13th": "maj13", "minor-13th": "m13",
-         "suspended-fourth": "sus4", "suspended-second": "sus2", "augmented-ninth": "9♯5", "maj69": "6/9"}
+         "suspended-fourth": "sus4", "suspended-second": "sus2", "augmented-ninth": "9♯5", "maj69": "6/9", "power": "5"}
 DEGREES = {("7", "add-1/9"): "7♭9", ("7", "add1/9"): "7♯9", ("7", "alt-1/5"): "7♭5", ("7", "alt1/5"): "7♯5", ("7", "add1/11"): "7♯11", ("7", "add-1/9 alt1/5"): "7♭9♯5", ("sus4", "add0/7"): "7sus4",
            ("sus4", "add0/7 add0/9"): "9sus4", ("m7", "alt-1/5"): "m7♭5", ("9", "add1/11"): "9♯11", ("9", "alt1/5"): "9♯5", ("9", "alt-1/5"): "9♭5", ("13", "alt-1/9"): "13♭9",
            ("m6", "add0/9"): "m6/9", ("m", "alt1/5"): "m(♯5)", ("m9", "alt-1/5"): "m9♭5",
@@ -44,9 +44,10 @@ def read(path):
     else: root = ET.parse(path).getroot()
     parts = root.findall("part")
     if len(parts) != 1: raise Unfit("several parts")
+    if any(not (e.text or "").isdigit() for e in root.iter("beats")): raise Unfit("a time that is no number")
     divisions, time, sharps, minor, bars, before = 1, (4, 4), 0, None, [], None
     for number, measure in enumerate(parts[0].findall("measure")):
-        now, notes, chords, breaks = 0, [], [], [False, False]
+        now, notes, chords, breaks, marks, strokes = 0, [], [], [False, False], jumps(measure), False
         try:
             for e in measure:
                 if e.tag == "attributes":
@@ -87,16 +88,43 @@ def read(path):
                     if abs(ticks - length * 480 / divisions) > 1: raise Unfit("a length that does not fit its note")
                     tied = any(t.get("type") == "start" for t in e.findall("tie"))
                     notes.append([pitch, kind, dots, ratio, tied and pitch is not None])
+                    # A stroke says only that somebody plays something here.
+                    strokes |= (e.findtext("notehead") or "").startswith("slash")
                     now += length
             whole = divisions * 4 * time[0] / time[1]
             is_full = abs(now - whole) < 0.01
-            if not is_full and number > 0: raise Unfit("a bar that is not full")
-            bars.append(dict(notes=notes, chords=chords, time=time, sharps=sharps, minor=minor, breaks=breaks, full=is_full))
+            own = dict(notes=notes, chords=chords, time=time, sharps=sharps, minor=minor, full=is_full, marks=marks, ticks=round(now * 480 / divisions))
+            if strokes:
+                bars.append(own | dict(notes=[[None, *n[1:4], False] for n in notes], strokes=notes, breaks=[True, True], unfit="strokes in place of notes"))
+                continue
+            # make-songs.py joins what a repeat cuts in two; an extract does without it.
+            bars.append(own | (dict(breaks=breaks) if is_full or number == 0 else dict(breaks=[True, True], unfit="a bar that is not full")))
         except Unfit as why:
             if str(why) == "written for another instrument": raise
-            bars.append(dict(notes=[], chords=[], time=time, sharps=sharps, minor=minor, breaks=[True, True], full=False, unfit=str(why)))
+            bars.append(dict(notes=[], chords=[], time=time, sharps=sharps, minor=minor, breaks=[True, True], full=False, unfit=str(why), marks=marks, ticks=None))
     if not any(b["chords"] for b in bars): raise Unfit(next((b["unfit"] for b in bars if "unfit" in b), "no chords"))
     return bars
+
+
+def jumps(measure):
+    """What tells the way through a tune: repeats, endings, and the words that lead back or on."""
+    own = set()
+    for e in measure.iter():
+        if e.tag == "repeat": own.add(("back", int(e.get("times") or 2)) if e.get("direction") == "backward" else "begin")
+        elif e.tag == "ending":
+            numbers = tuple(int(n) for n in re.findall(r"\d+", e.get("number") or "1"))
+            own.add(("ending", numbers) if e.get("type") == "start" else "ends")
+        elif e.tag in ("segno", "coda"): own.add(e.tag)
+        elif e.tag == "sound":
+            for word in ("segno", "coda", "tocoda", "fine", "dacapo", "dalsegno"):
+                if e.get(word): own.add(word)
+        elif e.tag == "words":
+            text = re.sub(r"[^a-z]", "", (e.text or "").lower())
+            for start, word in (("dc", "dacapo"), ("dacapo", "dacapo"), ("ds", "dalsegno"), ("dalsegno", "dalsegno")):
+                if text.startswith((start + "al", start + "to")) or text == start: own.add(word)
+            if text == "fine": own.add("fine")
+            if text == "tocoda": own.add("tocoda")
+    return own
 
 
 def is_minor(bars):
@@ -199,4 +227,4 @@ def main(list_path, out_path, scale_path=None):
     print("left out:", left.most_common()); print("chords:", kinds.most_common())
 
 
-main(*sys.argv[1:])
+if __name__ == "__main__": main(*sys.argv[1:])

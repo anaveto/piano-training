@@ -6,7 +6,7 @@ import Testing
 /// "it should also always be possible to manually increase or decrease the tempo" – "you should always have a button to just do something in a free tempo instead of with the metronome": above the music of every
 /// training with a beat, always in the same place. What follows from a touch stands in RuleTests/ByHandTests.swift.
 @MainActor @Suite(.serialized) struct TimingTests {
-    nonisolated static let all: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar, .notes, .solo]
+    nonisolated static let all: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar, .notes, .solo] + (Others.isThere ? [.others] : [])
     /// Where a training has free tempo by itself at first, it is set to the metronome; by ear one is chosen that has a beat.
     private static let own: [Subject: String] = [.harmony: #""harmony":{"isFree":false}"#, .byEar: #""autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"isFree":false}"#,
                                                  .notes: #""autoNotes":false,"asksNotes":false,"heard":{"kinds":["progression"],"chosen":["progression:I-V-vi-IV"],"isFree":false}"#]
@@ -47,8 +47,8 @@ import Testing
         }
         try await app.tap("Free tempo")
         try await app.wait(5, "it is not in free tempo") { app.one("Tempo, 10 less")?.traits.contains(.notEnabled) == true && app.one("Tempo, 10 more")?.traits.contains(.notEnabled) == true }
-        // By ear the search ends by itself; what the app plays first comes before the player's word.
-        if ![.byEar, .notes].contains(subject) { try await app.see("Done", within: 60) }
+        // By ear the search ends by itself, and so does a duet; what the app plays first comes before the player's word.
+        if ![.byEar, .notes, .others].contains(subject) { try await app.see("Done", within: 60) }
         #expect(app.one("Count ", begins: true) == nil)
         try await app.tap("Metronome")
         try await app.wait(5, "it does not come back to the metronome") { app.one("Tempo, 10 less")?.traits.contains(.notEnabled) == false && tempo(app) == first - 10 }
@@ -93,7 +93,7 @@ import Testing
 
     /// In every window and with large letters it is whole, and lies on nothing else.
     @Test(arguments: rooms) func itHasRoom(_ size: CGSize, _ type: DynamicTypeSize) async throws {
-        for subject in [Subject.technique, .solo, .notes] {
+        for subject in [Subject.technique, .solo, .notes] + Self.all.filter({ $0 == .others }) {
             let app = try await open(subject, size, type)
             try await app.wait(20, "no tempo on the page of \(subject.title)") { tempo(app) != nil }
             try await app.drawn.settle()

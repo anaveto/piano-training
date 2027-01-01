@@ -458,14 +458,14 @@ import Testing
     /// One that takes no notes gets none, and neither does anyone where none is connected.
     @Test func whereNothingCanBeSent() {
         midi.send([0x90, 60, 49])
-        midi.kawai.begin(voice: false)
+        midi.kawai.begin()
         var silent = Cables.small
         silent.takesNotes = false
         cables.on(silent, Cables.piano)
         pair(Cables.small)
         #expect(midi.connected?.name == "SMK25Mini" && !midi.receives)
         midi.send([0x90, 60, 49])
-        midi.kawai.begin(voice: false)
+        midi.kawai.begin()
         #expect(cables.sent.isEmpty && cables.own.isEmpty)
     }
 
@@ -536,7 +536,7 @@ import Testing
 
     /// The metronome of a Kawai is wanted before the piano is there: it is asked for as it comes, and its answer is heard. As it goes, nothing of it is left.
     @Test func thePianosOwnMetronome() async {
-        midi.kawai.begin(voice: false)
+        midi.kawai.begin()
         cables.kawai = KawaiTests.Piano()
         cables.on(Cables.piano)
         pair(Cables.piano)

@@ -1,31 +1,37 @@
 # Music files
 
-The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Sight reading, Lead sheets and Repertoire need such files. Everything else works without them.
+The app has room for music that is not in this repository: part of it is under copyright, and part of the files may not be passed on. Without them the app runs. Sight reading, Lead sheets, Fingering, Playing with others and Repertoire need such files. Everything else works without them.
 
 All files go to `PianoTraining/` before the app is built. The first lines of each tool say what it takes, what it needs and what it writes.
 
 | File | For | Without it |
 | --- | --- | --- |
-| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight | the page of Sight reading says "No exercises"; Transposing at sight has only tunes that the app makes |
+| `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight; `NAME.scores` also for Leaving notes out, for the short pieces of Performing and for the bars of real pieces in Notes and chords by ear | the page of Sight reading says "No exercises", and Transposing at sight has only tunes that the app makes; without `NAME.scores` the home page has no Leaving notes out, and Notes and chords by ear has no such bars |
 | `Halves.list` | Sight reading | extracts in 4/4 whose page counts halves tick quarters |
 | `NAME.leads` | Lead sheets, Transposing at sight | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
 | `NAME.rhythms` | the real pieces of Rhythm | Rhythm has no real pieces |
+| `NAME.figures` | the real pieces of Scales and exercises | no real pieces come after the exercises |
+| `NAME.fingers` | the passages of Fingering | the home page has no Fingering |
+| `NAME.fingering` | numbers for the app's own fingers | the app takes the numbers that a free program had set by hand |
 | `Own.pieces`, `Studies.pieces`, `Chorales.pieces` | ready scores in Learn a piece | the shelf of the missing file is not there |
+| `Whole.songs`, `Tunes.ideas` | Improvisation | it has no whole songs; the app makes up the ideas to copy |
 | `Repertoire.list` | the list of Repertoire | the home page has no Repertoire |
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
+| `Others.duets` | Playing with others | the home page has no Playing with others |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
+| `Performances.data`, `Performances-2.data` and so on | Great performances | the home page has no Great performances; "Side by side" has only the videos and recordings that the player adds |
 
-The author's copy of the app holds about 70,000 extracts from 10,000 pieces for Sight reading, 1,323 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
+The author's copy of the app holds about 72,000 extracts from 10,000 pieces for Sight reading, 1,723 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
 ## Extracts for Sight reading: NAME.scores
 
-- Extracts of at most four bars from real pieces. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key. The app moves it to the key that is asked for and engraves it.
-- `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. It takes the most work to set up: it needs a model for the levels (`levels.py`) and a program that checks the engraving (`check-extracts.swift`), both in the same folder.
+- Extracts of four bars from real pieces, some older ones of three or two. A file holds each extract once, as MusicXML, with its level (1 to 10) in every key and the widest chord that one hand has to strike. The app moves it to the key that is asked for and engraves it, on two lines where one is too narrow. Which chords are too wide is set under “What to read”.
+- `tools/sight-reading/make-extracts.py` makes the file from your own MusicXML files. It leaves out every extract that does not read back note for note in all 15 keys of its mode. With a file made before, its extracts stay as they are and new ones come between them. It takes the most work to set up: it needs a model for the levels (`levels.py`) and a program that checks the engraving (`check-extracts.swift`), both in the same folder.
 - Only music for the piano goes in: what was written for it or another keyboard, what was arranged for it, and hymns as pianists play them. A band's or a choir's parts, a duet and a tune with a bass line stay out, whatever their file calls them. In works for the piano the hands may cross; in everything else an extract stays out where they cross or both have one key. `tools/sight-reading/hands.py` holds the rule, and `tools/check-hands.sh` holds it against the files that are in the app.
 - Clefs as on a page for the piano: treble and bass, one at a time, each at its note, none hidden and none that holds already. `tools/sight-reading/clefs.py` sets them so, and `hands.py` holds the rule for exercises and whole pieces alike; your own scores stay as you wrote them.
-- Songs keep the singer's notes for the app to play.
+- Songs, operas and musicals keep the singers' notes for the app to play.
 - `tools/sight-reading/slurs.py` reads the slurs of a finished file again from the same MusicXML files and changes nothing else in it.
 - `Halves.list` names the extracts in 4/4 that their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; make it again when a `.scores` file changes.
 - Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs. `tools/sight-reading/parts.py` prepares it.
@@ -45,17 +51,46 @@ Sight reading takes both kinds, each by itself or both together.
       python3 -I tools/sight-reading/make-leads.py LIST.json PianoTraining/NAME.leads
 
 - `tools/sight-reading/swing.py` writes into it, and into NAME.scores, where the music is swung.
+- `tools/sight-reading/make-songs.py` adds the whole tunes, which the ways with whole tunes and the number charts need.
+- Which tune comes in which [style](trainings.md#styles) goes by its title (`songs` in `Styles.swift`), then by the style that the file names for it (`tags`), then by its metre alone.
+- Two files for Improvisation are made from the `.leads` files, and have to be made again when one of these changes: `order-songs.py` lists the whole tunes in `Whole.songs`, `make-ideas.py` writes the ideas to copy into `Tunes.ideas`:
+
+      python3 -I tools/sight-reading/order-songs.py PianoTraining
+      python3 -I tools/sight-reading/make-ideas.py PianoTraining
+
+## Music for Playing with others: Others.duets
+
+- Whole pieces with one part for the app and one for the player, the places where the written tempo changes, and the bars that suit each step.
+- `tools/make-duets.py` makes it, and gives each part of a piece a level as in Sight reading:
+
+      python3 -I tools/make-duets.py PianoTraining/Others.duets --songs LIEDER SONGS.json.gz Songs.scores --hymns PARTS PARTS.json.gz Parts.scores --duets FOLDER DUETS.json --timing RECORDINGS
+
+- `--songs` takes the OpenScore Lieder Corpus, `--hymns` hymns and chorales in four voices, `--duets` any MusicXML files with two parts, such as pieces for four hands. Each can be left out.
+- `--timing` takes the bar times of the [Schubert Winterreise Dataset](https://zenodo.org/records/10839767). The free singer goes by them.
 
 ## Questions on real pieces: NAME.passages
 
 - Places in the extracts of a `.scores` file, with the chord, the key, the ending or the kind of note there.
 - `tools/make-theory.py` makes it from pieces whose harmony experts have written down (the DCML corpora).
-- `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
+- `tools/make-song-passages.py` makes a second one from the `.leads` files: chords, scales, the form of whole tunes, repeats and jumps. Without it, or without the `.leads` files, the questions on tunes are missing.
+- `tools/make-hand-passages.py` makes a third one from the `.scores` files: notes that want to go on, ornaments, signs and words. The extracts hold no words; `tools/all-words.py` lays those of the whole scores on them.
+- `tools/read-pieces.py` and `tools/make-piece-passages.py` make a fourth one from the `.pieces` files: changes to far keys over 8 to 16 bars, chains of chords, patterns, scales, harmony after 1900, fugues, and the places of long forms. The app draws them from the same scores.
+- `tools/count-signs.py` counts signs, words and repeats in whole scores, `tools/count-theory.py` makes the order of all questions, `TheoryOrder.swift`.
 
 ## Real pieces of Rhythm: NAME.rhythms
 
 - Which extracts of the `.scores` files have which rhythm. `tools/make-rhythm.py` counts and makes it, and the order of the rhythms with it, `RhythmOrder.swift`.
 - The same tool finds the bars of whole pieces that have a rare rhythm or change their metre. `tools/sight-reading/make-extracts.py` cuts extracts around them into a `.scores` file.
+
+## Real pieces after the exercises: NAME.figures
+
+- Extracts of the `.scores` files with what an exercise trains, such as a scale run or an Alberti bass.
+- `tools/count-figures.swift` finds them, and `tools/make-figures.py` chooses among them. It also makes the order by how many pieces have each, `FigureOrder.swift`.
+
+## Passages for Fingering: NAME.fingers
+
+- Up to four bars of an extract in a `.scores` file, for one hand or both, with what they ask of the fingers and the fingers that stand in the printed score.
+- `tools/count-fingers.swift` finds them, and `tools/make-fingers.py` chooses among them. It also makes the order, `FingerOrder.swift`. `tools/printed-fingers.py` reads the printed fingers from MusicXML files.
 
 ## Ready scores for Learn a piece: Own.pieces, Studies.pieces and Chorales.pieces
 
@@ -80,6 +115,14 @@ Sight reading takes both kinds, each by itself or both together.
 ## Files of Repertoire
 
 The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. Its `<divisions>` stay below 2^27: Verovio counts in 32 bits, and beyond them a page may never end. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
+
+## Recordings for Great performances: Performances.data
+
+- The notes of pianists' recordings, each with its player and most with their video. What does not fit into 95 MB goes on in `Performances-2.data` and so on.
+- `tools/performances/` makes the file from the collections named under [Credits](../README.md#credits-and-licenses); the first lines of each tool say what it takes. `match.py` finds by the notes which score a piece of the collection is (`tools/all-notes.swift` writes out those of the scores), `candidates.py` the recordings of each, `heard.py` and `fans.py` ask how well known recording and pianist are, `songs.py` which song a video plays, `long.py` which pieces are inside a long video, and `make.py` packs them.
+- `tools/lay-performances.swift` lays every recording on its score, or on the best known recording where there is none; what does not fit is left out.
+- `tools/check-alike.swift` checks the places that differ: it changes a recording in known bars and looks whether these bars are found.
+- `tools/check-notes.swift` checks the notes that the app writes down from sound against those that were played.
 
 ## The same music twice
 

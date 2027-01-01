@@ -19,6 +19,8 @@ struct StartState: Equatable {
 @MainActor extension Settings {
     var soloStart: StartState { .init(isEmpty: !autoSolo && solo.list.isEmpty) }
 
+    var spareStart: StartState { .init(isEmpty: spare.keys.isEmpty || spare.reading.chosen?.isEmpty == true) }
+
     var harmonyStart: StartState {
         if autoHarmony { return .init(isEmpty: false) }
         // In free tempo nothing gets faster, and nothing rests.
@@ -28,7 +30,14 @@ struct StartState: Equatable {
     }
 
     /// By itself, too, only the chosen tunes come.
-    func leadsStart(_ book: LeadBook = .shared) -> StartState { .init(isEmpty: !autoLeads && leads.list.isEmpty || book.takes(leads).isEmpty) }
+    func leadsStart(_ book: LeadBook = .shared) -> StartState {
+        .init(isEmpty: autoLeads ? book.takes(leads, whole: leads.whole && leads.chosen).isEmpty || leads.items.isEmpty
+            : leads.keys.isEmpty || !leads.plays.contains { !book.takes(leads, $0.way, $0.style, whole: leads.isWhole($0.way, automatic: false)).isEmpty })
+    }
+
+    var fingersStart: StartState { .init(isEmpty: !autoFingers && fingering.stages.isEmpty) }
+
+    var othersStart: StartState { .init(isEmpty: autoOthers ? others.path.isEmpty : !others.has(others.step, others.stage)) }
 
     var rhythmStart: StartState {
         if autoRhythm { return .init(isEmpty: false) }
@@ -42,6 +51,8 @@ struct StartState: Equatable {
     /// By itself, too, it may rest: of a few that are chosen each may have had its turn. In free tempo nothing gets faster, and nothing rests.
     func techniqueStart(_ course: Course) -> StartState {
         if autoTechnique { return !course.awaitsPlacement && course.isResting ? .init(isEmpty: true, resting: 1) : .init(isEmpty: false) }
+        // Of real pieces another one comes each time.
+        if technique.inPieces { return .init(isEmpty: !technique.groups.contains { Figures.name($0) != nil }) }
         if technique.isFree { return .init(isEmpty: technique.list.isEmpty) }
         let all = technique.exercises, resting = all.filter { $0.climb(technique, push) == nil }.count
         return .init(isEmpty: resting == all.count, resting: resting)

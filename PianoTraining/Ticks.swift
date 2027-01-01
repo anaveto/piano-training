@@ -106,6 +106,30 @@ struct Beats {
     }
 }
 
+/// The quarters of a piece, or the dotted ones of 6/8 and the like, counted from the beginning of each bar by its own metre.
+struct Pulses {
+    private var bars: [(from: Int, begin: Int, length: Int, first: Int)] = []
+
+    init(_ piece: Piece) {
+        let begins = piece.begins
+        var first = 0
+        for (number, (from, end)) in zip(begins, begins.dropFirst()).enumerated() {
+            let metre = piece.bar(at: from).metre, length = Piece.isCompound(metre.beats, metre.unit) ? 12 * Piece.quarter / metre.unit : Piece.quarter, isUpbeat = number == 0 && piece.upbeat > 0
+            // The beats of an upbeat are those before the first bar line.
+            bars.append((from, isUpbeat ? piece.upbeat : from, length, first))
+            if !isUpbeat { first += (end - from + length - 1) / length }
+        }
+    }
+
+    /// The beat in which a tick lies.
+    subscript(tick: Int) -> (number: Int, start: Int, length: Int) {
+        var (low, high) = (0, bars.count)
+        while high - low > 1 { let middle = (low + high) / 2; if bars[middle].from <= tick { low = middle } else { high = middle } }
+        let bar = bars[low], own = Int((Double(tick - bar.begin) / Double(bar.length)).rounded(.down))
+        return (bar.first + own, bar.begin + own * bar.length, bar.length)
+    }
+}
+
 extension Passage {
     /// The ticks that sound after a beat, before the next.
     func ticks(after number: Int, _ settings: Settings) -> [Int] {

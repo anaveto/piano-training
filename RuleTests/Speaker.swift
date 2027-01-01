@@ -6,8 +6,10 @@ import os
 @MainActor final class Speaker: PlayerRun {
     /// A click: the file that it plays, and how loud beside a full one.
     struct Tick: Equatable { let at: Double, sound: String, loudness: Double }
-    /// A key of the piano, or a note of the singer, goes down or up.
-    struct Key: Equatable { let key: Int, down: Bool, at: Double; var force = 0, isSung = false }
+    /// A key of the piano, or a note of somebody else, goes down or up.
+    struct Key: Equatable { let key: Int, down: Bool, at: Double; var force = 0, by = Sheet.Instrument.piano }
+    /// How much later than the piano's each sound of the iPad is heard after its stroke: measured with tools/measure-band.swift.
+    private static let slow: [Sheet.Instrument: Double] = [.singer: 0.07, .violin: 0.04, .cello: 0.075, .flute: 0.035, .bass: 0.005]
 
     private(set) var ticks: [Tick] = []
     /// By how much one was handed over after its time.
@@ -15,8 +17,10 @@ import os
     /// The questions from the recordings.
     private(set) var recordings: [(at: Double, sound: [Float])] = []
     var keys: [Key] { state.withLock { $0.keys } }
-    /// Those that are down, the singer's below zero.
-    var held: Set<Int> { state.withLock { $0.held } }
+    /// Those that are down, all but the piano's below zero.
+    var held: Set<Int> { Set(state.withLock { $0.held }.map { $0.by == .piano ? $0.key : -$0.key }) }
+    /// This iPad has the sounds of the bass and the strings (Band.sf2).
+    var withBand = true
     /// Where the pedals stand, by their numbers.
     var pedals: [Int: Int] { state.withLock { $0.pedals } }
     var isOn: Bool { state.withLock { $0.isOn } }
@@ -35,7 +39,7 @@ import os
 
     /// The engine cannot start, as while someone calls.
     var isBusy = false
-    /// The first time takes a while: 30 ms to load the piano or the singer, 80 ms until the engine is on.
+    /// The first time takes a while: 30 ms to load the piano or another sound, 80 ms until the engine is on.
     var isSlow = false
     private func passes(_ seconds: Double) { if isSlow { Clock.now += seconds } }
     /// A plug that goes in or out, or a call, stops it.
@@ -44,7 +48,7 @@ import os
     func isLost() {
         isStopped()
         (isMade, volumes) = (false, (1, 1))
-        state.withLock { ($0.hasPiano, $0.hasSinger) = (false, false) }
+        state.withLock { $0.loaded = [] }
     }
 
     // MARK: Pieces and questions, which are played beside the page
@@ -68,9 +72,10 @@ import os
 
     // MARK: What the app asks for
 
+    private struct Held: Hashable { let key: Int, by: Sheet.Instrument }
     private struct State {
-        var isOn = false, hasPiano = false, hasSinger = false, late = 0.0
-        var keys: [Key] = [], held: Set<Int> = [], pedals: [Int: Int] = [:]
+        var isOn = false, loaded: Set<Sheet.Instrument> = [], late = 0.0
+        var keys: [Key] = [], held: Set<Held> = [], pedals: [Int: Int] = [:]
         /// How far each task has come.
         var times: [Int: Double] = [:], end = Double.infinity, waiting: [UUID: CheckedContinuation<Void, any Error>] = [:]
     }
@@ -92,32 +97,28 @@ import os
         state.withLock { $0.isOn = false }
     }
     override func renew() { isMade = true }
-    override func loadPiano() throws {
-        guard isMade, !state.withLock({ $0.hasPiano }) else { return }
+    override var hasBand: Bool { withBand }
+    override func load(_ instrument: Sheet.Instrument) throws {
+        guard isMade, !state.withLock({ $0.loaded.contains(instrument) }) else { return }
         passes(0.03)
-        state.withLock { $0.hasPiano = true }
-    }
-    override func loadSinger() throws {
-        guard isMade, !state.withLock({ $0.hasSinger }) else { return }
-        passes(0.03)
-        state.withLock { $0.hasSinger = true }
+        state.withLock { _ = $0.loaded.insert(instrument) }
     }
     override func resetPiano() { state.withLock { ($0.held, $0.pedals) = ([], [:]) } }
 
-    override var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ isSung: Bool) -> Void {
-        { [state] status, first, second, isSung in
+    override var strike: @Sendable (_ status: UInt8, _ first: UInt8, _ second: UInt8, _ by: Sheet.Instrument) -> Void {
+        { [state] status, first, second, by in
             let task = withUnsafeCurrentTask { $0?.hashValue }
             state.withLock { state in
-                let at = Self.round((task.flatMap { state.times[$0] } ?? Clock.now) + state.late), key = Int(first)
-                guard isSung ? state.hasSinger : state.hasPiano else { return }
+                let at = Self.round((task.flatMap { state.times[$0] } ?? Clock.now) + state.late + (Self.slow[by] ?? 0)), key = Int(first)
+                guard state.loaded.contains(by) else { return }
                 switch status {
                 case 0xB0: state.pedals[key] = Int(second)
                 case 0x90 where second > 0:
                     guard state.isOn else { return }
-                    state.keys.append(Key(key: key, down: true, at: at, force: Int(second), isSung: isSung))
-                    state.held.insert(isSung ? -key : key)
+                    state.keys.append(Key(key: key, down: true, at: at, force: Int(second), by: by))
+                    state.held.insert(Held(key: key, by: by))
                 // One that is up already does not go up. Also where the engine is off: else it would sound again with the engine.
-                default: if state.held.remove(isSung ? -key : key) != nil { state.keys.append(Key(key: key, down: false, at: at, isSung: isSung)) }
+                default: if state.held.remove(Held(key: key, by: by)) != nil { state.keys.append(Key(key: key, down: false, at: at, by: by)) }
                 }
             }
         }

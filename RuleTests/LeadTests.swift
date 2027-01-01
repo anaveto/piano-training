@@ -59,6 +59,21 @@ import Testing
         reader.stop()
     }
 
+    /// Whatever way a tune is played, the left hand stays under all that the right one has in the same bar.
+    @Test(arguments: LeadWay.allCases) func handsKeepTheirPlace(_ way: LeadWay) {
+        let book = LeadBook.shared
+        var asked = 0, made = 0
+        for index in stride(from: 0, to: book.all.count, by: 20) { for sharps in [-5, -2, 0, 3, 6] {
+            let place = book.all[index], tune = book.tunes[place.tune]
+            asked += 1
+            guard let own = LeadExercise(tune, book.music(place), way, sharps: sharps, tempo: 80) else { continue }
+            made += 1
+            #expect(barWhereHandsMeet(own.sheet) == nil, "\(tune.title), \(book.id(place)), \(sharps) signs")
+        } }
+        // Not by leaving tunes out. On 1 January 2027: 1,080 to 1,145 of 1,145, with fills 814.
+        #expect(Double(made) >= (way == .fills ? 0.65 : 0.9) * Double(asked), "\(made) of \(asked)")
+    }
+
     /// The app plays the tune, the chords are the user's.
     @Test func chosenTuneAccompanied() throws {
         let (settings, own) = try chosen(.block), (reader, player, _, hand) = session(.leads, settings)

@@ -35,14 +35,15 @@ extension Quiz {
         ("4/3", [[2, 3, 5]], [1, 5, 4]), ("4/2", [[1, 3, 5]], [3, 0, 4]), ("4–3", [[3, 4], [2, 4]], [4, 0]), ("7–6", [[2, 6], [2, 5]], [2, 6, 1]), ("9–8", [[2, 4, 8], [2, 4, 7]], [0, 3, 4]),
         ("6/4–5/3", [[3, 5], [2, 4]], [4]), ("#", [[2, 4]], [4]), ("7/#", [[2, 4, 6]], [4]), ("4–#", [[3, 4], [2, 4]], [4]), ("6/4–5/#", [[3, 5], [2, 4]], [4]),
     ]
-    /// All questions, the most frequent first (TheoryOrder.swift).
-    static let theory: [String] = theoryUses.split { ";\n".contains($0) }.compactMap { $0.split(separator: " ").first.map(String.init) }.filter { item in
+    /// All questions, the most frequent first (TheoryOrder.swift), with the circle of fifths among them.
+    static let theory: [String] = Fifths.among(theoryUses.split { ";\n".contains($0) }.compactMap { $0.split(separator: " ").first.map(String.init) }.filter { item in
         switch kind(item) {
         case .tune: LeadBook.isThere
+        case let kind? where kind.isSong: ExampleBook.hasSongs
         case let kind? where kind.isExample: ExampleBook.isThere
         default: true
         }
-    }
+    })
 
     /// The keys of a theory item; nothing for the others.
     /// "u3", "daug4": how many letters and half steps.
@@ -70,11 +71,14 @@ extension Quiz {
         // Where both notes are in the key.
         case .above: return distance(rest).map { Quiz.places($0.letters, $0.semitones).isMinor ? minor : major }
         case .far, .clef, .staff: return major
-        case .place, .numeral, .cadence, .made, .leads, .home, .moved: return rest.hasPrefix("minor") ? minor : major
+        case .place, .numeral, .cadence, .made, .leads, .home, .moved, .chart, .aims, .suits, .onward, .between: return rest.hasPrefix("minor") ? minor : major
         case .scale: return Material.named[rest].map { $0.isMinor ? minor : major }
         case .tones: return rest == "relative:major" || rest.hasPrefix("m") && !rest.hasPrefix("maj") ? minor : major
         case .figures: return rest.contains("#") ? minor : rest == "6/4–5/3" ? major : major + minor
-        case .tune, .ending, .foreign: return major + minor
+        case .tune, .ending, .foreign, .ornament, .sign, .word: return major + minor
+        case .goes: return rest.hasPrefix("applied") ? major + minor : rest.hasPrefix("minor") ? minor : major
+        case .returns, .built, .section, .repeats, .chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long: return major
+        case .circle: return Fifths.keys(item)
         default: return nil
         }
     }
@@ -93,6 +97,7 @@ extension Quiz {
         case .name: return "The key \(rest)"
         case .staff: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) on the \(clef) staff" }
         case .far, .clef: return place(rest).map { clef, step in "\("CDEFGAB".map(String.init)[step % 7])\(step / 7) \(parts[0] == "far" ? "\(step > clef.bottom ? "above" : "below") the \(clef) staff" : "in the \(clef) clef")" }
+        case .circle: return Fifths.name(item)
         case .tune: return "Harmonising tunes, \(Scale.tune.words(Double(rest) ?? 1))"
         case .made: return parts.count == 2 ? "\(parts[1]) in real pieces in \(parts[0])" : nil
         case .leads: return parts.count == 2 ? "Where \(parts[1]) leads in \(parts[0])" : nil
@@ -100,8 +105,76 @@ extension Quiz {
         case .ending: return ["perfect": "Endings on V–I, tonic on top", "imperfect": "Endings on V–I, another note on top", "half": "Endings on V", "deceptive": "Endings that avoid I", "plagal": "Endings on IV–I"][rest]
         case .foreign: return ["passing": "Passing notes", "neighbour": "Neighbour notes", "suspension": "Suspensions", "appoggiatura": "Appoggiaturas", "anticipation": "Anticipations"][rest]
         case .moved: return parts.count == 2 ? "From \(parts[0]) to the key of \(parts[1])" : nil
+        case .chart: return parts.count == 2 ? "\(parts[1]) in songs in \(parts[0])" : nil
+        case .aims: return parts.count == 2 ? "ii–V to \(parts[1]) in \(parts[0])" : nil
+        case .suits: return parts.count == 2 ? "The scale for \(parts[1]) in \(parts[0])" : nil
+        case .returns: return ["first": "Where the first part comes back", "bridge": "Where the bridge begins", "chorus": "Where the chorus begins"][rest]
+        case .built: return "Tunes built as \(form(rest))"
+        case .section: return sections.first { $0.id == rest }?.name
+        case .goes: return parts.count == 2 ? ["leading": "The leading note", "seventh": "The seventh", "ninth": "The ninth"][parts[1]].map { $0 + (parts[0] == "applied" ? " of another key" : " in \(parts[0])") } : nil
+        case .ornament: return ornaments[rest]
+        case .sign: return ["strong-accent": "Marcato", "detached-legato": "Portato", "breath-mark": "Breath", "crescendo": "Opening hairpin", "diminuendo": "Closing hairpin"][rest] ?? (rest.count > 3 ? rest.prefix(1).uppercased() + rest.dropFirst() : rest)
+        case .word: return "“\(rest.replacingOccurrences(of: "_", with: " "))”"
+        case .onward: return parts.count == 2 ? "The next \(parts[1] == "2" ? "two" : "three") chords in \(parts[0])" : nil
+        case .between: return parts.count == 2 ? "The dominant before \(parts[1]) in \(parts[0])" : nil
+        case .chain, .pattern, .swap, .modal, .modern, .subject, .long: return sort(item).flatMap { sort, id in sort.all.first { $0.id == id }.map { "\(sort.title): \($0.name.prefix(1).lowercased() + $0.name.dropFirst())" } }
+        case .carry: return ["chain", "pattern"].compactMap { sort("\($0):\(rest)") }.first.flatMap { sort, id in sort.all.first { $0.id == id }.map { "\(sort.title) to go on with: \($0.name.prefix(1).lowercased() + $0.name.dropFirst())" } }
+        case .repeats: return ["back": "Repeat", "ending": "Second ending", "capo": "D.C.", "segno": "D.S.", "coda": "Coda"][rest]
         default: return nil
         }
+    }
+
+    /// How tunes are built, the most frequent first (tools/make-song-passages.py counts them in 1,193 standards).
+    static let forms: [(id: String, name: String)] = [("AABA", "A A B A"), ("ABAC", "A B A C"), ("AABC", "A A B C"), ("ABCD", "A B C D"), ("blues", "Twelve-bar blues"), ("ABAB", "A B A B")]
+    static func form(_ id: String) -> String { forms.first { $0.id == id }?.name ?? id }
+    static let sections = [(id: "first", name: "The first part, for the first time"), (id: "again", name: "The first part again, right after it"), (id: "bridge", name: "The bridge"), (id: "last", name: "The first part again, after the bridge")]
+
+    /// Things of one kind that are easily taken for each other: one right after the other the difference shows.
+    static func isAlike(_ item: String, _ other: String) -> Bool {
+        guard item != other, let kind = kind(item), kind == Quiz.kind(other) else { return false }
+        let a = rest(item).split(separator: ":").map(String.init), b = rest(other).split(separator: ":").map(String.init)
+        switch kind {
+        case .ending, .foreign, .built, .section, .chain, .pattern, .swap, .modal, .modern, .subject: return true
+        case .long: return a[0] == b[0]
+        case .goes: return a[0] == b[0]
+        case .made, .numeral, .chart:
+            guard a.count == 2, b.count == 2, a[0] == b[0], !(a[1] + b[1]).contains("+") else { return false }
+            // The same root with another kind of chord, or the same chord over another note.
+            return chord(a[1]).semitones == chord(b[1]).semitones
+        case .ornament: return [["trill", "short", "mordent"], ["turn", "inverted-turn", "delayed-turn"], ["crushed", "leaning", "several"]].contains { $0.contains(a[0]) && $0.contains(b[0]) }
+        case .sign, .word: return meanings.contains { own in own.ids.contains(a[0]) && meanings.contains { $0.group == own.group && $0.ids.contains(b[0]) } }
+        default: return false
+        }
+    }
+
+    static let ornaments = ["trill": "Trill", "short": "Short trill", "mordent": "Mordent", "turn": "Turn", "inverted-turn": "Inverted turn", "delayed-turn": "Turn after the note", "rolled": "Rolled chord",
+                            "crushed": "Small note with a stroke", "leaning": "Small note without a stroke", "several": "Several small notes"]
+    /// What signs and words ask for. Those of one group are the other answers to choose from; `not`: too near to stand beside it.
+    static let meanings: [(group: String, ids: [String], text: String, not: [String])] = [
+        ("touch", ["staccato"], "Short, half of its time", []), ("touch", ["staccatissimo"], "As short as possible", []), ("touch", ["accent"], "Louder than the notes around it", ["sf"]),
+        ("touch", ["strong-accent"], "Much louder than the notes around it", ["sf"]), ("touch", ["tenuto", "ten."], "Held for its whole time, with weight", ["sostenuto"]), ("touch", ["detached-legato"], "A little apart, with weight", []),
+        ("touch", ["fermata"], "Held longer than written", []), ("touch", ["breath-mark"], "A short gap after the note", []), ("touch", ["caesura"], "The music stops for a moment", []),
+        ("level", ["ppp"], "Softer than very soft", []), ("level", ["pp"], "Very soft", []), ("level", ["p"], "Soft", ["sotto_voce"]), ("level", ["mp"], "Rather soft", []), ("level", ["mf"], "Rather loud", []), ("level", ["f"], "Loud", []),
+        ("level", ["ff"], "Very loud", []), ("level", ["fff"], "Louder than very loud", []), ("level", ["sf", "sfz", "fz"], "This note or chord with force", ["accent", "strong-accent", "rf"]), ("level", ["rf"], "These notes stronger", ["sf"]),
+        ("level", ["fp"], "Loud, and soft right after it", ["sfp"]), ("level", ["sfp"], "With force, and soft right after it", ["fp"]),
+        ("change", ["crescendo", "cresc."], "Gradually louder", []), ("change", ["diminuendo", "dim."], "Gradually softer", ["morendo"]), ("change", ["rit."], "Gradually slower", ["allargando", "morendo", "meno_mosso"]),
+        ("change", ["accel."], "Gradually faster", ["più_mosso"]), ("change", ["a_tempo"], "Back to the speed before", []), ("change", ["più_mosso"], "Faster from here on", ["accel."]), ("change", ["meno_mosso"], "Slower from here on", ["rit.", "allargando"]),
+        ("change", ["allargando"], "Broader and slower", ["rit.", "meno_mosso", "morendo"]), ("change", ["morendo"], "Dying away", ["dim.", "rit.", "allargando"]), ("change", ["rubato"], "Freely in time", []), ("change", ["subito"], "At once", []), ("change", ["poco_a_poco"], "Little by little", []),
+        ("character", ["dolce"], "Sweetly, gently", ["grazioso"]), ("character", ["espress."], "With expression", ["cantabile"]), ("character", ["cantabile"], "Singing", ["espress."]), ("character", ["leggiero"], "Lightly", []), ("character", ["agitato"], "Restless", []),
+        ("character", ["tranquillo"], "Calm", []), ("character", ["con_fuoco"], "With fire", []), ("character", ["grazioso"], "Gracefully", ["dolce"]), ("character", ["sotto_voce"], "In a low voice, softly", ["p", "pp"]),
+        ("character", ["legato"], "Without gaps between the notes", []), ("character", ["marcato"], "Each note stressed", []), ("character", ["sostenuto"], "Sustained, a little held back", ["tenuto"]), ("character", ["simile"], "Go on in the same way", []),
+        ("hands", ["una_corda"], "With the left pedal", []), ("hands", ["tre_corde"], "Without the left pedal", []), ("hands", ["pedal", "con_pedale"], "With the right pedal", []), ("hands", ["senza_pedale"], "Without the right pedal", []),
+        ("hands", ["m.d."], "With the right hand", []), ("hands", ["m.s."], "With the left hand", []),
+    ]
+    /// Its own meaning among four others, first of those that are much like it, and where it stands.
+    static func meanings(for id: String) -> (all: [String], right: Int)? {
+        guard let own = meanings.first(where: { $0.ids.contains(id) }) else { return nil }
+        var some = [own]
+        for next in meanings.shuffled().sorted(by: { ($0.group == own.group ? 0 : 1) < ($1.group == own.group ? 0 : 1) }) where some.count < 5 && next.text != own.text {
+            if !some.contains(where: { !Set($0.not).isDisjoint(with: next.ids) || !Set(next.not).isDisjoint(with: $0.ids) }) { some.append(next) }
+        }
+        let all = some.map(\.text).shuffled()
+        return all.firstIndex(of: own.text).map { (all, $0) }
     }
 
     /// "alto:3": the clef, and the note that stands so many places above its lowest line.
@@ -109,6 +182,62 @@ extension Quiz {
         let parts = rest.split(separator: ":").map(String.init)
         guard parts.count == 2, let clef = Clef(rawValue: parts[0]), let place = Int(parts[1]) else { return nil }
         return (clef, clef.bottom + place)
+    }
+}
+
+extension Quiz {
+    /// Questions with the same few answers for all their items: what is asked, and each answer by its name in the item, the most frequent first.
+    struct Sort { let title: String, asks: String, all: [(id: String, name: String, why: String)] }
+
+    static let sorts: [String: Sort] = [
+        "chain": Sort(title: "Chain of chords", asks: "How do the roots of the coloured chords move?", all: [
+            ("fifths", "Down by fifths", "Each chord leads to the next as V leads to I. It is the most frequent chain of all."),
+            ("between", "To and fro between two chords", "Two chords take turns, as a pattern over which a tune can go on."),
+            ("down", "Down by step", "Each root is the next note below, as in i – ♭VII – ♭VI – V."),
+            ("up", "Up by step", "Each root is the next note above, as in IV – V – vi."),
+            ("thirds", "Down by thirds", "Each root is a third below, as in I – vi – IV – ii: two notes stay each time.")]),
+        "pattern": Sort(title: "Pattern", asks: "The coloured bars come again right after. Where?", all: [
+            ("down1", "A step lower", "The same steps and leaps, each note one letter lower: a sequence."), ("up1", "A step higher", "The same steps and leaps, each note one letter higher: a sequence."),
+            ("down2", "A third lower", "The same steps and leaps, two letters lower: a sequence, too."), ("up2", "A third higher", "The same steps and leaps, two letters higher: a sequence, too."),
+            ("up3", "A fourth higher", "The same steps and leaps, three letters higher: a sequence, too, as over I and then IV."), ("down3", "A fourth lower", "The same steps and leaps, three letters lower: a sequence, too."),
+            ("up4", "A fifth higher", "The same steps and leaps, four letters higher: a sequence, too."), ("down4", "A fifth lower", "The same steps and leaps, four letters lower: a sequence, too.")]),
+        "swap": Sort(title: "Chord with a task", asks: "What does the coloured chord do here?", all: [
+            ("dominant", "Dominant of the chord after it", "A seventh chord a fifth above the next root, as V7 is above I. Mostly it has a note from outside the key."),
+            ("borrowed", "Borrowed from the minor key", "The key is major, and the chord has the ♭6 of the minor key on the same tonic."),
+            ("tritone", "In place of the dominant, a tritone away", "It has the same third and seventh as the dominant, turned round, and its root falls a half step."),
+            ("joins", "Diminished, to join its two neighbours", "Its root lies between those of the chords around it, a half step from each."),
+            ("backdoor", "Dominant on ♭7, by the back door", "♭VII7 goes up a step to I, mostly with iv before it.")]),
+        "modal": Sort(title: "Scale of a passage", asks: "Which scale does the passage keep to?", all: [
+            ("major", "Major", "A major third above the tonic, a leading note below it, and the fourth a half step above the third."), ("minor", "Natural minor", "A minor third, ♭6 and ♭7: no leading note."),
+            ("harmonic", "Harmonic minor", "Minor with a raised 7, which leads to the tonic."), ("mixolydian", "Mixolydian", "Major with ♭7."), ("dorian", "Dorian", "Minor with a major sixth and ♭7."),
+            ("lydian", "Lydian", "Major with ♯4."), ("phrygian", "Phrygian", "Minor with ♭2.")]),
+        "modern": Sort(title: "New harmony", asks: "What are the coloured notes made of?", all: [
+            ("cluster", "Notes side by side, a cluster", "Three or more neighbours at once, for their colour, or as notes added to a chord."), ("parallel", "One chord moved in parallel", "The hand keeps its shape and moves: the chord is a thicker line, and does not lead anywhere."),
+            ("pentatonic", "The pentatonic scale", "Five notes without half steps, as the black keys."), ("fourths", "Fourths on top of each other", "Stacked fourths, where older music stacks thirds: the chord has no clear root."),
+            ("wholetone", "The whole-tone scale", "Only whole steps: no leading note, no perfect fifth, and so no home.")]),
+        "subject": Sort(title: "Second voice", asks: "With the coloured note a second voice brings the tune of the first one. Where does it begin?", all: [
+            ("octave-down", "An octave lower", "The same notes in the other hand: so most inventions begin."), ("fifth-up", "A fifth higher", "The answer of a fugue: the subject in the key of V."), ("fourth-down", "A fourth lower", "The answer of a fugue: the subject in the key of V, below the first voice."),
+            ("octave-up", "An octave higher", "The same notes, in a higher voice."), ("fifth-down", "A fifth lower", "The tune in the key of IV, or a tune that began on V."), ("fourth-up", "A fourth higher", "The tune in the key of IV, or a tune that began on V."),
+            ("same", "On the same notes", "A canon at the unison: both voices sing the same.")]),
+        "long:sonata": Sort(title: "Sonata", asks: "The first line is how the movement begins. What begins below it, from later on?", all: [
+            ("recapitulation", "The first theme again, in its own key", "The recapitulation: from here on the first part comes once more, now without leaving the key."),
+            ("development", "The development", "After the double bar: the themes in parts and in other keys, on the way back to the first one."),
+            ("second", "The second theme", "A new theme, in the key of V, or in minor in that of ♭III. In the recapitulation it stands in the home key."),
+            ("coda", "The coda", "What still comes when all of the first part has come again.")]),
+        "long:dance": Sort(title: "Dance", asks: "The first line is how the dance begins. What begins below it, from later on?", all: [
+            ("second", "Its second part", "After the first double bar: the tune goes on, mostly in the key of V, in minor often in that of ♭III."), ("return", "Its first tune again", "The first tune comes back within the second part, in the home key."),
+            ("trio", "The trio", "A second dance that contrasts with the first. After it the first one is played again.")]),
+        "long:rondo": Sort(title: "Rondo", asks: "The first line is the refrain. What begins below it, from later on?", all: [
+            ("refrain", "The refrain", "It comes back again and again, in the same key."), ("signs", "An episode with another signature", "Something new between two refrains: it often goes to minor, or from minor to major.")]),
+        "long:varied": Sort(title: "Variation", asks: "The first line is the theme, and below it a variation begins. What has changed most?", all: [
+            ("right", "Faster notes in the right hand", "The tune is hidden in the fast notes: it often lies on the beats."), ("left", "Faster notes in the left hand", "The tune stays, and what is below it moves."),
+            ("minor", "It is in minor", "The same harmonies in minor: most sets have one such variation."), ("metre", "Another metre", "The same harmonies with other beats: so is often the last variation.")]),
+    ]
+
+    /// The answers to which an item belongs, and its own among them: "long:sonata:coda" is "coda" of "long:sonata".
+    static func sort(_ item: String) -> (sort: Sort, id: String)? {
+        guard let end = item.lastIndex(of: ":"), let sort = sorts[String(item[..<end])], case let id = String(item[item.index(after: end)...]), sort.all.contains(where: { $0.id == id }) else { return nil }
+        return (sort, id)
     }
 }
 
@@ -251,12 +380,14 @@ extension Question {
             out.says = "\(tune.title): \(out.names.joined(separator: " – "))"
             out.sounds = tune.sounds([], tempo: tempo)
             return out
+        case .circle: guard out.encircle() else { return nil }
         default: return nil
         }
-        let beat = 60 / Double(tempo)
-        for (index, moment) in out.answer.enumerated() {
-            let short = out.answer.count > 4 ? 0.5 : 1.0
-            out.sounds += moment.map { Sheet.Sounding(key: $0.key, on: Double(index) * short * beat, off: (Double(index) * short + (index == out.answer.count - 1 ? 1.5 : 0.95 * short)) * beat) }
+        // Of what is tapped the tonic of the key.
+        let beat = 60 / Double(tempo), heard = out.isTapped ? [[home]] : out.answer
+        for (index, moment) in heard.enumerated() {
+            let short = heard.count > 4 ? 0.5 : 1.0
+            out.sounds += moment.map { Sheet.Sounding(key: $0.key, on: Double(index) * short * beat, off: (Double(index) * short + (index == heard.count - 1 ? 1.5 : 0.95 * short)) * beat) }
         }
         return out.answer.joined().allSatisfy { (21...108).contains($0.key) && abs($0.alter) <= 2 } ? out : nil
     }

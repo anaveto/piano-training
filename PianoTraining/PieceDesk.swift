@@ -2,10 +2,11 @@ import SwiftUI
 
 /// What is chosen of a piece on its page, what is offered for it, and what plays (PieceView in PiecesView.swift).
 @MainActor @Observable final class PieceDesk {
-    /// An exercise of Technique for what a passage needs.
+    /// An exercise for what a passage needs: of Technique, or of two hands that divide the beat differently.
     struct Exercise: Hashable {
         let settings: Settings
-        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings }
+        var subject = Subject.technique
+        static func == (a: Exercise, b: Exercise) -> Bool { a.settings == b.settings && a.subject == b.subject }
         func hash(into hasher: inout Hasher) { hasher.combine(settings.technique.materials) }
     }
 
@@ -97,9 +98,7 @@ import SwiftUI
         let up = sharps.map { 7 * ($0 - piece.sheet.sharps(at: first)) } ?? 0
         return settings.room.lacks(piece.sheet.bars[bars].flatMap { $0.voices.filter { hand == 2 || $0.staff == hand }.flatMap { $0.events.flatMap { $0.pitches.map { $0.key + up } } } })
     }
-    func lacksWords(_ piece: Work) -> String? {
-        lacks(piece).map { "These bars need \($0) keys, and \(settings.room.isPart ? "\(settings.room.keys) are set for the keyboard in use" : "the keyboard in use has \(settings.keyCount)")." }
-    }
+    func lacksWords(_ piece: Work) -> String? { lacks(piece).map(settings.room.needs) }
     /// What the button says that plays it, and whether it does.
     func playWord(_ isConnected: Bool) -> String { !isConnected ? "Keyboard disconnected" : rests ? "Play it anyway" : "Play" }
     func canPlay(_ piece: Work, _ isConnected: Bool) -> Bool { lacks(piece) == nil && isConnected }
@@ -107,6 +106,52 @@ import SwiftUI
     func isPractised(_ piece: Work, _ apart: Int? = nil) -> Bool { piece.excerpts.contains { $0.bars == bars && $0.isOn && $0.apart == apart } }
     /// The theme in both hands, so many octaves apart.
     func canPractise(_ piece: Work, _ apart: Int) -> Bool { !isPractised(piece, apart) && piece.fits(bars, apart) }
+
+    // MARK: What the app reads better by now
+
+    /// What a later version of the app read otherwise in its picture; whether it would have to be read anew for that, and how far that is.
+    private(set) var changes: [ScanKept.Change] = []
+    private(set) var isOld = false
+    private(set) var progress: Double?
+
+    func look() async {
+        guard let piece, piece.source == .picture else { return }
+        let own = await pieces.reading(id)?.changes ?? [], isOld = await PhotoReader.isOld(piece)
+        if !Task.isCancelled { (changes, self.isOld) = (own, isOld) }
+    }
+
+    /// Those that stand in the piece; the others are only offered.
+    private var made: [ScanKept.Change] { changes.filter(\.isMade) }
+    /// Which bars were corrected, and which are only read otherwise: the user looks at them, takes them back, or is content.
+    func later(_ piece: Work) -> [String] {
+        let offered = changes.filter { !$0.isMade }
+        return [made.isEmpty ? nil : "The app reads this page better now. It corrected \(piece.sheet.names(made)).",
+                offered.isEmpty ? nil : "\(made.isEmpty ? "The app now reads" : "It also reads") \(piece.sheet.names(offered)) otherwise. \(offered.count == 1 ? "It stays as you have it" : "They stay as you have them"), and you choose bar by bar."].compactMap(\.self)
+    }
+    var lookWord: String { "Look at \(changes.count == 1 ? "it" : "them")" }
+    var backWord: String? { made.isEmpty ? nil : made.count == 1 ? "Take it back" : "Take all back" }
+    var leaveWord: String { made.isEmpty ? "Leave all as it is" : "All right" }
+
+    /// The editor at the first of them.
+    func look(at piece: Work) { if let first = changes.first?.bar { draft = Draft(piece, picture: picture, bars: first..<first + 1, isNew: false) } }
+    func settle(takesBack: Bool) async { await pieces.settle(id, takesBack: takesBack); await look() }
+
+    /// The picture of a piece from before its reading was kept.
+    func readAgain() async {
+        progress = 0
+        do {
+            try await PhotoReader.readAgain(id) { share in
+                Task { @MainActor in if self.progress != nil { self.progress = share } }
+                return true
+            }
+            if await pieces.reading(id)?.changes == nil { message = "The app reads it as you have it." }
+        } catch {
+            log.error("\(id) not read again: \(error, privacy: .public)")
+            message = "No notes were found in the photo this time. Your piece stays as it is."
+        }
+        progress = nil
+        await look()
+    }
 
     // MARK: What is done with it
 
@@ -145,12 +190,22 @@ import SwiftUI
         part = own
     }
 
-    func train(_ material: String, _ form: Drill.Form, _ repeats: Int) {
+    func train(_ material: String, _ form: Drill.Form, _ repeats: Int, inPieces: Bool = false) {
         hush()
         var own = settings
         own.autoTechnique = false
         (own.technique.materials, own.technique.forms, own.technique.drill.repeats) = ([material], [form], repeats)
+        own.technique.inPieces = inPieces
         drill = Exercise(settings: own)
+    }
+
+    /// Two hands that divide the beat differently: on broken chords.
+    func train(_ ratio: Ratio) {
+        hush()
+        var own = settings
+        own.autoRhythm = false
+        (own.rhythm.kind, own.rhythm.ratio, own.rhythm.switches, own.rhythm.pair, own.rhythm.on) = (.against, ratio, false, .both, .broken)
+        drill = Exercise(settings: own, subject: .rhythm)
     }
 
     // MARK: Listening

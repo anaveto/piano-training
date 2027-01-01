@@ -257,7 +257,7 @@ struct WeekView: View {
             if time.hasTargets {
                 Text("Pale: less than the target of the day").font(.footnote).foregroundStyle(.secondary)
             }
-            HStack(spacing: 28) {
+            Flow(gap: 28, lines: 14) {
                 NavigationLink { Same(SkillsPage(courses: courses)) } label: { Label("Skills", systemImage: "list.bullet") }
                 NavigationLink { Same(StatisticsPage(wrong: wrong, courses: courses)) } label: { Label("Statistics", systemImage: "chart.bar.xaxis") }
             }
@@ -272,6 +272,7 @@ struct StatisticsPage: OpenPage {
     let wrong: Color
 
     @Environment(Statistics.self) private var statistics
+    @Environment(\.dynamicTypeSize) private var type
     let courses: Courses
     @State private var span = PracticeSpan.month
 
@@ -280,7 +281,7 @@ struct StatisticsPage: OpenPage {
         PaperList {
             Section {
                 Picker("Time", nil, selection: $span) { ForEach(PracticeSpan.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), alignment: .leading)], spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: max(210, 18 + UIFont.systemFont(ofSize: UIFont.size(.callout, type)).widestWord(Subject.there.map(\.title)))), alignment: .leading)], spacing: 6) {
                     ForEach(Subject.there) { subject in
                         HStack(spacing: 8) {
                             Circle().fill(subject.color).frame(width: 10, height: 10)
@@ -336,18 +337,10 @@ struct StatisticsPage: OpenPage {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Circle().fill(subject.color).frame(width: 12, height: 12)
-                    Text(subject.title).bold()
+                    // Larger, "Improvisation" has no room beside the arrow in the narrowest window, and breaks.
+                    Text(subject.title).bold().dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(facts, id: \.name) { name, value in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name).font(.subheadline).foregroundStyle(.secondary)
-                            Text(value).monospacedDigit()
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                .minimumScaleFactor(0.7)
+                Facts(facts: facts)
             }
             .padding(.vertical, 6)
         }
@@ -367,12 +360,36 @@ struct StatisticsPage: OpenPage {
         .chartXAxis {
             AxisMarks(values: .stride(by: step.unit, count: step.count)) {
                 AxisGridLine()
-                AxisValueLabel(format: span.byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month)
+                // One that has no room beside the one before is left out.
+                AxisValueLabel(format: span.byMonth ? .dateTime.month(.abbreviated) : .dateTime.day().month(.abbreviated), centered: span != .month, collisionResolution: .greedy(minimumSpacing: 6))
             }
         }
         // All the names do not fit in one row: they stand above.
         .chartLegend(.hidden)
     }
+}
+
+/// What the page of all numbers says of one training: in columns, which stand under those of the training above; where a word would break in one, one after another in as many lines as they need.
+private struct Facts: View {
+    @Environment(\.dynamicTypeSize) private var type
+    let facts: [(name: String, value: String)]
+
+    var body: some View {
+        let widest = max(UIFont.systemFont(ofSize: UIFont.size(.subheadline, type)).widestWord(facts.map(\.name)),
+                         UIFont.monospacedDigitSystemFont(ofSize: UIFont.size(.title3, type), weight: .regular).widestWord(facts.map(\.value)))
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(facts, id: \.name) { one in
+                    VStack(alignment: .leading, spacing: 2) { name(one.name); value(one.value) }
+                        .frame(minWidth: widest, idealWidth: widest, maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            Flow(gap: 28, lines: 10) { ForEach(facts, id: \.name) { Fact(name: name($0.name), value: value($0.value), line: .firstTextBaseline) } }
+        }
+    }
+
+    private func name(_ text: String) -> Text { Text(text).font(.subheadline).foregroundStyle(.secondary) }
+    private func value(_ text: String) -> Text { Text(text).monospacedDigit() }
 }
 
 private extension View {

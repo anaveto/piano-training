@@ -97,7 +97,8 @@ import Foundation
                 for h in written[n]!.hits {
                     let tick = Int(((h.on - p.start) / p.tick).rounded()), id = "\(n) \(tick) \(h.key)"
                     guard !done.contains(id), h.on <= Clock.now + 0.5 else { continue }
-                    if n == r.playing, tick < r.from { continue }
+                    // A grace note before the first beat belongs to an exercise that begins at its beginning.
+                    if n == r.playing, r.from > 0, tick < r.from { continue }
                     done.insert(id)
                     queue += change(n, tick, h.key, p.tapping?.split == nil ? h : Hit(key: tap(h.key), on: h.on, off: h.off, vel: h.vel))
                 }
@@ -113,13 +114,28 @@ import Foundation
         }
     }
     /// After a break, or when the exercise was left: what is due again from the beat on. The row at the top may be another one.
-    func again() { queue = []; (shown, isOverdue) = (r.current, false); done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && Int(w[1])! < r.from } }
+    func again() { queue = []; (shown, isOverdue) = (r.current, false); done = done.filter { let w = $0.split(separator: " "); return Int(w[0])! < r.playing || Int(w[0])! == r.playing && r.from > 0 && Int(w[1])! < r.from } }
 }
+/// What the app keeps beside the folder of a session, as on the first day. What one part of a check leaves there would choose the exercises of the next one: after questions on loudness
+/// Technique asked one more, an exercise without a ladder, and check-session broke off (31 December 2026).
+@MainActor func anew() { (Speeds.shared, Shades.shared, Turns.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Turns(isKept: false), Returning(isKept: false)) }
+
+extension Settings {
+    /// Technique by its groups alone, as whoever switches the key of the day off has it in Automatic practice.
+    static var byGroups: Settings {
+        var own = Settings()
+        (own.leavesAreas, own.practiceWithoutAreas) = (true, ["technique." + Area.keys])
+        return own
+    }
+}
+
 /// `folder`: that of a session before, which it goes on from.
-@MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
+@MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil, for sequences: [Together.Sequence] = []) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {
     Clock.now = Clock.now   // it stands still from here on
     let tmp = folder ?? scratch.appending(path: UUID().uuidString)
     let st = Statistics(tmp.appending(path: "statistics")), player = Player(), course = Course(subject, settings, tmp.appending(path: "course"))
-    let r = SightReader(player, st, course)
+    // Leaving notes out goes by the level of Sight reading.
+    if subject == .spare { course.reading = Course(.keys, settings, tmp.appending(path: "course")) }
+    let r = SightReader(player, st, course, for: sequences)
     return (r, player, st, Hand(r, st))
 }

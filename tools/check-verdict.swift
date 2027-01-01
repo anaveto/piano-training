@@ -1,5 +1,5 @@
 // The player's own verdict on sheet music, messages between exercises, and what the pedals do, with a clock and a keyboard of their own: nothing shows
-// before the verdict, the exercise counts by the app's, the next one is counted off after it.
+// before the verdict, the exercise counts by the app's or, where the player chooses so, by the player's, the next one is counted off after it.
 //   tools/session/build.sh OUT tools/check-verdict.swift; HOMEDIR=(an empty folder) OUT, beside it what check-session.swift needs
 import Foundation
 
@@ -17,9 +17,24 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
             own.moved(with: theEngraver) != nil ? "the same as it was to be played" : nil].compactMap { $0 }
 }
 
-/// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone.
+/// The share of the last exercise in the record.
+@MainActor func lastShare(_ statistics: Statistics) -> Double? {
+    statistics.notes.flush()
+    let own = Mirror(reflecting: statistics.notes).children.first { $0.label == "folder" }?.value as? URL
+    let files = (own.flatMap { FileManager.default.enumerator(at: $0, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } } ?? []).filter { $0.pathExtension == "jsonl" }.sorted { $0.path < $1.path }
+    let lines = files.flatMap { (try? String(contentsOf: $0, encoding: .utf8))?.split(separator: "\n").map(String.init) ?? [] }
+    return lines.reversed().lazy.compactMap { (try? JSONSerialization.jsonObject(with: Data($0.utf8)) as? [String: Any])?["share"] as? Double }.first
+}
+
+/// As it is written: a note with a dot is let go early. Held to its end it is yellow, and with too many of them the app rightly says incorrect.
+@MainActor func asWritten(_ r: SightReader) -> (Int, Int, Int, Hit) -> [Hit] {
+    return { number, tick, key, hit in [Hit(key: hit.key, on: hit.on, off: isShort(r.passages[number], key, tick) ? (hit.on + hit.off) / 2 : hit.off)] }
+}
+
+/// Exercises one after the other: exact, with a wrong key, with a late note, one that was left alone; then the same where the player says something else
+/// than the app, and that counts.
 @MainActor func music(_ subject: Subject, isAutomatic: Bool, isCheckUp: Bool, tempo: Int, isFree: Bool = false, part: SightReader.Part? = nil, isJazz: Bool = false) {
-    UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); Speeds.shared = Speeds(isKept: false); Shades.shared = Shades(isKept: false)
+    UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); anew()
     var settings = Settings()
     (settings.verdictEverywhere, settings.tempo, settings.options.dynamics) = (true, tempo, .no)
     // What is looked for in free tempo is not asked about: its keys tell.
@@ -29,8 +44,8 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     if isJazz { (settings.reading.chosen, settings.levelHigh) = (Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place)), 50) }
     let name = "\(subject.title)\(isJazz ? ", jazz" : ""), \(isCheckUp ? "check-up" : isAutomatic ? "automatic" : "chosen")\(part == nil ? "" : ", a piece by itself")\(isFree || part?.isFree == true ? ", free tempo" : "") at \(tempo)"
     let isFree = isFree || part?.isFree == true
-    let (r, _, _, hand) = session(subject, settings), own = r.verdict
-    var odd: [String] = [], ways: [String] = [], shown = 0
+    let (r, _, statistics, hand) = session(subject, settings), own = r.verdict
+    var odd: [String] = [], ways: [String] = [], shown = 0, overruled = 0
     var wrong: (number: Int, tick: Int, key: Int)?
     hand.step = 0.01
     var looked = 0.0
@@ -42,7 +57,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         return r.stop()
     }
     for turn in 0..<8 {
-        let way = ["exact", "wrong", "late", "alone"][turn % 4]
+        let way = ["exact", "wrong", "late", "alone"][turn % 4], isMine = turn > 3
         wrong = nil
         hand.change = { number, tick, key, hit in
             guard !r.passages[number].isPractice else { return [hit] }
@@ -55,8 +70,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
                 return [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
             case "late": return [Hit(key: hit.key, on: hit.on + 0.13, off: hit.off + 0.13)]
             case "alone": return []
-            // A note with a dot is let go early.
-            default: return [Hit(key: hit.key, on: hit.on, off: isShort(r.passages[number], key, tick) ? (hit.on + hit.off) / 2 : hit.off)]
+            default: return asWritten(r)(number, tick, key, hit)
             }
         }
         let before = r.playing, begun = Clock.now
@@ -79,7 +93,13 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         if own.stage != .asked || r.answered != answered || r.playing != playing { odd.append("goes on without a verdict") }
         if r.report != report || r.accuracy != accuracy { odd.append("the figures changed before the verdict") }
         if !leaks(asked).isEmpty { odd.append("while it asks: \(leaks(asked))") }
-        if way == "wrong", let wrong {
+        if way == "exact", isMine {
+            // Nothing was wrong, and the player says that a note in the middle was.
+            let all = asked.piece.notes.indices.filter { asked.places(of: asked.piece.notes[$0].key + asked.shift).map(\.note).contains($0) }
+            own.act(.left)
+            if let note = all.isEmpty ? nil : all[all.count / 2] { own.mark(.init(note: note, tick: asked.piece.notes[note].start, staff: asked.piece.notes[note].staff)) }
+            own.act(.confirm)
+        } else if way == "wrong", !isMine, let wrong {
             own.act(.left)
             if own.stage != .marking { odd.append("Incorrect does not ask where") }
             // By the piano: the key as it is written, as often as it takes to come to its note. With swing that note sounds later than it is written.
@@ -90,13 +110,26 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         } else { own.act(.right) }
         guard own.stage == .told, let judged = own.judged else { odd.append("no verdict of the app"); break }
         shown += 1
-        if r.answered != answered + 1 { odd.append("\(r.answered - answered) exercises judged by one verdict") }
+        let differs = judged.isCorrect != own.isCorrect
+        if own.differs != differs { odd.append("the verdicts differ: \(own.differs)") }
+        if r.answered != answered + (differs ? 0 : 1) { odd.append("\(r.answered - answered) exercises judged by one verdict\(differs ? ", before the player has chosen" : "")") }
+        if differs, r.accuracy != accuracy { odd.append("the share changed before the player has chosen") }
+        if r.report?.contains("% right") != true { odd.append("told without the share: \(r.report ?? "")") }
         if way == "exact", !judged.isCorrect { odd.append("exact, and the app says incorrect: \(asked.reasons.flatMap(\.info))") }
-        if way == "wrong", judged.isCorrect || OwnVerdict.found(own.marks, judged, .beat) < 1 { odd.append("the wrong key was not found: \(own.said ?? "") \(own.marks) \(judged.mistakes)") }
+        if way == "wrong", isMine ? judged.isCorrect : judged.isCorrect || OwnVerdict.found(own.marks, judged, .beat) < 1 { odd.append("the wrong key was not found: \(own.said ?? "") \(own.marks) \(judged.mistakes)") }
         if asked.reasons.isEmpty != (judged.isCorrect && !judged.hasMore) { odd.append("reasons and verdict do not agree") }
         ways.append("\(way)\(asked.piece.lastSwing == 0 ? "" : ", swung") → \(own.said!)")
-        let now = Clock.now
-        own.act(.confirm)
+        let now = Clock.now, score = asked.score, says = own.isCorrect == true
+        own.act(isMine && differs ? .left : .confirm)
+        if r.answered < answered + 1 { odd.append("not counted") }
+        if isMine, differs {
+            overruled += 1
+            let mine = asked.score, share = mine.points / Double(max(1, mine.count))
+            if asked.isClean != says { odd.append("the player says \(says ? "correct" : "incorrect"), and it counts as \(asked.isClean ? "clean" : "a mistake: \(asked.reasons.flatMap(\.info))")") }
+            if says, mine.count == 0 || share < 0.9999 || !asked.extras.isEmpty { odd.append("\(mine) where the player says correct") }
+            if !says, asked.wrong != 1 || score.points - mine.points > 1.001 || score.points - mine.points < 0.4 { odd.append("\(mine) after \(score) with one note marked, \(asked.wrong) wrong") }
+            if let last = lastShare(statistics), abs(last - share) > 0.001 { odd.append("\(share), and \(last) in the record") }
+        }
         if r.phase == .stopped { ways.append("over"); break }
         guard r.phase == .playing, r.playing == playing + 1 else { odd.append("does not go on: \(r.phase), \(r.playing) after \(playing)"); break }
         let next = r.passages[r.playing]
@@ -108,7 +141,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         hand.again()
     }
     r.stop()
-    expect("\(name): \(shown) verdicts\(odd.isEmpty ? "" : "; " + Array(Set(odd)).sorted().prefix(6).joined(separator: "; ")) [\(ways.joined(separator: " | "))]", odd.isEmpty && shown >= 2)
+    expect("\(name): \(shown) verdicts, \(overruled) by the player\(odd.isEmpty ? "" : "; " + Array(Set(odd)).sorted().prefix(6).joined(separator: "; ")) [\(ways.joined(separator: " | "))]", odd.isEmpty && shown >= 2)
 }
 
 /// A pause between the last note and the question, and leaving the page before the verdict.
@@ -116,6 +149,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     UserDefaults.standard.register(defaults: ["checkUp": false])
     var settings = Settings(); (settings.verdictEverywhere, settings.options.dynamics) = (true, .no)
     let (r, _, _, hand) = session(.keys, settings)
+    hand.change = asWritten(r)
     r.start(settings, waiting: false)
     hand.go(r.passages[0].end + 0.3)
     r.pause()
@@ -129,6 +163,24 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     let answered = r.answered
     r.verdict.drop(); r.stop()
     expect("left before the verdict: the exercise counts all the same", r.answered == answered + 1)
+    // The verdicts differ, and the player goes, or was wrong only somewhere.
+    for isLeft in [true, false] {
+        let (r, _, _, hand) = session(.keys, settings)
+        hand.change = asWritten(r)
+        r.start(settings, waiting: false)
+        hand.go(Clock.now + 200) { r.verdict.isOpen }
+        guard let asked = r.atVerdict else { return expect("asked", false) }
+        r.verdict.act(.left); r.verdict.act(.confirm)
+        let before = asked.score, waits = r.verdict.differs && r.answered == 0
+        if isLeft {
+            r.verdict.drop(); r.stop()
+            expect("left where the verdicts differ: it counts as the app says", waits && r.answered == 1 && asked.isClean && asked.score == before)
+        } else {
+            r.verdict.act(.left)
+            expect("incorrect without a mark: one mistake, in no bar: \(asked.score) after \(before)", waits && r.answered == 1 && asked.wrong == 1 && asked.score == (before.points, before.count + 1) && asked.shares(asked.piece.begins + [asked.piece.ticks]).allSatisfy { ($0 ?? 1) > 0.9999 })
+            r.stop()
+        }
+    }
 }
 
 /// The moments around the end of an exercise: a pause, a key, "I can't play this", what the app plays, and free tempo.
@@ -137,11 +189,8 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     var settings = Settings(); (settings.verdictEverywhere, settings.options.dynamics) = (true, .no)
     typealias Change = (Int, Int, Int, Hit) -> [Hit]
     let nothing: Change = { _, _, _, _ in [] }
-    var exactly: Change = { [$3] }
     do {
         let (r, player, _, hand) = session(.keys, settings)
-        // Staccato notes are played short.
-        exactly = { number, tick, key, hit in [isShort(r.passages[number], key, tick) ? Hit(key: key, on: hit.on, off: (hit.on + hit.off) / 2) : hit] }
         func strange(at time: Double) { hand.strike(Hit(key: 22, on: time, off: time + 0.1), at: time) }
         hand.change = nothing
         r.start(settings, waiting: false)
@@ -149,7 +198,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         expect("a pause just after one that was left alone holds: \(r.phase), exercise \(r.playing)", !r.verdict.isOpen && (r.phase == .ready && r.playing == 1 || r.phase == .paused))
         // Sometimes the last beat of the one that was left alone comes again.
         if r.phase == .paused, r.playing == 0 { r.resume(); hand.again(); hand.go(Clock.now + 60) { r.phase == .ready } }
-        hand.change = exactly; r.resume(); hand.again()
+        hand.change = asWritten(r); r.resume(); hand.again()
         hand.go(r.passages[1].end + 0.3); strange(at: Clock.now)
         hand.go(Clock.now + 30) { r.verdict.isOpen }
         r.verdict.act(.right)
@@ -182,7 +231,7 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
         r.start(settings, waiting: false)
         if isAlone { hand.change = nothing }
         let own = r.passages[r.playing]
-        hand.go(own.end + 0.3); r.pass(); hand.change = exactly; hand.again()
+        hand.go(own.end + 0.3); r.pass(); hand.change = asWritten(r); hand.again()
         let next = r.passages[r.playing]
         expect("I can't play this, just after one that was \(isAlone ? "left alone" : "played"): it is passed once", !r.verdict.isOpen && r.phase == .playing && next !== own && r.answered == r.playing)
         hand.go(Clock.now + 300) { r.verdict.isOpen }
@@ -208,6 +257,93 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     hand.go(Clock.now + 400) { notices.open != nil }
     expect("free tempo: a message comes between two exercises", notices.open != nil && r.playing == 1 && r.phase == .playing)
     r.stop(); notices.dismiss()
+}
+
+/// In real time, which goes on by itself meanwhile: the trainers around the reader wait by it.
+@MainActor func wait(_ seconds: Double, until isDone: () -> Bool) {
+    let end = Date.now + seconds, ahead = Clock.now - ProcessInfo.processInfo.systemUptime
+    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.001)); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
+}
+
+/// What is heard and played back in its time by ear: three notes in a row (no `item`), a scale, two voices, a bass line, a progression, a melody. Nothing tells before the verdict; the
+/// first answer counts, as the app says or as the player does, and what was not right comes again; one that is left at the verdict counts, too.
+@MainActor func byEar(_ item: String?) {
+    let kind = item.flatMap(Quiz.kind), subject = kind?.place == .byEar ? Subject.byEar : .notes
+    var settings = Settings()
+    (settings.verdictEverywhere, settings.options.dynamics, settings.autoNotes, settings.autoByEar, settings.asksNotes, settings.count, settings.firstWait) = (true, .no, false, false, item == nil, 3, 0.02)
+    // In free tempo each key says at once whether it was right, and nobody is asked.
+    settings[quiz: subject].isFree = false
+    if let item, let kind { (settings[quiz: subject].kinds, settings[quiz: subject].chosen, settings[quiz: subject].spacing) = ([kind], [item], 0.02) }
+    let (reader, player, statistics, _) = session(subject, settings), trainer = EarTrainer(player, statistics, reader.course), r = trainer.rows
+    var odd: [String] = [], said: [String] = []
+    trainer.enter(); trainer.start(settings)
+    for way in ["right, says right", "wrong, says right, mine", "right, says wrong, mine", "right, says right", "wrong, says wrong", "right, says right", "wrong, says right", "alone", "right, says wrong", "right, left", "wrong, told and left"] {
+        func wrong(_ what: String) { odd.append("\(way): \(what)") }
+        wait(20) { r.phase == .playing }
+        guard trainer.part == .rows, r.phase == .playing else { wrong("no question"); break }
+        let hand = Hand(r, statistics), isRight = way.hasPrefix("right"), before = trainer.score, begin = r.playing
+        var strange: (on: Double, key: Int, struck: Int)?, leaked: Set<String> = [], looked = 0.0
+        hand.step = 0.01
+        hand.change = { number, tick, key, hit in
+            if way == "alone" { return [] }
+            let own = r.passages[number]
+            // Not the first note, which may tell in which octave it is played; and a key that belongs nowhere in it.
+            if !isRight, strange == nil, exact(own).contains(where: { $0.on < hit.on - 0.01 }) {
+                let there = Set(exact(own).map { $0.key % 12 } + (own.tapping?.tensions.flatMap(\.keys) ?? []))
+                strange = (1...11).first { !there.contains((key + $0) % 12) }.map { (hit.on, key, key + $0) }
+            }
+            if let strange, strange.on == hit.on, strange.key == key { return [Hit(key: strange.struck, on: hit.on, off: hit.off)] }
+            return asWritten(r)(number, tick, key, hit)
+        }
+        func isGraded(_ own: Passage) -> Bool { !own.isPractice && own.tapping?.isHeard != true }
+        func counted(_ isIt: Bool, _ right: Bool) -> Bool { trainer.score.answers == before.answers + (isIt ? 1 : 0) && trainer.score.right == before.right + (isIt && right ? 1 : 0) }
+        hand.go(Clock.now + 400) {
+            if Clock.now > looked + 0.1, r.phase == .playing {
+                looked = Clock.now
+                if isGraded(r.passages[r.playing]) { leaked.formUnion(leaks(r.passages[r.playing])) }
+                if !counted(false, false) { leaked.insert("the score") }
+            }
+            return r.verdict.isOpen || r.phase == .stopped || way == "alone" && r.playing > begin && r.passages[begin..<r.playing].contains { isGraded($0) }
+        }
+        if way == "alone" {
+            if r.verdict.isOpen || !counted(false, false) { wrong("asked, or counted: \(trainer.score) after \(before)") }
+            continue
+        }
+        guard r.verdict.stage == .asked, let asked = r.atVerdict, let own = r.asked[r.playing] else { wrong("no verdict is asked for: \(r.phase), \(r.playing) after \(begin)"); break }
+        leaked.formUnion(leaks(asked))
+        if !leaked.isEmpty { wrong("before the verdict there show \(leaked.sorted())") }
+        let isFirst = own.time == 1
+        if way.hasSuffix("left") {
+            if way.contains("told") { r.verdict.act(.right) }
+            // As the page does it.
+            r.verdict.drop(); trainer.stop()
+            if !counted(isFirst, isRight) { wrong("\(trainer.score) after \(before)") }
+            trainer.start(settings)
+            continue
+        }
+        let saysRight = way.contains("says right"), isMine = way.hasSuffix("mine"), counts = isMine ? saysRight : isRight
+        if saysRight { r.verdict.act(.right) } else {
+            r.verdict.act(.left)
+            let keys = exact(asked).map(\.key)
+            r.verdict.key(strange?.struck ?? keys[keys.count / 2])
+            if r.verdict.stage != .marking || r.verdict.marks.count != 1 { wrong("\(r.verdict.marks.count) marks by the piano") }
+            r.verdict.act(.confirm)
+        }
+        guard r.verdict.stage == .told, let judged = r.verdict.judged else { wrong("no verdict of the app"); break }
+        said.append(r.verdict.said!)
+        if judged.isCorrect != isRight { wrong("the app says \(judged.isCorrect ? "correct" : "incorrect: \(asked.reasons.flatMap(\.info))")") }
+        if !isRight, !saysRight, OwnVerdict.found(r.verdict.marks, judged, .beat) < 1 { wrong("the wrong key was not found: \(r.verdict.marks) \(judged.mistakes)") }
+        // Where the two differ nothing counts, and nothing is said of it, before the player has chosen.
+        if isRight == saysRight ? !counted(isFirst, isRight) || r.report?.contains("% right") != true : !counted(false, false) || r.report != nil { wrong("told: \(trainer.score) after \(before), \(r.report ?? "no report")") }
+        r.verdict.act(isMine ? .left : .confirm)
+        if r.verdict.isOpen || !counted(isFirst, counts) { wrong("\(trainer.score) after \(before)") }
+        // A row comes again until it is right, three times at the most; all else until as much of it is right as Sight reading asks for.
+        let score = asked.score, isAgain = kind == nil ? !counts && own.time < 3 : own.time < settings.bars.most && AtSight.percent(score.points / Double(max(1, score.count))) < (own.time == 1 ? settings.bars.first : settings.bars.done)
+        wait(20) { r.phase == .playing }
+        if (r.asked[r.playing].map { $0.time > 1 } == true) != isAgain { wrong("\(score): \(isAgain ? "it does not come again" : "it comes again")") }
+    }
+    trainer.stop()
+    expect("by ear, \(item ?? "three notes in a row"): \(said.count) verdicts\(odd.isEmpty ? "" : "; " + odd.prefix(6).joined(separator: "; ")) [\(said.joined(separator: " | "))]", odd.isEmpty && said.count == 8)
 }
 
 /// The words, and what is near enough.
@@ -358,27 +494,38 @@ func acts() {
     Subject.allCases.forEach { own.askVerdict(true, in: $0) }
     expect("in all, also those that come later", own.verdictEverywhere)
     own.askVerdict(false, in: .keys)
-    expect("in all but one", Subject.allCases.filter { !own.asksVerdict($0) } == [.keys])
+    expect("in all but one", Subject.allCases.filter { $0.hasVerdict && !own.asksVerdict($0) } == [.keys])
     expect("off at first, and no break but in automatic practice", !Subject.allCases.contains(where: Settings().asksVerdict) && Settings().otherBreak == 0 && Settings().practiceBreak == 30)
 }
 
-/// `rules`, or a training by its name in the code, as `keys`, and one case of it, as `check-up`; without either all of it.
+/// `rules`, or a training by its name in the code, as `keys`, and one case of it, as `check-up`; or a share of all cases, `2/3` every third of them from the second on; without either all of it.
 let part = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "", only = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : ""
+let share = part.split(separator: "/").compactMap { Int($0) }
+nonisolated(unsafe) var number = 0
+/// Whether this case is run. `isAt`: an argument names it.
+@MainActor func runs(_ isAt: Bool) -> Bool {
+    guard share.count == 2 else { return part.isEmpty || isAt }
+    number += 1
+    return (number - share[0]) % share[1] == 0
+}
 MainActor.assumeIsolated {
     settle()
-    if part.isEmpty || part == "rules" { acts(); words(); messages(); waits(); pauses(); edges() }
-    if part.isEmpty || part == "passages" {
+    if runs(part == "rules") { acts(); words(); messages(); waits(); pauses(); edges() }
+    let heard: [String?] = [Quiz.Kind.mode, .voices, .bass, .progression].map { kind in Quiz.items.first { Quiz.kind($0) == kind } }
+    for item in [nil, "melody:3"] + heard where runs(part == "ear") { byEar(item) }
+    if runs(part == "passages") {
         var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1"), (1, "C3:1 | G3:1 | C3:1")]))
         work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
         music(.passages, isAutomatic: true, isCheckUp: false, tempo: 60)
         for free in [false, true] { music(.passages, isAutomatic: true, isCheckUp: false, tempo: 60, part: .init(id: work.id, bars: 0..<3, tempo: 60, isFree: free, repeats: true)) }
     }
-    for subject in [Subject.keys, .rhythm, .technique, .harmony, .leads, .transposing] where part.isEmpty || part == subject.rawValue {
-        for tempo in subject == .keys ? [20, 60, 200] : [60] where only.isEmpty || only == "\(tempo)" { music(subject, isAutomatic: true, isCheckUp: false, tempo: tempo) }
-        if only.isEmpty || only == "check-up" { music(subject, isAutomatic: true, isCheckUp: true, tempo: 60) }
-        if only.isEmpty || only == "chosen" { music(subject, isAutomatic: false, isCheckUp: false, tempo: 60) }
-        if subject == .keys, only.isEmpty || only == "jazz" { for _ in 0..<5 { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isJazz: true) } }
-        if subject == .keys, only.isEmpty || only.hasPrefix("free") { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isFree: true) }
+    for subject in [Subject.keys, .rhythm, .technique, .harmony, .leads, .transposing] {
+        @MainActor func isAt(_ name: String) -> Bool { runs(part == subject.rawValue && (only.isEmpty || only == name)) }
+        for tempo in subject == .keys ? [20, 60, 200] : [60] where isAt("\(tempo)") { music(subject, isAutomatic: true, isCheckUp: false, tempo: tempo) }
+        if isAt("check-up") { music(subject, isAutomatic: true, isCheckUp: true, tempo: 60) }
+        if isAt("chosen") { music(subject, isAutomatic: false, isCheckUp: false, tempo: 60) }
+        if subject == .keys { for _ in 0..<5 where isAt("jazz") { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isJazz: true) } }
+        if subject == .keys, isAt("free") { music(.keys, isAutomatic: false, isCheckUp: false, tempo: 60, isFree: true) }
     }
 }
 needs(lookedAt)
