@@ -24,7 +24,6 @@ struct FreePlayView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay { if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
         .toolbar { SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsMenu(page: "Sound and keyboard") }
         .onChange(of: charts) { charts.keep() }
@@ -70,5 +69,8 @@ struct FreePlayView: View {
                     .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
         }
+        // Over the notes alone: the charts can be read without a keyboard.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay { if midi.connected == nil { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) } }
     }
 }

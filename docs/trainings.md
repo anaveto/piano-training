@@ -341,7 +341,7 @@ No training: nothing is asked, judged or counted.
   - *Circle of fifths:* the major keys outside, their relative minor keys inside, the key signatures around it. The chord that is played is green, the chords with the notes of the chosen key's signature are yellow.
   - *Chords of the key:* the triad and the seventh chord on each degree, with their Roman numerals; in minor also V and vii° with the raised seventh note.
   - *Scales:* the notes of a scale from the tonic of the key, on a drawn keyboard, with their degrees: major and the three minor scales, the modes, pentatonic and blues scales and others.
-  - *Chord shapes:* the twelve kinds of chords that songs and jazz charts have most often, from any note, on drawn keys.
+  - *Chord shapes:* the twelve kinds of chords that songs and jazz charts have most often, or all kinds, from any note, on drawn keys.
   - *Intervals:* the twelve distances up to the octave with their half steps and an example; two keys played together are named, also beyond the octave.
 - Upright the charts stand below the notes, held across beside them; the notes keep their size.
 

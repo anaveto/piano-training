@@ -62,6 +62,10 @@ import Testing
         try await app.wait(5, "no scale") { app.all.contains { $0.label == "C major" && $0.value == "1 C, 2 D, 3 E, 4 F, 5 G, 6 A, 7 B" } }
         try await app.tap("Chord shapes")
         try await app.scroll(to: "C7: C E G B♭")
+        #expect(!app.says("C13: "))
+        try await app.scroll(to: "All \(FreeCharts.kinds.count) kinds", .button)
+        try await app.tap("All \(FreeCharts.kinds.count) kinds")
+        try await app.scroll(to: "C13: ", begins: true)
         try await app.close()
     }
 

@@ -12,10 +12,12 @@ struct FreeCharts: Codable, Equatable {
     private(set) var scale = "major"
     /// The note from which the chord shapes go up, as half steps above C.
     private(set) var root = 0
+    /// All kinds of chords among the shapes, not the usual ones alone.
+    private(set) var hasAllKinds = false
 
     init() {}
 
-    private enum Name: CodingKey { case open, key, scale, root }
+    private enum Name: CodingKey { case open, key, scale, root, hasAllKinds }
     /// What another version wrote and this one does not know leaves the rest as it is.
     init(from decoder: Decoder) throws {
         let kept = try decoder.container(keyedBy: Name.self)
@@ -23,6 +25,7 @@ struct FreeCharts: Codable, Equatable {
         if let own = try kept.decodeIfPresent(Int.self, forKey: .key), 0..<30 ~= own { key = MusicKey(rawValue: own) }
         if let own = try kept.decodeIfPresent(String.self, forKey: .scale), Self.scales.contains(where: { $0.id == own }) { scale = own }
         if let own = try kept.decodeIfPresent(Int.self, forKey: .root), 0..<12 ~= own { root = own }
+        hasAllKinds = try kept.decodeIfPresent(Bool.self, forKey: .hasAllKinds) ?? false
     }
     func encode(to encoder: Encoder) throws {
         var out = encoder.container(keyedBy: Name.self)
@@ -30,6 +33,7 @@ struct FreeCharts: Codable, Equatable {
         try out.encode(key.rawValue, forKey: .key)
         try out.encode(scale, forKey: .scale)
         try out.encode(root, forKey: .root)
+        try out.encode(hasAllKinds, forKey: .hasAllKinds)
     }
 
     private static let name = "freePlayCharts"
@@ -51,6 +55,7 @@ struct FreeCharts: Codable, Equatable {
         choose(keys.firstIndex(of: key).map { keys[($0 + 1) % keys.count] } ?? keys[0])
     }
     mutating func choose(scale id: String) { if Self.scales.contains(where: { $0.id == id }) { scale = id } }
+    mutating func turnKinds() { hasAllKinds.toggle() }
     mutating func choose(root new: Int) { root = (new % 12 + 12) % 12 }
 }
 
@@ -74,6 +79,9 @@ extension FreeCharts {
     /// Natural minor, and what its raised seventh note makes of the chords on 5 and 7: V and vii° lead to i.
     static let minor = [Place("i", "i7"), Place("ii°", "iiø7"), Place("♭III", "♭IIImaj7"), Place("iv", "iv7"), Place("v", "v7"), Place("V", "V7"), Place("♭VI", "♭VImaj7"), Place("♭VII", "♭VII7"), Place("vii°", "vii°7")]
 
+    /// Its notes are equally far apart.
+    private static let even = ChordType(rawValue: "dim7")!
+
     static let minorWords = "V and vii° have the raised seventh note of the key, v and ♭VII the natural one."
 
     var places: [Place] { key.isMinor ? Self.minor : Self.major }
@@ -88,6 +96,8 @@ extension FreeCharts {
     func isPlayed(_ place: Place, _ chord: Chord?) -> Bool {
         guard let chord, chord.type.intervals.count > 2 else { return false }
         let tonic = key.tonic.key, own = key.isMinor ? [0, 2, 3, 5, 7, 8, 10, 11] : [0, 2, 4, 5, 7, 9, 11]
+        // A diminished seventh chord has its name from its lowest note: Bdim7 in A minor is vii°7, G♯dim7, over its third.
+        if chord.type == Self.even { return place.seventh.type == Self.even && (chord.root - tonic - place.seventh.semitones + 120) % 3 == 0 }
         return (chord.root - tonic - place.triad.semitones + 120) % 12 == 0 && Self.sound(chord.type) == Self.sound(place.triad.type)
             && chord.pitchClasses.allSatisfy { own.contains(($0 - tonic + 120) % 12) }
     }
@@ -148,13 +158,23 @@ struct DrawnKeys {
 // MARK: The chord shapes
 
 extension FreeCharts {
-    /// The kinds of chords that songs and jazz charts have most, over their own root.
+    /// Every kind of chord over its own root: first those of three notes and more that songs and jazz charts have, the most frequent one before the others, then the rest.
     static let kinds: [ChordType] = {
-        let shares = FrequentChord.all.reduce(into: [ChordType: Double]()) { if $1.bass == nil { $0[$1.type, default: 0] += $1.share(.both) } }
-        return Array(ChordType.allCases.filter { shares[$0] != nil && $0.intervals.count > 2 }.sorted { shares[$0]! > shares[$1]! }.prefix(12))
+        let shares = FrequentChord.all.reduce(into: [ChordType: Double]()) { if $1.bass == nil, $1.type.intervals.count > 2 { $0[$1.type, default: 0] += $1.share(.both) } }
+        // Of equal ones the order of the table stays.
+        return ChordType.allCases.enumerated().sorted { a, b in
+            let (one, other) = (shares[a.element] ?? 0, shares[b.element] ?? 0)
+            return one == other ? a.offset < b.offset : one > other
+        }.map(\.element)
     }()
-    var shapes: [Chord] { Self.kinds.map { Chord(root: root, type: $0) } }
-    func isPlayed(_ shape: Chord, _ chord: Chord?) -> Bool { chord.map { $0.root == shape.root && $0.type == shape.type } ?? false }
+    /// So many of them stand there at first.
+    static let usual = 12
+    var shapes: [Chord] { Self.kinds.prefix(hasAllKinds ? Self.kinds.count : Self.usual).map { Chord(root: root, type: $0) } }
+    var kindsWords: String { hasAllKinds ? "Only the \(Self.usual) usual ones" : "All \(Self.kinds.count) kinds" }
+    /// By its name, and by its keys: those of C6 can be named Am7 over C.
+    func isPlayed(_ shape: Chord, _ chord: Chord?, _ shown: [Int]) -> Bool {
+        chord.map { $0.root == shape.root && $0.type == shape.type } ?? false || Set(shown.map { $0 % 12 }) == Set(shape.pitchClasses)
+    }
 }
 
 // MARK: The intervals

@@ -76,7 +76,7 @@ struct ChartsView: View {
         case .fifths: CircleChart(key: charts.key, played: FreeCharts.field(chord)) { charts.tap($0) }.frame(maxHeight: height)
         case .chords: ChordsChart(charts: charts, chord: chord)
         case .scale: ScaleChart(charts: $charts, shown: shown)
-        case .shapes: ShapesChart(charts: $charts, chord: chord)
+        case .shapes: ShapesChart(charts: $charts, chord: chord, shown: shown)
         case .intervals: IntervalsChart(charts: charts, shown: shown)
         }
     }
@@ -202,6 +202,7 @@ private struct ScaleChart: View {
 private struct ShapesChart: View {
     @Binding var charts: FreeCharts
     let chord: Chord?
+    let shown: [Int]
     @ScaledMetric private var least = 140.0
 
     var body: some View {
@@ -211,13 +212,15 @@ private struct ShapesChart: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 8)], spacing: 8) {
             ForEach(charts.shapes, id: \.id) { shape in
                 let names = shape.notes.map(\.name).joined(separator: " "), low = shape.notes[0].key
-                ChartCell(isPlayed: charts.isPlayed(shape, chord), words: "\(shape.symbol): \(names)") {
+                ChartCell(isPlayed: charts.isPlayed(shape, chord, shown), words: "\(shape.symbol): \(names)") {
                     Text(shape.symbol).font(.headline)
                     KeysChart(drawn: DrawnKeys(low, max(low + 12, shape.notes.last!.key)), marks: shape.notes.map { .init(key: $0.key, name: "", number: "") }, played: []).frame(height: 56)
                     Text(names).font(.callout)
                 }
             }
         }
+        Button { charts.turnKinds() } label: { Text(charts.kindsWords).font(.headline).padding(.horizontal, 14).frame(minHeight: 44).overlay(Capsule().stroke(Color.aside, lineWidth: 1.5)).contentShape(.capsule) }
+            .foregroundStyle(Color.primary).buttonStyle(.plain)
     }
 }
 

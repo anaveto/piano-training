@@ -29,6 +29,7 @@ import Testing
         for chart in FreeCharts.Chart.allCases { own.turn(chart) }
         own.choose(scale: "harmonic")
         own.choose(root: 7)
+        own.turnKinds()
         #expect(try JSONDecoder().decode(FreeCharts.self, from: JSONEncoder().encode(own)) == own)
     }
 
@@ -119,7 +120,7 @@ import Testing
     @Test(arguments: [
         ("C", [60, 64, 67], "I"), ("C", [65, 69, 74], "ii"), ("C", [62, 65, 69, 72, 76], "ii"), ("C", [55, 59, 62, 65], "V"), ("C", [59, 62, 65], "vii°"), ("C", [59, 62, 65, 69], "vii°"),
         ("C", [62, 66, 69, 72], nil), ("C", [60, 64, 67, 70], nil), ("C", [60, 65, 67], nil), ("C", [60, 67], nil), ("C", [60], nil),
-        ("Am", [64, 68, 71, 74], "V"), ("Am", [64, 67, 71], "v"), ("Am", [56, 59, 62, 65], "vii°"), ("Am", [55, 59, 62], "♭VII"), ("Am", [57, 61, 64], nil), ("E♭", [63, 67, 70], "I"),
+        ("Am", [64, 68, 71, 74], "V"), ("Am", [64, 67, 71], "v"), ("Am", [56, 59, 62, 65], "vii°"), ("Am", [59, 62, 65, 68], "vii°"), ("Am", [65, 68, 71, 74], "vii°"), ("Am", [57, 60, 63, 66], nil), ("C", [59, 62, 65, 68], nil), ("Am", [59, 62, 65, 69], "ii°"), ("Am", [56, 59, 62], "vii°"), ("Am", [55, 59, 62], "♭VII"), ("Am", [57, 61, 64], nil), ("E♭", [63, 67, 70], "I"),
     ] as [(String, [Int], String?)]) func aPlayedChordLightsItsPlace(_ key: String, _ keys: [Int], _ numeral: String?) {
         let own = charts(key), lit = own.places.filter { own.isPlayed($0, Chord.named(keys)) }.map(\.triad.text)
         #expect(lit == (numeral.map { [$0] } ?? []))
@@ -166,8 +167,18 @@ import Testing
     // MARK: The chord shapes
 
     @Test func theShapesAreTheUsualChords() {
-        let all = FreeCharts.kinds.map(\.rawValue)
+        let all = FreeCharts().shapes.map(\.type.rawValue)
         #expect(all.count == 12 && all[0] == "" && Set(all).isSuperset(of: ["", "m", "7", "maj7", "m7", "m7♭5", "dim7", "6"]))
+    }
+    /// The rest is one tap away, and the usual ones stay first.
+    @Test func allKindsOfChordsCanBeShown() {
+        var own = FreeCharts()
+        let usual = own.shapes.map(\.symbol)
+        own.turnKinds()
+        let all = own.shapes.map(\.symbol)
+        #expect(Array(all.prefix(12)) == usual && Set(all).count == all.count && Set(all).isSuperset(of: ["C5", "C13", "Csus2", "C7♯9", "Cm(maj7)", "C6/9"]) && all.count == ChordType.allCases.count)
+        own.turnKinds()
+        #expect(own.shapes.map(\.symbol) == usual)
     }
     @Test func aShapeFromANote() {
         var own = FreeCharts()
@@ -179,8 +190,15 @@ import Testing
     @Test func onlyTheShapeThatIsPlayedLightsUp() {
         var own = FreeCharts()
         own.choose(root: 2)
-        func lit(_ keys: Int...) -> [String] { own.shapes.filter { own.isPlayed($0, Chord.named(keys)) }.map(\.symbol) }
+        func lit(_ keys: Int...) -> [String] { own.shapes.filter { own.isPlayed($0, Chord.named(keys), keys) }.map(\.symbol) }
         #expect(lit(62, 65, 69) == ["Dm"] && lit(65, 69, 74) == ["Dm"] && lit(62, 65, 69, 72) == ["Dm7"] && lit(60, 64, 67).isEmpty && lit(62).isEmpty)
+    }
+
+    /// The same keys can have another name over that bass: the shape lights up all the same. Without its fifth C7 keeps its name.
+    @Test(arguments: [(0, [60, 64, 67, 69], "C6"), (9, [57, 60, 64, 67], "Am7"), (0, [63, 66, 69, 72], "Cdim7"), (0, [60, 64, 70], "C7"), (0, [64, 67, 72], "C")]) func aShapeIsKnownByItsKeys(_ root: Int, _ keys: [Int], _ name: String) {
+        var own = FreeCharts()
+        own.choose(root: root)
+        #expect(own.shapes.filter { own.isPlayed($0, Chord.named(keys), keys) }.map(\.symbol) == [name])
     }
 
     // MARK: The intervals
