@@ -358,6 +358,16 @@ import Testing
         #expect(keys(events(leaf, staff)) == expected.map { [$0] } && doubts(leaf).isEmpty)
     }
 
+    /// An octave line ends at its hook: the note before is under it, the one behind is not, however close it stands.
+    @Test(arguments: [(315, 314), (315, 317), (315, 330), (306.5, 330)]) func anOctaveLineEndsAtItsHook(_ hook: Double, _ next: Double) {
+        var leaf = PrintedLines()
+        for (number, x) in [120, 210, 300, next].enumerated() { leaf.note(x, 0, [5, 4, 3, 2][number]) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); leaf.word("8va", 190, 80, size: 8)
+        for x in stride(from: 207.0, to: hook, by: 8) { leaf.stroke(x, 77, min(hook, x + 4), 77) }
+        leaf.stroke(hook - 2, 77, hook, 77); leaf.stroke(hook, 77, hook, 83)
+        #expect(keys(events(leaf)) == [[69], [83], [84], [74]] && doubts(leaf).isEmpty)
+    }
+
     /// A slur between two notes far apart in height and close beside each other is steeper than it is wide. Its curve stands at a right angle to the line from end to end, `high` above it or below.
     @Test(arguments: [(9, -3, 20.0, 4.0), (-3, 9, 20, 4), (9, -3, 12, 10), (-3, 9, 12, -10), (12, -5, 9, -4), (5, 4, 60, 4)]) func aSteepSlur(_ from: Int, _ to: Int, _ wide: Double, _ high: Double) {
         var leaf = PrintedLines(time: "2/4")

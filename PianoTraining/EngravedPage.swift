@@ -663,7 +663,9 @@ struct EngravedPage {
                 var end = sign.right
                 for line in ink.strokes.filter({ $0.isLevel && $0.width < 0.3 * gap && $0.from.y < sign.y + 0.5 * gap && $0.from.y > sign.y - 2.5 * gap && $0.right > sign.right && !isOfStaff($0) }).sorted(by: { $0.left < $1.left }) where line.left < end + 3 * gap { end = max(end, line.right) }
                 if end < sign.right + gap { said.append((sign.x, "an octave line without its end")) }
-                octaves.append((near, sign.x - gap, end + 0.3 * gap, isAbove ? sign.count : -sign.count))
+                // Where it ends with a hook, no note behind that is under it, however close.
+                let hasHook = ink.strokes.contains { !$0.isLevel && abs($0.from.x - $0.to.x) < 0.1 * gap && abs($0.from.x - end) < 0.3 * gap && $0.top < sign.y + 0.5 * gap && $0.bottom > sign.y - 2.5 * gap && $0.bottom - $0.top < 2 * gap }
+                octaves.append((near, sign.x - gap, end + (hasHook ? -0.6 : 0.3) * gap, isAbove ? sign.count : -sign.count))
             }
         }
 
