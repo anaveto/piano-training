@@ -337,12 +337,19 @@ struct EngravedPage {
 
         private mutating func findStems() {
             let bars = Set(edges().flatMap { [$0.from, $0.to] })
-            for line in uprights where !bars.contains(line.from.x) && line.bottom - line.top > 1.2 * gap && line.width < 0.4 * gap {
+            let lines = uprights.filter { !bars.contains($0.from.x) && $0.bottom - $0.top > 1.2 * gap && $0.width < 0.4 * gap }
+            func rises(_ line: EngravedInk.Stroke, _ head: Head) -> Bool { (0.95...1.75).contains(off(line.from.x, head)) && abs(line.bottom - head.glyph.y) < 0.45 * gap }
+            func hangs(_ line: EngravedInk.Stroke, _ head: Head) -> Bool { (-0.25...0.4).contains(off(line.from.x, head)) && abs(line.top - head.glyph.y) < 0.45 * gap }
+            for line in lines {
                 // A bracket that shows what one hand takes has hooks and no head.
-                let foot = heads.indices.first { let off = off(line.from.x, heads[$0]); return (0.95...1.75).contains(off) && abs(line.bottom - heads[$0].glyph.y) < 0.45 * gap }
-                let head = heads.indices.first { let off = off(line.from.x, heads[$0]); return (-0.25...0.4).contains(off) && abs(line.top - heads[$0].glyph.y) < 0.45 * gap }
+                let foot = heads.first { rises(line, $0) }, head = heads.first { hangs(line, $0) }
                 guard (foot == nil) != (head == nil) else {
-                    if foot != nil { stems.append(Stem(stroke: line, isUp: true)); stems.append(Stem(stroke: line, isUp: false)) }
+                    guard let foot, let head else { continue }
+                    // From one head to another: the stem of both, or of two voices that cross each has its own.
+                    let others = lines.filter { abs($0.from.x - line.from.x) > 0.1 * gap }, beside = abs(off(line.from.x, head) - 0.05)
+                    let isOther = others.contains { hangs($0, head) && abs(off($0.from.x, head) - 0.05) < beside }
+                    if isOther || !others.contains(where: { rises($0, foot) }) { stems.append(Stem(stroke: line, isUp: true)) }
+                    if !isOther { stems.append(Stem(stroke: line, isUp: false)) }
                     continue
                 }
                 stems.append(Stem(stroke: line, isUp: foot != nil))

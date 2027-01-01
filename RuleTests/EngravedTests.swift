@@ -319,5 +319,20 @@ import Testing
         #expect(events(leaf).map(\.isGrace) == Array(repeating: true, count: count) + [false])
         #expect(events(leaf).last?.length.type == 1 && sheet(leaf).bars[0].ticks == nil && doubts(leaf).isEmpty)
     }
+
+    /// Two voices that cross, an octave apart, each with its own stem: the one ends at the head of the other. `by`: so far the head of the lower voice stands to the right of the other one.
+    @Test(arguments: [-6.5, 0, 3.9, 5.2, 6.5, 7.8]) func voicesThatCrossByAnOctave(by: Double) {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(140, 1, 4, kind: 2); leaf.note(140, 0, 9, kind: 2); leaf.note(140 + by, 0, 2, kind: 2, up: false)
+        let own = sheet(leaf).bars[0]
+        #expect(Set(own.voices.filter { $0.staff == 0 }.map { keys($0.events) }) == [[[62]], [[74]]] && own.ticks == nil && doubts(leaf).isEmpty)
+    }
+
+    /// One stroke from the right of a head up to the left of another is the stem of both.
+    @Test func oneStemOfTwoVoices() {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.note(140, 1, 4, kind: 2); leaf.note(140, 0, 9, kind: 2); leaf.note(145.65, 0, 2, kind: 2, up: nil)
+        #expect(Set(sheet(leaf).bars[0].voices.filter { $0.staff == 0 }.map { keys($0.events) }) == [[[62]], [[74]]])
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }
