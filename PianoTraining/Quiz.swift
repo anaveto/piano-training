@@ -255,10 +255,15 @@ struct Question {
             return next
         }
         let octaves = room.lift(reach.min() ?? 0, reach.max() ?? 0) / 12
-        if octaves == 0 { return self }
+        if kind == .degree, let note = sounds.last {
+            // The chords that tell the key lie there as well: a note above the highest key would be looked for in vain.
+            let before = Dictionary(grouping: sounds.dropLast(), by: \.on).sorted { $0.key < $1.key }.map(\.value)
+            let chords = Self.cadence(key, on: room), place = room.lying(chords.joined())
+            next.sounds = zip(before, chords).flatMap { chord, keys in Set(keys.map(place)).sorted().map { Sheet.Sounding(key: $0, on: chord[0].on, off: chord[0].off, velocity: chord[0].velocity) } } + [note.at(note.key + 12 * octaves)]
+        }
+        if octaves == 0 { return next }
         (next.answer, next.given) = (answer.map { $0.map { $0.up(octaves) } }, given.map { $0.map { $0.up(octaves) } })
-        // The chords that tell the key before a note stay where they are.
-        for index in sounds.indices where kind != .degree || index == sounds.count - 1 { next.sounds[index] = sounds[index].at(sounds[index].key + 12 * octaves) }
+        for index in sounds.indices where kind != .degree { next.sounds[index] = sounds[index].at(sounds[index].key + 12 * octaves) }
         if let side, let first = next.given.first?.first, let second = next.answer.first?.first { next.says = Self.says(side, first, second) }
         // The other hand goes along only where it would not lie below any more.
         let low = next.notes.min() ?? 0
@@ -286,6 +291,12 @@ struct Question {
             if abs(key - plain) <= 2 { return Written(step: step, alter: key - plain) }
         }
         return Written(key: key)
+    }
+
+    /// The chords that tell a key: I, IV, V, I, in a position in which they lie on these keys, or as they usually lie where there is none.
+    static func cadence(_ key: MusicKey, on room: Room = .whole) -> [[Int]] {
+        let chords = (key.isMinor ? ["i", "iv", "V", "i"] : ["I", "IV", "V", "I"]).map { Numeral($0) }
+        return (Voicing.close.voiced(chords, in: key, on: room) ?? Voicing.close.voiced(chords, in: key) ?? []).map { $0.joined().map(\.key) }
     }
 
     /// The tonic at or above a key of the keyboard.
@@ -352,9 +363,7 @@ struct Question {
             says = "\(Quiz.name(item)!): \(Chord.name(first)) – \(Chord.name(second))"
         case .degree:
             guard let degree = Int(rest.dropFirst(5)), Quiz.degrees.indices.contains(degree) else { return nil }
-            let chords = (key.isMinor ? ["i", "iv", "V", "i"] : ["I", "IV", "V", "I"]).map { Numeral($0) }
-            guard let hands = Voicing.close.voiced(chords, in: key) else { return nil }
-            for (index, hands) in hands.enumerated() { sound(hands.joined().map(\.key), Double(index) * beat, 0.95 * beat) }
+            for (index, keys) in Self.cadence(key).enumerated() { sound(keys, Double(index) * beat, 0.95 * beat) }
             let note = Self.above(Self.tonic(key, from: [55, 60, 67].randomElement()!), [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6][degree], degree)
             answer = [[note]]
             sound([note.key], 5 * beat, 2 * beat)
