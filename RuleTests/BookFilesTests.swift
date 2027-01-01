@@ -64,8 +64,9 @@ import Testing
         let pages = try await Originals.shared.take(book: evening(), moves: false)
         books.put(Book(id: "own-1", title: "", file: pages.id))
         let looks = Task { await books.find(in: "own-1") }
-        await Scores.until { books.asked == ["own-1"] }
+        #expect(await Gate.hold { books.asked == ["own-1"] })
         books.remove("own-1")
+        Gate.open()
         await looks.value
         #expect(books.all.isEmpty && books.asked.isEmpty)
     }
@@ -109,11 +110,14 @@ import Testing
 
     /// The second one is not through, and does not say so, while the first one still looks for the pieces.
     @Test func whoAsksSecondWaitsForTheFirst() async throws {
-        let folder = try folder(["Evening.pdf": Scores.pages(300, marks: Self.marks)])
+        let folder = try folder(["Evening.pdf": Scores.pages(6, marks: Self.marks)])
         var ends: [String] = []
         let start = Task { await books.takeIncoming(folder); ends.append("start") }
-        await Scores.until { !books.asked.isEmpty }
+        #expect(await Gate.hold { !books.asked.isEmpty })
         let page = Task { await books.takeIncoming(folder); ends.append("page") }
+        await Waiting.shared.others()
+        #expect(ends.isEmpty)
+        Gate.open()
         await start.value
         await page.value
         #expect(ends == ["start", "page"])
@@ -122,8 +126,9 @@ import Testing
     /// The app may be ended at any moment while it takes them in.
     @Test func whileBooksComeInItIsNoted() async throws {
         let folder = try folder(["Evening.pdf": Scores.pages(6, marks: Self.marks)]), comes = Task { await books.takeIncoming(folder) }
-        await Scores.until { !books.asked.isEmpty }
+        #expect(await Gate.hold { !books.asked.isEmpty })
         #expect(UserDefaults.standard.bool(forKey: Books.halfway))
+        Gate.open()
         await comes.value
         #expect(!UserDefaults.standard.bool(forKey: Books.halfway))
     }
@@ -135,8 +140,9 @@ import Testing
         books.put(Book(id: "9790201801858", title: "Nocturnes"))
         UserDefaults.standard.set(true, forKey: Books.halfway)
         let start = Task { await Books.takeIncoming(folder) }
-        await Scores.until { !books.asked.isEmpty }
+        #expect(await Gate.hold { !books.asked.isEmpty })
         #expect(books.asked == ["own-1"] && !UserDefaults.standard.bool(forKey: Books.halfway))
+        Gate.open()
         await start.value
         #expect(names(books["own-1"]) == ["Evening song", "Silent river", "The long road"] && books["9790201801858"]?.parts == nil)
     }

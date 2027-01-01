@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 private final class Here {}
 
@@ -37,7 +38,7 @@ extension URL {
     settle()
     // The app's own list would bring a new piece into every session; a test about pieces sets its own.
     PieceTurns.shared.offers = { [] }
-    takeTurns()
+    Gate.open()
     Waiting.shared.end()
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
@@ -60,5 +61,29 @@ extension URL {
         Clock.now = max(Clock.now, next)
         Waiting.shared.wake()
         await Waiting.shared.others()
+    }
+}
+
+/// A gate before the work that is handed to other threads, for a test that looks while it is not done yet. `hold` lets one piece of it after another through until something is so; the rest waits for `open`.
+/// All of it goes through the main thread here (`takeTurns`), and would be over before the test has looked. While the gate is closed the test may wait for the main thread alone, not with `Task.yield`.
+@MainActor enum Gate {
+    private typealias Enqueue = @convention(thin) (UnownedJob, @convention(thin) (UnownedJob) -> Void) -> Void
+    private nonisolated static let held = OSAllocatedUnfairLock<[UnownedJob]>(initialState: [])
+
+    /// False: all of it is done, and it never was so.
+    static func hold(until isSo: () -> Bool) async -> Bool {
+        dlsym(dlopen(nil, 0), "swift_task_enqueueGlobal_hook")!.assumingMemoryBound(to: Enqueue?.self).pointee = { job, _ in held.withLock { $0.append(job) } }
+        await Waiting.shared.others()
+        while !isSo() {
+            guard let next = held.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) else { return false }
+            MainActor.shared.enqueue(next)
+            await Waiting.shared.others()
+        }
+        return true
+    }
+
+    static func open() {
+        takeTurns()
+        held.withLock { all in defer { all = [] }; return all }.forEach(MainActor.shared.enqueue)
     }
 }
