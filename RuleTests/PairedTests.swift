@@ -189,6 +189,14 @@ import Testing
         #expect(arrivals.time(nil, now: 13) == 13 && arrivals.time(15, now: 14) == 14)
     }
 
+    /// What a busy iPad hands over at once: a release without a time of its own, two notes that were struck together 149 ms ago, and one struck after them. Each counts when it was played.
+    @Test func keysThatComeTogetherKeepTheirOwnTimes() {
+        var arrivals = Arrivals()
+        let came = arrivals.moments([(nil, [[0x90, 77, 0]]), (9.851, [[0x90, 58, 80]]), (9.851, [[0x90, 77, 80]]), (9.95, []), (9.97, [[0x90, 60, 80]])], now: 10)
+        #expect(came.map(\.time) == [10, 9.851, 9.97])
+        #expect(came.map { $0.messages.map { $0[1] } } == [[77], [58, 77], [60]])
+    }
+
     /// The sign before the start and in a pause, in the user's words; where the pedal does something else at the second press, or none is there, it says so.
     @Test(arguments: [
         ([66], nil, true, false, false, "Press the play button in the top right (or the middle pedal) to start. Press it again to pause."),

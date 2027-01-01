@@ -98,33 +98,36 @@ final class Midi: NSObject {
         NotificationCenter.default.addObserver(forName: Notification.Name(rawValue: MIDINetworkNotificationSessionDidChange), object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.refresh() } }
         let begun = OSAllocatedUnfairLock<[UInt8]>(initialState: [])
         let input = MIDIInputPortCreateWithProtocol(client, "Input" as CFString, ._1_0, &port) { [weak self, listener, arrivals] list, port in
-            let all = list.unsafeSequence().flatMap { voiceMessages(Array($0.words())) }, from = UInt(bitPattern: port)
-            let messages = arrivals.withLock { arrivals in all.filter { arrivals.takes($0, from: from) } }
+            let now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), from = UInt(bitPattern: port)
+            let all = list.unsafeSequence().map { packet in
+                let stamp = packet.pointee.timeStamp
+                return (sent: stamp == 0 ? nil : AVAudioTime.seconds(forHostTime: stamp), messages: voiceMessages(Array(packet.words())))
+            }
+            let packets = arrivals.withLock { arrivals in all.map { packet in (sent: packet.sent, messages: packet.messages.filter { arrivals.takes($0, from: from) }) } }
             let exclusive = begun.withLock { rest in list.unsafeSequence().flatMap { exclusiveMessages(Array($0.words()), &rest) } }
             for message in exclusive {
                 log.notice("from the piano: \(message.map { String(format: "%02X", $0) }.joined(separator: " "), privacy: .public)")
                 DispatchQueue.main.async { self?.kawai.receive(message) }
             }
-            listener.withLock { play in messages.forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
-            guard !messages.isEmpty else { return }
-            let stamp = list.pointee.packet.timeStamp, now = AVAudioTime.seconds(forHostTime: mach_absolute_time()), sent = stamp == 0 ? nil : AVAudioTime.seconds(forHostTime: stamp)
-            let (time, isFound) = arrivals.withLock { arrivals in
+            listener.withLock { play in packets.flatMap(\.messages).forEach { play?($0[0] & 0xF0, $0[1], $0[2]) } }
+            let (moments, isFound) = arrivals.withLock { arrivals in
                 let stood = arrivals.clockStands
-                return (arrivals.time(sent, now: now), arrivals.clockStands && !stood)
+                return (arrivals.moments(packets, now: now), arrivals.clockStands && !stood)
             }
             if isFound { log.notice("the keyboard's clock stands: its keys count when they come") }
-            for message in messages where message[0] & 0xF0 == 0xB0 && (64...67).contains(message[1]) {
-                DispatchQueue.main.async { self?.movePedal(Int(message[1]), message[2] >= 64, time) }
-            }
-            // A note-on with velocity 0 is a release.
-            let keys = messages.filter { $0[0] < 0xA0 }.map { (note: Int($0[1]), down: $0[0] >= 0x90 && $0[2] > 0, velocity: $0[2]) }
-            guard !keys.isEmpty else { return }
-            let late = max(0, now - (sent ?? now)) * 1000
-            log.notice("keys \(keys.map { $0.down ? "+\($0.note) at \($0.velocity)" : "-\($0.note)" }.joined(separator: " "), privacy: .public) after \(late) ms")
-            let channel = messages.last { $0[0] < 0xA0 }![0] & 0x0F
-            DispatchQueue.main.async {
-                self?.channel = channel
-                keys.forEach { self?.moveKey($0.note, $0.down, time, Int($0.velocity)) }
+            for (time, late, messages) in moments {
+                for message in messages where message[0] & 0xF0 == 0xB0 && (64...67).contains(message[1]) {
+                    DispatchQueue.main.async { self?.movePedal(Int(message[1]), message[2] >= 64, time) }
+                }
+                // A note-on with velocity 0 is a release.
+                let keys = messages.filter { $0[0] < 0xA0 }.map { (note: Int($0[1]), down: $0[0] >= 0x90 && $0[2] > 0, velocity: $0[2]) }
+                guard !keys.isEmpty else { continue }
+                log.notice("keys \(keys.map { $0.down ? "+\($0.note) at \($0.velocity)" : "-\($0.note)" }.joined(separator: " "), privacy: .public) after \(late * 1000) ms")
+                let channel = messages.last { $0[0] < 0xA0 }![0] & 0x0F
+                DispatchQueue.main.async {
+                    self?.channel = channel
+                    keys.forEach { self?.moveKey($0.note, $0.down, time, Int($0.velocity)) }
+                }
             }
         }
         let given = MIDIOutputPortCreate(client, "Output" as CFString, &output)

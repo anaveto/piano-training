@@ -105,6 +105,16 @@ struct Arrivals {
         if abs(sent - stamp) >= 0.001 { (stamp, first) = (sent, now) } else if now - first > 0.05 { clockStands = true }
         return clockStands || now - sent > 0.25 ? now : sent
     }
+
+    /// What came together, each packet with its own time: a busy iPad hands over several at once, and a release without a stamp stood before two notes that were 149 ms old (1 January 2027). Keys of one moment stay together. `late`: how old their stamp is, whether it counts or not.
+    mutating func moments(_ packets: [(sent: Double?, messages: [[UInt8]])], now: Double) -> [(time: Double, late: Double, messages: [[UInt8]])] {
+        var moments: [(time: Double, late: Double, messages: [[UInt8]])] = []
+        for packet in packets where !packet.messages.isEmpty {
+            let time = time(packet.sent, now: now)
+            if moments.last?.time == time { moments[moments.count - 1].messages += packet.messages } else { moments.append((time, max(0, now - (packet.sent ?? now)), packet.messages)) }
+        }
+        return moments
+    }
 }
 
 /// All paired keyboards, and the one in use: what the first page shows, and whose settings hold.
