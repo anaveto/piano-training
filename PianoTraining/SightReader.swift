@@ -3205,7 +3205,7 @@ final class SightReader {
         let lift = passage.lift
         for first in stride(from: 0, to: notes.count, by: 50) {
             let part = notes[first..<min(first + 50, notes.count)].map { note -> String in
-                let on = passage.sounds(note.start), off = passage.sounds(note.end)
+                let on = passage.sounds(note.start) + passage.rolls(note) / passage.tick, off = passage.sounds(note.end)
                 return "\(note.key == 0 ? 0 : note.key + passage.shift + lift):\(Int(on.rounded())):\(Int((note.touch == .staccato ? (on + off) / 2 : off).rounded())):\(note.staff)" + (asked?(note.staff, note.start).map { ":\(Int($0.rounded()))" } ?? "")
             }.joined(separator: " ")
             log.debug("notes start=\(passage.start) tick=\(passage.tick) \(part, privacy: .public)")

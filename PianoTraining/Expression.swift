@@ -17,7 +17,8 @@ struct Expression {
 
     /// How hard the keys are usually struck from ppp to fff; what the settings say.
     static var usual = [22.0, 32, 44, 56, 68, 82, 96, 110]
-    static let names = ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"]
+    /// Poco forte lies between two of them.
+    static func name(_ level: Double) -> String { level == 4.5 ? "pf" : ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"][Int(level.rounded())] }
 
     static func velocity(_ level: Double) -> Double {
         let low = min(6, max(0, Int(level)))
@@ -34,7 +35,13 @@ struct Expression {
     struct Stretch: Equatable { let start: Int, end: Int, from: Double, to: Double; var isEven: Bool { from == to } }
 
     private static func joined(_ signs: [Piece.Sign]) -> [Piece.Sign] {
-        var out: [Piece.Sign] = [], open: [Int: Int] = [:]
+        var out: [Piece.Sign] = [], open: [Int: Int] = [:], signs = signs
+        // A hairpin that begins with the note of an "fp" goes out from what comes after that note.
+        for (index, sign) in signs.enumerated().reversed() where sign.kind == .louder || sign.kind == .softer {
+            guard let after = signs.lastIndex(where: { if case .level = $0.kind { $0.start == sign.start + 1 } else { false } }), after > index else { continue }
+            signs.remove(at: index)
+            signs.insert(Piece.Sign(kind: sign.kind, staff: sign.staff, start: sign.start + 1, end: sign.end), at: after)
+        }
         for sign in signs {
             if case .level = sign.kind { open[sign.staff] = nil }
             guard sign.kind == .louder || sign.kind == .softer else { out.append(sign); continue }
@@ -99,7 +106,7 @@ struct Expression {
         var firsts: [(level: Double, mean: Double, tick: Int, staff: Int?)] = []
         func first(_ own: (level: Double, mean: Double, tick: Int, staff: Int?)) {
             let off = Self.level(own.mean - touch) - own.level
-            judge(abs(off) <= fine.level, "\(names[Int(own.level.rounded())]) too \(off > 0 ? "loud" : "soft")", own.tick, own.staff, isLoud: off > 0)
+            judge(abs(off) <= fine.level, "\(name(own.level)) too \(off > 0 ? "loud" : "soft")", own.tick, own.staff, isLoud: off > 0)
         }
         let levels = signs.filter { ![.down, .up].contains($0.kind) }, staves = Set(levels.map(\.staff))
         // Between the staves they hold for both hands, unless each hand has its own.
@@ -109,12 +116,23 @@ struct Expression {
                 let here = own.filter { $0.tick >= from && $0.tick < to }
                 return here.count < 2 ? nil : Double(here.reduce(0) { $0 + $1.velocity }) / Double(here.count)
             }
-            var last: (level: Double, mean: Double)?
+            var last: (level: Double, mean: Double)?, strike: (level: Double, mean: Double, tick: Int)?
+            /// The note of an "fp" against what follows it, however hard this player strikes.
+            func settle(_ strike: (level: Double, mean: Double, tick: Int)?, _ after: Double, _ level: Double) {
+                guard let strike else { return }
+                judge(strike.mean - after >= max(3, fine.change * (velocity(strike.level) - velocity(level))), "\(name(strike.level)) no louder than the \(name(level)) after it", strike.tick, staff, isLoud: false)
+            }
             let all = stretches(levels.filter { staff == nil || $0.staff == staff }, ticks)
             for (index, stretch) in all.enumerated() {
-                if stretch.isEven {
+                let before = strike
+                strike = nil
+                if stretch.isEven, stretch.end == stretch.start + 1 {
+                    let here = own.filter { $0.tick == stretch.start }.map { Double($0.velocity) }
+                    if !here.isEmpty { strike = (stretch.from, here.reduce(0, +) / Double(here.count), stretch.start) }
+                } else if stretch.isEven {
                     guard let mean = mean(stretch.start, stretch.end) else { continue }
-                    let name = names[Int(stretch.from.rounded())]
+                    let name = name(stretch.from)
+                    settle(before, mean, stretch.from)
                     if let last, last.level != stretch.from {
                         let up = stretch.from > last.level, least = max(3, fine.change * abs(velocity(stretch.from) - velocity(last.level))), change = up ? mean - last.mean : last.mean - mean
                         judge(change >= least, "\(name) \(change < 3 ? "no" : "too little") \(up ? "louder" : "softer") than before", stretch.start, staff, isLoud: !up)
@@ -126,9 +144,10 @@ struct Expression {
                     let third = max(1, (stretch.end - stretch.start) / 3), up = stretch.to > stretch.from
                     // The note at its end still belongs to it, unless another level begins there.
                     let leads = index + 1 == all.count || all[index + 1].from == stretch.to
-                    let before = last?.level == stretch.from ? last?.mean : nil
+                    let old = last?.level == stretch.from ? last?.mean : nil
                     last = nil
-                    guard let begins = mean(stretch.start, stretch.start + third) ?? before, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
+                    guard let begins = mean(stretch.start, stretch.start + third) ?? old, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
+                    settle(before, begins, stretch.from)
                     // Between the middles of its first and its last third lies two thirds of the way.
                     let least = max(3, fine.change * 2 / 3 * abs(velocity(stretch.to) - velocity(stretch.from))), change = up ? ends - begins : begins - ends
                     judge(change >= least, change < 3 ? "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")" : "too small a \(up ? "crescendo" : "diminuendo")", stretch.start, staff, isLoud: !up)
