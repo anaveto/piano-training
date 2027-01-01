@@ -258,6 +258,8 @@ struct Finder: Sendable {
     private let known: [String: [Int]]
     /// Which entries are one of a long list, and which have others under them.
     private let isListed: [Bool], isPage: [Bool]
+    /// Which entries are a chord or a key.
+    private let isSign: [Bool]
 
     init(_ given: [Findable], meaning: Meaning? = Meaning.table, searches: [String: [Meaning.Searches]] = Meaning.searches) {
         let all = given.map { one in signatures[one.name].map { Findable(id: one.id, name: one.name, about: one.about, place: one.place, also: one.also + $0) } ?? one }
@@ -341,6 +343,7 @@ struct Finder: Sendable {
         (self.lengths, self.titles, self.spots, self.joints, self.lines, self.others, self.equal) = (lengths, titles, spots, joints, lines, others, equal)
         (words, self.stems, self.families, self.stemNumbers) = (texts.map(Letters.init), stems, families, stemNumbers)
         self.isListed = isListed
+        isSign = ownSigns.map { $0?.isEmpty == false }
         isPage = all.indices.map { !isListed[$0] && under[all[$0].place + [all[$0].name]] != nil }
         self.signs = signs.map { ($0.key, $0.value) }.sorted { $0.sign < $1.sign }
         guard let meaning else { return }
@@ -352,7 +355,7 @@ struct Finder: Sendable {
             self.texts += vector ?? []
             return vector == nil ? [] : [rowOf[words]!]
         }
-        // A chord or a key is a sign, which no word is near to.
+        // A chord or a key is a sign, which no word is near to but those that people type for it.
         rows = all.enumerated().map { entry, one in
             if isListed[entry] || ownSigns[entry]?.isEmpty == false && searches[one.name] == nil { return [] }
             let name = split(one.name), about = split(one.about ?? ""), place = one.place.last.map(split) ?? []
@@ -475,7 +478,7 @@ struct Finder: Sendable {
         let pieces = typed.split(whereSeparator: \.isWhitespace).map(String.init)
         var asked = Spelling.words(typed)
         guard !asked.isEmpty || !pieces.isEmpty else { return [] }
-        let title = asked.joined(separator: " ")
+        var title = asked.joined(separator: " ")
 
         // The longest run of pieces that is a chord or a key.
         var chord: [Spot] = [], together: String?
@@ -503,8 +506,13 @@ struct Finder: Sendable {
             if !(small.contains(asked[at]) && small.contains(asked[at + 1])), stemNumbers[Spelling.stem(both)].map({ families[$0].contains { joints[$0] == 0 && words[$0].codes == own.codes } }) == true { asked.replaceSubrange(at...(at + 1), with: [both]) } else if both.count > 5, let pair = pairs.first(where: { own.cost(to: $0, atMost: 10).whole <= 10 }) { asked.replaceSubrange(at...(at + 1), with: [String(decoding: pair.codes, as: UTF8.self)]) }
         }
         for (at, word) in asked.enumerated() where word != together { asked[at] = mended(word) }
+        // A word that neither the app nor the language has, "asdf", and that no word is near to, leaves what the others find.
+        let told = asked.filter { $0 == together || $0.count < 3 || small.contains($0) || meaning?.rank($0) != nil || Letters($0).isSign || !meant($0).isEmpty }
+        if told.count < asked.count, told.contains(where: { !small.contains($0) }) { asked = told; title = told.joined(separator: " ") }
         let run = together.flatMap { asked.firstIndex(of: $0) }
-        let near = near(asked)
+        var near = near(asked)
+        // A sign alone, "C#", means itself: no other chord or key is near to it.
+        if together != nil, asked.count == 1 { for entry in all.indices where isSign[entry] { near?[entry] = 0 } }
 
         let meantSigns = Set(chord.lazy.filter { $0.weight >= 0.95 }.map { Int($0.entry) })
         var score = [Float](repeating: 0, count: all.count), named = score, matched = score, total: Float = 0, words: Float = 0

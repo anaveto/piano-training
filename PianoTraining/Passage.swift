@@ -572,7 +572,7 @@ final class Passage {
     }
     /// The lowest and the highest note that the player has to strike, grace notes and the keys beside an ornament too; known before it begins.
     @ObservationIgnored private lazy var ends: (low: Int, high: Int)? = {
-        let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && isPlayed($0) }.flatMap(struck)
+        let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && isAsked($0) }.flatMap(struck)
         return own.min().map { ($0, own.max()!) }
     }()
     /// The keys that a note takes: with an ornament those beside it, too.
@@ -580,6 +580,7 @@ final class Passage {
         let own = piece.notes[note], sign = tapping == nil ? own.ornament : nil
         return [own.key] + [sign?.above.min(), sign?.below.max()].compactMap { $0 }
     }
+    var lowest: Int? { ends.map { $0.low + shift } }
     /// What the player is told of it: not where the app plays, nor by ear, where any octave does.
     var octaves: String? {
         guard tapping?.isHeard != true, tapping?.isByEar != true, !settings.options.rhythmOnly, case let own = lift / 12, own != 0 else { return nil }
@@ -714,6 +715,8 @@ final class Passage {
 
     /// The note stands on a staff that is played.
     func isPlayed(_ note: Int) -> Bool { hand == nil || piece.notes[note].staff == hand }
+    /// The player has to strike it, now or after the app has played it.
+    func isAsked(_ note: Int) -> Bool { isPlayed(note) && (tapping?.isHeard != true || tapping?.shownHand.map { $0 == piece.notes[note].staff } ?? true) }
 
     /// How much longer than its note a key may be down: a part of it, but of a long note no more than what is set. However fast, it does not come near to
     /// a note of twice its length, and joined notes may overlap.
@@ -1046,7 +1049,7 @@ final class Passage {
     var written: [Sheet.Sounding] {
         let own = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].end > piece.notes[$0].start && isPlayed($0) }.map { piece.notes[$0] }
         guard let first = own.map(\.start).min() else { return [] }
-        return own.map { Sheet.Sounding(key: $0.key + shift, on: (sounds($0.start) - sounds(first)) * pace, off: (sounds($0.end) - sounds(first)) * pace) }
+        return own.map { Sheet.Sounding(key: $0.key + shift + lift, on: (sounds($0.start) - sounds(first)) * pace, off: (sounds($0.end) - sounds(first)) * pace) }
     }
 
     /// What is said of the loudness and the pedal when it is over, and how much harder than usual the keys were struck on the whole.

@@ -564,7 +564,7 @@ struct PieceView: OpenPage {
             }
             if let message { Text(message).foregroundStyle(.secondary) }
             let needed = lacks(piece)
-            if let needed { Text("These bars need \(needed) keys, and the keyboard in use has \(settings.keyCount).").foregroundStyle(.secondary) }
+            if let needed { Text("These bars need \(needed) keys, and \(settings.room.isPart ? "\(settings.room.keys) are set for the keyboard in use" : "the keyboard in use has \(settings.keyCount)").").foregroundStyle(.secondary) }
             if rests { Text("It had its turn today and rests until tomorrow.").foregroundStyle(.secondary) }
             if let best = fastest(piece) { Text(best).foregroundStyle(.secondary) }
             HStack(spacing: 16) {

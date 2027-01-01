@@ -1,16 +1,16 @@
 import SwiftUI
 
-/// What a line on a card of the home screen opens: a training, or the list of pieces, which is none.
+/// What a line on a card of the home screen opens: a training, or what is none, free play and the list of pieces.
 enum Place: Hashable, Identifiable {
-    case training(Subject), repertoire
+    case training(Subject), freePlay, repertoire
 
-    var id: String { subject?.rawValue ?? "repertoire" }
-    var title: String { subject?.title ?? "Repertoire" }
+    var id: String { switch self { case .training(let subject): subject.rawValue; case .freePlay: "freePlay"; case .repertoire: "repertoire" } }
+    var title: String { switch self { case .training(let subject): subject.title; case .freePlay: "Free play"; case .repertoire: "Repertoire" } }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
 }
 
 extension Category {
-    var places: [Place] { among(Subject.there).map(Place.training) + (self == .pieces && PieceList.isThere ? [.repertoire] : []) }
+    var places: [Place] { among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces && PieceList.isThere ? [.repertoire] : []) }
 
     /// Without those that were switched off.
     func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }
@@ -34,7 +34,7 @@ struct CategoryCards: View {
 
     var body: some View {
         let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3
-        // Of three columns each is nearly as high as the others when Pieces, the longer card, stands under the shorter one.
+        // Of three columns each is nearly as high as the others when Pieces stands under the shorter card.
         let all = (count == 3 ? [.reading, .listening, .theory, .technique, .pieces, .music] : Category.allCases).filter { !$0.places(settings).isEmpty }
         HStack(alignment: .top, spacing: 14) {
             ForEach(0..<count, id: \.self) { column in
@@ -209,6 +209,7 @@ struct CategoryPage: OpenPage {
         case .training(.technique): TechniqueView(player, statistics, courses.technique, courses.passages)
         case .training(.passages): PiecesView(player, statistics, courses.passages)
         case .training(.solo): SoloView(player, statistics, courses.solo)
+        case .freePlay: FreePlayView()
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
         }
     }

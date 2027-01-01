@@ -157,7 +157,7 @@ import Testing
         try await settle()
         for screen in 1...60 {
             try look(screen)
-            guard goOn(by: share) else { return }
+            guard goOn(share) else { return }
             try await settle()
         }
     }
@@ -174,7 +174,7 @@ import Testing
     }
 
     /// The next screen of it; false at its end.
-    func goOn(by share: CGFloat = 0.8) -> Bool {
+    func goOn(_ share: Double = 0.8) -> Bool {
         guard let list, list.contentOffset.y < Self.end(list) - 1 else { return false }
         list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + share * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
         return true

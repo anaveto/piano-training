@@ -260,7 +260,7 @@ final class Course {
         }
         // What needs more keys than there are waits for a keyboard that has them.
         let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
-        waitsForKeys = settings.keyCount < settings.mostKeys && (subject == .keys ? settings.keyCount < 61 : subject == .harmony ? settings.keyCount < 37
+        waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
             : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
         isCut = subject == .passages ? !settings.room.isWhole && there.isEmpty && Pieces.shared.items(on: .whole).contains(where: settings.playing.takes) : there.count < all.count
         // In automatic practice areas that are off do not come, not even in the check-up.
@@ -1130,7 +1130,7 @@ extension Course {
         let old = self.level(style), more = room(share), seems = level + more
         if isOnlyEasier(level, old, seems) {
             note(share >= hard)
-            log.notice("level \(style, privacy: .public) stays \(old): \(share) at \(level), the easiest that lies on \(self.settings.keyCount) keys")
+            log.notice("level \(style, privacy: .public) stays \(old): \(share) at \(level), the easiest that lies on \(self.settings.room.name, privacy: .public)")
             count(of: item)
             return save()
         }
