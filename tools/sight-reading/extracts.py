@@ -465,7 +465,7 @@ class Score:
             # A change of clef goes into the voice that has a note at that time.
             changes = {}
             for t, s, c in clefs:
-                if not begin <= t < end or t == a: continue
+                if not voices or not begin <= t < end or t == a: continue
                 rows = {v: [i for i in items if i.voice == v and begin <= i.start < end] for v in voices}
                 mine = [v for v in voices if rows[v] and own.get(rows[v][0].staff) == s] or voices
                 # Best where the note before ends there: behind a gap it would stand too early.

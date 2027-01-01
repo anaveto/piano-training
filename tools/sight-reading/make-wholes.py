@@ -17,7 +17,7 @@ has any text whose tempo changes inside without a sign that the app reads (`insi
 The file, little-endian: "SRW1", UInt32 number of movements, UInt32 offset of the names, UInt32 their length; 36 bytes for each movement (`record`); the texts, each LZMA (xz); the names as JSON, xz: a list of
 {id, title, composer, style, collection, kind, source, licence, tune?, offset, length}, with `shelf` and `entry` where the text stands in another file, and both numbers 0. What does not fit into LARGEST goes into OUT-2, OUT-3.
 """
-import base64, bisect, collections, copy, glob, importlib.util, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
+import base64, bisect, collections, copy, glob, importlib.util, itertools, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 import xml.etree.ElementTree as ET
 from multiprocessing import Pool
@@ -70,7 +70,36 @@ def whole(score):
     for note in root.iter('note'): note.attrib.pop('small', None)
     if score.staves > 2: fold(score.parts[0])
     if score.sung: root.set('sung', ' '.join(f'{key}:{a}:{b}' for key, a, b in sorted(score.sung, key=lambda n: n[1:])))
-    return lean.lean(root)
+    return lean.lean(clock(root))
+
+
+FINEST, FARTHEST, PARTS = 1_000_000, 200, 720_720
+
+
+def clock(root):
+    """Lengths that the app takes: it reads at most FINEST parts of a quarter, and no move of more than some FARTHEST quarters. Some programs write finer parts, and moves to and fro between two notes that undo each other."""
+    for part in root.findall('part'):
+        unit, fine = 1, False
+        for bar in part.findall('measure'):
+            for e in bar.iter('divisions'):
+                unit = int(e.text); fine = unit > FINEST
+                if fine: e.text = str(PARTS)
+            if any(int(e.findtext('duration')) > FARTHEST * unit for e in bar if e.tag in WAYS):
+                first = None
+                for e in list(bar):
+                    if e.tag == 'note': first = None
+                    elif e.tag in WAYS and first is None: first, way = e, WAYS[e.tag] * int(e.findtext('duration'))
+                    elif e.tag in WAYS: way += WAYS[e.tag] * int(e.findtext('duration')); bar.remove(e); first.tag = 'forward' if way > 0 else 'backup'; first.find('duration').text = str(abs(way))
+            if not fine: continue
+            at, begin = 0, 0; near = lambda t: round(t * PARTS / unit)
+            for e in bar:
+                long = e.find('duration')
+                if long is None: continue
+                length = int(long.text); begin = begin if e.find('chord') is not None else at; end = begin + length * WAYS.get(e.tag, 1); long.text = str(abs(near(end) - near(begin))); at = at if e.find('chord') is not None else end
+    return root
+
+
+WAYS = {'forward': 1, 'backup': -1}
 
 
 def move(tag, length): e = ET.Element(tag); ET.SubElement(e, 'duration').text = str(length); return e
@@ -114,21 +143,35 @@ def word(text):
 UNITS = {'breve': 8, 'whole': 4, 'half': 2, 'quarter': 1, 'eighth': .5, '16th': .25}
 
 
+def signs(bar, late):
+    """The signs of a bar that stand before its first sounding note or beside it, or with `late` those behind it: a tempo is often printed behind the rests of an upbeat."""
+    at, out, first = 0, [], None
+    for e in bar:
+        if e.tag in ('direction', 'sound'): out.append((at, e))
+        elif e.tag == 'note' and e.find('rest') is None and e.find('chord') is None: first = at if first is None else min(first, at)
+        if e.tag in ('note', 'forward') and e.find('chord') is None and e.find('grace') is None: at += int(e.findtext('duration') or 0)
+        elif e.tag == 'backup': at -= int(e.findtext('duration'))
+    return [e for at, e in out if (first is not None and at > first) == late]
+
+
 def marks(part, index):
-    """What a movement's first bar says of its tempo, before the first note or beside it: `printed`, a number of quarters that the page shows; `behind`, one that stands behind a word; `hidden`, one that no page shows; `words`."""
-    out = dict(printed=None, behind=None, hidden=None, words=''); now = 0
-    for e in part.findall('measure')[index]:
-        if e.tag in ('note', 'forward') and e.find('chord') is None and e.find('grace') is None: now += int(e.findtext('duration') or 0)
-        elif e.tag == 'backup': now -= int(e.findtext('duration'))
-        if e.tag not in ('direction', 'sound') or now > 0: continue
-        sound = e if e.tag == 'sound' else e.find('sound'); tempo = float(sound.get('tempo')) if sound is not None and re.fullmatch(r'[\d.]+', sound.get('tempo') or '') else None
-        seen = [x for x in e.findall('direction-type/*') if x.get('print-object') != 'no' and e.get('print-object') != 'no']; words = ' '.join((x.text or '').strip() for x in seen if x.tag == 'words').strip()
-        metronome = next((x for x in seen if x.tag == 'metronome' and len(x.findall('beat-unit')) == 1), None); number = re.search(r'\d+(?:\.\d+)?', metronome.findtext('per-minute') or '') if metronome is not None else None
-        if number and float(number[0]) > 1: out['printed'] = out['printed'] or float(number[0]) * UNITS.get(metronome.findtext('beat-unit'), 1) * (2 - .5 ** len(metronome.findall('beat-unit-dot')))
-        elif tempo and words: out['behind'] = out['behind'] or tempo
-        elif tempo: out['hidden'] = out['hidden'] or tempo
-        if words: out['words'] = (out['words'] + ' ' + words).strip()
-    return out
+    """What a movement says of its tempo at its beginning: `printed`, a number of quarters that the page shows; `behind`, one that stands behind a word; `hidden`, one that no page shows; `words`.
+    Where nothing stands before the first note, the first bar behind it counts and then the beginning of the second, as after an upbeat; a word there counts if it is a tempo, which "rit." is not."""
+    bars, start = part.findall('measure')[index:index + 2], None
+    for bar, late in ((0, False), (0, True), (1, False)):
+        out = dict(printed=None, behind=None, hidden=None, words='')
+        for e in signs(bars[bar], late) if bar < len(bars) else ():
+            sound = e if e.tag == 'sound' else e.find('sound'); tempo = float(sound.get('tempo')) if sound is not None and re.fullmatch(r'[\d.]+', sound.get('tempo') or '') else None
+            seen = [x for x in e.findall('direction-type/*') if x.get('print-object') != 'no' and e.get('print-object') != 'no']; words = ' '.join((x.text or '').strip() for x in seen if x.tag == 'words').strip()
+            if start and words and not word(words): continue
+            metronome = next((x for x in seen if x.tag == 'metronome' and len(x.findall('beat-unit')) == 1), None); number = re.search(r'\d+(?:\.\d+)?', metronome.findtext('per-minute') or '') if metronome is not None else None
+            if number and float(number[0]) > 1: out['printed'] = out['printed'] or float(number[0]) * UNITS.get(metronome.findtext('beat-unit'), 1) * (2 - .5 ** len(metronome.findall('beat-unit-dot')))
+            elif tempo and words: out['behind'] = out['behind'] or tempo
+            elif tempo: out['hidden'] = out['hidden'] or tempo
+            if words: out['words'] = (out['words'] + ' ' + words).strip()
+        if marked(out) or word(out['words']): return out
+        start = start or out
+    return start
 
 
 BY_PROGRAM = {120, 80}
@@ -207,6 +250,13 @@ def ending(root, first, last):
     ties = collections.Counter((extracts.midi(n), t.get('type')) for n in final for t in n.findall('tie')); sharps = [int(f.text) for b in bars[:1] for m in b[:last] for f in m.iter('fifths')] or [0]
     low = min(extracts.midi(n) for n in final) % 12; home = 7 * sharps[-1] % 12
     return dict(empty=count - 1 - sounding[-1] if last >= count else 0, closes=low in (home, (home + 9) % 12) or any(n.find('notations/fermata') is not None for n in final), open=sounding[-1] == count - 1 and any(k == 'start' and c > ties[key, 'stop'] for (key, k), c in ties.items()))
+
+
+def fills(root, first, last):
+    """How the bars from `first` up to `last` are filled: `silent`, the most in a row without a note; `again`, how often the same few bars come one behind the other, by more than four in five of all bars."""
+    parts = [p.findall('measure') for p in root.findall('part')]; bars = [tuple((extracts.midi(n), n.findtext('duration')) for p in parts if i < len(p) for n in p[i].findall('note') if n.find('pitch') is not None) for i in range(first, last)]
+    return dict(silent=max((len(list(own)) for sounds, own in itertools.groupby(bars, key=bool) if not sounds), default=0),
+                again=max((len(bars) / p for p in range(1, len(bars) // AGAIN + 1) if sum(a == b for a, b in zip(bars, bars[p:])) > .8 * (len(bars) - p)), default=1))
 
 
 # A piece
@@ -393,7 +443,7 @@ def one(job):
         part = root.find('part')
         for own in read['movements']:
             a, last = score.measures[own['first']], own['first'] + own['bars']; b = score.measures[last] if last < len(score.measures) else score.end
-            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'end': ending(root, own['first'], last), 'chain': chain(root, own['first'], last)})
+            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'end': ending(root, own['first'], last), **fills(root, own['first'], last), 'chain': chain(root, own['first'], last)})
         return index, out
     except extracts.Unfit as e: return index, dict(missing='left out: ' + str(e))
     except Exception as e: return index, dict(missing=f'not read: {type(e).__name__} {str(e)[:60]}')
@@ -501,7 +551,7 @@ def doubles(movements):
     return gone
 
 
-ALIKE_PART, UNREAD_PART, LEAST_BARS = .5, .1, 4
+ALIKE_PART, UNREAD_PART, LEAST_BARS, SILENT, AGAIN = .5, .1, 4, 4, 32
 
 
 def unfit(piece, own, m):
@@ -513,6 +563,8 @@ def unfit(piece, own, m):
     if own['low'] and any(s in piece['source'] for s in hands.SENT): return 'not for two hands: a low left hand under a treble clef'
     if m['bars'] < LEAST_BARS or m['notes'] < 8: return 'fewer than four bars'
     if breaks_off(m['end']): return 'breaks off'
+    if m['silent'] >= SILENT: return 'four bars or more without a note'
+    if m['again'] >= AGAIN: return 'the same bars without end'
     if sum(m['unread'].values()) > UNREAD_PART * m['windows']: return 'bars that do not read: ' + m['unread'].most_common(1)[0][0]
     return None if m['levels'][m['sharps'] + 7] else 'too few notes'
 

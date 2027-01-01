@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_wholes.py: the rules of tools/sight-reading/make-wholes.py with made-up scores: which titles name a part, which tempo a piece gets and where it is written, what stops before its end, which of two editions
 comes, and what stands in the file, byte by byte. A second, without the app and without scikit-learn."""
-import base64, importlib.util, json, lzma, os, pathlib, pickle, struct, sys, tempfile, unittest
+import base64, importlib.util, json, lzma, os, pathlib, pickle, re, struct, sys, tempfile, unittest
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/sight-reading']
@@ -55,6 +55,23 @@ class Tempo(unittest.TestCase):
         self.assertEqual(self.read(sign(number=120)), 120); self.assertEqual(self.read(sign('Andante', tempo=66)), 66); self.assertEqual(self.read(sign(tempo=96)), 96)
 
     def test_what_a_program_sets_behind_a_word_is_no_mark(self): self.assertIsNone(self.read(sign('Allegro', tempo=144)))
+
+    def bars(self, *bars): return wholes.marked(wholes.marks(ET.fromstring(score(('Piano', ''.join(f'<measure number="{i + 1}">{TWO if i == 0 else ""}{bar}</measure>' for i, bar in enumerate(bars))))).find('part'), 0))
+
+    def test_a_tempo_behind_the_rests_of_an_upbeat_is_the_tempo_of_the_piece(self):
+        rest = '<note><rest/><duration>2</duration><voice>1</voice><staff>1</staff></note>'; low = '<backup><duration>4</duration></backup>' + rest.replace('<staff>1', '<staff>2') + note('C', 3, 2, 2)
+        self.assertEqual(self.bars(rest + sign(number=94) + note('D', 5, 2) + low, note('C', 5)), 94); self.assertEqual(self.bars(sign(tempo=120) + rest + sign(number=94) + note('D', 5, 2) + low, note('C', 5)), 94)
+        self.assertEqual(self.bars(rest + sign('Gently', tempo=94) + note('D', 5, 2) + low, note('C', 5)), 94)
+
+    def test_a_first_tempo_behind_the_first_notes_is_the_tempo_of_the_piece(self):
+        self.assertEqual(self.bars(note('D', 5, 1), sign('Allegro', number=160) + note('C', 5)), 160); self.assertEqual(self.bars(note('D', 5, 1) + sign(tempo=94) + note('D', 5, 1), note('C', 5)), 94)
+
+    def test_where_no_bar_says_a_tempo_what_stands_at_the_beginning_is_kept(self):
+        part = ET.fromstring(score(('Piano', piano('C', 'D', start=sign('dolce') + sign(tempo=120))))).find('part'); self.assertEqual(wholes.marks(part, 0), dict(printed=None, behind=None, hidden=120, words='dolce'))
+
+    def test_a_change_behind_the_first_notes_is_not_the_tempo_of_the_piece(self):
+        self.assertIsNone(self.bars(note('D', 5, 2) + sign('rit.', tempo=50) + note('D', 5, 2), note('C', 5))); self.assertIsNone(self.bars(sign('Allegro') + note('D', 5, 2) + sign(tempo=50) + note('D', 5, 2), sign(tempo=70) + note('C', 5)))
+        self.assertEqual(self.bars(sign(number=94) + note('D', 5, 2) + sign(tempo=50) + note('D', 5, 2), note('C', 5)), 94); self.assertIsNone(self.bars(note('C', 5), note('C', 5), sign(number=94) + note('C', 5)))
 
     def tempo(self, words='', name='', metre=(4, 4), title='', style='Folk'): return wholes.full(dict(marks=dict(printed=None, behind=None, hidden=None, words=words), name=name, beats=metre[0], unit=metre[1]), title, style, {('Folk', (4, 4)): 100, 'Folk': 90, None: 70})
 
@@ -119,6 +136,38 @@ class Whole(unittest.TestCase):
         bars = f'<measure number="1">{three}{note("C", 6)}{back}{note("G", 5, staff=2)}{back}{note("C", 2, staff=3)}</measure><measure number="2">{note("C", 6)}{back}{note("G", 2, staff=2)}{back}{note("C", 2, staff=3)}</measure>'
         root = self.made(score(('Piano', bars)), about='x', piece=dict(written='piano'))
         self.assertEqual([[n.findtext('staff') for n in bar.iter('note')] for bar in root.iter('measure')], [['1', '1', '2'], ['1', '2', '2']]); self.assertEqual(root.findtext('.//staves'), '2'); self.assertEqual([c.get('number') for c in root.iter('clef')], ['1', '2'])
+
+
+    def test_finer_parts_of_a_quarter_than_the_app_reads_are_rounded_and_the_bar_stays_whole(self):
+        three = ''.join(note('C', 5, 1).replace('<duration>1<', f'<duration>{n}<') for n in (155195340, 155195340, 155194440)); fine = re.sub(r'<(divisions|duration)>(\d)<', lambda m: f'<{m[1]}>{int(m[2]) * 465585120}<', f'<measure number="1">{TWO}{three}{note("D", 5, 1)}{note("D", 5, 2)}{note("E", 5, 2, more="<chord/>")}<backup><duration>4</duration></backup>{note("C", 3, staff=2)}</measure>')
+        root = self.made(score(('Piano', fine))); self.assertEqual([e.text for e in root.iter('divisions')], ['720720']); self.assertEqual([int(e.text) for e in root.iter('duration')], [240240, 240241, 240239, 720720, 1441440, 1441440, 2882880, 2882880])
+
+    def test_moves_to_and_fro_that_are_too_far_become_one(self):
+        far = lambda tag, length: f'<{tag}><duration>{length}</duration></{tag}>'; bars = piano('C', 'D')
+        for moves in (far('backup', 9004) + far('forward', 9000), far('backup', 9004) + sign('dolce') + far('forward', 9000), far('forward', 9000) + far('backup', 9004)):
+            with self.subTest(moves): self.assertEqual([(e.tag, e.findtext('duration')) for e in self.made(score(('Piano', bars.replace(far('backup', 4), moves, 1)))).iter() if e.tag in ('backup', 'forward')], [('backup', '4')] * 2)
+
+
+class Damaged(unittest.TestCase):
+    """Movements that the piano alone does not fill, or that a broken conversion wrote again and again."""
+    def why(self, *bars):
+        rest = '<note><rest/><duration>4</duration><voice>1</voice><staff>1</staff></note>'; whole = ''.join(f'<measure number="{i + 1}">{TWO if i == 0 else ""}{note(b, 5) if b != "-" else rest}</measure>' for i, b in enumerate(bars))
+        own = dict(two=False, bars=len(bars), notes=20, end=dict(empty=0, closes=True, open=False), unread={}, windows=5, sharps=0, levels=[[3.]] * 15, **wholes.fills(ET.fromstring(score(('Piano', whole))), 0, len(bars)))
+        return wholes.unfit(dict(title='Minuet', style='Classical'), dict(whole='', low=False), own)
+
+    def test_a_movement_where_the_piano_is_silent_for_four_bars_is_none_for_the_piano_alone(self):
+        self.assertEqual(self.why(*'CDEF----CDEC'), 'four bars or more without a note'); self.assertEqual(self.why(*'CDEFCDEC----'), 'four bars or more without a note'); self.assertIsNone(self.why(*'CDEF---CDE---C'))
+
+    def test_a_clef_in_bars_where_nobody_plays_does_not_stop_the_cutter(self):
+        clef = lambda sign, line: f'<attributes><clef number="2"><sign>{sign}</sign><line>{line}</line></clef></attributes>'; empty = '<forward><duration>4</duration></forward>'
+        bars = piano('C') + f'<measure number="2">{empty}</measure><measure number="3">{clef("G", 2)}{empty}</measure><measure number="4">{clef("F", 4)}{note("C", 5)}</measure>'
+        with tempfile.NamedTemporaryFile('w', suffix='.musicxml') as f: f.write(score(('Piano', bars))); f.flush(); whole = extracts.Score(f.name); self.assertEqual(len(whole.cut(whole.measures[1], whole.measures[3]).find('part').findall('measure')), 2)
+
+    def test_a_few_bars_that_come_again_without_end_are_a_damaged_file(self):
+        self.assertEqual(self.why(*'GAB' + 'CDEFC' * 40), 'the same bars without end'); self.assertEqual(self.why(*'C' * 40), 'the same bars without end')
+
+    def test_a_song_of_many_verses_and_a_bass_that_stays_are_whole_pieces(self):
+        self.assertIsNone(self.why(*'CDEFGFEC' * 20)); self.assertIsNone(self.why(*('CCCD' * 4 + 'CCCF' * 4) * 3))
 
 
 class Numbers(unittest.TestCase):
