@@ -417,8 +417,8 @@ import Testing
         #expect(left.shuffled().prefix(100).allSatisfy { Harmony.isLying($0, small) })
     }
 
-    /// In some styles the left hand goes up to a tenth: what does not lie on 37 or 49 keys is left out, on 61 all lies.
-    @Test(arguments: [(Room(keys: 37), true), (Room(keys: 49), true), (Room(keys: 61), false), (Room(keys: 88, only: 36...96), false)]) func progressionsInAStyle(_ room: Room, _ waits: Bool) async {
+    /// In some styles the left hand goes up to a tenth: what does not lie on 37 keys is left out. On 49 all 1,440 lie (version 39, 1 January 2027).
+    @Test(arguments: [(Room(keys: 37), true), (Room(keys: 49), false), (Room(keys: 61), false), (Room(keys: 88, only: 36...96), false)]) func progressionsInAStyle(_ room: Room, _ waits: Bool) async {
         let items = Settings().harmony.items().filter { Harmony.style($0) != nil }
         await known(.harmony, items, on: room)
         let there = items.filter { room.takes($0, of: .harmony) }
