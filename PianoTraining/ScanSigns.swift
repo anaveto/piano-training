@@ -729,6 +729,13 @@ struct ScanSigns {
                 }
             }
         }
+        // Two side by side are a number or a change of finger: neither is the finger of the one note under them.
+        for (column, own) in Dictionary(grouping: found, by: \.column) {
+            let c = columns[column], notes = c.events.reduce(0) { $0 + sheet.bars[c.bar].voices[$1.voice].events[$1.event].pitches.count }
+            guard own.count > notes, own.contains(where: { one in own.contains { $0.digit.x > one.digit.x && abs($0.digit.y - one.digit.y) < 0.4 * high } }) else { continue }
+            found.removeAll { $0.column == column }
+            maybe.insert(column)
+        }
         for one in found { let c = columns[one.column]; Self.trace("finger \(one.digit.digit) like \(one.digit.like) at \(one.digit.x) \(one.digit.y) for \(c.bar + 1) \(c.staff) \(c.tick) \(c.isGrace ? 1 : 0) note \(c.x) \(c.top) \(c.bottom)") }   // no fault: only tools/check-picture hears it
         maybe.subtract(found.map(\.column))
         said.append("\(found.count) fingers, \(unsure) places not sure, \(maybe.count) of them likely")

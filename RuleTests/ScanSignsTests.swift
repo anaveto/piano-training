@@ -229,6 +229,19 @@ import Testing
         #expect(read.marksInWords == [])
     }
 
+    /// "23" over one note is a number, or a change of finger: neither 2 nor 3 is its finger, and the page asks. Two fingers one over the other stay those of a chord.
+    @Test(arguments: ["23", "12", "35"]) func twoFiguresSideBySide(_ text: String) throws {
+        let page = PrintedPage()
+        for beat in 0..<4 { page.text("\(beat + 1)", PrintedPage.x(0, 480 * beat), PrintedPage.over(0, 1)) }
+        page.text(text, PrintedPage.x(1, 480), PrintedPage.over(1, 1))
+        let chord = page.note(1, 0, 1440, [4, 6])
+        page.change { $0.bars[1].voices[0].events[3] = chord }
+        page.text("1", PrintedPage.x(1, 1440), PrintedPage.over(1, 1)); page.text("3", PrintedPage.x(1, 1440), PrintedPage.over(1, 2.7))
+        let read = try page.read()
+        #expect(read.sheet.fingersInWords == ["right 1.1: 1", "right 1.2: 2", "right 1.3: 3", "right 1.4: 4", "right 2.4: 1 3"])
+        #expect(read.doubts.map(\.words) == ["A finger number in bar 2, right hand is not clear."])
+    }
+
     /// Two or three figures on a page are numbers of something else.
     @Test func aFewFiguresAreNoFingers() throws {
         let page = PrintedPage()
