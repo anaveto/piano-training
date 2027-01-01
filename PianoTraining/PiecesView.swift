@@ -84,13 +84,13 @@ struct PiecesView: View {
     static let types: [UTType] = [.image, .pdf, .xml, .zip] + ["musicxml", "mxl"].compactMap { UTType(filenameExtension: $0) }
 
     @ViewBuilder private var new: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(spacing: 12), count: 3), spacing: 12) {
+        Tiles {
             if PhotoReader.isThere {
                 if Scanner.isThere { way("Camera", "camera") { desk.showsCamera = true } }
                 PhotosPicker(selection: $photo, matching: .images) { Way(title: "Photo or screenshot", image: "photo") }.buttonStyle(.plain)
                 PasteButton(payloadType: Pasted.self) { items in if let picture = items.first?.picture { Task { @MainActor in desk.read(picture) } } }.labelStyle(.titleAndIcon).buttonBorderShape(.roundedRectangle(radius: 10)).controlSize(.large)
                     // The system draws it; behind it stands the tile of the others.
-                    .frame(maxWidth: .infinity, minHeight: 52).background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity).background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10))
             }
             way("From Files", "folder") { desk.showsFiles = true }
             way("Write by hand", "square.and.pencil") { desk.write() }
@@ -105,7 +105,12 @@ struct PiecesView: View {
     struct Way: View {
         let title: String, image: String
         var body: some View {
-            Label(title, systemImage: image).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 52)
+            // A `Label` in a list says that it needs no more room than its picture.
+            HStack(spacing: 10) {
+                Image(systemName: image).accessibilityHidden(true)
+                Text(title)
+            }
+            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
                 .background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10)).foregroundStyle(Color.accentColor)
         }
     }
@@ -357,7 +362,9 @@ struct PieceView: OpenPage {
                     Text(piece.sheet.name(desk.bars).capitalizedFirst).bold()
                     Button("All bars") { desk.chosen = nil }.buttonStyle(.tall)
                     ForEach(piece.sheet.finds(desk.bars).prefix(3)) { find in
-                        if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { desk.train(material, form, find.repeats) }.buttonStyle(.tall) } else { Text(find.name).foregroundStyle(.secondary) }
+                        if let material = find.material, let form = find.form { Button(find.name, systemImage: "figure.strengthtraining.traditional") { desk.train(material, form, find.repeats) }.buttonStyle(.tall) } else if let ratio = find.ratio {
+                            Button(find.name, systemImage: "metronome") { desk.train(ratio) }.buttonStyle(.tall)
+                        } else { Text(find.name).foregroundStyle(.secondary) }
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -385,7 +392,7 @@ struct PieceView: OpenPage {
         }
         .font(.title3)
         .padding(.horizontal, 20).padding(.vertical, 14)
-        .navigationDestination(item: $desk.drill) { Same(SightReadingView(player, statistics, Course(.technique, $0.settings), $0.settings, waiting: false)) }
+        .navigationDestination(item: $desk.drill) { Same(SightReadingView(player, statistics, Course($0.subject, $0.settings), $0.settings, waiting: false)) }
     }
 
     /// Chosen bars, else how the last plays of a bar went.

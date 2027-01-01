@@ -44,6 +44,21 @@ final class UITests: XCTestCase {
         XCTAssertGreaterThan(done(), before, "\(name) was not done", line: line)
     }
 
+    /// How many lines of the test piano's log have been read.
+    private(set) var read = 0
+    /// Waits until the app says this in its log, as the test piano has it, after what was waited for before. A look at the page holds up the app, on a full Mac for seconds, and keys that come meanwhile are
+    /// judged late (5 of 10 runs, 1 January 2027): while time is judged, nothing looks.
+    func said(_ text: String, _ most: Double = 60, line: UInt = #line) {
+        guard let file = ProcessInfo.processInfo.environment["PIANO"] else { return XCTFail("tools/test.sh keeps this log", line: line) }
+        let end = Date.now + most
+        repeat {
+            let all = ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").components(separatedBy: "\n")
+            if let found = all.indices.dropFirst(read).first(where: { all[$0].contains("  " + text) }) { read = found + 1; return }
+            usleep(200_000)  // fixed wait: between two looks at the log, in a loop that asks
+        } while .now < end
+        XCTFail("not said within \(most) s: \(text)", line: line)
+    }
+
     /// The keyboard is new after a fresh install: the first page offers it.
     func pair(line: UInt = #line) {
         let button = app.buttons["Pair"]

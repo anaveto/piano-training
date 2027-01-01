@@ -6,12 +6,7 @@ extension Tally {
     /// "75%"; nothing without an answer.
     var right: String? { count == 0 ? nil : (points / Double(count)).formatted(.percent.precision(.fractionLength(0))) }
     /// "3 of 4": a yellow note counts half.
-    var wrong: String { "\(errors.formatted(.number.precision(.fractionLength(0...1)))) of \(count)" }
-}
-
-extension Subject {
-    /// Notes, chords and keys have short ones; Notes and chords by ear has both.
-    func hasLongNames(_ names: [String]) -> Bool { self == .notes ? names.contains { $0.count > 3 } : ![.chords, .keys].contains(self) }
+    var wrong: String { "\(errors.formatted(.number.precision(.fractionLength(0...1)))) of \(count.formatted())" }
 }
 
 extension Statistics {

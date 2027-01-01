@@ -96,7 +96,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     if let own = environment["GAP"].flatMap(Int.init) { settings.practiceGap = own }
     if let own = environment["BACK"].flatMap(Int.init) { settings.practiceBack = own }
     var day = environment["FROM"] == nil ? Date.days(since: 2026) : 360, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
-    (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false))
+    anew()
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     // Two passages of four bars in the middle of a piece.
     var piece = Work(id: "piece", sheet: notes, source: .hand, added: date(day))
@@ -427,7 +427,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     statistics.idle = 300
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
     func begin(own count: Int = 3) {
-        (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false))
+        anew()
         day = Date.days(since: 2026)
         Speeds.shared.today = { day }; Shades.shared.today = { day }
         Pieces.shared = Pieces(root.appending(path: "pieces"))
@@ -632,7 +632,8 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
         func outside(_ all: [Subject: (Double, Int)], _ limits: ClosedRange<Double>) -> [String] {
             all.filter { ![.technique, .passages, .rhythm].contains($0.key) && $0.value.1 > 100 && abs($0.value.0 / Double($0.value.1) - limits.lowerBound / 2 - limits.upperBound / 2) > (limits.upperBound - limits.lowerBound) / 2 + 0.4 / Double($0.value.1).squareRoot() }.map { "\($0.key.title) \(per($0.value.0 / Double($0.value.1)))" }
         }
-        let easy = outside(it.clean, 0...0.95), hard = outside(it.right, 0.72...1)
+        // Progressions in free tempo have no tempo that grows with the player: whoever finds their chords has all of them right, and gets the next one at once.
+        let easy = outside(it.clean.filter { $0.key != .harmony || !Settings().harmony.isFree }, 0...0.95), hard = outside(it.right, 0.72...1)
         expect("right at least 72 % in each, and at most 95 % while there is something new \(easy + hard)", easy.isEmpty && hard.isEmpty)
         // Weak ones catch up: at the end the trainings lie nearer to each other than what they gained.
         let end = it.stages.last!.strengths, start = it.stages.first!.strengths

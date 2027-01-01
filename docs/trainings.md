@@ -112,6 +112,7 @@ Chords one after the other, in every key, in free tempo. With “Free tempo” o
 Written questions, answered on the keys, in every key:
 
 - names of the keys, notes on the staff, key signatures;
+- the circle of fifths, blank: the major key, the minor key or both of a circled place, the relative key, and in every key the number of sharps or flats, the one that is new, the fifth above and below, the five nearest keys, the major key with the signature of the minor one on the same tonic, the second name, the place on the circle, and all twelve keys in both directions;
 - intervals above and below a note, by half steps and by name;
 - degrees, and Roman numerals with their inversions, secondary dominants and augmented sixths;
 - scales and modes, cadences;

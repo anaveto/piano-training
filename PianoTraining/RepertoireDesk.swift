@@ -89,12 +89,12 @@ final class RepertoireDesk {
     var isNew: Bool { mine.all.isEmpty }
 
     func line(_ own: OwnPiece) -> String {
-        Self.joined(own.composer, list[own.id]?.levels ?? own.level.map { own.isGuessed == true ? Self.about($0) : "to play \($0.formatted(.number.precision(.fractionLength(1))))" } ?? "", own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book)
+        Self.joined(own.composer, list[own.id]?.levels ?? Self.play(own.playing), own.played.max().map { "played \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "", own.book)
     }
     func remove(_ own: OwnPiece) { mine.remove(own.id) }
 
     private static func joined(_ parts: String...) -> String { parts.filter { !$0.isEmpty }.joined(separator: " · ") }
-    private static func about(_ level: Double) -> String { "to play about \(Int(level.rounded()))" }
+    private static func play(_ level: String?) -> String { level.map { "to play \($0)" } ?? "" }
 
     // MARK: The search
 
@@ -137,19 +137,22 @@ final class RepertoireDesk {
     func state(_ id: String) -> String? { mine[id]?.state.rawValue }
 
     /// A title that nobody has graded, as it would stand on the user's list.
-    func piece(_ one: PieceList.Bare) -> OwnPiece { Self.piece(one.title, list.name(one.c), one.level) }
-    func line(_ one: PieceList.Bare) -> String { Self.joined(list.name(one.c), one.level.map(Self.about) ?? "") }
+    func piece(_ one: PieceList.Bare) -> OwnPiece { Self.piece(one.title, list.name(one.c), one.guess) }
+    /// On the user's list its level can be another one: set by the user, or guessed from its notes.
+    func line(_ one: PieceList.Bare) -> String { Self.joined(list.name(one.c), Self.play(mine[piece(one).id]?.playing ?? one.guess?.text)) }
     func add(_ one: PieceList.Bare) { mine.put(piece(one)) }
 
-    func line(_ one: FoundPiece) -> String { Self.joined(one.composer, level(one).map(Self.about) ?? "", one.book.isEmpty ? "" : "in “\(one.book)”", one.library) }
-    private func level(_ one: FoundPiece) -> Double? { list.guess(one.title, by: one.composer) }
-    func add(_ one: FoundPiece) { hand(one.title, one.composer, level(one)) }
+    func line(_ one: FoundPiece) -> String { Self.joined(one.composer, Self.play(guess(one)?.text), one.book.isEmpty ? "" : "in “\(one.book)”", one.library) }
+    private func guess(_ one: FoundPiece) -> Guess? { list.guess(one.title, by: one.composer) }
+    func add(_ one: FoundPiece) { hand(one.title, one.composer, guess(one)) }
+    /// What is said of the levels of titles that nobody has graded.
+    var guessed: String? { found.bare.contains { $0.guess != nil } ? "The levels are guessed. Two of three pieces lie within what is shown." : nil }
 
-    private static func piece(_ title: String, _ composer: String, _ level: Double?) -> OwnPiece { OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer, level: level, isGuessed: level == nil ? nil : true) }
+    private static func piece(_ title: String, _ composer: String, _ guess: Guess?) -> OwnPiece { OwnPiece(id: OwnPiece.id(title, composer), title: title, composer: composer, level: guess?.level, isGuessed: guess == nil ? nil : true, span: guess?.span) }
 
     /// The search is over with it, and a line at the top says what was added.
-    func hand(_ title: String, _ composer: String, _ level: Double? = nil) {
-        let own = Self.piece(title, composer, level)
+    func hand(_ title: String, _ composer: String, _ guess: Guess? = nil) {
+        let own = Self.piece(title, composer, guess)
         mine.put(own)
         text = ""
         withAnimation { added = own.id }
