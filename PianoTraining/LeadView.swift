@@ -13,10 +13,9 @@ struct LeadView: View {
     }
 
     private var own: Leads { settings.leads }
-    private var hasExercises: Bool { (settings.autoLeads || !own.list.isEmpty) && !LeadBook.shared.takes(own).isEmpty }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "way of playing", isEmpty: !hasExercises) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "way of playing", isEmpty: settings.leadsStart().isEmpty) {
             LeadStart(course: course)
             LeadTunes()
             if !settings.autoLeads || own.chosen { LeadMaterial() }

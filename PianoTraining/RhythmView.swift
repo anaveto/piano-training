@@ -12,16 +12,9 @@ struct RhythmView: View {
         (self.player, self.statistics, self.course) = (player, statistics, course)
     }
 
-    private var own: Rhythm { settings.rhythm }
-    private var hasExercises: Bool {
-        settings.autoRhythm || (own.kind == .against || !own.skills.isEmpty) && (own.on == .tap || !own.keys.isEmpty) && (own.on == .pieces ? !own.inPieces.there.isEmpty : own.kind == .echo || resting < own.works.count)
-    }
-    /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { settings.autoRhythm || own.kind == .echo ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
-
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "rhythm", isEmpty: !hasExercises,
-                  note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
+        let start = settings.rhythmStart
+        SetUpPage(player, statistics, course, $settings, errorsBy: "rhythm", isEmpty: start.isEmpty, note: start.note) {
             RhythmStart(course: course)
             RhythmMaterial()
             RhythmWays(level: course.pieceLevel)

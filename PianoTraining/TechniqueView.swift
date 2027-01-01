@@ -16,21 +16,10 @@ struct TechniqueView: View {
     }
 
     private var own: Technique { settings.technique }
-    /// Of what is chosen, at which tempo it was clean.
-    private var fastest: String {
-        let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
-        return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
-    }
-    private var pushed: [Technique.Exercise] { settings.autoTechnique || own.isFree ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.isFree ? !own.list.isEmpty : pushed.contains { $0.climb(own, settings.push) != nil }) }
-    /// By itself, too: of a few that are chosen each may have had its turn.
-    private var isResting: Bool { settings.autoTechnique ? !course.awaitsPlacement && course.isResting : resting > 0 && !hasExercises }
-    /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { pushed.filter { $0.climb(own, settings.push) == nil }.count }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: !hasExercises || isResting, isCovered: made.isCovered,
-                  note: isResting ? "Everything rests until tomorrow." : resting == 0 ? nil : "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow") {
+        let start = settings.techniqueStart(course)
+        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: start.isEmpty, isCovered: made.isCovered, note: start.note) {
             OwnExercisesRows(own: made, course: passages, settings: settings)
             TechniqueStart(course: course)
             if !settings.autoTechnique || own.chosen { TechniqueMaterial() }
@@ -38,9 +27,7 @@ struct TechniqueView: View {
         } more: {
             Section("Beat") {
                 TechniqueTempo()
-                if !settings.autoTechnique {
-                    if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
-                }
+                if let fastest = settings.fastest { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
                 Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
                 MetronomeBeatVolume().padding(.vertical, 6)
                 MetronomeSubdivisionVolume().padding(.vertical, 6)

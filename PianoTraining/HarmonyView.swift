@@ -13,13 +13,10 @@ struct HarmonyView: View {
     }
 
     private var own: Harmony { settings.harmony }
-    private var hasExercises: Bool { settings.autoHarmony || own.works.contains { $0.climb(own.tempo, settings.push) != nil } }
-    /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { settings.autoHarmony ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises,
-                  note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
+        let start = settings.harmonyStart
+        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: start.isEmpty, note: start.note) {
             HarmonyStart(course: course)
             if !settings.autoHarmony || own.chosen { HarmonyMaterial() }
             HarmonyWays()
