@@ -321,11 +321,7 @@ struct MusicPage: View {
         page.provide { high($0, width) }
     }
 
-    private func width(_ page: CGSize) -> Double {
-        let wide = max(1, (page.width - 40) * Double(settings.lineSize) / 100)
-        guard isBesideSettings, let whole = reader.rows.map({ (page.height - high($0, 0)) * (Drawing.margin + reader.width) / Double($0.line.height) }).min() else { return wide }
-        return max(wide / 2, min(wide, whole))
-    }
+    private func width(_ size: CGSize) -> Double { page.width(size, size: settings.lineSize) { high($0, 0) } }
 
     private func open(_ height: Double, _ width: Double) -> ArraySlice<SightReader.Row> { page.open(height) { high($0, width) } }
 
@@ -568,13 +564,9 @@ struct Scrolled: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { proposal.replacingUnspecifiedDimensions() }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let size = ProposedViewSize(width: bounds.width, height: nil), heights = subviews.map { $0.sizeThatFits(size).height }
-        var y = bounds.minY - zip(subviews, heights).reduce(0) { $0 + $1.1 * min(1, max(0, top - Double($1.0[Place.self]))) }
-        for (line, height) in zip(subviews, heights) {
-            // A line that has left the page takes along the words that hang over its edge.
-            line.place(at: CGPoint(x: bounds.midX, y: y + height < bounds.minY + 0.5 ? y - 10_000 : y), anchor: .top, proposal: size)
-            y += height
-        }
+        let size = ProposedViewSize(width: bounds.width, height: nil), tops = MusicRows.tops(subviews.map { ($0[Place.self], $0.sizeThatFits(size).height) }, at: top)
+        // A line that has left the page takes along the words that hang over its edge.
+        for (line, y) in zip(subviews, tops) { line.place(at: CGPoint(x: bounds.midX, y: bounds.minY + (y ?? -10_000)), anchor: .top, proposal: size) }
     }
 }
 
