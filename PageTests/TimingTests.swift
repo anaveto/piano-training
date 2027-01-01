@@ -84,9 +84,9 @@ import Testing
     }
 
     /// Where the settings say free tempo there is no beat to change.
-    @Test(arguments: [(Subject.harmony, "{}"), (.keys, #""readsFree":true"#)]) func noneInFreeTempo(_ subject: Subject, _ settings: String) async throws {
-        let app = try await open(subject, Drawn.upright, .large, settings == "{}" ? "" : settings)
-        try await app.see("Done", within: 20)
+    @Test(arguments: [(Subject.harmony, "", "No beat: take the time you need."), (.keys, #""readsFree":true"#, "Done")]) func noneInFreeTempo(_ subject: Subject, _ settings: String, _ words: String) async throws {
+        let app = try await open(subject, Drawn.upright, .large, settings)
+        try await app.wait(20, "it does not begin") { app.says(words) }
         #expect(app.one("Tempo") == nil && app.one("Slower") == nil && app.one("Metronome") == nil)
         try await app.close()
     }
