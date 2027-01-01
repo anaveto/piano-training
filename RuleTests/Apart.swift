@@ -20,6 +20,7 @@ extension URL { static var applicationSupportDirectory: URL { scratch.appending(
 
 /// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes. The same draws come in each run.
 @MainActor func begin() {
+    if let lacking { print("error: wrong start: \(lacking)"); exit(2) }
     Chance.begin()
     Hand.stopAll()
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
@@ -29,6 +30,10 @@ extension URL { static var applicationSupportDirectory: URL { scratch.appending(
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
 }
+
+/// What the bundle of the tests lacks. Without it every sheet is empty, and the first test that takes its first row would end the program without a word (31 December 2026).
+@MainActor private let lacking: String? = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init) == nil ? "the engraving library's data is not in the bundle (Verovio/data)"
+    : !Library.isThere ? "the app's music is not in the bundle (docs/music-files.md)" : nil
 
 /// Lets time go by, up to `seconds` or until something is so: whoever waits goes on at the moment for which it waits. As TestClock in https://github.com/pointfreeco/swift-clocks.
 @MainActor func go(_ seconds: Double, until isDone: () -> Bool = { false }) async {
