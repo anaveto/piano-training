@@ -9,7 +9,10 @@ struct HistoryThing {
 
     private var subject: Subject { entry.subject }
     /// The newest line that has what is looked for: those of earlier versions lack some of it.
-    private func line<Value>(_ of: (History.Line) -> Value?) -> Value? { entry.tries.reversed().lazy.compactMap { of($0.line) }.first }
+    private func line<Value>(_ of: (History.Line) -> Value?) -> Value? {
+        for one in entry.tries.reversed() { if let value = of(one.line) { return value } }
+        return nil
+    }
 
     // MARK: Where it is from
 
