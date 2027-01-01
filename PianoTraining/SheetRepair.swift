@@ -244,10 +244,12 @@ extension Sheet {
             (first, now) = (step.from, now - cell.ticks / 240)
         }
         out.reverse()
-        // Grace notes stay before their note.
+        // Grace notes stay before their note, or before what is left after it.
         var place = 0
         for (index, event) in events.enumerated() where event.isGrace {
-            if let next = events[index...].first(where: { !$0.isGrace && $0.gap == nil }), let at = out[place...].firstIndex(where: { $0.spot == next.spot && $0.pitches == next.pitches }) { out.insert(event, at: at); place = at + 1 }
+            let at = events[index...].lazy.filter { !$0.isGrace && $0.gap == nil }.compactMap { next in out[place...].firstIndex { $0.spot == next.spot && $0.pitches == next.pitches } }.first ?? out.endIndex
+            out.insert(event, at: at)
+            place = at + 1
         }
         return (out, best.cost)
     }

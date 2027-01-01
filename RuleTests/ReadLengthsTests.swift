@@ -49,6 +49,33 @@ import Testing
         }
     }
 
+    /// A bar as it is printed for the right hand, and how it was read: each note at its place in the picture. "s:480" is a silence that the reader put in.
+    struct Bar: Sendable, CustomTestStringConvertible { let testDescription: String, printed: String, read: String, notes: [String] }
+
+    /// The right hand's first voice after the bar was made to fit: the key of each note, where it begins and how long it is, in ticks. The left hand has quarters, all of them read.
+    private func fitted(_ bar: Bar, beside: [(Int, String)] = []) -> [String] {
+        func place(_ tick: Int) -> CGPoint { CGPoint(x: 100 + Double(tick) / 4.8, y: 0) }
+        let printed = sheet([(0, bar.printed)]).bars[0].voices[0].events, begins = Sheet.starts(printed, bar: 1920)
+        var spots = printed.indices.filter { !printed[$0].pitches.isEmpty }.map { place(begins[$0]) }[...]
+        var own = sheet([(0, bar.read.replacing(#/s:\d+/#, with: "r:4"))] + beside + [(1, "C3:4 D3:4 E3:4 F3:4")])
+        for (event, word) in bar.read.split(separator: " ").enumerated() {
+            if word.hasPrefix("s:") { own.bars[0].voices[0].events[event] = .init(gap: Int(word.dropFirst(2))!) } else if !word.hasPrefix("r") { own.bars[0].voices[0].events[event].spot = spots.popFirst() }
+        }
+        for voice in own.bars[0].voices.indices.dropFirst() { for event in own.bars[0].voices[voice].events.indices { own.bars[0].voices[voice].events[event].spot = place(480 * event) } }
+        own.repairRhythm()
+        let events = own.bars[0].voices[0].events, starts = Sheet.starts(events, bar: 1920)
+        return events.indices.filter { events[$0].gap == nil }.map { place in "\(events[place].isGrace ? "small " : "")\(events[place].pitches.first.map { "\($0.key)" } ?? "rest") at \(starts[place]): \(Int(events[place].length.ticks))" }
+    }
+
+    nonisolated static let small = [
+        Bar(testDescription: "at the end", printed: "C5:4 D5:4 E5:4 F5:4 G5:16g", read: "C5:4 D5:4 E5:4 F5:8 G5:16g", notes: ["72", "74", "76", "77", "small 79"]),
+        Bar(testDescription: "two at the end", printed: "C5:4 D5:4 E5:4 F5:4 G5:16g A5:16g", read: "C5:4 D5:4 E5:4 F5:8 G5:16g A5:16g", notes: ["72", "74", "76", "77", "small 79", "small 81"]),
+        Bar(testDescription: "before rests that are left out", printed: "C5:4 D5:4 E5:2 G5:16g", read: "C5:4 D5:4 E5:2 G5:16g r:4 r:4", notes: ["72", "74", "76", "small 79"]),
+        Bar(testDescription: "before a note", printed: "C5:4 G5:16g D5:4 E5:4 F5:4", read: "C5:4 G5:16g D5:4 E5:4 F5:8", notes: ["72", "small 79", "74", "76", "77"]),
+    ]
+    /// A small note stays at its place in a bar whose lengths are mended.
+    @Test(arguments: small) func aSmallNoteInAMendedBar(_ bar: Bar) { #expect(fitted(bar).map { $0.components(separatedBy: " at ")[0] } == bar.notes) }
+
     /// Lengths are looked for in eighths. A bar of three sixteenths has one and a half: what does not fill it stays as it was read.
     @Test func aBarOfThreeSixteenthsStaysAsItWasRead() {
         var own = sheet([(0, "C5:16 D5:16 E5:16 | C5:16 D5:16 E5:8 | C5:16 D5:16 E5:16 | C5:8.")], time: (3, 16))
