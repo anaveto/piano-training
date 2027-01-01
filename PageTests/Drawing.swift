@@ -122,9 +122,9 @@ import SwiftUI
     }
 
     /// The next screen of it; false at its end.
-    func goOn() -> Bool {
+    func goOn(_ share: Double = 0.8) -> Bool {
         guard let list, list.contentOffset.y < Self.end(list) - 1 else { return false }
-        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + 0.8 * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + share * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
         return true
     }
 
