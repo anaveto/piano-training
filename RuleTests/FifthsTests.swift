@@ -271,6 +271,53 @@ import Testing
         own.stop()
     }
 
+    // MARK: The page around the circle
+
+    /// What is answered by a tap says why no key on the piano does it, and names the keyboard only where there is one.
+    @Test(arguments: [("circle:major:3", "Play the note", "Play the note"), ("circle:both:3", "Play the 2 notes: 0 of 2", "Play the 2 notes: 0 of 2"),
+                      ("circle:find", "Tap its place: a key on the piano would not show where it stands", "Tap its place: a key on the piano would not show where it stands"),
+                      ("circle:count", "A number is no key on the piano: tap it, or play its letter", "A number is no key on the piano: tap it"),
+                      ("circle:other", "Both names are one key on the piano: tap the name, or play its letter", "Both names are one key on the piano: tap the name")])
+    func howItIsAnswered(_ item: String, _ prompt: String, _ without: String) async throws {
+        let (own, settings) = try trainer(item), page = AskedPage(trainer: own, settings: settings)
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        #expect(page.title == own.question?.asks && page.prompt == prompt && page.choice == nil)
+        own.isTapped = true
+        #expect(page.prompt == without)
+        own.stop()
+    }
+
+    /// The names stand on the circle, so that no line is kept free for them below it, and its chips stand in two columns.
+    @Test func itsNamesStandOnTheCircle() async throws {
+        let (own, settings) = try trainer("circle:near"), page = AskedPage(trainer: own, settings: settings)
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        #expect(!page.hasNames(isTight: false) && !page.hasNames(isTight: true))
+        #expect(Quiz.columns(.circle) == 2)
+        own.stop()
+    }
+
+    /// What was found stays on the circle with its colour; after a mistake and after "I don't know" none of it counts as found.
+    @Test func onlyWhatWasFoundHasItsColour() async throws {
+        let (own, settings) = try trainer("circle:round", in: 7), page = AskedPage(trainer: own, settings: settings)
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        #expect(page.found == 0)
+        for tonic in [0, 7, 2] { await strike(own, 60 + tonic) }
+        #expect(page.found == 3)
+        await strike(own, 61)
+        #expect(own.incorrect && page.found == 0)
+        own.stop()
+        own.start(settings)
+        await go(20) { own.takesAnswer }
+        await strike(own, 60)
+        #expect(page.found == 1)
+        own.pass()
+        #expect(page.found == 0)
+        own.stop()
+    }
+
     // MARK: The order
 
     /// All 12 places in each of the five ways, and eleven rules; C first, then one step on both sides; the signatures of C, G and F before all of it.
