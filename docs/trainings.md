@@ -83,8 +83,8 @@ The page stays in its key, and the player plays it in another one, whose name st
 
 No training of the app's own: the [site](https://www.sightreadingfactory.com) of that name opens on the page, and whoever has an account there signs in once. Nothing of it is judged or counted here.
 
-- The pedal that starts and pauses in the trainings, the middle one at first, presses “Start” and “Next” there. Where both stand on the page all the time, they take turns; where neither does, it sends the site's own shortcut for the next exercise. A second press within half a second counts as one with the first.
-- A button that is grey, hidden or covered is not pressed. The other pedals and the keys press nothing.
+- The middle pedal presses “Start” there, the right one “Next”, the left one “Retry”; each can have other pedals and keys. A pedal presses its own button and no other: where that one is not on the page, as “Start” is not when the next exercise failed to load, nothing happens. A second press of the same pedal within half a second counts as one with the first.
+- A button that is grey, hidden or covered is not pressed.
 - The site hears the keys and the right pedal as from a keyboard that is connected to it (Web MIDI), which iPadOS does not offer by itself.
 - After a break, as when the app was in the background, the sound of the site comes back by itself; iPadOS leaves it dead, and "Start" would wait for it for ever. Should it stay away, the page says so. A button in the bar loads the page again at any time.
 - All of this holds on this page, not in the separate Sight Reading Factory app.
@@ -346,6 +346,13 @@ No training: nothing is asked, judged or counted.
 - Every key sounds at once from the iPad, as loud as it is struck, with the pedal, also those that the octave buttons of a small keyboard move beyond the 88 of a piano. A keyboard that plays its keys itself goes on doing so; where the keys sound is set for each keyboard, under "Sound and keyboard".
 - The page shows the notes that sound on two staves, their names, and the chord where they are one, over its lowest note: C/E. Where several names fit, it is the one that songs and jazz charts have most often. When the hands leave the keys, the last notes stay until the next key.
 - Notes without a chord are written with the fewest sharps or flats.
+- **Charts:** five buttons above the notes show and hide a chart each. At first none is open; what is open stays so the next time. They are for one key, chosen in the menu beside the buttons or by a tap on the circle, and what is played lights up in them.
+  - *Circle of fifths:* the major keys outside, their relative minor keys inside, the key signatures around it. The chord that is played is green, the chords with the notes of the chosen key's signature are yellow.
+  - *Chords of the key:* the triad and the seventh chord on each degree, with their Roman numerals; in minor also V and vii° with the raised seventh note.
+  - *Scales:* the notes of a scale from the tonic of the key, on a drawn keyboard, with their degrees: major and the three minor scales, the modes, pentatonic and blues scales and others.
+  - *Chord shapes:* the twelve kinds of chords that songs and jazz charts have most often, or all kinds, from any note, on drawn keys.
+  - *Intervals:* the twelve distances up to the octave with their half steps and an example; two keys played together are named, also beyond the octave.
+- Upright the charts stand below the notes, held across beside them; the notes keep their size.
 
 ## Pieces
 

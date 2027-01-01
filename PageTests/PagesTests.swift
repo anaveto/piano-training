@@ -17,7 +17,7 @@ import Testing
     }
 
     @Test(arguments: [nil] + places, [Drawn.upright, Drawn.across]) func settings(_ place: Place?, _ size: CGSize) async throws {
-        try await look(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: place?.subject, page: place == .repertoire ? "Repertoire" : place == .freePlay ? "Sound and keyboard" : place == .factory ? "Pedals" : nil) }, size, "Done")
+        try await look(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: place?.subject, page: place == .repertoire ? "Repertoire" : place == .freePlay ? "Sound and keyboard" : place == .site(.factory) ? "Pedals" : nil) }, size, "Done")
     }
 
     /// Beside another app and with large text: no word is cut or broken.

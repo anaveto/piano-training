@@ -85,41 +85,36 @@ import Testing
 
     // MARK: Pedals and keys
 
-    /// The settings let each pedal stand once and take the next key that is pressed; then the pedal and the key both start and pause, and the sign names both.
+    /// A line of the settings takes another pedal beside its own, lets the first one go, gets it back, and takes the key that is pressed. Then the pedal and the key both start, the pedal alone pauses, and the sign says so.
     @Test func aKeyIsLearnt() async throws {
-        let app = try await Visit(), row = "Starts, pauses and confirms"
+        let app = try await Visit(), row = "Start and go on"
         try await app.tap(Subject.notes.title)
         try await app.tap("Settings")
         try await app.scroll(to: "Pedals", .button)
         try await app.tap("Pedals")
-        try await app.see(row)
-        func acts() -> [[Int]] { Act.allCases.map { Store.shared.settings[act: $0] } }
-        /// The menu of a row is named after what stands there. The names in it stand in the other rows, too.
-        func choose(_ name: String, from now: String) async throws {
-            let behind = app.all.filter { $0.label == name }.map(\.frame)
-            func own() -> CGRect? { app.all.first { $0.label == name && !behind.contains($0.frame) }?.frame }
-            try await app.tap(now)
-            guard try await app.wait(5, "\(name) is not in the menu", until: { own() != nil }), let own = own() else { return }
-            try await app.touch(CGPoint(x: own.midX, y: own.midY))
-        }
-        #expect(acts() == [[66], [67], [64]])
-        // The right one changes places with the middle one, and back.
-        try await choose("Right pedal", from: "Middle pedal")
-        try await app.wait(5, "they do not change places") { acts() == [[64], [67], [66]] }
-        try await choose("Middle pedal", from: "Right pedal")
-        try await app.wait(5, "they do not change back") { acts() == [[66], [67], [64]] }
-        try await choose("A key of the piano…", from: "Middle pedal")
+        try await app.see(row, begins: true)
+        func own() -> [Int] { Store.shared.settings[act: .start] }
+        #expect(own() == [66])
+        try await app.choose("Right pedal", from: row)
+        try await app.wait(5, "the right one does not come") { own() == [66, 64] && app.says("Middle or right pedal") }
+        try await app.choose("Middle pedal", from: row)
+        try await app.wait(5, "the middle one does not go") { own() == [64] }
+        try await app.choose("Right pedal", from: row)
+        try await app.wait(5, "the right one does not go") { own() == [] && app.says("None") }
+        try await app.choose("As at first: Middle pedal", from: row)
+        try await app.wait(5, "the middle one does not come back") { own() == [66] && Store.shared.settings.bindings.isEmpty }
+        try await app.choose("A key of the piano…", from: row)
         try await app.wait(5, "it does not wait for a key") { app.says("Press it on the piano now") }
         Drawn.step("keys 60")
         try await app.wait(5, "the key is not taken") { app.says("Middle pedal or key C4") }
-        #expect(Settings.load().acts == [66: .confirm, 1060: .confirm, 67: .left, 64: .right])
+        #expect(Settings.load().acts == [66: .middle, 1060: [.start], 67: .left, 64: .right])
         try await app.tap("Done")
-        let sign = "Press the play button in the top right (or the middle pedal or the key C4) to start. Press it again to pause."
+        let sign = "Press the play button in the top right (or the middle pedal or the key C4) to start. Press the button again (or the middle pedal) to pause."
         try await app.see(sign)
         for step in ["keys 60", "pedal"] {
             Drawn.step(step)
             try await app.wait(5, "\(step) does not start") { app.one("Pause") != nil && app.one(sign) == nil }
-            Drawn.step(step)
+            Drawn.step("pedal")
             try await app.see(sign)
         }
         try await app.close()
@@ -129,7 +124,7 @@ import Testing
     @Test(arguments: [Subject.byEar, .harmony, .notes, .solo].filter(Subject.there.contains), [(820.0, DynamicTypeSize.large), (820, .accessibility5), (375, .large), (375, .accessibility2), (375, .accessibility5)])
     func theSignIsWhole(_ subject: Subject, _ window: (width: Double, type: DynamicTypeSize)) async throws {
         let app = try await Visit("{}", CGSize(width: window.width, height: 1180), type: window.type)
-        Store.shared.settings.turn(1060, for: .confirm)
+        for act in [Act.start, .pause, .again] { Store.shared.settings.turn(1060, for: act) }
         try await app.scroll(to: subject.title, .button)
         try await app.tap(subject.title)
         func look(_ page: String) async throws {

@@ -92,7 +92,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 ## Starting and pausing
 
-- In every training the middle pedal starts, pauses and goes on, or another pedal that is chosen. The page says so while it waits: “Press the play button in the top right (or the middle pedal) to start. Press it again to pause.” The same question or exercise waits, too, also while a setting is changed that does not touch it.
+- In every training the middle pedal starts, pauses and goes on, or another pedal or key of the piano that is chosen. The page says so while it waits: “Press the play button in the top right (or the middle pedal) to start. Press it again to pause.” The same question or exercise waits, too, also while a setting is changed that does not touch it.
 - Every page opens without a keyboard, with its settings and results. What needs keys says "Keyboard disconnected" and begins once there is one. Questions that are answered by a tap run without one.
 - Sheet music goes on where it was paused, and Improvisation with the bar in which it was paused. Both count off before it, but not before a round in free tempo.
 - In a break "Once more" begins the exercise anew. In a check-up "I can't play this" stands in place of "Skip".
@@ -116,7 +116,8 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 
 - After 30 minutes of practice Automatic practice suggests a short break, between two areas. The same reminder can be had in every training, where it is off at first.
 - A message comes only where the next exercise is counted off or the next question asked. It stops nothing and goes with the first key. If it is set so, it waits for the player, and the music waits with it. The middle pedal takes it away.
-- Where two buttons stand on the page, the left pedal presses the left one and the right pedal the right one. Each of the three can have other pedals and any keys of the piano, also several.
+- Where two buttons stand on the page, the left pedal presses the left one and the right pedal the right one.
+- All this is how it begins. Under “Pedals” in the settings each act has a line of its own: start and go on, pause, done, hear it again, each button of an answer, a message, each button of Sight Reading Factory. A line takes one or more pedals, any keys of the piano, or none; one pedal or key may stand in several lines, and does what the page has a use for at that moment. Where two buttons that stand side by side share a pedal, the line of the second one says which goes first.
 
 ## Time
 

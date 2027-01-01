@@ -397,24 +397,24 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     expect("two are due: one stands, with its last words", notices.open?.text == "writing, now two")
     notices.gap(breakAfter: 0); expect("the other waits as long as it stands", notices.open?.id == "writing")
     notices.isAtWork = true
-    expect("the right pedal is no button during a count-off", !notices.act(.right) && notices.open != nil)
-    expect("the middle pedal takes it away, and does nothing else", notices.act(.middle) && notices.open == nil && opened == 0)
-    expect("then it pauses", !notices.act(.middle))
+    expect("the right pedal is no button during a count-off", !notices.act(.right).isUsed && notices.open != nil)
+    expect("the middle pedal takes it away, and does nothing else", notices.act(.middle).isUsed && notices.open == nil && opened == 0)
+    expect("then it pauses", !notices.act(.middle).isUsed)
     notices.gap(breakAfter: 0); expect("the next one at the next place", notices.open?.id == "other")
     notices.played(); expect("the first key takes it away", notices.open == nil)
     notices.add(.init(id: "break", text: "break")); notices.gap(breakAfter: 0)
-    expect("a key that is the left button takes it away, and is a note", !notices.act(.left) && notices.open == nil)
+    expect("a key that is the left button takes it away, and is a note", !notices.act(.left).isUsed && notices.open == nil)
     notices.isAtWork = false
     notices.add(.init(id: "writing", text: "writing", button: "Open") { opened += 1 }); notices.gap(breakAfter: 0)
-    expect("on a page that waits for the pedal the same press begins it", !notices.act(.middle) && notices.open == nil)
+    expect("on a page that waits for the pedal the same press begins it", !notices.act(.middle).isUsed && notices.open == nil)
 
     settings.noticeHolds = true; notices.settings = settings; notices.isAtWork = true
     for id in ["writing", "other"] { notices.add(.init(id: id, text: id, button: "Open") { opened += 1 }) }
     expect("a pop-up holds the work", notices.gap(breakAfter: 0) && notices.holds)
     notices.played(); expect("no key takes it away", notices.open != nil)
-    expect("the right pedal opens what is due", notices.act(.right) && opened == 1 && !notices.holds)
+    expect("the right pedal opens what is due", notices.act(.right).isUsed && opened == 1 && !notices.holds)
     expect("the work goes on, and the next one comes at the next place", !notices.gap(breakAfter: 0) && notices.open == nil && notices.gap(breakAfter: 0))
-    expect("the left pedal says not now", notices.act(.left) && opened == 1 && notices.open == nil)
+    expect("the left pedal says not now", notices.act(.left).isUsed && opened == 1 && notices.open == nil)
 }
 
 /// A pop-up between two exercises: the music waits, and is counted off once it is gone.
@@ -456,38 +456,8 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     }
 }
 
-/// Who does what.
-func acts() {
-    var settings = Settings()
-    expect("at first: middle confirms, left and right are the buttons", settings.acts == [66: .confirm, 67: .left, 64: .right])
-    settings.turn(66, for: .left)
-    expect("the only one of another act changes places", settings.acts == [67: .confirm, 66: .left, 64: .right])
-    settings = Settings(); settings.turn(Act.number(ofKey: 60), for: .confirm); settings.turn(Act.number(ofKey: 36), for: .confirm)
-    expect("several do the same", settings[act: .confirm] == [66, 1060, 1036] && settings.acts.count == 5)
-    expect("their names: \(Act.title(settings[act: .confirm]))", Act.names(settings[act: .confirm]) == "the middle pedal or the key C4 or the key C2" && Act.title([1021]) == "Key A0" && Act.title([64, 1108]) == "Right pedal or key C8")
-    settings.turn(1060, for: .right)
-    expect("one of several goes over to another act", settings[act: .confirm] == [66, 1036] && settings[act: .right] == [64, 1060])
-    for number in [66, 1036, 66] { settings.turn(number, for: .confirm) }
-    expect("the last one stays, and what was taken away comes back", settings[act: .confirm] == [1036, 66])
-    let saved = try! Settings(saved: JSONEncoder().encode(settings))
-    expect("they are saved", saved.acts == settings.acts && saved[act: .right] == [64, 1060])
-    // Each pedal and each key of the longest and the shortest keyboard, for each act, one after the other.
-    var odd: [String] = []
-    let numbers = Act.pedals + (21...108).map(Act.number(ofKey:))
-    for act in Act.allCases {
-        for number in numbers {
-            var own = Settings()
-            for other in numbers {
-                own.turn(number, for: act); own.turn(other, for: act); own.turn(other, for: .left)
-                let all = Act.allCases.flatMap { own[act: $0] }
-                if Set(all).count != all.count || Act.allCases.contains(where: { own[act: $0].isEmpty }) || own.acts.count != all.count { odd.append("\(act) \(number) \(other)") }
-            }
-        }
-    }
-    expect("each of \(numbers.count) pedals and keys for every act: \(odd.count) with two acts on one, or an act with none", odd.isEmpty)
-    for (pedal, wanted) in [(66, [66: Act.confirm, 67: .left, 64: .right]), (67, [67: .confirm, 66: .left, 64: .right]), (64, [64: .confirm, 67: .left, 66: .right])] {
-        expect("saved before with the \(pedalNames[pedal]!) pedal", try! Settings(saved: Data("{\"pedal\":\(pedal)}".utf8)).acts == wanted)
-    }
+/// Where the verdict is asked for. What each pedal and key does stands in RuleTests (StruckTests, EarlierSettingsTests, SiteTests).
+func asked() {
     var own = Settings()
     own.askVerdict(true, in: .rhythm)
     expect("the verdict in one training alone", Subject.allCases.filter(own.asksVerdict) == [.rhythm])
@@ -510,7 +480,7 @@ nonisolated(unsafe) var number = 0
 }
 MainActor.assumeIsolated {
     settle()
-    if runs(part == "rules") { acts(); words(); messages(); waits(); pauses(); edges() }
+    if runs(part == "rules") { asked(); words(); messages(); waits(); pauses(); edges() }
     let heard: [String?] = [Quiz.Kind.mode, .voices, .bass, .progression].map { kind in Quiz.items.first { Quiz.kind($0) == kind } }
     for item in [nil, "melody:3"] + heard where runs(part == "ear") { byEar(item) }
     if runs(part == "passages") {
