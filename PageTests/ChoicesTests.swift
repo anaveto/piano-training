@@ -77,6 +77,20 @@ import Testing
         try await app.close()
     }
 
+    /// Each row of a first page that leads to a page of its own opens it, and the way back leads to where the row stands.
+    @Test(arguments: [("Lead sheets", "Tunes", "Tunes"), ("Sight reading", "What to read", "What to read"), ("Learn a piece", "Options while playing", "Options"), ("Repertoire", "What is this piece?", "What is this piece?"), ("Repertoire", "Most listed pieces", "Most listed pieces")]
+        .filter { row in row.0 == "Repertoire" ? PieceList.isThere && PieceSearch.isThere : row.0 != "Lead sheets" || LeadBook.isThere })
+    func aRowOpensItsPage(_ training: String, _ row: String, _ title: String) async throws {
+        let app = try await Visit()
+        try await app.tap(training)
+        try await app.scroll(to: row, .button, begins: true)
+        try await app.tap(row, begins: true)
+        try await app.wait(5, "\(row) opens nothing") { app.bar == title }
+        try await app.back()
+        try await app.wait(5, "no way back to \(training)") { app.bar == training }
+        try await app.close()
+    }
+
     /// What had its turn today says so and cannot be started, but "Play it anyway" begins it; afterwards it rests as before.
     @Test func whatRestsIsPlayedAnyway() async throws {
         Kept.set(["major:run:2o4:7": Speeds.Last(tempo: 111, day: Date.days(since: 2026), isOver: true, limit: 120)], "lastSpeeds")
