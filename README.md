@@ -48,7 +48,7 @@ This page describes version 37 (January 2027). The results in the pictures are m
 
 - **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
 - **Playing with others.** The app sings or plays the other part; you follow or lead.
-- **Free play.** The iPad sounds what you play and shows its notes and chords.
+- **Free play.** The iPad sounds what you play and shows its notes and chords; the circle of fifths and four other charts open beside them.
 
 **Pieces**
 

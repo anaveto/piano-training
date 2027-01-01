@@ -337,6 +337,13 @@ No training: nothing is asked, judged or counted.
 - Every key sounds at once from the iPad, as loud as it is struck, with the pedal, also those that the octave buttons of a small keyboard move beyond the 88 of a piano. A keyboard that plays its keys itself goes on doing so; where the keys sound is set for each keyboard, under "Sound and keyboard".
 - The page shows the notes that sound on two staves, their names, and the chord where they are one, over its lowest note: C/E. Where several names fit, it is the one that songs and jazz charts have most often. When the hands leave the keys, the last notes stay until the next key.
 - Notes without a chord are written with the fewest sharps or flats.
+- **Charts:** five buttons above the notes show and hide a chart each. At first none is open; what is open stays so the next time. They are for one key, chosen in the menu beside the buttons or by a tap on the circle, and what is played lights up in them.
+  - *Circle of fifths:* the major keys outside, their relative minor keys inside, the key signatures around it. The chord that is played is green, the chords with the notes of the chosen key's signature are yellow.
+  - *Chords of the key:* the triad and the seventh chord on each degree, with their Roman numerals; in minor also V and vii° with the raised seventh note.
+  - *Scales:* the notes of a scale from the tonic of the key, on a drawn keyboard, with their degrees: major and the three minor scales, the modes, pentatonic and blues scales and others.
+  - *Chord shapes:* the twelve kinds of chords that songs and jazz charts have most often, or all kinds, from any note, on drawn keys.
+  - *Intervals:* the twelve distances up to the octave with their half steps and an example; two keys played together are named, also beyond the octave.
+- Upright the charts stand below the notes, held across beside them; the notes keep their size.
 
 ## Pieces
 
