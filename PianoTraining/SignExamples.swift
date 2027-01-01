@@ -7,7 +7,7 @@ extension Sheet {
 
     /// The notes of one hand that begin at a tick, from the lowest one up.
     func struck(at tick: Int, staff: Int) -> [Struck] {
-        guard let bar = begins.lastIndex(where: { $0 <= tick }) else { return [] }
+        guard let bar = bar(at: tick) else { return [] }
         let here = tick - begins[bar]
         let all: [Struck] = bars[bar].voices.enumerated().flatMap { number, voice in
             zip(voice.events, Self.starts(voice.events, bar: ticks(of: bar))).enumerated().filter { !$0.element.0.isGrace && $0.element.1 == here }.flatMap { place, own in
@@ -78,7 +78,7 @@ extension Question {
             (answer, isExact) = ([[written(own.pitch)]], true)
             (asks, says) = ("Play the coloured note in the octave in which it sounds", "\(rest): an octave \(up > 0 ? "higher" : "lower") than it stands")
         case .sign, .word:
-            guard let begin = sheet.begins.lastIndex(where: { $0 <= row.from }), let (all, right) = Quiz.meanings(for: rest) else { return false }
+            guard let begin = sheet.bar(at: row.from), let (all, right) = Quiz.meanings(for: rest) else { return false }
             let here = row.from - sheet.begins[begin]
             if kind == .word {
                 guard let text = more[1] as? String else { return false }

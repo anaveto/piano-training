@@ -30,6 +30,22 @@ import Testing
         own.skipped = Set(own.path.filter { own.part(of: $0) == part })
         #expect(!own.skipped.isEmpty && own.part(of: own.next()) == part)
     }
+
+    /// One's own playing of an extract whose name stands for two movements: with the notes of the other one all of it would be a mistake, so it is not asked. Any other one is.
+    @Test(.enabled(if: !Library.shared.extracts.isEmpty, "this copy of the app has no music")) func aNameOfTwoExtracts() throws {
+        let library = Library.shared, names = Dictionary(grouping: library.extracts.indices.filter { library.extracts[$0].layout == .two }, by: library.id)
+        // All of it right but for the first note, which was missing.
+        func take(_ index: Int) -> OwnPlaying.Take? {
+            guard library.extracts[index].swing == 0, let music = try? library.music(index) else { return nil }
+            let key = music.sharps + 7 + (library.extracts[index].isMinor ? 15 : 0)
+            guard let piece = try? library.piece(index, in: MusicKey(rawValue: key)), let slips = Slips(piece, hand: nil, tempo: 80), slips.right.count > 7 else { return nil }
+            let notes = slips.right.enumerated().map { [$1.tick, $1.key, $1.staff, $0 == 0 ? 0 : 1, $0 == 0 ? -9999 : 0, -1, 60] }
+            return .init(at: 0, kind: "reading", exercise: library.id(index), key: key, tempo: 80, beat: 480, hand: nil, notes: notes, wrong: [])
+        }
+        func first(_ isAlone: Bool) -> OwnPlaying.Take? { names.values.filter { ($0.count == 1) == isAlone }.flatMap { $0 }.sorted().lazy.compactMap(take).first }
+        #expect(Slipped.own(try #require(first(true))) != nil)
+        #expect(Slipped.own(try #require(first(false))) == nil)
+    }
 }
 
 /// The same for Playing with others and Fingering: one step without music, and the others go on.

@@ -162,6 +162,8 @@ struct Sheet: Codable, Equatable {
     func ticks(of bar: Int) -> Int { bars[bar].ticks ?? time(at: bar).ticks }
     /// The tick at which each bar begins, and the end of the last one.
     var begins: [Int] { bars.indices.reduce(into: [0]) { $0.append($0.last! + ticks(of: $1)) } }
+    /// The bar that a tick lies in: none before the first one, nor from the end of the last one on.
+    func bar(at tick: Int) -> Int? { begins.last! > tick ? begins.lastIndex { $0 <= tick } : nil }
     /// At its beginning.
     func clef(_ staff: Int, at bar: Int) -> Clef {
         if let own = bars[bar].clefs.last(where: { $0.staff == staff && $0.tick == 0 }) { return own }

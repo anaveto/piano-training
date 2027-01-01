@@ -164,6 +164,15 @@ final class Library {
         let extract = extracts[index]
         return "\(works[extract.work].id):\(extract.bar)-\(extract.bars)" + ["", "/3", "/4", "/c"][extract.layout.rawValue]
     }
+    /// The extracts on two staves that have these names. Where the bars of a piece are counted anew, one name can stand for several with other notes: none is meant then.
+    func named(_ names: Set<String>) -> [String: Int] {
+        var own: [String: Int] = [:], several: Set<String> = []
+        for index in extracts.indices where extracts[index].layout == .two {
+            let id = id(index)
+            if names.contains(id), own.updateValue(index, forKey: id) != nil { several.insert(id) }
+        }
+        return own.filter { !several.contains($0.key) }
+    }
 
     /// The extract of this name, if this version has it.
     func index(of id: String) -> Int? {

@@ -105,11 +105,7 @@ struct ExampleBook {
                 }
             }
         }
-        let wanted = Set(rows.values.flatMap { $0.values.joined().map(\.id) })
-        for index in library.extracts.indices where library.extracts[index].layout == .two {
-            let id = library.id(index)
-            if wanted.contains(id) { numbers[id] = index }
-        }
+        numbers = library.named(Set(rows.values.flatMap { $0.values.joined().map(\.id) }))
     }
 
     /// What the row belongs to, as it stands behind the kind in the name of an item: "major:V7", "minor:away", "half", "passing", "major:♭III".
