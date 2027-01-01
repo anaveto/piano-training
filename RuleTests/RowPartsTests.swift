@@ -49,10 +49,10 @@ import Testing
 
     /// 0 is no level.
     @Test func aLevelOfOnesOwn() {
-        let box = Box<Double?>(nil), row = OwnLevel("Level", nil, box.binding)
+        let box = Box<Double?>(nil), row = OwnLevel("Level", nil, box.binding, shown: nil)
         #expect(row.typed.text == "not set" && row.own.wrappedValue == 0)
         row.typed.leave("3.5")
-        #expect(box.value == 3.5 && row.typed.text == "3.5")
+        #expect(box.value == 3.5 && OwnLevel("Level", nil, box.binding, shown: "3 to 6").typed.text == "3 to 6", "a guess is no single number")
         row.own.wrappedValue = 0
         #expect(box.value == nil)
     }
@@ -237,7 +237,7 @@ import Testing
 
     /// In a check-up nobody has to guess: there it is an answer.
     @Test(arguments: [(.rhythm, false, "Skip"), (.rhythm, true, "I can’t play this"), (.theory, false, "Skip"), (.theory, true, "I don’t know")] as [(Subject, Bool, String)]) func leavingWhatIsAsked(_ subject: Subject, _ isCheckUp: Bool, _ title: String) {
-        #expect(SkipButton(course: Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), isCheckUp: isCheckUp) {}.title == title)
+        #expect(LeaveButtons(course: Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), isCheckUp: isCheckUp) { _ in }.middle == title)
     }
 
     // MARK: Sections

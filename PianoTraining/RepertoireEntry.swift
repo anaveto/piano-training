@@ -20,6 +20,11 @@ import Foundation
 
     var about: String { [composer, work?.of ?? "", work?.era?.name ?? "", work?.bars.map { "\($0) bars" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · ") }
 
+    /// How hard it may be, where nobody has graded it and it is not on the user's list.
+    var guess: String? { work == nil && own == nil ? mine.list.guess(title, by: composer)?.text : nil }
+    /// What is said of a level that the app guessed.
+    var estimated: String? { own.flatMap { $0.isGuessed == true ? "The app’s guess\($0.byNotes == true ? " from the notes" : ""): two of three such pieces lie within it. Set the level if you know better." : nil } }
+
     /// How hard it is for this user, where other pieces have shown it.
     var forYou: (level: String, why: String)? {
         guard let play = work?.play, let shift = OwnLevels(mine.all, mine.list, .shared).shift[id] else { return nil }
@@ -62,7 +67,7 @@ import Foundation
     /// Comes back after 7 days at first.
     func keep(ready: Bool) { change { $0.pause = ready ? 7 : nil } }
     /// The user knows better than the app's estimate.
-    func set(level: Double?) { change { ($0.level, $0.isGuessed) = (level, false) } }
+    func set(level: Double?) { change { ($0.level, $0.isGuessed, $0.span) = (level, false, nil) } }
 
     /// `false`: it is asked first, as what is kept nowhere else would go with it. Nothing: off the list.
     @discardableResult func set(_ state: OwnPiece.State?) -> Bool {

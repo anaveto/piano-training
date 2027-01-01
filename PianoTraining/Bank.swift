@@ -155,8 +155,8 @@ struct Stack {
 struct Piece {
     static let quarter = 480
 
-    /// Legato: under a slur, with a note of the slur after it. A grace note is shown and not judged; of an ornament the beginning
-    /// and the keys are, of a rolled chord only the beginning. Portato: dots under a slur, or a dot with a line.
+    /// Legato: under a slur, with a note of the slur after it. Of grace notes it counts whether one was played; of an ornament the beginning,
+    /// the keys, and whether it was played, of a rolled chord only the beginning. Portato: dots under a slur, or a dot with a line.
     enum Touch: Int { case plain, legato, staccato, grace, ornament, rolled, tenuto, portato }
     /// What else the page says of a note.
     struct Marks: OptionSet { let rawValue: Int; static let accent = Marks(rawValue: 1), fermata = Marks(rawValue: 2) }
@@ -176,9 +176,9 @@ struct Piece {
     struct Ornament: Equatable {
         /// Which of the two comes first; `ending`: the key below only at the end, after the one above, as a trill closes.
         enum Order { case free, above, below, ending }
-        var above: Set<Int> = [], below: Set<Int> = [], order = Order.free
-        /// Of a sign that the app does not know.
-        static func any(_ key: Int) -> Ornament { Ornament(above: [key + 1, key + 2], below: [key - 1, key - 2]) }
+        var above: Set<Int> = [], below: Set<Int> = [], order = Order.free, isKnown = true
+        /// Of a sign that the app does not know: these keys may be played, and none has to be.
+        static func any(_ key: Int) -> Ornament { Ornament(above: [key + 1, key + 2], below: [key - 1, key - 2], isKnown: false) }
     }
     struct Column { let tick: Int, x: Int }
     /// `upright`: added to the code of a sign that is turned to stand on its left end, as the wave of a rolled chord.

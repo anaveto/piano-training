@@ -296,6 +296,7 @@ final class Practice {
         waits = asksPedal && !started
         course.adopt(settings)
         course.focus(on: block.part)
+        course.turnTo = { [weak self] in self?.turn(to: $0) ?? false }
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
         firm = Set(course.path.filter(course.isFirm))
         isLeft = false
@@ -311,6 +312,21 @@ final class Practice {
 
     private func need(_ block: Block) -> Need { Need(subject: block.subject, part: block.part, kind: block.kind, strength: 0, reason: block.reason) }
     private func line(_ block: Block) -> String { Rota.line(need(block)) }
+
+    /// "Too easy" at the end of an area: the block goes on with the next one, where the next step is. That was the turn of the first one. Not to an area that is off or left out today.
+    private func turn(to part: String) -> Bool {
+        guard stage == .training, let block, block.kind == .area || block.kind == .free && block.part != nil, let course = courses[block.subject], course.parts.contains(part), !Area(subject: block.subject, part: part).isOff(settings) else { return false }
+        if let own = block.part, block.kind == .area { course.train(own) }
+        blocks[blocks.count - 1].part = part
+        course.focus(on: part)
+        turnsOfDay.begin(block.field, line(blocks[blocks.count - 1]), Area(subject: block.subject, part: part).id, isNew: false, day)
+        // A round of questions goes on, with others.
+        (turns, begun) = (course.turnsDone, step(block) == 1 ? block.seconds : begun)
+        look()
+        keep()
+        write("turn", reason: "nothing harder was left in \(block.part ?? "it")")
+        return true
+    }
 
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
@@ -460,6 +476,7 @@ final class Practice {
         } else if block.kind == .area, !isEmpty || isOwn(block) { course.train(block.part ?? "") }
         course.steer(nil)
         course.focus(on: nil)
+        course.turnTo = nil
         write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
         // Skipped, or left out for today: another field.
         go(ending == nil || isEmpty || isLeft ? nil : ahead.flatMap { comes($0.area) ? $0 : nil })
@@ -509,7 +526,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.reads, $0.hasOneKey) = (nil, [], nil, false) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.reads, $0.hasOneKey, $0.turnTo) = (nil, [], nil, false, nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

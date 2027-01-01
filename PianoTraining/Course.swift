@@ -92,6 +92,9 @@ final class Course {
         var phrased: Bool?
         /// The check-up waits for a keyboard with more keys.
         var postponed: Bool?
+        /// "Too easy" and "Too hard" (Levels.swift): what comes next, and what waits until another one is known.
+        var wanted: String?
+        var held: [String: String]?
     }
 
     /// What was played today: how often each part and each exercise, and the exercises that are put away until tomorrow.
@@ -102,7 +105,7 @@ final class Course {
     /// All items in the order in which they come in.
     private(set) var path: [String] = []
     /// Where each item stands in it.
-    @ObservationIgnored private var place: [String: Int] = [:]
+    @ObservationIgnored private(set) var place: [String: Int] = [:]
     /// The path in its parts, in their order, and for Technique the patterns of each, and their keys.
     private(set) var parts: [String] = []
     private(set) var members: [String: [String]] = [:]
@@ -110,6 +113,17 @@ final class Course {
     private(set) var keysOf: [String: [Int]] = [:]
     /// The items of a progression and a way in all keys, or of a way of playing lead sheets.
     private var inKeys: [String: [String]] = [:]
+    /// What one press on "Too easy" or "Too hard" speaks of, from the easiest to the hardest, and the items of each (Levels.swift).
+    @ObservationIgnored private(set) var ladder: [String] = []
+    @ObservationIgnored private(set) var things: [String: [String]] = [:]
+    /// Those of them that were too hard and still wait.
+    @ObservationIgnored var walls: [String] = []
+    /// What took the place of what is chosen by hand, in this session.
+    @ObservationIgnored var swaps = Swaps()
+    /// What is wanted stands on the page.
+    @ObservationIgnored private(set) var isBrought = false
+    /// Automatic practice goes on to this part, as nothing harder is left in its own; no: it cannot.
+    @ObservationIgnored var turnTo: ((String) -> Bool)?
     /// Items that do not come yet, because others have to come before them (Together.swift). Automatic practice sets them, anew before anything is brought in, and leaves none behind.
     @ObservationIgnored var later: Set<String> = []
     /// What the player went past: it does not come again in this session.
@@ -221,9 +235,24 @@ final class Course {
     var lacksKeys: Bool { (waitsForKeys || isCut) && isEmpty }
 
     func adopt(_ settings: Settings) {
-        self.settings = settings
         Speeds.shared.room = settings.room
         Returning.shared.share = settings.practiceBack
+        // A page takes them over as it opens, and all trainings as the settings open and close: thousands of items are listed only where that makes others.
+        let wanted = subject == .technique ? Pieces.shared.wanted : []
+        if subject == .passages || made.map({ $0.settings == settings && $0.wanted == wanted }) != true {
+            made = (settings, wanted)
+            list(settings, wanted: Set(wanted))
+        }
+        settleCheckUp()
+        if [.harmony, .technique, .passages].contains(subject) { reopen() }
+        fill()
+    }
+
+    /// What the items were listed from: the settings, and of Technique the patterns that a passage asks for.
+    @ObservationIgnored private var made: (settings: Settings, wanted: [String])?
+
+    private func list(_ settings: Settings, wanted: Set<String>) {
+        self.settings = settings
         let (all, order) = switch subject {
         case .notes: (Settings.woven(settings.noteItems, settings.heard.path), settings.noteOrder)
         case .chords: (Self.chords(settings), settings.chordOrder)
@@ -238,7 +267,13 @@ final class Course {
         case .rhythm: (settings.rhythm.items, settings.rhythmOrder)
         case .passages: (Pieces.shared.items(on: settings.room).filter(settings.playing.takes), settings.passageOrder)
         }
-        if subject == .harmony { Voiced.measure(all, on: settings.room) { [weak self] in if let self { self.adopt(self.settings) } } }
+        if subject == .harmony {
+            Voiced.measure(all, on: settings.room) { [weak self] in
+                guard let self else { return }
+                made = nil
+                adopt(self.settings)
+            }
+        }
         // What needs more keys than there are waits for a keyboard that has them.
         let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
         waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
@@ -250,19 +285,16 @@ final class Course {
         let places = Dictionary(order.enumerated().map { ($1, $0) }) { first, _ in first }
         path = (left.isEmpty ? there : left).enumerated().sorted { (places[$0.element] ?? order.count + $0.offset) < (places[$1.element] ?? order.count + $1.offset) }.map(\.element)
         place = Dictionary(uniqueKeysWithValues: path.enumerated().map { ($1, $0) })
-        divide()
-        settleCheckUp()
-        if [.harmony, .technique, .passages].contains(subject) { reopen() }
-        fill()
+        divide(wanted: wanted)
     }
 
-    private func divide() {
+    private func divide(wanted: Set<String>) {
         (parts, members, patterns, keysOf) = ([], [:], [:], [:])
         inKeys = [.harmony, .solo, .leads].contains(subject) ? Dictionary(grouping: path, by: group) : [:]
         if subject == .technique {
             // All keys of a pattern stand in one part; those of a passage that is practised come first.
             for item in path { if let (group, key) = Drill.split(item) { keysOf[group, default: []].append(key.rawValue) } }
-            let wanted = Set(Pieces.shared.wanted), ranks = Dictionary(uniqueKeysWithValues: keysOf.keys.map { ($0, Self.rank($0) - (wanted.contains($0) ? 100 : 0)) })
+            let ranks = Dictionary(uniqueKeysWithValues: keysOf.keys.map { ($0, Self.rank($0) - (wanted.contains($0) ? 100 : 0)) })
             for group in keysOf.keys.sorted(by: { (ranks[$0]!, $0) < (ranks[$1]!, $1) }) { patterns[Drill(group)!.family.rawValue, default: []].append(group) }
             parts = Drill.Family.allCases.map(\.rawValue).filter { patterns[$0] != nil } + [Area.dynamics]
         } else {
@@ -271,6 +303,10 @@ final class Course {
                 if members[part] == nil { parts.append(part) }
                 members[part, default: []].append(item)
             }
+        }
+        if !climbs {
+            things = Dictionary(grouping: path, by: thing)
+            ladder = things.keys.sorted { place[things[$0]![0]]! < place[things[$1]![0]]! }
         }
         // Only extracts can come once more, bar by bar.
         if subject == .keys, Library.isThere, settings.reading.chosen?.contains(where: { $0 != Reading.book }) ?? true { parts.append(Area.free) }
@@ -321,7 +357,8 @@ final class Course {
         guard isDaily, !isPlacing else { return false }
         // A progression rests in all keys once it had its time; what is stuck rests for some days.
         if subject == .harmony, !settings.harmony.isFree, let due = Speeds.shared.records[Self.id(harmony: Harmony.group(item))]?.due, due > today() { return true }
-        if subject == .rhythm, let due = Speeds.shared.records[Self.id(rhythm: item)]?.due, due > today() { return true }
+        // One that was skipped, or worked to its end for today, has nothing to play before tomorrow.
+        if subject == .rhythm, case let id = Self.id(rhythm: item), Speeds.shared.rests(id, 0) || Speeds.shared.records[id].map({ $0.due > today() }) == true { return true }
         // In free tempo it rests by its own days once it is known, in this key: between new ones it would be as easy as before.
         if subject == .harmony, settings.harmony.isFree, case let own = self[item], own.stage == .known, own.due > today() { return true }
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
@@ -332,6 +369,7 @@ final class Course {
 
     /// Counts what was played or answered of an item. A part that was trained by itself for a while has had its turn, too.
     func count(of item: String, isClean: Bool? = nil) {
+        if let own = saved.wanted, climbs ? isBrought : own == item || thing(own) == thing(item) { (saved.wanted, isBrought) = (nil, false) }
         if !climbs { Returning.shared.count(isBack: isBack(item)) }
         saved.asked += 1
         let part = part(of: item)
@@ -349,10 +387,10 @@ final class Course {
     /// It was learned and comes back. A known question between new ones, before its day, is no more than that: nobody can tell then what comes.
     private func isBack(_ item: String) -> Bool { !isPlacing && self[item].stage == .known && (subject.isPlayed || self[item].due <= today()) }
 
-    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !later.contains(item) && !skipped.contains(item) }
+    private func isInTurn(_ item: String) -> Bool { (focus.map { part(of: item) == $0 } ?? !isElsewhere(part(of: item))) && !isPutAway(item) && !later.contains(item) && !skipped.contains(item) && !isHeld(item) }
 
     /// An exercise that was made in Technique: Pieces leaves it out, on its page and in a session of its own.
-    private func isElsewhere(_ part: String) -> Bool { subject == .passages && Pieces.shared.isExercise(part) }
+    func isElsewhere(_ part: String) -> Bool { subject == .passages && Pieces.shared.isExercise(part) }
     var own: [String] { parts.filter { !isElsewhere($0) } }
 
     var rule: Rule {
@@ -377,9 +415,9 @@ final class Course {
 
     /// The most frequent chords; all of these where none was chosen.
     private static func chords(_ settings: Settings) -> [String] {
-        let frequent = settings.frequent.prefix(settings.autoFrequent)
-        let chosen = frequent.filter { settings.roots.contains($0.root) && settings.chords.contains($0.type) }
-        return (settings.autoChosen && !chosen.isEmpty ? chosen : Array(frequent)).map(\.id)
+        let all = settings.frequent, chosen = settings.autoChosen ? all.filter { settings.roots.contains($0.root) && settings.chords.contains($0.type) }.map(\.id) : [], there = Set(chosen)
+        let rest = settings.autoChosen ? ChordType.allCases.filter(settings.chords.contains).flatMap { type in settings.roots.sorted().map { "\($0):\(type.rawValue)" } }.filter { !there.contains($0) } : []
+        return chosen.isEmpty && rest.isEmpty ? all.prefix(settings.autoFrequent).map(\.id) : chosen + rest
     }
 
     // MARK: What stands where
@@ -428,7 +466,7 @@ final class Course {
         let own = beat, group = group(item)
         return all.contains { self[$0].stage == .known || self[$0].steps > 0 } && (subject == .harmony || tempo(harmony: group) >= 0.95 * Double(min(own.first, own.most)) * own.pace(group))
     }
-    private func group(_ item: String) -> String { subject == .leads ? Leads.group(item) : subject == .transposing ? item : Harmony.group(item) }
+    func group(_ item: String) -> String { subject == .leads ? Leads.group(item) : subject == .transposing ? item : Harmony.group(item) }
 
     /// For someone to whom the next ones are too easy: the first chord of a kind that was not met yet, on whatever root; in turns with
     /// the next one, or the frequent chords would wait behind rare kinds.
@@ -491,7 +529,7 @@ final class Course {
 
     /// A new session.
     func begin(_ gaps: [Ability] = []) {
-        (back, loudness, self.gaps) = ([:], nil, gaps)
+        (back, loudness, isBrought, swaps, skipped, self.gaps) = ([:], nil, false, Swaps(), [], gaps)
         putAwayLeft(until: today() - 1)
         // Left before it counted, a new one comes again at once.
         if [.rhythm, .harmony].contains(subject), let own = last, isUnplayed(unit(own)) { last = nil }
@@ -589,6 +627,7 @@ final class Course {
     /// Another pattern than the one that was just put away, if there is one.
     func next(after kind: Substring) -> String? {
         func isOther(_ item: String) -> Bool { item.split(separator: ":").first != kind }
+        if comesFirst != nil { return next() }
         for _ in 0..<10 {
             let item = next()
             if isOther(item), isInTurn(item) { return item }
@@ -610,6 +649,11 @@ final class Course {
         func longest(_ items: [String]) -> String? { items.max { (urgency($0), self[$1].due) < (urgency($1), self[$0].due) } }
         if let item = nextPlaced(last) {
             last = item
+            return item
+        }
+        if let item = comesFirst {
+            log.notice("next \(self.name(item), privacy: .public): the player asked for it")
+            (back[item], last, isBrought) = (nil, item, true)
             return item
         }
         setPace()
@@ -659,11 +703,11 @@ final class Course {
         return fits(item) ? item : path.filter(fits).randomElement() ?? item
     }
 
-    /// Nothing else is left: the one that is drilled, the last one again, any of the area.
+    /// Nothing else is left: the one that is drilled, the last one again, any of the area; where the player went past all of it the hardest.
     private var any: String {
         if let item = drilled.first { return item }
         if let last, isInTurn(last) { return last }
-        return path.first(where: isInTurn) ?? path[0]
+        return path.first(where: isInTurn) ?? path.last { skipped.contains($0) && self[$0].stage != .waiting && (focus == nil || part(of: $0) == focus) } ?? path[0]
     }
 
     /// A right answer after so many questions is a step: the item has been away for long enough.
@@ -805,6 +849,7 @@ final class Course {
     private func fill() {
         // There the exercises are chosen in Climbing.swift.
         if climbs { return }
+        look()
         arrange?()
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
         // A progression is one, in however many keys it is at work.
@@ -825,7 +870,63 @@ final class Course {
         saved.items[item]!.since = saved.asked
     }
 
-    private func save() {
+    // MARK: Too easy, too hard (Levels.swift)
+
+    var held: [String: String] {
+        get { saved.held ?? [:] }
+        set { saved.held = newValue.isEmpty ? nil : newValue }
+    }
+    /// What comes next, whatever else has its turn. It is kept until it was answered or played.
+    var wanted: String? {
+        get { saved.wanted }
+        set { (saved.wanted, isBrought) = (newValue, false) }
+    }
+    /// The same, as long as it does not stand on the page.
+    private var comesFirst: String? { climbs || isBrought || isPlacing ? nil : saved.wanted.flatMap { place[$0] != nil && isInTurn($0) ? $0 : nil } }
+    /// It stands there now.
+    func bring() { isBrought = true }
+
+    func set(_ item: String, _ state: Item?) { if place[item] != nil { saved.items[item] = state } }
+    /// What was asked is counted on from here.
+    var asked: Int { saved.asked }
+    func level(named name: String) -> Double? { saved.levels?[name] }
+    func set(level: Double, of name: String) { saved.levels = (saved.levels ?? [:]).merging([name: level]) { $1 } }
+    /// It rests today, or comes again today.
+    func rest(_ items: [String], _ isOver: Bool) {
+        guard isDaily else { return }
+        var day = day
+        for item in items {
+            day.tries[item] = nil
+            if isOver { day.done.insert(item) } else { day.done.remove(item) }
+        }
+        saved.day = day
+    }
+    /// A step began, or the thing itself anew.
+    func work(on item: String) {
+        guard place[item] != nil else { return }
+        var state = self[item]
+        if state.stage != .waiting { state = Item(); state.shown = true }
+        (state.stage, state.since, state.when, state.due) = (.learning, saved.asked, saved.asked, today())
+        saved.items[item] = state
+    }
+    /// The way back to how all of it stood.
+    func remember() -> () -> Void {
+        let old = saved, before = (skipped, turnsDone, loudness, swaps), area = focus
+        return { [weak self] in
+            guard let self else { return }
+            (saved, fitted, (skipped, turnsDone, loudness, swaps)) = (old, nil, before)
+            if let area, focus != area { _ = turnTo?(area) }
+            look()
+            save()
+        }
+    }
+    /// Brings in what there is room for, and writes it down.
+    func settleDown() {
+        fill()
+        save()
+    }
+
+    func save() {
         queue.async { [saved, file] in
             do {
                 try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -1060,7 +1161,7 @@ extension Course {
         save()
     }
     /// The reader's level, with that of each style beside it and in the curve.
-    private func move(to reader: Double) {
+    func move(to reader: Double) {
         saved.levels = (saved.levels ?? [:]).merging(["~reader": min(10, max(lowest, reader))]) { $1 }
         saved.curve = (saved.curve ?? []).filter { $0.day != today() } + [Reached(day: today(), levels: levels, reader: self.reader)]
     }
@@ -1246,7 +1347,7 @@ extension Course {
         }
         let group = group(item), isFree = subject == .harmony && settings.harmony.isFree, old = tempo(harmony: group)
         // What had a tempo before this was counted is not tried for the first time.
-        let fails = saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2), steps = settings.push.steps, most = Double(fails == 0 ? steps.first : fails == 1 ? steps.second : steps.third) * beat.pace(group)
+        let fails = fails(group), steps = settings.push.steps, most = Double(fails == 0 ? steps.first : fails == 1 ? steps.second : steps.third) * beat.pace(group)
         let gradual = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         // Up in the steps of a climb, in the small ones by how much of it was right; down by that alone.
         let new = isFree ? old : isPlacing || share <= middle ? gradual : fails < 2 ? old + most : min(old + most, gradual)
@@ -1263,6 +1364,11 @@ extension Course {
         let gained = self.steps(share)
         answer(item, right: share >= hard, quick: isFree || old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + gained < needed - 1, steps: gained)
     }
+
+    /// How often this tempo was too fast.
+    private func fails(_ group: String) -> Int { saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2) }
+    /// The player says so: from now on it grows in smaller steps.
+    func wasTooFast(_ group: String) { saved.fails = (saved.fails ?? [:]).merging([group: fails(group) + 1]) { $1 } }
 
     /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.
     private func off(_ share: Double) -> Double {

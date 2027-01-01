@@ -198,7 +198,7 @@ class PlayerRun {
     private func beginListenSchedule() {
         listenTask?.cancel()
         let audition = MetronomeAudition(tempo: listenTempo, metre: listenMetre)
-        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds
+        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds * Double(audition.bars)
         let ahead = 0.08 + latency, start = Clock.now + 0.17 + ahead
         listenTask = Task { @MainActor [weak self] in
             var bar = 0

@@ -55,6 +55,17 @@ def sounding(root):
     return out, start
 
 
+def metres(root):
+    """Those that are written, and those of the bars in which something is played."""
+    written, played, now = set(), set(), None
+    for bar in root.find('part').findall('measure'):
+        time = bar.find('attributes/time')
+        if time is not None: now = (time.findtext('beats'), time.findtext('beat-type'))
+        written.add(now)
+        if bar.find('note/pitch') is not None: played.add(now)
+    return written, played
+
+
 def is_minor(notes, sharps):
     """Of the two keys with this signature the one whose notes sound longer."""
     weight = [0] * 12
@@ -102,6 +113,8 @@ def one(job):
             if piece.get('sings') and len((root.get('sung') or '').split()) < 3: raise extracts.Unfit('no singing')
             places.append(hands.meeting(root)); apart = hands.apart(root, score.written, piece['source'])
             if apart: raise extracts.Unfit(apart)
+            shown, played = metres(root)
+            if len(shown) > 1 and len(played) < 2: raise extracts.Unfit('the metre changes only where nothing is played')
             keys = [extracts.in_key(root, sharps) for sharps in range(-7, 8)]
             written = [features.feats(features.bars(k)) for k in keys]
             if None in written: raise extracts.Unfit('few notes')
@@ -121,7 +134,7 @@ def one(job):
         notes, total = sounding(root); sharps = int(root.findtext('.//key/fifths')); low = min(n[0] for n in notes)
         first = next(i for i, bar in enumerate(score.bars) if bar['start'] >= a); taken.append((a, b))
         out.append(dict(text=text, written=score.written, features=written, minor=is_minor(notes, sharps), bar=score.number(first), bars=bars,
-                        flags=difficulties(root, notes) | CHANGES * (len({(x.findtext('beats'), x.findtext('beat-type')) for x in root.iter('time')}) > 1),
+                        flags=difficulties(root, notes) | CHANGES * (len(metres(root)[0]) > 1),
                         density=len(notes) * extracts.QUARTER / total, metre=(int(root.findtext('.//time/beats')), int(root.findtext('.//time/beat-type'))),
                         same=tuple(sorted((k - low, x, y) for k, x, y, *_ in notes))))
         why['good'] += 1

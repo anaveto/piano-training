@@ -286,7 +286,28 @@ extension MetronomeMetre {
         MetronomeMetre([5], 16), MetronomeMetre([7], 16),
     ]
 
-    static func named(_ name: String) -> MetronomeMetre? { all.first { $0.name == name } }
+    /// The note values that a time signature counts, from the whole note to the 128th, and how many of them.
+    static let units = [1, 2, 4, 8, 16, 32, 64, 128], sizes = 1...99
+
+    /// Any time signature, as one writes it: "15/16" as in the list or in its usual groups, "2+2+3/8" and "7/8 (2+2+3)" in these.
+    static func named(_ text: String) -> MetronomeMetre? {
+        guard let all = text.filter({ !$0.isWhitespace }).wholeMatch(of: #/([0-9+]+)\/([0-9]+)(?:\(([0-9+]+)\))?/#), let unit = Int(all.2), units.contains(unit),
+              let first = groups(all.1), sizes.contains(first.reduce(0, +)) else { return nil }
+        let beats = first.reduce(0, +)
+        if let own = all.3 { return groups(own).flatMap { $0.reduce(0, +) == beats ? MetronomeMetre(grouped: $0, unit) : nil } }
+        return first.count > 1 ? MetronomeMetre(grouped: first, unit) : Self.all.first { $0.name == "\(beats)/\(unit)" } ?? MetronomeMetre(beats, unit)
+    }
+    private static func groups(_ text: Substring) -> [Int]? {
+        let all = text.split(separator: "+", omittingEmptySubsequences: false).map { Int($0).flatMap { sizes.contains($0) ? $0 : nil } }
+        return all.contains(nil) ? nil : all.compactMap { $0 }
+    }
+    /// Of eighths and shorter notes a group is a beat: five and more of them are counted in twos and threes.
+    private init(grouped groups: [Int], _ unit: Int) {
+        self.init(unit < 8 || groups.count == 1 ? groups : groups.flatMap { $0 > 4 ? MetronomeMetre($0, 8).groups : [$0] }, unit)
+    }
+
+    /// Its name, with the groups where the name alone is read as other ones.
+    var written: String { Self.named(name) == self ? name : "\(beats)/\(unit) (\(groups.map(String.init).joined(separator: "+")))" }
 }
 
 /// When and how far a beat subdivides: one rule for the practice metronome's ticks between slow beats (`Ticks` in Ticks.swift) and the settings'
@@ -337,7 +358,7 @@ struct MetronomeSubdivision: Equatable, Sendable {
     }
 }
 
-/// The listen button: any tempo from 1 to 500 quarter notes a minute and any time signature in `MetronomeMetre.all`.
+/// The listen button: any tempo from 1 to 500 quarter notes a minute and any time signature, those of `MetronomeMetre.all` and what `named` reads.
 /// A bar repeats at `barSeconds` with a beat click on each beat and subdivision clicks between them, so that both sounds and
 /// their two volumes are heard while one goes through the sounds, at 120 as at 40. In the trainings `Ticks` divides slow beats only.
 struct MetronomeAudition: Equatable, Sendable {
@@ -348,6 +369,16 @@ struct MetronomeAudition: Equatable, Sendable {
     static let tempoRange = 1...500
     /// Up to so many clicks a minute it subdivides: they are 100 ms apart, as long as the longest click sounds (BeepBeat.wav; the others 6 to 45 ms).
     static let mostClicks = 600
+    /// Beats are heard that lie 30 ms apart, as sixteenths at 500. Of 32nds and shorter ones that come faster only some are, and of bars that are shorter still.
+    private var least: Int { (120 * tempo + Self.tempoRange.upperBound - 1) / Self.tempoRange.upperBound }
+    private var beats: [Int] {
+        var out: [Int] = []
+        for length in metre.lengths { if let last = out.last, last < least { out[out.count - 1] += length } else { out.append(length) } }
+        if out.count > 1, let last = out.last, last < least { out.removeLast(); out[out.count - 1] += last }
+        return out
+    }
+    /// How many bars go by from one first beat that is heard to the next: one, unless they are shorter than that.
+    var bars: Int { (least + metre.ticks - 1) / metre.ticks }
     static let tempoKey = "listenTempo", metreKey = "listenMetre"
     static let first = MetronomeAudition(tempo: 60, metre: .fourFour)
 
@@ -370,7 +401,7 @@ struct MetronomeAudition: Equatable, Sendable {
 
     func save(to defaults: UserDefaults = .standard) {
         defaults.set(tempo, forKey: Self.tempoKey)
-        defaults.set(metre.name, forKey: Self.metreKey)
+        defaults.set(metre.written, forKey: Self.metreKey)
     }
 
     /// Seconds of so many ticks: ticks are 1/480 of a quarter note, and `tempo` counts quarter notes a minute.
@@ -382,7 +413,7 @@ struct MetronomeAudition: Equatable, Sendable {
     /// The clicks of one bar: each beat, then the subdivisions that the shared rule gives it, in the metre's own parts or more the slower it is, but at
     /// every tempo up to `mostClicks`. None where the ticks between beats are off.
     func clicks(_ subdivision: MetronomeSubdivision = .first) -> [Click] {
-        let lengths = metre.lengths, strong = metre.strong
+        let lengths = beats, strong = metre.strong
         var out: [Click] = [], tick = 0, rule = subdivision
         (rule.below, rule.most) = (.max, max(rule.most, Self.mostClicks))
         for length in lengths {

@@ -225,6 +225,8 @@ struct AskedView: View {
                         }
                     } else { ChoicesView(choices: question.choices, right: page.choice, choose: trainer.choose) }
                 }
+            } else if let question = trainer.question, let circle = question.fifths {
+                round(question, circle)
             } else if let tune = trainer.question?.tune {
                 TuneView(tune: tune, chords: trainer.chords(for: tune), now: page.now, given: trainer.given, verdict: trainer.verdict, settings: settings).staffFirst()
             } else if let given = trainer.given {
@@ -238,6 +240,15 @@ struct AskedView: View {
             Prompt(page.prompt, page.isRight, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip, replay: page.isHeard && isTight ? { trainer.replay() } : nil)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The circle of fifths, and below it the answers that are tapped, or what was played, for the player's own verdict.
+    @ViewBuilder private func round(_ question: Question, _ circle: Fifths) -> some View {
+        let isLooked = circle.ask == .find && trainer.phase == .answering
+        FifthsView(circle: circle, done: page.found, isOpen: page.isOpen, right: settings.color(.right), tap: isLooked ? { trainer.choose($0) } : nil)
+            .frame(minHeight: 150, idealHeight: 150, maxHeight: .infinity).layoutPriority(-1)
+        if !question.choices.isEmpty { ChoicesView(choices: question.choices, right: page.choice, choose: trainer.choose) }
+        if let given = trainer.given { PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: page.room, share: 0.7).frame(minHeight: 44, idealHeight: 90, maxHeight: 120) }
     }
 
     private var again: some View { AgainButton(action: trainer.replay) }
@@ -386,7 +397,7 @@ struct QuizRows: View {
         Pair { QuizAsks(subject: subject) }
         if settings[autoQuiz: subject] { if let course { CourseView(course: course) } } else {
             HStack {
-                Text(settings[quiz: subject].titles).lineLimit(1).minimumScaleFactor(0.6)
+                Text(settings[quiz: subject].titles).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button("Choose") { chooses = true }
             }

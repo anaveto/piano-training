@@ -109,7 +109,7 @@ let root = CommandLine.folder(1)
         known.append(firm.filter { course[$0].stage == .known }.count)
     }
     expect("one right answer is not enough, on the second day they are known: \(known) after 200 questions each, \(back) of them such", known[0] == 0 && known[1] >= 15)
-    // Sight reading by level: twenty per cent less right for each level above one's own.
+    // Sight reading by level: twenty per cent less right for each level above one's own. From the easiest to the hardest it is four steps: who goes wrong only there plays six at the most, the others five.
     for own in [1.5, 3, 5, 8] {
         var found: [Double] = [], count: [Int] = [], begun: Set<Int> = [], jumps = 0, rose = 0
         for turn in 0..<40 {
@@ -131,7 +131,7 @@ let root = CommandLine.folder(1)
         found.sort(); count.sort()
         print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
         expect("begins without signs, two more after each that went well; \(Double(rose) / 40) signs at the most", begun == [0] && jumps == 0)
-        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= 5)
+        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= (own < 8 ? 5 : 6))
     }
 }
 
@@ -306,7 +306,7 @@ let root = CommandLine.folder(1)
     }
     func new(_ course: Course) -> [String] { course.areas(new: 1).filter(\.isNew).map(\.area.part) }
     for (name, leaps, chords, first) in [("no leap", 0, 1, "Leaps"), ("the first six leaps", 6, 1, "Leaps"), ("all leaps, slow chords", 1000, 0.4, "Chords"), ("no leap, slow chords", 0, 0.4, "Leaps")] {
-        Speeds.shared = Speeds(isKept: false)
+        anew()
         let course = Course(.technique, Settings(), folder.appending(path: name))
         _ = play(course, leaps: leaps, chords: chords)
         let all = course.parts.filter { $0 != Area.dynamics }.map { "\($0) \(Int((100 * course.strength($0)).rounded())) %" }
@@ -320,7 +320,7 @@ let root = CommandLine.folder(1)
     // Saved by older versions: what they asked, and what comes now.
     for (name, levels, ladder, speeds, leaps) in [("version 19", ["major:p1353": 111.0, "fifties:walking": 44], nil as Int?, true, true), ("version 25", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], nil, false, true),
                                                   ("version 19, then the leaps in 26", ["major:p1353": 111], 4, true, false), ("version 26", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], 4, false, false)] {
-        Speeds.shared = Speeds(isKept: false)
+        anew()
         let own = folder.appending(path: name)
         try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
         var saved: [String: Any] = ["items": [String: Any](), "asked": 1, "isPlaced": true, "version": 2, "times": [Double](), "seen": [String](), "levels": levels]
