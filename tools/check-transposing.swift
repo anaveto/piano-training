@@ -130,9 +130,9 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
         let (all, own) = looks(step, number)
         expect("\(step.name), the music is not measured yet: \(own) of 12 made by the app, \(all.reduce(0, +)) extracts looked through", library.isMeasured || own == 12 && all.last == 0)
     }
-    var isDone = library.isMeasured
-    library.measure(folder) { isDone = true }
-    while !isDone { RunLoop.main.run(until: Date() + 0.05) }
+    // The first question above began it already.
+    library.measure(folder)
+    while !library.isMeasured { RunLoop.main.run(until: Date() + 0.05) }
     for (number, step) in lines {
         let (all, own) = looks(step, number)
         expect("\(step.name): for each of 12 exercises \(all) extracts looked through, \(own) made by the app", all.last! <= 20 && own <= 1)
