@@ -1,5 +1,8 @@
 import Foundation
 
+/// Where the kept settings of this program stand, also the name by which they are emptied.
+let settingsFile = NSHomeDirectory() + "/settings"
+
 /// The first thing that a program of tools/ does (build.sh puts it there): from here on the same draws come in each run (PianoTraining/Chance.swift), Swift goes through its sets in the same order,
 /// and nothing is kept from the run before: a new empty home folder holds the files and the settings, so that two at once share none. The home and that order are settled when a program starts, so it
 /// starts itself once more with them; a program that it starts later begins anew, too, as its own number tells. tools/steady_test.py shows it.
@@ -15,7 +18,7 @@ func steady() {
         execv(own, Swift.CommandLine.unsafeArgv)
     }
     // macOS keeps the settings of a program in the real home folder whatever its own is (cfprefsd); a file named by its whole path stays where it is told.
-    let kept = UserDefaults(suiteName: NSHomeDirectory() + "/settings")!, give: @convention(block) (AnyObject) -> UserDefaults = { _ in kept }
+    let kept = UserDefaults(suiteName: settingsFile)!, give: @convention(block) (AnyObject) -> UserDefaults = { _ in kept }
     method_setImplementation(class_getClassMethod(UserDefaults.self, #selector(getter: UserDefaults.standard))!, imp_implementationWithBlock(give))
     atexit {
         let home = URL(fileURLWithPath: NSHomeDirectory())
