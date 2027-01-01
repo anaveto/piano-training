@@ -295,7 +295,7 @@ import Testing
     }
 
     /// The bars of a real piece come right after the exercise that has their pattern, before anything else of the field; after the five minutes nothing new begins.
-    @Test(.enabled(if: !figuresInPieces.isEmpty && Fingering.isThere, "this copy of the app has no pieces for the exercises"), arguments: [(60.0, false), (400, true)]) func aRealPieceComesRightAfter(_ seconds: Double, _ isOver: Bool) throws {
+    @Test(.enabled(if: hasFigures && Fingering.isThere, "this copy of the app has no pieces for the exercises"), arguments: [(60.0, false), (400, true)]) func aRealPieceComesRightAfter(_ seconds: Double, _ isOver: Bool) throws {
         let day = Rounds([.technique, .fingers]), practice = day.practice, course = try #require(day.courses[.technique])
         practice.start()
         try #require(practice.block?.part == Area.keys)

@@ -31,7 +31,11 @@ import Testing
         out += Pattern.ready.map { Entry(place: "pattern \($0.id)", says: "\($0)") }
         out += NoteSign.all.map { Entry(place: "sign \($0.id)", says: "\($0.name): \($0.meaning)") }
         out += Guide.glossary.map { Entry(place: "word \($0.word)", says: $0.meaning) }
+        out += Style.all.map { own in Entry(place: "style \(own.id)", says: "\(own.name): \(own.details), \(own.kind.rawValue) \(own.metre), \(own.tempo)\(own.isSwung ? ", swung" : ""), right \(own.right), left \(own.left), bass \(own.bass), drums \(own.drums.map { "\($0.key) \($0.strokes)" }), \(own.progressions)") }
+        out += Wall.Kind.allCases.map { Entry(place: "wall \($0.rawValue)", says: "\($0.change) \($0.steps) \($0.sign)") }
         out += Changes.named.sorted { $0.key < $1.key }.map { name, own in Entry(place: "changes \(name)", says: own.chords.map { "\(steps([$0.root])) (\(steps($0.tones)))" }.joined(separator: " ")) }
+        out += (Guide.wall(Wall.Rule()).rows.map { ("wall guide", $0) } + [Subject.fingers, .others, .performing].flatMap { own in Guide.about(own, Settings()).rows.map { ("about \(own.rawValue)", $0) } })
+            .filter { !aboutPages.contains($1.head) }.map { Entry(place: "\($0), \($1.head)", says: $1.text) }
         for (name, places) in [("major", FreeCharts.major), ("minor", FreeCharts.minor)] { out.append(Entry(place: "chart chords of \(name)", says: places.map { "\($0.triad.text) \($0.seventh.text)" }.joined(separator: ", ") + (name == "minor" ? ". " + FreeCharts.minorWords : ""))) }
         out.append(Entry(place: "chart intervals", says: FreeCharts.distances.map { "\($0.keys) \($0.name) \($0.other ?? "") \($0.letters)" }.joined(separator: ", ") + ". " + FreeCharts.distanceWords))
         out.append(Entry(place: "chart circle", says: FreeCharts.near(MusicKey(rawValue: 7)).flatMap(\.names).sorted().joined(separator: " ") + ". " + FreeCharts.circleWords))
@@ -39,14 +43,19 @@ import Testing
     }
 
     /// The rows of a guide that say how the page goes on and what of it counts (docs/how-it-judges.md). Every other row, a new one too, teaches.
-    static let pages: Set = ["On the page", "What to play", "What the app plays", "What counts", "How it goes on", "What to do", "1. Listen", "2. Copy", "3. Your own", "Trading fours", "The metronome"]
+    static let pages: Set = ["On the page", "What to play", "What the app plays", "What counts", "How it goes on", "What to do", "1. Listen", "2. Copy", "3. Your own", "Trading fours", "The metronome", "1. Find", "2. Tell", "The pedals", "After the answer"]
+
+    /// The same of the page on which a training is set up.
+    static let aboutPages: Set = ["How it goes", "When it gets no faster", "By hand", "The cold start", "While you play", "What is said afterwards", "The same music again", "Which music comes", "Where its fingers come from", "Small and large hands", "How fast",
+                                  "1. Find the place", "3. Play both ways", "4. The days after", "If it does not help", "What the app knows"]
 
     /// What the guides teach beside the tables, by training and head: the different texts of all items.
     static var guides: [Entry] {
         let items: [Subject: [String]] = [
             .notes: [""], .rapid: [""], .chords: [""], .keys: [""], .passages: [""], .byEar: Quiz.Kind.allCases.compactMap { kind in Quiz.items.first { Quiz.kind($0) == kind } }, .theory: Quiz.Kind.allCases.compactMap { kind in Quiz.theory.first { Quiz.kind($0) == kind } },
             .harmony: Progression.all.map { "\($0.id):close" }, .leads: LeadWay.allCases.map(\.rawValue), .transposing: Transposing.steps.enumerated().map { "\($1.kind.rawValue):\($0 + 1)" },
-            .rhythm: Skill.all.flatMap { ["\($0.id):1", "\($0.id):\(Rhythm.piece)"] } + Ratio.ready.map { "\($0.id):1" }, .technique: Material.all.flatMap { own in Drill.usual(own).flatMap { $0 == .reach ? Leap.ready.map { "\(own.id):\($0.id):7" } : $0 == .pattern ? [] : ["\(own.id):\($0.short):7"] } }, .solo: SoloWay.allCases.map { "\(Progression.all[0].id):\($0.rawValue)" }]
+            .rhythm: Skill.all.flatMap { ["\($0.id):1", "\($0.id):\(Rhythm.piece)"] } + Ratio.ready.map { "\($0.id):1" }, .technique: Material.all.flatMap { own in Drill.usual(own).flatMap { $0 == .reach ? Leap.ready.map { "\(own.id):\($0.id):7" } : $0 == .pattern ? [] : ["\(own.id):\($0.short):7"] } }, .solo: SoloWay.allCases.map { "\(Progression.all[0].id):\($0.rawValue)" },
+            .fingers: Fingering.Stage.allCases.map { "\($0.rawValue):1" }, .mistakes: Finding.all, .others: OthersStep.allCases.flatMap { step in (1...3).map { "\(step.rawValue):\($0)" } }]
         // Each of them with all that can stand beside the music.
         let facts = Guide.Facts(key: "D major", isSwung: true, isEither: true)
         return Subject.allCases.flatMap { subject -> [Entry] in
