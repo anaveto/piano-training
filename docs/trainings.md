@@ -1,6 +1,6 @@
 # The trainings in detail
 
-[README](../README.md) names the eighteen trainings in short. This page says what each of them holds.
+[README](../README.md) names the nineteen trainings in short. This page says what each of them holds.
 
 - Every training has an automatic mode, in which the app chooses what comes next and how hard it is, and the choice by hand: with "Automatic" off, everything on the training's first page can be set.
 - The info button on a first page says what the training is good for. The info button of an exercise says what is asked.
@@ -116,7 +116,20 @@ Single notes and the other questions take turns. With "Automatic" off, one of th
 - **Chords of tunes known by ear** says how much of the chords in 911 tunes stands in the progressions that the player knows by ear, by root and third.
 - **Bars of real pieces** need the [extracts of Sight reading](music-files.md). 85% of the notes are enough, in any rhythm. Without the extracts there are none, and the other questions with several notes are made up.
 
-Here and in the four other trainings with questions, "I don't know" shows the answer at any time and brings the next question. It counts as a miss.
+Here and in the other trainings with questions, "I don't know" shows the answer at any time and brings the next question. It counts as a miss.
+
+### Rapid fire by ear
+
+As many questions as a few minutes can hold. A note sounds for 0.1 seconds and is played at once; in the moment in which the right key is lifted, the next one sounds. It stands beside the other trainings by ear, which take their time.
+
+- **The time:** 2 seconds from the end of the sound. Wrong, not complete or too late: the question sounds once more, with another 2 seconds. After the second miss the answer stands on the staff and sounds, and the player plays it, without a limit. Both times and the minutes of a round, 5 at first, are settings.
+- **What is right:** the very keys that sounded, those of a chord down together. Keys within a tenth of a second count as one moment: one more key then makes it another chord. Where a part of a chord is let go, the answer is over. On a keyboard with fewer than 49 keys any octave is right.
+- **The order:** C4 to G4, the other white keys up to C5, the black ones, then the octaves from C3 to B5. After them two notes at once, chords of three, four and more notes, and between these the farthest octaves. A new one comes when all but one of those at work were right three times. A chord lies on white keys around C4 at first, and after two right answers anywhere.
+- **How hard:** so that 80 to 90% are right, by hand as in Automatic practice, with the same setting. Only the first answer counts.
+- **The start:** a C sounds and stands on the staff, so that the first question can be heard against something. After that each question has the one before it. A pause begins in the same way.
+- **The end:** the page says how many questions there were and how many were right at once; the button begins another round. In Automatic practice something else follows.
+
+There is no check-up, and the page tells nothing of a question before its answer.
 
 ### Playing by ear
 

@@ -312,6 +312,7 @@ final class Course {
         case .shift: (knownFirst(settings.shifted.path), settings.shiftOrder)
         case .theory: (settings.theory.path, settings.theoryOrder)
         case .mistakes: (Finding.all, settings.findingOrder)
+        case .rapid: (Rapid.items(on: settings.room), settings.rapidOrder)
         case .keys: (Self.keys(settings), settings.keyOrder)
         case .technique: (settings.technique.items, settings.techniqueOrder)
         case .harmony: (settings.harmony.items(settings.chordSource), settings.harmonyOrder)
@@ -508,6 +509,7 @@ final class Course {
         case .shift: settings.shiftRule
         case .theory: settings.theoryRule
         case .mistakes: settings.findingRule
+        case .rapid: settings.rapidRule
         case .keys: settings.keyRule
         case .technique: settings.techniqueRule
         case .harmony: settings.harmonyRule
@@ -1132,7 +1134,7 @@ final class Course {
         case .fingers: return Fingering.name(item) ?? item
         case .technique: return Drill.split(item).flatMap { group, key in Drill(group)?.title(in: key) } ?? item
         case .passages: return Pieces.shared.name(item) ?? item
-        case .performing: return subject.name(item) ?? item
+        case .performing, .rapid: return subject.name(item) ?? item
         case .mistakes: return Finding.name(item) ?? item
         }
     }

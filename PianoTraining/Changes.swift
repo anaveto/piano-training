@@ -24,7 +24,7 @@ enum Effect: Int, Comparable {
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
         (.none, "theory.begins theory.heardKeys theory.far theory.goesBack theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.isFree theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
-        (.none, "rowKinds rowBars autoFinding findingRule findingOrder finding performRule performOrder performing"),
+        (.none, "rowKinds rowBars autoFinding findingRule findingOrder finding rapid rapidRule rapidOrder performRule performOrder performing"),
         (.none, "autoOthers othersRule othersOrder autoFingers fingerRule fingerOrder wall"),
         (.none, "autoTogether autoShift shiftRule shiftOrder autoSpare spareRule spareOrder spare.options handReach"),
     ])

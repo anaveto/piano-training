@@ -2,9 +2,9 @@
 
 Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
-Its eighteen trainings go from key names to a recital. Repertoire helps you find and print pieces.
+Its nineteen trainings go from key names to a recital. Repertoire helps you find and print pieces.
 
-![The home page: a large button "Automatic practice", below it the eighteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the nineteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
 This page describes version 37 (January 2027). The results in the pictures are made up.
 
@@ -28,6 +28,7 @@ This page describes version 37 (January 2027). The results in the pictures are m
 **Listening**
 
 - **Notes and chords by ear.** The app plays notes, intervals, chords, scales, bass lines, progressions or bars of real pieces, and you find them.
+- **Rapid fire by ear.** Five minutes of notes a tenth of a second long, answered at once: lift the right key, and the next one sounds. From C4–G4 to all keys and to chords.
 - **Playing by ear.** The app plays a phrase of a tune, and you find it, at your own pace or in time. Later come whole tunes, with your own bass and chords.
 - **Transposing by ear.** You hear something in one key and play it in another.
 - **Finding mistakes.** You hear a passage twice and find the mistake in one.

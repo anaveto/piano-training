@@ -114,6 +114,7 @@ extension Asker: Asking {
 }
 
 extension MistakeFinder: Asking {}
+extension RapidTrainer: Asking {}
 
 /// Plays round after round, each with a share of its own.
 @MainActor protocol Graded: AnyObject {

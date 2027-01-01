@@ -640,6 +640,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             if lacks.contains(subject) { own.lacks = { _ in true } }
             own.enter()
             round(own) { own.start(settings, waiting: $0) }
+        case .rapid: ask(RapidTrainer(player, statistics, course))
         case .mistakes:
             let own = MistakeFinder(player, statistics, course)
             if lacks.contains(subject) { own.lacks = { _ in true } }
@@ -776,6 +777,7 @@ extension Asking {
         case let own as Trainer: own.phase == .stopped ? nil : "\(own.question)"
         case let own as Asker: own.phase == .stopped ? nil : own.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? ""
         case let own as ChordTrainer: own.chord.map { "\($0.id) \(own.symbol)" }
+        case let own as RapidTrainer: own.phase == .stopped ? nil : "\(own.question.map(\.key))"
         case let own as EarTrainer: own.part == .notes ? own.notes.stands : own.part == .short ? own.short.stands : own.rows.phase == .playing ? "\(own.rows.passages.first.map(ObjectIdentifier.init) as Any)" : nil
         default: nil
         }

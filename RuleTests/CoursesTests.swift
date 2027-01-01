@@ -44,7 +44,7 @@ import Testing
     /// At the very first start: all but Pieces, of which there are none.
     @Test func atFirstItGoesThroughEverythingButPieces() {
         let courses = Courses(Settings(), folder), all = courses.all(Settings(), hasTunes: true, hasMusic: true)
-        #expect(Set(all.keys) == [.notes, .byEar, .chords, .harmony, .theory, .rhythm, .technique, .solo, .transposing, .leads, .keys, .spare, .shift, .mistakes, .performing, .fingers, .others])
+        #expect(Set(all.keys) == [.notes, .byEar, .chords, .harmony, .theory, .rhythm, .technique, .solo, .transposing, .leads, .keys, .spare, .shift, .mistakes, .performing, .fingers, .others, .rapid])
         #expect(all.allSatisfy { $0.value === courses[$0.key] })
         #expect(courses.notices(Settings(), lost: []) == [])
     }
@@ -124,7 +124,7 @@ import Testing
 
     @Test func eachTrainingStandsUnderItsCategory() {
         #expect(Category.allCases.map { $0.places.map(\.title) } == [
-            ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight", "Sight Reading Factory"], ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
+            ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight", "Sight Reading Factory"], ["Notes and chords by ear", "Rapid fire by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
             ["Scales and exercises", "Fingering", "Rhythm"], ["Improvisation", "Playing with others", "Free play"], ["Learn a piece", "Performing", "Repertoire"] + (Performances.isThere ? ["Great performances"] : [])])
     }
 

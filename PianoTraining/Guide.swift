@@ -268,6 +268,15 @@ struct Guide: Equatable {
                 "Even or swung": facts.isEither ? either : nil,
                 "How it goes on": climb + " First each hand alone, then both, then one key after the other until it goes in all of them, finally by heart."])
         case .performing: return nil
+        case .rapid:
+            let own = settings.rapid, time = "\(own.answer.formatted()) seconds"
+            return Guide(subject.title, "A note sounds for a moment. Play it at once.", [
+                "What to do": "Play what you hear, without thinking about it. As soon as you lift the right keys, the next question sounds. At the beginning a C sounds and stands on the staff, so that you have something to go by.",
+                "What counts": "The very notes that sounded, all of a chord down together, within \(time) after the sound. Only the first answer counts for your score.",
+                "After a mistake": "You hear it once more and have another \(time). If that goes wrong, too, the answer stands on the staff and sounds, and you play it. There is no time limit for that.",
+                "What comes": "First C4 to G4. What you know makes room for new notes: the other white keys, the black ones, more octaves, then two notes at once, three, and more.",
+                "How hard": "So hard that you get \(settings.practiceLow) to \(settings.practiceHigh)% right: easier after mistakes, harder when it goes well.",
+                "How long": "\(counted(own.minutes, "minute")). The button at the top begins another round."])
         case .keys:
             let own = settings.options
             return Guide("Sight reading", facts.waits ? "No beat: play it as often as you like, then press Done. Look ahead." : (facts.key.map { "Play it in \($0), not in the written key, in time." } ?? "Play what is written, in time.") + " Keep going if you make mistakes.", [
@@ -827,7 +836,7 @@ extension Guide {
                 "What is said afterwards": "First whether you reached the end. Then where you stopped, and whether you went on, left something out or went back. Then how many of the notes came, and whether the tempo held. A slower tempo does not count against you here.",
                 "A stop": "Longer than \(own.stop.formatted()) seconds more than the music asks for; at a fermata, a rest or the end of a section \(own.pause.formatted()) seconds.",
                 "The steps": "A short piece once; your own piece cold; going on when the page goes dark; beginning anywhere; by heart; several pieces in a row; with listeners; a recital."])
-        case .notes, .chords, .byEar, .shift, .theory, .mistakes:
+        case .notes, .chords, .byEar, .shift, .theory, .mistakes, .rapid:
             return Guide(subject!.title, "", [:])
         }
     }

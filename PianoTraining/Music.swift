@@ -344,6 +344,8 @@ struct Settings: Codable, Equatable {
     var theoryRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     /// Nobody finds version, place and kind by chance: fewer are enough.
     var findingRule = Rule(known: 4, judgeSlow: false, firm: 2, most: 4, start: 2, days: 2)
+    /// Five notes at first, and a new one as soon as four of them are firm.
+    var rapidRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 6, start: 5, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
@@ -375,6 +377,7 @@ struct Settings: Codable, Equatable {
     var shiftOrder: [String] = []
     var theoryOrder: [String] = []
     var findingOrder: [String] = []
+    var rapidOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
     var techniqueOrder: [String] = []
@@ -401,6 +404,7 @@ struct Settings: Codable, Equatable {
     var asksNotes = true
     var theory = Quiz(.theory)
     var finding = Finding()
+    var rapid = Rapid()
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
     var lineSize = 100
@@ -760,18 +764,24 @@ struct Settings: Codable, Equatable {
     private static let byUse = [[60, 64, 67, 65, 62], [69, 72, 71], [70, 66, 68, 63, 61], [55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82],
                         [84, 86, 85, 88, 87, 89, 91, 90, 92, 93, 94, 95, 96, 46, 43, 45, 47, 44, 41, 40, 36, 38, 39, 42, 37, 33, 35, 34, 31, 29, 32, 30, 27, 28, 26, 25, 24, 23, 22, 21] + Array(97...108)]
 
+    /// The same five groups of these keys alone.
+    static func notes(_ range: ClosedRange<Int>) -> [[Int]] {
+        var groups = byUse.map { $0.filter(range.contains) }
+        // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
+        if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
+            groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
+            groups[next].removeAll(where: groups[0].contains)
+        }
+        return groups
+    }
+
     /// From the first note to bars of real pieces, inside of the range and up to so many notes in a row.
     var noteItems: [String] {
         // On the keys that there are.
         let low = room.isWhole ? autoLow : max(autoLow, room.range.lowerBound), high = room.isWhole ? max(autoLow, autoHigh) : min(max(autoLow, autoHigh), room.range.upperBound)
         // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
         guard low <= high else { return [] }
-        var groups = Self.byUse.map { $0.filter((low...high).contains) }
-        // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
-        if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
-            groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
-            groups[next].removeAll(where: groups[0].contains)
-        }
+        let groups = Self.notes(low...high)
         func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
         let width = high - low, isWide = autoTogether && autoCount > 1
         func some(_ least: Int, _ items: [(String, count: Int)]) -> [String] { isWide && width >= least ? items.filter { $0.count <= autoCount }.map(\.0) : [] }

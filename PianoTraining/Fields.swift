@@ -14,7 +14,7 @@ enum Field: String, Codable, CaseIterable, Identifiable {
         case .passages, .performing: .pieces
         case .keys, .spare, .transposing: .reading
         case .solo, .leads, .others: .improvising
-        case .notes, .byEar, .shift, .mistakes: .ear
+        case .notes, .byEar, .shift, .mistakes, .rapid: .ear
         case .chords, .theory, .harmony: .theory
         case .rhythm: .rhythm
         }
@@ -27,7 +27,7 @@ enum Field: String, Codable, CaseIterable, Identifiable {
         case .pieces: [.passages, .performing]
         case .reading: [.keys, .spare, .transposing]
         case .improvising: [.solo, .leads, .others]
-        case .ear: [.byEar, .shift, .notes, .mistakes]
+        case .ear: [.byEar, .shift, .notes, .mistakes, .rapid]
         case .theory: [.theory, .chords, .harmony]
         case .rhythm: [.rhythm]
         }
@@ -138,7 +138,7 @@ struct Rota {
 
     private var today: Int { courses.values.first?.today() ?? 0 }
     /// Other music or other questions each time: it may come again on the same day.
-    static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .spare, .transposing, .chords, .mistakes].contains(subject) || [.byEar, .shift].contains(subject) && [Quiz.Kind.melody, .whole, .phrase, .memory].contains { $0.rawValue == part } }
+    static func isEndless(_ subject: Subject, _ part: String) -> Bool { [.keys, .spare, .transposing, .chords, .mistakes, .rapid].contains(subject) || [.byEar, .shift].contains(subject) && [Quiz.Kind.melody, .whole, .phrase, .memory].contains { $0.rawValue == part } }
 
     /// Over within some seconds, so that some of them in a row are one thing: questions, melodies that are looked for and progressions in free tempo.
     static func isBrief(_ subject: Subject, _ settings: Settings) -> Bool { [.notes, .chords, .theory, .mistakes].contains(subject) || subject == .byEar && settings.byEar.isFree || subject == .shift || subject == .harmony && settings.harmony.isFree }

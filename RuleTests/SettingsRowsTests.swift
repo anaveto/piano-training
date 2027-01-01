@@ -75,6 +75,12 @@ import Testing
             The octave has to be right | on | theory.exact
             Show the notes after | 3 | theory.help
             """),
+        Change.on("Rapid fire by ear", lines: """
+            Length of the question | 0.3 | rapid
+            Time to answer | 1.5 | rapid
+            Length of a round | 8 | rapid
+            Known after | 6 | rapidRule
+            """),
         Change.on("Finding mistakes", lines: """
             Automatic | off | autoFinding
             Tempo | 120 | finding
