@@ -581,17 +581,20 @@ def edition(source): return next(i for i, pattern in enumerate(EDITIONS) if re.s
 
 
 def doubles(movements):
-    """Of [(rank, chain)] the numbers of those that a better one is the same as: most of their pairs of bars are the same, in whatever key. {number: the better one}"""
+    """Of [(rank, chain)] the numbers of those that a better one is the same as, in whatever key: most of their pairs of bars are the same, or a good part of them in a piece of the same length, as where two editions write the ornaments otherwise. {number: the better one}"""
     index, gone = collections.defaultdict(list), {}
+    def alike(own, other, n):
+        most = max(len(set(own) - {None}), len(set(other) - {None}))
+        return n >= ALIKE_PART * most or n >= max(6, AS_LONG_PART * most) and abs(len(own) - len(other)) <= max(1, .05 * max(len(own), len(other)))
     for number, (rank, own) in sorted(enumerate(movements), key=lambda m: (m[1][0], m[0])):
         pairs = {x for x in own if x is not None}; seen = collections.Counter(other for x in pairs for other in index[x])
-        twin = next((other for other, n in seen.most_common(3) if n >= ALIKE_PART * max(len(pairs), len(set(movements[other][1]) - {None}))), None) if pairs else None
+        twin = next((other for other, n in seen.most_common(3) if alike(own, movements[other][1], n)), None)
         if twin is not None: gone[number] = twin; continue
         for x in pairs: index[x].append(number)
     return gone
 
 
-ALIKE_PART, UNREAD_PART, AGAIN = .5, .5, 32
+ALIKE_PART, AS_LONG_PART, UNREAD_PART, AGAIN = .5, .3, .5, 32
 
 
 def unfit(piece, own, m):

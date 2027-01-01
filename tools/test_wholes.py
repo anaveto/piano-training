@@ -212,6 +212,11 @@ class Doubles(unittest.TestCase):
 
     def test_the_better_edition_stays_whatever_the_key(self): self.assertEqual(wholes.doubles([((4, 0), self.chain('CDEFGAB')), ((0, 0), self.chain('CDEFGAB', 1)), ((4, 1), self.chain('GGAACCD'))]), {0: 1})
     def test_a_part_of_a_longer_piece_is_another_one(self): self.assertEqual(wholes.doubles([((0, 0), self.chain('CDEFGABCEGCEGBDF')), ((1, 0), self.chain('CDEF'))]), {})
+    def test_an_edition_with_other_notes_is_the_same_piece_where_it_is_as_long(self):
+        ours = list(range(20))
+        for name, other, gone in (('as long', [*range(7), *range(100, 113)], {1: 0}), ('a bar more', [*range(7), *range(100, 114)], {1: 0}), ('longer', [*range(7), *range(100, 116)], {}), ('little in common', [*range(5), *range(100, 115)], {})):
+            with self.subTest(name): self.assertEqual(wholes.doubles([((0, 0), ours), ((1, 0), other)]), gone)
+    def test_two_short_pieces_that_begin_alike_are_two(self): self.assertEqual(wholes.doubles([((0, 0), list(range(12))), ((1, 0), [*range(5), *range(100, 107)])]), {})
     def test_editions_go_by_their_source(self):
         said = ['DCML, Lausanne', 'https://github.com/OpenScore/Lieder', 'a free file by a user of MuseScore, compared with what 12 pianists play', 'https://musescore.com/score/1']
         self.assertEqual(sorted(said[::-1], key=wholes.edition), said)
