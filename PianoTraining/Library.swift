@@ -10,6 +10,10 @@ final class Library {
         var tune: Bool?
         /// A whole piece that stands on a shelf of ready scores: which one, and its name there.
         var shelf: String?, entry: String?
+        /// Tempos of a whole piece that no page shows, in quarters a minute, by the bar from which they hold, from 0.
+        var tempos: [String: Double]?
+        /// Where the bar with a number stands in the whole piece: [number, place from 0], rising; each pair holds up to the next one.
+        var numbers: [[Int]]?
         /// Where it stands under "What to read".
         var place: String { "\(style)/\(composer)/\(collection)" }
         /// A singer has a line of its own above the piano, whose tune is often not in the piano.
@@ -175,6 +179,9 @@ final class Library {
         return min(10, max(1, Double(levels[extract.levels + sharps + 7]) / 25) + Double(extract.layout.rawValue))
     }
 
+    /// A whole piece lies on the piano in this key: one that goes over nearly all keys does not in each.
+    func lies(_ index: Int, sharps: Int) -> Bool { lengths.isEmpty || levels[extracts[index].levels + sharps + 7] < 255 }
+
     func work(_ index: Int) -> Work { works[extracts[index].work] }
 
     /// The extracts that go on after this one without a gap and in one metre, so many at most.
@@ -238,6 +245,10 @@ final class Library {
         guard let root = Node.read(text) else { throw Music.Unfit("not read") }
         var sheet = try Sheet(root)
         (sheet.title, sheet.composer) = (work.title, work.composer)
+        for (bar, tempo) in work.tempos ?? [:] {
+            guard let bar = Int(bar), sheet.bars.indices.contains(bar) else { continue }
+            sheet.bars[bar].signs = (sheet.bars[bar].signs ?? []) + [Sheet.Sign(name: "tempo", number: Int(tempo.rounded()), staff: 0, tick: 0, text: "")]
+        }
         // The one at hand, and the one that stands ready after it.
         if scores.count > 2 { (scores, sung) = ([:], [:]) }
         (scores[number], sung[number]) = (sheet, Music.sung(root))
@@ -572,7 +583,7 @@ struct Shelf {
     mutating func pop(_ style: String, key: MusicKey, level: ClosedRange<Double>, slack: Double, _ search: Search, hand: Int? = nil) -> Int? {
         let isCut = !room.isWhole && library.isMeasured
         guard let all = extracts[style]?.filter({ index in
-            library.extracts[index].isMinor == key.isMinor && (isFree || !library.extracts[index].isFree) && (metre == nil || library.extracts[index].metre == metre) && (swing == nil || library.extracts[index].swing == swing) && inPlace.map { library.staysInPlace(index, $0) } != false
+            library.extracts[index].isMinor == key.isMinor && library.lies(index, sharps: key.sharps) && (isFree || !library.extracts[index].isFree) && (metre == nil || library.extracts[index].metre == metre) && (swing == nil || library.extracts[index].swing == swing) && inPlace.map { library.staysInPlace(index, $0) } != false
         }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {

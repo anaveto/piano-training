@@ -19,6 +19,10 @@ import Testing
         var right = 60, left = 48
         /// A singer above the piano has one long note, as high as this, in each bar.
         var singer: Int?
+        /// As in the file's names: tempos that no page shows, and where the numbers of the bars stand.
+        var tempos: [String: Double]?, numbers: [[Int]]?
+        /// Keys, by their sharps, in which it goes over the end of the piano.
+        var lacks: [Int] = []
 
         var xml: String {
             func note(_ key: Int, _ duration: Int, _ type: String, _ staff: Int) -> String {
@@ -49,13 +53,16 @@ import Testing
         let count = all.reduce(0) { $0 + $1.movements.count }, base = 16 + 36 * count
         for (number, own) in all.enumerated() {
             let text = try packed(Data(own.xml.utf8))
-            works.append(["id": own.id, "title": "Piece \(own.id)", "composer": "Somebody", "style": own.style, "collection": "Songs", "kind": "Dance", "source": "", "licence": "", "offset": base + texts.count, "length": text.count])
+            var work: [String: Any] = ["id": own.id, "title": "Piece \(own.id)", "composer": "Somebody", "style": own.style, "collection": "Songs", "kind": "Dance", "source": "", "licence": "", "offset": base + texts.count, "length": text.count]
+            work["tempos"] = own.tempos
+            work["numbers"] = own.numbers
+            works.append(work)
             texts += text
             var first = 0
             for (movement, bars) in own.movements.enumerated() {
                 let twice = movement == 0 ? own.repeated?.count ?? 0 : 0, seconds = own.seconds ?? Double(2 * (bars + twice)), once = own.once ?? own.seconds ?? Double(2 * bars)
                 for short in [number, first, bars, 0, Int(10 * seconds), Int(10 * once)] { rows += [UInt8(short % 256), UInt8(short / 256)] }
-                rows += [4, 4, own.isMinor ? 1 : 0, own.isMinor ? 4 : 7, UInt8(own.right), UInt8(own.right + 5), UInt8(own.left), UInt8(own.left), 0] + Array(repeating: UInt8(25 * own.level), count: 15)
+                rows += [4, 4, own.isMinor ? 1 : 0, own.isMinor ? 4 : 7, UInt8(own.right), UInt8(own.right + 5), UInt8(own.left), UInt8(own.left), 0] + (-7...7).map { own.lacks.contains($0) ? 255 : UInt8(25 * own.level) }
                 first += bars
             }
         }
@@ -181,7 +188,7 @@ import Testing
     // MARK: On few keys
 
     /// What does not lie on the keyboard waits; on 88 keys both come.
-    @Test(arguments: [(25, ["narrow:whole"]), (88, ["narrow:whole", "wide:whole"])]) func onFewKeysOnlyWhatLiesOnThemComes(_ keys: Int, _ there: Set<String>) throws {
+    @Test(arguments: [(25, ["narrow:whole"]), (88, ["narrow:whole", "wide:whole"])] as [(Int, Set<String>)]) func onFewKeysOnlyWhatLiesOnThemComes(_ keys: Int, _ there: Set<String>) throws {
         let own = try sitting([Made(id: "narrow"), Made(id: "wide", right: 84, left: 36)], "\"keyCount\":\(keys),\"once\":true")
         var came: Set<String> = []
         own.hand.go(Clock.now + 150) { came.formUnion(own.reader.passages.map(\.id)); return false }
@@ -229,6 +236,25 @@ import Testing
         #expect(Library.whole(of: "ms-3") == nil)
     }
 
+    /// A tempo that the score has and no page shows holds from its bar on: a slow beginning does not make the whole movement slow.
+    @Test func aTempoThatNoPageShowsHolds() throws {
+        Library.given = try Self.library([Made(tempos: ["0": 30, "4": 200])])
+        let sheet = try #require(Library.whole(of: "a"))
+        #expect([0, 3, 4, 7].map(sheet.speed) == [30, 30, 200, 200])
+        #expect(try Library.wholes.page(0, in: MusicKey(rawValue: 7), asPrinted: true).sheet.bars.count == 8)
+    }
+
+    /// The bar that an extract names, where the score counts its upbeat as 1, and where the second half of a bar has no number.
+    @Test(arguments: [(nil, 5, 4), ([[1, 1]], 5, 5), ([[1, 0], [9, 9]], 8, 7), ([[1, 0], [9, 9]], 9, 9)] as [([[Int]]?, Int, Int)]) func theBarOfAnExtractIsFound(_ numbers: [[Int]]?, _ number: Int, _ place: Int) throws {
+        #expect(try Self.library([Made(movements: [12], numbers: numbers)]).bar(number, of: "a") == place)
+    }
+
+    /// In a key in which it goes over the end of the piano it does not come, even where nothing else is there.
+    @Test func whereItDoesNotLieOnThePianoItDoesNotCome() throws {
+        #expect(try sitting([Made(lacks: [0])]).reader.passages.isEmpty)
+        #expect(try sitting([Made(lacks: [1])]).reader.passages.first?.id == "a:whole")
+    }
+
     // MARK: Automatic practice
 
     private func course(_ settings: Settings = Settings()) -> Course {
@@ -266,7 +292,7 @@ import Testing
     @Test(arguments: [(["keys.pieces", "keys.free pieces"], ["", "free"]), (["keys", "keys.free"], ["pieces", "free pieces"])] as [([String], Set<String>)]) func anAreaThatIsOffDoesNotCome(_ off: [String], _ there: Set<String>) throws {
         Library.given = try Self.library([Made()])
         var settings = Settings()
-        (settings.leavesAreas, settings.practiceWithoutAreas) = (true, off)
+        (settings.leavesAreas, settings.practiceWithoutAreas) = (true, Set(off))
         let course = course(settings), turns = Turns(isKept: false)
         var came: Set<String> = []
         for _ in 0..<8 {

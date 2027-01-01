@@ -20,6 +20,13 @@ extension Library {
         }
     }
 
+    /// The bar in the whole score of a piece that an extract has by this number, from 0. Files count an upbeat as 0 or as 1, and some give the second half of a bar no number, so the score alone does not tell it.
+    func bar(_ number: Int, of work: String) -> Int? {
+        guard let own = self.number(of: work) else { return nil }
+        let last = works[own].numbers?.last { $0.count == 2 && $0[0] <= number } ?? [1, 0]
+        return last[1] + number - last[0]
+    }
+
     /// The names of the extracts of a whole piece: once it was read, none of them is new. Not of one movement of several: an extract does not say which one it is from.
     func parts(of id: String, _ extracts: Library = .shared) -> [String] {
         guard let index = index(of: id), case let work = self.extracts[index].work, self.extracts.count(where: { $0.work == work }) == 1, let other = extracts.number(of: works[work].id) else { return [] }

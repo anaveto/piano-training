@@ -176,8 +176,10 @@ final class Course {
     @ObservationIgnored var hasOneKey = false
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
-    /// Of Sight reading the areas in free tempo, and those with whole pieces.
-    private(set) var readsFree = false, readsWhole = false
+    /// Of Sight reading the areas in free tempo.
+    private(set) var readsFree = false
+    /// Those with whole pieces.
+    private(set) var readsWhole = false
     /// Exercises that were put away since the app began.
     @ObservationIgnored var turnsDone = 0
     /// For the loudness: one exercise in one key with one loudness, until it was right twice, or wrong as often in a row as ends an exercise.
@@ -1738,10 +1740,6 @@ extension Course {
     func see(pages ids: [String]) {
         saved.seen.formUnion(ids)
         reading?.see(ids)
-        save()
-    }
-    private func see(_ ids: [String]) {
-        saved.seen.formUnion(ids)
         save()
     }
 
