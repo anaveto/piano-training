@@ -14,9 +14,9 @@ struct FreePlayView: View {
         VStack(spacing: 12) {
             ChartButtons(charts: $charts)
             GeometryReader { area in
-                let isBeside = AskedPage.isAcross(area.size), isOpen = !charts.open.isEmpty
+                let isBeside = AskedPage.isAcross(area.size), isOpen = !charts.open.isEmpty, high = max(300, 0.45 * area.size.height)
                 (isBeside ? AnyLayout(HStackLayout(spacing: 20)) : AnyLayout(VStackLayout(spacing: 12))) {
-                    notes(isTight: isOpen && !isBeside).frame(maxWidth: isOpen && isBeside ? 0.42 * area.size.width : .infinity, maxHeight: isOpen && !isBeside ? max(300, 0.45 * area.size.height) : .infinity)
+                    notes(isTight: isOpen && !isBeside, hasWords: !isOpen || isBeside || high > 400).frame(maxWidth: isOpen && isBeside ? 0.42 * area.size.width : .infinity, maxHeight: isOpen && !isBeside ? high : .infinity)
                     if isOpen { ChartsView(charts: $charts, shown: play.shown, chord: play.chord) }
                 }
                 .frame(width: area.size.width, height: area.size.height)
@@ -46,8 +46,8 @@ struct FreePlayView: View {
         }
     }
 
-    /// What is played. Each has its place, also while it says nothing: the staves do not move. `isTight`: the names beside the chord, so that the staves keep their height above a chart.
-    private func notes(isTight: Bool) -> some View {
+    /// What is played. Each has its place, also while it says nothing: the staves do not move. `isTight`: the names beside the chord, so that the staves keep their height above a chart. `hasWords`: in a low window the staves need the room of what is said about the sound.
+    private func notes(isTight: Bool, hasWords: Bool) -> some View {
         let symbol = Text(play.chord?.symbol ?? " ").font(.system(size: isTight ? 60 : 96, weight: .medium)).lineLimit(1).minimumScaleFactor(0.4)
         let also = Text(play.also.isEmpty ? " " : play.also).font(.title2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
         let names = Text(play.shown.isEmpty ? "Play anything" : play.names).font(.title).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
@@ -64,7 +64,7 @@ struct FreePlayView: View {
                 names
             }
             NotationView(moments: play.shown.isEmpty ? [] : [play.notes], room: .all, size: Double(settings.staffSize) / 100)
-            if let keyboard = midi.connected, player.output != .iPad {
+            if hasWords, let keyboard = midi.connected, player.output != .iPad {
                 Text("\(keyboard.name) plays your keys by its own sound. If it has none: tap the gear and choose “\(Output.iPad.rawValue)”.")
                     .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
