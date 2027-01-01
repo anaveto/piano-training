@@ -187,7 +187,11 @@ import Testing
                 Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "verdict \(said).png")
                 #expect(all.count == names.count && all.allSatisfy { $0.frame.height >= 30 && app.drawn.window.bounds.contains($0.frame) }, "\(said): \(all.map(\.frame))")
                 #expect(app.all.contains { $0.label!.hasPrefix(words) && $0.frame.width > 100 && $0.frame.height > 15 }, "\(said): \(app.all.filter { $0.label!.hasPrefix(words) }.map(\.frame))")
-                if names[0] != "Continue", let first = all.first, let last = all.last { #expect(abs(first.frame.minX + last.frame.maxX - app.drawn.window.bounds.width) < 2, "\(said): not in the middle, \(first.frame) and \(last.frame)") }
+                if names[0] != "Continue", let first = all.first, let last = all.last {
+                    // In the middle of the page, or left of the card with the errors where that stands beside it.
+                    let width = app.drawn.window.bounds.width, card = app.all.first { $0.label == "Most errors" && $0.frame.minX > width / 2 }
+                    #expect(card.map { last.frame.maxX < $0.frame.minX } ?? (abs(first.frame.minX + last.frame.maxX - width) < 2), "\(said): \(first.frame) and \(last.frame)")
+                }
                 self.look(app)
             }
             look(["Incorrect", "Too hard", "Skip", "Too easy", "Correct"], question)

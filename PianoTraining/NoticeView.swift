@@ -117,13 +117,13 @@ struct VerdictPanel: View {
     /// Between two buttons no word would have room: the question stands above them.
     @ViewBuilder private var narrow: some View {
         if verdict.isAsking {
-            VStack(spacing: 0) {
+            VStack(spacing: 4) {
                 question.lineLimit(1).frame(height: 24)
                 HStack { left; Spacer(minLength: 0); right }.frame(height: 56)
                 levels.frame(height: 44)
             }
-            .padding(.horizontal, 8).frame(height: 120).frame(maxWidth: .infinity)
-        } else { twoRows }
+            .padding(.horizontal, 8).frame(height: 140).frame(maxWidth: .infinity)
+        } else { twoRows.frame(height: 140) }
     }
 
     private func row(isWide: Bool) -> some View {
