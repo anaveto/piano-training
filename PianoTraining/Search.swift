@@ -379,7 +379,8 @@ struct Finder: Sendable {
         if let rank = meaning.rank(typed) { if rank < 12000 { return typed }; best = (9, own.codes) }
         let limit = length < 4 ? 10 : length < 7 ? 13 : length < 11 ? 22 : 30
         for (number, word) in words.enumerated() where joints[number] == 0 && !word.isSign && word.codes.count > 2 {
-            if word.codes.count > length, word.codes.starts(with: own.codes) { return typed }
+            if word.codes.count > length,   // no fault: one as long that begins so is the same, and that one went back before
+               word.codes.starts(with: own.codes) { return typed }
             let cost = Float(own.cost(to: word, atMost: limit).whole)
             if cost < 1000, cost < best?.cost ?? 1000 { best = (cost, word.codes) }
         }

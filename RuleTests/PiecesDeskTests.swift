@@ -1,4 +1,5 @@
 import Foundation
+import PDFKit
 import Testing
 
 /// The page "Learn a piece": what stands there and in which state, what is done with a passage or a piece, and what comes in from Files, Photos, the camera and other apps.
@@ -286,12 +287,21 @@ import Testing
         #expect(Pieces.shared.listed.map(\.title) == ["Abendlied"] && Pieces.shared.listed.first?.sheet.composer == "Nobody")
     }
 
-    /// It is a PDF by its name and its first line, and has nothing to show.
-    @Test func aPDFWithoutPagesIsToldAndNotTaken() throws {
-        let desk = try desk(), empty = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n"
-        desk.take(.success(try Scores.file(Data(empty.utf8), "empty.pdf")))
-        #expect(desk.problem?.hasPrefix("empty.pdf: ") == true && desk.pages == nil && desk.page == nil)
+    /// Damaged, without a page or under a password: the words say that the pages cannot be opened, and nothing is taken.
+    @Test(arguments: ["damaged", "empty", "locked"]) func aPDFThatDoesNotOpen(_ how: String) throws {
+        let desk = try desk(), whole = Scores.pages(2)
+        let data = try #require(["damaged": Data(whole.prefix(whole.count / 20)), "locked": PDFDocument(data: whole)?.dataRepresentation(options: [PDFDocumentWriteOption.userPasswordOption: "secret", PDFDocumentWriteOption.ownerPasswordOption: "secret"]),
+                                 "empty": Data("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n".utf8)][how] ?? nil)
+        desk.take(.success(try Scores.file(data, "sonata.PDF")))
+        #expect(desk.problem == "sonata.PDF: the pages cannot be opened" && desk.pages == nil && desk.page == nil)
         #expect(Pieces.shared.all.isEmpty && Originals.shared.all.isEmpty)
+    }
+
+    /// Whatever its name is.
+    @Test func aPDFWithoutItsEndingIsTaken() throws {
+        let desk = try desk()
+        desk.take(.success(try Scores.file(Scores.pages(2), "sonata")))
+        #expect(desk.problem == nil && desk.pages?.count == 2)
     }
 
     @Test func aFileThatIsNoScoreSaysSo() throws {
