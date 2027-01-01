@@ -440,7 +440,7 @@ index c73349f..785c77f 100644
  
  char32_t Pedal::GetPedalGlyph() const
 diff --git a/src/preparedatafunctor.cpp b/src/preparedatafunctor.cpp
-index d041781..a1d467d 100644
+index d041781..ec0ea19 100644
 --- a/src/preparedatafunctor.cpp
 +++ b/src/preparedatafunctor.cpp
 @@ -1010,7 +1010,6 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
@@ -451,13 +451,14 @@ index d041781..a1d467d 100644
  
      std::vector<int> staffNs = pedal->GetStaff();
      if (staffNs.empty()) {
-@@ -1021,6 +1020,26 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+@@ -1021,6 +1020,27 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
      const PedalKey key(staffNs, pedal->GetFunc());
      ActivePedalSegment &active = m_activePedals[key];
  
 +    // The end of a pedal has the form of its beginning
 +    if (pedal->GetDir() == pedalLog_DIR_down) {
-+        active.style = style;
++        // Without a style it is the sign with its star
++        active.style = (style == PEDALSTYLE_NONE) ? PEDALSTYLE_pedstar : style;
 +    }
 +    else if (active.style != PEDALSTYLE_NONE) {
 +        style = active.style;
@@ -478,7 +479,7 @@ index d041781..a1d467d 100644
      switch (pedal->GetDir()) {
          case pedalLog_DIR_down:
              if (active.pedal && (active.pedal->GetDir() == pedalLog_DIR_half)) {
-@@ -1037,6 +1056,7 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+@@ -1037,6 +1057,7 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
                  active.grpId = ++m_nextGrpId;
              }
              if (!pedal->HasVgrp()) pedal->SetDrawingGrpId(active.grpId);
@@ -486,7 +487,7 @@ index d041781..a1d467d 100644
              active.pedal = pedal;
              break;
          case pedalLog_DIR_half:
-@@ -1075,6 +1095,9 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+@@ -1075,6 +1096,9 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
              if (active.pedal) {
                  if (active.pedal->GetStart() != pedal->GetStart()) {
                      active.pedal->SetEnd(pedal->GetStart());
