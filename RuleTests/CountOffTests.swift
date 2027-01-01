@@ -76,13 +76,15 @@ import Testing
     @Test func aCircleForEachBeat() throws {
         let own = try Sitting(.technique, by: #""materials":["major"],"forms":["Scale or arpeggio"],"keys":[7,8],"tempo":60,"practice":"Off","drill":{"figure":1,"octaves":1}"#), reader = own.reader
         let last = reader.passages[0], row = try #require(reader.rows.last { $0.passage === last }), end = last.end
-        #expect(reader.ending(of: row) == .counted(4))
-        var full: [Int] = []
+        #expect(reader.ending(of: row) == .counted(nil), "the next one is not chosen before this one is judged")
+        var full: [Int] = [], told: [SightReader.Ending?] = []
         for at in [-1, -0.1, 0.5, 1.5, 2.5, 3.5, 4.1] {
             own.hand.go(end + at)
             full.append(reader.counted(after: row))
+            told.append(reader.ending(of: row))
         }
         #expect(full == [0, 0, 1, 2, 3, 4, 4])
+        #expect(told[2...4] == [.counted(4), .counted(4), .counted(4)])
         // Nothing is counted in a pause, nor behind the exercise that only follows.
         let next = try #require(reader.rows.last { $0.passage === reader.passages[1] })
         #expect(reader.counted(after: next) == 0)
