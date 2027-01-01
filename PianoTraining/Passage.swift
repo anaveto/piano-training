@@ -207,6 +207,8 @@ final class Passage {
         var pressed = 0.0
         /// The key that was struck for it, in whichever octave.
         var struck: Int?
+        /// It came while this ornament of another note went on, which has its key, too: it may have been a stroke of that.
+        var stroke: Int?
         /// Seconds that it came late.
         var came = 0.0
         /// Milliseconds that it came late and was held, and how hard it was struck.
@@ -2143,7 +2145,8 @@ final class Passage {
         let now = written((time - start) / tick)
         let ornament = turning(key, at: time).map { dues[ornaments[$0].due].on } ?? piece.extras.last { $0.keys.contains(key) && now > Double($0.start) && now < Double($0.end) }.map { start + sounds($0.start) * tick }
             ?? graces.last { (settings.options.rhythmOnly || $0.key == key) && abs(time - $0.on) < reach }?.on
-        return dues.indices.filter { (settings.options.rhythmOnly || dues[$0].key == key) && dues[$0].state == .waiting && dues[$0].tones.isEmpty }
+        // What was taken for a note before its time and may have been a stroke of an ornament was one if the key comes again, nearer to that time.
+        return dues.indices.filter { (settings.options.rhythmOnly || dues[$0].key == key) && dues[$0].tones.isEmpty && (dues[$0].state == .waiting || dues[$0].stroke != nil && abs(time - dues[$0].on) < abs(dues[$0].came)) }
             .map { (due: $0, late: time - dues[$0].on) }
             .filter { -$0.late <= dues[$0.due].early && $0.late <= latest($0.due) }
             .filter { ornament == nil || dues[$0.due].on <= ornament! || dues[$0.due].far($0.late) <= Double(settings.timing) / 1000 }
@@ -2185,9 +2188,15 @@ final class Passage {
         }
     }
 
+    /// The ornament among these that the key is a stroke of. Of two trills at once the one that has the key all along, before the one that would end with it.
+    private func owner(_ key: Int, among turning: [Int]) -> Int? {
+        let right = turning.filter { isNear(key, ornaments[$0]) && (settings.options.rhythmOnly || isRight(key, ornaments[$0])) }
+        return right.last { ornaments[$0].sign.order != .ending || key >= dues[ornaments[$0].due].key } ?? right.last
+    }
+
     /// A stroke that belongs to the ornament. `isGrace`: it is printed.
     private func strike(_ own: Int, _ key: Int, at time: Double, isGrace: Bool = false) {
-        let side = (key - dues[ornaments[own].due].key).signum()
+        let side = settings.options.rhythmOnly ? 0 : (key - dues[ornaments[own].due].key).signum()
         if side != 0, let ending = ornaments[own].ending {
             // It goes on: that was no ending.
             ornaments[own].ending = nil
@@ -2213,8 +2222,20 @@ final class Passage {
 
     private func isTimely(_ due: Due) -> Bool { !settings.judgeTiming || due.rolled || due.came >= -due.exact && due.came <= due.last }
 
+    /// The key that was taken for this note was a stroke of the ornament before it.
+    private func giveBack(_ due: Int, to own: Int) {
+        log.notice("not \(self.dues[due].key) \(self.place(due), privacy: .public) but the ornament before it, \(Int(-self.dues[due].came * 1000)) ms before")
+        strike(own, dues[due].key, at: dues[due].pressed)
+        for index in dues.indices where index == due || settings.options.rhythmOnly && dues[index].on == dues[due].on && dues[index].state == .done {
+            (dues[index].state, dues[index].stroke, dues[index].after, dues[index].lasted, dues[index].pedal) = (.waiting, nil, nil, nil, nil)
+            (dues[index].isShort, dues[index].isLong, dues[index].isRinging, dues[index].sounded) = (false, false, false, 0)
+        }
+    }
+
     /// `struck`: the key itself, where any octave is right.
     func press(_ due: Int, late: Double, velocity: Int = -1, struck: Int? = nil) {
+        if let own = dues[due].stroke { giveBack(due, to: own) }
+        dues[due].stroke = late < 0 ? owner(dues[due].key, among: ornaments.indices.filter { ornaments[$0].due != due && dues[due].on + late > dues[ornaments[$0].due].on && dues[due].on + late < dues[ornaments[$0].due].off }) : nil
         dues[due].struck = struck.map { $0 - shift } ?? dues[due].key
         for index in dues.indices where dues[index].isRinging && dues[index].key == dues[due].key { end(index, at: dues[due].on + late) }
         pressed += 1
@@ -2318,9 +2339,7 @@ final class Passage {
         let now = (time - start) / tick, isGrace = graces.contains { $0.key == key && abs(time - $0.on) < 2 * reach }, slack = Double(settings.timing) / 1000
         if piece.belongs(key, at: written(now), slack: reach / tick) { return pass(key, "a tremolo or a glissando") }
         let turning = ornaments.indices.filter { time > dues[ornaments[$0].due].on - reach && time < dues[ornaments[$0].due].off + slack }
-        let right = turning.filter { isNear(key, ornaments[$0]) && (settings.options.rhythmOnly || isRight(key, ornaments[$0])) }
-        // Of two trills at once the one that has the key all along, before the one that would end with it.
-        if let own = right.last(where: { ornaments[$0].sign.order != .ending || key >= dues[ornaments[$0].due].key }) ?? right.last {
+        if let own = owner(key, among: turning) {
             strike(own, key, at: time, isGrace: isGrace)
             return pass(key, "part of an ornament")
         }
