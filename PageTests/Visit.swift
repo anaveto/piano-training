@@ -222,14 +222,14 @@ private struct Acts: ViewModifier {
     }
 
     /// Writes this into the field of the search, in place of what stood there.
-    func search(_ text: String, _ place: SourceLocation = #_sourceLocation) async throws {
+    func search(_ text: String, isPasted: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
         guard try await wait(5, "the field of the search", place, until: { drawn.views(UISearchTextField.self).last != nil }), let field = drawn.views(UISearchTextField.self).last else { return }
         let frame = field.convert(field.bounds, to: drawn.window)
         try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
         try await wait(5, "the field of the search does not listen", place) { field.isFirstResponder }
         field.selectAll(nil)
         // The keyboard has no key for a flat sign: it comes as from the clipboard.
-        if text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
+        if !isPasted, text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
         try await drawn.settle()
     }
     /// A tap at a point, on what tells nothing of itself.
