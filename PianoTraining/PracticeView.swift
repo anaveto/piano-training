@@ -104,15 +104,13 @@ struct WeekView: View {
     }
 
     @ViewBuilder private func todays(_ subject: Subject, wraps: Bool = false) -> some View {
-        let isReached = statistics.isReached(subject, on: .practice)
-        if let today = time.today(subject) {
-            checked(today, isReached, wraps: wraps).accessibilityElement(children: .ignore).accessibilityLabel("Today \(subject.title): \(today)\(isReached ? ", reached" : "")")
+        if let today = time.today(subject), let spoken = time.spokenToday(subject) {
+            checked(today, statistics.isReached(subject, on: .practice), wraps: wraps).accessibilityElement(children: .ignore).accessibilityLabel(spoken)
         } else { Text("–").accessibilityHidden(true) }
     }
 
     private func week(_ subject: Subject, _ days: [Date], wraps: Bool = false) -> some View {
-        let sum = time.sum([subject], days)
-        return Text(sum).fixedSize(horizontal: !wraps, vertical: true).accessibilityLabel("7 days \(subject.title): \(sum)")
+        Text(time.sum([subject], days)).fixedSize(horizontal: !wraps, vertical: true).accessibilityLabel(time.spokenWeek(subject, days))
     }
 
     @ViewBuilder private func row(_ subject: Subject, _ days: [Date]) -> some View {
@@ -359,13 +357,13 @@ struct StatisticsPage: OpenPage {
     }
 
     private func chart(_ parts: [(start: Date, days: [Date])]) -> some View {
-        let most = parts.map { statistics.seconds($0.days) / 60 }.max() ?? 0, step = span.step(parts.count)
+        let step = span.step(parts.count)
         return Chart(parts.flatMap { part in Subject.there.map { BarPart(start: part.start, subject: $0, seconds: statistics.seconds($0, part.days)) } }) { part in
             BarMark(x: .value("Day", part.start, unit: step.unit), y: .value("Minutes", part.seconds / 60))
                 .foregroundStyle(by: .value("Training", part.subject.title))
         }
         .chartForegroundStyleScale(domain: Subject.there.map(\.title), range: Subject.there.map(\.color))
-        .minutes(upTo: max(5, most))
+        .minutes(upTo: span.top(parts, statistics))
         .chartXAxis {
             AxisMarks(values: .stride(by: step.unit, count: step.count)) {
                 AxisGridLine()

@@ -21,6 +21,10 @@ struct BarPart: Identifiable, Equatable {
         return sum == 0 ? "–" : sum < 3570 ? spoken(sum) : "\(minutes / 60):\(String(format: "%02d", minutes % 60)) h"
     }
 
+    /// As it is read out, also that the target is reached.
+    func spokenToday(_ subject: Subject) -> String? { today(subject).map { "Today \(subject.title): \($0)\(statistics.isReached(subject, on: .practice) ? ", reached" : "")" } }
+    func spokenWeek(_ subject: Subject, _ days: [Date]) -> String { "7 days \(subject.title): \(sum([subject], days))" }
+
     /// Whole minutes that are full: a target is not reached before it is.
     func today(_ subject: Subject) -> String? {
         let seconds = statistics.seconds(subject, on: .practice)
@@ -92,6 +96,9 @@ enum PracticeSpan: String, CaseIterable {
     }
 
     func name(_ start: Date) -> String { start.formatted(byMonth ? .dateTime.month(.wide).year() : .dateTime.weekday(.abbreviated).day().month(.abbreviated)) }
+
+    /// Minutes, up to where the chart goes.
+    @MainActor func top(_ parts: [(start: Date, days: [Date])], _ statistics: Statistics) -> Double { max(5, parts.map { statistics.seconds($0.days) / 60 }.max() ?? 0) }
 
     /// From one line of the chart to the next, where so many bars stand in it.
     func step(_ bars: Int) -> (unit: Calendar.Component, count: Int) { byMonth ? (.month, max(1, bars / 12)) : (.day, self == .week ? 1 : 5) }
