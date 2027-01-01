@@ -138,6 +138,7 @@ extension Work {
         if isBack(on: day) { return spots.first { !isOver($0, on: day) }.map(Stage.spot) ?? .whole }
         if way.readings.isEmpty { return .firstReading }
         if way.readings.count == 1 { return .secondReading }
+        let joins = joins
         for (number, section) in sections.enumerated() {
             if hold(section) < .firm { return .section(section) }
             if number > 0 { let join = joins[number - 1]; if hold(join) < .firm { return .join(join) } }

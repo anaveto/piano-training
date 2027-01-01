@@ -387,7 +387,11 @@ final class Trainer {
 
     private func run(_ work: @escaping () async throws -> Void) {
         task?.cancel()
-        task = Task { try? await work() }
+        task = Task {
+            // Broken off before its first step: nothing of it is heard.
+            guard !Task.isCancelled else { return }
+            try? await work()
+        }
     }
 }
 
@@ -603,6 +607,7 @@ final class ChordTrainer {
         }, goOn: { [self] in
             guard !answer.isEmpty else { return given = nil }
             task = Task {
+                guard !Task.isCancelled else { return }
                 // A right chord sounds to its end; after a wrong one the player says when it goes on.
                 if correct == true { guard (try? await pause(max(0, heard - now))) != nil else { return } }
                 ask()

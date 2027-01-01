@@ -178,10 +178,13 @@ final class ArchiveSearch {
         loading = entry.id
         asking = Task {
             do {
-                files = if let known = entry.files { known } else { try await library.files(of: entry) }
-                (opened, loading) = (entry, nil)
+                let all = if let known = entry.files { known } else { try await library.files(of: entry) }
+                // Other words may be looked for by now.
+                guard !Task.isCancelled else { return }
+                (files, opened, loading) = (all, entry, nil)
                 if files.count == 1 { only(files[0]) }
             } catch {
+                guard !Task.isCancelled else { return }
                 log.error("Internet Archive: files of \(entry.id): \(error)")
                 (state, loading) = (.failed("The Internet Archive did not answer: \(error.localizedDescription)"), nil)
             }
@@ -190,8 +193,12 @@ final class ArchiveSearch {
 
     func load(_ file: InternetArchive.File, of entry: InternetArchive.Entry, _ take: @escaping (Result<Data, Error>) -> Void) {
         loading = entry.id
-        Task {
-            do { let data = try await library.pages(file, of: entry); loading = nil; take(.success(data)) } catch { loading = nil; take(.failure(error)) }
+        asking = Task {
+            let result: Result<Data, Error>
+            do { result = .success(try await library.pages(file, of: entry)) } catch { result = .failure(error) }
+            guard !Task.isCancelled else { return }
+            loading = nil
+            take(result)
         }
     }
 }

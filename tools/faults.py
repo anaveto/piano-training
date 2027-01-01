@@ -128,6 +128,16 @@ class Runner:
         return done
 
 
+def drawn(faults, some, number, plant):
+    """So many of the faults, the same ones for each `number`, planted anew on their lines alone: with every place of the app in the copy each test wrote down thousands of them,
+    and one suite took 17 minutes of the processor (1 January 2027)."""
+    wanted, lines, out = collections.Counter(tuple(f[1:]) for f in random.Random(number).sample(faults, some)), {}, []
+    for name, line, *_ in wanted: lines.setdefault(name, set()).add(int(line))
+    for f in plant({name: [",".join(map(str, sorted(own)))] for name, own in lines.items()}):
+        if wanted[tuple(f[1:])]: wanted[tuple(f[1:])] -= 1; out.append(f)
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if sys.argv[1:] == ["--push"]: return push()
@@ -141,10 +151,14 @@ def main():
     if pages: print("No unit test reaches a file of pages: " + ", ".join(pages))
     if not chosen: print("No rule of the app was changed."); return 0
     out = os.path.abspath(a.out); os.makedirs(out, exist_ok=True); build = TREE + "/build/faults"; os.makedirs(build, exist_ok=True)
-    planted = tempfile.mkdtemp(prefix="planted-", dir=build)
-    r = sh(planter(build), planted, out + "/list.tsv", *[f"{TREE}/PianoTraining/{f}" + (":" + ",".join(l) if l else "") for f, l in sorted(chosen.items())])
-    if r.returncode: sys.exit("not planted:\n" + r.stdout + r.stderr)
-    faults = [l.split("\t") for l in open(out + "/list.tsv").read().splitlines() if l]
+    def plant(chosen):
+        nonlocal planted
+        planted = tempfile.mkdtemp(prefix="planted-", dir=build)
+        r = sh(planter(build), planted, out + "/list.tsv", *[f"{TREE}/PianoTraining/{f}" + (":" + ",".join(l) if l else "") for f, l in sorted(chosen.items())])
+        if r.returncode: sys.exit("not planted:\n" + r.stdout + r.stderr)
+        return [l.split("\t") for l in open(out + "/list.tsv").read().splitlines() if l]
+    planted = None; faults = plant(chosen)
+    if a.some and a.some < len(faults): print(f"{a.some} drawn of {len(faults)} places"); faults = drawn(faults, a.some, a.draw, plant)
     if not faults:
         if own is not None: keep(own, rules)
         print("Nothing in what was changed can be left out: no condition, call or assignment."); return 0
@@ -167,7 +181,6 @@ def main():
     if bad: print("The tests fail without a fault" + (", so nothing can be said:" if own is not None else "; these are left out:"), *sorted(bad)[:20], sep="\n  ")
     if bad and own is not None: return 2
     looked = time.time(); print(f"{sum(any(t in seconds for t in came[f[0]]) for f in faults)} of {len(faults)} places are reached by a test")
-    if a.some and a.some < len(faults): faults = sorted(random.Random(a.draw).sample(faults, a.some), key=lambda f: int(f[0]))
 
     def told(fault):
         tests = sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get)[:a.most]

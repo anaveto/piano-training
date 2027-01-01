@@ -4,11 +4,14 @@ import Foundation
 @MainActor struct LearningSteps {
     struct Row { let title: String, text: String, isNext: Bool, hold: Work.Hold?, stage: Work.Stage }
 
-    let piece: Work
-    var today = Date.days(since: 2026)
+    let piece: Work, today: Int
+    /// Worked out once: each row asks for it, and a long piece has many.
+    private let next: Work.Stage
     private var way: Way { piece.way ?? Way() }
 
-    private func row(_ title: String, _ text: String, _ stage: Work.Stage, hold: Work.Hold? = nil) -> Row { Row(title: title, text: text, isNext: piece.next(on: today) == stage, hold: hold, stage: stage) }
+    init(piece: Work, today: Int = Date.days(since: 2026)) { (self.piece, self.today, next) = (piece, today, piece.next(on: today)) }
+
+    private func row(_ title: String, _ text: String, _ stage: Work.Stage, hold: Work.Hold? = nil) -> Row { Row(title: title, text: text, isNext: next == stage, hold: hold, stage: stage) }
 
     /// Those of a piece that comes back today: first the bars that were the hardest. Without one, nothing.
     var back: [Row] {
@@ -26,9 +29,10 @@ import Foundation
 
     /// Each with the bars that lead from it into the next one.
     var sections: [Row] {
-        piece.sections.flatMap { section in
+        let joins = piece.joins
+        return piece.sections.flatMap { section in
             [row(piece.sheet.name(section), said(piece.hold(section)) + rest(section), .section(section), hold: piece.hold(section))]
-                + piece.joins.filter { $0.lowerBound == section.upperBound - 1 }.map { join in row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)) + rest(join), .join(join), hold: piece.hold(join)) }
+                + joins.filter { $0.lowerBound == section.upperBound - 1 }.map { join in row("Into the next section, \(piece.sheet.name(join))", said(piece.hold(join)) + rest(join), .join(join), hold: piece.hold(join)) }
         }
     }
 
