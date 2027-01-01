@@ -209,7 +209,7 @@ struct AskedView: View {
     private func arranged(isTight: Bool) -> some View {
         let page = page
         return VStack(spacing: isTight ? 8 : 14) {
-            Text(page.title).font(.title.bold()).multilineTextAlignment(.center).lineLimit(size == .compact ? 2 : 1).minimumScaleFactor(0.6)
+            Text(page.title).font(.title.bold()).multilineTextAlignment(.center).lineLimit(page.lines(isNarrow: size == .compact)).minimumScaleFactor(0.6)
             if let explained = page.explained { Text(explained).font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.7).frame(maxWidth: 820).padding(.horizontal, 20) }
             if let question = trainer.question, let example = question.example {
                 PassageLayout {

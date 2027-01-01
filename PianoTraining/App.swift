@@ -668,7 +668,7 @@ struct TrainingView<Question: View, Controls: View>: View {
 
     var body: some View {
         GeometryReader { area in
-            let wide = area.size.width > area.size.height
+            let wide = AskedPage.isAcross(area.size)
             QuestionLayout(isAcross: wide, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                     .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
@@ -826,9 +826,10 @@ struct Verdict: View {
     let correct: Bool?
 
     var body: some View {
-        Text(Score.said(correct))
+        // As wide before the answer as after it: what stands above and beside it stays where it is.
+        Text(Score.said(false)).hidden()
+            .overlay { Text(Score.said(correct)).foregroundStyle(correct == true ? .goodText : .badText) }
             .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
-            .foregroundStyle(correct == true ? .goodText : .badText)
     }
 }
 
