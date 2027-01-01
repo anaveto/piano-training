@@ -480,22 +480,27 @@ private struct TypedMetre: View {
     private var isOut: Bool { !typed.isEmpty && own == nil }
 
     var body: some View {
+        // At the largest text the words below the field are higher than what the keyboard leaves of the page: they scroll, and the field stays in sight.
+        ScrollView { field }.scrollBounceBehavior(.basedOnSize).frame(width: 340)
+            .presentationCompactAdaptation(.popover)
+            .onAppear { (typed, isTyping) = ("", true) }
+            // Left empty or not to be read the old one stays.
+            .onDisappear { if let own { metre = own } }
+    }
+    private var field: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(name).font(.headline)
             // Large text: the button below the field, whole.
             (type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))) {
                 TextField(metre.written, text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().textFieldStyle(.roundedBorder).focused($isTyping).frame(width: 200)
                     .accessibilityLabel(name).onSubmit { if !isOut { isOpen = false } }
-                Button("Done") { isOpen = false }.disabled(isOut).fixedSize()
+                // The page behind it has a "Done" of its own.
+                Button("Done") { isOpen = false }.disabled(isOut).fixedSize().accessibilityLabel("Done with the time signature")
             }
             Text(own?.written ?? "As 15/16, or with its groups as 2+2+3/8: 1 to 99 beats of whole notes (1) to 128ths").font(.callout).foregroundStyle(isOut ? Color.badText : .secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(.title3).padding(20).frame(width: 340, alignment: .leading)
-        .presentationCompactAdaptation(.popover)
-        .onAppear { (typed, isTyping) = ("", true) }
-        // Left empty or not to be read the old one stays.
-        .onDisappear { if let own { metre = own } }
     }
 }
 #endif

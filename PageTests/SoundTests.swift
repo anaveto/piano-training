@@ -74,7 +74,7 @@ import Testing
         #expect(player.listenMetre == .fourFour)
         try await app.type("/8")
         try await app.see("11/8 (2+2+3+2+2)")
-        try await app.tap("Done")
+        try await app.tap("Done with the time signature")
         try await app.wait(5, "\(shown())") { player.listenMetre == Metre([2, 2, 3, 2, 2], 8) && shown().contains("11/8 (2+2+3+2+2)") }
         isKept()
         try await app.choose("3/4", from: row)

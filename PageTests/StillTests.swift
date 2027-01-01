@@ -113,8 +113,21 @@ import Testing
     @Test func automaticPractice() async throws {
         let app = try await Visit(kept: true, reads: false)
         try await tap("Automatic practice", app, calm: 3, as: "Automatic practice opens")
-        for name in ["Start", "Begin"] where app.one(name, .button).map({ app.isReached($0) }) == true { try await tap(name, app, calm: 3, as: "Automatic practice: \(name)") }
-        for turn in 1...4 where app.one("Skip", .button).map({ app.isReached($0) }) == true { try await tap("Skip", app, calm: 3, as: "Automatic practice: turn \(turn + 1)") }
+        try await tap("Begin now", app, calm: 3, as: "Automatic practice: the first turn")
+        for turn in 2...4 { try await tap("Skip", app, calm: 3, as: "Automatic practice: turn \(turn)") }
+        try await app.close()
+    }
+
+    /// Another keyboard is chosen, and the first one again: 0.7 s on the iPad (1 January 2027).
+    @Test func anotherKeyboard() async throws {
+        let app = try await Visit(kept: true, reads: false), large = try #require(Drawn.midi.connected)
+        Drawn.step("add S"); defer { Drawn.step("remove S") }
+        try await app.wait(20, "no small keyboard") { Drawn.midi.new.contains { $0.name == "SMK25Mini" && $0.online } }
+        let small = try #require(Drawn.midi.new.first { $0.name == "SMK25Mini" })
+        try await still("a small keyboard is chosen", app, calm: 3) { Drawn.midi.select(small) }
+        #expect(Drawn.midi.connected?.name == "SMK25Mini")
+        try await still("the first keyboard is chosen again", app, calm: 3) { Drawn.midi.select(large) }
+        #expect(Drawn.midi.connected?.name == large.name)
         try await app.close()
     }
 

@@ -380,8 +380,8 @@ import Vision
         let app = try await open(subject, #"{"autoNotes":false,"asksNotes":false,"autoByEar":false,"autoChords":false,"autoTheory":false}"#)
         try await app.drawn.settle()
         func written() -> [(name: String, room: CGSize)] { app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { ($0.label!, $0.frame.size) } }
-        // On a full Mac the music comes line by line.
-        try await app.wait(10, "only \(written())") { written().count > 4 }
+        // On a full Mac the music comes line by line: the two sentences above it and the words of two lines, the fewest that a draw has.
+        try await app.wait(10, "only \(written())") { written().count > 3 }
         let words = written()
         let narrow = words.filter { $0.room.width < 100 && $0.room.height > 60 }
         #expect(narrow.isEmpty, "\(narrow)")
