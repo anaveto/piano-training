@@ -63,7 +63,7 @@ struct StaffLayout {
     /// Points to a staff space, at most.
     static let largest = 18.0
     /// Points to a staff space; where the notes would get smaller they go on in another row.
-    private static let least = 11.0
+    static let least = 11.0
     /// Notes beyond the third ledger line stand an octave nearer, under or over an octave line.
     private static let high = 45, low = 11
     private static let head = 1.7

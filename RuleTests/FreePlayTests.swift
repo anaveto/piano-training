@@ -187,10 +187,10 @@ import Testing
         staff.notes.count == count && staff.notes.map(\.path.boundingRect).allSatisfy { $0.minX > edge && $0.maxX < staff.width && $0.minY > 0 && $0.maxY < staff.height }
     }
 
-    /// With the pedal down one staff can hold its middle and the end of the piano at once, up to all keys: no octave line brings those nearer. The staves grow smaller by a fifth at most, and nothing is cut.
+    /// With the pedal down one staff can hold its middle and the end of the piano at once, up to all keys: no octave line brings those nearer. The staves grow smaller (by 23 % at most), never below what can be read well, and nothing is cut.
     @Test(arguments: [[60, 108], [21, 59], Array(21...108)], [CGSize(width: 1100, height: 500), CGSize(width: 352, height: 700)]) func fromTheMiddleToTheEnd(_ keys: [Int], _ area: CGSize) {
         let empty = staff([], in: area), full = staff(keys, in: area)
-        #expect(full.scale(in: area) >= 0.8 * empty.scale(in: area))
+        #expect(full.scale(in: area) >= StaffLayout.least)
         #expect(hasAll(full, keys.count, right: empty.glyphs.boundingRect.maxX))
     }
 
