@@ -1,0 +1,101 @@
+0.00 “978-0-7390-3687-7”: read 9780739036877, compared as 9780739036877, written ISBN 978-0739036877, edition -
+0.00 “9780739036877”: read 9780739036877, compared as 9780739036877, written ISBN 978-0739036877, edition -
+0.00 “0-7390-3687-4”: read 9780739036877, compared as 9780739036877, written ISBN 978-0739036877, edition -
+0.00 “0739036874”: read 9780739036877, compared as 9780739036877, written ISBN 978-0739036877, edition -
+0.00 “0-7390-3687-0”: read -, compared as 0739036870, written 0739036870, edition -
+0.00 “0-8044-2957-X”: read 9780804429573, compared as 9780804429573, written ISBN 978-0804429573, edition -
+0.00 “080442957X”: read 9780804429573, compared as 9780804429573, written ISBN 978-0804429573, edition -
+0.00 “X804429570”: read -, compared as X804429570, written X804429570, edition -
+0.00 “979-0-2018-0185-8”: read 9790201801858, compared as 9790201801858, written ISMN 979-0-201801858, edition HN 185
+0.00 “M-2018-0185-8”: read 9790201801858, compared as 9790201801858, written ISMN 979-0-201801858, edition HN 185
+0.00 “M 2018 0185 9”: read -, compared as M201801859, written M201801859, edition -
+0.00 “9790201801858”: read 9790201801858, compared as 9790201801858, written ISMN 979-0-201801858, edition HN 185
+0.00 “9770201801858”: read -, compared as 9770201801858, written ISBN 977-0201801858, edition -
+0.00 “9790201801859”: read -, compared as 9790201801859, written ISMN 979-0-201801859, edition HN 185
+0.00 “817388-R100”: read -, compared as 817388, written 817388, edition -
+0.00 “817388 - R 20”: read -, compared as 817388, written 817388, edition -
+0.00 “817388-R1”: read -, compared as 817388R1, written 817388R1, edition -
+0.00 “0817388012345”: read -, compared as 817388012345, written 817388012345, edition -
+0.00 “0123456789012”: read -, compared as 123456789012, written 123456789012, edition -
+0.00 “123456789012”: read -, compared as 123456789012, written 123456789012, edition -
+0.00 “KPSZ-0500”: read -, compared as KPSZ0500, written KPSZ0500, edition -
+0.00 “ä 12”: read -, compared as 12, written 12, edition -
+0.00 “”: read -, compared as , written , edition -
+0.00 “9791234567896”: read 9791234567896, compared as 9791234567896, written ISBN 979-1234567896, edition -
+0.00 “9780000000002”: read 9780000000002, compared as 9780000000002, written ISBN 978-0000000002, edition -
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “nocturnes”: K-1003 “Nocturnes” , K-1001 “Nocturnes” HN 185, K-1002 “Nocturnes and Ballades” HN 1850 | at most two: K-1003 K-1001 | by its number -
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · Hal Leonard, Nocturnes · Friedrich Veldmann · North Press · HN 185, Nocturnes and Ballades · Friedrich Veldmann · North Press · HN 1850
+0.00 “noct veld”: K-1003 “Nocturnes” , K-1001 “Nocturnes” HN 185, K-1002 “Nocturnes and Ballades” HN 1850 | at most two: K-1003 K-1001 | by its number -
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · Hal Leonard, Nocturnes · Friedrich Veldmann · North Press · HN 185, Nocturnes and Ballades · Friedrich Veldmann · North Press · HN 1850
+0.00 “veldmann nocturnes north”: K-1001 “Nocturnes” HN 185, K-1002 “Nocturnes and Ballades” HN 1850 | at most two: K-1001 K-1002 | by its number -
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · North Press · HN 185, Nocturnes and Ballades · Friedrich Veldmann · North Press · HN 1850
+0.00 “HN 185”: K-1001 “Nocturnes” HN 185 | at most two: K-1001 | by its number -
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · North Press · HN 185
+0.00 “hn185”: K-1001 “Nocturnes” HN 185 | at most two: K-1001 | by its number -
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · North Press · HN 185
+0.00 “185”: K-1001 “Nocturnes” HN 185 | at most two: K-1001 | by its number -
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · North Press · HN 185
+0.00 “1850”: K-1002 “Nocturnes and Ballades” HN 1850 | at most two: K-1002 | by its number -
+0.00     and as the page shows it: Nocturnes and Ballades · Friedrich Veldmann · North Press · HN 1850
+0.00 “979-0-2018-0185-8”: 9790201801858 “Nocturnes” HN 185 | at most two: 9790201801858 | by its number 9790201801858
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · North Press · HN 185
+0.00 “K-1003”: K-1003 “Nocturnes”  | at most two: K-1003 | by its number K-1003
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · Hal Leonard
+0.00 “k1003”: K-1003 “Nocturnes”  | at most two: K-1003 | by its number K-1003
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · Hal Leonard
+0.00 “K-1003-R200”: K-1003 “Nocturnes”  | at most two: K-1003 | by its number K-1003
+0.00     and as the page shows it: Nocturnes · Friedrich Veldmann · Hal Leonard
+0.00 “album”: K-1008 “Album for the Garden” , K-1006 “Album” , K-1007 “Album” , K-1011 “Late Album”  | at most two: K-1008 K-1006 | by its number -
+0.00     and as the page shows it: Album for the Garden · Verlag Ost, Album · Anna Corvin · North Press, Album · Anna Corvin · Verlag Ost, Late Album · E. Tal · Verlag Ost
+0.00 “album corvin”: K-1006 “Album” , K-1007 “Album”  | at most two: K-1006 K-1007 | by its number -
+0.00     and as the page shows it: Album · Anna Corvin · North Press, Album · Anna Corvin · Verlag Ost
+0.00 “12”: K-1004 “Preludes” NP 12, K-1005 “Pieces 12” NP 12 | at most two: K-1004 K-1005 | by its number -
+0.00     and as the page shows it: Preludes · Anna Corvin · North Press · NP 12, Pieces 12 · Anna Corvin · North Press · NP 12
+0.00 “1”:  | at most two:  | by its number -
+0.00     and as the page shows it: 
+0.00 “NP 12”: K-1004 “Preludes” NP 12, K-1005 “Pieces 12” NP 12 | at most two: K-1004 K-1005 | by its number -
+0.00     and as the page shows it: Preludes · Anna Corvin · North Press · NP 12, Pieces 12 · Anna Corvin · North Press · NP 12
+0.00 “garden polka”:  | at most two:  | by its number -
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1009 "(null)"
+0.00     and as the page shows it: 
+0.00 “xyz”:  | at most two:  | by its number -
+0.00     and as the page shows it: 
+0.00 “”:  | at most two:  | by its number -
+0.00     and as the page shows it: 
+0.00 “the”:  | at most two:  | by its number -
+0.00     and as the page shows it: 
+0.00 “9780739036877”:  | at most two:  | by its number -
+0.00     and as the page shows it: 
+0.00 “cor”: K-1009 “” , K-1006 “Album” , K-1007 “Album” , K-1004 “Preludes” NP 12, K-1005 “Pieces 12” NP 12 | at most two: K-1009 K-1006 | by its number -
+0.00     and as the page shows it: K-1009 · Anna Corvin · North Press, Album · Anna Corvin · North Press, Album · Anna Corvin · Verlag Ost, Preludes · Anna Corvin · North Press · NP 12, Pieces 12 · Anna Corvin · North Press · NP 12
+0.00 “press 12”: K-1004 “Preludes” NP 12, K-1005 “Pieces 12” NP 12 | at most two: K-1004 K-1005 | by its number -
+0.00     and as the page shows it: Preludes · Anna Corvin · North Press · NP 12, Pieces 12 · Anna Corvin · North Press · NP 12
+0.00 K-1001 may be K-1004 K-1010
+0.00 K-1002 may be K-1004 K-1010
+0.00 K-1003 may be 
+0.00 K-1004 may be K-1010 K-1001 K-1002 K-1005 K-1006
+0.00 K-1005 may be K-1004 K-1010
+0.00 K-1006 may be K-1004 K-1010
+0.00 K-1007 may be K-1011 K-1008
+0.00 K-1008 may be K-1011 K-1007
+0.00 K-1009 may be K-1004 K-1010
+0.00 K-1010 may be K-1004 K-1001 K-1002 K-1005 K-1006
+0.00 K-1011 may be K-1007 K-1008
+0.00 “Nocturnes” by Veldmann, F., North Press, is K-1001
+0.00 “Nocturnes North” by Friedrich Veldmann, The North, is K-1001
+0.00 “Nocturnes” by , North Press, is none of them
+0.00 “Nocturnes” by Anna Corvin, North Press, is none of them
+0.00 “Nocturnes and Ballades” by Veldmann, North Press, is K-1002
+0.00 “Ballades and Nocturnes” by Veldmann, Press, is K-1002
+0.00 “Album” by Corvin, Hal Leonard, is none of them
+0.00 “Album” by Anna Corvin, North Press, is K-1006
+0.00 “Album for the Garden” by , Verlag Ost, is K-1008
+0.00 “Album for the Garden” by Tal, Verlag Ost, is K-1008
+0.00 “Album for the Garden” by Corvin, Verlag Ost, is none of them
+0.00 “Album” by , North Press, is none of them
+0.00 “Nocturnes” by Veldmann, , is none of them
+    log 1000.000 ERROR the table of books: Error Domain=NSCocoaErrorDomain Code=5377 "(null)"
+0.00 no table: 0 books, “”
+0.00 no table: 0 books, “8 bm8gdGFibGU=”

@@ -1,0 +1,1269 @@
+    log 1000.000 check-up of notes begins, kinds 5 side interval 5b degree x2 chord 4 bass 6 progression mode x3 x4 x5 x6 x7 x8 voices
+    log 1000.000 notes starts
+0.00 what to do, number 1: Notes and chords by ear | Listen, then play the same notes.
+  What to do: Listen. When the sign at the top says “Play”, find the note on the piano and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again. “I don’t know” shows the answer and brings the next question. It counts as a miss.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+0.00 notes playing [] played [] tried [] 0 strays · 0 of 0 · turn listen · gone -
+    log 1000.500 check-up asks C4; 0 answered
+    log 1000.500 question [60]
+    log 1000.500 sound [60] duration=0.2 spacing=0.2
+0.50 notes playing [60] played [] tried [] 0 strays open · 0 of 0 · turn listen · gone -
+0.50 notes answering [60] played [] tried [] 0 strays open · 0 of 0 · turn listen · gone -
+    log 1000.500 played [60] correct=true
+    log 1000.500 check-up C4 1.0: 5 easy, verdict open
+    log 1000.700 sound [60] duration=0.2 spacing=0.2
+0.90 the player, 0: right
+0.90 notes shown [60] played [60] tried ["60g"] 0 strays · 1 of 1 · turn listen · gone -
+0.90 notes shown [60] played [60] tried ["60g"] 0 strays · 1 of 1 · turn - · gone -
+    log 1001.100 check-up asks Octave together, harder; 1 answered
+    log 1001.100 notes stops
+    log 1001.100 quiz interval:t12 asked in C♯
+    log 1001.100 on the page: no words, 0 signs, notes []; the answer is [[61, 73]]
+    log 1001.100 heard 61+73 last=0.0
+1.10 what to do, number 2: Intervals | Play the two notes you hear.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+1.10 playing interval:t12 C♯ - signs 0 figures - given  answer 61/28+73/35 names [] says Octave together: C♯ – C♯ choices [] done 0 reached 0 tried [] open check-up 0 strays · 1 of 1 · turn listen · gone -
+1.25 answering interval:t12 C♯ - signs 0 figures - given  answer 61/28+73/35 names [] says Octave together: C♯ – C♯ choices [] done 0 reached 0 tried [] open check-up 0 strays · 1 of 1 · turn listen · gone -
+    log 1001.310 quiz interval:t12 correct
+    log 1001.310 check-up Octave together 1.0: interval harder, verdict open
+1.65 the player, 1: right
+1.65 shown interval:t12 C♯ - signs 0 figures - given  answer 61/28+73/35 names [] says Octave together: C♯ – C♯ choices [] done 1 reached 1 tried [["61g", "73g"]] found answer shown check-up 0 strays · 2 of 2 · turn - · gone -
+    log 1002.110 check-up asks add9 chord, harder; 2 answered
+    log 1002.110 quiz chord:add9:0 asked in B
+    log 1002.110 on the page: no words, 0 signs, notes []; the answer is [[59, 63, 66, 73]]
+    log 1002.110 heard 59+63+66+73 last=0.0
+2.11 what to do, number 3: Chords | Play the chord you hear, with the same note at the bottom.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+2.11 playing chord:add9:0 B - signs 0 figures - given  answer 59/27+63/29+66/31+73/35 names ["Badd9"] says Badd9 choices [] done 0 reached 0 tried [] open check-up 0 strays · 2 of 2 · turn listen · gone -
+2.26 answering chord:add9:0 B - signs 0 figures - given  answer 59/27+63/29+66/31+73/35 names ["Badd9"] says Badd9 choices [] done 0 reached 0 tried [] open check-up 0 strays · 2 of 2 · turn listen · gone -
+    log 1002.320 quiz chord:add9:0 correct
+    log 1002.320 check-up add9 chord 1.0: chord harder, verdict open
+2.66 the player, 2: right
+2.66 shown chord:add9:0 B - signs 0 figures - given  answer 59/27+63/29+66/31+73/35 names ["Badd9"] says Badd9 choices [] done 1 reached 1 tried [["59g", "63g", "66g", "73g"]] found answer shown check-up 0 strays · 3 of 3 · turn - · gone -
+    log 1003.120 check-up asks 5 notes in a row, harder; 3 answered
+    log 1003.120 notes stops
+    log 1003.120 notes starts
+    log 1003.120 quiz x5 asked in C, time 1, notes alone
+    log 1003.120 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1003.120 line 2 ready, in time; 1 exercises stood there, 3 s to play
+    log 1003.120 to hear: x5 at 1003.619
+3.12 what to do: number 1
+3.12 a row, playing, round 0, says -, share -1, hidden 0, asks again · 3 of 3 · turn listen · gone -
+    log 1003.220 the app plays 5 notes of x5 at 1003.619
+    log 1005.620 0 beats counted before x5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1005.620 exercise x5 in C at 0.0 from 0: 5 notes
+in free tempo · check-up
+    log 1005.620 sought 60: wrong, 0 of 5 found
+    log 1005.920 sought 67: right, 1 of 5 found
+    log 1006.220 sought 60: wrong, 1 of 5 found
+    log 1006.520 sought 70: right, 2 of 5 found
+    log 1006.820 sought 60: wrong, 2 of 5 found
+    log 1007.120 sought 68: right, 3 of 5 found
+    log 1007.420 sought 60: wrong, 3 of 5 found
+    log 1007.720 sought 66: right, 4 of 5 found
+    log 1008.020 sought 60: wrong, 4 of 5 found
+    log 1008.320 sought 68: right, 5 of 5 found
+    log 1008.324 quiz x5 incorrect, time 1, 0.0 of the points: 5 green, 0 yellow, 0 red of 5, 5 other keys; no beat; clean; red at 0 staff 0: C is not asked for here; red at 480 staff 0: C is not asked for here; red at 960 staff 0: C is not asked for here; red at 1440 staff 0: C is not asked for here; red at 1920 staff 0: C is not asked for here
+    log 1008.324 check-up 5 notes in a row 0.0: x5 harder, verdict open
+    log 1008.324 report G A♯ G♯ F♯ G♯ · 0% found with the first key
+    log 1008.324 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1008.324 notes stops after 2 exercises: the last one is over
+8.32 what to do: nothing
+8.32 a row, stopped, round 1, says G A♯ G♯ F♯ G♯ · 0% found with the first key, share -1, hidden 0 · 3 of 4 · turn - · gone -
+    log 1009.124 check-up asks 5 notes in a row; 4 answered
+    log 1009.124 notes starts
+    log 1009.124 quiz x5 asked in C, time 1, notes alone
+    log 1009.124 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1009.124 line 2 ready, in time; 1 exercises stood there, 3 s to play
+    log 1009.124 to hear: x5 at 1009.624
+    log 1009.224 the app plays 5 notes of x5 at 1009.624
+    log 1011.624 0 beats counted before x5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1011.624 exercise x5 in C at 0.0 from 0: 5 notes
+in free tempo · check-up
+    log 1011.624 sought 69: right, 1 of 5 found
+    log 1011.924 sought 62: right, 2 of 5 found
+    log 1012.224 sought 64: right, 3 of 5 found
+    log 1012.524 sought 61: right, 4 of 5 found
+    log 1012.824 sought 64: right, 5 of 5 found
+    log 1012.828 quiz x5 correct, time 1, 1.0 of the points: 5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
+    log 1012.828 check-up 5 notes in a row 1.0: x5 easy, verdict open
+    log 1012.828 report A D E C♯ E · 100% right
+    log 1012.828 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1012.828 notes stops after 2 exercises: the last one is over
+12.83 the player, 3: wrong, then right
+12.83 a row, stopped, round 1, says A D E C♯ E · 100% right, share -1, hidden 0 · 4 of 5 · turn - · gone -
+    log 1013.628 check-up asks 5 notes in a row, harder; 5 answered
+    log 1013.628 notes starts
+    log 1013.628 quiz x5 asked in C, time 1, notes alone
+    log 1013.628 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1013.628 line 2 ready, in time; 1 exercises stood there, 3 s to play
+    log 1013.628 to hear: x5 at 1014.128
+13.63 what to do: number 1
+13.63 a row, playing, round 0, says A D E C♯ E · 100% right, share -1, hidden 0, asks again · 4 of 5 · turn listen · gone -
+    log 1013.728 the app plays 5 notes of x5 at 1014.128
+    log 1016.128 0 beats counted before x5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1016.128 exercise x5 in C at 0.0 from 0: 5 notes
+in free tempo · check-up
+    log 1016.128 sought 60: right, 1 of 5 found
+    log 1016.428 sought 63: right, 2 of 5 found
+    log 1016.728 sought 70: right, 3 of 5 found
+    log 1017.028 sought 71: right, 4 of 5 found
+    log 1017.328 sought 62: right, 5 of 5 found
+    log 1017.332 quiz x5 correct, time 1, 1.0 of the points: 5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
+    log 1017.332 check-up 5 notes in a row 1.0: x5 harder, verdict 2
+    log 1017.332 report C D♯ A♯ B D · 100% right
+    log 1017.332 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1017.332 notes stops after 2 exercises: the last one is over
+17.33 the player, 4: right
+17.33 what to do: nothing
+17.33 a row, stopped, round 1, says C D♯ A♯ B D · 100% right, share -1, hidden 0 · 5 of 6 · turn - · gone -
+    log 1018.132 check-up asks Two voices, about level 8.0 by ear, harder; 6 answered
+    log 1018.132 notes starts
+    log 1018.132 quiz voices:4 asked in Bm, time 1, notes alone
+    log 1018.132 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1018.132 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1018.132 to hear: voices:4 at 1018.632
+18.13 what to do, number 4: Two voices at once | Play both lines that you hear, note by note.
+  What counts: Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+18.13 a row, playing, round 0, says C D♯ A♯ B D · 100% right, share -1, hidden 0, asks again · 5 of 6 · turn listen · gone -
+    log 1018.132 to hear once more: voices:4
+    log 1018.132 the app plays 12 notes of voices:4 at 1018.232
+    log 1022.900 0 beats counted before voices:4, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1022.900 exercise voices:4 in Bm at 0.0 from 0: Two voices in Bm
+in free tempo · check-up
+    log 1022.900 sought 62: right, 0 of 6 found
+    log 1022.900 sought 66: right, 1 of 6 found
+    log 1023.200 sought 66: right, 1 of 6 found
+    log 1023.200 sought 58: right, 2 of 6 found
+    log 1023.500 sought 67: right, 2 of 6 found
+    log 1023.500 sought 59: right, 3 of 6 found
+    log 1023.800 sought 64: right, 3 of 6 found
+    log 1023.800 sought 61: right, 4 of 6 found
+    log 1024.104 sought 67: right, 4 of 6 found
+    log 1024.104 sought 61: right, 5 of 6 found
+    log 1024.408 sought 62: right, 5 of 6 found
+    log 1024.408 sought 59: right, 6 of 6 found
+    log 1024.412 quiz voices:4 correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
+    log 1024.412 check-up Two voices, about level 8.0 by ear 1.0: voices harder, verdict open
+    log 1024.412 report D+F♯ A♯+F♯ B+G C♯+E C♯+G B+D · 100% right
+    log 1024.412 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1024.412 notes stops after 2 exercises: the last one is over
+24.41 the player, 5: once more, then right
+24.41 what to do: nothing
+24.41 a row, stopped, round 1, says D+F♯ A♯+F♯ B+G C♯+E C♯+G B+D · 100% right, share -1, hidden 0 · 6 of 7 · turn - · gone -
+    log 1025.212 check-up asks Two voices, about level 9.0 by ear, harder; 7 answered
+    log 1025.212 notes starts
+    log 1025.212 quiz voices:5 asked in A♯m, time 1, notes alone
+    log 1025.212 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1025.212 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1025.212 to hear: voices:5 at 1025.712
+25.21 what to do: number 4
+25.21 a row, playing, round 0, says D+F♯ A♯+F♯ B+G C♯+E C♯+G B+D · 100% right, share -1, hidden 0, asks again · 6 of 7 · turn listen · gone -
+    log 1025.212 paused; next voices:5 at 0, from 0
+    log 1025.212 not known: voices:5
+    log 1025.212 check-up Two voices, about level 9.0 by ear 0.0: voices harder, verdict 0
+    log 1025.212 off the page: []; it stays: []
+    log 1025.212 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1025.212 notes stops after 2 exercises: nothing comes after it
+25.21 the player, 6: skip
+25.21 what to do: nothing
+25.21 a row, stopped, round 0, says D+F♯ A♯+F♯ B+G C♯+E C♯+G B+D · 100% right, share -1, hidden 0 · 6 of 8 · turn - · gone -
+    log 1026.012 check-up asks 7 notes in a row, harder; 8 answered
+    log 1026.012 notes stops
+    log 1026.012 notes starts
+    log 1026.012 quiz x7 asked in C, time 1, notes alone
+    log 1026.012 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1026.012 line 2 ready, in time; 1 exercises stood there, 3 s to play
+    log 1026.012 to hear: x7 at 1026.512
+26.01 what to do: number 1
+26.01 a row, playing, round 0, says D+F♯ A♯+F♯ B+G C♯+E C♯+G B+D · 100% right, share -1, hidden 0, asks again · 6 of 8 · turn listen · gone -
+    log 1026.012 paused; next x7 at 0, from 0
+    log 1026.012 not known: x7
+    log 1026.012 check-up 7 notes in a row 0.0: x7 harder, verdict 0
+    log 1026.012 off the page: []; it stays: []
+    log 1026.012 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1026.012 notes stops after 2 exercises: nothing comes after it
+26.01 the player, 7: I don't know
+26.01 what to do: nothing
+26.01 a row, stopped, round 0, says D+F♯ A♯+F♯ B+G C♯+E C♯+G B+D · 100% right, share -1, hidden 0 · 6 of 9 · turn - · gone -
+    log 1026.812 check-up asks Falling inner line, harder; 9 answered
+    log 1026.812 notes starts
+    log 1026.812 quiz progression:i-i(maj7)-i7-i6 asked in A♭m, time 1, notes alone
+    log 1026.812 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1026.812 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1026.812 to hear: progression:i-i(maj7)-i7-i6 at 1027.312
+26.81 what to do, number 5: Progressions | Play the chords of the progression, in any position.
+  What counts: Only the notes, each in any octave. In a chord a note may be doubled in another octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+26.81 a row, playing, round 0, says D+F♯ A♯+F♯ B+G C♯+E C♯+G B+D · 100% right, share -1, hidden 0, asks again · 6 of 9 · turn listen · gone -
+    log 1033.016 0 beats counted before progression:i-i(maj7)-i7-i6, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1033.016 exercise progression:i-i(maj7)-i7-i6 in A♭m at 0.0 from 0: Progression in A♭m
+in free tempo · check-up
+    log 1033.016 sought 68: right, 0 of 4 found
+    log 1033.016 sought 75: right, 0 of 4 found
+    log 1033.016 sought 71: right, 1 of 4 found
+    log 1033.320 sought 67: right, 1 of 4 found
+    log 1033.320 sought 68: right, 1 of 4 found
+    log 1033.320 sought 71: right, 1 of 4 found
+    log 1033.320 sought 75: right, 2 of 4 found
+    log 1033.624 sought 66: right, 2 of 4 found
+    log 1033.624 sought 68: right, 2 of 4 found
+    log 1033.624 sought 71: right, 2 of 4 found
+    log 1033.624 sought 75: right, 3 of 4 found
+    log 1033.928 sought 68: right, 3 of 4 found
+    log 1033.928 sought 71: right, 3 of 4 found
+    log 1033.928 sought 65: right, 3 of 4 found
+    log 1033.928 sought 75: right, 4 of 4 found
+    log 1033.932 quiz progression:i-i(maj7)-i7-i6 correct, time 1, 1.0 of the points: 15 green, 0 yellow, 0 red of 15, 0 other keys; no beat; clean
+    log 1033.932 check-up Falling inner line 1.0: progression harder, verdict open
+    log 1033.932 report Falling inner line: A♭m – A♭m(maj7) – A♭m7 – A♭m6 · 100% right
+    log 1033.932 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1033.932 notes stops after 2 exercises: the last one is over
+33.93 the player, 8: one key and a rest, then right
+33.93 what to do: nothing
+33.93 a row, stopped, round 1, says Falling inner line: A♭m – A♭m(maj7) – A♭m7 – A♭m6 · 100% right, share -1, hidden 0 · 7 of 10 · turn - · gone -
+    log 1034.732 check-up asks ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7, 90 % into the path; 10 answered
+    log 1034.732 notes starts
+    log 1034.732 quiz progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 asked in F♯, time 1, notes alone
+    log 1034.732 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1034.732 line 2 ready, in time; 1 exercises stood there, 10 s to play
+    log 1034.732 to hear: progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1035.232
+34.73 what to do: number 5
+34.73 a row, playing, round 0, says Falling inner line: A♭m – A♭m(maj7) – A♭m7 – A♭m6 · 100% right, share -1, hidden 0, asks again · 7 of 10 · turn listen · gone -
+    log 1034.836 the app plays 35 notes of progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 at 1035.232
+    log 1045.900 0 beats counted before progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1045.900 exercise progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 in F♯ at 0.0 from 0: Progression in F♯
+in free tempo · check-up
+    log 1045.900 sought 62: wrong, 0 of 7 found
+    log 1046.204 sought 66: right, 0 of 7 found
+    log 1046.204 sought 60: right, 0 of 7 found
+    log 1046.204 sought 63: right, 0 of 7 found
+    log 1046.204 sought 70: right, 1 of 7 found
+    log 1046.508 sought 62: wrong, 1 of 7 found
+    log 1046.812 sought 65: right, 1 of 7 found
+    log 1046.812 sought 60: right, 1 of 7 found
+    log 1046.812 sought 63: right, 1 of 7 found
+    log 1046.812 sought 69: right, 2 of 7 found
+    log 1047.116 sought 62: wrong, 2 of 7 found
+    log 1047.420 sought 61: right, 2 of 7 found
+    log 1047.420 sought 68: right, 2 of 7 found
+    log 1047.420 sought 65: right, 2 of 7 found
+    log 1047.420 sought 58: right, 3 of 7 found
+    log 1047.724 sought 62: wrong, 3 of 7 found
+    log 1048.028 sought 61: right, 3 of 7 found
+    log 1048.028 sought 67: right, 3 of 7 found
+    log 1048.028 sought 63: right, 3 of 7 found
+    log 1048.028 sought 58: right, 4 of 7 found
+    log 1048.332 sought 62: wrong, 4 of 7 found
+    log 1048.636 sought 59: right, 4 of 7 found
+    log 1048.636 sought 66: right, 4 of 7 found
+    log 1048.636 sought 56: right, 4 of 7 found
+    log 1048.636 sought 63: right, 5 of 7 found
+    log 1048.940 sought 62: wrong, 5 of 7 found
+    log 1049.244 sought 59: right, 5 of 7 found
+    log 1049.244 sought 61: right, 5 of 7 found
+    log 1049.244 sought 65: right, 5 of 7 found
+    log 1049.244 sought 56: right, 6 of 7 found
+    log 1049.548 sought 62: wrong, 6 of 7 found
+    log 1049.852 sought 61: right, 6 of 7 found
+    log 1049.852 sought 54: right, 6 of 7 found
+    log 1049.852 sought 65: right, 6 of 7 found
+    log 1049.852 sought 58: right, 7 of 7 found
+    log 1049.856 quiz progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2 incorrect, time 1, 0.0 of the points: 28 green, 0 yellow, 0 red of 28, 7 other keys; no beat; clean; red at 0 staff 0: D♮ is not asked for here; red at 960 staff 0: D♮ is not asked for here; red at 1920 staff 0: D♮ is not asked for here; red at 2880 staff 0: D♮ is not asked for here; red at 3840 staff 0: D♮ is not asked for here; red at 4800 staff 0: D♮ is not asked for here; red at 5760 staff 0: D♮ is not asked for here
+    log 1049.856 check-up ♯ivø7 VII7 iii7 VI7 ii7 V7 Imaj7 0.0: progression harder, verdict open
+    log 1049.856 report B♯m7♭5 – E♯7 – A♯m7 – D♯7 – G♯m7 – C♯7 – F♯maj7 · 0% found with the first key
+    log 1049.856 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1049.856 notes stops after 2 exercises: the last one is over
+49.86 what to do: nothing
+49.86 a row, stopped, round 1, says B♯m7♭5 – E♯7 – A♯m7 – D♯7 – G♯m7 – C♯7 – F♯maj7 · 0% found with the first key, share -1, hidden 0 · 7 of 11 · turn - · gone -
+    log 1050.656 check-up asks ♭3 in major, harder; 11 answered
+    log 1050.656 quiz degree:major3 asked in G♭
+    log 1050.656 on the page: no words, 0 signs, notes []; the answer is [[81]]
+    log 1050.656 heard 81 last=3.333
+52.86 what to do, number 6: Scale degrees | The chords give the key: play the note after them.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+52.86 playing degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [] open check-up 0 strays · 7 of 11 · turn listen · gone -
+    log 1054.139 quiz degree:major3 incorrect after 0, [82]
+    log 1054.139 check-up ♭3 in major 0.0: degree harder, verdict open
+54.54 answering degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [["82r"]] wrong open check-up 0 strays · 7 of 12 · turn play · gone -
+    log 1055.539 heard 81 last=3.333
+57.54 answering degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [["82r"]] wrong open check-up 0 strays · 7 of 12 · turn listen · gone -
+    log 1057.539 quiz degree:major3 incorrect after 0, [82]
+57.94 answering degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [["82r"]] wrong open check-up 0 strays · 7 of 12 · turn play · gone -
+    log 1058.939 heard 81 last=3.333
+60.94 answering degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [["82r"]] wrong open check-up 0 strays · 7 of 12 · turn listen · gone -
+60.94 the player, 9: wrong three times
+    log 1060.939 notes stops
+60.94 stopped degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [["82r"]] missed check-up 0 strays · 7 of 12 · turn - · gone -
+    log 1060.939 no effect 64: notes is stopped
+    log 1060.939 notes starts
+60.94 the player, 10: stopped and begun again
+60.94 playing degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [] missed check-up 0 strays · 7 of 12 · turn listen · gone -
+    log 1061.439 the open question once more
+    log 1061.439 quiz degree:major3 asked in G♭
+    log 1061.439 on the page: no words, 0 signs, notes []; the answer is [[81]], counted already
+    log 1061.439 heard 81 last=3.333
+61.44 playing degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [] open check-up 0 strays · 7 of 12 · turn listen · gone -
+64.92 answering degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 0 reached 0 tried [] open check-up 0 strays · 7 of 12 · turn listen · gone -
+    log 1064.923 quiz degree:major3 correct
+65.32 the player, 11: right
+65.32 shown degree:major3 G♭ - signs 0 figures - given  answer 81/41 names ["♭3"] says ♭3 in G♭: B𝄫 choices [] done 1 reached 1 tried [["81g"]] found answer shown check-up 0 strays · 7 of 12 · turn - · gone -
+    log 1065.723 check-up asks 1 in major; 12 answered
+    log 1065.723 quiz degree:major0 asked in E
+    log 1065.723 on the page: no words, 0 signs, notes []; the answer is [[76]]
+    log 1065.723 heard 76 last=3.333
+65.72 playing degree:major0 E - signs 0 figures - given  answer 76/37 names ["1"] says 1 in E: E choices [] done 0 reached 0 tried [] open check-up 0 strays · 7 of 12 · turn listen · gone -
+69.21 answering degree:major0 E - signs 0 figures - given  answer 76/37 names ["1"] says 1 in E: E choices [] done 0 reached 0 tried [] open check-up 0 strays · 7 of 12 · turn listen · gone -
+    log 1069.206 quiz degree:major0 correct
+    log 1069.206 check-up 1 in major 1.0: degree easy, verdict open
+69.61 the player, 12: right
+69.61 shown degree:major0 E - signs 0 figures - given  answer 76/37 names ["1"] says 1 in E: E choices [] done 1 reached 1 tried [["76g"]] found answer shown check-up 0 strays · 8 of 13 · turn - · gone -
+    log 1070.006 check-up asks ♭7 in major, harder; 13 answered
+    log 1070.006 quiz degree:major10 asked in C
+    log 1070.006 on the page: no words, 0 signs, notes []; the answer is [[82]]
+    log 1070.006 heard 82 last=3.333
+70.01 playing degree:major10 C - signs 0 figures - given  answer 82/41 names ["♭7"] says ♭7 in C: B♭ choices [] done 0 reached 0 tried [] open check-up 0 strays · 8 of 13 · turn listen · gone -
+73.49 answering degree:major10 C - signs 0 figures - given  answer 82/41 names ["♭7"] says ♭7 in C: B♭ choices [] done 0 reached 0 tried [] open check-up 0 strays · 8 of 13 · turn listen · gone -
+    log 1073.489 quiz degree:major10 correct
+    log 1073.489 check-up ♭7 in major 1.0: degree harder, verdict 2
+73.89 the player, 13: right
+73.89 shown degree:major10 C - signs 0 figures - given  answer 82/41 names ["♭7"] says ♭7 in C: B♭ choices [] done 1 reached 1 tried [["82g"]] found answer shown check-up 0 strays · 9 of 14 · turn - · gone -
+    log 1074.289 check-up asks Bass line of Imaj7 ♭iii°7 ii7 V7, harder; 14 answered
+    log 1074.289 notes starts
+    log 1074.289 quiz bass:Imaj7-♭iii°7-ii7-V7 asked in G♭, time 1, notes alone
+    log 1074.289 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1074.289 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1074.289 to hear: bass:Imaj7-♭iii°7-ii7-V7 at 1074.789
+74.29 what to do, number 7: Bass lines | Play the lowest notes of the progression, one after the other.
+  What counts: Only the notes, each in any octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+74.29 a row, playing, round 0, says B♯m7♭5 – E♯7 – A♯m7 – D♯7 – G♯m7 – C♯7 – F♯maj7 · 0% found with the first key, share -1, hidden 0, asks again · 9 of 14 · turn listen · gone -
+    log 1074.393 the app plays 20 notes of bass:Imaj7-♭iii°7-ii7-V7 at 1074.789
+    log 1080.125 0 beats counted before bass:Imaj7-♭iii°7-ii7-V7, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1080.125 exercise bass:Imaj7-♭iii°7-ii7-V7 in G♭ at 0.0 from 0: Bass line in G♭
+in free tempo · check-up
+    log 1080.125 sought 62: wrong, 0 of 4 found
+    log 1080.429 sought 42: right, 1 of 4 found
+    log 1080.733 sought 62: wrong, 1 of 4 found
+    log 1081.037 sought 45: right, 2 of 4 found
+    log 1081.341 sought 62: wrong, 2 of 4 found
+    log 1081.645 sought 44: right, 3 of 4 found
+    log 1081.949 sought 62: wrong, 3 of 4 found
+    log 1082.253 sought 49: right, 4 of 4 found
+    log 1082.257 quiz bass:Imaj7-♭iii°7-ii7-V7 incorrect, time 1, 0.0 of the points: 4 green, 0 yellow, 0 red of 4, 4 other keys; no beat; clean; red at 0 staff 0: D♮ is not asked for here; red at 960 staff 0: D♮ is not asked for here; red at 1920 staff 0: D♮ is not asked for here; red at 2880 staff 0: D♮ is not asked for here
+    log 1082.257 check-up Bass line of Imaj7 ♭iii°7 ii7 V7 0.0: bass harder, verdict open
+    log 1082.257 report G♭maj7 – Adim7 – A♭m7 – D♭7 · 0% found with the first key
+    log 1082.257 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1082.257 notes stops after 2 exercises: the last one is over
+82.26 what to do: nothing
+82.26 a row, stopped, round 1, says G♭maj7 – Adim7 – A♭m7 – D♭7 · 0% found with the first key, share -1, hidden 0 · 9 of 15 · turn - · gone -
+    log 1083.057 check-up asks Bass line of Two chords: I V; 15 answered
+    log 1083.057 notes starts
+    log 1083.057 quiz bass:I*2-V*2 asked in F, time 1, notes alone
+    log 1083.057 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1083.057 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1083.057 to hear: bass:I*2-V*2 at 1083.557
+    log 1083.161 the app plays 8 notes of bass:I*2-V*2 at 1083.557
+    log 1088.893 0 beats counted before bass:I*2-V*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1088.893 exercise bass:I*2-V*2 in F at 0.0 from 0: Bass line in F
+in free tempo · check-up
+    log 1088.893 sought 41: right, 1 of 2 found
+    log 1089.197 sought 48: right, 2 of 2 found
+    log 1089.201 quiz bass:I*2-V*2 correct, time 1, 1.0 of the points: 2 green, 0 yellow, 0 red of 2, 0 other keys; no beat; clean
+    log 1089.201 check-up Bass line of Two chords: I V 1.0: bass easy, verdict open
+    log 1089.201 report Two chords: I V: F – C · 100% right
+    log 1089.201 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1089.201 notes stops after 2 exercises: the last one is over
+89.20 the player, 14: wrong, then right
+89.20 a row, stopped, round 1, says Two chords: I V: F – C · 100% right, share -1, hidden 0 · 10 of 16 · turn - · gone -
+    log 1090.001 check-up asks Bass line of I V/3 vi V, harder; 16 answered
+    log 1090.001 notes starts
+    log 1090.001 quiz bass:I-V/3-vi-V asked in C, time 1, notes alone
+    log 1090.001 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1090.001 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1090.001 to hear: bass:I-V/3-vi-V at 1090.501
+90.00 what to do: number 7
+90.00 a row, playing, round 0, says Two chords: I V: F – C · 100% right, share -1, hidden 0, asks again · 10 of 16 · turn listen · gone -
+    log 1090.105 the app plays 16 notes of bass:I-V/3-vi-V at 1090.501
+    log 1095.837 0 beats counted before bass:I-V/3-vi-V, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1095.837 exercise bass:I-V/3-vi-V in C at 0.0 from 0: Bass line in C
+in free tempo · check-up
+    log 1095.837 sought 48: right, 1 of 4 found
+    log 1096.141 sought 47: right, 2 of 4 found
+    log 1096.445 sought 45: right, 3 of 4 found
+    log 1096.749 sought 43: right, 4 of 4 found
+    log 1096.753 quiz bass:I-V/3-vi-V correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
+    log 1096.753 check-up Bass line of I V/3 vi V 1.0: bass harder, verdict 2
+    log 1096.753 check-up of notes over after 17: 300 of 342, not known x7 voices
+    log 1096.753 report C – G/B – Am – G · 100% right
+    log 1096.753 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1096.753 notes stops after 2 exercises: the last one is over
+96.75 the player, 15: right
+96.75 what to do: nothing
+96.75 a row, stopped, round 1, says C – G/B – Am – G · 100% right, share -1, hidden 0 · 11 of 17 · turn - · gone -
+    log 1097.553 next 5 notes in a row: new; 0 of 301 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was bass:I-V/3-vi-V
+    log 1097.553 notes stops
+    log 1097.553 notes starts
+    log 1097.553 quiz x5 asked in C, time 1, notes alone
+    log 1097.553 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1097.553 line 2 ready, in time; 1 exercises stood there, 3 s to play
+    log 1097.553 to hear: x5 at 1098.053
+97.55 what to do, number 8: Notes and chords by ear | Listen, then play the same notes.
+  What to do: Listen. When the sign at the top says “Play”, find the note on the piano and play it in the same octave. Only your first answer counts, for the score at the top and for how soon the note comes again. The speaker button plays the question again. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What helps: Sing the note before you play it. New notes come one by one, among the ones you know.
+  From easy to hard: One note at a time, then more octaves, then two or more notes in a row.
+97.55 a row, playing, round 0, says C – G/B – Am – G · 100% right, share -1, hidden 0, asks again · 11 of 17 · turn listen · gone -
+    log 1097.553 to hear once more: x5
+    log 1097.553 the app plays 5 notes of x5 at 1097.653
+    log 1099.657 0 beats counted before x5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1099.657 exercise x5 in C at 0.0 from 0: 5 notes
+in free tempo · new
+    log 1099.657 sought 73: right, 1 of 5 found
+    log 1099.961 sought 63: right, 2 of 5 found
+    log 1100.265 sought 64: right, 3 of 5 found
+    log 1100.569 sought 83: right, 4 of 5 found
+    log 1100.873 sought 51: right, 5 of 5 found
+    log 1100.877 quiz x5 correct, time 1, 1.0 of the points: 5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
+    log 1100.877 answer after 0.283 s, any time is quick
+    log 1100.877 course C♯5 right: learning 6; learning ["5 notes in a row", "6 notes in a row", "C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a fifth apart", "G4", "Higher or lower, a major third apart", "D4", "Higher or lower, a whole step apart", "A4", "Higher or lower, a half step apart", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together",  … 6016 signs, all of them: 2b2df79e71f448c3
+    log 1100.877 answer after 0.283 s, any time is quick
+    log 1100.877 course D♯4 right: learning 6; learning ["5 notes in a row", "6 notes in a row", "C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a fifth apart", "G4", "Higher or lower, a major third apart", "D4", "Higher or lower, a whole step apart", "A4", "Higher or lower, a half step apart", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together",  … 6016 signs, all of them: 31ad5995f6e6e972
+    log 1100.877 answer after 0.283 s, any time is quick
+    log 1100.877 course E4 right: learning 6; learning ["5 notes in a row", "6 notes in a row", "C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a fifth apart", "G4", "Higher or lower, a major third apart", "D4", "Higher or lower, a whole step apart", "A4", "Higher or lower, a half step apart", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", " … 6015 signs, all of them: 5b45f5c93d89f915
+    log 1100.877 answer after 0.283 s, any time is quick
+    log 1100.877 course B5 right: learning 6; learning ["5 notes in a row", "6 notes in a row", "C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a fifth apart", "G4", "Higher or lower, a major third apart", "D4", "Higher or lower, a whole step apart", "A4", "Higher or lower, a half step apart", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", " … 6015 signs, all of them: a80ca42e175c12c5
+    log 1100.877 answer after 0.283 s, any time is quick
+    log 1100.877 course D♯3 right: learning 6; learning ["5 notes in a row", "6 notes in a row", "C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a fifth apart", "G4", "Higher or lower, a major third apart", "D4", "Higher or lower, a whole step apart", "A4", "Higher or lower, a half step apart", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together",  … 6016 signs, all of them: e21e733a2b40cf42
+    log 1100.877 answer after 0.283 s, any time is quick
+    log 1100.877 course 5 notes in a row right: learning 1; learning ["5 notes in a row", "6 notes in a row", "C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a fifth apart", "G4", "Higher or lower, a major third apart", "D4", "Higher or lower, a whole step apart", "A4", "Higher or lower, a half step apart", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octav … 6029 signs, all of them: 85c3a6692de22cd5
+    log 1100.877 report C♯ D♯ E B D♯ · 100% right
+    log 1100.877 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1100.877 notes stops after 2 exercises: the last one is over
+100.88 the player, 16: once more, then right
+100.88 what to do: nothing
+100.88 a row, stopped, round 1, says C♯ D♯ E B D♯ · 100% right, share -1, hidden 0 · 12 of 18 · turn - · gone -
+    log 1101.677 next 6 notes in a row: new; 0 of 300 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was x5
+    log 1101.677 notes starts
+    log 1101.677 quiz x6 asked in C, time 1, notes alone
+    log 1101.677 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1101.677 line 2 ready, in time; 1 exercises stood there, 3 s to play
+    log 1101.677 to hear: x6 at 1102.177
+101.68 what to do: number 8
+101.68 a row, playing, round 0, says C♯ D♯ E B D♯ · 100% right, share -1, hidden 0, asks again · 12 of 18 · turn listen · gone -
+    log 1101.677 paused; next x6 at 0, from 0
+    log 1101.677 skipped: x6
+    log 1101.677 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1101.677 notes stops after 2 exercises: nothing comes after it
+101.68 the player, 17: skip
+101.68 what to do: nothing
+101.68 a row, stopped, round 0, says C♯ D♯ E B D♯ · 100% right, share -1, hidden 0 · 12 of 18 · turn - · gone -
+    log 1101.677 next Higher or lower, a major third apart: before its turn, as nothing waits; 0 of 300 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was x6
+    log 1101.677 quiz side:4 asked in F
+    log 1101.677 on the page: no words, 0 signs, notes [[53]]; the answer is [[49]]
+    log 1101.677 heard 49 last=0.799
+101.68 what to do, number 9: Higher or lower | Two notes: is the second one higher, lower or the same?
+  What to do: The first note is on the staff. Higher notes are to the right on the piano, lower ones to the left. Hum both notes: does your voice go up or down? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: Only the direction: any key above or below the first note, or the same key.
+101.68 playing side:4 F - signs 0 figures - given 53/24 answer 49/22 names [] says Lower: F3 – D♭3 choices [] done 0 reached 0 tried [] open 0 strays · 12 of 18 · turn listen · gone -
+102.63 answering side:4 F - signs 0 figures - given 53/24 answer 49/22 names [] says Lower: F3 – D♭3 choices [] done 0 reached 0 tried [] open 0 strays · 12 of 18 · turn listen · gone -
+    log 1102.627 answer after 0.0 s, any time is quick
+    log 1102.627 course Higher or lower, a major third apart wrong: learning 0; learning ["Higher or lower, a major third apart", "5 notes in a row", "6 notes in a row", "C4", "Higher or lower, an octave apart", "E4", "Higher or lower, a fifth apart", "G4", "D4", "Higher or lower, a whole step apart", "A4", "Higher or lower, a half step apart", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixt … 6049 signs, all of them: d407380e0f253123
+102.63 the player, 18: I don't know
+102.63 shown side:4 F - signs 0 figures - given 53/24 answer 49/22 names [] says Lower: F3 – D♭3 choices [] done 0 reached 0 tried [] passed 0 strays · 12 of 19 · turn - · gone -
+    log 1103.427 heard 49 last=0.799
+103.43 shown side:4 F - signs 0 figures - given 53/24 answer 49/22 names [] says Lower: F3 – D♭3 choices [] done 0 reached 0 tried [] passed 0 strays · 12 of 19 · turn listen · gone -
+105.23 shown side:4 F - signs 0 figures - given 53/24 answer 49/22 names [] says Lower: F3 – D♭3 choices [] done 0 reached 0 tried [] passed 0 strays · 12 of 19 · turn - · gone -
+    log 1106.027 next Higher or lower, an octave apart: its turn; 1 of 301 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1106.027 quiz side:12 asked in C
+    log 1106.027 on the page: no words, 0 signs, notes [[72]]; the answer is [[72]]
+    log 1106.027 heard 72 last=0.799
+106.03 playing side:12 C - signs 0 figures - given 72/35 answer 72/35 names [] says The same: C5 – C5 choices [] done 0 reached 0 tried [] open 0 strays · 12 of 19 · turn listen · gone -
+106.98 answering side:12 C - signs 0 figures - given 72/35 answer 72/35 names [] says The same: C5 – C5 choices [] done 0 reached 0 tried [] open 0 strays · 12 of 19 · turn listen · gone -
+    log 1106.977 quiz side:12 incorrect after 0, [60]
+    log 1106.977 answer after 0.0 s, any time is quick
+    log 1106.977 course side is not known after all: 3 to learn
+    log 1106.977 course Higher or lower, an octave apart wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "5 notes in a row", "6 notes in a row", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", " … 5934 signs, all of them: 4dcb102758b45ebc
+107.18 answering side:12 C - signs 0 figures - given 72/35 answer 72/35 names [] says The same: C5 – C5 choices [] done 0 reached 0 tried [["60r"]] wrong open 0 strays · 12 of 20 · turn play · gone -
+    log 1108.177 heard 72 last=0.799
+    log 1113.177 quiz side:12 correct
+113.58 the player, 19: one key and a rest, then right
+113.58 shown side:12 C - signs 0 figures - given 72/35 answer 72/35 names [] says The same: C5 – C5 choices [] done 1 reached 1 tried [["72g"]] found answer shown 0 strays · 12 of 20 · turn - · gone -
+    log 1113.977 next i ♭VI ♭VII i: one that is known, between the others; 0 of 298 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1113.977 notes starts
+    log 1113.977 quiz progression:i-♭VI-♭VII-i asked in Gm, time 1, notes alone
+    log 1113.977 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1113.977 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1113.977 to hear: progression:i-♭VI-♭VII-i at 1114.477
+113.98 what to do, number 10: Progressions | Play the chords of the progression, in any position.
+  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+  What counts: Only the notes, each in any octave. In a chord a note may be doubled in another octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+  How it goes on: There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
+113.98 a row, playing, round 0, says C♯ D♯ E B D♯ · 100% right, share -1, hidden 0, asks again · 12 of 20 · turn listen · gone -
+    log 1114.081 the app plays 16 notes of progression:i-♭VI-♭VII-i at 1114.477
+    log 1119.813 0 beats counted before progression:i-♭VI-♭VII-i, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1119.813 exercise progression:i-♭VI-♭VII-i in Gm at 0.0 from 0: Progression in Gm
+in free tempo
+    log 1119.813 sought 61: wrong, 0 of 4 found
+    log 1120.117 sought 74: right, 0 of 4 found
+    log 1120.117 sought 67: right, 0 of 4 found
+    log 1120.117 sought 70: right, 1 of 4 found
+    log 1120.421 sought 61: wrong, 1 of 4 found
+    log 1120.725 sought 67: right, 1 of 4 found
+    log 1120.725 sought 75: right, 1 of 4 found
+    log 1120.725 sought 70: right, 2 of 4 found
+    log 1121.029 sought 61: wrong, 2 of 4 found
+    log 1121.333 sought 69: right, 2 of 4 found
+    log 1121.333 sought 65: right, 2 of 4 found
+    log 1121.333 sought 72: right, 3 of 4 found
+    log 1121.637 sought 61: wrong, 3 of 4 found
+    log 1121.941 sought 74: right, 3 of 4 found
+    log 1121.941 sought 67: right, 3 of 4 found
+    log 1121.941 sought 70: right, 4 of 4 found
+    log 1121.945 quiz progression:i-♭VI-♭VII-i incorrect, time 1, 0.0 of the points: 12 green, 0 yellow, 0 red of 12, 4 other keys; no beat; clean; red at 0 staff 0: D♭ is not asked for here; red at 960 staff 0: D♭ is not asked for here; red at 1920 staff 0: D♭ is not asked for here; red at 2880 staff 0: D♭ is not asked for here
+    log 1121.945 answer after 2.461 s, any time is quick
+    log 1121.945 course i ♭VI ♭VII i wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "4 in major", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Majo … 5914 signs, all of them: 64c68ad361f1f49b
+    log 1121.945 report Gm – E♭ – F – Gm · 0% found with the first key
+    log 1121.945 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1121.945 notes stops after 2 exercises: the last one is over
+121.95 what to do: nothing
+121.95 a row, stopped, round 1, says Gm – E♭ – F – Gm · 0% found with the first key, share -1, hidden 0 · 12 of 21 · turn - · gone -
+    log 1122.745 next 4 in major: one that is known, between the others; 3 of 298 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was progression:i-♭VI-♭VII-i
+    log 1122.745 quiz degree:major5 asked in D♭
+    log 1122.745 on the page: no words, 0 signs, notes []; the answer is [[78]]
+    log 1122.745 heard 78 last=3.333
+124.95 what to do, number 11: Scale degrees | The chords give the key: play the note after them.
+  What to do: The chords tell you which note is home. Hear how far the last note is from it: 1 is home, 5 the fifth note of the scale. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+124.95 playing degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [] open 0 strays · 12 of 21 · turn listen · gone -
+    log 1126.229 quiz degree:major5 incorrect after 0, [79]
+    log 1126.229 answer after 0.0 s, any time is quick
+    log 1126.229 course 4 in major wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major  … 5912 signs, all of them: 17033c949b22e7f8
+126.63 answering degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [["79r"]] wrong open 0 strays · 12 of 22 · turn play · gone -
+    log 1127.629 heard 78 last=3.333
+129.63 answering degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [["79r"]] wrong open 0 strays · 12 of 22 · turn listen · gone -
+    log 1129.629 quiz degree:major5 incorrect after 0, [79]
+130.03 answering degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [["79r"]] wrong open 0 strays · 12 of 22 · turn play · gone -
+    log 1131.029 heard 78 last=3.333
+133.03 answering degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [["79r"]] wrong open 0 strays · 12 of 22 · turn listen · gone -
+133.03 the player, 20: wrong three times
+    log 1133.029 notes stops
+133.03 stopped degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [["79r"]] missed 0 strays · 12 of 22 · turn - · gone -
+    log 1133.029 no effect 64: notes is stopped
+    log 1133.029 notes starts
+133.03 the player, 21: stopped and begun again
+133.03 playing degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [] missed 0 strays · 12 of 22 · turn listen · gone -
+    log 1133.529 the open question once more
+    log 1133.529 quiz degree:major5 asked in D♭
+    log 1133.529 on the page: no words, 0 signs, notes []; the answer is [[78]], counted already
+    log 1133.529 heard 78 last=3.333
+133.53 playing degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [] open 0 strays · 12 of 22 · turn listen · gone -
+137.01 answering degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 0 reached 0 tried [] open 0 strays · 12 of 22 · turn listen · gone -
+    log 1137.012 quiz degree:major5 correct
+137.41 the player, 22: right
+137.41 what to do, number 12: Scale degrees | The chords give the key: play the note after them.
+  4 in major: The 4th note of the major scale, 5 half steps above the first. In C major: F.
+  What to do: The chords tell you which note is home. Hear how far the last note is from it: 1 is home, 5 the fifth note of the scale. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+137.41 shown degree:major5 D♭ - signs 0 figures - given  answer 78/39 names ["4"] says 4 in D♭: G♭ choices [] done 1 reached 1 tried [["78g"]] found answer shown 0 strays · 12 of 22 · turn - · gone -
+    log 1137.812 next 5 notes in a row: its turn; 5 of 296 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major5
+    log 1137.812 notes stops
+    log 1137.812 notes starts
+    log 1137.812 quiz x5 asked in C, time 1, notes alone
+    log 1137.812 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1137.812 line 2 ready, in time; 1 exercises stood there, 3 s to play
+    log 1137.812 to hear: x5 at 1138.311
+137.81 what to do: number 8
+137.81 a row, playing, round 0, says Gm – E♭ – F – Gm · 0% found with the first key, share -1, hidden 0, asks again · 12 of 22 · turn listen · gone -
+    log 1137.916 the app plays 5 notes of x5 at 1138.311
+    log 1140.316 0 beats counted before x5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1140.316 exercise x5 in C at 0.0 from 0: 5 notes
+in free tempo
+    log 1140.316 sought 80: right, 1 of 5 found
+    log 1140.620 sought 55: right, 2 of 5 found
+    log 1140.924 sought 74: right, 3 of 5 found
+    log 1141.228 sought 82: right, 4 of 5 found
+    log 1141.532 sought 50: right, 5 of 5 found
+    log 1141.536 quiz x5 correct, time 1, 1.0 of the points: 5 green, 0 yellow, 0 red of 5, 0 other keys; no beat; clean
+    log 1141.536 answer after 0.283 s, any time is quick
+    log 1141.536 course G♯5 right: learning 6; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major scale", … 5905 signs, all of them: 439366b2bc0450a0
+    log 1141.536 answer after 0.283 s, any time is quick
+    log 1141.536 course G3 right: learning 6; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major scale",  … 5904 signs, all of them: e2656ba449963f4e
+    log 1141.536 answer after 0.283 s, any time is quick
+    log 1141.536 course D5 right: learning 6; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major scale",  … 5904 signs, all of them: 6d42cb83c65eb67c
+    log 1141.536 answer after 0.283 s, any time is quick
+    log 1141.536 course A♯5 right: learning 6; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major scale", … 5905 signs, all of them: c534f629c98633c9
+    log 1141.536 answer after 0.283 s, any time is quick
+    log 1141.536 course D3 right: learning 6; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major scale",  … 5904 signs, all of them: cf03c7e09940971f
+    log 1141.536 answer after 0.283 s, any time is quick
+    log 1141.536 course 5 notes in a row right: learning 2; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", " … 5918 signs, all of them: c90dce509769244a
+    log 1141.536 report G♯ G D A♯ D · 100% right
+    log 1141.536 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1141.536 notes stops after 2 exercises: the last one is over
+141.54 the player, 23: right
+141.54 what to do: nothing
+141.54 a row, stopped, round 1, says G♯ G D A♯ D · 100% right, share -1, hidden 0 · 13 of 23 · turn - · gone -
+    log 1142.336 next Higher or lower, a major third apart: its turn; 4 of 295 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was x5
+    log 1142.336 quiz side:4 asked in D
+    log 1142.336 on the page: no words, 0 signs, notes [[62]]; the answer is [[66]]
+    log 1142.336 heard 66 last=0.799
+142.34 what to do: number 9
+142.34 playing side:4 D - signs 0 figures - given 62/29 answer 66/31 names [] says Higher: D4 – F♯4 choices [] done 0 reached 0 tried [] open 0 strays · 13 of 23 · turn listen · gone -
+143.29 answering side:4 D - signs 0 figures - given 62/29 answer 66/31 names [] says Higher: D4 – F♯4 choices [] done 0 reached 0 tried [] open 0 strays · 13 of 23 · turn listen · gone -
+    log 1143.286 quiz side:4 correct
+    log 1143.286 answer after 0.0 s, any time is quick
+    log 1143.286 course Higher or lower, a major third apart right: learning 1; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 … 5938 signs, all of them: 5a74a0f48593d363
+143.69 the player, 24: right
+143.69 shown side:4 D - signs 0 figures - given 62/29 answer 66/31 names [] says Higher: D4 – F♯4 choices [] done 1 reached 1 tried [["63g"]] found answer shown 0 strays · 14 of 24 · turn - · gone -
+    log 1144.086 next Higher or lower, an octave apart: its turn; 4 of 296 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1144.086 quiz side:12 asked in B♭
+    log 1144.086 on the page: no words, 0 signs, notes [[70]]; the answer is [[58]]
+    log 1144.086 heard 58 last=0.799
+144.09 playing side:12 B♭ - signs 0 figures - given 70/34 answer 58/27 names [] says Lower: B♭4 – B♭3 choices [] done 0 reached 0 tried [] open 0 strays · 14 of 24 · turn listen · gone -
+145.04 answering side:12 B♭ - signs 0 figures - given 70/34 answer 58/27 names [] says Lower: B♭4 – B♭3 choices [] done 0 reached 0 tried [] open 0 strays · 14 of 24 · turn listen · gone -
+    log 1145.036 quiz side:12 incorrect after 0, [71]
+    log 1145.036 answer after 0.0 s, any time is quick
+    log 1145.036 course Higher or lower, an octave apart wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in  … 5934 signs, all of them: a5c92e70a08351e5
+145.44 answering side:12 B♭ - signs 0 figures - given 70/34 answer 58/27 names [] says Lower: B♭4 – B♭3 choices [] done 0 reached 0 tried [["71r"]] wrong open 0 strays · 14 of 25 · turn play · gone -
+    log 1145.436 quiz side:12 correct
+145.84 the player, 25: wrong, then right
+145.84 shown side:12 B♭ - signs 0 figures - given 70/34 answer 58/27 names [] says Lower: B♭4 – B♭3 choices [] done 1 reached 1 tried [["69g"]] found answer shown 0 strays · 14 of 25 · turn - · gone -
+    log 1146.236 next G5: one that is known, between the others; 3 of 296 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1146.236 notes stops
+    log 1146.236 question [79]
+    log 1146.236 sound [79] duration=0.2 spacing=0.2
+146.24 what to do: number 8
+146.24 notes playing [79] played [] tried [] 0 strays open · 14 of 25 · turn listen · gone -
+146.24 notes answering [79] played [] tried [] 0 strays open · 14 of 25 · turn listen · gone -
+    log 1146.236 played [79] correct=true
+    log 1146.236 answer after 0.0 s, any time is quick
+    log 1146.236 course G5 right: learning 6; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major scale",  … 5904 signs, all of them: efa4e0ba955b1b48
+    log 1146.436 sound [79] duration=0.2 spacing=0.2
+146.64 the player, 26: right
+146.64 notes shown [79] played [79] tried ["79g"] 0 strays · 15 of 26 · turn - · gone -
+    log 1146.836 next 4 in major: its turn; 4 of 296 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 79
+    log 1146.836 notes stops
+    log 1146.836 quiz degree:major5 asked in F
+    log 1146.836 on the page: no words, 0 signs, notes []; the answer is [[82]]
+    log 1146.836 heard 82 last=3.333
+146.84 what to do: number 11
+146.84 playing degree:major5 F - signs 0 figures - given  answer 82/41 names ["4"] says 4 in F: B♭ choices [] done 0 reached 0 tried [] open 0 strays · 15 of 26 · turn listen · gone -
+150.32 answering degree:major5 F - signs 0 figures - given  answer 82/41 names ["4"] says 4 in F: B♭ choices [] done 0 reached 0 tried [] open 0 strays · 15 of 26 · turn listen · gone -
+    log 1150.319 question played again
+    log 1150.319 heard 82 last=3.333
+    log 1150.819 quiz degree:major5 correct
+    log 1150.819 answer after 0.5 s, any time is quick
+    log 1150.819 course 4 in major right: learning 1; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "1 in major", "D♯4", "Fourth up", "G♯4", "5 in major", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "3 in major", "D3", "Fifth down", "A3", "2 in major", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "6 in major", "C5", "1 in minor", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "7 in major", "F5", "5 in minor", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "♭3 in minor", "C♯5", "Major  … 5912 signs, all of them: 58c1657c545c9814
+151.22 the player, 27: once more, then right
+151.22 what to do: number 12
+151.22 shown degree:major5 F - signs 0 figures - given  answer 82/41 names ["4"] says 4 in F: B♭ choices [] done 1 reached 1 tried [["82g"]] found answer shown 0 strays · 16 of 27 · turn - · gone -
+    log 1151.619 next Higher or lower, a major third apart: its turn; 4 of 296 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major5
+    log 1151.619 quiz side:4 asked in E
+    log 1151.619 on the page: no words, 0 signs, notes [[52]]; the answer is [[48]]
+    log 1151.619 heard 48 last=0.799
+151.62 what to do: number 9
+151.62 playing side:4 E - signs 0 figures - given 52/23 answer 48/21 names [] says Lower: E3 – C3 choices [] done 0 reached 0 tried [] open 0 strays · 16 of 27 · turn listen · gone -
+152.57 answering side:4 E - signs 0 figures - given 52/23 answer 48/21 names [] says Lower: E3 – C3 choices [] done 0 reached 0 tried [] open 0 strays · 16 of 27 · turn listen · gone -
+    log 1152.569 quiz side:4 skipped
+152.57 the player, 28: skip
+152.57 what to do: nothing
+152.57 nothing asked, playing · 16 of 27 · turn listen · gone -
+    log 1152.569 next 1 in major: its turn; 3 of 296 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1152.569 quiz degree:major0 asked in F♯
+    log 1152.569 on the page: no words, 0 signs, notes []; the answer is [[66]]
+    log 1152.569 heard 66 last=3.333
+152.57 what to do: number 11
+152.57 playing degree:major0 F♯ - signs 0 figures - given  answer 66/31 names ["1"] says 1 in F♯: F♯ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 27 · turn listen · gone -
+156.05 answering degree:major0 F♯ - signs 0 figures - given  answer 66/31 names ["1"] says 1 in F♯: F♯ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 27 · turn listen · gone -
+    log 1156.053 answer after 0.0 s, any time is quick
+    log 1156.053 course degree is not known after all: 21 to learn
+    log 1156.053 course 1 in major wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Diminished chord", "Bass line of ii7 V7 Imaj7" … 5606 signs, all of them: 36c0e465cb85cb13
+156.05 the player, 29: I don't know
+156.05 shown degree:major0 F♯ - signs 0 figures - given  answer 66/31 names ["1"] says 1 in F♯: F♯ choices [] done 0 reached 0 tried [] passed 0 strays · 16 of 28 · turn - · gone -
+    log 1156.853 heard 66 last=3.333
+156.85 shown degree:major0 F♯ - signs 0 figures - given  answer 66/31 names ["1"] says 1 in F♯: F♯ choices [] done 0 reached 0 tried [] passed 0 strays · 16 of 28 · turn listen · gone -
+161.52 shown degree:major0 F♯ - signs 0 figures - given  answer 66/31 names ["1"] says 1 in F♯: F♯ choices [] done 0 reached 0 tried [] passed 0 strays · 16 of 28 · turn - · gone -
+    log 1162.319 next Higher or lower, a major third apart: its turn; 3 of 274 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major0
+    log 1162.319 quiz side:4 asked in A
+    log 1162.319 on the page: no words, 0 signs, notes [[69]]; the answer is [[69]]
+    log 1162.319 heard 69 last=0.799
+162.32 what to do: number 9
+162.32 playing side:4 A - signs 0 figures - given 69/33 answer 69/33 names [] says The same: A4 – A4 choices [] done 0 reached 0 tried [] open 0 strays · 16 of 28 · turn listen · gone -
+163.27 answering side:4 A - signs 0 figures - given 69/33 answer 69/33 names [] says The same: A4 – A4 choices [] done 0 reached 0 tried [] open 0 strays · 16 of 28 · turn listen · gone -
+    log 1163.269 quiz side:4 incorrect after 0, [60]
+    log 1163.269 answer after 0.0 s, any time is quick
+    log 1163.269 course Higher or lower, a major third apart wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Diminished chord", " … 5632 signs, all of them: 8f36b4b2f8496925
+163.47 answering side:4 A - signs 0 figures - given 69/33 answer 69/33 names [] says The same: A4 – A4 choices [] done 0 reached 0 tried [["60r"]] wrong open 0 strays · 16 of 29 · turn play · gone -
+    log 1164.469 heard 69 last=0.799
+    log 1169.469 quiz side:4 correct
+169.87 the player, 30: one key and a rest, then right
+169.87 shown side:4 A - signs 0 figures - given 69/33 answer 69/33 names [] says The same: A4 – A4 choices [] done 1 reached 1 tried [["69g"]] found answer shown 0 strays · 16 of 29 · turn - · gone -
+    log 1170.269 next Major seventh up: one that is known, between the others; 2 of 274 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1170.269 quiz interval:u11 asked in C
+    log 1170.269 on the page: no words, 0 signs, notes []; the answer is [[60], [71]]
+    log 1170.269 heard 60 71 last=0.666
+170.27 what to do, number 13: Intervals | Play the two notes you hear.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+170.27 playing interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 0 reached 0 tried [] open 0 strays · 16 of 29 · turn listen · gone -
+171.09 answering interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 0 reached 0 tried [] open 0 strays · 16 of 29 · turn listen · gone -
+    log 1171.086 quiz interval:u11 incorrect after 0, [61]
+    log 1171.086 answer after 0.0 s, any time is quick
+    log 1171.086 course Major seventh up wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Diminished chord", " … 5612 signs, all of them: ed25c8b4c2ed4739
+171.49 answering interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 0 reached 0 tried [["61r"]] wrong open 0 strays · 16 of 30 · turn play · gone -
+    log 1172.486 heard 60 71 last=0.666
+    log 1174.486 quiz interval:u11 incorrect after 0, [61]
+    log 1175.886 heard 60 71 last=0.666
+    log 1177.886 quiz interval:u11 incorrect after 0, [61]
+    log 1179.286 heard 60 71 last=0.666
+181.29 the player, 31: wrong three times
+    log 1181.286 notes stops
+181.29 stopped interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 0 reached 0 tried [["61r"]] missed 0 strays · 16 of 30 · turn - · gone -
+    log 1181.286 no effect 64: notes is stopped
+    log 1181.286 notes starts
+181.29 the player, 32: stopped and begun again
+181.29 playing interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 0 reached 0 tried [] missed 0 strays · 16 of 30 · turn listen · gone -
+    log 1181.786 the open question once more
+    log 1181.786 quiz interval:u11 asked in C
+    log 1181.786 on the page: no words, 0 signs, notes []; the answer is [[60], [71]], counted already
+    log 1181.786 heard 60 71 last=0.666
+181.79 playing interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 0 reached 0 tried [] open 0 strays · 16 of 30 · turn listen · gone -
+182.60 answering interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 0 reached 0 tried [] open 0 strays · 16 of 30 · turn listen · gone -
+    log 1183.003 quiz interval:u11 correct
+183.40 the player, 33: right
+183.40 what to do, number 14: Intervals | Play the two notes you hear.
+  Major seventh up: 11 half steps, 7 letters counting both ends. From C up to B.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+183.40 shown interval:u11 C - signs 0 figures - given  answer 60/28 71/34 names [] says Major seventh up: C – B choices [] done 2 reached 2 tried [["60g"], ["71g"]] found answer shown 0 strays · 16 of 30 · turn - · gone -
+    log 1183.803 next Higher or lower, an octave apart: its turn; 5 of 274 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was interval:u11
+    log 1183.803 quiz side:12 asked in G
+    log 1183.803 on the page: no words, 0 signs, notes [[55]]; the answer is [[55]]
+    log 1183.803 heard 55 last=0.799
+183.80 what to do: number 9
+183.80 playing side:12 G - signs 0 figures - given 55/25 answer 55/25 names [] says The same: G3 – G3 choices [] done 0 reached 0 tried [] open 0 strays · 16 of 30 · turn listen · gone -
+184.75 answering side:12 G - signs 0 figures - given 55/25 answer 55/25 names [] says The same: G3 – G3 choices [] done 0 reached 0 tried [] open 0 strays · 16 of 30 · turn listen · gone -
+    log 1184.753 quiz side:12 correct
+    log 1184.753 answer after 0.0 s, any time is quick
+    log 1184.753 course Higher or lower, an octave apart right: learning 1; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Dimi … 5628 signs, all of them: 4c973cea06da50e7
+185.15 the player, 34: right
+185.15 shown side:12 G - signs 0 figures - given 55/25 answer 55/25 names [] says The same: G3 – G3 choices [] done 1 reached 1 tried [["55g"]] found answer shown 0 strays · 17 of 31 · turn - · gone -
+    log 1185.553 next 1 in major: its turn; 4 of 273 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1185.553 quiz degree:major0 asked in D
+    log 1185.553 on the page: no words, 0 signs, notes []; the answer is [[62]]
+    log 1185.553 heard 62 last=3.333
+185.55 what to do: number 11
+185.55 playing degree:major0 D - signs 0 figures - given  answer 62/29 names ["1"] says 1 in D: D choices [] done 0 reached 0 tried [] open 0 strays · 17 of 31 · turn listen · gone -
+189.04 answering degree:major0 D - signs 0 figures - given  answer 62/29 names ["1"] says 1 in D: D choices [] done 0 reached 0 tried [] open 0 strays · 17 of 31 · turn listen · gone -
+    log 1189.036 quiz degree:major0 correct
+    log 1189.036 answer after 0.0 s, any time is quick
+    log 1189.036 course 1 in major right: learning 1; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Diminished chord", "Bass l … 5606 signs, all of them: b27b3654bc77593f
+189.44 the player, 35: right
+189.44 what to do, number 15: Scale degrees | The chords give the key: play the note after them.
+  1 in major: The first note of the key, its home. In C major: C.
+  What to do: The chords tell you which note is home. Hear how far the last note is from it: 1 is home, 5 the fifth note of the scale. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+189.44 shown degree:major0 D - signs 0 figures - given  answer 62/29 names ["1"] says 1 in D: D choices [] done 1 reached 1 tried [["62g"]] found answer shown 0 strays · 18 of 32 · turn - · gone -
+    log 1189.836 next Natural minor scale: one that is known, between the others; 4 of 273 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major0
+    log 1189.836 notes starts
+    log 1189.836 quiz mode:minor asked in Bm, time 1, notes alone
+    log 1189.836 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1189.836 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1189.836 to hear: mode:minor at 1190.335
+189.84 what to do, number 16: Scales and modes | Play the scale you hear, from its lowest note up to the octave.
+  What to do: Listen for the half steps: in a major scale between 3 and 4 and between 7 and 8. A low third makes it minor, a high fourth or a low second gives a mode its colour. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+  What counts: Only the notes, in any octave that you stay in. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+  How it goes on: There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
+189.84 a row, playing, round 0, says G♯ G D A♯ D · 100% right, share -1, hidden 0, asks again · 18 of 32 · turn listen · gone -
+    log 1189.940 the app plays 8 notes of mode:minor at 1190.335
+    log 1193.672 0 beats counted before mode:minor, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1193.672 exercise mode:minor in Bm at 0.0 from 0: A scale
+in free tempo
+    log 1193.672 sought 60: wrong, 0 of 8 found
+    log 1193.976 sought 59: right, 1 of 8 found
+    log 1194.280 sought 60: wrong, 1 of 8 found
+    log 1194.584 sought 61: right, 2 of 8 found
+    log 1194.888 sought 60: wrong, 2 of 8 found
+    log 1195.192 sought 62: right, 3 of 8 found
+    log 1195.496 sought 60: wrong, 3 of 8 found
+    log 1195.800 sought 64: right, 4 of 8 found
+    log 1196.104 sought 60: wrong, 4 of 8 found
+    log 1196.408 sought 66: right, 5 of 8 found
+    log 1196.712 sought 60: wrong, 5 of 8 found
+    log 1197.016 sought 67: right, 6 of 8 found
+    log 1197.320 sought 60: wrong, 6 of 8 found
+    log 1197.624 sought 69: right, 7 of 8 found
+    log 1197.928 sought 60: wrong, 7 of 8 found
+    log 1198.232 sought 71: right, 8 of 8 found
+    log 1198.236 quiz mode:minor incorrect, time 1, 0.0 of the points: 8 green, 0 yellow, 0 red of 8, 8 other keys; no beat; clean; red at 0 staff 0: C♮ is not asked for here; red at 240 staff 0: C♮ is not asked for here; red at 480 staff 0: C♮ is not asked for here; red at 720 staff 0: C♮ is not asked for here; red at 960 staff 0: C♮ is not asked for here; red at 1200 staff 0: C♮ is not asked for here; red at 1440 staff 0: C♮ is not asked for here; red at 1680 staff 0: C♮ is not asked for here
+    log 1198.236 answer after 4.893 s, any time is quick
+    log 1198.236 course Natural minor scale wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a r … 5615 signs, all of them: 348d0efe6ed2af9b
+    log 1198.236 report B natural minor scale · 0% found with the first key
+    log 1198.236 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1198.236 notes stops after 2 exercises: the last one is over
+198.24 what to do: nothing
+198.24 a row, stopped, round 1, says B natural minor scale · 0% found with the first key, share -1, hidden 0 · 18 of 33 · turn - · gone -
+    log 1199.036 next 4 in major: its turn; 5 of 273 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was mode:minor
+    log 1199.036 quiz degree:major5 asked in A♭
+    log 1199.036 on the page: no words, 0 signs, notes []; the answer is [[61]]
+    log 1199.036 heard 61 last=3.333
+    log 1202.519 quiz degree:major5 correct
+    log 1202.519 answer after 0.0 s, any time is quick
+    log 1202.519 course 4 in major right: learning 2; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Dim … 5606 signs, all of them: e4e7b007f83c12b1
+202.92 the player, 36: wrong, then right
+202.92 what to do: number 12
+202.92 shown degree:major5 A♭ - signs 0 figures - given  answer 61/29 names ["4"] says 4 in A♭: D♭ choices [] done 1 reached 1 tried [["61g"]] found answer shown 0 strays · 19 of 34 · turn - · gone -
+    log 1203.319 next Higher or lower, a major third apart: its turn; 6 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major5
+    log 1203.319 quiz side:4 asked in E♭
+    log 1203.319 on the page: no words, 0 signs, notes [[63]]; the answer is [[59]]
+    log 1203.319 heard 59 last=0.799
+203.32 what to do: number 9
+203.32 playing side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [] open 0 strays · 19 of 34 · turn listen · gone -
+204.27 answering side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [] open 0 strays · 19 of 34 · turn listen · gone -
+    log 1204.269 quiz side:4 correct
+    log 1204.269 answer after 0.0 s, any time is quick
+    log 1204.269 course Higher or lower, a major third apart right: learning 1; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up" … 5632 signs, all of them: 42f88935f1cf1792
+204.67 the player, 37: right
+204.67 shown side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 1 reached 1 tried [["62g"]] found answer shown 0 strays · 20 of 35 · turn - · gone -
+    log 1205.069 next m7♭5 chord: one that is known, between the others; 5 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1205.069 quiz chord:m7♭5:0 asked in A♭m
+    log 1205.069 on the page: no words, 0 signs, notes []; the answer is [[56, 59, 62, 66]]
+    log 1205.069 heard 56+59+62+66 last=0.0
+205.07 what to do, number 17: Chords | Play the chord you hear, with the same note at the bottom.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+205.07 playing chord:m7♭5:0 A♭m - signs 0 figures - given  answer 56/26+59/28+62/30+66/32 names ["A♭m7♭5"] says A♭m7♭5 choices [] done 0 reached 0 tried [] open 0 strays · 20 of 35 · turn listen · gone -
+205.22 answering chord:m7♭5:0 A♭m - signs 0 figures - given  answer 56/26+59/28+62/30+66/32 names ["A♭m7♭5"] says A♭m7♭5 choices [] done 0 reached 0 tried [] open 0 strays · 20 of 35 · turn listen · gone -
+    log 1205.219 question played again
+    log 1205.219 heard 56+59+62+66 last=0.0
+205.72 answering chord:m7♭5:0 A♭m - signs 0 figures - given  answer 56/26+59/28+62/30+66/32 names ["A♭m7♭5"] says A♭m7♭5 choices [] done 0 reached 0 tried [] open 0 strays · 20 of 35 · turn play · gone -
+    log 1205.779 quiz chord:m7♭5:0 correct
+    log 1205.779 answer after 0.559 s, any time is quick
+    log 1205.779 course m7♭5 chord right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Dim … 5606 signs, all of them: 865451a0ae31cc36
+206.12 the player, 38: once more, then right
+206.12 what to do, number 18: Chords | Play the chord you hear, with the same note at the bottom.
+  m7♭5 chord: 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+206.12 shown chord:m7♭5:0 A♭m - signs 0 figures - given  answer 56/26+59/28+62/30+66/32 names ["A♭m7♭5"] says A♭m7♭5 choices [] done 1 reached 1 tried [["56g", "59g", "62g", "66g"]] found answer shown 0 strays · 21 of 36 · turn - · gone -
+    log 1206.579 next Higher or lower, an octave apart: its turn; 5 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was chord:m7♭5:0
+    log 1206.579 quiz side:12 asked in A♭
+    log 1206.579 on the page: no words, 0 signs, notes [[68]]; the answer is [[80]]
+    log 1206.579 heard 80 last=0.799
+206.58 what to do: number 9
+206.58 playing side:12 A♭ - signs 0 figures - given 68/33 answer 80/40 names [] says Higher: A♭4 – A♭5 choices [] done 0 reached 0 tried [] open 0 strays · 21 of 36 · turn listen · gone -
+207.53 answering side:12 A♭ - signs 0 figures - given 68/33 answer 80/40 names [] says Higher: A♭4 – A♭5 choices [] done 0 reached 0 tried [] open 0 strays · 21 of 36 · turn listen · gone -
+    log 1207.529 quiz side:12 skipped
+207.53 the player, 39: skip
+207.53 what to do: nothing
+207.53 nothing asked, playing · 21 of 36 · turn listen · gone -
+    log 1207.529 next 1 in major: its turn; 4 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1207.529 quiz degree:major0 asked in B♭
+    log 1207.529 on the page: no words, 0 signs, notes []; the answer is [[70]]
+    log 1207.529 heard 70 last=3.333
+207.53 what to do: number 11
+207.53 playing degree:major0 B♭ - signs 0 figures - given  answer 70/34 names ["1"] says 1 in B♭: B♭ choices [] done 0 reached 0 tried [] open 0 strays · 21 of 36 · turn listen · gone -
+211.01 answering degree:major0 B♭ - signs 0 figures - given  answer 70/34 names ["1"] says 1 in B♭: B♭ choices [] done 0 reached 0 tried [] open 0 strays · 21 of 36 · turn listen · gone -
+    log 1211.013 answer after 0.0 s, any time is quick
+    log 1211.013 course 1 in major wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Dim … 5606 signs, all of them: 897b1864474d7aa4
+211.01 the player, 40: I don't know
+211.01 shown degree:major0 B♭ - signs 0 figures - given  answer 70/34 names ["1"] says 1 in B♭: B♭ choices [] done 0 reached 0 tried [] passed 0 strays · 21 of 37 · turn - · gone -
+    log 1211.813 heard 70 last=3.333
+211.81 shown degree:major0 B♭ - signs 0 figures - given  answer 70/34 names ["1"] says 1 in B♭: B♭ choices [] done 0 reached 0 tried [] passed 0 strays · 21 of 37 · turn listen · gone -
+216.48 shown degree:major0 B♭ - signs 0 figures - given  answer 70/34 names ["1"] says 1 in B♭: B♭ choices [] done 0 reached 0 tried [] passed 0 strays · 21 of 37 · turn - · gone -
+    log 1217.279 next Higher or lower, an octave apart: its turn; 5 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major0
+    log 1217.279 quiz side:12 asked in A
+    log 1217.279 on the page: no words, 0 signs, notes [[57]]; the answer is [[69]]
+    log 1217.279 heard 69 last=0.799
+217.28 what to do: number 9
+217.28 playing side:12 A - signs 0 figures - given 57/26 answer 69/33 names [] says Higher: A3 – A4 choices [] done 0 reached 0 tried [] open 0 strays · 21 of 37 · turn listen · gone -
+218.23 answering side:12 A - signs 0 figures - given 57/26 answer 69/33 names [] says Higher: A3 – A4 choices [] done 0 reached 0 tried [] open 0 strays · 21 of 37 · turn listen · gone -
+    log 1218.229 quiz side:12 correct
+    log 1218.229 answer after 0.0 s, any time is quick
+    log 1218.229 course Higher or lower, an octave apart right: learning 2; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 … 5628 signs, all of them: dc37ffd377593428
+218.43 shown side:12 A - signs 0 figures - given 57/26 answer 69/33 names [] says Higher: A3 – A4 choices [] done 1 reached 1 tried [["60g"]] found answer shown 0 strays · 22 of 38 · turn - · gone -
+    log 1219.029 next Octave up: its turn; 4 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:12
+    log 1219.029 quiz interval:u12 asked in G♭
+    log 1219.029 on the page: no words, 0 signs, notes []; the answer is [[66], [78]]
+    log 1219.029 heard 66 78 last=0.666
+224.43 what to do: number 13
+224.43 answering interval:u12 G♭ - signs 0 figures - given  answer 66/32 78/39 names [] says Octave up: G♭ – G♭ choices [] done 0 reached 0 tried [] open 0 strays · 22 of 38 · turn play · gone -
+    log 1224.829 quiz interval:u12 correct
+    log 1224.829 answer after 4.983 s, any time is quick
+    log 1224.829 course Octave up right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Dimi … 5605 signs, all of them: 2ee5cc1eb7f63769
+225.23 the player, 41: one key and a rest, then right
+225.23 what to do, number 19: Intervals | Play the two notes you hear.
+  Octave up: The next key with the same name, 12 half steps away. From C up to C.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+225.23 shown interval:u12 G♭ - signs 0 figures - given  answer 66/32 78/39 names [] says Octave up: G♭ – G♭ choices [] done 2 reached 2 tried [["66g"], ["78g"]] found answer shown 0 strays · 23 of 39 · turn - · gone -
+    log 1225.629 next Higher or lower, a major third apart: its turn; 4 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was interval:u12
+    log 1225.629 quiz side:4 asked in D
+    log 1225.629 on the page: no words, 0 signs, notes [[74]]; the answer is [[74]]
+    log 1225.629 heard 74 last=0.799
+225.63 what to do: number 9
+225.63 playing side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 0 reached 0 tried [] open 0 strays · 23 of 39 · turn listen · gone -
+226.58 answering side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 0 reached 0 tried [] open 0 strays · 23 of 39 · turn listen · gone -
+    log 1226.579 quiz side:4 incorrect after 0, [75]
+    log 1226.579 answer after 0.0 s, any time is quick
+    log 1226.579 course Higher or lower, a major third apart wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up" … 5632 signs, all of them: d23555cea49c6fba
+226.98 answering side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 0 reached 0 tried [["75r"]] wrong open 0 strays · 23 of 40 · turn play · gone -
+    log 1227.979 heard 74 last=0.799
+    log 1229.979 quiz side:4 incorrect after 0, [75]
+    log 1231.379 heard 74 last=0.799
+    log 1233.379 quiz side:4 incorrect after 0, [75]
+    log 1234.779 heard 74 last=0.799
+236.78 the player, 42: wrong three times
+    log 1236.779 notes stops
+236.78 stopped side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 0 reached 0 tried [["75r"]] missed 0 strays · 23 of 40 · turn - · gone -
+    log 1236.779 no effect 64: notes is stopped
+    log 1236.779 notes starts
+236.78 the player, 43: stopped and begun again
+236.78 playing side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 0 reached 0 tried [] missed 0 strays · 23 of 40 · turn listen · gone -
+    log 1237.279 the open question once more
+    log 1237.279 quiz side:4 asked in D
+    log 1237.279 on the page: no words, 0 signs, notes [[74]]; the answer is [[74]], counted already
+    log 1237.279 heard 74 last=0.799
+237.28 playing side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 0 reached 0 tried [] open 0 strays · 23 of 40 · turn listen · gone -
+238.23 answering side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 0 reached 0 tried [] open 0 strays · 23 of 40 · turn listen · gone -
+    log 1238.229 quiz side:4 correct
+238.63 the player, 44: right
+238.63 shown side:4 D - signs 0 figures - given 74/36 answer 74/36 names [] says The same: D5 – D5 choices [] done 1 reached 1 tried [["74g"]] found answer shown 0 strays · 23 of 40 · turn - · gone -
+    log 1239.029 next Two chords: I V: its turn; 4 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1239.029 notes starts
+    log 1239.029 quiz progression:I*2-V*2 asked in F, time 1, notes alone
+    log 1239.029 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1239.029 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1239.029 to hear: progression:I*2-V*2 at 1239.529
+239.03 what to do: number 10
+239.03 a row, playing, round 0, says B natural minor scale · 0% found with the first key, share -1, hidden 0, asks again · 23 of 40 · turn listen · gone -
+    log 1239.133 the app plays 8 notes of progression:I*2-V*2 at 1239.529
+    log 1244.865 0 beats counted before progression:I*2-V*2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1244.865 exercise progression:I*2-V*2 in F at 0.0 from 0: Progression in F
+in free tempo
+    log 1244.865 sought 69: right, 0 of 2 found
+    log 1244.865 sought 65: right, 0 of 2 found
+    log 1244.865 sought 72: right, 1 of 2 found
+    log 1245.169 sought 67: right, 1 of 2 found
+    log 1245.169 sought 64: right, 1 of 2 found
+    log 1245.169 sought 72: right, 2 of 2 found
+    log 1245.173 quiz progression:I*2-V*2 correct, time 1, 1.0 of the points: 6 green, 0 yellow, 0 red of 6, 0 other keys; no beat; clean
+    log 1245.173 answer after 0.637 s, any time is quick
+    log 1245.173 course Two chords: I V right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", … 5611 signs, all of them: a7cae66882159214
+    log 1245.173 report Two chords: I V: F – C · 100% right
+    log 1245.173 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1245.173 notes stops after 2 exercises: the last one is over
+245.17 the player, 45: right
+245.17 what to do: nothing
+245.17 a row, stopped, round 1, says Two chords: I V: F – C · 100% right, share -1, hidden 0 · 24 of 41 · turn - · gone -
+    log 1245.973 next Four chords: one that is known, between the others; 3 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was progression:I*2-V*2
+    log 1245.973 notes starts
+    log 1245.973 quiz progression:I-V-vi-IV asked in G, time 1, notes alone
+    log 1245.973 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1245.973 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1245.973 to hear: progression:I-V-vi-IV at 1246.473
+245.97 what to do: number 10
+245.97 a row, playing, round 0, says Two chords: I V: F – C · 100% right, share -1, hidden 0, asks again · 24 of 41 · turn listen · gone -
+    log 1246.077 the app plays 16 notes of progression:I-V-vi-IV at 1246.473
+    log 1251.809 0 beats counted before progression:I-V-vi-IV, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1251.809 exercise progression:I-V-vi-IV in G at 0.0 from 0: Progression in G
+in free tempo
+    log 1251.809 sought 74: right, 0 of 4 found
+    log 1251.809 sought 67: right, 0 of 4 found
+    log 1251.809 sought 71: right, 1 of 4 found
+    log 1252.113 sought 69: right, 1 of 4 found
+    log 1252.113 sought 66: right, 1 of 4 found
+    log 1252.113 sought 74: right, 2 of 4 found
+    log 1252.417 sought 67: right, 2 of 4 found
+    log 1252.417 sought 76: right, 2 of 4 found
+    log 1252.417 sought 71: right, 3 of 4 found
+    log 1252.721 sought 67: right, 3 of 4 found
+    log 1252.721 sought 76: right, 3 of 4 found
+    log 1252.721 sought 72: right, 4 of 4 found
+    log 1252.725 quiz progression:I-V-vi-IV correct, time 1, 1.0 of the points: 12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
+    log 1252.725 answer after 1.245 s, any time is quick
+    log 1252.725 course Four chords right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Di … 5607 signs, all of them: 2fa9544543886aeb
+    log 1252.725 report Four chords: G – D – Em – C · 100% right
+    log 1252.725 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1252.725 notes stops after 2 exercises: the last one is over
+252.73 the player, 46: right
+252.73 what to do: nothing
+252.73 a row, stopped, round 1, says Four chords: G – D – Em – C · 100% right, share -1, hidden 0 · 25 of 42 · turn - · gone -
+    log 1253.525 next 1 in major: its turn; 4 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was progression:I-V-vi-IV
+    log 1253.525 quiz degree:major0 asked in G
+    log 1253.525 on the page: no words, 0 signs, notes []; the answer is [[67]]
+    log 1253.525 heard 67 last=3.333
+253.53 what to do: number 11
+253.53 playing degree:major0 G - signs 0 figures - given  answer 67/32 names ["1"] says 1 in G: G choices [] done 0 reached 0 tried [] open 0 strays · 25 of 42 · turn listen · gone -
+257.01 answering degree:major0 G - signs 0 figures - given  answer 67/32 names ["1"] says 1 in G: G choices [] done 0 reached 0 tried [] open 0 strays · 25 of 42 · turn listen · gone -
+    log 1257.009 quiz degree:major0 incorrect after 0, [68]
+    log 1257.009 answer after 0.0 s, any time is quick
+    log 1257.009 course 1 in major wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Dim … 5606 signs, all of them: 5ed26db23d464a81
+257.41 answering degree:major0 G - signs 0 figures - given  answer 67/32 names ["1"] says 1 in G: G choices [] done 0 reached 0 tried [["68r"]] wrong open 0 strays · 25 of 43 · turn play · gone -
+    log 1257.409 quiz degree:major0 correct
+257.81 the player, 47: wrong, then right
+257.81 what to do: number 15
+257.81 shown degree:major0 G - signs 0 figures - given  answer 67/32 names ["1"] says 1 in G: G choices [] done 1 reached 1 tried [["67g"]] found answer shown 0 strays · 25 of 43 · turn - · gone -
+    log 1258.209 next Major scale: its turn; 4 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major0
+    log 1258.209 notes starts
+    log 1258.209 quiz mode:major asked in D♭, time 1, notes alone
+    log 1258.209 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1258.209 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1258.209 to hear: mode:major at 1258.708
+258.21 what to do: number 16
+258.21 a row, playing, round 0, says Four chords: G – D – Em – C · 100% right, share -1, hidden 0, asks again · 25 of 43 · turn listen · gone -
+    log 1258.313 the app plays 8 notes of mode:major at 1258.708
+    log 1262.045 0 beats counted before mode:major, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1262.045 exercise mode:major in D♭ at 0.0 from 0: A scale
+in free tempo
+    log 1262.045 sought 61: right, 1 of 8 found
+    log 1262.349 sought 63: right, 2 of 8 found
+    log 1262.653 sought 65: right, 3 of 8 found
+    log 1262.957 sought 66: right, 4 of 8 found
+    log 1263.261 sought 68: right, 5 of 8 found
+    log 1263.565 sought 70: right, 6 of 8 found
+    log 1263.869 sought 72: right, 7 of 8 found
+    log 1264.173 sought 73: right, 8 of 8 found
+    log 1264.177 quiz mode:major correct, time 1, 1.0 of the points: 8 green, 0 yellow, 0 red of 8, 0 other keys; no beat; clean
+    log 1264.177 answer after 2.461 s, any time is quick
+    log 1264.177 course Major scale right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Di … 5607 signs, all of them: cba73947f671aff9
+    log 1264.177 report D♭ major scale · 100% right
+    log 1264.177 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1264.177 notes stops after 2 exercises: the last one is over
+264.18 the player, 48: right
+264.18 what to do: nothing
+264.18 a row, stopped, round 1, says D♭ major scale · 100% right, share -1, hidden 0 · 26 of 44 · turn - · gone -
+    log 1264.977 next Bass line of i ♭VI ♭VII i: one that is known, between the others; 3 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was mode:major
+    log 1264.977 notes starts
+    log 1264.977 quiz bass:i-♭VI-♭VII-i asked in E♭m, time 1, notes alone
+    log 1264.977 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1264.977 line 2 ready, in time; 1 exercises stood there, 5 s to play
+    log 1264.977 to hear: bass:i-♭VI-♭VII-i at 1265.476
+264.98 what to do, number 20: Bass lines | Play the lowest notes of the progression, one after the other.
+  What to do: The first chord is on the staff. Listen to the lowest notes first: they carry the progression. The sign at the top says when to listen and when to play. “Skip” goes on without the answer, and nothing counts.
+  What counts: Only the notes, each in any octave. A wrong key turns red, and you go on looking. What you found with the first key counts for your level.
+  How it goes on: There is no count-off, no beat and no hurry. The last note found, the next one sounds. If you played on to the end with a wrong key on the way, you hear the same once more. You can also ask for that yourself, as often as you like, with the pedal or with “Hear it again”. Skip leaves it.
+264.98 a row, playing, round 0, says D♭ major scale · 100% right, share -1, hidden 0, asks again · 26 of 44 · turn listen · gone -
+    log 1264.977 to hear once more: bass:i-♭VI-♭VII-i
+    log 1264.977 the app plays 16 notes of bass:i-♭VI-♭VII-i at 1265.076
+    log 1270.413 0 beats counted before bass:i-♭VI-♭VII-i, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1270.413 exercise bass:i-♭VI-♭VII-i in E♭m at 0.0 from 0: Bass line in E♭m
+in free tempo
+    log 1270.413 sought 39: right, 1 of 4 found
+    log 1270.717 sought 47: right, 2 of 4 found
+    log 1271.021 sought 49: right, 3 of 4 found
+    log 1271.325 sought 51: right, 4 of 4 found
+    log 1271.329 quiz bass:i-♭VI-♭VII-i correct, time 1, 1.0 of the points: 4 green, 0 yellow, 0 red of 4, 0 other keys; no beat; clean
+    log 1271.329 answer after 1.245 s, any time is quick
+    log 1271.329 course Bass line of i ♭VI ♭VII i right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes  … 5621 signs, all of them: b44f8316291b8400
+    log 1271.329 report E♭m – C♭ – D♭ – E♭m · 100% right
+    log 1271.329 no exercise after the 2 on the page: nothing was found; the last one stands there
+    log 1271.329 notes stops after 2 exercises: the last one is over
+271.33 the player, 49: once more, then right
+271.33 what to do: nothing
+271.33 a row, stopped, round 1, says E♭m – C♭ – D♭ – E♭m · 100% right, share -1, hidden 0 · 27 of 45 · turn - · gone -
+    log 1272.129 next Higher or lower, a major third apart: its turn; 3 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was bass:i-♭VI-♭VII-i
+    log 1272.129 quiz side:4 asked in C
+    log 1272.129 on the page: no words, 0 signs, notes [[60]]; the answer is [[56]]
+    log 1272.129 heard 56 last=0.799
+272.13 what to do: number 9
+272.13 playing side:4 C - signs 0 figures - given 60/28 answer 56/26 names [] says Lower: C4 – A♭3 choices [] done 0 reached 0 tried [] open 0 strays · 27 of 45 · turn listen · gone -
+273.08 answering side:4 C - signs 0 figures - given 60/28 answer 56/26 names [] says Lower: C4 – A♭3 choices [] done 0 reached 0 tried [] open 0 strays · 27 of 45 · turn listen · gone -
+    log 1273.079 quiz side:4 skipped
+273.08 the player, 50: skip
+273.08 what to do: nothing
+273.08 nothing asked, playing · 27 of 45 · turn listen · gone -
+    log 1273.079 next 4 in major: its turn; 2 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1273.079 quiz degree:major5 asked in A
+    log 1273.079 on the page: no words, 0 signs, notes []; the answer is [[62]]
+    log 1273.079 heard 62 last=3.333
+273.08 what to do: number 11
+273.08 playing degree:major5 A - signs 0 figures - given  answer 62/29 names ["4"] says 4 in A: D choices [] done 0 reached 0 tried [] open 0 strays · 27 of 45 · turn listen · gone -
+276.56 answering degree:major5 A - signs 0 figures - given  answer 62/29 names ["4"] says 4 in A: D choices [] done 0 reached 0 tried [] open 0 strays · 27 of 45 · turn listen · gone -
+    log 1276.562 answer after 0.0 s, any time is quick
+    log 1276.562 course 4 in major wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth up", "4 notes in a row", "Dim … 5606 signs, all of them: 3f60952aaffd7c8b
+276.56 the player, 51: I don't know
+276.56 shown degree:major5 A - signs 0 figures - given  answer 62/29 names ["4"] says 4 in A: D choices [] done 0 reached 0 tried [] passed 0 strays · 27 of 46 · turn - · gone -
+    log 1277.362 heard 62 last=3.333
+277.36 shown degree:major5 A - signs 0 figures - given  answer 62/29 names ["4"] says 4 in A: D choices [] done 0 reached 0 tried [] passed 0 strays · 27 of 46 · turn listen · gone -
+282.03 shown degree:major5 A - signs 0 figures - given  answer 62/29 names ["4"] says 4 in A: D choices [] done 0 reached 0 tried [] passed 0 strays · 27 of 46 · turn - · gone -
+    log 1282.829 next 7 chord, first inversion: one that is known, between the others; 3 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was degree:major5
+    log 1282.829 quiz chord:7:1 asked in A
+    log 1282.829 on the page: no words, 0 signs, notes []; the answer is [[61, 64, 67, 69]]
+    log 1282.829 heard 61+64+67+69 last=0.0
+282.83 what to do: number 17
+282.83 playing chord:7:1 A - signs 0 figures - given  answer 61/28+64/30+67/32+69/33 names ["A7/C♯"] says A7/C♯ choices [] done 0 reached 0 tried [] open 0 strays · 27 of 46 · turn listen · gone -
+282.98 answering chord:7:1 A - signs 0 figures - given  answer 61/28+64/30+67/32+69/33 names ["A7/C♯"] says A7/C♯ choices [] done 0 reached 0 tried [] open 0 strays · 27 of 46 · turn listen · gone -
+    log 1282.979 quiz chord:7:1 incorrect after 0, [60]
+    log 1282.979 answer after 0.0 s, any time is quick
+    log 1282.979 course 7 chord, first inversion wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "7 chord, first inversion", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row",  … 5620 signs, all of them: 98492f4a6102cc81
+283.18 answering chord:7:1 A - signs 0 figures - given  answer 61/28+64/30+67/32+69/33 names ["A7/C♯"] says A7/C♯ choices [] done 0 reached 0 tried [["60r"]] wrong open 0 strays · 27 of 47 · turn play · gone -
+    log 1284.179 heard 61+64+67+69 last=0.0
+    log 1289.239 quiz chord:7:1 correct
+289.58 the player, 52: one key and a rest, then right
+289.58 what to do, number 21: Chords | Play the chord you hear, with the same note at the bottom.
+  7 chord, first inversion: 1 3 5 ♭7, counted along the major scale from the root. C7: C E G B♭. Its third is lowest here: E G B♭ C.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+289.58 shown chord:7:1 A - signs 0 figures - given  answer 61/28+64/30+67/32+69/33 names ["A7/C♯"] says A7/C♯ choices [] done 1 reached 1 tried [["61g", "64g", "67g", "69g"]] found answer shown 0 strays · 27 of 47 · turn - · gone -
+    log 1290.039 next Higher or lower, a major third apart: its turn; 4 of 272 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was chord:7:1
+    log 1290.039 quiz side:4 asked in E♭
+    log 1290.039 on the page: no words, 0 signs, notes [[63]]; the answer is [[59]]
+    log 1290.039 heard 59 last=0.799
+290.04 what to do: number 9
+290.04 playing side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [] open 0 strays · 27 of 47 · turn listen · gone -
+290.99 answering side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [] open 0 strays · 27 of 47 · turn listen · gone -
+    log 1290.989 quiz side:4 incorrect after 0, [64]
+    log 1290.989 answer after 0.0 s, any time is quick
+    log 1290.989 course Higher or lower, a major third apart wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "7 chord, first inversion", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes … 5632 signs, all of them: 1041f4f7666e64a1
+291.39 answering side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [["64r"]] wrong open 0 strays · 27 of 48 · turn play · gone -
+    log 1292.389 heard 59 last=0.799
+    log 1294.389 quiz side:4 incorrect after 0, [64]
+    log 1295.789 heard 59 last=0.799
+    log 1297.789 quiz side:4 incorrect after 0, [64]
+    log 1299.189 heard 59 last=0.799
+301.19 the player, 53: wrong three times
+    log 1301.189 notes stops
+301.19 stopped side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [["64r"]] missed 0 strays · 27 of 48 · turn - · gone -
+    log 1301.189 no effect 64: notes is stopped
+    log 1301.189 notes starts
+301.19 the player, 54: stopped and begun again
+301.19 playing side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [] missed 0 strays · 27 of 48 · turn listen · gone -
+    log 1301.689 the open question once more
+    log 1301.689 quiz side:4 asked in E♭
+    log 1301.689 on the page: no words, 0 signs, notes [[63]]; the answer is [[59]], counted already
+    log 1301.689 heard 59 last=0.799
+301.69 playing side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [] open 0 strays · 27 of 48 · turn listen · gone -
+302.64 answering side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 0 reached 0 tried [] open 0 strays · 27 of 48 · turn listen · gone -
+    log 1302.639 quiz side:4 correct
+303.04 the player, 55: right
+303.04 shown side:4 E♭ - signs 0 figures - given 63/30 answer 59/28 names [] says Lower: E♭4 – C♭4 choices [] done 1 reached 1 tried [["62g"]] found answer shown 0 strays · 27 of 48 · turn - · gone -
+    log 1303.439 next Major chord: its turn; 4 of 271 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was side:4
+    log 1303.439 quiz chord::0 asked in F♯
+    log 1303.439 on the page: no words, 0 signs, notes []; the answer is [[54, 58, 61]]
+    log 1303.439 heard 54+58+61 last=0.0
+303.44 what to do: number 17
+303.44 playing chord::0 F♯ - signs 0 figures - given  answer 54/24+58/26+61/28 names ["F♯"] says F♯ choices [] done 0 reached 0 tried [] open 0 strays · 27 of 48 · turn listen · gone -
+303.59 answering chord::0 F♯ - signs 0 figures - given  answer 54/24+58/26+61/28 names ["F♯"] says F♯ choices [] done 0 reached 0 tried [] open 0 strays · 27 of 48 · turn listen · gone -
+    log 1303.649 quiz chord::0 correct
+    log 1303.649 answer after 0.059 s, any time is quick
+    log 1303.649 course Major chord right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "7 chord, first inversion", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth  … 5607 signs, all of them: c577d0bec036e6c4
+303.99 the player, 56: right
+303.99 what to do, number 22: Chords | Play the chord you hear, with the same note at the bottom.
+  Major chord: 1 3 5, counted along the major scale from the root. C: C E G.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+303.99 shown chord::0 F♯ - signs 0 figures - given  answer 54/24+58/26+61/28 names ["F♯"] says F♯ choices [] done 1 reached 1 tried [["54g", "58g", "61g"]] found answer shown 0 strays · 28 of 49 · turn - · gone -
+    log 1304.449 next Minor ninth together: one that is known, between the others; 3 of 271 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was chord::0
+    log 1304.449 quiz interval:t13 asked in B
+    log 1304.449 on the page: no words, 0 signs, notes []; the answer is [[59, 72]]
+    log 1304.449 heard 59+72 last=0.0
+304.45 what to do: number 13
+304.45 playing interval:t13 B - signs 0 figures - given  answer 59/27+72/35 names [] says Minor ninth together: B – C choices [] done 0 reached 0 tried [] open 0 strays · 28 of 49 · turn listen · gone -
+304.60 answering interval:t13 B - signs 0 figures - given  answer 59/27+72/35 names [] says Minor ninth together: B – C choices [] done 0 reached 0 tried [] open 0 strays · 28 of 49 · turn listen · gone -
+    log 1304.659 quiz interval:t13 correct
+    log 1304.659 answer after 0.059 s, any time is quick
+    log 1304.659 course Minor ninth together right: learning 4; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "7 chord, first inversion", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "Whole step down", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Min … 5616 signs, all of them: 04edd6e166d88952
+305.00 the player, 57: right
+305.00 what to do, number 23: Intervals | Play the two notes you hear.
+  Minor ninth together: An octave and a half step: 13 half steps. C and D♭ together.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+305.00 shown interval:t13 B - signs 0 figures - given  answer 59/27+72/35 names [] says Minor ninth together: B – C choices [] done 1 reached 1 tried [["59g", "72g"]] found answer shown 0 strays · 29 of 50 · turn - · gone -
+    log 1305.459 next Whole step down: one that is known, between the others; 3 of 271 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was interval:t13
+    log 1305.459 quiz interval:d2 asked in F♯
+    log 1305.459 on the page: no words, 0 signs, notes []; the answer is [[66], [64]]
+    log 1305.459 heard 66 64 last=0.666
+305.46 what to do: number 13
+305.46 playing interval:d2 F♯ - signs 0 figures - given  answer 66/31 64/30 names [] says Whole step down: F♯ – E choices [] done 0 reached 0 tried [] open 0 strays · 29 of 50 · turn listen · gone -
+306.28 answering interval:d2 F♯ - signs 0 figures - given  answer 66/31 64/30 names [] says Whole step down: F♯ – E choices [] done 0 reached 0 tried [] open 0 strays · 29 of 50 · turn listen · gone -
+    log 1306.275 quiz interval:d2 incorrect after 0, [67]
+    log 1306.275 answer after 0.0 s, any time is quick
+    log 1306.275 course Whole step down wrong: learning 0; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "Whole step down", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "7 chord, first inversion", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor si … 5611 signs, all of them: f5557e9c8e5e2db5
+306.68 answering interval:d2 F♯ - signs 0 figures - given  answer 66/31 64/30 names [] says Whole step down: F♯ – E choices [] done 0 reached 0 tried [["67r"]] wrong open 0 strays · 29 of 51 · turn play · gone -
+    log 1307.075 quiz interval:d2 correct
+307.48 the player, 58: wrong, then right
+307.48 what to do, number 24: Intervals | Play the two notes you hear.
+  Whole step down: Two half steps: one key in between, black or white. From C down to B♭.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+307.48 shown interval:d2 F♯ - signs 0 figures - given  answer 66/31 64/30 names [] says Whole step down: F♯ – E choices [] done 2 reached 2 tried [["66g"], ["64g"]] found answer shown 0 strays · 29 of 51 · turn - · gone -
+    log 1307.875 next 1 in major: its turn; 5 of 271 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was interval:d2
+    log 1307.875 quiz degree:major0 asked in E♭
+    log 1307.875 on the page: no words, 0 signs, notes []; the answer is [[63]]
+    log 1307.875 heard 63 last=3.333
+307.88 what to do: number 11
+307.88 playing degree:major0 E♭ - signs 0 figures - given  answer 63/30 names ["1"] says 1 in E♭: E♭ choices [] done 0 reached 0 tried [] open 0 strays · 29 of 51 · turn listen · gone -
+311.36 answering degree:major0 E♭ - signs 0 figures - given  answer 63/30 names ["1"] says 1 in E♭: E♭ choices [] done 0 reached 0 tried [] open 0 strays · 29 of 51 · turn listen · gone -
+    log 1311.359 quiz degree:major0 correct
+    log 1311.359 answer after 0.0 s, any time is quick
+    log 1311.359 course 1 in major right: learning 1; learning ["Higher or lower, an octave apart", "Higher or lower, a major third apart", "1 in major", "4 in major", "Whole step down", "5 notes in a row", "6 notes in a row", "Natural minor scale", "Major seventh up", "7 chord, first inversion", "i ♭VI ♭VII i", "C4", "E4", "G4", "D4", "A4", "F4", "Octave up", "B4", "Fifth up", "F♯4", "Major third up", "A♯4", "D♯4", "Fourth up", "G♯4", "C♯4", "Octave down", "2 notes in a row", "Major chord", "C3", "Minor chord", "E3", "Whole step up", "G3", "D3", "Fifth down", "A3", "F3", "Minor third up", "B3", "Bass line of Two chords: I V", "F♯3", "A♯3", "Major third down", "D♯3", "Bass line of Two chords: I IV", "G♯3", "Half step up", "C♯3", "C5", "E5", "Fourth down", "G5", "Major chord, first inversion", "D5", "Minor chord, first inversion", "A5", "F5", "B5", "Major sixth up", "F♯5", "Octave together", "A♯5", "Two chords: I V", "D♯5", "G♯5", "C♯5", "Major scale", "3 notes in a row", "Minor sixth u … 5606 signs, all of them: ff6864521318d326
+311.76 the player, 59: right
+311.76 what to do: number 15
+311.76 shown degree:major0 E♭ - signs 0 figures - given  answer 63/30 names ["1"] says 1 in E♭: E♭ choices [] done 1 reached 1 tried [["63g"]] found answer shown 0 strays · 30 of 52 · turn - · gone -
+    log 1311.759 notes stops
+311.76 what to do: nothing
+311.76 nothing asked, stopped · 30 of 52 · turn - · gone - · told
+311.76 the app played 2 4 5 5 5 12 35 17 17 17 17 17 17 20 8 16 5 2 2 2 2 16 17 17 17 17 5 2 2 17 17 2 17 17 2 2 2 2 2 2 2 2 17 8 17 2 4 4 2 17 17 2 2 2 2 2 2 2 8 16 17 8 16 2 17 17 4 4 2 2 2 2 2 3 2 2 17
+311.76 file /course/notes.json
+  {"asked":35,"day":{"day":309,"done":[],"parts":{"":3,"bass":1,"chord":3,"degree":9,"interval":4,"mode":2,"progression":3,"side":10},"tries":{}},"doubts":{"4":0,"5":0,"5b":0,"6":0,"bass":0,"chord":0,"degree":2,"interval":1,"mode":0,"progression":0,"side":2},"isPlaced":true,"items":{"48":{"due":323,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":6,"when":0},"49":{"due":322,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":6,"when":0},"50":{"due":310,"gap":1,"misses":0,"shown":true,"since":0,"stage":"learning","steps":6,"when":78},"51":{"due":310,"gap":1,"misses":0,"shown":true,"since":0,"stage":"learning","steps":6,"when":74},"52":{"due":323,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":6,"when":0},"53":{"due":323,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":6,"when":0},"54":{"due":323,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0 … 34484 signs, all of them: fabe7482a49def2c
+311.76 file /course/notes.json.before
+  {"asked":0,"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"levels":[],"low":0,"missed":[],"questions":0,"rules":2,"size":342},"seen":[],"times":[],"version":3}
+311.76 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60],"played":[60],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"interval:t12","kind":"byear","notes":[61,73],"played":[61,73],"right":true,"seconds":0.059,"symbol":"14","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":true,"chord":"chord:add9:0","kind":"byear","notes":[59,63,66,73],"played":[59,63,66,73],"right":true,"seconds":0.059,"symbol":"12","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[67,70,68,66,68],"played":[60,67,60,70,60,68,60,66,60,68],"right":false,"seconds":2.900,"velocities":[60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[69,62,64,61,64],"played":[69,62,64,61,64],"right":true,"seconds":1.400,"velocities":[60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[60,63,70,71,62],"played":[60,63,70,71,62],"right":true,"seconds":1.400,"velocities":[60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"voices:4","kind":"byear","notes":[62,66,58,66,59,67,61,64,61,67,59,62],"played":[62,66,66,58,67,59,64,61,67,61,62,59],"right":true,"seconds":1.841,"symbol":"24","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"voices:5","kind":"byear","notes":[61,70,60,66,58,57,65,63,58,61],"played":[],"right":false,"symbol":"29","velocities":[]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[63,62,65,66,62,67,62],"played":[],"right":false,"velocities":[]}
+  {"at":1793966400,"automatic":true,"chord":"progression:i-i(maj7)-i7-i6","kind":"byear","notes":[68,71,75,67,68,71,75,66,68,71,75,65,68,71,75],"played":[68,75,71,67,68,71,75,66,68,71,75,68,71,65,75],"right":true,"seconds":1.245,"symbol":"15","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2","kind":"byear","notes":[60,63,66,70,60,63,65,69,58,61,65,68,58,61,63,67,56,59,63,66,56,59,61,65,54,58,61,65],"played":[62,66,60,63,70,62,65,60,63,69,62,61,68,65,58,62,61,67,63,58,62,59,66,56,63,62,59,61,65,56,62,61,54,65,58],"right":false,"seconds":4.285,"symbol":"13","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major3","kind":"byear","notes":[81],"played":[82],"right":false,"seconds":0,"symbol":"1","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major0","kind":"byear","notes":[76],"played":[76],"right":true,"seconds":0,"symbol":"11","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major10","kind":"byear","notes":[82],"played":[82],"right":true,"seconds":0,"symbol":"7","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"bass:Imaj7-♭iii°7-ii7-V7","kind":"byear","notes":[42,45,44,49],"played":[62,42,62,45,62,44,62,49],"right":false,"seconds":2.461,"symbol":"1","velocities":[60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"bass:I*2-V*2","kind":"byear","notes":[41,48],"played":[41,48],"right":true,"seconds":0.637,"symbol":"6","velocities":[60,60]}
+  {"at":1793966400,"automatic":true,"chord":"bass:I-V\/3-vi-V","kind":"byear","notes":[48,47,45,43],"played":[48,47,45,43],"right":true,"seconds":1.245,"symbol":"7","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[73,63,64,83,51],"played":[73,63,64,83,51],"right":true,"seconds":1.415,"velocities":[60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"side:4","kind":"byear","notes":[49],"played":[],"right":false,"symbol":"6","velocities":[]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[72],"played":[60],"right":false,"seconds":0,"symbol":"7","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"progression:i-♭VI-♭VII-i","kind":"byear","notes":[67,70,74,67,70,75,65,69,72,67,70,74],"played":[61,74,67,70,61,67,75,70,61,69,65,72,61,74,67,70],"right":false,"seconds":2.461,"symbol":"20","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major5","kind":"byear","notes":[78],"played":[79],"right":false,"seconds":0,"symbol":"2","velocities":[-1]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[80,55,74,82,50],"played":[80,55,74,82,50],"right":true,"seconds":1.415,"velocities":[60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"side:4","kind":"byear","notes":[66],"played":[63],"right":true,"seconds":0,"symbol":"9","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[58],"played":[71],"right":false,"seconds":0,"symbol":"5","velocities":[60]}
+  {"at":1793966400,"automatic":true,"kind":"ear","notes":[79],"played":[79],"right":true,"seconds":0,"velocities":[-1]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major5","kind":"byear","notes":[82],"played":[82],"right":true,"seconds":0.5,"symbol":"6","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major0","kind":"byear","notes":[66],"played":[],"right":false,"symbol":"13","velocities":[]}
+  {"at":1793966400,"automatic":true,"chord":"side:4","kind":"byear","notes":[69],"played":[60],"right":false,"seconds":0,"symbol":"10","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"interval:u11","kind":"byear","notes":[60,71],"played":[61],"right":false,"seconds":0,"symbol":"7","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[55],"played":[55],"right":true,"seconds":0,"symbol":"8","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major0","kind":"byear","notes":[62],"played":[62],"right":true,"seconds":0,"symbol":"9","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"mode:minor","kind":"byear","notes":[59,61,62,64,66,67,69,71],"played":[60,59,60,61,60,62,60,64,60,66,60,67,60,69,60,71],"right":false,"seconds":4.893,"symbol":"24","velocities":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major5","kind":"byear","notes":[61],"played":[61],"right":true,"seconds":0,"symbol":"3","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"side:4","kind":"byear","notes":[59],"played":[62],"right":true,"seconds":0,"symbol":"4","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"chord:m7♭5:0","kind":"byear","notes":[56,59,62,66],"played":[56,59,62,66],"right":true,"seconds":0.559,"symbol":"15","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major0","kind":"byear","notes":[70],"played":[],"right":false,"symbol":"5","velocities":[]}
+  {"at":1793966400,"automatic":true,"chord":"side:12","kind":"byear","notes":[69],"played":[60],"right":true,"seconds":0,"symbol":"10","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"interval:u12","kind":"byear","notes":[66,78],"played":[66,78],"right":true,"seconds":4.983,"symbol":"1","velocities":[60,-1]}
+  {"at":1793966400,"automatic":true,"chord":"side:4","kind":"byear","notes":[74],"played":[75],"right":false,"seconds":0,"symbol":"9","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"progression:I*2-V*2","kind":"byear","notes":[65,69,72,64,67,72],"played":[69,65,72,67,64,72],"right":true,"seconds":0.637,"symbol":"6","velocities":[60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"progression:I-V-vi-IV","kind":"byear","notes":[67,71,74,66,69,74,67,71,76,67,72,76],"played":[74,67,71,69,66,74,67,76,71,67,76,72],"right":true,"seconds":1.245,"symbol":"8","velocities":[60,60,60,60,60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major0","kind":"byear","notes":[67],"played":[68],"right":false,"seconds":0,"symbol":"8","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"mode:major","kind":"byear","notes":[61,63,65,66,68,70,72,73],"played":[61,63,65,66,68,70,72,73],"right":true,"seconds":2.461,"symbol":"2","velocities":[60,60,60,60,60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"bass:i-♭VI-♭VII-i","kind":"byear","notes":[39,47,49,51],"played":[39,47,49,51],"right":true,"seconds":1.245,"symbol":"16","velocities":[60,60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major5","kind":"byear","notes":[62],"played":[],"right":false,"symbol":"10","velocities":[]}
+  {"at":1793966400,"automatic":true,"chord":"chord:7:1","kind":"byear","notes":[61,64,67,69],"played":[60],"right":false,"seconds":0,"symbol":"10","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"side:4","kind":"byear","notes":[59],"played":[64],"right":false,"seconds":0,"symbol":"4","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"chord::0","kind":"byear","notes":[54,58,61],"played":[54,58,61],"right":true,"seconds":0.059,"symbol":"13","velocities":[60,60,60]}
+  {"at":1793966400,"automatic":true,"chord":"interval:t13","kind":"byear","notes":[59,72],"played":[59,72],"right":true,"seconds":0.059,"symbol":"12","velocities":[60,60]}
+  {"at":1793966400,"automatic":true,"chord":"interval:d2","kind":"byear","notes":[66,64],"played":[67],"right":false,"seconds":0,"symbol":"13","velocities":[60]}
+  {"at":1793966400,"automatic":true,"chord":"degree:major0","kind":"byear","notes":[63],"played":[63],"right":true,"seconds":0,"symbol":"4","velocities":[60]}
+311.76 file /statistics/2026-11-06.json
+  {"notes 50":{"count":1,"points":1},"notes 51":{"count":1,"points":1},"notes 55":{"count":1,"points":1},"notes 60":{"count":2,"points":2},"notes 61":{"count":1,"points":1},"notes 62":{"count":5,"points":2},"notes 63":{"count":3,"points":2},"notes 64":{"count":3,"points":3},"notes 65":{"count":1,"points":0},"notes 66":{"count":2,"points":0},"notes 67":{"count":2,"points":0},"notes 68":{"count":2,"points":0},"notes 69":{"count":1,"points":1},"notes 70":{"count":2,"points":1},"notes 71":{"count":1,"points":1},"notes 73":{"count":1,"points":1},"notes 74":{"count":1,"points":1},"notes 79":{"count":1,"points":1},"notes 80":{"count":1,"points":1},"notes 82":{"count":1,"points":1},"notes 83":{"count":1,"points":1},"notes bass:i-♭VI-♭VII-i":{"count":1,"points":1},"notes bass:I-V\/3-vi-V":{"count":1,"points":1},"notes bass:I*2-V*2":{"count":1,"points":1},"notes bass:Imaj7-♭iii°7-ii7-V7":{"count":1,"points":0},"notes chord::0":{"count":1,"points":1},"notes chord:7:1":{"count":1,"points":0},"notes chord:add9:0":{"count":1,"points":1},"notes chord:m7♭5:0":{"count":1,"points":1},"notes degree:major0":{"count":6,"points":3},"notes degree:major3":{"count":1,"points":0},"notes degree:major5":{"count":4,"points":2},"notes degree:major10":{"count":1,"points":1},"notes interval:d2":{"count":1,"points":0},"notes interval:t12":{"count":1,"points":1},"notes interval:t13":{"count":1,"points":1},"notes interval:u11":{"count":1,"points":0},"notes interval:u12":{"count":1,"points":1},"notes mode:major":{"count":1,"points":1},"notes mode:minor":{"count":1,"points":0},"notes progression:♯ivø7-VII7-iii7-VI7-ii7-V7-Imaj7*2":{"count":1,"points":0},"notes progression:i-♭VI-♭VII-i":{"count":1,"points":0},"notes progression:i-i(maj7)-i7-i6":{"count":1,"points":1},"notes progression:I-V-vi-IV":{"count":1,"points":1},"notes progression:I*2-V*2":{"count":1,"points":1},"notes side:4":{"count":6,"points":2},"notes side:12":{"count":4,"points":2},"notes voices:4":{"count":1,"points":1},"notes voices:5":{"count":1,"points":0}}

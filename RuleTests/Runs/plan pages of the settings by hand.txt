@@ -1,0 +1,958 @@
+0.00 “”
+0.00   Automatic practice:  With all 12 trainings
+0.00   Home screen and daily targets:  #1= Which trainings the home screen shows, and how many minutes a day each one gets.
+0.00   Repertoire:  #2= What the app suggests to learn next.
+0.00   Print:  #3= The paper, and how large the staff is on it.
+0.00   Sound and keyboard:  #4= What plays the sound and how loud, and which keyboard the app listens to.
+0.00   Breaks and messages:  #5= When the app suggests a break, and how long a message stands on the page or whether practice waits for you.
+0.00   Your own verdict first:  #6= In which trainings you say first whether it was right, before the app shows its own verdict.
+0.00   Animations: 0.2 s #7= How long parts of a page take to open, close or move. 0: at once. The scroll of the music has its own setting, in “Sheet music and colors”. Usual: 0.2 s.
+0.00   [Reading]
+0.00   Sight reading:  
+0.00   Lead sheets:  
+0.00   Transposing at sight:  
+0.00   [Listening]
+0.00   Notes and chords by ear:  
+0.00   Playing by ear:  
+0.00   [Theory]
+0.00   Chord notation:  
+0.00   Progressions:  
+0.00   Keys, intervals, analysis:  
+0.00   [Technique]
+0.00   Scales and exercises:  
+0.00   Rhythm:  
+0.00   [Making music]
+0.00   Improvisation:  
+0.00   [Pieces]
+0.00   Learn a piece:  
+0.00   [The same in all trainings]
+0.00   Strictness:  #8= What is right, early, late, too short or too long, and how even it has to be.
+0.00   Count-off and metronome:  #9= The count before the start, the ticks while you play, how loud they are, and more of them where the beats are slow.
+0.00   Tempo and practice round:  #10= How fast a new exercise begins, and by which steps it gets faster.
+0.00   Loudness signs:  #11= How hard a key is struck for each sign, from ppp to fff.
+0.00   Sheet music and colors:  #12= The colors of right and wrong notes, the size of the music, the cursor, and when the page moves on.
+0.00   Questions:  #13= The wait before the first one, and the size of the staff.
+0.00   Pedals:  #14= Which pedals or keys of the piano start, pause and press the buttons on the page, and whether an exercise waits for them.
+0.00   Rows under “Most errors”: 5 #15= How many lines the list of most errors has, in every training. Usual: 5.
+0.00   words #16= The keyboard stays as chosen.
+0.00 “Automatic practice”
+0.00   [Trainings it goes through]
+0.00   Sight reading: on 
+0.00   Lead sheets: on 
+0.00   Transposing at sight: on 
+0.00   Notes and chords by ear: on 
+0.00   Playing by ear: on 
+0.00   Chord notation: on 
+0.00   Progressions: on 
+0.00   Keys, intervals, analysis: on 
+0.00   Scales and exercises: on 
+0.00   Rhythm: on 
+0.00   Improvisation: on 
+0.00   Learn a piece: on 
+0.00   Areas:  #17= Every area can be left out. It says how well each is learned.
+0.00   [Target for reading, ear, theory and chords]
+0.00   Easier below: 80% #18= With fewer right notes or answers than this, the app gives you easier questions, easier music or a slower tempo, and new music comes again. From here on it is enough the first time. One setting for Automatic practice and for every training that shows it. Usual: 80%.
+0.00   Harder above: 90% #19= With more right notes or answers than this, the app gives you harder questions, harder music or a faster tempo. One setting for Automatic practice and for every training that shows it. Usual: 90%.
+0.00   Progressions and Improvisation: one exercise on a day, at most: 3 times #20= An exercise rests until tomorrow once it went well, or after it came this many times. Usual: 3 times.
+0.00   [Target for exercises, rhythms and pieces: perfect]
+0.00   Goal tempo for scales: 480 notes a minute, sixteenths at 120 #21= A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less. Usual: 480 notes a minute, sixteenths at 120.
+0.00   Goal tempo for rhythms: 120 quarter notes a minute #22= A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes. Usual: 120 quarter notes a minute.
+0.00   Done when perfect on: 3 days #23= On this many days an exercise of “Scales and exercises” or “Rhythm”, or a passage of “Learn a piece”, has to be perfect at its goal tempo. Then it is done and comes back seldom. Usual: 3 days.
+0.00   The hard spot alone after: 2 days without a gain #24= When an exercise of “Scales and exercises” or a passage gets no faster for this long, only the notes that go wrong come for a while. Usual: 2 days without a gain.
+0.00   Put aside after: 5 days without a gain #25= When an exercise gets no faster for this many days, it is left out for a while. Usual: 5 days without a gain.
+0.00   Put aside for: no day #26= How long such an exercise is left out. “No day”: it goes on as always. Usual: no day.
+0.00   [Turns]
+0.00   An area has its turn for at least: 3 min #27= Before this time an area does not end because all of it is learned or nothing gets better. A rhythm has its turn until it rests. Usual: 3 min.
+0.00   An area has its turn for at most: 5 min #28= What is begun is finished with all its tries, also after this time. Something new begins only if the area then ends nearer to it, by how long such a thing takes you. Usual: 5 min.
+0.00   New areas a day in each training: 1 #29= Each training has one turn a day. 1: it may begin a new skill on it. 0: nothing new. Usual: 1.
+0.00   Weak areas of one training at work at a time: 2 #30= No new skill is begun while this many of a training are still weak, under 25% learned. The groups of Scales and exercises take months and are begun all the same. Usual: 2.
+0.00   Weak areas take turns within: 10 days #31= Which area a training works on in its turn of the day. One in which an exercise failed comes first. Then: one of which nothing is learned comes every day, one 25% learned after this long, the firmer the later. What takes longer than one turn comes less often. “1 day”: what waited longest comes first, however weak it is. Usual: 10 days.
+0.00   What you know comes back for at most: 15% of the day #32= How much of a day’s practice goes to what you have learned and what comes back so that you keep it, in all trainings and with your pieces together. What does not fit waits for the next days, the longest overdue first. Usual: 15% of the day.
+0.00   Next area without progress for: 2 min #33= When you have learned nothing new for this long, the next area comes earlier. The least time of an area is kept. Usual: 2 min.
+0.00   What comes next is announced for: 4 s #34= How long the name of the next area is shown before it opens. Usual: 4 s.
+0.00   A new day begins at:  #35= Practice after midnight still counts for the day before, until this hour.
+0.00   Suggests a break after: 30 min #36= After this much practice a message suggests a short break, before the next area. It stops nothing, unless you want messages to wait: in the settings under “Breaks and messages”. Usual: 30 min.
+0.00   A session ends after: no time #37= Automatic practice ends by itself after this time, when the present area is over. “No time”: you end it yourself.
+0.00   []
+0.00   Check-up at the very start of a training:  #38= The first time, exercises from easy to hard find out where to begin. Off: every training begins with the easiest.
+0.00   A check-up takes at most: 5 min #39= No exercise begins that would take longer. Then the training begins with what was found until then. Pauses do not count, nor do exercises in which you press no key. Usual: 5 min.
+0.00   Check-up: harder from: 80% right #40= In a check-up, an exercise with this much right counts as known, and a harder one follows. Usual: 80% right.
+0.00   Check-up of “Scales and exercises”: faster from: 95% right #41= In the check-up, an exercise with this much right comes again, faster. With less, the training begins at the last tempo that went well. Leaps have a limit of their own, 85%. Usual: 95% right.
+0.00   [The same in all trainings]
+0.00   Pedals:  #14
+0.00   words #42= One that is off never comes in automatic practice. Its own button on the home screen stays. ¦ #43= It holds for the answers in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”, and for the notes in “Sight reading”, “Transposing at sight”, “Lead sheets”, “Progressions” and “Improvisation”. ¦ #44= Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands under “%@”.Tempo and practice round ¦ #45= Each training has one turn a day, on the area that needs it most. Then come the bars that you added yourself, all of them, every day until they are learned. All the time that is left goes to what never runs out: sight reading, transposing at sight, melodies by ear, improvisation, lead sheets. What a short day did not reach comes first the next day. Progressions and Lead sheets wait until you can read the chords of their first exercise; until then Improvisation has only two notes, the same over all chords. Only the time in which an exercise or a question is open counts for a turn and for a check-up: no count-off, no wait, no pause. ¦ #46= It ends as soon as it has found where to begin. What it passes counts as known once it was right on two later days.
+0.00 “Automatic practice › Areas”, a long list
+0.00 “Home screen and daily targets”
+0.00   [On the home screen]
+0.00   Sight reading: on 
+0.00   Lead sheets: on 
+0.00   Transposing at sight: on 
+0.00   Notes and chords by ear: on 
+0.00   Playing by ear: on 
+0.00   Chord notation: on 
+0.00   Progressions: on 
+0.00   Keys, intervals, analysis: on 
+0.00   Scales and exercises: on 
+0.00   Rhythm: on 
+0.00   Improvisation: on 
+0.00   Free play: on 
+0.00   Learn a piece: on 
+0.00   Repertoire: on 
+0.00   [Daily targets]
+0.00   Sight reading: 10 minutes a day 
+0.00   Lead sheets: no target 
+0.00   Transposing at sight: no target 
+0.00   Notes and chords by ear: 10 minutes a day 
+0.00   Playing by ear: no target 
+0.00   Chord notation: 10 minutes a day 
+0.00   Progressions: no target 
+0.00   Keys, intervals, analysis: no target 
+0.00   Scales and exercises: no target 
+0.00   Rhythm: no target 
+0.00   Improvisation: no target 
+0.00   Learn a piece: no target 
+0.00   Pauses count up to: 30 s #47= While a question waits for you, this many seconds without a key still count as practice. A longer wait does not count at all. Usual: 30 s.
+0.00   words #48= Automatic practice has its own choice of trainings. ¦ #49= How long you want to practise each training on a day. The home screen shows how much of it is done. Count-offs count as practice. Time in which you paused does not.
+0.00 “Repertoire”
+0.00   Easier or harder: as it suits you #50= The app looks for pieces that you can learn soon. One step makes them about one level easier or harder.
+0.00   To learn in: Weeks #51= How long one piece may take you. Days: short, easier pieces. Months: long, harder ones.
+0.00   Work on:  #52= What the pieces train. “Your weakest areas”: where the least was right so far. Or what you choose: several at once, also rubato and cantabile, which go by the kind of piece, and any style.
+0.00   Only from my books: off #53= Only pieces in the books under “My books” come. Off: any piece of the list.
+0.00   Period:  #54= The time in which the pieces were written.
+0.00   Your taste:  No ratings yet
+0.00   words 
+0.00 “Print”
+0.00   Paper:  #55= What a piece is printed on.
+0.00   Size of the printed staff:  #56= The height of a staff on paper. Smaller: more music on a page.
+0.00   words 
+0.00 “Sound and keyboard”
+0.00   [Sound]
+0.00   Sound:  #57= Where the app's notes and your keys sound. With everything on the keyboard a Kawai piano can play the metronome, too.
+0.00   Loudness of the app: medium soft (60 of 127) #58= How loud all notes are that the app plays: questions, the other hand, bass and tunes. The keys of the piano stay as they are. Usual: soft (49 of 127).
+0.00   Beat volume:  #59= How loud the metronome's beat clicks are, in every training and in Listen, from the iPad and from the piano. It changes at once, also while you play.
+0.00   Subdivision volume:  #60= How loud the metronome's subdivision clicks between beats are, in every training and in Listen, from the iPad and from the piano. It changes at once, also while you play.
+0.00   Same sound for beat and subdivision:  #61= One choice for both, each at its own volume. Off: each has its own sound again.
+0.00   Keyboard beat sound:  #62= Which drum sound of the piano plays each beat. Usual: Low Wood Block (77).
+0.00   Keyboard subdivision sound:  #63= Which drum sound of the piano plays between beats. Usual: Hi Wood Block (76).
+0.00   iPad beat sound:  #64= Which sound of the app plays each beat when the iPad plays the metronome. Usual: Korg KDM-3.
+0.00   iPad subdivision sound:  #65= Which sound of the app plays between beats when the iPad plays the metronome. Usual: Korg KDM-3.
+0.00   Hidden metronome sounds:  #66= The eye beside a sound hides it from the lists. “Show” lets the arrows go through the hidden ones, to hear them; the eye then brings them back.
+0.00   Listen tempo:  #67= How fast the listen metronome goes. In 6/8, 9/8 and 12/8 the beats are dotted notes.
+0.00   Listen time signature:  #68= How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.
+0.00   Listen to the metronome:  #69= Plays the beat and subdivision sounds at the chosen tempo and time signature, from the piano when it plays the metronome, else from the iPad. Tap again to stop.
+0.00   Each question note fades out in: 20 ms #70= How long a note takes to die away when it ends. 0: it breaks off. Usual: 20 ms.
+0.00   words #57
+0.00 “Breaks and messages”
+0.00   Suggests a break after: never #71= The same reminder outside Automatic practice, which has its own number. It comes before the next exercise or question, never during one. Usual: never.
+0.00   Time without practice that is a break: 5 min #72= After this long the minutes until the next reminder begin anew. Usual: 5 min.
+0.00   Messages wait for you: off #73= A message stands in the middle of the page, and practice waits before the count-off until you take it away. Off: it stands at the upper edge and stops nothing.
+0.00   A message stands for: 8 s #74= Then it goes by itself; with the first key, a tap or the pedal it goes earlier. Usual: 8 s.
+0.00   words #75= How messages look holds for Automatic practice, too.
+0.00 “Your own verdict first”
+0.00   Sight reading: off #76= The app asks for your verdict in this training.
+0.00   Lead sheets: off #76
+0.00   Transposing at sight: off #76
+0.00   Notes and chords by ear: off #76
+0.00   Playing by ear: off #76
+0.00   Chord notation: off #76
+0.00   Progressions: off #76
+0.00   Keys, intervals, analysis: off #76
+0.00   Scales and exercises: off #76
+0.00   Rhythm: off #76
+0.00   Improvisation: off #76
+0.00   Learn a piece: off #76
+0.00   A mistake counts as found when you mark: The beat #77= How near your mark has to be to the mistake, in the same hand. For a key too many either hand counts.
+0.00   words All ¦ None ¦ #78= After each exercise or answer you say first whether it was right, and if not, where it went wrong. Then the app shows its own verdict beside yours. “Skip” leaves yours out. In free tempo nothing is judged, so you are not asked. Only the app's counts for levels, tempo and Automatic practice.
+0.00 “Sight reading”
+0.00   Automatic: off #79= The app chooses what comes next, by what went right and wrong before. Off: only what is chosen on this page.
+0.00   Level to read: from 0.5 to 1.5 #80= Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.
+0.00   Bach exercises, level to read: 1.0 (grade 2) #81= How hard they are to read. The book's own number is in brackets.
+0.00   Keys:  #82= The keys in which the music is written.
+0.00   What to read:  #83= The books, pieces and kinds of music that come.
+0.00   Free tempo: In time #84= No beat: you play each exercise as you like, as often as you like, and say when you are done. Otherwise it goes on in time, whatever you play.
+0.00   Tempo: 60 quarter notes a minute #85= How fast it goes, in beats a minute.
+0.00   Exercises per key: 2 in a row #86= How many exercises follow each other in one key before the next key comes. Usual: 2 in a row.
+0.00   Each passage only once: off #87= On: the next one follows however it went. Off: one that was below 80% right the first time stays, in free tempo and in time in turn. The Skip button leaves it. The 80% are “Easier below”.
+0.00   A passage that comes again is done from: 95% right #88= Once this much of it was right in time, the next one comes. 100%: once it was perfect. Usual: 95% right.
+0.00   Tries in time, at most: 4 tries #89= After this many the next one comes, however it went. The first time is one of them. Usual: 4 tries.
+0.00   [While reading]
+0.00   Bars disappear as they begin: off #90= Each bar vanishes when it begins, so that your eyes have to be ahead of your hands.
+0.00   Look at each exercise before it begins: 0 s #91= Quiet time before the beats are counted. 0: the count begins at once.
+0.00   Bars without the metronome: none #92= How many bars the metronome falls silent for, again and again. You keep the beat without it.
+0.00   Hands: Both #93= Which hand you play. The app can play the other one.
+0.00   App plays the other hand: off #94= If you play with one hand, the app plays the part of the other one.
+0.00   App plays the singer's part: off #95= In songs for voice and piano the app plays the voice along with your part. You do not play those notes.
+0.00   Rhythm only: any key counts: off #96= Only the moment at which each note begins is judged, not the key and not how long you hold it.
+0.00   []
+0.00   Transpose at sight: off #97= The page stays in one key; the key to play in is above it. Off: the music still comes in every key, written out in it.
+0.00   [Expression]
+0.00   Dynamics: Shown #98= Whether you follow the signs for loud and soft in the music. How much louder the accents are is told, not judged.
+0.00   Signs where the music has none: in 50% of the exercises #99= How much of the music without p, f or crescendo gets such signs from the app. Usual: in 50% of the exercises.
+0.00   Melody louder: Off #100= Whether the highest note of the right hand sounds louder than the rest.
+0.00   Right pedal: Off #101= Whether the right pedal follows its signs or, where there are none, changes with the bass.
+0.00   [Automatic mode]
+0.00   Easier below: 80% #18
+0.00   Harder above: 90% #19
+0.00   Bach exercises: tempo change: 5 beats a minute #102= Only the Bach exercises get slower when too little is right, and faster again. The other music gets easier or harder. Usual: 5 beats a minute.
+0.00   Slowest tempo: off #103= The app goes no slower than this by itself, however often something goes wrong. You can still set a slower tempo on the page of an exercise. Off: it goes down to 20. Usual: off.
+0.00   Weaker hand alone: on #104= When one hand is below the target and the other one is not, the weaker one gets an exercise alone.
+0.00   Levels follow your own results: on #105= What goes worse than its level says, such as leaps, counts as harder from then on and comes later.
+0.00   Begin with first steps: one hand, five notes: on #106= The very first exercises are for one hand that stays in its place. Off: it begins with the easiest pieces.
+0.00   [Exercises]
+0.00   Levels of the Bach exercises:  #107= How hard they are to read. The book's own number is in brackets. Only the ticked ones come.
+0.00   Next level of the book after: 7 keys #108= With 7 keys, the next level begins when the present one has come to its seven most frequent keys, in major and in minor. 0 keys: all levels side by side. Usual: 7 keys.
+0.00   Bach exercises: fewest notes first: on #109= Exercises with few notes come before fuller ones. Off: in any order.
+0.00   Only chosen keys: off #110= The app keeps to these keys. Off: all keys, the most frequent ones first.
+0.00   [Known]
+0.00   Known after: 4 on target #111= How many exercises have to reach the target until something is known. What is known comes less often. Usual: 4 on target.
+0.00   The last one on another day: off #112= The last of them has to be right on a later day. What you remember only for the moment does not count as known.
+0.00   Other exercises between the first two: 0 #113= How many others come after the first right one before the same one comes again. Higher is harder. Usual: 0.
+0.00   Longer in between each time: 2 times as many #114= How that number grows each time it is right. With 2: first 2 others, then 4, then 8. Usual: 2 times as many.
+0.00   By chance, more in between: up to 50% more #115= How many more may come in between, by chance. Without them it is easy to guess what comes next. Usual: up to 50% more.
+0.00   An exercise under the target takes back: all of them #116= How many of the right ones so far you lose. “All of them”: the count begins again.
+0.00   A known key is learned again after: 2 misses in a row #117= How many mistakes in a row it takes until something known comes often again. Usual: 2 misses in a row.
+0.00   [New keys]
+0.00   At the very start: 2 #118= How many new ones the very first session begins with. Usual: 2.
+0.00   Comes often until: 4 on target #119= How many exercises have to reach the target before something new comes less often. Usual: 4 on target.
+0.00   Something new when fewer than: 2 come often #120= Higher: more new ones at the same time. Usual: 2 come often.
+0.00   New ones at a time, at most: 4 #121= The most that come often at the same time. When nearly all is right, up to twice as many. Usual: 4.
+0.00   Order:  #122= The order in which new ones come in. You can drag each to another place or put it next.
+0.00   [Known keys]
+0.00   How often known ones come: 33% #123= How many of the exercises go to what is known, so that you do not forget it. The rest go to what is new. Usual: 33%.
+0.00   Back after: 1 day #124= The time until something that you have just come to know comes again. Usual: 1 day.
+0.00   Longer each time: 2 times as long #125= How the days in between grow each time it is right. With 2: after 2 days, then 4, then 8. Usual: 2 times as long.
+0.00   Back after a mistake: 1 day #126= How soon something known comes again after an exercise under the target. Usual: 1 day.
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #127= Shown: said after each exercise, and never a mistake. Counts: what did not come is yellow, and the exercise is not perfect. ¦ 
+0.00 “Lead sheets”
+0.00   Automatic: off #79
+0.00   Tunes:  All
+0.00   Only tunes of some levels: off #128= Off: tunes of every level come.
+0.00   Ways and keys:  #129= What is played while “Automatic” is off, or with “Only what is chosen”.
+0.00   [How]
+0.00   Show the notes of the chords: off #130= The chords are written out in notes. Off: only their symbols, and the notes are shown after you played them.
+0.00   From key to key: Fourths #131= Which key comes next. Fourths: C, F, B♭. Fifths: C, G, D. Half steps: C, D♭, D. Random: any.
+0.00   [Beat]
+0.00   Tempo: 80 quarter notes a minute #85
+0.00   App plays the tune: on #132= Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.
+0.00   App plays the bass: on #133= Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.
+0.00   Listen first: off #134= The app plays the exercise, or the line to copy, once before you play it. The sign at the top says when to listen and when to play.
+0.00   [Automatic mode]
+0.00   Easier below: 80% #18
+0.00   Harder above: 90% #19
+0.00   Tempo at the very start: 60 quarter notes a minute #135= The tempo of the very first exercises. After that it follows how much is right. Usual: 60 quarter notes a minute.
+0.00   Fastest: 120 quarter notes a minute #136= When all goes well the tempo grows up to here, and no further. Usual: 120 quarter notes a minute.
+0.00   Slowest tempo: off #103
+0.00   Tempo change: 5% #137= How much faster or slower the next exercise is after too many or too few right notes. Far from the target it is up to three times as much. Until it was too fast for the second time it grows in the larger steps of “Get faster when perfect”. Usual: 5%.
+0.00   Show the notes of new exercises: off #138= A new exercise has its chords written out until it was right once. Off: only the chord symbols from the start.
+0.00   [Exactness]
+0.00   Timing: 120 ms early or late #139= A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second. Usual: 120 ms early or late.
+0.00   The octave has to be right: off #140= An answer or a chord counts only in the right octave. Off: any octave is right, unless the notes are on the page; of chords that follow one another the nearest one is.
+0.00   [Known]
+0.00   Known after: 4 on target #111
+0.00   The last one on another day: on #112
+0.00   Other exercises between the first two: 2 #141= How many others come after the first right one before the same one comes again. Higher is harder. Usual: 2.
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   An exercise under the target takes back: all of them #116
+0.00   A known lead sheet exercise is learned again after: 2 misses in a row #117
+0.00   [New lead sheet exercises]
+0.00   At the very start: 2 #118
+0.00   Comes often until: 2 on target #142= How many exercises have to reach the target before something new comes less often. Usual: 2 on target.
+0.00   Something new when fewer than: 2 come often #120
+0.00   New ones at a time, at most: 4 #121
+0.00   Order:  #122
+0.00   [Known lead sheet exercises]
+0.00   How often known ones come: 33% #123
+0.00   Back after: 2 days #143= The time until something that you have just come to know comes again. Usual: 2 days.
+0.00   Longer each time: 2 times as long #125
+0.00   Back after a mistake: 1 day #126
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #144= Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end. ¦ #145= %lld exercise%@ from %lld tune%@ to choose fromss ¦ #146= Of the chords only the first one is written out. The tempo and the level of the tunes follow how much is right. ¦ #147= At least 2, 4 other exercises between. The last one on another day.
+0.00 “Transposing at sight”
+0.00   Automatic: off #79
+0.00   Music and distances:  #129
+0.00   [How]
+0.00   Hands: As written #148= Which hand plays, and whether the other one plays too.
+0.00   Exercises per key and distance: 2 in a row #149= How many exercises follow each other before the key and the distance change. In a check-up they change each time. Usual: 2 in a row.
+0.00   Chords of a lead sheet: Tune and chords #150= What your left hand plays from the chord symbols. Whether the app plays the bass and whether the octave has to be right is set in Lead sheets and Progressions.
+0.00   [Beat]
+0.00   Tempo: 60 quarter notes a minute #85
+0.00   [Automatic mode]
+0.00   Easier below: 80% #18
+0.00   Harder above: 90% #19
+0.00   Tempo at the very start: 60 quarter notes a minute #135
+0.00   Fastest: 120 quarter notes a minute #136
+0.00   Slowest tempo: off #103
+0.00   Tempo change: 5% #137
+0.00   [Known]
+0.00   Known after: 4 on target #111
+0.00   The last one on another day: on #112
+0.00   Other exercises between the first two: 2 #141
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   An exercise under the target takes back: all of them #116
+0.00   A known step is learned again after: 2 misses in a row #117
+0.00   [New steps]
+0.00   At the very start: 2 #118
+0.00   Comes often until: 2 on target #142
+0.00   Something new when fewer than: 2 come often #120
+0.00   New ones at a time, at most: 4 #121
+0.00   Order:  #122
+0.00   [Known steps]
+0.00   How often known ones come: 33% #123
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   Back after a mistake: 1 day #126
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #151= The page stays in its key and you play it in another one: the line above the music says in which, and how far up or down that is. The music is new each time. ¦ #152= First the music gets harder, from five fingers to hymns and accompaniments, and within each kind the distance and the keys. What you reach here changes nothing in Sight reading, and the other way round. ¦ #147
+0.00 “Transposing at sight › Music and distances”
+0.00   [Music]
+0.00   Five fingers: on #153= Each finger has its key, and your hand moves to another place as a whole.
+0.00   One line: on A tune for one hand.
+0.00   A tune with the main chords: on #154= The left hand has the chords on I, ii, IV and V under the tune, all written out.
+0.00   A line in each hand: on #155= One note at a time in each hand.
+0.00   A tune over chords: on #156= A tune with chords that are written out.
+0.00   A lead sheet: on #157= A tune with chord symbols above it. You move the symbols to the other key in your head, too.
+0.00   A hymn: on Four voices.
+0.00   A song’s accompaniment: on #158= What the piano plays under a singer, for a voice that wants it higher or lower.
+0.00   A part for a wind instrument: on #159= For clarinet, trumpet, horn or saxophone. It sounds lower than it is written, and you play it as it sounds.
+0.00   Music of all kinds: on #160= Every style, both hands.
+0.00   [How far]
+0.00   Half step: on #161= C on the page becomes D♭ or B. Helps a singer for whom one note lies too high or too low.
+0.00   Whole step: on #162= C on the page becomes D or B♭. A clarinet or trumpet in B♭ sounds this much lower than its part.
+0.00   Minor third: on #163= C on the page becomes E♭ or A. A clarinet in A sounds this much lower than its part.
+0.00   Major third: on #164= C on the page becomes E or A♭.
+0.00   Fourth: on #165= C on the page becomes F or G.
+0.00   Tritone: on #166= C on the page becomes F♯ or G♭, as far from it upward as downward.
+0.00   Fifth: on #167= C on the page becomes G or F. A horn in F sounds this much lower than its part.
+0.00   Minor sixth: on #168= C on the page becomes A♭ or E.
+0.00   Major sixth: on #169= C on the page becomes A or E♭. An alto saxophone sounds this much lower than its part.
+0.00   Up or down: Both #170= Whether you play higher or lower than what is written.
+0.00   Sharps or flats, at most: 6 #171= In the key of the page and in the key that you play. Fewer is easier. Usual: 6.
+0.00   words #172= A part for a wind instrument goes only down: a whole step or a minor third for a clarinet, a fifth for a horn, a major sixth for a saxophone.
+0.00 “Notes and chords by ear”
+0.00   Automatic: off #79
+0.00   What is asked: Single notes #173= One note at a time, or intervals, chords, scales and more.
+0.00   Length of each note: 0.2 s #174= How long each note of a question sounds. Shorter is harder. Usual: 0.2 s.
+0.00   Silence after each note: 0.2 s #175= The silence between the notes of a question, and before the next question. Shorter is harder. Usual: 0.2 s.
+0.00   Play the answer: on #176= After a right answer the app plays the notes, so that you hear them once more.
+0.00   Play the answer when incorrect: off #177= The right answer sounds, and the next question follows. Off: the same question stays until it is right.
+0.00   Without “Automatic”:  #178= Which notes come while the app does not choose.
+0.00   [Known]
+0.00   Known after: 7 right in a row #179= How many right answers in a row make something known. What is known is asked less often. Usual: 7 right in a row.
+0.00   The last one on another day: on #112
+0.00   Other questions between the first two: 2 #141
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   A miss takes back: all of them #116
+0.00   A known note is learned again after: 1 miss #180= How many mistakes in a row it takes until something known comes often again. Usual: 1 miss.
+0.00   Slow answers do not count: on #181= A right answer that took long is no mistake, but it does not bring you nearer to knowing the note or the chord.
+0.00   Slow: longer than: 2 times your usual time #182= An answer is slow when it takes this many times as long as usual. What is usual is measured from your answers. Usual: 2 times your usual time.
+0.00   Never slow up to: 1.0 s #183= An answer within this time is never slow, even if you are usually faster. Usual: 1.0 s.
+0.00   Your usual time: from the last: 50 right answers #184= How many of your last right answers show what is usual. Fewer: it changes sooner with a good or a bad day. Usual: 50 right answers.
+0.00   No answer is slow before: 10 right answers #185= Your usual time has to be known first. It takes this many answers. Usual: 10 right answers.
+0.00   [New notes]
+0.00   At the very start: 3 #186= How many new ones the very first session begins with. Usual: 3.
+0.00   Asked often until: 3 right in a row #187= How often something new has to be right in a row before it is asked less often. Usual: 3 right in a row.
+0.00   Something new when fewer than: 2 are asked often #188= Higher: more new ones at the same time. Usual: 2 are asked often.
+0.00   New ones at a time, at most: 4 #189= The most that are asked often at the same time. When nearly all answers are right, up to twice as many. Usual: 4.
+0.00   Order:  #122
+0.00   [Known notes]
+0.00   How often known ones come: 33% #190= How many of the questions go to what is known, so that you do not forget it. The rest go to what is new. Usual: 33%.
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   Back after a slow answer: 1 day #191= How soon something known is asked again after a slow answer. After a mistake it is asked often anyway. Usual: 1 day.
+0.00   [Single notes]
+0.00   Range:  #192= The lowest and the highest note that is asked.
+0.00   Notes in a row, at most: 8 #193= The most notes in one question. It begins with one note and gets longer when all goes well. Usual: 8.
+0.00   Introduce a new note by itself: on #194= A new note comes alone the first time and does not count. You hear it and try to find it; once you found it, the app tells its name. Off: it is asked like any other.
+0.00   After a miss, also ask the note that was played: on #195= The note that you played by mistake is asked soon, too, so that you learn to tell the two apart.
+0.00   Asked after: 1 to 3 other questions #196= How soon that note is asked. A higher number: later. Usual: 1 to 3 other questions.
+0.00   []
+0.00   Intervals, chords and more:  #197= The same settings for all that is asked besides single notes.
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Sheet music and colors:  #12
+0.00   Questions:  #13
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #198= At least 2, 4, 8, 16, 32 other questions between. The last one on another day.
+0.00 “Notes and chords by ear › Intervals, chords and more”
+0.00   Tempo: 90 #85
+0.00   Pause between questions: 0.8 s #199= How long the answer stays before the next question comes. Shorter is faster. Usual: 0.8 s.
+0.00   Free tempo: on #200= The app plays, and you find the keys, as slowly as you like. There is no count-off and no metronome, and once you have found them all, the next one comes. Off: after a count-off you play it back in time.
+0.00   Play the answer: off #176
+0.00   Play the answer when incorrect: off #177
+0.00   What to play back:  #201= The kinds, keys and single questions that come while “Automatic” is off.
+0.00   [Known]
+0.00   Known after: 5 right in a row #202= How many right answers in a row make something known. What is known is asked less often. Usual: 5 right in a row.
+0.00   The last one on another day: on #112
+0.00   Other questions between the first two: 2 #141
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   A miss takes back: all of them #116
+0.00   A known question is learned again after: 1 miss #180
+0.00   [New questions]
+0.00   At the very start: 3 #186
+0.00   Asked often until: 3 right in a row #187
+0.00   Something new when fewer than: 2 are asked often #188
+0.00   New ones at a time, at most: 5 #203= The most that are asked often at the same time. When nearly all answers are right, up to twice as many. Usual: 5.
+0.00   Order:  #122
+0.00   [Known questions]
+0.00   How often known ones come: 33% #190
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   [Questions]
+0.00   Show the first note: At the very beginning #204= The first note is shown; of a chord the lowest one, of a progression the first chord. At the very beginning: until your first answer of a kind was right. After that only your ear helps.
+0.00   Introduce something new: on #205= The first question of a new kind does not count. You hear it and try it; once you found it, the app tells its name.
+0.00   The octave has to be right: off #140
+0.00   Only chosen kinds and keys: off #206= The app keeps to the kinds and keys ticked below. Off: it goes through all, from easy to hard.
+0.00   [Bass lines]
+0.00   Loudness of the bass notes: 72 of 127 #207= The louder the bass is beside the chords, the easier it is to follow. Usual: 72 of 127.
+0.00   Loudness of the chords above: 40 of 127 #208= How loud the chords sound over the bass line. Lower lets the bass stand out. Usual: 40 of 127.
+0.00   words #209= At least 2, 4, 8 other questions between. The last one on another day.
+0.00 “Playing by ear”
+0.00   Automatic: off #79
+0.00   Free tempo: on #200
+0.00   Show the first note: At the very beginning #210= When the first note stands there before you play. At the very beginning: until your first phrase was right. After that only your ear helps.
+0.00   The octave has to be right: off #211= Only the octave that you heard is right. Off: any octave, as long as you stay in it.
+0.00   What to play back:  #201
+0.00   [Beat]
+0.00   Tempo: 90 quarter notes a minute #85
+0.00   [Known]
+0.00   Known after: 5 right in a row #202
+0.00   The last one on another day: on #112
+0.00   Other questions between the first two: 2 #141
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   A miss takes back: all of them #116
+0.00   A known item is learned again after: 1 miss #180
+0.00   [New items]
+0.00   At the very start: 3 #186
+0.00   Asked often until: 3 right in a row #187
+0.00   Something new when fewer than: 2 are asked often #188
+0.00   New ones at a time, at most: 5 #203
+0.00   Order:  #122
+0.00   [Known items]
+0.00   How often known ones come: 33% #190
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   [Playing by ear]
+0.00   Only chosen kinds and keys: off #206
+0.00   [Melodies and lines]
+0.00   Easier below: 80% #18
+0.00   Harder above: 90% #19
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #212= Listen, then find the same notes on the piano. The page shows only what you played, and whether it was right. ¦ #209 ¦ #213= A melody counts as known when you found %lld%% of its notes with the first key.
+0.00 “Chord notation”
+0.00   Automatic: off #79
+0.00   Pause between questions: 1.0 s #214= How long the answer stays before the next question comes. Shorter is faster. Usual: 1.0 s.
+0.00   Play the answer: off #176
+0.00   Show answer when incorrect: off #215= The right answer is shown and the next question follows. Off: the same question stays until it is right.
+0.00   [Without “Automatic”]
+0.00   Chords from: Chosen #216= “Most frequent”: the chords that stand most often in written music. “Chosen”: the ones that you ticked.
+0.00   [Known]
+0.00   Known after: 7 right in a row #179
+0.00   The last one on another day: on #112
+0.00   Other questions between the first two: 2 #141
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   A miss takes back: all of them #116
+0.00   A known chord is learned again after: 1 miss #180
+0.00   Slow answers do not count: on #181
+0.00   Slow: longer than: 2 times your usual time #182
+0.00   Never slow up to: 1.0 s #183
+0.00   Your usual time: from the last: 50 right answers #184
+0.00   No answer is slow before: 10 right answers #185
+0.00   [New chords]
+0.00   At the very start: 2 #118
+0.00   Asked often until: 3 right in a row #187
+0.00   Something new when fewer than: 2 are asked often #188
+0.00   New ones at a time, at most: 4 #189
+0.00   Order:  #122
+0.00   [Known chords]
+0.00   How often known ones come: 33% #190
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   Back after a slow answer: 1 day #191
+0.00   [Chord notation]
+0.00   Most frequent in: Songs and jazz #217= Which music tells how frequent a chord or a progression is. The most frequent ones come first.
+0.00   Most frequent chords: 2508, all: 100% of all written ones #218= How many of the most frequent chords are asked. The percentage: how much of all written chords they are.
+0.00   Inversions, as C/E: on #219= Also asks for chords with another of their notes at the bottom, such as C with E.
+0.00   Other bass notes, as C/D: on #220= Also asks for chords over a note that is not their own, such as C over D.
+0.00   Only chosen chords: off #221= The app asks only for the chords that are ticked under “Chosen chords”. Off: for all, the most frequent first.
+0.00   Chosen chords:  #222= Which kinds of chord come, and on which notes.
+0.00   Other ways of writing, as CΔ for Cmaj7: 33% #223= How often a chord comes with another symbol for it. 0: always the same symbol. Usual: 33%.
+0.00   Show the notes of a new chord: on #224= The notes of a new chord are shown after a wrong answer, or when you do not answer.
+0.00   Show them after: 5.0 s #225= How long the app waits for an answer before it shows the notes. Usual: 5.0 s.
+0.00   Length of the chord sound: 0.5 s #226= How long a chord sounds when the app plays it. Usual: 0.5 s.
+0.00   [What is right]
+0.00   The fifth may be missing: on #227= Chords of four and more notes are right without their fifth, as they are often played.
+0.00   The root may be missing: off #228= Larger chords are right without their root, as when a bass player has it.
+0.00   The root has to be the lowest note: off #229= Only chords with the root at the bottom are right. Off: the notes may lie in any order.
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Questions:  #13
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #198 ¦ #230= Where the symbol changes the fifth, it is needed. In thirteenths the ninth may be missing, too. With a bass note in the symbol, that one is always the lowest.
+0.00 “Progressions”
+0.00   Automatic: off #79
+0.00   Progressions, voicings, keys:  #129
+0.00   [How]
+0.00   What is on the page: Chord symbols #231= How much is written down: all notes, or only a symbol or a name. What is hidden appears after you play it.
+0.00   Rhythm of the chords: Held #232= Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.
+0.00   From key to key: Fourths #131
+0.00   [Beat]
+0.00   Free tempo: on #233= No beat and no count-off: each chord waits until you have found its keys, and after the last one the next progression comes. Off: they come with the metronome and get faster. With the left hand of a piece they always do.
+0.00   Rounds of a short progression: 2 #234= How often you play a progression of up to four bars in a row. Usual: 2.
+0.00   Listen first: off #134
+0.00   [Automatic mode]
+0.00   Easier below: 80% #18
+0.00   Harder above: 90% #19
+0.00   Most frequent in: Songs and jazz #217
+0.00   Show the notes of new exercises: off #138
+0.00   Harder forms of what goes well: 50% #235= How often a progression that goes well comes with numerals alone or in another rhythm; in Lead sheets with another left hand. Usual: 50%.
+0.00   [Exactness]
+0.00   The octave has to be right: off #140
+0.00   []
+0.00   Numbers instead of numerals: off #236= 1 5 6- 4 in place of I V vi IV, as bands in Nashville write chords. In minor the home chord is 6-.
+0.00   [Known]
+0.00   Known after: 4 on target #111
+0.00   The last one on another day: on #112
+0.00   Other exercises between the first two: 2 #237= How many others come after the first right one before the same one comes again. Higher is harder. With nothing else left it comes sooner. Usual: 2.
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   An exercise under the target takes back: all of them #116
+0.00   A known progression is learned again after: 2 misses in a row #117
+0.00   [New progressions]
+0.00   At the very start: 2 #118
+0.00   Comes often until: 2 on target #142
+0.00   Something new when fewer than: 2 come often #120
+0.00   New ones at a time, at most: 4 #121
+0.00   Order:  #122
+0.00   [Known progressions]
+0.00   How often known ones come: 33% #123
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   Back after a mistake: 1 day #126
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #238= Every chosen progression with every chosen voicing that fits it, in all chosen keys. ¦ #239= Without the notes only the first chord is written out. ¦ #240= Only the first chord is written out, so that you know where to begin. ¦ #147
+0.00 “Keys, intervals, analysis”
+0.00   Automatic: off #79
+0.00   Tempo: 90 #85
+0.00   Pause between questions: 1.2 s #241= How long the answer stays before the next question comes. Shorter is faster. Usual: 1.2 s.
+0.00   Play the answer: on #176
+0.00   Show answer when incorrect: off #215
+0.00   What to ask:  #201
+0.00   [Known]
+0.00   Known after: 5 right in a row #202
+0.00   The last one on another day: on #112
+0.00   Other questions between the first two: 2 #141
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   A miss takes back: all of them #116
+0.00   A known question is learned again after: 1 miss #180
+0.00   [New questions]
+0.00   At the very start: 3 #186
+0.00   Asked often until: 3 right in a row #187
+0.00   Something new when fewer than: 2 are asked often #188
+0.00   New ones at a time, at most: 5 #203
+0.00   Order:  #122
+0.00   [Known questions]
+0.00   How often known ones come: 33% #190
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   [Keys, intervals, analysis]
+0.00   Introduce something new: off #242= A question of a new kind comes with its answer the first time.
+0.00   The octave has to be right: off #140
+0.00   Show the notes after: 1 miss #243= How many wrong answers it takes until the right notes are shown. Usual: 1 miss.
+0.00   Only chosen kinds and keys: off #206
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Questions:  #13
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #209
+0.00 “Scales and exercises”
+0.00   Automatic: off #79
+0.00   Notes and ways of playing:  #244= What is played while “Automatic” is off, or with “Only what is chosen”: scales, chords, finger patterns, leaps, keys.
+0.00   From key to key: Fourths #131
+0.00   What is on the page: The notes #231
+0.00   [How]
+0.00   Hands: Both #245= Which hand plays the exercise.
+0.00   Hands together: An octave apart #246= How the hands go side by side: at some distance, against each other, crossed, or the left one with chords.
+0.00   Octaves: 2 #247= How many octaves it goes up before it turns round.
+0.00   Begin and turn on: the first note #248= The scale or the chord begins and turns round on this note of it, not on the first one.
+0.00   Notes to a beat: 2 #249= How fast the notes are: 1 is quarter notes, 2 eighths, 3 triplets, 4 sixteenths.
+0.00   Long and short notes: Even #250= Even notes, or long and short ones in turn, as practice for even fingers.
+0.00   Swing: off #251= The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.
+0.00   Each note or chord: Once #252= How often each one is struck before the next.
+0.00   Touch: As written #253= Legato joins the notes, staccato keeps them short, two-note slurs join them in pairs, rolled chords go up note by note.
+0.00   Left hand's touch: The same #253
+0.00   Accent on every: None #254= Which note you strike harder than the others, such as every third one.
+0.00   Another loudness each time: off #255= The app chooses the loudness for each exercise. What went worst comes most often.
+0.00   Loudness: Free #256= How loud to play, such as p all through or a crescendo. Free: no loudness is asked for, or in “Learn a piece” the one in the music.
+0.00   Only these fingers: All #257= These fingers alone play the exercise, again and again in this order.
+0.00   [Tempo]
+0.00   Tempo: 60 quarter notes a minute #85
+0.00   Free tempo: off #84
+0.00   Get faster when perfect: off #258= After each perfect time it gets faster, beyond the tempo that you set, until the first mistake. Off: an exercise is done when it is perfect at the tempo that you set.
+0.00   [Expression]
+0.00   Dynamics: Shown #259= What happens when you play louder or softer than the signs ask for.
+0.00   [Sheet music]
+0.00   Finger numbers: Where the hand turns #260= Which notes have the number of the finger beside them.
+0.00   Leaps: hide the next note: off #261= The next note appears only when you have played the one before it. Your hand has to find it at once.
+0.00   [Automatic mode]
+0.00   The check-up begins at: 120 notes a minute #262= The check-up begins at this tempo and gets faster while it goes well. Usual: 120 notes a minute.
+0.00   Goal tempo for scales: 480 notes a minute, sixteenths at 120 #21
+0.00   Slowest tempo: off #103
+0.00   Wider leaps come when these are clean at: 60% of the goal tempo #263= When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner. Usual: 60% of the goal tempo.
+0.00   Done ones that come back in another way: 50% #264= How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion. Usual: 50%.
+0.00   [Practice round]
+0.00   Practice round before each exercise:  #265= Each time an exercise begins, its first round is not graded. In free tempo you play it as you like and say when you are done.
+0.00   [New exercises]
+0.00   Order:  #122
+0.00   [Known exercises]
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #127 ¦ #266= You work on one passage until it is done for the day. A new one: you read it once in free tempo, then it comes at the first tempo. After a mistake you play it in free tempo, so that your hands learn it right, and then slower: a new one at two thirds and at one third of the first tempo, one that you could play before at the tempo that was perfect. When it is perfect, it gets faster, in large steps until the first mistake and in smaller ones after it, up to 120 beats a minute, a real piece up to its own tempo. The fastest tempo below the mistake is the last one of the day. After three failures in a row it rests until tomorrow.
+0.00 “Rhythm”
+0.00   Automatic: off #79
+0.00   Exercise: Read #267= Read: play what is written. Echo: listen, then play the same. Polyrhythm: two rhythms at once, one in each hand.
+0.00   Rhythms, polyrhythms, metres:  #129
+0.00   [How]
+0.00   Hands: Right #268= Which hand plays the rhythm, and whether the other one keeps the beat.
+0.00   App plays the other hand: off #269= The app plays the beat with the hand that you do not use.
+0.00   Played on: Any key #270= Any key: only the rhythm counts. The others: the written notes have to be right, too. In real pieces the app plays the hand that you do not use.
+0.00   [Beat]
+0.00   Tempo: 60 quarter notes a minute #271= In 6/8, 9/8 and 12/8: dotted quarter notes.
+0.00   Swing: 67 : 33, as in triplets #251
+0.00   Bars of an exercise: 4 #272= How long one exercise is.
+0.00   Listen first: off #134
+0.00   [Automatic mode]
+0.00   Goal tempo for rhythms: 120 quarter notes a minute #22
+0.00   Slowest tempo: 60 beats a minute #273= The app goes no slower than this by itself, however often something goes wrong. You can still set a slower tempo on the page of an exercise. Off: it goes down to 20. Usual: 60 beats a minute.
+0.00   Tempo change in the check-up: 6% #274= How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too. Usual: 6%.
+0.00   Harder forms of what goes well: 50% #275= How often a rhythm that goes well comes with written notes instead of any key, or as two polyrhythms in turn. Usual: 50%.
+0.00   [Exactness]
+0.00   Timing: 70 ms early or late #276= A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second. Usual: 70 ms early or late.
+0.00   Timing of fast notes: 35% of the time to the next note #277= Where notes follow fast, the leeway for timing is no more than this, so that a late note is not taken for the next one. Usual: 35% of the time to the next note.
+0.00   Evenness: on #278= Each note is compared with the ones around it, and uneven ones turn yellow.
+0.00   The right hand's keys begin at: C4 #279= This key and all above it count as the right hand, all below as the left. C4 is middle C.
+0.00   [Echo]
+0.00   Easier below: 80% #18
+0.00   Harder above: 90% #19
+0.00   [Practice round]
+0.00   Practice round before each exercise:  #265
+0.00   [Known]
+0.00   Known after: 4 on target #111
+0.00   The last one on another day: on #112
+0.00   Other exercises between the first two: 2 #237
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   An exercise under the target takes back: all of them #116
+0.00   A known rhythm is learned again after: 2 misses in a row #117
+0.00   [New rhythms]
+0.00   At the very start: 2 #118
+0.00   Comes often until: 2 on target #142
+0.00   Something new when fewer than: 2 come often #120
+0.00   New ones at a time, at most: 4 #121
+0.00   Order:  #122
+0.00   [Known rhythms]
+0.00   How often known ones come: 33% #123
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   Back after a mistake: 1 day #126
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #280= A rhythm gets faster while it is perfect, in the same bars each time, in large steps until the first mistake. Then you play it some times in free tempo, and it goes on from the tempo that was perfect, in smaller steps. The fastest tempo below the mistake is the last one of the day. It is known when it was perfect at its goal tempo on %@. How large the steps are stands under “%@”.3 daysTempo and practice round ¦ #281= Beside a note of the other hand it is always nearer to its own time than to that one. ¦ #282= A rhythm that you hear and play back is done from %lld%% right the first time. ¦ #147
+0.00 “Improvisation”
+0.00   Automatic: off #79
+0.00   Ways, progressions, keys:  #129
+0.00   [How]
+0.00   From key to key: Fourths #131
+0.00   Tempo: 80 quarter notes a minute #85
+0.00   Listen first: on #134
+0.00   Copy the line: once #283= How often you play the line after the app, before a line of your own comes. Usual: once.
+0.00   App plays the line along: on #284= The line sounds while you copy it. Off: only the chords and the bass sound.
+0.00   The line is on a staff: off #285= You see the line to copy in notes, and its keys light up on the keyboard. Off: you only hear it.
+0.00   Then your own line: once round #286= How often the chords go round for a line that you make up. The app counts how many of its notes fit. Usual: once round.
+0.00   A silence is a gap from: 3 beats on #287= A silence this long in your own line is called a gap afterwards. Higher is easier. Usual: 3 beats on.
+0.00   Show the notes that fit: on #288= The keys that go with each chord are marked on the keyboard on the page.
+0.00   App plays the chords: on #289= The chords sound under your line. Off: you keep them in mind.
+0.00   App plays the bass: on #290= A bass line sounds under the chords.
+0.00   Swing: 62 : 38 #251
+0.00   [Automatic mode]
+0.00   Easier below: 80% #18
+0.00   Harder above: 90% #19
+0.00   Most frequent in: Songs and jazz #217
+0.00   Tempo at the very start: 70 quarter notes a minute #291= The tempo of the very first exercises. After that it follows how much is right. Usual: 70 quarter notes a minute.
+0.00   Fastest: 120 quarter notes a minute #136
+0.00   Slowest tempo: off #103
+0.00   Tempo change: 5% #137
+0.00   [Known]
+0.00   Known after: 4 on target #111
+0.00   The last one on another day: on #112
+0.00   Other exercises between the first two: 2 #237
+0.00   Longer in between each time: 2 times as many #114
+0.00   By chance, more in between: up to 50% more #115
+0.00   An exercise under the target takes back: all of them #116
+0.00   A known improvisation is learned again after: 2 misses in a row #117
+0.00   [New improvisations]
+0.00   At the very start: 2 #118
+0.00   Comes often until: 2 on target #142
+0.00   Something new when fewer than: 2 come often #120
+0.00   New ones at a time, at most: 4 #121
+0.00   Order:  #122
+0.00   [Known improvisations]
+0.00   How often known ones come: 33% #123
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   Back after a mistake: 1 day #126
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #292= The app plays bass and chords, and you play over them: first a short line together with the app, then your own. It says how much of the line was right, whether you kept going, and how many notes fit; it gives no marks for taste. ¦ #293= Swing is for jazz and blues; there the metronome ticks on two and four, and on every beat when they are so slow that it ticks in between. ¦ #294= The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there. ¦ #147
+0.00 “Learn a piece”
+0.00   [Pieces from a scan or a photo]
+0.00   Fix clear reading errors automatically: on #295= When the app reads a scan or a photo, it looks at the picture again and fixes what it clearly read wrong: octave lines, clefs, double sharps and flats, and turns. Each fix is marked green, and one tap takes it back. Where the app is not sure, it changes nothing and marks the place for you. Off: you see the page as it was first read.
+0.00   [A piece or chosen bars by themselves]
+0.00   Beat: Metronome #296= With the metronome the music goes on whatever you play. In free tempo you play as slowly as you like and say when you are done.
+0.00   Tempo: 100% #297= In per cent of the tempo that the piece has. Usual: 100%.
+0.00   How often: Once #298= Once, again and again until you pause, or a little faster after each time that was perfect.
+0.00   Repeats as printed: on #299= What the page repeats is played twice, with its first and second endings, D.C., D.S., Fine and coda. Off: each bar once.
+0.00   [Passages]
+0.00   Hands apart at first: on #300= A new passage is played by each hand alone on the first day, before both play it.
+0.00   New from Sight reading, a day: 1 #301= Bars in which you leave out notes twice in Sight reading, in free tempo, become exercises here. This many a day; 0: none. Usual: 1.
+0.00   Done passages in another rhythm: 10% #302= How often a passage that is done comes back in long and short notes, or in staccato. Usual: 10%.
+0.00   By heart: on #303= When a passage is done in all keys, its notes are hidden, more of them each day, until none is left.
+0.00   At the end within the piece: on #304= When a passage is done, it is played together with the bars around it.
+0.00   Slowest tempo: off #103
+0.00   [While playing]
+0.00   Bars disappear as they begin: off #90
+0.00   Look at each exercise before it begins: 0 s #91
+0.00   Bars without the metronome: none #92
+0.00   App plays the other hand: off #94
+0.00   Rhythm only: any key counts: off #96
+0.00   []
+0.00   Transpose at sight: off #97
+0.00   [Expression]
+0.00   Dynamics: Shown #98
+0.00   Signs where the music has none: in 50% of the exercises #99
+0.00   Melody louder: Off #100
+0.00   Right pedal: Off #101
+0.00   [Sheet music]
+0.00   Bar numbers: Each line Also in print.
+0.00   [A passage by itself]
+0.00   Loudness: Free #256
+0.00   [With the metronome]
+0.00   Evenness: on #278
+0.00   [Practice round]
+0.00   Practice round before each exercise:  #265
+0.00   [New passages]
+0.00   Order:  #122
+0.00   [Known passages]
+0.00   By heart: all notes hidden on: day 4 #305= By heart, more of the notes are hidden each day. On this day all of them are. Usual: day 4.
+0.00   Back after: 2 days #143
+0.00   Longer each time: 2 times as long #125
+0.00   []
+0.00   Your own verdict first: off #78
+0.00   [The same in all trainings]
+0.00   Strictness:  #8
+0.00   Count-off and metronome:  #9
+0.00   Tempo and practice round:  #10
+0.00   Loudness signs:  #11
+0.00   Sheet music and colors:  #12
+0.00   Pedals:  #14
+0.00   Rows under “Most errors”: 5 #15
+0.00   words #306= The same for all pieces, and on the page of each of them. ¦ #266 ¦ #127 ¦ #307= Free: the signs of the piece itself.
+0.00 “Strictness”
+0.00   [Strictness]
+0.00   Timing: 100 ms early or late #308= A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second. Usual: 100 ms early or late.
+0.00   Note length: held up to 125% #309= A note that you let go too early or hold too long turns yellow. The number is for holding it too long. What is too short is set behind the gear. Usual: held up to 125%.
+0.00   Rests: on #310= A key that you strike in a rest, or hold into it, turns the rest red.
+0.00   Wrong keys: on #311= A key that is not in the music counts as a mistake and shows red. Off: only the written notes count.
+0.00   [Leeway]
+0.00   Early or late, at most: 300 ms before or after #312= A key this near to its note counts as early or late. Farther off it is a wrong key, and the note is missed. Usual: 300 ms before or after.
+0.00   Yellow counts: 50% #313= How much a yellow note adds to the percentage. 100: as much as a green one. 0: nothing. Usual: 50%.
+0.00   One mistake, not two, within: 1 beat #314= A wrong key within this time after a missed note is counted together with it, as one mistake. Usual: 1 beat.
+0.00   Too short: next to shorter notes: 15% of the difference #315= A note has to last longer than the next shorter kind in the same exercise. With 0 a quarter may be as short as an eighth. Higher is stricter. Usual: 15% of the difference.
+0.00   Too short: enough up to one beat: 60% #316= Up to one beat, a note held for this much of its length is never too short. A longer one has to reach its last beat. With a tenuto line a note has to last this much in any case. Usual: 60%.
+0.00   Too short: always under: 20% of the note #317= A note held for less than this much of its length is always too short, however fast the music is. Higher is stricter. Usual: 20% of the note.
+0.00   Too short: always when let go earlier than: 1200 ms before the end #318= The most that a note may end before its time, however long it is. Lower is stricter. Usual: 1200 ms before the end.
+0.00   Too short: before the same key again: 400 ms #319= When the same key comes again as a note ends, the finger has to lift first. The note may end this much earlier and stays green. If the key is struck before the note's end, by either hand, any length is right. Usual: 400 ms.
+0.00   Too long: fast notes: 600 ms #320= A note shorter than this may be held too long by as much as a note of this length, but by no more than the share below. Higher is easier. Usual: 600 ms.
+0.00   Too long: slow notes: 500 ms #321= Even a long note may be held only this much too long. Lower is stricter. Usual: 500 ms.
+0.00   Too long: always when held longer by: 50% of the note #322= However fast the music is, a note may be held too long by this much of its own length at most. Lower is stricter. Usual: 50% of the note.
+0.00   Legato: leeway: 80% #323= Under a slur the notes have to join. This much of the leeway for note length is left there. Lower is stricter. Usual: 80%.
+0.00   Staccato: held for at most: 75% of the note #324= A staccato note that lasts longer than this much of its written length is too long. Shorter is right, too. Usual: 75% of the note.
+0.00   Staccato: always right up to: 150 ms #325= A staccato note this short is right in any case, however fast the music is. Usual: 150 ms.
+0.00   [Evenness]
+0.00   Uneven notes: up to 10% of a note #326= How far a note may be from its place between the notes around it, as a share of its length. Lower is stricter. Usual: up to 10% of a note.
+0.00   In any case even up to: 10 ms #327= A note is never uneven when it is off by less than this, however fast the music is. Usual: 10 ms.
+0.00   Ahead of or behind the beat: up to 30% of a note #328= How far a whole run of notes may be ahead of the metronome or behind it, even if it is even. Lower is stricter. Usual: up to 30% of a note.
+0.00   In any case on the beat up to: 35 ms #329= Being ahead of or behind the metronome by less than this never counts. Usual: 35 ms.
+0.00   Single notes too loud or too soft: up to 15 of 127 steps #330= How far a note may stand out from the ones around it, in 127 steps from softest to loudest. Lower is stricter. Usual: up to 15 of 127 steps.
+0.00   Loudness asked for: up to: 1 step off #331= How far from the sign is still right. One step is from p to mp. Lower is stricter. Usual: 1 step off.
+0.00   A crescendo or diminuendo: at least: 50% of what is asked for #332= How much of the change that is asked for has to be heard. Higher is stricter. Usual: 50% of what is asked for.
+0.00   One note of a chord louder than the others: by: 10 of 127 at least #333= Where the highest or lowest note of each chord is to stand out: how much louder it has to be. Usual: 10 of 127 at least.
+0.00   Yellow notes in a perfect exercise: up to 10% #334= How many notes may be yellow in an exercise that still counts as perfect. With 0 every note has to be green. Usual: up to 10%.
+0.00   Hands and chords together: up to 25 ms apart #335= How far apart the two hands, or the notes of one chord, may sound. Lower is stricter. Usual: up to 25 ms apart.
+0.00   [Results]
+0.00   An exercise counts from: 25% of its notes #336= If you play fewer notes than this, for example because you stop early, the exercise is left out of the results. Usual: 25% of its notes.
+0.00   An exercise above the target counts as: 2 #337= An exercise that went better than the target counts more than once. What is easy is known sooner. Usual: 2.
+0.00   words #338= Each note is compared with the four before and after it. An exercise is perfect when nothing is wrong or left out, no more notes than that are yellow for their time or their length, no beat is uneven, no place in the beat always early or late, and no note far too loud or too soft.
+0.00 “Count-off and metronome”
+0.00   [Beat]
+0.00   Metronome: on #339= Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.
+0.00   Metronome by ear: off #340= Ticks while you listen and while you play by ear. Off: only the count-off ticks, and you find the rhythm by ear, too. Reading has a switch of its own.
+0.00   Count before the start: 4 beats at 60 #341= How many beats tick before the music begins, and before it goes on after a pause. It is a time, in beats at 60 a minute: at 120 twice as many beats are counted, at 30 half as many. Usual: 4 beats at 60.
+0.00   Wait before the count: 0.5 s #342= The silence between the start and the first of these beats. Usual: 0.5 s.
+0.00   Count before free tempo: off #343= Beats tick before a round in free tempo, too. Off: it has no beat to keep, so it waits for your first key at once. By ear nothing is counted in free tempo.
+0.00   Beat volume:  #59
+0.00   Subdivision volume:  #60
+0.00   Same sound for beat and subdivision:  #61
+0.00   Keyboard beat sound:  #62
+0.00   Keyboard subdivision sound:  #63
+0.00   iPad beat sound:  #64
+0.00   iPad subdivision sound:  #65
+0.00   Hidden metronome sounds:  #66
+0.00   Listen tempo:  #67
+0.00   Listen time signature:  #68
+0.00   Listen to the metronome:  #69
+0.00   Beats after the first of a bar: 60% as loud #344= Lower lets the first beat of each bar stand out more. Usual: 60% as loud.
+0.00   Fermatas: the beat waits: on #345= After a fermata the metronome waits for your next key and goes on with it, after 5 seconds without one. Not where the app plays along.
+0.00   Ticks between slow beats: on #346= At slow tempos softer ticks sound between the beats, so that the beat is easier to keep.
+0.00   Ticks between beats below: 60 beats a minute #347= Below this tempo the ticks between the beats come in. Usual: 60 beats a minute.
+0.00   Ticks a minute, at least: 80 a minute #348= Slow beats are divided until at least this many ticks a minute sound. Higher: more ticks between two beats. Usual: 80 a minute.
+0.00   Ticks a minute, at most: 300 a minute #349= A beat is divided into faster ticks than this only where it would have none, as with seven notes to a beat. Usual: 300 a minute.
+0.00   Loudness of these ticks: 60% as loud as those #350= How loud they are beside the beats after the first of a bar. Lower is softer. Usual: 60% as loud as those.
+0.00   [Between exercises]
+0.00   Each passage only once: off #87
+0.00   A passage that comes again is done from: 95% right #88
+0.00   Tries in time, at most: 4 tries #89
+0.00   Wait before another key signature: 8 beats at 60 #351= The count-off between two exercises when the key signature changes, to look ahead. It is a time, in beats at 60 a minute: at 120 twice as many beats are counted, at 30 half as many. At 0 a short one of whole bars stays. Usual: 8 beats at 60.
+0.00   Wait in the same key signature: 4 beats at 60 #352= The count-off between two exercises in the same key. It is a time, in beats at 60 a minute: at 120 twice as many beats are counted, at 30 half as many. At 0 they follow each other as one piece where metre and tempo stay the same. Usual: 4 beats at 60.
+0.00   words #353= Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.
+0.00 “Tempo and practice round”
+0.00   [A new exercise]
+0.00   First tempo: 60 quarter notes a minute #354= The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes. Usual: 60 quarter notes a minute.
+0.00   [Get faster when perfect]
+0.00   The next day begins at: 60% of the last limit #355= How slowly an exercise begins, measured from the tempo of its last mistake. Lower is easier and takes longer. Usual: 60% of the last limit.
+0.00   Faster until the first mistake by: 20 beats a minute #356= How much faster an exercise comes each time that it was perfect, as long as nothing went wrong in it today. The last step ends at its goal. Usual: 20 beats a minute.
+0.00   After one mistake by: 10 beats a minute #357= Then it goes on from the tempo that was perfect in these steps, up to the last one below the mistake. Usual: 10 beats a minute.
+0.00   After more mistakes by: 5 beats a minute #358= From the second mistake of the day on. Usual: 5 beats a minute.
+0.00   Rounds in free tempo after a mistake: 4 #359= How often you play an exercise without a beat before it comes again in tempo. Usual: 4.
+0.00   Longest time for one exercise: 10 min a day #360= After so many minutes on one day the next mistake is the last: you play the exercise in free tempo, and it rests until tomorrow. While it is perfect, it goes on. Usual: 10 min a day.
+0.00   Perfect times before it rests: 1 #361= How often an exercise has to be perfect at the fastest tempo below its mistake. Then it rests until tomorrow. Usual: 1.
+0.00   Bad days before it gets slower: 6 #362= A mistake at a tempo that you already played perfectly is taken as a slip: the next day begins as before. After this many slips in a row in one key, that key gets slower. Usual: 6.
+0.00   words #266
+0.00 “Loudness signs”
+0.00   [Loudness]
+0.00   ppp: 22 
+0.00   pp: 32 
+0.00   p: 44 
+0.00   mp: 56 
+0.00   mf: 68 
+0.00   f: 82 
+0.00   ff: 96 
+0.00   fff: 110 
+0.00   words #363= How hard a key is struck for each sign, from 1 to 127, as the keyboard sends it. Higher: the sign asks for a firmer touch.
+0.00 “Sheet music and colors”
+0.00   [Note colors]
+0.00   Note colors: on #364= Each note is colored once you have played it: green right, yellow a little early, late, short or long, red wrong or missing.
+0.00   Say why a note is yellow or red: on #365= A sign beside it: early, late, short, long, or the key you played instead. Tap the sign to read it in words.
+0.00   [Sheet music]
+0.00   Color of right notes:  #366= The right key at the right time.
+0.00   Color of notes off the beat or the length:  #367= The right key, but too early, too late, too short or too long.
+0.00   Color of wrong notes:  #368= A wrong key, or a note that was left out.
+0.00   Cursor that moves with the music: on #369= An upright bar shows where the music is. In free tempo there is none, and by ear only with the metronome.
+0.00   Cursor moves: Note by note #370= It jumps to each note, each beat or each bar, or it glides along without a stop.
+0.00   Scroll to the next line: 0.2 s #371= How long the page takes to move up by a line. 0: at once. Usual: 0.2 s.
+0.00   Colors for a whole bar, when the next one begins: on #372= This way they do not distract you while you play a bar. Off: each note is colored at once.
+0.00   What to play, in a line above the music: on #373= One sentence that says what the exercise asks of you.
+0.00   Size of the music: 100% of the width #374= How large the notes are: how wide a line of music is on the page. Smaller leaves room for more lines. Usual: 100% of the width.
+0.00   Exercises ready, automatic mode: 4 #375= How many exercises are on the page in advance, more where there is room. With fewer, a result changes sooner what comes next. Usual: 4.
+0.00   Exercises ready, chosen keys: 4 #376= The same when the app does not choose what comes. Usual: 4.
+0.00   words 
+0.00 “Questions”
+0.00   Wait before the first question: 0.5 s #377= The silence between the start and the first question. Usual: 0.5 s.
+0.00   Size of the staff: 100% #378= How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”. Usual: 100%.
+0.00   words 
+0.00 “Pedals”
+0.00   [Pedals]
+0.00   Wait for the pedal to start: on #379= Nothing begins before you press the play button or the pedal. Off: the music begins by itself.
+0.00   Starts, pauses and confirms:  #380= One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.
+0.00   Left button:  #381= Where two buttons stand on the page, as for your own verdict, it presses the left one.
+0.00   Right button:  #382= It presses the right one. While you play, the right pedal stays a pedal.
+0.00   words #383= The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.

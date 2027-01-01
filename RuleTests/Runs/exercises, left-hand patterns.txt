@@ -1,0 +1,317 @@
+0.00 cadence: I–IV–V7–I, level 1.5, 0 fifths, usual alberti waltz stride boogie walking tenths joined spread sunk
+0.00 cadence:alberti:1o2 in C: C major: I–IV–V7–I, alberti bass | C major: I–IV–V7–I, alberti bass |  | level 0.5, pace 0.9, 15 keys, left
+  “I–IV–V7–I, alberti bass”, 5 bars, 0 sharps, in all 44abdb13edf3a29d
+  voice 0: 1:64+67+72 | 65+69+72 | 65+67+71 | 64+67+72 | 64+67+72
+  voice 1: 8:48 55 52 55 48 55 52 55 | 48 57 53 57 48 57 53 57 | 47 55 53 55 47 55 53 55 | 48 55 52 55 48 55 52 55 | 1:48
+  fingers  / 
+0.00 cadence:waltz:1o1:legato in G: G major: I–IV–V7–I, waltz | G major: I–IV–V7–I, waltz | legato | level 1.0, pace 0.45, 15 keys, left
+  “I–IV–V7–I, waltz”, 5 bars, 1 sharps, in all 64713fafce1d08d9
+  voice 0: 2.:62+67+71 | 64+67+72 | 62+66+72 | 62+67+71 | 62+67+71
+  voice 1: 4:31 50+55+59 50+55+59 | 36 52+55+60 52+55+60 | 38 50+54+60 50+54+60 | 31 50+55+59 50+55+59 | 2.:43
+  fingers  / 
+0.00 cadence:stride:1o1:w67 in D♭: D♭ major: I–IV–V7–I, stride | D♭ major: I–IV–V7–I, stride | swing 67 : 33 | level 3.0, pace 0.45, 15 keys, left
+  “I–IV–V7–I, stride”, 5 bars, -5 sharps, in all b3ce648a98eca866
+  voice 0: 1:61+65+68 | 61+66+70 | 60+66+68 | 61+65+68 | 61+65+68
+  voice 1: 4:37 49+53+56 44 49+53+56 | 30 49+54+58 37 49+54+58 | 32 48+54+56 39 48+54+56 | 37 49+53+56 44 49+53+56 | 1:49
+  fingers  / 
+0.00 cadence:boogie:1o2 in E: E major: I–IV–V7–I, boogie | E major: I–IV–V7–I, boogie |  | level 2.0, pace 0.8, 15 keys, left
+  “I–IV–V7–I, boogie”, 5 bars, 4 sharps, in all 74e01d46a271fe2a
+  voice 0: 1:64+68+71 | 64+69+73 | 63+69+71 | 64+68+71 | 64+68+71
+  voice 1: 8:40 44 47 49 50 49 47 44 | 45 49 52 54 55 54 52 49 | 47 51 54 56 57 56 54 51 | 40 44 47 49 50 49 47 44 | 1:40
+  fingers  / 
+0.00 cadence:walking:1o1:h0:w67 in B♭: B♭ major: I–IV–V7–I, walking bass | B♭ major: I–IV–V7–I, walking bass | right hand, swing 67 : 33 | level 1.5, pace 0.45, 15 keys, left
+  “I–IV–V7–I, walking bass”, 5 bars, -2 sharps, in all 7fbf71161b2f87db
+  voice 0: 1:62+65+70 | 63+67+70 | 63+65+69 | 62+65+70 | 62+65+70
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 cadence:tenths:1o2:h0:legato:levelLouder25b0 in F♯: F♯ major: I–IV–V7–I, broken tenths | F♯ major: I–IV–V7–I, broken tenths | right hand, legato, p | level 3.0, pace 0.7, 15 keys, left
+  “I–IV–V7–I, broken tenths”, 5 bars, 6 sharps, in all 36fc685151fe489c
+  voice 0: 1:61+66+70 | 63+66+71 | 61+65+71 | 61+66+70 | 61+66+70
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 cadence:joined:1o1 in G♭: G♭ major: I–IV–V7–I, chords joined by the pedal | G♭ major: I–IV–V7–I, chords joined by the pedal |  | level 0.5, pace 0.25, 15 keys, pedal
+  “I–IV–V7–I, chords joined by the pedal”, 5 bars, -6 sharps, in all 69027e65d6aa12a2
+  voice 0: 2:61+66+70 63+66+71 | 61+65+71 61+66+70 | 61+66+70 63+66+71 | 61+65+71 61+66+70 | 61+66+70 r
+  voice 1: 2:42 47 | 49 42 | 42 47 | 49 42 | 42 r
+  fingers  / 
+0.00 cadence:spread:1o2:staccato in D: D major: I–IV–V7–I, broken chords in the pedal | D major: I–IV–V7–I, broken chords in the pedal | staccato | level 1.5, pace 0.5, 15 keys, pedal
+  “I–IV–V7–I, broken chords in the pedal”, 5 bars, 2 sharps, staccato×34, in all e7f8f2e9eceb7a1f
+  voice 0: 2:r 8:62 66 69 74 | 2:r 8:62 67 71 74 | 2:r 8:61 67 69 73 | 2:r 8:62 66 69 74 | 2:62+66+69 r
+  voice 1: 8:38 45 50 54 2:r | 8:31 38 43 47 2:r | 8:33 40 45 49 2:r | 8:38 45 50 54 2:r | 50 r
+  fingers  / 
+0.00 cadence:sunk:1o1:h1:staccato in C: C major: I–IV–V7–I, bass notes held by the pedal | C major: I–IV–V7–I, bass notes held by the pedal | left hand, staccato | level 2.0, pace 0.3, 15 keys, pedal
+  “I–IV–V7–I, bass notes held by the pedal”, 5 bars, 0 sharps, staccato×17, in all 5c729715c9d790fb
+  voice 0: 0:r | r | r | r | r
+  voice 1: 4:36 52+55+60 52+55+60 52+55+60 | 29 53+57+60 53+57+60 53+57+60 | 31 53+55+59 53+55+59 53+55+59 | 36 52+55+60 52+55+60 52+55+60 | 2:48 r
+  fingers  / 
+0.00 cadenceMinor: i–iv–V7–i, level 2.0, 3 fifths, usual alberti waltz stride boogie walking tenths joined spread sunk
+0.00 cadenceMinor:alberti:1o4:h1:growingLouder in Gm: G minor: i–iv–V7–i, alberti bass | G minor: i–iv–V7–i, alberti bass | left hand, crescendo p to f | level 0.5, pace 0.9, 15 keys, left
+  “i–iv–V7–i, alberti bass”, 5 bars, -2 sharps, minor, in all a754d6b139fc2d17
+  voice 0: 0:r | r | r | r | r
+  voice 1: 16:43 50 46 50 43 50 46 50 43 50 46 50 43 50 46 50 | 48 55 51 55 48 55 51 55 48 55 51 55 48 55 51 55 | 48 54 50 54 48 54 50 54 48 54 50 54 48 54 50 54 | 46 55 50 55 46 55 50 55 46 55 50 55 46 55 50 55 | 1:43
+  fingers  / 
+0.00 cadenceMinor:waltz:1o1:w67 in C♯m: C♯ minor: i–iv–V7–i, waltz | C♯ minor: i–iv–V7–i, waltz | swing 67 : 33 | level 1.0, pace 0.45, 15 keys, left
+  “i–iv–V7–i, waltz”, 5 bars, 4 sharps, minor, in all 1a4007ea9815d49a
+  voice 0: 2.:64+68+73 | 66+69+73 | 66+68+72 | 64+68+73 | 64+68+73
+  voice 1: 4:37 52+56+61 52+56+61 | 30 54+57+61 54+57+61 | 32 54+56+60 54+56+60 | 37 52+56+61 52+56+61 | 2.:49
+  fingers  / 
+0.00 cadenceMinor:stride:1o1:legato in B♭m: B♭ minor: i–iv–V7–i, stride | B♭ minor: i–iv–V7–i, stride | legato | level 3.0, pace 0.45, 15 keys, left
+  “i–iv–V7–i, stride”, 5 bars, -5 sharps, minor, in all 7b5562ced485bfbb
+  voice 0: 1:61+65+70 | 63+66+70 | 63+65+69 | 61+65+70 | 61+65+70
+  voice 1: 4:34 49+53+58 41 49+53+58 | 39 51+54+58 46 51+54+58 | 29 51+53+57 36 51+53+57 | 34 49+53+58 41 49+53+58 | 1:46
+  fingers  / 
+0.00 cadenceMinor:boogie:1o2 in Bm: B minor: i–iv–V7–i, boogie | B minor: i–iv–V7–i, boogie |  | level 2.0, pace 0.8, 15 keys, left
+  “i–iv–V7–i, boogie”, 5 bars, 2 sharps, minor, in all 7fcf0045a15800f8
+  voice 0: 1:62+66+71 | 64+67+71 | 64+66+70 | 62+66+71 | 62+66+71
+  voice 1: 8:47 50 54 56 57 56 54 50 | 40 43 47 49 50 49 47 43 | 42 46 49 51 52 51 49 46 | 47 50 54 56 57 56 54 50 | 1:47
+  fingers  / 
+0.00 cadenceMinor:walking:1o1:legato:fadingLouder in D♯m: D♯ minor: i–iv–V7–i, walking bass | D♯ minor: i–iv–V7–i, walking bass | legato, diminuendo f to p | level 1.5, pace 0.45, 15 keys, left
+  “i–iv–V7–i, walking bass”, 5 bars, 6 sharps, minor, in all 63e247801928f512
+  voice 0: 1:63+66+70 | 63+68+71 | 62+68+70 | 63+66+70 | 63+66+70
+  voice 1: 4:51 54 58 43 | 44 47 51 45 | 46 50 53 50 | 51 54 58 50 | 1:51
+  fingers  / 
+0.00 cadenceMinor:tenths:1o2:h0:w67 in A♭m: A♭ minor: i–iv–V7–i, broken tenths | A♭ minor: i–iv–V7–i, broken tenths | right hand, swing 67 : 33 | level 3.0, pace 0.7, 15 keys, left
+  “i–iv–V7–i, broken tenths”, 5 bars, -7 sharps, minor, in all c849392f4716b9d9
+  voice 0: 1:63+68+71 | 64+68+73 | 63+67+73 | 63+68+71 | 63+68+71
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 cadenceMinor:joined:1o1:h0 in Em: E minor: i–iv–V7–i, chords joined by the pedal | E minor: i–iv–V7–i, chords joined by the pedal | right hand | level 0.5, pace 0.25, 15 keys, pedal
+  “i–iv–V7–i, chords joined by the pedal”, 5 bars, 1 sharps, minor, in all 721e1db4ee0634b
+  voice 0: 2:64+67+71 64+69+72 | 63+69+71 64+67+71 | 64+67+71 64+69+72 | 63+69+71 64+67+71 | 64+67+71 r
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 cadenceMinor:spread:1o2:staccato in Am: A minor: i–iv–V7–i, broken chords in the pedal | A minor: i–iv–V7–i, broken chords in the pedal | staccato | level 1.5, pace 0.5, 15 keys, pedal
+  “i–iv–V7–i, broken chords in the pedal”, 5 bars, 0 sharps, minor, staccato×34, in all d1c2ac72cafc6931
+  voice 0: 2:r 8:64 69 72 76 | 2:r 8:65 69 74 77 | 2:r 8:64 68 74 76 | 2:r 8:64 69 72 76 | 2:64+69+72 r
+  voice 1: 8:33 40 45 48 2:r | 8:38 45 50 53 2:r | 8:28 35 40 44 2:r | 8:33 40 45 48 2:r | 45 r
+  fingers  / 
+0.00 cadenceMinor:sunk:1o1:staccato:archLouder in Gm: G minor: i–iv–V7–i, bass notes held by the pedal | G minor: i–iv–V7–i, bass notes held by the pedal | staccato, from p to f and back | level 2.0, pace 0.3, 15 keys, pedal
+  “i–iv–V7–i, bass notes held by the pedal”, 5 bars, -2 sharps, minor, staccato×22, in all b777d0adde85330
+  voice 0: 1:62+67+70 | 63+67+72 | 62+66+72 | 62+67+70 | 2:62+67+70 r
+  voice 1: 4:31 50+55+58 50+55+58 50+55+58 | 36 51+55+60 51+55+60 51+55+60 | 38 50+54+60 50+54+60 50+54+60 | 31 50+55+58 50+55+58 50+55+58 | 2:43 r
+  fingers  / 
+0.00 fifties: I–vi–IV–V7, level 2.0, 0 fifths, usual alberti waltz stride boogie walking tenths joined spread sunk
+0.00 fifties:alberti:1o4:h1 in D♭: D♭ major: I–vi–IV–V7, alberti bass | D♭ major: I–vi–IV–V7, alberti bass | left hand | level 0.5, pace 0.9, 15 keys, left
+  “I–vi–IV–V7, alberti bass”, 5 bars, -5 sharps, in all debde11454de5626
+  voice 0: 0:r | r | r | r | r
+  voice 1: 16:49 56 53 56 49 56 53 56 49 56 53 56 49 56 53 56 | 49 58 53 58 49 58 53 58 49 58 53 58 49 58 53 58 | 49 58 54 58 49 58 54 58 49 58 54 58 49 58 54 58 | 48 56 54 56 48 56 54 56 48 56 54 56 48 56 54 56 | 1:49
+  fingers  / 
+0.00 fifties:waltz:1o1:h1:legato in E: E major: I–vi–IV–V7, waltz | E major: I–vi–IV–V7, waltz | left hand, legato | level 1.0, pace 0.45, 15 keys, left
+  “I–vi–IV–V7, waltz”, 5 bars, 4 sharps, in all 13fc95672086c986
+  voice 0: 0:r | r | r | r | r
+  voice 1: 4:28 52+56+59 52+56+59 | 37 52+56+61 52+56+61 | 33 52+57+61 52+57+61 | 35 51+57+59 51+57+59 | 2.:40
+  fingers  / 
+0.00 fifties:stride:1o1:w67 in B♭: B♭ major: I–vi–IV–V7, stride | B♭ major: I–vi–IV–V7, stride | swing 67 : 33 | level 3.0, pace 0.45, 15 keys, left
+  “I–vi–IV–V7, stride”, 5 bars, -2 sharps, in all aab0d07efa6da67c
+  voice 0: 1:62+65+70 | 62+67+70 | 63+67+70 | 63+65+69 | 62+65+70
+  voice 1: 4:34 50+53+58 41 50+53+58 | 31 50+55+58 38 50+55+58 | 39 51+55+58 46 51+55+58 | 29 51+53+57 36 51+53+57 | 1:46
+  fingers  / 
+0.00 fifties:boogie:1o2:bowlLouder in F♯: F♯ major: I–vi–IV–V7, boogie | F♯ major: I–vi–IV–V7, boogie | from f to p and back | level 2.0, pace 0.8, 15 keys, left
+  “I–vi–IV–V7, boogie”, 5 bars, 6 sharps, in all fd2919a6336554a1
+  voice 0: 1:61+66+70 | 63+66+70 | 63+66+71 | 61+65+71 | 61+66+70
+  voice 1: 8:42 46 49 51 52 51 49 46 | 51 54 58 60 61 60 58 54 | 47 51 54 56 57 56 54 51 | 49 53 56 58 59 58 56 53 | 1:42
+  fingers  / 
+0.00 fifties:walking:1o1:w67 in G♭: G♭ major: I–vi–IV–V7, walking bass | G♭ major: I–vi–IV–V7, walking bass | swing 67 : 33 | level 1.5, pace 0.45, 15 keys, left
+  “I–vi–IV–V7, walking bass”, 5 bars, -6 sharps, in all 8d07bd84efdf891a
+  voice 0: 1:61+66+70 | 63+66+70 | 63+66+71 | 61+65+71 | 61+66+70
+  voice 1: 4:42 46 49 50 | 51 54 58 46 | 47 51 54 48 | 49 53 56 41 | 1:42
+  fingers  / 
+0.00 fifties:tenths:1o2:legato in D: D major: I–vi–IV–V7, broken tenths | D major: I–vi–IV–V7, broken tenths | legato | level 3.0, pace 0.7, 15 keys, left
+  “I–vi–IV–V7, broken tenths”, 5 bars, 2 sharps, in all bbbdb265f581bced
+  voice 0: 1:74+78+81 | 74+78+83 | 74+79+83 | 73+79+81 | 74+78+81
+  voice 1: 8:38 45 54 45 50 45 54 45 | 47 54 62 54 59 54 62 54 | 43 50 59 50 55 50 59 50 | 45 52 61 52 57 52 61 52 | 1:38
+  fingers  / 
+0.00 fifties:joined:1o1:h0 in C: C major: I–vi–IV–V7, chords joined by the pedal | C major: I–vi–IV–V7, chords joined by the pedal | right hand | level 0.5, pace 0.25, 15 keys, pedal
+  “I–vi–IV–V7, chords joined by the pedal”, 5 bars, 0 sharps, in all 1d56930305332cbc
+  voice 0: 2:64+67+72 64+69+72 | 65+69+72 65+67+71 | 64+67+72 64+69+72 | 65+69+72 65+67+71 | 64+67+72 r
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 fifties:spread:1o2:h0:staccato:echoLouder in G: G major: I–vi–IV–V7, broken chords in the pedal | G major: I–vi–IV–V7, broken chords in the pedal | right hand, staccato, f and p in turn | level 1.5, pace 0.5, 15 keys, pedal
+  “I–vi–IV–V7, broken chords in the pedal”, 5 bars, 1 sharps, staccato×17, in all 1279f5f02302377c
+  voice 0: 2:r 8:62 67 71 74 | 2:r 8:64 67 71 76 | 2:r 8:64 67 72 76 | 2:r 8:62 66 72 74 | 2:62+67+71 r
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 fifties:sunk:1o1:staccato in D♭: D♭ major: I–vi–IV–V7, bass notes held by the pedal | D♭ major: I–vi–IV–V7, bass notes held by the pedal | staccato | level 2.0, pace 0.3, 15 keys, pedal
+  “I–vi–IV–V7, bass notes held by the pedal”, 5 bars, -5 sharps, staccato×22, in all 2a681e99bd7ba8c8
+  voice 0: 1:61+65+68 | 61+65+70 | 61+66+70 | 60+66+68 | 2:61+65+68 r
+  voice 1: 4:37 49+53+56 49+53+56 49+53+56 | 34 49+53+58 49+53+58 49+53+58 | 30 49+54+58 49+54+58 49+54+58 | 32 48+54+56 48+54+56 48+54+56 | 2:49 r
+  fingers  / 
+0.00 canon: I–V–vi–iii–IV–I–IV–V7, level 3.0, 0 fifths, usual alberti waltz stride boogie walking tenths joined spread sunk
+0.00 canon:alberti:1o2 in E: E major: I–V–vi–iii–IV–I–IV–V7, alberti bass | E major: I–V–vi–iii–IV–I–IV–V7, alberti bass |  | level 0.5, pace 0.9, 15 keys, left
+  “I–V–vi–iii–IV–I–IV–V7, alberti bass”, 9 bars, 4 sharps, in all e14ce51e1980282
+  voice 0: 1:64+68+71 | 63+66+71 | 64+68+73 | 63+68+71 | 64+69+73 | 64+68+71 | 64+69+73 | 63+69+71 | 64+68+71
+  voice 1: 8:52 59 56 59 52 59 56 59 | 51 59 54 59 51 59 54 59 | 52 61 56 61 52 61 56 61 | 51 59 56 59 51 59 56 59 | 52 61 57 61 52 61 57 61 | 52 59 56 59 52 59 56 59 | 52 61 57 61 52 61 57 61 | 51 59 57 59 51 59 57 59 | 1:40
+  fingers  / 
+0.00 canon:waltz:1o1:h1:w67 in B♭: B♭ major: I–V–vi–iii–IV–I–IV–V7, waltz | B♭ major: I–V–vi–iii–IV–I–IV–V7, waltz | left hand, swing 67 : 33 | level 1.0, pace 0.45, 15 keys, left
+  “I–V–vi–iii–IV–I–IV–V7, waltz”, 9 bars, -2 sharps, in all d49ff657756de211
+  voice 0: 0:r | r | r | r | r | r | r | r | r
+  voice 1: 4:34 50+53+58 50+53+58 | 29 48+53+57 48+53+57 | 31 50+55+58 50+55+58 | 38 50+53+57 50+53+57 | 39 51+55+58 51+55+58 | 34 50+53+58 50+53+58 | 39 51+55+58 51+55+58 | 29 51+53+57 51+53+57 | 2.:46
+  fingers  / 
+0.00 canon:stride:1o1:h1:legato:rightLouder in F♯: F♯ major: I–V–vi–iii–IV–I–IV–V7, stride | F♯ major: I–V–vi–iii–IV–I–IV–V7, stride | left hand, legato, right hand f, left hand p | level 3.0, pace 0.45, 15 keys, left
+  “I–V–vi–iii–IV–I–IV–V7, stride”, 9 bars, 6 sharps, in all b05fdf9089f848ef
+  voice 0: 0:r | r | r | r | r | r | r | r | r
+  voice 1: 4:30 49+54+58 37 49+54+58 | 37 49+53+56 44 49+53+56 | 39 51+54+58 46 51+54+58 | 34 49+53+58 41 49+53+58 | 35 51+54+59 42 51+54+59 | 30 49+54+58 37 49+54+58 | 35 51+54+59 42 51+54+59 | 37 49+53+59 44 49+53+59 | 1:42
+  fingers  / 
+0.00 canon:boogie:1o2 in G♭: G♭ major: I–V–vi–iii–IV–I–IV–V7, boogie | G♭ major: I–V–vi–iii–IV–I–IV–V7, boogie |  | level 2.0, pace 0.8, 15 keys, left
+  “I–V–vi–iii–IV–I–IV–V7, boogie”, 9 bars, -6 sharps, in all 2bf92f95542a4d98
+  voice 0: 1:61+66+70 | 61+65+68 | 63+66+70 | 61+65+70 | 63+66+71 | 61+66+70 | 63+66+71 | 61+65+71 | 61+66+70
+  voice 1: 8:42 46 49 51 52 51 49 46 | 49 53 56 58 59 58 56 53 | 51 54 58 60 61 60 58 54 | 46 49 53 55 56 55 53 49 | 47 51 54 56 57 56 54 51 | 42 46 49 51 52 51 49 46 | 47 51 54 56 57 56 54 51 | 49 53 56 58 59 58 56 53 | 1:42
+  fingers  / 
+0.00 canon:walking:1o1:legato in D: D major: I–V–vi–iii–IV–I–IV–V7, walking bass | D major: I–V–vi–iii–IV–I–IV–V7, walking bass | legato | level 1.5, pace 0.45, 15 keys, left
+  “I–V–vi–iii–IV–I–IV–V7, walking bass”, 9 bars, 2 sharps, in all 7a46ab6382b46d9
+  voice 0: 1:62+66+69 | 61+64+69 | 62+66+71 | 61+66+69 | 62+67+71 | 62+66+69 | 62+67+71 | 61+67+69 | 62+66+69
+  voice 1: 4:50 54 57 44 | 45 49 52 46 | 47 50 54 41 | 42 45 49 42 | 43 47 50 49 | 50 54 57 42 | 43 47 50 44 | 45 49 52 49 | 1:50
+  fingers  / 
+0.00 canon:tenths:1o2:w67 in C: C major: I–V–vi–iii–IV–I–IV–V7, broken tenths | C major: I–V–vi–iii–IV–I–IV–V7, broken tenths | swing 67 : 33 | level 3.0, pace 0.7, 15 keys, left
+  “I–V–vi–iii–IV–I–IV–V7, broken tenths”, 9 bars, 0 sharps, in all daa6ab1ce5788142
+  voice 0: 1:64+67+72 | 62+67+71 | 64+69+72 | 64+67+71 | 65+69+72 | 64+67+72 | 65+69+72 | 65+67+71 | 64+67+72
+  voice 1: 8:36 43 52 43 48 43 52 43 | 43 50 59 50 55 50 59 50 | 45 52 60 52 57 52 60 52 | 40 47 55 47 52 47 55 47 | 41 48 57 48 53 48 57 48 | 36 43 52 43 48 43 52 43 | 41 48 57 48 53 48 57 48 | 43 50 59 50 55 50 59 50 | 1:36
+  fingers  / 
+0.00 canon:joined:1o1:leftLouder in G: G major: I–V–vi–iii–IV–I–IV–V7, chords joined by the pedal | G major: I–V–vi–iii–IV–I–IV–V7, chords joined by the pedal | left hand f, right hand p | level 0.5, pace 0.25, 15 keys, pedal
+  “I–V–vi–iii–IV–I–IV–V7, chords joined by the pedal”, 9 bars, 1 sharps, in all bb5f576b413c12c6
+  voice 0: 2:62+67+71 62+66+69 | 64+67+71 62+66+71 | 64+67+72 62+67+71 | 64+67+72 62+66+72 | 62+67+71 62+66+69 | 64+67+71 62+66+71 | 64+67+72 62+67+71 | 64+67+72 62+66+72 | 62+67+71 r
+  voice 1: 2:43 50 | 40 47 | 48 43 | 48 50 | 43 50 | 40 47 | 48 43 | 48 50 | 43 r
+  fingers  / 
+0.00 canon:spread:1o2:h0:staccato in D♭: D♭ major: I–V–vi–iii–IV–I–IV–V7, broken chords in the pedal | D♭ major: I–V–vi–iii–IV–I–IV–V7, broken chords in the pedal | right hand, staccato | level 1.5, pace 0.5, 15 keys, pedal
+  “I–V–vi–iii–IV–I–IV–V7, broken chords in the pedal”, 9 bars, -5 sharps, staccato×33, in all e6c1312f00d9408d
+  voice 0: 2:r 8:61 65 68 73 | 2:r 8:60 63 68 72 | 2:r 8:61 65 70 73 | 2:r 8:60 65 68 72 | 2:r 8:61 66 70 73 | 2:r 8:61 65 68 73 | 2:r 8:61 66 70 73 | 2:r 8:60 66 68 72 | 2:61+65+68 r
+  voice 1: 0:r | r | r | r | r | r | r | r | r
+  fingers  / 
+0.00 canon:sunk:1o1:h0:staccato in E: E major: I–V–vi–iii–IV–I–IV–V7, bass notes held by the pedal | E major: I–V–vi–iii–IV–I–IV–V7, bass notes held by the pedal | right hand, staccato | level 2.0, pace 0.3, 15 keys, pedal
+  “I–V–vi–iii–IV–I–IV–V7, bass notes held by the pedal”, 9 bars, 4 sharps, staccato×9, in all e81e14e2cb0ee7e2
+  voice 0: 1:64+68+71 | 63+66+71 | 64+68+73 | 63+68+71 | 64+69+73 | 64+68+71 | 64+69+73 | 63+69+71 | 2:64+68+71 r
+  voice 1: 0:r | r | r | r | r | r | r | r | r
+  fingers  / 
+0.00 twoFive: ii7–V7–Imaj7, level 4.0, 0 fifths, usual alberti waltz stride walking tenths joined spread sunk
+0.00 twoFive:alberti:1o2 in B♭: B♭ major: ii7–V7–Imaj7, alberti bass | B♭ major: ii7–V7–Imaj7, alberti bass |  | level 0.5, pace 0.9, 15 keys, left
+  “ii7–V7–Imaj7, alberti bass”, 5 bars, -2 sharps, in all dc5e78749e7322f6
+  voice 0: 1:63+70+72 | 65+69+75 | 69+70+74 | 69+70+74 | 65+70+74
+  voice 1: 8:48 58 51 58 48 58 51 58 | 51 57 53 57 51 57 53 57 | 50 58 57 58 50 58 57 58 | 50 58 57 58 50 58 57 58 | 1:46
+  fingers  / 
+0.00 twoFive:waltz:1o1:legato:topLouder in F♯: F♯ major: ii7–V7–Imaj7, waltz | F♯ major: ii7–V7–Imaj7, waltz | legato, the highest note of each chord louder | level 1.0, pace 0.45, 15 keys, left
+  “ii7–V7–Imaj7, waltz”, 5 bars, 6 sharps, in all ce279a33a17938bd
+  voice 0: 2.:66+68+71 | 65+71+73 | 66+70+77 | 66+70+77 | 66+70+73
+  voice 1: 4:32 54+56+59 54+56+59 | 37 53+59+61 53+59+61 | 30 54+58+65 54+58+65 | 37 54+58+65 54+58+65 | 2.:42
+  fingers  / 
+0.00 twoFive:stride:1o1:h1:w67 in G♭: G♭ major: ii7–V7–Imaj7, stride | G♭ major: ii7–V7–Imaj7, stride | left hand, swing 67 : 33 | level 3.0, pace 0.45, 15 keys, left
+  “ii7–V7–Imaj7, stride”, 5 bars, -6 sharps, in all efa26d3d0c7db73e
+  voice 0: 0:r | r | r | r | r
+  voice 1: 4:32 54+56+59 39 54+56+59 | 37 53+59+61 44 53+59+61 | 30 54+58+65 37 54+58+65 | 30 54+58+65 37 54+58+65 | 1:42
+  fingers  / 
+0.00 twoFive:walking:1o1:h1 in D: D major: ii7–V7–Imaj7, walking bass | D major: ii7–V7–Imaj7, walking bass | left hand | level 1.5, pace 0.45, 15 keys, left
+  “ii7–V7–Imaj7, walking bass”, 5 bars, 2 sharps, in all a5a50e4e4e5c9c36
+  voice 0: 0:r | r | r | r | r
+  voice 1: 4:40 43 47 44 | 45 49 52 49 | 50 54 57 49 | 50 54 57 49 | 1:50
+  fingers  / 
+0.00 twoFive:tenths:1o2:w67 in C: C major: ii7–V7–Imaj7, broken tenths | C major: ii7–V7–Imaj7, broken tenths | swing 67 : 33 | level 3.0, pace 0.7, 15 keys, left
+  “ii7–V7–Imaj7, broken tenths”, 5 bars, 0 sharps, in all 2aa7ec7012c5b5d2
+  voice 0: 1:62+65+72 | 65+67+71 | 64+71+72 | 64+71+72 | 64+67+72
+  voice 1: 8:38 45 53 45 50 45 53 45 | 43 50 59 50 55 50 59 50 | 36 43 52 43 48 43 52 43 | 36 43 52 43 48 43 52 43 | 1:36
+  fingers  / 
+0.00 twoFive:joined:1o1:staccato:bottomLouder in G: G major: ii7–V7–Imaj7, chords joined by the pedal | G major: ii7–V7–Imaj7, chords joined by the pedal | staccato, the lowest note of each chord louder | level 0.5, pace 0.25, 15 keys, pedal
+  “ii7–V7–Imaj7, chords joined by the pedal”, 5 bars, 1 sharps, staccato×18, in all 1610e302887ef143
+  voice 0: 2:60+67+69 62+66+72 | 66+67+71 66+67+71 | 67+69+72 66+72+74 | 67+71+78 67+71+78 | 67+71+74 r
+  voice 1: 2:45 50 | 43 43 | 45 50 | 43 43 | 43 r
+  fingers  / 
+0.00 twoFive:spread:1o2 in D♭: D♭ major: ii7–V7–Imaj7, broken chords in the pedal | D♭ major: ii7–V7–Imaj7, broken chords in the pedal |  | level 1.5, pace 0.5, 15 keys, pedal
+  “ii7–V7–Imaj7, broken chords in the pedal”, 5 bars, -5 sharps, in all b5a2736b05e37fdf
+  voice 0: 2:r 8:63 66 73 75 | 2:r 8:66 68 72 78 | 2:r 8:65 72 73 77 | 2:r 8:65 72 73 77 | 2:65+68+73 r
+  voice 1: 8:39 46 51 54 2:r | 8:32 39 44 48 2:r | 8:37 44 49 53 2:r | 8:37 44 49 53 2:r | 49 r
+  fingers  / 
+0.00 twoFive:sunk:1o1:staccato in E: E major: ii7–V7–Imaj7, bass notes held by the pedal | E major: ii7–V7–Imaj7, bass notes held by the pedal | staccato | level 2.0, pace 0.3, 15 keys, pedal
+  “ii7–V7–Imaj7, bass notes held by the pedal”, 5 bars, 4 sharps, staccato×22, in all e78ea98c812b908d
+  voice 0: 1:64+66+69 | 63+69+71 | 64+68+75 | 64+68+75 | 2:64+68+71 r
+  voice 1: 4:30 52+54+57 52+54+57 52+54+57 | 35 51+57+59 51+57+59 51+57+59 | 28 52+56+63 52+56+63 52+56+63 | 28 52+56+63 52+56+63 52+56+63 | 2:40 r
+  fingers  / 
+0.00 twoFiveMinor: iiø7–V7–i, level 5.0, 3 fifths, usual alberti waltz stride boogie walking tenths joined spread sunk
+0.00 twoFiveMinor:alberti:1o4:h0:w67 in Bm: B minor: iiø7–V7–i, alberti bass | B minor: iiø7–V7–i, alberti bass | right hand, swing 67 : 33 | level 0.5, pace 0.9, 15 keys, left
+  “iiø7–V7–i, alberti bass”, 5 bars, 2 sharps, minor, in all 850efc048215e6d
+  voice 0: 1:61+64+71 | 64+66+70 | 62+66+71 | 62+66+71 | 62+66+71
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 twoFiveMinor:waltz:1o1:h0 in D♯m: D♯ minor: iiø7–V7–i, waltz | D♯ minor: iiø7–V7–i, waltz | right hand | level 1.0, pace 0.45, 15 keys, left
+  “iiø7–V7–i, waltz”, 5 bars, 6 sharps, minor, in all 8ba4c3f16c22acb8
+  voice 0: 2.:63+65+68 | 62+68+70 | 63+66+70 | 63+66+70 | 63+66+70
+  voice 1: 0:r | r | r | r | r
+  fingers  / 
+0.00 twoFiveMinor:stride:1o1:w67 in A♭m: A♭ minor: iiø7–V7–i, stride | A♭ minor: iiø7–V7–i, stride | swing 67 : 33 | level 3.0, pace 0.45, 15 keys, left
+  “iiø7–V7–i, stride”, 5 bars, -7 sharps, minor, in all 41b781e431ed682
+  voice 0: 1:61+68+70 | 63+67+73 | 63+68+71 | 63+68+71 | 63+68+71
+  voice 1: 4:34 49+56+58 40 49+56+58 | 39 51+55+61 46 51+55+61 | 32 51+56+59 39 51+56+59 | 32 51+56+59 39 51+56+59 | 1:44
+  fingers  / 
+0.00 twoFiveMinor:boogie:1o2:legato in Em: E minor: iiø7–V7–i, boogie | E minor: iiø7–V7–i, boogie | legato | level 2.0, pace 0.8, 15 keys, left
+  “iiø7–V7–i, boogie”, 5 bars, 1 sharps, minor, in all 8cf5dc7bcb7e058f
+  voice 0: 1:64+66+69 | 63+69+71 | 64+67+71 | 64+67+71 | 64+67+71
+  voice 1: 8:42 45 48 51 52 51 48 45 | 47 51 54 56 57 56 54 51 | 40 43 47 49 50 49 47 43 | 40 43 47 49 50 49 47 43 | 1:40
+  fingers  / 
+0.00 twoFiveMinor:walking:1o1:h1 in Am: A minor: iiø7–V7–i, walking bass | A minor: iiø7–V7–i, walking bass | left hand | level 1.5, pace 0.45, 15 keys, left
+  “iiø7–V7–i, walking bass”, 5 bars, 0 sharps, minor, in all e8ca54e09241a29b
+  voice 0: 0:r | r | r | r | r
+  voice 1: 4:47 50 53 51 | 52 56 59 44 | 45 48 52 44 | 45 48 52 44 | 1:45
+  fingers  / 
+0.00 twoFiveMinor:tenths:1o2:h1:legato:levelLouder25b0 in Gm: G minor: iiø7–V7–i, broken tenths | G minor: iiø7–V7–i, broken tenths | left hand, legato, p | level 3.0, pace 0.7, 15 keys, left
+  “iiø7–V7–i, broken tenths”, 5 bars, -2 sharps, minor, in all 4a9f3430da86270b
+  voice 0: 0:r | r | r | r | r
+  voice 1: 8:45 51 60 51 57 51 60 51 | 38 45 54 45 50 45 54 45 | 43 50 58 50 55 50 58 50 | 43 50 58 50 55 50 58 50 | 1:43
+  fingers  / 
+0.00 twoFiveMinor:joined:1o1:staccato in C♯m: C♯ minor: iiø7–V7–i, chords joined by the pedal | C♯ minor: iiø7–V7–i, chords joined by the pedal | staccato | level 0.5, pace 0.25, 15 keys, pedal
+  “iiø7–V7–i, chords joined by the pedal”, 5 bars, 4 sharps, minor, staccato×18, in all d032e6d66d612aff
+  voice 0: 2:63+66+73 66+68+72 | 64+68+73 64+68+73 | 63+66+73 66+68+72 | 64+68+73 64+68+73 | 64+68+73 r
+  voice 1: 2:51 44 | 49 49 | 51 44 | 49 49 | 49 r
+  fingers  / 
+0.00 twoFiveMinor:spread:1o2 in B♭m: B♭ minor: iiø7–V7–i, broken chords in the pedal | B♭ minor: iiø7–V7–i, broken chords in the pedal |  | level 1.5, pace 0.5, 15 keys, pedal
+  “iiø7–V7–i, broken chords in the pedal”, 5 bars, -5 sharps, minor, in all 508059b7a5d23c48
+  voice 0: 2:r 8:63 70 72 75 | 2:r 8:65 69 75 77 | 2:r 8:65 70 73 77 | 2:r 8:65 70 73 77 | 2:65+70+73 r
+  voice 1: 8:36 42 48 51 2:r | 8:29 36 41 45 2:r | 8:34 41 46 49 2:r | 8:34 41 46 49 2:r | 46 r
+  fingers  / 
+0.00 twoFiveMinor:sunk:1o1:staccato in Bm: B minor: iiø7–V7–i, bass notes held by the pedal | B minor: iiø7–V7–i, bass notes held by the pedal | staccato | level 2.0, pace 0.3, 15 keys, pedal
+  “iiø7–V7–i, bass notes held by the pedal”, 5 bars, 2 sharps, minor, staccato×22, in all 7372aa2b6150a752
+  voice 0: 1:61+64+71 | 64+66+70 | 62+66+71 | 62+66+71 | 2:62+66+71 r
+  voice 1: 4:37 49+52+59 49+52+59 49+52+59 | 30 52+54+58 52+54+58 52+54+58 | 35 50+54+59 50+54+59 50+54+59 | 35 50+54+59 50+54+59 50+54+59 | 2:47 r
+  fingers  / 
+0.00 blues: 12-bar blues, level 4.0, 0 fifths, usual alberti waltz stride boogie walking tenths joined spread sunk
+0.00 blues:alberti:1o4:legato:growingLouder in F♯: F♯ major: 12-bar blues, alberti bass | F♯ major: 12-bar blues, alberti bass | legato, crescendo p to f | level 0.5, pace 0.9, 15 keys, left
+  “12-bar blues, alberti bass”, 13 bars, 6 sharps, in all fbb14aa3e753ff57
+  voice 0: 1:64+66+70 | 63+69+71 | 64+66+70 | 64+66+70 | 63+69+71 | 63+69+71 | 64+66+70 | 64+66+70 | 61+65+71 | 63+69+71 | 64+66+70 | 61+65+71 | 61+66+70
+  voice 1: 16:42 52 46 52 42 52 46 52 42 52 46 52 42 52 46 52 | 45 51 47 51 45 51 47 51 45 51 47 51 45 51 47 51 | 46 54 52 54 46 54 52 54 46 54 52 54 46 54 52 54 | 46 54 52 54 46 54 52 54 46 54 52 54 46 54 52 54 | 47 57 51 57 47 57 51 57 47 57 51 57 47 57 51 57 | 47 57 51 57 47 57 51 57 47 57 51 57 47 57 51 57 | 46 54 52 54 46 54 52 54 46 54 52 54 46 54 52 54 | 46 54 52 54 46 54 52 54 46 54 52 54 46 54 52 54 | 47 53 49 53 47 53 49 53 47 53 49 53 47 53 49 53 | 47 57 51 57 47 57 51 57 47 57 51 57 47 57 51 57 | 46 54 52 54 46 54 52 54 46 54 52 54 46 54 52 54 | 47 53 49 53 47 53 49 53 47 53 49 53 47 53 49 53 | 1:42
+  fingers  / 
+0.00 blues:waltz:1o1:h0 in G♭: G♭ major: 12-bar blues, waltz | G♭ major: 12-bar blues, waltz | right hand | level 1.0, pace 0.45, 15 keys, left
+  “12-bar blues, waltz”, 13 bars, -6 sharps, in all 6e997961d86cd108
+  voice 0: 2.:64+66+70 | 63+69+71 | 64+66+70 | 64+66+70 | 63+69+71 | 63+69+71 | 64+66+70 | 64+66+70 | 61+65+71 | 63+69+71 | 64+66+70 | 61+65+71 | 61+66+70
+  voice 1: 0:r | r | r | r | r | r | r | r | r | r | r | r | r
+  fingers  / 
+0.00 blues:stride:1o1:h0:legato in D: D major: 12-bar blues, stride | D major: 12-bar blues, stride | right hand, legato | level 3.0, pace 0.45, 15 keys, left
+  “12-bar blues, stride”, 13 bars, 2 sharps, in all 2e5bd0918fec8a50
+  voice 0: 1:62+66+72 | 65+67+71 | 62+66+72 | 62+66+72 | 65+67+71 | 65+67+71 | 62+66+72 | 62+66+72 | 61+67+69 | 65+67+71 | 62+66+72 | 61+67+69 | 62+66+69
+  voice 1: 0:r | r | r | r | r | r | r | r | r | r | r | r | r
+  fingers  / 
+0.00 blues:boogie:1o2:w67 in C: C major: 12-bar blues, boogie | C major: 12-bar blues, boogie | swing 67 : 33 | level 2.0, pace 0.8, 15 keys, left
+  “12-bar blues, boogie”, 13 bars, 0 sharps, in all 3de135a26069c488
+  voice 0: 1:60+64+70 | 63+65+69 | 60+64+70 | 60+64+70 | 63+65+69 | 63+65+69 | 60+64+70 | 60+64+70 | 65+67+71 | 65+69+75 | 64+70+72 | 65+67+71 | 64+67+72
+  voice 1: 8:48 52 55 57 58 57 55 52 | 41 45 48 50 51 50 48 45 | 48 52 55 57 58 57 55 52 | 48 52 55 57 58 57 55 52 | 41 45 48 50 51 50 48 45 | 41 45 48 50 51 50 48 45 | 48 52 55 57 58 57 55 52 | 48 52 55 57 58 57 55 52 | 43 47 50 52 53 52 50 47 | 41 45 48 50 51 50 48 45 | 48 52 55 57 58 57 55 52 | 43 47 50 52 53 52 50 47 | 1:48
+  fingers  / 
+0.00 blues:walking:1o1:fadingLouder in G: G major: 12-bar blues, walking bass | G major: 12-bar blues, walking bass | diminuendo f to p | level 1.5, pace 0.45, 15 keys, left
+  “12-bar blues, walking bass”, 13 bars, 1 sharps, in all 5f41faa3b91e8d4a
+  voice 0: 1:65+67+71 | 64+70+72 | 65+67+71 | 65+67+71 | 64+70+72 | 64+70+72 | 65+67+71 | 65+67+71 | 62+66+72 | 60+64+70 | 65+67+71 | 62+66+72 | 62+67+71
+  voice 1: 4:43 47 50 47 | 48 52 55 42 | 43 47 50 42 | 43 47 50 47 | 48 52 55 47 | 48 52 55 42 | 43 47 50 42 | 43 47 50 49 | 50 54 57 47 | 48 52 55 42 | 43 47 50 49 | 50 54 57 42 | 1:43
+  fingers  / 
+0.00 blues:tenths:1o2:h1:w67 in D♭: D♭ major: 12-bar blues, broken tenths | D♭ major: 12-bar blues, broken tenths | left hand, swing 67 : 33 | level 3.0, pace 0.7, 15 keys, left
+  “12-bar blues, broken tenths”, 13 bars, -5 sharps, in all 4a9e79ff6a95bf5e
+  voice 0: 0:r | r | r | r | r | r | r | r | r | r | r | r | r
+  voice 1: 8:37 44 53 44 49 44 53 44 | 42 49 58 49 54 49 58 49 | 37 44 53 44 49 44 53 44 | 37 44 53 44 49 44 53 44 | 42 49 58 49 54 49 58 49 | 42 49 58 49 54 49 58 49 | 37 44 53 44 49 44 53 44 | 37 44 53 44 49 44 53 44 | 44 51 60 51 56 51 60 51 | 42 49 58 49 54 49 58 49 | 37 44 53 44 49 44 53 44 | 44 51 60 51 56 51 60 51 | 1:37
+  fingers  / 
+0.00 blues:joined:1o1:h1:staccato in E: E major: 12-bar blues, chords joined by the pedal | E major: 12-bar blues, chords joined by the pedal | left hand, staccato | level 0.5, pace 0.25, 15 keys, pedal
+  “12-bar blues, chords joined by the pedal”, 13 bars, 4 sharps, staccato×25, in all 3899e4b7561d074a
+  voice 0: 0:r | r | r | r | r | r | r | r | r | r | r | r | r
+  voice 1: 2:40 45 | 40 40 | 45 45 | 40 40 | 47 45 | 40 47 | 40 45 | 40 40 | 45 45 | 40 40 | 47 45 | 40 47 | 40 r
+  fingers  / 
+0.00 blues:spread:1o2 in B♭: B♭ major: 12-bar blues, broken chords in the pedal | B♭ major: 12-bar blues, broken chords in the pedal |  | level 1.5, pace 0.5, 15 keys, pedal
+  “12-bar blues, broken chords in the pedal”, 13 bars, -2 sharps, in all 881d13d65a6fb2fb
+  voice 0: 2:r 8:62 68 70 74 | 2:r 8:63 67 73 75 | 2:r 8:62 68 70 74 | 2:r 8:62 68 70 74 | 2:r 8:63 67 73 75 | 2:r 8:63 67 73 75 | 2:r 8:62 68 70 74 | 2:r 8:62 68 70 74 | 2:r 8:63 65 69 75 | 2:r 8:63 67 73 75 | 2:r 8:62 68 70 74 | 2:r 8:63 65 69 75 | 2:62+65+70 r
+  voice 1: 8:34 41 46 50 2:r | 8:39 46 51 55 2:r | 8:34 41 46 50 2:r | 8:34 41 46 50 2:r | 8:39 46 51 55 2:r | 8:39 46 51 55 2:r | 8:34 41 46 50 2:r | 8:34 41 46 50 2:r | 8:29 36 41 45 2:r | 8:39 46 51 55 2:r | 8:34 41 46 50 2:r | 8:29 36 41 45 2:r | 46 r
+  fingers  / 
+0.00 blues:sunk:1o1:staccato:archLouder in F♯: F♯ major: 12-bar blues, bass notes held by the pedal | F♯ major: 12-bar blues, bass notes held by the pedal | staccato, from p to f and back | level 2.0, pace 0.3, 15 keys, pedal
+  “12-bar blues, bass notes held by the pedal”, 13 bars, 6 sharps, staccato×62, in all fca64884dc5d61cf
+  voice 0: 1:64+66+70 | 63+69+71 | 64+66+70 | 64+66+70 | 63+69+71 | 63+69+71 | 64+66+70 | 64+66+70 | 61+65+71 | 63+69+71 | 64+66+70 | 61+65+71 | 2:61+66+70 r
+  voice 1: 4:30 52+54+58 52+54+58 52+54+58 | 35 51+57+59 51+57+59 51+57+59 | 30 52+54+58 52+54+58 52+54+58 | 30 52+54+58 52+54+58 52+54+58 | 35 51+57+59 51+57+59 51+57+59 | 35 51+57+59 51+57+59 51+57+59 | 30 52+54+58 52+54+58 52+54+58 | 30 52+54+58 52+54+58 52+54+58 | 37 49+53+59 49+53+59 49+53+59 | 35 51+57+59 51+57+59 51+57+59 | 30 52+54+58 52+54+58 52+54+58 | 37 49+53+59 49+53+59 49+53+59 | 2:42 r
+  fingers  / 

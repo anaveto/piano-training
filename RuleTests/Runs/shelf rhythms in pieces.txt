@@ -1,0 +1,209 @@
+0.00 3:2: a:1-2 level 1.0 hands 3 plain key 8 4/4 3 notes [] | d:1-2 level 5.0 hands 3 plain key 7 4/4 6 notes []
+0.00   level 0.5, hand 2, any: a:1-2 or d:1-2
+0.00   level 0.5, hand 2, in G: a:1-2
+0.00   level 0.5, hand 2, in three: a:1-2 or d:1-2
+0.00   level 0.5, hand 2, another one: d:1-2
+0.00   level 0.5, hand 0, any: a:1-2 or d:1-2
+0.00   level 0.5, hand 0, in G: a:1-2
+0.00   level 0.5, hand 0, in three: a:1-2 or d:1-2
+0.00   level 0.5, hand 0, another one: d:1-2
+0.00   level 0.5, hand 1, any: a:1-2 or d:1-2
+0.00   level 0.5, hand 1, in G: a:1-2
+0.00   level 0.5, hand 1, in three: a:1-2 or d:1-2
+0.00   level 0.5, hand 1, another one: d:1-2
+0.00   level 2.0, hand 2, any: a:1-2 or d:1-2
+0.00   level 2.0, hand 2, in G: a:1-2
+0.00   level 2.0, hand 2, in three: a:1-2 or d:1-2
+0.00   level 2.0, hand 2, another one: d:1-2
+0.00   level 2.0, hand 0, any: a:1-2 or d:1-2
+0.00   level 2.0, hand 0, in G: a:1-2
+0.00   level 2.0, hand 0, in three: a:1-2 or d:1-2
+0.00   level 2.0, hand 0, another one: d:1-2
+0.00   level 2.0, hand 1, any: a:1-2 or d:1-2
+0.00   level 2.0, hand 1, in G: a:1-2
+0.00   level 2.0, hand 1, in three: a:1-2 or d:1-2
+0.00   level 2.0, hand 1, another one: d:1-2
+0.00   level 3.5, hand 2, any: a:1-2 or d:1-2
+0.00   level 3.5, hand 2, in G: a:1-2
+0.00   level 3.5, hand 2, in three: a:1-2 or d:1-2
+0.00   level 3.5, hand 2, another one: d:1-2
+0.00   level 3.5, hand 0, any: a:1-2 or d:1-2
+0.00   level 3.5, hand 0, in G: a:1-2
+0.00   level 3.5, hand 0, in three: a:1-2 or d:1-2
+0.00   level 3.5, hand 0, another one: d:1-2
+0.00   level 3.5, hand 1, any: a:1-2 or d:1-2
+0.00   level 3.5, hand 1, in G: a:1-2
+0.00   level 3.5, hand 1, in three: a:1-2 or d:1-2
+0.00   level 3.5, hand 1, another one: d:1-2
+0.00   level 9.0, hand 2, any: a:1-2 or d:1-2
+0.00   level 9.0, hand 2, in G: a:1-2
+0.00   level 9.0, hand 2, in three: a:1-2 or d:1-2
+0.00   level 9.0, hand 2, another one: d:1-2
+0.00   level 9.0, hand 0, any: a:1-2 or d:1-2
+0.00   level 9.0, hand 0, in G: a:1-2
+0.00   level 9.0, hand 0, in three: a:1-2 or d:1-2
+0.00   level 9.0, hand 0, another one: d:1-2
+0.00   level 9.0, hand 1, any: a:1-2 or d:1-2
+0.00   level 9.0, hand 1, in G: a:1-2
+0.00   level 9.0, hand 1, in three: a:1-2 or d:1-2
+0.00   level 9.0, hand 1, another one: d:1-2
+0.00   that fits nothing: nothing, only d: d:1-2
+0.00 eighths: a:1-2 level 1.5 hands 1 plain key 7 4/4 2 notes [] | a:5-2 level 2.0 hands 3 key 7 4/4 2 notes [] | e:1-2 level 2.5 hands 1 plain key 7 4/4 2 notes [] | c:1-2 level 3.0 hands 3 plain key 9 3/4 3 notes [] | b:1-2 level 4.0 hands 2 plain key 7 4/4 4 notes uneven ["0 rit.", "960 a tempo", "1920 "]
+0.00   level 0.5, hand 2, any: a:1-2 or a:5-2 or b:1-2 or c:1-2 or e:1-2
+0.00   level 0.5, hand 2, in G: a:1-2 or a:5-2 or b:1-2 or c:1-2 or e:1-2
+0.00   level 0.5, hand 2, in three: c:1-2
+0.00   level 0.5, hand 2, another one: a:5-2 or b:1-2 or c:1-2 or e:1-2
+0.00   level 0.5, hand 0, any: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 0.5, hand 0, in G: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 0.5, hand 0, in three: c:1-2
+0.00   level 0.5, hand 0, another one: a:5-2 or c:1-2 or e:1-2
+0.00   level 0.5, hand 1, any: a:5-2 or b:1-2 or c:1-2
+0.00   level 0.5, hand 1, in G: a:5-2 or b:1-2 or c:1-2
+0.00   level 0.5, hand 1, in three: c:1-2
+0.00   level 0.5, hand 1, another one: a:5-2 or b:1-2 or c:1-2
+0.00   level 2.0, hand 2, any: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 2.0, hand 2, in G: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 2.0, hand 2, in three: c:1-2
+0.00   level 2.0, hand 2, another one: a:5-2 or b:1-2 or c:1-2 or e:1-2
+0.00   level 2.0, hand 0, any: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 2.0, hand 0, in G: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 2.0, hand 0, in three: c:1-2
+0.00   level 2.0, hand 0, another one: a:5-2 or c:1-2 or e:1-2
+0.00   level 2.0, hand 1, any: a:5-2 or b:1-2 or c:1-2
+0.00   level 2.0, hand 1, in G: a:5-2 or b:1-2 or c:1-2
+0.00   level 2.0, hand 1, in three: c:1-2
+0.00   level 2.0, hand 1, another one: a:5-2 or b:1-2 or c:1-2
+0.00   level 3.5, hand 2, any: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 3.5, hand 2, in G: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 3.5, hand 2, in three: c:1-2
+0.00   level 3.5, hand 2, another one: a:5-2 or c:1-2 or e:1-2
+0.00   level 3.5, hand 0, any: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 3.5, hand 0, in G: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 3.5, hand 0, in three: c:1-2
+0.00   level 3.5, hand 0, another one: a:5-2 or c:1-2 or e:1-2
+0.00   level 3.5, hand 1, any: a:5-2 or b:1-2 or c:1-2
+0.00   level 3.5, hand 1, in G: a:5-2 or b:1-2 or c:1-2
+0.00   level 3.5, hand 1, in three: c:1-2
+0.00   level 3.5, hand 1, another one: a:5-2 or b:1-2 or c:1-2
+0.00   level 9.0, hand 2, any: a:1-2 or a:5-2 or b:1-2 or c:1-2 or e:1-2
+0.00   level 9.0, hand 2, in G: a:1-2 or a:5-2 or b:1-2 or c:1-2 or e:1-2
+0.00   level 9.0, hand 2, in three: c:1-2
+0.00   level 9.0, hand 2, another one: a:5-2 or b:1-2 or c:1-2 or e:1-2
+0.00   level 9.0, hand 0, any: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 9.0, hand 0, in G: a:1-2 or a:5-2 or c:1-2 or e:1-2
+0.00   level 9.0, hand 0, in three: c:1-2
+0.00   level 9.0, hand 0, another one: a:5-2 or c:1-2 or e:1-2
+0.00   level 9.0, hand 1, any: a:5-2 or b:1-2 or c:1-2
+0.00   level 9.0, hand 1, in G: a:5-2 or b:1-2 or c:1-2
+0.00   level 9.0, hand 1, in three: c:1-2
+0.00   level 9.0, hand 1, another one: a:5-2 or b:1-2 or c:1-2
+0.00   that fits nothing: nothing, only d: nothing
+0.00 sixteenths: b:5-2 level 6.0 hands 1 key 8 4/4 4 notes ["0 accel.", "5000 rit.", "9000 "]
+0.00   level 0.5, hand 2, any: b:5-2
+0.00   level 0.5, hand 2, in G: b:5-2
+0.00   level 0.5, hand 2, in three: b:5-2
+0.00   level 0.5, hand 2, another one: b:5-2
+0.00   level 0.5, hand 0, any: b:5-2
+0.00   level 0.5, hand 0, in G: b:5-2
+0.00   level 0.5, hand 0, in three: b:5-2
+0.00   level 0.5, hand 0, another one: b:5-2
+0.00   level 0.5, hand 1, any: nothing
+0.00   level 0.5, hand 1, in G: nothing
+0.00   level 0.5, hand 1, in three: nothing
+0.00   level 0.5, hand 1, another one: nothing
+0.00   level 2.0, hand 2, any: b:5-2
+0.00   level 2.0, hand 2, in G: b:5-2
+0.00   level 2.0, hand 2, in three: b:5-2
+0.00   level 2.0, hand 2, another one: b:5-2
+0.00   level 2.0, hand 0, any: b:5-2
+0.00   level 2.0, hand 0, in G: b:5-2
+0.00   level 2.0, hand 0, in three: b:5-2
+0.00   level 2.0, hand 0, another one: b:5-2
+0.00   level 2.0, hand 1, any: nothing
+0.00   level 2.0, hand 1, in G: nothing
+0.00   level 2.0, hand 1, in three: nothing
+0.00   level 2.0, hand 1, another one: nothing
+0.00   level 3.5, hand 2, any: b:5-2
+0.00   level 3.5, hand 2, in G: b:5-2
+0.00   level 3.5, hand 2, in three: b:5-2
+0.00   level 3.5, hand 2, another one: b:5-2
+0.00   level 3.5, hand 0, any: b:5-2
+0.00   level 3.5, hand 0, in G: b:5-2
+0.00   level 3.5, hand 0, in three: b:5-2
+0.00   level 3.5, hand 0, another one: b:5-2
+0.00   level 3.5, hand 1, any: nothing
+0.00   level 3.5, hand 1, in G: nothing
+0.00   level 3.5, hand 1, in three: nothing
+0.00   level 3.5, hand 1, another one: nothing
+0.00   level 9.0, hand 2, any: b:5-2
+0.00   level 9.0, hand 2, in G: b:5-2
+0.00   level 9.0, hand 2, in three: b:5-2
+0.00   level 9.0, hand 2, another one: b:5-2
+0.00   level 9.0, hand 0, any: b:5-2
+0.00   level 9.0, hand 0, in G: b:5-2
+0.00   level 9.0, hand 0, in three: b:5-2
+0.00   level 9.0, hand 0, another one: b:5-2
+0.00   level 9.0, hand 1, any: nothing
+0.00   level 9.0, hand 1, in G: nothing
+0.00   level 9.0, hand 1, in three: nothing
+0.00   level 9.0, hand 1, another one: nothing
+0.00   that fits nothing: nothing, only d: nothing
+0.00 nothing: 
+0.00   level 0.5, hand 2, any: nothing
+0.00   level 0.5, hand 2, in G: nothing
+0.00   level 0.5, hand 2, in three: nothing
+0.00   level 0.5, hand 2, another one: nothing
+0.00   level 0.5, hand 0, any: nothing
+0.00   level 0.5, hand 0, in G: nothing
+0.00   level 0.5, hand 0, in three: nothing
+0.00   level 0.5, hand 0, another one: nothing
+0.00   level 0.5, hand 1, any: nothing
+0.00   level 0.5, hand 1, in G: nothing
+0.00   level 0.5, hand 1, in three: nothing
+0.00   level 0.5, hand 1, another one: nothing
+0.00   level 2.0, hand 2, any: nothing
+0.00   level 2.0, hand 2, in G: nothing
+0.00   level 2.0, hand 2, in three: nothing
+0.00   level 2.0, hand 2, another one: nothing
+0.00   level 2.0, hand 0, any: nothing
+0.00   level 2.0, hand 0, in G: nothing
+0.00   level 2.0, hand 0, in three: nothing
+0.00   level 2.0, hand 0, another one: nothing
+0.00   level 2.0, hand 1, any: nothing
+0.00   level 2.0, hand 1, in G: nothing
+0.00   level 2.0, hand 1, in three: nothing
+0.00   level 2.0, hand 1, another one: nothing
+0.00   level 3.5, hand 2, any: nothing
+0.00   level 3.5, hand 2, in G: nothing
+0.00   level 3.5, hand 2, in three: nothing
+0.00   level 3.5, hand 2, another one: nothing
+0.00   level 3.5, hand 0, any: nothing
+0.00   level 3.5, hand 0, in G: nothing
+0.00   level 3.5, hand 0, in three: nothing
+0.00   level 3.5, hand 0, another one: nothing
+0.00   level 3.5, hand 1, any: nothing
+0.00   level 3.5, hand 1, in G: nothing
+0.00   level 3.5, hand 1, in three: nothing
+0.00   level 3.5, hand 1, another one: nothing
+0.00   level 9.0, hand 2, any: nothing
+0.00   level 9.0, hand 2, in G: nothing
+0.00   level 9.0, hand 2, in three: nothing
+0.00   level 9.0, hand 2, another one: nothing
+0.00   level 9.0, hand 0, any: nothing
+0.00   level 9.0, hand 0, in G: nothing
+0.00   level 9.0, hand 0, in three: nothing
+0.00   level 9.0, hand 0, another one: nothing
+0.00   level 9.0, hand 1, any: nothing
+0.00   level 9.0, hand 1, in G: nothing
+0.00   level 9.0, hand 1, in three: nothing
+0.00   level 9.0, hand 1, another one: nothing
+0.00   that fits nothing: nothing, only d: nothing
+0.00 []: [] []
+0.00 ["0 rit.", "1920 "]: ["0–1920 from 1.0 to 0.7"] ["0 rit. 0.7"]
+0.00 ["0 rit.", "3840 "]: ["0–3840 from 1.0 to 0.6"] ["0 rit. 0.6"]
+0.00 ["0 accel.", "960 rit.", "1920 "]: ["0–960 from 1.0 to 1.4", "960–1920 from 1.4 to 1.0"] ["0 accel. 1.4", "960 rit. 1.0"]
+0.00 ["0 accel.", "4800 "]: ["0–4800 from 1.0 to 1.6"] ["0 accel. 1.6"]
+0.00 ["0 accel.", "960 a tempo", "1920 rit.", "2400 "]: ["0–960 from 1.0 to 1.4", "1920–2400 from 1.0 to 0.7"] ["0 accel. 1.4", "960 a tempo 0.0", "1920 rit. 0.7"]
+0.00 ["0 rit.", "960 accel.", "1920 "]: ["0–960 from 1.0 to 0.7", "960–1920 from 0.7 to 1.4"] ["0 rit. 0.7", "960 accel. 1.4"]
+0.00 simple notes: [RuleTests.Rhythm.On.broken, RuleTests.Rhythm.On.one, RuleTests.Rhythm.On.five, RuleTests.Rhythm.On.scale]
+0.00 simple notes: [RuleTests.Rhythm.On.one, RuleTests.Rhythm.On.five, RuleTests.Rhythm.On.broken, RuleTests.Rhythm.On.scale]

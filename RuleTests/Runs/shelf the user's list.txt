@@ -1,0 +1,102 @@
+    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
+    log 1000.000 repertoire: g1 from Want to play to Want to play
+    log 1000.000 repertoire: g2 from Want to play to Learning
+    log 1000.000 repertoire: g3 from Want to play to Can play
+    log 1000.000 repertoire: g4 from Want to play to Once played
+0.00 added: g1 Want to play, g2 Learning, g3 Can play, g4 Once played, own-1 Want to play | due [] | unwanted [] | seen []
+    log 1000.000 repertoire: own-1 played in Pieces
+0.00 day 1, played in Pieces: g1 Want to play, g2 Learning, g3 Can play, g4 Once played, own-1 Want to play played 1 | due [] | unwanted [] | seen []
+0.00     w1 is not due; likes []
+    log 1000.000 repertoire: own-1 played in Pieces
+0.00 day 1, and again: g1 Want to play, g2 Learning, g3 Can play, g4 Once played, own-1 Want to play played 1 | due [] | unwanted [] | seen []
+0.00     w1 is not due; likes []
+    log 1000.000 repertoire: own-1 played in Pieces, from beginning to end
+    log 1000.000 repertoire: own-1 from Want to play to Can play
+0.00 day 2, from beginning to end: g1 Want to play, g2 Learning, g3 Can play, g4 Once played, own-1 Can play played 2 | due [] | unwanted [] | seen []
+0.00     w1 is not due; likes []
+0.00 day 3, kept ready: g1 Want to play, g2 Learning, g3 Can play every 7 due 2026-11-13, g4 Once played, own-1 Can play every 7 played 2 due 2026-11-15 | due [] | unwanted [] | seen []
+0.00     w1 is not due; likes []
+0.00 day 9, nine days: g1 Want to play, g2 Learning, g3 Can play every 7 due 2026-11-13, g4 Once played, own-1 Can play every 7 played 2 due 2026-11-15 | due ["g3", "own-1"] | unwanted [] | seen []
+0.00     w1 is due; likes []
+0.00 day 10, it comes back: g1 Want to play, g2 Learning, g3 Can play every 7 due 2026-11-13, g4 Once played, own-1 Can play every 7 played 2 due 2026-11-15 | due ["g3", "own-1"] | unwanted [] | seen []
+0.00     w1 is due; likes []
+0.00 day 11, a part of it: g1 Want to play, g2 Learning, g3 Can play every 7 due 2026-11-13, g4 Once played, own-1 Can play every 7 played 3 due 2026-11-15 | due ["g3", "own-1"] | unwanted [] | seen []
+0.00     w1 is due; likes []
+0.00 day 12, all of it: g1 Want to play, g2 Learning, g3 Can play every 7 due 2026-11-13, g4 Once played, own-1 Can play every 14 played 4 due 2026-12-02 | due ["g3"] | unwanted [] | seen []
+0.00     w1 is not due; likes []
+0.00 day 13, another one: g1 Want to play, g2 Learning, g3 Can play every 14 played 1 due 2026-12-03, g4 Once played, own-1 Can play every 14 played 4 due 2026-12-02 | due [] | unwanted [] | seen []
+0.00     w1 is not due; likes []
+0.00 day 20, too early: g1 Want to play, g2 Learning, g3 Can play every 14 played 2 due 2026-12-10, g4 Once played, own-1 Can play every 14 played 4 due 2026-12-02 | due [] | unwanted [] | seen []
+0.00     w1 is not due; likes []
+0.00 day 40, later: g1 Want to play, g2 Learning, g3 Can play every 14 played 2 due 2026-12-10, g4 Once played, own-1 Can play every 14 played 4 due 2026-12-02 | due ["own-1", "g3"] | unwanted [] | seen []
+0.00     w1 is due; likes []
+    log 1000.000 repertoire: g1 from Want to play to Learning
+    log 1000.000 repertoire: g2 from Learning to Can play
+    log 1000.000 repertoire: g3 from Can play to Once played
+0.00 day 41, moved: g1 Learning, g2 Can play, g3 Once played every 14 played 2, g4 Once played, own-1 Can play every 14 played 4 due 2026-12-02 | due ["own-1"] | unwanted [] | seen []
+0.00     w1 is due; likes []
+    log 1000.000 repertoire: g50 not wanted
+0.00 day 42, refused and read: g1 Learning, g2 Can play, g3 Once played every 14 played 2, g4 Once played, own-1 Can play every 14 played 4 due 2026-12-02 | due ["own-1"] | unwanted ["g50"] | seen ["g51"]
+0.00     w1 is due; likes []
+0.00 day 43, rated: g1 Learning, g2 Can play, g3 Once played every 14 played 2, g4 Once played, own-1 Can play every 14 played 4 due 2026-12-02 | due ["own-1"] | unwanted ["g50"] | seen ["g51"]
+0.00     w1 is due; likes ["Composer:Clara Castell -0.17", "Kind:fugue -0.17", "Kind:waltz 0.50", "Period:Classical -0.17", "What it trains:arpeggios -0.17"]
+    log 1000.000 repertoire: g4 taken off the list
+    log 1000.000 repertoire: nobody taken off the list
+0.00 day 90, taken off: g1 Learning, g2 Can play, g3 Once played every 14 played 2, own-1 Can play every 14 played 4 due 2026-12-02 | due ["own-1"] | unwanted ["g50"] | seen ["g51"]
+0.00     w1 is due; likes ["Composer:Clara Castell -0.17", "Kind:fugue -0.17", "Kind:waltz 0.50", "Period:Classical -0.17", "What it trains:arpeggios -0.17"]
+0.00 day 99, not ready any more: g1 Learning, g2 Can play, g3 Once played every 14 played 2, own-1 Can play played 4 | due [] | unwanted ["g50"] | seen ["g51"]
+0.00     w1 is not due; likes ["Composer:Clara Castell -0.17", "Kind:fugue -0.17", "Kind:waltz 0.50", "Period:Classical -0.17", "What it trains:arpeggios -0.17"]
+0.00 page of g1: Garden Waltz in A major 1 | Bo Birk | Bo Birk · Set 0 · 20th century · 150 bars | trains Chords | - | today false | last -
+0.00     ready - | own false | kept false, Nothing else goes with it. | for you -
+0.00     like it: -1: ["Ada Alder · to play 3.2 · to read 8.1", "Dorn · to play 3.3 · to read 8.4", "Gino Gallo · to play 3.7 · to read 0.6", "F. Farr · to play 2.7 · to read 5.6", "F. Farr · to play 1.2 · to read 1.1"] 0: ["Gino Gallo · to play 5.2 · to read 5.1", "Dorn · to play 4.2 · to read 2.1", "Ada Alder · to play 4.7 · to read 3.6", "Ada Alder · to play 3.2 · to read 8.1", "Gino Gallo · to play 3.7 · to read 0.6"] 1: ["Gino Gallo · to play 5.2 · to read 5.1", "Erik Ekholm · to play 5.2 · to read 6.1", "Hanna Hartwig · to play 6.2 · to read 0.1", "Ada Alder · to play 6.2 · to read 8.1", "Ada Alder · to play 4.7 · to read 3.6"]
+    log 1000.000 repertoire: g1 taken off the list
+    log 1000.000 repertoire: g1 from Want to play to Want to play
+0.00     a part: to play 4.2 · to read 3.1; taken off: true; wanted again: true, Want to play
+0.00     with a level: 7.5 false
+0.00 page of g2: River Study 2 | Clara Castell | Clara Castell · Classical · 80 bars | trains Arpeggios | - | today false | last -
+0.00     ready false - | own false | kept false, Nothing else goes with it. | for you -
+0.00     like it: -1: ["Bo Birk · to play 6.9 · to read 2.2", "Ada Alder · to play about 6 · to read 7.2", "Erik Ekholm · to play 6.7 · to read 1.6", "Erik Ekholm · to play 6.1 · to read 8.8", "Bo Birk · to play 6.3 · to read 0.4"] 0: ["Hanna Hartwig · to play 8.9 · to read 8.2", "Erik Ekholm · to play 7.9 · to read 5.2", "F. Farr · to play 8.9 · to read 0.2", "Bo Birk · to play 7.5", "Bo Birk · to play 6.9 · to read 2.2"] 1: ["Hanna Hartwig · to play 8.9 · to read 8.2", "F. Farr · to play 8.9 · to read 0.2", "Bo Birk · to play 9.9 · to read 2.2", "Ida Ibsen Holm · to play 9.9 · to read 3.2", "Ida Ibsen Holm · to play 9.3 · to read 1.4"]
+    log 1000.000 repertoire: g2 taken off the list
+    log 1000.000 repertoire: g2 from Want to play to Want to play
+0.00     a part: to play 7.9 · to read 6.2 · score in the app; taken off: true; wanted again: true, Want to play
+0.00     with a level: 7.5 false
+0.00 page of g17: Garden Rag 17 | Ida Ibsen Holm | Ida Ibsen Holm · Classical · 24 bars | trains - | - | today false | last -
+0.00     ready - | own false | kept false, - | for you -
+0.00     like it: -1: ["Hanna Hartwig · to play 7.4 · to read 3.7", "Gino Gallo · to play about 6 · to read 8.7", "Erik Ekholm · to play 6.4 · to read 0.7", "Bo Birk · to play 6.9 · to read 2.2", "Erik Ekholm · to play 7.9 · to read 5.2"] 0: ["Bo Birk · to play 8.4 · to read 6.7", "Hanna Hartwig · to play 7.4 · to read 3.7", "F. Farr · to play 8.9 · to read 0.2", "Erik Ekholm · to play 9.4 · to read 0.7", "Clara Castell · to play 9.4 · to read 1.7"] 1: ["Erik Ekholm · to play 9.4 · to read 0.7", "Clara Castell · to play 9.4 · to read 1.7", "Bo Birk · to play 9.9 · to read 2.2", "F. Farr · to play 8.9 · to read 0.2", "F. Farr · to play 10.4 · to read 4.7"]
+    log 1000.000 repertoire: g17 taken off the list
+    log 1000.000 repertoire: g17 from Want to play to Want to play
+0.00     a part: to play 8.4 · to read 7.7; taken off: true; wanted again: true, Want to play
+0.00     with a level: 7.5 false
+0.00 page of g3: Meadow Ballad 3 | Dorn | Dorn · Modern · 40 bars | trains Cross rhythms | - | today false | last 2026-11-26T08:00:00Z
+0.00     ready - | own false | kept true, The days on which you played it, its book and your remarks go with it. | for you -
+0.00     like it: -1: [] 0: ["F. Farr · to play 0.6 · to read 8.3", "Clara Castell · to play 1.1 · to read 0.8", "Gino Gallo · to play 1.6 · to read 3.3", "Ada Alder · to play 1.1 · to read 1.8", "F. Farr · to play 0.9 · to read 0.2"] 1: ["Ada Alder · to play 2.6 · to read 6.3", "Gino Gallo · to play 1.6 · to read 3.3", "Clara Castell · to play 2.6 · to read 5.3", "Dorn · to play 2.1 · to read 4.8", "Clara Castell · to play 1.1 · to read 0.8"]
+    log 1000.000 repertoire: g3 from Once played to Want to play
+0.00     a part: to play 0.6 · to read 0.3; taken off: false; wanted again: true, Want to play
+0.00     with a level: 7.5 false
+0.00 page of own-1: A song of mine, with "marks" | Me | Me | trains - | - | today false | last 2026-11-18T08:00:00Z
+0.00     ready false - | own true | kept true, The days on which you played it, its book and your remarks go with it. | for you -
+0.00     like it: 
+    log 1000.000 repertoire: own-1 from Can play to Want to play
+0.00     a part: -; taken off: false; wanted again: true, Want to play
+0.00     with a level: 7.5 false
+0.00 page of nobody: A name | Somebody | Somebody | trains - | - | today false | last -
+0.00     ready - | own false | kept false, - | for you -
+0.00     like it: 
+    log 1000.000 repertoire: nobody taken off the list
+    log 1000.000 repertoire: nobody from Want to play to Want to play
+0.00     a part: -; taken off: true; wanted again: true, Want to play
+0.00     with a level: 7.5 false
+0.00 the table:
+Composer,Title,Status,Level,Added,Begun,Learned,Last played,Book,Remarks,Number in the list
+Dorn,Meadow Ballad 3,Want to play,7.5,2026-11-06,,2026-11-06,2026-11-26,,,g3
+Me,"A song of mine, with ""marks""",Want to play,7.5,2026-11-06,,2026-11-08,2026-11-18,Songs; all,"Two
+lines",own-1
+Bo Birk,Garden Waltz in A major 1,Want to play,7.5,2027-02-13,,,,,,g1
+Clara Castell,River Study 2,Want to play,7.5,2027-02-13,,,,,,g2
+Ida Ibsen Holm,Garden Rag 17,Want to play,7.5,2027-02-13,,,,,,g17
+Somebody,A name,Want to play,7.5,2027-02-13,,,,,,nobody
+
+0.00 file D7C4AEE7/repertoire.json
+  {"pieces":[{"added":815659200,"book":"","composer":"Dorn","id":"g3","isGuessed":false,"learned":815644800,"level":7.5,"note":"","pause":14,"played":[816768000,817372800],"state":"Want to play","through":817372800,"title":"Meadow Ballad 3"},{"added":815659200,"book":"Songs; all","composer":"Me","id":"own-1","isGuessed":false,"learned":815817600,"level":7.5,"note":"Two\nlines","played":[815731200,815817600,816595200,816681600],"state":"Want to play","through":816681600,"title":"A song of mine, with \"marks\"","work":"w1"},{"added":824212800,"book":"","composer":"Bo Birk","id":"g1","isGuessed":false,"level":7.5,"note":"","played":[],"state":"Want to play","title":"Garden Waltz in A major 1"},{"added":824212800,"book":"","composer":"Clara Castell","id":"g2","isGuessed":false,"level":7.5,"note":"","played":[],"state":"Want to play","title":"River Study 2"},{"added":824212800,"book":"","composer":"Ida Ibsen Holm","id":"g17","isGuessed":false,"level":7.5,"note":"","played":[],"state":"Want to play","title":"Garden Rag 17"},{"added":824212800,"book":"","composer":"Somebody","id":"nobody","isGuessed":false,"level":7.5,"note":"","played":[],"state":"Want to play","title":"A name"}],"ratings":{"g1":{"day":819374400,"reasons":{"Kind:waltz":1},"stars":5},"g2":{"day":819374400,"reasons":{},"stars":1}},"seen":["g51"],"taste":{"choices":{},"isOn":true,"weight":"Much"},"unwanted":["g50"],"version":1}
+0.00 file D7C4AEE7/repertoire.json.before
+  {"pieces":[{"added":815659200,"begun":819187200,"book":"","composer":"Bo Birk","id":"g1","level":4.2000000000000002,"note":"","played":[],"state":"Learning","title":"Garden Waltz in A major 1"},{"added":815659200,"begun":815644800,"book":"","composer":"Clara Castell","id":"g2","learned":819187200,"level":7.9000000000000004,"note":"","played":[],"state":"Can play","title":"River Study 2"},{"added":815659200,"book":"","composer":"Dorn","id":"g3","learned":815644800,"level":0.59999999999999998,"note":"","pause":14,"played":[816768000,817372800],"state":"Once played","through":817372800,"title":"Meadow Ballad 3"},{"added":815659200,"book":"Songs; all","composer":"Me","id":"own-1","learned":815817600,"level":3,"note":"Two\nlines","pause":14,"played":[815731200,815817600,816595200,816681600],"state":"Can play","through":816681600,"title":"A song of mine, with \"marks\"","work":"w1"}],"ratings":{"g1":{"day":819374400,"reasons":{"Kind:waltz":1},"stars":5},"g2":{"day":819374400,"reasons":{},"stars":1}},"seen":["g51"],"taste":{"choices":{},"isOn":true,"weight":"Much"},"unwanted":["g50"],"version":1}

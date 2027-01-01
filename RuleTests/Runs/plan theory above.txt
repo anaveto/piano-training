@@ -1,0 +1,322 @@
+0.00 above:d2: Whole step below, 15 keys from C♭ to C♯
+  Two half steps: one key in between, black or white. From C down to B♭.
+0.00   C♭: Optional("In C♭ major: play the whole step below G♭") → F♭ | F♭4 | given G♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Two half steps: one key in between, black or white. From G down to F.
+0.00   C: Optional("In C major: play the whole step below A") → G | G3 | given A3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Two half steps: one key in between, black or white. From G down to F.
+0.00   C♯: Optional("In C♯ major: play the whole step below B♯") → A♯ | A♯3 | given B♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Two half steps: one key in between, black or white. From G down to F.
+0.00 above:u2: Whole step above, 15 keys from C♭ to C♯
+  Two half steps: one key in between, black or white. From C up to D.
+0.00   C♭: Optional("In C♭ major: play the whole step above F♭") → G♭ | G♭4 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Two half steps: one key in between, black or white. From G up to A.
+0.00   C: Optional("In C major: play the whole step above F") → G | G3 | given F3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Two half steps: one key in between, black or white. From G up to A.
+0.00   C♯: Optional("In C♯ major: play the whole step above G♯") → A♯ | A♯3 | given G♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Two half steps: one key in between, black or white. From G up to A.
+0.00 above:d1: Half step below, 15 keys from C♭ to C♯
+  From one key to the next, black or white. From C down to B.
+0.00   C♭: Optional("In C♭ major: play the half step below C♭") → B♭ | B♭3 | given C♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: From one key to the next, black or white. From G down to F♯.
+0.00   C: Optional("In C major: play the half step below C") → B | B3 | given C4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: From one key to the next, black or white. From G down to F♯.
+0.00   C♯: Optional("In C♯ major: play the half step below F♯") → E♯ | E♯3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: From one key to the next, black or white. From G down to F♯.
+0.00 above:u1: Half step above, 15 keys from C♭ to C♯
+  From one key to the next, black or white. From C up to D♭.
+0.00   C♭: Optional("In C♭ major: play the half step above B♭") → C♭ | C♭4 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: From one key to the next, black or white. From G up to A♭.
+0.00   F: Optional("In F major: play the half step above A") → B♭ | B♭3 | given A3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the half step above B") → C | C4 | given B3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: From one key to the next, black or white. From G up to A♭.
+0.00   C♯: Optional("In C♯ major: play the half step above E♯") → F♯ | F♯3 | given E♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: From one key to the next, black or white. From G up to A♭.
+0.00 above:u5: Fourth above, 15 keys from C♭ to C♯
+  5 half steps, 4 letters counting both ends. From C up to F.
+0.00   C♭: Optional("In C♭ major: play the fourth above G♭") → C♭ | C♭4 | given G♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 5 half steps, 4 letters counting both ends. From G up to C.
+0.00   C: Optional("In C major: play the fourth above E") → A | A3 | given E3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 5 half steps, 4 letters counting both ends. From G up to C.
+0.00   F♯: Optional("In F♯ major: play the fourth above G♯") → C♯ | C♯4 | given G♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the fourth above G♯") → C♯ | C♯4 | given G♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 5 half steps, 4 letters counting both ends. From G up to C.
+0.00 above:d3: Minor third below, 15 keys from C♭ to C♯
+  3 half steps, 3 letters counting both ends. From C down to A.
+0.00   C♭: Optional("In C♭ major: play the minor third below D♭") → B♭ | B♭3 | given D♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 3 half steps, 3 letters counting both ends. From G down to E.
+0.00   B♭: Optional("In B♭ major: play the minor third below B♭") → G | G3 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the minor third below D") → B | B3 | given D4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 3 half steps, 3 letters counting both ends. From G down to E.
+0.00   C♯: Optional("In C♯ major: play the minor third below F♯") → D♯ | D♯3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 3 half steps, 3 letters counting both ends. From G down to E.
+0.00 above:u3: Minor third above, 15 keys from C♭ to C♯
+  3 half steps, 3 letters counting both ends. From C up to E♭.
+0.00   C♭: Optional("In C♭ major: play the minor third above D♭") → F♭ | F♭4 | given D♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 3 half steps, 3 letters counting both ends. From G up to B♭.
+0.00   C: Optional("In C major: play the minor third above E") → G | G3 | given E3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 3 half steps, 3 letters counting both ends. From G up to B♭.
+0.00   B: Optional("In B major: play the minor third above C♯") → E | E4 | given C♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the minor third above E♯") → G♯ | G♯3 | given E♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 3 half steps, 3 letters counting both ends. From G up to B♭.
+0.00 above:d5: Fourth below, 15 keys from C♭ to C♯
+  5 half steps, 4 letters counting both ends. From C down to G.
+0.00   C♭: Optional("In C♭ major: play the fourth below F♭") → C♭ | C♭4 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 5 half steps, 4 letters counting both ends. From G down to D.
+0.00   E♭: Optional("In E♭ major: play the fourth below E♭") → B♭ | B♭3 | given E♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the fourth below D") → A | A3 | given D4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 5 half steps, 4 letters counting both ends. From G down to D.
+0.00   C♯: Optional("In C♯ major: play the fourth below F♯") → C♯ | C♯3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 5 half steps, 4 letters counting both ends. From G down to D.
+0.00 above:d4: Major third below, 15 keys from C♭ to C♯
+  4 half steps, 3 letters counting both ends. From C down to A♭.
+0.00   C♭: Optional("In C♭ major: play the major third below B♭") → G♭ | G♭3 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 4 half steps, 3 letters counting both ends. From G down to E♭.
+0.00   C: Optional("In C major: play the major third below A") → F | F3 | given A3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 4 half steps, 3 letters counting both ends. From G down to E♭.
+0.00   E: Optional("In E major: play the major third below C♯") → A | A3 | given C♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the major third below A♯") → F♯ | F♯3 | given A♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 4 half steps, 3 letters counting both ends. From G down to E♭.
+0.00 above:u4: Major third above, 15 keys from C♭ to C♯
+  4 half steps, 3 letters counting both ends. From C up to E.
+0.00   C♭: Optional("In C♭ major: play the major third above F♭") → A♭ | A♭4 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 4 half steps, 3 letters counting both ends. From G up to B.
+0.00   A♭: Optional("In A♭ major: play the major third above A♭") → C | C4 | given A♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the major third above F") → A | A3 | given F3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 4 half steps, 3 letters counting both ends. From G up to B.
+0.00   C♯: Optional("In C♯ major: play the major third above F♯") → A♯ | A♯3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 4 half steps, 3 letters counting both ends. From G up to B.
+0.00 above:d7: Fifth below, 15 keys from C♭ to C♯
+  7 half steps, 5 letters counting both ends. From C down to F.
+0.00   C♭: Optional("In C♭ major: play the fifth below D♭") → G♭ | G♭3 | given D♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 7 half steps, 5 letters counting both ends. From G down to C.
+0.00   C: Optional("In C major: play the fifth below D") → G | G3 | given D4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 7 half steps, 5 letters counting both ends. From G down to C.
+0.00   A: Optional("In A major: play the fifth below B") → E | E4 | given B4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the fifth below E♯") → A♯ | A♯3 | given E♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 7 half steps, 5 letters counting both ends. From G down to C.
+0.00 above:u7: Fifth above, 15 keys from C♭ to C♯
+  7 half steps, 5 letters counting both ends. From C up to G.
+0.00   C♭: Optional("In C♭ major: play the fifth above G♭") → D♭ | D♭4 | given G♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 7 half steps, 5 letters counting both ends. From G up to D.
+0.00   D♭: Optional("In D♭ major: play the fifth above E♭") → B♭ | B♭3 | given E♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the fifth above F") → C | C4 | given F3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 7 half steps, 5 letters counting both ends. From G up to D.
+0.00   C♯: Optional("In C♯ major: play the fifth above A♯") → E♯ | E♯4 | given A♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 7 half steps, 5 letters counting both ends. From G up to D.
+0.00 above:d12: Octave below, 15 keys from C♭ to C♯
+  The next key with the same name, 12 half steps away. From C down to C.
+0.00   C♭: Optional("In C♭ major: play the octave below A♭") → A♭ | A♭3 | given A♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The next key with the same name, 12 half steps away. From G down to G.
+0.00   C: Optional("In C major: play the octave below E") → E | E3 | given E4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The next key with the same name, 12 half steps away. From G down to G.
+0.00   D: Optional("In D major: play the octave below E") → E | E3 | given E4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the octave below B♯") → B♯ | B♯3 | given B♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The next key with the same name, 12 half steps away. From G down to G.
+0.00 above:u12: Octave above, 15 keys from C♭ to C♯
+  The next key with the same name, 12 half steps away. From C up to C.
+0.00   C♭: Optional("In C♭ major: play the octave above B♭") → B♭ | B♭4 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The next key with the same name, 12 half steps away. From G up to G.
+0.00   G♭: Optional("In G♭ major: play the octave above B♭") → B♭ | B♭4 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the octave above C") → C | C4 | given C3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The next key with the same name, 12 half steps away. From G up to G.
+0.00   C♯: Optional("In C♯ major: play the octave above E♯") → E♯ | E♯4 | given E♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The next key with the same name, 12 half steps away. From G up to G.
+0.00 above:u8: Minor sixth above, 15 keys from C♭ to C♯
+  8 half steps, 6 letters counting both ends. From C up to A♭.
+0.00   C♭: Optional("In C♭ major: play the minor sixth above B♭") → G♭ | G♭4 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 8 half steps, 6 letters counting both ends. From G up to E♭.
+0.00   C: Optional("In C major: play the minor sixth above A") → F | F4 | given A3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 8 half steps, 6 letters counting both ends. From G up to E♭.
+0.00   G: Optional("In G major: play the minor sixth above B") → G | G4 | given B3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the minor sixth above A♯") → F♯ | F♯4 | given A♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 8 half steps, 6 letters counting both ends. From G up to E♭.
+0.00 above:d8: Minor sixth below, 15 keys from C♭ to C♯
+  8 half steps, 6 letters counting both ends. From C down to E.
+0.00   C♭: Optional("In C♭ major: play the minor sixth below C♭") → E♭ | E♭4 | given C♭5 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 8 half steps, 6 letters counting both ends. From G down to B.
+0.00   C: Optional("In C major: play the minor sixth below G") → B | B3 | given G4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 8 half steps, 6 letters counting both ends. From G down to B.
+0.00   C♯: Optional("In C♯ major: play the minor sixth below G♯") → B♯ | B♯3 | given G♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 8 half steps, 6 letters counting both ends. From G down to B.
+0.00 above:u9: Major sixth above, 15 keys from C♭ to C♯
+  9 half steps, 6 letters counting both ends. From C up to A.
+0.00   C♭: Optional("In C♭ major: play the major sixth above F♭") → D♭ | D♭5 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 9 half steps, 6 letters counting both ends. From G up to E.
+0.00   C: Optional("In C major: play the major sixth above C") → A | A3 | given C3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 9 half steps, 6 letters counting both ends. From G up to E.
+0.00   C♯: Optional("In C♯ major: play the major sixth above G♯") → E♯ | E♯4 | given G♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 9 half steps, 6 letters counting both ends. From G up to E.
+0.00 above:d9: Major sixth below, 15 keys from C♭ to C♯
+  9 half steps, 6 letters counting both ends. From C down to E♭.
+0.00   C♭: Optional("In C♭ major: play the major sixth below D♭") → F♭ | F♭4 | given D♭5 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 9 half steps, 6 letters counting both ends. From G down to B♭.
+0.00   C: Optional("In C major: play the major sixth below D") → F | F3 | given D4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 9 half steps, 6 letters counting both ends. From G down to B♭.
+0.00   C♯: Optional("In C♯ major: play the major sixth below B♯") → D♯ | D♯3 | given B♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 9 half steps, 6 letters counting both ends. From G down to B♭.
+0.00 above:d10: Minor seventh below, 15 keys from C♭ to C♯
+  10 half steps, 7 letters counting both ends. From C down to D.
+0.00   C♭: Optional("In C♭ major: play the minor seventh below C♭") → D♭ | D♭4 | given C♭5 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 10 half steps, 7 letters counting both ends. From G down to A.
+0.00   F: Optional("In F major: play the minor seventh below F") → G | G3 | given F4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the minor seventh below F") → G | G3 | given F4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 10 half steps, 7 letters counting both ends. From G down to A.
+0.00   C♯: Optional("In C♯ major: play the minor seventh below C♯") → D♯ | D♯3 | given C♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 10 half steps, 7 letters counting both ends. From G down to A.
+0.00 above:u10: Minor seventh above, 15 keys from C♭ to C♯
+  10 half steps, 7 letters counting both ends. From C up to B♭.
+0.00   C♭: Optional("In C♭ major: play the minor seventh above D♭") → C♭ | C♭5 | given D♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 10 half steps, 7 letters counting both ends. From G up to F.
+0.00   C: Optional("In C major: play the minor seventh above B") → A | A4 | given B3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 10 half steps, 7 letters counting both ends. From G up to F.
+0.00   F♯: Optional("In F♯ major: play the minor seventh above E♯") → D♯ | D♯4 | given E♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the minor seventh above A♯") → G♯ | G♯4 | given A♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 10 half steps, 7 letters counting both ends. From G up to F.
+0.00 above:uA4: Augmented fourth above, 15 keys from C♭ to C♯
+  A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From C up to F♯.
+0.00   C♭: Optional("In C♭ major: play the augmented fourth above F♭") → B♭ | B♭4 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From G up to C♯.
+0.00   B♭: Optional("In B♭ major: play the augmented fourth above E♭") → A | A4 | given E♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the augmented fourth above F") → B | B3 | given F3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From G up to C♯.
+0.00   C♯: Optional("In C♯ major: play the augmented fourth above F♯") → B♯ | B♯3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From G up to C♯.
+0.00 above:u6: Tritone above, 15 keys from C♭ to C♯
+  Six half steps, half an octave. From C up to F♯.
+0.00   C♭: Optional("In C♭ major: play the tritone above F♭") → B♭ | B♭4 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Six half steps, half an octave. From G up to C♯.
+0.00   C: Optional("In C major: play the tritone above F") → B | B3 | given F3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Six half steps, half an octave. From G up to C♯.
+0.00   B: Optional("In B major: play the tritone above E") → A♯ | A♯4 | given E4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the tritone above F♯") → B♯ | B♯3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Six half steps, half an octave. From G up to C♯.
+0.00 above:dA4: Augmented fourth below, 15 keys from C♭ to C♯
+  A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From C down to G♭.
+0.00   C♭: Optional("In C♭ major: play the augmented fourth below B♭") → F♭ | F♭4 | given B♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From G down to D♭.
+0.00   E♭: Optional("In E♭ major: play the augmented fourth below D") → A♭ | A♭3 | given D4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the augmented fourth below B") → F | F3 | given B3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From G down to D♭.
+0.00   C♯: Optional("In C♯ major: play the augmented fourth below B♯") → F♯ | F♯3 | given B♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step wider than a fourth: 6 half steps, 4 letters counting both ends. From G down to D♭.
+0.00 above:d6: Tritone below, 15 keys from C♭ to C♯
+  Six half steps, half an octave. From C down to G♭.
+0.00   C♭: Optional("In C♭ major: play the tritone below B♭") → F♭ | F♭4 | given B♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Six half steps, half an octave. From G down to D♭.
+0.00   C: Optional("In C major: play the tritone below B") → F | F3 | given B3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Six half steps, half an octave. From G down to D♭.
+0.00   E: Optional("In E major: play the tritone below D♯") → A | A3 | given D♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the tritone below B♯") → F♯ | F♯3 | given B♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: Six half steps, half an octave. From G down to D♭.
+0.00 above:ud5: Diminished fifth above, 15 keys from C♭ to C♯
+  A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From C up to G♭.
+0.00   C♭: Optional("In C♭ major: play the diminished fifth above B♭") → F♭ | F♭4 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From G up to D♭.
+0.00   A♭: Optional("In A♭ major: play the diminished fifth above G") → D♭ | D♭4 | given G3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the diminished fifth above B") → F | F4 | given B3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From G up to D♭.
+0.00   C♯: Optional("In C♯ major: play the diminished fifth above B♯") → F♯ | F♯4 | given B♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From G up to D♭.
+0.00 above:dd5: Diminished fifth below, 15 keys from C♭ to C♯
+  A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From C down to F♯.
+0.00   C♭: Optional("In C♭ major: play the diminished fifth below F♭") → B♭ | B♭3 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From G down to C♯.
+0.00   C: Optional("In C major: play the diminished fifth below F") → B | B3 | given F4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From G down to C♯.
+0.00   A: Optional("In A major: play the diminished fifth below D") → G♯ | G♯3 | given D4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the diminished fifth below F♯") → B♯ | B♯3 | given F♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step narrower than a fifth: 6 half steps, 5 letters counting both ends. From G down to C♯.
+0.00 above:d11: Major seventh below, 15 keys from C♭ to C♯
+  11 half steps, 7 letters counting both ends. From C down to D♭.
+0.00   C♭: Optional("In C♭ major: play the major seventh below B♭") → C♭ | C♭4 | given B♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 11 half steps, 7 letters counting both ends. From G down to A♭.
+0.00   D♭: Optional("In D♭ major: play the major seventh below C") → D♭ | D♭3 | given C4 | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("In C major: play the major seventh below E") → F | F3 | given E4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 11 half steps, 7 letters counting both ends. From G down to A♭.
+0.00   C♯: Optional("In C♯ major: play the major seventh below E♯") → F♯ | F♯3 | given E♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 11 half steps, 7 letters counting both ends. From G down to A♭.
+0.00 above:u11: Major seventh above, 15 keys from C♭ to C♯
+  11 half steps, 7 letters counting both ends. From C up to B.
+0.00   C♭: Optional("In C♭ major: play the major seventh above F♭") → E♭ | E♭5 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 11 half steps, 7 letters counting both ends. From G up to F♯.
+0.00   C: Optional("In C major: play the major seventh above C") → B | B3 | given C3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 11 half steps, 7 letters counting both ends. From G up to F♯.
+0.00   D: Optional("In D major: play the major seventh above D") → C♯ | C♯4 | given D3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("In C♯ major: play the major seventh above F♯") → E♯ | E♯4 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: 11 half steps, 7 letters counting both ends. From G up to F♯.
+0.00 above:dd4: Diminished fourth below, 15 keys from A♭m to A♯m
+  A half step narrower than a fourth: 4 half steps, 4 letters counting both ends. From C down to G♯.
+0.00   A♭m: Optional("In A♭ minor: play the diminished fourth below C♭") → G | G3 | given C♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   E♭m: Optional("In E♭ minor: play the diminished fourth below G♭") → D | D4 | given G♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the diminished fourth below C") → G♯ | G♯3 | given C4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the diminished fourth below C♯") → G𝄪 | G𝄪3 | given C♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:uA2: Augmented second above, 15 keys from A♭m to A♯m
+  A half step wider than a whole step: 3 half steps, 2 letters counting both ends. From C up to D♯.
+0.00   A♭m: Optional("In A♭ minor: play the augmented second above F♭") → G | G4 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the augmented second above F") → G♯ | G♯3 | given F3 | names  | lacks [] may [] others [] | signature 0  
+0.00   Em: Optional("In E minor: play the augmented second above C") → D♯ | D♯4 | given C4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the augmented second above F♯") → G𝄪 | G𝄪3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:dA2: Augmented second below, 15 keys from A♭m to A♯m
+  A half step wider than a whole step: 3 half steps, 2 letters counting both ends. From G down to F♭.
+0.00   A♭m: Optional("In A♭ minor: play the augmented second below G") → F♭ | F♭4 | given G4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the augmented second below G♯") → F | F3 | given G♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the augmented second below G𝄪") → F♯ | F♯3 | given G𝄪3 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:ud4: Diminished fourth above, 15 keys from A♭m to A♯m
+  A half step narrower than a fourth: 4 half steps, 4 letters counting both ends. From C up to F♭.
+0.00   A♭m: Optional("In A♭ minor: play the diminished fourth above G") → C♭ | C♭4 | given G3 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the diminished fourth above G♯") → C | C4 | given G♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the diminished fourth above G𝄪") → C♯ | C♯4 | given G𝄪3 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:ud7: Diminished seventh above, 15 keys from A♭m to A♯m
+  A half step narrower than a minor seventh: 9 half steps, 7 letters counting both ends. From G up to F♭.
+0.00   A♭m: Optional("In A♭ minor: play the diminished seventh above G") → F♭ | F♭4 | given G3 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the diminished seventh above G♯") → F | F4 | given G♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the diminished seventh above G𝄪") → F♯ | F♯4 | given G𝄪3 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:dd7: Diminished seventh below, 15 keys from A♭m to A♯m
+  A half step narrower than a minor seventh: 9 half steps, 7 letters counting both ends. From C down to D♯.
+0.00   A♭m: Optional("In A♭ minor: play the diminished seventh below F♭") → G | G3 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Dm: Optional("In D minor: play the diminished seventh below B♭") → C♯ | C♯4 | given B♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the diminished seventh below F") → G♯ | G♯3 | given F4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the diminished seventh below F♯") → G𝄪 | G𝄪3 | given F♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:dA5: Augmented fifth below, 15 keys from A♭m to A♯m
+  A half step wider than a fifth: 8 half steps, 5 letters counting both ends. From C down to F♭.
+0.00   A♭m: Optional("In A♭ minor: play the augmented fifth below G") → C♭ | C♭4 | given G4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the augmented fifth below G♯") → C | C4 | given G♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00   D♯m: Optional("In D♯ minor: play the augmented fifth below C𝄪") → F♯ | F♯3 | given C𝄪4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the augmented fifth below G𝄪") → C♯ | C♯4 | given G𝄪4 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:uA5: Augmented fifth above, 15 keys from A♭m to A♯m
+  A half step wider than a fifth: 8 half steps, 5 letters counting both ends. From C up to G♯.
+0.00   A♭m: Optional("In A♭ minor: play the augmented fifth above C♭") → G | G4 | given C♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Gm: Optional("In G minor: play the augmented fifth above B♭") → F♯ | F♯4 | given B♭3 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the augmented fifth above C") → G♯ | G♯4 | given C4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the augmented fifth above C♯") → G𝄪 | G𝄪4 | given C♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:dd3: Diminished third below, 15 keys from A♭m to A♯m
+  A half step narrower than a minor third: 2 half steps, 3 letters counting both ends. From C down to A♯.
+0.00   A♭m: Optional("In A♭ minor: play the diminished third below F♭") → D | D4 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the diminished third below F") → D♯ | D♯4 | given F4 | names  | lacks [] may [] others [] | signature 0  
+0.00   G♯m: Optional("In G♯ minor: play the diminished third below E") → C𝄪 | C𝄪4 | given E4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the diminished third below F♯") → D𝄪 | D𝄪4 | given F♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:ud3: Diminished third above, 15 keys from A♭m to A♯m
+  A half step narrower than a minor third: 2 half steps, 3 letters counting both ends. From D up to F♭.
+0.00   A♭m: Optional("In A♭ minor: play the diminished third above D") → F♭ | F♭4 | given D4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Cm: Optional("In C minor: play the diminished third above F♯") → A♭ | A♭3 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the diminished third above D♯") → F | F4 | given D♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the diminished third above D𝄪") → F♯ | F♯4 | given D𝄪4 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:uA6: Augmented sixth above, 15 keys from A♭m to A♯m
+  A half step wider than a major sixth: 10 half steps, 6 letters counting both ends. From C up to A♯.
+0.00   A♭m: Optional("In A♭ minor: play the augmented sixth above F♭") → D | D5 | given F♭4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the augmented sixth above F") → D♯ | D♯4 | given F3 | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯m: Optional("In C♯ minor: play the augmented sixth above A") → F𝄪 | F𝄪4 | given A3 | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: A half step wider than a major sixth: 10 half steps, 6 letters counting both ends. From G up to E♯.
+0.00   A♯m: Optional("In A♯ minor: play the augmented sixth above F♯") → D𝄪 | D𝄪4 | given F♯3 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:dA6: Augmented sixth below, 15 keys from A♭m to A♯m
+  A half step wider than a major sixth: 10 half steps, 6 letters counting both ends. From D down to F♭.
+0.00   A♭m: Optional("In A♭ minor: play the augmented sixth below D") → F♭ | F♭4 | given D5 | names  | lacks [] may [] others [] | signature 0  
+0.00   Fm: Optional("In F minor: play the augmented sixth below B") → D♭ | D♭4 | given B4 | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("In A minor: play the augmented sixth below D♯") → F | F3 | given D♯4 | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("In A♯ minor: play the augmented sixth below D𝄪") → F♯ | F♯3 | given D𝄪4 | names  | lacks [] may [] others [] | signature 0  
+0.00 above:none: no name, 1 keys from C to C
+  not explained
+0.00   C: none
+0.00 above:: no name, 1 keys from C to C
+  not explained
+0.00   C: none

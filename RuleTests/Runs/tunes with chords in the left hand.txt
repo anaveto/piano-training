@@ -1,0 +1,7 @@
+    log 1000.000 leads starts
+    log 1000.000 no exercise after the 0 on the page: nothing was found; the last one stands there
+    log 1000.000 leads does not begin: no exercise
+0.00 stopped, exercise 0, row 0 · 0 of 0
+0.00 stopped, exercise 0, row 0 · 0 of 0
+0.00 the app played 
+0.00 beats 

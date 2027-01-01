@@ -1,0 +1,1444 @@
+    log 1000.000 rhythm starts
+    log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise dotted:4 in F at 1004.5 from 0: Dotted quarters, in real pieces
+F · Made for the tests: Piece 12, bars 1 to 4 · 90 quarter notes a minute
+0.00 what to do, number 1: Rhythm: Dotted quarters | Dotted quarters in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 6 · 0 of 0
+1.17 playing, exercise 0, row 0 · count 5 · 0 of 0
+1.84 playing, exercise 0, row 0 · count 4 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+3.17 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.84 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 55 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1004.500 hit 65 0 ms at 0 staff 0, green, 70 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1005.836 released 55 after 1328 of 1333 ms, 766 asked at 0
+    log 1005.836 released 65 after 1328 of 1333 ms, 766 asked at 0
+    log 1005.836 hit 57 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1005.836 hit 69 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1006.500 released 57 after 661 of 666 ms, 383 asked at 960
+    log 1006.500 hit 58 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1007.168 released 69 after 1328 of 1333 ms, 766 asked at 960
+    log 1007.168 released 58 after 661 of 666 ms, 383 asked at 1440
+    log 1007.168 hit 62 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1007.168 hit 67 0 ms at 1920 staff 0, green, 70 ms allowed
+7.17 playing, exercise 0, row 0 · share 1000 · 0 of 0
+    log 1007.836 released 62 after 661 of 666 ms, 383 asked at 1920
+    log 1007.836 hit 64 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1008.500 released 67 after 1328 of 1333 ms, 799 asked at 1920
+    log 1008.500 released 64 after 661 of 666 ms, 383 asked at 2400
+    log 1008.500 hit 62 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1008.500 hit 65 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1008.784 released 65 after 283 of 333 ms, 66 asked at 2880
+    log 1008.836 hit 65 0 ms at 3120 staff 0, green, 70 ms allowed
+    log 1009.120 released 65 after 283 of 333 ms, 66 asked at 3120
+    log 1009.168 released 62 after 661 of 666 ms, 383 asked at 2880
+    log 1009.168 hit 65 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1009.168 hit 67 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1009.836 released 65 after 661 of 666 ms, 383 asked at 3360
+    log 1009.836 released 67 after 661 of 666 ms, 383 asked at 3360
+    log 1009.836 hit 62 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1009.836 hit 70 0 ms at 3840 staff 0, green, 70 ms allowed
+    log 1010.500 released 62 after 661 of 666 ms, 383 asked at 3840
+    log 1010.500 hit 64 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1010.836 held too long 70 at 3840 staff 0, 1000 ms allowed
+    log 1011.168 released 70 after 1328 of 1333 ms, 0 asked at 3840
+    log 1011.168 hit 72 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1011.836 released 64 after 1328 of 1333 ms, 766 asked at 4320
+    log 1011.836 released 72 after 661 of 666 ms, 383 asked at 4800
+    log 1011.836 hit 65 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1011.836 hit 76 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1012.452 released 65 after 616 of 666 ms, 266 asked at 5280
+    log 1012.500 released 76 after 661 of 666 ms, 383 asked at 5280
+    log 1012.500 hit 65 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1012.500 hit 74 0 ms at 5760 staff 0, green, 70 ms allowed
+12.50 playing, exercise 0, row 0 · share 974 · 0 of 0
+    log 1013.120 released 65 after 616 of 666 ms, 266 asked at 5760
+    log 1013.168 released 74 after 661 of 666 ms, 383 asked at 5760
+    log 1013.168 hit 65 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1013.168 hit 70 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1013.836 released 65 after 661 of 666 ms, 383 asked at 6240
+    log 1013.836 hit 53 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1014.500 released 70 after 1328 of 1333 ms, 766 asked at 6240
+    log 1014.500 hit 65 0 ms at 7200 staff 0, green, 70 ms allowed
+    log 1015.168 judged dotted:4: 24 green, 1 yellow, 0 red of 25, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 3840 staff 0: B♭ long for staccato, held 1.33 s where up to 1 s is green
+    log 1015.168 exercise dotted:4 in F right 0.98 staves [0.958, 1.0] tempo 90
+    log 1015.168 new music dotted:4, try 1 with the beat: 98 of 100; the next one comes
+    log 1015.168 report Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+    log 1015.168 exercise eighths:4 in G at 1017.833 from 0: Eighths, in real pieces
+G · Made for the tests: Piece 9, bars 1 to 4 · 90 quarter notes a minute
+    log 1015.168 line 2 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1015.168 4 beats counted before eighths:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1015.168 released 53 after 1333 of 1333 ms, 766 asked at 6720
+    log 1015.168 released 65 after 666 of 666 ms, 383 asked at 7200
+15.17 what to do, number 2: Rhythm: Eighths | Eighths in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+15.17 playing, exercise 1, row 1 · count 4 · share 974 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+15.17 playing, exercise 1, row 1 · count 4 · share 980 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+15.84 playing, exercise 1, row 1 · count 3 · share 980 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+16.50 playing, exercise 1, row 1 · count 2 · share 980 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+17.17 playing, exercise 1, row 1 · count 1 · share 980 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+    log 1017.836 hit 47 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1017.836 hit 69 0 ms at 0 staff 0, green, 70 ms allowed
+17.84 playing, exercise 1, row 1 · share 980 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+    log 1018.500 released 47 after 661 of 666 ms, 133 asked at 0
+    log 1018.500 released 69 after 661 of 666 ms, 133 asked at 0
+    log 1018.500 hit 45 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1018.500 hit 71 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1019.168 released 71 after 661 of 666 ms, 133 asked at 480
+    log 1019.168 hit 47 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1019.168 hit 67 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1019.336 held too long 45 at 480 staff 1, 833 ms allowed
+    log 1019.768 released 45 after 1266 of 666 ms, 133 asked at 480
+    log 1019.784 released 67 after 616 of 666 ms, 133 asked at 960
+    log 1019.836 released 47 after 661 of 666 ms, 133 asked at 960
+    log 1019.836 hit 48 0 ms at 1440 staff 1, green, 70 ms allowed
+19.84 playing, exercise 1, row 1 · share 968 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+    log 1019.924 hit 67 90 ms at 1440 staff 0, yellow, 70 ms allowed
+    log 1021.120 released 67 after 1193 of 1333 ms, 766 asked at 1440
+    log 1021.168 released 48 after 1328 of 1333 ms, 766 asked at 1440
+    log 1021.168 hit 47 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1021.168 hit 67 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1021.836 released 47 after 661 of 666 ms, 133 asked at 2400
+    log 1021.836 released 67 after 661 of 666 ms, 133 asked at 2400
+    log 1021.836 hit 48 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1021.836 hit 71 0 ms at 2880 staff 0, green, 70 ms allowed
+21.84 playing, exercise 1, row 1 · share 957 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+    log 1022.500 released 48 after 661 of 666 ms, 133 asked at 2880
+    log 1022.500 hit 47 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1023.168 released 71 after 1328 of 1333 ms, 766 asked at 2880
+    log 1023.168 hit 74 0 ms at 3840 staff 0, green, 70 ms allowed
+    log 1023.836 released 47 after 1328 of 1333 ms, 766 asked at 3360
+    log 1023.836 released 74 after 661 of 666 ms, 133 asked at 3840
+    log 1023.836 hit 48 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1023.836 hit 72 0 ms at 4320 staff 0, green, 70 ms allowed
+23.84 playing, exercise 1, row 1 · share 962 · 0 of 0 · says Dotted quarters, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 3 of 4: B♭ long for staccato, held 1.33 s where up to 1 s is green
+    log 1025.168 released 48 after 1328 of 1333 ms, 766 asked at 4320
+    log 1025.168 released 72 after 1328 of 1333 ms, 766 asked at 4320
+    log 1025.168 wrong 79 at 5279; the nearest open note is 43 at 5280 staff 1, 0 ms
+    log 1025.260 hit 43 89 ms at 5280 staff 1, yellow, 70 ms allowed
+    log 1025.308 missed 67 at 5280 staff 0, waited 140 ms
+    log 1025.836 judged eighths:4: 14 green, 2 yellow, 2 red of 18, 1 other keys; timing within 70 ms, 35 % of the way to the next note; 2 wrong, 2 of 18 yellow for time or length, 10 % allowed; yellow at 480 staff 1: A long, held 1266 instead of 667 ms, green up to 833 ms; yellow at 1440 staff 0: G late by 90 ms; red at 5280 staff 1: G missed; red at 5280 staff 0: G played an octave too high
+    log 1025.836 exercise eighths:4 in G right 0.833 staves [0.833, 0.833] tempo 90
+    log 1025.836 new music eighths:4, try 1 with the beat: 83 of 100; the next one comes
+    log 1025.836 report Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+    log 1025.836 exercise ties:4 in E at 1028.5 from 0: Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · 90 quarter notes a minute
+    log 1025.836 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1025.836 4 beats counted before ties:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1025.836 released 43 after 576 of 666 ms, 133 asked at 5280
+25.84 what to do, number 3: Rhythm: Ties over the beat | Ties over the beat in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+25.84 playing, exercise 2, row 2 · share 962 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+25.84 playing, exercise 2, row 2 · count 4 · share 919 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+26.50 playing, exercise 2, row 2 · count 3 · share 919 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+27.17 playing, exercise 2, row 2 · count 2 · share 919 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+27.84 playing, exercise 2, row 2 · count 1 · share 919 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+    log 1028.500 hit 52 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1028.500 hit 66 0 ms at 0 staff 0, green, 70 ms allowed
+28.50 playing, exercise 2, row 2 · share 919 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+    log 1029.120 released 52 after 616 of 666 ms, 133 asked at 0
+    log 1029.168 hit 52 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1029.836 released 66 after 1328 of 1333 ms, 766 asked at 0
+    log 1029.836 hit 64 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1030.452 released 52 after 1283 of 1333 ms, 766 asked at 480
+    log 1030.452 released 64 after 616 of 666 ms, 133 asked at 960
+    log 1030.504 hit 52 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1030.504 hit 64 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1031.168 released 52 after 661 of 666 ms, 133 asked at 1440
+    log 1031.168 released 64 after 661 of 666 ms, 133 asked at 1440
+    log 1031.168 hit 54 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1031.168 hit 66 0 ms at 1920 staff 0, green, 70 ms allowed
+31.17 playing, exercise 2, row 2 · share 929 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+    log 1031.836 released 54 after 661 of 666 ms, 133 asked at 1920
+    log 1031.836 released 66 after 661 of 666 ms, 133 asked at 1920
+    log 1031.836 hit 57 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1031.836 hit 68 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1032.504 released 68 after 661 of 666 ms, 133 asked at 2400
+    log 1032.504 hit 64 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1033.120 released 64 after 616 of 666 ms, 133 asked at 2880
+    log 1033.168 released 57 after 1328 of 1333 ms, 766 asked at 2400
+    log 1033.168 hit 59 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1033.168 hit 64 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1033.784 released 59 after 616 of 666 ms, 133 asked at 3360
+    log 1033.836 released 64 after 661 of 666 ms, 133 asked at 3360
+    log 1033.836 hit 59 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1033.836 hit 66 0 ms at 3840 staff 0, green, 70 ms allowed
+33.84 playing, exercise 2, row 2 · share 938 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+    log 1034.452 released 59 after 616 of 666 ms, 133 asked at 3840
+    log 1034.504 released 66 after 661 of 666 ms, 133 asked at 3840
+    log 1034.504 hit 59 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1034.504 hit 64 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1035.120 released 59 after 616 of 666 ms, 133 asked at 4320
+    log 1035.168 released 64 after 661 of 666 ms, 133 asked at 4320
+    log 1035.168 hit 59 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1035.168 hit 66 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1035.836 released 66 after 661 of 666 ms, 133 asked at 4800
+    log 1035.836 hit 64 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1036.452 released 59 after 1283 of 1333 ms, 766 asked at 4800
+    log 1036.452 released 64 after 616 of 666 ms, 133 asked at 5280
+    log 1036.504 hit 59 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1036.504 hit 64 0 ms at 5760 staff 0, green, 70 ms allowed
+36.50 playing, exercise 2, row 2 · share 944 · 0 of 0 · says Eighths, in real pieces: 83% right · 6 ms late on average · ± 22 ms · 2 wrong notes
+    log 1037.120 released 59 after 616 of 666 ms, 133 asked at 5760
+    log 1037.168 released 64 after 661 of 666 ms, 133 asked at 5760
+    log 1037.168 hit 59 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1037.168 hit 66 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1037.836 released 59 after 661 of 666 ms, 133 asked at 6240
+    log 1037.836 hit 52 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1038.504 released 66 after 1328 of 1333 ms, 766 asked at 6240
+    log 1038.504 hit 64 0 ms at 7200 staff 0, green, 70 ms allowed
+    log 1039.168 judged ties:4: 26 green, 0 yellow, 0 red of 26, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1039.168 exercise ties:4 in E right 1.0 staves [1.0, 1.0] tempo 90
+    log 1039.168 new music ties:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1039.168 report Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1039.168 exercise swing:4 in D at 1041.166 from 0: Swing eighths, in real pieces
+D · Made for the tests: Piece 18, bars 5 to 8 · 90 dotted quarter notes a minute
+    log 1039.168 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1039.168 3 beats counted before swing:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1039.168 released 52 after 1333 of 1333 ms, 766 asked at 6720
+    log 1039.168 released 64 after 666 of 666 ms, 133 asked at 7200
+39.17 what to do, number 4: Rhythm: Swing eighths | Swing eighths in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+39.17 playing, exercise 3, row 3 · count 3 · share 944 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+39.17 playing, exercise 3, row 3 · count 3 · share 949 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+39.84 playing, exercise 3, row 3 · count 2 · share 949 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+40.50 playing, exercise 3, row 3 · count 1 · share 949 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1041.168 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1041.168 hit 54 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1041.168 hit 57 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1041.168 hit 62 0 ms at 0 staff 0, green, 70 ms allowed
+41.17 playing, exercise 3, row 3 · share 949 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1041.564 released 62 after 394 of 444 ms, 88 asked at 0
+    log 1041.612 hit 62 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1041.780 held too long 62 at 480 staff 0, 166 ms allowed
+    log 1041.784 released 62 after 172 of 222 ms, 0 asked at 480
+    log 1041.836 released 50 after 661 of 666 ms, 399 asked at 0
+    log 1041.836 released 54 after 661 of 666 ms, 399 asked at 0
+    log 1041.836 released 57 after 661 of 666 ms, 399 asked at 0
+    log 1041.836 hit 52 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1041.836 hit 62 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1042.228 released 62 after 394 of 444 ms, 88 asked at 720
+    log 1042.280 hit 62 0 ms at 1200 staff 0, green, 70 ms allowed
+    log 1042.504 released 52 after 661 of 666 ms, 399 asked at 720
+    log 1042.504 released 62 after 217 of 222 ms, 44 asked at 1200
+    log 1042.504 hit 54 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1042.504 hit 65 0 ms at 1440 staff 0, green, 70 ms allowed
+42.50 playing, exercise 3, row 3 · share 948 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1042.948 released 65 after 439 of 444 ms, 255 asked at 1440
+    log 1042.948 hit 62 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1043.120 released 62 after 172 of 222 ms, 44 asked at 1920
+    log 1043.168 released 54 after 661 of 666 ms, 399 asked at 1440
+    log 1043.168 hit 52 0 ms at 2160 staff 1, green, 70 ms allowed
+    log 1043.168 hit 55 0 ms at 2160 staff 1, green, 70 ms allowed
+    log 1043.168 hit 59 0 ms at 2160 staff 1, green, 70 ms allowed
+    log 1043.168 hit 62 0 ms at 2160 staff 0, green, 70 ms allowed
+    log 1043.564 released 62 after 394 of 444 ms, 88 asked at 2160
+    log 1043.612 hit 62 0 ms at 2640 staff 0, green, 70 ms allowed
+    log 1043.784 released 55 after 616 of 666 ms, 266 asked at 2160
+    log 1043.784 released 59 after 616 of 666 ms, 266 asked at 2160
+    log 1043.784 released 62 after 172 of 222 ms, 44 asked at 2640
+    log 1043.836 released 52 after 661 of 666 ms, 399 asked at 2160
+    log 1043.836 hit 55 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1043.836 hit 59 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1043.836 hit 62 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1043.836 hit 66 0 ms at 2880 staff 0, green, 70 ms allowed
+43.84 playing, exercise 3, row 3 · share 953 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1044.228 released 62 after 394 of 444 ms, 0 asked at 2880
+    log 1044.280 released 66 after 439 of 444 ms, 255 asked at 2880
+    log 1044.280 hit 62 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1044.452 released 62 after 172 of 222 ms, 44 asked at 3360
+    log 1044.504 released 55 after 661 of 666 ms, 399 asked at 2880
+    log 1044.504 released 59 after 661 of 666 ms, 399 asked at 2880
+    log 1044.504 hit 54 0 ms at 3600 staff 1, green, 70 ms allowed
+    log 1044.504 hit 62 0 ms at 3600 staff 0, green, 70 ms allowed
+    log 1044.948 released 62 after 439 of 444 ms, 255 asked at 3600
+    log 1044.948 hit 66 0 ms at 4080 staff 0, green, 70 ms allowed
+    log 1045.120 released 54 after 616 of 666 ms, 266 asked at 3600
+    log 1045.168 released 66 after 217 of 222 ms, 133 asked at 4080
+    log 1045.168 hit 50 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1045.168 hit 54 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1045.168 hit 57 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1045.168 hit 62 0 ms at 4320 staff 0, green, 70 ms allowed
+45.17 playing, exercise 3, row 3 · share 957 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1045.784 released 50 after 616 of 666 ms, 266 asked at 4320
+    log 1045.784 released 62 after 616 of 666 ms, 266 asked at 4320
+    log 1045.836 released 54 after 661 of 666 ms, 399 asked at 4320
+    log 1045.836 released 57 after 661 of 666 ms, 399 asked at 4320
+    log 1045.836 hit 50 0 ms at 5040 staff 1, green, 70 ms allowed
+    log 1045.836 hit 62 0 ms at 5040 staff 0, green, 70 ms allowed
+    log 1046.504 judged swing:4: 29 green, 1 yellow, 0 red of 30, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 480 staff 0: D long for staccato, held 172 ms where up to 167 ms is green
+    log 1046.504 exercise swing:4 in D right 0.983 staves [0.964, 1.0] tempo 135
+    log 1046.504 new music swing:4, try 1 with the beat: 98 of 100; the next one comes
+    log 1046.504 report Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+    log 1046.504 exercise slower:4 in A at 1048.5 from 0: Ritardando, in real pieces
+A · Made for the tests: Piece 26, bars 5 to 8 · 90 dotted quarter notes a minute
+    log 1046.504 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1046.504 3 beats counted before slower:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1046.504 released 50 after 666 of 666 ms, 399 asked at 5040
+    log 1046.504 released 62 after 666 of 666 ms, 399 asked at 5040
+46.50 what to do, number 5: Rhythm: Ritardando | Ritardando in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The tempo: It changes evenly from the word above the staves. rit., ritardando: gradually slower. accel., accelerando: gradually faster. The number is the tempo it leads to; a tempo: straight back to the first tempo. The metronome follows.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+46.50 playing, exercise 4, row 4 · count 3 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+46.51 playing, exercise 4, row 4 · count 3 · share 960 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+47.17 playing, exercise 4, row 4 · count 2 · share 960 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+47.84 playing, exercise 4, row 4 · count 1 · share 960 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+    log 1048.504 hit 71 0 ms at 0 staff 0, green, 70 ms allowed
+48.50 playing, exercise 4, row 4 · share 960 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+    log 1049.168 released 71 after 661 of 666 ms, 133 asked at 0
+    log 1049.168 hit 73 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1049.836 released 73 after 661 of 666 ms, 133 asked at 720
+    log 1049.836 hit 69 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1050.504 released 69 after 663 of 668 ms, 133 asked at 1440
+    log 1050.504 hit 71 0 ms at 2160 staff 0, green, 70 ms allowed
+    log 1051.192 released 71 after 685 of 690 ms, 138 asked at 2160
+    log 1051.192 hit 73 0 ms at 2880 staff 0, green, 70 ms allowed
+51.19 playing, exercise 4, row 4 · share 961 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+    log 1051.916 released 73 after 716 of 721 ms, 144 asked at 2880
+    log 1051.916 hit 69 0 ms at 3600 staff 0, green, 70 ms allowed
+    log 1052.624 released 69 after 708 of 758 ms, 151 asked at 3600
+    log 1052.672 hit 69 0 ms at 4320 staff 0, green, 70 ms allowed
+52.67 playing, exercise 4, row 4 · share 962 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 1 of 4: D long for staccato, held 172 ms where up to 167 ms is green
+    log 1053.424 released 69 after 750 of 800 ms, 160 asked at 4320
+    log 1053.476 hit 69 0 ms at 5040 staff 0, green, 70 ms allowed
+    log 1054.328 judged slower:4: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1054.328 exercise slower:4 in A right 1.0 staves [1.0, 1.0] tempo 135
+    log 1054.328 new music slower:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1054.328 report Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1054.328 exercise waves:4 in D at 1056.991 from 0: Accelerando, then ritardando, in real pieces
+D · Made for the tests: Piece 16, bars 13 to 16 · 90 quarter notes a minute
+    log 1054.328 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1054.328 4 beats counted before waves:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1054.328 released 69 after 851 of 851 ms, 170 asked at 5040
+54.33 what to do, number 6: Rhythm: Accelerando, then ritardando | Accelerando, then ritardando in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The tempo: It changes evenly from the word above the staves. rit., ritardando: gradually slower. accel., accelerando: gradually faster. The number is the tempo it leads to; a tempo: straight back to the first tempo. The metronome follows.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+54.33 playing, exercise 5, row 5 · share 962 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+54.33 playing, exercise 5, row 5 · count 4 · share 963 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+54.99 playing, exercise 5, row 5 · count 3 · share 963 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+55.66 playing, exercise 5, row 5 · count 2 · share 963 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+56.33 playing, exercise 5, row 5 · count 1 · share 963 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1056.992 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1056.992 hit 62 0 ms at 0 staff 0, green, 70 ms allowed
+56.99 playing, exercise 5, row 5 · share 963 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1057.608 released 50 after 616 of 666 ms, 133 asked at 0
+    log 1057.660 hit 50 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1058.328 released 62 after 1328 of 1333 ms, 766 asked at 0
+    log 1058.328 hit 66 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1058.944 released 50 after 1283 of 1333 ms, 766 asked at 480
+    log 1058.992 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1059.608 released 50 after 616 of 666 ms, 133 asked at 1440
+    log 1059.660 released 66 after 1328 of 1333 ms, 766 asked at 960
+    log 1059.660 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1059.660 hit 64 0 ms at 1920 staff 0, green, 70 ms allowed
+59.66 playing, exercise 5, row 5 · share 964 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1060.868 released 50 after 1206 of 1256 ms, 739 asked at 1920
+    log 1060.916 released 64 after 1251 of 1256 ms, 739 asked at 1920
+    log 1060.916 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1060.916 hit 67 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1061.496 released 50 after 574 of 579 ms, 115 asked at 2880
+    log 1061.496 released 67 after 574 of 579 ms, 115 asked at 2880
+    log 1061.496 hit 52 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1061.496 hit 69 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1062.048 released 52 after 547 of 552 ms, 110 asked at 3360
+    log 1062.048 released 69 after 547 of 552 ms, 110 asked at 3360
+    log 1062.048 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1062.048 hit 67 0 ms at 3840 staff 0, green, 70 ms allowed
+62.05 playing, exercise 5, row 5 · share 966 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1063.036 released 50 after 988 of 1038 ms, 607 asked at 3840
+    log 1063.088 released 67 after 1033 of 1038 ms, 607 asked at 3840
+    log 1063.088 hit 50 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1063.088 hit 64 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1063.528 released 50 after 440 of 490 ms, 98 asked at 4800
+    log 1063.580 released 64 after 485 of 490 ms, 98 asked at 4800
+    log 1063.580 hit 50 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1063.580 hit 66 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1064.004 released 50 after 424 of 474 ms, 94 asked at 5280
+    log 1064.052 released 66 after 469 of 474 ms, 94 asked at 5280
+    log 1064.052 hit 50 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1064.052 hit 62 0 ms at 5760 staff 0, green, 70 ms allowed
+64.05 playing, exercise 5, row 5 · share 968 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1064.512 released 50 after 454 of 459 ms, 91 asked at 5760
+    log 1064.512 released 62 after 454 of 459 ms, 91 asked at 5760
+    log 1064.512 hit 52 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1064.512 hit 64 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1064.960 released 52 after 440 of 445 ms, 89 asked at 6240
+    log 1064.960 released 64 after 440 of 445 ms, 89 asked at 6240
+    log 1064.960 hit 50 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1064.960 hit 62 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1065.812 judged waves:4: 23 green, 0 yellow, 0 red of 23, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1065.812 exercise waves:4 in D right 1.0 staves [1.0, 1.0] tempo 90
+    log 1065.812 new music waves:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1065.812 report Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1065.812 exercise faster:4 in F at 1067.811 from 0: Accelerando, in real pieces
+F · Made for the tests: Piece 14, bars 1 to 4 · 90 dotted quarter notes a minute
+    log 1065.812 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1065.812 3 beats counted before faster:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1065.812 released 50 after 855 of 855 ms, 497 asked at 6720
+    log 1065.812 released 62 after 855 of 855 ms, 497 asked at 6720
+65.81 what to do, number 7: Rhythm: Accelerando | Accelerando in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The tempo: It changes evenly from the word above the staves. rit., ritardando: gradually slower. accel., accelerando: gradually faster. The number is the tempo it leads to; a tempo: straight back to the first tempo. The metronome follows.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+65.81 playing, exercise 6, row 6 · count 3 · share 968 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+65.82 playing, exercise 6, row 6 · count 3 · share 969 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+66.48 playing, exercise 6, row 6 · count 2 · share 969 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+67.15 playing, exercise 6, row 6 · count 1 · share 969 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1067.812 hit 53 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1067.812 hit 65 0 ms at 0 staff 0, green, 70 ms allowed
+67.81 playing, exercise 6, row 6 · share 969 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1068.260 released 65 after 444 of 444 ms, 255 asked at 0
+    log 1068.432 released 53 after 616 of 666 ms, 266 asked at 0
+    log 1068.480 hit 53 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1068.480 hit 57 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1068.480 hit 60 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1068.480 hit 69 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1068.924 released 69 after 439 of 444 ms, 255 asked at 720
+    log 1068.924 hit 70 0 ms at 1200 staff 0, green, 70 ms allowed
+    log 1069.096 released 53 after 616 of 666 ms, 266 asked at 720
+    log 1069.148 released 57 after 661 of 666 ms, 399 asked at 720
+    log 1069.148 released 60 after 661 of 666 ms, 399 asked at 720
+    log 1069.148 released 70 after 217 of 222 ms, 44 asked at 1200
+    log 1069.148 hit 53 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1069.148 hit 69 0 ms at 1440 staff 0, green, 70 ms allowed
+69.15 playing, exercise 6, row 6 · share 971 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1069.592 released 69 after 439 of 444 ms, 255 asked at 1440
+    log 1069.592 hit 71 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1069.760 released 53 after 613 of 663 ms, 263 asked at 1440
+    log 1069.812 released 71 after 213 of 218 ms, 43 asked at 1920
+    log 1069.812 hit 53 0 ms at 2160 staff 1, green, 70 ms allowed
+    log 1069.812 hit 70 0 ms at 2160 staff 0, green, 70 ms allowed
+    log 1070.228 released 70 after 413 of 418 ms, 243 asked at 2160
+    log 1070.228 hit 69 0 ms at 2640 staff 0, green, 70 ms allowed
+    log 1070.428 released 53 after 613 of 618 ms, 371 asked at 2160
+    log 1070.428 released 69 after 195 of 200 ms, 40 asked at 2640
+    log 1070.428 hit 57 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1070.428 hit 67 0 ms at 2880 staff 0, green, 70 ms allowed
+70.43 playing, exercise 6, row 6 · share 972 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1070.816 released 67 after 386 of 386 ms, 224 asked at 2880
+    log 1071.000 released 57 after 567 of 572 ms, 343 asked at 2880
+    log 1071.000 hit 60 0 ms at 3600 staff 1, green, 70 ms allowed
+    log 1071.000 hit 64 0 ms at 3600 staff 1, green, 70 ms allowed
+    log 1071.000 hit 67 0 ms at 3600 staff 0, green, 70 ms allowed
+    log 1071.364 hit 69 0 ms at 4080 staff 0, green, 70 ms allowed
+    log 1071.536 released 60 after 530 of 535 ms, 321 asked at 3600
+    log 1071.536 released 64 after 530 of 535 ms, 321 asked at 3600
+    log 1071.536 released 67 after 530 of 535 ms, 321 asked at 3600
+    log 1071.536 released 69 after 169 of 174 ms, 34 asked at 4080
+    log 1071.536 hit 53 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1071.536 hit 65 0 ms at 4320 staff 0, green, 70 ms allowed
+71.54 playing, exercise 6, row 6 · share 973 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1071.992 released 53 after 454 of 504 ms, 104 asked at 4320
+    log 1072.040 released 65 after 499 of 504 ms, 302 asked at 4320
+    log 1072.040 hit 53 0 ms at 5040 staff 1, green, 70 ms allowed
+    log 1072.040 hit 57 0 ms at 5040 staff 1, green, 70 ms allowed
+    log 1072.040 hit 60 0 ms at 5040 staff 1, green, 70 ms allowed
+    log 1072.040 hit 64 0 ms at 5040 staff 0, green, 70 ms allowed
+    log 1072.520 judged faster:4: 25 green, 0 yellow, 0 red of 25, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1072.520 exercise faster:4 in F right 1.0 staves [1.0, 1.0] tempo 135
+    log 1072.520 new music faster:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1072.520 report Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1072.520 exercise triplets:4 in E♭ at 1075.184 from 0: Triplets, in real pieces
+E♭ · Made for the tests: Piece 32, bars 13 to 16 · 90 quarter notes a minute
+    log 1072.520 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1072.520 4 beats counted before triplets:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1072.520 released 53 after 478 of 478 ms, 287 asked at 5040
+    log 1072.520 released 57 after 478 of 478 ms, 287 asked at 5040
+    log 1072.520 released 60 after 478 of 478 ms, 287 asked at 5040
+    log 1072.520 released 64 after 478 of 478 ms, 287 asked at 5040
+72.52 what to do, number 8: Rhythm: Triplets | Triplets in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+72.52 playing, exercise 7, row 7 · share 973 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+72.52 playing, exercise 7, row 7 · count 4 · share 974 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+73.19 playing, exercise 7, row 7 · count 3 · share 974 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+73.85 playing, exercise 7, row 7 · count 2 · share 974 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+74.52 playing, exercise 7, row 7 · count 1 · share 974 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1075.188 hit 51 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1075.188 hit 64 0 ms at 0 staff 0, green, 70 ms allowed
+75.19 playing, exercise 7, row 7 · share 974 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1075.520 released 64 after 328 of 333 ms, 199 asked at 0
+    log 1075.520 hit 67 0 ms at 240 staff 0, green, 70 ms allowed
+    log 1075.612 hit 55 89 ms at 240 staff 1, yellow, 70 ms allowed
+    log 1075.672 held too long 51 at 0 staff 1, 483 ms allowed
+    log 1075.820 released 51 after 633 of 333 ms, 199 asked at 0
+    log 1075.852 released 67 after 328 of 333 ms, 199 asked at 240
+    log 1075.852 released 55 after 238 of 333 ms, 199 asked at 240
+    log 1075.852 hit 56 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1075.852 hit 60 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1075.852 hit 63 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1076.520 released 56 after 661 of 666 ms, 399 asked at 480
+    log 1076.520 released 60 after 661 of 666 ms, 399 asked at 480
+    log 1076.520 hit 55 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1076.520 hit 58 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1076.520 hit 62 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1076.520 hit 72 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1076.688 held too long 63 at 480 staff 0, 833 ms allowed
+    log 1076.852 released 72 after 328 of 333 ms, 199 asked at 960
+    log 1076.852 hit 70 0 ms at 1200 staff 0, green, 70 ms allowed
+    log 1077.120 released 63 after 1266 of 666 ms, 399 asked at 480
+    log 1077.188 released 58 after 661 of 666 ms, 399 asked at 960
+    log 1077.188 released 62 after 661 of 666 ms, 399 asked at 960
+    log 1077.188 released 70 after 328 of 333 ms, 199 asked at 1200
+    log 1077.188 hit 53 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1077.188 hit 63 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1077.352 held too long 55 at 960 staff 1, 833 ms allowed
+    log 1077.520 released 53 after 333 of 333 ms, 199 asked at 1440
+    log 1077.612 hit 51 89 ms at 1680 staff 1, yellow, 70 ms allowed
+    log 1077.688 released 63 after 494 of 500 ms, 299 asked at 1440
+    log 1077.688 hit 67 0 ms at 1800 staff 0, green, 70 ms allowed
+    log 1077.788 released 55 after 1266 of 666 ms, 399 asked at 960
+    log 1077.804 released 51 after 193 of 333 ms, 66 asked at 1680
+    log 1077.852 released 67 after 161 of 166 ms, 33 asked at 1800
+    log 1077.852 hit 51 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1077.852 hit 75 0 ms at 1920 staff 0, green, 70 ms allowed
+77.85 playing, exercise 7, row 7 · share 962 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1078.352 released 75 after 494 of 500 ms, 299 asked at 1920
+    log 1078.352 hit 67 0 ms at 2280 staff 0, green, 70 ms allowed
+    log 1078.472 released 51 after 616 of 666 ms, 266 asked at 1920
+    log 1078.520 released 67 after 161 of 166 ms, 33 asked at 2280
+    log 1078.520 hit 51 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1078.520 hit 55 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1078.520 hit 58 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1078.520 hit 75 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1079.520 released 75 after 994 of 1000 ms, 600 asked at 2400
+    log 1079.520 hit 77 0 ms at 3120 staff 0, green, 70 ms allowed
+    log 1079.804 released 55 after 1283 of 1333 ms, 799 asked at 2400
+    log 1079.804 released 58 after 1283 of 1333 ms, 799 asked at 2400
+    log 1079.852 released 77 after 328 of 333 ms, 199 asked at 3120
+    log 1079.852 hit 55 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1079.852 hit 58 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1079.852 hit 62 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1079.852 hit 82 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1080.076 released 82 after 217 of 222 ms, 133 asked at 3360
+    log 1080.076 hit 80 0 ms at 3520 staff 0, green, 70 ms allowed
+    log 1080.188 held too long 51 at 2400 staff 1, 1666 ms allowed
+    log 1080.296 released 80 after 217 of 222 ms, 133 asked at 3520
+    log 1080.296 hit 82 0 ms at 3680 staff 0, green, 70 ms allowed
+    log 1080.520 released 58 after 666 of 666 ms, 399 asked at 3360
+    log 1080.520 released 62 after 666 of 666 ms, 399 asked at 3360
+    log 1080.688 held too long 55 at 3360 staff 1, 833 ms allowed
+    log 1080.744 released 82 after 439 of 444 ms, 266 asked at 3680
+    log 1080.744 hit 80 0 ms at 4000 staff 0, green, 66 ms allowed
+    log 1080.852 wrong 43 at 4080; the nearest open note is 55 at 4080 staff 1, 0 ms
+    log 1080.964 released 80 after 217 of 222 ms, 133 asked at 4000
+    log 1080.964 hit 72 0 ms at 4160 staff 0, green, 66 ms allowed
+    log 1080.992 missed 55 at 4080 staff 1, waited 140 ms
+    log 1081.052 released 51 after 2533 of 1333 ms, 799 asked at 2400
+    log 1081.120 released 55 after 1266 of 666 ms, 399 asked at 3360
+81.12 playing, exercise 7, row 7 · share 959 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1081.188 released 72 after 217 of 222 ms, 133 asked at 4160
+    log 1081.188 hit 56 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1081.188 hit 70 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1081.520 released 56 after 328 of 333 ms, 199 asked at 4320
+    log 1081.520 hit 55 0 ms at 4560 staff 1, green, 70 ms allowed
+    log 1081.852 released 55 after 328 of 333 ms, 199 asked at 4560
+    log 1081.852 hit 56 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1082.188 released 70 after 994 of 1000 ms, 600 asked at 4320
+    log 1082.188 wrong 91 at 5040; the nearest open note is 79 at 5040 staff 0, 0 ms
+    log 1082.328 missed 79 at 5040 staff 0, waited 140 ms
+    log 1082.520 released 56 after 661 of 666 ms, 399 asked at 4800
+    log 1082.520 hit 58 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1082.520 hit 82 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1082.852 released 58 after 328 of 333 ms, 199 asked at 5280
+    log 1082.852 released 82 after 328 of 333 ms, 199 asked at 5280
+    log 1082.852 hit 62 0 ms at 5520 staff 1, green, 70 ms allowed
+    log 1082.852 hit 74 0 ms at 5520 staff 0, green, 70 ms allowed
+    log 1083.188 released 62 after 328 of 333 ms, 199 asked at 5520
+    log 1083.188 released 74 after 328 of 333 ms, 199 asked at 5520
+    log 1083.188 hit 60 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1083.188 hit 70 0 ms at 5760 staff 0, green, 70 ms allowed
+83.19 playing, exercise 7, row 7 · share 952 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1083.520 released 60 after 328 of 333 ms, 199 asked at 5760
+    log 1083.520 wrong 75 at 5999; the nearest open note is 63 at 6000 staff 1, 0 ms
+    log 1083.660 missed 63 at 6000 staff 1, waited 140 ms
+    log 1083.688 released 70 after 494 of 500 ms, 299 asked at 5760
+    log 1083.688 hit 68 0 ms at 6120 staff 0, green, 70 ms allowed
+    log 1083.852 released 68 after 161 of 166 ms, 33 asked at 6120
+    log 1083.852 hit 67 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1083.852 hit 70 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1084.352 released 70 after 500 of 500 ms, 299 asked at 6240
+    log 1084.520 hit 63 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1085.188 hit 51 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1085.188 hit 55 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1085.188 hit 58 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1085.520 held too long 67 at 6240 staff 1, 1666 ms allowed
+    log 1085.852 released 63 after 1333 of 1333 ms, 799 asked at 6720
+    log 1085.852 released 55 after 666 of 666 ms, 399 asked at 7200
+    log 1085.852 released 58 after 666 of 666 ms, 399 asked at 7200
+85.85 playing, exercise 7, row 7 · count 2 · share 952 · 0 of 0 · says Accelerando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1086.252 judged triplets:4: 41 green, 8 yellow, 3 red of 52, 3 other keys; timing within 70 ms, 35 % of the way to the next note; 3 wrong, 8 of 52 yellow for time or length, 10 % allowed; yellow at 0 staff 1: E♭ long, held 633 instead of 333 ms, green up to 483 ms; yellow at 240 staff 1: G late by 90 ms; yellow at 480 staff 0: E♭ long, held 1266 instead of 667 ms, green up to 833 ms; yellow at 960 staff 1: G long, held 1266 instead of 667 ms, green up to 833 ms; yellow at 1680 staff 1: E♭ late by 90 ms; yellow at 2400 staff 1: E♭ long, held 2.53 instead of 1.33 s, green up to 1.67 s; yellow at 3360 staff 1: G long, held 1266 instead of 667 ms, green up to 833 ms; red at 4080 staff 1: G played an octave too low; red at 5040 staff 0: G played an octave too high; red at 6000 staff 1: E♭ played an octave too high; yellow at 6240 staff 1: G long, still held after 1.67 s instead of 1.33 s
+    log 1086.252 exercise triplets:4 in E♭ right 0.865 staves [0.937, 0.803] tempo 90
+    log 1086.252 new music triplets:4, try 1 with the beat: 87 of 100; the next one comes
+    log 1086.252 report Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+    log 1086.252 exercise triplets:4 in B♭ at 1088.518 from 0: Triplets, in real pieces
+B♭ · Made for the tests: Piece 22, bars 1 to 4 · 90 quarter notes a minute
+    log 1086.252 line 9 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1086.252 4 beats counted before triplets:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+86.25 playing, exercise 8, row 8 · count 4 · share 952 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+    log 1086.388 released 67 after 2533 of 1333 ms, 799 asked at 6240
+    log 1086.452 released 51 after 1266 of 666 ms, 399 asked at 7200
+86.45 playing, exercise 8, row 8 · count 4 · share 947 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+86.52 playing, exercise 8, row 8 · count 3 · share 947 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+87.19 playing, exercise 8, row 8 · count 2 · share 947 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+87.85 playing, exercise 8, row 8 · count 1 · share 947 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+    log 1088.520 hit 46 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1088.520 hit 72 0 ms at 0 staff 0, green, 70 ms allowed
+88.52 playing, exercise 8, row 8 · share 947 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+    log 1088.744 released 72 after 217 of 222 ms, 133 asked at 0
+    log 1088.744 hit 70 0 ms at 160 staff 0, green, 70 ms allowed
+    log 1088.916 released 70 after 172 of 222 ms, 44 asked at 160
+    log 1088.964 hit 70 0 ms at 320 staff 0, green, 70 ms allowed
+    log 1089.188 released 46 after 661 of 666 ms, 399 asked at 0
+    log 1089.188 released 70 after 217 of 222 ms, 133 asked at 320
+    log 1089.188 hit 74 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1089.688 released 74 after 494 of 500 ms, 299 asked at 480
+    log 1089.688 hit 75 0 ms at 840 staff 0, green, 70 ms allowed
+    log 1089.852 released 75 after 161 of 166 ms, 33 asked at 840
+    log 1089.852 hit 79 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1090.520 hit 46 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1090.520 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1090.520 hit 53 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1091.188 released 79 after 1328 of 1333 ms, 799 asked at 960
+    log 1091.188 released 46 after 661 of 666 ms, 399 asked at 1440
+    log 1091.188 released 50 after 661 of 666 ms, 399 asked at 1440
+    log 1091.188 released 53 after 661 of 666 ms, 399 asked at 1440
+    log 1091.188 hit 48 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1091.188 hit 81 0 ms at 1920 staff 0, green, 70 ms allowed
+91.19 playing, exercise 8, row 8 · share 949 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+    log 1091.520 released 48 after 328 of 333 ms, 199 asked at 1920
+    log 1091.520 hit 50 0 ms at 2160 staff 1, green, 70 ms allowed
+    log 1091.852 released 50 after 328 of 333 ms, 199 asked at 2160
+    log 1091.852 hit 51 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1092.188 released 81 after 994 of 1000 ms, 600 asked at 1920
+    log 1092.188 hit 84 0 ms at 2640 staff 0, green, 70 ms allowed
+    log 1092.520 released 84 after 328 of 333 ms, 199 asked at 2640
+    log 1092.520 hit 75 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1093.188 released 51 after 1328 of 1333 ms, 799 asked at 2400
+    log 1093.188 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1093.520 released 50 after 328 of 333 ms, 199 asked at 3360
+    log 1093.520 hit 48 0 ms at 3600 staff 1, green, 70 ms allowed
+    log 1093.852 released 75 after 1328 of 1333 ms, 799 asked at 2880
+    log 1093.852 released 48 after 328 of 333 ms, 199 asked at 3600
+    log 1093.852 hit 46 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1093.852 hit 50 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1093.852 hit 53 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1093.852 hit 79 0 ms at 3840 staff 0, green, 70 ms allowed
+93.85 playing, exercise 8, row 8 · share 951 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+    log 1094.852 released 79 after 994 of 1000 ms, 600 asked at 3840
+    log 1094.852 hit 74 0 ms at 4560 staff 0, green, 70 ms allowed
+    log 1095.136 released 46 after 1283 of 1333 ms, 799 asked at 3840
+    log 1095.188 released 50 after 1328 of 1333 ms, 799 asked at 3840
+    log 1095.188 released 53 after 1328 of 1333 ms, 799 asked at 3840
+    log 1095.188 released 74 after 328 of 333 ms, 199 asked at 4560
+    log 1095.188 hit 46 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1095.188 hit 77 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1095.408 released 77 after 217 of 222 ms, 133 asked at 4800
+    log 1095.408 hit 75 0 ms at 4960 staff 0, green, 66 ms allowed
+    log 1095.472 released 46 after 283 of 333 ms, 66 asked at 4800
+    log 1095.520 hit 46 0 ms at 5040 staff 1, green, 66 ms allowed
+    log 1095.632 released 75 after 217 of 222 ms, 133 asked at 4960
+    log 1095.632 hit 74 0 ms at 5120 staff 0, green, 66 ms allowed
+    log 1095.852 released 46 after 328 of 333 ms, 199 asked at 5040
+    log 1095.852 released 74 after 217 of 222 ms, 133 asked at 5120
+    log 1095.852 hit 48 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1095.852 hit 70 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1096.076 released 70 after 217 of 222 ms, 133 asked at 5280
+    log 1096.076 hit 71 0 ms at 5440 staff 0, green, 66 ms allowed
+    log 1096.188 released 48 after 328 of 333 ms, 199 asked at 5280
+    log 1096.188 hit 50 0 ms at 5520 staff 1, green, 66 ms allowed
+    log 1096.296 released 71 after 217 of 222 ms, 133 asked at 5440
+    log 1096.296 hit 70 0 ms at 5600 staff 0, green, 66 ms allowed
+    log 1096.520 released 50 after 328 of 333 ms, 199 asked at 5520
+    log 1096.520 hit 51 0 ms at 5760 staff 1, green, 70 ms allowed
+96.52 playing, exercise 8, row 8 · share 954 · 0 of 0 · says Triplets, in real pieces: 87% right · on the beat on average · ± 18 ms · 6 notes held too long
+    log 1096.852 released 51 after 328 of 333 ms, 199 asked at 5760
+    log 1096.852 hit 55 0 ms at 6000 staff 1, green, 70 ms allowed
+    log 1097.188 released 70 after 883 of 888 ms, 533 asked at 5600
+    log 1097.188 released 55 after 328 of 333 ms, 199 asked at 6000
+    log 1097.188 hit 53 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1097.188 hit 57 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1097.188 hit 60 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1097.188 hit 74 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1097.688 released 74 after 494 of 500 ms, 299 asked at 6240
+    log 1097.688 hit 70 0 ms at 6600 staff 0, green, 70 ms allowed
+    log 1097.804 released 53 after 616 of 666 ms, 266 asked at 6240
+    log 1097.836 held too long 70 at 6600 staff 0, 150 ms allowed
+    log 1097.852 released 57 after 661 of 666 ms, 399 asked at 6240
+    log 1097.852 released 60 after 661 of 666 ms, 399 asked at 6240
+    log 1097.852 released 70 after 161 of 166 ms, 0 asked at 6600
+    log 1097.852 hit 46 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1097.852 hit 50 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1097.852 hit 53 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1099.188 judged triplets:4: 42 green, 1 yellow, 0 red of 43, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 6600 staff 0: B♭ long for staccato, held 161 ms where up to 150 ms is green
+    log 1099.188 exercise triplets:4 in B♭ right 0.988 staves [0.973, 1.0] tempo 90
+    log 1099.188 new music triplets:4, try 1 with the beat: 99 of 100; the next one comes
+    log 1099.188 report Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+    log 1099.188 exercise swing:4 in B♭ at 1101.851 from 0: Swing eighths, in real pieces
+B♭ · Made for the tests: Piece 22, bars 13 to 16 · 90 quarter notes a minute · swing
+    log 1099.188 line 10 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1099.188 4 beats counted before swing:4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1099.188 released 46 after 1333 of 1333 ms, 799 asked at 6720
+    log 1099.188 released 50 after 1333 of 1333 ms, 799 asked at 6720
+    log 1099.188 released 53 after 1333 of 1333 ms, 799 asked at 6720
+99.19 what to do: number 4
+99.19 playing, exercise 9, row 9 · share 954 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+99.19 playing, exercise 9, row 9 · count 4 · share 954 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+99.85 playing, exercise 9, row 9 · count 3 · share 954 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+100.52 playing, exercise 9, row 9 · count 2 · share 954 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+101.19 playing, exercise 9, row 9 · count 1 · share 954 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+    log 1101.852 hit 46 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1101.852 hit 72 0 ms at 0 staff 0, green, 70 ms allowed
+101.85 playing, exercise 9, row 9 · share 954 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+    log 1102.520 released 46 after 661 of 666 ms, 399 asked at 0
+    log 1102.520 hit 50 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1103.188 released 72 after 1328 of 1333 ms, 800 asked at 0
+    log 1103.188 released 50 after 661 of 666 ms, 399 asked at 480
+    log 1103.188 hit 48 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1103.188 hit 74 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1103.632 released 74 after 441 of 446 ms, 89 asked at 960
+    log 1103.632 hit 72 0 ms at 1200 staff 0, green, 70 ms allowed
+    log 1103.852 released 48 after 661 of 666 ms, 399 asked at 960
+    log 1103.852 released 72 after 214 of 220 ms, 44 asked at 1200
+    log 1103.852 hit 51 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1103.852 hit 70 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1104.252 released 70 after 396 of 446 ms, 89 asked at 1440
+    log 1104.300 hit 70 0 ms at 1680 staff 0, green, 70 ms allowed
+    log 1104.472 released 70 after 170 of 220 ms, 44 asked at 1680
+    log 1104.520 released 51 after 661 of 666 ms, 399 asked at 1440
+    log 1104.520 hit 53 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1104.520 hit 70 0 ms at 1920 staff 0, green, 70 ms allowed
+104.52 playing, exercise 9, row 9 · share 956 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+    log 1105.188 released 53 after 661 of 666 ms, 399 asked at 1920
+    log 1105.188 released 70 after 661 of 666 ms, 399 asked at 1920
+    log 1105.188 hit 55 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1105.188 hit 74 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1106.520 released 55 after 1328 of 1333 ms, 800 asked at 2400
+    log 1106.520 released 74 after 1328 of 1333 ms, 800 asked at 2400
+    log 1106.520 hit 53 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1106.520 hit 75 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1107.020 held too long 75 at 3360 staff 0, 500 ms allowed
+    log 1107.188 released 53 after 661 of 666 ms, 399 asked at 3360
+    log 1107.188 released 75 after 661 of 666 ms, 0 asked at 3360
+    log 1107.188 hit 55 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1107.188 hit 74 0 ms at 3840 staff 0, green, 70 ms allowed
+107.19 playing, exercise 9, row 9 · share 955 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+    log 1107.852 released 55 after 661 of 666 ms, 399 asked at 3840
+    log 1107.852 hit 57 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1108.520 released 74 after 1328 of 1333 ms, 800 asked at 3840
+    log 1108.520 hit 75 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1109.188 released 57 after 1328 of 1333 ms, 800 asked at 4320
+    log 1109.188 released 75 after 661 of 666 ms, 399 asked at 4800
+    log 1109.188 hit 58 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1109.188 hit 72 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1109.632 released 72 after 441 of 446 ms, 89 asked at 5280
+    log 1109.632 hit 75 0 ms at 5520 staff 0, green, 70 ms allowed
+    log 1109.804 released 58 after 616 of 666 ms, 266 asked at 5280
+    log 1109.852 released 75 after 214 of 220 ms, 43 asked at 5520
+    log 1109.852 hit 58 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1109.852 hit 79 0 ms at 5760 staff 0, green, 70 ms allowed
+109.85 playing, exercise 9, row 9 · share 956 · 0 of 0 · says Triplets, in real pieces: 99% right · on the beat on average · ± 0 ms · bar 4 of 4: B♭ long for staccato, held 161 ms where up to 150 ms is green
+    log 1110.520 released 58 after 661 of 666 ms, 399 asked at 5760
+    log 1110.520 released 79 after 661 of 666 ms, 399 asked at 5760
+    log 1110.520 hit 57 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1110.520 hit 81 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1110.968 released 81 after 441 of 446 ms, 89 asked at 6240
+    log 1110.968 hit 82 0 ms at 6480 staff 0, green, 70 ms allowed
+    log 1111.188 released 82 after 214 of 220 ms, 43 asked at 6480
+    log 1111.188 hit 70 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1111.852 released 57 after 1328 of 1333 ms, 800 asked at 6240
+    log 1111.852 hit 46 0 ms at 7200 staff 1, green, 70 ms allowed
+    log 1112.520 judged swing:4: 28 green, 1 yellow, 0 red of 29, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 3360 staff 0: E♭ long for staccato, held 661 ms where up to 500 ms is green
+    log 1112.520 exercise swing:4 in B♭ right 0.982 staves [0.968, 1.0] tempo 90
+    log 1112.520 new music swing:4, try 1 with the beat: 98 of 100; the next one comes
+    log 1112.520 report Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+    log 1112.520 exercise eighths:4 in G at 1115.184 from 0: Eighths, in real pieces
+G · Made for the tests: Piece 9, bars 1 to 4 · 90 quarter notes a minute
+    log 1112.520 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1112.520 4 beats counted before eighths:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1112.520 released 70 after 1333 of 1333 ms, 800 asked at 6720
+    log 1112.520 released 46 after 666 of 666 ms, 399 asked at 7200
+112.52 what to do: number 2
+112.52 playing, exercise 10, row 10 · share 956 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+112.52 playing, exercise 10, row 10 · count 4 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+113.19 playing, exercise 10, row 10 · count 3 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+113.85 playing, exercise 10, row 10 · count 2 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+114.52 playing, exercise 10, row 10 · count 1 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+    log 1115.188 hit 47 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1115.188 hit 69 0 ms at 0 staff 0, green, 70 ms allowed
+115.19 playing, exercise 10, row 10 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+    log 1115.852 released 47 after 661 of 666 ms, 133 asked at 0
+    log 1115.852 released 69 after 661 of 666 ms, 133 asked at 0
+    log 1115.852 hit 45 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1115.852 hit 71 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1116.520 released 45 after 661 of 666 ms, 133 asked at 480
+    log 1116.520 released 71 after 661 of 666 ms, 133 asked at 480
+    log 1116.520 hit 47 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1116.520 hit 67 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1117.136 released 67 after 616 of 666 ms, 133 asked at 960
+    log 1117.188 released 47 after 661 of 666 ms, 133 asked at 960
+    log 1117.188 hit 48 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1117.188 hit 67 0 ms at 1440 staff 0, green, 70 ms allowed
+117.19 playing, exercise 10, row 10 · share 958 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+    log 1118.472 released 67 after 1283 of 1333 ms, 766 asked at 1440
+    log 1118.520 released 48 after 1328 of 1333 ms, 766 asked at 1440
+    log 1118.520 hit 47 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1118.520 hit 67 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1119.188 released 47 after 661 of 666 ms, 133 asked at 2400
+    log 1119.188 released 67 after 661 of 666 ms, 133 asked at 2400
+    log 1119.188 hit 48 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1119.188 hit 71 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1119.852 released 48 after 661 of 666 ms, 133 asked at 2880
+    log 1119.852 hit 47 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1120.520 released 71 after 1333 of 1333 ms, 766 asked at 2880
+    log 1120.612 hit 74 89 ms at 3840 staff 0, yellow, 70 ms allowed
+    log 1121.188 released 47 after 1328 of 1333 ms, 766 asked at 3360
+    log 1121.188 released 74 after 571 of 666 ms, 133 asked at 3840
+    log 1121.188 hit 48 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1121.188 hit 72 0 ms at 4320 staff 0, green, 70 ms allowed
+121.19 playing, exercise 10, row 10 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+    log 1122.520 released 72 after 1328 of 1333 ms, 766 asked at 4320
+    log 1122.520 hit 43 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1122.520 hit 67 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1122.852 held too long 48 at 4320 staff 1, 1666 ms allowed
+    log 1123.188 released 43 after 666 of 666 ms, 133 asked at 5280
+    log 1123.188 released 67 after 666 of 666 ms, 133 asked at 5280
+123.19 playing, exercise 10, row 10 · count 2 · share 957 · 0 of 0 · says Swing eighths, in real pieces: 98% right · on the beat on average · ± 0 ms · bar 2 of 4: E♭ long for staccato, held 661 ms where up to 500 ms is green
+    log 1123.588 judged eighths:4: 16 green, 2 yellow, 0 red of 18, 0 other keys; timing within 70 ms, 35 % of the way to the next note; 2 of 18 yellow for time or length, 10 % allowed; yellow at 3840 staff 0: D late by 90 ms; yellow at 4320 staff 1: C long, still held after 1.67 s instead of 1.33 s
+    log 1123.588 exercise eighths:4 in G right 0.944 staves [0.944, 0.944] tempo 90
+    log 1123.588 new music eighths:4, try 1 with the beat: 94 of 100; the next one comes
+    log 1123.588 report Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+    log 1123.588 exercise waves:4 in G at 1125.851 from 0: Accelerando, then ritardando, in real pieces
+G · Made for the tests: Piece 8, bars 13 to 16 · 90 quarter notes a minute
+    log 1123.588 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1123.588 4 beats counted before waves:4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+123.59 what to do: number 6
+123.59 playing, exercise 11, row 11 · count 4 · share 957 · 0 of 0 · says Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+    log 1123.720 released 48 after 2533 of 1333 ms, 766 asked at 4320
+123.72 playing, exercise 11, row 11 · count 4 · share 956 · 0 of 0 · says Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+123.85 playing, exercise 11, row 11 · count 3 · share 956 · 0 of 0 · says Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+124.52 playing, exercise 11, row 11 · count 2 · share 956 · 0 of 0 · says Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+125.19 playing, exercise 11, row 11 · count 1 · share 956 · 0 of 0 · says Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+    log 1125.852 hit 69 0 ms at 0 staff 0, green, 70 ms allowed
+125.85 playing, exercise 11, row 11 · share 956 · 0 of 0 · says Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+    log 1127.188 released 69 after 1328 of 1333 ms, 766 asked at 0
+    log 1127.188 hit 72 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1128.520 released 72 after 1328 of 1333 ms, 766 asked at 960
+    log 1128.520 hit 69 0 ms at 1920 staff 0, green, 70 ms allowed
+128.52 playing, exercise 11, row 11 · share 957 · 0 of 0 · says Eighths, in real pieces: 94% right · 5 ms late on average · ± 20 ms · bar 3 of 4: D late by 90 ms; bar 4 of 4: C long, still held after 1.67 s instead of 1.33 s
+    log 1129.168 released 69 after 641 of 646 ms, 129 asked at 1920
+    log 1129.168 hit 72 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1130.356 released 72 after 1184 of 1189 ms, 698 asked at 2400
+    log 1130.356 hit 71 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1130.908 released 71 after 547 of 552 ms, 110 asked at 3360
+    log 1130.908 hit 72 0 ms at 3840 staff 0, green, 70 ms allowed
+    log 1131.440 released 72 after 524 of 529 ms, 105 asked at 3840
+    log 1131.440 hit 74 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1132.388 released 74 after 950 of 1000 ms, 583 asked at 4320
+    log 1132.440 hit 74 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1132.912 released 74 after 469 of 474 ms, 94 asked at 5280
+    log 1132.912 hit 72 0 ms at 5760 staff 0, green, 70 ms allowed
+    log 1133.820 released 72 after 900 of 905 ms, 527 asked at 5760
+    log 1133.820 hit 67 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1134.672 judged waves:4: 10 green, 0 yellow, 0 red of 10, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1134.672 exercise waves:4 in G right 1.0 staves [1.0, 1.0] tempo 90
+    log 1134.672 new music waves:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1134.672 report Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1134.672 exercise ties:4 in F at 1137.338 from 0: Ties over the beat, in real pieces
+F · Made for the tests: Piece 13, bars 13 to 16 · 90 quarter notes a minute
+    log 1134.672 line 13 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1134.672 4 beats counted before ties:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1134.672 released 67 after 855 of 855 ms, 497 asked at 6720
+134.67 what to do: number 3
+134.67 playing, exercise 12, row 12 · share 957 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+134.68 playing, exercise 12, row 12 · count 4 · share 958 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+135.34 playing, exercise 12, row 12 · count 3 · share 958 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+136.01 playing, exercise 12, row 12 · count 2 · share 958 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+136.67 playing, exercise 12, row 12 · count 1 · share 958 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1137.340 hit 65 0 ms at 0 staff 0, green, 70 ms allowed
+137.34 playing, exercise 12, row 12 · share 958 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1137.956 released 65 after 616 of 666 ms, 133 asked at 0
+    log 1138.008 hit 65 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1138.624 released 65 after 616 of 666 ms, 133 asked at 480
+    log 1138.672 hit 65 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1139.340 released 65 after 661 of 666 ms, 133 asked at 960
+    log 1139.340 hit 67 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1140.008 released 67 after 661 of 666 ms, 133 asked at 1440
+    log 1140.008 hit 65 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1140.624 released 65 after 616 of 666 ms, 133 asked at 1920
+    log 1140.672 hit 65 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1141.340 released 65 after 661 of 666 ms, 133 asked at 2400
+    log 1141.340 hit 67 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1142.008 released 67 after 661 of 666 ms, 133 asked at 2880
+    log 1142.008 hit 69 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1143.340 released 69 after 1328 of 1333 ms, 766 asked at 3360
+    log 1143.340 hit 70 0 ms at 4320 staff 0, green, 70 ms allowed
+143.34 playing, exercise 12, row 12 · share 959 · 0 of 0 · says Accelerando, then ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1144.008 released 70 after 661 of 666 ms, 133 asked at 4320
+    log 1144.008 hit 65 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1145.340 judged ties:4: 10 green, 0 yellow, 0 red of 10, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1145.340 exercise ties:4 in F right 1.0 staves [1.0, 1.0] tempo 90
+    log 1145.340 new music ties:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1145.340 report Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1145.340 exercise faster:4 in C at 1148.005 from 0: Accelerando, in real pieces
+C · Made for the tests: Piece 1, bars 9 to 12 · 90 quarter notes a minute
+    log 1145.340 line 14 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1145.340 4 beats counted before faster:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1145.340 released 65 after 1333 of 1333 ms, 766 asked at 4800
+145.34 what to do: number 7
+145.34 playing, exercise 13, row 13 · share 959 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+145.34 playing, exercise 13, row 13 · count 4 · share 959 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+146.01 playing, exercise 13, row 13 · count 3 · share 959 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+146.67 playing, exercise 13, row 13 · count 2 · share 959 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+147.34 playing, exercise 13, row 13 · count 1 · share 959 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1148.008 hit 52 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1148.008 hit 59 0 ms at 0 staff 0, green, 70 ms allowed
+148.01 playing, exercise 13, row 13 · share 959 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1148.508 released 59 after 494 of 500 ms, 299 asked at 0
+    log 1148.508 hit 60 0 ms at 360 staff 0, green, 58 ms allowed
+    log 1148.624 released 60 after 116 of 166 ms, 33 asked at 360
+    log 1148.672 released 52 after 661 of 666 ms, 399 asked at 0
+    log 1148.672 hit 55 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1148.672 hit 60 0 ms at 480 staff 0, green, 58 ms allowed
+    log 1149.008 released 60 after 328 of 333 ms, 199 asked at 480
+    log 1149.008 hit 62 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1149.340 released 62 after 328 of 333 ms, 199 asked at 720
+    log 1149.340 hit 64 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1149.564 released 64 after 217 of 222 ms, 133 asked at 960
+    log 1149.564 wrong 66 at 1120; the nearest open note is 61 at 1120 staff 0, 0 ms
+    log 1149.704 missed 61 at 1120 staff 0, waited 140 ms
+    log 1149.784 hit 60 0 ms at 1280 staff 0, green, 70 ms allowed
+    log 1150.008 released 55 after 1328 of 1333 ms, 766 asked at 480
+    log 1150.008 released 60 after 217 of 222 ms, 133 asked at 1280
+    log 1150.008 hit 53 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1150.008 hit 64 0 ms at 1440 staff 0, green, 70 ms allowed
+150.01 playing, exercise 13, row 13 · share 957 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1150.508 released 64 after 500 of 500 ms, 299 asked at 1440
+    log 1150.596 hit 62 89 ms at 1800 staff 0, yellow, 70 ms allowed
+    log 1150.672 released 53 after 661 of 666 ms, 399 asked at 1440
+    log 1150.672 released 62 after 71 of 166 ms, 33 asked at 1800
+    log 1150.672 hit 52 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1150.672 hit 60 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1150.892 released 60 after 219 of 219 ms, 131 asked at 1920
+    log 1151.000 released 52 after 323 of 328 ms, 196 asked at 1920
+    log 1151.000 hit 50 0 ms at 2160 staff 1, green, 64 ms allowed
+    log 1151.108 hit 69 0 ms at 2240 staff 0, green, 64 ms allowed
+    log 1151.320 released 50 after 313 of 318 ms, 190 asked at 2160
+    log 1151.320 released 69 after 206 of 211 ms, 126 asked at 2240
+    log 1151.320 hit 71 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1151.460 missed 48 at 2400 staff 1, waited 140 ms
+    log 1151.628 released 71 after 304 of 309 ms, 185 asked at 2400
+    log 1151.628 hit 52 0 ms at 2640 staff 1, green, 70 ms allowed
+    log 1151.768 missed 74 at 2640 staff 0, waited 140 ms
+    log 1151.932 released 52 after 295 of 300 ms, 180 asked at 2640
+    log 1151.932 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1151.932 hit 75 0 ms at 2880 staff 0, green, 70 ms allowed
+151.93 playing, exercise 13, row 13 · share 951 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1152.224 released 50 after 288 of 293 ms, 175 asked at 2880
+    log 1152.224 released 75 after 288 of 293 ms, 175 asked at 2880
+    log 1152.224 hit 48 0 ms at 3120 staff 1, green, 70 ms allowed
+    log 1152.312 hit 72 89 ms at 3120 staff 0, yellow, 70 ms allowed
+    log 1152.460 released 48 after 236 of 286 ms, 57 asked at 3120
+    log 1152.508 released 72 after 191 of 286 ms, 171 asked at 3120
+    log 1152.508 hit 48 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1152.508 hit 74 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1153.064 released 48 after 547 of 552 ms, 331 asked at 3360
+    log 1153.064 hit 52 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1153.328 released 52 after 262 of 267 ms, 160 asked at 3840
+    log 1153.328 hit 48 0 ms at 4080 staff 1, green, 70 ms allowed
+    log 1153.348 wrong 66 at 4098; the nearest open note is 48 at 4320 staff 1, -242 ms
+    log 1153.544 released 48 after 212 of 262 ms, 52 asked at 4080
+    log 1153.592 released 74 after 1077 of 1082 ms, 633 asked at 3360
+    log 1153.592 hit 48 0 ms at 4320 staff 1, green, 70 ms allowed
+153.59 playing, exercise 13, row 13 · share 948 · 0 of 0 · says Ties over the beat, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1153.732 missed 79 at 4320 staff 0, waited 140 ms
+    log 1153.892 far too late 79 299 ms at 4320 staff 0
+    log 1154.100 hit 60 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1154.544 released 48 after 950 of 1000 ms, 583 asked at 4320
+    log 1154.592 hit 48 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1155.068 judged faster:4: 26 green, 2 yellow, 4 red of 32, 2 other keys; timing within 70 ms, 35 % of the way to the next note; 5 wrong; red at 1120 staff 0: F♯ played instead of C♯; yellow at 1800 staff 0: D late by 90 ms; red at 2400 staff 1: C missed; red at 2640 staff 0: D missed; yellow at 3120 staff 0: C late by 90 ms; red at 4098 staff 0: F♯ extra: there is no note there; red at 4320 staff 0: G late by 300 ms: too far off to count
+    log 1155.068 exercise faster:4 in C right 0.818 staves [0.736, 0.928] tempo 90
+    log 1155.068 new music faster:4, try 1 with the beat: 82 of 100; the next one comes
+    log 1155.068 report Accelerando, in real pieces: 82% right · 6 ms late on average · ± 23 ms · 5 wrong notes
+    log 1155.068 exercise slower:4 in A at 1157.064 from 0: Ritardando, in real pieces
+A · Made for the tests: Piece 26, bars 5 to 8 · 90 dotted quarter notes a minute
+    log 1155.068 line 15 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1155.068 3 beats counted before slower:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1155.068 released 60 after 965 of 965 ms, 563 asked at 4800
+    log 1155.068 released 48 after 474 of 474 ms, 284 asked at 5280
+155.07 what to do: number 5
+155.07 playing, exercise 14, row 14 · count 3 · share 948 · 0 of 0 · says Accelerando, in real pieces: 82% right · 6 ms late on average · ± 23 ms · 5 wrong notes
+155.07 playing, exercise 14, row 14 · count 3 · share 946 · 0 of 0 · says Accelerando, in real pieces: 82% right · 6 ms late on average · ± 23 ms · 5 wrong notes
+155.73 playing, exercise 14, row 14 · count 2 · share 946 · 0 of 0 · says Accelerando, in real pieces: 82% right · 6 ms late on average · ± 23 ms · 5 wrong notes
+156.40 playing, exercise 14, row 14 · count 1 · share 946 · 0 of 0 · says Accelerando, in real pieces: 82% right · 6 ms late on average · ± 23 ms · 5 wrong notes
+    log 1157.068 hit 71 0 ms at 0 staff 0, green, 70 ms allowed
+157.07 playing, exercise 14, row 14 · share 946 · 0 of 0 · says Accelerando, in real pieces: 82% right · 6 ms late on average · ± 23 ms · 5 wrong notes
+    log 1157.732 released 71 after 661 of 666 ms, 133 asked at 0
+    log 1157.732 hit 73 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1158.400 released 73 after 661 of 666 ms, 133 asked at 720
+    log 1158.400 hit 69 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1159.068 released 69 after 663 of 668 ms, 133 asked at 1440
+    log 1159.068 hit 71 0 ms at 2160 staff 0, green, 70 ms allowed
+    log 1159.760 released 71 after 685 of 690 ms, 138 asked at 2160
+    log 1159.760 hit 73 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1160.480 released 73 after 716 of 721 ms, 144 asked at 2880
+    log 1160.480 hit 69 0 ms at 3600 staff 0, green, 70 ms allowed
+    log 1161.188 released 69 after 708 of 758 ms, 151 asked at 3600
+    log 1161.240 hit 69 0 ms at 4320 staff 0, green, 70 ms allowed
+161.24 playing, exercise 14, row 14 · share 947 · 0 of 0 · says Accelerando, in real pieces: 82% right · 6 ms late on average · ± 23 ms · 5 wrong notes
+    log 1161.988 released 69 after 750 of 800 ms, 160 asked at 4320
+    log 1162.040 hit 69 0 ms at 5040 staff 0, green, 70 ms allowed
+    log 1162.892 judged slower:4: 8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1162.892 exercise slower:4 in A right 1.0 staves [1.0, 1.0] tempo 135
+    log 1162.892 new music slower:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1162.892 report Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1162.892 exercise dotted:4 in G at 1164.889 from 0: Dotted quarters, in real pieces
+G · Made for the tests: Piece 6, bars 5 to 8 · 90 dotted quarter notes a minute
+    log 1162.892 line 16 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1162.892 3 beats counted before dotted:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1162.892 released 69 after 851 of 851 ms, 170 asked at 5040
+162.89 what to do: number 1
+162.89 playing, exercise 15, row 15 · count 3 · share 947 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+163.56 playing, exercise 15, row 15 · count 2 · share 947 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+164.22 playing, exercise 15, row 15 · count 1 · share 947 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1164.892 hit 43 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1164.892 hit 69 0 ms at 0 staff 0, green, 70 ms allowed
+164.89 playing, exercise 15, row 15 · share 947 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1165.556 released 43 after 661 of 666 ms, 133 asked at 0
+    log 1165.556 released 69 after 661 of 666 ms, 133 asked at 0
+    log 1165.556 hit 45 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1165.556 hit 71 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1166.224 released 45 after 661 of 666 ms, 133 asked at 720
+    log 1166.224 released 71 after 661 of 666 ms, 133 asked at 720
+    log 1166.224 hit 48 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1166.224 hit 74 0 ms at 1440 staff 0, green, 70 ms allowed
+166.22 playing, exercise 15, row 15 · share 948 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1166.892 released 48 after 661 of 666 ms, 133 asked at 1440
+    log 1166.892 released 74 after 661 of 666 ms, 133 asked at 1440
+    log 1166.892 hit 47 0 ms at 2160 staff 1, green, 70 ms allowed
+    log 1166.892 hit 72 0 ms at 2160 staff 0, green, 70 ms allowed
+    log 1167.556 released 47 after 661 of 666 ms, 133 asked at 2160
+    log 1167.556 released 72 after 661 of 666 ms, 133 asked at 2160
+    log 1167.556 hit 48 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1167.556 hit 74 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1168.224 released 48 after 661 of 666 ms, 133 asked at 2880
+    log 1168.224 released 74 after 661 of 666 ms, 133 asked at 2880
+    log 1168.224 hit 50 0 ms at 3600 staff 1, green, 70 ms allowed
+    log 1168.224 hit 71 0 ms at 3600 staff 0, green, 70 ms allowed
+    log 1168.892 released 50 after 661 of 666 ms, 133 asked at 3600
+    log 1168.892 released 71 after 661 of 666 ms, 133 asked at 3600
+    log 1168.892 hit 43 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1168.892 hit 67 0 ms at 4320 staff 0, green, 70 ms allowed
+168.89 playing, exercise 15, row 15 · share 949 · 0 of 0 · says Ritardando, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1169.508 released 43 after 616 of 666 ms, 133 asked at 4320
+    log 1169.508 released 67 after 616 of 666 ms, 133 asked at 4320
+    log 1169.556 hit 43 0 ms at 5040 staff 1, green, 70 ms allowed
+    log 1169.556 hit 67 0 ms at 5040 staff 0, green, 70 ms allowed
+    log 1170.224 judged dotted:4: 16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1170.224 exercise dotted:4 in G right 1.0 staves [1.0, 1.0] tempo 135
+    log 1170.224 new music dotted:4, try 1 with the beat: 100 of 100; the next one comes
+    log 1170.224 report Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1170.224 exercise ties:4 in E at 1172.889 from 0: Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · 90 quarter notes a minute
+    log 1170.224 line 17 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1170.224 4 beats counted before ties:4, 0 silent, 0 to look: it came late; set are 1 at 60 for another key
+    log 1170.224 released 43 after 666 of 666 ms, 133 asked at 5040
+    log 1170.224 released 67 after 666 of 666 ms, 133 asked at 5040
+170.22 what to do: number 3
+170.22 playing, exercise 16, row 16 · share 949 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+170.23 playing, exercise 16, row 16 · count 4 · share 949 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+170.89 playing, exercise 16, row 16 · count 3 · share 949 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+171.56 playing, exercise 16, row 16 · count 2 · share 949 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+172.22 playing, exercise 16, row 16 · count 1 · share 949 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1172.892 hit 52 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1172.892 hit 66 0 ms at 0 staff 0, green, 70 ms allowed
+172.89 playing, exercise 16, row 16 · share 949 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1173.508 released 52 after 616 of 666 ms, 133 asked at 0
+    log 1173.556 wrong 40 at 480; the nearest open note is 52 at 480 staff 1, 0 ms
+    log 1173.696 missed 52 at 480 staff 1, waited 140 ms
+    log 1174.224 released 66 after 1328 of 1333 ms, 766 asked at 0
+    log 1174.224 wrong 76 at 959; the nearest open note is 64 at 960 staff 0, 0 ms
+    log 1174.364 missed 64 at 960 staff 0, waited 140 ms
+    log 1174.892 hit 64 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1174.980 hit 52 89 ms at 1440 staff 1, yellow, 70 ms allowed
+    log 1175.556 released 64 after 661 of 666 ms, 133 asked at 1440
+    log 1175.556 released 52 after 571 of 666 ms, 133 asked at 1440
+    log 1175.556 hit 54 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1175.556 hit 66 0 ms at 1920 staff 0, green, 70 ms allowed
+175.56 playing, exercise 16, row 16 · share 943 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1176.224 released 54 after 661 of 666 ms, 133 asked at 1920
+    log 1176.224 hit 57 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1176.224 hit 68 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1176.392 held too long 66 at 1920 staff 0, 833 ms allowed
+    log 1176.824 released 66 after 1266 of 666 ms, 133 asked at 1920
+    log 1176.892 released 68 after 661 of 666 ms, 133 asked at 2400
+    log 1176.892 hit 64 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1177.508 released 64 after 616 of 666 ms, 133 asked at 2880
+    log 1177.556 released 57 after 1328 of 1333 ms, 766 asked at 2400
+    log 1177.556 hit 59 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1177.556 wrong 76 at 3360; the nearest open note is 64 at 3360 staff 0, 0 ms
+    log 1177.696 missed 64 at 3360 staff 0, waited 140 ms
+    log 1178.176 released 59 after 616 of 666 ms, 133 asked at 3360
+    log 1178.224 hit 59 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1178.224 hit 66 0 ms at 3840 staff 0, green, 70 ms allowed
+178.22 playing, exercise 16, row 16 · share 941 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1178.840 released 59 after 616 of 666 ms, 133 asked at 3840
+    log 1178.892 released 66 after 661 of 666 ms, 133 asked at 3840
+    log 1178.892 hit 59 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1178.980 hit 64 89 ms at 4320 staff 0, yellow, 70 ms allowed
+    log 1179.508 released 59 after 616 of 666 ms, 133 asked at 4320
+    log 1179.556 released 64 after 571 of 666 ms, 133 asked at 4320
+    log 1179.556 hit 59 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1179.556 hit 66 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1180.224 released 66 after 661 of 666 ms, 133 asked at 4800
+    log 1180.224 hit 64 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1180.840 released 59 after 1283 of 1333 ms, 766 asked at 4800
+    log 1180.840 released 64 after 616 of 666 ms, 133 asked at 5280
+    log 1180.892 hit 59 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1180.892 wrong 76 at 5760; the nearest open note is 64 at 5760 staff 0, 0 ms
+180.89 playing, exercise 16, row 16 · share 940 · 0 of 0 · says Dotted quarters, in real pieces: 100% right · on the beat on average · ± 0 ms
+    log 1181.032 missed 64 at 5760 staff 0, waited 140 ms
+    log 1181.508 released 59 after 616 of 666 ms, 133 asked at 5760
+    log 1181.556 hit 59 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1181.556 hit 66 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1182.224 released 59 after 661 of 666 ms, 133 asked at 6240
+    log 1182.224 hit 52 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1182.892 released 66 after 1328 of 1333 ms, 766 asked at 6240
+    log 1182.892 hit 64 0 ms at 7200 staff 0, green, 70 ms allowed
+    log 1183.556 judged ties:4: 19 green, 3 yellow, 4 red of 26, 4 other keys; timing within 70 ms, 35 % of the way to the next note; 4 wrong, 3 of 26 yellow for time or length, 10 % allowed; red at 480 staff 1: E played an octave too low; red at 960 staff 0: E played an octave too high; yellow at 1440 staff 1: E late by 90 ms; yellow at 1920 staff 0: F♯ long, held 1266 instead of 667 ms, green up to 833 ms; red at 3360 staff 0: E played an octave too high; yellow at 4320 staff 0: E late by 90 ms; red at 5760 staff 0: E played an octave too high
+    log 1183.556 exercise ties:4 in E right 0.788 staves [0.714, 0.875] tempo 90
+    log 1183.556 new music ties:4, try 1 with the beat: 79 of 100; it stays
+    log 1183.556 report Ties over the beat, in real pieces: 79% right · 8 ms late on average · ± 26 ms · in free tempo, then once more in time · 4 wrong notes
+    log 1183.556 line 18 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1183.556 line 19 ready, in time; 2 exercises stood there, 10 s to play
+    log 1183.556 0 beats counted before ties:4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1183.556 practice round ties:4 in E at 0.0 from 0: Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · Free tempo
+    log 1183.556 hit 66 at 0 staff 0, no beat
+    log 1183.556 released 52 after 1333 of 1333 ms, 766 asked at 6720
+    log 1183.556 hit 52 at 0 staff 1, no beat
+    log 1183.556 released 64 after 666 of 666 ms, 133 asked at 7200
+183.56 what to do, number 9: Rhythm: Ties over the beat | Ties over the beat in a real piece: play what is written, in time. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+183.56 playing, exercise 17, row 17 · asks whether it is done · share 940 · 0 of 0 · says Ties over the beat, in real pieces: 79% right · 8 ms late on average · ± 26 ms · in free tempo, then once more in time · 4 wrong notes
+183.56 playing, exercise 17, row 17 · asks whether it is done · share 939 · 0 of 0 · says Ties over the beat, in real pieces: 79% right · 8 ms late on average · ± 26 ms · in free tempo, then once more in time · 4 wrong notes
+    log 1183.860 hit 52 at 480 staff 1, no beat
+    log 1184.164 hit 64 at 960 staff 0, no beat
+    log 1184.468 hit 52 at 1440 staff 1, no beat
+    log 1184.468 hit 64 at 1440 staff 0, no beat
+    log 1184.772 hit 54 at 1920 staff 1, no beat
+    log 1184.772 hit 66 at 1920 staff 0, no beat
+    log 1185.076 hit 57 at 2400 staff 1, no beat
+    log 1185.076 hit 68 at 2400 staff 0, no beat
+    log 1185.380 hit 64 at 2880 staff 0, no beat
+    log 1185.684 hit 64 at 3360 staff 0, no beat
+    log 1185.684 hit 59 at 3360 staff 1, no beat
+    log 1185.988 hit 66 at 3840 staff 0, no beat
+    log 1185.988 hit 59 at 3840 staff 1, no beat
+    log 1186.292 hit 64 at 4320 staff 0, no beat
+    log 1186.292 hit 59 at 4320 staff 1, no beat
+    log 1186.596 hit 66 at 4800 staff 0, no beat
+    log 1186.596 hit 59 at 4800 staff 1, no beat
+    log 1186.900 hit 64 at 5280 staff 0, no beat
+    log 1187.204 hit 64 at 5760 staff 0, no beat
+    log 1187.204 hit 59 at 5760 staff 1, no beat
+    log 1187.508 hit 66 at 6240 staff 0, no beat
+    log 1187.508 hit 59 at 6240 staff 1, no beat
+    log 1187.812 hit 52 at 6720 staff 1, no beat
+    log 1188.116 hit 64 at 7200 staff 0, no beat
+    log 1188.420 done with ties:4
+    log 1188.420 practice round ties:4 in E in free tempo
+    log 1188.420 exercise ties:4 in E at 1190.053 from 0: Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · 90 quarter notes a minute
+188.42 playing, exercise 17, row 17 · share 939 · 0 of 0 · says Free tempo: now in time
+    log 1188.724 2 beats counted before ties:4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+188.72 what to do: number 3
+188.72 playing, exercise 18, row 18 · count 2 · share 939 · 0 of 0 · says Free tempo: now in time
+189.39 playing, exercise 18, row 18 · count 1 · share 939 · 0 of 0 · says Free tempo: now in time
+    log 1190.056 hit 52 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1190.056 hit 66 0 ms at 0 staff 0, green, 70 ms allowed
+190.06 playing, exercise 18, row 18 · share 939 · 0 of 0 · says Free tempo: now in time
+    log 1190.672 released 52 after 616 of 666 ms, 133 asked at 0
+    log 1190.724 hit 52 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1191.388 released 66 after 1328 of 1333 ms, 766 asked at 0
+    log 1191.388 hit 64 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1192.004 released 52 after 1283 of 1333 ms, 766 asked at 480
+    log 1192.004 released 64 after 616 of 666 ms, 133 asked at 960
+    log 1192.056 hit 52 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1192.056 hit 64 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1192.724 released 52 after 661 of 666 ms, 133 asked at 1440
+    log 1192.724 released 64 after 661 of 666 ms, 133 asked at 1440
+    log 1192.724 hit 54 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1192.724 hit 66 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1193.388 released 54 after 661 of 666 ms, 133 asked at 1920
+    log 1193.388 released 66 after 661 of 666 ms, 133 asked at 1920
+    log 1193.388 hit 57 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1193.388 hit 68 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1194.056 released 68 after 661 of 666 ms, 133 asked at 2400
+    log 1194.056 hit 64 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1194.672 released 64 after 616 of 666 ms, 133 asked at 2880
+    log 1194.724 released 57 after 1328 of 1333 ms, 766 asked at 2400
+    log 1194.724 hit 59 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1194.724 hit 64 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1195.340 released 59 after 616 of 666 ms, 133 asked at 3360
+    log 1195.388 released 64 after 661 of 666 ms, 133 asked at 3360
+    log 1195.388 hit 59 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1195.388 hit 66 0 ms at 3840 staff 0, green, 70 ms allowed
+    log 1196.004 released 59 after 616 of 666 ms, 133 asked at 3840
+    log 1196.056 released 66 after 661 of 666 ms, 133 asked at 3840
+    log 1196.056 hit 59 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1196.056 hit 64 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1196.672 released 59 after 616 of 666 ms, 133 asked at 4320
+    log 1196.724 released 64 after 661 of 666 ms, 133 asked at 4320
+    log 1196.724 hit 59 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1196.724 hit 66 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1197.388 released 66 after 661 of 666 ms, 133 asked at 4800
+    log 1197.388 hit 64 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1198.004 released 59 after 1283 of 1333 ms, 766 asked at 4800
+    log 1198.004 released 64 after 616 of 666 ms, 133 asked at 5280
+    log 1198.056 hit 59 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1198.056 hit 64 0 ms at 5760 staff 0, green, 70 ms allowed
+    log 1198.672 released 59 after 616 of 666 ms, 133 asked at 5760
+    log 1198.724 released 64 after 661 of 666 ms, 133 asked at 5760
+    log 1198.724 hit 59 0 ms at 6240 staff 1, green, 70 ms allowed
+    log 1198.724 hit 66 0 ms at 6240 staff 0, green, 70 ms allowed
+    log 1199.388 released 59 after 661 of 666 ms, 133 asked at 6240
+    log 1199.388 hit 52 0 ms at 6720 staff 1, green, 70 ms allowed
+    log 1200.004 rhythm stops after 18 exercises
+200.00 stopped, exercise 18, row 18 · share 939 · 0 of 0 · says Free tempo: now in time
+200.00 exercise 0: dotted:4, F, 90 a minute, 7680 long, Dotted quarters, in real pieces
+F · Made for the tests: Piece 12, bars 1 to 4 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+960:65 960+960:69 0+960:55l 960+480:57l 1440+480:58l 1920+960:67 2880+240:65 3120+240:65 3360+480:67 1920+480:62l 2400+480:64l 2880+480:62l 3360+480:65l 3840+960:70 4800+480:72 5280+480:76 3840+480:62l 4320+960:64l 5280+480:65l 5760+480:74 6240+960:70 7200+480:65 5760+480:65l 6240+480:65l 6720+960:53l
+  marks gggggggggggggyggggggggggg, 24.5 of 25
+  signs 
+  off at 3840: long | B♭ long for staccato, held 1.33 s where up to 1 s is green
+  wrong keys 
+  24 green, 1 yellow, 0 red of 25, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 3840 staff 0: B♭ long for staccato, held 1.33 s where up to 1 s is green
+200.00 exercise 1: eighths:4, G, 90 a minute, 5760 long, Eighths, in real pieces
+G · Made for the tests: Piece 9, bars 1 to 4 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+480:69 480+480:71 960+480:67 0+480:47l 480+480:45l 960+480:47l 1440+960:67 2400+480:67 1440+960:48l 2400+480:47l 2880+960:71 3840+480:74 2880+480:48l 3360+960:47l 4320+960:72 5280+480:67 4320+960:48l 5280+480:43l
+  marks ggggygyggggggggrgr, 15.0 of 18
+  signs 
+  off at 480: long | A long, held 1266 instead of 667 ms, green up to 833 ms
+  off at 1440: late | G late by 90 ms
+  wrong at 5280: missed | G missed
+  wrong at 5280: played G | G played an octave too high
+  wrong keys 79@5280
+  14 green, 2 yellow, 2 red of 18, 1 other keys; timing within 70 ms, 35 % of the way to the next note; 2 wrong, 2 of 18 yellow for time or length, 10 % allowed; yellow at 480 staff 1: A long, held 1266 instead of 667 ms, green up to 833 ms; yellow at 1440 staff 0: G late by 90 ms; red at 5280 staff 1: G missed; red at 5280 staff 0: G played an octave too high
+200.00 exercise 2: ties:4, E, 90 a minute, 7680 long, Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+960:66 960+480:64 1440+480:64 0+480:52l 480+960:52l 1440+480:52l 1920+480:66 2400+480:68 2880+480:64 3360+480:64 1920+480:54l 2400+960:57l 3360+480:59l 3840+480:66 4320+480:64 4800+480:66 5280+480:64 3840+480:59l 4320+480:59l 4800+960:59l 5760+480:64 6240+960:66 7200+480:64 5760+480:59l 6240+480:59l 6720+960:52l
+  marks gggggggggggggggggggggggggg, 26.0 of 26
+  signs 
+
+  wrong keys 
+  26 green, 0 yellow, 0 red of 26, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 3: swing:4, D, 135 a minute, 5760 long, Swing eighths, in real pieces
+D · Made for the tests: Piece 18, bars 5 to 8 · 90 dotted quarter notes a minute, all by the player, hand both
+  notes 0+480:62 480+240:62 720+480:62 1200+240:62 0+720:50l 0+720:54l 0+720:57l 720+720:52l 1440+480:65 1920+240:62 2160+480:62 2640+240:62 1440+720:54l 2160+720:52l 2160+720:55l 2160+720:59l 2880+480:66 3360+240:62 3600+480:62 4080+240:66 2880+720:55l 2880+720:59l 2880+720:62l 3600+720:54l 4320+720:62 5040+720:62 4320+720:50l 4320+720:54l 4320+720:57l 5040+720:50l
+  marks gygggggggggggggggggggggggggggg, 29.5 of 30
+  signs 
+  off at 480: long | D long for staccato, held 172 ms where up to 167 ms is green
+  wrong keys 
+  29 green, 1 yellow, 0 red of 30, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 480 staff 0: D long for staccato, held 172 ms where up to 167 ms is green
+200.00 exercise 4: slower:4, A, 135 a minute, 5760 long, Ritardando, in real pieces
+A · Made for the tests: Piece 26, bars 5 to 8 · 90 dotted quarter notes a minute, all by the player, hand both
+  notes 0+720:71 720+720:73 0+1440:0l 1440+720:69 2160+720:71 1440+1440:0l 2880+720:73 3600+720:69 2880+1440:0l 4320+720:69 5040+720:69 4320+1440:0l
+  marks gg-gg-gg-gg-, 8.0 of 8
+  signs 
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 5: waves:4, D, 90 a minute, 7680 long, Accelerando, then ritardando, in real pieces
+D · Made for the tests: Piece 16, bars 13 to 16 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+960:62 960+960:66 0+480:50l 480+960:50l 1440+480:50l 1920+960:64 2880+480:67 3360+480:69 1920+960:50l 2880+480:50l 3360+480:52l 3840+960:67 4800+480:64 5280+480:66 3840+960:50l 4800+480:50l 5280+480:50l 5760+480:62 6240+480:64 6720+960:62 5760+480:50l 6240+480:52l 6720+960:50l
+  marks ggggggggggggggggggggggg, 23.0 of 23
+  signs 
+
+  wrong keys 
+  23 green, 0 yellow, 0 red of 23, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 6: faster:4, F, 135 a minute, 5760 long, Accelerando, in real pieces
+F · Made for the tests: Piece 14, bars 1 to 4 · 90 dotted quarter notes a minute, all by the player, hand both
+  notes 0+480:65 480+240:0 720+480:69 1200+240:70 0+720:53l 720+720:53l 720+720:57l 720+720:60l 1440+480:69 1920+240:71 2160+480:70 2640+240:69 1440+720:53l 2160+720:53l 2880+480:67 3360+240:0 3600+480:67 4080+240:69 2880+720:57l 3600+720:60l 3600+720:64l 3600+720:67l 4320+720:65 5040+720:64 4320+720:53l 5040+720:53l 5040+720:57l 5040+720:60l
+  marks g-ggggggggggggg-gggggggggggg, 25.0 of 25
+  signs 
+
+  wrong keys 
+  25 green, 0 yellow, 0 red of 25, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 7: triplets:4, E♭, 90 a minute, 7680 long, Triplets, in real pieces
+E♭ · Made for the tests: Piece 32, bars 13 to 16 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+240:64 240+240:67 480+480:63 960+240:72 1200+240:70 1440+360:63 1800+120:67 0+240:51l 240+240:55l 480+480:56l 480+480:60l 480+480:63l 960+480:55l 960+480:58l 960+480:62l 1440+240:53l 1680+240:51l 1920+360:75 2280+120:67 2400+720:75 3120+240:77 3360+160:82 3520+160:80 3680+320:82 1920+480:51l 2400+960:51l 2400+960:55l 2400+960:58l 3360+480:55l 3360+480:58l 3360+480:62l 3680+0:82 4000+160:80 4160+160:72 4320+720:70 5040+240:79 5280+240:82 5520+240:74 3840+240:0l 4080+240:55l 4320+240:56l 4560+240:55l 4800+480:56l 5280+240:58l 5520+240:62l 5760+360:70 6120+120:68 6240+360:70 6600+120:0 6720+960:63 5760+240:60l 6000+240:63l 6240+960:67l 7200+480:51l 7200+480:55l 7200+480:58l
+  marks ggyggggyyggyygggyggggggggyggyggggggrgg-rgggggggg-ggryggg, 45.0 of 52
+  signs 
+  off at 0: long | E♭ long, held 633 instead of 333 ms, green up to 483 ms
+  off at 240: late | G late by 90 ms
+  off at 480: long | E♭ long, held 1266 instead of 667 ms, green up to 833 ms
+  off at 960: long | G long, held 1266 instead of 667 ms, green up to 833 ms
+  off at 1680: late | E♭ late by 90 ms
+  off at 2400: long | E♭ long, held 2.53 instead of 1.33 s, green up to 1.67 s
+  off at 3360: long | G long, held 1266 instead of 667 ms, green up to 833 ms
+  wrong at 4080: played G | G played an octave too low
+  wrong at 5040: played G | G played an octave too high
+  wrong at 6000: played E♭ | E♭ played an octave too high
+  off at 6240: long | G long, held 2.53 instead of 1.33 s, green up to 1.67 s
+  wrong keys 43@4080 91@5040 75@6000
+  41 green, 8 yellow, 3 red of 52, 3 other keys; timing within 70 ms, 35 % of the way to the next note; 3 wrong, 8 of 52 yellow for time or length, 10 % allowed; yellow at 0 staff 1: E♭ long, held 633 instead of 333 ms, green up to 483 ms; yellow at 240 staff 1: G late by 90 ms; yellow at 480 staff 0: E♭ long, held 1266 instead of 667 ms, green up to 833 ms; yellow at 960 staff 1: G long, held 1266 instead of 667 ms, green up to 833 ms; yellow at 1680 staff 1: E♭ late by 90 ms; yellow at 2400 staff 1: E♭ long, held 2.53 instead of 1.33 s, green up to 1.67 s; yellow at 3360 staff 1: G long, held 1266 instead of 667 ms, green up to 833 ms; red at 4080 staff 1: G played an octave too low; red at 5040 staff 0: G played an octave too high; red at 6000 staff 1: E♭ played an octave too high; yellow at 6240 staff 1: G long, held 2.53 instead of 1.33 s, green up to 1.67 s
+200.00 exercise 8: triplets:4, B♭, 90 a minute, 7680 long, Triplets, in real pieces
+B♭ · Made for the tests: Piece 22, bars 1 to 4 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+160:72 160+160:70 320+160:70 480+360:74 840+120:75 960+960:79 0+480:46l 480+960:0l 1440+480:46l 1440+480:50l 1440+480:53l 1920+720:81 2640+240:84 2880+960:75 1920+240:48l 2160+240:50l 2400+960:51l 3360+240:50l 3600+240:48l 3840+720:79 4560+240:74 4800+160:77 4960+160:75 5120+160:74 5280+160:70 5440+160:71 5600+640:70 3840+960:46l 3840+960:50l 3840+960:53l 4800+240:46l 5040+240:46l 5280+240:48l 5520+240:50l 5600+0:70 6240+360:74 6600+120:70 6720+960:0 5760+240:51l 6000+240:55l 6240+480:53l 6240+480:57l 6240+480:60l 6720+960:46l 6720+960:50l 6720+960:53l
+  marks ggggggg-ggggggggggggggggggggggggggggy-gggggggg, 42.5 of 43
+  signs 
+  off at 6600: long | B♭ long for staccato, held 161 ms where up to 150 ms is green
+  wrong keys 
+  42 green, 1 yellow, 0 red of 43, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 6600 staff 0: B♭ long for staccato, held 161 ms where up to 150 ms is green
+200.00 exercise 9: swing:4, B♭, 90 a minute, 7680 long, Swing eighths, in real pieces
+B♭ · Made for the tests: Piece 22, bars 13 to 16 · 90 quarter notes a minute · swing, all by the player, hand both
+  notes 0+960:72 960+240:74 1200+240:72 1440+240:70 1680+240:70 0+480:46l 480+480:50l 960+480:48l 1440+480:51l 1920+480:70 2400+960:74 3360+480:75 1920+480:53l 2400+960:55l 3360+480:53l 3840+960:74 4800+480:75 5280+240:72 5520+240:75 3840+480:55l 4320+960:57l 5280+480:58l 5760+480:79 6240+240:81 6480+240:82 6720+960:70 5760+480:58l 6240+960:57l 7200+480:46l
+  marks gggggggggggyggggggggggggggggg, 28.5 of 29
+  signs 
+  off at 3360: long | E♭ long for staccato, held 661 ms where up to 500 ms is green
+  wrong keys 
+  28 green, 1 yellow, 0 red of 29, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean; yellow at 3360 staff 0: E♭ long for staccato, held 661 ms where up to 500 ms is green
+200.00 exercise 10: eighths:4, G, 90 a minute, 5760 long, Eighths, in real pieces
+G · Made for the tests: Piece 9, bars 1 to 4 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+480:69 480+480:71 960+480:67 0+480:47l 480+480:45l 960+480:47l 1440+960:67 2400+480:67 1440+960:48l 2400+480:47l 2880+960:71 3840+480:74 2880+480:48l 3360+960:47l 4320+960:72 5280+480:67 4320+960:48l 5280+480:43l
+  marks gggggggggggyggggyg, 17.0 of 18
+  signs 
+  off at 3840: late | D late by 90 ms
+  off at 4320: long | C long, held 2.53 instead of 1.33 s, green up to 1.67 s
+  wrong keys 
+  16 green, 2 yellow, 0 red of 18, 0 other keys; timing within 70 ms, 35 % of the way to the next note; 2 of 18 yellow for time or length, 10 % allowed; yellow at 3840 staff 0: D late by 90 ms; yellow at 4320 staff 1: C long, held 2.53 instead of 1.33 s, green up to 1.67 s
+200.00 exercise 11: waves:4, G, 90 a minute, 7680 long, Accelerando, then ritardando, in real pieces
+G · Made for the tests: Piece 8, bars 13 to 16 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+960:69 960+960:72 0+1920:0l 1920+480:69 2400+960:72 3360+480:71 1920+1920:0l 3840+480:72 4320+960:74 5280+480:74 3840+1920:0l 5760+960:72 6720+960:67 5760+1920:0l
+  marks gg-ggg-ggg-gg-, 10.0 of 10
+  signs 
+
+  wrong keys 
+  10 green, 0 yellow, 0 red of 10, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 12: ties:4, F, 90 a minute, 5760 long, Ties over the beat, in real pieces
+F · Made for the tests: Piece 13, bars 13 to 16 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+480:65 480+480:65 960+480:65 0+1440:0l 1440+480:67 1920+480:65 2400+480:65 1440+1440:0l 2880+480:67 3360+960:69 2880+1440:0l 4320+480:70 4800+960:65 4320+1440:0l
+  marks ggg-ggg-gg-gg-, 10.0 of 10
+  signs 
+
+  wrong keys 
+  10 green, 0 yellow, 0 red of 10, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 13: faster:4, C, 90 a minute, 5760 long, Accelerando, in real pieces
+C · Made for the tests: Piece 1, bars 9 to 12 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+360:59 360+120:60 480+240:60 720+240:62 960+160:64 1120+160:61 1280+160:60 0+480:52l 480+960:55l 1440+360:64 1800+120:62 1920+160:60 2080+160:0 2240+160:69 2400+240:71 2640+240:74 1440+480:53l 1920+240:52l 2160+240:50l 2400+240:48l 2640+240:52l 2880+240:75 3120+240:72 3360+960:74 2880+240:50l 3120+240:48l 3360+480:48l 3840+240:52l 4080+240:48l 4320+480:79 4800+960:60 4320+960:48l 5280+480:48l
+  marks gggggrggggyg-ggrgggrggyggggggrggg, 27.0 of 33
+  signs 
+  wrong at 1120: played F♯ | F♯ played instead of C♯
+  off at 1800: late | D late by 90 ms
+  wrong at 2400: missed | C missed
+  wrong at 2640: missed | D missed
+  off at 3120: late | C late by 90 ms
+  wrong at 4320: late | G late by 300 ms: too far off to count
+  wrong at 4098: extra | F♯ extra: there is no note there
+  wrong keys 66@1120 66@4098
+  26 green, 2 yellow, 4 red of 32, 2 other keys; timing within 70 ms, 35 % of the way to the next note; 5 wrong; red at 1120 staff 0: F♯ played instead of C♯; yellow at 1800 staff 0: D late by 90 ms; red at 2400 staff 1: C missed; red at 2640 staff 0: D missed; yellow at 3120 staff 0: C late by 90 ms; red at 4098 staff 0: F♯ extra: there is no note there; red at 4320 staff 0: G late by 300 ms: too far off to count
+200.00 exercise 14: slower:4, A, 135 a minute, 5760 long, Ritardando, in real pieces
+A · Made for the tests: Piece 26, bars 5 to 8 · 90 dotted quarter notes a minute, all by the player, hand both
+  notes 0+720:71 720+720:73 0+1440:0l 1440+720:69 2160+720:71 1440+1440:0l 2880+720:73 3600+720:69 2880+1440:0l 4320+720:69 5040+720:69 4320+1440:0l
+  marks gg-gg-gg-gg-, 8.0 of 8
+  signs 
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 8, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 15: dotted:4, G, 135 a minute, 5760 long, Dotted quarters, in real pieces
+G · Made for the tests: Piece 6, bars 5 to 8 · 90 dotted quarter notes a minute, all by the player, hand both
+  notes 0+720:69 720+720:71 0+720:43l 720+720:45l 1440+720:74 2160+720:72 1440+720:48l 2160+720:47l 2880+720:74 3600+720:71 2880+720:48l 3600+720:50l 4320+720:67 5040+720:67 4320+720:43l 5040+720:43l
+  marks gggggggggggggggg, 16.0 of 16
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+200.00 exercise 16: ties:4, E, 90 a minute, 7680 long, Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+960:66 960+480:64 1440+480:64 0+480:52l 480+960:52l 1440+480:52l 1920+480:66 2400+480:68 2880+480:64 3360+480:64 1920+480:54l 2400+960:57l 3360+480:59l 3840+480:66 4320+480:64 4800+480:66 5280+480:64 3840+480:59l 4320+480:59l 4800+960:59l 5760+480:64 6240+960:66 7200+480:64 5760+480:59l 6240+480:59l 6720+960:52l
+  marks grggryyggrggggygggggrggggg, 20.5 of 26
+  signs 
+  wrong at 480: played E | E played an octave too low
+  wrong at 960: played E | E played an octave too high
+  off at 1440: late | E late by 90 ms
+  off at 1920: long | F♯ long, held 1266 instead of 667 ms, green up to 833 ms
+  wrong at 3360: played E | E played an octave too high
+  off at 4320: late | E late by 90 ms
+  wrong at 5760: played E | E played an octave too high
+  wrong keys 40@480 76@960 76@3360 76@5760
+  19 green, 3 yellow, 4 red of 26, 4 other keys; timing within 70 ms, 35 % of the way to the next note; 4 wrong, 3 of 26 yellow for time or length, 10 % allowed; red at 480 staff 1: E played an octave too low; red at 960 staff 0: E played an octave too high; yellow at 1440 staff 1: E late by 90 ms; yellow at 1920 staff 0: F♯ long, held 1266 instead of 667 ms, green up to 833 ms; red at 3360 staff 0: E played an octave too high; yellow at 4320 staff 0: E late by 90 ms; red at 5760 staff 0: E played an octave too high
+200.00 exercise 17: ties:4, E, 90 a minute, 7680 long, Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · Free tempo, all by the player, hand both, in free tempo
+  notes 0+960:66 960+480:64 1440+480:64 0+480:52l 480+960:52l 1440+480:52l 1920+480:66 2400+480:68 2880+480:64 3360+480:64 1920+480:54l 2400+960:57l 3360+480:59l 3840+480:66 4320+480:64 4800+480:66 5280+480:64 3840+480:59l 4320+480:59l 4800+960:59l 5760+480:64 6240+960:66 7200+480:64 5760+480:59l 6240+480:59l 6720+960:52l
+  marks gggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  26 green, 0 yellow, 0 red of 26, 0 other keys; no beat; clean
+200.00 exercise 18: ties:4, E, 90 a minute, 7680 long, Ties over the beat, in real pieces
+E · Made for the tests: Piece 37, bars 5 to 8 · 90 quarter notes a minute, all by the player, hand both
+  notes 0+960:66 960+480:64 1440+480:64 0+480:52l 480+960:52l 1440+480:52l 1920+480:66 2400+480:68 2880+480:64 3360+480:64 1920+480:54l 2400+960:57l 3360+480:59l 3840+480:66 4320+480:64 4800+480:66 5280+480:64 3840+480:59l 4320+480:59l 4800+960:59l 5760+480:64 6240+960:66 7200+480:64 5760+480:59l 6240+480:59l 6720+960:52l
+  marks gggggggggggggggggggg------, 25.0 of 25
+  signs 
+
+  wrong keys 
+  25 green, 0 yellow, 0 red of 26, 0 other keys; timing within 70 ms, 35 % of the way to the next note; not to its end
+200.00 the app played 
+200.00 beats 0.50 1.17 1.83! 2.50 3.17 3.83 4.50! 5.17 5.83 6.50 7.17! 7.83 8.50 9.17 9.83! 10.50 11.17 11.83 12.50! 13.17 13.83 14.50 15.17! 15.83! 16.50 17.17 17.83! 18.50 19.17 19.83! 20.50 21.17 21.83! 22.50 23.17 23.83! 24.50 25.17 25.83! 26.50 27.17 27.83 28.50! 29.17 29.83 30.50 31.17! 31.83 32.50 33.17 33.83! 34.50 35.17 35.83 36.50! 37.17 37.83 38.50 39.17! 39.83! 40.50 41.17! 41.83 42.50! 43.17 43.83! 44.50 45.17! 45.83 46.50! 47.17! 47.83 48.50! 49.17 49.83! 50.50 51.19! 51.91 52.67! 53.47 54.32! 54.99 55.66 56.32 56.99! 57.66 58.32 58.99 59.66! 60.30 60.91 61.49 62.05! 62.58 63.09 63.58 64.05! 64.51 64.96 65.39 65.81! 66.48! 67.15 67.81! 68.48 69.15! 69.81 70.43! 71.00 71.54! 72.04 72.52! 73.18 73.85 74.52 75.18! 75.85 76.52 77.18 77.85! 78.52 79.18 79.85 80.52! 81.18 81.85 82.52 83.18! 83.85 84.52 85.18 85.85! 86.52 87.18 87.85 88.52! 89.18 89.85 90.52 91.18! 91.85 92.52 93.18 93.85! 94.52 95.18 95.85 96.52! 97.18 97.85 98.52 99.18! 99.85 100.52 101.18 101.85! 102.52 103.18 103.85 104.52! 105.18 105.85 106.52 107.18! 107.85 108.52 109.18 109.85! 110.52 111.18 111.85 112.52! 113.18! 113.85 114.52 115.18! 115.85 116.52 117.18! 117.85 118.52 119.18! 119.85 120.52 121.18! 121.85 122.52 123.18! 123.85 124.52 125.18 125.85! 126.52 127.18 127.85 128.52! 129.16 129.77 130.35 130.91! 131.44 131.95 132.44 132.91! 133.37 133.82 134.25 134.67! 135.34! 136.01 136.67 137.34! 138.01 138.67 139.34! 140.01 140.67 141.34! 142.01 142.67 143.34! 144.01 144.67 145.34! 146.01! 146.67 147.34 148.01! 148.67 149.34 150.01! 150.67 151.32 151.93! 152.51 153.06 153.59! 154.10 154.59 155.06! 155.73! 156.40 157.06! 157.73 158.40! 159.07 159.76! 160.48 161.24! 162.04 162.89! 163.56! 164.22 164.89! 165.56 166.22! 166.89 167.56! 168.22 168.89! 169.56 170.22! 170.89 171.56 172.22 172.89! 173.56 174.22 174.89 175.56! 176.22 176.89 177.56 178.22! 178.89 179.56 180.22 180.89! 181.56 182.22 182.89 188.72 189.39 190.05! 190.72 191.39 192.05 192.72! 193.39 194.05 194.72 195.39! 196.05 196.72 197.39 198.05! 198.72 199.39 200.05
+200.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"dotted:4","key":6,"kind":"rhythm","notes":[[0,55,1,2,0,1328,60,1,0],[0,65,0,2,0,1328,66,0,0],[960,57,1,2,0,661,63,1,0],[960,69,0,2,0,1328,66,0,0],[1440,58,1,2,0,661,66,1,0],[1920,62,1,2,0,661,66,1,1],[1920,67,0,2,0,1328,63,0,0],[2400,64,1,2,0,661,63,1,2],[2880,62,1,2,0,661,63,1,1],[2880,65,0,2,0,283,63,0,0],[3120,65,0,2,0,283,63,0,0],[3360,65,1,2,0,661,63,1,2],[3360,67,0,2,0,661,60,0,0],[3840,62,1,2,0,661,60,1,1],[3840,70,0,1,0,1328,66,0,0],[4320,64,1,2,0,1328,63,1,2],[4800,72,0,2,0,661,60,0,0],[5280,65,1,2,0,616,63,1,2],[5280,76,0,2,0,661,63,0,0],[5760,65,1,2,0,616,63,1,2],[5760,74,0,2,0,661,63,0,0],[6240,65,1,2,0,661,60,1,2],[6240,70,0,2,0,1328,66,0,0],[6720,53,1,2,0,-1,66,1,0],[7200,65,0,2,0,-1,66,0,0]],"share":0.979,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"eighths:4","key":8,"kind":"rhythm","notes":[[0,47,1,2,0,661,67,1,0],[0,69,0,2,0,661,64,0,0],[480,45,1,1,0,1266,61,1,0],[480,71,0,2,0,661,61,0,0],[960,47,1,2,0,661,64,1,0],[960,67,0,2,0,616,64,0,0],[1440,48,1,2,0,1328,67,1,0],[1440,67,0,1,90,1193,64,0,0],[2400,47,1,2,0,661,67,1,0],[2400,67,0,2,0,661,67,0,0],[2880,48,1,2,0,661,61,1,0],[2880,71,0,2,0,1328,61,0,0],[3360,47,1,2,0,1328,64,1,0],[3840,74,0,2,0,661,67,0,0],[4320,48,1,2,0,1328,64,1,0],[4320,72,0,2,0,1328,67,0,0],[5280,43,1,0,89,-1,64,1,0],[5280,67,0,0,-9999,-1,-1,0,0]],"share":0.833,"tempo":90,"wrong":[[5279,79,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"ties:4","key":11,"kind":"rhythm","notes":[[0,52,1,2,0,616,62,1,0],[0,66,0,2,0,1328,62,0,0],[480,52,1,2,0,1283,62,1,0],[960,64,0,2,0,616,62,0,0],[1440,52,1,2,0,661,65,1,0],[1440,64,0,2,0,661,68,0,0],[1920,54,1,2,0,661,62,1,0],[1920,66,0,2,0,661,62,0,0],[2400,57,1,2,0,1328,68,1,0],[2400,68,0,2,0,661,68,0,0],[2880,64,0,2,0,616,62,0,0],[3360,59,1,2,0,616,62,1,0],[3360,64,0,2,0,661,62,0,0],[3840,59,1,2,0,616,62,1,0],[3840,66,0,2,0,661,65,0,0],[4320,59,1,2,0,616,68,1,0],[4320,64,0,2,0,661,65,0,0],[4800,59,1,2,0,1283,65,1,0],[4800,66,0,2,0,661,62,0,0],[5280,64,0,2,0,616,62,0,0],[5760,59,1,2,0,616,62,1,0],[5760,64,0,2,0,661,62,0,0],[6240,59,1,2,0,661,62,1,0],[6240,66,0,2,0,1328,65,0,0],[6720,52,1,2,0,-1,65,1,0],[7200,64,0,2,0,-1,65,0,0]],"share":1,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"swing:4","key":9,"kind":"rhythm","notes":[[0,50,1,2,0,661,63,1,0],[0,54,1,2,0,661,66,1,0],[0,57,1,2,0,661,66,1,0],[0,62,0,2,0,394,63,0,0],[480,62,0,1,0,172,63,0,0],[720,52,1,2,0,661,66,1,0],[720,62,0,2,0,394,60,0,0],[1200,62,0,2,0,217,60,0,0],[1440,54,1,2,0,661,60,1,0],[1440,65,0,2,0,439,60,0,0],[1920,62,0,2,0,172,66,0,0],[2160,52,1,2,0,661,60,1,0],[2160,55,1,2,0,616,60,1,0],[2160,59,1,2,0,616,63,1,0],[2160,62,0,2,0,394,63,0,0],[2640,62,0,2,0,172,63,0,0],[2880,55,1,2,0,661,66,1,0],[2880,59,1,2,0,661,60,1,0],[2880,62,1,2,0,394,63,1,1],[2880,66,0,2,0,439,66,0,0],[3360,62,0,2,0,172,60,0,0],[3600,54,1,2,0,616,60,1,0],[3600,62,0,2,0,439,60,0,0],[4080,66,0,2,0,217,60,0,0],[4320,50,1,2,0,616,63,1,0],[4320,54,1,2,0,661,66,1,0],[4320,57,1,2,0,661,60,1,0],[4320,62,0,2,0,616,66,0,0],[5040,50,1,2,0,-1,60,1,0],[5040,62,0,2,0,-1,63,0,0]],"share":0.983,"tempo":135,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"slower:4","key":10,"kind":"rhythm","notes":[[0,71,0,2,0,661,61,0,0],[720,73,0,2,0,661,64,0,0],[1440,69,0,2,0,663,67,0,0],[2160,71,0,2,0,685,61,0,0],[2880,73,0,2,0,716,67,0,0],[3600,69,0,2,0,708,66,0,0],[4320,69,0,2,0,750,68,0,0],[5040,69,0,2,0,-1,60,0,0]],"share":1,"tempo":135,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"waves:4","key":9,"kind":"rhythm","notes":[[0,50,1,2,0,616,65,1,0],[0,62,0,2,0,1328,65,0,0],[480,50,1,2,0,1283,62,1,0],[960,66,0,2,0,1328,65,0,0],[1440,50,1,2,0,616,68,1,0],[1920,50,1,2,0,1206,65,1,0],[1920,64,0,2,0,1251,65,0,0],[2880,50,1,2,0,574,66,1,0],[2880,67,0,2,0,574,66,0,0],[3360,52,1,2,0,547,62,1,0],[3360,69,0,2,0,547,62,0,0],[3840,50,1,2,0,988,66,1,0],[3840,67,0,2,0,1033,66,0,0],[4800,50,1,2,0,440,63,1,0],[4800,64,0,2,0,485,63,0,0],[5280,50,1,2,0,424,66,1,0],[5280,66,0,2,0,469,63,0,0],[5760,50,1,2,0,454,60,1,0],[5760,62,0,2,0,454,63,0,0],[6240,52,1,2,0,440,62,1,0],[6240,64,0,2,0,440,65,0,0],[6720,50,1,2,0,-1,61,1,0],[6720,62,0,2,0,-1,64,0,0]],"share":1,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"faster:4","key":6,"kind":"rhythm","notes":[[0,53,1,2,0,616,60,1,0],[0,65,0,2,0,444,63,0,0],[720,53,1,2,0,616,66,1,0],[720,57,1,2,0,661,63,1,0],[720,60,1,2,0,661,63,1,1],[720,69,0,2,0,439,63,0,0],[1200,70,0,2,0,217,66,0,0],[1440,53,1,2,0,613,63,1,0],[1440,69,0,2,0,439,60,0,0],[1920,71,0,2,0,213,66,0,0],[2160,53,1,2,0,613,62,1,0],[2160,70,0,2,0,413,62,0,0],[2640,69,0,2,0,195,68,0,0],[2880,57,1,2,0,567,67,1,0],[2880,67,0,2,0,386,61,0,0],[3600,60,1,2,0,530,68,1,1],[3600,64,1,2,0,530,62,1,2],[3600,67,0,2,0,530,62,0,0],[4080,69,0,2,0,169,62,0,0],[4320,53,1,2,0,454,67,1,0],[4320,65,0,2,0,499,61,0,0],[5040,53,1,2,0,-1,63,1,0],[5040,57,1,2,0,-1,66,1,0],[5040,60,1,2,0,-1,66,1,1],[5040,64,0,2,0,-1,60,0,0]],"share":1,"tempo":135,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"triplets:4","key":4,"kind":"rhythm","notes":[[0,51,1,1,0,633,61,1,0],[0,64,0,2,0,328,64,0,0],[240,55,1,1,89,238,64,1,0],[240,67,0,2,0,328,64,0,0],[480,56,1,2,0,661,64,1,0],[480,60,1,2,0,661,61,1,1],[480,63,0,1,0,1266,61,0,0],[960,55,1,1,0,1266,61,1,0],[960,58,1,2,0,661,61,1,0],[960,62,1,2,0,661,64,1,1],[960,72,0,2,0,328,61,0,0],[1200,70,0,2,0,328,61,0,0],[1440,53,1,2,0,333,61,1,0],[1440,63,0,2,0,494,64,0,0],[1680,51,1,1,89,193,64,1,0],[1800,67,0,2,0,161,64,0,0],[1920,51,1,2,0,616,61,1,0],[1920,75,0,2,0,494,64,0,0],[2280,67,0,2,0,161,61,0,0],[2400,51,1,1,0,2533,61,1,0],[2400,55,1,2,0,1283,64,1,0],[2400,58,1,2,0,1283,64,1,0],[2400,75,0,2,0,994,64,0,0],[3120,77,0,2,0,328,67,0,0],[3360,55,1,1,0,1266,61,1,0],[3360,58,1,2,0,666,61,1,0],[3360,62,1,2,0,666,64,1,1],[3360,82,0,2,0,217,64,0,1],[3520,80,0,2,0,217,68,0,1],[3680,82,0,2,0,439,60,0,1],[4000,80,0,2,0,217,68,0,1],[4080,55,1,0,-9999,-1,-1,1,0],[4160,72,0,2,0,217,63,0,0],[4320,56,1,2,0,328,61,1,0],[4320,70,0,2,0,994,67,0,0],[4560,55,1,2,0,328,64,1,0],[4800,56,1,2,0,661,67,1,0],[5040,79,0,0,-9999,-1,-1,0,0],[5280,58,1,2,0,328,61,1,0],[5280,82,0,2,0,328,67,0,1],[5520,62,1,2,0,328,64,1,1],[5520,74,0,2,0,328,67,0,0],[5760,60,1,2,0,328,67,1,1],[5760,70,0,2,0,494,61,0,0],[6000,63,1,0,-9999,-1,-1,1,2],[6120,68,0,2,0,161,67,0,0],[6240,67,1,1,0,-1,61,1,3],[6240,70,0,2,0,500,61,0,0],[6720,63,0,2,0,1333,64,0,0],[7200,51,1,2,0,-1,61,1,0],[7200,55,1,2,0,666,64,1,0],[7200,58,1,2,0,666,64,1,0]],"share":0.865,"tempo":90,"wrong":[[4080,43,1],[5040,91,0],[5999,75,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"triplets:4","key":5,"kind":"rhythm","notes":[[0,46,1,2,0,661,68,1,0],[0,72,0,2,0,217,68,0,0],[160,70,0,2,0,172,66,0,0],[320,70,0,2,0,217,67,0,0],[480,74,0,2,0,494,65,0,0],[840,75,0,2,0,161,62,0,0],[960,79,0,2,0,1328,68,0,0],[1440,46,1,2,0,661,62,1,0],[1440,50,1,2,0,661,65,1,0],[1440,53,1,2,0,661,65,1,0],[1920,48,1,2,0,328,68,1,0],[1920,81,0,2,0,994,62,0,1],[2160,50,1,2,0,328,62,1,0],[2400,51,1,2,0,1328,65,1,0],[2640,84,0,2,0,328,62,0,2],[2880,75,0,2,0,1328,68,0,0],[3360,50,1,2,0,328,68,1,0],[3600,48,1,2,0,328,62,1,0],[3840,46,1,2,0,1283,62,1,0],[3840,50,1,2,0,1328,65,1,0],[3840,53,1,2,0,1328,65,1,0],[3840,79,0,2,0,994,68,0,0],[4560,74,0,2,0,328,68,0,0],[4800,46,1,2,0,283,68,1,0],[4800,77,0,2,0,217,65,0,0],[4960,75,0,2,0,217,63,0,0],[5040,46,1,2,0,328,68,1,0],[5120,74,0,2,0,217,61,0,0],[5280,48,1,2,0,328,62,1,0],[5280,70,0,2,0,217,62,0,0],[5440,71,0,2,0,217,66,0,0],[5520,50,1,2,0,328,68,1,0],[5600,70,0,2,0,883,64,0,0],[5760,51,1,2,0,328,62,1,0],[6000,55,1,2,0,328,65,1,0],[6240,53,1,2,0,616,65,1,0],[6240,57,1,2,0,661,62,1,0],[6240,60,1,2,0,661,62,1,1],[6240,74,0,2,0,494,62,0,0],[6600,70,0,1,0,161,68,0,0],[6720,46,1,2,0,-1,62,1,0],[6720,50,1,2,0,-1,65,1,0],[6720,53,1,2,0,-1,65,1,0]],"share":0.988,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"swing:4","key":5,"kind":"rhythm","notes":[[0,46,1,2,0,661,63,1,0],[0,72,0,2,0,1328,66,0,0],[480,50,1,2,0,661,66,1,0],[960,48,1,2,0,661,66,1,0],[960,74,0,2,0,441,60,0,0],[1200,72,0,2,0,214,65,0,0],[1440,51,1,2,0,661,66,1,0],[1440,70,0,2,0,396,63,0,0],[1680,70,0,2,0,170,68,0,0],[1920,53,1,2,0,661,60,1,0],[1920,70,0,2,0,661,60,0,0],[2400,55,1,2,0,1328,66,1,0],[2400,74,0,2,0,1328,63,0,0],[3360,53,1,2,0,661,66,1,0],[3360,75,0,1,0,661,63,0,0],[3840,55,1,2,0,661,60,1,0],[3840,74,0,2,0,1328,66,0,0],[4320,57,1,2,0,1328,66,1,0],[4800,75,0,2,0,661,66,0,0],[5280,58,1,2,0,616,63,1,0],[5280,72,0,2,0,441,63,0,0],[5520,75,0,2,0,214,68,0,0],[5760,58,1,2,0,661,63,1,0],[5760,79,0,2,0,661,66,0,0],[6240,57,1,2,0,1328,66,1,0],[6240,81,0,2,0,441,60,0,1],[6480,82,0,2,0,214,68,0,1],[6720,70,0,2,0,-1,60,0,0],[7200,46,1,2,0,-1,63,1,0]],"share":0.982,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"eighths:4","key":8,"kind":"rhythm","notes":[[0,47,1,2,0,661,64,1,0],[0,69,0,2,0,661,61,0,0],[480,45,1,2,0,661,64,1,0],[480,71,0,2,0,661,67,0,0],[960,47,1,2,0,661,61,1,0],[960,67,0,2,0,616,61,0,0],[1440,48,1,2,0,1328,61,1,0],[1440,67,0,2,0,1283,67,0,0],[2400,47,1,2,0,661,64,1,0],[2400,67,0,2,0,661,64,0,0],[2880,48,1,2,0,661,64,1,0],[2880,71,0,2,0,1333,67,0,0],[3360,47,1,2,0,1328,61,1,0],[3840,74,0,1,89,571,64,0,0],[4320,48,1,1,0,-1,61,1,0],[4320,72,0,2,0,1328,64,0,0],[5280,43,1,2,0,666,67,1,0],[5280,67,0,2,0,666,61,0,0]],"share":0.944,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"waves:4","key":8,"kind":"rhythm","notes":[[0,69,0,2,0,1328,68,0,0],[960,72,0,2,0,1328,65,0,0],[1920,69,0,2,0,641,68,0,0],[2400,72,0,2,0,1184,61,0,0],[3360,71,0,2,0,547,65,0,0],[3840,72,0,2,0,524,60,0,0],[4320,74,0,2,0,950,63,0,0],[5280,74,0,2,0,469,60,0,0],[5760,72,0,2,0,900,66,0,0],[6720,67,0,2,0,-1,67,0,0]],"share":1,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"ties:4","key":6,"kind":"rhythm","notes":[[0,65,0,2,0,616,60,0,0],[480,65,0,2,0,616,66,0,0],[960,65,0,2,0,661,66,0,0],[1440,67,0,2,0,661,60,0,0],[1920,65,0,2,0,616,63,0,0],[2400,65,0,2,0,661,60,0,0],[2880,67,0,2,0,661,63,0,0],[3360,69,0,2,0,1328,60,0,0],[4320,70,0,2,0,661,60,0,0],[4800,65,0,2,0,-1,60,0,0]],"share":1,"tempo":90,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"faster:4","key":7,"kind":"rhythm","notes":[[0,52,1,2,0,661,61,1,0],[0,59,0,2,0,494,64,0,-1],[360,60,0,2,0,116,61,0,-1],[480,55,1,2,0,1328,67,1,0],[480,60,0,2,0,328,67,0,-1],[720,62,0,2,0,328,61,0,0],[960,64,0,2,0,217,67,0,0],[1120,61,0,0,-9999,-1,-1,0,0],[1280,60,0,2,0,217,60,0,-1],[1440,53,1,2,0,661,67,1,0],[1440,64,0,2,0,500,67,0,0],[1800,62,0,1,89,71,64,0,0],[1920,52,1,2,0,323,61,1,0],[1920,60,0,2,0,219,61,0,-1],[2160,50,1,2,0,313,66,1,0],[2240,69,0,2,0,206,68,0,0],[2400,48,1,0,-9999,-1,-1,1,0],[2400,71,0,2,0,304,60,0,0],[2640,52,1,2,0,295,60,1,0],[2640,74,0,0,-9999,-1,-1,0,0],[2880,50,1,2,0,288,65,1,0],[2880,75,0,2,0,288,62,0,0],[3120,48,1,2,0,236,67,1,0],[3120,72,0,1,89,191,64,0,0],[3360,48,1,2,0,547,67,1,0],[3360,74,0,2,0,1077,67,0,0],[3840,52,1,2,0,262,62,1,0],[4080,48,1,2,0,212,63,1,0],[4320,48,1,2,0,950,62,1,0],[4320,79,0,0,-9999,-1,-1,0,0],[4800,60,0,2,0,-1,68,0,-1],[5280,48,1,2,0,-1,68,1,0]],"share":0.818,"tempo":90,"wrong":[[1120,66,0],[4098,66,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"slower:4","key":10,"kind":"rhythm","notes":[[0,71,0,2,0,661,62,0,0],[720,73,0,2,0,661,65,0,0],[1440,69,0,2,0,663,68,0,0],[2160,71,0,2,0,685,65,0,0],[2880,73,0,2,0,716,68,0,0],[3600,69,0,2,0,708,67,0,0],[4320,69,0,2,0,750,60,0,0],[5040,69,0,2,0,-1,61,0,0]],"share":1,"tempo":135,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"dotted:4","key":8,"kind":"rhythm","notes":[[0,43,1,2,0,661,60,1,0],[0,69,0,2,0,661,63,0,0],[720,45,1,2,0,661,66,1,0],[720,71,0,2,0,661,66,0,0],[1440,48,1,2,0,661,63,1,0],[1440,74,0,2,0,661,63,0,0],[2160,47,1,2,0,661,66,1,0],[2160,72,0,2,0,661,63,0,0],[2880,48,1,2,0,661,66,1,0],[2880,74,0,2,0,661,66,0,0],[3600,50,1,2,0,661,60,1,0],[3600,71,0,2,0,661,63,0,0],[4320,43,1,2,0,616,63,1,0],[4320,67,0,2,0,616,66,0,0],[5040,43,1,2,0,-1,60,1,0],[5040,67,0,2,0,-1,63,0,0]],"share":1,"tempo":135,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"ties:4","key":11,"kind":"rhythm","notes":[[0,52,1,2,0,616,67,1,0],[0,66,0,2,0,1328,67,0,0],[480,52,1,0,-9999,-1,-1,1,0],[960,64,0,0,-9999,-1,-1,0,0],[1440,52,1,1,89,571,64,1,0],[1440,64,0,2,0,661,64,0,0],[1920,54,1,2,0,661,67,1,0],[1920,66,0,1,0,1266,61,0,0],[2400,57,1,2,0,1328,67,1,0],[2400,68,0,2,0,661,64,0,0],[2880,64,0,2,0,616,67,0,0],[3360,59,1,2,0,616,61,1,0],[3360,64,0,0,-9999,-1,-1,0,0],[3840,59,1,2,0,616,67,1,0],[3840,66,0,2,0,661,61,0,0],[4320,59,1,2,0,616,64,1,0],[4320,64,0,1,89,571,64,0,0],[4800,59,1,2,0,1283,64,1,0],[4800,66,0,2,0,661,67,0,0],[5280,64,0,2,0,616,67,0,0],[5760,59,1,2,0,616,61,1,0],[5760,64,0,0,-9999,-1,-1,0,0],[6240,59,1,2,0,661,67,1,0],[6240,66,0,2,0,1328,61,0,0],[6720,52,1,2,0,-1,61,1,0],[7200,64,0,2,0,-1,61,0,0]],"share":0.788,"tempo":90,"wrong":[[480,40,1],[959,76,0],[3360,76,0],[5760,76,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"ties:4","key":11,"kind":"practice round","notes":[[0,52,1,2,0,-1,65,1,0],[0,66,0,2,0,-1,65,0,0],[480,52,1,2,0,-1,62,1,0],[960,64,0,2,0,-1,62,0,0],[1440,52,1,2,0,-1,68,1,0],[1440,64,0,2,0,-1,62,0,0],[1920,54,1,2,0,-1,65,1,0],[1920,66,0,2,0,-1,65,0,0],[2400,57,1,2,0,-1,62,1,0],[2400,68,0,2,0,-1,62,0,0],[2880,64,0,2,0,-1,65,0,0],[3360,59,1,2,0,-1,65,1,0],[3360,64,0,2,0,-1,62,0,0],[3840,59,1,2,0,-1,62,1,0],[3840,66,0,2,0,-1,68,0,0],[4320,59,1,2,0,-1,62,1,0],[4320,64,0,2,0,-1,68,0,0],[4800,59,1,2,0,-1,68,1,0],[4800,66,0,2,0,-1,65,0,0],[5280,64,0,2,0,-1,65,0,0],[5760,59,1,2,0,-1,65,1,0],[5760,64,0,2,0,-1,62,0,0],[6240,59,1,2,0,-1,62,1,0],[6240,66,0,2,0,-1,68,0,0],[6720,52,1,2,0,-1,65,1,0],[7200,64,0,2,0,-1,65,0,0]],"tempo":90,"wrong":[]}
+200.00 file /statistics/2026-11-06.json
+  {"rhythm dotted:4":{"count":41,"points":40.5},"rhythm eighths:4":{"count":36,"points":32},"rhythm faster:4":{"count":58,"points":52},"rhythm slower:4":{"count":16,"points":16},"rhythm swing:4":{"count":59,"points":58},"rhythm ties:4":{"count":62,"points":56.5},"rhythm triplets:4":{"count":95,"points":87.5},"rhythm waves:4":{"count":33,"points":33}}

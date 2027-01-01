@@ -3961,7 +3961,7 @@ final class SightReader {
         if phase == .paused {
             let next = first.next ?? piece.ticks
             first.resume(at: next, from: from, start: start)
-            report(first, from: next)
+            report(first, from: next)   // no fault: it only writes the log
         } else {
             schedule(first, at: start)
         }

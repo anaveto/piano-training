@@ -1,0 +1,394 @@
+0.00 four bars: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+0.00 chosen 0..<1: bars 0..<1 chosen · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+0.00 chosen 1..<3: bars 1..<3 chosen · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+0.00 chosen 2..<9: bars 2..<4 chosen · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+0.00 chosen nothing: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+0.00 plays at 100 %, hand 2, sharps 99: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 80, hand 2, sharps 99, as printed
+0.00 listens: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<4 from 1000.00
+1.70   the music is at 1088
+3.40   the music is at 2176
+5.10   the music is at 3264
+6.80   the music is at 4352
+6.80 hushed: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+6.80 plays at 50 %, hand 0, sharps 99: bars 0..<4 · 40: 40 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 40, hand 0, sharps 99, as printed
+6.80 listens: bars 0..<4 · 40: 40 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<4 from 1006.80
+8.50   the music is at 544
+10.20   the music is at 1088
+11.90   the music is at 1632
+13.60   the music is at 2176
+13.60 hushed: bars 0..<4 · 40: 40 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+13.60 plays at 150 %, hand 1, sharps 3: bars 0..<4 · 120: 120 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 120, hand 1, sharps 3, as printed
+13.60 listens: bars 0..<4 · 120: 120 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<4 from 1013.60
+15.30   the music is at 1632
+17.00   the music is at 3264
+18.70   the music is at 4896
+20.40   the music is at 6528
+20.40 hushed: bars 0..<4 · 120: 120 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+20.40 plays at 5 %, hand 2, sharps -2: bars 0..<4 · 10: 10 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 10, hand 2, sharps -2, as printed
+20.40 listens: bars 0..<4 · 10: 10 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<4 from 1020.40
+22.10   the music is at 136
+23.80   the music is at 272
+25.50   the music is at 408
+27.20   the music is at 544
+27.20 hushed: bars 0..<4 · 10: 10 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+27.20 plays at 80 %, hand 2, sharps 0: bars 0..<4 · 64: 64 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 64, hand 2, sharps 0, as printed
+27.20 listens: bars 0..<4 · 64: 64 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<4 from 1027.20
+28.90   the music is at 870
+30.60   the music is at 1740
+32.30   the music is at 2611
+34.00   the music is at 3481
+34.00 hushed: bars 0..<4 · 64: 64 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 without a keyboard: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 another setting: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 80, hand 2, sharps 99, free, as printed
+34.00 another setting: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 80, hand 2, sharps 99, faster, as printed
+34.00 another setting: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 80, hand 2, sharps 99, faster, again, as printed
+34.00 another setting: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 80, hand 2, sharps 99, faster, again, as printed
+34.00 another setting: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 80, hand 2, sharps 99, as printed
+34.00 the pedal under options: false
+34.00 the pedal under settings: false
+34.00 the pedal under print: false
+34.00 the pedal under pages: false
+34.00 the pedal under scores: false
+34.00 the pedal under nothing: true
+34.00 bar 1 in every key: bars 0..<1 chosen · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key true, its theme [true, true, true] · Bar 1: in every key from now on, under “Learn a piece” and in Automatic practice.
+34.00 its theme too: bars 0..<1 chosen · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true] · Bar 1, its theme in both hands: in every key from now on, under “Learn a piece” and in Automatic practice.
+34.00 swing: [8, -1, -1, -1]
+34.00 an exercise: ["major"] [RuleTests.Drill.Form.run] 2 false
+34.00 the editor at 1..<2, picture false
+34.00 plays []: nothing
+34.00 plays [], slow: nothing
+34.00 plays [1.0]: right
+34.00 plays [1.0], slow: off
+34.00 plays [0.97, 0.94]: right
+34.00 plays [0.97, 0.94], slow: wrong
+34.00 plays [0.5, 1.0, 1.0]: off
+34.00 plays [0.5, 1.0, 1.0], slow: wrong
+34.00 plays [0.2, 0.3, 1.0, 1.0, 1.0]: right
+34.00 plays [0.2, 0.3, 1.0, 1.0, 1.0], slow: wrong
+34.00 plays [1.0, 1.0, 0.6]: off
+34.00 plays [1.0, 1.0, 0.6], slow: wrong
+34.00 plays [0.74]: wrong
+34.00 plays [0.74], slow: wrong
+34.00 plays [0.75]: off
+34.00 plays [0.75], slow: off
+34.00 plays [0.95]: right
+34.00 plays [0.95], slow: off
+34.00 25 keys: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 the left hand of it: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 in B major: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 37 keys: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 the left hand of it: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 in B major: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 49 keys: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 the left hand of it: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 in B major: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 61 keys: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 the left hand of it: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 in B major: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 88 keys: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 the left hand of it: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 in B major: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 pushed to its limit today: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · rests · Fastest clean: 96 quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 played anyway: bars 0..<4 · 80: 80 quarter notes a minute · went - - - - · rests · Fastest clean: 96 quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<4 at 80, hand 2, sharps 99, faster, anyway, as printed
+34.00 other notes open: true
+34.00 missing []: nothing
+34.00 missing [0]: Bar 1 is missing here. The app has noted why.
+34.00 missing [1]: Bar 2 is missing here. The app has noted why.
+34.00 missing [0, 1]: Bars 1, 2 are missing here. The app has noted why.
+34.00 deleted: gone, bars 0..<0, tempo 60
+34.00 one bar with a left hand of chords: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 chosen 0..<1: bars 0..<1 chosen · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · its left hand can go under chords, 1920 ticks · in every key false, its theme [true, true, true]
+34.00 chosen 1..<3: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 chosen 2..<9: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 chosen nothing: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+34.00 plays at 100 %, hand 2, sharps 99: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 80, hand 2, sharps 99, as printed
+34.00 listens: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<1 from 1034.00
+35.70   the music is at 1088
+37.40   the music is at nothing
+39.10   the music is at nothing
+40.80   the music is at nothing
+40.80 hushed: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+40.80 plays at 50 %, hand 0, sharps 99: bars 0..<1 · 40: 40 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 40, hand 0, sharps 99, as printed
+40.80 listens: bars 0..<1 · 40: 40 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<1 from 1040.80
+42.50   the music is at 544
+44.20   the music is at 1088
+45.90   the music is at 1632
+47.60   the music is at nothing
+47.60 hushed: bars 0..<1 · 40: 40 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+47.60 plays at 150 %, hand 1, sharps 3: bars 0..<1 · 120: 120 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 120, hand 1, sharps 3, as printed
+47.60 listens: bars 0..<1 · 120: 120 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<1 from 1047.60
+49.30   the music is at 1632
+51.00   the music is at nothing
+52.70   the music is at nothing
+54.40   the music is at nothing
+54.40 hushed: bars 0..<1 · 120: 120 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+54.40 plays at 5 %, hand 2, sharps -2: bars 0..<1 · 10: 10 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 10, hand 2, sharps -2, as printed
+54.40 listens: bars 0..<1 · 10: 10 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<1 from 1054.40
+56.10   the music is at 136
+57.80   the music is at 272
+59.50   the music is at 408
+61.20   the music is at 544
+61.20 hushed: bars 0..<1 · 10: 10 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+61.20 plays at 80 %, hand 2, sharps 0: bars 0..<1 · 64: 64 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 64, hand 2, sharps 0, as printed
+61.20 listens: bars 0..<1 · 64: 64 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<1 from 1061.20
+62.90   the music is at 870
+64.60   the music is at 1740
+66.30   the music is at nothing
+68.00   the music is at nothing
+68.00 hushed: bars 0..<1 · 64: 64 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+68.00 without a keyboard: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+68.00 another setting: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 80, hand 2, sharps 99, free, as printed
+68.00 another setting: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 80, hand 2, sharps 99, faster, as printed
+68.00 another setting: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 80, hand 2, sharps 99, faster, again, as printed
+68.00 another setting: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 80, hand 2, sharps 99, faster, again, as printed
+68.00 another setting: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<1 at 80, hand 2, sharps 99, as printed
+68.00 the pedal under options: false
+68.00 the pedal under settings: false
+68.00 the pedal under print: false
+68.00 the pedal under pages: false
+68.00 the pedal under scores: false
+68.00 the pedal under nothing: true
+68.00 bar 1 in every key: bars 0..<1 chosen · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · its left hand can go under chords, 1920 ticks · in every key true, its theme [true, true, true] · Bar 1: in every key from now on, under “Learn a piece” and in Automatic practice.
+68.00 its theme too: bars 0..<1 chosen · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · its left hand can go under chords, 1920 ticks · in every key true, its theme [true, false, true] · Bar 1, its theme in both hands: in every key from now on, under “Learn a piece” and in Automatic practice.
+68.00 its left hand under chords: bars 0..<1 chosen · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true] · The left hand of bar 1 now comes in Progressions and Lead sheets, with the notes of each chord.
+68.00 swing: [8]
+68.00 an exercise: ["major"] [RuleTests.Drill.Form.run] 2 false
+68.00 the editor at nothing, picture false
+68.00 plays []: nothing
+68.00 plays [], slow: nothing
+68.00 plays [1.0]: right
+68.00 plays [1.0], slow: off
+68.00 plays [0.97, 0.94]: right
+68.00 plays [0.97, 0.94], slow: wrong
+68.00 plays [0.5, 1.0, 1.0]: off
+68.00 plays [0.5, 1.0, 1.0], slow: wrong
+68.00 plays [0.2, 0.3, 1.0, 1.0, 1.0]: right
+68.00 plays [0.2, 0.3, 1.0, 1.0, 1.0], slow: wrong
+68.00 plays [1.0, 1.0, 0.6]: off
+68.00 plays [1.0, 1.0, 0.6], slow: wrong
+68.00 plays [0.74]: wrong
+68.00 plays [0.74], slow: wrong
+68.00 plays [0.75]: off
+68.00 plays [0.75], slow: off
+68.00 plays [0.95]: right
+68.00 plays [0.95], slow: off
+68.00 25 keys: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 the left hand of it: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 in B major: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 37 keys: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 the left hand of it: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 in B major: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 49 keys: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 the left hand of it: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 in B major: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 61 keys: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 the left hand of it: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 in B major: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 88 keys: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 the left hand of it: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 in B major: bars 0..<1 · 80: 80 quarter notes a minute · went - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 pushed to its limit today: bars 0..<1 · 80: 80 quarter notes a minute · went - · rests · Fastest clean: 96 quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key true, its theme [true, false, true]
+68.00 played anyway: bars 0..<1 · 80: 80 quarter notes a minute · went - · rests · Fastest clean: 96 quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key true, its theme [true, false, true] · plays 0..<1 at 80, hand 2, sharps 99, faster, anyway, as printed
+68.00 other notes open: true
+68.00 missing []: nothing
+68.00 missing [0]: Bar 1 is missing here. The app has noted why.
+68.00 missing [1]: Bar 2 is missing here. The app has noted why.
+68.00 missing [0, 1]: Bars 1, 2 are missing here. The app has noted why.
+68.00 deleted: gone, bars 0..<0, tempo 60
+68.00 in three: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+68.00 chosen 0..<1: bars 0..<1 chosen · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · its left hand can go under chords, 1440 ticks · in every key false, its theme [true, true, true]
+68.00 chosen 1..<3: bars 1..<3 chosen · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+68.00 chosen 2..<9: bars 2..<3 chosen · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+68.00 chosen nothing: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+68.00 plays at 100 %, hand 2, sharps 99: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 132, hand 2, sharps 99, as printed
+68.00 listens: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<3 from 1068.00
+69.70   the music is at 1795
+71.40   the music is at 3590
+73.10   the music is at nothing
+74.80   the music is at nothing
+74.80 hushed: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+74.80 plays at 50 %, hand 0, sharps 99: bars 0..<3 · 66: 66 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 66, hand 0, sharps 99, as printed
+74.80 listens: bars 0..<3 · 66: 66 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<3 from 1074.80
+76.50   the music is at 897
+78.20   the music is at 1795
+79.90   the music is at 2692
+81.60   the music is at 3590
+81.60 hushed: bars 0..<3 · 66: 66 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+81.60 plays at 150 %, hand 1, sharps 3: bars 0..<3 · 198: 198 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 198, hand 1, sharps 3, as printed
+81.60 listens: bars 0..<3 · 198: 198 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<3 from 1081.60
+83.30   the music is at 2692
+85.00   the music is at nothing
+86.70   the music is at nothing
+88.40   the music is at nothing
+88.40 hushed: bars 0..<3 · 198: 198 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+88.40 plays at 5 %, hand 2, sharps -2: bars 0..<3 · 10: 10 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 10, hand 2, sharps -2, as printed
+88.40 listens: bars 0..<3 · 10: 10 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<3 from 1088.40
+90.10   the music is at 136
+91.80   the music is at 272
+93.50   the music is at 408
+95.20   the music is at 544
+95.20 hushed: bars 0..<3 · 10: 10 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+95.20 plays at 80 %, hand 2, sharps 0: bars 0..<3 · 105: 105 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 105, hand 2, sharps 0, as printed
+95.20 listens: bars 0..<3 · 105: 105 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<3 from 1095.20
+96.90   the music is at 1428
+98.60   the music is at 2856
+100.30   the music is at 4284
+102.00   the music is at nothing
+102.00 hushed: bars 0..<3 · 105: 105 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 without a keyboard: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 another setting: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 132, hand 2, sharps 99, free, as printed
+102.00 another setting: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 132, hand 2, sharps 99, faster, as printed
+102.00 another setting: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 132, hand 2, sharps 99, faster, again, as printed
+102.00 another setting: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 132, hand 2, sharps 99, faster, again, as printed
+102.00 another setting: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 132, hand 2, sharps 99, as printed
+102.00 the pedal under options: false
+102.00 the pedal under settings: false
+102.00 the pedal under print: false
+102.00 the pedal under pages: false
+102.00 the pedal under scores: false
+102.00 the pedal under nothing: true
+102.00 bar 1 in every key: bars 0..<1 chosen · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · its left hand can go under chords, 1440 ticks · in every key true, its theme [true, true, true] · Bar 1: in every key from now on, under “Learn a piece” and in Automatic practice.
+102.00 its theme too: bars 0..<1 chosen · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · its left hand can go under chords, 1440 ticks · in every key true, its theme [true, false, true] · Bar 1, its theme in both hands: in every key from now on, under “Learn a piece” and in Automatic practice.
+102.00 its left hand under chords: bars 0..<1 chosen · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true] · The left hand of bar 1 now comes in Lead sheets in the same metre, with the notes of each chord.
+102.00 swing: [8, -1, -1]
+102.00 an exercise: ["major"] [RuleTests.Drill.Form.run] 2 false
+102.00 the editor at 1..<2, picture false
+102.00 plays []: nothing
+102.00 plays [], slow: nothing
+102.00 plays [1.0]: right
+102.00 plays [1.0], slow: off
+102.00 plays [0.97, 0.94]: right
+102.00 plays [0.97, 0.94], slow: wrong
+102.00 plays [0.5, 1.0, 1.0]: off
+102.00 plays [0.5, 1.0, 1.0], slow: wrong
+102.00 plays [0.2, 0.3, 1.0, 1.0, 1.0]: right
+102.00 plays [0.2, 0.3, 1.0, 1.0, 1.0], slow: wrong
+102.00 plays [1.0, 1.0, 0.6]: off
+102.00 plays [1.0, 1.0, 0.6], slow: wrong
+102.00 plays [0.74]: wrong
+102.00 plays [0.74], slow: wrong
+102.00 plays [0.75]: off
+102.00 plays [0.75], slow: off
+102.00 plays [0.95]: right
+102.00 plays [0.95], slow: off
+102.00 25 keys: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · These bars need 49 keys, and the keyboard in use has 25. · button Play false / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 the left hand of it: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · These bars need 49 keys, and the keyboard in use has 25. · button Play false / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 in B major: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · These bars need 60 keys, and the keyboard in use has 25. · button Play false / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 37 keys: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · These bars need 49 keys, and the keyboard in use has 37. · button Play false / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 the left hand of it: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · These bars need 49 keys, and the keyboard in use has 37. · button Play false / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 in B major: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · These bars need 60 keys, and the keyboard in use has 37. · button Play false / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 49 keys: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 the left hand of it: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 in B major: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · These bars need 60 keys, and the keyboard in use has 49. · button Play false / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 61 keys: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 the left hand of it: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 in B major: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 88 keys: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 the left hand of it: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 in B major: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 pushed to its limit today: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · rests · Fastest clean: 96 quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 played anyway: bars 0..<3 · 132: 132 quarter notes a minute · went - - - · rests · Fastest clean: 96 quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<3 at 132, hand 2, sharps 99, faster, anyway, as printed
+102.00 other notes open: true
+102.00 missing []: nothing
+102.00 missing [0]: Bar 1 is missing here. The app has noted why.
+102.00 missing [1]: Bar 2 is missing here. The app has noted why.
+102.00 missing [0, 1]: Bars 1, 2 are missing here. The app has noted why.
+102.00 deleted: gone, bars 0..<0, tempo 60
+102.00 in six eighths, with swing: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 chosen 0..<1: bars 0..<1 chosen · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 chosen 1..<3: bars 1..<2 chosen · 150: 100 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 chosen 2..<9: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 chosen nothing: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+102.00 plays at 100 %, hand 2, sharps 99: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 80, hand 2, sharps 99, as printed
+102.00 listens: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<2 from 1102.00
+103.70   the music is at 1088
+105.40   the music is at 2400
+107.10   the music is at nothing
+108.80   the music is at nothing
+108.80 hushed: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+108.80 plays at 50 %, hand 0, sharps 99: bars 0..<2 · 40: 27 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 40, hand 0, sharps 99, as printed
+108.80 listens: bars 0..<2 · 40: 27 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<2 from 1108.80
+110.50   the music is at 544
+112.20   the music is at 1088
+113.90   the music is at 1632
+115.60   the music is at 2400
+115.60 hushed: bars 0..<2 · 40: 27 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+115.60 plays at 150 %, hand 1, sharps 3: bars 0..<2 · 120: 80 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 120, hand 1, sharps 3, as printed
+115.60 listens: bars 0..<2 · 120: 80 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<2 from 1115.60
+117.30   the music is at 1632
+119.00   the music is at nothing
+120.70   the music is at nothing
+122.40   the music is at nothing
+122.40 hushed: bars 0..<2 · 120: 80 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+122.40 plays at 5 %, hand 2, sharps -2: bars 0..<2 · 10: 7 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 10, hand 2, sharps -2, as printed
+122.40 listens: bars 0..<2 · 10: 7 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<2 from 1122.40
+124.10   the music is at 136
+125.80   the music is at 272
+127.50   the music is at 408
+129.20   the music is at 544
+129.20 hushed: bars 0..<2 · 10: 7 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+129.20 plays at 80 %, hand 2, sharps 0: bars 0..<2 · 64: 43 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 64, hand 2, sharps 0, as printed
+129.20 listens: bars 0..<2 · 64: 43 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · sounds 0..<2 from 1129.20
+130.90   the music is at 870
+132.60   the music is at 1740
+134.30   the music is at nothing
+136.00   the music is at nothing
+136.00 hushed: bars 0..<2 · 64: 43 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 without a keyboard: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 another setting: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 80, hand 2, sharps 99, free, as printed
+136.00 another setting: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 80, hand 2, sharps 99, faster, as printed
+136.00 another setting: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 80, hand 2, sharps 99, faster, again, as printed
+136.00 another setting: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 80, hand 2, sharps 99, faster, again, as printed
+136.00 another setting: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 80, hand 2, sharps 99, as printed
+136.00 the pedal under options: false
+136.00 the pedal under settings: false
+136.00 the pedal under print: false
+136.00 the pedal under pages: false
+136.00 the pedal under scores: false
+136.00 the pedal under nothing: true
+136.00 bar 1 in every key: bars 0..<1 chosen · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key true, its theme [true, true, true] · Bar 1: in every key from now on, under “Learn a piece” and in Automatic practice.
+136.00 its theme too: bars 0..<1 chosen · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key true, its theme [true, false, true] · Bar 1, its theme in both hands: in every key from now on, under “Learn a piece” and in Automatic practice.
+136.00 swing: [-1, -1]
+136.00 an exercise: ["major"] [RuleTests.Drill.Form.run] 2 false
+136.00 the editor at 1..<2, picture false
+136.00 plays []: nothing
+136.00 plays [], slow: nothing
+136.00 plays [1.0]: right
+136.00 plays [1.0], slow: off
+136.00 plays [0.97, 0.94]: right
+136.00 plays [0.97, 0.94], slow: wrong
+136.00 plays [0.5, 1.0, 1.0]: off
+136.00 plays [0.5, 1.0, 1.0], slow: wrong
+136.00 plays [0.2, 0.3, 1.0, 1.0, 1.0]: right
+136.00 plays [0.2, 0.3, 1.0, 1.0, 1.0], slow: wrong
+136.00 plays [1.0, 1.0, 0.6]: off
+136.00 plays [1.0, 1.0, 0.6], slow: wrong
+136.00 plays [0.74]: wrong
+136.00 plays [0.74], slow: wrong
+136.00 plays [0.75]: off
+136.00 plays [0.75], slow: off
+136.00 plays [0.95]: right
+136.00 plays [0.95], slow: off
+136.00 25 keys: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 the left hand of it: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 in B major: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 37 keys: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 the left hand of it: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 in B major: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 49 keys: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 the left hand of it: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 in B major: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 61 keys: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 the left hand of it: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 in B major: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 88 keys: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 the left hand of it: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 in B major: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · button Play true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 pushed to its limit today: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · rests · Fastest clean: movement 1 64 dotted quarter notes a minute, Nov 6, 2026 · movement 2 64 dotted quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key false, its theme [true, true, true]
+136.00 played anyway: bars 0..<2 · 80: 53 dotted quarter notes a minute · went - - · rests · Fastest clean: movement 1 64 dotted quarter notes a minute, Nov 6, 2026 · movement 2 64 dotted quarter notes a minute, Nov 6, 2026 · button Play it anyway true / Keyboard disconnected false · in every key false, its theme [true, true, true] · plays 0..<2 at 80, hand 2, sharps 99, faster, anyway, as printed
+136.00 other notes open: true
+136.00 missing []: nothing
+136.00 missing [0]: Bar 1 is missing here. The app has noted why.
+136.00 missing [1]: Bar 2 is missing here. The app has noted why.
+136.00 missing [0, 1]: Bars 1, 2 are missing here. The app has noted why.
+136.00 deleted: gone, bars 0..<0, tempo 60

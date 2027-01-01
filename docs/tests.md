@@ -62,6 +62,15 @@ The target `RuleTests` compiles the app's own files for the Mac, with the engrav
 - `await go(10) { trainer.phase == .answering }` lets time go by for a training that asks questions, until that is so: whoever waits goes on at its moment (`RuleTests/Apart.swift`).
 - `session(.rhythm, settings)` gives a whole session with a keyboard; `hand.change` changes what is played, `hand.go(Clock.now + 60)` lets time go by (`tools/session/drive.swift`).
 
+### Whole runs, kept as text
+
+`RunTests`, `AskedRunTests` and the other suites whose names end with `RunTests` play a whole practice session, or go through a whole part of the app, with made-up input and planned mistakes. Everything that comes out is written down: what the page shows, what sounds, what is judged, saved, printed and logged. The text is compared, line by line, with the one kept in `RuleTests/Runs/`.
+
+- **What it says:** something is different. Whether the app is right is what the other tests say, with the expected value written out. So a kept text takes the place of none of them, and a mend still brings a test of its own.
+- **A difference is read before anything else.** Not wanted: the change is wrong. Wanted: `KEEP=1 tools/rules.sh OUTPUT_DIR RunTests` writes the texts anew, and they are committed with the change, so that the difference stands in the commit.
+- **Nothing in it differs between two runs** (drawn names, the Mac's time, paths), and nothing comes from the app's library: the music is made up.
+- **A new setting, a new kind of exercise** gets a run, or a place in one that is there.
+
 Tests use [Swift Testing](https://developer.apple.com/documentation/testing): one `@Test` with `arguments` in place of a loop, so that a failure names its case.
 
 ## Drawn pages

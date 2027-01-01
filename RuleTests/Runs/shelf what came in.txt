@@ -1,0 +1,96 @@
+0.00 nothing: 
+  loose []
+  of Three Pieces: [], earlier [], in use nothing
+  of Three pieces!: [], earlier [], in use nothing
+  of Other: [], earlier [], in use nothing
+0.00 pages: pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose []
+  of Three Pieces: ["a.pdf"], earlier [], in use nothing
+  of Three pieces!: ["a.pdf"], earlier [], in use nothing
+  of Other: [], earlier [], in use nothing
+0.00 the same again: pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose []
+  of Three Pieces: ["a.pdf"], earlier [], in use nothing
+  of Three pieces!: ["a.pdf"], earlier [], in use nothing
+  of Other: [], earlier [], in use nothing
+0.00 other pages: pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Three pieces!"]
+  of Three Pieces: ["b.pdf", "a.pdf"], earlier [], in use nothing
+  of Three pieces!: ["b.pdf", "a.pdf"], earlier [], in use nothing
+  of Other: [], earlier [], in use nothing
+0.00 for another piece: pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Three pieces!"]
+  of Three Pieces: ["b.pdf", "a.pdf"], earlier [], in use nothing
+  of Three pieces!: ["b.pdf", "a.pdf"], earlier [], in use nothing
+  of Other: ["c.pdf"], earlier [], in use nothing
+0.00 no pages: true
+0.00 no pages: true
+0.00 notes of an earlier time: pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Three pieces!"]
+  of Three Pieces: ["b.pdf", "a.pdf"], earlier ["reading “Three Pieces” · Corvin · Pages ·  · - pages  · with notes"], in use Three Pieces
+  of Three pieces!: ["b.pdf", "a.pdf"], earlier ["reading “Three pieces!” · corvin · Pages ·  · - pages  · with notes"], in use Three Pieces
+  of Other: ["c.pdf"], earlier [], in use nothing
+0.00 notes read from the pages: reading “Three Pieces” · Corvin · Files · a.pdf · - pages  · with notes · read | pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Three pieces!"]
+  of Three Pieces: ["a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Three pieces!: ["a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Other: ["c.pdf"], earlier [], in use nothing
+0.00 read before: true false, its pages pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+0.00 a file with notes: file “Three Pieces” · Corvin · MuseScore · n.musicxml · - pages  · with notes | reading “Three Pieces” · Corvin · Files · a.pdf · - pages  · with notes · read | pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Three pieces!"]
+  of Three Pieces: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Three pieces!: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Other: ["c.pdf"], earlier [], in use nothing
+0.00 one for a piece without a number: Own title · Tal: file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Three Pieces” · Corvin · MuseScore · n.musicxml · - pages  · with notes | reading “Three Pieces” · Corvin · Files · a.pdf · - pages  · with notes · read | pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Three pieces!"]
+  of Three Pieces: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Three pieces!: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Other: ["n.musicxml", "c.pdf"], earlier [], in use Own title
+0.00 other notes in use: file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Three Pieces” · Corvin · MuseScore · n.musicxml · - pages  · with notes | reading “Three Pieces” · Corvin · Files · a.pdf · - pages  · with notes · read | pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Three pieces!"]
+  of Three Pieces: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Three pieces!: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Other: ["n.musicxml", "n.musicxml", "c.pdf"], earlier [], in use Other
+0.00 the user's own first: true true
+0.00 chosen: [0, 1]
+0.00 chosen: [0, 1]
+0.00 chosen: []
+0.00 a book, twice: pages “My book of songs” ·  · Files · My_book of songs.pdf · 5 pages  · a book | file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Three Pieces” · Corvin · MuseScore · n.musicxml · - pages  · with notes | reading “Three Pieces” · Corvin · Files · a.pdf · - pages  · with notes · read | pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Three pieces!"]
+  of Three Pieces: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Three pieces!: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Other: ["n.musicxml", "n.musicxml", "c.pdf"], earlier [], in use Other
+0.00 its file was moved: true
+0.00 no book: true
+0.00 pages of the book: pages “Second song” ·  · Files · My_book of songs.pdf · 5 pages [2, 3] · a book
+0.00 a picture of 100 x 140: ["100 x 140"]
+0.00 a picture of 100 x 280: ["100 x 140", "100 x 140"]
+0.00 a picture of 100 x 420: ["100 x 140", "100 x 140", "100 x 140"]
+0.00 a picture of 140 x 100: ["140 x 100"]
+0.00 pictures: pages “Other” ·  · Camera · 2 pictures · 2 pages  | reading “Second song” ·  · Files · My_book of songs.pdf · - pages [2, 3] · with notes · read | pages “My book of songs” ·  · Files · My_book of songs.pdf · 5 pages  · a book | file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Three Pieces” · Corvin · MuseScore · n.musicxml · - pages  · with notes | reading “Three Pieces” · Corvin · Files · a.pdf · - pages  · with notes · read | pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Other", "Three pieces!"]
+  of Three Pieces: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Three pieces!: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Other: ["2 pictures", "n.musicxml", "n.musicxml", "c.pdf"], earlier [], in use Other
+0.00 as pages: (0.0, 0.0, 631.5, 842.0) (0.0, 0.0, 842.0, 631.5)
+0.00 as the app kept them: none, 0 pages, and again false
+0.00 read again: pages “Other” ·  · Camera · 2 pictures · 2 pages  | reading “Second song” ·  · Files · My_book of songs.pdf · - pages [2, 3] · with notes · read | pages “My book of songs” ·  · Files · My_book of songs.pdf · 5 pages  · a book | file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Other” ·  · Files · n.musicxml · - pages  · with notes | file “Three Pieces” · Corvin · MuseScore · n.musicxml · - pages  · with notes | reading “Three Pieces” · Corvin · Files · a.pdf · - pages  · with notes · read | pages “Other” ·  · Files · c.pdf · 3 pages  | pages “Three pieces!” · corvin · IMSLP · b.pdf · 4 pages  | pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose ["Other", "Other", "Three pieces!"]
+  of Three Pieces: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Three pieces!: ["n.musicxml", "a.pdf", "b.pdf", "a.pdf"], earlier [], in use Three Pieces
+  of Other: ["2 pictures", "n.musicxml", "n.musicxml", "c.pdf"], earlier [], in use Other
+0.00 deleted 2 pictures: 9 left, its notes none
+0.00 deleted My_book of songs.pdf: 8 left, its notes gone
+0.00 deleted My_book of songs.pdf: 7 left, its notes none
+0.00 deleted n.musicxml: 6 left, its notes gone
+0.00 deleted n.musicxml: 5 left, its notes gone
+0.00 deleted n.musicxml: 4 left, its notes gone
+0.00 deleted a.pdf: 3 left, its notes gone
+0.00 deleted c.pdf: 2 left, its notes none
+0.00 deleted b.pdf: 1 left, its notes none
+0.00 deleted a.pdf: 0 left, its notes none
+0.00 a damaged list: pages “Three Pieces” · Corvin · Files · a.pdf · 3 pages 
+  loose []
+  of Three Pieces: ["a.pdf"], earlier [], in use nothing
+  of Three pieces!: ["a.pdf"], earlier [], in use nothing
+  of Other: [], earlier [], in use nothing
