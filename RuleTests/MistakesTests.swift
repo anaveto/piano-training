@@ -14,12 +14,12 @@ import Testing
         let own = MistakeFinder(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course(.mistakes, settings))
         own.lacks = { _ in true }
         own.enter(); own.start(settings)
-        await go(20) { own.isWithout }
-        #expect(own.isWithout && own.phase == .stopped && own.question == nil)
+        await go(20) { own.phase == .stopped }
+        #expect(own.isOut && own.phase == .stopped && own.question == nil)
         own.lacks = { _ in false }
         own.start(settings)
         await go(20) { own.question != nil }
-        #expect(own.question?.item == "which:missed" && !own.isWithout)
+        #expect(own.question?.item == "which:missed" && !own.isOut)
         own.stop()
     }
 

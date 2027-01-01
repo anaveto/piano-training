@@ -27,6 +27,7 @@ final class MistakeFinder {
     private(set) var isFixed = false
     /// There was nothing to ask.
     private(set) var isWithout = false
+    var isOut: Bool { isWithout }
     private(set) var gone: String?
     @ObservationIgnored private var pressed: Set<Int> = []
     @ObservationIgnored private var struck = 0.0
