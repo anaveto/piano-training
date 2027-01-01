@@ -175,12 +175,13 @@ import Testing
         row.passage.isWithheld = true
         #expect(row.reasons(scale).isEmpty)
     }
-    /// By ear they would tell the answer.
+    /// By ear they would tell the answer, also of the first note, which stands there from the beginning.
     @Test func byEarNoSignStandsThere() throws {
-        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120,"isFree":false}}"#)
+        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"tempo":120,"isFree":false,"first":"Always"}}"#)
         own.hand.change = { _, _, key, hit in [Hit(key: key + 1, on: hit.on, off: hit.off)] }
         own.hand.go(Clock.now + 200) { own.reader.report != nil }
         let passage = try #require(own.reader.passages.first { !$0.reasons.isEmpty })
+        #expect(try #require(passage.tapping).shown > 0)
         #expect(row(passage, passage.piece.lines[0]).reasons(scale).isEmpty)
     }
     /// Two keys at once are one mistake to the eye; they belong to no note.
