@@ -2,6 +2,8 @@ import Testing
 
 /// A sheet on which nothing was played, and an edit at a place where no note stands: until 1 January 2027 both ended the program.
 @MainActor struct EmptySheetTests {
+    init() { begin() }
+
     private static let empty = Sheet([[], []], time: Sheet.Time(), key: MusicKey(rawValue: 0), tempo: 60)
 
     @Test func aSheetWithNothingPlayedHasOneEmptyBar() {

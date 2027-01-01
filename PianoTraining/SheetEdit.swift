@@ -43,7 +43,7 @@ extension Sheet {
     /// The keys in place of the chosen notes; a rest becomes a note.
     mutating func set(_ spot: Spot, keys: [Int], length: Length? = nil) {
         guard event(spot) != nil else { return }
-        let sharps = sharps(at: spot.bar)
+        let sharps = sharps(at: spot.bar), isMinor = isMinor
         change(spot) { event in
             let old = event.pitches, isAcross = old.first?.isAcross ?? false
             // One key for one note of a chord: the others stay.
