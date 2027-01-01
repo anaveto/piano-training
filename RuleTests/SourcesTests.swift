@@ -32,6 +32,9 @@ import Testing
         out += NoteSign.all.map { Entry(place: "sign \($0.id)", says: "\($0.name): \($0.meaning)") }
         out += Guide.glossary.map { Entry(place: "word \($0.word)", says: $0.meaning) }
         out += Changes.named.sorted { $0.key < $1.key }.map { name, own in Entry(place: "changes \(name)", says: own.chords.map { "\(steps([$0.root])) (\(steps($0.tones)))" }.joined(separator: " ")) }
+        for (name, places) in [("major", FreeCharts.major), ("minor", FreeCharts.minor)] { out.append(Entry(place: "chart chords of \(name)", says: places.map { "\($0.triad.text) \($0.seventh.text)" }.joined(separator: ", ") + (name == "minor" ? ". " + FreeCharts.minorWords : ""))) }
+        out.append(Entry(place: "chart intervals", says: FreeCharts.distances.map { "\($0.keys) \($0.name) \($0.other ?? "") \($0.letters)" }.joined(separator: ", ") + ". " + FreeCharts.distanceWords))
+        out.append(Entry(place: "chart circle", says: FreeCharts.near(MusicKey(rawValue: 7)).flatMap(\.names).sorted().joined(separator: " ") + ". " + FreeCharts.circleWords))
         return out + guides
     }
 
