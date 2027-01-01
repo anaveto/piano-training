@@ -22,6 +22,15 @@ extension Progression {
     var chip: String { title.count > 24 ? name ?? title : label }
 }
 
+extension Settings {
+    /// A left hand that was taken from a piece goes, from Progressions and from Lead sheets.
+    mutating func remove(_ hand: Accompaniment) {
+        harmony.own.removeAll { $0.id == hand.id }
+        if harmony.chosenOwn == hand.id { harmony.chosenOwn = nil }
+        if leads.accompaniment == hand.id { leads.accompaniment = nil }
+    }
+}
+
 extension LeadBook {
     /// The tunes of the chosen styles in which the word stands, by their titles.
     func found(_ own: Leads, _ search: String) -> [Tune] {

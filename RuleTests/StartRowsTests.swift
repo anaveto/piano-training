@@ -124,7 +124,7 @@ import Testing
         let own = try JSONDecoder().decode(Accompaniment.self, from: Data(#"{"id":"a","name":"Waltz, bar 3","ticks":1440,"strokes":[]}"#.utf8)), name = "Left hand in “\(LeadWay.left.name)”"
         #expect(!OpenMenu { $0.autoLeads = false }.shows(name, "Lead sheets"))
         #expect(OpenMenu { ($0.autoLeads, $0.harmony.own) = (false, [own]) }.shows(name, "Lead sheets"))
-        #expect(OwnAccompaniments(own: .constant([own]), chosen: .constant(nil), all: [own], way: "Close").nodes.map(\.also) == [["Waltz, bar 3"]])
+        #expect(OwnAccompaniments(chosen: .constant(nil), all: [own], way: "Close") { _ in }.nodes.map(\.also) == [["Waltz, bar 3"]])
     }
 
     /// Beside an area stands what it waits for. Improvisation over two notes needs no chords, but it comes last.

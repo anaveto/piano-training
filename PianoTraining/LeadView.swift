@@ -145,7 +145,7 @@ struct LeadWays: Rowed {
         When(!settings.autoLeads, "Automatic", "off") {
         Section("How") {
             Toggle("Show the notes of the chords", "The chords are written out in notes. Off: only their symbols, and the notes are shown after you played them.", isOn: $settings.leads.showsNotes).padding(.vertical, 6)
-            OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.leads.accompaniment, all: settings.harmony.own, way: LeadWay.left.name)
+            OwnAccompaniments(chosen: $settings.leads.accompaniment, all: settings.harmony.own, way: LeadWay.left.name) { settings.remove($0) }
             Menued(.order, Technique.Order.allCases, $settings.leads.order, \.rawValue)
         }
     

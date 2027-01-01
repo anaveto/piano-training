@@ -27,20 +27,15 @@ struct HarmonyView: View {
 
 /// What the left hand plays under the chords: what the voicing says, or an accompaniment that was taken from a piece.
 struct OwnAccompaniments: Part {
-    @Binding var own: [Accompaniment]
     @Binding var chosen: String?
     /// Those that fit here.
     let all: [Accompaniment]
     /// Where it can come.
     let way: String
+    let remove: (Accompaniment) -> Void
 
     private var words: Words { Words("Left hand in “\(way)”", "What the left hand has under the tune or the chords: the usual notes, or those of a piece it was taken from.") }
     var nodes: [Leaf] { all.isEmpty ? [] : [Leaf(words, also: all.map(\.name))] }
-
-    func remove(_ one: Accompaniment) {
-        own.removeAll { $0.id == one.id }
-        if chosen == one.id { chosen = nil }
-    }
 
     #if !RULES
     var body: some View {
@@ -120,7 +115,7 @@ struct HarmonyWays: Rowed {
         Section {
             Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown) { $0 == .numerals && own.numbers ? "Numbers" : $0.rawValue }
             Choice("Rhythm of the chords", "Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
-            OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
+            OwnAccompaniments(chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name) { settings.remove($0) }
             Menued(.order, Technique.Order.allCases, $settings.harmony.order, \.rawValue)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out.") }
         }

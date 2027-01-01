@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import Testing
 
 /// What may be chosen on the pages before Progressions, Lead sheets, Rhythm and Technique, and what a tap there makes of it.
@@ -39,17 +38,18 @@ import Testing
         #expect(long.contains { $0.name != nil } && long.allSatisfy { $0.chip == $0.name ?? $0.title })
     }
 
-    @Test func aLeftHandThatIsRemovedIsNotPlayedAnyMore() throws {
-        var own = [try hand("a"), try hand("b")], chosen: String? = "a"
-        let rows = OwnAccompaniments(own: Binding { own } set: { own = $0 }, chosen: Binding { chosen } set: { chosen = $0 }, all: own, way: "Close")
-        rows.remove(own[0])
-        #expect(own.map(\.id) == ["b"] && chosen == nil)
+    /// On both pages that offer it, from whichever it is removed.
+    @Test func aLeftHandThatIsRemovedIsChosenNowhere() throws {
+        var own = Settings()
+        (own.harmony.own, own.harmony.chosenOwn, own.leads.accompaniment) = (try ["a", "b"].map(hand), "a", "a")
+        own.remove(own.harmony.own[0])
+        #expect(own.harmony.own.map(\.id) == ["b"] && own.harmony.chosenOwn == nil && own.leads.accompaniment == nil)
     }
     @Test func theChosenLeftHandStaysWhenAnotherOneIsRemoved() throws {
-        var own = [try hand("a"), try hand("b")], chosen: String? = "a"
-        let rows = OwnAccompaniments(own: Binding { own } set: { own = $0 }, chosen: Binding { chosen } set: { chosen = $0 }, all: own, way: "Close")
-        rows.remove(own[1])
-        #expect(own.map(\.id) == ["a"] && chosen == "a")
+        var own = Settings()
+        (own.harmony.own, own.harmony.chosenOwn, own.leads.accompaniment) = (try ["a", "b"].map(hand), "a", "a")
+        own.remove(own.harmony.own[1])
+        #expect(own.harmony.own.map(\.id) == ["a"] && own.harmony.chosenOwn == "a" && own.leads.accompaniment == "a")
     }
     private func hand(_ id: String) throws -> Accompaniment { try JSONDecoder().decode(Accompaniment.self, from: Data(#"{"id":"\#(id)","name":"Waltz, bar 3","ticks":1920,"strokes":[]}"#.utf8)) }
 
