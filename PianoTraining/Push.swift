@@ -147,7 +147,7 @@ struct Climb: Codable, Equatable {
             if missed ?? .max <= now { missed = nil }
             if now >= end {
                 isOver = true
-                return "clean at \(say(now)), fast enough: rests until tomorrow"
+                return "clean at \(say(now)), fast enough for today"
             }
             let next = min(end, now + step(push))
             // The next tempo is the one that failed: this is the fastest one of today. The version before kept what failed without a word of the limit.
@@ -311,15 +311,17 @@ final class Speeds {
     static var shared = Speeds()
     /// By the exercise and the key, "major:run:2o4:7".
     private(set) var best: [String: Best]
-    private(set) var last: [String: Last]
+    private(set) var last: [String: Last] { didSet { changes += 1 } }
+    /// Counts on with everything that is kept here: what was worked out from it is worked out anew.
+    private(set) var changes = 0
     /// By the exercise and the key: how far it is today.
-    private(set) var climbs: [String: Climb]
+    private(set) var climbs: [String: Climb] { didSet { changes += 1 } }
     /// By the exercise and the key: which of its passages is worked, where it has several.
     private(set) var numbers: [String: Int]
     /// By the rhythm: the bars that are worked until they are learned; then the hand that had them.
     private(set) var bars: [String: RhythmExercise]
     private(set) var hands: [String: Int]
-    private(set) var records: [String: Record]
+    private(set) var records: [String: Record] { didSet { changes += 1 } }
     /// By the exercise and the key: the places at which it went wrong the last times, a note of an exercise or a bar of a passage, and in which hand.
     private(set) var spots: [String: [[Int]]]
     /// The checks set another day.
@@ -485,6 +487,14 @@ final class Speeds {
         records[id] = own
         keepRecords()
         log.notice("open again in more keys: \(id, privacy: .public)")
+    }
+
+    /// Notes or chords a minute that were clean in the best key of each one, of those that were played.
+    var cleanest: [String: Int] {
+        last.reduce(into: [:]) { out, own in
+            guard own.value.day > 0, own.value.tempo > 0, let end = own.key.lastIndex(of: ":") else { return }
+            out[String(own.key[..<end]), default: 0] = max(out[String(own.key[..<end])] ?? 0, own.value.tempo)
+        }
     }
 
     /// The last day on which each one was played in any key.
@@ -660,7 +670,8 @@ final class Speeds {
         climbs[key] = climb
         if var own = climb.kept {
             let before = last[key]
-            own.goals = (before?.goals ?? 0) + (climb.isOver && 100 * (climb.fastest ?? 0) >= 99 * climb.end ? 1 : 0)
+            // Days at a slower goal are none at this one.
+            own.goals = (100 * (before?.tempo ?? 0) >= 99 * climb.end ? before?.goals ?? 0 : 0) + (climb.isOver && 100 * (climb.fastest ?? 0) >= 99 * climb.end ? 1 : 0)
             last[key] = own
         }
         let isBest = clean ?? 0 > best[key]?.tempo ?? 0

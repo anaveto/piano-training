@@ -408,6 +408,7 @@ import Testing
             Other fields between two sessions of one | 1 | plan.between
             Questions in a row | 20 | plan.round
             Octaves, leaps and the like come after | 10 | plan.others
+            Shorter notes once the rest is as fast | 90 | plan.together
             New areas a day in each training | 0 | practiceNew
             What you know comes back for at most | 30 | practiceBack
             What comes next is announced for | 8 | practiceCard

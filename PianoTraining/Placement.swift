@@ -105,7 +105,7 @@ extension Course {
     /// How fast an exercise of the check-up comes; leaps as fast as it takes for the next ones to come in.
     func placingSpeed(_ group: String) -> Double {
         guard let own = placement else { return speed(group) }
-        if Drill(group)?.form == .reach { return Double(goal(group) * settings.technique.opens) / 100 }
+        if Drill(group)?.form == .reach { return Double(min(limit, goal(group)) * settings.technique.opens) / 100 }
         let runs = runs(own), most = Double(goal(group))
         guard let run = runs[group] else {
             // The first one as the training begins, the second twice as fast; the others as fast as these went.

@@ -1,49 +1,6 @@
 import Foundation
 import Testing
 
-/// Somebody who plays Technique day after day, each exercise to its end, clean up to so many beats a minute.
-@MainActor private final class Learner {
-    struct Done: Equatable { let key: String, id: String, level: String, first: Int, clean: Int }
-    let course: Course, settings: Settings
-    private(set) var day: Int
-
-    init(_ settings: Settings = Settings(), in home: URL = scratch.appending(path: UUID().uuidString), day: Int = 1, focus: String? = Area.keys) {
-        (self.settings, self.day) = (settings, day)
-        course = Course(.technique, settings, home)
-        course.hasOneKey = true
-        course.focus(on: focus)
-        nextDay(to: day)
-    }
-
-    func nextDay(to day: Int) {
-        self.day = day
-        course.today = { day }; Speeds.shared.today = { day }
-    }
-    func nextDay() { nextDay(to: day + 1) }
-
-    /// So many rounds of what comes next, or all of it. Nothing where nothing comes.
-    @discardableResult func work(upTo able: Int, rounds: Int = 1000) -> Done? {
-        guard case .climb(let own, var climb)? = course.nextTurn(settings.push) else { return nil }
-        let first = climb.say(climb.tempo)
-        var count = 0
-        while !climb.isOver, count < rounds {
-            count += 1
-            var turn = Climb.Turn.free, tempo = 0
-            if case .graded(let asked) = climb.round { (turn, tempo) = (climb.say(asked) <= able ? .clean : .mistake, asked) }
-            _ = climb.count(turn, settings.push)
-            _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? tempo : nil)
-        }
-        if climb.isOver { course.climbed(own, climb) }
-        return Done(key: MusicKey(rawValue: climb.key).name, id: own.id, level: own.level ?? "", first: first, clean: climb.say(climb.fastest ?? 0))
-    }
-    /// All of a day, or so many.
-    func practise(upTo able: Int, most: Int = 50) -> [Done] {
-        var out: [Done] = []
-        while out.count < most, let own = work(upTo: able) { out.append(own) }
-        return out
-    }
-}
-
 /// "In C: the legato pentascale, staccato, broken chords, block chords; the next day the next key."
 @MainActor struct KeyOfTheDayTests {
     init() { begin() }
@@ -78,15 +35,16 @@ import Testing
         #expect(all.prefix(96).map { order.firstIndex(of: $0.key)! } == (0..<96).map { $0 / 4 })
     }
 
-    /// Where the target was reached the next level comes with the next visit of that key, and not in the other keys. Contrary motion opens with the scale.
+    /// Where the target was reached the next level comes with the next visit of that key, and not in the other keys. Contrary motion opens with the scale. The scales themselves would go on from quarter to eighth notes:
+    /// these wait for the other keys.
     @Test func theNextLevelOfAKey() {
         let learner = Learner()
-        #expect(learner.practise(upTo: 120).map(\.clean) == [120, 120, 60, 72])
+        #expect(learner.practise(upTo: 120).map(\.clean) == [100, 100, 60, 72])
         for _ in 1..<24 { learner.nextDay(); _ = learner.practise(upTo: 30) }
         learner.nextDay()
         let day = learner.practise(upTo: 30)
         #expect(Set(day.map(\.key)) == ["C"])
-        #expect(day.map(\.id) == ["major:contrary-1-both", "major:scale-1-apart", "M:broken-1-apart", "M:solid-1-apart"], "\(day)")
+        #expect(day.map(\.id) == ["major:contrary-1-both", "M:broken-1-apart", "M:solid-1-apart"], "\(day)")
         learner.nextDay()
         #expect(learner.practise(upTo: 30).map(\.id) == Self.first)
     }
@@ -123,7 +81,7 @@ import Testing
         for id in Self.first.prefix(3) { #expect(learner.work(upTo: 120)?.id == id) }
         learner.course.flush()
         let (reader, _, _, hand) = session(.technique, Settings(), in: home)
-        reader.start(Settings())
+        reader.start(Settings(), waiting: false)
         hand.go(Clock.now + 300) { reader.passages.contains { !$0.isPractice } }
         let graded = try #require(reader.passages.first { !$0.isPractice })
         #expect(graded.item == "major:steps-1-apart:7" && graded.tempo == 60, "\(graded.item ?? "") at \(graded.tempo)")

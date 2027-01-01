@@ -256,7 +256,10 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     let start = day
     anew()
     Speeds.shared.today = { day }; Shades.shared.today = { day }
-    let drills = course(.technique, .byGroups), push = Push()
+    // Nothing waits for the others here: NoteValuesTests has that.
+    var groups = Settings.byGroups
+    groups.plan.together = 0
+    let drills = course(.technique, groups), push = Push()
     // As in Automatic practice.
     drills.hasOneKey = true
     drills.reach("major:run", 300)

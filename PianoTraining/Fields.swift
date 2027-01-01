@@ -42,6 +42,8 @@ struct Plan: Codable, Equatable {
     var round = 12
     /// The groups of Technique that the piano syllabus does not have come beside the key of the day after so many days of practice each.
     var others = 24
+    /// An exercise that is clean at 120 comes in shorter notes once so many per cent of the others of its level are as fast.
+    var together = 80
     /// So much of a hundred minutes each field is to have. The marks of the piano syllabus, with improvising and theory where other schools examine them.
     var technique = 22, pieces = 22, reading = 23, improvising = 11, ear = 9, theory = 9, rhythm = 4
 

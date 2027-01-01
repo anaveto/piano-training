@@ -11,7 +11,7 @@ One tap on the home page, and the app leads through all trainings in many short 
 - **Which field.** Technique opens the day. Then comes the field that waited longest, by days; of several the weakest one. Once each had its turn, the one that is farthest behind its share of the time of the last seven days comes. The shares follow the marks of the piano syllabuses, with improvising and theory where other schools examine them: reading 23, technique 22, pieces 22, improvising 11, listening 9, theory 9, rhythm 4 of a hundred minutes. A field that lies a level behind the others has twice its share, one that lies two behind four times.
 - **Which area of it.** The one that waited longest. No area comes twice on a day, unless it is other music or other questions each time, as in Sight reading. Nothing of yesterday comes while something else of its field waits.
 - **Key of the day.** Scales, chords and arpeggios come key by key, as the piano syllabus of the Royal Conservatory (2015) asks for them. A day begins one key. At first these are the scale of five notes legato and staccato, the broken chord and the solid one. What a day has no room for comes first on the next one, and then the next key begins: C, G, D, A minor, A, F and on through all 24. So no exercise comes in two keys on a day.
-    - Each exercise of each key has a level of its own, from Preparatory A to Level 10. Once it was clean at the tempo of its level in this key, the next level is its goal there: faster, over more octaves, hands together. New kinds such as contrary motion, arpeggios and seventh chords begin in a key when its scale is at their level.
+    - Each exercise of each key has a level of its own, from Preparatory A to Level 10. Once it was clean at the tempo of its level in this key, the next level is its goal there: faster, over more octaves, hands together. New kinds such as contrary motion, arpeggios and seventh chords begin in a key when its scale is at their level. Where the next level has shorter notes, it waits for the other exercises and keys; see [Shorter notes](#shorter-notes).
     - It begins at the first tempo, or at 80% of what was clean in the key before, if that is slower. A scale that was played before the app had levels counts for those of one octave, and the check-up for all levels below the one it found.
     - Octaves, double notes, finger patterns, left hand, leaps and pedal come beside it, one a day, each after 24 days of practice, and earlier when something of it goes wrong in music. When all of the syllabus is reached they come by turns, and with them the scales, modes and chords that it does not have.
     - Who would rather have all groups take turns switches off "Key of the day" under Areas.
@@ -42,12 +42,22 @@ One tap on the home page, and the app leads through all trainings in many short 
 - A new progression begins slower than at 60 when those before it were perfect only below that: at 80% of their tempo. It is played once from its first chord to the last, not twice in a row.
 - The first tempo, that share and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 
+### Shorter notes
+
+An exercise of Scales and exercises that is perfect at 120 in quarter notes rests. It comes back in eighth notes once nearly everything else that is about as hard is as fast, and in the same way in sixteenth notes. So no exercise runs ahead while others were hardly played.
+
+- **When it comes back.** 80% of the others have to be there ("Shorter notes once the rest is as fast"), so that a few that stay weak do not hold it back for good. Everything counts that is no more than a level harder: each other kind, such as trills, turns or thirds, once, by its best exercise, and the same kind in each other scale.
+- **How fast.** Eighth notes end at 120 too, sixteenth notes at the goal of the exercise: 120 for a scale, 84 for broken octaves, 80 for octaves. An exercise that never gets to 60 in shorter notes ends before them, such as thirds in eighth notes.
+- **In the key of the day** the levels of the syllabus say where shorter notes begin: scales go from quarter notes at 100 to eighth notes at 60, and on level 6 to sixteenth notes at 60. A key goes on to them once 80% of what the syllabus asks for up to its level is reached, all keys and exercises together.
+- **Written in one way alone** are held notes, most patterns of the left hand and the search for a far key. Rhythms have note values of their own, and progressions come in free tempo.
+- "Too easy" in the key of the day brings the shorter notes at once.
+
 ## What has to be perfect
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
 - One key is worked at a time, faster by 20 beats a minute until its first mistake. After four rounds in free tempo it goes on from the tempo that was clean before, by 10, and after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day. In Automatic practice an exercise has one key a day: first those that were never played, then the one that waited longest. On the page of the training itself the next key follows, as long as the exercise has not had ten minutes. A key takes as long as it takes, unless a longest time is set. "Play it anyway" begins it once more on the same day: it counts as practice of that day, and the next day begins as if it had not been.
-- It comes back until it was perfect at its full tempo on three days, in Automatic practice on the turns of its area. In the key of the day once is enough, as the next level comes after it. Leaps take turns, and wider ones come in before that.
+- In its shortest notes it comes back until it was perfect at its full tempo on three days, in Automatic practice on the turns of its area. In the key of the day once is enough, as the next level comes after it. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 
 In all other trainings 80 to 90% are to be right. Tempo and difficulty follow that.

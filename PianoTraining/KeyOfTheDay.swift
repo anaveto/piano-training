@@ -51,10 +51,38 @@ extension Course {
         if let back = all.firstIndex(where: { $0.name == held[wall(line, key)] }) { return back }
         return (all.lastIndex { $0.target.level.rawValue < passed || max(clean($0.item), $0.target.octaves == 1 ? older : 0) >= $0.notes } ?? -1) + 1
     }
-    /// The steps that are still to come; of a line that was too hard the one before alone.
-    private func open(_ line: Syllabus.Line, _ key: MusicKey) -> [Syllabus.Step] {
-        let all = Array(steps(line, key).dropFirst(step(line, key)))
-        return held[wall(line, key)] == nil ? all : Array(all.prefix(1))
+    /// The steps that are still to come; of a line that was too hard the one before alone. Shorter notes than before wait for the other exercises, unless the player asked for them.
+    private func open(_ line: Syllabus.Line, _ key: MusicKey, isAsked: Bool = false) -> [Syllabus.Step] {
+        let all = steps(line, key), at = step(line, key)
+        guard held[wall(line, key)] == nil else { return Array(all.dropFirst(at).prefix(1)) }
+        let end = isAsked ? nil : all.indices.dropFirst(max(1, at)).first { all[$0].target.length > all[$0 - 1].target.length && !isBegun(all[$0], after: all[$0 - 1]) && isAhead(all[$0 - 1].target.level) }
+        return Array(all[min(at, end ?? all.count)..<(end ?? all.count)])
+    }
+    /// It was clean faster than the step before it asks for, or is at work today.
+    private func isBegun(_ step: Syllabus.Step, after other: Syllabus.Step) -> Bool {
+        clean(step.item) > (step.item == other.item ? other.notes : 0) || Speeds.shared.climbs[step.item].map { $0.day == today() && !$0.isOver && $0.per >= step.target.drill.perBeat } == true
+    }
+    /// Too much of what the syllabus asks for up to this level is still to come, all lines and keys together. What does not lie on the keyboard is not waited for.
+    private func isAhead(_ level: Syllabus.Level) -> Bool {
+        let others = others
+        if let known = others.ahead[level] { return known }
+        let all = Syllabus.keys.flatMap { key in
+            Syllabus.Line.allCases.compactMap { line -> Bool? in
+                let own = steps(line, key).prefix { $0.target.level <= level && settings.room.takes($0.item, of: .technique) }
+                return own.isEmpty ? nil : step(line, key) >= own.count
+            }
+        }, isAhead = isTooMuch(all.count { !$0 }, of: all.count)
+        others.ahead[level] = isAhead
+        return isAhead
+    }
+    /// Whether a line is past these note values in most of its keys; nothing of one that has no shorter ones after them.
+    func isPast(_ line: Syllabus.Line, _ value: Int) -> Bool? {
+        let all = Syllabus.keys.compactMap { key -> Bool? in
+            let own = steps(line, key)
+            guard own.first?.target.length ?? 4 <= value, let next = own.firstIndex(where: { $0.target.length > value }), settings.room.takes(own[next].item, of: .technique) else { return nil }
+            return step(line, key) >= next
+        }
+        return all.isEmpty ? nil : !isTooMuch(all.count { !$0 }, of: all.count)
     }
     /// The name under which a line of a key waits for an easier step.
     private func wall(_ line: Syllabus.Line, _ key: MusicKey) -> String { "\(line.rawValue):\(key.rawValue)" }
@@ -64,7 +92,7 @@ extension Course {
         let scale = steps(.legato, key), level = scale[min(step(.legato, key), scale.count - 1)].target.level.rawValue
         return Syllabus.Line.allCases.filter { line in
             let at = step(line, key)
-            guard let next = steps(line, key).dropFirst(at).first else { return false }
+            guard let next = open(line, key).first else { return false }
             return next.target.level.rawValue <= level + (at > 0 ? 1 : 0) && settings.room.takes(next.item, of: .technique)
         }
     }
@@ -106,9 +134,9 @@ extension Course {
         return open.min { ($0.turn.isMidway ? 0 : 1, $0.day, $0.place) < ($1.turn.isMidway ? 0 : 1, $1.day, $1.place) }?.turn
     }
 
-    /// The first of these steps. Reached without a mistake it goes on to the tempo of the next level, as long as the notes stay the same. `per`: the note values in which it was begun.
+    /// The first of these steps. Reached without a mistake it goes on to the tempo of the next level, as long as the notes and their values stay the same. `per`: the note values in which it was begun.
     private func exercise(_ all: [Syllabus.Step], _ per: Double?) -> Exercise {
-        let same = all.prefix { $0.item == all[0].item }, own = same.first { $0.target.drill.perBeat == per } ?? all[0], id = own.target.id
+        let same = all.prefix { $0.item == all[0].item && $0.target.length == all[0].target.length }, own = same.first { $0.target.drill.perBeat == per } ?? all[0], id = own.target.id
         return Exercise(id: id, group: id, keys: [Int(own.item.split(separator: ":").last!)!], goal: same.map(\.notes).max()!, drill: own.target.drill, level: own.target.level.name)
     }
 
@@ -169,9 +197,9 @@ extension Course {
         let all = steps(line, home), wall = wall(line, home)
         var next: Syllabus.Step?, isAgain = false
         if level == .easy {
-            if let own = open(line, home).first, own.item == item { speeds.know(exercise.id, [key], of: [], goal: own.notes, days: settings.goalDays, gap: 0, onAll: settings.room.isWhole, settings.push) }
+            if let own = open(line, home, isAsked: true).first, own.item == item { speeds.know(exercise.id, [key], of: [], goal: own.notes, days: settings.goalDays, gap: 0, onAll: settings.room.isWhole, settings.push) }
             held[wall] = nil
-            next = open(line, home).first.flatMap { settings.room.takes($0.item, of: .technique) ? $0 : nil }
+            next = open(line, home, isAsked: true).first.flatMap { settings.room.takes($0.item, of: .technique) ? $0 : nil }
             if next == nil { putAway(line, ofKey: home.rawValue) }
         } else {
             let at = step(line, home), own = all.indices.contains(at) && all[at].item == item ? at : all.lastIndex { $0.item == item }!
@@ -193,7 +221,7 @@ extension Course {
 
     /// What the player asked for by a press, at the step where its line stands.
     func turn(inKeys name: String, _ push: Push) -> Turn? {
-        guard goesByKeys, focus == nil || focus == Area.keys, let (line, key) = place(name), case let all = open(line, key), !all.isEmpty, case let own = exercise(all, nil),
+        guard goesByKeys, focus == nil || focus == Area.keys, let (line, key) = place(name), case let all = open(line, key, isAsked: true), !all.isEmpty, case let own = exercise(all, nil),
               let climb = Speeds.shared.climb(own.id, own.keys, start: start(own), most: own.goal, least: least, per: own.drill!.perBeat, reads: settings[practice: subject] != .off, push.once) else { return nil }
         return .climb(own, climb)
     }
