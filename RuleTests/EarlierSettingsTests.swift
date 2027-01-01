@@ -29,9 +29,9 @@ import Testing
         (#"{"pedal":64,"leftButton":1036,"rightButton":66}"#, [64], [1036], [66]),
     ] as [(String, [Int], [Int], [Int])]) func thePedalsStay(_ saved: String, _ middle: [Int], _ left: [Int], _ right: [Int]) throws {
         let settings = try Settings(saved: Data(saved.utf8))
-        for act in [Act.take, .done, .again, .pause, .start, .factoryStart] { #expect(settings[act: act] == middle, "\(act)") }
-        for act in [Act.no, .back, .earlier, .mine, .factoryRetry] { #expect(settings[act: act] == left, "\(act)") }
-        for act in [Act.yes, .later, .accept, .factoryNext] { #expect(settings[act: act] == right, "\(act)") }
+        for act in [Act.take, .done, .again, .pause, .start, .factoryStart, .marvelPlay] { #expect(settings[act: act] == middle, "\(act)") }
+        for act in [Act.no, .back, .earlier, .mine, .factoryRetry, .marvelAgain] { #expect(settings[act: act] == left, "\(act)") }
+        for act in [Act.yes, .later, .accept, .factoryNext, .marvelNext] { #expect(settings[act: act] == right, "\(act)") }
         #expect(settings[act: .away] == middle + left && Set(settings[act: .confirm]) == Set(middle + right) && Set(settings[act: .goOn]) == Set(middle + right))
         // Kept and read again they are the same, and what is changed then stays changed.
         var next = try Settings(saved: JSONEncoder().encode(settings))

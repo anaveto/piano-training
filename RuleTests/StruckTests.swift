@@ -201,8 +201,8 @@ import Testing
 
     // MARK: What they do
 
-    /// The middle pedal starts, pauses and takes what stands there; the left and the right one press the buttons of their side. On the page of Sight Reading Factory they are "Start", "Retry" and "Next".
-    @Test(arguments: [(66, [Act.take, .confirm, .goOn, .done, .again, .pause, .start, .away, .factoryStart]), (67, [.no, .back, .earlier, .mine, .away, .factoryRetry]), (64, [.yes, .later, .confirm, .goOn, .accept, .factoryNext])] as [(UInt8, [Act])])
+    /// The middle pedal starts, pauses and takes what stands there; the left and the right one press the buttons of their side. On the page of Sight Reading Factory they are "Start", "Retry" and "Next", on that of Piano Marvel "Play", "Play again" and "Next".
+    @Test(arguments: [(66, [Act.take, .confirm, .goOn, .done, .again, .pause, .start, .away, .factoryStart, .marvelPlay]), (67, [.no, .back, .earlier, .mine, .away, .factoryRetry, .marvelAgain]), (64, [.yes, .later, .confirm, .goOn, .accept, .factoryNext, .marvelNext])] as [(UInt8, [Act])])
     func atFirst(_ number: UInt8, _ acts: [Act]) async {
         await cables.play(pedal(number))
         #expect(got.acts == [acts] && midi.pressed == Int(number))
