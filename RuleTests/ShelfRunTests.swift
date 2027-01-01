@@ -2525,6 +2525,36 @@ import Testing
         try run.compare("shelf rhythms in pieces")
     }
 
+    // MARK: Passages that Theory asks about
+
+    @Test func passagesOfPieces() throws {
+        var run = WholeRun()
+        Log.on = true
+        let library = try Self.library(Self.held)
+        // The extract, its level, whether its key is minor, from where to where; then what its kind has.
+        func chord(_ id: String, _ level: Double, _ name: String, _ isMinor: Bool, _ tonic: (Int, Int)) -> [Any] { [id, level, isMinor, 0, 960, 4, 7, "7", 0, name, 0, 0, tonic.0, tonic.1, isMinor ? 1 : 0, 0, 2] }
+        func lead(_ id: String, _ level: Double, _ name: String, _ isMinor: Bool) -> [Any] { [id, level, isMinor, 480, 960, 0, 0, "", name, 0, 1920, 0, 0, isMinor ? 1 : 0] }
+        func move(_ id: String, _ level: Double, _ to: (Int, Int), _ isMinor: Bool, from: (Int, Int), _ wasMinor: Bool) -> [Any] { [id, level, wasMinor, 0, 1920, to.0, to.1, isMinor ? 1 : 0, 0, from.0, from.1, wasMinor ? 1 : 0] }
+        let rows: [String: [[Any]]] = [
+            "chord": [chord("a:1-2", 1.5, "V7", false, (0, 0)), chord("a:5-2", 2.5, "V7", false, (0, 0)), chord("b:1-2", 3.5, "V7", false, (4, 7)), chord("b:5-2", 4.5, "V7", false, (0, 0)), chord("c:1-2", 5, "V7", false, (0, 0)), chord("c:5-2", 6, "V7", false, (0, 0)), chord("d:1-2", 7, "V7", false, (0, 0)),
+                      chord("e:1-2", 8, "V7", false, (0, 0)), chord("nobody:1-1", 1, "V7", false, (0, 0)), chord("a:9-1", 2, "V7", true, (5, 9)), ["a:1-2", 1], ["a:1-2", "x", true, 0, 1, 2, 3]],
+            "lead": [lead("a:1-2", 2, "V7", false), lead("a:5-2", 3, "V7/V", false), lead("a:9-1", 2, "vii°7", true)],
+            "key": [["a:1-2", 1, false, 0, 1920, 0, 0, 0, 0], ["a:9-1", 2, true, 0, 960, 5, 9, 1, 0], ["b:1-2", 2, false, 0, 960, 4, 7, 0, 1], ["b:5-2", 3, true, 0, 960, 4, 7, 1, 1]],
+            "cadence": ["PAC", "IAC", "HC", "DC", "PC", "none"].enumerated().map { ["a:5-2", 1 + $0.offset, false, 960, 1920, 0, 0, 0, $0.element] }, "note": [["a:1-2", 1, false, 480, 960, "passing"], ["b:1-2", 2, false, 480, 960, "suspension"], ["b:5-2", 2.5, false, 0, 480, "passing"]],
+            "move": [move("a:1-2", 1, (4, 7), false, from: (0, 0), false), move("a:5-2", 2, (5, 9), true, from: (0, 0), false), move("b:1-2", 3, (2, 3), false, from: (0, 0), true), move("b:5-2", 3, (3, 6), false, from: (0, 0), false), move("c:1-2", 4, (1, 1), false, from: (0, 0), false), move("c:5-2", 4, (6, 11), true, from: (6, 11), true)],
+            "other": [["a:1-2", 1, false, 0, 1, 2]]
+        ]
+        let file = try Scores.file((JSONSerialization.data(withJSONObject: rows) as NSData).compressed(using: .lzma) as Data, "Own.passages"), other = try Scores.file(Data("x".utf8), "Other.passages"), book = ExampleBook([file, other], library)
+        for item in ["made:major:V7", "made:minor:V7", "made:major:I", "leads:major:V7", "leads:major:V7/V", "leads:minor:vii°7", "home:major", "home:minor", "home:major:away", "home:minor:away", "ending:perfect", "ending:imperfect", "ending:half", "ending:deceptive", "ending:plagal", "foreign:passing", "foreign:suspension", "moved:major:V", "moved:major:vi", "moved:minor:♭III", "moved:major:♯IV", "moved:major:♭II", "moved:minor:i", "none:1", ""] {
+            run.say("\(item): \(book.count(item))")
+            guard let kind = Quiz.kind(item) else { continue }
+            func say(_ row: (row: ExampleBook.Row, extract: Int, sharps: Int)) -> String { "\(row.row.id) level \(row.row.level)\(row.row.isMinor ? " minor" : "") \(row.row.from)–\(row.row.to), \(library.id(row.extract)) with \(row.sharps)" }
+            for level in [1.0, 3.5, 9] { run.say("  at most \(level): " + Self.each { book.row(kind, Quiz.rest(item), most: level) { $0.isMinor ? -3 : 1 }.map(say) }) }
+            run.say("  with few signs: " + Self.each { book.row(kind, Quiz.rest(item), most: 9) { Int($0.level) + 3 }.map(say) } + "; at the beginning: " + Self.each { book.row(kind, Quiz.rest(item), most: 9, sharps: { _ in 0 }) { $0.from == 0 }.map(say) })
+        }
+        try run.compare("shelf passages of pieces")
+    }
+
     // MARK: The scores of a piece
 
     @Test func theScoresOfAPiece() async throws {

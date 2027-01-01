@@ -543,6 +543,38 @@ import Testing
         try run.compare("plan time and answers")
     }
 
+    /// What the page of all statistics says of a week, a month, a year and of all time.
+    @Test func theStatistics() throws {
+        var run = WholeRun()
+        let home = scratch.appending(path: UUID().uuidString), statistics = Statistics(home.appending(path: "statistics")), subjects: [Subject] = [.keys, .chords, .theory, .technique], settings = Settings()
+        let courses = subjects.map { Course($0, settings, home.appending(path: "course")) }
+        statistics.targets = ["theory": 5, "chords": 1]
+        func page(_ name: String) {
+            run.say(name)
+            for span in PracticeSpan.allCases {
+                let days = span.days(statistics), parts = span.parts(days), shown = statistics.shown(parts), step = span.step(parts.count)
+                run.say("  \(span.rawValue), \(days.count) days, \(parts.count) bars\(span.byMonth ? " by month" : ""), first “\(parts.first.map { span.name($0.start) } ?? "-")”, up to \(String(format: "%.1f", span.top(parts, statistics))), a line each \(step.count) \(step.unit): " + statistics.sums(days).map { "\($0.name) \($0.value)" }.joined(separator: " · "))
+                run.say("    shown \(shown.count): " + shown.prefix(5).map { one in "\(span.name(one.start)): " + statistics.trained(one.days).map(\.words).joined(separator: ", ") }.joined(separator: " | "))
+                for course in courses { run.say("    \(course.subject.title): " + statistics.facts(course.subject, days, course).map { "\($0.name) \($0.value)" }.joined(separator: " · ")) }
+            }
+        }
+        page("at first")
+        for day in [0, 1, 2, 9, 31, 33, 34, 35, 36, 80, 200, 399, 400] {
+            Today.held = Self.noon + Double(day) * 86400
+            for (number, subject) in subjects.enumerated() where (day + number) % 4 != 0 {
+                statistics.begin(subject)
+                var now = Today.held!
+                for _ in 0..<(3 + (day * 5 + number * 11) % 40) { now += 20; statistics.practise(subject, now: now) }
+                statistics.rest(now: now + 5)
+                let item = [Subject.keys: "\(5 + day % 5)", .chords: "9:m7", .theory: "scale:dorian", .technique: "major:run"][subject]!
+                if subject.isPlayed { statistics.set(subject, [item: Tally(points: Double(day % 9) + 0.5, count: 10)]) } else { statistics.add(subject, [(item, day % 4 != 0), (item, true)]) }
+            }
+            if [0, 2, 36, 400].contains(day) { page("day \(day)") }
+        }
+        run.say("a line each " + [0.0, 4, 5, 5.1, 26, 74, 76, 200, 1400, 1600, 2900, 3100, 5900, 6100, 90000].map { "\($0): \(Statistics.step(upTo: $0))" }.joined(separator: ", "))
+        try run.compare("plan the statistics")
+    }
+
     // MARK: Messages
 
     @Test func theMessages() async throws {
@@ -825,6 +857,42 @@ import Testing
         for page in pages where seen.insert(page).inserted { for inner in say(page) where !["Order", "Tunes"].contains(inner) && !menu.lines("\(page) › \(inner)").isEmpty { _ = say("\(page) › \(inner)") } }
         if kind == 0 { for subject in Subject.allCases { run.say("“Default values” of \(subject.title): \((try? menu.loss("Default values", subject.title)) ?? "-")") } }
         try run.compare("plan pages of the settings \(["at first", "all others", "by hand"][kind])")
+    }
+
+    /// Settings that are made up: each way in which rows stand on a page, hide or lead to another page, and what a search finds of them.
+    @Test func theRowsOfAPage() throws {
+        var run = WholeRun()
+        func row(_ name: String, _ about: String? = nil, _ also: [String] = []) -> Setting<Text> { Setting(Words(name, about), also: also) { Text(name) } }
+        func say(_ name: String, _ part: some Part) {
+            run.say("\(name): \(part.isSeen(atStart: true) ? "there" : "not there") at the start, \(part.isSeen(atStart: false) ? "there" : "not there") in the menu")
+            for node in part.nodes {
+                let own = node.findable
+                run.say("  \(node.id) · \(node.words.about ?? "-") · key \(node.key) · at \(node.route) · told \(node.told) · also \(node.also) · \(node.needs.map { "\($0.told) at \($0.place)" } ?? "shown") · \(node.open == nil ? "a row" : "a page") · found as \(own.id), \(own.name), \(own.about ?? "-"), \(own.place), \(own.also)")
+            }
+            let routes = [["Tempo"], ["Look"], ["Look", "Notes"], ["Look", "Notes", "Heads"], ["Look", "Other"], ["Order"], []]
+            run.say("  pages " + routes.map { "\($0) \(part.page(at: $0, under: []) != nil) \(part.page(at: ["Music"] + $0, under: ["Music"]) != nil)" }.joined(separator: ", "))
+        }
+        func notes(_ isOn: Bool) -> Page<Titled<When<Placed<Setting<Text>>>>> { Page("Notes", "How they look") { Titled("Heads") { When(isOn, "Colors") { row("Size", "In steps", ["small", "large"]) } } } }
+        func look(_ isOn: Bool) -> some Part { Page("Look", nil, detail: "dark") { row("Dark page"); notes(isOn); Block("More") { row("Dark page", "Once more") } } }
+        let isOn = [true, false]
+        say("a row", Block { row("Tempo", "How fast", ["slow", "fast"]) })
+        say("a row that is grey", row("Tempo").disabled(true)); say("a row with more room", row("Tempo", "How fast").padding(.top, 8)); say("a section with more room", Block("Beat") { row("Tempo") }.padding(.top, 8))
+        say("none", Block("Beat") { })
+        for own in isOn {
+            say("a switch, \(own)", Block("Beat") { When(own, "Metronome", "at “each beat”") { row("Tempo", nil, ["slow"]); row("Volume") } })
+            say("a switch in a switch, \(own)", When(own, "Metronome") { When(!own, "Sound") { row("Volume") } })
+            say("only where it is, \(own)", Only(own) { row("Tempo"); look(true) })
+            say("one or the other, \(own)", Block { if own { row("Tempo") } else { look(false) } })
+            say("a page, \(own)", look(own)); say("a page behind a switch, \(own)", When(own, "Sound") { look(own) })
+            say("with a name of its own, \(own)", Titled("Beat") { row("Tempo"); Only(own) { OnStart { Text("Listen") } }; look(own) })
+        }
+        say("several", Block { Each(["Tempo", "Volume", "Tempo"], id: \.self) { row($0) } }); say("several pages", Each(["Look", "Order"], id: \.self) { Page($0, nil) { row("Tempo") } }); say("of none", Each([String](), id: \.self) { row($0) })
+        say("words between", Block { Aside { Text("Words") } }); say("only at the start", Block { OnStart { Text("Listen") } })
+        say("a list", Page("Order", "What comes first", entries: { [Leaf("G"), Leaf("C", also: ["first"])] }) { Text("List") })
+        say("with words above and below", Block { row("Tempo") } header: { Text("Above") } footer: { Text("Below") }); say("with words below", Block { row("Tempo") } footer: { Text("Below") }); say("with words above", Block { row("Tempo") } header: { Text("Above") })
+        let all = [Leaf("A"), Leaf("B"), Leaf("A", also: ["second"]), Leaf("B").needing("C", "on")]; run.say("once: " + all.once.map { "\($0.id) \($0.also) \($0.needs == nil)" }.joined(separator: ", "))
+        run.say("usual: \(Words("Tempo", "How fast").usual("80").about ?? "-") · \(Words("Tempo", nil).usual("80").about ?? "-") · \(Words("Tempo", "How fast").usual(nil).about ?? "-")")
+        try run.compare("plan rows of a page")
     }
 
     /// The order in which new things come: found by a name, put first and moved.
