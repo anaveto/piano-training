@@ -264,11 +264,11 @@ enum ScanRepair {
                 for (bar, measure) in part.all("measure").enumerated() where bar < sheet.bars.count {
                     var now = 0.0, last = 0.0, chord: CGPoint?
                     func staff(_ e: Node) -> Int { piano == nil ? number : min(1, max(0, (e.number("staff") ?? 1) - 1)) }
-                    func ticks(_ e: Node) -> Double { (Double(e.text("duration") ?? "") ?? 0) * 480 / divisions }
+                    func ticks(_ e: Node) -> Double { e.duration * 480 / divisions }
                     for e in measure.children {
                         switch e.name {
                         case "attributes":
-                            divisions = e.text("divisions").flatMap(Double.init).flatMap { $0 > 0 ? $0 : nil } ?? divisions
+                            divisions = e.divisions ?? divisions
                             sharps = e.number("key/fifths") ?? sharps
                             for clef in e.all("clef") {
                                 let own = piano == nil ? number : min(1, max(0, (Int(clef.attributes["number"] ?? "1") ?? 1) - 1)), sign = clef.text("sign") ?? ""

@@ -452,7 +452,7 @@ extension Sheet {
                 for e in measure.children {
                     switch e.name {
                     case "attributes":
-                        if let text = e.text("divisions"), let own = Double(text), own > 0 { divisions = own }
+                        divisions = e.divisions ?? divisions
                         if let own = e.first("transpose") {
                             sounds = (own.number("chromatic") ?? 0) + 12 * (own.number("octave-change") ?? 0)
                             turn = ((7 * sounds) % 12 + 17) % 12 - 5
