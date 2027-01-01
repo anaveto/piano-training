@@ -229,7 +229,7 @@ extension Room {
         guard !knows(items, on: room) else { return }
         waiting.append(done)
         guard !isAtWork else { return }
-        isAtWork = true
+        isAtWork = true  // no fault: without it the same is found twice at the same time, and told as often
         let known = found[room] ?? [:], left = items.filter { known[$0] == nil && !isSure($0, room) }
         DispatchQueue.global(qos: .utility).async {
             let began = ProcessInfo.processInfo.systemUptime, lock = NSLock(), size = 200

@@ -384,7 +384,8 @@ final class Identifier: @unchecked Sendable {
                         // How far the steps are from an even tempo, in logarithms.
                         let ratios = zip(steps, steps.dropFirst()).compactMap { later, sooner -> Float? in
                             let a = later.0 - sooner.0, b = later.1 - sooner.1
-                            return a > 0 && b > 0 ? logf(a / b) : nil
+                            guard a > 0 else { return nil }   // no fault: what was played is in the order of its times
+                            return b > 0 ? logf(a / b) : nil
                         }, middle = ratios.count > 1 ? ratios.sorted()[ratios.count / 2] : 0
                         let uneven = ratios.count > 1 ? ratios.reduce(0) { $0 + min(1.5, abs($1 - middle)) } / Float(ratios.count) : 0.5
                         return Match(piece: item < 0 ? item : items[item].piece, score: Double(best) / Double(2 * asked.keys.count), unevenness: Double(uneven), item: item, range: from + column..<from + end.1, shift: shift)

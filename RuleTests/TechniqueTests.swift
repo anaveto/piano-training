@@ -269,6 +269,70 @@ import Testing
         #expect(shades().allSatisfy { Set($0).count == 1 && $0[0] != nil } && Set(shades().map { $0[0] }).count == 3, "\(shades())")
     }
 
+    /// What a piece of four bars asks for at its beginning, in its third bar and at its end, with these signs in the third bar; `shade`: the loudness that is set for it.
+    private func asked(_ marks: [Sheet.Sign], _ shade: Shade?) -> [Int?] {
+        let music = music(marks, shade)
+        return [0, 3840, 7200].map { Expression.asked(music.signs, ticks: music.ticks)(0, $0).map { Int($0.rounded()) } }
+    }
+    private func music(_ marks: [Sheet.Sign], _ shade: Shade?) -> Piece {
+        let work = Scores.piece(Scores.fourBars) { $0.sheet.bars[2].signs = marks }
+        var settings = Settings()
+        settings.playing.shade = shade
+        let own = Sitting(.passages, with: settings, .init(id: work.id, bars: 0..<4, tempo: 60)), music = own.reader.passages[0].piece
+        own.reader.stop()
+        return music
+    }
+    private static let loud = [Sheet.Sign(name: "ff", staff: 0, tick: 0)]
+
+    /// A loudness that is set for a piece takes the place of its own signs: it is as loud as if it had none.
+    @Test func aLoudnessInPlaceOfThePiecesOwn() throws {
+        let growing = Shade(shape: .growing, low: 2, high: 6), own = asked(Self.loud, growing), levels = try #require(own.count == 3 ? own.compactMap(\.self) : nil)
+        #expect(own == asked([], growing))
+        #expect(levels.count == 3 && levels == levels.sorted() && Set(levels).count == 3)
+    }
+
+    /// Its own signs do not stand on the page either: the "ff" of the third bar is gone.
+    @Test(arguments: [(nil, 1), (Shade(shape: .growing, low: 2, high: 4), 0)] as [(Shade?, Int)]) func itsOwnSignsAreNotOnThePage(_ shade: Shade?, _ count: Int) {
+        #expect(music(Self.loud, shade).lines.flatMap(\.glyphs).count { $0.code == 0xE52F } == count)
+    }
+
+    /// Without one the signs of the piece stay, and one without signs asks for nothing.
+    @Test func theSignsOfThePieceStay() {
+        #expect(asked(Self.loud, nil)[1] != nil && asked([], nil) == [nil, nil, nil])
+    }
+
+    /// How loud new music is to be played is chosen by what it has: nothing for two hands where one plays, and in reading no change within two beats. What went wrong last comes first, if it suits.
+    @Test(arguments: [(Shade(low: 2), true), (Shade(shape: .growing, beats: 4), true), (Shade(shape: .right), false)]) func aLoudnessThatSuitsTheMusic(_ shade: Shade, _ comes: Bool) throws {
+        Kept.set([shade.id: Shades.Mark()], "shades")
+        Shades.shared = Shades()
+        let own = try Sitting(.keys, shaded: #""autoKeys":false,"once":true,"options":{"dynamics":"Counts","shaded":100,"hands":0}"#)
+        try own.until { $0.reader.playing == 6 }
+        let found = own.reader.passages.compactMap(\.shade)
+        #expect(!found.isEmpty && found.contains(shade) == comes, "\(found.map(\.name))")
+        own.reader.stop()
+    }
+    /// Forte and piano every two beats: while reading it would come too quickly, however much is played in that time.
+    @Test func noQuickChangeWhileReading() throws {
+        let shade = Shade(shape: .echo, beats: 2)
+        Kept.set([shade.id: Shades.Mark()], "shades")
+        Shades.shared = Shades()
+        let own = try Sitting(.keys, #"{"autoKeys":false,"once":true,"gap":1,"gapSame":1,"options":{"dynamics":"Counts","shaded":100,"hands":0}}"#)
+        defer { own.reader.stop() }
+        try own.until { $0.reader.playing == 12 }
+        let all = own.reader.passages.map(\.piece)
+        try #require(all.contains { shade.fits($0.ticks, notesPerBeat: $0.density, hands: 1, chords: $0.hasChords) }, "\(all.map { ($0.ticks / 480, $0.density) })")
+        #expect(!own.reader.passages.contains { $0.shade == shade }, "\(own.reader.passages.compactMap { $0.shade?.name })")
+    }
+    /// An exercise of Technique may change its loudness within two beats.
+    @Test func aQuickChangeInTechnique() throws {
+        let shade = Shade(shape: .arch, beats: 2)
+        Kept.set([shade.id: Shades.Mark()], "shades")
+        Shades.shared = Shades()
+        let own = try Sitting(.technique, shaded: #""technique":{"materials":["major"],"forms":["Scale or arpeggio"],"tempo":120,"times":1,"changes":true,"drill":{"figure":4,"octaves":2}},"options":{"dynamics":"Counts","shaded":100}"#)
+        #expect(own.reader.passages.last { !$0.isFree }?.shade == shade)
+        own.reader.stop()
+    }
+
     /// Music without a sign for loud and soft gets some from the app, and they count.
     @Test func signsWhereTheMusicHasNone() throws {
         let own = try Sitting(.keys, shaded: #""autoKeys":false,"technique":{"dynamics":"Shown"},"options":{"dynamics":"Counts","shaded":100}"#)
@@ -276,6 +340,25 @@ import Testing
         #expect(own.reader.passages.allSatisfy { !$0.piece.signs.isEmpty })
         let report = try own.report("dynamics ")
         #expect(!report.contains(" too loud") && !report.contains(" too soft"))
+    }
+
+    // MARK: Leaps on the page
+
+    struct Leaps: Sendable, CustomTestStringConvertible {
+        let testDescription: String, group: String, right: [String], left: [String]
+    }
+    nonisolated static let leaps = [
+        Leaps(testDescription: "one hand after the other", group: "major:leap.1-1.12.a", right: ["nnnn", "nnnn", "", ""], left: ["", "", "nnnn", "nnnn"]),
+        Leaps(testDescription: "from off the keys, one hand after the other", group: "major:leap.f1.0.a", right: ["n-n-", "n-n-", "", ""], left: ["", "", "n-n-", "n-n-"]),
+        Leaps(testDescription: "both hands at once", group: "major:leap.1-1.12.t", right: ["nnnn", "nnnn", "nnnn", "nnnn"], left: ["nnnn", "nnnn", "nnnn", "nnnn"]),
+    ]
+
+    /// While one hand leaps the bars of the other are empty, and not four rests each. By its bars: n is a note, - a rest beside notes.
+    @Test(arguments: leaps) func theHandThatWaitsHasEmptyBars(_ own: Leaps) throws {
+        let sheet = Drill(own.group, speed: 60, hand: nil, variation: nil).sheet(in: MusicKey(rawValue: 7))
+        func bars(_ hand: Int) -> [String] { sheet.bars.map { $0.voices[hand].events.filter { $0.length.type != 0 }.map { $0.pitches.isEmpty ? "-" : "n" }.joined() } }
+        #expect(bars(0) == own.right)
+        #expect(bars(1) == own.left)
     }
 }
 

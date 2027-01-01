@@ -55,7 +55,8 @@ final class FinderDesk {
 
     /// A place says on its page that nothing was found: then fewer words are looked for. Not after a search that the user made on the page itself. `address`: of that page.
     func seen(_ page: String, at address: URL?) {
-        guard !asked.isEmpty, place.isVain(page), address?.absoluteString.replacingOccurrences(of: "+", with: " ").removingPercentEncoding?.contains(asked) == true else { return }
+        guard !asked.isEmpty,   // no fault: an empty text is in no address
+              place.isVain(page), address?.absoluteString.replacingOccurrences(of: "+", with: " ").removingPercentEncoding?.contains(asked) == true else { return }
         log.notice("\(place.rawValue): nothing found for “\(asked)”")
         vain.append(asked)
         guard let next = words.next(after: asked), let url = place.search(next) else { return asked = "" }

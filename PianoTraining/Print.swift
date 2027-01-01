@@ -175,7 +175,7 @@ struct PrintedScore: @unchecked Sendable {
                 context.saveGState()
                 context.translateBy(x: CGFloat(place) * paper.page.width, y: 0)
                 draw(page, in: context)
-                context.restoreGState()
+                context.restoreGState()    // no fault: a side begins with a fresh state, and only its second page is moved
             }
             context.endPDFPage()
         }
@@ -1194,8 +1194,10 @@ extension Sheet {
     private func take(from root: Node, _ old: [Bar], into bars: [Node]) {
         var place: [Int: Int] = [:]
         if old.count == bars.count { place = Dictionary(uniqueKeysWithValues: old.indices.map { ($0, $0) }) } else {
+            // Key, metre, clefs and swing of a bar that is taken out go to the next one: this is still the same bar.
+            func plain(_ bars: [Bar]) -> [Bar] { bars.map { var own = $0; (own.sharps, own.time, own.clefs, own.swing) = (nil, nil, [], nil); return own } }
             var gone: Set<Int> = [], added: Set<Int> = []
-            for step in self.bars.difference(from: old) { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
+            for step in plain(self.bars).difference(from: plain(old)) { switch step { case .remove(let at, _, _): gone.insert(at); case .insert(let at, _, _): added.insert(at) } }
             for (from, to) in zip(old.indices.filter { !gone.contains($0) }, self.bars.indices.filter { !added.contains($0) }) { place[from] = to }
             for bar in old.indices where place[bar] == nil { if let before = place[bar - 1], before + 1 < bars.count, !place.values.contains(before + 1) { place[bar] = before + 1 } }
         }

@@ -460,8 +460,12 @@ final class Course {
         return day.done.contains(item) || day.tries[item] ?? 0 >= settings.tries
     }
 
-    /// Nothing that could still come today.
-    var isSpent: Bool { (isDaily || isAtWholes) && !isPlacing && !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } || subject == .mistakes && focus == Finding.Step.own.rawValue && isPutAway(Finding.own) }
+    /// Nothing that could still come today; of what is asked again and again nothing that the player did not go past in this session.
+    var isSpent: Bool {
+        if subject == .mistakes, focus == Finding.Step.own.rawValue, isPutAway(Finding.own) { return true }
+        guard !climbs, !isPlacing else { return false }
+        return isDaily || isAtWholes ? !path.contains { isInTurn($0) && (self[$0].stage != .known || self[$0].due <= today()) } : !skipped.isEmpty && !path.contains(where: isInTurn)
+    }
 
     /// Counts what was played or answered of an item. A part that was trained by itself for a while has had its turn, too.
     func count(of item: String, isClean: Bool? = nil) {
@@ -1900,8 +1904,8 @@ extension Course {
             let charts = LeadWay.chart.rawValue
             if group == charts, share >= hard || saved.read?[charts] != nil { saved.read = (saved.read ?? [:]).merging([charts: 1], uniquingKeysWith: +) }
             let own = LeadWay(rawValue: group)?.group == .yours ? "~yours" : "~tune"
-            saved.levels![own] = min(10, max(1, (saved.levels![own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share)))
-        } else if subject == .transposing { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+            set(level: min(10, max(1, (saved.levels?[own] ?? 1) + (isPlacing ? 0.6 : 0.2) * off(share))), of: own)
+        } else if subject == .transposing { set(level: min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))), of: "~tune") }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(harmony: group)): \(share)")
         if isPlacing {
             placed(item, share)
@@ -1931,7 +1935,7 @@ extension Course {
     func tempo(rhythm item: String) -> Double {
         let first = settings.push.firstTempo, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / pace(rhythm: $0) }.sorted()
         let tempo = saved.levels?[item] ?? pace(rhythm: item) * (others.isEmpty ? Double(first) : 0.9 * others[others.count / 2])
-        return within(Double(least), Double(max(first, settings.rhythm.most, least)), tempo, item)
+        return within(Double(least), max(Double(first), most(rhythm: item), Double(least)), tempo, item)
     }
 
     /// Of Scales and exercises: how hard the extracts with a pattern are, 1 to 10. The first ones find the level in large steps.

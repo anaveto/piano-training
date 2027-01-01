@@ -109,7 +109,10 @@ private enum Spelling {
     /// Without its endings, so that louder, loudest and loudness are one, and fingerings and finger.
     static func stem(_ word: String) -> String {
         var word = word
-        while let ending = ["ings", "ing", "ness", "est", "ers", "er", "ed", "es", "s", "ly"].first(where: { word.hasSuffix($0) && word.count - $0.count >= ($0 == "s" ? 3 : 4) && !($0 == "s" && word.hasSuffix("ss")) }) {
+        while let ending = ["ings", "ing", "ness", "est", "ers", "er", "ed", "es", "s", "ly"].first(where: { ending in
+            if ending == "s", word.hasSuffix("ss") { return false }   // no fault: what is typed and what stands there would both lose it
+            return word.hasSuffix(ending) && word.count - ending.count >= (ending == "s" ? 3 : 4)
+        }) {
             word.removeLast(ending.count)
             if ending != "s", let last = word.last, word.dropLast().last == last, !"ls".contains(last) { word.removeLast() }
         }
@@ -379,7 +382,8 @@ struct Finder: Sendable {
         if let rank = meaning.rank(typed) { if rank < 12000 { return typed }; best = (9, own.codes) }
         let limit = length < 4 ? 10 : length < 7 ? 13 : length < 11 ? 22 : 30
         for (number, word) in words.enumerated() where joints[number] == 0 && !word.isSign && word.codes.count > 2 {
-            if word.codes.count > length, word.codes.starts(with: own.codes) { return typed }
+            if word.codes.count > length,   // no fault: one as long that begins so is the same, and that one went back before
+               word.codes.starts(with: own.codes) { return typed }
             let cost = Float(own.cost(to: word, atMost: limit).whole)
             if cost < 1000, cost < best?.cost ?? 1000 { best = (cost, word.codes) }
         }

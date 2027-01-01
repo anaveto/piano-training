@@ -121,6 +121,24 @@ import Testing
         reader.stop()
     }
 
+    /// In a check-up, too: slower, in free tempo, and back to the metronome. The check-up goes on with the same exercise.
+    @Test(arguments: [Subject.rhythm, .technique, .keys, .leads, .transposing]) func inTheCheckUp(_ subject: Subject) throws {
+        guard Subject.there.contains(subject) else { return }
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let own = try Sitting(subject, "{}"), reader = own.reader
+        try #require(reader.isCheckUp)
+        try intoTheBeat(own)
+        let was = now(own), before = try #require(reader.timing)
+        press(own) { $0.set(tempo: before.tempo - 5) }
+        try own.until { !self.now($0).isBefore && self.now($0).isScheduled }
+        #expect(reader.isCheckUp && notes(now(own)) == notes(was) && now(own).beatsAMinute == before.tempo - 5)
+        press(own) { $0.set(free: true) }
+        #expect(reader.isCheckUp && reader.timing?.isFree == true && now(own).isFree && notes(now(own)) == notes(was))
+        press(own) { $0.set(free: false) }
+        #expect(reader.isCheckUp && reader.timing == Timing(tempo: before.tempo - 5, isFree: false), "\(String(describing: reader.timing))")
+        reader.stop()
+    }
+
     /// Below the slowest tempo of Rhythm by hand, as slowly as the app plays at all; from there the app goes on by its steps, and no further down.
     @Test func belowTheSlowest() throws {
         let own = try sitting(.rhythms), reader = own.reader

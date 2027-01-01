@@ -20,6 +20,24 @@ import Testing
         #expect(try own.report("% right").hasPrefix("4 against 3: 100% right"))
     }
 
+    /// On any key a rhythm has no key signature: whatever keys are chosen for the scales, it is one exercise. On notes it is one for each key.
+    @Test(arguments: [("Any key", [7]), ("One note", [3, 9]), ("Scales", [3, 9])]) func tappedItIsOneExercise(_ on: String, _ keys: [Int]) throws {
+        let settings = try Settings(saved: Data(#"{"rhythm":{"kind":"Polyrhythm","on":"\#(on)","keys":[9,3]}}"#.utf8))
+        #expect(settings.rhythm.works.map(\.keys) == [keys])
+    }
+
+    /// Two polyrhythms in turns are an exercise of their own, with a speed of its own, for each second one; without the turns the second one changes nothing.
+    @Test(arguments: [(true, 3), (false, 1)]) func inTurnsWithAnotherOne(_ switches: Bool, _ count: Int) {
+        var own = Settings().rhythm
+        (own.kind, own.switches) = (.against, switches)
+        let names = [Ratio(right: 4, left: 3), Ratio(right: 2, left: 3), Ratio(right: 5, left: 4)].map { other in own.other = other; return own.works.map(\.id) }
+        #expect(Set(names).count == count, "\(names)")
+    }
+    @Test func twoRhythmsOnScalesAreInTheKeyThatIsChosen() throws {
+        let own = try Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"kind":"Polyrhythm","on":"Scales","keys":[9]}}"#)
+        #expect(own.reader.passages[0].piece.key.name == "D")
+    }
+
     /// An echo: the app plays the rhythm, then it is the user's turn, with nothing of it on the page.
     @Test func echo() throws {
         let own = try Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"kind":"Echo"}}"#), first = own.reader.passages[0], second = own.reader.passages[1]

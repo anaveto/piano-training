@@ -64,6 +64,29 @@ import Testing
         #expect(fastest == 120 && last == goal && goal == 480, "\(fastest) beats, \(last) of \(goal) notes")
     }
 
+    /// What gets faster by itself ("Accelerando" and the like): the fastest beat in it counts, not the one with which it begins. In real pieces it is as fast as the piece.
+    /// As they come at first, and with "An accelerando" set to twice the tempo.
+    @Test(arguments: [(140, 160), (200, 200)]) func rhythmsThatGetFaster(_ short: Int, _ long: Int) throws {
+        var settings = Settings()
+        (settings.rhythm.bending.fastShort, settings.rhythm.bending.fastLong) = (short, long)
+        let course = Course(.rhythm, settings, scratch.appending(path: UUID().uuidString))
+        var faster: Set<String> = [], wrong: [String] = []
+        for item in course.path {
+            guard let own = Rhythm.split(item), let skill = own.skill, own.way != Rhythm.piece else { continue }
+            // Right a hundred times, in a check-up too, where no climb ends it.
+            for _ in 0..<100 { course.played(rhythm: item, share: 1, staves: [1, 1], alone: false, climb: nil) }
+            for tempo in [Double(course.goal(rhythm: item)), course.tempo(rhythm: item)] {
+                for seed in 0..<60 {
+                    let bends = Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .right, on: .tap, key: MusicKey(rawValue: 7), tempo: tempo, seed: seed, bending: settings.rhythm.bending).bends, top = bends.map { max($0.from, $0.to) }.max() ?? 1
+                    if top > 1 { faster.insert(skill.id) }
+                    if tempo * top > 120 { wrong.append("\(item) at \(tempo), up to \((tempo * top).rounded())") }
+                }
+            }
+        }
+        #expect(faster == ["faster", "waves", "alone"])
+        #expect(wrong.isEmpty, "\(wrong.count): \(wrong.prefix(5))")
+    }
+
     /// A piece by itself that gets faster: up to 120, a faster one up to its own tempo, and one that was begun faster by hand no further than that.
     @Test(arguments: [(80, 80, 120), (150, 100, 150), (80, 140, 140)]) func aPieceByItself(_ real: Int, _ start: Int, _ last: Int) throws {
         var music = sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4")])
@@ -87,6 +110,19 @@ import Testing
         #expect(exercise.goal == goal)
         let climb = try #require(Speeds.shared.climb(exercise.id, exercise.keys, start: 60, most: exercise.goal, limit: isExercise ? Climb.fastest : Climb.unlimited, reads: false, course.settings.push))
         #expect(climbed(climb).last == goal)
+    }
+
+    /// An exercise that was made and gets faster within itself, from 100 to twice that: its fastest place counts. A piece goes on as it is written.
+    @Test(arguments: [(true, 60), (false, 100)]) func anExerciseThatGetsFaster(_ isExercise: Bool, _ goal: Int) throws {
+        var music = sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")])
+        music.tempo = 100
+        music.bars[1].signs = [.init(name: "tempo", number: 200, staff: 0, tick: 0, text: "Faster")]
+        try #require(music.speed(at: 1) == 200)
+        var work = Work(id: Pieces.newID(), sheet: music, source: .hand, isExercise: isExercise)
+        work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]
+        Pieces.shared.save(work)
+        let course = Course(.passages, Settings(), scratch.appending(path: UUID().uuidString))
+        #expect(try #require(course.exercises(in: work.id + "/1").first).goal == goal)
     }
 
     /// Lead sheets, Improvisation and Transposition, whose tempo follows what is right: after a hundred right ones it is 120.

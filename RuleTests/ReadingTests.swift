@@ -118,6 +118,117 @@ import Testing
         reader.stop()
     }
 
+    /// What is played again counts only the first time: half of the first exercise was missing, and its second round was perfect.
+    @Test func theSecondTimeDoesNotCount() throws {
+        var settings = book()
+        settings.once = false
+        settings.options.dynamics = .no
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        // The last notes of an exercise are judged a moment after the next one has begun, and are in the share that is shown a moment later.
+        hand.go(Clock.now + 600) { reader.answered == 6 && reader.passages[5].scoreShown.count == reader.passages[5].score.count }
+        try #require(reader.answered == 6 && reader.passages[6].scoreShown.count == 0)
+        try #require(reader.passages.count > 6, "\(reader.passages.count) exercises, phase \(reader.phase), playing \(reader.playing)")
+        let counted = reader.passages[..<6].enumerated().filter { ![1, 2].contains($0.offset) }.map(\.element.score), share = counted.map(\.points).reduce(0, +) / Double(counted.map(\.count).reduce(0, +))
+        try #require(reader.passages[2].id == first.id && reader.passages[3].id != first.id && first.score.points < Double(first.score.count))
+        let shown = try #require(reader.accuracy)
+        #expect(abs(shown - share) < 0.001, "\(shown), not \(share); \(reader.passages.prefix(8).map { "\($0.isFree) \($0.isAgain) \($0.score)" })")
+        reader.stop()
+    }
+
+    /// A pause after the last note of an exercise, while its last beat still counts: it goes on with the next one from its beginning, and nothing of the one before comes again.
+    @Test func aPauseAfterTheLastNote() throws {
+        let settings = book(), (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        hand.go(Clock.now + 200) { reader.passages[0].next == nil }
+        try #require(reader.playing == 0 && reader.answered == 0 && Clock.now < reader.passages[0].end && !reader.passages[1].isFree)
+        reader.pause()
+        #expect(reader.playing == 1 && reader.rows[reader.current].passage === reader.passages[1], "it stands at \(reader.playing)")
+        reader.resume()
+        hand.again()
+        hand.go(Clock.now + 200) { reader.answered == 2 }
+        #expect(reader.passages[..<2].allSatisfy { $0.score.points == Double($0.score.count) && $0.score.count > 0 }, "\(reader.passages[..<2].map(\.account))")
+        reader.stop()
+    }
+
+    /// A pause while the last notes of an exercise are still held: it is over and is judged at once, and the round in free tempo that follows a failure stands there. The last beat does not come again.
+    @Test func aPauseWhileTheLastNotesAreHeld() throws {
+        var settings = book()
+        settings.once = false
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number > 0 ? [hit] : tick < half ? [] : [Hit(key: hit.key, on: hit.on, off: hit.off + 3)] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { Clock.now > first.end + 0.05 }
+        try #require(reader.playing == 0 && reader.answered == 0 && reader.passages.count == 1, "\(reader.answered) judged, \(reader.passages.count) exercises")
+        reader.pause()
+        #expect(reader.answered == 1 && reader.playing == 1 && reader.passages[1].isFree, "it stands at \(reader.playing)")
+        #expect(reader.rows[reader.current].passage === reader.passages[1])
+        reader.resume()
+        hand.again()
+        hand.go(Clock.now + 20) { reader.asksDone }
+        #expect(reader.playing == 1 && reader.asksDone && reader.answered == 1)
+        reader.stop()
+    }
+
+    /// A pause while the beats before a round in free tempo are counted, where that is set: that round still comes, and not the one in time behind it.
+    @Test func aPauseInTheCountOffOfARoundInFreeTempo() throws {
+        var settings = book()
+        (settings.once, settings.countsFree) = (false, true)
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { reader.playing == 1 }
+        try #require(reader.passages[1].isFree && !reader.passages[1].isScheduled && !reader.passages[2].isFree)
+        reader.pause()
+        #expect(reader.playing == 1, "it stands at \(reader.playing)")
+        reader.resume()
+        hand.go(Clock.now + 20) { reader.asksDone }
+        #expect(reader.playing == 1 && reader.asksDone)
+        reader.stop()
+    }
+
+    /// A pause in the moment after the player has said that a round in free tempo is over: it does not come again.
+    @Test func aPauseJustAfterARoundInFreeTempo() throws {
+        var settings = book()
+        settings.once = false
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { reader.answered == 1 && reader.asksDone }
+        try #require(reader.playing == 1 && reader.passages[1].isFree && !reader.passages[2].isFree)
+        hand.go(Clock.now + 30)
+        reader.done()
+        try #require(reader.passages[1].isDone && reader.playing == 1, "it stands at \(reader.playing)")
+        reader.pause()
+        #expect(reader.playing == 2, "it stands at \(reader.playing)")
+        reader.stop()
+    }
+
+    /// "Skip" in the round in free tempo that follows a failure: the round in time of the same music goes, too, and another piece comes.
+    @Test func aSkippedPieceTakesItsRoundsAlong() throws {
+        var settings = book()
+        settings.once = false
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { reader.playing == 1 }
+        try #require(reader.passages.prefix(3).map(\.id) == [first.id, first.id, first.id] && reader.passages[1].isFree && !reader.passages[2].isFree)
+        reader.skip()
+        #expect(reader.passages[1...2].map(\.isSkipped) == [true, true])
+        #expect(reader.passages[reader.playing].id != first.id && reader.passages[reader.playing...].allSatisfy { $0.id != first.id })
+        reader.stop()
+    }
+
     /// Without colours it counts all the same.
     @Test func withoutColours() throws {
         var settings = book()
@@ -226,6 +337,23 @@ import Testing
         hand.go(Clock.now + 200) { reader.playing == 2 }
         #expect(reader.playing == 2)
         #expect(try #require(reader.accuracy) == 1)
+        reader.stop()
+    }
+
+    /// In free tempo and in a check-up nothing stays until it is right: after what went wrong other music comes.
+    @Test(arguments: [true, false]) func otherMusicComesAfterAMistake(_ isFree: Bool) throws {
+        UserDefaults.standard.register(defaults: ["checkUp": !isFree])
+        var settings = Settings()
+        settings.readsFree = isFree
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        try #require(reader.isCheckUp != isFree)
+        let first = try #require(reader.passages.first), half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.go(Clock.now + 200) { reader.asksDone && hand.free.next > 1 || reader.playing > 0 }
+        hand.free.next += 2
+        hand.go(Clock.now + 400) { reader.answered >= 3 }
+        #expect(reader.passages.filter { $0.id == first.id && $0.piece.ticks == first.piece.ticks }.count == 1, "\(reader.passages.map(\.id))")
         reader.stop()
     }
 
@@ -366,6 +494,18 @@ import Testing
         again.stop()
     }
 
+    /// Five notes from the tonic up, a finger for each, as the key writes them: for the right hand the first tonic from B3 on, for the left from B2 on.
+    @Test(arguments: [
+        (7, "C4 D4 E4 F4 G4", "C3 D3 E3 F3 G3"), (22, "A4 B4 C5 D5 E5", "A3 B3 C4 D4 E4"), (24, "B3 C#4 D4 E4 F#4", "B2 C#3 D3 E3 F#3"), (5, "Bb4 C5 D5 Eb5 F5", "Bb3 C4 D4 Eb4 F4"),
+        (14, "C#4 D#4 E#4 F#4 G#4", "C#3 D#3 E#3 F#3 G#3"), (29, "A#4 B#4 C#5 D#5 E#5", "A#3 B#3 C#4 D#4 E#4"), (0, "Cb4 Db4 Eb4 Fb4 Gb4", "Cb3 Db3 Eb3 Fb3 Gb3"), (15, "Ab4 Bb4 Cb5 Db5 Eb5", "Ab3 Bb3 Cb4 Db4 Eb4")
+    ]) func theFirstStepsStayOnFiveNotesOfTheirKey(_ key: Int, _ right: String, _ left: String) {
+        // One hand after the other; each of these forty pieces has other notes of the five.
+        let all = (0..<40).flatMap { FirstSteps(level: 0.5, key: MusicKey(rawValue: key), seed: $0).sheet.bars.flatMap(\.voices) }
+        func notes(_ staff: Int) -> Set<Sheet.Pitch> { Set(all.filter { $0.staff == staff }.flatMap(\.events).flatMap(\.pitches)) }
+        func five(_ names: String) -> Set<Sheet.Pitch> { Set(names.split(separator: " ").map { pitch(String($0)) }) }
+        #expect(notes(0) == five(right) && notes(1) == five(left))
+    }
+
     /// The check-up begins with one hand; where all is right the next ones are far beyond.
     @Test func checkUpFromTheFirstSteps() throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
@@ -479,6 +619,23 @@ import Testing
         #expect(try #require(reader.accuracy) == 1, "\(reader.passages.prefix(2).map { "\($0.id): \($0.account)" })")
         let own = reader.passages[0], left = own.piece.notes.filter { $0.staff == 1 && $0.key > 0 && $0.end > $0.start }
         #expect(player.performed.first?.notes.isEmpty == left.isEmpty)
+    }
+
+    /// No beat between two exercises: what the app plays of the next one is given to the piano before it begins, or its first note would come late.
+    @Test func theAppIsReadyForTheNextOne() throws {
+        let settings = try own(#"{"gap":0,"gapSame":0,"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        hand.go(Clock.now + 200) { player.performed.count == 2 }
+        #expect(Clock.now < reader.passages[1].start - 0.3, "\(reader.passages[1].start - Clock.now) s before")
+    }
+    /// Where the player judges first, the app plays along with this exercise, and nothing of the next one until then.
+    @Test func theAppWaitsForTheVerdict() throws {
+        let settings = try own(#"{"gap":0,"gapSame":0,"verdictEverywhere":true,"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        hand.go(Clock.now + 200) { reader.verdict.isOpen }
+        #expect(reader.verdict.isOpen && player.performed.count == 1, "\(player.performed.count) times")
     }
 }
 

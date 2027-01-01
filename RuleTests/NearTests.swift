@@ -75,6 +75,26 @@ import Testing
         #expect(try right { [0: root($0[0], 48), 1: root($0[1], 55), 2: root($0[2], 57), 3: root($0[3], 65)] } == [true, false, true, false])
     }
 
+    /// The chord was far, and then the keys of the near position come as well: it has the colour that it had before. `off`: when the first keys are let go, in parts of their length; held too short they are yellow.
+    @Test(arguments: [(1.0, 0.3, Mark.right), (0.2, 0.3, .off)]) func theNearKeysComeLater(_ off: Double, _ later: Double, _ mark: Mark) throws {
+        let own = sitting("I-V-vi-IV", .left, 7), number = try #require(own.reader.passages.firstIndex { !$0.isBefore }), passage = own.reader.passages[number], all = chords(passage, [1])
+        let place = try #require(all.firstIndex { $0.keys != all[0].keys }), chord = all[place], far = root(chord.keys, 55)
+        try #require(moved(all[0].keys, far) > moved(all[0].keys, chord.keys))
+        var seen: [Mark?] = []
+        own.hand.change = { at, tick, key, hit in
+            guard at == number, tick == chord.tick, chord.keys.contains(key) else { return [hit] }
+            let long = hit.off - hit.on
+            return key == chord.keys[0] ? far.map { Hit(key: $0, on: hit.on, off: hit.on + off * long) } + chord.keys.filter { !far.contains($0) }.map { Hit(key: $0, on: hit.on + later * long, off: hit.on + max(off, later + 0.2) * long) } : []
+        }
+        let note = try #require(passage.piece.notes.firstIndex { $0.start == chord.tick && $0.key == chord.keys[0] })
+        try own.until { _ in
+            if seen.last != passage.marks[note] { seen.append(passage.marks[note]) }
+            return own.reader.answered > number
+        }
+        #expect(seen.contains(.wrong) && passage.marks[note] == mark, "\(seen) \(passage.account)")
+        #expect(!passage.reasons.flatMap(\.info).contains(where: isFar))
+    }
+
     /// Wrong tones, a tone that is missing and one that is doubled are told as they were, and nothing of the position.
     @Test func tonesAreNoPosition() throws {
         let wrong = try play("I-V-vi-IV", .left, 7) { [1: $0[1].map { $0 + 1 }] }

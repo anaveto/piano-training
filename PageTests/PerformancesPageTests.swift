@@ -70,6 +70,8 @@ import WebKit
         let asked = try #require(Web.asked.last)
         #expect(asked.host() == "m.youtube.com" && asked.query()?.contains("Little%20tune") == true, "\(asked)")
         let web = try #require(app.drawn.views(WKWebView.self).last)
+        // A page that is loaded and not drawn yet takes no touch: two pictures of it have to have been made.
+        _ = try await web.callAsyncJavaScript("return new Promise(drawn => requestAnimationFrame(() => requestAnimationFrame(() => drawn(true))))", contentWorld: .defaultClient)
         try await app.touch(app.drawn.window.convert(CGPoint(x: web.bounds.midX, y: web.bounds.midY), from: web))
         try await app.see("The piece begins here (1:15)", within: 10)
         try await app.tap("Add to this piece")

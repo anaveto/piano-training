@@ -138,8 +138,10 @@ import SwiftUI
                 log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a picture of \(Int(picture.size.width)) x \(Int(picture.size.height))")
                 return read(picture)
             }
-            if let own = PDFDocument(data: data), own.pageCount > 0 {
-                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(own.pageCount) pages")
+            // One that is damaged does not open: the words say so, and not that it is no music.
+            let pdf = PDFDocument(data: data)
+            if pdf != nil || url.pathExtension.lowercased() == "pdf" {
+                log.notice("file taken in: \(url.lastPathComponent), \(data.count) bytes, a PDF of \(pdf?.pageCount ?? 0) pages")
                 return pages = try originals.take(pages: data, url.lastPathComponent, from: "Files", for: ScorePiece(title: url.deletingPathExtension().lastPathComponent, composer: ""))
             }
             _ = try originals.take(notes: data, url.lastPathComponent, from: "Files", for: ScorePiece(title: url.deletingPathExtension().lastPathComponent, composer: ""))
