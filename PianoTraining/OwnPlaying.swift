@@ -139,7 +139,7 @@ extension Slipped {
                   let piece = try? work.sheet.excerpt(bars).transposed(to: MusicKey(rawValue: take.key).sharps).engraved(engraver, tolerant: true).piece else { return nil }
             return (piece, "\(work.title), \(work.sheet.name(bars))")
         }
-        guard let index = library.extracts.indices.first(where: { library.id($0) == take.exercise }), library.extracts[index].swing == 0, let piece = try? library.piece(index, in: MusicKey(rawValue: take.key)) else { return nil }
+        guard let index = library.named([take.exercise])[take.exercise], library.extracts[index].swing == 0, let piece = try? library.piece(index, in: MusicKey(rawValue: take.key)) else { return nil }
         return (piece, library.title(index))
     }
 

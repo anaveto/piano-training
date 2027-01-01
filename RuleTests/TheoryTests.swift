@@ -168,4 +168,29 @@ import Testing
         #expect(course.standing.hasPrefix("0 of "))
         own.stop()
     }
+
+    /// Two movements of one piece count their bars anew: the same name stands for other music, and no question may take one for the other.
+    @Test func aNameOfTwoExtractsMeansNone() throws {
+        func number(_ value: Int, _ bytes: Int) -> [UInt8] { (0..<bytes).map { UInt8(value >> (8 * $0) & 255) } }
+        func packed(_ value: Any) throws -> Data { try (JSONSerialization.data(withJSONObject: value) as NSData).compressed(using: .lzma) as Data }
+        let works = try packed(["suite", "song"].map { ["id": $0, "title": $0, "composer": "", "style": "Baroque", "collection": "", "kind": "", "source": "", "licence": "", "offset": 0, "length": 0] as [String: Any] })
+        // The first bar of each movement, and that of another piece.
+        let extracts = [(work: 0, line: 0, beats: 4), (0, 1, 2), (1, 0, 4)].map { number($0.work, 2) + number(1, 2) + number(0, 2) + number($0.line, 2) + [1, 0, 0, UInt8($0.beats), 4] + [UInt8](repeating: 25, count: 15) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let music = folder.appending(path: "Two.scores"), places = folder.appending(path: "Two.passages")
+        try (Data("SRB4".utf8) + number(extracts.count, 4) + number(16 + 28 * extracts.count, 4) + number(works.count, 4) + extracts.joined() + works).write(to: music)
+        try packed(["sign": [["suite:1-1", 1, 0, 960, 1440, "fermata", 0, 0], ["song:1-1", 1, 0, 960, 1440, "accent", 0, 0]]]).write(to: places)
+        let library = Library([music], halves: nil), book = ExampleBook([places], library)
+        #expect(library.extracts.indices.map(library.id) == ["suite:1-1", "suite:1-1", "song:1-1"])
+        #expect(book.row(.sign, "fermata", most: 10, sharps: { _ in 0 }) == nil)
+        #expect(book.row(.sign, "accent", most: 10, sharps: { _ in 0 })?.extract == 2)
+    }
+
+    /// Before the music and from its end on no note begins, and none in music without a bar.
+    @Test(arguments: [(-1, 1, 0), (0, 1, 1), (1440, 1, 1), (1919, 1, 0), (1920, 1, 0), (6000, 1, 0), (1920, 2, 1), (3840, 2, 0), (0, 0, 0)])
+    func notesBeginWithinTheMusic(tick: Int, bars: Int, notes: Int) {
+        var sheet = Sheet()
+        sheet.bars = Array(repeating: Sheet.Bar(voices: [Sheet.Voice(staff: 0, events: Array(repeating: Sheet.Event(pitches: [Sheet.Pitch(step: 35, alter: 0)]), count: 4))]), count: bars)
+        #expect(sheet.struck(at: tick, staff: 0).count == notes)
+    }
 }
