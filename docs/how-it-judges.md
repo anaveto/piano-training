@@ -60,7 +60,7 @@ How much louder the notes with an accent were than those beside them is told aft
 
 ## Ornaments
 
-- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out, the note stays green.
+- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out altogether, the note turns red once its time is over, and the page says "without its ornament".
 - One other key makes the note red, also when the right ones follow: one wrong note, and the page shows the key.
 
 | Ornament | Its keys beside the note |
@@ -72,7 +72,7 @@ How much louder the notes with an accent were than those beside them is told aft
 | tremolo on one note, between two notes | none; those of both |
 
 - The key above and the one below are the next notes of the scale, with the sharps and flats of the bar or the one at the ornament. Below, a half step is right as well.
-- A grace note may be left out. Another key in its place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
+- Of grace notes one is enough, and when it comes does not count. Left out altogether, the note after them turns red. Another key in their place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
 - An ornament that is written out in notes is judged note by note.
 - In free tempo no key is wrong, and none in an ornament.
 
@@ -139,7 +139,7 @@ The app keeps the fastest clean tempo.
 
 ## Questions
 
-In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
+In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. On the circle of fifths any octave is right whatever is set, as a key is asked for and no note. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
 
 Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are looked for in free tempo at first. Only the notes count, in their order: green is right, red is wrong. The result is the share of the notes that the first key found, so that a long search for one note counts once. It is right from the lower end of the target range on: 80% in Automatic practice. Who begins again, or goes back some notes, is followed. A melody may be played in another octave, as long as it stays there; the first note alone does not settle which one.
 
@@ -153,6 +153,7 @@ The player's own verdict can come before the app's, in every training or in some
 - Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
 - Levels, tempo and Automatic practice go by the app's verdict alone.
 - In practice rounds nothing is judged, and of what is looked for in free tempo, by ear or by chord symbols, each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
+- “Too easy” and “Too hard” stand there, too, up to the app's verdict and beside it. Pressed before it, they take the place of both verdicts: what was just played or answered counts by the button alone.
 
 ## What is not judged
 

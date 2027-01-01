@@ -12,6 +12,8 @@ struct Way: Codable, Equatable {
     var wholes: [Reading] = [], frees: [Reading] = []
     /// The tempo of each bar in quarter notes a minute, the last time that it was played freely.
     var curve: [Double?]?
+    /// The steps that were too easy for the player (PieceLevels.swift).
+    var known: [String]?
 }
 
 extension Work {
@@ -74,8 +76,9 @@ extension Work {
         static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
     }
 
-    /// How firm some bars are: firm after three right passes in a row, done when the first try on a later day was right as well.
-    func hold(_ bars: Range<Int>) -> Hold {
+    /// How firm some bars are: firm after three right passes in a row or where the player said so, done when the first try on a later day was right as well.
+    func hold(_ bars: Range<Int>) -> Hold { isKnown(.section(bars)) ? max(.firm, played(bars)) : played(bars) }
+    private func played(_ bars: Range<Int>) -> Hold {
         let all = bars.map { plays[$0] ?? [] }
         guard all.contains(where: { !$0.isEmpty }) else { return .new }
         func isRight(_ play: Play) -> Bool { play.share >= 0.95 && !play.isSlow }
@@ -118,13 +121,13 @@ extension Work {
 
     /// Learned, and for a week not all of it was played, on whichever page.
     func isBack(on day: Int) -> Bool {
-        guard let way, way.wholes.contains(where: { $0.share >= 0.95 }), let last = plays.values.compactMap({ $0.last?.day }).min() else { return false }
+        guard let way, way.wholes.contains(where: { $0.share >= 0.95 }) || isKnown(.whole), let last = plays.values.compactMap({ $0.last?.day }).min() else { return false }
         return day - last >= 7
     }
 
     /// A hard spot is over for the day when it was right once, or after three tries.
     func isOver(_ spot: Range<Int>, on day: Int) -> Bool {
-        spot.allSatisfy { bar in
+        isKnown(.spot(spot), on: day) || spot.allSatisfy { bar in
             let own = (plays[bar] ?? []).filter { $0.day == day }
             return own.count >= 3 || own.last.map { $0.share >= 0.95 && !$0.isSlow } ?? false
         }
@@ -136,13 +139,12 @@ extension Work {
     func next(on day: Int) -> Stage {
         let way = way ?? Way(), sections = sections
         if isBack(on: day) { return spots.first { !isOver($0, on: day) }.map(Stage.spot) ?? .whole }
-        if way.readings.isEmpty { return .firstReading }
-        if way.readings.count == 1 { return .secondReading }
+        if way.readings.count < 2, !isKnown(.firstReading) { return way.readings.isEmpty ? .firstReading : .secondReading }
         let joins = joins
         for (number, section) in sections.enumerated() {
             if hold(section) < .firm { return .section(section) }
             if number > 0 { let join = joins[number - 1]; if hold(join) < .firm { return .join(join) } }
         }
-        return way.wholes.contains { $0.share >= 0.95 } ? .free : .whole
+        return way.wholes.contains { $0.share >= 0.95 } || isKnown(.whole) ? .free : .whole
     }
 }

@@ -96,7 +96,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     if let own = environment["GAP"].flatMap(Int.init) { settings.practiceGap = own }
     if let own = environment["BACK"].flatMap(Int.init) { settings.practiceBack = own }
     var day = environment["FROM"] == nil ? Date.days(since: 2026) : 360, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!
-    (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false))
+    anew()
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     // Two passages of four bars in the middle of a piece.
     var piece = Work(id: "piece", sheet: notes, source: .hand, added: date(day))
@@ -427,7 +427,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     statistics.idle = 300
     var day = 200, clock = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: 18))!, courses: [Subject: Course] = [:]
     func begin(own count: Int = 3) {
-        (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false))
+        anew()
         day = Date.days(since: 2026)
         Speeds.shared.today = { day }; Shades.shared.today = { day }
         Pieces.shared = Pieces(root.appending(path: "pieces"))

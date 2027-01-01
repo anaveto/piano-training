@@ -37,7 +37,9 @@ import Testing
         for c in 0..<10 { for level in 1...11 {
             works.append(["id": "\(c)-\(level)", "c": c, "t": "Piece \(level)", "era": c % 5, "play": Double(level), "read": Double(level) * 0.8, "bars": 24, "trains": [areas[(c + level) % 4]: 90], "tags": [c < 5 ? "dance" : "jazz"], "scores": [["typed", "x"]]])
         } }
-        return made(composers: (0..<10).map { ["name": "Composer \($0)"] } + [["name": "Chopin", "given": "Frédéric"], ["name": "Hahn", "given": "Reynaldo"]], works: works, titles: [[11, "Rêverie pour piano", 4, true], [11, "Berceuse sans nom"]])
+        // By its name alone each other piece is guessed as 4.6.
+        let rule = try! JSONDecoder().decode(LevelGuess.self, from: Data(#"{"start":4.6,"unknown":0,"words":{},"kinds":{},"small":[],"numbers":{},"spans":{"few":[[0,2],[0,3],[1,4],[1,5],[2,6],[3,7],[4,8]]}}"#.utf8))
+        return PieceList(packed(["composers": (0..<10).map { ["name": "Composer \($0)"] } + [["name": "Chopin", "given": "Frédéric"], ["name": "Hahn", "given": "Reynaldo"]], "works": works, "titles": [[11, "Rêverie pour piano", 4, true, 3, 6], [11, "Berceuse sans nom"]] as [[Any]]]), rule: rule)
     }()
     private let mine: Repertoire, desk: RepertoireDesk, courses: Courses
     init() {
@@ -260,11 +262,11 @@ import Testing
     /// Composer, level, when it was last played, and the book; what is not known is left out.
     @Test func theLineOfAPiece() {
         own("chopin-waltz", .can, "Waltz", "Frédéric Chopin") { ($0.played, $0.book) = ([day(-3), day(-9)], "Waltzes") }
-        own("x", .want, "X", "") { ($0.level, $0.isGuessed) = (4.6, true) }
+        own("x", .want, "X", "")
         own("y", .want, "Y", "Somebody") { ($0.level, $0.isGuessed) = (4.6, false) }
         own("z", .want, "Z", "") { ($0.level, $0.isGuessed) = (nil, false) }
         let when = day(-3).formatted(date: .abbreviated, time: .omitted)
-        #expect(["chopin-waltz", "x", "y", "z"].map { desk.line(mine[$0]!) } == ["Frédéric Chopin · to play 3.5 · played \(when) · Waltzes", "to play about 5", "Somebody · to play 4.6", ""])
+        #expect(["chopin-waltz", "x", "y", "z"].map { desk.line(mine[$0]!) } == ["Frédéric Chopin · to play 3.5 · played \(when) · Waltzes", "to play 3 to 7", "Somebody · to play 4.6", ""])
     }
 
     // MARK: The search
@@ -286,13 +288,20 @@ import Testing
     @Test func aBareTitleIsFound() async throws {
         await search("reverie pour piano", desk)
         let one = try #require(desk.found.bare.first), own = desk.piece(one)
-        #expect(desk.found.works.isEmpty && desk.nothing == nil && desk.line(one) == "Reynaldo Hahn · to play about 4")
-        #expect(own.id == OwnPiece.id("Rêverie pour piano", "Reynaldo Hahn") && own.level == 4 && own.isGuessed == true)
+        #expect(desk.found.works.isEmpty && desk.nothing == nil && desk.line(one) == "Reynaldo Hahn · to play 3 to 6" && desk.guessed == "The levels are guessed. Two of three pieces lie within what is shown.")
+        #expect(own.id == OwnPiece.id("Rêverie pour piano", "Reynaldo Hahn") && own.level == 4 && own.isGuessed == true && own.span == [3, 6])
         desk.add(one)
         #expect(desk.state(own.id) == "Want to play")
         await search("berceuse sans nom", desk)
         let other = try #require(desk.found.bare.first)
-        #expect(desk.line(other) == "Reynaldo Hahn" && desk.piece(other).level == nil && desk.piece(other).isGuessed == nil)
+        #expect(desk.guessed == nil && desk.line(other) == "Reynaldo Hahn" && desk.piece(other).level == nil && desk.piece(other).isGuessed == nil)
+    }
+
+    /// The search shows the level that the piece has on the user's list, not the guess that it had before.
+    @Test func aLevelThatTheUserSetIsFoundAgain() async throws {
+        own(OwnPiece.id("Rêverie pour piano", "Reynaldo Hahn"), .want, "Rêverie pour piano", "Reynaldo Hahn") { ($0.level, $0.isGuessed) = (7, false) }
+        await search("reverie pour piano", desk)
+        #expect(desk.line(try #require(desk.found.bare.first)) == "Reynaldo Hahn · to play 7.0")
     }
 
     /// Nothing is looked for while letters still come fast.
@@ -388,10 +397,10 @@ import Testing
     @Test func aPieceThatWasFoundOnlineIsAdded() async throws {
         let desk = RepertoireDesk(hasList: true, Self.library([("The lantern on the pond", "Weaver, Ada", "Evening pieces")]))
         await search("lantern pond", desk)
-        let one = try #require(desk.online?.pieces.first), level = Self.list.guess(one.title, by: one.composer)
-        #expect(desk.line(one) == ["Ada Weaver", level.map { "to play about \(Int($0.rounded()))" }, "in “Evening pieces”", "The library"].compactMap { $0 }.joined(separator: " · "))
+        let one = try #require(desk.online?.pieces.first)
+        #expect(desk.line(one) == "Ada Weaver · to play 3 to 7 · in “Evening pieces” · The library")
         desk.add(one)
-        #expect(mine.all.map(\.title) == ["The lantern on the pond"] && mine.all[0].composer == "Ada Weaver" && mine.all[0].level == level && mine.all[0].isGuessed == (level == nil ? nil : true))
+        #expect(mine.all.map(\.title) == ["The lantern on the pond"] && mine.all[0].composer == "Ada Weaver" && mine.all[0].level == 4.6 && mine.all[0].isGuessed == true && mine.all[0].playing == "3 to 7")
         #expect(desk.text.isEmpty && desk.told?.title == "The lantern on the pond")
     }
 

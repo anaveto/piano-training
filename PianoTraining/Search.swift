@@ -1,7 +1,7 @@
 import Foundation
 
 /// What can be found: a setting, an entry of a list, or a page.
-struct Findable: Identifiable, Sendable { let id: String, name: String, about: String?, place: [String], also: [String] }
+struct Findable: Identifiable, Equatable, Sendable { let id: String, name: String, about: String?, place: [String], also: [String] }
 
 /// Words that say the same here, of music and of practising: one of a line finds the others, in every setting there is and will be. "_" joins two that are typed apart or as one.
 /// Those before ">" find those after it, and not the other way round. "=" begins a line of words for the very same thing.

@@ -179,6 +179,8 @@ import Testing
         for came in [24.839, 25.132, 25.176, 25.478, 25.530, 25.929, 26.282, 28.082, 35.032, 41.200] { #expect(abs(arrivals.time(24.825, now: came) - came) < 0.05) }
         // Sixteen seconds on it stands at another moment.
         for came in [49.434, 51.032, 61.606] { #expect(arrivals.time(41.208, now: came) == came) }
+        // A stamp of it that comes a tenth later tells no time either.
+        #expect(arrivals.time(61.7, now: 61.8) == 61.8)
     }
 
     /// The CA701's stamps tell when a key moved, also where it comes late: up to 72 ms, and up to 23 ms after another one with the same stamp.
@@ -194,6 +196,19 @@ import Testing
         var arrivals = Arrivals()
         for (stamp, came) in [(10.0, 10.001), (10.5, 10.502), (11.0, 11.001), (12.0, 12.001), (12.0, 12.24), (12.05, 12.24), (13.0, 13.07)] { #expect(arrivals.time(stamp, now: came) == stamp) }
         #expect(!arrivals.clockStands)
+    }
+
+    /// The iPad stood still for a second while four keys were played: each counts when it was struck. A clock that goes no more from then on tells nothing: its keys count as they come.
+    @Test func theIPadStoodStillWhileKeysWerePlayed() {
+        var arrivals = Arrivals()
+        for (stamp, came) in [(10.0, 10.001), (10.5, 10.502), (11.0, 11.001), (11.5, 12.467), (11.5, 12.467), (12.0, 12.467), (12.45, 12.467)] { #expect(arrivals.time(stamp, now: came) == stamp) }
+        #expect(arrivals.time(12.45, now: 13.2) == 13.2 && arrivals.time(12.45, now: 60) == 60)
+    }
+
+    /// A keyboard of which nothing is known yet: what comes late counts as it comes.
+    @Test func theFirstKeysThatComeLateCountNow() {
+        var arrivals = Arrivals()
+        #expect(arrivals.time(10, now: 10.4) == 10.4 && arrivals.time(11, now: 11.01) == 11 && arrivals.time(12, now: 12.01) == 12 && arrivals.time(13, now: 13.3) == 13.3)
     }
 
     /// Stamps that all come late do not tell that a clock goes: one that jumps now and then and stands in between is found.
