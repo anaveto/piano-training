@@ -240,6 +240,7 @@ final class Soloist {
         (number, reading, isFree) = (number + 1, nil, false)
         var chosen: (progression: Progression, way: SoloWay, key: MusicKey)?
         if settings.autoSolo {
+            guard !course.isEmpty else { return exercise = nil }
             let next = course.next(not: item)
             chosen = Solo.split(next).flatMap { parts in Harmony.key(next).map { (parts.progression, parts.way, $0) } }
             (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
@@ -286,7 +287,8 @@ final class Soloist {
     private func play(after set: Int? = nil) {
         guard let exercise else {
             log.error("no exercise for improvisation: \(self.item ?? "\(self.settings.solo.list.count) chosen", privacy: .public)")
-            return stop()
+            stop()
+            return report = "Nothing of what is chosen can be played here"
         }
         halt()
         // A message that waits comes before the count.

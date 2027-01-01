@@ -340,6 +340,11 @@ final class Trainer {
             // A message holds the work: when it is gone the page starts it again.
             if Notices.shared.gap() { return }
         }
+        if again == nil, item == nil, settings.autoNotes, course.isEmpty {
+            question = []
+            stop()
+            return gone = nothingToAsk
+        }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
         let next = again.map { ($0.question, $0.isNew) } ?? (settings.autoNotes ? course.question(item, after: question) : (nextQuestion(from: settings.notes, count: settings.count, after: question), false))
@@ -484,6 +489,13 @@ final class ChordTrainer {
         player.stop()
         held = []
         ask(again)
+    }
+
+    /// Nothing of what is chosen can be asked, and the page says so.
+    private func end() {
+        chord = nil
+        stop()
+        gone = nothingToAsk
     }
 
     func stop() {
@@ -731,6 +743,7 @@ final class ChordTrainer {
             chord = nil
             return stop()
         }
+        if again == nil, settings.autoChords, course.isEmpty { return end() }
         // A message holds the work: when it is gone the page starts it again.
         if again == nil, Notices.shared.gap() { return }
         isNew = false
@@ -756,7 +769,10 @@ final class ChordTrainer {
         left = held.filter { chord?.pitchClasses.contains($0 % 12) != true }
         asked = again?.isCounted == true ? nil : now
         log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
-        if chord == nil { log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)") }
+        if chord == nil {
+            log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)")
+            return end()
+        }
         guard isNew || newWriting != nil, settings.chordHelp, help.isEmpty else { return }
         task = Task {
             do {

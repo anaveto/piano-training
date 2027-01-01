@@ -366,6 +366,13 @@ final class Asker {
         question.flatMap { Guide.of(course.subject, $0.item, settings, .init(isCheckUp: settings[autoQuiz: course.subject] && course.isPlacing, isOpen: isAnswerShown, asked: $0.key)) }
     }
 
+    /// Nothing of what is chosen can be asked, and the page says so.
+    private func end() {
+        question = nil
+        stop()
+        gone = nothingToAsk
+    }
+
     func stop() {
         if phase != .stopped { log.notice("\(self.course.subject.rawValue) stops") }
         settle()
@@ -689,6 +696,7 @@ final class Asker {
         (phase, incorrect, isTurned, isPassed, isNew, helps, misses, asked) = (.playing, false, false, false, false, false, 0, nil)
         var item = given ?? ""
         if given != nil {} else if automatic {
+            guard !course.isEmpty else { return end() }
             item = isTapped ? course.next(not: question?.item, of: Self.isTapped) : course.next(not: question?.item)
             if isOther?(item) == true {
                 question = nil
@@ -699,7 +707,7 @@ final class Asker {
             if deck.isEmpty { deck = own.list.filter { (!isTapped || Self.isTapped($0)) && settings.room.takes($0, of: course.subject) }.shuffled() }
             guard !deck.isEmpty else {
                 log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
-                return question = nil
+                return end()
             }
             item = deck.removeLast()
         }
