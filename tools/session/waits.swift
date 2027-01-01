@@ -32,21 +32,21 @@ import Foundation
 }
 
 /// Lets time go by in a program that has no turns of its own, up to `seconds` or until something is so, as `go` does in the rule tests: whoever waits goes on at its moment, and none of it takes any time.
-/// Where nobody waits for a moment, the rest is at work on another thread or waits by the Mac's clock: then the time goes by as it does there.
-@MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
+/// Where nobody waits for a moment, the rest is at work on another thread or waits by the Mac's clock: then the time goes by as it does there; until something is so, on a Mac with much else to do, as many looks as it has time for otherwise.
+@MainActor func wait(_ seconds: Double, until isDone: (() -> Bool)? = nil) {
     func others() { for _ in 0..<20 { RunLoop.main.run(mode: .default, before: .distantPast) } }
     let end = Clock.now + seconds
     others()
-    while !isDone(), Clock.now < end {
+    while isDone?() != true, Clock.now < end {
         if let next = Waits.shared.next, next <= end {
             Clock.now = max(Clock.now, next)
             Waits.shared.wake()
-        } else if Waits.shared.next != nil || isDone() {
+        } else if Waits.shared.next != nil || isDone?() == true {
             Clock.now = end
         } else {
             let turn = Date.now
             RunLoop.main.run(mode: .default, before: .now + 0.001)
-            Clock.now += -turn.timeIntervalSinceNow
+            Clock.now += isDone == nil ? -turn.timeIntervalSinceNow : min(0.001, -turn.timeIntervalSinceNow)
         }
         others()
     }
