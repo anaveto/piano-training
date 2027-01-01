@@ -103,6 +103,28 @@ import Testing
         #expect(able < 60 || learner.pieces.first == Self.first[0])
     }
 
+    /// With the key of the day switched off they come after an exercise that had its time for the day, from the share of its goal on that is set, 40 % at first: at 20 % none, at 60 % right after the first one.
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces for the exercises"), arguments: [(0.2, false), (0.6, true)]) func realPiecesWithoutTheKeyOfTheDay(_ share: Double, _ come: Bool) {
+        let course = Course(.technique, .byGroups, scratch.appending(path: UUID().uuidString)), push = course.settings.push
+        var played: [String] = [], piece: String?
+        while played.count < 6, piece == nil, let turn = course.nextTurn(push) {
+            switch turn {
+            case .loudness: Shades.shared.played(Shades.shared.next { _ in true }!, right: 8, of: 8)
+            case .piece(let group): piece = group
+            case .climb(let own, var climb):
+                climb.seconds = 600
+                while !climb.isOver {
+                    let tempo = climb.tempo, isClean = Double(tempo) <= share * Double(course.goal(own.group))
+                    _ = climb.count(isClean ? .clean : .mistake, push)
+                    _ = Speeds.shared.keep(climb, of: own.id, clean: isClean ? tempo : nil)
+                }
+                course.climbed(own, climb)
+                played.append(own.group)
+            }
+        }
+        #expect(piece == (come ? played.last : nil) && (!come || played.count == 1), "\(played), then \(piece ?? "none")")
+    }
+
     /// Where it was clean at that tempo when it was played last: in C on the first day, nowhere after a slower one in G, in D on the third.
     @Test func whereItWasReached() {
         let learner = Learner(), id = Self.first[0]

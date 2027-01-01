@@ -64,6 +64,7 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
             case .loudness: Shades.shared.played(Shades.shared.next { _ in true }!, right: 8, of: 8)
             case .piece(let group): out.append((group, true)); course.played(piece: group, share: share)
             case .climb(let own, var climb):
+                climb.seconds = 600   // its time for the day: without it the next key of it would follow
                 while !climb.isOver {
                     let tempo = climb.tempo, turn: Climb.Turn = Double(tempo) <= clean * Double(course.goal(own.group)) ? .clean : .mistake
                     _ = climb.count(turn, push); _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? tempo : nil)
@@ -91,7 +92,7 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     expect("read again after a new start", course(at: place).pieceLevel(figure: name) == kept && kept > 1)
     // Focus on one group: only what belongs to it.
     day += 1
-    let other = slow.parts.first { part in part != Area.dynamics && slow.patterns[part]?.contains(last) != true }!
+    let other = slow.parts.first { part in part != Area.dynamics && part != Area.keys && slow.patterns[part]?.contains(last) != true }!
     var settings = Settings.byGroups; settings.technique.pieces = false
     let switched = course(settings), none = turns(switched, 6, clean: 0.7)
     expect("none when it is switched off", none.count == 6 && !none.contains { $0.isPiece })
@@ -113,6 +114,10 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     (Speeds.shared, day) = (Speeds(isKept: false), day + 1); Speeds.shared.today = { day }
     var small = Settings.byGroups
     (small.keyCount, small.mostKeys) = (25, 88)
+    var isKnown = Lying.technique.knows(slow.items, on: small.room)   // found beside everything else when the page opens
+    Lying.technique.measure(slow.items, on: small.room) { isKnown = true }
+    wait(120) { isKnown }
+    expect("what lies on 25 keys is known", isKnown)
     let tiny = course(small), some = turns(tiny, 12, clean: 0.6).filter(\.isPiece).map(\.name)
     expect("on 25 keys each pattern that comes has a piece there", !some.isEmpty && some.allSatisfy { group in (0..<5).allSatisfy { _ in Figures.row(group, 3, on: small.room).map { library.reach($0.extract).fits(small.room, sharps: $0.key.sharps) } == true } }, "\(some)")
     while tiny.takePiece() != nil {}
