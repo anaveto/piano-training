@@ -45,7 +45,7 @@ struct NoticeView: View {
         .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
         .padding(.horizontal, 24)
         .offset(y: min(0, pulled))
-        .simultaneousGesture(DragGesture(minimumDistance: 8).updating($pulled) { value, pulled, _ in pulled = value.translation.height }.onEnded { if $0.predictedEndTranslation.height < -30 { notices.dismiss() } })
+        .simultaneousGesture(DragGesture(minimumDistance: 8).updating($pulled) { value, pulled, _ in pulled = value.translation.height }.onEnded { notices.drawn($0.predictedEndTranslation.height) })
     }
 
     private func popUp(_ notice: Notices.Notice) -> some View {
@@ -53,12 +53,7 @@ struct NoticeView: View {
             Image(systemName: notice.icon).font(.system(size: 34)).foregroundStyle(.secondary)
             Text(notice.text).font(.title2).multilineTextAlignment(.center)
             HStack(spacing: 16) {
-                if let button = notice.button {
-                    ActButton("Not now", .left, notices.settings) { notices.dismiss() }
-                    ActButton(button, .right, notices.settings) { notices.accept() }
-                } else {
-                    ActButton("Go on", .confirm, notices.settings) { notices.dismiss() }
-                }
+                ForEach(notice.choices, id: \.name) { choice in ActButton(choice.name, choice.act, notices.settings) { _ = notices.act(choice.act) } }
             }
         }
         .padding(28).frame(maxWidth: 460)
@@ -107,11 +102,10 @@ struct VerdictPanel: View {
                 ActButton("Correct", .right, settings) { verdict.act(.right) }
             case .marking:
                 ActButton("Back", .left, settings) { verdict.act(.left) }
-                words(verdict.marks.isEmpty ? "Where was it? Tap the place, or play its key" : "\(counted(verdict.marks.count, "place")) marked")
+                words(verdict.asksWhere)
                 ActButton("Confirm", .right, settings) { verdict.act(.right) }
             case .told:
-                let tally = OwnVerdict.tally(subject)
-                words(verdict.said ?? " ", "Your verdict was right \(tally.agreed) of \(tally.asked) times")
+                words(verdict.said ?? " ", OwnVerdict.tally(subject).words)
                 ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
             case nil: EmptyView()
             }
@@ -142,16 +136,15 @@ struct VerdictRows: Rowed {
     var rows: some Part {
         if let subject {
             Section {
-                // A melody that is looked for in free tempo is not judged as a whole.
-                When(subject != .byEar || !settings.byEar.isFree, "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
-                Aside { if settings.asksVerdict(subject), subject != .byEar || !settings.byEar.isFree { nearness } }
+                When(settings.isJudged(subject), "Free tempo", "off") { Toggle("Your own verdict first", Self.about, isOn: asks(subject)) }
+                Aside { if settings.asksVerdict(subject), settings.isJudged(subject) { nearness } }
             }
         } else {
             Section {
                 Aside {
                     HStack(spacing: 24) {
-                        Button("All") { (settings.verdictEverywhere, settings.verdictIn) = (true, []) }
-                        Button("None") { (settings.verdictEverywhere, settings.verdictIn) = (false, []) }
+                        Button("All") { settings.askVerdicts(true) }
+                        Button("None") { settings.askVerdicts(false) }
                     }
                     .buttonStyle(.borderless)
                 }

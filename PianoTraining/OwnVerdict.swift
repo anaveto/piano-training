@@ -41,11 +41,15 @@ final class OwnVerdict {
     /// The two verdicts in words; they stay until the next question.
     private(set) var said: String?
     var isOpen: Bool { stage != nil }
+    var asksWhere: String { marks.isEmpty ? "Where was it? Tap the place, or play its key" : "\(counted(marks.count, "place")) marked" }
     /// The app's verdict is not known to the player yet.
     var isAsking: Bool { stage == .asked || stage == .marking }
 
     /// How often the player's verdict was the same as the app's, by training.
-    struct Tally: Codable { var asked = 0, agreed = 0 }
+    struct Tally: Codable {
+        var asked = 0, agreed = 0
+        var words: String { "Your verdict was right \(agreed) of \(asked) times" }
+    }
     static func tally(_ subject: Subject) -> Tally { tallies[subject.rawValue] ?? Tally() }
     private static var tallies: [String: Tally] { Kept.list("ownVerdicts", "counts of your own verdicts") }
 
@@ -182,6 +186,11 @@ final class OwnVerdict {
 extension Settings {
     /// Whether the player's own verdict comes first in a training.
     func asksVerdict(_ subject: Subject) -> Bool { verdictEverywhere || verdictIn.contains(subject.rawValue) }
+
+    /// In all trainings, also those of a later version, or in none.
+    mutating func askVerdicts(_ asks: Bool) { (verdictEverywhere, verdictIn) = (asks, []) }
+    /// A melody that is looked for in free tempo is not judged as a whole.
+    func isJudged(_ subject: Subject) -> Bool { subject != .byEar || !byEar.isFree }
 
     mutating func askVerdict(_ asks: Bool, in subject: Subject) {
         if verdictEverywhere { (verdictEverywhere, verdictIn) = (false, Set(Subject.allCases.map(\.rawValue))) }
