@@ -589,14 +589,15 @@ import Testing
             var done = 0, now = Self.noon
             (notices.settings.noticeHolds, notices.settings.noticeSeconds, notices.settings.breakLength) = (holds, seconds, length)
             func say(_ what: String) { run.say("\(name), \(what): \(notices.open.map { "\($0.id) “\($0.text)” \($0.icon) \($0.choices.map { "\($0.name) \($0.act)" })" } ?? "none")\(notices.holds ? ", holds" : ""), \(Int(notices.practised)) s, done \(done)") }
+            func press(_ pedal: Int) -> String { let did = notices.act([Act].of(pedal)); return "\(Act.name(pedal)) \(did.isUsed ? "used" : "not used"), left for the page \(did.rest.map(\.rawValue))" }
             say("at first"); notices.gap(now: now); say("a gap")
-            for (number, act) in [Act.left, .right, .confirm].enumerated() {
-                notices.isAtWork = number == 1
-                notices.add(.init(id: "due", text: "Something is due", button: number == 2 ? nil : "Now", action: { done += 1 }))
-                notices.add(.init(id: "due", text: "Something else is due", button: number == 2 ? nil : "Now", action: { done += 10 }))
+            for (number, pedal) in Act.pedals.enumerated() {
+                notices.isAtWork = number == 2
+                notices.add(.init(id: "due", text: "Something is due", button: number == 1 ? nil : "Now", action: { done += 1 }))
+                notices.add(.init(id: "due", text: "Something else is due", button: number == 1 ? nil : "Now", action: { done += 10 }))
                 notices.add(.init(id: "more", text: "One more", icon: "star"))
                 say("gap \(notices.gap(now: now))"); say("gap again \(notices.gap(now: now))")
-                say("\(act) \(notices.act(act))"); say("gap after it \(notices.gap(now: now))"); say("and after that \(notices.gap(now: now))")
+                say(press(pedal)); say("gap after it \(notices.gap(now: now))"); say("and after that \(notices.gap(now: now))")
                 notices.drawn(-10); say("drawn a little"); notices.drawn(-31); say("drawn away"); notices.played(); say("a key")
                 notices.dismiss(); _ = notices.gap(now: now); notices.dismiss()
             }
@@ -604,7 +605,7 @@ import Testing
             now += Double(60 * length); notices.practised(5, now: now); say("after a rest"); notices.breakAfter = 1
             for _ in 0..<3 { now += 30; notices.practised(30, now: now) }
             say("gap \(notices.gap(now: now))"); await go(Double(seconds) - 0.5); say("nearly its time"); await go(1); say("its time")
-            say("no act \(notices.act(.left)) \(notices.act(.confirm))")
+            say("no message, " + press(67)); say("no message, " + press(64))
         }
         try run.compare("plan messages")
     }
@@ -1001,7 +1002,7 @@ import Testing
 
     // MARK: The work of a training
 
-    enum Press: Sendable { case pedal, button, wait(Double), key(Int), covers(Bool), guides(Bool), keyboard(Bool), active(Bool), set(String), empty(Bool), act(Act), second, repeats, close, holds(Bool) }
+    enum Press: Sendable { case pedal, button, wait(Double), key(Int), covers(Bool), guides(Bool), keyboard(Bool), active(Bool), set(String), empty(Bool), act(Int), second, repeats, close, holds(Bool) }
     struct Work1: Sendable, CustomTestStringConvertible {
         let subject: Subject, saved: String, name: String
         var testDescription: String { name }
@@ -1012,7 +1013,7 @@ import Testing
         Work1(subject: .passages, saved: #"{"verdictEverywhere":true}"#, name: "a passage with the player's verdict"), Work1(subject: .solo, saved: "{}", name: "improvisation")]
     nonisolated static let presses: [Press] = [
         .second, .pedal, .wait(3), .key(60), .second, .wait(4), .key(62), .pedal, .wait(2), .button, .wait(2), .covers(true), .wait(1), .button, .covers(false), .wait(1), .guides(true), .set(#"{"exact":true,"otherBreak":5}"#), .guides(false), .wait(2), .keyboard(false), .wait(2), .pedal, .keyboard(true), .wait(1), .pedal, .wait(2),
-        .active(false), .wait(1), .active(true), .pedal, .wait(3), .key(64), .act(.left), .act(.right), .act(.confirm), .empty(true), .wait(1), .empty(false), .pedal, .wait(2), .holds(true), .wait(2), .holds(false), .wait(1), .repeats, .button, .wait(5), .act(.confirm), .wait(30), .close]
+        .active(false), .wait(1), .active(true), .pedal, .wait(3), .key(64), .act(67), .act(64), .act(66), .empty(true), .wait(1), .empty(false), .pedal, .wait(2), .holds(true), .wait(2), .holds(false), .wait(1), .repeats, .button, .wait(5), .act(66), .wait(30), .close]
 
     @Test(arguments: works) func theWorkOfATraining(_ own: Work1) async throws {
         var run = WholeRun(), last = ""
@@ -1040,7 +1041,7 @@ import Testing
             case .active(let isActive): desk.around.isActive = isActive
             case .set(let saved): desk.around.settings = try Settings(saved: Data(saved.utf8))
             case .empty(let isEmpty): desk.around.isEmpty = isEmpty
-            case .act(let act): run.say("  taken \(desk.run.act(act, pressed: act == .confirm ? 64 : 1, desk.around))")
+            case .act(let pedal): run.say("  taken \(desk.run.act([Act].of(pedal), pressed: pedal, desk.around))")
             case .second: desk.run.second(desk.around)
             case .repeats: desk.around.repeats = true; desk.run.goOn(desk.around)
             case .close: desk.run.close(desk.around)
