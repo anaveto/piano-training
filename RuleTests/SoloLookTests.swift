@@ -130,6 +130,16 @@ import Testing
         own.solo.stop()
     }
 
+    /// Four bars of an idea that are copied are no turn of one's own.
+    @Test func ofFoursThatAreCopiedItSaysSo() async throws {
+        let own = try piece("fours", "ii7-V7-Imaj7*2", #","goal":"copy""#)
+        own.isAstray = true
+        own.solo.toggle()
+        await own.until { $0.solo.asksDone }
+        #expect(try look(own).text == "Copy the line, as slowly as you like")
+        own.solo.stop()
+    }
+
     // MARK: An idea that is copied, and what is done with it
 
     /// First with the app, or after it; then alone, or as the step asks.
@@ -156,11 +166,44 @@ import Testing
     /// Learned by itself an idea is played from memory: while it sounds its staff is seen, once it is played back neither the staff nor the keys tell it, nor the notes that fit.
     @Test func byItselfItIsPlayedFromMemory() async throws {
         let own = try Soloing(saved: #"{"earMetronome":false,"solo":{"writes":true}}"#)
+        own.solo.toggle()
+        await own.until { !$0.solo.sounding.isEmpty }
+        #expect(try look(own).sounding == own.solo.sounding, "what the app plays is not seen on the keys")
         await go(own, to: -6)
         #expect(try !look(own).isHidden)
         await own.until { $0.solo.beat == 0 }
         let copied = try look(own)
         #expect(copied.isHidden && copied.sounding.isEmpty && copied.fitting.strong.isEmpty)
+        // In a pause it can be looked at.
+        own.solo.toggle()
+        #expect(try !look(own).isHidden)
+        own.solo.stop()
+    }
+    /// What did not sound before is read from the staff the first time, and is played from memory then.
+    @Test func whatDidNotSoundIsReadOnce() async throws {
+        let own = try Soloing(saved: #"{"earMetronome":false,"solo":{"writes":true,"listens":false}}"#), copied = try #require(own.solo.exercise?.copied)
+        await go(own, to: 0)
+        #expect(try !look(own).isHidden)
+        await own.until { $0.solo.beat == copied }
+        #expect(try look(own).isHidden)
+        own.solo.stop()
+    }
+    /// For a line of one's own the notes that fit are shown by itself, too.
+    @Test func byItselfTheNotesThatFitStandThereForOnesOwnLine() async throws {
+        let own = try Soloing(saved: #"{"earMetronome":false,"solo":{"always":"own"}}"#), copied = try #require(own.solo.exercise?.copied)
+        await go(own, to: 0)
+        #expect(try look(own).fitting.strong.isEmpty)
+        await own.until { $0.solo.beat == copied }
+        #expect(try own.stage == .own && !look(own).fitting.strong.isEmpty)
+        own.solo.stop()
+    }
+    /// Trading fours has no line to play from memory: nothing is hidden while it is the player's turn.
+    @Test func inTradingFoursNothingIsHidden() async throws {
+        let own = try Soloing(saved: #"{"earMetronome":false,"soloOrder":["ii7-V7-Imaj7*2:fours:7"],"solo":{"writes":true,"always":"own"}}"#)
+        try #require(own.solo.exercise?.way == .fours)
+        own.solo.toggle()
+        await own.until { $0.stage == .own }
+        #expect(try !look(own).isHidden)
         own.solo.stop()
     }
     @Test func byHandTheStaffStays() async throws {
@@ -209,6 +252,12 @@ import Testing
     @Test func ofALongChartTheRowsAroundThePlaceAreSeen() throws {
         let own = try piece("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7"), look = try look(own)
         #expect(look.rows == (3, 3, 0))
+        own.solo.stop()
+    }
+    @Test(.enabled(if: !Songs.all.isEmpty, "this copy of the app has no songs")) func ofALongSongSomeRowsAreSeen() async throws {
+        let song = try #require(Songs.order(.chorus, .both).first { $0.bars >= 24 }), own = try Soloing(saved: #"{"autoSolo":false,"solo":{"songs":["\#(song.id)"],"ways":["chorus"],"length":0,"tempo":180}}"#)
+        let rows = try look(own).rows
+        #expect(rows.count >= 6 && rows.seen < rows.count && [3, 5].contains(rows.seen) && rows.top == 0, "\(rows)")
         own.solo.stop()
     }
 

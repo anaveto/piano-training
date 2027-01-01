@@ -39,7 +39,7 @@ struct ReadingRows {
         var own = reading
         (own.chosen, own.others) = (nil, next.isSuperset(of: every) ? true : nil)
         // All but “Other pieces” is what comes at the first start.
-        if own.others == nil, next != every.filter(own.takes) { own.chosen = next }
+        if next != every.filter(own.takes) { own.chosen = next }
         return own
     }
 

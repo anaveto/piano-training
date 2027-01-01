@@ -10,13 +10,13 @@ import Testing
         ("Zydeco", "Chenier", "Songs", [10]), ("Folk", "Trad.", "Songs", [10, 10]), ("Baroque", "Bach", "Notebook", [12, 15, 60]), ("Baroque", "Bach", "Chorales", [40]), ("Baroque", "Handel", "Suites", [30]),
     ]
     /// A file of extracts as the app reads it: each of one bar, by its number, all in 4/4 but those of Handel.
-    private static func library(_ music: [(style: String, composer: String, collection: String, levels: [Int])] = music) throws -> Library {
+    private static func library(_ music: [(style: String, composer: String, collection: String, levels: [Int])] = music, reach: Int = 0) throws -> Library {
         var rows = Data(), works: [[String: Any]] = []
         for (number, own) in music.enumerated() {
             works.append(["id": "w\(number)", "title": "A piece", "composer": own.composer, "style": own.style, "collection": own.collection, "kind": "Dance", "source": "", "licence": "", "offset": 0, "length": 0])
             for (bar, level) in own.levels.enumerated() {
                 for short in [number, bar + 1, own.composer == "Handel" ? 2 : 0, bar] { rows += [UInt8(short % 256), UInt8(short / 256)] }
-                rows += [1, 0, 0, own.composer == "Handel" ? 3 : 4, 4] + Array(repeating: UInt8(level * 5 / 2), count: 15)
+                rows += [1, UInt8(reach * 2), 0, own.composer == "Handel" ? 3 : 4, 4] + Array(repeating: UInt8(level * 5 / 2), count: 15)
             }
         }
         let names = try (JSONSerialization.data(withJSONObject: works) as NSData).compressed(using: .lzma) as Data
@@ -197,6 +197,15 @@ import Testing
         #expect(rows.shown.map(\.title) == ["Hymns", "Robert Lowry", "Gospel hymns", "Robert Lowry D. D."])
     }
 
+    /// What no hand of that width can play is not counted.
+    @Test func whatTheHandDoesNotReachIsNotThere() throws {
+        var settings = Settings()
+        let wide = settings.handReach + 1
+        #expect(try rows(settings, Self.library(reach: wide)).all.allSatisfy { $0.unread == 0 })
+        settings.handReach = wide
+        #expect(try row("Baroque", rows(settings, Self.library(reach: wide))).unread == 5)
+    }
+
     // MARK: In Leaving notes out
 
     /// `read`: in Sight reading, `played`: here.
@@ -218,6 +227,18 @@ import Testing
         var rows = ReadingRows()
         rows.count(Settings(), course, library, hasBook: false)
         #expect(try course.pageLevel(.first) == 2 && row("Folk", rows).left == "4 unread, 2 near your level")
+    }
+    /// Whether the other training goes by itself changes nothing.
+    @Test(arguments: [Subject.keys, .spare]) func eachGoesByItsOwnMode(_ subject: Subject) throws {
+        func near(_ isOwn: Bool, _ isOther: Bool) throws -> Int {
+            var settings = Settings(), rows = ReadingRows()
+            (settings.autoKeys, settings.autoSpare) = subject == .keys ? (isOwn, isOther) : (isOther, isOwn)
+            (settings.levelLow, settings.levelHigh, settings.spare.levelLow, settings.spare.levelHigh) = (10, 60, 10, 60)
+            rows.count(settings, session(subject, settings).r.course, try Self.library(), hasBook: false)
+            return try row("Baroque", rows).near
+        }
+        #expect(try near(false, false) == 5 && near(false, true) == 5)
+        #expect(try near(true, false) < 5 && near(true, true) == near(true, false))
     }
     @Test func whatWasReadInSightReadingIsReadThereToo() throws {
         #expect(try row("Baroque/Bach/Notebook", spare(read: ["w2:1-1"])).unread == 2 && row("Baroque/Bach/Notebook", spare(read: ["w2:1-1"], played: ["w2:2-1"])).unread == 1)

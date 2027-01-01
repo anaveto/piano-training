@@ -950,6 +950,7 @@ final class Asker {
         var item = given ?? ""
         heard = nil
         if given != nil {} else if let begun { item = begun } else if automatic {
+            guard !course.isEmpty else { return end() }
             course.skipped.formUnion(missing)
             item = isTapped ? course.next(not: question?.item, of: Self.isTapped) : course.next(not: question?.item)
             if isOther?(item) == true {
@@ -1023,7 +1024,7 @@ final class Asker {
         log.notice("nothing of \(self.course.subject.rawValue, privacy: .public) can be asked; left out: \(self.missing.sorted(), privacy: .public)")
         question = nil
         stop()
-        (isOut, gone) = (true, "Nothing of what is chosen can be asked here. Choose something else in the settings.")
+        (isOut, gone) = (true, nothingToAsk)
         onEmpty?()
     }
 

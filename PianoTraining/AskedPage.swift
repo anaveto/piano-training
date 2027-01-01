@@ -43,7 +43,7 @@ extension Settings {
 
     /// Under the two keys: the tune that is known, or what is new.
     var name: String? {
-        guard let question = trainer.question, question.heardIn != nil || question.isAgain, question.part != nil || question.kind == .familiar || trainer.isNew else { return nil }
+        guard let question = trainer.question, question.heardIn != nil, question.part != nil || question.kind == .familiar || trainer.isNew else { return nil }
         return (trainer.isNew ? "New: " : "") + (question.part.map { "“\($0.title)”" } ?? trainer.course.name(question.item))
     }
 
@@ -125,21 +125,32 @@ extension Settings {
 
     /// What is played in one's own way: what to do, and what it lacked.
     private func recalled(_ question: Question) -> String {
-        let hands = question.kind.base == .whole ? "" : " with both hands"
         switch trainer.phase {
         case .stopped: return " "
         case .playing: return question.part?.form == .listen ? "Listen to all of it, or play a key when that is enough" : "Listen"
         case .answering where trainer.verdict.isOpen: return " "
         case .answering where trainer.done > 0: return "It counts when the hands rest"
-        case .answering: return question.part?.isFromMemory == true ? "Play all of it from memory\(hands), \(question.way.map { String($0.prefix { $0 != "," }) } ?? "in \(question.key.name)")" : "Play it\(question.kind.base == .hands ? " with both hands" : hands), in your own way"
-        case .shown:
-            guard trainer.incorrect, let heard = trainer.heard, let want = question.want else { return question.says.isEmpty ? " " : question.says }
-            let missed = lost.map { "\($0 + 1)" }
-            if !missed.isEmpty { return "Not found: phrase\(missed.count == 1 ? "" : "s") \(missed.prefix(6).joined(separator: ", "))\(missed.count > 6 ? " and more" : "")" }
-            // Which ones is not told: their names would be the answer.
-            if 4 * heard.off.count > want.chords.count { return "The tune is there. Chords without their bass note\(question.kind.base == .backed ? " or third" : ""): \(heard.off.count) of \(want.chords.count)" }
-            return heard.share < Recall.bound(want.bars) ? "\(SkillReport.percent(heard.share)) of the tune was there, \(SkillReport.percent(Recall.bound(want.bars))) is enough" : "The upper line is there, the bass is not"
+        case .answering: return question.task
+        case .shown: return question.told(trainer.incorrect ? trainer.heard : nil)
         }
+    }
+}
+
+extension Question {
+    /// What to do with what is played in one's own way.
+    var task: String {
+        let hands = kind.base == .whole ? "" : " with both hands"
+        return part?.isFromMemory == true ? "Play all of it from memory\(hands), \(way.map { String($0.prefix { $0 != "," }) } ?? "in \(key.name)")" : "Play it\(hands), in your own way"
+    }
+
+    /// What it was; of an answer that was not right, what it lacked.
+    func told(_ heard: Recall.Heard?) -> String {
+        guard let heard, let want else { return says.isEmpty ? " " : says }
+        let missed = part.map { own in heard.lost.map { "\($0 + own.phrases.lowerBound + 1)" } } ?? []
+        if !missed.isEmpty { return "Not found: phrase\(missed.count == 1 ? "" : "s") \(missed.prefix(6).joined(separator: ", "))\(missed.count > 6 ? " and more" : "")" }
+        // Which ones is not told: their names would be the answer.
+        if 4 * heard.off.count > want.chords.count { return "The tune is there. Chords without their bass note\(kind.base == .backed ? " or third" : ""): \(heard.off.count) of \(want.chords.count)" }
+        return heard.share < Recall.bound(want.bars) ? "\(SkillReport.percent(heard.share)) of the tune was there, \(SkillReport.percent(Recall.bound(want.bars))) is enough" : "The upper line is there, the bass is not"
     }
 }
 

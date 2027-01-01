@@ -81,13 +81,16 @@ struct Stack {
             keys = Set(all.map(\.key))
         }
 
-        /// The keys that an exercise has not been in; all of them once it was in each.
-        func fresh(_ exercise: Int) -> Set<MusicKey> { unused[exercise].flatMap { $0.isEmpty ? nil : $0 } ?? keys }
+        /// The keys that an exercise has not been in; all of its keys once it was in each.
+        func fresh(_ exercise: Int) -> Set<MusicKey> { unused[exercise].flatMap { $0.isEmpty ? nil : $0 } ?? entries[exercise].map { Set($0.keys) } ?? [] }
 
         /// `metre`: one of this metre, if there is one left.
         mutating func pop(_ key: MusicKey, after last: Int?, metre: String? = nil) -> Bank.Entry {
-            if stack.isEmpty { stack = entries.keys.shuffled() }
-            let index = metre.flatMap { metre in stack.lastIndex { $0 != last && fresh($0).contains(key) && entries[$0]?[key]?.metre == metre } } ?? stack.lastIndex { $0 != last && fresh($0).contains(key) } ?? stack.lastIndex { $0 != last } ?? stack.count - 1
+            // On few keys an exercise does not lie in each key.
+            func isIn(_ exercise: Int) -> Bool { entries[exercise]?[key] != nil }
+            if !stack.contains(where: isIn) { stack = entries.keys.shuffled() }
+            let index = metre.flatMap { metre in stack.lastIndex { $0 != last && fresh($0).contains(key) && entries[$0]?[key]?.metre == metre } } ?? stack.lastIndex { $0 != last && fresh($0).contains(key) }
+                ?? stack.lastIndex { $0 != last && isIn($0) } ?? stack.lastIndex(where: isIn)!
             let exercise = stack.remove(at: index)
             unused[exercise] = fresh(exercise).subtracting([key])
             return entries[exercise]![key]!
@@ -101,8 +104,10 @@ struct Stack {
     private var left = 0
     private var last: Int?, metre: String?
 
-    init(_ bank: Bank, keys: Set<MusicKey>, perKey: Int) {
-        kinds = [false, true].map { minor in bank.entries.filter { keys.contains($0.key) && $0.key.isMinor == minor } }
+    /// `lies`: the keyboard has the keys for it. The pile begins anew for ever: what does not lie on them is never in it.
+    init(_ bank: Bank, keys: Set<MusicKey>, perKey: Int, lies: (Bank.Entry) -> Bool = { _ in true }) {
+        let all = bank.entries.filter { keys.contains($0.key) && lies($0) }
+        kinds = [false, true].map { minor in all.filter { $0.key.isMinor == minor } }
             .filter { !$0.isEmpty }.map(Kind.init)
         self.perKey = perKey
     }

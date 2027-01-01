@@ -269,6 +269,10 @@ final class Soloist {
         let own = settings.solo
         (number, reading, isFree) = (number + 1, nil, false)
         if settings.autoSolo {
+            guard !course.isEmpty else {
+                (exercise, recipe) = (nil, nil)
+                return true
+            }
             let next = course.next(not: item)
             (item, tempo) = (next, max(20, Int(course.tempo(harmony: Harmony.group(next)).rounded())))
             // Eight bars of a tune until that is firm, then sixteen, and all of it once it is known.

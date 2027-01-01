@@ -50,6 +50,7 @@ final class Trainer {
     @ObservationIgnored private var heard = 0.0
     /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
     var gone: String?
+    private(set) var isOut = false
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (row: EarRow, isCounted: Bool)?
     /// A question waits that had a wrong answer.
@@ -72,6 +73,7 @@ final class Trainer {
     let course: Course
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    @ObservationIgnored var onEmpty: (() -> Void)?
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
     /// Told of a row; true when it is played in time, by another trainer.
@@ -163,6 +165,7 @@ final class Trainer {
     }
 
     private func settle() {
+        if isOut { (isOut, gone) = (false, nil) }
         verdict.drop()
         // Bars of a piece that were hardly begun are no answer.
         if row.isPiece, 2 * strokes.count < question.count { judging = nil }
@@ -416,6 +419,13 @@ final class Trainer {
             // A message holds the work: when it is gone the page starts it again.
             if Notices.shared.gap() { return }
         }
+        if again == nil, item == nil, settings.autoNotes, course.isEmpty {
+            row = EarRow([Int]())
+            stop()
+            (isOut, gone) = (true, nothingToAsk)
+            onEmpty?()
+            return
+        }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
         if again == nil, settings.autoNotes { try await course.readAhead() }
@@ -534,6 +544,7 @@ final class ChordTrainer {
     @ObservationIgnored private var counted = false
     /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
     private(set) var gone: String?
+    private(set) var isOut = false
     /// It runs. Stopped with a chord that stands open, this one comes once more, and what was counted of it stays.
     private var isOn = false
     @ObservationIgnored private var kept: (chord: Chord, symbol: String, isNew: Bool, newWriting: String?, help: [Written], isCounted: Bool)?
@@ -554,6 +565,7 @@ final class ChordTrainer {
     let course: Course
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    @ObservationIgnored var onEmpty: (() -> Void)?
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (self.player, self.statistics, self.course) = (player, statistics, course)
@@ -592,6 +604,14 @@ final class ChordTrainer {
         ask(again)
     }
 
+    /// Nothing of what is chosen can be asked, and the page says so.
+    private func end() {
+        chord = nil
+        stop()
+        (isOut, gone) = (true, nothingToAsk)
+        onEmpty?()
+    }
+
     func stop() {
         if isOn { log.notice("chords stops") }
         settle()
@@ -603,6 +623,7 @@ final class ChordTrainer {
     }
 
     private func settle() {
+        if isOut { (isOut, gone) = (false, nil) }
         verdict.drop()
         judging?().count(nil)
     }
@@ -840,6 +861,7 @@ final class ChordTrainer {
             chord = nil
             return stop()
         }
+        if again == nil, settings.autoChords, course.isEmpty { return end() }
         // A message holds the work: when it is gone the page starts it again.
         if again == nil, Notices.shared.gap() { return }
         isNew = false
@@ -865,7 +887,10 @@ final class ChordTrainer {
         left = held.filter { chord?.pitchClasses.contains($0 % 12) != true }
         asked = again?.isCounted == true ? nil : now
         log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
-        if chord == nil { log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)") }
+        if chord == nil {
+            log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)")
+            return end()
+        }
         guard isNew || newWriting != nil, settings.chordHelp, help.isEmpty else { return }
         task = Task {
             do {

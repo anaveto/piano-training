@@ -1707,7 +1707,7 @@ final class Passage {
             return pass(key, "an ornament or a grace note")
         }
         // What may be left out since the last notes that counted. A key that stands there is itself, also where the next bass note has the same name in another octave.
-        if spare != nil, hands.isSure, !hands.awaits({ dues[$0].key == key }),
+        if hands.isSure, !hands.awaits({ dues[$0].key == key }),
            let own = spares.indices.first(where: { spares[$0].key == key && spares[$0].state == .waiting && (before...max(before, now)).contains(Double(begin(spares[$0]))) }) {
             (spares[own].state, besides) = (.done, besides + 1)
             spares[own].notes.forEach { marks[$0] = .right }

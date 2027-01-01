@@ -54,6 +54,11 @@ import Testing
         #expect(Set(Subject.allCases).subtracting(all.keys) == Set(missing + [.passages]))
     }
 
+    /// Where nobody says what there is, it is what this app has.
+    @Test(.enabled(if: Library.isThere && LeadBook.isThere, "this copy of the app has no pieces")) func whatTheAppHasMusicForComes() {
+        #expect(Set(Courses(Settings(), folder).all(Settings()).keys).isSuperset(of: [.keys, .spare, .leads]))
+    }
+
     @Test func aTrainingThatIsSwitchedOffDoesNotCome() {
         let courses = Courses(Settings(), folder)
         #expect(Set(courses.all(only([.theory, .rhythm])).keys) == [.theory, .rhythm])
