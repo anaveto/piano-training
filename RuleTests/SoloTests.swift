@@ -134,6 +134,12 @@ import Testing
         solo.lacks = { _ in true }
         solo.skip()
         #expect(solo.phase == .stopped && solo.exercise == nil && solo.report == "Nothing of what is chosen can be played here")
+        #expect(solo.isOut)
+        // What had none comes again once the page begins it anew.
+        solo.lacks = { _ in false }
+        solo.start(own.settings, waiting: false)
+        #expect(!solo.isOut && solo.exercise != nil && solo.report == nil)
+        solo.stop()
     }
 }
 

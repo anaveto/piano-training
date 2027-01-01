@@ -22,6 +22,8 @@ final class Soloist {
     private(set) var pressed: [Int: Mark] = [:]
     private(set) var sounding: Set<Int> = []
     private(set) var report: String?
+    /// Said until a key is struck: what the new settings no longer ask for.
+    private(set) var gone: String?
     private(set) var strays = 0
     private(set) var points = 0.0
     private(set) var count = 0
@@ -79,7 +81,7 @@ final class Soloist {
 
     /// Counts anew.
     func enter() {
-        (points, count, tallies, report) = (0, 0, [:], nil)
+        (points, count, tallies, report, gone) = (0, 0, [:], nil, nil)
         statistics.begin(.solo)
         course.begin(SkillMap.shared.gaps(.solo))
         // Opened before the first song is wanted.
@@ -93,6 +95,9 @@ final class Soloist {
         if exercise == nil {
             // The first one is already the check-up's.
             course.begin(SkillMap.shared.gaps(.solo))
+            // What had no exercise may have one by now.
+            course.skipped.subtract(missing)
+            (missing, report) = ([], nil)
             choose()
         } else if isPast { goesOn() }
         waiting && exercise != nil ? phase = .ready : play()
@@ -120,7 +125,7 @@ final class Soloist {
         halt()
         let next = stays(own) ? again(own) : nil
         if let next { take(next) } else {
-            report = "“\(name)” is gone: the new settings ask for another key or another tempo"
+            (gone, report) = ("“\(name)” is gone: the new settings ask for another key or another tempo", nil)
             choose()
         }
         anew()
@@ -170,6 +175,8 @@ final class Soloist {
 
     var guide: Guide? { exercise.flatMap { Guide.of(.solo, "\($0.progression.id):\($0.way.rawValue)", settings, .init(shown: shows ? .notes : .symbols, step: $0.step, isCheckUp: settings.autoSolo && course.isPlacing)) } }
 
+    var isOut: Bool { phase == .stopped && exercise == nil && report != nil }
+
     /// The app counts off or plays alone, and no key is waited for.
     var isAttended: Bool { [.playing, .said].contains(phase) && beat < max(exercise.map { $0.modelled > 0 ? -$0.modelled : $0.opens } ?? 0, from) }
 
@@ -203,6 +210,7 @@ final class Soloist {
         // Struck again, it ends what it still held.
         if let index = struck.lastIndex(where: { $0.key == note }), struck[index].end == nil { release(index, at: time) }
         guard down else { return pressed[note] = nil }
+        if gone != nil { gone = nil }
         if asksDone {
             struck.append((time, note, velocity, 0, nil))
             awaitsKey = false
