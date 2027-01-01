@@ -366,9 +366,12 @@ final class Trainer {
         player.times(question.count, duration: settings.duration, spacing: settings.spacing)
     }
 
+    /// Where the question sounds: on few keys, where any octave is right, on those as they are now.
+    private var places: [Int] { settings.room.hasOctaves(question) ? question : question.map(settings.room.lying(question)) }
+
     private func sound() {
-        log.notice("sound \(self.question, privacy: .public) duration=\(self.settings.duration) spacing=\(self.settings.spacing)")
-        do { try player.play(question.map { [$0] }, duration: settings.duration, spacing: settings.spacing) } catch {
+        log.notice("sound \(self.places, privacy: .public) duration=\(self.settings.duration) spacing=\(self.settings.spacing)")
+        do { try player.play(places.map { [$0] }, duration: settings.duration, spacing: settings.spacing) } catch {
             log.error("sound failed: \(error, privacy: .public)")
         }
         sounds?.cancel()
@@ -640,9 +643,12 @@ final class ChordTrainer {
         if !answer.isEmpty { goOn(playing: true) }
     }
 
+    /// Its notes, on the keys that there are.
+    private func lying(_ chord: Chord) -> [Written] { settings.room.lying(chord.notes) }
+
     /// After a wrong answer: the notes of a new chord, to be played, or the right answer, if so set.
     private func tell(_ chord: Chord) {
-        if isNew || newWriting != nil, settings.chordHelp { help = chord.notes } else if settings.chordShowAnswer { answer = chord.notes }
+        if isNew || newWriting != nil, settings.chordHelp { help = lying(chord) } else if settings.chordShowAnswer { answer = lying(chord) }
     }
 
     /// The chord is left, and the next one comes. Nothing of it counts.
@@ -655,7 +661,7 @@ final class ChordTrainer {
         drop()
         player.stop()
         // Where a message holds the next one, this one does not come again.
-        (asked, judging, correct, isTurned, answer) = (nil, nil, nil, false, chord.notes)
+        (asked, judging, correct, isTurned, answer) = (nil, nil, nil, false, lying(chord))
         ask()
     }
     var isCheckUp: Bool { settings.autoChords && course.isPlacing }
@@ -673,7 +679,7 @@ final class ChordTrainer {
             statistics.add(.chords, [(item, false)])
             statistics.notes.add(NoteLog.Answer(kind: "chord", chord: item, symbol: symbol, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoChords))
         }
-        (asked, correct, isTurned, answer) = (nil, nil, false, chord.notes)
+        (asked, correct, isTurned, answer) = (nil, nil, false, lying(chord))
         goOn(playing: true)
     }
 
@@ -758,7 +764,7 @@ final class ChordTrainer {
                 if isNew { course.answer(chord: item, right: false, seconds: nil) }
                 if let newWriting { course.see(writing: newWriting) }
                 asked = nil
-                help = chord.notes
+                help = lying(chord)
             } catch {}
         }
     }

@@ -49,7 +49,17 @@ struct Room: Equatable, Hashable {
     /// So far, in octaves, something has to be moved to lie on the keys as they are now; none where it does not fit at all.
     @MainActor func lift(_ lowest: Int, _ highest: Int) -> Int {
         let (low, high) = (range.lowerBound + Self.moved, range.upperBound + Self.moved)
-        return isWhole ? 0 : [0, -1, 1, -2, 2, -3, 3, -4, 4].map { 12 * $0 }.first { lowest + $0 >= low && highest + $0 <= high } ?? 0
+        return isWhole ? 0 : [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5].map { 12 * $0 }.first { lowest + $0 >= low && highest + $0 <= high } ?? 0
+    }
+    /// Where each of these lies on the keys as they are now: all so many octaves away, or where together they go farther than the keys, each in the nearest octave that has its key.
+    @MainActor func lying(_ all: some Sequence<Int>) -> (Int) -> Int {
+        guard !isWhole, let ends = Self.ends(all) else { return { $0 } }
+        let (by, moved) = (lift(ends.low, ends.high), Self.moved)
+        return fits(ends.low, ends.high) ? { $0 + by } : { near($0 - moved) + moved }
+    }
+    @MainActor func lying(_ all: [Written]) -> [Written] {
+        let place = lying(all.map(\.key))
+        return all.map { $0.up((place($0.key) - $0.key) / 12) }
     }
     /// Where any key counts, and the right hand's keys begin at this one: with a place for both hands on the keys as they are now.
     @MainActor func split(_ key: Int) -> Int {

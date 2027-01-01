@@ -263,6 +263,7 @@ final class Soloist {
                             // After a line that was heard as between two rounds in one key; in free tempo there is no beat to keep.
                             count: isFree && !settings.countsFree ? 0 : counted(way != .fours && (own.listens || isFree) ? settings.gapSame : settings.countdown, tempo))
         if !settings.room.holdsBoth { out.middle = 0 }
+        out.lie(on: settings.room)
         return out
     }
 

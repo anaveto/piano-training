@@ -725,7 +725,7 @@ final class Asker {
             }
             if let own = next, own.example != nil, !isFresh(own) { question = nil; continue }
             if next?.engrave(tempo: own.tempo) == false { continue }
-            if let first = next?.given.first?.first?.key, next?.side != nil { next = next?.lifted(by: settings.room.lift(first - 3, first + 3) / 12) }
+            next = next?.lying(on: settings.room)
             if let own = next { next?.isAfloat = !settings.room.hasOctaves(own.notes) }
             question = next
             break

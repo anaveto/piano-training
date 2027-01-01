@@ -1732,6 +1732,7 @@ final class SightReader {
     func ask(_ question: Question, _ settings: Settings, isNew: Bool) {
         stop()
         let tempo = tempo(question, settings)
+        let question = question.lying(on: settings.room)
         given = question.sheet(tempo: tempo).map { Asked(question: question, sheet: $0, tempo: tempo, isNew: isNew) }
         if given != nil { start(settings, waiting: false) }
         guard phase == .stopped else { return }
@@ -1825,7 +1826,7 @@ final class SightReader {
         var key = self.keys.next("melody", from: keys)
         var last: Asked?
         for number in 0..<30 {
-            guard let next = Question(item, in: key, tempo: own.tempo, given: own.gives(item, course, isCheckUp: isCheckUp)), let sheet = next.sheet(tempo: own.tempo) else { continue }
+            guard let next = Question(item, in: key, tempo: own.tempo, given: own.gives(item, course, isCheckUp: isCheckUp))?.lying(on: settings.room), let sheet = next.sheet(tempo: own.tempo) else { continue }
             if !next.fits(settings.room) {
                 // With few keys not every key has room for it: of these keys first, then of all.
                 key = (number < 15 ? keys : own.keys(for: item, all: true)).randomElement() ?? key
@@ -2193,13 +2194,17 @@ final class SightReader {
         // What sounds of the exercise before it may last until its end.
         let follows = sounding.contains(number - 1)
         sounding.insert(number)
-        log.notice("the app plays \(own.count + bass.count) notes of \(passage.id, privacy: .public) at \(passage.start)")
+        let lift = passage.lift
+        log.notice("the app plays \(own.count + bass.count) notes of \(passage.id, privacy: .public) at \(passage.start)\(lift == 0 ? "" : ", \(lift) half steps away", privacy: .public)")
         do {
             let from = passage.sounds(tick), isSung = passage.tapping == nil
             func sounding(_ key: Int, _ start: Int, _ end: Int, _ velocity: Int? = nil, isSung: Bool = false) -> Sheet.Sounding {
                 Sheet.Sounding(key: key, on: (passage.sounds(start) - from) * passage.tick, off: (passage.sounds(end) - from) * passage.tick, velocity: velocity, isSung: isSung)
             }
-            try player.perform(own.map { sounding(notes[$0].key + passage.shift, notes[$0].start, notes[$0].end, passage.tapping?.levels?[notes[$0].staff]) } + bass.map { sounding($0.key, $0.start, $0.end, isSung: isSung) },
+            // What is to be struck afterwards sounds on the keys on which it is looked for; what sounds with it goes along only where it would not lie below it any more.
+            let isNear = (own.filter { !passage.isAsked($0) }.map { notes[$0].key + passage.shift } + bass.map(\.key)).contains { $0 >= (passage.lowest ?? 0) + lift }
+            func place(_ key: Int, _ isAsked: Bool) -> Int { isAsked || isNear ? key + lift : key }
+            try player.perform(own.map { sounding(place(notes[$0].key + passage.shift, passage.isAsked($0)), notes[$0].start, notes[$0].end, passage.tapping?.levels?[notes[$0].staff]) } + bass.map { sounding(place($0.key, false), $0.start, $0.end, isSung: isSung) },
                                at: passage.start + from * passage.tick, follows: follows)
         } catch { log.error("sound failed: \(error, privacy: .public)") }
     }

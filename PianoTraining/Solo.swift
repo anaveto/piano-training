@@ -111,7 +111,7 @@ struct SoloExercise {
     let bars: Int
     let backing: [Note]
     /// Of the fours: what the app plays, and in which bars.
-    let phrases: [Note]
+    private(set) var phrases: [Note]
     let motif: Motif?
     let isSwung: Bool
     /// The line to copy, once round, its beats from 0 on; how many beats that is, how long it is copied, and how long the app plays or counts before the first bar.
@@ -123,6 +123,13 @@ struct SoloExercise {
     private var rest = 3.0
     /// The right hand's keys begin here, where both hands play: what lies below is not its line. On few keys there is one line, wherever it lies.
     var middle = 60
+
+    /// What the app plays to be copied or answered lies on the keys as they are now.
+    @MainActor mutating func lie(on room: Room) {
+        let place = room.lying((line + phrases).map(\.key))
+        for index in line.indices { line[index].key = place(line[index].key) }
+        for index in phrases.indices { phrases[index].key = place(phrases[index].key) }
+    }
 
     var beats: Double { Double(4 * bars) }
     /// Where something sounds first: the line that the app plays alone, or the first bar.

@@ -53,6 +53,8 @@ struct Written: Hashable {
         self.alter = alter
     }
 
+    func up(_ octaves: Int) -> Written { Written(step: step + 7 * octaves, alter: alter) }
+
     /// A key of the keyboard, black keys as sharps.
     init(key: Int) {
         let letter = Self.naturals.lastIndex { $0 <= key % 12 }!
