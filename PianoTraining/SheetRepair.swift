@@ -4,7 +4,7 @@ import Foundation
 /// silent beat of a second voice are missed, and the bar does not fit. These rules find the lengths that do.
 extension Sheet.Event {
     /// Its notes by their letters, or that it is a rest.
-    var name: String { pitches.isEmpty ? "a rest" : pitches.map { Music.letters[$0.step % 7] + ($0.alter > 0 ? "♯" : $0.alter < 0 ? "♭" : "") }.joined(separator: " ") }
+    var name: String { pitches.isEmpty ? "a rest" : pitches.map { Written(step: $0.step, alter: max(-2, min(2, $0.alter))).name }.joined(separator: " ") }
 }
 extension Sheet.Length {
     /// "a dotted quarter", "a triplet eighth".

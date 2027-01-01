@@ -319,10 +319,17 @@ enum ScanRepair {
                     // Where the reader saw another change after it, and something like that clef stands there, the reader is right.
                     if moved.contains(where: { notes[$0].clefs != before }), line.hints.contains(where: { $0.sign == other && $0.x > clef.x + 1.5 * u && $0.x < notes[moved[0]].spot.x + u }) { continue }
                     let steps = clef.sign == "F" ? -12 : 12
-                    let own = moved.map { i in (note: notes[i], steps: steps, now: notes[i].hasSign ? notes[i].alter : Self.sign(ofStep: notes[i].step + steps, notes[i].sharps)) }
-                    changes.append(change(.clef, own, "\(clef.sign == "F" ? "Bass" : "Treble") clef from @first.",
+                    /// Without a sign of its own it has the last one before it on its line in the bar, under this clef, else that of the key.
+                    func now(_ i: Int) -> Int {
+                        let step = notes[i].step + steps, signed = own.filter { j in
+                            notes[j].hasSign && notes[j].bar == notes[i].bar && notes[j].time <= notes[i].time && notes[j].step + (moved.contains(j) ? steps : 0) == step
+                        }.max { notes[$0].time < notes[$1].time }
+                        return notes[i].hasSign ? notes[i].alter : signed.map { notes[$0].alter } ?? Self.sign(ofStep: step, notes[i].sharps)
+                    }
+                    let moves = moved.map { i in (note: notes[i], steps: steps, now: now(i)) }
+                    changes.append(change(.clef, moves, "\(clef.sign == "F" ? "Bass" : "Treble") clef from @first.",
                                           clef: Sheet.Clef(staff: staff, tick: max(0, Int(chords[from].key[1].rounded())), sign: clef.sign, line: clef.sign == "F" ? 4 : 2)))
-                    for (i, new) in zip(moved, own) { notes[i].step += steps; notes[i].alter = new.now }
+                    for (i, new) in zip(moved, moves) { notes[i].step += steps; notes[i].alter = new.now }
                 }
             }
         }
@@ -369,15 +376,18 @@ enum ScanRepair {
                 let seen = left.filter { own.contains($0) && notes[$0].bar == notes[note].bar }.min { abs(notes[$0].spot.x - sign.x) < abs(notes[$1].spot.x - sign.x) }
                 // What only looks a little like one counts where the reader saw it too.
                 guard sign.isClear || seen != nil else { continue }
+                // The reader's word for an inverted one is right as it stands; one that it did not see is for ScanSigns.
+                if sign.isInverted && seen == nil { continue }
                 left.removeAll { $0 == seen }
-                if seen == nil && notes[note].marks.contains("turn") { continue }
+                if sign.isInverted || seen == nil && notes[note].marks.contains("turn") { continue }
                 var new = change(.turn, [(notes[seen ?? note], 0, notes[seen ?? note].alter)], "Turn in @.")
                 new.mark = (seen == nil ? nil : "inverted-turn", "turn")
                 changes.append(new)
             }
             for i in left {
+                // Where no staff was found nothing can be looked for: most are plain ones.
                 let isSeen = staves[notes[i].bar] == nil
-                var new = change(.turn, [(notes[i], 0, notes[i].alter)], isSeen ? "Turn in @." : "No turn in @. It was a finger number.")
+                var new = change(.turn, [(notes[i], 0, notes[i].alter)], isSeen ? "Turn in @. It may be an inverted one." : "No turn is seen in @. It may be a finger number.")
                 new.mark = ("inverted-turn", isSeen ? "turn" : nil)
                 changes.append(new)
             }
@@ -409,11 +419,23 @@ enum ScanRepair {
                 let part = ink.signs.part(left, top, right - left, bottom - top + shape.height).soft(soft)
                 return (0...right - left - shape.width).map { at in ((0...bottom - top).map { part.likeness(of: shape, at, $0) }.max()!, (Double(left + at + shape.width) - x) / u) }
             }
+            /// Where a note stands by its staff, if that is near the place that the reader gave.
+            func place(_ note: Note) -> Double? {
+                guard let staff = staves[note.bar]?[note.staff], let clef = staff.clef(at: note.spot.x) else { return nil }
+                let y = height(note, staff, clef.sign)
+                return abs(note.spot.y - y) <= 3.5 * u ? y : nil
+            }
+            /// The later notes of the bar on its line, up to the next one with a sign. Where the reader took a double sign for a natural it writes none after it, either: the picture shows that one.
+            func held(_ i: Int) -> [Int] {
+                let later = notes.indices.filter { notes[$0].bar == notes[i].bar && notes[$0].staff == notes[i].staff && notes[$0].step == notes[i].step && notes[$0].time > notes[i].time }.sorted { notes[$0].time < notes[$1].time }
+                return later.prefix { j in
+                    !notes[j].hasSign && !(place(notes[j]).map { row("natural", notes[j].spot.x, $0, from: 6) } ?? []).contains { $0.like >= 0.8 && -3 < $0.right && $0.right < 0.8 }
+                }.filter { notes[$0].alter == notes[i].alter }
+            }
             for i in notes.indices {
                 let note = notes[i]
-                guard let staff = staves[note.bar]?[note.staff], let clef = staff.clef(at: note.spot.x) else { continue }
-                let y = height(note, staff, clef.sign), key = Self.sign(ofStep: note.step, note.sharps), letter = Music.letters[note.step % 7]
-                guard abs(note.spot.y - y) <= 3.5 * u else { continue }
+                guard let y = place(note) else { continue }
+                let key = Self.sign(ofStep: note.step, note.sharps), letter = Music.letters[note.step % 7]
                 func best(_ name: String) -> (like: Double, right: Double) { row(name, note.spot.x, y, from: 6).max { $0.like < $1.like } ?? (0, 0) }
                 if note.alter == 0 {
                     var new: Int?
@@ -424,12 +446,11 @@ enum ScanRepair {
                     }
                     if new == nil { let double = best("double"); if double.like > 0.72, -3 < double.right, double.right < 0.8, best("natural").like < 0.8, best("sharp").like < 0.8 { new = 2 } }
                     guard let new else { continue }
-                    // It goes on through the bar.
-                    let own = [i] + notes.indices.filter { $0 != i && notes[$0].bar == note.bar && notes[$0].staff == note.staff && notes[$0].step == note.step && notes[$0].alter == 0 && (notes[$0].time > note.time && !notes[$0].hasSign || notes[$0].time == note.time) }
+                    let own = [i] + notes.indices.filter { $0 != i && notes[$0].bar == note.bar && notes[$0].staff == note.staff && notes[$0].step == note.step && notes[$0].alter == 0 && notes[$0].time == note.time } + held(i)
                     changes.append(change(.doubleSign, own.map { (notes[$0], 0, new) }, "Double \(new > 0 ? "sharp" : "flat") before \(letter) in @."))
                     for j in own { notes[j].alter = new }
                 } else if note.alter == -1, note.hasSign, key != -1, best("flat").like < 0.6 {
-                    doubts.append(change(.sign, [(note, 0, key)], "No flat to be seen before \(letter) in @. It may be a finger number."))
+                    doubts.append(change(.sign, ([i] + held(i)).map { (notes[$0], 0, key) }, "No flat to be seen before \(letter) in @. It may be a finger number."))
                 }
             }
         }

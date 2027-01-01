@@ -7,6 +7,150 @@ import Testing
 @MainActor struct TaughtPhotoTests {
     init() { begin() }
 
+    /// What the reader of pictures writes: each note with its place in the picture. `beams`: the notes of the right hand that hang together, in each bar; `more`: what else it writes at one of them, by bar and note.
+    private func file(_ sheet: Sheet, time: String = "4/4", beams: [ClosedRange<Int>] = [], more: [[Int]: String] = [:]) -> Data {
+        let types = [2: "half", 4: "quarter", 8: "eighth"], metre = time.split(separator: "/")
+        func note(_ event: Sheet.Event, _ bar: Int, _ staff: Int, _ place: Int) -> String {
+            let pitch = event.pitches[0], spot = event.spot.map { " comment=\"imgpos:\(Int($0.x)),\(Int($0.y))\"" } ?? "", beam = staff == 0 ? beams.first { $0.contains(place) } : nil
+            var out = "<note\(spot)><pitch><step>\(Music.letters[pitch.step % 7])</step><alter>\(pitch.alter)</alter><octave>\(pitch.step / 7)</octave></pitch>"
+            out += "<duration>\(Int(event.length.ticks))</duration><voice>\(staff + 1)</voice><type>\(types[event.length.type]!)</type>"
+            if event.length.dots > 0 { out += "<dot/>" }
+            out += "<staff>\(staff + 1)</staff>"
+            if let beam { out += "<beam number=\"1\">\(place == beam.lowerBound ? "begin" : place == beam.upperBound ? "end" : "continue")</beam>" }
+            return out + (staff == 0 ? more[[bar, place]] ?? "" : "") + "</note>"
+        }
+        let head = "<attributes><divisions>480</divisions><key><fifths>0</fifths></key><time><beats>\(metre[0])</beats><beat-type>\(metre[1])</beat-type></time><staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes>"
+        let bars = sheet.bars.enumerated().map { bar, own in
+            let hands = own.voices.prefix(2).enumerated().map { staff, voice in voice.events.enumerated().map { note($0.element, bar, staff, $0.offset) }.joined() }
+            return "<measure number=\"\(bar + 1)\">\(bar == 0 ? head : "")\(hands[0])<backup><duration>\(own.voices[0].events.reduce(0) { $0 + Int($1.length.ticks) })</duration></backup>\(hands[1])</measure>"
+        }
+        return Data("<?xml version=\"1.0\" encoding=\"UTF-8\"?><score-partwise version=\"3.1\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">\(bars.joined())</part></score-partwise>".utf8)
+    }
+    private func keys(_ sheet: Sheet, _ bar: Int, _ voice: Int = 0) -> [Int] { sheet.bars[bar].voices[voice].events.flatMap { $0.pitches.map(\.key) } }
+
+    // MARK: A note that the reader left out
+
+    /// The bar without its second note, as the reader gives it: the first one was made longer.
+    private func leaveOut(_ sheet: inout Sheet, _ voice: Int, _ event: Int) {
+        sheet.bars[0].voices[voice].events.remove(at: event)
+        sheet.bars[0].voices[voice].events[event - 1].length = Sheet.Length(type: 2)
+        sheet.bars[0].isRepaired = true
+    }
+
+    /// MuseScore's handbook, Octave lines: 8va is "Play one octave above written pitch". A head in the third space of the treble clef is C5, under the line C6, key 84.
+    @Test func aNoteUnderAnOctaveLine() throws {
+        let page = PrintedPage(right: [[6, 5, 7, 6], [7, 6, 5, 6]])
+        page.change { sheet in
+            for event in 0..<4 { sheet.bars[0].voices[0].events[event].pitches[0].step += 7 }
+            sheet.bars[0].octaves = [Sheet.Octaves(staff: 0, to: nil, up: 1)]
+            leaveOut(&sheet, 0, 1)
+        }
+        #expect(keys(try page.read().sheet, 0) == [86, 84, 88, 86])
+    }
+
+    /// Wikipedia, Clef: a clef holds from where it stands. The left hand has the treble clef, and the bass clef only before its last note: a head on the middle line before that is B4, key 71.
+    @Test func aNoteBeforeAChangeOfClef() throws {
+        let page = PrintedPage(left: [[2, 4, 2, 1], [1, 2, 3, 2]])
+        page.change { sheet in
+            sheet.bars[0].clefs = [Sheet.Clef(staff: 1, tick: 0, sign: "G", line: 2), Sheet.Clef(staff: 1, tick: 1440, sign: "F", line: 4)]
+            for event in 0..<3 { sheet.bars[0].voices[1].events[event].pitches[0].step += 12 }
+            leaveOut(&sheet, 1, 1)
+        }
+        #expect(keys(try page.read().sheet, 0, 1) == [67, 71, 67, 45])
+    }
+
+    /// Wikipedia, Accidental: it applies "to subsequent notes on the same staff position for the remainder of the measure", so also to those of another voice. C♯5 stands in the second voice, and the note left out is on its line: key 73.
+    @Test func aNoteAfterASharpInAnotherVoice() throws {
+        let page = PrintedPage(right: [[8, 7, 5, 6], [7, 6, 5, 6]])
+        var low = page.note(0, 0, 0, [5])
+        low.pitches[0].alter = 1
+        page.change { sheet in
+            sheet.bars[0].voices.append(Sheet.Voice(staff: 0, events: [low]))
+            leaveOut(&sheet, 0, 2)
+        }
+        #expect(keys(try page.read().sheet, 0) == [77, 76, 73, 74])
+    }
+
+    // MARK: Signs that go on through the bar
+
+    /// Wikipedia, Accidental, as above. The page has the bass clef from bar 2 on and D3 G♯2 G2 C3 with one sharp; the reader missed the clef. Both G are G♯2, key 44.
+    @Test func aSharpUnderAClefThatWasMissed() throws {
+        let page = PrintedPage(right: [[5, 6, 7, 6], [4, 0, 0, 3]])
+        page.sign(0xE062, 602, PrintedPage.top(0, 0) + PrintedPage.u, size: 0.75)
+        page.sign(0xE262, PrintedPage.x(1, 480) - 1.8 * PrintedPage.u, PrintedPage.y(1, 0, 0))
+        page.change { for event in 1...2 { $0.bars[1].voices[0].events[event].pitches[0].alter = 1 } }
+        let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, more: [[1, 1]: "<accidental>sharp</accidental>"]), picture: page.picture())
+        #expect(changes.map(\.words) == ["Bass clef from bar 2 on, right hand."])
+        #expect(keys(sheet, 1) == [50, 44, 44, 48])
+    }
+
+    /// Wikipedia, Accidental: it holds "unless explicitly changed by another accidental", and "An F double sharp is a whole step above an F". The page has F𝄪4 F♮4 F4 A4: keys 67 65 65 69.
+    /// The reader takes the double sharp for a natural, and then it writes none before the second note, as nothing changed for it, or it writes that one.
+    @Test(arguments: [false, true]) func aNaturalEndsADoubleSharp(_ isWritten: Bool) throws {
+        let page = PrintedPage(right: [[1, 1, 1, 3], [7, 6, 5, 6]]), u = PrintedPage.u
+        page.sign(0xE263, PrintedPage.x(0, 0) - 1.8 * u, PrintedPage.y(0, 0, 1))
+        page.sign(0xE261, PrintedPage.x(0, 480) - 1.8 * u, PrintedPage.y(0, 0, 1))
+        let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, more: isWritten ? [[0, 1]: "<accidental>natural</accidental>"] : [:]), picture: page.picture())
+        #expect(changes.map(\.words) == ["Double sharp before F in bar 1, right hand."])
+        #expect(keys(sheet, 0) == [67, 65, 65, 69])
+    }
+
+    /// The same page with the double sharp alone: it goes on to the third note, and not to the next bar.
+    @Test func aDoubleSharpGoesOnThroughItsBar() throws {
+        let page = PrintedPage(right: [[1, 1, 1, 3], [1, 6, 5, 6]])
+        page.sign(0xE263, PrintedPage.x(0, 0) - 1.8 * PrintedPage.u, PrintedPage.y(0, 0, 1))
+        let sheet = ScanRepair.plain(page.sheet, file: file(page.sheet), picture: page.picture()).sheet
+        #expect(keys(sheet, 0) == [67, 67, 67, 69] && keys(sheet, 1)[0] == 65)
+    }
+
+    /// A flat that is not on the page was not there for the next note on that line, either: made, the doubt gives B4 B4 B4 D5, keys 71 71 71 74.
+    @Test func aFlatThatIsNotThereHoldsForNone() throws {
+        let page = PrintedPage(right: [[4, 4, 4, 6], [7, 6, 5, 6]])
+        page.sign(0xE261, PrintedPage.x(0, 960) - 1.8 * PrintedPage.u, PrintedPage.y(0, 0, 4))
+        page.change { for event in 0...1 { $0.bars[0].voices[0].events[event].pitches[0].alter = -1 } }
+        let out = ScanRepair.plain(page.sheet, file: file(page.sheet, more: [[0, 0]: "<accidental>flat</accidental>", [0, 2]: "<accidental>natural</accidental>"]), picture: page.picture())
+        let doubt = try #require(out.doubts.first)
+        #expect(doubt.words == "No flat to be seen before B in bar 1, right hand. It may be a finger number.")
+        #expect(keys(out.sheet, 0) == [70, 70, 71, 74] && keys(doubt.made(in: out.sheet), 0) == [71, 71, 71, 74])
+    }
+
+    // MARK: Turns
+
+    /// The reader writes every turn as an inverted one. Wikipedia, Ornament: an inverted turn is shown "by putting a short vertical line through the normal turn sign, though sometimes the sign itself is turned upside down".
+    /// Both stay what they are; the plain sign is a turn, and where there is no sign the page tells only what was looked for.
+    @Test(arguments: [(UInt16(0xE569), [], ["right 1.2: inverted-turn"]), (0xE568, [], ["right 1.2: inverted-turn"]), (0xE567, ["Turn in bar 1, right hand."], ["right 1.2: turn"]),
+                      (nil, ["No turn is seen in bar 1, right hand. It may be a finger number."], [])] as [(UInt16?, [String], [String])])
+    func anInvertedTurn(_ sign: UInt16?, _ words: [String], _ marks: [String]) throws {
+        let page = PrintedPage()
+        if let sign { page.sign(sign, PrintedPage.x(0, 480) - 1.1 * PrintedPage.u, PrintedPage.over(0, 1.2)) }
+        page.change { $0.bars[0].voices[0].events[1].marks = ["inverted-turn"] }
+        let picture = page.picture(), out = ScanRepair.plain(page.sheet, file: file(page.sheet, more: [[0, 1]: "<notations><ornaments><inverted-turn/></ornaments></notations>"]), picture: picture)
+        #expect(out.changes.map(\.words) == words)
+        #expect(out.sheet.marksInWords == marks)
+        #expect(ScanSigns.added(to: out.sheet, ink: try #require(ScanInk(picture)), picture: picture).sheet.marksInWords == marks)
+    }
+
+    /// The reader missed it, or took it for a mordent.
+    @Test(arguments: [[], ["mordent"]] as [Set<String>]) func aTurnWithAStrokeThatWasMissed(_ read: Set<String>) throws {
+        let page = PrintedPage()
+        page.sign(0xE569, PrintedPage.x(0, 480) - 1.1 * PrintedPage.u, PrintedPage.over(0, 1.2))
+        page.change { $0.bars[0].voices[0].events[1].marks = read }
+        #expect(try page.read().sheet.marksInWords == ["right 1.2: inverted-turn"])
+    }
+
+    // MARK: The names of notes
+
+    /// Wikipedia, Accidental: "An F double sharp is a whole step above an F", with a sign of its own, as the double flat has.
+    @Test(arguments: [(38, 2, "F𝄪"), (38, 1, "F♯"), (38, 0, "F"), (41, -1, "B♭"), (41, -2, "B𝄫")]) func aNoteWithItsSign(_ step: Int, _ alter: Int, _ name: String) {
+        #expect(Sheet.Event(pitches: [Sheet.Pitch(step: step, alter: alter)]).name == name)
+    }
+
+    // MARK: Words
+
+    /// Wikipedia, Glossary of music terminology, has marcato, tenuto, agitato, tranquillo; they are Italian words, which end in -a, -e or -i with other nouns: "melodia marcata", "note tenute". What is no such ending was misread.
+    @Test(arguments: [("marcata", "marcata"), ("Agitata", "Agitata"), ("tenute", "tenute"), ("staccati", "staccati"), ("tranqullla", "tranquilla"), ("marcafo", "marcato"), ("crescende", "crescendo"), ("dolcisslmo", "dolcissimo"), ("marcato", "marcato")])
+    func aWordKeepsItsEnding(_ read: String, _ word: String) { #expect(ScanSigns.spelled(read) == word) }
+
     // MARK: Signs in a PDF
 
     /// SMuFL, Articulation and Common ornaments: the code of each sign and its name. Their names in MusicXML: "strong-accent" for marcato, "detached-legato" for a line with a dot, "spiccato" for "a stroke articulation, as opposed to a dot or a wedge".
