@@ -11,7 +11,7 @@
 # CASES=FILE, with lines "PageTests.NAME CASE(_:)": of a group that it names, only these cases run.
 # DRAW=NUMBER: other draws than those of 1 (PianoTraining/Chance.swift).
 set -u; [[ -z "${DRAW:-}" ]] || export TEST_RUNNER_DRAW=$DRAW
-here="${0:A:h}"; out="$1"; mkdir -p "$out"
+here="${0:A:h}"; out="${1:A}"; mkdir -p "$out"
 (( ! ${@[(Ie)PageTests]} )) || set -- "$out" ${(f)"$(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../PageTests/*.swift | sed "s/struct /PageTests./")"} ${${@:2}:#PageTests}
 export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 bundle="$(sed -nE 's/.*PRODUCT_BUNDLE_IDENTIFIER = ([^;]*); INFO.*/\1/p' "$here/../PianoTraining.xcodeproj/project.pbxproj" | head -1)"

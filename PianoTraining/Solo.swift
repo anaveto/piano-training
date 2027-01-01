@@ -51,6 +51,8 @@ struct Solo: Codable, Equatable {
     var first = 70
     var most = 120
     var step = 5
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
 
     /// "I-V-vi-IV:tones", as they are listed.
     var groups: [String] { Progression.all.filter { progressions.contains($0.id) }.flatMap { own in SoloWay.allCases.filter { ways.contains($0) && $0.suits(own) }.map { "\(own.id):\($0.rawValue)" } } }

@@ -68,29 +68,29 @@ extension Settings {
             resetQuiz(subject)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
-            (technique.first, technique.most, technique.varied, technique.opens, technique.practice) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.technique.practice)
+            (technique.first, technique.most, technique.varied, technique.opens, technique.practice, technique.slowest) = (first.technique.first, first.technique.most, first.technique.varied, first.technique.opens, first.technique.practice, first.technique.slowest)
         case .harmony:
             (harmonyRule, harmonyOrder) = (first.harmonyRule, first.harmonyOrder)
-            (harmony.isFree, harmony.practice, harmony.most, harmony.step, harmony.varied, chordSource) = (first.harmony.isFree, first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.chordSource)
+            (harmony.isFree, harmony.practice, harmony.most, harmony.step, harmony.varied, harmony.slowest, chordSource) = (first.harmony.isFree, first.harmony.practice, first.harmony.most, first.harmony.step, first.harmony.varied, first.harmony.slowest, first.chordSource)
             (harmony.timing, exact, showsNew) = (first.harmony.timing, first.exact, first.showsNew)
         case .solo:
             (soloRule, soloOrder, chordSource) = (first.soloRule, first.soloOrder, first.chordSource)
-            (solo.first, solo.most, solo.step) = (first.solo.first, first.solo.most, first.solo.step)
+            (solo.first, solo.most, solo.step, solo.slowest) = (first.solo.first, first.solo.most, first.solo.step, first.solo.slowest)
         case .leads:
             (leadsRule, leadsOrder, showsNew) = (first.leadsRule, first.leadsOrder, first.showsNew)
-            (leads.first, leads.most, leads.step) = (first.leads.first, first.leads.most, first.leads.step)
+            (leads.first, leads.most, leads.step, leads.slowest) = (first.leads.first, first.leads.most, first.leads.step, first.leads.slowest)
             (leads.timing, exact) = (first.leads.timing, first.exact)
         case .transposing:
             (transposingRule, transposingOrder) = (first.transposingRule, first.transposingOrder)
-            (transposing.first, transposing.most, transposing.step) = (first.transposing.first, first.transposing.most, first.transposing.step)
+            (transposing.first, transposing.most, transposing.step, transposing.slowest) = (first.transposing.first, first.transposing.most, first.transposing.step, first.transposing.slowest)
         case .rhythm:
             (rhythmRule, rhythmOrder) = (first.rhythmRule, first.rhythmOrder)
-            (rhythm.practice, rhythm.most, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.step, first.rhythm.varied)
+            (rhythm.practice, rhythm.most, rhythm.slowest, rhythm.step, rhythm.varied) = (first.rhythm.practice, first.rhythm.most, first.rhythm.slowest, first.rhythm.step, first.rhythm.varied)
             (rhythm.timing, rhythm.share, rhythm.split, rhythm.judgesEvenness) = (first.rhythm.timing, first.rhythm.share, first.rhythm.split, first.rhythm.judgesEvenness)
             weakHand = first.weakHand
         case .passages:
             (passageRule, passageOrder) = (first.passageRule, first.passageOrder)
-            (playing.practice, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
+            (playing.practice, playing.slowest, playing.made, playing.varied, playing.apart, playing.within, playing.heart) = (first.playing.practice, first.playing.slowest, first.playing.made, first.playing.varied, first.playing.apart, first.playing.within, first.playing.heart)
         case .keys:
             (keyRule, tempoStep, slowest, weakHand, easyFirst) = (first.keyRule, first.tempoStep, first.slowest, first.weakHand, first.easyFirst)
             (autoGrades, gradeSigns, autoKeysChosen) = (first.autoGrades, first.gradeSigns, first.autoKeysChosen)
@@ -470,7 +470,7 @@ struct TrainingRows: Rowed {
         Section {
             Aside { Aim() }
             Number("Bach exercises: tempo change", "Only the Bach exercises get slower when too little is right, and faster again. The other music gets easier or harder.", usual: first.tempoStep, $settings.tempoStep, 1...50) { "\($0) beats a minute" }
-            Tempo("Bach exercises: slowest tempo", "The Bach exercises get no slower than this.", usual: first.slowest, $settings.slowest, 10...240) { "\($0) beats a minute" }
+            Slowest(subject: .keys)
             Toggle("Weaker hand alone", "When one hand is below the target and the other one is not, the weaker one gets an exercise alone.", isOn: $settings.weakHand)
             Toggle("Levels follow your own results", "What goes worse than its level says, such as leaps, counts as harder from then on and comes later.", isOn: $settings.fitsLevels)
             Toggle("Begin with first steps: one hand, five notes", "The very first exercises are for one hand that stays in its place. Off: it begins with the easiest pieces.", isOn: $settings.firstSteps)
@@ -513,6 +513,7 @@ struct TrainingRows: Rowed {
             Number("Done passages in another rhythm", "How often a passage that is done comes back in long and short notes, or in staccato.", usual: first.playing.varied, $settings.playing.varied, 0...100, step: 5) { "\($0)%" }
             Toggle("By heart", "When a passage is done in all keys, its notes are hidden, more of them each day, until none is left.", isOn: $settings.playing.heart)
             Toggle("At the end within the piece", "When a passage is done, it is played together with the bars around it.", isOn: $settings.playing.within)
+            Slowest(subject: .passages)
         } header: { Text("Passages") } footer: { Text(Pushing.about) }
     }
 
@@ -523,6 +524,7 @@ struct TrainingRows: Rowed {
             Choice(.source, ChordSource.allCases, $settings.chordSource, \.title)
             Tempo(.firstTempo, usual: first.solo.first, $settings.solo.first, 20...own.most) { "\($0) quarter notes a minute" }
             Tempo(.fastest, usual: first.solo.most, $settings.solo.most, own.first...300) { "\($0) quarter notes a minute" }
+            Slowest(subject: .solo)
             Number(.change, usual: first.solo.step, $settings.solo.step, 1...20) { "\($0)%" }
         } header: { Text("Automatic mode") } footer: { Text("The keyboard on the page shows what fits until a progression goes well. Then only its chord symbols are there.") }
     }
@@ -533,6 +535,7 @@ struct TrainingRows: Rowed {
             Choice(.source, ChordSource.allCases, $settings.chordSource, \.title)
             When(!settings.harmony.isFree, "Free tempo", "off") {
             Tempo(.fastest, usual: first.harmony.most, $settings.harmony.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" }
+            Slowest(subject: .harmony)
             Number(.change, usual: first.harmony.step, $settings.harmony.step, 1...20) { "\($0)%" }
             }
             Toggle(.showsNew, isOn: $settings.showsNew)
@@ -557,6 +560,7 @@ struct TrainingRows: Rowed {
             Aside { Aim() }
             Tempo(.firstTempo, usual: first.leads.first, $settings.leads.first, 20...own.most) { "\($0) quarter notes a minute" }
             Tempo(.fastest, usual: first.leads.most, $settings.leads.most, own.first...300) { "\($0) quarter notes a minute" }
+            Slowest(subject: .leads)
             Number(.change, usual: first.leads.step, $settings.leads.step, 1...20) { "\($0)%" }
             Toggle(.showsNew, isOn: $settings.showsNew)
         } header: {
@@ -576,6 +580,7 @@ struct TrainingRows: Rowed {
             Aside { Aim() }
             Number(.firstTempo, usual: first.transposing.first, $settings.transposing.first, 20...own.most, step: 5) { "\($0) quarter notes a minute" }
             Number(.fastest, usual: first.transposing.most, $settings.transposing.most, own.first...240, step: 5) { "\($0) quarter notes a minute" }
+            Slowest(subject: .transposing)
             Number(.change, usual: first.transposing.step, $settings.transposing.step, 1...20) { "\($0)%" }
         } header: {
             Text("Automatic mode")
@@ -587,12 +592,13 @@ struct TrainingRows: Rowed {
     @Tree private var rhythm: some Part {
         Section {
             Goal(subject: .rhythm)
+            Slowest(subject: .rhythm)
             Number("Tempo change in the check-up", "How much faster or slower the next exercise of the check-up is, after too many or too few right notes. The harder forms follow it, too.", usual: first.rhythm.step, $settings.rhythm.step, 1...20) { "\($0)%" }
             Number("Harder forms of what goes well", "How often a rhythm that goes well comes with written notes instead of any key, or as two polyrhythms in turn.", usual: first.rhythm.varied, $settings.rhythm.varied, 0...100, step: 5) { "\($0)%" }
         } header: {
             Text("Automatic mode")
         } footer: {
-            Text("A rhythm gets faster while it is perfect, in the same bars each time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands under “\(Words.gettingFaster.name)”.")
+            Text("A rhythm gets faster while it is perfect, in the same bars each time, in large steps until the first mistake. Then you play it some times in free tempo, and it goes on from the tempo that was perfect, in smaller steps. The fastest tempo below the mistake is the last one of the day. It is known when it was perfect at its goal tempo on \(counted(settings.goalDays, "day")). How large the steps are stands under “\(Words.gettingFaster.name)”.")
         }
         Section {
             Number(.timing, usual: first.rhythm.timing, $settings.rhythm.timing, 10...300, step: 5) { "\($0) ms early or late" }
@@ -614,6 +620,7 @@ struct TrainingRows: Rowed {
         Section {
             Number("The check-up begins at", "The check-up begins at this tempo and gets faster while it goes well.", usual: first.technique.first, $settings.technique.first, 20...own.most, step: 10) { "\($0) notes a minute" }
             Goal(subject: .technique)
+            Slowest(subject: .technique)
             Number("Wider leaps come when these are clean at", "When the present leaps are perfect at this share of their goal tempo, wider ones come in. Lower: sooner.", usual: first.technique.opens, $settings.technique.opens, 20...100, step: 5) { "\($0)% of the goal tempo" }
             Number("Done ones that come back in another way", "How often an exercise that is done comes back with another touch, with accents, in triplets or in contrary motion.", usual: first.technique.varied, $settings.technique.varied, 0...100, step: 5) { "\($0)%" }
         } header: {
@@ -776,6 +783,25 @@ struct Goal: Rowed {
         if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" } } else {
             Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
         }
+    }
+}
+
+/// The slowest tempo to which the app goes by itself, among the settings of each training whose tempo it changes.
+struct Slowest: Rowed {
+    let subject: Subject
+    @Stored var settings
+    /// Not above the tempo at which all of it is done.
+    private var most: Int {
+        switch subject {
+        case .rhythm: settings.rhythm.most; case .harmony: settings.harmony.most; case .leads: settings.leads.most; case .solo: settings.solo.most
+        case .transposing: settings.transposing.most; case .technique: settings.technique.most / 4; default: 200
+        }
+    }
+
+    var rows: some Part {
+        let all = $settings, usual = Settings.first[slowest: subject]
+        Limit(Words.slowest.usual(usual == 0 ? "off" : nil), usual: usual == 0 ? nil : usual, on: Binding { all.wrappedValue[slowest: subject] > 0 } set: { all.wrappedValue[slowest: subject] = $0 ? min(most, max(60, usual)) : 0 },
+              Binding { max(Climb.slowest, all.wrappedValue[slowest: subject]) } set: { all.wrappedValue[slowest: subject] = $0 }, Climb.slowest...max(Climb.slowest, most), step: 5) { "\($0) beats a minute" }
     }
 }
 
@@ -984,4 +1010,38 @@ struct DoneButton: View {
         .buttonStyle(.main).accessibilityLabel(title)
     }
     #endif
+}
+
+/// Above the music, always in the same place: the tempo with what makes it slower and faster, and beside it the metronome or free tempo.
+struct TimingBar: View {
+    let engine: any HasTiming
+
+    var body: some View {
+        if let now = engine.timing {
+            HStack(spacing: 12) {
+                step("Slower", "minus", now, -Timing.step)
+                Text("\(now.tempo) a minute").font(.title3).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7).frame(width: 128)
+                    .accessibilityLabel("Tempo").accessibilityValue("\(now.tempo) beats a minute")
+                step("Faster", "plus", now, Timing.step)
+                Spacer(minLength: 12)
+                SwiftUI.Picker("Beat", selection: Binding { now.isFree } set: { engine.set(free: $0) }) {
+                    Text("Metronome").tag(false)
+                    Text("Free tempo").tag(true)
+                }
+                .pickerStyle(.segmented).frame(maxWidth: 300)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.horizontal, 20).frame(height: 56)
+            // In a break the lines that were played go up behind it.
+            .background(Color.paper)
+            .onAppear { engine.onSetting = { $0(&Store.shared.settings) } }
+        }
+    }
+
+    /// In free tempo there is none to change; the buttons keep their place.
+    private func step(_ name: String, _ sign: String, _ now: Timing, _ by: Int) -> some View {
+        Button { engine.set(tempo: now.tempo + by) } label: { Image(systemName: sign).font(.title2.weight(.semibold)).frame(width: 52, height: 44).background(Color.button, in: .rect(cornerRadius: 10)).contentShape(.rect) }
+            .buttonStyle(.plain).disabled(now.isFree || !Timing.range.contains(now.tempo + by)).opacity(now.isFree ? 0.35 : 1)
+            .accessibilityLabel(name)
+    }
 }

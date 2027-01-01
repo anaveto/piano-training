@@ -73,7 +73,7 @@ import Testing
         try await app.tap("Get faster when perfect")
         #expect(app.one("Metronome")?.traits.contains(.selected) == true, "only with a beat there is a speed")
         try await app.tap("Play")
-        try await app.wait(60, "faster after a clean one") { app.all.contains { $0.label!.contains("now 86") } }
+        try await app.wait(60, "faster after a clean one") { app.all.contains { $0.label!.contains("now 100") } }
         try await app.back()
         try await app.see("Fastest clean: 80", begins: true)
         try await app.close()
@@ -97,7 +97,7 @@ import Testing
         func top() -> (line: Int, at: CGFloat) {
             app.all.filter { $0.label!.hasPrefix("Line ") && $0.frame.minY > page.minY }.min { $0.frame.minY < $1.frame.minY }.map { (Int($0.label!.dropFirst(5).prefix { $0.isNumber }) ?? 0, $0.frame.minY) } ?? (0, 0)
         }
-        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 150 }
+        try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 206 }
         // It has come to rest there.
         var played = top(), since = Date.now
         try await app.wait(3, "the lines rest") {

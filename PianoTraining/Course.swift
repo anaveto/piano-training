@@ -64,6 +64,10 @@ final class Course {
         /// The level at which extracts of each style are read, and how many were.
         var levels: [String: Double]?
         var read: [String: Int]?
+        /// The tempos that the player set by hand, by the same names as in `levels`: each holds although the app would not go so slowly or so fast by itself.
+        var byHand: [String: Double]?
+        /// How often each tempo in them was too fast: until the first time it grows in large steps.
+        var fails: [String: Int]?
         /// How the last extracts went against their levels, and the levels on each day of reading.
         var results: [Fit.Result]?
         var curve: [Reached]?
@@ -662,7 +666,9 @@ final class Course {
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
         let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
         let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? (comesBack || !subject.isPlayed ? known.filter { comesBack || !isBack($0) }.randomElement() : nil) ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
-        let item = taken.first ?? mixed ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? inTurn(learning) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
+        // Progressions in free tempo are done so quickly that new ones would never end: every other one is one whose day has come, as long as there is time left for what comes back.
+        let between = comesBack && subject == .harmony && settings.harmony.isFree && saved.asked % 2 == 1 ? due.min { self[$0].due < self[$1].due } : nil
+        let item = taken.first ?? mixed ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? inTurn(learning) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? self.any
         let why = item == taken.first ? "it comes back" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
         log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
@@ -1072,7 +1078,22 @@ extension Course {
     }
 
     /// The tempo of the next exercise: at most the one that is set.
-    func tempo(_ goal: Int) -> Int { min(max(saved.tempo ?? goal, settings.slowest), goal) }
+    func tempo(_ goal: Int) -> Int { min(max(saved.tempo ?? goal, min(least, saved.byHand?["~tempo"].map { Int($0) } ?? least)), goal) }
+    /// The player set the tempo of an exercise: from there it goes on, also below the slowest tempo and above the fastest.
+    func set(tempo: Double, for item: String) {
+        let name = subject == .keys ? "~tempo" : subject == .rhythm ? item : group(item)
+        if subject == .keys { saved.tempo = Int(tempo) } else { saved.levels = (saved.levels ?? [:]).merging([name: tempo]) { $1 } }
+        saved.byHand = (saved.byHand ?? [:]).merging([name: tempo]) { $1 }
+        log.notice("tempo of \(name, privacy: .public) set to \(tempo) by hand")
+        save()
+    }
+    /// Not slower than the first and not faster than the second, but for what was set by hand.
+    private func within(_ least: Double, _ most: Double, _ tempo: Double, _ name: String) -> Double {
+        let own = saved.byHand?[name]
+        return min(max(most, own ?? most), max(min(least, own ?? least), tempo))
+    }
+    /// Beats a minute below which the app does not go by itself.
+    var least: Int { max(Climb.slowest, settings[slowest: subject]) }
 
     /// The staff to play alone in the next exercise: once.
     func takeHand(_ item: String) -> Int? {
@@ -1226,8 +1247,11 @@ extension Course {
         let family = Drill(group)?.family, same = near.filter { Drill($0.key)?.family == family }
         let others = (isFar ? levels : same.isEmpty ? near : same).map { $1 / Self.ease($0) }.sorted()
         let speed = saved.levels?[group] ?? Self.ease(group) * (others.isEmpty ? Double(own.first) : (isFar ? 0.5 : 0.9) * others[others.count / 2])
-        return min(Double(max(own.first, own.most)), max(20, speed))
+        return min(Double(max(own.first, own.most)), max(slowest(group), speed))
     }
+
+    /// Notes a minute below which the app does not go by itself: of the pattern as it is played when it is slow.
+    func slowest(_ group: String) -> Double { settings.technique.slowest > Climb.slowest ? Double(settings.technique.slowest * Drill(group, speed: 0, hand: nil, variation: nil).figure) : 20 }
 
     /// The check-up, or an exercise, told how fast it goes.
     var knowsSpeed: Bool { saved.levels?.isEmpty == false }
@@ -1284,9 +1308,9 @@ extension Course {
     /// somewhat slower than those played before; a progression at the first tempo that is set, whatever a check-up found.
     func tempo(harmony group: String) -> Double {
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
-        if subject == .harmony, !isPlacing, isUnplayed(group) { return Double(min(own.first, own.most)) }
+        if subject == .harmony, !isPlacing, isUnplayed(group), saved.byHand?[group] == nil { return Double(min(own.first, own.most)) }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
-        return min(Double(max(own.first, own.most)), max(20, tempo))
+        return within(Double(least), Double(max(own.first, own.most, least)), tempo, group)
     }
 
     /// Counts a progression, whose tempo changes as the speed in Technique does. The last steps to being known need the tempo of the very start.
@@ -1302,18 +1326,24 @@ extension Course {
             fill()
             return save()
         }
-        let group = group(item), isFree = subject == .harmony && settings.harmony.isFree, old = tempo(harmony: group), new = isFree ? old : old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        let group = group(item), isFree = subject == .harmony && settings.harmony.isFree, old = tempo(harmony: group)
+        // What had a tempo before this was counted is not tried for the first time.
+        let fails = saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2), steps = settings.push.steps, most = Double(fails == 0 ? steps.first : fails == 1 ? steps.second : steps.third) * beat.pace(group)
+        let gradual = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
+        // Up in the steps of a climb, in the small ones by how much of it was right; down by that alone.
+        let new = isFree ? old : isPlacing || share <= middle ? gradual : fails < 2 ? old + most : min(old + most, gradual)
         if !isFree { saved.levels = (saved.levels ?? [:]).merging([group: new]) { $1 } }
+        if !isFree, !isPlacing { saved.fails = (saved.fails ?? [:]).merging([group: fails + (share < hard ? 1 : 0)]) { $1 } }
         if [.leads, .transposing].contains(subject) { saved.levels!["~tune"] = min(10, max(1, tuneLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(harmony: group)): \(share)")
-        let steps = steps(share)
         if isPlacing {
             placed(item, share)
             return
         }
         note(share >= hard)
         count(of: item, isClean: share >= hard)
-        answer(item, right: share >= hard, quick: isFree || old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + steps < needed - 1, steps: steps)
+        let gained = self.steps(share)
+        answer(item, right: share >= hard, quick: isFree || old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + gained < needed - 1, steps: gained)
     }
 
     /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.
@@ -1321,11 +1351,14 @@ extension Course {
         max(-3, min(3, (share - middle) / max(0.01, (aim.upperBound - aim.lowerBound) / 2)))
     }
 
+    /// How fast a rhythm goes beside quarter notes, by the beats over which it is written.
+    private func pace(rhythm item: String) -> Double { min(1, Double(beats(rhythm: item)) * Rhythm.pace(item)) }
+
     /// Beats a minute at which a rhythm comes: at first somewhat slower than those played before.
     func tempo(rhythm item: String) -> Double {
-        let first = settings.push.firstTempo, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / Rhythm.pace($0) }.sorted()
-        let tempo = saved.levels?[item] ?? Rhythm.pace(item) * (others.isEmpty ? Double(first) : 0.9 * others[others.count / 2])
-        return min(Double(max(first, settings.rhythm.most)), max(20, tempo))
+        let first = settings.push.firstTempo, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / pace(rhythm: $0) }.sorted()
+        let tempo = saved.levels?[item] ?? pace(rhythm: item) * (others.isEmpty ? Double(first) : 0.9 * others[others.count / 2])
+        return within(Double(least), Double(max(first, settings.rhythm.most, least)), tempo, item)
     }
 
     /// Of Rhythm: how hard the extracts of real pieces are, 1 to 10. It goes up and down with what is right, as in Lead sheets; a rhythm begins in easier ones.
@@ -1350,7 +1383,7 @@ extension Course {
         if isPlacing { return placed(item, share) }
         note(share >= hard)
         count(of: item, isClean: share >= easy)
-        answer(item, right: share >= hard, quick: old >= 0.95 * Rhythm.pace(item) * Double(settings.push.firstTempo) || self[item].steps + steps < needed - 1, steps: steps)
+        answer(item, right: share >= hard, quick: old >= 0.95 * pace(rhythm: item) * Double(settings.push.firstTempo) || self[item].steps + steps < needed - 1, steps: steps)
     }
 
     /// The share of the piece's tempo at which a passage was clean in all keys.
@@ -1389,7 +1422,7 @@ extension Course {
         if automatic {
             saved.items[item, default: Item()].hand = weakHand(staves)
             let far = band == nil ? 1 : max(1, abs(off(share))), step = max(1, Int((far * Double(settings.tempoStep)).rounded()))
-            saved.tempo = share < hard ? max(min(settings.slowest, goal), tempo - step) : share > easy ? min(goal, tempo + step) : tempo
+            saved.tempo = share < hard ? max(min(least, goal), tempo - step) : share > easy ? min(goal, tempo + step) : tempo
             log.notice("tempo of reading \(tempo) to \(self.saved.tempo ?? goal): \(share), slower below \(self.hard), faster above \(self.easy); next \(self.saved.items[item]?.hand.map { $0 == 0 ? "the right hand alone" : "the left hand alone" } ?? "both hands", privacy: .public)")
         }
         if isPlacing { return placed(item, share, level: Self.key(item).flatMap { Self.bookLevels[$0.grade] }) }

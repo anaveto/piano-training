@@ -22,6 +22,7 @@ while IFS= read -r line; do [[ "$line" == quit ]] && exit; print -r -- "$line"; 
 XCODEBUILD = """#!/usr/bin/env python3
 import os, sys, time
 if "test-without-building" not in sys.argv: sys.exit()
+open(os.environ["TOLD"] + ".steps", "w").write(os.environ["TEST_RUNNER_STEPS"])
 os.set_blocking(1, False)
 for piece in open(os.environ["TOLD"], encoding="utf-8").read().split("<pause>"):
     for line in piece.splitlines(keepends=True):
@@ -48,12 +49,12 @@ class TestRun(unittest.TestCase):
         file = self.tree / name; file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8"); file.chmod(file.stat().st_mode | stat.S_IXUSR)
 
-    def run_told(self, told, pause=0, **more):
+    def run_told(self, told, pause=0, out=None, **more):
         """Runs the script on an xcodebuild that says `told`; the exit code, the lines of the log, what the piano was told and the steps that a test finds done."""
         self.put("told", told)
         environment = {"HOME": str(self.tree / "home"), "TMPDIR": str(self.tree), "PATH": f"{self.tree}/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_GB.UTF-8",
                        "TOLD": str(self.tree / "told"), "PAUSE": str(pause), **more}
-        run = subprocess.Popen([str(self.tree / "tools/test.sh"), str(self.out), GROUP], env=environment, start_new_session=True,
+        run = subprocess.Popen([str(self.tree / "tools/test.sh"), out or str(self.out), GROUP], env=environment, start_new_session=True, cwd=self.tree,
                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try: code = run.wait(timeout=60)
         finally:
@@ -71,6 +72,11 @@ class TestRun(unittest.TestCase):
         self.assertEqual(steps, [f"STEP keys {n}" for n in range(0, 20_000, 100)])
         self.assertEqual(piano, ["a word of the app"])   # the steps come to it in the app's log, in their order
         self.assertEqual(code, 0)
+
+    def test_a_folder_named_from_here_is_found_by_the_tests_too(self):
+        """They run in another folder: with "../out" they read no log of the piano, and a case waited for what had long been told (1 January 2027)."""
+        self.run_told(PASSED + "\n", out=os.path.relpath(self.out, self.tree))
+        self.assertEqual((self.tree / "told.steps").read_text(), str(self.out.resolve() / (GROUP + ".steps")))
 
     def test_a_line_that_comes_in_two_pieces_is_one_step(self):
         code, log, _, steps = self.run_told(f"STEP ke<pause>ys 60 64\n{PASSED}\n", pause=0.5)
