@@ -1931,7 +1931,7 @@ extension Course {
     func tempo(rhythm item: String) -> Double {
         let first = settings.push.firstTempo, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / pace(rhythm: $0) }.sorted()
         let tempo = saved.levels?[item] ?? pace(rhythm: item) * (others.isEmpty ? Double(first) : 0.9 * others[others.count / 2])
-        return within(Double(least), Double(max(first, settings.rhythm.most, least)), tempo, item)
+        return within(Double(least), max(Double(first), most(rhythm: item), Double(least)), tempo, item)
     }
 
     /// Of Scales and exercises: how hard the extracts with a pattern are, 1 to 10. The first ones find the level in large steps.

@@ -186,6 +186,9 @@ struct Skill: Identifiable, Hashable {
         return bar
     }
 
+    /// It gets faster by itself, sometimes or always.
+    var getsFaster: Bool { ["faster", "waves", "alone"].contains(id) }
+
     /// How the tempo changes over so many bars of so many ticks, and the words for it; nothing where it stays.
     func bends(_ bars: Int, of bar: Int, _ bending: Bending = Bending(), by dice: inout Leap.Dice) -> (bends: [Bend], words: [(tick: Int, name: String, part: Double?)]) {
         guard group == .tempo else { return ([], []) }
@@ -248,6 +251,8 @@ struct Bending: Codable, Equatable {
         }
         return shares.map { max(0.3, min(2, (100 * (1 + most * $0)).rounded() / 100)) }
     }
+    /// So many times as fast as at its beginning the beat can get on such notes.
+    var fastest: Double { [true, false].flatMap { near(isFaster: true, isLong: $0) }.max()! }
 }
 
 /// So many notes of the right hand against so many of the left, over some beats.
