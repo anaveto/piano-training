@@ -2903,10 +2903,12 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
                && (downs > 0 ? own.reasons.allSatisfy { $0.staff == 0 && $0.info.allSatisfy { $0.contains("the pedal holds it on") } } : pages == 0 || right == 100))
         reader.stop()
     }
-    // "Whole tunes": every way of playing goes from the first bar to the last.
-    let music = book.music(short), end = music.bars.count * 1920 * music.time[0] / music.time[1]
+    // "Whole tunes": every way of playing goes from the first bar to the last. The fills need a tune that pauses: notes or rests of a half note and more that are tied to nothing.
+    func pauses(_ place: LeadBook.Place) -> Int { let all = book.music(place).bars.flatMap(\.n); return zip([[0, 0, 0, 0, 0, 0, 0]] + all, all).filter { $0[6] != 1 && $1[6] != 1 && $1[2] <= 2 }.count }
+    guard let open = book.songs.filter({ pauses($0) > 3 }).min(by: { book.music($0).bars.count < book.music($1).bars.count }) else { return expect("a whole tune that pauses is there", false) }
     for way in LeadWay.allCases where !way.isWhole {
-        let (reader, hand) = begin(way, short, 0, whole: true), own = reader.passages.first
+        let place = way == .fills ? open : short, music = book.music(place), end = music.bars.count * 1920 * music.time[0] / music.time[1]
+        let (reader, hand) = begin(way, place, 0, whole: true), own = reader.passages.first
         if let own { hand.go(own.end + 1.5) { reader.answered > 0 } }
         expect("whole tunes, \(way.name): to tick \(own?.piece.lines.last?.end ?? 0) of \(end), \(own.map(percent) ?? 0) %", own.map { $0.piece.lines.last?.end == end && percent($0) == 100 && $0.extras.isEmpty } == true)
         reader.stop()
@@ -3415,7 +3417,9 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
             if result.share < 1 { odd.append(result.words) }
             if result.wrong != count { odd.append("\(result.wrong) wrong for \(count)") }
             more += result.more
+            // Only the player says that it is over.
             let number = reader.playing
+            reader.advance(to: Clock.now); reader.done()
             for _ in 0..<400 where reader.playing == number { Clock.now += 0.01; reader.advance(to: Clock.now) }
             if reader.playing == number { odd.append("it does not go on"); break }
         }
