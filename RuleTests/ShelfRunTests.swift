@@ -751,8 +751,9 @@ import Testing
             again.renew(next)
             run.say("\(name): " + again.all.map { told(again, $0.id) }.joined(separator: "\n"))
             if name == "a later table" {
+                let renewed = Log.lines.count { $0.contains("a new table of") }
                 again.take([Book(id: "own-1", title: "Songs of mine", composer: "Anna Corvin", byHand: ["lant"]), Book(id: "K1001", title: "An old one")])
-                await Scores.until { Log.lines.contains { $0.contains("a new table") && $0.contains("1 given") } || true }
+                await Scores.until { Log.lines.count { $0.contains("a new table of") } > renewed }
                 run.say("out of a file: " + again.all.map(\.name).joined(separator: ", "))
             }
         }
@@ -1028,7 +1029,7 @@ import Testing
     // MARK: Catalogues
 
     /// A record as libraries give it: fields by their number, "a" and so on before each part.
-    private static func marc(_ records: [[(String, [(String, String)])]]) -> Data {
+    nonisolated private static func marc(_ records: [[(String, [(String, String)])]]) -> Data {
         Data(records.map { fields in "<recordData>" + fields.map { tag, parts in "<datafield ind1=\" \" tag=\"\(tag)\">" + parts.map { "<subfield code=\"\($0.0)\">\($0.1)</subfield>" }.joined() + "</datafield>" }.joined() }.joined().utf8)
     }
     private static let records: [[(String, [(String, String)])]] = [
@@ -1036,7 +1037,7 @@ import Testing
         [("024", [("a", "M-2018-0185-8")]), ("245", [("a", "[Album] &amp; more"), ("n", "Volume 2,"), ("p", "Easy pieces")]), ("260", [("b", "Verlag Ost")]), ("383", [("b", "op. 39"), ("b", "op. 15")]), ("505", [("t", "Morning Prayer"), ("r", "Corvin"), ("t", "Polka")]), ("505", [("g", "March ; Waltz"), ("x", "no")])],
         [("245", [("a", "Sonatas")]), ("240", [("n", "op. 2"), ("n", "op. 13")])], [("245", [("b", "without a title")])], [("245", [("a", "Preludes, op. 28")]), ("240", [("n", "op. 99")]), ("383", [("b", "op. 98")])],
         [("020", [("a", "9780739036877"), ("a", "0-8044-2957-X")]), ("245", [("a", "All volumes together")])]]
-    private static func mods(_ title: String, _ more: String = "", numbers: [String] = [], composer: String = "", publisher: String = "", contents: [String] = [], topic: String = "Piano music") -> String {
+    nonisolated private static func mods(_ title: String, _ more: String = "", numbers: [String] = [], composer: String = "", publisher: String = "", contents: [String] = [], topic: String = "Piano music") -> String {
         "<mods:mods><mods:titleInfo><mods:title>\(title)</mods:title>" + (more.isEmpty ? "" : "<mods:subTitle>\(more)</mods:subTitle>") + "</mods:titleInfo>" + numbers.map { "<mods:identifier type=\"isbn\">\($0)</mods:identifier>" }.joined()
             + (composer.isEmpty ? "" : "<mods:name type=\"personal\" usage=\"primary\"><mods:namePart>\(composer)</mods:namePart></mods:name>") + "<mods:name type=\"personal\"><mods:namePart>Corvin, Anna, 1870-1930</mods:namePart></mods:name>"
             + (publisher.isEmpty ? "" : "<mods:publisher>\(publisher)</mods:publisher>") + contents.map { "<mods:tableOfContents>\($0)</mods:tableOfContents>" }.joined() + "<mods:topic>\(topic)</mods:topic>"
@@ -1123,5 +1124,201 @@ import Testing
         let data = Self.marc([Self.records[0], Self.records[1], Self.records[2], Self.records[0]]), books = Books(root, list, table, Catalogues { url in if url.absoluteString.contains("41SLSP") { return data }; throw URLError(.timedOut) })
         for (text, further) in [("nocturnes", false), ("nocturnes", true), ("ballades", false), ("abc", false), ("abc", true), (number, true), ("", true)] { run.say("searched “\(text)”\(further ? ", further" : ""): " + (await books.search(text, further: further)).map { "\($0.id) “\($0.title)”" }.joined(separator: ", ")) }
         try run.compare("shelf answers and what is there")
+    }
+
+    // MARK: The list of pieces, by level
+
+    /// Pieces of every level, period, length and kind, with and without what the list may know of them; made by their number.
+    private static let gradedRows: [[String: Any]] = (0..<180).map { n in
+        let names = ["Evening", "Morning", "River", "Lantern", "Harbour", "Garden", "Window", "Meadow"], forms = ["Nocturne in E minor", "Waltz in A major", "Study", "Ballad", "Song without words", "Fugue in D minor", "Elegy", "Rag", "Aria", "Prelude in C major"]
+        let kinds = [["nocturne"], ["waltz", "dance"], ["set"], ["etude", "runs"], ["jazz"], ["song", "romance"], ["fugue"], [], ["rag", "jazz"], ["mazurka", "dance"]], areas = Trained.allCases.map(\.rawValue)
+        var row: [String: Any] = ["id": "g\(n)", "c": n % 9, "t": "\(names[n * 5 % 8]) \(forms[n % 10]) \(n)", "tags": kinds[n * 3 % 10], "lists": n % 11]
+        if n % 23 != 0 { row["era"] = n * 3 % 5 }
+        if n % 13 != 0 { row["play"] = 0.5 + Double(n * 37 % 110) / 10 }
+        if n % 5 != 0 { row["read"] = Double(n * 31 % 90) / 10 }
+        if n % 19 != 0 { row["bars"] = [4, 12, 24, 40, 41, 80, 120, 150, 300][n * 7 % 9] }
+        if n % 17 != 0 { row["trains"] = [areas[n % 14]: 40 + n * 7 % 60, areas[(n + 5) % 14]: 30 + n * 11 % 70, areas[(n * 3 + 1) % 14]: 75 + n % 26] }
+        if n % 4 == 0 { row["rank"] = n }
+        if n % 3 == 0 { row["sure"] = n / 3 % 5 }
+        if n % 6 == 1 { row["of"] = "Set \(n / 30)" }
+        row["scores"] = (n % 2 == 0 ? [["typed", "x"]] : []) + (n % 7 == 0 ? [["imslp", "Page \(n)"]] : []) + (n % 9 == 0 ? [["musescore", n % 18 == 0 ? "" : "https://example.org/\(n)"]] : []) + (n % 29 == 0 ? [["own", "mine-\(n)"]] : []) as [[String]]
+        return row
+    }
+    private static let gradedPeople: [[String: Any]] = [["name": "Alder", "given": "Ada", "born": 1700], ["name": "Birk", "given": "Bo"], ["name": "Castell", "given": "Clara", "also": ["Kastell"]], ["name": "Dorn"], ["name": "Ekholm", "given": "Erik", "m": "Ekholm, Erik"], ["name": "Farr", "given": "F."], ["name": "Gallo", "given": "Gino"], ["name": "Hartwig", "given": "Hanna"], ["name": "Ibsen Holm", "given": "Ida"], ["name": "Castell", "given": "Anton"]]
+    private static func graded() -> PieceList {
+        PieceList(packed(["composers": gradedPeople, "works": gradedRows + [["id": "set", "c": 2, "t": "Winter Pieces", "n": "Op. 4", "tags": ["set"], "lists": 9, "play": 5], ["id": "set-2", "c": 2, "t": "Snow", "n": "Op. 4 No. 2", "of": "Winter Pieces", "play": 4, "lists": 3, "scores": [["imslp", "Winter Pieces, Op. 4"]]], ["id": "set-10", "c": 2, "t": "Ice", "n": "Op. 4 No. 10", "of": "Winter Pieces", "also": ["Glace"], "play": 6, "scores": [["imslp", "Winter Pieces, Op. 4"]]],
+                                                                       ["id": "set-3-fugue", "c": 2, "t": "Fugue", "play": 7, "of": "Winter Pieces"], ["id": "set-3-prelude", "c": 2, "t": "Prelude", "play": 5, "of": "Winter Pieces"], ["id": "dusk", "c": 4, "t": "Au crépuscule, Op. 83", "scores": [["imslp", "Au crépuscule"]]], ["id": "etude22", "c": 4, "t": "Etude", "n": "No. 22", "of": "Etudes", "scores": [["imslp", "Etudes"]]]] as [[String: Any]],
+                          "titles": [[2, "Twilight for piano", 4.2, true], [4, "Twilight for piano", 0, true], [4, "Dawn", 3, "Dawn and dusk"], [3, "Dawn"], [1, "Nameless", 5], [9, "Twilight for piano", 2, "Twilight (Castell, Anton)"]] as [[Any]], "joined": ["old-g3": "g3", "g4": "g5", "gone": "nowhere"]]))
+    }
+
+    /// Words as they are typed, to the last letter and not, right and wrong, and what the list has for them; the parts of a set, and pieces like another one, easier and harder.
+    @Test func piecesAreFound() throws {
+        var run = WholeRun()
+        let list = Self.graded(), other = Self.list()
+        for text in ["evening", "evenin", "e", "ev", "evning", "eveinng", "vening", "evenxxg", "evenign study", "lantern waltz alder", "lantern waltz nobody", "castell", "kastel", "castel snow", "snow castell", "glace", "ice", "no 10", "op 4 no 10", "op4/2", "winter pieces", "wintr peices", "twilight", "twilight piano ekholm", "nameless birk", "holm ibsen", "river fugue d minor", "harbour 12", "12", "1", "ß", "", "the", "crépuscule", "crepuscule op 83", "garden meadow", "xyzzy", "garden xyzzy", "garden xyzzy plugh", "ab", "bo", "erik dawn", "dawm", "studdy"] {
+            let found = list.search(text, most: 12)
+            run.say("“\(text)”\(found.isSure ? " is sure" : ""): \(found.works.map(\.id).joined(separator: " ")) | \(found.bare.map { "\($0.c) \($0.title)" }.joined(separator: ", "))")
+        }
+        for text in ["veldmann nocturne", "schostakowitsch", "feldmann", "nocturne e flat", "nocturne es dur", "lanternlied", "bwv 772", "bach invention 8", "sonata pathétique", "sonate pathetique corvin", "haendel", "handel sarabande", "funeral march", "marche funebre", "op 28 4", "op28no4", "blue green", "oneil", "o'neil light", "träumerei", "traumerei", "skriabin", "skrjabin etude", "saint amand", "brandt ungarische"] { run.say("“\(text)”: " + other.search(text, most: 6).works.map(\.id).joined(separator: " ")) }
+        for id in ["set", "set-3", "g1", "g3", "old-g3", "g4", "gone", "nobody"] { run.say("\(id) is \(list[id]?.title ?? "nothing"), its parts " + list.parts(of: id).map(\.id).joined(separator: " ")) }
+        for id in ["g1", "g2", "g17", "g34", "g40", "g77", "g13", "set-2", "g100"] { for way in [-1, 0, 1] { run.say("like \(id), \(way): " + list.like(list[id]!, way).map { "\($0.id) \($0.play ?? 0)" }.joined(separator: " ")) } }
+        for (title, composer) in [("Snow", "Clara Castell"), ("Snow", "Kastell"), ("Snow", "C. Castell"), ("Snow", "Anton Castell"), ("Snow", ""), ("Snow, Op. 4 No. 2", "Castell"), ("Glace", "Castell"), ("Twilight for piano", "Clara Castell"), ("Twilight for piano", "Castell"), ("Twilight for piano", "Anton Castell"), ("Twilight for piano", "Erik Ekholm"), ("Twilight", "Ekholm"), ("Au crépuscule", "Ekholm"), ("Au crepuscule, Op. 83", "E. Ekholm"),
+                                  ("Dawn", "Ekholm"), ("Dawn", "Dorn"), ("Etude No. 22", "Ekholm"), ("Etudes Etude No. 22", "Ekholm"), ("Nameless", "Birk"), ("Nothing like it", "Birk"), ("", "Birk")] { run.say("page of “\(title)” by “\(composer)”: \(list.page(title: title, composer: composer) ?? "none")") }
+        for word in ["tschaikowsky", "tchaikovsky", "schostakowitsch", "shostakovich", "rachmaninow", "rachmaninoff", "khachaturian", "zhukov", "phillips", "becker", "joplin", "mozart", "metzler", "botsford", "wolf", "yoshii"] { run.say("\(word) sounds \(PieceList.sound(word))") }
+        for one in list.works where one.id.hasPrefix("g") && Int(one.id.dropFirst())! < 60 { run.say("\(one.id) \(one.title) · \(one.levels) · \(one.isTyped ? "typed " : "")\(one.mine ?? "") \(one.page ?? "") \(one.museScore.map { "“\($0)”" } ?? "") · " + list.tags(of: one).map { "\($0.group.rawValue) \($0.name)" }.joined(separator: ", ")) }
+        run.say("kinds \(list.kinds) · styles \(list.styles) · others \(list.otherKinds) · levels \(list.levels)\n\(list.allTags.map(\.id))")
+        for (name, filter, centre) in [("all", PieceList.Most(), nil), ("about 5", .init(), 5.0), ("of level 3", .init(level: 3), 5), ("of level 11", .init(level: 11), nil), ("romantic and modern", .init(eras: [2, 4]), nil), ("waltzes and jazz", .init(kinds: ["waltz", "jazz"]), nil), ("old fugues of level 4", .init(level: 4, eras: [0], kinds: ["fugue"]), 2)] as [(String, PieceList.Most, Double?)] {
+            run.say("most listed, \(name): " + list.most(filter, centre: centre, without: ["g10", "g21"]).map(\.id).joined(separator: " "))
+        }
+        for aim in ["sight", "rubato", "cantabile", "kind:jazz", "kind:fugue", "other"] { run.say("\(aim), \(PieceAim(id: aim)?.name ?? "nothing"), \(PieceAim(id: aim)?.id ?? "-"): " + list.works.filter { PieceAim(id: aim)?.holds($0) ?? false }.map(\.id).joined(separator: " ")) }
+        for list in [PieceList(nil), PieceList(try Scores.file(Data("no list".utf8), "broken.list"))] { run.say("no list: \(list.works.count), \(list.search("evening").works.count), \(list.page(title: "Snow", composer: "Castell") ?? "-")") }
+        try run.compare("shelf pieces are found")
+    }
+
+    /// What comes next for players who have nothing, a little and much, for each wish by itself and for some together.
+    @Test func whatComesNext() throws {
+        var run = WholeRun()
+        let list = Self.graded(), day = { (days: Double) in Self.noon.addingTimeInterval(86400 * days) }
+        func own(_ id: String, _ state: OwnPiece.State, level: Double? = nil, _ begun: Double? = nil, _ learned: Double? = nil) -> OwnPiece {
+            var own = OwnPiece(id: id, state: state, title: id, composer: "", level: level)
+            (own.begun, own.learned) = (begun.map(day), learned.map(day))
+            return own
+        }
+        let weak = Trained.allCases.enumerated().filter { $0.offset % 5 != 4 }.map { at, area in NextPieces.Weak(area: area, share: at % 3 == 2 ? nil : 0.5 + Double(at) / 30, text: "\(area.name) \(at)") }
+        let much = (1...30).map { (n: Int) -> OwnPiece in own("g\(n * 5)", n % 4 == 0 ? .learning : .can, -400, Double(-400 + 50 * (n % 3))) }
+        let liking = Liking(values: [PieceTag(.kind, "waltz"): 1, PieceTag(.era, "Romantic"): -0.5], hidden: [PieceTag(.kind, "jazz"), PieceTag(.trains, "leaps")], weight: 25)
+        let players: [(String, NextPieces)] = [
+            ("nothing", NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: nil, day: 9000)), ("reads at 3", NextPieces(list: list, own: [], unwanted: ["g40"], weak: weak, reads: 3, day: 9001)), ("reads at 12", NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 12, day: 9001)),
+            ("plays a little, learns fast", NextPieces(list: list, own: [own("g1", .can, -20, -15), own("g2", .once, -12, -9), own("x", .can, level: 4, -8, -3), own("g5", .want), own("set-2", .learning, -2)], unwanted: ["g20"], seen: ["g30"], weak: weak, reads: 2.5, day: 9002)),
+            ("plays much, learns slowly", NextPieces(list: list, own: much, unwanted: [], liking: liking, weak: weak, reads: 6, day: 9003)),
+            ("one book", NextPieces(list: list, own: [], unwanted: [], weak: Array(weak.prefix(2)), reads: 4, day: 9004, within: Set((0..<60).map { "g\($0 * 3)" }))), ("an empty book", NextPieces(list: list, own: [], unwanted: [], weak: weak, reads: 4, day: 9004, within: [])), ("no list", NextPieces(list: PieceList(nil), own: [], unwanted: [], weak: weak, reads: 4, day: 9004))]
+        var wishes: [(String, NextPieces.Wish)] = [("as it is", .init())]
+        for shift in [-3, -1, 1, 4] { wishes.append(("shifted by \(shift)", .init(shift: shift))) }
+        for stay in NextPieces.Stay.allCases { wishes.append(("for \(stay.rawValue)", .init(stay: stay))) }
+        for area in Trained.allCases { wishes.append(("for \(area.rawValue)", .init(focus: [area]))) }
+        for aim in ["sight", "rubato", "cantabile", "kind:jazz", "kind:nothing"] { wishes.append(("for \(aim)", .init(aims: [aim]))) }
+        for era in 0..<5 { wishes.append(("of period \(era)", .init(eras: [era]))) }
+        wishes += [("leaps and runs, at sight too", .init(focus: [.leaps, .runs], aims: ["sight"])), ("leaps and jazz for months", .init(shift: 1, focus: [.leaps], aims: ["kind:jazz"], stay: .months)), ("short romantic rubato", .init(aims: ["rubato", "cantabile"], eras: [2, 3], stay: .days)), ("five areas", .init(focus: [.leaps, .runs, .chords, .octaves, .voicing]))]
+        for (name, player) in players {
+            run.say("\(name): around \(String(format: "%.2f", player.centre))")
+            for (wish, own) in wishes { run.say("  \(wish) (\(own.chosen)): " + player.picks(own).map { "\($0.id)\($0.isSight ? " at sight" : "") “\($0.reason)”" }.joined(separator: ", ")) }
+        }
+        for stay in NextPieces.Stay.allCases { run.say("\(stay.rawValue): \(stay.bars), \(stay.shift)") }
+        try run.compare("shelf what comes next")
+    }
+
+    /// Ratings with and without reasons, choices by hand, and the switch: what each tag counts, and what is hidden.
+    @Test func tasteIsLearned() throws {
+        var run = WholeRun()
+        let list = Self.graded()
+        let ratings: [(String, [String: Rating])] = [("none", [:]), ("one liked", ["g0": Rating(stars: 5)]), ("one in the middle", ["g0": Rating(stars: 3)]), ("one in the middle with reasons", ["g0": Rating(stars: 3, reasons: ["Kind:nocturne": 1, "Period:Romantic": -1, "broken": 1])]), ("one disliked", ["g1": Rating(stars: 1)]), ("one that the list does not have", ["x": Rating(stars: 1), "y": Rating(stars: 4, reasons: ["Key:minor": 1])]),
+                                                       ("many", Dictionary(uniqueKeysWithValues: (0..<40).map { ("g\($0)", Rating(stars: $0 % 5 + 1, reasons: $0 % 3 == 0 ? ["Kind:waltz": $0 % 2 == 0 ? 1 : -1, "Length:short": 1] : [:])) }))]
+        let tastes: [(String, Taste)] = [("as it is", Taste()), ("off", Taste(isOn: false, choices: ["Kind:jazz": .never])), ("much", Taste(weight: .much, choices: ["Kind:waltz": .like, "Kind:jazz": .dislike, "Period:Baroque": .paused, "Key:minor": .never, "broken": .never])), ("a little", Taste(weight: .little, choices: ["Length:long": .never]))]
+        for (rated, all) in ratings {
+            let learned = Taste.learned(all, list)
+            run.say("rated \(rated): " + learned.map { "\($0.key.id) \(String(format: "%.3f", $0.value))" }.sorted().joined(separator: ", "))
+            for (name, taste) in tastes {
+                let liking = Liking(values: taste.values(learned), hidden: taste.hidden, weight: taste.weight.points)
+                run.say("  \(name), hidden \(liking.hidden.map(\.id).sorted()): " + [0, 1, 2, 3, 7, 8, 9, 12, 21, 25, 44].map { n in
+                    let work = list["g\(n)"]!
+                    return "g\(n) \(liking.hides(work, list) ? "hidden" : String(format: "%.2f", liking.points(work, list))) \(liking.marks(work, list).map { ($0.likes ? "+" : "-") + $0.tag.name })"
+                }.joined(separator: " · "))
+            }
+        }
+        for id in ["Kind:jazz", "What it trains:leaps", "What it trains:unknown", "nothing", "No:such", ":", "Kind:a:b"] { run.say("\(id): \(PieceTag(id: id).map { "\($0.group.rawValue), \($0.value), \($0.name)" } ?? "none")") }
+        try run.compare("shelf taste")
+    }
+
+    /// Titles in every form, and what each part of them adds to the level, by a rule in which every part has a number of its own.
+    @Test func levelsByTheName() throws {
+        var run = WholeRun()
+        let words = ["w:moon": 0.13, "w:child": 0.27, "w:easy": -1.1, "k:sonata": 1.7, "k:etude": 1.31, "k:easy": -0.9, "k:children": -0.73, "k:sonata old": 0.11, "k:sonata classic": 0.22, "k:sonata romantic": 0.33, "k:sonata new": 0.44, "no kind": 0.19, "minor": 0.21, "major": -0.17, "opus": 0.3, "opus log": 0.1, "number": -0.4, "number log": 0.23, "catalogue": 0.37, "set": -0.6, "set log": 0.29, "words": 0.07, "movement": 0.41, "arranged": -0.53]
+            .merging(Dictionary(uniqueKeysWithValues: (0...7).map { ("key \($0)", Double($0) * 0.051) })) { $1 }
+        let rule = try JSONDecoder().decode(LevelGuess.self, from: JSONSerialization.data(withJSONObject: ["start": 3.1, "unknown": 0.4, "words": words, "kinds": ["sonata": "sonata", "etude": "etude", "etudes": "etude", "easy": "easy", "childrens": "children"], "small": ["the", "of", "for"], "numbers": ["three": 3, "twelve": 12]]))
+        let people: [(String, LevelGuess.Person)] = [("unknown", .init()), ("old", .init(born: 1685, lv: 1.3, lk: ["sonata": 0.5], ls: ["op9": 0.7, "bwv846": 1.9, "hobxvi34": 0.8, "k331": 1.2])), ("classic", .init(born: 1770, lv: -0.5, lk: ["etude": 0.9], ls: [:])), ("romantic", .init(born: 1810, lv: 0.2)), ("new", .init(born: 1900))]
+        for title in ["", "Moon", "Moons", "The Moon of the Child", "Sonata", "Sonatas", "Sonata in C major", "Sonata in A minor", "Sonata in B flat major", "Sonata in B♭ major", "Sonata B-dur", "Sonata h-moll", "Sonata b minor", "Sonata in F sharp minor", "Sonata in F♯ major", "Sonata cis-moll", "Sonata es-dur", "Sonata in C flat major", "major", "flat major", "sharp minor", "Sonata H minor", "Etude op. 9 no. 2", "Etude opus 9 nr 2", "Etude op. 900", "Etude op", "Etude no", "Etude No. 250", "12 Etudes op. 10", "Twelve Etudes", "three moons", "250 Etudes", "0 Etudes", "Prelude BWV 846", "Prelude BWV", "Sonata Hob. XVI:34", "Sonata Hob XVI 34", "Sonata KV 331", "Sonata K. 331", "Sonata K. 331, 2nd movement", "Andante, mvt 2", "Easy Sonata", "Easy Children's Pieces", "Children's moon", "child's", "Childrens'", "Moon (arr.)", "Moon arranged", "Étude à l'été", "Strauß & Łódź øæœđı", "Moon’s ʹ light", "pass moss glass", "a b c d e f g h i j k", "one two three four five six seven eight nine ten moons", "Etude op. 9/2", "Etude Op. 9, No. 2"] {
+            run.say("“\(title)”: " + people.map { "\($0.0) \(rule.level(of: title, by: $0.1))" }.joined(separator: ", "))
+        }
+        try run.compare("shelf levels by the name")
+    }
+
+    // MARK: The user's own list
+
+    /// 100 days with a list of one's own: pieces are added, learned, played, kept ready, come back, are rated and refused; files go out and come in.
+    @Test func theUsersList() async throws {
+        var run = WholeRun(hides: [root.path: "the folder"])
+        let list = Self.graded(), mine = Repertoire(root, list)
+        func say(_ what: String) { run.say("\(what): " + mine.all.map { own in "\(own.id) \(own.state.rawValue)\(own.pause.map { " every \($0)" } ?? "")\(own.played.isEmpty ? "" : " played \(own.played.count)")\(own.due.map { " due \($0.formatted(.iso8601.year().month().day()))" } ?? "")" }.joined(separator: ", ") + " | due \(mine.due.map(\.id)) | unwanted \(mine.unwanted.sorted()) | seen \(mine.seen.sorted())") }
+        func to(_ day: Int) { Today.held = Self.noon.addingTimeInterval(86400 * Double(day)) }
+        mine.add(list["g1"]!); mine.add(list["g2"]!, .learning); mine.add(list["g3"]!, .can); mine.add(list["g4"]!, .once)
+        mine.put(OwnPiece(id: "own-1", title: "A song of mine, with \"marks\"", composer: "Me", level: 3, book: "Songs; all", note: "Two\nlines", work: "w1"))
+        say("added")
+        for (day, what, act) in [
+            (1, "played in Pieces", { mine.worked(on: "w1", isWhole: false); mine.worked(on: "nothing", isWhole: true) }), (1, "and again", { mine.worked(on: "w1", isWhole: false) }), (2, "from beginning to end", { mine.worked(on: "w1", isWhole: true) }), (3, "kept ready", { RepertoireEntry(id: "own-1", mine: mine).keep(ready: true); RepertoireEntry(id: "g3", mine: mine).keep(ready: true) }),
+            (9, "nine days", {}), (10, "it comes back", { _ = mine.isDue(work: "w1") }), (11, "a part of it", { mine.played("own-1", isWhole: false) }), (12, "all of it", { mine.played("own-1") }), (13, "another one", { mine.played("g3") }), (20, "too early", { mine.played("g3") }), (40, "later", {}), (41, "moved", { mine.add(list["g1"]!, .learning); mine.add(list["g2"]!, .can); mine.add(list["g2"]!, .can); mine.add(list["g3"]!, .once) }),
+            (42, "refused and read", { mine.refuse("g50"); mine.readAtSight("g51"); mine.played("nobody") }), (43, "rated", { mine.rate("g1", Rating(stars: 5, reasons: ["Kind:waltz": 1])); mine.rate("g2", Rating(stars: 1)); mine.rate("g3", Rating(stars: 2)); mine.rate("g3", nil); mine.taste.weight = .much }), (90, "taken off", { mine.remove("g4"); mine.remove("nobody") }),
+            (99, "not ready any more", { RepertoireEntry(id: "own-1", mine: mine).keep(ready: false) })] as [(Int, String, () -> Void)] { to(day); act(); say("day \(day), \(what)"); run.say("    w1 is \(mine.isDue(work: "w1") ? "" : "not ")due; likes \(mine.liking.values.map { "\($0.key.id) \(String(format: "%.2f", $0.value))" }.sorted())") }
+        for id in ["g1", "g2", "g17", "g3", "own-1", "nobody"] {
+            var page = RepertoireEntry(id: id, mine: mine)
+            if id == "nobody" { page.named = ("A name", "Somebody") }
+            let ready = page.ready.map { "\($0.isOn) \($0.back?.formatted(.iso8601) ?? "-")" } ?? "-", last = page.lastPlayed?.formatted(.iso8601) ?? "-", forYou = page.forYou.map { "\($0)" } ?? "-"
+            run.say("page of \(id): \(page.title) | \(page.composer) | \(page.about) | trains \(page.trains ?? "-") | \(page.address ?? "-") | today \(page.isPlayedToday) | last \(last)")
+            run.say("    ready \(ready) | own \(page.isOwn) | kept \(page.own?.isKept ?? false), \(page.own?.loss ?? "-") | for you \(forYou)")
+            run.say("    like it: " + (await page.like()).sorted { $0.key < $1.key }.map { "\($0.key): \($0.value.map { page.line($0) })" }.joined(separator: " "))
+            run.say("    a part: \(page.work.map(RepertoireEntry.line) ?? "-"); taken off: \(page.set(nil)); wanted again: \(page.set(.want)), \(page.own?.state.rawValue ?? "-")")
+            page.set(level: 7.5)
+            run.say("    with a level: \(page.own?.level ?? 0) \(page.own?.isGuessed.map { "\($0)" } ?? "-")")
+        }
+        let whole = try mine.whole(), table = mine.table()
+        run.say("the table:\n" + table.replacingOccurrences(of: "\r\n", with: "\n"))
+        run.files(root)
+        try run.compare("shelf the user's list")
+
+        // What comes in, in every form that other programs write.
+        var taken = WholeRun(hides: [root.path: "the folder"])
+        let files: [(String, Data)] = [("everything", whole), ("the table", Data(table.utf8)), ("with semicolons", Data("Title;Composer;Status;Last played;Book;Remarks\nSnow;Castell;learning;2026-03-01;A book;\"a \"\"b\"\"; c\"\n;;;;;\nWinter;Castell;;;;\nEvening;;can play\n".utf8)), ("with tabs", Data("Composer\tTitle\tBegun\tLearned\nCastell\tIce\t2026-01-02\t2026-02-03\nCastell\tIce\tno day\t\n".utf8)),
+            ("a list", Data("Castell Snow\n\nIce\nEvening\nNothing that is known\nClara Castell: Winter Pieces\n\"Snow\"\n".utf8)), ("by the number", Data("Number in the list,Title\ng7,Another name\nold-g3,x\nnobody,Snow\n".utf8)), ("an unfinished cell", Data("Title,Composer\n\"Snow".utf8)), ("nothing", Data()), ("empty lines", Data("\n\n".utf8)), ("everything, older", Data(#"{"version":1,"pieces":[{"id":"z","state":"Want to play","title":"Old","composer":"","level":2,"added":0,"played":[],"book":"","note":""}],"unwanted":["g9"]}"#.utf8)),
+            ("everything, with a taste and ratings", Data(#"{"version":1,"pieces":[],"unwanted":[],"seen":["g8"],"ratings":{"g1":{"stars":2,"reasons":{},"day":900000000},"g5":{"stars":4,"reasons":{},"day":1}},"taste":{"isOn":true,"weight":"A little","choices":{}},"books":[{"id":"own-b","title":"Mine","composer":"","publisher":"","edition":"","lines":[],"byHand":[],"added":0}]}"#.utf8))]
+        for (name, data) in files {
+            for isNew in [true, false] {
+                let folder = root.appending(path: UUID().uuidString), other = isNew ? Repertoire(folder, list) : mine, result = other.take(data)
+                taken.say("\(name), \(isNew ? "into an empty list" : "into the list that is there"): \(result.count) came in, unclear " + result.unclear.map { "“\($0.line)” \($0.state?.rawValue ?? "-") \($0.found.prefix(4).map(\.id))" }.joined(separator: ", "))
+                taken.say("    " + other.all.map { "\($0.id) \($0.state.rawValue) \($0.begun?.formatted(.iso8601) ?? "-") \($0.learned?.formatted(.iso8601) ?? "-") \($0.played.count) “\($0.book)” “\($0.note)”" }.joined(separator: " | ") + " · \(other.unwanted.sorted()) \(other.seen.sorted()) \(other.ratings.map { "\($0.key) \($0.value.stars)" }.sorted()) \(other.taste.weight.rawValue)")
+                if isNew { taken.say("    after a new start \(Repertoire(folder, list).all == other.all ? "the same" : "another one")") }
+            }
+        }
+        for text in ["Title,Composer\na,b", "a,b\nc", "\"Title\",\"x\"\n\"a\nb\",\"c\"\"d\"\r\ne,f", "title;a,b;c\n1;2,3;4", "x"] { taken.say("rows of \(text.debugDescription): \(Repertoire.rows(text))") }
+        taken.say("books: \(Books.shared.all.map(\.title))")
+        try taken.compare("shelf lists come in")
+    }
+
+    // MARK: Libraries online
+
+    /// What libraries say of sheet music, as each writes it, and the pieces that are taken out of it for the words that were typed.
+    @Test func librariesAreAsked() async throws {
+        var run = WholeRun()
+        let records: [(String, PieceLookup.Record)] = [
+            ("a sheet", .init(title: "Evening Rain", composer: "Corvin, Anna, 1870-1930", names: ["Corvin, Anna, 1870-1930"], about: "Piano music")), ("for voice", .init(title: "Evening Rain for voice", about: "piano")), ("no piano", .init(title: "Evening Rain", about: "harp")),
+            ("a book", .init(title: "Album of rain", composer: "", names: ["Corvin, Anna", "Brandt, Hugo", "Brandt, Anna Maria"], lines: ["Evening Rain / A. Corvin", "1. Evening Rain / by Hugo Brandt", "No. 12 Evening Rain (Brandt)", "IV. Evening rain [3:20]", "Evening Rain (3:20)", "Brandt, Hugo / Evening Rain", "Brandt, Hugo / Evening Rain, op. 2", "Evening Rain for violin / Brandt", "Evening Rain / Part two / de Brandt", "Rainy evenings", "An evening with much rain and wind and snow and hail and other weather to be seen in town", "Morning", "Evening Rain / X. Unknown", "Evening Rain (arranged for the young)", "ER"], about: "Klavier")),
+            ("a book by one", .init(title: "Evening Rain", composer: "Corvin, Anna", names: ["Corvin, Anna"], lines: ["Evening Rain", "Corvin's rain"], about: "clavier")), ("a name with a point", .init(title: "Evening Rain", composer: "Corvin, Ann. Mar.", about: "piano")), ("only a surname", .init(title: "Evening Rain", composer: "Corvin", about: "piano"))]
+        for text in ["evening rain", "evening rain corvin", "anna corvin evening rain", "hugo evening rain", "even rain", "rain unknown evening", "corvin anna"] {
+            let words = PieceLookup.words(text)
+            for (name, record) in records { run.say("“\(text)” \(words) in \(name): " + PieceLookup.pieces(in: record, words, "The library").map { "“\($0.title)” · \($0.composer) · in “\($0.book)” · \($0.id)" }.joined(separator: " | ")) }
+        }
+        for text in ["", "a", "a b", "ab cd", "12 34", "rain 12", "rain", "the rain", "x rain"] { run.say("words of “\(text)”: \(PieceLookup.words(text))") }
+        func told(_ one: PieceLookup.Record) -> String { "“\(one.title)” · \(one.composer) · \(one.names) · \(one.lines)" }
+        let mods = Self.mods("Evening Rain", "for piano", composer: "Corvin, Anna", contents: ["Evening rain -- Morning ; Noon / Corvin -- Night / Brandt ; Day -- A ; B - C"]) + Self.mods("", topic: "Songs")
+        let marc = Self.marc([[("245", [("a", "Evening Rain :"), ("n", "1."), ("p", "First")]), ("100", [("a", "Corvin, Anna")]), ("700", [("a", "Brandt, Hugo")]), ("505", [("t", "Rain"), ("r", "Corvin"), ("r", "Brandt"), ("t", "Sun ; Moon")]), ("505", [("r", "lost"), ("t", "Wind")]), ("505", [("a", "Snow -- Hail"), ("g", "Ice"), ("x", "no")])], [("650", [("a", "piano")])]])
+        run.say("one catalogue:\n  " + PieceLookup.mods(Data(mods.utf8)).map { told($0) + " · \($0.about)" }.joined(separator: "\n  ") + "\nanother one:\n  " + PieceLookup.marc(marc).map(told).joined(separator: "\n  "))
+        run.say(PieceLookup.open.map { "\($0.name): \($0.address(["evening", "rain"]).absoluteString)" }.joined(separator: "\n") + "\n\(PieceLookup.names)")
+        for (name, silent) in [("all answer", []), ("one is silent", ["swisscovery"]), ("none answers", ["harvard", "swisscovery", "obvsg"])] as [(String, [String])] {
+            var lookup = PieceLookup()
+            lookup.load = { url in
+                if silent.contains(where: url.absoluteString.contains) { throw URLError(.timedOut) }
+                return url.absoluteString.contains("harvard") ? Data((Self.mods("Evening Rain", composer: "Corvin, Anna") + Self.mods("Evening Rain", composer: "") + Self.mods("The Evening Rain over the town", composer: "Brandt, Hugo")).utf8) : Self.marc([[("245", [("a", "Evening Rain")]), ("100", [("a", "Corvin, Anna")]), ("650", [("a", "piano")])], [("245", [("a", "Evening Rain")]), ("100", [("a", "Brandt, Hugo")]), ("650", [("a", "piano")])]])
+            }
+            for most in [12, 2] { let answer = await lookup.pieces("evening rain", most: most); run.say("\(name), at most \(most): " + answer.pieces.map { "“\($0.title)” · \($0.composer) · \($0.library)" }.joined(separator: " | ") + " · silent \(answer.silent)") }
+        }
+        try run.compare("shelf libraries")
     }
 }
