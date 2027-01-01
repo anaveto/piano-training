@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 
@@ -42,14 +43,20 @@ import Testing
         return text.split(separator: "\n").map { own(Data($0.utf8)) ?? String($0) }.joined(separator: "\n")
     }
 
+    /// A list of thousands, whole in one line: how it begins, and a number that changes with any sign of the rest.
+    private static func short(_ line: String) -> String {
+        guard line.utf8.count > 4000 else { return line }
+        return line.prefix(1000) + " … \(line.count) signs, all of them: " + SHA256.hash(data: Data(line.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
     /// Without what differs from run to run or from Mac to Mac: names that are drawn, the time that the Mac took, how much music the app has.
     private func plain() -> [String] {
         lines.flatMap { $0.components(separatedBy: "\n") }.filter { !$0.contains(#/ log .* extracts of \d+ pieces in /#) }.map { line in
             var line = line
             for (name, own) in hides { line = line.replacingOccurrences(of: name, with: own) }
-            return line.replacing(#/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/#, with: "a drawn name")
+            return Self.short(line.replacing(#/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/#, with: "a drawn name")
                 .replacing(#/ready in [0-9.]+ ms/#) { _ in "ready" }
-                .replacing(#/(\d+\.\d{3})\d+/#) { String($0.output.1) }
+                .replacing(#/(\d+\.\d{3})\d+/#) { String($0.output.1) })
         }
     }
 

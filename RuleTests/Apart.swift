@@ -2,8 +2,11 @@ import Foundation
 
 private final class Here {}
 
-/// The app's files lie in the bundle of the tests, not in that of the program that runs them.
-enum Bundle { static let main = Foundation.Bundle(for: Here.self) }
+/// The app's files lie in the bundle of the tests, not in that of the program that runs them; or in the folder that a suite has made before anything asked for one of them (MadeMusic.swift).
+enum Bundle {
+    nonisolated(unsafe) static var made: URL?, isRead = false
+    static let main = { isRead = true; return made.flatMap(Foundation.Bundle.init(url:)) ?? Foundation.Bundle(for: Here.self) }()
+}
 
 /// What the app keeps lies in the folder of these tests, apart from the Mac's user and from other tests that run at the same time, of this tree or of another.
 final class UserDefaults: Foundation.UserDefaults, @unchecked Sendable {

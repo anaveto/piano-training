@@ -71,7 +71,9 @@ import Testing
         Plan(name: "a few bars with the speed pushed", subject: .passages, saved: "{}", skill: .clean, seconds: 200, part: { .init(id: $0, bars: 2..<4, tempo: 60, pushes: true) }),
         Plan(name: "with the player's own verdict", subject: .technique, saved: #"{"verdictEverywhere":true}"#, seconds: 120)]
 
-    @Test(arguments: plans) func nothingIsDifferent(_ plan: Plan) throws {
+    @Test(arguments: plans) func nothingIsDifferent(_ plan: Plan) throws { try Self.compare(plan) }
+
+    static func compare(_ plan: Plan) throws {
         UserDefaults.standard.register(defaults: ["checkUp": plan.checkUp])
         let settings = try Settings(saved: Data(plan.saved.utf8)), folder = scratch.appending(path: UUID().uuidString)
         var work = Work(id: Pieces.newID(), sheet: Self.piece(), source: .hand)
