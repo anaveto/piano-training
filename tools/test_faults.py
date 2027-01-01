@@ -94,7 +94,7 @@ class Push(unittest.TestCase):
         own = tempfile.TemporaryDirectory(); self.addCleanup(own.cleanup)
         self.top, self.goal, self.held = own.name + "/tree", own.name + "/goal.git", own.name + "/held"
         os.makedirs(self.top + "/tools"); os.makedirs(self.top + "/PianoTraining.xcodeproj")
-        shutil.copy(HERE + "/faults.py", self.top + "/tools/faults.py")
+        for f in ("faults.py", "unit.py"): shutil.copy(f"{HERE}/{f}", f"{self.top}/tools/{f}")
         Path(self.top + "/PianoTraining.xcodeproj/project.pbxproj").write_text('x /* not in RuleTests */ = { membershipExceptions = (Page.swift, ); };')
         self.git("init", "-q", "-b", "main"); self.git("remote", "add", "origin", self.goal)
         self.write("Rule.swift", "func a() {}"); self.write("Page.swift", "func b() {}"); self.commit()

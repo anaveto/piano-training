@@ -13,12 +13,11 @@ All faults stand in one build, asleep; a run wakes one of them (Planted.swift) a
 "found by none", or "no test comes here". Ends with 1 when a fault is not found, with 2 when the tests fail without one. A line that says why it needs none, "// no fault: REASON", has none.
 Before: Muter, whose faults leave out what stands between commas (plant.swift).
 """
-import argparse, collections, concurrent.futures, filecmp, glob, hashlib, json, os, random, re, shutil, signal, subprocess, sys, tempfile, time
+import argparse, collections, concurrent.futures, glob, hashlib, json, os, random, re, signal, subprocess, sys, tempfile, time
 
-HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE)
-XCODE = "/Applications/Xcode-27.2.0.app/Contents/Developer"
-CHAIN = XCODE + "/Toolchains/XcodeDefault.xctoolchain/usr"; PLATFORM = XCODE + "/Platforms/MacOSX.platform/Developer"
-ENV = dict(os.environ, DEVELOPER_DIR=XCODE)
+HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE); sys.path.insert(0, HERE)
+import unit
+CHAIN, PLATFORM, ENV = unit.CHAIN, unit.PLATFORM, unit.ENV
 HELD = os.environ.get("HELD") or os.path.expanduser("~/Library/Caches/piano-training-tests/held")   # the variable only for test_faults.py
 
 
@@ -28,9 +27,7 @@ def sh(*c, **k):
 
 def ruled(text=None, files=None):
     """The app's files that the unit tests take in."""
-    text = text or open(TREE + "/PianoTraining.xcodeproj/project.pbxproj").read()
-    out = set(re.findall(r"([\w+-]+\.swift)", re.search(r"not in RuleTests \*/ = \{.*?\); \};", text, re.S)[0]))
-    return [f for f in sorted(map(os.path.basename, files or os.listdir(TREE + "/PianoTraining"))) if f.endswith(".swift") and f not in out]
+    return unit.taken(text or open(TREE + "/PianoTraining.xcodeproj/project.pbxproj").read(), files or os.listdir(TREE + "/PianoTraining"))
 
 
 def changed(since, at=None):
@@ -92,22 +89,12 @@ def planter(build):
 
 
 def copy(to, planted):
-    """The tree beside this one that is built: a file that is the same stays as it is, so that only the others are built anew. Music and libraries are links to the tree's own (as clones of their files)."""
-    wanted = {}
-    for folder in ("PianoTraining", "PianoTraining.xcodeproj", "RuleTests", "tools/session", "Verovio", "PhotoScore"):
-        for at, _, files in os.walk(f"{TREE}/{folder}"):
-            for f in files: wanted[os.path.relpath(f"{at}/{f}", TREE)] = f"{at}/{f}"
-    for f in glob.glob(TREE + "/*.xctestplan") + [TREE + "/Info.plist"]: wanted[os.path.basename(f)] = f
-    wanted["RuleTests/Planted.swift"] = HERE + "/faults/Planted.swift"
-    wanted.update({f"PianoTraining/{f}": f"{planted}/{f}" for f in os.listdir(planted)})
-    for at, _, files in os.walk(to):
-        for f in files:
-            if os.path.relpath(f"{at}/{f}", to) not in wanted: os.remove(f"{at}/{f}")   # only in the copy, which this program makes
-    for name, source in wanted.items():
-        goal = f"{to}/{name}"
-        if os.path.exists(goal) and os.path.getsize(goal) == os.path.getsize(source) and filecmp.cmp(source, goal, shallow=not name.endswith(".swift")): continue
-        os.makedirs(os.path.dirname(goal), exist_ok=True)
-        if subprocess.run(["cp", "-c", source, goal], capture_output=True).returncode: shutil.copyfile(source, goal)
+    """The app's files as they are built, with the faults where there are some. One that is the same stays as it is, so that only the others are built anew."""
+    os.makedirs(to, exist_ok=True); rules = ruled()
+    for f in set(os.listdir(to)) - set(rules): os.remove(f"{to}/{f}")   # only in the copy, which this program makes
+    for f in rules:
+        text = open(f"{planted}/{f}" if os.path.exists(f"{planted}/{f}") else f"{TREE}/PianoTraining/{f}").read()
+        if not os.path.exists(f"{to}/{f}") or open(f"{to}/{f}").read() != text: open(f"{to}/{f}", "w").write(text)
 
 
 class Runner:
@@ -163,14 +150,11 @@ def main():
     if not faults:
         if own is not None: keep(own, rules)
         print("Nothing in what was changed can be left out: no condition, call or assignment."); return 0
-    copy(build + "/tree", planted)
-    r = sh("xcodebuild", "build-for-testing", "-project", build + "/tree/PianoTraining.xcodeproj", "-scheme", "Rules", "-destination", "platform=macOS", "-derivedDataPath", build + "/dd",
-           "SWIFT_OPTIMIZATION_LEVEL=-O", "SWIFT_COMPILATION_MODE=singlefile", "ENABLE_TESTABILITY=YES", "OTHER_LDFLAGS=-Wl,-alias,_rules_main,_main")
-    open(out + "/build.log", "w").write(r.stdout + r.stderr)
-    if r.returncode: print(*sorted(set(re.findall(r".*error:.*", r.stdout)))[:30], "NOT BUILT", sep="\n"); return 2
-    built = time.time(); run = Runner(build + "/dd/Build/Products/Debug/RuleTests.xctest", out)
+    copy(build + "/app", planted); bundle = unit.build(build + "/unit", out + "/build.log", build + "/app")
+    if not bundle: print(*unit.errors(out + "/build.log"), "NOT BUILT", sep="\n"); return 2
+    built = time.time(); run = Runner(bundle, out)
 
-    suites = sorted(set(re.findall(r"\bstruct (\w+Tests)\b", "\n".join(open(f).read() for f in glob.glob(TREE + "/RuleTests/*.swift")))))
+    suites = unit.suites("\n".join(open(f).read() for f in glob.glob(TREE + "/RuleTests/*.swift")))
     came, seconds, bad = collections.defaultdict(set), {}, []
     def first(suite):
         done, code = run.run("first-" + suite, [suite + "/"], REACHED=f"{out}/{suite}.reached")
