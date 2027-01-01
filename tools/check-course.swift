@@ -933,7 +933,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     UserDefaults.standard.removeObject(forKey: "checkUp")
 
     // The first times: the first note stands there, and it is heard twice; then neither.
-    let ways = course(.notes); ways.focus(on: ""); learn(ways, notes + ["x2", "x3", "x4"] + others.filter { $0.hasPrefix("interval:t") })
+    // Single notes alone teach no interval, and without those of two notes at once no pair comes.
+    let ways = read(saved(notes + rows + others.filter { $0.hasPrefix("interval:t") }), settings); ways.focus(on: "")
     var seen: [Int: (given: Bool, twice: Bool)] = [:]
     for _ in 0..<4000 where seen.count < 4 {
         let row = ways.question(after: previous), state = ways[row.item]; previous = row.notes
