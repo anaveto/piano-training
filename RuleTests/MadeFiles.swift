@@ -147,7 +147,7 @@ enum MadeFiles {
 
     private static let damaged: [Made] = [
         Made("nothing") { "" }, Made("no music") { "a letter" }, Made("cut off") { String(file(part([head(1) + whole])).dropLast(60)) }, Made("another kind of file") { "<svg/>" }, Made("without a part") { file() }, Made("a part without bars") { file(part([])) }, Made("without notes") { file(part([head(1) + n("R", 4, s: 1)])) },
-        Made("a length that cannot be") { file(part([head(1) + n("C5", 4, "whole", s: 1) + n("D5", -4, "whole", s: 1)])) }, Made("a very long note") { file(part([head(1) + n("C5", 999_999, "whole", s: 1)])) },
+        Made("a length that cannot be") { file(part([head(1) + n("C5", 4, "whole", s: 1) + n("D5", -4, "whole", s: 1)])) }, Made("a length that is no number") { file(part([head(1) + n("C5", 4, "whole", s: 1).replacingOccurrences(of: ">4<", with: ">nan<") + whole])) }, Made("a very long note") { file(part([head(1) + n("C5", 999_999, "whole", s: 1)])) },
         Made("no divisions") { file(part([head(0) + whole])) }, Made("a key that cannot be") { file(part([head(1, key: "40") + n("C5", 4, "whole", s: 1)])) }, Made("notes off the piano") { file(part([head(1) + n("C12", 2, "half", s: 1) + n("H5", 1, "quarter", s: 1) + n("Cbbbbb5", 1, "quarter", s: 1)])) },
         Made("packed, and damaged", data: { Data("PK".utf8) + Data(repeating: 7, count: 100) }),
         Made("packed", data: { pack([("META-INF/container.xml", "<container><rootfiles><rootfile full-path=\"own/score.xml\"/></rootfiles></container>"), ("own/score.xml", file(part([head(1) + whole]))), ("other.xml", "<svg/>")]) }),
