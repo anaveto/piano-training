@@ -95,7 +95,7 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
         engine.stop()
     }
 
-    /// Every line to copy and all bars to answer, in every key: between the two keys, and by small steps as on a piano.
+    /// Every line to copy and all bars to answer, in every key: between the two keys, and with no wider leap than the octave that a line of two tones has on a piano, too.
     @Test(arguments: parts) func everyLineLiesThere(_ keys: Int, _ low: Int, _ high: Int) throws {
         var own = settings(keys, low, high)
         (own.solo.progressions, own.solo.ways) = (Set(Progression.all.map(\.id)), Set(SoloWay.allCases))
@@ -106,7 +106,7 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
             exercise.lie(on: room)
             let line = exercise.line.map(\.key), all = line + exercise.phrases.map(\.key)
             try #require(!all.isEmpty && all.allSatisfy { $0 >= low && $0 <= high }, "\(piece.progression.id) \(piece.way) in \(piece.key.name): \(all)")
-            if room.keys >= 24 { try #require(zip(line, line.dropFirst()).allSatisfy { abs($0 - $1) < 12 }, "\(piece.progression.id) \(piece.way) in \(piece.key.name) leaps: \(line)") }
+            if room.keys >= 24 { try #require(zip(line, line.dropFirst()).allSatisfy { abs($0 - $1) <= 12 }, "\(piece.progression.id) \(piece.way) in \(piece.key.name) leaps: \(line)") }
         }
     }
 }
@@ -122,6 +122,8 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
         if subject == .leads, !LeadBook.isThere || subject == .keys && Library.shared.extracts.isEmpty { return }
         hand.change = { number, tick, _, hit in
             let passage = reader.passages[number]
+            // Any key counts for a rhythm alone: each hand takes one at its end of the part.
+            if passage.tapping?.split != nil { return [Hit(key: hit.key < 60 ? part.low : part.high, on: hit.on, off: hit.off)] }
             return [isShort(passage, hit.key - passage.lift, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
         }
         reader.start(own, waiting: false)

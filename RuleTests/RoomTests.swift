@@ -381,7 +381,7 @@ import Testing
     init() { begin(); Room.moved = 0 }
 
     /// The user's own case of 1 January 2027: D, D, C, B♭ was heard above the 25 keys, up to D5, and looked for an octave lower. Every phrase of the level, in every key, sounds as it is to be played.
-    @Test func aMelodySoundsOnTheKeys() async {
+    @Test func aMelodySoundsOnTheKeys() {
         let own = settings(25), statistics = Statistics(scratch.appending(path: UUID().uuidString)), player = Player()
         let reader = SightReader(player, statistics, Course(.byEar, own, scratch.appending(path: UUID().uuidString)))
         for key in MusicKey.major.sorted(by: { $0.rawValue < $1.rawValue }) {
@@ -389,10 +389,10 @@ import Testing
                 guard let question = Question("melody:1", in: key, tempo: 90, given: true, phrase: phrase), question.fits(own.room) else { continue }
                 let count = player.sounded.count
                 reader.ask(question, own, isNew: false)
-                await go(30) { player.sounded.count > count }
-                let heard = player.sounded.last ?? []
+                Hand(reader, statistics).go(Clock.now + 30) { player.sounded.count > count }
+                let heard = player.sounded.dropFirst(count).first ?? []
                 #expect(!heard.isEmpty && heard.allSatisfy((48...72).contains), "\(question.says) in \(key.name): \(heard)")
-                #expect(heard.map { ($0 - heard[0]) } == question.notes.map { $0 - question.notes[0] }, "another melody")
+                #expect(heard.map { $0 - heard[0] } == question.notes.map { $0 - question.notes[0] }, "another melody")
                 reader.stop()
             }
         }
