@@ -149,7 +149,7 @@ harder ii-V-I variations frequency | harder ii-V-I variatons frequency
 rushing or dragging tolerance | rushing or draging tolerance
 = Fermatas: the beat waits
 metronome pause on held notes | metronme pause on held notes
-= Right button
+= Correct, or the second one
 pedal as mouse click | pedal as mose click
 = Color of wrong notes
 highlight colour for mistakes | highlight color for mistaks

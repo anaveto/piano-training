@@ -1,3 +1,4 @@
+import Hammer
 import Testing
 @testable import PianoTraining
 
@@ -8,12 +9,35 @@ import Testing
         let app = try await Visit()
         try await app.tap(place.title)
         try await app.tap("Settings")
-        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place == .factory ? "Pedals" : place.title))
+        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place == .site(.factory) ? "Pedals" : place.title))
         try await app.back()
         #expect(app.bar == "Settings")
         try await app.tap("Done")
         try await app.back()
         try await app.see("Automatic practice")
+        try await app.close()
+    }
+
+    /// A line of “Keyboard shortcuts” takes the key that is pressed next, also one that does something else on this page, lets its first one go, and the new one opens the search.
+    @Test func aKeyOfAKeyboardWithLetters() async throws {
+        let app = try await Visit(), row = "Search the settings", search = KeyAct.search
+        func press(_ key: KeyboardKey) async throws { try await app.hand.keyDown(.leftGUI); try await app.hand.keyPress(key); try await app.hand.keyUp(.leftGUI); try await app.drawn.settle() }
+        try await app.tap(Subject.notes.title)
+        try await app.tap("Settings")
+        try await app.back()
+        try await app.scroll(to: "Keyboard shortcuts", .button)
+        try await app.tap("Keyboard shortcuts")
+        try await app.choose("⌘F", from: row)
+        try await app.wait(5, "it does not go") { Store.shared.settings[typing: search].isEmpty && app.says("None") }
+        for (key, all) in [(KeyboardKey.letterF, "⌘F"), (.letterK, "⌘F or ⌘K")] {
+            try await app.choose("Another key…", from: row)
+            try await app.wait(5, "it does not wait for a key") { app.says("Press it on the keyboard now") }
+            try await press(key)
+            try await app.wait(5, "\(all) is not taken") { Keystroke.title(Store.shared.settings[typing: search]) == all && app.says(all) }
+        }
+        try await press(.letterK)
+        try await app.type("metronome")
+        try await app.see("Count-off and metronome", begins: true)
         try await app.close()
     }
 

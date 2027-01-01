@@ -23,7 +23,8 @@ This page describes version 37 (January 2027). The results in the pictures are m
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
 - **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
-- **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account: the middle pedal presses “Start” and “Next”.
+- **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account: the middle pedal presses “Start”, the right one “Next”, the left one “Retry”.
+- **Piano Marvel.** Its [site](https://pianomarvel.com), with your account: the library, lessons, graded pieces and the sight reading test hear your piano. The middle pedal plays and stops, the right one goes to the next piece, the left one plays again.
 
 **Listening**
 

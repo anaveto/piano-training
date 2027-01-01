@@ -113,7 +113,7 @@ import Testing
         reader.verdict.act(.right)
         #expect(reader.verdict.judged?.isCorrect == false)
         let ticks = own.player.clicks.count
-        reader.verdict.act(.confirm)
+        reader.verdict.act(.middle)
         own.hand.due = .infinity
         own.hand.go(Clock.now + 3)
         #expect(reader.passages[reader.playing].isFree && reader.passages[reader.playing].isScheduled && reader.count == nil && own.player.clicks.count == ticks)

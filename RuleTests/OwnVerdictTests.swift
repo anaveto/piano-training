@@ -39,7 +39,7 @@ import Testing
         own.verdict.act(.left)
         #expect(own.verdict.stage == .marking && own.judged == 0, "the app's verdict comes after the marks")
         notes(marked).forEach(own.verdict.mark)
-        own.verdict.act(.confirm)
+        own.verdict.act(.middle)
         #expect(own.verdict.said == said)
     }
 
@@ -112,7 +112,7 @@ import Testing
         own.verdict.mark(notes(1)[0])
         own.verdict.act(.left)
         #expect(own.verdict.stage == .asked && own.verdict.isCorrect == nil && own.verdict.marks.isEmpty && own.judged == 0)
-        own.verdict.act(.confirm)
+        own.verdict.act(.middle)
         #expect(own.verdict.stage == .asked, "the middle pedal says neither")
     }
 
@@ -134,7 +134,7 @@ import Testing
         await go(0.2)
         #expect((own.went == 1) == goesOn && own.verdict.isOpen != goesOn)
         await go(60)
-        own.verdict.act(.confirm)
+        own.verdict.act(.middle)
         #expect(own.went == 1 && !own.verdict.isOpen, "once, whoever was first")
     }
 
@@ -154,7 +154,7 @@ import Testing
     @Test(arguments: [(true, 1), (false, 0)]) func wherePlayerAndAppDifferThePlayerMayBeRight(_ isCorrect: Bool, _ marks: Int) {
         let own = Case(isCorrect, notes(isCorrect ? 0 : 2))
         own.verdict.act(isCorrect ? .left : .right)
-        if isCorrect { own.verdict.mark(notes(1)[0]); own.verdict.act(.confirm) }
+        if isCorrect { own.verdict.mark(notes(1)[0]); own.verdict.act(.middle) }
         #expect(own.verdict.stage == .told && own.verdict.differs && own.counted.isEmpty, "it waits for the player")
         #expect(OwnVerdict.tally(.solo).agreed == 0)
         own.verdict.act(.left)
@@ -166,7 +166,7 @@ import Testing
     @Test func whereBothSayTheSameTheLeftPedalSaysNothing() {
         let own = Case(false, notes(1))
         own.verdict.act(.left)
-        own.verdict.act(.confirm)
+        own.verdict.act(.middle)
         #expect(!own.verdict.differs && own.counted.map(\.isMine) == [false])
         own.verdict.act(.left)
         #expect(own.went == 0 && own.verdict.stage == .told && own.counted.count == 1)
@@ -177,7 +177,7 @@ import Testing
         let own = Case(false, notes(1))
         if how == "skipped" { own.verdict.skip() } else {
             own.verdict.act(.right)
-            how == "on" ? own.verdict.act(.confirm) : own.verdict.drop()
+            if how == "on" { own.verdict.act(.middle) } else { own.verdict.drop() }
         }
         #expect(own.counted.map(\.isMine) == [false] && own.counted.map(\.isCorrect) == [false])
     }

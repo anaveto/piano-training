@@ -328,7 +328,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
             }
             if Set(own.marks.map(\.note!)) != marked { odd.append("marked \(own.marks.map(\.note!).sorted()), not \(marked.sorted())") }
             same("while it is marked")
-            own.act(.confirm)
+            own.act(.middle)
         }
         guard own.stage == .told, let judged = own.judged else { odd.append("no verdict of the app"); break }
         let faults = trainer.faults, differs = judged.isCorrect != saysCorrect, isMine = differs && turn > 7
@@ -338,7 +338,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
             // Nothing counts before the player goes on.
             await page.go(1)
             if trainer.count != before.count || page.begun != begun { odd.append("counted before the player has chosen") }
-            own.act(isMine ? .left : .confirm)
+            own.act(isMine ? .left : .middle)
             if own.said?.hasSuffix(" Yours counts.") != isMine { odd.append("\(own.said ?? "") after \(isMine ? "Mine is right" : "Continue")") }
         }
         let share = (trainer.points - points) / Double(max(1, trainer.count - before.count)), red = Set(faults.filter { $0.value == .wrong }.keys), listed = Set(judged.mistakes.map(\.note!))
@@ -361,7 +361,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
             let now = trainer.count
             await page.go(1)
             if page.begun != begun { odd.append("goes on while it is told") }
-            own.act(.confirm)
+            own.act(.middle)
             if trainer.count != now { odd.append("counted twice") }
         }
         await page.go(0)
@@ -388,7 +388,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
         page.start(); await page.next()
         expect("\(name), opened again: the next one, and not that one once more", page.goes && (now() != first) && reports() == 1)
         await page.go { trainer.verdict.isOpen }
-        trainer.verdict.act(.left); trainer.verdict.act(.confirm)
+        trainer.verdict.act(.left); trainer.verdict.act(.middle)
         expect("\(name), the verdicts differ: nothing counts before the player goes on", trainer.verdict.differs && reports() == 1)
         page.leave()
         expect("\(name), left there: it counts as the app says, once", reports() == 2 && Log.lines.last { $0.contains("report ") }?.contains("100% right") == true)
@@ -412,7 +412,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
         page.start()
         for _ in 0..<2 {
             await page.go { trainer.verdict.isOpen || trainer.phase != .playing && page.begun > 0 && !asks }
-            if asks { trainer.verdict.act(.right); if questions.count == 2 { break }; trainer.verdict.act(.confirm) }
+            if asks { trainer.verdict.act(.right); if questions.count == 2 { break }; trainer.verdict.act(.middle) }
             let count = questions.count
             await page.go { trainer.phase == .playing || trainer.phase == .stopped || questions.count > count }
             if !asks { await page.go { trainer.phase == .playing || trainer.phase == .stopped } }
@@ -501,7 +501,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
                 own.act(.right)
                 told.append(trainer.report ?? "")
                 if round == 0 { count = trainer.count } else if trainer.count != count { odd.append("round \(round) counts") }
-                own.act(.confirm)
+                own.act(.middle)
             }
             await page.next()
             if trainer.isFree || now() == first { odd.append("right, and it stays") }
@@ -544,13 +544,13 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
                     await page.go { trainer.phase == .playing }
                     let begun = page.counts
                     await page.go { if notices.open != nil, trainer.phase == .playing { odd.append("in the middle") }; return trainer.phase != .playing }
-                    if asks { trainer.verdict.act(.right); if notices.open != nil { odd.append("beside the verdict") }; trainer.verdict.act(.confirm) }
+                    if asks { trainer.verdict.act(.right); if notices.open != nil { odd.append("beside the verdict") }; trainer.verdict.act(.middle) }
                     await page.go { notices.open != nil }
                     if notices.open?.id != id { odd.append("\(notices.open?.id ?? "none"), not \(id)") }
                     if holds {
                         await page.go(60)
                         if page.counts != begun || trainer.phase != .ready || trainer.verdict.isOpen { odd.append("does not wait: \(trainer.phase)") }
-                        _ = notices.act(.confirm)
+                        _ = notices.act(.middle)
                         await page.go(0)
                         if notices.open != nil { odd.append("the next one at the same place") }
                     } else { notices.dismiss() }
@@ -615,7 +615,7 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
     let wrong = page.last.wrong
     trainer.verdict.act(.left)
     trainer.verdict.mark(trainer.exercise!.place(of: 1))
-    trainer.verdict.act(.confirm)
+    trainer.verdict.act(.middle)
     let line = Log.lines.last { $0.contains("found ") } ?? "none"
     expect("three-four time, wrong in the first bar, marked in the second: \(line)", wrong == [0] && line.hasSuffix("found 0 of 1"))
     page.leave()

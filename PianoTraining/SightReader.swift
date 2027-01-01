@@ -2065,9 +2065,7 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 // The same notes each time until it is learned.
-                var drill = drill
-                drill.seed = pace.map { Speeds.shared.number($0.id, key.rawValue) } ?? 0
-                drill = drill.fitted(in: key, settings.room)
+                var drill = drill.numbered(pace.map { Speeds.shared.number($0.id, key.rawValue) } ?? 0, in: key, settings.room).fitted(in: key, settings.room)
                 guard settings.room.isWhole || settings.room.fits(drill.hands(in: key).joined().joined().map(\.key)) else { throw Lacks(room: settings.room) }
                 if variation == "part" { drill.cut = drill.around(Speeds.shared.spot(drill.group, key.rawValue)?.place ?? 0, in: key) }
                 if settings.autoTechnique ? variation == "loudness" : settings.technique.changes && pushed?.drill.shade == nil {
@@ -2389,8 +2387,10 @@ final class SightReader {
             heard = nil
             return next
         }
+        let began = Self.now
         for _ in 0..<tries {
             guard var own = repeated ?? question() else { return nil }
+            let found = Self.now
             repeated = nil
             own.stays = stays(own)
             do {
@@ -2398,6 +2398,8 @@ final class SightReader {
                 _ = try lying(answer)
                 (asked[passages.count], heard) = (own, answer)
                 log.notice("quiz \(own.question.item, privacy: .public) asked in \(own.question.key.name, privacy: .public), time \(own.time)\(self.isAlone(own) ? ", notes alone" : "", privacy: .public)")
+                // Up to 36.8 the first one after a start waited for the phrases of all tunes, 0.4 to 0.6 s on the iPad.
+                if Self.now - began > 0.1 { log.notice("slow: the question was found in \(Int((found - began) * 1000)) ms, its notes written in \(Int((Self.now - found) * 1000)) ms") }
                 return example
             } catch {
                 log.error("by ear \(own.question.item, privacy: .public): \(error, privacy: .public)")

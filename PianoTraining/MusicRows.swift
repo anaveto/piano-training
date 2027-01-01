@@ -111,8 +111,8 @@ extension Drawing {
     var said: String? { isPlaying ? reader.verdict.said : nil }
     var canSkip: Bool { reader.phase != .stopped && !reader.verdict.isOpen }
     /// The keys and pedals that play it again, and that say that it is done: the right pedal belongs to the music here.
-    func again(_ settings: Settings) -> [Int]? { reader.asksAgain ? settings[act: .confirm].filter { $0 != 64 || reader.course.subject == .notes } : nil }
-    func done(_ settings: Settings) -> (words: String, keys: [Int], isPedal: Bool)? { reader.asksDone ? (reader.asksNext ? "Next movement" : "Done", settings[act: .confirm].filter { $0 != 64 }, !reader.awaitsKey) : nil }
+    func again(_ settings: Settings) -> [Int]? { reader.asksAgain ? settings[act: .again].filter { $0 != 64 || reader.course.subject == .notes } : nil }
+    func done(_ settings: Settings) -> (words: String, keys: [Int], isPedal: Bool)? { reader.asksDone ? (reader.asksNext ? "Next movement" : "Done", settings[act: .done].filter { $0 != 64 }, !reader.awaitsKey) : nil }
 }
 
 extension SightReader {

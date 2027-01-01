@@ -495,6 +495,26 @@ import Testing
         try await app.close()
     }
 
+    /// Other keys chosen in the settings: they do it, and those from before do nothing any more.
+    @Test func otherKeys() async throws {
+        defer { Store.shared.settings = Settings() }
+        let app = try await open()
+        for (act, key) in [(KeyAct.finger(3), Keystroke("k")), (.undo, .init("u", .command)), (.go(Step(size: .note, isUpright: false, isOn: true), chooses: false), .init("n"))] { Store.shared.settings[typing: act] = [key] }
+        try await app.tap(note: 7, 1)
+        try await app.type("3"); try await app.drawn.settle()
+        #expect(app.here.isEmpty)
+        try await app.type("k"); try await app.drawn.settle()
+        #expect(app.here == ["Finger 3"])
+        for key in [KeyboardKey.letterZ, .letterU] {
+            try await app.hand.keyDown(.leftGUI); try await app.hand.keyPress(key); try await app.hand.keyUp(.leftGUI)
+            try await app.drawn.settle()
+            #expect(app.here == (key == .letterU ? [] : ["Finger 3"]), "\(key)")
+        }
+        try await app.type("n"); try await app.drawn.settle()
+        #expect(app.state == "E5, bar 7, right hand")
+        try await app.close()
+    }
+
     // MARK: Groups
 
     /// A figure of the right hand in each bar and long notes below: bar 1 has a chord and a second voice, bar 4 twelve notes that stand as four triplets under two beams, bars 11 and 12 are in 6/8.

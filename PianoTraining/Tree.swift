@@ -516,7 +516,12 @@ struct PageView<Content: View>: View {
                 Group { if typed.isEmpty { content() } else { results } }
                     .searchable(text: $typed, isPresented: $isSearching, placement: .navigationBarDrawer(displayMode: .always), prompt: "All settings")
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
-                    .background { Button("Search") { isSearching = true }.keyboardShortcut("f").hidden() }
+                    .background {
+                        // Not while a line of the settings waits for a key.
+                        ForEach(Listening.shared.typing == nil ? Store.shared.settings[typing: .search] : [], id: \.self) { stroke in
+                            if let key = stroke.equivalent { Button("Search") { isSearching = true }.keyboardShortcut(key, modifiers: stroke.modifiers).hidden() }
+                        }
+                    }
                     .modifier(Led(place: place, light: $light, scroll: scroll))
             } else { content().modifier(Led(place: place, light: $light, scroll: scroll)) }
         }
