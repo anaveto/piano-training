@@ -9,6 +9,7 @@
       --some N                        N of the faults, the same ones each time; --draw NUMBER takes others
       --most N                        the N quickest tests first (20), the others only where none of these finds it
 
+With --all --some N the share goes into docs/faults-found.tsv, a line for each time, with the lines of the app that no fault can reach; when it has fallen by more than the draw explains, the last line says so, and it ends with 3.
 All faults stand in one build, asleep; a run wakes one of them (Planted.swift) and runs only the tests that came by its place. OUT/faults.tsv: number, file, line, kind, code, what became of it: found by a TEST,
 "found by none", or "no test comes here". Ends with 1 when a fault is not found, with 2 when the tests fail without one. A line that says why it needs none, "// no fault: REASON", has none.
 Before: Muter, whose faults leave out what stands between commas (plant.swift).
@@ -179,6 +180,26 @@ def tried(run, number, tests, seconds, most):
     return "found by none" if tests else "no test comes here"
 
 
+TITLES = "time\tcommit\tdraw\tplaces\tdrawn\tfound\tfound by none\tno test comes\tlines outside\tlines\n"
+
+
+def outside(rules):
+    """How many lines of the app no fault of this program can reach, and how many it has: the files of pages."""
+    count = lambda f: sum(1 for _ in open(f, errors="replace")); all_ = glob.glob(TREE + "/PianoTraining/*.swift")
+    return sum(count(f) for f in all_ if os.path.basename(f) not in rules), sum(map(count, all_))
+
+
+def measured(table, now, draw, places, kinds, lines):
+    """Writes down what one draw has shown, and says when the share of faults found has fallen since the last line, by more than two draws of the same tests would differ (two standard errors, 19 of 20 times).
+    Until 1 January 2027 the share was one number, counted by hand, and nobody would have heard that it fell."""
+    isNew = not os.path.exists(table); old = [] if isNew else [l.split("\t") for l in open(table).read().splitlines()[1:]]
+    found, drawn = kinds["found"], sum(kinds.values())
+    with open(table, "a") as f: f.write((TITLES if isNew else "") + "\t".join(map(str, [*now, draw, places, drawn, found, kinds["found by none"], kinds["no test comes here"], *lines])) + "\n")
+    if not old: return ""
+    was, of = int(old[-1][5]), int(old[-1][4]); both = (was + found) / (of + drawn)
+    return f"FALLEN: {found} of {drawn} found, and {was} of {of} on {old[-1][0]} ({old[-1][1]})" if was / of - found / drawn > 2 * (both * (1 - both) * (1 / of + 1 / drawn)) ** 0.5 else ""
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if sys.argv[1:] == ["--push"]: return push()
@@ -198,7 +219,7 @@ def main():
         r = sh(planter(build), planted, out + "/list.tsv", *[f"{TREE}/PianoTraining/{f}" + (":" + ",".join(l) if l else "") for f, l in sorted(chosen.items())])
         if r.returncode: sys.exit("not planted:\n" + r.stdout + r.stderr)
         return [l.split("\t") for l in open(out + "/list.tsv").read().splitlines() if l]
-    planted = None; faults = plant(chosen)
+    planted = None; faults = plant(chosen); places = len(faults)
     if a.some and a.some < len(faults): print(f"{a.some} drawn of {len(faults)} places"); faults = drawn(faults, a.some, a.draw, plant)
     if not faults:
         if own is not None: keep(own, rules)
@@ -224,6 +245,9 @@ def main():
     kinds = collections.Counter("found" if w.startswith("found") and w != "found by none" else w for _, w in results)
     for fault, what in [r for r in results if r[1] in ("found by none", "no test comes here")]: print(f"{fault[1]}:{fault[2]}: {what}: {fault[3]}: {fault[4][:150]}")
     print(f"{kinds['found']} of {len(results)} faults found, {kinds['found by none']} found by none, {kinds['no test comes here']} where no test comes; built in {built - start:.0f} s, tests alone {looked - built:.0f} s, with the faults {time.time() - looked:.0f} s")
+    if a.all and a.some:
+        now = sh("date", "-u", "+%Y-%m-%d %H:%M UTC").stdout.strip(), sh("git", "-C", TREE, "log", "-1", "--format=%h").stdout.strip()
+        if fell := measured(TREE + "/docs/faults-found.tsv", now, a.draw, places, kinds, outside(rules)): print(fell); return 3
     if bad: return 2
     if kinds["found"] < len(results): return 1
     if own is not None and not a.some: keep(own, rules)
