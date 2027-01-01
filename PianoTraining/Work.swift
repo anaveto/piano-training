@@ -132,6 +132,21 @@ extension Act {
     }
 }
 
+/// The beat of the exercise at hand, as the page shows it: beats a minute, and whether it is played in free tempo in place of it.
+struct Timing: Equatable {
+    /// What can be set by hand.
+    static let range = 20...300, step = 5
+    let tempo: Int, isFree: Bool
+}
+
+/// An engine whose exercises have a beat, which the player may change or leave out at any moment.
+@MainActor protocol HasTiming: AnyObject {
+    /// Nothing where the exercise has no beat by the settings.
+    var timing: Timing? { get }
+    func set(tempo beats: Int)
+    func set(free: Bool)
+}
+
 #if !RULES
 extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
@@ -488,18 +503,3 @@ struct StartButton: View {
     }
 }
 #endif
-
-/// The beat of the exercise at hand, as the page shows it: beats a minute, and whether it is played in free tempo in place of it.
-struct Timing: Equatable {
-    /// What can be set by hand.
-    static let range = 20...300, step = 5
-    let tempo: Int, isFree: Bool
-}
-
-/// An engine whose exercises have a beat, which the player may change or leave out at any moment.
-@MainActor protocol HasTiming: AnyObject {
-    /// Nothing where the exercise has no beat by the settings.
-    var timing: Timing? { get }
-    func set(tempo beats: Int)
-    func set(free: Bool)
-}
