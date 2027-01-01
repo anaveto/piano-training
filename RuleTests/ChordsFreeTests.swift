@@ -60,6 +60,31 @@ import Testing
         #expect(moments(chosen(["I*2-V*2"]) { $0.harmony.isFree = false }.reader.passages[0]).count == 9)
     }
 
+    /// The right hand's first chord, from the bottom.
+    private func first(_ passage: Passage) -> [Int] { Set(passage.piece.notes.filter { $0.staff == 0 && $0.key > 0 && $0.start == 0 }.map(\.key)).sorted() }
+
+    /// "doesn't Emi mean EGB regardless […] it's the first one of the exercise": after a separation line a new exercise begins, and its first chord stands on its root, whatever came before. In every
+    /// key, for one chord alone and for several.
+    @Test(arguments: [("i*2", [0, 3, 7]), ("I*2", [0, 4, 7]), ("I*2-V*2", [0, 4, 7]), ("I-V-vi-IV", [0, 4, 7])]) func theFirstChordStandsOnItsRoot(_ id: String, _ steps: [Int]) throws {
+        let isMinor = id.first == "i", keys = (0..<12).map { $0 + (isMinor ? 15 : 0) }
+        for key in keys {
+            let home = MusicKey(rawValue: key), chord = first(chosen([id], .close, [key]).reader.passages[0]), root = Numeral(isMinor ? "i" : "I").root(in: home)
+            let low = (Sheet.Pitch(step: root.letter, alter: root.alter).key % 12 + 12) % 12
+            #expect(chord.map { $0 - chord[0] } == steps && chord[0] % 12 == low, "\(id) in \(home.name) begins with \(chord)")
+        }
+    }
+
+    /// The first chord is right in each of its positions, whichever the page has: E G B, G B E and B E G over E are all Em.
+    @Test(arguments: [[64, 67, 71], [67, 71, 76], [59, 64, 67], [52, 55, 59]]) func theFirstChordMayLieAnywhere(_ keys: [Int]) throws {
+        let own = chosen(["i*2"], .close, [23]), reader = own.reader, passage = reader.passages[0]
+        #expect(passage.tapping?.symbols.map(\.name) == ["Em"])
+        own.hand.due = .infinity
+        own.hand.go(Clock.now + 1)
+        for key in [40] + keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.03); Clock.now += 0.04; reader.advance(to: Clock.now) }
+        #expect(passage.isDone && passage.extras.isEmpty && passage.score.points == 1 && passage.score.count == 1, "\(keys) for \(first(passage)): \(passage.score)")
+        reader.stop()
+    }
+
     /// The keys of a chord come one after the other, from the bottom or from the top: it is over with the last one, the root in the other hand, and no key of it falls to what comes next; nor does
     /// the root an octave lower with it.
     @Test(arguments: [false, true]) func theKeysOfAChordStayTogether(_ isFromTheTop: Bool) throws {
