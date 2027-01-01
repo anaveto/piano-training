@@ -66,7 +66,7 @@ final class Notices {
         log.notice("notice \(next.id, privacy: .public)\(self.holds ? ", waits" : "", privacy: .public): \(next.text, privacy: .public)")
         guard !holds else { return true }
         task = Task {
-            guard (try? await Task.sleep(for: .seconds(settings.noticeSeconds))) != nil, !Task.isCancelled else { return }
+            guard (try? await Clock.wait(Double(settings.noticeSeconds))) != nil, !Task.isCancelled else { return }
             dismiss()
         }
         return false
