@@ -1138,7 +1138,7 @@ import Testing
         if n % 13 != 0 { row["play"] = 0.5 + Double(n * 37 % 110) / 10 }
         if n % 5 != 0 { row["read"] = Double(n * 31 % 90) / 10 }
         if n % 19 != 0 { row["bars"] = [4, 12, 24, 40, 41, 80, 120, 150, 300][n * 7 % 9] }
-        if n % 17 != 0 { row["trains"] = [areas[n % 14]: 40 + n * 7 % 60, areas[(n + 5) % 14]: 30 + n * 11 % 70, areas[(n * 3 + 1) % 14]: 75 + n % 26] }
+        if n % 17 != 0 { row["trains"] = [areas[n % 14]: 40 + n * 7 % 60, areas[(n + 4) % 14]: 30 + n * 11 % 70, areas[(n * 3 + 1) % 14]: 75 + n % 26] }
         if n % 4 == 0 { row["rank"] = n }
         if n % 3 == 0 { row["sure"] = n / 3 % 5 }
         if n % 6 == 1 { row["of"] = "Set \(n / 30)" }
