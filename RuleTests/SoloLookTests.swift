@@ -51,8 +51,8 @@ import Testing
         let own = try piece("scale", "I7*4-IV7*2-I7*2-V7-IV7-I7-V7", #","listens":false"#)
         await go(own, to: 9)
         let look = try look(own)
-        #expect(look.chart.map { $0.map(\.symbol) } == [["C7"], ["–"], ["–"], ["–"], ["F7"], ["–"], ["C7"], ["–"], ["G7"], ["F7"], ["C7"], ["G7"]])
-        #expect(now(look) == ["3: –"] && look.now == "C7")
+        #expect(look.chart.map { $0.map(\.symbol) } == [["C7"], ["/"], ["/"], ["/"], ["F7"], ["/"], ["C7"], ["/"], ["G7"], ["F7"], ["C7"], ["G7"]])
+        #expect(now(look) == ["3: /"] && look.now == "C7")
         own.solo.stop()
     }
 

@@ -154,7 +154,7 @@ import Testing
         PhotoReader.reader = { _, page, _, _ in
             var sheet = pages[page - 1].sheet
             let fixes = ScanFixes([], pages[page - 1].doubts, in: &sheet)
-            return (sheet, fixes, [])
+            return (sheet, fixes, [], "")
         }
         return try await PhotoReader.read(pages.count, from: "a test", knows: false, progress: { _, _ in true }) { _ in Scores.picture() }
     }
