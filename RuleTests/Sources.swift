@@ -65,6 +65,7 @@ enum Sources {
         "Puget Sound jazz voicings": "https://musictheory.pugetsound.edu/mt21c/JazzChordVoicings.html",
         "Puget Sound lead sheets": "https://musictheory.pugetsound.edu/mt21c/LeadSheetSymbols.html",
         "Puget Sound major signatures": "https://musictheory.pugetsound.edu/mt21c/MajorKeySignatures.html",
+        "Puget Sound minor chords": "https://musictheory.pugetsound.edu/mt21c/DiatonicChordsInMinor.html",
         "Puget Sound minor signatures": "https://musictheory.pugetsound.edu/mt21c/MinorKeySignatures.html",
         "Puget Sound passing notes": "https://musictheory.pugetsound.edu/mt21c/PassingTones.html",
         "Puget Sound suspension": "https://musictheory.pugetsound.edu/mt21c/Suspension.html",
@@ -176,6 +177,8 @@ enum Sources {
         "trading, Columbia": "https://ccnmtl.columbia.edu/projects/jazzglossary/t/trading_eights.html",
         "two-hand voicings, Learn Jazz Standards": "https://www.learnjazzstandards.com/blog/2-begining-jazz-piano-voicings/",
         "walking bass, Harmonikeys": "https://harmonikeys.com/blog/en/walking-bass-left-hand-piano",
+        "Skoove, circle": "https://www.skoove.com/en/tools/circle-of-fifths",
+        "chords.lol, circle": "https://www.chords.lol/circle-of-fifths",
     ]
 
     private static let table = """
@@ -215,6 +218,10 @@ enum Sources {
     changes fifties | 75feaa78 | Wikipedia fifties; OMT four chords
     changes twoFive | c50904a6 | OMT ii V I
     changes twoFiveMinor | 4f318b02 | OMT ii V I
+    chart chords of major | 9934246d | OMT roman numerals; OMT seventh chords
+    chart chords of minor | 55253478 | OMT roman numerals; OMT seventh chords; Puget Sound minor chords
+    chart circle | 597e5c6d | chords.lol, circle; Skoove, circle
+    chart intervals | 4b47c460 | OMT intervals
     chord  | 00786f2e | OMT chord symbols; Puget Sound lead sheets
     chord (♭5) | 017870c1 | OMT chord symbols; Puget Sound lead sheets
     chord 11 | b469d49f | Puget Sound jazz chords; Wikipedia chord notation

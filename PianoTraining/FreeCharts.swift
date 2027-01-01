@@ -92,7 +92,7 @@ extension FreeCharts {
             && chord.pitchClasses.allSatisfy { own.contains(($0 - tonic + 120) % 12) }
     }
 
-    static let circleWords = "Tap a key: the other charts go with it. Yellow: the major and minor chords of this key. Green: the chord you play."
+    static let circleWords = "Tap a key: the other charts go with it. Yellow: the major and minor chords with the notes of its signature. Green: the chord you play."
 
     /// The fields of the circle on which the major and minor chords of the key stand: its own and those beside it.
     static func near(_ key: MusicKey) -> Set<Fifths.Field> {
