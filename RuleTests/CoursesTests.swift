@@ -101,15 +101,19 @@ import Testing
         #expect(courses.all(settings, hasMusic: true).isEmpty)
     }
 
-    @Test func whatNeedsMoreKeysSaysSo() {
-        let settings = only([.technique, .theory], tooWide), courses = Courses(settings, folder)
+    @Test func whatNeedsMoreKeysSaysSo() async {
+        let settings = only([.technique, .theory], tooWide)
+        await known(.technique, settings.technique.items, on: settings.room)
+        let courses = Courses(settings, folder)
         #expect(courses.notices(settings, lost: []) == ["Left out of Automatic practice until a keyboard with more keys is connected: Scales and exercises"])
         #expect(Set(courses.all(settings).keys) == [.theory])
     }
 
     /// Both reasons at once, each in a line of its own, after what could not be read.
-    @Test func eachReasonHasItsLine() {
-        let settings = only([.keys, .technique]) { tooWide(&$0); $0.reading.chosen = [] }, lines = Courses(settings, folder).notices(settings, lost: ["Could not be read: the settings."])
+    @Test func eachReasonHasItsLine() async {
+        let settings = only([.keys, .technique]) { tooWide(&$0); $0.reading.chosen = [] }
+        await known(.technique, settings.technique.items, on: settings.room)
+        let lines = Courses(settings, folder).notices(settings, lost: ["Could not be read: the settings."])
         #expect(lines.count == 3 && lines[0] == "Could not be read: the settings.")
         #expect(lines.dropFirst().map { $0.components(separatedBy: ": ").last } == ["Sight reading", "Scales and exercises"])
     }
