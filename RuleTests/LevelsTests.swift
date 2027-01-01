@@ -705,6 +705,32 @@ import Testing
         #expect(day.courses[own.subject]!.swaps.places.isEmpty)
     }
 
+    nonisolated static let music: [(saved: String, level: Level, next: Transposing.Kind)] = [
+        // Between these two stand the player's own chords under a tune: there are none yet.
+        (#""transposing":{"music":["tunes"]}"#, .easy, .leads), (#""transposing":{"music":["leads"]}"#, .hard, .tunes),
+        // Parts for wind instruments lie a whole step, a third, a fifth or a sixth away, never a fourth.
+        (#""transposing":{"music":["songs"],"far":[5]}"#, .easy, .all), (#""transposing":{"music":["all"],"far":[5]}"#, .hard, .songs),
+        // A hymn needs 29 keys.
+        (#""keyCount":28,"transposing":{"music":["leads"]}"#, .easy, .songs)]
+
+    /// By hand the next kind of music to transpose is the next one that can come: what there is no music, no distance or no room for is passed over.
+    @Test(.enabled(if: LeadBook.isThere && Library.isThere, "this copy of the app has no music"), arguments: music) func theNextKindThatCanCome(_ own: (saved: String, level: Level, next: Transposing.Kind)) throws {
+        #expect(try kind(after: own.level, own.saved) == own.next)
+    }
+    /// Once chords of one's own were found for a tune, they come after the tunes over chords.
+    @Test(.enabled(if: LeadBook.isThere && Library.isThere, "this copy of the app has no music")) func onesOwnChordsOnceThereAreSome() throws {
+        let tune = try #require(Harmonising(1, in: MusicKey(rawValue: 7)))
+        Harmonised.keep(tune, tune.fits.map { tune.found($0[0], Set($0[0].classes.map { 48 + $0 })) })
+        try #require(Harmonised.there.count == 1)
+        #expect(try kind(after: .easy, #""transposing":{"music":["tunes"]}"#) == .own)
+    }
+    private func kind(after level: Level, _ saved: String) throws -> Transposing.Kind? {
+        let own = try Sitting(.transposing, #"{"autoTransposing":false,\#(saved)}"#), reader = own.reader
+        defer { reader.stop() }
+        reader.skip(level); own.hand.skipped()
+        return reader.phase == .playing ? reader.passages[reader.playing].item.flatMap(Transposing.kind) : nil
+    }
+
     nonisolated static let pages: [(step: String, listens: Bool, level: Level, then: String)] = [("stage", false, .hard, "choir"), ("stage", true, .hard, "choir"), ("tune", true, .easy, "chord")]
 
     /// A page of several lines, or one that the app plays first: what was still to come of it goes with it, also after "Undo".

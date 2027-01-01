@@ -578,7 +578,10 @@ struct Swaps {
             // The way to play it, and the distance, are set for all: another rhythm comes, other music.
             func name(_ item: String) -> String { String(item.prefix { $0 != ":" }) }
             let isRhythm = course.subject == .rhythm, isRatio = Ratio(name(item)) != nil
-            let all = isRhythm ? (isRatio ? Ratio.ready.map(\.id) : Skill.all.sorted { $0.level < $1.level }.map(\.id)) : Transposing.Kind.there.map { "\($0.rawValue):0" }
+            // Only music that can come: some waits for the player's own chords, for a distance, a key or more keys on the piano.
+            var music = course.settings.transposing
+            music.music = Set(Transposing.Kind.allCases)
+            let all = isRhythm ? (isRatio ? Ratio.ready.map(\.id) : Skill.all.sorted { $0.level < $1.level }.map(\.id)) : music.list.filter { course.settings.room.takes($0, of: .transposing) }
             own = isRhythm ? name(item) : name(item) + ":0"
             next = all.firstIndex(of: own).flatMap { at in said.level == .easy ? all[(at + 1)...].first : all[..<at].last }
         // Steps are chosen, not single passages or kinds of mistakes.
