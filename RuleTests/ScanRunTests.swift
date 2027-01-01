@@ -745,6 +745,13 @@ import Testing
         try read(&run, "no bar was read", page)
         try read(&run, "white paper", P.tune(2), .init(blank: [CGRect(x: 0, y: 0, width: 1100, height: 520)]))
         try read(&run, "a scrap", P.tune(2), .init(cut: CGRect(x: 0, y: 100, width: 90, height: 300)))
+        // What is corrected with the reader's file, with one that is none, and on white paper.
+        let line = P.tune(2), file = Data(P.file(line.sheet, .init(), 1).utf8), white = try line.taken(.init(blank: [CGRect(x: 0, y: 0, width: 1100, height: 520)])).picture
+        line.octaveLine("8", P.x(0, 0), P.over(0, 3), 20, corner: 1)
+        for (name, file, picture) in [("its own file", file, line.picture()), ("no file", Data("no file".utf8), line.picture()), ("white paper", file, white)] {
+            let own = ScanRepair.plain(line.sheet, file: file, picture: picture)
+            run.say("\(name): \(own.changes.count) changes, \(own.doubts.count) doubts: " + (own.changes + own.doubts).map(\.words).joined(separator: " ")); own.sheet.told.forEach { run.say("  " + $0) }
+        }
     }
 
     // MARK: Staves
@@ -976,6 +983,14 @@ import Testing
         own.bars += next.bars; tell("with the next page", fixes, own)
         fixes.add([changes[3].placed(after: count, down: 9000, id: 9)], to: &own); tell("with one more", fixes, own)
         fixes.toggle(fixes.items.firstIndex { $0.change.bars.lowerBound == count }!, in: &own); tell("the one of the next page taken back", fixes, own)
+        // A line over three bars, in the middle one a rest alone. One of its notes is deleted while it stands; then, while it is taken back, the only one of the last bar.
+        var wide = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | r:1 | G5:4 F5:4 E5:2"), (1, "C3:1 | C3:1 | C3:1")])
+        wide.spot()
+        let high = [(0, 2), (0, 3), (2, 0)].map { bar, event in ScanRepair.Change.Note(bar: bar, voice: 0, spot: wide.bars[bar].voices[0].events[event].spot!, rank: 0, steps: 7, was: 0, now: 0) }
+        var over = ScanFixes([.init(id: 0, kind: .octaveLine, bars: 0...2, staff: 0, text: "8va in @.", notes: high)], [], in: &wide)
+        tell("over a bar without a note", over, wide)
+        wide.delete(.init(bar: 0, voice: 0, event: 2, pitch: nil)); over.toggle(0, in: &wide); tell("one of its notes deleted, then taken back", over, wide)
+        wide.delete(.init(bar: 2, voice: 0, event: 0, pitch: nil)); over.toggle(0, in: &wide); tell("the only one of the last bar deleted, then made again", over, wide)
         var none = ScanFixes()
         none.follow(from: read, to: own); run.say("none: \(none.items.count)")
         var chord = sheet([(0, "E5+C5+G5:2 C5:2")]); chord.sortChords(); run.say("chords " + chord.told.joined(separator: " "))
@@ -1032,7 +1047,8 @@ import Testing
             ("triplets with a silence", [(0, "r:8t* D5:8t E5:8t F5:8t G5:8t r:8t* A5:2"), (0, "G4:1"), (1, eighths)], [(0, "D5:8 E5:8 F5:8 G5:8 A5:2"), (0, "G4:1"), (1, eighths)]),
             ("nothing but rests", [(0, "r:4 r:4 r:2"), (1, beats)], [(0, "r:4 r:4"), (1, beats)]), ("nothing at all", [(0, "r:1"), (1, beats)], [(0, "r:0"), (1, "r:0")]),
             ("too long by a note", [(0, "C5:4 D5:4 E5:4 F5:4 G5:4"), (1, beats)], [(0, "C5:4 D5:4 E5:4 F5:4 G5:4"), (1, beats)]), ("much too long", [(0, "C5:1 D5:1"), (1, beats)], [(0, "C5:1 D5:1"), (1, beats)]),
-            ("both hands too short", [(0, "C5:4 D5:4 E5:4 F5:4"), (1, beats)], [(0, "C5:4 D5:8 E5:4 F5:4"), (1, "C3:8 E3:4 G3:4 E3:4")]), ("small notes before and after", [(0, "G5:16g C5:4 A5:16g B5:16g D5:4 E5:2 F5:16g"), (1, beats)], [(0, "G5:16g C5:8 A5:16g B5:16g D5:4 E5:2 F5:16g"), (1, beats)]),
+            ("both hands too short", [(0, "C5:4 D5:4 E5:4 F5:4"), (1, beats)], [(0, "C5:4 D5:8 E5:4 F5:4"), (1, "C3:8 E3:4 G3:4 E3:4")]), ("small notes before notes", [(0, "G5:16g C5:4 A5:16g B5:16g D5:4 E5:2"), (1, beats)], [(0, "G5:16g C5:8 A5:16g B5:16g D5:4 E5:2"), (1, beats)]), ("a small note alone", [(0, "G5:16g"), (1, beats)], [(0, "G5:16g"), (1, beats)]),
+            ("a rest for the whole bar between notes", [(0, "C5:2 D5:2"), (1, beats)], [(0, "C5:2 r:0+ D5:2"), (1, beats)]), ("the rest of the left hand is too short", [(0, "C5:2 D5:2"), (1, "r:1")], [(0, "C5:2 D5:1"), (1, "r:2")]),
             ("so many small ones", [(0, "C5:16 D5:16 E5:16 F5:16 C5:16 D5:16 E5:16 F5:16 C5:16 D5:16 E5:16 F5:16 C5:16 D5:16 E5:16 F5:16"), (1, beats)], [(0, "C5:32 D5:32 E5:32 F5:32 C5:16 D5:16 E5:16 F5:16 C5:8 D5:8 E5:8 F5:8 C5:16 D5:16 E5:16 F5:16"), (1, beats)])]
         for (name, printed, read) in bars { tell(&run, name, misread(printed, read, around: "C4:4 D4:4 E4:4 F4:4"), bar: 1); tell(&run, name + ", alone", misread(printed, read), bar: 0) }
         // The right hand stands a little to the left of the other one; no place is known; places that go back; a silence that the reader had put in, with both voices too short.
@@ -1043,6 +1059,16 @@ import Testing
         tell(&run, "places that go back", misread(printed, read) { sheet in sheet.bars[0].voices[1].events[2].spot!.x = 10 }, bar: 0)
         tell(&run, "one place alone", misread([(0, "C5:4 D5:4 E5:4 F5:4"), (1, "C3:1")], [(0, "C5:4 D5:8 E5:4 F5:4"), (1, "C3:1")]), bar: 0)
         tell(&run, "with a silence of half a beat", misread([(0, "C5:8 r:8* D5:4 E5:2"), (0, "G4:1"), (1, beats)], [(0, "C5:8 s:240 D5:4 E5:4"), (0, "G4:2."), (1, beats)]), bar: 0)
+        // Sharps and flats, and lengths that are seldom; a voice in which nothing is left.
+        let signed = [(0, "C#5:4 Db5:4 E5:4 F#5+A5:4"), (1, beats)]
+        tell(&run, "lengths that are seldom", misread(signed, signed) { sheet in for (event, length) in [Sheet.Length(type: 4, dots: 2), .init(type: 8, actual: 5, normal: 4), .init(type: 128)].enumerated() { sheet.bars[0].voices[0].events[event].length = length } }, bar: 0)
+        tell(&run, "beside a voice without notes", misread([printed[0], (0, "G4:1"), printed[1]], [read[0], (0, "G4:1"), read[1]]) { $0.bars[0].voices[1].events = [] }, bar: 0)
+        // In other metres, alone and between bars.
+        for (name, time, printed, read, left, around) in [("six eighths, a quarter for an eighth", (6, 8), "C5:4 D5:8 E5:4 F5:8", "C5:4 D5:4 E5:4 F5:8", "C3:4. G3:4.", "C4:4 D4:8 E4:4 F4:8"), ("six eighths, a dot missed", (6, 8), "C5:4. D5:8. E5:16 F5:8", "C5:4. D5:8 E5:16 F5:8", "C3:4. G3:4.", "C4:4 D4:8 E4:4 F4:8"),
+            ("six eighths, two dots missed", (6, 8), "C5:4. D5:4.", "C5:4 D5:4", "C3:8 E3:8 G3:8 C3:8 E3:8 G3:8", "C4:4 D4:8 E4:4 F4:8"), ("nine eighths", (9, 8), "C5:4. D5:4 E5:8 F5:4.", "C5:4. D5:8 E5:8 F5:4.", "C3:4. E3:4. G3:4.", "C4:2. D4:4."),
+            ("three quarters, a dot missed", (3, 4), "C5:4 D5:4. E5:8", "C5:4 D5:4 E5:8", "C3:2.", "C4:4 D4:4 E4:4"), ("three quarters, off the beat", (3, 4), "C5:8 D5:4 E5:4 F5:8", "C5:8 D5:4 E5:4 F5:4", "C3:4 E3:4 G3:4", "C4:4 D4:4 E4:4")] as [(String, (Int, Int), String, String, String, String)] {
+            tell(&run, name + ", alone", misread([(0, printed), (1, left)], [(0, read), (1, left)], time: time), bar: 0); tell(&run, name, misread([(0, printed), (1, left)], [(0, read), (1, left)], time: time, around: around), bar: 1)
+        }
         // Triplets elsewhere in the staff make a triplet likelier.
         for around in ["C4:8t D4:8t E4:8t F4:4 G4:2", "C4:4 D4:4 E4:2"] { tell(&run, "beside \(around)", misread([(0, "C5:8t D5:8t E5:8t F5:4 G5:2"), (1, "C3:2 G3:2")], [(0, "C5:8 D5:8 E5:8 F5:4 G5:2"), (1, "C3:2 G3:2")], around: around), bar: 1) }
     }
@@ -1060,11 +1086,23 @@ import Testing
         bars("C5:4. D5:4. | E5:4. F5:4. | C5:4. D5:4.", "C3:2. | D3:2. | E3:2.", (6, 8), "six eighths")
         bars("C5:4. D5:4. E5:4. | E5:4. F5:4. D5:4. | C5:4. D5:4. E5:4.", "C3:2. D3:4. | D3:2. C3:4. | E3:2. C3:4.", (6, 8), "nine eighths read as six")
         bars("C5:4 D5:8 | E5:4 F5:8 | C5:4 D5:8", "C3:4. | D3:4. | E3:4.", (5, 8), "three eighths read as five")
-        bars("C5:8. | D5:8. | E5:8.", "C3:8. | D3:8. | E3:8.", "three sixteenths, which are too few")
+        bars("C5:4 D5:8 | E5:4 F5:8 | C5:4 D5:8", "C3:4. | D3:4. | E3:4.", "three eighths read as four quarters")
+        bars([three, three, three].joined(separator: " | "), [low, low, low].joined(separator: " | "), (2, 2), "three quarters read as two halves")
+        bars("C5:4. D5:4. | E5:4. F5:4. | C5:4. D5:4.", "C3:2. | D3:2. | E3:2.", (9, 8), "six eighths read as nine")
+        bars("C5:4. D5:4. | C5:4. D5:4. E5:4. | E5:4. F5:4.", "C3:2. | D3:2. C3:4. | E3:2.", (6, 8), "one bar of nine eighths among six")
+        bars([full, full, full].joined(separator: " | "), [held, held, held].joined(separator: " | "), (3, 4), "four quarters read as three")
+        bars(three, low, "one bar alone, of three quarters")
+        bars([three, three, "C5:2", "D5:2"].joined(separator: " | "), [low, low, "C3:2", "D3:2"].joined(separator: " | "), "as many have two as three")
+        bars("C5:8. | D5:8. | E5:8.", "C3:8. | D3:8. | E3:8.", "three sixteenths")
         bars("C5:4 D5:16 E5:8 | C5:4 D5:16 E5:8 | C5:4 D5:16 E5:8", "C3:4. C3:16 | D3:4. C3:16 | E3:4. C3:16", (7, 16), "seven sixteenths")
         bars("G4:4 | \(full) | \(three)", "r:4 | \(held) | \(low)", "an upbeat and a short end") { $0.bars[1].edge = "heavy-heavy" }
         bars("\(full) | \(three) | C5:4 | \(full) | \(three) | \(full)", "\(held) | \(low) | C3:4 | \(held) | \(low) | \(held)", "cut in two at a repeat, and three quarters once") { $0.bars[1].closes = 2; $0.bars[2].opens = true }
         bars("\(full) | C5:2 D5:2 E5:2 | \(full)", "\(held) | C3:1 D3:2 | \(held)", "one bar of six quarters")
+        bars("\(full) | \(full) | C5:2 D5:2 E5:2", "\(held) | \(held) | C3:1 D3:2", "the last bar has six quarters")
+        for (name, right, left) in [("six quarters", "C5:2 D5:2 E5:2", "C3:1 D3:2"), ("two quarters", "C5:2", "C3:2")] { bars([full, right, three, three].joined(separator: " | "), [held, left, low, low].joined(separator: " | "), "\(name) before another metre") { $0.bars[2].time = .init(beats: 3, unit: 4) } }
+        bars("G4:8 | \(full) | \(full)", "r:8 | \(held) | \(held)", "an upbeat of an eighth")
+        bars("\(full) | C5:16 | \(full)", "\(held) | C3:16 | \(held)", "a sixteenth alone in the middle")
+        bars("\(full) | C5:2 D5:4t E5:4t | \(full)", "\(held) | C3:2 D3:4t E3:4t | \(held)", "a triplet that lacks a note in both hands")
         bars("\(full) | C5:2 D5:8 | \(full)", "\(held) | C3:2 D3:8 | \(held)", "one bar of five eighths")
         bars("\(full) | r:2. | \(full)", "\(held) | \(low) | \(held)", "a rest beside three quarters") { $0.bars[0].edge = "light-light" }
         bars("\(full) | r:2. | \(full)", "\(held) | r:2. | \(held)", "short rests in both hands") { $0.bars[0].edge = "light-light" }
@@ -1086,6 +1124,9 @@ import Testing
         fit("short", [(0, "C5:4 D5:4 | C5:8 | C5:2. D5:16 | C5:4. D5:32"), (1, "C3:1 | C3:1 | C3:1 | C3:1")]); fit("the left hand short", [(0, "C5:1 | C5:1"), (1, "C3:4 | C3:64")]); fit("notes too many", [(0, "C5:2 D5:2 E5:4 F5:4"), (1, beats)])
         fit("both", [(0, "C5:2 D5:2 E5:2 F5:2 G5:2 A5:2"), (1, "C3:4")]); fit("two voices", [(0, "C5:4 D5:4"), (0, "E4:2 F4:4"), (1, beats)]); fit("nothing but a rest", [(0, "r:4"), (1, "r:4")]); fit("in three", [(0, "C5:4 D5:8 | C5:2 D5:2"), (1, "C3:2. | C3:2.")], time: (3, 4)) { $0.bars[0].isRepaired = true; $0.bars[0].repair = "a silence was put in" }
         fit("in three eighths", [(0, "C5:8 D5:16 | C5:4 D5:4"), (1, "C3:4. | C3:4.")], time: (3, 8))
+        // Where no length can be guessed: rests come to the end or go from there, and where a note is too long nothing is done.
+        fit("in three sixteenths", [(0, "C5:8 D5:16 r:8 | C5:8 | r:8. r:8 | C5:8. D5:16 | r:4 | C5:8"), (1, Array(repeating: "C3:8.", count: 6).joined(separator: " | "))], time: (3, 16)) { $0.bars[5].voices.removeLast() }
+        fit("in three sixteenths, two voices", [(0, "C5:16 | C5:8."), (0, "E4:8 | E4:8 r:8"), (1, "C3:8. | C3:8.")], time: (3, 16))
     }
 
     // MARK: Signs in MusicXML
@@ -1102,7 +1143,15 @@ import Testing
         for type in ["start", "stop", "change", "continue"] { try direction("<pedal type=\"\(type)\"/>") }
         for own in ["<metronome><beat-unit>quarter</beat-unit><per-minute>ca. 96 or more</per-minute></metronome>", "<metronome><beat-unit>eighth</beat-unit><beat-unit-dot/><per-minute>60</per-minute></metronome>", "<metronome><beat-unit>quarter</beat-unit><beat-unit>half</beat-unit></metronome>", "<metronome><beat-unit>half</beat-unit><per-minute>1</per-minute></metronome>",
                     "<metronome><beat-unit>long</beat-unit><per-minute>50</per-minute></metronome>", "<metronome><beat-unit>quarter</beat-unit></metronome>", "<words>Presto</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome>", "<rehearsal> </rehearsal>", "<coda/>", "<bracket/>", "<words>&lt;b&gt;poco&lt;/b&gt;  rit. \u{E1D5}</words>", "<other-direction>con Ped.</other-direction>", ""] { try direction(own) }
-        for sound in ["<sound tempo=\"72.4\"/>", "<sound tempo=\"5\"/>", "<sound dacapo=\"yes\"/>", "<sound dacapo=\"no\"/>", "<sound dalsegno=\"segno\"/>", "<sound tocoda=\"coda\"/>", "<sound fine=\"yes\"/>"] { for own in ["", "<words>Gently</words>", "<words font-weight=\"bold\" font-size=\"16\">Gently</words>"] { try direction(own, sound: sound) } }
+        for sound in ["<sound tempo=\"72.4\"/>", "<sound tempo=\"5\"/>", "<sound dacapo=\"yes\"/>", "<sound dacapo=\"no\"/>"] { for own in ["", "<words>Gently</words>", "<words font-weight=\"bold\" font-size=\"16\">Gently</words>"] { try direction(own, sound: sound) } }
+        // Words in pieces of other weights and sizes, metronomes of other notes and without one, words of swing, which the bar keeps, jumps.
+        func words(_ text: String, _ size: Int? = nil, isBold: Bool = false) -> String { "<words\(isBold ? " font-weight=\"bold\"" : "")\(size.map { " font-size=\"\($0)\"" } ?? "")>\(text)</words>" }
+        func metronome(_ units: String..., number: String) -> String { "<metronome>\(units.map { "<beat-unit>\($0)</beat-unit>" }.joined())<per-minute>\(number)</per-minute></metronome>" }
+        for own in [words("Air", 18, isBold: true) + words("varied", 10), words("for two", 10) + words("Air", 18, isBold: true), words("Air", 18), words("Air", 13, isBold: true), words("Air", 14, isBold: true), words("Air", isBold: true), words("Allegro", 18, isBold: true),
+                    metronome(number: "60"), metronome("quarter", "half", number: "60"), metronome("whole", number: "30"), metronome("16th", number: "240"), metronome("16th", number: "x"), words("Swing"), words("Swing", 18, isBold: true) + metronome("quarter", number: "96"), words("Straight eighths"), words("D.C. al Fine"), words("Fine", 18, isBold: true)] { try direction(own) }
+        for tempo in ["1000", "999.4", "9.5", "9.4", "x"] { try direction(words("Gently"), sound: "<sound tempo=\"\(tempo)\"/>") }
+        for place in [nil, "above"] { for own in [words("Gently"), words("Gently", 18, isBold: true), words("Presto")] { try direction(own + metronome("half", number: "80"), place, sound: "<sound tempo=\"160\"/>") } }
+        for (own, sound) in [("", "dalsegno=\"segno\""), ("", "tocoda=\"coda\""), ("", "fine=\"yes\""), (words("D.S."), "dalsegno=\"segno\""), (words("To Coda"), "tocoda=\"coda\""), (words("Fine"), "fine=\"yes\""), (words("Fine"), "fine=\"no\"")] { try direction(own, sound: "<sound \(sound)/>") }
         for text in ["Fine", "FINE.", "Fin", "Fine o da capo", "al Fine", "D.C. al Fine", "D. S. al Coda", "Dal Segno", "Da Capo", "To Coda", "Trio", "Trio da capo al fine poi", "Menuetto II", "Menuetto 2", "Variation 3", "Var. 1", "Coda", "1. Tempo", "II. Rondo", "No. 4 Gavotte", "3. Trio", "a tempo", "Tempo I", "più mosso", "", "!", "mfp", "ff", "rr", "ppppppppp", "sfz"] {
             let own = Sheet.Sign(name: "jump", staff: 1, tick: 0, text: text)
             run.say("\"\(text)\": " + [("fine", Sheet.Sign.isFine(text)), ("trio", Sheet.Sign.isTrio(text)), ("jump", Sheet.Sign.isJump(text)), ("tempo", Sheet.Sign.isTempo(text)), ("loudness", Sheet.Sign.isLoudness(text)), ("section", Sheet.Sign.isSection(text)), ("numbered", Sheet.Sign.isNumbered(text))].filter(\.1).map(\.0).joined(separator: " ") + " | leads to \(Sheet.Sign.named(in: text)) | \(own.node().xml)")
@@ -1143,28 +1192,30 @@ import Testing
     }
 
     private static func harmonies(_ run: inout WholeRun) throws {
-        for text in ["C", "Bb", "F#m7", "B\u{266D}m7/E\u{266D}", "Dbb", "C##", "C###", "Ebmaj7/G", "G7b5#9", "Am7b5", "C/", "C/H", "C6/9", "N.C.", "", " D ", "c", "Asus4", "F7(add13)", "E\u{266F}dim7", "Gm(maj7)", "B13/D#", "Cxyz"] {
+        for text in ["C", "Bb", "F#m7", "B\u{266D}m7/E\u{266D}", "Dbb", "C##", "C###", "Ebmaj7/G", "G7b5#9", "Am7(add11)", "C/", "C/H", "C6/9", "N.C.", "", " D ", "c", "Asus4", "F7(add13)", "E\u{266F}dim7", "Gm(maj7)", "B13/D#", "Cxyz"] {
             let parts = Sheet.parts(harmony: text), sign = Sheet.Sign(name: "harmony", staff: 1, tick: 0, text: text).node()
             run.say("\"\(text)\": \(parts.map { "\($0.root) \"\($0.kind)\" over \($0.bass.map { "\($0)" } ?? "nothing")" } ?? "no root"), written \(Sheet.tidy(harmony: text)), in other keys \([-5, -1, 2, 7].map { Sheet.moved(harmony: text, by: $0) }) | \(sign.xml) | read again \(Sheet.harmony(sign) ?? "nothing")")
         }
         for own in ["<root><root-step>C</root-step></root><kind>minor</kind>", "<root><root-step> D </root-step><root-alter>1</root-alter></root><kind text=\"m7\">minor-seventh</kind><bass><bass-step>A</bass-step><bass-alter>-1</bass-alter></bass>", "<root><root-step>G</root-step></root><kind>dominant</kind><degree><degree-value>9</degree-value><degree-alter>-1</degree-alter><degree-type>alter</degree-type></degree>",
                     "<root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-type>add</degree-type></degree><degree><degree-value>3</degree-value><degree-type>subtract</degree-type></degree>", "<root><root-step>G</root-step></root><kind text=\"7b9\">dominant</kind><degree><degree-value>9</degree-value><degree-alter>-1</degree-alter></degree><degree><degree-value>13</degree-value></degree>",
-                    "<root><root-step>G</root-step></root><kind>major</kind><degree><degree-type>add</degree-type></degree>", "<root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>5</degree-value><degree-alter>1</degree-alter></degree>", "<root><root-step>C</root-step></root><kind text=\"\">none</kind>", "<root><root-step>C</root-step></root><kind text=\"tacet\">none</kind>", "<root><root-step>C</root-step></root><kind>none</kind>", "<root><root-step>X</root-step></root><kind>major</kind>", "<kind>major</kind>", "<root><root-step>C</root-step></root>", "<root><root-step>C</root-step></root><kind>Tristan</kind>"] {
+                    "<root><root-step>G</root-step></root><kind>major</kind><degree><degree-type>add</degree-type></degree>", "<root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>9</degree-value><degree-type>add</degree-type></degree>", "<root><root-step>G</root-step></root><kind>major</kind><degree><degree-value>3</degree-value><degree-type>subtract</degree-type></degree>", "<root><root-step>C</root-step></root><kind text=\"\">none</kind>", "<root><root-step>C</root-step></root><kind text=\"tacet\">none</kind>", "<root><root-step>C</root-step></root><kind>none</kind>", "<root><root-step>X</root-step></root><kind>major</kind>", "<kind>major</kind>", "<root><root-step>C</root-step></root>", "<root><root-step>C</root-step></root><kind>Tristan</kind>"] {
             run.say("\(own): \(Sheet.harmony(try node("<harmony>\(own)</harmony>")) ?? "nothing")")
         }
     }
 
     private static func movements(_ run: inout WholeRun) {
-        func work(_ name: String, _ signs: [(bar: Int, name: String, text: String)], title: String = "Suite", first: [Int] = [], edges: [Int] = [], closes: [Int] = []) {
+        func work(_ name: String, _ signs: [(bar: Int, name: String, text: String)], title: String = "Suite", first: [Int] = [], edges: [Int] = [], closes: [Int] = [], late: [Int] = []) {
             var own = sheet([(0, Array(repeating: "C5:1", count: 8).joined(separator: " | "))], title: title)
-            for sign in signs { own.bars[sign.bar].signs = (own.bars[sign.bar].signs ?? []) + [.init(name: sign.name, staff: 0, tick: sign.name == "jump" ? 1440 : 0, text: ["segno", "coda"].contains(sign.name) ? nil : sign.text)] }
+            for sign in signs { own.bars[sign.bar].signs = (own.bars[sign.bar].signs ?? []) + [.init(name: sign.name, staff: 0, tick: sign.name == "jump" ? 1440 : late.contains(sign.bar) ? 480 : 0, text: ["segno", "coda"].contains(sign.name) ? nil : sign.text)] }
             for bar in first { own.bars[bar].isFirst = true }
             for bar in edges { own.bars[bar].edge = "light-heavy" }
             for bar in closes { own.bars[bar].closes = 2 }
             run.say("\(name): " + own.movements.map { "\($0.lowerBound + 1) to \($0.upperBound) \"\(own.name(ofMovement: $0) ?? "no name")\"" }.joined(separator: ", ") + "; \(own.name(ofMovement: 1..<2) ?? "no movement")")
         }
-        work("one", []); work("named", [(3, "movement", "II. ROMANZE"), (6, "movement", "Rondo.")]); work("numbered anew", [], first: [4]); work("variations numbered anew", [], title: "Theme and Variations", first: [4]); work("a trio", [(3, "movement", "Trio"), (6, "movement", "Coda")])
+        work("one", []); work("named", [(3, "movement", "ROMANZE"), (6, "movement", "II. Rondo.")]); work("numbered anew", [], first: [4]); work("variations numbered anew", [], title: "Theme and Variations", first: [4]); work("a trio", [(3, "movement", "Trio"), (6, "movement", "Coda")])
         work("a number after a double bar", [(4, "words", "2. Gavotte")], edges: [3]); work("a number in the middle", [(4, "words", "2. Gavotte")]); work("a number after a repeat", [(4, "tempo", "3. Allegro assai")], closes: [3]); work("a tempo names it", [(4, "tempo", "Presto")], first: [4]); work("words of no weight", [(4, "words", "dolce"), (4, "p", "")], first: [4])
+        // Its heading stands after the beginning of the bar.
+        work("a name within a bar", [(3, "movement", "Aria"), (6, "movement", "Rondo")], late: [3]); work("a name within the first bar of a part", [(4, "movement", "Aria")], first: [4], late: [4])
         let parts = [(3, "movement", "Menuetto"), (5, "movement", "Aria")]
         for (bar, jump) in [(7, "D.C. al Fine"), (7, "Menuetto D.C."), (7, "Menuett da capo"), (7, "Aria D.C."), (7, "Gigue D.C."), (7, "D.S. al Coda"), (7, "Dal Segno"), (7, "D.C."), (4, "D.C. al Fine"), (2, "D.C. al Fine"), (7, "To Coda"), (7, "Fine"), (7, "Suite D.C.")] {
             work("\(jump) in bar \(bar + 1)", parts + [(bar, "jump", jump)])
@@ -1188,11 +1239,23 @@ import Testing
         page.set(slurs: slurs); run.say("set: \(told(page)) | \(page.told.joined(separator: " / "))")
         for range in [0..<1, 0..<2, 1..<2, 1..<3, 2..<3, 3..<4, 0..<4] { run.say("in bars \(range): " + page.slurs(in: range).map { "\($0.from.bar + 1)/\($0.from.voice)/\($0.from.event)-\($0.to.bar + 1)/\($0.to.voice)/\($0.to.event)" }.joined(separator: " ") + " | the first clipped " + (page.clipped(slurs[1], to: range).map { "\($0)" } ?? "none")) }
         page.slursToNotes(); run.say("from note to note: \(told(page))")
+        // A second voice that is not there in one bar: from a rest to its next note beyond it, to the very next note, back over it; from a small note to its own, from a note to one that begins with it or before it, and one that goes back.
+        var other = sheet([(0, "C5:4 r:4 D5:4 E5:4 | C5:1 | G5:8g C5:4 r:4 D5:2 | r:2 E5:2"), (0, "G4:2 r:2 | r:1 | r:2 F4:2 | A4:4 r:4 B4:4 r:4"), (1, "C3:1 | C3:1 | C3:1 | C3:1")])
+        other.bars[1].voices.remove(at: 1)
+        let ties: [(String, Sheet.Slur)] = [("over the bar without it", .init(from: place(0, 1, 1), to: place(3, 1, 0))), ("to the very next note", .init(from: place(0, 0, 1), to: place(0, 0, 2))), ("back over the bar", .init(from: place(0, 1, 0), to: place(2, 1, 0))), ("from a small note", .init(from: place(2, 0, 0), to: place(2, 0, 2))),
+                                            ("to one before it", .init(from: place(3, 0, 0), to: place(3, 1, 1))), ("to one that begins with it", .init(from: place(3, 0, 1), to: place(3, 1, 3))), ("back in its voice", .init(from: place(0, 0, 3), to: place(0, 0, 2)))]
+        for (name, slur) in ties {
+            other.set(slurs: [slur])
+            let parts = [0..<1, 1..<2, 1..<3, 0..<4].map { "\($0) " + (other.slurs(in: $0).first.map { "\($0.from.bar + 1)/\($0.from.voice)/\($0.from.event)-\($0.to.bar + 1)/\($0.to.voice)/\($0.to.event)" } ?? "none") }
+            let before = told(other); other.slursToNotes(); run.say("\(name): \(before), in bars \(parts.joined(separator: ", ")), from note to note \(told(other))")
+        }
         var bare = sheet([(0, "C5:1")]); bare.slursToNotes(); bare.dropLooseSlurs(); run.say("none: \(told(bare))")
         // As files write them: numbers used twice, in both hands, ends before beginnings.
         var reader = SlurReader()
         let ends: [(String, Int, Double, String)] = [("1", 0, 0, "<slur type=\"start\"/>"), ("2", 1, 0, "<slur type=\"start\" number=\"1\"/>"), ("1", 0, 480, "<slur type=\"start\" number=\"1\"/><slur type=\"stop\" number=\"1\"/>"), ("2", 1, 480, "<slur type=\"stop\" number=\"1\"/>"), ("1", 0, 960, "<slur type=\"stop\"/><slur type=\"continue\"/>"), ("1", 0, 1440, "<slur type=\"stop\" number=\"2\"/>"),
-                                                     ("2", 1, 960, "<slur type=\"start\" number=\"2\"/>"), ("3", 0, 1440, "<slur type=\"start\" number=\"2\"/>"), ("1", 0, 1920, "<slur type=\"start\" number=\"3\"/>"), ("3", 0, 2400, "<slur type=\"stop\" number=\"3\"/>"), ("1", 0, 2400, "<slur type=\"start\" number=\"4\"/>"), ("1", 0, 2880, "<slur type=\"start\" number=\"4\"/>"), ("2", 1, 2880, "<slur type=\"stop\" number=\"4\"/>"), ("2", 1, 2880, "<slur type=\"stop\" number=\"4\"/>")]
+                                                     ("2", 1, 960, "<slur type=\"start\" number=\"2\"/>"), ("3", 0, 1440, "<slur type=\"start\" number=\"2\"/>"), ("1", 0, 1920, "<slur type=\"start\" number=\"3\"/>"), ("3", 0, 2400, "<slur type=\"stop\" number=\"3\"/>"), ("1", 0, 2400, "<slur type=\"start\" number=\"4\"/>"), ("1", 0, 2880, "<slur type=\"start\" number=\"4\"/>"), ("2", 1, 2880, "<slur type=\"stop\" number=\"4\"/>"), ("2", 1, 2880, "<slur type=\"stop\" number=\"4\"/>"),
+                                                     // An end and a beginning at one time: in one voice they are two slurs, in two voices one; an end before its time is another's.
+                                                     ("1", 0, 3360, "<slur type=\"stop\" number=\"5\"/>"), ("1", 0, 3360, "<slur type=\"start\" number=\"5\"/>"), ("1", 0, 3840, "<slur type=\"stop\" number=\"5\"/>"), ("1", 0, 3840, "<slur type=\"stop\" number=\"6\"/>"), ("2", 1, 3840, "<slur type=\"start\" number=\"6\"/>"), ("1", 0, 4320, "<slur type=\"stop\" number=\"3\"/>"), ("1", 0, 4800, "<slur type=\"start\" number=\"3\"/>")]
         for (voice, staff, time, text) in ends { var event = Sheet.Event(); reader.read(try node("<note><notations>\(text)</notations></note>"), voice: voice, staff: staff, at: time, into: &event); run.say("voice \(voice) at \(Int(time)) \(text): " + (event.slurs ?? []).map { "\($0.begins ? "begins" : "ends") \($0.id)" }.joined(separator: ", ")) }
     }
 }
