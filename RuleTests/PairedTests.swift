@@ -196,6 +196,19 @@ import Testing
         #expect(!arrivals.clockStands)
     }
 
+    /// The iPad stood still for a second while four keys were played: each counts when it was struck. A clock that goes no more from then on tells nothing: its keys count as they come.
+    @Test func theIPadStoodStillWhileKeysWerePlayed() {
+        var arrivals = Arrivals()
+        for (stamp, came) in [(10.0, 10.001), (10.5, 10.502), (11.0, 11.001), (11.5, 12.467), (11.5, 12.467), (12.0, 12.467), (12.45, 12.467)] { #expect(arrivals.time(stamp, now: came) == stamp) }
+        #expect(arrivals.time(12.45, now: 13.2) == 13.2 && arrivals.time(12.45, now: 60) == 60)
+    }
+
+    /// A keyboard of which nothing is known yet: what comes late counts as it comes.
+    @Test func theFirstKeysThatComeLateCountNow() {
+        var arrivals = Arrivals()
+        #expect(arrivals.time(10, now: 10.4) == 10.4 && arrivals.time(11, now: 11.01) == 11 && arrivals.time(12, now: 12.01) == 12 && arrivals.time(13, now: 13.3) == 13.3)
+    }
+
     /// Stamps that all come late do not tell that a clock goes: one that jumps now and then and stands in between is found.
     @Test func aClockThatJumpsStands() {
         var arrivals = Arrivals()
