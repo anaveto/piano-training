@@ -18,6 +18,7 @@ final class EarTrainer: Asking {
     @ObservationIgnored var isOver: (() -> Bool)? {
         didSet { (notes.isOver, short.isOver) = (isOver, isOver) }
     }
+    @ObservationIgnored var onEmpty: (() -> Void)? { didSet { short.onEmpty = onEmpty } }
     @ObservationIgnored private var settings = Settings()
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {

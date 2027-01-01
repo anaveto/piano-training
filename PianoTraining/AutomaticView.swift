@@ -199,7 +199,7 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
             .onAppear {
                 trainer.enter()
-                trainer.isOver = { end(practice, trainer.score) }
+                practice.attend(trainer)
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
@@ -221,19 +221,8 @@ private struct SoloBlock: View {
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
             .onAppear {
                 trainer.enter()
-                trainer.isOver = {
-                    guard practice.isOver() else { return false }
-                    Task { practice.finish(share: trainer.accuracy) }
-                    return true
-                }
+                practice.attend(trainer)
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
-}
-
-@MainActor private func end(_ practice: Practice, _ score: Score) -> Bool {
-    guard practice.isOver() else { return false }
-    // The page changes when the question at hand is done with.
-    Task { practice.finish(share: score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
-    return true
 }

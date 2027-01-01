@@ -282,6 +282,11 @@ final class Asker {
     let course: Course
     /// Asked before each question: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Nothing that it trains can be asked: automatic practice goes on to another training, too.
+    @ObservationIgnored var onEmpty: (() -> Void)?
+    /// What could not be asked in any key since the start: it makes room for the others. And what is to be taken for such, by a test.
+    @ObservationIgnored private var missing: Set<String> = []
+    @ObservationIgnored var lacks: (String, MusicKey) -> Bool = { _, _ in false }
     /// Told what comes next; true when it is a question that another trainer asks (EarTrainer.swift).
     @ObservationIgnored var isOther: ((String) -> Bool)?
     /// Told of a question that has a beat; true when it is played in time, by another trainer.
@@ -339,7 +344,8 @@ final class Asker {
         kept = kept ?? open
         take(settings)
         log.notice("\(self.course.subject.rawValue) starts")
-        down = []
+        course.skipped.subtract(missing)
+        (down, missing) = ([], [])
         (phase, incorrect, isTurned, isNew, helps, question, attempt, done) = (.playing, false, false, false, false, kept?.question, nil, 0)
         (taken, given, isFound, tried) = (nil, nil, false, [])
         // The settings may still be changing.
@@ -957,6 +963,7 @@ final class Asker {
         var item = given ?? ""
         heard = nil
         if given != nil {} else if let begun { item = begun } else if automatic {
+            course.skipped.formUnion(missing)
             item = isTapped ? course.next(not: question?.item, of: Self.isTapped) : course.next(not: question?.item)
             if isOther?(item) == true {
                 question = nil
@@ -964,14 +971,11 @@ final class Asker {
             }
         } else {
             if isTapped { deck.removeAll { !Self.isTapped($0) } }
-            if deck.isEmpty { deck = own.list.filter { (!isTapped || Self.isTapped($0)) && settings.room.takes($0, of: course.subject) }.shuffled() }
-            guard !deck.isEmpty else {
-                log.notice("no question: nothing is chosen in \(self.course.subject.rawValue, privacy: .public)")
-                return question = nil
-            }
+            if deck.isEmpty { deck = own.list.filter { (!isTapped || Self.isTapped($0)) && settings.room.takes($0, of: course.subject) && !missing.contains($0) }.shuffled() }
+            guard !deck.isEmpty else { return end() }
             item = deck.removeLast()
         }
-        guard let kind = Quiz.kind(item) else { return log.error("no question: \(item, privacy: .public) is of no kind") }
+        guard let kind = Quiz.kind(item) else { return try await leaveOut(item) }
         var keys = own.keys(for: item, all: automatic && !own.limited)
         if automatic {
             // The keys that occur most come first, as many as there would be with so few signs.
@@ -984,15 +988,15 @@ final class Asker {
         if kind == .familiar, course.learned[Quiz.rest(item)] != nil { isNew = false }
         isMet = isTheory && automatic && kind == .made && course.isNew(item) && !isTapped
         if kind.isWhole {
-            question = part(item, keys, shifted)
+            question = lacks(item, key) ? nil : part(item, keys, shifted)
             question?.lie(on: settings.room)
-            guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked") }
+            guard let question else { return try await leaveOut(item) }
             return try await put(question, isCounted: false)
         }
         let gives = own.gives(item, course, isCheckUp: isCheckUp)
         var made: Question?, tried: Set<MusicKey> = []
         // Not every key has real pieces of each level: then another one, first of those that are wanted, then the one with the fewest signs.
-        for key in [key] + keys.shuffled() + own.keys(for: item, all: true).sorted(by: { $0.place < $1.place }) where made == nil && tried.insert(key).inserted {
+        for key in [key] + keys.shuffled() + own.keys(for: item, all: true).sorted(by: { $0.place < $1.place }) where made == nil && tried.insert(key).inserted && !lacks(item, key) {
             let heard = shifted.map { key == $0.key ? $0.heard : Shift.other(than: key, among: keys) }
             var before: Question?
             // No phrase and no passage twice, as long as there are others.
@@ -1014,12 +1018,29 @@ final class Asker {
         question = made
         // In another key it sounds twice until it was right once.
         if shifted != nil, automatic, !isNew, !course.isPlacing, course[item].stage == .learning, course[item].steps == 0 { question?.hearings = 2 }
-        guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in any key") }
+        guard let question else { return try await leaveOut(item) }
         if kind.hasBeat, onRow?(question, isNew) == true {
             phase = .stopped
             return stop()
         }
         try await put(question, isCounted: false)
+    }
+
+    /// What cannot be asked in any key makes room for another one. When there is no other one it ends: without a question and without an end it stood still.
+    private func leaveOut(_ item: String) async throws {
+        log.error("quiz \(item, privacy: .public) cannot be asked in any key")
+        if walk?.item == item { walk = nil }
+        question = nil
+        guard missing.insert(item).inserted else { return end() }
+        try await ask()
+    }
+
+    private func end() {
+        log.notice("nothing of \(self.course.subject.rawValue, privacy: .public) can be asked; left out: \(self.missing.sorted(), privacy: .public)")
+        question = nil
+        stop()
+        gone = "Nothing of what is chosen can be asked here. Choose something else in the settings."
+        onEmpty?()
     }
 
     private func put(_ question: Question, isCounted: Bool) async throws {

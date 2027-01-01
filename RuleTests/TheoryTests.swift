@@ -10,6 +10,12 @@ import Testing
         let settings = try Settings(saved: Data(#"{"autoTheory":false,"theory":{"isTheory":true,"kinds":["\#(item.prefix { $0 != ":" })"],"chosen":["\#(item)"],"spacing":2.5}}"#.utf8))
         return (Asker(player, statistics, Course(.theory, settings, folder)), settings)
     }
+    /// By hand, these items, in this key of those that they have.
+    private func chosen(_ items: [String], in key: Int = 7) throws -> (own: Asker, settings: Settings) {
+        let kinds = Set(items.map { String($0.prefix { $0 != ":" }) }).sorted()
+        let settings = try Settings(saved: JSONSerialization.data(withJSONObject: ["autoTheory": false, "theory": ["isTheory": true, "kinds": kinds, "chosen": items, "keys": [key]] as [String: Any]]))
+        return (Asker(player, statistics, Course(.theory, settings, folder)), settings)
+    }
     private func fits(_ text: String?, _ pattern: String) throws -> Bool { try text?.wholeMatch(of: Regex("(?s)" + pattern)) != nil }
 
     /// Each is asked in its words, answered on the keys, and named at the end.
@@ -37,6 +43,33 @@ import Testing
         #expect(try fits(own.question?.says, says), "\(own.question?.says ?? "nothing")")
         #expect(Quiz.kind(item)?.part == (item.hasPrefix("tune") ? .lead : .play))
         own.stop()
+    }
+
+    /// The key that is wanted has no piece: the question comes in another key. It stood still there.
+    @Test func noPieceInTheKey() async throws {
+        let (own, settings) = try chosen(["numeral:major:V7"])
+        own.lacks = { $1.rawValue == 7 }
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        #expect(own.question?.item == "numeral:major:V7" && own.question?.key.isMinor == false && own.question?.key.rawValue != 7)
+        own.stop()
+    }
+
+    /// One that no key has makes room for the others that are chosen, each time. With none left it ends, and the page says so.
+    @Test func noPieceInAnyKey() async throws {
+        let (own, settings) = try chosen(["numeral:major:V7", "numeral:major:IV"])
+        own.lacks = { item, _ in item == "numeral:major:V7" }
+        own.enter(); own.start(settings)
+        for number in 1...4 {
+            await go(20) { own.takesAnswer }
+            #expect(own.question?.item == "numeral:major:IV", "question \(number)")
+            await own.answer(statistics)
+        }
+        own.stop()
+        own.lacks = { _, _ in true }
+        own.start(settings)
+        await go(20) { own.phase == .stopped }
+        #expect(own.phase == .stopped && own.question == nil && own.gone?.hasPrefix("Nothing of what is chosen") == true)
     }
 
     /// Wrong at first: it counts as wrong, the notes of the answer stand there from then on, and the right chord ends it.
