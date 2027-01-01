@@ -115,7 +115,7 @@ import Testing
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         HistoryReader.home = folder; defer { HistoryReader.home = before }
         for day in 0..<100 {
-            let lines = (0..<100).map { #"{"kind":"reading","at":\($0),"exercise":"gone\($0):1-2","key":8,"tempo":72,"share":0.\($0 % 10),"notes":[[0,67,0,2,0,1,60],[960,69,0,0,0,1,60]],"ends":[960,1440],"metre":[3,4,0],"title":"Waltz \($0)","wrong":[]}"# }
+            let lines = (0..<100).map { #"{"kind":"reading","at":\#($0),"exercise":"gone\#($0):1-2","key":8,"tempo":72,"share":0.\#($0 % 10),"notes":[[0,67,0,2,0,1,60],[960,69,0,0,0,1,60]],"ends":[960,1440],"metre":[3,4,0],"title":"Waltz \#($0)","wrong":[]}"# }
             try Data(lines.joined(separator: "\n").utf8).write(to: folder.appending(path: Statistics.name(Calendar.current.date(byAdding: .day, value: -day, to: .practice)!) + ".jsonl"))
         }
         let app = try await Visit(kept: true, reads: false)

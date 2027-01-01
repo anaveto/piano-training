@@ -34,7 +34,7 @@ enum History {
         /// The key of a question stands where a chord has its symbol.
         var tone: MusicKey? { (key ?? symbol.flatMap { Int($0) }).flatMap { (0..<30).contains($0) ? MusicKey(rawValue: $0) : nil } }
         /// The same question: the same thing asked with the same notes in the same key.
-        var question: String { "\(chord ?? "") \(asked.map(String.init).joined(separator: ".")) \(tone?.rawValue ?? -1)" }
+        var question: String { "\(chord ?? "") \(asked.map(String.init).joined(separator: ".")) \(symbol ?? tone.map { "\($0.rawValue)" } ?? "")" }
     }
 
     /// One try: how it went, or that it was left.
@@ -56,9 +56,15 @@ enum History {
         /// The last one at the end.
         var tries: [Try]
 
+        /// A question by ear that is still to be answered, when the user wants to know what it was.
+        var told: Entry {
+            let what = History.thing(last, subject)
+            return Entry(day: day, subject: subject, what: what, key: History.key(last, subject, what), tries: tries.map { Try(line: $0.line, end: $0.end) })
+        }
+
         var id: String { "\(day) \(subject.rawValue) \(what) \(key?.rawValue ?? -1)" }
         var last: Line { tries.last!.line }
-        var isQuestion: Bool { tries.contains { $0.line.chord != nil || $0.line.kind == "ear" } }
+        var isQuestion: Bool { tries.contains { $0.line.chord != nil || ["ear", "rapid"].contains($0.line.kind) } }
         /// Nothing tells what it was: no question of it was answered yet.
         var isOpen: Bool { tries.allSatisfy(\.isOpen) }
         var graded: [Try] { tries.filter { $0.share != nil } }
@@ -84,6 +90,8 @@ enum History {
         switch line.kind {
         case "left": line.training.flatMap(Subject.init)
         case "ear": .notes
+        // Written since there is a training of that name.
+        case "rapid": Subject(rawValue: "rapid")
         case "byear": line.chord.flatMap(Quiz.kind).map { [.notes: .notes, .shift: .shift, .theory: .theory][$0.place] ?? .byEar } ?? .byEar
         case "theory": .theory
         case "chord": .chords
@@ -129,7 +137,7 @@ enum History {
             if subject == .mistakes { return line.symbol ?? item }
             return isDrawn(line) && !line.asked.isEmpty ? line.question : item
         }
-        guard let exercise = line.exercise else { return line.kind == "ear" || subject == .notes ? "row \(line.asked.count)" : "" }
+        guard let exercise = line.exercise else { return ["ear", "rapid"].contains(line.kind) || subject == .notes ? "row \(line.asked.count)" : "" }
         let parts = exercise.split(separator: ":").map(String.init)
         switch subject {
         case .harmony, .solo: return parts.prefix(2).joined(separator: ":")
@@ -137,6 +145,7 @@ enum History {
         default: return exercise
         }
     }
+    private static func key(_ line: Line, _ subject: Subject, _ what: String) -> MusicKey? { subject == .mistakes || what == line.chord ? nil : line.tone }
     /// The questions whose item only says how hard they are.
     private static let drawn: Set<Quiz.Kind> = [.melody, .voices, .hands, .phrase, .both]
     /// Another one comes each time that it is asked.
@@ -150,12 +159,12 @@ enum History {
             add(line, day, &all)
         }
         if unread > 0 { log.error("history: \(unread) lines of \(day, privacy: .public) not read") }
-        return sorted(all.values.map(settled))
+        return sorted(settled(Array(all.values)))
     }
     static func entries(_ lines: [Line], day: String) -> [Entry] {
         var all: [String: Entry] = [:]
         for line in lines { add(line, day, &all) }
-        return sorted(all.values.map(settled))
+        return sorted(settled(Array(all.values)))
     }
 
     private static func sorted(_ all: [Entry]) -> [Entry] { all.sorted { ($1.last.at, $0.id) < ($0.last.at, $1.id) } }
@@ -168,24 +177,26 @@ enum History {
         case "free", "spare, no beat": .free
         default: .graded
         }
-        // An interval comes in many keys and is one thing; a scale in each key is another.
-        let what = thing(line, subject), entry = Entry(day: day, subject: subject, what: what, key: subject == .mistakes || what == line.chord ? nil : line.tone, tries: [])
-        all[entry.id, default: entry].tries.append(Try(line: line, end: end, isOpen: subject.isByEar && line.kind == "left"))
+        // An interval comes in many keys and is one thing; a scale in each key is another. A question by ear that is still to be answered stands by itself: beside earlier answers to the same thing its name would be told.
+        let isOpen = subject.isByEar && line.kind == "left", what = isOpen ? "open \(line.question)" : thing(line, subject), entry = Entry(day: day, subject: subject, what: what, key: isOpen ? nil : key(line, subject, what), tries: [])
+        all[entry.id, default: entry].tries.append(Try(line: line, end: end, isOpen: isOpen))
     }
 
     /// A question that was left and answered later the same day is one that was answered.
-    private static func settled(_ entry: Entry) -> Entry {
-        guard entry.isQuestion else { return entry }
-        var own = entry
-        let answered = Dictionary(own.tries.filter { $0.end == .graded }.map { ($0.line.question, $0.line.at) }) { max($0, $1) }
-        own.tries.removeAll { if case .left = $0.end, let at = answered[$0.line.question] { at > $0.line.at } else { false } }
-        return own
+    private static func settled(_ all: [Entry]) -> [Entry] {
+        let answers = all.filter(\.isQuestion).flatMap(\.tries).filter { $0.end == .graded }.map { ("\(subject($0.line)?.rawValue ?? "") \($0.line.question)", $0.line.at) }, answered = Dictionary(answers) { max($0, $1) }
+        return all.compactMap { entry in
+            guard entry.isQuestion || entry.isOpen else { return entry }
+            var own = entry
+            own.tries.removeAll { if case .left = $0.end, let at = answered["\(entry.subject.rawValue) \($0.line.question)"] { at > $0.line.at } else { false } }
+            return own.tries.isEmpty ? nil : own
+        }
     }
 }
 
 extension Subject {
     /// What sounds is the question, and its name would be the answer.
-    var isByEar: Bool { [.notes, .byEar, .shift, .mistakes].contains(self) }
+    var isByEar: Bool { [.notes, .byEar, .shift, .mistakes].contains(self) || rawValue == "rapid" }
 }
 
 /// The days of the record, read one after the other from the newest on, beside everything else: however many there are, the page opens at once.

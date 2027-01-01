@@ -86,9 +86,7 @@ final class HistoryDesk {
 
     /// Of a question by ear that got no answer: the user wants to know what it was.
     func tell() {
-        var own = entry
-        for index in own.tries.indices { own.tries[index].isOpen = false }
-        thing = HistoryThing(own)
+        thing = HistoryThing(entry.told)
         read()
     }
 

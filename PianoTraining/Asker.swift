@@ -892,7 +892,8 @@ final class Asker {
         }
         guard phase != .stopped, let question else { return }
         log.notice("quiz \(question.item, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
-        leave(question, level.how)
+        // Once it was answered it is not left.
+        if asked != nil { leave(question, level.how) }
         if let level {
             let undo = course.wayBack(), said = course.say(level, of: question.item)
             if !isAutomatic { deck = (deck + [course.swaps.put(said, course)].compactMap { $0 }) }

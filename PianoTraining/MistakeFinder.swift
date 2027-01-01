@@ -341,7 +341,8 @@ final class MistakeFinder {
             course.pass(question.item, isEasy: true)
         } else if let level { say(level, question.item) }
         log.notice("finding \(question.item, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
-        statistics.notes.add(NoteLog.Left(training: Subject.mistakes.rawValue, how: level.how, notes: question.mistakes.map(\.tick), chord: question.item, symbol: question.id, says: question.title, automatic: settings.autoFinding))
+        // Once it was answered it is not left.
+        if phase == .asking { statistics.notes.add(NoteLog.Left(training: Subject.mistakes.rawValue, how: level.how, notes: question.mistakes.map(\.tick), chord: question.item, symbol: question.id, says: question.title, automatic: settings.autoFinding)) }
         quiet()
         clear()
         (self.question, asked, phase) = (nil, nil, .asking)

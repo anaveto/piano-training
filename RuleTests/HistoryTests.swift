@@ -92,6 +92,12 @@ import Testing
         let entry = try only(left("notes", "not answered", ##""chord":"interval:u7","symbol":"7","notes":[60,67]"##), answer("interval:u7", [60, 67], at: 2, right: true))
         #expect(!entry.isOpen && entry.tries.count == 1 && HistoryThing(entry).result == "Right")
     }
+    /// A fifth was found before, and now another question waits that is a fifth, too: the list would tell it by the name that comes first.
+    @Test func anOpenQuestionStandsApartFromEarlierAnswersToTheSame() throws {
+        let all = entries(answer("interval:u7", [60, 67], at: 1, right: true), left("notes", "not answered", at: 2, ##""chord":"interval:u7","symbol":"9","notes":[62,69]"##))
+        #expect(all.map { HistoryThing($0).title } == ["A question by ear, not answered yet", "Fifth up"])
+        #expect(all.map { HistoryThing($0).result } == ["Not answered", "Right"])
+    }
     /// What is read is no question by ear: skipped, it has its name.
     @Test func whatWasReadAndLeftHasItsName() throws {
         let entry = try only(left("theory", "too hard", ##""chord":"scale:major","symbol":"7","notes":[60]"##))
@@ -372,6 +378,15 @@ import Testing
         own.stop()
         let entry = try #require(entries(statistics).last)
         #expect(entry.subject == .notes && entry.isOpen)
+    }
+    /// Answered, and then called too easy: it is no question that was left.
+    @Test func whatWasAnsweredIsNotLeft() async throws {
+        let (own, statistics) = try asker(.notes, asks("interval:u7", .notes))
+        await own.answer(statistics)
+        try #require(own.phase == .shown)
+        own.skip(.easy)
+        own.stop()
+        #expect(entries(statistics).filter { $0.tries.contains { $0.end == .graded } }.map(\.tries.count) == [1])
     }
     @Test func aChordThatIsSkippedIsThere() async throws {
         let statistics = statistics(), own = ChordTrainer(Player(), statistics, course(.chords))

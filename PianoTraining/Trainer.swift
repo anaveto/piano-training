@@ -395,7 +395,8 @@ final class Trainer {
         }
         guard phase != .stopped, !question.isEmpty else { return }
         log.notice("notes \(self.question, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
-        leave(level.how)
+        // Once it was answered it is not left.
+        if asked != nil { leave(level.how) }
         if let level {
             let item = item, undo = course.wayBack(), said = course.say(level, of: item)
             if !settings.autoNotes { _ = course.swaps.put(said, course) }
@@ -825,7 +826,7 @@ final class ChordTrainer {
         }
         guard isOn, let chord else { return }
         log.notice("chord \(chord.id, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
-        statistics.notes.add(NoteLog.Left(training: course.subject.rawValue, how: level.how, chord: chord.id, symbol: symbol, automatic: settings.autoChords))
+        if asked != nil { statistics.notes.add(NoteLog.Left(training: course.subject.rawValue, how: level.how, chord: chord.id, symbol: symbol, automatic: settings.autoChords)) }
         if let level {
             let undo = course.wayBack(), said = course.say(level, of: chord.id)
             if !settings.autoChords, course.swaps.put(said, course) != nil { brought = said.next }

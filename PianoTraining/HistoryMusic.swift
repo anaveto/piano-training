@@ -105,7 +105,7 @@ struct HistoryThing {
         if let title = line(\.title) ?? line(\.piece), !title.isEmpty { return title }
         if subject == .keys, FirstSteps.isOne(entry.what) { return FirstSteps.style }
         if subject == .notes, let item = line(\.chord) { return Quiz.name(item) ?? EarRow.name(item) }
-        if subject == .notes, let count = Int(entry.what.dropFirst(4)) { return count == 1 ? "Single notes" : "\(count) notes in a row" }
+        if entry.what.hasPrefix("row "), let count = Int(entry.what.dropFirst(4)) { return count == 1 ? "Single notes" : "\(count) notes in a row" }
         if let item = line(\.chord), let name = subject.name(item) { return name }
         return subject.name(entry.what) ?? subject.title
     }
@@ -353,7 +353,7 @@ struct HistoryThing {
             own.autoOthers = false
             (own.others.step, own.others.stage) = (step, stage)
         // What is read stands there as music: it opens as a piece.
-        case .keys, .spare, .transposing, .fingers, .passages, .performing: return nil
+        default: return nil
         }
         return .init(settings: own, subject: subject)
     }
@@ -371,7 +371,7 @@ struct HistoryThing {
         case .keys: entry.key.map { "1:\($0.rawValue)" }
         case .technique: entry.what.split(separator: ":").prefix(2).joined(separator: ":")
         case .performing: line(\.step)
-        default: entry.what
+        default: line(\.chord) ?? entry.what
         }
         return Guide.of(subject, item ?? "", settings, .init(isOpen: true, asked: entry.key))
     }
