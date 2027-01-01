@@ -351,6 +351,18 @@ import Testing
         again.stop()
     }
 
+    /// Five notes from the tonic up, a finger for each, as the key writes them: for the right hand the first tonic from B3 on, for the left from B2 on.
+    @Test(arguments: [
+        (7, "C4 D4 E4 F4 G4", "C3 D3 E3 F3 G3"), (22, "A4 B4 C5 D5 E5", "A3 B3 C4 D4 E4"), (24, "B3 C#4 D4 E4 F#4", "B2 C#3 D3 E3 F#3"), (5, "Bb4 C5 D5 Eb5 F5", "Bb3 C4 D4 Eb4 F4"),
+        (14, "C#4 D#4 E#4 F#4 G#4", "C#3 D#3 E#3 F#3 G#3"), (29, "A#4 B#4 C#5 D#5 E#5", "A#3 B#3 C#4 D#4 E#4"), (0, "Cb4 Db4 Eb4 Fb4 Gb4", "Cb3 Db3 Eb3 Fb3 Gb3"), (15, "Ab4 Bb4 Cb5 Db5 Eb5", "Ab3 Bb3 Cb4 Db4 Eb4")
+    ]) func theFirstStepsStayOnFiveNotesOfTheirKey(_ key: Int, _ right: String, _ left: String) {
+        // One hand after the other; each of these forty pieces has other notes of the five.
+        let all = (0..<40).flatMap { FirstSteps(level: 0.5, key: MusicKey(rawValue: key), seed: $0).sheet.bars.flatMap(\.voices) }
+        func notes(_ staff: Int) -> Set<Sheet.Pitch> { Set(all.filter { $0.staff == staff }.flatMap(\.events).flatMap(\.pitches)) }
+        func five(_ names: String) -> Set<Sheet.Pitch> { Set(names.split(separator: " ").map { pitch(String($0)) }) }
+        #expect(notes(0) == five(right) && notes(1) == five(left))
+    }
+
     /// The check-up begins with one hand; where all is right the next ones are far beyond.
     @Test func checkUpFromTheFirstSteps() throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])

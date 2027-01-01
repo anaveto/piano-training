@@ -130,6 +130,25 @@ import Testing
         #expect(desk.course["\(two.id):7"].stage == .known && desk.course.pace(of: two.id) == 0.9)
     }
 
+    /// Nor does what was played of it today come back when the app starts again: both hands in its own key are part of it. The other passage goes on where it stood.
+    @Test func aDeletedPassageStaysGoneAtTheNextStart() throws {
+        let piece = Scores.piece(Scores.twoBars), one = try #require(Pieces.shared.add(0..<1, of: piece.id)), two = try #require(Pieces.shared.add(1..<2, of: piece.id))
+        func start() { Speeds.shared = Speeds(); Speeds.shared.today = { 5 } }
+        func climb(_ id: String) throws -> Climb { try #require(Speeds.shared.climb(id, [7], start: 60, reads: false, Push())) }
+        func play(_ id: String) throws {
+            var climb = try climb(id)
+            _ = climb.count(.clean, Push())
+            _ = Speeds.shared.keep(climb, of: id, clean: 60)
+        }
+        start()
+        try play(one.id); try play(one.id + "~own"); try play(two.id)
+        try #require(try climb(one.id).tempo == 80)
+        try desk().delete(one, of: try #require(Pieces.shared[piece.id]))
+        start()
+        #expect(try climb(one.id).tempo == 60 && climb(one.id + "~own").tempo == 60 && climb(two.id).tempo == 80)
+        #expect(!Speeds.shared.knows(one.id) && Speeds.shared.climbs(today: one.id).isEmpty && Speeds.shared.knows(two.id))
+    }
+
     @Test func aDeletedPieceTakesItsPassagesWithIt() throws {
         let piece = Scores.piece(Scores.twoBars), other = Scores.piece(Scores.twoBars), own = try #require(Pieces.shared.add(0..<1, of: piece.id)), stays = try #require(Pieces.shared.add(0..<1, of: other.id))
         let desk = try desk(known: ["\(own.id):7", "\(stays.id):7"], clean: [own.id: 0.8, stays.id: 0.9])

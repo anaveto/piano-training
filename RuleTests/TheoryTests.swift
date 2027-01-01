@@ -90,6 +90,29 @@ import Testing
         own.stop()
     }
 
+    /// By itself a passage with something new is heard before it is answered, and only the first time; all other questions are read.
+    @Test(.enabled(if: ExampleBook.isThere), arguments: [("leads:major:V7/V", 0, 1), ("leads:major:V7/V", 1, 0), ("numeral:major:V", 0, 0)]) func aNewPassageIsHeardFirst(_ item: String, _ steps: Int, _ heard: Int) async throws {
+        let settings = try Settings(saved: Data(#"{"cursor":"Note by note","autoTheory":true,"theoryOrder":["\#(item)"],"theory":{"isTheory":true}}"#.utf8)), course = Course(.theory, settings, folder), own = Asker(player, statistics, course)
+        for _ in 0..<steps { course.answer(heard: item, right: true, seconds: 1) }
+        try #require(course.learning.contains(item) && course[item].steps == steps)
+        own.enter(); own.ask(item, settings)
+        await go(60) { own.takesAnswer }
+        #expect(own.question?.item == item && player.performed.count == heard)
+        own.stop()
+    }
+    /// By hand it is read, also where the automatic mode has only begun with it: it sounds on "Play again".
+    @Test(.enabled(if: ExampleBook.isThere)) func byHandAPassageIsRead() async throws {
+        let item = "leads:major:V7/V", settings = try Settings(saved: Data(#"{"cursor":"Note by note","autoTheory":false,"theoryOrder":["\#(item)"],"theory":{"isTheory":true,"kinds":["leads"],"chosen":["\#(item)"]}}"#.utf8))
+        let course = Course(.theory, settings, folder), own = Asker(player, statistics, course)
+        try #require(course.learning.contains(item))
+        own.enter(); own.start(settings)
+        await go(20) { own.takesAnswer }
+        #expect(own.question?.item == item && own.question?.example != nil && player.performed.isEmpty)
+        own.replay()
+        #expect(player.performed.count == 1)
+        own.stop()
+    }
+
     /// A new chord by itself: its coloured notes are played first, which counts nowhere; then its name is asked for, and that counts.
     @Test(.enabled(if: ExampleBook.isThere)) func aNewChordIsMetFirst() async throws {
         let settings = try Settings(saved: Data(#"{"autoTheory":true,"theoryOrder":["made:major:V7"],"theory":{"isTheory":true,"spacing":3}}"#.utf8)), course = Course(.theory, settings, folder), own = Asker(player, statistics, course)
