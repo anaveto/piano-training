@@ -143,7 +143,8 @@ func down(_ n: Int) -> Int { Planted.leftOut(1, n < 10) ? 1 + down(n + 1) : 0 }
     def test_what_runs_from_the_main_queue_is_reached_by_its_test(self):
         with tempfile.TemporaryDirectory() as home:
             faults.unit.begin(self.bundle, ["later"], home + "/log", home, REACHED=home + "/reached").wait(timeout=60)
-            self.assertEqual([(l.split("\t")[0], "later()" in l) for l in Path(home + "/reached").read_text().splitlines()], [("3", True), ("4", True)])
+            # What the queue runs is in no test for Swift: all that ran are tried for it, this one too.
+            self.assertEqual(faults.met(Path(home + "/reached").read_text(), ["later", "another"]), {"3": {"RuleTests.later()/Ends.swift:7:2"}, "4": {"later", "another"}})
 
     def test_a_condition_that_has_to_hold(self): self.assertEqual([self.code("stops", 99), self.code("stops", 2)], [0, 99])
 
