@@ -88,8 +88,8 @@ final class UITests: XCTestCase {
     func title(_ text: String) -> XCUIElement { app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", text)).firstMatch }
 
     /// Scrolls to what stands further down: a list draws only what is near the page.
-    func scroll(to element: XCUIElement, line: UInt = #line) {
-        for _ in 0..<8 { if element.waitForExistence(timeout: 1) && element.isHittable { break }; app.swipeUp(velocity: 500) }
+    func scroll(to element: XCUIElement, above: Bool = false, line: UInt = #line) {
+        for _ in 0..<8 { if element.waitForExistence(timeout: 1) && element.isHittable { break }; if above { app.swipeDown(velocity: 500) } else { app.swipeUp(velocity: 500) } }
         XCTAssertTrue(element.exists, "not reached: \(element)", line: line)
     }
 
