@@ -50,6 +50,21 @@ import Testing
         #expect((notices.open != nil) == waits)
     }
 
+    /// One that was taken away by a key does not take the next one with it.
+    @Test func theNextWordHasItsOwnSeconds() async {
+        let notices = Notices()
+        for name in ["first", "second"] { notices.add(.init(id: name, text: name)) }
+        notices.gap()
+        await go(5)
+        notices.played()
+        #expect(notices.open == nil)
+        notices.gap()
+        await go(7.9)
+        #expect(notices.open?.id == "second")
+        await go(0.2)
+        #expect(notices.open == nil)
+    }
+
     /// Drawn upwards it goes; a small move or one downwards leaves it.
     @Test(arguments: [(-100.0, false), (-31, false), (-30, true), (0, true), (100, true)]) func aNoticeIsThrownAwayUpwards(_ height: Double, _ stays: Bool) {
         let notices = notices(nil, waits: false)
