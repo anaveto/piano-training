@@ -12,7 +12,8 @@ import Testing
     /// From the first page to where this alone is asked, in this key.
     private func open(_ item: String, in key: Int, _ size: CGSize = Drawn.upright) async throws -> Visit {
         let app = try await Visit(#"{"waitForPedal":false,"autoTheory":false,"theory":{"isTheory":true,"kinds":["circle"],"chosen":["\#(item)"],"keys":[\#(key)],"spacing":6}}"#, size)
-        try await app.tap(Subject.theory.title)
+        // No touch arrives on a page held across.
+        if size == Drawn.across { try app.activate(Subject.theory.title) } else { try await app.tap(Subject.theory.title) }
         return app
     }
     private func circle(_ app: Visit) -> (value: String, frame: CGRect)? { app.all.first { $0.label == "Circle of fifths" }.map { ($0.value ?? "", $0.frame) } }
