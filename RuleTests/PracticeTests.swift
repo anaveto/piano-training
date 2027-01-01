@@ -295,7 +295,7 @@ import Testing
     }
 
     /// The bars of a real piece come right after the exercise that has their pattern, before anything else of the field; after the five minutes nothing new begins.
-    @Test(.enabled(if: !figuresInPieces.isEmpty && Fingering.isThere, "this copy of the app has no pieces for the exercises"), arguments: [(60.0, false), (400, true)]) func aRealPieceComesRightAfter(_ seconds: Double, _ isOver: Bool) throws {
+    @Test(.enabled(if: hasFigures && Fingering.isThere, "this copy of the app has no pieces for the exercises"), arguments: [(60.0, false), (400, true)]) func aRealPieceComesRightAfter(_ seconds: Double, _ isOver: Bool) throws {
         let day = Rounds([.technique, .fingers]), practice = day.practice, course = try #require(day.courses[.technique])
         practice.start()
         try #require(practice.block?.part == Area.keys)
@@ -640,6 +640,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             if lacks.contains(subject) { own.lacks = { _ in true } }
             own.enter()
             round(own) { own.start(settings, waiting: $0) }
+        case .rapid: ask(RapidTrainer(player, statistics, course))
         case .mistakes:
             let own = MistakeFinder(player, statistics, course)
             if lacks.contains(subject) { own.lacks = { _ in true } }
@@ -776,6 +777,7 @@ extension Asking {
         case let own as Trainer: own.phase == .stopped ? nil : "\(own.question)"
         case let own as Asker: own.phase == .stopped ? nil : own.question.map { "\($0.item) \($0.key) \($0.notes)" } ?? ""
         case let own as ChordTrainer: own.chord.map { "\($0.id) \(own.symbol)" }
+        case let own as RapidTrainer: own.phase == .stopped ? nil : "\(own.question.map(\.key))"
         case let own as EarTrainer: own.part == .notes ? own.notes.stands : own.part == .short ? own.short.stands : own.rows.phase == .playing ? "\(own.rows.passages.first.map(ObjectIdentifier.init) as Any)" : nil
         default: nil
         }

@@ -97,7 +97,7 @@ import Testing
         var own = Settings()
         own.askVerdict(true, in: .rhythm)
         own.askVerdicts(true)
-        #expect(Subject.allCases.filter { !own.asksVerdict($0) } == [.mistakes, .performing] && own.verdictIn.isEmpty, "where mistakes are what is asked for, and in a performance, nobody is asked")
+        #expect(Subject.allCases.filter { !own.asksVerdict($0) } == [.mistakes, .performing, .rapid] && own.verdictIn.isEmpty, "where mistakes are what is asked for, in a performance and in rapid fire, nobody is asked")
         own.askVerdicts(false)
         #expect(!Subject.allCases.contains(where: own.asksVerdict))
         own.askVerdict(true, in: .rhythm)

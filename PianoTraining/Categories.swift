@@ -180,6 +180,7 @@ struct CategoryPage: OpenPage {
         case .training(.shift): QuizView(player, statistics, courses.shift)
         case .training(.theory): QuizView(player, statistics, courses.theory)
         case .training(.mistakes): FindView(player, statistics, courses.mistakes)
+        case .training(.rapid): RapidView(player, statistics, courses.rapid)
         case .training(.chords): ChordTrainingView(player, statistics, courses.chords)
         case .training(.harmony): HarmonyView(player, statistics, courses.harmony, leads: courses.leads)
         case .training(.leads): LeadView(player, statistics, courses.leads)

@@ -22,7 +22,7 @@ extension Settings {
         lists.merge(["others.partners": ["singer"], "others.keys": [2], "others.style": "Rock", "others.pieces": ["a piece"], "others.tunes": ["a tune"], "harmony.rhythms": ["country"], "leads.rhythms": ["country"],
                      "fingering.reach": [5, 6], "fingering.tooWide": [9, 9]] as [String: Any]) { $1 }
         for name in ["practiceWithout", "practiceWithoutAreas", "hidden", "homeOpen", "verdictIn", "rhythm.against", "leads.tunes", "leads.styles", "reading.kinds", "reading.metres", "reading.marks", "byEar.chosen", "heard.chosen", "shifted.chosen", "theory.chosen"] { lists[name] = ["one"] }
-        for name in ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage", "spare", "shift", "finding", "perform", "others", "finger"] { lists[name + "Order"] = ["one", "two"] }
+        for name in ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage", "spare", "shift", "finding", "perform", "others", "finger", "rapid"] { lists[name + "Order"] = ["one", "two"] }
 
         func other(_ value: Any, _ path: String) -> Any {
             if let list = lists[path] { return list }

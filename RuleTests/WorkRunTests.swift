@@ -4,7 +4,7 @@ import Testing
 /// What starts, pauses, holds and ends the work of a training: "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more." (Settings, Pedals.)
 /// Every training with its own engine, as its page has it; time goes by on the clock of the tests. A take of Performing is no work that is paused.
 @MainActor struct WorkRunTests {
-    nonisolated static let asked: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .mistakes], played = Subject.there.filter { !asked.contains($0) && $0 != .performing }
+    nonisolated static let asked: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .mistakes, .rapid], played = Subject.there.filter { !asked.contains($0) && $0 != .performing }
     /// Those that have a practice round: it is in free tempo, and the pedal says when it is done with.
     nonisolated static let free: [Subject] = [.technique, .rhythm, .harmony, .passages]
     /// Progressions have one only where they have a beat.
@@ -319,8 +319,8 @@ import Testing
         (self.player, self.statistics) = (player, statistics)
         let start: (Bool, Settings) -> Void
         switch subject {
-        case .notes, .byEar, .shift, .chords, .theory, .mistakes:
-            let own: any Asking = switch subject { case .mistakes: MistakeFinder(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); case .theory, .shift: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
+        case .notes, .byEar, .shift, .chords, .theory, .mistakes, .rapid:
+            let own: any Asking = switch subject { case .mistakes: MistakeFinder(player, statistics, course); case .rapid: RapidTrainer(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); case .theory, .shift: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
             own.enter()
             (engine, start) = (own, { if !$0 { own.start($1) } })
         case .solo:

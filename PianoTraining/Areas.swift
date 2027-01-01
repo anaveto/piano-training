@@ -20,7 +20,7 @@ struct Area: Hashable, Identifiable {
         case .keys where part == Area.pieces: "Whole pieces"
         case .keys where part == Area.freePieces: "Whole pieces in free tempo"
         case .notes where part.isEmpty: "Single notes"
-        case .chords, .keys, .transposing: subject.title
+        case .chords, .keys, .transposing, .rapid: subject.title
         case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.title ?? part
         case .rhythm: Skill.named[part]?.name ?? Ratio(part)?.name ?? part
         case .harmony: Voicing(rawValue: part)?.name ?? Style.Step(part: part)?.name ?? part
@@ -44,6 +44,7 @@ struct Area: Hashable, Identifiable {
                      Area.freePieces: "harder pieces than in time, from the first bar to the last: each waits until every note is right"][part] ?? "new music at your level, played in time"
         case .notes where part.isEmpty: "a note sounds, and you play it"
         case .chords: "a symbol such as Cm7 stands there, and you play the chord"
+        case .rapid: "a note sounds for a moment, and you play it at once"
         case .transposing: "new music at your level, played in another key than it is written"
         case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.details
         case .spare: SpareStep(rawValue: part)?.task()
@@ -80,7 +81,7 @@ extension Course {
     /// The part of the training to which an item belongs.
     func part(of item: String) -> String {
         switch subject {
-        case .chords, .keys, .transposing: ""
+        case .chords, .keys, .transposing, .rapid: ""
         case .notes: Quiz.kind(item)?.rawValue ?? ""
         case .leads: Self.part(way: Leads.group(item))
         case .byEar, .shift, .theory, .rhythm, .fingers, .passages, .spare, .mistakes, .others, .performing: String(item.prefix { $0 != ":" })

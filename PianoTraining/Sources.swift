@@ -16,29 +16,45 @@ enum Sources {
 
     /// An address, or a book that has none.
     static let named = [
+        "ABRSM piano syllabus 2025": "https://www.abrsm.org/sites/default/files/2024-06/Piano%202025%20&%202026%20Prac%20syllabus%2020240524_access.pdf",
+        "BAPAM health guide": "https://www.bapam.org.uk/wp-content/uploads/2021/03/BAPAM-Factsheet_Performance-Health-Guide-for-Instrumentalists.pdf",
         "Baylor, five fingers": "https://openbooks.library.baylor.edu/pianobasics/chapter/major-five-finger-patterns/",
         "Baylor, piano basics": "https://openbooks.library.baylor.edu/pianobasics/chapter/triad-inversions/",
+        "Bulletproof Musician, fast practice": "https://bulletproofmusician.com/jason-sulliman-on-why-fast-practice-can-be-more-efficient-and-effective-than-slow-practice/",
         "C. P. E. Bach": "https://iment.com/maida/familytree/henry/music/bachnotation.htm",
         "Chappell": "https://jeffreychappell.com/pianist/q_a06.php",
+        "Dan Piano Studio, pedal": "https://www.danpianostudio.com/post/piano-pedalling-techniques",
         "Dolmetsch articulation": "https://www.dolmetsch.com/musictheory21.htm",
         "Dolmetsch ornaments": "https://www.dolmetsch.com/musictheory23.htm",
         "Dolmetsch repeats": "https://www.dolmetsch.com/musictheory24.htm",
+        "Flossmann, errors of pianists": "https://www.cp.jku.at/research/papers/flossmann_etal_jnmr_2010.pdf",
         "Foundations of Aural Skills": "https://uen.pressbooks.pub/auralskills/chapter/playing-back-pitches/",
+        "Frontiers, breath of singers and pianists": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1888535/full",
+        "Frontiers, how close ensembles are": "https://www.frontiersin.org/articles/10.3389/fnhum.2013.00253",
         "Gerou and Lusk": "https://musescore.org/sites/musescore.org/files/2022-02/EssentialDictionaryOfMusicNotation_0.pdf",
+        "Golandsky Institute": "https://www.golandskyinstitute.org/resources/",
         "Hanon, Digital Greenhouse": "https://digitalgreenhouse.com.au/music/hanon-exercises",
         "Hanon, Mutopia": "https://www.mutopiaproject.org/ftp/HanonCL/virtuoso-pianist-pt1/",
         "Heacox": "https://archive.org/details/keyboardtraining00heacuoft",
         "Keyboard Skills": "https://api.pageplace.de/preview/DT0400.9781000537499_A42429730/preview-9781000537499_A42429730.pdf",
+        "Manhattan Music, drum beats": "https://www.manhattanmusic.com.au/blog/easy-drum-beats-beginners/",
+        "Melissa Harris, hands together": "https://www.melissaharrispianostudio.com/post/how-to-get-the-hands-to-work-together",
         "Milne, circle of fifths": "https://milnepublishing.geneseo.edu/fundamentals-function-form/chapter/10-the-circle-of-fifths-2/",
+        "Moyse, grouping": "https://s9.imslp.org/files/imglnks/usimg/2/28/IMSLP285031-PMLP462683-ME_Bk3_Sax_Complete.pdf",
         "Mulholland and Hojnacki": "book: Joe Mulholland, Tom Hojnacki, Harmony 2, Berklee, 3rd edition",
+        "MusicRadar, samba": "https://www.musicradar.com/how-to/how-to-play-samba-piano",
         "MusicXML": "https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/",
+        "Nakamura, fingerings compared": "https://arxiv.org/pdf/1904.10237",
         "Nashville numbers, Premier Guitar": "https://www.premierguitar.com/lessons/chords/nashville-number-system",
+        "Natalya Plays Piano, with a singer": "https://natalyaplayspiano.com/2025/03/15/how-to-play-with-a-singer-or-ensemble-tips-for-collaborative-pianists/",
+        "Nathaniel School, country": "https://www.nathanielschool.com/lessons/3-old-school-country-piano-rhythms-for-beginners/",
         "OMT V7": "https://viva.pressbooks.pub/openmusictheory/chapter/strengthening-endings-with-v7/",
         "OMT altered dominants": "https://viva.pressbooks.pub/openmusictheory/chapter/altered-and-extended-dominant-chords/",
         "OMT asymmetry": "https://viva.pressbooks.pub/openmusictheory/chapter/twentieth-century-rhythmic-techniques/",
         "OMT augmented sixths": "https://viva.pressbooks.pub/openmusictheory/chapter/augmented-sixth-chords/",
         "OMT blues harmony": "https://viva.pressbooks.pub/openmusictheory/chapter/blues-harmony/",
         "OMT blues scale": "https://viva.pressbooks.pub/openmusictheory/chapter/blues-melodies-and-the-blues-scale/",
+        "OMT blues schemas": "https://viva.pressbooks.pub/openmusictheory/chapter/blues-based-schemas/",
         "OMT cadences": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/",
         "OMT cadential 6/4": "https://viva.pressbooks.pub/openmusictheory/chapter/cadential-64/",
         "OMT chord scales": "https://viva.pressbooks.pub/openmusictheory/chapter/chord-scale-theory/",
@@ -74,6 +90,8 @@ enum Sources {
         "OMT swing": "https://viva.pressbooks.pub/openmusictheory/chapter/swing-rhythms/",
         "OMT tonicization": "https://viva.pressbooks.pub/openmusictheory/chapter/tonicization/",
         "OMT triads": "https://viva.pressbooks.pub/openmusictheory/chapter/triads/",
+        "Pract, accompanying a singer": "https://pract.is/blog/how-to-accompany-a-singer-when-you-are-a-pianist",
+        "Pract, performance": "https://pract.is/blog/practice-for-performance-not-just-practice-room",
         "Puget Sound AABA form": "https://musictheory.pugetsound.edu/mt21c/AABAForm.html",
         "Puget Sound ABAC form": "https://musictheory.pugetsound.edu/mt21c/ABACForm.html",
         "Puget Sound V7 to I": "https://musictheory.pugetsound.edu/mt21c/V7toIVoiceLeading.html",
@@ -92,9 +110,21 @@ enum Sources {
         "Puget Sound voice leading": "https://musictheory.pugetsound.edu/mt21c/VoiceLeadingFourPartsRootPosition.html",
         "Puget Sound wide intervals": "https://musictheory.pugetsound.edu/mt21c/AugmentedAndDiminishedIntervals.html",
         "RCM syllabus 2022": "https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf",
+        "Rapp on Jazz, trading fours": "https://www.southcarolinapublicradio.org/show/rapp-on-jazz/2025-06-25/rapp-on-jazz-trading-fours",
         "Ring 653": "https://ianring.com/musictheory/scales/653",
         "Ring 681": "https://ianring.com/musictheory/scales/681",
         "SMuFL names": "https://raw.githubusercontent.com/w3c/smufl/gh-pages/metadata/glyphnames.json",
+        "Salsa Timing": "https://salsatiming.github.io/salsa-rhythm/",
+        "Stannard, fingering": "https://www.pianotechniques.org/2013/07/fingering-repost.html",
+        "Stannard, fourth finger": "https://www.pianotechniques.org/2026/12/weak-fourth-finger-and-what-about.html",
+        "Stannard, grouping": "https://www.pianotechniques.org/2011/07/on-grouping-notes.html",
+        "Stannard, kinds of grouping": "https://www.pianotechniques.org/2022/04/birds-of-feather-technical-grouping-of.html",
+        "Stannard, leaps": "https://www.pianotechniques.org/search?q=leaps&max-results=20",
+        "Stannard, speed": "https://www.pianotechniques.org/2015/07/speed-at-piano.html",
+        "Taubman, basic principles": "https://static1.squarespace.com/static/5bce3b37755be226157218fc/t/625cfb936748d17246ec1564/1650260883971/Taubman+Technique:+Basic+Principles+(Handout.English).2022_ASOTA.pdf",
+        "Tissimo, duet": "https://tissimo.co/music-dictionary/duet",
+        "Tissimo, syncopation": "https://tissimo.co/articles/syncopation-explained-playing-off-the-beat",
+        "Tshepho, gospel bass": "https://tshephopiano.co.za/resources/the-left-hand-preacher-gospel-piano-basslines-walk-ups/",
         "University of Washington, piano class": "https://music.washington.edu/sites/music/files/documents/235_piano.pdf",
         "Wikipedia Alberti bass": "https://en.wikipedia.org/wiki/Alberti_bass",
         "Wikipedia Andalusian cadence": "https://en.wikipedia.org/wiki/Andalusian_cadence",
@@ -129,13 +159,16 @@ enum Sources {
         "Wikipedia da capo": "https://en.wikipedia.org/wiki/Da_capo",
         "Wikipedia dal segno": "https://en.wikipedia.org/wiki/Dal_segno",
         "Wikipedia diminished seventh": "https://en.wikipedia.org/wiki/Diminished_seventh_chord",
+        "Wikipedia drum beat": "https://en.wikipedia.org/wiki/Drum_beat",
         "Wikipedia dynamics": "https://en.wikipedia.org/wiki/Dynamics_(music)",
         "Wikipedia fermata": "https://en.wikipedia.org/wiki/Fermata",
         "Wikipedia fifties": "https://en.wikipedia.org/wiki/%2750s_progression",
         "Wikipedia fingering": "https://en.wikipedia.org/wiki/Fingering_(music)",
         "Wikipedia fugue": "https://en.wikipedia.org/wiki/Fugue",
+        "Wikipedia funk": "https://en.wikipedia.org/wiki/Funk",
         "Wikipedia glissando": "https://en.wikipedia.org/wiki/Glissando",
         "Wikipedia grace note": "https://en.wikipedia.org/wiki/Grace_note",
+        "Wikipedia guajeo": "https://en.wikipedia.org/wiki/Guajeo",
         "Wikipedia harmonization": "https://en.wikipedia.org/wiki/Harmonization",
         "Wikipedia hemiola": "https://en.wikipedia.org/wiki/Hemiola",
         "Wikipedia hexatonic scale": "https://en.wikipedia.org/wiki/Hexatonic_scale",
@@ -155,6 +188,7 @@ enum Sources {
         "Wikipedia note value": "https://en.wikipedia.org/wiki/Note_value",
         "Wikipedia octatonic scale": "https://en.wikipedia.org/wiki/Octatonic_scale",
         "Wikipedia octave": "https://en.wikipedia.org/wiki/Octave",
+        "Wikipedia one drop": "https://en.wikipedia.org/wiki/One_drop_rhythm",
         "Wikipedia ornaments": "https://en.wikipedia.org/wiki/Ornament_(music)",
         "Wikipedia pedals": "https://en.wikipedia.org/wiki/Piano_pedals",
         "Wikipedia pentatonic scale": "https://en.wikipedia.org/wiki/Pentatonic_scale",
@@ -163,16 +197,19 @@ enum Sources {
         "Wikipedia power chord": "https://en.wikipedia.org/wiki/Power_chord",
         "Wikipedia progressions": "https://en.wikipedia.org/wiki/List_of_chord_progressions",
         "Wikipedia quartal harmony": "https://en.wikipedia.org/wiki/Quartal_and_quintal_harmony",
+        "Wikipedia reggae": "https://en.wikipedia.org/wiki/Reggae",
         "Wikipedia rehearsal letter": "https://en.wikipedia.org/wiki/Rehearsal_letter",
         "Wikipedia repeat sign": "https://en.wikipedia.org/wiki/Repeat_sign",
         "Wikipedia rhythm changes": "https://en.wikipedia.org/wiki/Rhythm_changes",
         "Wikipedia semitone": "https://en.wikipedia.org/wiki/Semitone",
         "Wikipedia sequence": "https://en.wikipedia.org/wiki/Sequence_(music)",
+        "Wikipedia shout": "https://en.wikipedia.org/wiki/Shout_(Black_gospel_music)",
         "Wikipedia siciliana": "https://en.wikipedia.org/wiki/Siciliana",
         "Wikipedia sight-reading": "https://en.wikipedia.org/wiki/Sight-reading",
         "Wikipedia slur": "https://en.wikipedia.org/wiki/Slur_(music)",
         "Wikipedia sonata form": "https://en.wikipedia.org/wiki/Sonata_form",
         "Wikipedia staccato": "https://en.wikipedia.org/wiki/Staccato",
+        "Wikipedia stop-time": "https://en.wikipedia.org/wiki/Stop-time",
         "Wikipedia stride": "https://en.wikipedia.org/wiki/Stride_(music)",
         "Wikipedia suspended chord": "https://en.wikipedia.org/wiki/Suspended_chord",
         "Wikipedia sustain pedal": "https://en.wikipedia.org/wiki/Sustain_pedal",
@@ -196,6 +233,7 @@ enum Sources {
         "Wikipedia waltz": "https://en.wikipedia.org/wiki/Waltz_(music)",
         "Wikipedia whole-tone scale": "https://en.wikipedia.org/wiki/Whole-tone_scale",
         "Wiktionary legatissimo": "https://en.wiktionary.org/wiki/legatissimo",
+        "Winterreise, nine recordings": "https://zenodo.org/records/10839767",
         "accompaniment, Omnes": "https://www.omnesmusic.com/blog/piano-accompaniment-patterns/",
         "boogie, Study Bass": "https://www.studybass.com/lessons/blues-bass/the-boogie-woogie-blues-pattern/",
         "comping guide, Piano With Jonny": "https://pianowithjonny.com/piano-lessons/jazz-piano-comping-guide-beginner-to-pro/",
@@ -203,6 +241,7 @@ enum Sources {
         "copying, Jazzadvice": "https://www.jazzadvice.com/lessons/clark-terrys-3-steps-to-learning-improvisation/",
         "invention, Playable Book": "https://playablebook.com/applied-counterpoint/sections/07-chapter-v-the-two-voice-invention/",
         "leaps, Rebecca Bogart": "https://rebeccabogartpiano.com/how-to-stop-missing-leaps-at-the-piano/",
+        "pianowithmelanie, tenth": "https://pianowithmelanie.com/lessons/easy-left-hand-pattern/",
         "quartal voicings, Jazzify": "https://en.jazzify.jp/blog/jazz-piano-quartal-voicings",
         "rootless voicings, Piano With Jonny": "https://pianowithjonny.com/piano-lessons/rootless-voicings-for-piano-the-complete-guide/",
         "shell voicings, Jazz Piano Master": "https://jazzpianomaster.com/blog/shell-voicings",
@@ -216,6 +255,15 @@ enum Sources {
     ]
 
     private static let table = """
+    about fingers, From easy to hard | 0fabf58f | none: an order of the app
+    about fingers, What it is good for | 9a28bae3 | Stannard, fingering; Stannard, speed
+    about others, From easy to hard | cbd72f7b | none: an order of the app
+    about others, The free singer | 06d6fd5c | Winterreise, nine recordings
+    about others, What counts | 6e90c228 | Frontiers, how close ensembles are; none: the limits of the first steps are the app's own
+    about others, What it is good for | 1e1fe298 | none: says what the training is for
+    about performing, A stop | 9d926541 | Wikipedia fermata; none: the seconds are the app's own
+    about performing, The steps | ad4d7b96 | Pract, performance; none: the order is the app's own
+    about performing, What it is good for | 07120b9d | ABRSM piano syllabus 2025; Pract, performance
     answers above | 6ac1f49e | OMT intervals; Puget Sound wide intervals
     answers bass | 12960a42 | OMT roman numerals; OMT figured bass
     answers cadence | ccdce1ef | Wikipedia cadence; OMT cadences
@@ -404,6 +452,10 @@ enum Sources {
     guide chords, Level | 018d8de1 | none: the app's own scale, held against the grades of ABRSM
     guide chords, What may be added | 5d02152f | OMT jazz voicings; Puget Sound jazz voicings
     guide chords, What may be missing | e0a7aafd | OMT jazz voicings; Puget Sound jazz voicings
+    guide fingers, 3. Look | 17df575d | Nakamura, fingerings compared
+    guide fingers, 4. Play both | 229521a3 | none: a trial of the app, and where both ways are as good the player's own stays
+    guide fingers, If it hurts | 8fb83211 | BAPAM health guide
+    guide fingers, In which order | 9fbdc6c7 | none: an order of the app
     guide harmony, Chord symbols | 31ad08c2 | OMT chord symbols; Puget Sound jazz chords; Puget Sound lead sheets
     guide harmony, From easy to hard | 4f71ca28 | shell voicings, Jazz Piano Master; comping guide, Piano With Jonny
     guide harmony, the numerals | ceaca7f7 | OMT roman numerals; Wikipedia circle progression
@@ -415,20 +467,31 @@ enum Sources {
     guide keys, What helps | 7d4ec2df | Wikipedia sight-reading
     guide leads, Chord symbols | fa699569 | OMT chord symbols; Puget Sound jazz chords; Puget Sound lead sheets
     guide leads, Even or swung | 6e6072fc | OMT swing
-    guide leads, From easy to hard | f8563f4a | shell voicings, Jazz Piano Master; comping guide, Piano With Jonny
-    guide leads, “Swing” over the music | 32e320ae | OMT swing
-    guide leads, What a lead sheet is | e8ad6475 | Wikipedia lead sheet
-    guide leads, In C major | d344e498 | Keyboard Skills; OMT inversion; OMT chord symbols
     guide leads, From chord to chord | 051e11c6 | Keyboard Skills; Heacox; Puget Sound voice leading
-    guide leads, What is never wrong | 421efaae | OMT jazz voicings; walking bass, Harmonikeys
+    guide leads, From easy to hard | f8563f4a | shell voicings, Jazz Piano Master; comping guide, Piano With Jonny
+    guide leads, In C major | d344e498 | Keyboard Skills; OMT inversion; OMT chord symbols
     guide leads, Patterns to begin with | 4782a5ab | accompaniment, Omnes
-    guide leads, What a number chart is | 42f303e1 | Wikipedia Nashville numbers; Nashville numbers, Premier Guitar
-    guide leads, What the signs mean | f5df03fc | Wikipedia Nashville numbers; Nashville numbers, Premier Guitar
-    guide leads, What helps | 7b5f199d | Wikipedia Nashville numbers; Nashville numbers, Premier Guitar
-    guide leads, Which styles come | 0a09e8e6 | none: an order of the app
     guide leads, The styles that the app knows | ff287706 | accompaniment, Omnes; six-eight, Tunable
+    guide leads, What a lead sheet is | e8ad6475 | Wikipedia lead sheet
+    guide leads, What a number chart is | 42f303e1 | Wikipedia Nashville numbers; Nashville numbers, Premier Guitar
+    guide leads, What helps | 7b5f199d | Wikipedia Nashville numbers; Nashville numbers, Premier Guitar
+    guide leads, What is never wrong | 421efaae | OMT jazz voicings; walking bass, Harmonikeys
+    guide leads, What the signs mean | f5df03fc | Wikipedia Nashville numbers; Nashville numbers, Premier Guitar
+    guide leads, Which styles come | 0a09e8e6 | none: an order of the app
+    guide leads, “Swing” over the music | 32e320ae | OMT swing
+    guide mistakes, From easy to hard | b82dc220 | Flossmann, errors of pianists; none: an order of the app
+    guide mistakes, The kinds of mistakes | 78818546 | Flossmann, errors of pianists; Dan Piano Studio, pedal; none: names of the app for what is heard
+    guide mistakes, What it is good for | cf6d9c81 | none: says what the training is for
     guide notes, From easy to hard | 4232da1b | none: syllabi ask for intervals and melodies from a given note, not for single notes: an order of the app
     guide notes, What helps | 89cbc5ca | Foundations of Aural Skills
+    guide others, Getting back in | e0bb03a8 | Tissimo, duet
+    guide others, How to follow | 70db8ae8 | Pract, accompanying a singer; Wikipedia tempo
+    guide others, How to lead | 72a105b5 | Natalya Plays Piano, with a singer; Wikipedia tempo
+    guide others, Pushes and stops | 422c9d88 | Tissimo, syncopation; Wikipedia stop-time
+    guide others, The breath | 157cf331 | Frontiers, breath of singers and pianists; Pract, accompanying a singer
+    guide others, What costs nothing | e097e89d | none: a rule of the app on what it judges
+    guide others, Your own four bars | 51093dd7 | Rapp on Jazz, trading fours
+    guide others, “Swing” over the music | ab7ec368 | OMT swing
     guide passages, Even or swung | 4dea7686 | OMT swing
     guide passages, “Swing” over the music | ab7ec368 | OMT swing
     guide passages, What it is | 0cb5308d | none: it names what stands on the page
@@ -899,9 +962,33 @@ enum Sources {
     solo motif | a2227374 | Mulholland and Hojnacki
     solo scale | 65de2139 | OMT chord scales
     solo tones | 30cf260d | OMT chord scales
+    solo chorus | 08b533ea | copying, Jazzadvice; Wikipedia improvisation
     solo half | c8b745ae | copying, Jazzadvice; Wikipedia improvisation
     solo varied | cccb5ede | copying, Jazzadvice; Wikipedia improvisation
-    solo chorus | 08b533ea | copying, Jazzadvice; Wikipedia improvisation
+    style ballad | 2a1b09c9 | accompaniment, Omnes
+    style beats | 1430a1f4 | accompaniment, Omnes
+    style bossa | 99850ddd | Wikipedia bossa nova; Wikipedia clave
+    style country | 7308d135 | Nathaniel School, country; Wikipedia walking bass
+    style dub | 9142508a | Wikipedia reggae; Wikipedia one drop
+    style eighths | e1f70f0a | accompaniment, Omnes
+    style funk | e1f352f2 | Wikipedia funk; Manhattan Music, drum beats; none: the strokes of the right hand
+    style gospel | a4e82999 | Tshepho, gospel bass; Wikipedia diminished seventh; none: the strokes of the right hand
+    style halves | e64c19fe | Wikipedia drum beat; none: half notes in both hands, the chord of accompaniment, Omnes, held for a whole bar, struck twice
+    style montuno | 167d17cf | Wikipedia guajeo; Salsa Timing
+    style push | 6953dede | accompaniment, Omnes; Wikipedia tresillo
+    style pushes | dad3efd2 | accompaniment, Omnes; Wikipedia tresillo
+    style reggae | 95823994 | Wikipedia reggae; Wikipedia one drop
+    style rolling | a15d9008 | accompaniment, Omnes; none: in sixteenths, there it stands in eighths
+    style samba | 9405d51f | Wikipedia bossa nova; Wikipedia clave; MusicRadar, samba
+    style shout | 27b523eb | Wikipedia shout; none: root and fifth in the left hand
+    style shuffle | 1e7e1afa | OMT blues schemas; Manhattan Music, drum beats; none: the right hand on 2 and 4
+    style six | d9570143 | six-eight, Tunable; OMT compound metre
+    style soul | a05bdf76 | Manhattan Music, drum beats; none: the strokes of the right hand, and the bass drum after 3, there after 2
+    style swing | ed14de8c | comping, Artissimo; OMT swing
+    style tenths | 9580d4f5 | pianowithmelanie, tenth; none: the way up there has the ninth, too
+    style threes | 80bf7fd6 | pianowithmelanie, tenth; none: in 3/4, there it stands in 4/4
+    style walkingChords | 3d6632d2 | walking bass, Harmonikeys; comping, Artissimo; OMT swing
+    style waltz | df0f2771 | Wikipedia waltz; Nathaniel School, country
     voicing close | 4edf095a | OMT chord symbols; OMT jazz voicings
     voicing drop2 | 1c5f40b5 | Wikipedia voicing
     voicing fourths | e4aaca1b | quartal voicings, Jazzify; Wikipedia quartal harmony
@@ -914,6 +1001,24 @@ enum Sources {
     voicing shell | 18a118db | shell voicings, Jazz Piano Master
     voicing spread | 3e92ad5d | two-hand voicings, Learn Jazz Standards; Mulholland and Hojnacki
     voicing upper | 785ed749 | Wikipedia upper structure
+    wall beat | eac3cf72 | Moyse, grouping; Bulletproof Musician, fast practice
+    wall black | 4ce5cc0d | Golandsky Institute
+    wall chords | 351ad475 | Stannard, fingering; none: that the hand lets go between two chords, there it is said of the hand in general
+    wall common | 980f087f | OMT jazz voicings
+    wall direction | 0482ef1b | Stannard, grouping
+    wall fingers | 4701708e | Stannard, fourth finger; Stannard, fingering
+    wall grouped | db7e401a | Moyse, grouping; Bulletproof Musician, fast practice
+    wall guide, 2. Change something | b07450b6 | Stannard, grouping; Golandsky Institute
+    wall guide, If it hurts | dded8198 | BAPAM health guide
+    wall guide, Why it comes | b4487a6a | Stannard, speed
+    wall joining | 75543b8e | Stannard, grouping
+    wall leap | 46abc93f | Stannard, leaps
+    wall octaves | 6e07faea | Stannard, fourth finger
+    wall same | e8835ea6 | Stannard, fingering
+    wall shake | 7b4045a7 | Taubman, basic principles
+    wall together | e0f1840f | Melissa Harris, hands together
+    wall turn | 09c8cc9a | Stannard, speed; Stannard, kinds of grouping
+    wall wide | 25837491 | Stannard, grouping
     word Altered scale | 52234329 | Wikipedia altered scale
     word Bar | 446d15fe | OMT simple metre; OMT compound metre
     word Bass note | 27f05fb5 | OMT inversion

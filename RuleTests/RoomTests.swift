@@ -780,7 +780,7 @@ import Testing
     }
 
     /// The real pieces of Scales and exercises: each lies on the keys, and a pattern for which there is none is not taken from those that are to come.
-    @Test(.enabled(if: Bundle.main.urls(forResourcesWithExtension: "figures", subdirectory: nil)?.isEmpty == false, "this copy of the app has no pieces with the patterns"), arguments: [Room(keys: 25), Room(keys: 37), Room(keys: 88, only: 53...77)]) func realPieces(_ room: Room) {
+    @Test(.enabled(if: hasFigures, "this copy of the app has no pieces with the patterns"), arguments: [Room(keys: 25), Room(keys: 37), Room(keys: 88, only: 53...77)]) func realPieces(_ room: Room) {
         let groups = Set(Settings().technique.items.compactMap { Drill.split($0)?.group }).filter { Figures.name($0) != nil }.sorted()
         var there = 0
         for group in groups {

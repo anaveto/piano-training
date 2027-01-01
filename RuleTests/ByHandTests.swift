@@ -7,10 +7,10 @@ import Testing
     init() { begin(); Speeds.shared = Speeds(isKept: false) }
 
     /// Every training whose exercises have a beat, in Automatic practice or chosen, as a session of its own.
-    enum Kind: String, CaseIterable { case scales, scalesChosen, rhythms, realPieces, rhythmsChosen, echo, progressions, progressionsChosen, style, tunes, tunesChosen, transposing, transposingChosen, byEar, reading, book, piece, pieceFaster, passage
+    enum Kind: String, CaseIterable { case scales, scalesChosen, rhythms, realPieces, rhythmsChosen, echo, patterns, progressions, progressionsChosen, style, tunes, tunesChosen, transposing, transposingChosen, byEar, reading, book, piece, pieceFaster, passage
         /// Leaving notes out: a line of a page, in Automatic practice, chosen, and heard first; and a page of several lines.
         case sparing, sparingChosen, sparingHeard, page, pageHeard
-        static let all = allCases.filter { Library.isThere || ![.sparing, .sparingChosen, .sparingHeard, .page, .pageHeard].contains($0) }
+        static let all = allCases.filter { (Library.isThere || ![.sparing, .sparingChosen, .sparingHeard, .page, .pageHeard].contains($0)) && ($0 != .patterns || hasFigures) }
     }
     /// The one that was opened last.
     private static var piece = ""
@@ -22,6 +22,8 @@ import Testing
         case .realPieces: return try Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"on":"In real pieces","skills":["eighths"]}}"#)
         case .rhythmsChosen: return try Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"skills":["eighths"]}}"#)
         case .echo: return try Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"kind":"Echo","skills":["eighths"]}}"#)
+        // Bars of real pieces with the scale, in place of the exercise.
+        case .patterns: return try Sitting(.technique, by: #""materials":["major"],"forms":["Scale or arpeggio"],"inPieces":true"#)
         case .progressions: return try Sitting(.harmony, #"{"harmony":{"isFree":false}}"#)
         case .progressionsChosen: return try Sitting(.harmony, #"{"autoHarmony":false,"harmony":{"isFree":false,"progressions":["I-V-vi-IV"]}}"#)
         case .style:
