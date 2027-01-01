@@ -212,6 +212,8 @@ import Testing
         let own = try sitting([Made(id: "a", movements: [6]), Made(id: "b", movements: [6])]), first = try #require(own.reader.passages.first)
         own.hand.change = { number, tick, _, hit in number == 0 && tick % 1920 >= 960 ? [] : [hit] }
         _ = try own.report("% right")
+        // The round in time joins the page as the one in free tempo begins.
+        try own.until { $0.reader.passages.count > 2 }
         #expect(own.reader.passages.map(\.id) == [first.id, first.id, first.id])
         #expect(own.reader.passages.map(\.isPractice) == [false, true, false])
         #expect(try own.reader.passages.map { try sheet($0).bars.count } == [6, 6, 6])
@@ -324,11 +326,8 @@ import Testing
     @Test func theCheckUpStaysWithExtracts() throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
         Library.given = try Self.library([Made()])
-        var settings = Settings()
-        settings.readsWhole = true
-        let (reader, _, _, _) = session(.keys, settings)
-        try #require(reader.course.isPlacing)
-        reader.start(settings, waiting: false)
+        let reader = try Sitting(.keys, #"{"readsWhole":true}"#).reader
+        try #require(reader.isCheckUp && !reader.passages.isEmpty)
         #expect(!reader.isWhole && reader.passages.allSatisfy { !$0.id.contains("whole") })
     }
 }

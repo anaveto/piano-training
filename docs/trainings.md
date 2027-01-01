@@ -32,6 +32,7 @@ Sheet music with a metronome, in every key: extracts of four bars from real piec
 - **Whole pieces.** In time and in free tempo, whole pieces can come in place of extracts, from the first bar to the last; of a sonata or a suite, one whole movement. All else is as with extracts: the level, the key, how it is judged, Too easy and Too hard.
     - "Longest whole piece": 3 minutes at first, from 30 seconds to 30 minutes. It counts at the full tempo of the piece, with the repeats that are played. At the tempo of reading it can take longer.
     - Repeats are played as "Repeats as printed" in Learn a piece says.
+    - The metronome keeps the tempo of reading, also where the piece changes its own.
     - In free tempo each place that went wrong comes once more by itself, up to four bars.
     - Whole pieces have a level of their own beside that of extracts.
     - Before the easiest pieces, beginners get little pieces of 16 bars.
