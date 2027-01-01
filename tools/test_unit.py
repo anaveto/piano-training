@@ -81,9 +81,9 @@ class Run(unittest.TestCase):
         self.assertEqual(self.rules("ATests")[1][-1].split(";")[0], "1 passed, 0 failed")
 
     def test_a_program_that_ends_in_a_test_is_no_pass(self):
-        self.says("ATests", "✔ Test second() passed after 0.001 seconds.", "◇ Test first() started.", ends="kill -TRAP $$\n")
+        self.says("ATests", "✔ Test second() passed after 0.001 seconds.", "◇ Test first() started.", ends="kill -KILL $$\n")   # of a signal that macOS takes for a crash it would keep a report
         code, said = self.rules("ATests")
-        self.assertEqual((code, said[0]), (1, f"ENDED BEFORE ITS END by signal 5, in: first() ({self.top}/out/1.log)"))
+        self.assertEqual((code, said[0]), (1, f"ENDED BEFORE ITS END by signal 9, in: first() ({self.top}/out/1.log)"))
 
     def test_an_end_without_a_word_is_no_pass(self):
         code, said = self.rules("ATests"); self.assertEqual((code, said[-1]), (1, "NO TEST WAS RUN"))
