@@ -331,9 +331,28 @@ struct SoundRows: Rowed {
               }
               Only(midi.selectedID != nil) {
                 Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { Keyboards.shared.book.current?.keys ?? 88 } set: { Keyboards.shared.set(keys: $0) }, 25...88) { "\($0) keys" }
+                Toggle("Only a part of the keys", "Whatever you have to play, and all that you have to find by ear, stays between two keys that you choose. Each keyboard has its own.", isOn: part.isSet)
+                When(Keyboards.shared.book.current?.only != nil, "Only a part of the keys") {
+                    Labeled("From the lowest to the highest key", "What does not fit between them waits, and its training says so. With fewer keys than a training needs nothing of it comes.") {
+                        HStack(spacing: 6) {
+                            NotePicker(title: "Lowest key", value: part.lowest, range: 21...part.highest.wrappedValue)
+                            Text("–")
+                            NotePicker(title: "Highest key", value: part.highest, range: part.lowest.wrappedValue...part.most)
+                        }
+                        .fixedSize()
+                    }
+                }
               }
               Aside { if let own = Keyboards.shared.book.current { Button("Forget \(own.name)", role: .destructive) { midi.forget(own.id) } } }
             }
+    }
+
+    /// The part of the keys that is set by hand for the keyboard in use: at first all that it has.
+    private var part: (isSet: Binding<Bool>, lowest: Binding<Int>, highest: Binding<Int>, most: Int) {
+        let keyboards = Keyboards.shared, keys = keyboards.book.current?.keys ?? 88, own = keyboards.book.current?.only ?? Room(keys: keys).range
+        return (Binding { keyboards.book.current?.only != nil } set: { keyboards.set(only: $0 ? Room(keys: keys).range : nil) },
+                Binding { own.lowerBound } set: { keyboards.set(only: $0...max($0, own.upperBound)) },
+                Binding { own.upperBound } set: { keyboards.set(only: min($0, own.lowerBound)...$0) }, min(108, own.lowerBound + keys - 1))
     }
 
     /// The words of sheet music for how hard a key is struck.
@@ -357,7 +376,7 @@ struct HomeRows: Rowed {
                         let isOn = !settings.hidden.contains(place.id)
                         Toggle(place.title, nil, isOn: Binding { isOn } set: { if $0 { settings.hidden.remove(place.id) } else { settings.hidden.insert(place.id) } })
                             // One is needed.
-                            .disabled(isOn && place != .repertoire && Subject.there.allSatisfy { $0 == place.subject || settings.hidden.contains($0.rawValue) })
+                            .disabled(isOn && place.subject != nil && Subject.there.allSatisfy { $0 == place.subject || settings.hidden.contains($0.rawValue) })
                     }
                 }
             } header: {
