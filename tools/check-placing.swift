@@ -140,6 +140,11 @@ let isLogged = ProcessInfo.processInfo.environment["LOGGED"] != nil
                     wrongs += right ? 0 : 1
                     return right ? [hit] : wrongs % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on + 0.3, off: hit.off + 0.3)] : []
                 }
+                // In free tempo another key is tried before each chord.
+                hand.tries = { [unowned hand] number, _ in
+                    let right = known[number] ?? isRight(number); known[number] = right
+                    return right ? [] : [hand.stranger(number)]
+                }
                 Log.on = isLogged
                 reader.start(settings, waiting: false)
                 hand.go(Clock.now + 1200) {
