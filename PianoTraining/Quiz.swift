@@ -685,8 +685,10 @@ struct Phrase {
 
     /// The phrases of the tunes in the app, one and two bars long, by their level.
     private static let read: [[Phrase]] = {
+        let tunes = LeadBook.shared.tunes, began = ProcessInfo.processInfo.systemUptime
+        defer { log.notice("phrases of \(tunes.count) tunes ready in \(Int((ProcessInfo.processInfo.systemUptime - began) * 1000)) ms\(Thread.isMainThread ? ", and a page waited" : "", privacy: .public)") }
         var all: [Phrase] = [], met: Set<[Note]> = []
-        for tune in LeadBook.shared.tunes {
+        for tune in tunes {
             for (place, extract) in tune.extracts.enumerated() {
                 let own = MusicKey(rawValue: extract.sharps + (tune.minor ? 22 : 7)), tonic = Question.tonic(own, from: 60), time = Sheet.Time(beats: extract.time[0], unit: extract.time[1]), whole = time.ticks
                 var notes: [(note: Written, start: Int, end: Int)] = [], isHeld = false
