@@ -9,7 +9,8 @@ import Testing
     struct Control { let name: String, frame: CGRect, path: [Int], isInBar: Bool }
 
     nonisolated static let upright = CGSize(width: 820, height: 1180), across = CGSize(width: 1180, height: 820)
-    let window: UIWindow, size: CGSize, words = Words()
+    let window: UIWindow, words = Words()
+    private(set) var size: CGSize
 
     /// `reads`: whether each word is looked at as it is drawn; how long the app takes is measured without that. `kept`: it goes on with the draws of the page before; else the same ones come each time.
     init(_ page: some View, _ size: CGSize, reads: Bool = true, kept: Bool = false) {
@@ -20,15 +21,28 @@ import Testing
         if let enable = dlsym(dlopen(library, RTLD_LOCAL | RTLD_NOW), "_AXSSetAutomationEnabled") { unsafeBitCast(enable, to: (@convention(c) (Int32) -> Void).self)(1) }
         UIView.setAnimationsEnabled(false)
         window = UIWindow(windowScene: UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first!)
+        lie(size)
+        window.rootViewController = UIHostingController(rootView: page.modifier(Watched(words: reads ? words : nil)).environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
+        window.isHidden = false
+        window.layoutIfNeeded()
+    }
+
+    /// Gives the window its size and its place on the screen.
+    private func lie(_ size: CGSize) {
         // The iPad cannot be turned from here: the window lies on its side on it. What is not on the screen would tell nothing.
         let screen = window.windowScene!.coordinateSpace.bounds
+        window.transform = .identity
         window.bounds = CGRect(origin: .zero, size: size)
         // Upright it lies in the corner: a touch goes to the same place of the screen as of the window.
         let isTurned = (size.width > size.height) != (screen.width > screen.height)
         window.center = isTurned ? CGPoint(x: screen.midX, y: screen.midY) : CGPoint(x: size.width / 2, y: size.height / 2)
         if isTurned { window.transform = CGAffineTransform(rotationAngle: .pi / 2) }
-        window.rootViewController = UIHostingController(rootView: page.modifier(Watched(words: reads ? words : nil)).environment(Self.midi).environment(Self.player).environment(Self.statistics).toggleStyle(SwitchToggleStyle(tint: .on)))
-        window.isHidden = false
+    }
+
+    /// The page as it lies there after the iPad was turned or the window was made smaller.
+    func turn(to new: CGSize) {
+        size = new
+        lie(new)
         window.layoutIfNeeded()
     }
 

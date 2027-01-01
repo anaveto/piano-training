@@ -230,11 +230,11 @@ struct Music {
                 guard let sign = signs[alter] else { throw Unfit("sign") }
                 let isTwo = heads[Moment(begin: begin, main: main, place: place)]!.count > 1, isUnsure = isTwo || isOpen.contains(place)
                 if isTwo { isOpen.insert(place) } else { isOpen.remove(place) }
-                // A tie carries its sign over the bar line, for itself only.
-                let asked = note.attributes.removeValue(forKey: "sign")
-                if note.all("tie").contains(where: { $0.attributes["type"] == "stop" }) { continue }
+                // A tie carries its sign over the bar line, for itself only; one that the page has there all the same is seen.
+                let asked = note.attributes.removeValue(forKey: "sign"), isHeld = note.all("tie").contains { $0.attributes["type"] == "stop" }
+                if isHeld, asked != "yes" { continue }
                 let usual = now[place] ?? signature[step]!, reminder = now[place] == nil && before[place] ?? alter != alter
-                if alter == usual, !isUnsure, let asked {
+                if isHeld || alter == usual && !isUnsure, let asked {
                     if asked == "yes" { note.children.insert(Node("accidental", ["cautionary": "yes"], text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 } else if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 now[place] = alter
@@ -247,6 +247,7 @@ struct Music {
 
 extension Music {
     /// A page leaves out the numbers of tuplets that go on, and a passage out of it can lack the bar that has them: the first group of each kind, so many notes in so long a time, gets its number.
+    /// The parts of one that goes over a bar line have theirs at the bracket (`partGroups`).
     static func numberTuplets(_ root: Node) {
         struct Kind: Hashable { let notes: Int, length: Int }
         struct Group { let mark: Node, notes: Int, start: Int, staff: String; var isBeamed = true }
@@ -266,7 +267,7 @@ extension Music {
                     let voice = (e.text("voice") ?? "1") + ":", marks = e.all("notations/tuplet")
                     if isMain { (last, now) = (now, now + length) }
                     if let notes = e.number("time-modification/actual-notes") {
-                        for mark in marks where mark.attributes["type"] == "start" { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last, staff: e.text("staff") ?? "1") }
+                        for mark in marks where mark.attributes["type"] == "start" && mark.attributes["over"] == nil { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last, staff: e.text("staff") ?? "1") }
                     }
                     if isMain, e.first("beam") == nil { for name in open.keys where name.hasPrefix(voice) { open[name]!.isBeamed = false } }
                     for mark in marks where mark.attributes["type"] == "stop" {
@@ -947,8 +948,6 @@ private struct Reader {
         for (number, octaveLine) in octaveLines.enumerated() { try draw(octaveLine, rooms[number], &height, &tops) }
         if checks { try readBack(tops) }
         let right = staves.map(\.right).max()!
-        // The star that ends a pedal stands behind the last note: at the end of a row it stays on the page. It is 1.8 spaces wide.
-        glyphs = glyphs.map { $0.code == 0xE655 ? .init(note: $0.note, code: $0.code, x: min($0.x, right - space * 9 / 5), y: $0.y) : $0 }
         // Words that would go on beyond the line end with it.
         for index in words.indices where words[index].anchor == 0 { words[index].x = max(0, min(words[index].x, right + margin - Int(words[index].parts.reduce(0) { $0 + 0.5 * $1.size * Double($1.text.count) }))) }
         // A rest for the whole first bar stands in its middle: the bar begins as far to its left as it ends to its right.

@@ -44,7 +44,7 @@ import Testing
     }
 
     /// After months of practice the numbers are long and many patterns have mistakes: what is learned and the table of mistakes stay whole, beside another app and with larger text, too.
-    @Test(arguments: [820.0, 585, 400], [DynamicTypeSize.large, .xxLarge]) func longNumbers(_ width: Double, _ type: DynamicTypeSize) async throws {
+    @Test(arguments: [820.0, 744, 585, 400, 375], [DynamicTypeSize.large, .xxLarge, .accessibility5]) func longNumbers(_ width: Double, _ type: DynamicTypeSize) async throws {
         let folder = URL.temporaryDirectory.appending(path: UUID().uuidString), days = folder.appending(path: "statistics")
         try FileManager.default.createDirectory(at: days, withIntermediateDirectories: true)
         let chords = Course(.chords, Settings(), folder.appending(path: "new")).path, patterns = Course(.technique, Settings(), folder.appending(path: "new")).path

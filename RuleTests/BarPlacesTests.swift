@@ -179,6 +179,31 @@ import Testing
         #expect(now.chosen == 4..<5)
     }
 
+    /// A second finger came, to make the page larger: what the first one chose is given back, and it chooses nothing more.
+    @Test(arguments: [nil, 2..<3, 1..<5]) func twoFingersGiveBackWhatTheFirstOneChose(_ chosen: Range<Int>?) {
+        let now = rest([(150, 25, .began), (150, 125, .moved), (150, 125, .broken), (250, 125, .moved), (250, 125, .ended)], chosen)
+        #expect(now.chosen == chosen)
+        #expect(now.felt == [.taken, chosen == 1..<5 ? nil : .changed, nil, nil, nil])
+    }
+
+    /// The editor has more to give back than the bars: it is asked, and does it alone.
+    @Test(arguments: [false, true]) func thePageGivesBackWhatItKnows(_ isNote: Bool) {
+        var told: [PullPhase] = []
+        let now = rest([(150, 25, .began), (150, 125, .broken), (150, 125, .moved)], 2..<3) { _, phase in told.append(phase); return phase == .broken || isNote }
+        #expect(now.chosen == (isNote ? 2..<3 : 1..<2))
+        #expect(told == [.began, .broken])
+    }
+
+    @Test func aHandleGivesBackWhatItChose() {
+        var pull = BarPull(), chosen: Range<Int>? = 1..<4
+        _ = pull.pull(CGPoint(x: 50, y: 125), .began, places, &chosen) { 1 }
+        _ = pull.pull(CGPoint(x: 50, y: 25), .moved, places, &chosen) { 1 }
+        #expect(chosen == 0..<2)
+        #expect(pull.pull(CGPoint(x: 50, y: 25), .broken, places, &chosen) { 1 } == nil)
+        #expect(chosen == 1..<4)
+        #expect(pull.fixed == nil)
+    }
+
     // MARK: A handle
 
     /// The last bar is drawn to the left over the first one, which stays.
@@ -225,11 +250,11 @@ import Testing
     }
 }
 
-/// A page that goes on while a finger stands near its upper or lower edge. 1000 points of it are seen, from 100 to 1100.
+/// A page that goes on while a finger stands near one of its edges. 1000 points of it are seen, from 100 to 1100.
 struct EdgeScrollTests {
-    private static let area = CGRect(x: 0, y: 100, width: 800, height: 1000)
+    private static let area = 100.0...1100.0
     /// Where the page stands 0.3 s after a finger came to a place. It stood at 500 of 1000.
-    private func step(_ finger: Double, from start: Double = 600, in area: CGRect = area, _ offset: Double = 500, after seconds: Double = 0.3) -> Double? {
+    private func step(_ finger: Double, from start: Double = 600, in area: ClosedRange<Double> = area, _ offset: Double = 500, after seconds: Double = 0.3) -> Double? {
         var scroll = EdgeScroll()
         #expect(scroll.step(finger, from: start, in: area, offset, most: 0...1000, at: 20) == nil)
         return scroll.step(finger, from: start, in: area, offset, most: 0...1000, at: 20 + seconds)
@@ -241,7 +266,7 @@ struct EdgeScrollTests {
 
     /// 300 points are seen: 30 beside each edge.
     @Test(arguments: [(365, nil), (385, 507), (135, nil), (115, 493)] as [(Double, Double?)]) func aLowPageHasANarrowEdge(_ finger: Double, _ offset: Double?) {
-        #expect(step(finger, from: 250, in: CGRect(x: 0, y: 100, width: 800, height: 300)) == offset)
+        #expect(step(finger, from: 250, in: 100...400) == offset)
     }
 
     /// One that came down near the edge and goes sideways, or away from it, chooses in its line.

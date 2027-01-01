@@ -43,6 +43,9 @@ struct Log: Sendable {
     /// Keeps what a line cannot hold, a picture or a file, beside the log for a while. What comes back is its name there, for the line that tells why.
     func keep(_ data: Data, _ name: String) -> String { file.keep(data, name) }
 
+    /// The last one whose name ends so.
+    func kept(_ end: String) -> Data? { file.kept(end) }
+
     /// Waits until all is on the disk.
     func flush() { file.flush() }
 }

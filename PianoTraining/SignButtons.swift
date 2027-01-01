@@ -40,7 +40,7 @@ struct SignPicture: View {
             for code in glyphs {
                 let path = Glyph.path(code)
                 all.addPath(path.offsetBy(dx: x, dy: 0))
-                x += path.boundingRect.maxX + ((0xEAA0...0xEAAF).contains(code) ? 0 : 0.1)
+                x += path.boundingRect.maxX + ((0xEAA0...0xEAAF).contains(code) || [0xE656, 0xE672].contains(code) ? 0 : 0.1)
             }
             if isWave {
                 all = all.applying(CGAffineTransform(rotationAngle: -.pi / 2))

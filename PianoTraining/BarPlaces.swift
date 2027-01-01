@@ -35,13 +35,15 @@ extension Range<Int> {
     func upTo(_ bar: Int) -> Range<Int> { .bars(self.bar(atEnd: bar < lowerBound), bar) }
 }
 
-/// A finger on the bars, as it rests, is drawn and lets go.
-enum PullPhase { case began, moved, ended }
+/// A finger on the bars, as it rests, is drawn and lets go. `broken`: it had not finished when something else took it, such as a second one that makes the page larger.
+enum PullPhase { case began, moved, ended, broken }
 
 /// What a finger makes of the bars that are chosen (BarChoice.swift): one that rested anywhere in the music, or one on a handle.
 @MainActor struct BarPull {
     /// The end that stays while a finger moves the other one.
     private(set) var fixed: Int?
+    /// What was chosen when the finger came.
+    private var before: Range<Int>?
     /// It rests on something else of the page, which has it until it leaves.
     private var isOther = false
     /// What the finger feels: a bar was taken, or other ones are chosen now.
@@ -55,6 +57,11 @@ enum PullPhase { case began, moved, ended }
     /// `other`: asked where a finger comes down, before the bars are.
     mutating func rest(_ place: CGPoint, _ phase: PullPhase, _ places: BarPlaces, _ chosen: inout Range<Int>?, other: ((CGPoint, PullPhase) -> Bool)?) -> Felt? {
         if phase == .began { isOther = other?(place, .began) == true }
+        if phase == .broken {
+            // Whoever shows the page may give back more than the bars: what else was chosen when the finger came.
+            if other?(place, .broken) == true || isOther { (fixed, isOther) = (nil, false) }
+            return pull(place, .broken, places, &chosen) { nil }
+        }
         if isOther {
             if phase != .began { _ = other?(place, phase) }
             return nil
@@ -66,7 +73,7 @@ enum PullPhase { case began, moved, ended }
     mutating func pull(_ place: CGPoint, _ phase: PullPhase, _ places: BarPlaces, _ chosen: inout Range<Int>?, from: () -> Int?) -> Felt? {
         switch phase {
         case .began:
-            fixed = from()
+            (fixed, before) = (from(), chosen)
             guard let fixed else { return nil }
             if chosen?.contains(fixed) != true { chosen = fixed..<fixed + 1 }
             return .taken
@@ -77,6 +84,10 @@ enum PullPhase { case began, moved, ended }
             chosen = new
             return .changed
         case .ended:
+            end()
+            return nil
+        case .broken:
+            if fixed != nil { chosen = before }
             end()
             return nil
         }
@@ -95,17 +106,17 @@ enum PullPhase { case began, moved, ended }
     mutating func end() { fixed = nil }
 }
 
-/// How a page goes on while a finger is near its upper or lower edge.
+/// How a page goes on while a finger is near one of its edges: one for up and down, one for the sides of a page that is larger than its place on the screen.
 struct EdgeScroll {
     /// When the finger came to the edge.
     private var arrived: Double?
 
-    /// Where the page stands next, or nothing where it stays. `finger` and `start`: how far down the finger is, and where it came down; `area`: what is seen of the page; `offset`: where the page stands, `most`: how far it goes.
-    mutating func step(_ finger: Double, from start: Double, in area: CGRect, _ offset: Double, most: ClosedRange<Double>, at now: Double) -> Double? {
+    /// Where the page stands next, or nothing where it stays. `finger` and `start`: how far down, or to the right, the finger is, and where it came down; `area`: what is seen of the page; `offset`: where the page stands, `most`: how far it goes.
+    mutating func step(_ finger: Double, from start: Double, in area: ClosedRange<Double>, _ offset: Double, most: ClosedRange<Double>, at now: Double) -> Double? {
         // A low page has a narrow edge: on the side 70 points are half a line.
-        let edge = min(70, area.height / 10)
-        let speed = finger < area.minY + edge ? (finger - area.minY - edge) / edge : finger > area.maxY - edge ? (finger - area.maxY + edge) / edge : 0
-        // One that came down there and goes sideways chooses in its line: only on its way to the edge the page moves.
+        let edge = min(70, (area.upperBound - area.lowerBound) / 10)
+        let speed = finger < area.lowerBound + edge ? (finger - area.lowerBound - edge) / edge : finger > area.upperBound - edge ? (finger - area.upperBound + edge) / edge : 0
+        // One that came down there and goes along the edge chooses in its line: only on its way to the edge the page moves.
         guard speed != 0, (finger - start) * speed > 0, abs(finger - start) > 12 else {
             arrived = nil
             return nil

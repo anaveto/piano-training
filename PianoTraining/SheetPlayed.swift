@@ -137,7 +137,7 @@ extension Sheet {
         for bar in self.bars.indices { speeds.append(now); for sign in self.bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
         var out: [Bend] = [], at = 0
         for bar in bars {
-            let whole = ticks(of: bar), changes = (self.bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (tick: min(whole, sign.tick), speed: $0) } }.sorted { $0.tick < $1.tick }
+            let whole = length(of: bar), changes = (self.bars[bar].signs ?? []).compactMap { sign in sign.speed.map { (tick: min(whole, sign.tick), speed: $0) } }.sorted { $0.tick < $1.tick }
             var from = 0, speed = speeds[bar]
             for next in changes + [(whole, 0)] {
                 let part = min(4, max(0.25, speed / max(1, tempo)))
@@ -182,7 +182,7 @@ extension Sheet {
         var speeds: [Double] = [], now = Double(self.tempo)
         for bar in bars.indices { speeds.append(now); for sign in manner.isPlain ? [] : bars[bar].signs ?? [] { if let own = sign.speed { now = own } } }
         for bar in manner.isPlain ? Array(bars.indices) : order ?? self.order {
-            let whole = ticks(of: bar), first = clock.spans.count
+            let whole = length(of: bar), first = clock.spans.count
             var speed = speeds[bar], longer: [(from: Int, to: Int)] = [], pauses: Set<Int> = []
             for voice in manner.isPlain ? [] : bars[bar].voices {
                 let starts = Self.starts(voice.events, bar: whole)
@@ -214,7 +214,7 @@ extension Sheet {
         var out: [Sounding] = [], open: [Int: Int] = [:], pedals: [(time: Double, isDown: Bool)] = []
         let velocity = loudness
         for (row, own) in rows.enumerated() {
-            let bar = own.bar, whole = ticks(of: bar), spans = clock.spans[own.first..<own.first + own.count]
+            let bar = own.bar, whole = length(of: bar), spans = clock.spans[own.first..<own.first + own.count]
             func time(_ tick: Double) -> Double {
                 let written = Double(begins[bar]) + tick, at = clock.swung?.sounds(written) ?? written
                 guard let span = spans.last(where: { Double($0.tick) <= at }) ?? spans.first else { return 0 }
@@ -262,9 +262,9 @@ extension Sheet {
                 if let before = open.removeValue(forKey: note.pitch.key), abs(out[before].off - note.on) < 0.01 { out[before] = Sounding(key: note.pitch.key, on: out[before].on, off: note.off, velocity: out[before].velocity) } else { out.append(Sounding(key: note.pitch.key, on: note.on, off: note.off, velocity: note.velocity)) }
                 if note.isTied { open[note.pitch.key] = out.lastIndex { $0.key == note.pitch.key } }
             }
-            for sign in bars[bar].signs ?? [] where sign.name.hasPrefix("pedal ") && !manner.isPlain {
+            for sign in bars[bar].signs ?? [] where sign.isPedal && !manner.isPlain {
                 if sign.name != "pedal start" { pedals.append((time(Double(sign.tick)), false)) }
-                if sign.name != "pedal stop" { pedals.append((time(Double(sign.tick)), true)) }
+                if !sign.lifts { pedals.append((time(Double(sign.tick)), true)) }
             }
         }
         guard !pedals.isEmpty else { return out }
@@ -333,7 +333,7 @@ extension Sheet {
                 if sign.name == "stop", let own = open.removeValue(forKey: sign.number) { signs.append(.init(kind: own.sign.name == "crescendo" ? .louder : .softer, staff: own.sign.staff, start: own.at, end: begun + sign.tick)) }
                 if sign.isHairpin, sign.name != "stop" { open[sign.number] = (sign, begun + sign.tick) }
             }
-            begun += ticks(of: bar)
+            begun += length(of: bar)
         }
         let asked = signs.isEmpty ? nil : Expression.asked(signs.sorted { $0.start < $1.start }, ticks: begun)
         return { staff, tick, event, bar, here in

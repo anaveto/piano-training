@@ -264,7 +264,7 @@ import Testing
         PhotoReader.reader = { _, page, _, progress in
             seen(page)
             guard progress(0.5) else { throw CancellationError() }
-            return (try Sheet(file: Scores.notes(bars, title: title)), ScanFixes(), [])
+            return (try Sheet(file: Scores.notes(bars, title: title)), ScanFixes(), [], "as it was written")
         }
     }
 
@@ -279,6 +279,8 @@ import Testing
         await Scores.until { desk.draft != nil || desk.problem != nil }
         let draft = try #require(desk.draft), picture = try #require(draft.picture)
         #expect(draft.work.sheet.bars.count == 4 && draft.work.source == .picture && draft.isNew && desk.progress == nil && PhotoReader.pages(of: picture).count == 2)
+        // By these a later version finds the pages again in the file.
+        #expect(draft.kept?.pages == [.init(text: "as it was written", height: 400, number: 1), .init(text: "as it was written", height: 400, number: 2)])
         Pieces.shared.save(draft.work)
         #expect(desk.confirm()?.id == draft.work.id && originals.pages(of: draft.work)?.id == desk.taken.id)
     }

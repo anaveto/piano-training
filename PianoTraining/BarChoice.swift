@@ -8,8 +8,8 @@ extension View {
     /// the only one, or beside the music, none. A finger that rests on a bar and is then drawn chooses all up to where it is let go; the page scrolls on at its edge.
     /// Handles at both ends change the choice. A finger that moves at once scrolls.
     /// `name`: what a bar is called. `other`: asked where a finger rests, before the bars are; it has the finger until it leaves where it says yes.
-    func choosesBars(_ chosen: Binding<Range<Int>?>, _ places: BarPlaces, name: @escaping (Int) -> String, other: ((CGPoint, Pull.Phase) -> Bool)? = nil) -> some View {
-        modifier(ChoosesBars(chosen: chosen, places: places, name: name, other: other))
+    func choosesBars(_ chosen: Binding<Range<Int>?>, _ places: BarPlaces, _ zoom: Zoom? = nil, name: @escaping (Int) -> String, other: ((CGPoint, Pull.Phase) -> Bool)? = nil) -> some View {
+        modifier(ChoosesBars(chosen: chosen, places: places, zoom: zoom, name: name, other: other))
     }
 }
 
@@ -34,12 +34,14 @@ private struct Stands: ViewModifier {
 private struct ChoosesBars: ViewModifier {
     @Binding var chosen: Range<Int>?
     let places: BarPlaces
+    let zoom: Zoom?
     let name: (Int) -> String
     let other: ((CGPoint, Pull.Phase) -> Bool)?
     @State private var finger = BarPull()
     /// Where the page's own measure begins on the screen, and what scrolls it under a finger on a handle.
     @State private var origin = CGPoint.zero
     @State private var edge = PageEdge()
+    @State private var mark: Int?
     /// A finger is on a handle; false again also when the system takes it away.
     @GestureState private var isPulled = false
 
@@ -48,13 +50,15 @@ private struct ChoosesBars: ViewModifier {
             .contentShape(.rect)
             .gesture(SpatialTapGesture(coordinateSpace: .named(BarPlaces.space)).onEnded { chosen = .tapped(places.bar(at: $0.location, reach: BarPull.reach), chosen) })
             .gesture(Pull { place, phase in
-                feel { finger.rest(place, phase, places, &$0, other: other) }
+                // With a second finger it is another gesture: what the first one chose is given back.
+                feel { finger.rest(place, zoom?.isPinched == true && phase != .began ? .broken : phase, places, &$0, other: other) }
             })
             .overlay(alignment: .topLeading) { ends }
             .onChange(of: isPulled) {
                 guard !isPulled else { return }
                 edge.end()
                 finger.end()
+                mark = nil
             }
             .coordinateSpace(.named(BarPlaces.space))
     }
@@ -86,6 +90,13 @@ private struct ChoosesBars: ViewModifier {
                     if let frame = places.frame(chosen.bar(atEnd: isEnd), isEnd: isEnd) {
                         BarHandle(isEnd: isEnd, height: frame.height)
                             .highPriorityGesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(BarPlaces.space)).onChanged { value in
+                                let held = mark ?? zoom?.mark() ?? 0
+                                mark = held
+                                // Two fingers make the page larger: what this one chose is given back, and it does nothing more.
+                                guard zoom?.isOver(held) != true else {
+                                    edge.end()
+                                    return feel { finger.pull(value.location, .broken, places, &$0) { nil } }
+                                }
                                 let own = CGPoint(x: origin.x + value.location.x, y: origin.y + value.location.y)
                                 if finger.fixed == nil {
                                     feel { finger.pull(value.location, .began, places, &$0) { chosen.bar(atEnd: !isEnd) } }
@@ -128,12 +139,12 @@ private struct BarHandle: View {
     }
 }
 
-/// Scrolls the page on while a finger is near its upper or lower edge.
+/// Scrolls the page on while a finger is near its edge: above and below, and at the sides of a page that is wider than the screen.
 @MainActor final class PageEdge: NSObject {
     private var link: CADisplayLink?, finger = CGPoint.zero, place = CGPoint.zero, start = CGPoint.zero
     private var moved: ((CGPoint) -> Void)?
     private weak var page: UIScrollView?
-    private var scroll = EdgeScroll()
+    private var (down, aside) = (EdgeScroll(), EdgeScroll())
 
     /// `finger`: on the screen; `place`: in the page's own measure, which is what `moved` gets as the page goes on.
     func begin(_ finger: CGPoint, at place: CGPoint, in view: UIView? = nil, moved: @escaping (CGPoint) -> Void) {
@@ -146,13 +157,14 @@ private struct BarHandle: View {
     func move(_ finger: CGPoint, at place: CGPoint) { (self.finger, self.place) = (finger, place) }
     func end() {
         link?.invalidate()
-        (link, moved, scroll) = (nil, nil, EdgeScroll())
+        (link, moved, down, aside) = (nil, nil, EdgeScroll(), EdgeScroll())
     }
 
+    private static func hasMore(_ page: UIScrollView) -> Bool { page.contentSize.height > page.bounds.height + 1 || page.contentSize.width > page.bounds.width + 1 }
     private static func page(around view: UIView?) -> UIScrollView? {
         var own = view
         while let next = own {
-            if let page = next as? UIScrollView, page.contentSize.height > page.bounds.height + 1 { return page }
+            if let page = next as? UIScrollView, hasMore(page) { return page }
             own = next.superview
         }
         return nil
@@ -163,7 +175,7 @@ private struct BarHandle: View {
         let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
         func find(_ view: UIView) -> UIScrollView? {
             for own in view.subviews.reversed() where !own.isHidden { if let page = find(own) { return page } }
-            guard let page = view as? UIScrollView, page.contentSize.height > page.bounds.height + 1, page.convert(page.bounds, to: page.window).contains(finger) else { return nil }
+            guard let page = view as? UIScrollView, hasMore(page), page.convert(page.bounds, to: page.window).contains(finger) else { return nil }
             return page
         }
         return windows.lazy.compactMap(find).first
@@ -171,10 +183,14 @@ private struct BarHandle: View {
 
     @objc private func step() {
         guard let page else { return }
-        let inset = page.adjustedContentInset, old = page.contentOffset.y, top = -inset.top
-        guard let new = scroll.step(finger.y, from: start.y, in: page.convert(page.bounds, to: page.window).inset(by: inset), old, most: top...max(top, page.contentSize.height + inset.bottom - page.bounds.height), at: CACurrentMediaTime()) else { return }
-        page.setContentOffset(CGPoint(x: page.contentOffset.x, y: new), animated: false)
-        place.y += new - old
+        let area = page.convert(page.bounds, to: page.window).inset(by: page.adjustedContentInset), size = page.contentSize, inset = page.adjustedContentInset
+        let old = page.contentOffset, now = CACurrentMediaTime(), isWider = size.width > page.bounds.width + 1
+        let x = isWider ? aside.step(finger.x, from: start.x, in: area.minX...area.maxX, old.x, most: -inset.left...max(-inset.left, size.width + inset.right - page.bounds.width), at: now) : nil
+        let y = down.step(finger.y, from: start.y, in: area.minY...area.maxY, old.y, most: -inset.top...max(-inset.top, size.height + inset.bottom - page.bounds.height), at: now)
+        guard x != nil || y != nil else { return }
+        let new = CGPoint(x: x ?? old.x, y: y ?? old.y)
+        page.setContentOffset(new, animated: false)
+        (place.x, place.y) = (place.x + new.x - old.x, place.y + new.y - old.y)
         moved?(place)
     }
 }
@@ -203,7 +219,7 @@ struct Pull: UIGestureRecognizerRepresentable {
             pulled(place, .moved)
         case .ended, .cancelled, .failed:
             context.coordinator.end()
-            pulled(place, .ended)
+            pulled(place, recognizer.state == .ended ? .ended : .broken)
         default: break
         }
     }

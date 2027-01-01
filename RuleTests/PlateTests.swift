@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import Testing
 
-/// An engraved sheet on its page: what a finger at a place means, which bars have a number, and the handle that moves a note.
+/// An engraved sheet on its page: what a finger at a place means, and which bars have a number.
 @MainActor struct PlateTests {
     /// Six bars, four on a line: quarters over a whole note; the second bar has a chord, the third one rests, the last one rests in the left hand alone.
     private let plate: Plate, top: PlateLine, below: PlateLine
@@ -146,15 +146,6 @@ import Testing
 
     // MARK: The chosen note
 
-    /// The handle stands at the head of the chosen note, or at one of a chord that is chosen as a whole.
-    @Test func whereTheHandleStands() throws {
-        let heads = signs(top, 1).sorted { $0.y > $1.y }, chord = Engraving.Spot(bar: 1, voice: 0, event: 0, pitch: nil)
-        #expect(top.head(.init(bar: 1, voice: 0, event: 0, pitch: 2))?.y == heads.last?.y)
-        #expect(heads.map(\.note).contains(try #require(top.head(chord)).note))
-        #expect(below.head(chord) == nil, "it stands on the other line")
-        #expect(top.head(.init(bar: 2, voice: 0, event: 0, pitch: nil)) == nil, "a rest has none")
-    }
-
     /// For the colour: all of a chord, or the one note of it.
     @Test func whichNotesOfTheDrawingAreMeant() {
         func keys(_ pitch: Int?, event: Int = 0) -> [Int] { plate.notes(.init(bar: 1, voice: 0, event: event, pitch: pitch)).map { plate.engraving.piece.notes[$0].key }.sorted() }
@@ -162,17 +153,6 @@ import Testing
         #expect(keys(1) == [67])
         #expect(keys(nil, event: 1) == [74])
         #expect(keys(nil, event: 7) == [])
-    }
-
-    /// It stands still for a finger that trembles, goes by whole steps, up for up, and comes back below 6 points once it moved.
-    @Test(arguments: [(nil, 6, nil), (nil, -6, nil), (nil, 7, -1), (nil, -7, 1), (nil, -24, 2), (nil, -26, 3), (nil, 10_000, -1000), (2, -3, 0), (0, 2, 0), (1, -10, 1)] as [(Int?, Double, Int?)])
-    func aFingerMovesANoteByWholeSteps(_ old: Int?, _ height: Double, _ steps: Int?) { #expect(HandleSteps.steps(old, height, 10) == steps) }
-
-    /// Each number while it is held; when it lets go the last one, as the end.
-    @Test func whatTheHandleTells() throws {
-        let moved = try #require(HandleSteps.told(1, 2)), begun = try #require(HandleSteps.told(nil, 1)), over = try #require(HandleSteps.told(2, nil))
-        #expect(moved == (2, false) && begun == (1, false) && over == (2, true))
-        #expect(HandleSteps.told(nil, nil) == nil)
     }
 
     // MARK: The numbers of the bars

@@ -2,7 +2,7 @@ import Foundation
 
 /// Every sign that a sheet can hold: for the buttons of the note editor, its info button and Theory.
 struct NoteSign: Identifiable, Hashable {
-    enum Group: String, CaseIterable { case notes = "Notes", ornaments = "Ornaments", octaves = "Octaves", fingers = "Fingers", loudness = "Loudness", touch = "Touch", order = "Repeats", words = "Words", bars = "Bars", keys = "Keyboard" }
+    enum Group: String, CaseIterable { case notes = "Notes", groups = "Groups", ornaments = "Ornaments", octaves = "Octaves", fingers = "Fingers", loudness = "Loudness", touch = "Touch", order = "Repeats", words = "Words", bars = "Bars", keys = "Keyboard" }
     /// What the app does with it when the piece is played by the user.
     enum Judged: String {
         case yes = "It counts when you play."
@@ -30,9 +30,9 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "double-sharp", name: "Double sharp", group: .notes, glyphs: [0xE263], meaning: "Two half steps higher.", judged: .yes),
         .init(id: "flat-flat", name: "Double flat", group: .notes, glyphs: [0xE264], meaning: "Two half steps lower.", judged: .yes),
         .init(id: "tie", name: "Tie", group: .notes, text: "Tie", meaning: "Held on into the next note of the same pitch, which is not struck again.", judged: .yes),
-        .init(id: "tuplet", name: "Tuplet", group: .notes, glyphs: [0xE885, 0xE88A, 0xE884], meaning: "So many notes in the time of so many others: 3 in the time of 2, 5 in the time of 4.", judged: .yes),
-        .init(id: "join", name: "Join", group: .notes, text: "Join", meaning: "The chosen eighths, or shorter notes, stand under one beam.", judged: .page),
-        .init(id: "separate", name: "Split", group: .notes, text: "Split", meaning: "The chosen eighths, or shorter notes, have a beam of their own, apart from the notes beside them.", judged: .page),
+        .init(id: "tuplet", name: "Tuplet", group: .groups, glyphs: [0xE885, 0xE88A, 0xE884], meaning: "So many notes in the time of so many others: 3 in the time of 2, 5 in the time of 4, 12 in the time of 8.", judged: .yes),
+        .init(id: "join", name: "Join", group: .groups, text: "Join", meaning: "The chosen eighths, or shorter notes, stand under one beam.", judged: .page),
+        .init(id: "separate", name: "Split", group: .groups, text: "Split", meaning: "The chosen eighths, or shorter notes, have a beam of their own, apart from the notes beside them.", judged: .page),
         .init(id: "treble", name: "Treble clef", group: .notes, glyphs: [0xE050], meaning: "Its curl goes round the line of the G above middle C.", judged: .yes),
         .init(id: "bass", name: "Bass clef", group: .notes, glyphs: [0xE062], meaning: "Its two dots stand around the line of the F below middle C.", judged: .yes),
         // Ornaments.
@@ -94,6 +94,8 @@ struct NoteSign: Identifiable, Hashable {
         .init(id: "loudness", name: "Other loudness", group: .loudness, text: "mfp", meaning: "Any other letters of loudness, such as mfp, sff or ppppp.", judged: .shown),
         .init(id: "pedal", name: "Pedal", group: .loudness, glyphs: [0xE650], meaning: "The right pedal down from Ped. to the star.", judged: .yes),
         .init(id: "pedal-bars", name: "Pedal, new in each bar", group: .loudness, glyphs: [0xE650, 0xE655], meaning: "The right pedal down, up and down again where each bar begins, and up at the end.", judged: .yes),
+        .init(id: "pedal-line", name: "Pedal line", group: .loudness, glyphs: [0xE672, 0xE673], meaning: "The right pedal down from the beginning of the line to its end.", judged: .yes),
+        .init(id: "pedal-line-bars", name: "Pedal line, new in each bar", group: .loudness, glyphs: [0xE672, 0xE656, 0xE673], meaning: "The right pedal down along the line, and up and down again at each notch, where a bar begins.", judged: .yes),
         // Touch.
         .init(id: "staccato", name: "Staccato", group: .touch, glyphs: [0xE4A2], meaning: "Short: about half of the note's time.", judged: .yes),
         .init(id: "slur", name: "Slur", group: .touch, text: "Slur", meaning: "Legato: each note goes over into the next one without a gap.", judged: .yes),
