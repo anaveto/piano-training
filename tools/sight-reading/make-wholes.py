@@ -200,11 +200,11 @@ def wrapped(sharps): return sharps - 12 if sharps > 7 else sharps + 12 if sharps
 
 def measure(score, a, b, sharps, source, shared):
     """A movement by its windows: the level of each in every key, and what make-extracts.py says of an extract."""
-    shown, out = set(), dict(windows=0, why=collections.Counter(), flags=0, reach=0, apart=collections.Counter()); roots, notes, lines, keys, meetings = [], [], [], [], []
+    shown, out = set(), dict(windows=0, unread=collections.Counter(), flags=0, reach=0, apart=collections.Counter()); roots, notes, lines, keys, meetings = [], [], [], [], []
     for x, y in windows(score, a, b):
         out['windows'] += 1
         try: root = score.cut(x, y); own, _, _ = cutter.sounding(root)
-        except extracts.Unfit as e: out['why'][str(e)[:60]] += 1; continue
+        except extracts.Unfit as e: out['unread'][str(e)[:60]] += 1; continue
         if not own: continue
         out['flags'] |= cutter.difficulties(root, own); out['reach'] = max(out['reach'], extracts.reach(root, shared=shared)); meetings.append(hands.meeting(root)); shown |= {x for x in cutter.metres(root)[1] if x}
         why = hands.apart(root, score.written, source)
@@ -269,7 +269,7 @@ def read_all(pieces, work):
             ident, own = pickle.loads(base64.b64decode(line))
             if ident in place: found[place[ident]] = own
         print(len(found), 'pieces are done', file=sys.stderr, flush=True)
-    jobs = [(i, p) for i, p in enumerate(pieces) if i not in found and ('path' in p or 'shelf' in p)]; began = time.time()
+    jobs = [(i, p) for i, p in enumerate(pieces) if i not in found and ('path' in p or 'shelf' in p) and 'text' not in p]; began = time.time()
     with Pool(int(os.environ.get('JOBS', 4)), maxtasksperchild=400) as pool, open(kept, 'ab') as keep:
         for number, (index, own) in enumerate(pool.imap_unordered(one, jobs, chunksize=1), 1):
             found[index] = own; keep.write(base64.b64encode(pickle.dumps((pieces[index]['id'], own))) + b'\n'); keep.flush()
@@ -279,9 +279,9 @@ def read_all(pieces, work):
 
 # The full tempo of each
 
-def beat(beats, unit):
-    """Quarters in what a tempo word counts: in 6/8, 9/8 and 12/8 three eighths, in alla breve a half."""
-    return 12 / unit if beats % 3 == 0 and beats > 3 else 4 / unit if unit < 4 else 1
+def beat(unit):
+    """What a word's number is multiplied with. It counts quarters in every metre, in 6/8 as in 4/4: so do the marked pieces that have a word beside their number. Those in halves go faster, by a quarter in the middle."""
+    return 1.25 if unit == 2 else 1
 
 
 def medians(rows):
@@ -303,7 +303,7 @@ def full(own, title, style, middle):
     given = marked(own['marks'])
     if given: return given, 'marked'
     said = word(own['marks']['words']) or word(own['name']) or word(title); metre = own['beats'], own['unit']
-    return (WORDS[said] * beat(*metre), 'word') if said else (usual(style, metre, middle), 'median')
+    return (WORDS[said] * beat(own['unit']), 'word') if said else (usual(style, metre, middle), 'median')
 
 
 def played_at(root, tempos):
@@ -339,8 +339,8 @@ def finish(job):
 
 # Which of them come
 
-# The better edition of a piece that is there twice: an urtext or a typed edition, a hymnal, a file that was compared with what pianists play, the user's own, then what somebody sent in.
-EDITIONS = [r'DCML|craigsapp|Craig Sapp|Mozart-Ausgabe|TROMPA|Chopin Institute|Bach-Gesellschaft|first edition|Henle', r'OpenScore|BachScholar|openhymnal|Bach_chorale', r'compared with', r'$^', r'.']
+# The better edition of a piece that is there twice: an urtext or a typed edition, a hymnal, a file that was compared with what pianists play, then what somebody sent in.
+EDITIONS = [r'DCML|craigsapp|Craig Sapp|Mozart-Ausgabe|TROMPA|Chopin Institute|Bach-Gesellschaft|first edition|Henle', r'OpenScore|BachScholar|openhymnal|Bach_chorale', r'compared with', r'.']
 
 
 def edition(source): return next(i for i, pattern in enumerate(EDITIONS) if re.search(pattern, source))
@@ -369,7 +369,7 @@ def unfit(piece, own, m):
     if own['low'] and any(s in piece['source'] for s in hands.SENT): return 'not for two hands: a low left hand under a treble clef'
     if m['bars'] < LEAST_BARS or m['notes'] < 8: return 'fewer than four bars'
     if breaks_off(m['end']): return 'breaks off'
-    if sum(m['why'].values()) > UNREAD_PART * m['windows']: return 'bars that do not read: ' + m['why'].most_common(1)[0][0]
+    if sum(m['unread'].values()) > UNREAD_PART * m['windows']: return 'bars that do not read: ' + m['unread'].most_common(1)[0][0]
     return None if m['levels'][m['sharps'] + 7] else 'too few notes'
 
 
@@ -426,8 +426,8 @@ if __name__ == '__main__':
     for i, piece in enumerate(pieces):
         if place.get(piece.get('text')) in good: texts[i] = None, {}
     why = {(i, m['first']): unfit(pieces[i], good[i], m) for i, m in rows}; able = [(i, m) for i, m in rows if not why[i, m['first']]]
-    # Of two in equal editions the one that the extracts come from, then the one with more signs of repeats, then the first.
-    gone = doubles([((edition(pieces[i]['source']), 'shelf' in pieces[i], i), m['chain']) for i, m in able])
+    # Of two in equal editions the first of the list stays.
+    gone = doubles([((edition(pieces[i]['source']), i), m['chain']) for i, m in able])
     for number, twin in gone.items(): i, m = able[number]; why[i, m['first']] = 'the same piece in a better edition'; m['twin'] = pieces[able[twin][0]]['id'], able[twin][1]['first']
     records = collections.defaultdict(list)
     for i, m in rows:

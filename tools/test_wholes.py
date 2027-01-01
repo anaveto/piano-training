@@ -62,6 +62,10 @@ class Tempo(unittest.TestCase):
         self.assertEqual(self.tempo('Andante', title='Allegro'), (92, 'word')); self.assertEqual(self.tempo(title='Sonata: 2. Presto'), (187, 'word'))
         self.assertEqual(self.tempo(), (100, 'median')); self.assertEqual(self.tempo(metre=(3, 4)), (90, 'median')); self.assertEqual(self.tempo(style='Opera'), (70, 'median'))
 
+    def test_a_word_counts_quarters_and_halves_go_faster(self):
+        for metre, tempo in (((6, 8), 144), ((3, 4), 144), ((2, 2), 180)):
+            with self.subTest(metre): self.assertEqual(self.tempo('Allegro', metre=metre), (tempo, 'word'))
+
     def test_it_is_written_where_the_app_reads_it_and_no_page_shows_it(self):
         root = ET.fromstring(score(('Piano', piano(*'CDEF', start=sign('Andante', tempo=120))))); left = wholes.played_at(root, {0: 92})
         self.assertEqual(left, {}); self.assertEqual([s.get('tempo') for s in root.iter('sound')], ['92', '92']); self.assertEqual(len(list(root.iter('words'))) + len(list(root.iter('metronome'))), 1)
