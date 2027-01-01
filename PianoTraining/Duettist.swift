@@ -153,6 +153,7 @@ final class Duettist {
         turn += 1
         (faults, isPast) = ([:], false)
         if settings.autoOthers {
+            guard !course.isEmpty else { return exercise = nil }
             let last = item, next = course.next(not: item)
             // Until it is good, but for things that go wrong: they come once.
             if let exercise, next == last, tried > 0, tried < own.tries, !isGood, exercise.step != .trouble { return }

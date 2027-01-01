@@ -163,6 +163,7 @@ final class Fingerer {
         (told, telling, answer, takesLoose, walk, trial, climb, isShown, plate, item, refusal) = ([[], []], nil, nil, false, nil, nil, nil, false, nil, nil, nil)
         rounds.clear()
         if settings.autoFingers {
+            guard !course.isEmpty else { return leave() }
             let next = course.next(not: self.line?.item)
             guard let (stage, slot) = Fingering.split(next) else { return leave() }
             // A check-up asks with passages of its own.
