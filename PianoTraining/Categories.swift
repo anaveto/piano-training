@@ -1,20 +1,6 @@
 import SwiftUI
 
-/// What a line on a card of the home screen opens: a training, or what is none, free play and the list of pieces.
-enum Place: Hashable, Identifiable {
-    case training(Subject), freePlay, repertoire
-
-    var id: String { switch self { case .training(let subject): subject.rawValue; case .freePlay: "freePlay"; case .repertoire: "repertoire" } }
-    var title: String { switch self { case .training(let subject): subject.title; case .freePlay: "Free play"; case .repertoire: "Repertoire" } }
-    var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
-}
-
 extension Category {
-    var places: [Place] { among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces && PieceList.isThere ? [.repertoire] : []) }
-
-    /// Without those that were switched off.
-    func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }
-
     var icon: String {
         switch self {
         case .reading: "book"
@@ -27,18 +13,17 @@ extension Category {
     }
 }
 
+#if !RULES
 /// A card for each category, a list of its trainings; as high as it needs to be, in as many columns as the width has room for.
 struct CategoryCards: View {
     let courses: Courses, settings: Settings, width: CGFloat
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let count = type.isAccessibilitySize ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3
-        // Of three columns each is nearly as high as the others when Pieces stands under the shorter card.
-        let all = (count == 3 ? [.reading, .listening, .theory, .technique, .pieces, .music] : Category.allCases).filter { !$0.places(settings).isEmpty }
+        let count = Category.columns(width, isLarge: type.isAccessibilitySize), all = Category.cards(settings, columns: count)
         HStack(alignment: .top, spacing: 14) {
             ForEach(0..<count, id: \.self) { column in
-                VStack(spacing: 14) { ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { card(all[$0]) } }.frame(maxWidth: .infinity)
+                VStack(spacing: 14) { ForEach(Category.column(column, of: count, all), id: \.self) { card($0) } }.frame(maxWidth: .infinity)
             }
         }
     }
@@ -67,6 +52,7 @@ struct CategoryCards: View {
         .background(Color.card, in: .rect(cornerRadius: 16))
     }
 }
+#endif
 
 /// A page that opens from another one. iPadOS hands every open page over again when one of them changes what it offers: its next page, its title, its buttons. Drawn anew for that, the page
 /// would offer its own anew too: a circle, in which the app stood still for minutes. So a page that is handed over as the same one stays as it is; what changes on it draws it anew as before.
@@ -109,6 +95,7 @@ struct Same<Page: OpenPage>: View {
     static var all: [ObjectIdentifier: [Weak]] = [:]
 }
 
+#if !RULES
 /// The page of a training, and at its top the others of its category to move to.
 struct CategoryPage: OpenPage {
     @Environment(Player.self) private var player
@@ -117,38 +104,30 @@ struct CategoryPage: OpenPage {
     /// Those of the category.
     let places: [Place]
     let courses: Courses
-    @State private var place: Place
+    @State private var pages: Opened
+    private var place: Place { pages.place }
     /// The one it opens with.
     private let first: Place
     nonisolated var page: String { "\(places) \(first)" }
-    /// The one whose page stands there. None on the way from one to another: the work of the one that is left has stopped before the next one begins.
-    @State private var open: Place?
-    /// Seconds of the training today, before its page opened.
-    @State private var before = 0.0
+    private var before: Double { pages.before }
     /// Of the page, and of the switch with all its names.
     @State private var width = 0.0
     @State private var wanted = 0.0
 
-    /// Where the switch stands: in the bar between its buttons, in a row of its own below it, or folded into a menu. One training alone has none.
-    private enum Kind { case none, bar, row, menu }
-
     init(places: [Place], courses: Courses, place: Place) {
         (self.places, self.courses, first) = (places, courses, place)
-        _place = State(initialValue: place)
+        _pages = State(initialValue: Opened(place))
     }
 
-    private var kind: Kind {
-        places.count < 2 ? .none : size == .compact || wanted > width - 32 ? .menu : wanted > width - 420 ? .row : .bar
-    }
+    private var kind: Switch { .init(places.count, wanted: wanted, width: width, isCompact: size == .compact) }
 
     var body: some View {
         ZStack {
-            if let open { page(open) } else {
+            if let open = pages.open { page(open) } else {
                 Color.paper.onAppear {
-                    if let subject = place.subject { before = statistics.today(subject) }
                     // A file from another app opens the pieces again.
                     Inbox.shared.isOpen = false
-                    open = place
+                    pages.turn(statistics)
                 }
             }
         }
@@ -166,7 +145,6 @@ struct CategoryPage: OpenPage {
         .background(alignment: .top) { choice.hidden().onGeometryChange(for: Double.self) { $0.size.width } action: { wanted = $0 } }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
         .onPaper()
-        .onChange(of: place) { open = nil }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 if kind == .bar { choice } else {
@@ -180,11 +158,11 @@ struct CategoryPage: OpenPage {
         }
     }
 
-    private var choice: some View { Names(names: places.map(\.title), chosen: Binding { places.firstIndex(of: place) ?? 0 } set: { place = places[$0] }).fixedSize() }
+    private var choice: some View { Names(names: places.map(\.title), chosen: $pages[among: places]).fixedSize() }
 
     private var menu: some View {
         Menu {
-            Picker("Training", nil, selection: $place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.inline).labelsHidden()
+            Picker("Training", nil, selection: $pages.place) { ForEach(places) { Text($0.title).tag($0) } }.pickerStyle(.inline).labelsHidden()
         } label: {
             HStack(spacing: 4) {
                 Text(place.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
@@ -232,3 +210,4 @@ private struct Names: UIViewRepresentable {
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UISegmentedControl, context: Context) -> CGSize? { uiView.intrinsicContentSize }
 }
+#endif

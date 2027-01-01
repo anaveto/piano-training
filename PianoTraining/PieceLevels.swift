@@ -40,19 +40,6 @@ extension Work {
     /// Both staves have notes in these bars.
     func hasBoth(_ bars: Range<Int>) -> Bool { (0...1).allSatisfy { staff in sheet.bars[bars].contains { $0.voices.contains { $0.staff == staff && $0.events.contains { !$0.pitches.isEmpty } } } } }
 
-    /// What is played in a step of "Learn it step by step". A section begins well below the piece's tempo.
-    @MainActor func part(_ stage: Stage) -> SightReader.Part {
-        func tempo(_ bar: Int) -> Int { max(10, Int(sheet.speed(at: bar))) }
-        var own = switch stage {
-        case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars))
-        case .spot(let bars): SightReader.Part(id: id, bars: bars, tempo: tempo(bars.lowerBound))
-        case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: id, bars: 0..<sheet.bars.count, tempo: tempo(0), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
-        }
-        own.stage = stage
-        return own
-    }
-    func section(_ bars: Range<Int>) -> SightReader.Part { SightReader.Part(id: id, bars: bars, tempo: max(10, Int(sheet.speed(at: bars.lowerBound)) * 60 / 100), pushes: true) }
-
     func name(_ stage: Stage) -> String {
         switch stage {
         case .firstReading: "First reading"

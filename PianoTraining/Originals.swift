@@ -1,6 +1,5 @@
-import Observation
 import PDFKit
-import UIKit
+import SwiftUI
 
 /// A piece whose scores are looked for and kept: of the list, of the user's own list, or one that is only in Learn a piece.
 struct ScorePiece: Hashable {

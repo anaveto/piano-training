@@ -121,7 +121,7 @@ import Testing
         let before = try #require(day.courses[.notes]!.placement)
         try #require(before.questions == 3)
         if closed {
-            day.engine.stop()
+            day.engine.stop(); day.courses.flush()
             day = Rounds([.notes, .theory], small, in: home)
             day.practice.start()
             #expect(!(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp))
@@ -373,35 +373,20 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = Soloist(player, statistics, course)
             engine = own
             own.enter()
-            if alone == nil {
-                own.isOver = { [practice] in
-                    guard practice.isOver() else { return false }
-                    Task { practice.finish(share: own.accuracy) }
-                    return true
-                }
-            }
+            if alone == nil { own.isOver = { [practice] in practice.closes { own.accuracy } } }
             own.start(settings, waiting: waits)
         default:
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            if alone == nil {
-                own.isOver = { [practice] in practice.isOver(after: $0) }
-                own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
-            }
+            if alone == nil { practice.lead(own) }
             own.start(settings, waiting: waits)
         }
     }
 
     private func ask(_ own: any Asking) {
         engine = own
-        if alone == nil {
-            own.isOver = { [practice] in
-                guard practice.isOver() else { return false }
-                Task { practice.finish(share: own.score.answers == 0 ? nil : Double(own.score.right) / Double(own.score.answers)) }
-                return true
-            }
-        }
+        if alone == nil { own.isOver = { [practice] in practice.closes { own.score.share } } }
         own.enter()
         if alone != nil || !practice.waits { own.start(alone ?? practice.settings) }
     }

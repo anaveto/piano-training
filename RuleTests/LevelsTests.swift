@@ -672,8 +672,7 @@ import Testing
         own.reader.stop()
     }
 
-    /// Of a piece with two movements the second one comes after the first was too easy, and it waits for the player.
-    @Test func theNextMovement() throws {
+    private func twoMovements() throws -> Work {
         var own = piece(), sheet = own.sheet
         try #require(sheet.movements.count == 1 && sheet.bars.count == 16)
         // The bars are numbered anew there.
@@ -681,12 +680,28 @@ import Testing
         own = Work(id: Pieces.newID(), sheet: sheet, source: .hand)
         Pieces.shared.save(own)
         try #require(own.sheet.movements.count == 2)
-        let session = open(own), reader = session.reader
+        return own
+    }
+
+    /// Of a piece with two movements the second one comes after the first was too easy, and it waits for the player.
+    @Test func theNextMovement() throws {
+        let session = open(try twoMovements()), reader = session.reader
         // Where its bars begin, and where the last one ends.
         #expect(reader.passages[0].bars.count == 7)
         _ = press(.easy, session)
         #expect(reader.phase == .ready && reader.isBetween && reader.passages[1].bars.count == 11)
         #expect(press(.easy, session) == ["over"])
+    }
+
+    /// From the panel that asks how it went it begins at once, as after "Continue" there; the same at a slower tempo does so by itself.
+    @Test(arguments: [(Level.easy, 1), (.hard, 0)]) func fromThePanelTheNextMovementBegins(_ level: Level, _ begins: Int) throws {
+        let settings = try Settings(saved: Data(#"{"verdictEverywhere":true}"#.utf8)), session = open(try twoMovements(), with: settings), reader = session.reader, run = WorkRun(waiting: false)
+        session.hand.go(Clock.now + 200) { reader.verdict.isOpen }
+        try #require(reader.verdict.isAsking)
+        var begun = 0
+        run.leave(level, .init(engine: reader, settings: settings, home: .passages, statistics: Statistics(scratch.appending(path: UUID().uuidString))) { if !$0 { begun += 1 } })
+        #expect(begun == begins)
+        reader.stop()
     }
 
     // MARK: A passage in Automatic practice
@@ -721,7 +736,7 @@ import Testing
 
     // MARK: Step by step
 
-    private func learn(_ own: Work, _ stage: Work.Stage) -> Sitting { Sitting(.passages, with: Settings(), own.part(stage)) }
+    private func learn(_ own: Work, _ stage: Work.Stage) -> Sitting { Sitting(.passages, with: Settings(), LearningSteps(piece: own).part(stage)) }
 
     /// A reading that is too easy: both are done, and the first section comes on the same page. A section: the next one, and so on to the whole piece, which comes with the metronome and then without.
     @Test func stepByStep() throws {
