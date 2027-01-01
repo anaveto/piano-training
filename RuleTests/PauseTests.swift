@@ -66,14 +66,9 @@ import Testing
     /// The trainings that ask, in a check-up: paused, begun again and paused once more before the question has sounded. It is the same question that is asked then, and nothing was answered.
     @Test(arguments: [Subject.notes, .chords, .theory]) func theOpenQuestionStaysInACheckUp(_ subject: Subject) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        let settings = Settings(), (reader, player, statistics, _) = session(subject, settings), course = reader.course
-        let engine: any Asking = switch subject {
-        case .chords: ChordTrainer(player, statistics, course)
-        case .theory: Asker(player, statistics, course)
-        default: EarTrainer(player, statistics, course)
-        }
+        let settings = Settings(), (engine, _) = trainer(subject, settings)
         engine.enter(); engine.start(settings)
-        try #require(course.isPlacing)
+        try #require(engine.course.isPlacing)
         await go(20) { engine.takesAnswer }
         let asked = try #require(engine.stands)
         engine.hold()
@@ -87,5 +82,23 @@ import Testing
         #expect(engine.stands == asked)
         #expect(engine.score.answers == 0)
         engine.hold()
+    }
+
+    /// Begun and left in the same moment: nothing sounds after that, and nothing is asked. (A chord stands there at once, and stays for the pause.)
+    @Test(arguments: [Subject.notes, .theory, .byEar]) func begunAndLeftAtOnceNothingIsHeard(_ subject: Subject) async {
+        let settings = Settings(), (engine, player) = trainer(subject, settings)
+        engine.enter(); engine.start(settings); engine.hold()
+        await go(20)
+        #expect(!engine.takesAnswer && player.played.isEmpty && player.performed.isEmpty)
+    }
+
+    private func trainer(_ subject: Subject, _ settings: Settings) -> (engine: any Asking, player: Player) {
+        let (reader, player, statistics, _) = session(subject, settings), course = reader.course
+        let engine: any Asking = switch subject {
+        case .chords: ChordTrainer(player, statistics, course)
+        case .theory, .byEar: Asker(player, statistics, course)
+        default: EarTrainer(player, statistics, course)
+        }
+        return (engine, player)
     }
 }
