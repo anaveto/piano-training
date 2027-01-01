@@ -10,8 +10,8 @@ import Testing
         var work = Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]), source: .hand)
         work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]
         Pieces.shared.save(work)
-        let own = try Sitting(subject, #"{"cursor":"\#(cursor.rawValue)"}"#), reader = own.reader
-        try #require(reader.passages[0].isFree)
+        let own = try Sitting(subject, #"{"cursor":"\#(cursor.rawValue)","harmony":{"isFree":false}}"#), reader = own.reader
+        try #require(reader.passages.first?.isFree == true)
         var looks = 0, marked = 0
         // The count-off of the round with the beat is that round's: there the bar stands at its start.
         func look() {

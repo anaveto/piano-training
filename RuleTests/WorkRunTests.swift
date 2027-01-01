@@ -45,7 +45,7 @@ import Testing
         let desk = try Bench(subject, Self.beat), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
-        try #require(reader.passages[reader.playing].isFree)
+        try #require(desk.passage().isFree)
         let round = reader.playing
         desk.pedal()
         #expect(!desk.run.running && desk.run.button(desk.around) == .goOn)
@@ -59,7 +59,7 @@ import Testing
         let desk = try Bench(subject, Self.beat), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
-        let round = reader.playing, key = try #require(reader.passages[round].piece.notes.first { $0.key > 0 }).key + reader.passages[round].shift
+        let round = reader.playing, own = try desk.passage(), key = try #require(own.piece.notes.first { $0.key > 0 }).key + own.shift
         desk.press(key)
         desk.pedal()
         #expect(desk.run.running, "it pauses")
@@ -167,7 +167,7 @@ import Testing
         let desk = try Bench(.technique, #"{"autoTechnique":false,"technique":{"materials":["major"],"tempo":60}}"#), reader = try #require(desk.reader)
         desk.pedal()
         await desk.go(1)
-        let before = reader.passages[reader.playing].id
+        let before = try desk.passage().id
         desk.run.isSet = true
         desk.look()
         desk.around.settings.technique.materials = ["harmonic"]
@@ -271,6 +271,8 @@ import Testing
     var reader: SightReader? { engine as? SightReader }
     var settings: Settings { around.settings }
     var sign: WorkRun.Sign? { run.sign(around) }
+    /// The one that is played. Where none could be written that is a failure; an index would end the whole run.
+    func passage() throws -> Passage { try #require(reader.flatMap { $0.passages.indices.contains($0.playing) ? $0.passages[$0.playing] : nil }) }
     /// Everything that was to be heard: music, questions and ticks.
     var sounds: Int { player.performed.count + player.played.count + player.clicks.count }
 

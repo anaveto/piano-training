@@ -59,6 +59,11 @@ class Run(unittest.TestCase):
         self.says("ATests", "✔ Test first() passed after 0.001 seconds."); self.rules("ATests")
         self.assertEqual(Path(self.top, "compiled").read_text().split(), ["PianoTraining/Rule.swift", "tools/session/NoPages.swift", "RuleTests/ATests.swift", "RuleTests/BTests.swift", "tools/faults/Planted.swift"])
 
+    def test_the_music_and_the_engraving_librarys_data_lie_beside_the_tests(self):
+        """Without them every sheet is empty: on 31 December 2026 a test took the first of none and ended the run."""
+        self.says("ATests", "✔ Test first() passed after 0.001 seconds."); self.rules("ATests"); inside = self.top + "/build/unit/RuleTests.xctest/Contents/Resources/"
+        self.assertEqual([os.path.exists(inside + f) for f in ("Book.pieces", "data/x", "Rule.swift")], [True, True, False])
+
     def test_what_does_not_compile_is_named_and_nothing_is_run(self):
         self.write("broken", "Rule.swift:1:2: error: no such thing\nRule.swift:1:2: note: here\n")
         self.assertEqual(self.rules(), (1, ["Rule.swift:1:2: error: no such thing", "NOT BUILT"])); self.assertFalse(os.path.exists(self.top + "/asked"))
