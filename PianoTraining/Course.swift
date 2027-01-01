@@ -434,6 +434,15 @@ final class Course {
         if saved.keyDays?.last != today() { saved.keyDays = ((saved.keyDays ?? []) + [today()]).suffix(200) }
         train(Area.keys)
     }
+    /// A line that rests is not left any more in these of the keys that were begun.
+    func leave(_ line: Syllabus.Line, in isMeant: (_ key: Int) -> Bool) {
+        saved.visits = visits.map { visit in
+            var own = visit
+            if isMeant(own.key) { own.left.removeAll { $0 == line.rawValue } }
+            return own
+        }.filter { !$0.left.isEmpty || $0.day == today() }
+        save()
+    }
     /// What a check-up found of the scale in all keys, notes a minute.
     var scale: Double { saved.levels?["major:run"] ?? 0 }
 

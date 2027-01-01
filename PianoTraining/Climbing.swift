@@ -539,8 +539,8 @@ extension Course {
     // MARK: At a wall
 
     /// One of it is worked on: the whole of it goes no faster than it is clean, and no key opens.
-    private func isAtWall(_ id: String) -> Bool { settings.wall.isOn && Speeds.shared.stops[id]?.isAtWork == true }
-    private func most(_ id: String, _ goal: Int) -> Int { isAtWall(id) ? Speeds.shared.stops[id]!.most(goal, settings.wall) : goal }
+    func isAtWall(_ id: String) -> Bool { settings.wall.isOn && Speeds.shared.stops[id]?.isAtWork == true }
+    func most(_ id: String, _ goal: Int) -> Int { isAtWall(id) ? Speeds.shared.stops[id]!.most(goal, settings.wall) : goal }
     private func open(_ id: String, _ keys: [Int]) -> [Int] {
         let met = isHeld(id) ? keys.filter { Speeds.shared.last["\(id):\($0)"] != nil } : []
         return met.isEmpty ? keys : met
@@ -557,8 +557,21 @@ extension Course {
         case .harmony: path.filter { !settings.harmony.isFree($0) }.map { Self.id(harmony: Harmony.group($0)) }
         default: climbs ? (focus.map { [$0] } ?? parts).flatMap { exercises(in: $0) }.map(\.id) : []
         }
+        if focus == nil || focus == Area.keys, let own = keyWall { return own }
         // One that needs more keys than there are waits.
         return ids.lazy.compactMap { id in stops[id].map { (id, $0) } }.first { settings.room.isWhole || walled($0.0, $0.1) != nil }
+    }
+    /// The same of an exercise of the key of the day, on a day on which it did not come yet.
+    var keyWall: (id: String, wall: Wall)? {
+        guard goesByKeys, settings.wall.isOn, !isPlacing else { return nil }
+        let day = today(), speeds = Speeds.shared
+        return speeds.stops.filter { Syllabus.lines[$0.key] != nil && $0.value.isDue(day) && speeds.turns(inKeys: $0.key).last?.day != day }.sorted { ($0.value.due, $0.key) < ($1.value.due, $1.key) }.lazy
+            .map { (id: $0.key, wall: $0.value) }.first { self.settings.room.isWhole || self.walled($0.id, $0.wall) != nil }
+    }
+    /// A wall of it has a rest, or every change was tried and it comes seldom.
+    func rests(atWall id: String) -> Bool {
+        guard settings.wall.isOn, let own = Speeds.shared.stops[id], [.rest, .seldom].contains(own.step) else { return false }
+        return Speeds.shared.records[id]?.due ?? 0 > today()
     }
     /// The change that helped at a wall of it, in a few words.
     func advice(_ group: String) -> String? { Speeds.shared.stops[group].flatMap { [.groups, .whole, .past].contains($0.step) ? $0.words : nil } }
@@ -572,15 +585,15 @@ extension Course {
         }
         watch(exercise.group, whole.keys, whole.goal)
     }
-    /// `odds`: how often a place comes by chance, where the notes are others each time.
-    private func watch(_ id: String, _ keys: [Int], _ goal: Int, odds: Wall.Odds? = nil) {
+    /// `odds`: how often a place comes by chance, where the notes are others each time. `inKeys`: an exercise of the key of the day, which was played in this key.
+    func watch(_ id: String, _ keys: [Int], _ goal: Int, odds: Wall.Odds? = nil, inKeys: Bool = false) {
         guard settings.wall.isOn else { return }
         let speeds = Speeds.shared, rule = settings.wall
         if var own = speeds.stops[id] {
             if own.step == .rest, own.due <= today() { (own.step, own.since) = (.whole, today() - 1) }
-            // The turns of a progression stand together, in whichever key they were: their name is that of no key.
-            let last = subject == .harmony ? nil : speeds.last["\(id):\(own.key)"]?.tempo
-            if [.whole, .seldom].contains(own.step) { own.passed(last ?? speeds.turns["\(id):\(own.key)"]?.last?.clean.max() ?? 0, rule) }
+            // The turns of a progression stand together, in whichever key they were: their name is that of no key. Of the key of the day the last turn counts.
+            let last = subject == .harmony || inKeys ? nil : speeds.last["\(id):\(own.key)"]?.tempo
+            if [.whole, .seldom].contains(own.step) { own.passed(last ?? speeds.turns["\(id):\(inKeys ? keys[0] : own.key)"]?.last?.clean.max() ?? 0, rule) }
             if own != speeds.stops[id] {
                 log.notice("wall \(id, privacy: .public): \(own.step.rawValue, privacy: .public)")
                 speeds.stop(own, id)
@@ -589,8 +602,8 @@ extension Course {
             // It comes seldom from then on.
             if own.step == .seldom { speeds.rest(id, days: own.away) }
         }
-        guard var wall = speeds.wall(id, keys, goal: goal, odds: odds, rule) else { return }
-        if var own = speeds.stops[id], own.step == .whole, !own.isElsewhere(wall, near: odds?.near ?? 1) {
+        guard var wall = inKeys ? speeds.wall(inKeys: id, keys[0], goal: goal, rule) : speeds.wall(id, keys, goal: goal, odds: odds, rule) else { return }
+        if var own = speeds.stops[id], own.step == .whole, !own.isElsewhere(wall, near: odds?.near ?? 1, inKeys: inKeys) {
             own.again(rule, today(), gap: speeds.gap(id, rule.turns))
             wall = own
         }
