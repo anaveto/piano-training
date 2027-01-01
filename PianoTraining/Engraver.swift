@@ -49,6 +49,11 @@ final class Node {
     }
     func text(_ path: String) -> String? { first(path)?.text }
     func number(_ path: String) -> Int? { text(path).flatMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.flatMap { Int32(exactly: $0.rounded()) }.map(Int.init) }
+    /// How long a note lasts, in the file's own count: nothing where no number stands there that can be a length ("nan", "1e300", "-4"), as Sheet reads it.
+    var duration: Double { decimal("duration", 0...1e9) ?? 0 }
+    /// How many of these counts make a quarter note; nil where no number stands there that can be that: a good length would have no end, or none at all.
+    var divisions: Double? { decimal("divisions", 0.001...1e6) }
+    private func decimal(_ path: String, _ range: ClosedRange<Double>) -> Double? { text(path).flatMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.flatMap { range.contains($0) ? $0 : nil } }
     /// This element and everything below with the name.
     func every(_ name: String) -> [Node] { (self.name == name ? [self] : []) + children.flatMap { $0.every(name) } }
 
