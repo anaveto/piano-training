@@ -8,7 +8,7 @@ import Testing
         UserDefaults.standard.register(defaults: ["checkUp": true])
     }
 
-    private func course(_ subject: Subject) -> Course { Course(subject, Settings(), scratch.appending(path: UUID().uuidString)) }
+    private func course(_ subject: Subject, _ settings: Settings = Settings()) -> Course { Course(subject, settings, scratch.appending(path: UUID().uuidString)) }
 
     /// Answers for the training: right, wrong, or "I don't know".
     private func answer(_ course: Course, _ item: String, _ isRight: Bool, passes: Bool = false) {
@@ -149,6 +149,11 @@ import Testing
             wrongs += right ? 0 : 1
             return right ? [hit] : wrongs % 2 == 0 ? [Hit(key: hit.key + 1, on: hit.on + 0.3, off: hit.off + 0.3)] : []
         }
+        // In free tempo another key is tried before each chord.
+        own.hand.tries = { [hand = own.hand] number, _ in
+            known[number] = known[number] ?? isRight(number)
+            return known[number]! ? [] : [hand.stranger(number)]
+        }
         #expect(reader.isCheckUp)
         own.hand.go(Clock.now + 900) { !reader.isCheckUp || reader.phase == .stopped }
         #expect(!reader.isCheckUp && Clock.now - 2000 <= 300, "\(Int(Clock.now - 2000)) s, \(reader.course.placement?.questions ?? 0) answered")
@@ -158,16 +163,17 @@ import Testing
     @Test(arguments: [Subject.rhythm, .harmony, .leads], 0..<8) func itIsOverInFiveMinutesWhenHeardFirst(_ subject: Subject, _ number: Int) {
         guard Subject.there.contains(subject) else { return }
         Clock.now = 2000
-        var settings = Settings(), known: [Int: Bool] = [:]
+        var settings = Settings()
         settings.options.dynamics = .no
         settings.listens = true
+        /// Of eleven rounds three go wrong, for each number other ones; the first player knows all.
+        func isRight(_ place: Int) -> Bool { number == 0 || (37 * place + 5 * number) % 11 > 2 }
         let own = Sitting(subject, with: settings), reader = own.reader
         own.hand.ease = subject == .harmony ? 3.5 : 0.5
         own.hand.change = { place, _, _, hit in
-            let right = known[place] ?? (number == 0 || Int.random(in: 0..<4) > 0)
-            known[place] = right
-            return right ? [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
+            isRight(place) ? [hit] : [Hit(key: hit.key + 1, on: hit.on, off: hit.off)]
         }
+        own.hand.tries = { [hand = own.hand] place, _ in isRight(place) ? [] : [hand.stranger(place)] }
         #expect(reader.isCheckUp && reader.passages[0].tapping?.isHeard == true)
         // Nobody waits, so all of it counts, what the app plays, too.
         var spent = 0.0, lost = 0.0
@@ -189,7 +195,8 @@ import Testing
         if isPaused { reader.pause() }
         Clock.now += 1000
         if isPaused { reader.resume() }
-        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 0 }
+        // The very first one is a single stroke.
+        own.hand.go(Clock.now + 300) { reader.course.placement?.questions ?? 9 > 1 }
         #expect(reader.isCheckUp && (1..<200).contains(reader.course.placement?.seconds ?? 0), "\(reader.course.placement?.seconds ?? 0) s")
     }
 
@@ -197,7 +204,8 @@ import Testing
     /// kind is to be learned. One that gets clean is no more than that.
     @Test(arguments: [true, false]) func aTurnThatNeverGetsCleanCastsDoubt(_ isClean: Bool) throws {
         Speeds.shared = Speeds(isKept: false)
-        let course = course(.harmony), kind = "open"
+        var settings = Settings(); settings.harmony.isFree = false
+        let course = course(.harmony, settings), kind = "open"
         course.begin()
         while course.isPlacing { answer(course, course.next(), true) }
         #expect(firm(course).contains(kind))

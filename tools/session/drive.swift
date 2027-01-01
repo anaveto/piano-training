@@ -14,7 +14,7 @@ import Foundation
     /// In free tempo: seconds from one moment to the next, and when the next one is due; how far it is in which round. It plays each one through once, and says that it is done
     /// if it `ends`.
     var ease = 0.3, due = 0.0, free = (number: -1, next: 0), ends = true
-    /// What was heard is looked for in the same steps: the keys that are tried before a moment, by the numbers of the round and of the moment. Nobody says that it is found.
+    /// What was heard, or stands there as chord symbols, is looked for in the same steps: the keys that are tried before a moment, by the numbers of the round and of the moment. Nobody says that it is found.
     var tries: (Int, Int) -> [Int] = { _, _ in [] }
     private var tried = (number: -1, moment: -1, keys: [Int]())
     /// A key that is wrong anywhere in that round, in every octave.
@@ -58,6 +58,8 @@ import Foundation
     }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
+        // The end of a round in free tempo that nobody plays: exercises were added until the memory was full (31 December 2026).
+        guard until < .infinity else { print("BAD  told to play to a time that never comes: \(r.course.subject.rawValue), \(r.passages.last?.id ?? "nothing")"); r.stop(); return }
         while Clock.now < until, !stop() {
             Clock.now += step
             if r.phase != .playing { for o in offs where o.t <= Clock.now { r.key(o.k, false, o.t) }; offs.removeAll { $0.t <= Clock.now }; continue }
@@ -65,7 +67,7 @@ import Foundation
             guard r.phase == .playing else { continue }
             look()
             // At the end of a movement with a beat it is left to the check who begins the next one.
-            let sought = r.asksAgain && r.turn != .listen ? r.passages[r.playing].seeking?.next : nil
+            let sought = r.passages[r.playing].isSought && !r.passages[r.playing].isDone && r.turn != .listen ? r.passages[r.playing].seeking?.next : nil
             if sought != nil || r.asksDone && (!r.asksNext || r.isFree), Clock.now >= due {
                 let p = r.passages[r.playing], ticks = Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > p.piece.notes[$0].start }.map { p.piece.notes[$0].start }).sorted()
                 if free.number != r.playing { free = (r.playing, 0) }

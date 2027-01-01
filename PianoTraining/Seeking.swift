@@ -1,16 +1,17 @@
 import Foundation
 
-/// What was heard is looked for on the keys, without a beat: every note in its order, however long it takes. It is over when the last one is found.
+/// What was heard, or stands there as chord symbols, is looked for on the keys, without a beat: every note in its order, however long it takes. It is over when the last one is found.
 /// A wrong key takes nothing away: the next one that fits goes on where the search stood. Whoever begins again, or goes back some notes, is followed.
 struct Seeking {
     /// What a key was. `open`: it may begin the music again, or be a wrong one; the next key tells.
     enum Sort { case right, wrong, open }
-    /// How the keys stand for the notes: as they sounded; all of them in one octave, whichever it is; each in any octave.
-    enum Octaves { case same, one, any }
+    /// How the keys stand for the notes: as they sounded; all of them in one octave, whichever it is; each in any octave, one key for all notes of its tone; the same, and each note
+    /// needs a key of its own: a chord with the root in both hands is there with both of them.
+    enum Octaves { case same, one, any, each }
     /// The hands from some step on: what of the step at hand is still to be struck, the octave, and the keys that led there.
     private struct Run { var step: Int, left: Set<Int>, shift: Int?, keys: [Int] = [] }
     /// Keys struck so soon after the last one of a chord belong to it.
-    private static let together = 0.15
+    static let together = 0.15
 
     /// What is struck together, one after the other; and the tones, 0 to 11, that are neither asked for nor wrong with each.
     private let steps: [Set<Int>], free: [Set<Int>], octaves: Octaves
@@ -38,6 +39,10 @@ struct Seeking {
     var isThrough: Bool { !isFound && on.map { $0.step >= steps.count && $0.fits } == true }
     /// The share of the notes that the first key found. A long search for one of them counts once.
     var share: Double { steps.isEmpty ? 0 : 1 - Double((isThrough ? missed.union(on!.wrong) : missed).count) / Double(steps.count) }
+    /// The step that is looked for had a wrong key.
+    var isMissed: Bool { missed.contains(main.step) }
+    /// A step that was found counts as one that was not, for another reason.
+    mutating func miss(_ step: Int) { missed.insert(step) }
     /// It is heard once more: what was played on is over.
     mutating func rest() { settle(); on = nil }
     /// What was wrong while it was played on counts once it came to its end. Where the search goes on at the note that it stood at, nobody played on: a line that has the same notes twice only looked like it.
@@ -48,7 +53,7 @@ struct Seeking {
         func near(_ notes: [Int]) -> Int? { notes.filter { ($0 - key) % 12 == 0 }.min { abs($0 - key) < abs($1 - key) } }
         switch octaves {
         case .same: return notes.contains(key) ? (key, 0) : nil
-        case .any: return near(Array(notes)).map { ($0, nil) }
+        case .any, .each: return near(Array(notes)).map { ($0, nil) }
         case .one:
             if let shift { return notes.contains(key - shift) ? (key - shift, shift) : nil }
             return near(Array(notes)).map { ($0, key - $0) }
@@ -74,7 +79,9 @@ struct Seeking {
         stood.append(step)
         // A tone of a chord once more, in another octave too, or one that is neither asked for nor wrong.
         func isMore(_ of: Int, _ left: Set<Int>) -> Bool { steps[of].count > 1 && match(key, steps[of], main.shift) != nil && match(key, left, main.shift) == nil }
-        if main.left != steps[step] ? isMore(step, main.left) : step > 0 && isSoon && isMore(step - 1, []) { sorts[number] = .right; return .right }
+        // Where each note needs its key, the next chord takes the one that it asks for.
+        func isAsked() -> Bool { octaves == .each && match(key, main.left, main.shift) != nil }
+        if main.left != steps[step] ? isMore(step, main.left) : step > 0 && isSoon && !isAsked() && isMore(step - 1, []) { sorts[number] = .right; return .right }
         if free[step].contains((key % 12 + 12) % 12), match(key, main.left, main.shift) == nil { sorts[number] = .right; return .right }
 
         var next: [Run] = [], ended: [Run] = []

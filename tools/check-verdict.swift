@@ -22,6 +22,8 @@ func expect(_ name: String, _ ok: Bool) { lookedAt += 1; if !ok { failed += 1 };
     UserDefaults.standard.register(defaults: ["checkUp": isCheckUp]); anew()
     var settings = Settings()
     (settings.verdictEverywhere, settings.tempo, settings.options.dynamics) = (true, tempo, .no)
+    // What is looked for in free tempo is not asked about: its keys tell.
+    settings.harmony.isFree = false
     (settings.autoKeys, settings.autoRhythm, settings.autoTechnique, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic, isAutomatic)
     settings.readsFree = isFree
     if isJazz { (settings.reading.chosen, settings.levelHigh) = (Set(Library.shared.works.filter { $0.style == "Jazz and blues" }.map(\.place)), 50) }

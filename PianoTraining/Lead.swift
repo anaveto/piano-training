@@ -172,7 +172,7 @@ struct Leads: Codable, Equatable {
     /// The automatic mode: only the chosen ways and keys; quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var chosen = false
     var first = 60
-    var most = 160
+    var most = 120
     var step = 5
 
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
