@@ -383,7 +383,8 @@ struct ScanSigns {
 
     // MARK: Hairpins
 
-    private struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double }
+    /// `alone`: how far one of its lines goes on past the other towards the point where they meet.
+    private struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double, alone: Double }
 
     /// Two lines that meet at one end.
     private mutating func hairpins() {
@@ -402,7 +403,8 @@ struct ScanSigns {
                     // Both are straight: a slur beside one is none.
                     func isStraight(_ line: Stroke) -> Bool { let (from, to) = (line.y(at: x0), line.y(at: x1)); return (1...3).allSatisfy { abs(line.y(at: x0 + (x1 - x0) * Double($0) / 4) - from - (to - from) * Double($0) / 4) < 0.13 * u + 0.004 * (x1 - x0) } }
                     guard x1 - x0 >= u, isStraight(a), isStraight(b) else { return }
-                    pins.append(Pin(from: x0, to: x1, y: (a.y(at: x0) + b.y(at: x1)) / 2, open: first, close: last))
+                    let alone = last > first ? x0 - min(a.from.x, b.from.x) : max(a.to.x, b.to.x) - x1
+                    pins.append(Pin(from: x0, to: x1, y: (a.y(at: x0) + b.y(at: x1)) / 2, open: first, close: last, alone: alone))
                 }
                 let top = gaps.indices.max { gaps[$0] < gaps[$1] }!, low = gaps.indices.min { gaps[$0] < gaps[$1] }!
                 if gaps[top] - max(gaps[0], gaps[steps]) > 0.25 * u { add(0...top); add(top...steps) } else if min(gaps[0], gaps[steps]) - gaps[low] > 0.25 * u { add(0...low); add(low...steps) } else { add(0...steps) }
@@ -415,7 +417,7 @@ struct ScanSigns {
         for pin in pins {
             if let i = out.firstIndex(where: { old in
                 (-0.5 * u...3 * u).contains(pin.from - old.to) && abs(old.y - pin.y) < u && (old.close > old.open) == (pin.close > pin.open) && abs(old.close + (old.close - old.open) / (old.to - old.from) * (pin.from - old.to) - pin.open) < 0.35 * u
-            }) { (out[i].to, out[i].close) = (pin.to, pin.close) } else { out.append(pin) }
+            }) { (out[i].to, out[i].close, out[i].alone) = (pin.to, pin.close, pin.close > pin.open ? out[i].alone : pin.alone) } else { out.append(pin) }
         }
         // Of several that lie over each other the longest is one.
         out = out.sorted { $0.to - $0.from > $1.to - $1.from }.reduce(into: []) { kept, pin in
@@ -424,7 +426,7 @@ struct ScanSigns {
         // Up to the point where the two lines meet: there they are one, and thick.
         out = out.map { pin in
             var own = pin
-            let grows = (pin.close - pin.open) / (pin.to - pin.from), far = min(4 * u, min(pin.open, pin.close) / abs(grows))
+            let grows = (pin.close - pin.open) / (pin.to - pin.from), far = min(max(4 * u, pin.alone), min(pin.open, pin.close) / abs(grows))
             if grows > 0 { own.from -= far } else { own.to += far }
             return own
         }
@@ -611,7 +613,11 @@ struct ScanSigns {
         return (0..<384).map { i in own.reduce(0) { $0 + $1.values[i] } / Float(own.count) }
     }()
 
-    private struct Digit { var digit: Int, like: Double; let x: Double, y: Double, width: Double, height: Double; var figure: [Float] = [], likes: [Double] = [] }
+    private struct Digit {
+        var digit: Int, like: Double; let x: Double, y: Double, width: Double, height: Double; var figure: [Float] = [], likes: [Double] = []
+        /// By itself it is clearly another figure: many a 6 is much like a 5.
+        func isOther(than digit: Int) -> Bool { likes[digit] <= likes.max()! - 0.12 }
+    }
 
     /// Ink that holds together, without the staff lines.
     private lazy var spots: [(x0: Int, x1: Int, y0: Int, y1: Int, count: Int)] = {
@@ -673,7 +679,8 @@ struct ScanSigns {
                 for k in kind.sum.indices { ab += kind.sum[k] * alone[i].figure[k]; bb += kind.sum[k] * kind.sum[k] }
                 return Double(ab / bb.squareRoot()) - 0.5 * abs(Foundation.log(alone[i].width / (kind.width / Double(kind.members.count))))
             }
-            if let best = kinds.indices.max(by: { like(kinds[$0]) < like(kinds[$1]) }), like(kinds[best]) > 0.72 {
+            let open = kinds.indices.filter { !alone[i].isOther(than: alone[kinds[$0].members[0]].digit) }
+            if let best = open.max(by: { like(kinds[$0]) < like(kinds[$1]) }), like(kinds[best]) > 0.72 {
                 for k in kinds[best].sum.indices { kinds[best].sum[k] += alone[i].figure[k] }
                 kinds[best].width += alone[i].width
                 kinds[best].members.append(i)
@@ -720,6 +727,8 @@ struct ScanSigns {
                         }
                     }
                 }
+                // A figure that is clear by itself stays what it is.
+                best = best.filter { one in !alone.contains { abs($0.x - one.x) < 0.5 * u && abs($0.y - one.y) < 0.4 * high && $0.like >= 0.55 && $0.isOther(than: one.digit) } }
                 // The narrow 1 fits into a 4, a 2 and a letter, too: where another one is nearly as like it is that one.
                 best = best.filter { one in one.digit != 1 || !best.contains { $0.digit != 1 && abs($0.x - one.x) < 0.5 * u && abs($0.y - one.y) < 0.4 * high && $0.like > one.like - 0.03 } }
                 for one in best.sorted(by: { $0.like > $1.like }) where !found.contains(where: { abs($0.digit.x - one.x) < 0.8 * u && abs($0.digit.y - one.y) < 0.6 * high }) {
@@ -731,6 +740,13 @@ struct ScanSigns {
                         Self.trace("unsure \(one.digit) \(one.like) at \(one.x) \(one.y) bar \(columns[column].bar + 1)") }   // no fault: only tools/check-picture hears it
                 }
             }
+        }
+        // Two side by side are a number or a change of finger: neither is the finger of the one note under them.
+        for (column, own) in Dictionary(grouping: found, by: \.column) {
+            let c = columns[column], notes = c.events.reduce(0) { $0 + sheet.bars[c.bar].voices[$1.voice].events[$1.event].pitches.count }
+            guard own.count > notes, own.contains(where: { one in own.contains { $0.digit.x > one.digit.x && abs($0.digit.y - one.digit.y) < 0.4 * high } }) else { continue }
+            found.removeAll { $0.column == column }
+            maybe.insert(column)
         }
         for one in found { let c = columns[one.column]; Self.trace("finger \(one.digit.digit) like \(one.digit.like) at \(one.digit.x) \(one.digit.y) for \(c.bar + 1) \(c.staff) \(c.tick) \(c.isGrace ? 1 : 0) note \(c.x) \(c.top) \(c.bottom)") }   // no fault: only tools/check-picture hears it
         maybe.subtract(found.map(\.column))
@@ -885,16 +901,21 @@ struct ScanSigns {
         let kinds = [("trill-mark", 0xE566), ("mordent", 0xE56D), ("inverted-mordent", 0xE56C), ("inverted-mordent", 0xE56E), ("turn", 0xE567), ("inverted-turn", 0xE568), ("inverted-turn", 0xE569)].flatMap { name, code in
             [0.9, 1, 1.1].compactMap { size in ScanInk.sign(UInt16(code), space: u * size, edge: 1).map { (name: name, shape: $0.soft(max(0.6, 0.06 * u))) } }
         }
-        func look(_ i: Int) -> (name: String, like: Double, other: Double) {
+        func look(_ i: Int) -> (name: String, like: Double, other: Double, head: Double) {
             let c = columns[i], over = min(c.top + c.down, top(index(c), c.x))
-            var likes: [String: Double] = [:]
+            var likes: [String: (like: Double, x: Int, y: Int)] = [:]
             for (name, shape) in kinds {
-                for y in Int(over - 3.4 * u)...Int(over - 0.4 * u) { for x in Int(c.x - 1.2 * u)...Int(c.x + 1.2 * u) { likes[name] = max(likes[name] ?? 0, soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2)) } }
+                for y in Int(over - 3.4 * u)...Int(over - 0.4 * u) { for x in Int(c.x - 1.2 * u)...Int(c.x + 1.2 * u) {
+                    let like = soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2)
+                    if like >= likes[name]?.like ?? 0 { likes[name] = (like, x, y) }
+                } }
             }
-            let order = likes.sorted { $0.value > $1.value }
-            return (order[0].key, order[0].value, order[1].value)
+            let order = likes.sorted { $0.value.like > $1.value.like }, best = order[0].value
+            // A head that the reader left out is a little like one, and more like a head.
+            let heads = heads[0].flatMap { shape in (Int(Double(best.y) - 0.6 * u)...Int(Double(best.y) + 0.6 * u)).flatMap { y in (Int(Double(best.x) - u)...Int(Double(best.x) + u)).map { x in soft.likeness(of: shape, x - shape.width / 2, y - shape.height / 2) } } }
+            return (order[0].key, best.like, order[1].value.like, heads.max() ?? 0)
         }
-        func isClear(_ own: (name: String, like: Double, other: Double)) -> Bool { own.like > 0.62 && own.like - own.other > 0.03 }
+        func isClear(_ own: (name: String, like: Double, other: Double, head: Double)) -> Bool { own.like > 0.62 && own.like - own.other > 0.03 && own.like > own.head }
         var taken: Set<Int> = []
         for j in open {
             let own = look(j)
