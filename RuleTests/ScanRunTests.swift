@@ -950,7 +950,7 @@ import Testing
         for event in was.voices[1].events.indices { was.voices[1].events[event].pitches[0].step += 12 }
         var bar = was
         bar.voices[0].events = events("C5:4 D5:4 E5:2"); bar.signs = [.init(name: "p", staff: 0, tick: 0)]
-        known.swap = .init(was: was, now: bar)
+        known.swap = .init(was: [was], now: [bar])
         let changes = [
             ScanRepair.Change(id: 0, kind: .octaveLine, bars: 0...1, staff: 0, text: "8va in @.", notes: [note(0, 2, steps: 7), note(0, 3, steps: 7), note(1, 0, steps: 7), note(1, 1, steps: 7)]),
             ScanRepair.Change(id: 1, kind: .octaveLine, bars: 3...3, staff: 1, text: "No 8vb in @.", notes: [note(3, 0, voice: 1, steps: 7), note(3, 1, voice: 1, steps: 7)]),
