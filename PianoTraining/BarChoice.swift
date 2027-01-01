@@ -59,12 +59,8 @@ private struct ChoosesBars: ViewModifier {
             .coordinateSpace(.named(BarPlaces.space))
     }
 
-    /// Only other bars than before are handed on: whoever shows them may do something at each change.
     private func feel(_ act: (inout Range<Int>?) -> BarPull.Felt?) {
-        var new = chosen
-        let felt = act(&new)
-        if new != chosen { chosen = new }
-        switch felt {
+        switch BarPull.hand({ chosen }, to: { chosen = $0 }, act) {
         case .taken: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         case .changed: UISelectionFeedbackGenerator().selectionChanged()
         case nil: break
