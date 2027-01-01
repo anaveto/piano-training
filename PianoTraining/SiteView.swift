@@ -1,11 +1,14 @@
 import SwiftUI
 import WebKit
 
-/// Sight Reading Factory, the site, with the piano: the pedal that starts and pauses elsewhere presses "Start" and "Next" on it, and the site hears the keys.
-struct FactoryView: View {
+/// A site with the piano: the pedals press its buttons, and it hears the keys.
+struct SiteView: View {
     @Environment(Midi.self) private var midi
     @State private var showsSettings = false
-    private var site: FactorySite { .shared }
+    let own: Site
+    private var site: SiteBrowser { .of(own) }
+
+    init(_ own: Site) { self.own = own }
 
     var body: some View {
         SitePage(view: site.view)
@@ -23,7 +26,11 @@ struct FactoryView: View {
             }
             .toolbar { SettingsButton(shows: $showsSettings) }
             .sheet(isPresented: $showsSettings) { SettingsMenu(page: "Pedals") }
-            .onPedal { if !showsSettings { site.press() } }
+            .onActs { acts in
+                let all = own.acts.filter(acts.contains)
+                if !all.isEmpty, !showsSettings { site.press(all) }
+                return !all.isEmpty
+            }
             .onChange(of: midi.connected?.name, initial: true) { site.keyboard = midi.connected?.name }
             .onAppear {
                 midi.onKey = { key, isDown, time, force in site.send([isDown ? 0x90 : 0x80, key, force], at: time) }
@@ -45,53 +52,58 @@ private struct SitePage: UIViewRepresentable {
 }
 
 /// The site stays open while the app runs: whoever comes back finds the exercise that was left.
-@MainActor @Observable final class FactorySite: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
-    static var shared = FactorySite()
+@MainActor @Observable final class SiteBrowser: NSObject, WKNavigationDelegate, WKUIDelegate {
+    private static var all: [Site: SiteBrowser] = [:]
+    static func of(_ site: Site) -> SiteBrowser {
+        if let own = all[site] { return own }
+        let new = SiteBrowser(site)
+        all[site] = new
+        return new
+    }
+    /// As after a new start of the app.
+    static func close() { all = [:] }
+
+    let site: Site
     private(set) var fault: String?
     /// The name of the one that is connected.
     @ObservationIgnored var keyboard: String? { didSet { tellKeyboard() } }
-    @ObservationIgnored private var press = FactoryPress()
+    @ObservationIgnored private var presses = SitePress()
     @ObservationIgnored private(set) lazy var view: WKWebView = {
         let setup = WKWebViewConfiguration()
         setup.allowsInlineMediaPlayback = true
         // The pedal is no touch: without this the exercise that it starts would have no sound.
         setup.mediaTypesRequiringUserActionForPlayback = []
         setup.userContentController.addUserScript(WKUserScript(source: Self.midi, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
-        setup.userContentController.addUserScript(WKUserScript(source: Self.buttons, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
-        setup.userContentController.add(self, contentWorld: .defaultClient, name: "pressed")
+        setup.userContentController.addUserScript(WKUserScript(source: buttons, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
         let view = WKWebView(frame: .zero, configuration: setup)
         (view.navigationDelegate, view.uiDelegate, view.allowsBackForwardNavigationGestures) = (self, self, true)
         Task { open() }
         return view
     }()
 
+    private init(_ site: Site) { self.site = site }
+
     func open() {
         fault = nil
-        view.load(URLRequest(url: view.url ?? URL(string: "https://www.sightreadingfactory.com/sight-reading")!))
+        view.load(URLRequest(url: view.url ?? site.page))
     }
 
-    // MARK: The pedal
+    // MARK: The pedals
 
-    func press(at now: Double = Clock.now) {
-        guard press.takes(at: now) else { return log.notice("Sight Reading Factory: pressed twice, counts once") }
+    /// `acts`: those of this site that the pedal stands for.
+    func press(_ acts: [Act], at now: Double = Clock.now) {
+        guard presses.takes(acts, at: now) else { return log.notice("\(self.site.name, privacy: .public): pressed twice, counts once") }
         Task {
-            let all = (try? await ask("factory.found()") as? String).flatMap { try? JSONDecoder().decode([FactoryPress.Found].self, from: Data($0.utf8)) } ?? []
-            let way = press.way(all)
-            switch way {
-            case .button(let place): _ = try? await ask("factory.press(\(place))")
-            case .key:
-                press.last = .next
-                _ = try? await ask("factory.next()")
-            }
-            log.notice("Sight Reading Factory: \(all.map { "\($0.button)\($0.isInSight ? "" : " out of sight")" }) on the page, pressed \(way)")
-            if way == .key, let names = try? await ask("factory.names()") as? String { log.notice("Sight Reading Factory: its buttons are \(names)") }
+            let all = (try? await ask("piano.found()") as? String).flatMap { try? JSONDecoder().decode([SitePress.Found].self, from: Data($0.utf8)) } ?? [], place = SitePress.place(acts, all)
+            if let place { _ = try? await ask("piano.press(\(place))") }
+            log.notice("\(self.site.name, privacy: .public): \(all.map { "\($0.act.rawValue)\($0.isInSight ? "" : " out of sight")" }, privacy: .public) on the page, \(place.map { "pressed \(all[$0].act.rawValue)" } ?? "no \(acts.map(\.rawValue))", privacy: .public)")
+            // What it is called there, should it be there under another name.
+            if place == nil, let names = try? await ask("piano.names()") as? String { log.notice("\(self.site.name, privacy: .public): its buttons are \(names, privacy: .public)") }
         }
     }
 
     /// In a world of its own, which the site does not see. What is asked from here counts as a touch, so that the site may begin its sound.
     private func ask(_ words: String) async throws -> Any? { try await view.evaluateJavaScript(words, in: nil, contentWorld: .defaultClient) }
-
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { press.last = (message.body as? String).flatMap(FactoryPress.Button.init) ?? press.last }
 
     // MARK: The keys
 
@@ -105,17 +117,17 @@ private struct SitePage: UIViewRepresentable {
     // MARK: The browser
 
     func webView(_ view: WKWebView, didCommit navigation: WKNavigation?) {
-        log.notice("Sight Reading Factory: \(view.url?.path() ?? "?") opens")
-        (fault, press.last) = (nil, nil)
+        log.notice("\(self.site.name, privacy: .public): \(view.url?.path() ?? "?") opens")
+        fault = nil
         tellKeyboard()
     }
     func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError error: Error) {
-        log.error("Sight Reading Factory: not reached, \(error)")
+        log.error("\(self.site.name, privacy: .public): not reached, \(error)")
         // One that another page took the place of is none.
         if (error as? URLError)?.code != .cancelled, (error as NSError).domain == NSURLErrorDomain { fault = error.localizedDescription }
     }
     func webViewWebContentProcessDidTerminate(_ view: WKWebView) {
-        log.error("Sight Reading Factory: the browser stopped, the page is loaded again")
+        log.error("\(self.site.name, privacy: .public): the browser stopped, the page is loaded again")
         view.reload()
     }
     // A link that would open another window opens here.
@@ -124,17 +136,17 @@ private struct SitePage: UIViewRepresentable {
         return nil
     }
     func webView(_ view: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
-        type == .microphone && (origin.host == "sightreadingfactory.com" || origin.host.hasSuffix(".sightreadingfactory.com")) ? .grant : .prompt
+        type == .microphone && (origin.host == site.host || origin.host.hasSuffix(".\(site.host)")) ? .grant : .prompt
     }
 
     // MARK: What is added to the site
 
-    /// Finds the two buttons by what they are called, each by its innermost part: a button that is covered, grey or hidden cannot be pressed by hand either.
-    private static let buttons = #"""
-    var factory = (() => {
-        const words = { start: /^start( (now|exercise|recording|assessment))?$/, next: /^next( (exercise|example|piece))?$/ };
+    /// Finds the buttons by what they are called, each by its innermost part: one that is covered, grey or hidden cannot be pressed by hand either.
+    private var buttons: String { "const called = { \(site.buttons.map { "\($0.act.rawValue): /^(\($0.called))$/" }.joined(separator: ", ")) };" + Self.finding }
+    private static let finding = #"""
+    var piano = (() => {
         const says = one => [one.value, one.textContent, one.getAttribute("aria-label"), one.title].map(text => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase());
-        const kind = one => Object.keys(words).find(name => says(one).some(text => words[name].test(text)));
+        const kind = one => Object.keys(called).find(act => says(one).some(text => called[act].test(text)));
         const isFree = one => one.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && !one.closest(":disabled, [aria-disabled=true], [inert]");
         // true or false: in sight or not; null: something lies over it.
         const sight = one => {
@@ -145,25 +157,14 @@ private struct SitePage: UIViewRepresentable {
             return top && (one.contains(top) || top.contains(one)) ? true : null;
         };
         let all = [];
-        addEventListener("click", event => {
-            for (let one = event.target; one instanceof HTMLElement && one.childElementCount < 6; one = one.parentElement) {
-                const name = kind(one);
-                if (name) return webkit.messageHandlers.pressed.postMessage(name);
-            }
-        }, true);
         return {
             found() {
                 const named = [...document.querySelectorAll("body *")].filter(one => one instanceof HTMLElement && one.childElementCount < 6 && kind(one));
                 const seen = named.filter(one => !named.some(other => other !== one && one.contains(other)) && isFree(one)).map(one => [one, sight(one)]).filter(([, isInSight]) => isInSight !== null);
                 all = seen.map(([one]) => one);
-                return JSON.stringify(seen.map(([one, isInSight]) => ({ button: kind(one), isInSight })));
+                return JSON.stringify(seen.map(([one, isInSight]) => ({ act: kind(one), isInSight })));
             },
             press(place) { all[place].click(); },
-            // The site's own shortcut for the next exercise.
-            next() {
-                const key = { key: "n", code: "KeyN", bubbles: true, cancelable: true };
-                for (const [type, number] of [["keydown", 78], ["keypress", 110], ["keyup", 78]]) (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent(type, { ...key, keyCode: number, which: number, charCode: type == "keypress" ? number : 0 }));
-            },
             names() { return [...document.querySelectorAll("button, a, [role=button], input[type=button], input[type=submit]")].filter(isFree).slice(0, 40).map(one => (says(one).find(text => text) ?? "." + one.className).slice(0, 30)).join(" | "); }
         };
     })();

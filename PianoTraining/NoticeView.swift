@@ -53,7 +53,7 @@ struct NoticeView: View {
             Image(systemName: notice.icon).font(.system(size: 34)).foregroundStyle(.secondary)
             Text(notice.text).font(.title2).multilineTextAlignment(.center)
             HStack(spacing: 16) {
-                ForEach(notice.choices, id: \.name) { choice in ActButton(choice.name, choice.act, notices.settings) { _ = notices.act(choice.act) } }
+                ForEach(notice.choices, id: \.name) { choice in ActButton(choice.name, choice.act, notices.settings) { _ = notices.act([choice.act]) } }
             }
         }
         .padding(28).frame(maxWidth: 460)
@@ -68,6 +68,7 @@ struct NoticeView: View {
 struct ActButton: View {
     let name: String, act: Act, settings: Settings
     let action: () -> Void
+    private var own: [Int] { settings[act: act] }
 
     init(_ name: String, _ act: Act, _ settings: Settings, action: @escaping () -> Void) { (self.name, self.act, self.settings, self.action) = (name, act, settings, action) }
 
@@ -75,12 +76,12 @@ struct ActButton: View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(name).font(.title3.bold())
-                Text(Act.title(settings[act: act])).font(.caption).opacity(0.75)
+                if !own.isEmpty { Text(Act.title(own)).font(.caption).opacity(0.75) }
             }
             .lineLimit(1).minimumScaleFactor(0.7).frame(minWidth: 116)
         }
         .buttonStyle(.main)
-        .accessibilityLabel(name).accessibilityHint(Act.title(settings[act: act]))
+        .accessibilityLabel(name).accessibilityHint(Act.title(own))
     }
 }
 
@@ -133,18 +134,18 @@ struct VerdictPanel: View {
 
     @ViewBuilder private var left: some View {
         switch verdict.stage {
-        case .asked: ActButton("Incorrect", .left, settings) { verdict.act(.left) }
-        case .marking: ActButton("Back", .left, settings) { verdict.act(.left) }
-        case .told: if verdict.differs { ActButton("Mine is right", .left, settings) { verdict.act(.left) } }
+        case .asked: ActButton("Incorrect", .no, settings) { verdict.act(.no) }
+        case .marking: ActButton("Back", .back, settings) { verdict.act(.back) }
+        case .told: if verdict.differs { ActButton("Mine is right", .mine, settings) { verdict.act(.mine) } }
         case nil: EmptyView()
         }
     }
 
     @ViewBuilder private var right: some View {
         switch verdict.stage {
-        case .asked: ActButton("Correct", .right, settings) { verdict.act(.right) }
-        case .marking: ActButton("Confirm", .right, settings) { verdict.act(.right) }
-        case .told: ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
+        case .asked: ActButton("Correct", .yes, settings) { verdict.act(.yes) }
+        case .marking: ActButton("Confirm", .confirm, settings) { verdict.act(.confirm) }
+        case .told: ActButton("Continue", .goOn, settings) { verdict.act(.goOn) }
         case nil: EmptyView()
         }
     }

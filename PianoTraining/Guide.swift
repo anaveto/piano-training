@@ -417,13 +417,14 @@ struct Guide: Equatable {
             return own
         case .mistakes:
             guard let (step, _) = Finding.split(item) else { return nil }
-            let one = settings[act: .left], other = settings[act: .right], names = step.isPair ? ("the first one", "the second one") : ("Incorrect", "Correct")
+            let one = settings[act: .no], other = settings[act: .yes], along = settings[act: .earlier] + settings[act: .later], take = settings[act: .take], names = step.isPair ? ("the first one", "the second one") : ("Incorrect", "Correct")
             let task = step == .own ? "Something that you played yourself, as it sounded. Say what went wrong." : step.isPair ? "The same music twice, once with a mistake. Say which one is wrong" + (step.asksPlace ? step.asksKind ? ", where, and what it is." : ", and where." : ".")
                 : step == .heart ? "First as it is written, then to be judged: is it the same? If not, say what is wrong." : "Is it as it is written? If not, say what is wrong."
             return Guide("\(Subject.mistakes.title): \(step.name.lowercased())", task, [
                 "What to do": "Read along while it sounds. The answer need not wait for the end." + (step.asksPlace ? " A mistake is pointed out with a tap on its note, or with its key on the piano; the same key again takes the next place where it stands." : "")
                     + (step.isPair ? "" : " There may be no mistake, one or several."),
-                "The pedals": (step == .own ? "" : "\(Act.title(one)): \(names.0). \(Act.title(other)): \(names.1). ") + (step.asksKind ? "After that the two go along the kinds of mistakes, and \(Act.names(settings[act: .confirm])) takes one." : ""),
+                "The pedals": (step == .own ? "" : [(one, names.0), (other, names.1)].filter { !$0.0.isEmpty }.map { "\(Act.title($0.0)): \($0.1). " }.joined())
+                    + (!step.asksKind || along.isEmpty ? "" : "After that \(along == one + other && step != .own ? "the two" : Act.names(along)) go along the kinds of mistakes\(take.isEmpty ? "" : ", and \(Act.names(take)) takes one")."),
                 "The kinds of mistakes": !step.asksKind ? nil : "Missing note: one that is written did not sound. Extra note: one sounded that is not written. Wrong key: another note in place of the written one. Rhythm: a note too early or too late. Stop: the music stood still for a moment."
                     + (step < .played ? "" : " Loud note: one note sticks out. Tune covered: the left hand is louder than the tune. Pedal: it stays down too long, and the harmonies run into each other. Tempo: it gets faster."),
                 "What counts": step == .which ? "Which one is wrong." : "\(step.isPair ? "Which one, the place" : "Whether it is right, each place")\(step.asksKind ? " and the kind" : ""), all together. "
