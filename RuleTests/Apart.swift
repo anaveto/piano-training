@@ -87,5 +87,6 @@ extension URL {
     }
 
     /// The tasks that were woken or begun do what they have to do until they wait or are over.
-    func others() async { for _ in 0..<20 { await Task.yield() } }
+    /// Each turn goes through the queue of the main thread, in which they stand: `Task.yield` did not wait for them, and in an optimised build the time ran on before the next question was asked.
+    func others() async { for _ in 0..<20 { await withCheckedContinuation { next in DispatchQueue.main.async { next.resume() } } } }
 }
