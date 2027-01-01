@@ -121,7 +121,7 @@ extension Sheet {
         guard all.count > 1, let number = all.firstIndex(of: movement) else { return nil }
         let signs = (bars[movement.lowerBound].signs ?? []).filter { $0.tick == 0 }
         let text = (signs.first { $0.name == "movement" } ?? signs.first { Sign.isNumbered($0.text ?? "") } ?? signs.first { $0.name == "tempo" })?.text?.trimmingCharacters(in: CharacterSet(charactersIn: " .,:;")) ?? ""
-        return text.isEmpty ? "movement \(number + 1)" : text == text.uppercased() ? text.capitalized : text
+        return text.isEmpty ? "movement \(number + 1)" : text == text.uppercased() ? text.capitalized.replacing(#/\b[IVX][ivx]+\b/#) { $0.output.uppercased() } : text
     }
 }
 
