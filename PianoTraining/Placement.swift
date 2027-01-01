@@ -114,7 +114,7 @@ extension Course {
             // The first one as the training begins, the second twice as fast; the others as fast as these went.
             return runs.isEmpty ? speed(group) : min(most, runs.count == 1 ? 2 * Self.ease(group) * fingers(runs) : speed(group) / 0.9)
         }
-        return run.clean.map { min(most, 2 * $0) } ?? max(20, 0.7 * run.failed!)
+        return run.clean.map { min(most, 2 * $0) } ?? max(slowest(group), 0.7 * run.failed!)
     }
     /// How fast the fingers went in what was clean, a scale's notes a minute.
     private func fingers(_ runs: [String: Placement.Run]) -> Double { runs.compactMap { group, run in run.clean.map { $0 / Self.ease(group) } }.max() ?? Double(settings.technique.first) }
@@ -139,7 +139,7 @@ extension Course {
         guard var own = placement else { return log.notice("not counted: \(group, privacy: .public), the check-up is over") }
         count(.init(item: group, speed: answers?.speed ?? placingSpeed(group)), share, in: &own)
         placement = own
-        if let run = own.runs?[group] { reach(group, run.clean ?? max(20, min(0.7 * run.failed!, group == probes.dropFirst().first ? Self.ease(group) * fingers(own.runs!) : .infinity))) }
+        if let run = own.runs?[group] { reach(group, run.clean ?? max(slowest(group), min(0.7 * run.failed!, group == probes.dropFirst().first ? Self.ease(group) * fingers(own.runs!) : .infinity))) }
         log.notice("check-up \(group, privacy: .public) \(share): leaps up to \(own.passed.map(String.init) ?? "none yet", privacy: .public), not \(own.failed.map(String.init) ?? "known", privacy: .public); at \(self.answers?.speed ?? self.placingSpeed(group)) notes a minute, \(self.settings.placeShare) % asked, clean \(own.runs?[group]?.clean ?? 0), failed \(own.runs?[group]?.failed ?? 0)")
         closeCheckUp()
     }

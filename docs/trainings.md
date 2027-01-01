@@ -210,7 +210,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 - The metronome can tick on some beats only. Below 60 beats a minute smaller, higher ticks stand between the beats, here and in every other training with a beat.
 - Its sound can be chosen, one for the beats and one for the ticks between them, from the drum sounds of the piano and from five sounds of the iPad, each with a volume of its own. "Listen to the metronome" plays them at any tempo from 1 to 500 and any time signature, with ticks between the beats up to 600 clicks a minute. One sound can be used for both. A sound that is not wanted is hidden from the list with the eye beside it; "Hidden metronome sounds" goes through the hidden ones, to hear them and bring them back.
 - A rhythm to echo stays until it goes well, for four tries at most, as in Sight reading. It is heard before each time, and the page shows only what was played. An extract of a real piece stays in the same way, and is not heard.
-- Each rhythm starts with a practice round, which is not graded. Then a new one begins at 60 beats a minute and gets faster while it is perfect. The bars stay the same until they are learned. After a mistake come four rounds in free tempo, then a slower one. The aim is 120 beats a minute.
+- Each rhythm starts with a practice round, which is not graded. Then a new one begins at 60 beats a minute and gets faster while it is perfect. The bars stay the same until they are learned. After a mistake come four rounds in free tempo, then a slower one, but by itself the app goes no slower than 60. The aim is 120 beats a minute.
 
 ## Making music
 

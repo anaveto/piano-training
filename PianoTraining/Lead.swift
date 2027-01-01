@@ -324,6 +324,8 @@ struct Leads: Codable, Equatable {
     var first = 60
     var most = 120
     var step = 5
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
 
     func isWhole(_ way: LeadWay, automatic: Bool) -> Bool { way.isWhole || whole && (!automatic || chosen) }
 

@@ -99,6 +99,7 @@ struct SoloStage: View {
                     Text(look.about).foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.77)
+                TimingBar(engine: trainer)
                 if let plate, settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.
                     let bar = look.bar, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0

@@ -420,14 +420,14 @@ func label(_ own: SoloExercise) -> String { "\(own.way)" + (own.tune != nil ? ""
         await page.go(30)
         expect("automatic practice, \(asks ? "with" : "without") the verdict: asked whether it is over after each one that counted, \(questions), and then it stops", questions.count == 2 && questions[0] > 0 && questions[1] > questions[0] && trainer.phase == .stopped && page.begun == 2)
     }
-    // Where both say correct it goes on by itself: by the clock of the Mac.
+    // Where both say correct it goes on by itself.
     let page = Page(setting(.tones, isAutomatic: false, tempo: 300, asks: true)), trainer = page.trainer
     page.start()
     await page.go { trainer.verdict.isOpen }
-    let begun = page.begun, from = Date.now
+    let begun = page.begun, from = Clock.now
     trainer.verdict.act(.right)
-    while trainer.verdict.isOpen, Date.now.timeIntervalSince(from) < 10 { try? await Task.sleep(for: .milliseconds(20)) }
-    let after = Date.now.timeIntervalSince(from)
+    await page.go(10) { !trainer.verdict.isOpen }
+    let after = Clock.now - from
     await page.next()
     expect("both say correct: it goes on by itself after \((10 * after).rounded() / 10) s", after > 1.9 && after < 4 && page.begun == begun + 1)
     page.leave()

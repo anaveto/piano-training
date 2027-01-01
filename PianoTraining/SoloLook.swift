@@ -31,7 +31,7 @@ import Foundation
     var title: String { exercise.tune?.title ?? "\(exercise.way.name) in \(exercise.key.full)" }
     var about: String {
         let own = exercise.tune == nil ? [exercise.step == .own ? nil : exercise.step.name, exercise.limit, exercise.progression.label] : [exercise.way.name, exercise.key.full]
-        return (own.compactMap { $0 } + ["\(trainer.tempo) quarter notes a minute"]).joined(separator: " · ")
+        return own.compactMap { $0 }.joined(separator: " · ")
     }
 
     // MARK: The staff and the keyboard
