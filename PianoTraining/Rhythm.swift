@@ -229,6 +229,8 @@ struct Rhythm: Codable, Equatable {
     var most = 120
     var step = 6
     var varied = 50
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 60
 
     /// The hands of the kind that is chosen.
     var chosenHands: Hands { kind == .against ? pair : hands }
@@ -237,9 +239,9 @@ struct Rhythm: Codable, Equatable {
     struct Work {
         let id: String, skill: Skill?, keys: [Int]
         /// Where it stands on the way to the tempo that is set; nothing when it is put away. `anyway`: it comes all the same, without those that were played so already.
-        @MainActor func climb(_ tempo: Int, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
+        @MainActor func climb(_ tempo: Int, least: Int = 0, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
             let start = min(push.firstTempo, tempo)
-            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, had: $0, push) }
+            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, least: least, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, limit: tempo, least: least, had: $0, push) }
         }
     }
     var works: [Work] {
