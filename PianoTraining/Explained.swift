@@ -5,7 +5,7 @@ extension Quiz {
     /// The name of such an item, or what is said of it, is the answer: it waits until the answer stands there.
     static func isAnswer(_ item: String) -> Bool {
         guard let kind = kind(item) else { return true }
-        return !kind.isTheory || kind == .clef || kind.isExample || kind == .signature && item.contains("tonic")
+        return !kind.isTheory || kind == .clef || kind == .circle || kind.isExample || kind == .signature && item.contains("tonic")
     }
 
     /// One to three short sentences for the item, with an example in C, or in G where the question itself is in C. Nothing for a written note and for tunes.
@@ -32,6 +32,7 @@ extension Quiz {
             return text + " In \(home.full): \(own.says)."
         case .tones: return tones(item, rest, besides: key)
         case .figures: return figures(rest, besides: key)
+        case .circle: return Fifths.explained(item)
         case .clef:
             guard let (clef, step) = place(rest) else { return nil }
             let line = ["first", "second", "third", "fourth", "fifth"][(28 - clef.bottom) / 2], far = step - 28

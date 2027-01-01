@@ -200,10 +200,11 @@ import Vision
         try await app.turn("Automatic")
         try await app.scroll(to: "Notes asked, None")
         try await app.tap("Notes asked, None")
-        try await app.see("No chosen note in this range")
+        // Above it stands that the question asked until then is gone.
+        try await app.wait(5, "No chosen note in this range") { app.says("No chosen note in this range") }
         try await app.scroll(to: "G")
         try await app.tap("C")
-        try await app.see("Play the note", within: 10)
+        try await app.wait(10, "Play the note") { app.says("Play the note") }
         try await app.tap("E")
         try await app.tap("G")
         #expect(Store.shared.settings.keys == [0, 4, 7])
@@ -292,6 +293,21 @@ import Vision
 
     // MARK: How it looks
 
+    /// The words over a line of music grow with the text size of the iPad: chord symbols and the count-off, up to the first of the five largest sizes, where the music still has its room.
+    @Test func marksGrowWithTheText() async throws {
+        let app = try await open(.leads)
+        try await app.see("Chords ", begins: true)
+        func heights(_ size: UIContentSizeCategory) async throws -> [Double] {
+            app.drawn.window.traitOverrides.preferredContentSizeCategory = size
+            try await app.drawn.settle()
+            return try ["Chords ", "Count-off"].map { name in Double(try #require(app.one(name, begins: true), "\(name) at \(size.rawValue)").frame.height) }
+        }
+        let usual = try await heights(.large), larger = try await heights(.accessibilityMedium), largest = try await heights(.accessibilityExtraExtraExtraLarge)
+        #expect(zip(usual, larger).allSatisfy { $1 > 1.4 * $0 }, "\(usual), then \(larger)")
+        #expect(largest == larger)
+        try await app.close()
+    }
+
     /// Lines of music at 70% of the width are so much shorter; without the bar that moves with the music nothing of its colour lies on them.
     @Test func sizeAndCursor() async throws {
         let app = try await open(.keys, #"{"waitForPedal":false}"#)
@@ -363,8 +379,10 @@ import Vision
     @Test(arguments: asked) func settingsHaveRoomForTheirWords(_ subject: Subject) async throws {
         let app = try await open(subject, #"{"autoNotes":false,"asksNotes":false,"autoByEar":false,"autoChords":false,"autoTheory":false}"#)
         try await app.drawn.settle()
-        let words = app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { (name: $0.label!, room: $0.frame.size) }
-        try #require(words.count > 4, "\(words)")
+        func written() -> [(name: String, room: CGSize)] { app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { ($0.label!, $0.frame.size) } }
+        // On a full Mac the music comes line by line: the two sentences above it and the words of two lines, the fewest that a draw has.
+        try await app.wait(10, "only \(written())") { written().count > 3 }
+        let words = written()
         let narrow = words.filter { $0.room.width < 100 && $0.room.height > 60 }
         #expect(narrow.isEmpty, "\(narrow)")
         try await app.close()

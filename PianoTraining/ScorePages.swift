@@ -1,7 +1,7 @@
 import PDFKit
 import SwiftUI
 
-/// The pages of a score as they were published: looked at, printed as they are, and read if the user asks for it.
+/// The pages of a score as they were published: looked at, printed as they are, and read if the user asks for it. Pages that have just come in for a piece without notes give theirs at once.
 struct ScorePages: OpenPage {
     let taken: Taken
     nonisolated var page: String { taken.id }
@@ -47,9 +47,14 @@ struct ScorePages: OpenPage {
         .alert("Not done", isPresented: Binding { desk.problem != nil } set: { if !$0 { desk.problem = nil } }) {} message: { Text(desk.problem ?? "") }
         .fullScreenCover(item: $desk.draft, onDismiss: { if let work = desk.confirm() { done(work) } }) { SheetEditor(player: player, draft: $0) }
         .onAppear { desk.open() }
-        .task(id: Wish(chosen: desk.chosen, cleans: cleans)) { await desk.prepare(cleans: cleans) }
+        .task(id: Wish(chosen: desk.chosen, cleans: cleans)) {
+            await desk.prepare(cleans: cleans)
+            begin()
+        }
         .onDisappear { desk.leave() }
     }
+
+    private func begin() { desk.begin({ printer.isOpen }, done: done) }
 
     private struct Wish: Equatable { let chosen: [Int], cleans: Bool }
 
@@ -82,7 +87,7 @@ struct ScorePages: OpenPage {
             TextField("Pages", text: $desk.written).textFieldStyle(.roundedBorder).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().frame(width: 130)
                 .onSubmit { desk.submit() }
             if !desk.isWhole { Button("All") { desk.takeAll() }.buttonStyle(.borderless) }
-            if desk.canChoose { Button(desk.isChoosing ? "Look at them" : "Choose") { desk.isChoosing.toggle() }.buttonStyle(.borderless).disabled(desk.mustChoose) }
+            if desk.canChoose { Button(desk.isChoosing ? "Look at them" : "Choose") { desk.isChoosing.toggle(); begin() }.buttonStyle(.borderless).disabled(desk.mustChoose) }
         }
     }
 
@@ -122,7 +127,7 @@ struct ScorePages: OpenPage {
                 let engraved = desk.engraved
                 HStack(spacing: 16) {
                     if engraved.count == 1 { Button("Play and practise", systemImage: "music.note") { desk.use(engraved[0], done: done) }.buttonStyle(.tall) } else {
-                        Menu { ForEach(engraved) { one in Button("\(one.name): \(one.about)") { desk.use(one, done: done) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
+                        Menu { ForEach(engraved) { one in Button(one.parts > 1 ? "All \(one.parts) as one piece, each begun with the pedal" : "\(one.name): \(one.about)") { desk.use(one, done: done) } } } label: { Label("Play and practise", systemImage: "music.note") }.menuOrder(.fixed).buttonStyle(.tall)
                     }
                     Text(desk.engravedNote).font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
                 }

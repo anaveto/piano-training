@@ -24,7 +24,8 @@ struct Guide: Equatable {
     private static let doubled = " In a chord a note may be doubled in another octave."
     private static let steady = "The tempo stays as you set it."
     private static let unknown = " “I don’t know” shows the answer and brings the next question. It counts as a miss."
-    private static let skip = " “Skip” goes on without the answer, and nothing counts."
+    private static let skip = " “Skip” goes on without the answer, and nothing counts." + levels
+    private static let levels = " “Too easy” takes it as known, and the next harder thing comes. “Too hard” brings back the easier one before it."
     /// Of new music. `isHeard`: it is found by ear.
     private static func stays(_ settings: Settings, isHeard: Bool = false, isFree: Bool = false) -> String {
         let bars = settings.bars
@@ -223,6 +224,7 @@ struct Guide: Equatable {
                     : kind == .melody ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : "in any octave that you stay in"). Of the easiest phrases only the notes count, until one was right. The first try counts."
                     : kind == .side ? "Only the direction: any key above or below the first note, or the same key."
                     : kind.isExample && ![.leads, .made, .home, .moved].contains(kind) ? "The right answer. The first try counts."
+                    : kind == .circle ? "The right keys, each in any octave."
                     : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : kind == .above ? ", in any octave, also on the other side of the written one." : [.interval, .scale, .mode, .voices].contains(kind) ? ", in any octave that you stay in." : ", in any octave." + (kind.hasChords ? Self.doubled : ""))
                         + (kind.hasChords ? (subject == .theory ? " The fifth of a chord with a seventh may be left out." : kind == .progression ? " The ninth of V7 may be added." : "") + " Three or more keys that you let go before the chord is complete are an answer." : "")
                         + " The first try counts." + (subject != .theory ? " The speaker button plays the question again." : ""),
@@ -389,6 +391,7 @@ extension Quiz.Kind {
         case .tune: "Play a chord that fits the notes of the tune, at each place that is marked."
         case .far: "Play the written note in its octave."
         case .clef: "Play the written note; the clef is not treble or bass."
+        case .circle: "Play the tonic of the key asked for, in any octave. Some questions are answered by a tap."
         case .made: "A chord that is new: play its coloured notes together, with the same note at the bottom. Then say which chord it is, and later find it where nothing is coloured. Tap the answer, or play its key."
         case .leads: "The music stops after the coloured notes. Play the chord that comes next, in any position."
         case .home: "Play the tonic of the key that the passage is in."
@@ -422,6 +425,7 @@ extension Quiz.Kind {
         case .tune: "A chord is right if it has the longest note, and most of the others; notes on the beat count double. I, IV and V fit most tunes. The chords of the key count, the dominants that lead to them, and those of the major or minor key on the same tonic. A chord with a seventh may lack its fifth or have a ninth; I and IV may have a sixth. The chord that the tune has in its book is always right."
         case .far: "Count from the nearest octave that you know: from one ledger line to the next is a third." + Self.signs
         case .clef: "The alto and tenor clefs mark middle C, on the third and the fourth line; the soprano clef on the first." + Self.signs
+        case .circle: "C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Major keys stand outside, minor keys inside: both keys of a place have the same signature. The names show after your answer."
         case .made: "Find the lowest note first, then the others, each once. What does not fit into thirds over one root passes by and is left out."
         case .leads: "Look for the leading note, a half step under its goal: it goes up, and the seventh of the chord goes down. What they reach belongs to the next chord. After V and V7 vi is right, too, in minor ♭VI. The chord may have its seventh."
         case .home: "Look at the signature, at the signs in the bars, and at the last chord. A major key and a minor one share each signature."
@@ -443,7 +447,7 @@ extension Guide {
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What you already know comes back on two later days, and then seldom.",
                 "Every day": "Each training has one turn a day, on the area that needs it most. Then come the bars that you added yourself, all of them. All the time that is left goes to what never runs out: sight reading, transposing at sight, melodies by ear, improvisation, lead sheets. What a short day did not reach comes first the next day.",
                 "How long": "As long as you like. Stop at any time: tomorrow it goes on where it matters most.",
-                "Something else": "“Skip” leaves the exercise or the question that is open. “Next training” goes on to the next one. One that you leave in its first \(settings.practiceShort) minutes comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
+                "Something else": "“Skip” leaves the exercise or the question that is open. “Too easy” takes it as known, and the next harder thing comes; “Too hard” brings back the easier one before it, and this one waits until that is known. Both change what comes on the next days, too, and “Undo” in the message takes a press back. “Next training” goes on to the next one. One that you leave in its first \(settings.practiceShort) minutes comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
                 "What is off": "With the gear on this page you turn trainings off."])
         case .keys:
             return Guide("Sight reading", "New music, played straight away and in time.", [

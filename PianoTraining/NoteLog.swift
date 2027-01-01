@@ -52,7 +52,7 @@ final class NoteLog {
     struct Step: Encodable {
         var at = Date.now.timeIntervalSince1970
         var kind = "practice"
-        /// "choice", "begin", "more", "not today", "end", and "over" for the whole session.
+        /// "choice", "begin", "more", "not today", "turn" to the next area, "end", and "over" for the whole session; "too easy", "too hard" and "undone", also outside of a session: of what is `title`, and what came next is `reason`.
         let event: String
         var training: String?
         var area: String?

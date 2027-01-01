@@ -88,9 +88,7 @@ struct IdentifyView: OpenPage {
     @ViewBuilder private var ways: some View {
         switch search.phase {
         case .recording:
-            HStack {
-                Label("Recording", systemImage: "record.circle").foregroundStyle(.badText)
-                Spacer()
+            Beside { Label("Recording", systemImage: "record.circle").foregroundStyle(.badText) } content: {
                 Button("Stop", systemImage: "stop.fill") { search.stop() }.buttonStyle(.main)
             }
         case .reading(let share): ProgressView(value: share) { Text("Reading the notes") }

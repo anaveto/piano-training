@@ -35,14 +35,9 @@ import Testing
         #expect(statistics.noErrors(.notes, told: nil) == "No errors yet")
     }
 
-    @Test(arguments: [(Tally(points: 0, count: 0), nil, "0 of 0"), (Tally(points: 1.5, count: 2), "75%", "0.5 of 2"), (Tally(points: 1, count: 4), "25%", "3 of 4"), (Tally(points: 3, count: 3), "100%", "0 of 3")])
+    @Test(arguments: [(Tally(points: 0, count: 0), nil, "0 of 0"), (Tally(points: 1.5, count: 2), "75%", "0.5 of 2"), (Tally(points: 1, count: 4), "25%", "3 of 4"), (Tally(points: 3, count: 3), "100%", "0 of 3"), (Tally(points: 617, count: 1234), "50%", "617 of 1,234")])
     func answersAreToldAsRightAndAsWrong(_ tally: Tally, _ right: String?, _ wrong: String) {
         #expect(tally.right == right && tally.wrong == wrong)
-    }
-
-    @Test(arguments: [(Subject.notes, ["C", "F♯"], false), (.notes, ["C", "m7 chord"], true), (.chords, ["C♯m7♭5"], false), (.keys, ["C♯ minor"], false), (.technique, ["A"], true)])
-    func namesThatAreLongHaveMoreRoom(_ subject: Subject, _ names: [String], _ isLong: Bool) {
-        #expect(subject.hasLongNames(names) == isLong)
     }
 
     // MARK: The page of progress
