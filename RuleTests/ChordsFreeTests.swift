@@ -101,9 +101,8 @@ import Testing
     @Test func whatIsKnownBeginsElsewhereToo() throws {
         var settings = Settings()
         (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.varied) = (true, ["I-V-vi-IV"], [.close], 0)
-        let folder = scratch.appending(path: UUID().uuidString), before = session(.harmony, settings, in: folder).r.course
-        before.know(harmony: "I-V-vi-IV:close:7")
-        let (reader, _, _, hand) = session(.harmony, settings, in: folder)
+        let (reader, _, _, hand) = session(.harmony, settings)
+        reader.course.know(harmony: "I-V-vi-IV:close:7")
         reader.course.today = { 400 }
         reader.start(settings, waiting: false)
         hand.go(Clock.now + 300) { reader.answered >= 12 }
@@ -273,9 +272,8 @@ import Testing
         (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.varied) = (true, ["I-V-vi-IV"], [.close], 0)
         // What is known begins elsewhere in half of its draws: the first sitting in which it does.
         let named = (0..<40).lazy.map { _ -> (r: SightReader, hand: Hand) in
-            let folder = scratch.appending(path: UUID().uuidString)
-            session(.harmony, settings, in: folder).r.course.know(harmony: "I-V-vi-IV:close:7")
-            let own = session(.harmony, settings, in: folder)
+            let own = session(.harmony, settings)
+            own.r.course.know(harmony: "I-V-vi-IV:close:7")
             own.r.course.today = { 400 }
             own.r.start(settings, waiting: false)
             return (own.r, own.hand)
@@ -301,7 +299,7 @@ import Testing
         for part in ["I is the chord C: C E G", "as C E G, as E G C or as G C E", "not inverted", "C E G, B D G, C E A, C F A", "C/E", "I⁶", "I⁶₄"] { #expect(text.contains(part), "\(part): \(text)") }
         #expect(try rows("I-V-vi-IV")["On the page"]?.contains("Only the first chord is written out") == true)
         #expect(try rows("I*2")["On the page"]?.contains("written out") == false)
-        #expect(try rows("I-V-vi-IV")["From chord to chord"]?.contains("go against the bass") == true)
+        #expect(try rows("I-V-vi-IV")["From chord to chord"]?.contains("the hand goes against the bass: from F A C over F to D G B over G") == true)
     }
 
     /// "maybe for advanced levels where it's real music": with the left hand of a piece it has a beat.

@@ -646,7 +646,8 @@ struct SymbolsView: View {
         }
         .frame(height: symbols.contains { !$0.more.isEmpty } ? 62 : 42)
         .accessibilityElement()
-        .accessibilityLabel("Chords " + places(row.line, 1).map(\.name).joined(separator: " "))
+        // From which note the first one goes up is heard as well.
+        .accessibilityLabel("Chords " + places(row.line, 1).map { $0.more.contains(" hand from ") ? "\($0.name), \($0.more)," : $0.name }.joined(separator: " "))
     }
 }
 

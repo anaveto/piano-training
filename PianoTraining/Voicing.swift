@@ -58,7 +58,7 @@ enum Voicing: String, Codable, CaseIterable {
          "fourths": "Fourths, left hand", "spread": "Rootless, two hands", "drop2": "Drop 2", "upper": "Upper structures, two hands"][rawValue]!
     }
     var details: String {
-        ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord nearest by, with the symbol's 9, 11 or 13", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
+        ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord nearest by, with the symbol's 9, 11 or 13", "left": "each chord in the left hand, nearest by", "open": "left hand root and fifth, right hand third and root",
          "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5",
          "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave", "upper": "third and seventh in the left hand, a triad of another root in the right, as D over C7"][rawValue]!
     }
