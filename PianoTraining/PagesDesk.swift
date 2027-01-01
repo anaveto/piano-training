@@ -23,6 +23,9 @@ final class PagesDesk {
     @ObservationIgnored private var read = ""
     /// The pages of it, where they are not all.
     @ObservationIgnored private var source: Taken?
+    @ObservationIgnored private let opened = Date()
+    /// The notes were taken or read without a tap.
+    @ObservationIgnored private var hasBegun = false
 
     init(_ taken: Taken) { self.taken = taken }
 
@@ -84,6 +87,11 @@ final class PagesDesk {
 
     func take(_ pages: [Int]) {
         if !pages.isEmpty || isChoosing { chosen = pages }
+        // A reading that began by itself begins anew with the pages that are wanted.
+        if hasBegun, progress != nil {
+            stop()
+            (reading, hasBegun) = (nil, false)
+        }
         written = PageNumbers.name(chosen)
         if !chosen.isEmpty, taken.isBook != true { Originals.shared.choose(chosen, of: taken) }
     }
@@ -121,6 +129,21 @@ final class PagesDesk {
     }
 
     // MARK: The notes
+
+    /// They came in a moment before the page opened, and the piece has no notes, neither in the app nor from another file.
+    private var isAwaited: Bool {
+        guard taken.isBook != true, taken.added.timeIntervalSince(opened) > -60 else { return false }
+        let own = taken.piece.flatMap { Repertoire.shared[$0]?.work }, listed = taken.piece.flatMap { Repertoire.shared.list[$0] }
+        return Originals.shared.use(of: ScorePiece(id: taken.piece, title: taken.title, composer: taken.composer), own) == nil && listed.flatMap(Pieces.shared.score) == nil
+    }
+
+    /// Their notes without a tap, once the pages are chosen: out of the file, or read. It happens once: what the user stopped or left does not begin again. Whether it began.
+    @discardableResult func begin(_ isPrinting: @escaping () -> Bool, done: (Work) -> Void) -> Bool {
+        guard !Task.isCancelled, isAwaited, !hasBegun, !isChoosing, reading == nil, !chosen.isEmpty, engraved.count < 2 else { return false }
+        if let own = engraved.first { use(own, done: done) } else if PhotoReader.isThere { start(isPrinting) } else { return false }
+        hasBegun = true
+        return true
+    }
 
     /// What is said of the notes that the file holds.
     var engravedNote: String { "The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved[0].parts, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "") }

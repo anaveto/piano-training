@@ -291,6 +291,36 @@ final class Pieces {
         return piece
     }
 
+    /// The file of a ready score by the id of its piece, "repertoire-bach-bwv846".
+    private func text(of id: String) -> Data? {
+        let parts = id.split(separator: "-", maxSplits: 1)
+        guard parts.count == 2, let shelf = (shelves + [scores].compactMap { $0 }).first(where: { $0.id.lowercased() == parts[0] }), let entry = shelf.entries.first(where: { $0.id == parts[1] }) else { return nil }
+        return try? shelf.text(entry)
+    }
+
+    /// Ready scores that this version of the app has right: what was opened of them before takes the mended notes, where the user changed nothing in it and its bars are the same ones. `text`: the checks give files of their own.
+    func renew(_ text: ((String) -> Data?)? = nil) {
+        for var piece in all where piece.source == .own {
+            guard let old = kept(piece.id, "musicxml"), let own = (text ?? self.text)(piece.id), own != old, var was = try? Sheet(file: old), var new = try? Sheet(file: own) else { continue }
+            for bar in was.bars.indices where bar < piece.sheet.bars.count { was.bars[bar].swing = piece.sheet.bars[bar].swing }
+            let isSame = was.cleared.bars == piece.sheet.cleared.bars
+            guard isSame, new.bars.count == was.bars.count else {
+                log.notice("ready score \(piece.id, privacy: .public) stays as it was opened: \(isSame ? "its bars are other ones" : "changed since")")
+                continue
+            }
+            // Swing that the user turned stays turned.
+            if piece.scoreSwing != nil {
+                piece.scoreSwing = Dictionary(uniqueKeysWithValues: new.bars.indices.compactMap { bar in new.bars[bar].swing.map { (bar, $0) } })
+                for bar in was.bars.indices { new.bars[bar].swing = was.bars[bar].swing }
+            }
+            (new.title, new.composer) = (piece.sheet.title, piece.sheet.composer)
+            piece.sheet = new
+            save(piece)
+            keep(own, "musicxml", of: piece.id)
+            log.notice("ready score \(piece.id, privacy: .public) taken anew")
+        }
+    }
+
     // MARK: What is practised
 
     /// A passage in a key, in its own one from memory ("heart"), or in its piece ("in"), as the course names it: "3f2a91bc/1:7".

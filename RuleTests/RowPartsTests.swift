@@ -49,10 +49,10 @@ import Testing
 
     /// 0 is no level.
     @Test func aLevelOfOnesOwn() {
-        let box = Box<Double?>(nil), row = OwnLevel("Level", nil, box.binding)
+        let box = Box<Double?>(nil), row = OwnLevel("Level", nil, box.binding, shown: nil)
         #expect(row.typed.text == "not set" && row.own.wrappedValue == 0)
         row.typed.leave("3.5")
-        #expect(box.value == 3.5 && row.typed.text == "3.5")
+        #expect(box.value == 3.5 && OwnLevel("Level", nil, box.binding, shown: "3 to 6").typed.text == "3 to 6", "a guess is no single number")
         row.own.wrappedValue = 0
         #expect(box.value == nil)
     }

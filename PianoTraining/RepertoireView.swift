@@ -75,7 +75,7 @@ struct RepertoireView: View {
         .alert(desk.message ?? "", isPresented: Binding { desk.message != nil } set: { if !$0 { desk.message = nil } }) {}
         .sheet(isPresented: Binding { !desk.unclear.isEmpty } set: { if !$0 { desk.leaveOutAll() } }) { UnclearView(desk: desk) }
         .task(id: desk.text) { await desk.search() }
-        .onAppear { desk.choose(courses) }
+        .onAppear { mine.weigh { Pieces.shared[$0]?.sheet }; desk.choose(courses) }
         .onChange(of: desk.basis) { desk.choose(courses) }
         .sheet(isPresented: $showsSettings) { SettingsMenu(page: PieceList.isThere ? "Repertoire" : nil) }
     }
@@ -172,7 +172,7 @@ struct RepertoireView: View {
                         }
                     }
                 }
-            } header: { Text("Not graded by anyone") }
+            } header: { Text("Not graded by anyone") } footer: { if let words = desk.guessed { Text(words) } }
         }
         if desk.isAsking { Section { HStack { Text("Looking online …"); Spacer(); ProgressView() }.foregroundStyle(.secondary) } }
         if let online = desk.online, !online.pieces.isEmpty {
@@ -350,6 +350,7 @@ struct RepertoirePiece: OpenPage {
                     Text(entry.about).foregroundStyle(.secondary)
                 }
                 if let level = work?.playing { LabeledContent("Level to play", value: level) }
+                if let guess = entry.guess { LabeledContent("Level to play, guessed", value: guess) }
                 if let (level, why) = entry.forYou { LabeledContent { Text(level) } label: { Named(Words("For you", why)) } }
                 if let level = work?.reading { LabeledContent("Level to read", value: level) }
                 if let trains = entry.trains { LabeledContent("Trains", value: trains) }
@@ -371,8 +372,8 @@ struct RepertoirePiece: OpenPage {
                     if entry.isOwn {
                         TextField("Title", text: text(\.title), prompt: Text("Title").foregroundStyle(.secondary))
                         TextField("Composer", text: text(\.composer), prompt: Text("Composer").foregroundStyle(.secondary))
-                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { entry.set(level: $0) })
-                        if own.isGuessed == true { Text("The app's estimate, from the composer and the title. Set it if you know better.").font(.body).foregroundStyle(.secondary) }
+                        OwnLevel("Level to play", "How hard the piece is to play, on the scale of the whole app: 12 is the hardest. It helps the app to choose the next ones.", Binding { own.level } set: { entry.set(level: $0) }, shown: own.playing)
+                        if let words = entry.estimated { Text(words).font(.body).foregroundStyle(.secondary) }
                     }
                     TextField("Book", text: text(\.book), prompt: Text("Book").foregroundStyle(.secondary))
                     TextField("Remarks", text: text(\.note), prompt: Text("Remarks").foregroundStyle(.secondary), axis: .vertical)
@@ -414,6 +415,7 @@ struct RepertoirePiece: OpenPage {
         .opensScores(desk, of: piece, player: player) { tie($0) }
         .navigationDestination(item: $opened) { Same(PieceView(player: player, statistics: statistics, course: course, id: $0)) }
         .onChange(of: entry.own?.state, initial: true) { entry.known { Originals.shared.use(of: piece, nil) } }
+        .onChange(of: entry.own?.work) { mine.weigh { Pieces.shared[$0]?.sheet } }
     }
 
     /// The notes that came in are the ones in use from now on, and they are shown.
