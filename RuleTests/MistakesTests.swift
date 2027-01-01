@@ -87,21 +87,25 @@ import Testing
     }
 
     /// Every passage was found on more keys than there are now: it says so.
-    @Test func whereEveryPassageWaitsForMoreKeysFingeringEnds() {
+    @Test(arguments: [true, false]) func whereEveryPassageWaitsForMoreKeysFingeringEnds(_ isPlacing: Bool) {
         Fingering.Shelf.shared = .init(isKept: false)
         defer { Fingering.Shelf.shared = .init(isKept: false) }
         var settings = Settings()
         (settings.keyRange, settings.fingering.count) = (48...72, 1)
         for item in settings.fingering.items { Fingering.Shelf.shared[item] = .init(source: "x", from: 0, bars: 2, hand: 0, fingers: [[[1]], []], tempo: 60, day: 1, ends: [36, 64]) }
-        let own = Fingerer(Player(), Statistics(scratch.appending(path: UUID().uuidString)), Course(.fingers, settings, scratch.appending(path: UUID().uuidString)))
+        let course = Course(.fingers, settings, scratch.appending(path: UUID().uuidString))
+        if !isPlacing { course.leaveCheckUp() }
+        let own = Fingerer(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)
         own.start(settings, waiting: false)
         #expect(own.isOut && own.line == nil && own.phase == .stopped)
     }
 
-    @Test func withoutAnyStepPlayingWithOthersEnds() {
+    @Test(arguments: [true, false]) func withoutAnyStepPlayingWithOthersEnds(_ isPlacing: Bool) {
         var settings = Settings()
         settings.others.steps = []
-        let own = Duettist(Player(), Statistics(scratch.appending(path: UUID().uuidString)), Course(.others, settings, scratch.appending(path: UUID().uuidString)))
+        let course = Course(.others, settings, scratch.appending(path: UUID().uuidString))
+        if !isPlacing { course.leaveCheckUp() }
+        let own = Duettist(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)
         own.start(settings, waiting: false)
         #expect(own.isOut && own.exercise == nil && own.phase == .stopped)
     }
