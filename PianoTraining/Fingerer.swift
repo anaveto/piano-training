@@ -508,7 +508,7 @@ final class Fingerer {
         let way = phase == .compare && trial?.next?.way == 1 ? other ?? told : told
         statistics.notes.add(NoteLog.Exercise(kind: "fingers", exercise: "\(line.stage.rawValue):\(line.source)", key: line.key.rawValue, tempo: passage.tempo, beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: line.hand, share: share,
                                               notes: passage.played, wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, fingers: Fingering.text(way), automatic: settings.autoFingers,
-                                              title: line.title, ends: passage.ends, metre: passage.metre))
+                                              title: line.title, ends: passage.dueEnds, metre: passage.metre))
         log.notice("fingering round right \(share) \(isClean ? "clean" : "not clean", privacy: .public) at \(passage.tempo)")
         if phase == .compare {
             trial!.count(isClean, share)

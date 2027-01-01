@@ -1786,7 +1786,7 @@ final class Passage {
     }
 
     /// Where each of them ends, in ticks, and the metre: beats, unit, upbeat.
-    var ends: [Int] { dues.map { due in due.notes.map { piece.notes[$0].end }.max() ?? begin(due) } }
+    var dueEnds: [Int] { dues.map { due in due.notes.map { piece.notes[$0].end }.max() ?? begin(due) } }
     var metre: [Int] { [piece.beats, piece.unit, piece.upbeat] }
     /// What stands above it, without the key and the tempo.
     var title: String? { caption?.components(separatedBy: "\n").first }

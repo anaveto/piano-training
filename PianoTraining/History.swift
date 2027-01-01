@@ -198,7 +198,9 @@ final class HistoryReader {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var sizes: [String: Int] = [:]
 
-    init(_ folder: URL = .applicationSupportDirectory.appending(path: "notes")) { self.folder = folder }
+    /// Where the record lies; the tests of the page have one of their own.
+    static var home = URL.applicationSupportDirectory.appending(path: "notes")
+    init(_ folder: URL? = nil) { self.folder = folder ?? Self.home }
 
     /// Reads what has changed since.
     func read() {
