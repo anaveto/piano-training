@@ -23,7 +23,11 @@ struct Log: Sendable {
         Log.heard(l.text)
     }
     func detail(_ l: Line) {}
-    func keep(_ data: Data, _ name: String) -> String { name }
+    nonisolated(unsafe) static var kept: [(name: String, data: Data)] = []
+    func keep(_ data: Data, _ name: String) -> String {
+        if Log.on { Log.kept.append((name, data)) }
+        return name
+    }
 }
 let log = Log()
 struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {} }
@@ -45,7 +49,10 @@ struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []
     /// `cut`: how many times something that sounded was stopped for what came next.
     @ObservationIgnored var cut = 0
     var velocity = 60
+    /// Why nothing can be played.
+    @ObservationIgnored var problem: (any Error)?
     @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws -> Double {
+        if let problem { throw problem }
         if !follows, let last = performed.last, let at = last.at, (last.notes.map(\.off).max() ?? 0) + at > Clock.now { cut += 1 }
         performed.append((time, notes))
         return time ?? Clock.now
