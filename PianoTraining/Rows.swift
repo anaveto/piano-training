@@ -154,6 +154,21 @@ struct Labeled<Content: View>: Row {
 }
 
 #if !RULES
+/// Words with something to tap beside them; it stands below where the words would have too little room, and one of them would break.
+struct Beside<Name: View, Content: View>: View {
+    /// As wide as the longest word, "Improvisation".
+    @ScaledMetric(relativeTo: .title3) private var least = 130.0
+    @ViewBuilder let words: Name
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { words.frame(minWidth: 0, idealWidth: least, maxWidth: .infinity, alignment: .leading); content.fixedSize() }
+            VStack(alignment: .leading, spacing: 8) { words; content }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
 /// What is known of something: its name and the value beside it. Wider than a whole row they stand under each other, and what is still too long goes on in the next line.
 struct Fact: View {
     let name: Text, value: Text

@@ -396,11 +396,7 @@ struct QuizRows: View {
     var body: some View {
         Pair { QuizAsks(subject: subject) }
         if settings[autoQuiz: subject] { if let course { CourseView(course: course) } } else {
-            HStack {
-                Text(settings[quiz: subject].titles).fixedSize(horizontal: false, vertical: true)
-                Spacer()
-                Button("Choose") { chooses = true }
-            }
+            Beside { Text(settings[quiz: subject].titles).fixedSize(horizontal: false, vertical: true) } content: { Button("Choose") { chooses = true } }
         }
         Pair { QuizAnswers(subject: subject) }
     }

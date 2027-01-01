@@ -32,8 +32,6 @@ struct SkillsPage: OpenPage {
     /// Trainings of which all is shown.
     @State private var open: Set<Subject> = []
     @State private var placing = 0
-    /// The least width for a sentence with a button beside it.
-    @ScaledMetric(relativeTo: .title3) private var least = 130.0
 
     var body: some View {
         let report = SkillMap.shared.report, rows = SkillRows(report: report, open: open), notices = SkillMap.shared.notices(statistics, Set(courses.all(Store.shared.settings).keys))
@@ -123,11 +121,8 @@ struct SkillsPage: OpenPage {
 
     private func checkUp(_ course: Course) -> some View {
         let own = course.checkUp
-        let says = Text(own.says).foregroundStyle(.secondary), button = own.button.map { name in Button(name) { course.turnCheckUp(); placing += 1 }.fixedSize() }
-        // The button below the words where they would have too little room beside it.
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { says.frame(minWidth: 0, idealWidth: least, maxWidth: .infinity, alignment: .leading); button }
-            VStack(alignment: .leading, spacing: 8) { says; button }.frame(maxWidth: .infinity, alignment: .leading)
+        return Beside { Text(own.says).foregroundStyle(.secondary) } content: {
+            if let button = own.button { Button(button) { course.turnCheckUp(); placing += 1 } }
         }
         .id(placing)
         .buttonStyle(.tall)

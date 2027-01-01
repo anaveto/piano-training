@@ -100,9 +100,7 @@ struct RepertoireView: View {
             if let without = desk.without { Text(without).foregroundStyle(.secondary) }
             // What needs work is said also where the user left it out.
             ForEach(desk.leftOut, id: \.self) { area in
-                HStack {
-                    Text("\(area.name) needs work, but you left it out.").foregroundStyle(.secondary)
-                    Spacer()
+                Beside { Text("\(area.name) needs work, but you left it out.").foregroundStyle(.secondary) } content: {
                     Button("Bring it back") { desk.bringBack(area) }.buttonStyle(.borderless)
                 }
             }
