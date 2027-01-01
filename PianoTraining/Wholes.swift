@@ -20,9 +20,11 @@ extension Library {
         }
     }
 
-    /// The bar in the whole score of a piece that an extract has by this number, from 0. Files count an upbeat as 0 or as 1, and some give the second half of a bar no number, so the score alone does not tell it.
-    func bar(_ number: Int, of work: String) -> Int? {
+    /// The bar in the whole score of its piece with which an extract begins, from 0: by its number, and by its line where several bars have that one. Files count an upbeat as 0 or as 1, and some give the second half of a bar
+    /// no number, so the score alone does not tell it.
+    func bar(_ number: Int, line: Int = -1, of work: String) -> Int? {
         guard let own = self.number(of: work) else { return nil }
+        if let place = works[own].places?["\(line)"] { return place }
         let last = works[own].numbers?.last { $0.count == 2 && $0[0] <= number } ?? [1, 0]
         return last[1] + number - last[0]
     }

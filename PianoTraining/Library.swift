@@ -14,6 +14,8 @@ final class Library {
         var tempos: [String: Double]?
         /// Where the bar with a number stands in the whole piece: [number, place from 0], rising; each pair holds up to the next one.
         var numbers: [[Int]]?
+        /// Where each movement counts its bars from 1 again: the place of an extract's first bar by its line (`Extract.line`).
+        var places: [String: Int]?
         /// Where it stands under "What to read".
         var place: String { "\(style)/\(composer)/\(collection)" }
         /// A singer has a line of its own above the piano, whose tune is often not in the piano.

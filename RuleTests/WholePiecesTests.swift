@@ -20,7 +20,7 @@ import Testing
         /// A singer above the piano has one long note, as high as this, in each bar.
         var singer: Int?
         /// As in the file's names: tempos that no page shows, and where the numbers of the bars stand.
-        var tempos: [String: Double]?, numbers: [[Int]]?
+        var tempos: [String: Double]?, numbers: [[Int]]?, places: [String: Int]?
         /// Keys, by their sharps, in which it goes over the end of the piano.
         var lacks: [Int] = []
 
@@ -56,6 +56,7 @@ import Testing
             var work: [String: Any] = ["id": own.id, "title": "Piece \(own.id)", "composer": "Somebody", "style": own.style, "collection": "Songs", "kind": "Dance", "source": "", "licence": "", "offset": base + texts.count, "length": text.count]
             work["tempos"] = own.tempos
             work["numbers"] = own.numbers
+            work["places"] = own.places
             works.append(work)
             texts += text
             var first = 0
@@ -247,6 +248,11 @@ import Testing
     /// The bar that an extract names, where the score counts its upbeat as 1, and where the second half of a bar has no number.
     @Test(arguments: [(nil, 5, 4), ([[1, 1]], 5, 5), ([[1, 0], [9, 9]], 8, 7), ([[1, 0], [9, 9]], 9, 9)] as [([[Int]]?, Int, Int)]) func theBarOfAnExtractIsFound(_ numbers: [[Int]]?, _ number: Int, _ place: Int) throws {
         #expect(try Self.library([Made(movements: [12], numbers: numbers)]).bar(number, of: "a") == place)
+    }
+
+    /// Each movement of a file can count its bars from 1 again: then the line of the extract tells which bar is meant.
+    @Test(arguments: [(0, 4), (7, 16), (8, 4)]) func theBarIsFoundInItsMovement(_ line: Int, _ place: Int) throws {
+        #expect(try Self.library([Made(movements: [12, 12], places: ["7": 16])]).bar(5, line: line, of: "a") == place)
     }
 
     /// In a key in which it goes over the end of the piano it does not come, even where nothing else is there.
