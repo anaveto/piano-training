@@ -190,4 +190,17 @@ import Testing
         try await app.see("Ticks between beats below", begins: true)
         try await app.close()
     }
+
+    /// On a full Mac a change of page takes long while nothing on it seems to move: the way back from the next one is touched when the first is through, and not on the page that is being left.
+    @Test func backTwiceThroughSlowPages() async throws {
+        let app = try await Visit()
+        try await app.tap("Notes and chords by ear")
+        try await app.tap("Progress")
+        app.drawn.window.layer.speed = 0.15
+        try await app.back()
+        try await app.back()
+        app.drawn.window.layer.speed = 1
+        try await app.see("Automatic practice")
+        try await app.close()
+    }
 }

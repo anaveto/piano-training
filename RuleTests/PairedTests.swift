@@ -189,6 +189,13 @@ import Testing
         #expect(arrivals.time(nil, now: 13) == 13 && arrivals.time(15, now: 14) == 14)
     }
 
+    /// Two keys let go together, the second of them handed over a quarter of a second later: a clock that has gone until then has not stopped, and this key and the next ones count when they were played.
+    @Test func aClockThatGoesIsHeardLate() {
+        var arrivals = Arrivals()
+        for (stamp, came) in [(10.0, 10.001), (10.5, 10.502), (11.0, 11.001), (12.0, 12.001), (12.0, 12.24), (12.05, 12.24), (13.0, 13.07)] { #expect(arrivals.time(stamp, now: came) == stamp) }
+        #expect(!arrivals.clockStands)
+    }
+
     /// What a busy iPad hands over at once: a release without a time of its own, two notes that were struck together 149 ms ago, and one struck after them. Each counts when it was played.
     @Test func keysThatComeTogetherKeepTheirOwnTimes() {
         var arrivals = Arrivals()
