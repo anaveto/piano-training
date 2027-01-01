@@ -7,6 +7,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | File | For | Without it |
 | --- | --- | --- |
 | `NAME.scores`, `Bach-2.bank` to `Bach-10.bank` | Sight reading, Transposing at sight; `NAME.scores` also for Leaving notes out, for the short pieces of Performing and for the bars of real pieces in Notes and chords by ear | the page of Sight reading says "No exercises", and Transposing at sight has only tunes that the app makes; without `NAME.scores` the home page has no Leaving notes out, and Notes and chords by ear has no such bars |
+| `NAME.wholes` | Sight reading with whole pieces, and the whole score of an extract's piece | only extracts come, and the setting for whole pieces is not there |
 | `Halves.list` | Sight reading | extracts in 4/4 whose page counts halves tick quarters |
 | `NAME.leads` | Lead sheets, Transposing at sight | the home page has no Lead sheets; the melodies of Playing by ear are made up instead of cut from the tunes |
 | `NAME.passages` | questions on real pieces in Keys, intervals, analysis | the training has no such questions |
@@ -35,6 +36,12 @@ The author's copy of the app holds about 72,000 extracts from 10,000 pieces for 
 - `tools/sight-reading/slurs.py` reads the slurs of a finished file again from the same MusicXML files and changes nothing else in it.
 - `Halves.list` names the extracts in 4/4 that their page counts in halves, by the sign for it or by a tempo mark. `tools/sight-reading/halves.py` makes it from the same MusicXML files; make it again when a `.scores` file changes.
 - Music for four voices (hymns, chorales) comes on two staves and, set by the app, on three and four, also with alto and tenor clefs. `tools/sight-reading/parts.py` prepares it.
+
+## Whole pieces for Sight reading: NAME.wholes
+
+- The whole scores of the pieces that the extracts come from, each once, as MusicXML. `tools/sight-reading/make-wholes.py` makes it from the same files as the extracts. A ready score of a `.pieces` file is only named there.
+- One record of 36 bytes for each movement that may come: its bars, its length at full tempo with the repeats and with each bar once, metre, difficulties, how far each hand goes, and its level in each of the 15 keys. That level is the mean over its windows of four bars.
+- Scores of any length are in it. "Longest whole piece" only decides what comes.
 
 ## Exercises for Sight reading: Bach-2.bank to Bach-10.bank
 

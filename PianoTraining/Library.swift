@@ -8,6 +8,8 @@ final class Library {
         let offset: Int, length: Int
         /// Of a song or an opera: the piano has the singers' tune, too.
         var tune: Bool?
+        /// A whole piece that stands on a shelf of ready scores: which one, and its name there.
+        var shelf: String?, entry: String?
         /// Where it stands under "What to read".
         var place: String { "\(style)/\(composer)/\(collection)" }
         /// A singer has a line of its own above the piano, whose tune is often not in the piano.
@@ -59,6 +61,10 @@ final class Library {
     /// The widest chord that comes for one hand, in half steps.
     var reach = Settings().handReach { didSet { if reach != oldValue { sort() } } }
     private var files: [Data] = [], levels: [UInt8] = []
+    /// The first piece of each file.
+    private var firsts: [Int] = []
+    /// Of whole pieces (Wholes.swift) how long each is.
+    private(set) var lengths: [Length] = []
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
     private let halves: Set<Substring>
     private var texts: [Int: [ArraySlice<UInt8>]] = [:]
@@ -104,15 +110,36 @@ final class Library {
 
     private static func names(_ url: URL) throws -> (data: Data, works: [Work]) {
         let data = try Data(contentsOf: url, options: .mappedIfSafe)
-        guard [Data("SRB3".utf8), Data("SRB4".utf8)].contains(data.prefix(4)) else { throw CocoaError(.fileReadCorruptFile) }
+        guard [Data("SRB3".utf8), Data("SRB4".utf8), whole].contains(data.prefix(4)) else { throw CocoaError(.fileReadCorruptFile) }
         let end = long(data, 8)
         return (data, try JSONDecoder().decode([Work].self, from: unpacked(data[end..<end + long(data, 12)])))
+    }
+
+    /// With this a file of whole pieces begins.
+    private static let whole = Data("SRW1".utf8)
+
+    /// The movements of whole pieces, in records of 36 bytes: also how long each is and how far its hands go.
+    private func add(movements data: Data, _ first: Int, _ file: Int) {
+        var own: [Reach] = []
+        data.withUnsafeBytes { bytes in
+            for at in stride(from: 16, to: 16 + 36 * Self.long(data, 4), by: 36) {
+                func short(_ offset: Int) -> Int { Int(UInt16(littleEndian: bytes.loadUnaligned(fromByteOffset: at + offset, as: UInt16.self))) }
+                extracts.append(Extract(file: file, work: first + short(0), line: 0, bar: short(2), bars: short(4), isMinor: bytes[at + 14] & 1 == 1, metre: "\(bytes[at + 12])/\(bytes[at + 13])",
+                                        marks: short(6) & 0x1FFF, swing: short(6) >> 13 & 3, changes: short(6) >> 15 == 1, isFree: bytes[at + 13] == 0, reach: Int(bytes[at + 14] >> 1), levels: levels.count))
+                levels += bytes[at + 21..<at + 36]
+                lengths.append(Length(printed: Double(short(8)) / 10, once: Double(short(10)) / 10))
+                own.append(Reach(kept: [UInt8](bytes[at + 15..<at + 20])[...]))
+            }
+        }
+        reaches = (reaches ?? []) + own
     }
 
     private func add(_ data: Data, _ own: [Work]) {
         let count = Self.long(data, 4), first = works.count, file = files.count
         works += own
         files.append(data)
+        firsts.append(first)
+        if data.prefix(4) == Self.whole { return add(movements: data, first, file) }
         var metres: [Int: String] = [:]
         data.withUnsafeBytes { bytes in
             for index in 0..<count {
@@ -164,6 +191,7 @@ final class Library {
     /// The same in every version of the app, for the record.
     func id(_ index: Int) -> String {
         let extract = extracts[index]
+        if !lengths.isEmpty { return "\(works[extract.work].id):whole" + (extract.bar == 0 ? "" : " from \(extract.bar)") }
         return "\(works[extract.work].id):\(extract.bar)-\(extract.bars)" + ["", "/3", "/4", "/c"][extract.layout.rawValue]
     }
     /// The extracts on two staves that have these names. Where the bars of a piece are counted anew, one name can stand for several with other notes: none is meant then.
@@ -186,9 +214,37 @@ final class Library {
     /// What it is from, to be found again. `most`: only so many of its bars are there.
     func title(_ index: Int, most: Int = .max) -> String {
         let extract = extracts[index], work = works[extract.work], bars = min(most, extract.bars)
+        if !lengths.isEmpty { return "\(work.composer): \(work.title)" }
         return "\(work.composer): \(work.title), " + (bars == 1 ? "bar \(extract.bar)" : "bars \(extract.bar) to \(extract.bar + bars - 1)")
             + ["", ", on three staves", ", on four staves", ", on four staves with alto and tenor clefs"][extract.layout.rawValue]
     }
+
+    /// The number of a piece by its id.
+    func number(of work: String) -> Int? {
+        if numbers.isEmpty { numbers = Dictionary(works.indices.map { (works[$0].id, $0) }) { first, _ in first } }
+        return numbers[work]
+    }
+    private var numbers: [String: Int] = [:]
+
+    /// The score of a whole piece as its page has it, all movements.
+    func score(_ number: Int) throws -> Sheet {
+        if let own = scores[number] { return own }
+        let work = works[number], text: Data
+        if let name = work.shelf {
+            guard let shelf = Pieces.Shelf(name, name), let entry = shelf.entries.first(where: { $0.id == work.entry }) else { throw Music.Unfit("not on the shelf \(name)") }
+            text = try shelf.text(entry)
+        } else { text = try Self.unpacked(files[firsts.lastIndex { $0 <= number }!][work.offset..<work.offset + work.length]) }
+        guard let root = Node.read(text) else { throw Music.Unfit("not read") }
+        var sheet = try Sheet(root)
+        (sheet.title, sheet.composer) = (work.title, work.composer)
+        // The one at hand, and the one that stands ready after it.
+        if scores.count > 2 { (scores, sung) = ([:], [:]) }
+        (scores[number], sung[number]) = (sheet, Music.sung(root))
+        return sheet
+    }
+    private var scores: [Int: Sheet] = [:]
+    /// What the singer has in these.
+    private(set) var sung: [Int: [(key: Int, start: Int, end: Int)]] = [:]
 
     private func line(_ index: Int) throws -> ArraySlice<UInt8> {
         let extract = extracts[index], work = works[extract.work]
@@ -439,10 +495,12 @@ struct Shelf {
     /// Only extracts in which these hands keep their place, once all are measured.
     var inPlace: [Int]?
 
-    init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>) {
+    /// `takes`: only these.
+    init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>, takes: ((Int) -> Bool)? = nil) {
         self.library = library
         self.seen = seen
-        extracts = reading.extracts(of: library)
+        let all = reading.extracts(of: library)
+        extracts = takes.map { takes in all.mapValues { $0.filter(takes) }.filter { !$0.value.isEmpty } } ?? all
         var shares = extracts.mapValues { reading.byAmount ? max(1, $0.count / 50) : 1 }
         // The book has 150 exercises of each grade.
         if hasBook, reading.hasBook { shares[Self.book] = reading.byAmount ? 15 : 1 }

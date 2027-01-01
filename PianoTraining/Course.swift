@@ -176,8 +176,8 @@ final class Course {
     @ObservationIgnored var hasOneKey = false
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
-    /// Of Sight reading the area in free tempo.
-    private(set) var readsFree = false
+    /// Of Sight reading the areas in free tempo, and those with whole pieces.
+    private(set) var readsFree = false, readsWhole = false
     /// Exercises that were put away since the app began.
     @ObservationIgnored var turnsDone = 0
     /// For the loudness: one exercise in one key with one loudness, until it was right twice, or wrong as often in a row as ends an exercise.
@@ -374,16 +374,22 @@ final class Course {
             ladder = things.keys.sorted { place[things[$0]![0]]! < place[things[$1]![0]]! }
         }
         // Only extracts can come once more, bar by bar.
-        if subject == .keys, Library.isThere, settings.reading.chosen?.contains(where: { $0 != Reading.book }) ?? true { parts.append(Area.free) }
+        if subject == .keys, Library.isThere, settings.reading.chosen?.contains(where: { $0 != Reading.book }) ?? true { parts += [Area.free] + (Library.hasWholes ? [Area.pieces, Area.freePieces] : []) }
         if let own = focus, !parts.contains(own) { focus = nil }
     }
 
     /// Only this part from now on, or all of them.
     func focus(on part: String?) {
-        readsFree = subject == .keys && part == Area.free
-        focus = readsFree ? nil : part
+        let area = Area(subject: subject, part: part ?? "")
+        (readsFree, readsWhole) = (area.readsFree, area.readsWhole)
+        focus = area.isReading ? nil : part
         fill()
     }
+
+    /// No whole piece can come, of what is chosen or on these keys: it goes on with extracts, and the time is theirs.
+    func takeExtracts() { readsWhole = false }
+    /// Of Sight reading the area that is read now.
+    var readingArea: String? { subject != .keys ? nil : readsWhole ? readsFree ? Area.freePieces : Area.pieces : readsFree ? Area.free : "" }
 
     // MARK: Once a day
 
@@ -1526,8 +1532,9 @@ extension Course {
 
     func isSeen(_ exercise: String) -> Bool { saved.seen.contains(exercise) }
     var seen: Set<String> { saved.seen }
-    func see(_ exercise: String) {
-        saved.seen.insert(exercise)
+    func see(_ exercise: String) { see([exercise]) }
+    func see(_ exercises: [String]) {
+        saved.seen.formUnion(exercises)
         save()
     }
 
@@ -1539,14 +1546,15 @@ extension Course {
         return styles.isEmpty ? nil : zip(styles.values, counts).reduce(0) { $0 + $1.0 * $1.1 } / counts.reduce(0, +)
     }
     /// The level that extracts of a style come at: the reader's, and what the style is easier or harder than others for this reader. Without any, that of the book's grade that is being learned.
-    func level(_ style: String) -> Double {
+    /// `whole`: that of whole pieces, which are easier or harder for this reader than extracts are.
+    func level(_ style: String, whole: Bool = false) -> Double {
         if let placedLevel { return placedLevel }
-        if let reader { return min(10, max(lowest, reader + (saved.levels?["~by:\(style)"] ?? 0))) }
+        if let reader { return min(10, max(lowest, reader + (saved.levels?["~by:\(style)"] ?? 0) + (whole ? saved.levels?[Self.whole] ?? 0 : 0))) }
         let grades = path.filter { self[$0].stage == .known || self[$0].steps > 0 }.compactMap { Self.key($0)?.grade }
         return Self.bookLevels[grades.max() ?? 2] ?? 1.7
     }
     /// Around the level of a style; where that begins below the extracts, the easiest of them.
-    func range(_ style: String) -> ClosedRange<Double> { let own = level(style); return own - 0.5...max(isPlacing ? 1.5 : 1.25, own + 0.5) }
+    func range(_ style: String, whole: Bool = false) -> ClosedRange<Double> { let own = level(style, whole: whole); return own - 0.5...max(isPlacing ? 1.5 : 1.25, own + 0.5) }
     /// Where the levels begin: with the first steps, which are easier than all extracts.
     var lowest: Double { settings.firstSteps ? 0 : 1 }
     /// The level of a first step that comes next, or nothing where an extract does: of the range around the reader's level the share that lies below the extracts.
@@ -1584,6 +1592,15 @@ extension Course {
     var shiftedLevel: Double { min(saved.levels?["~shifted"] ?? 1, levels.values.max() ?? 10) }
     /// The level of extracts that are read in free tempo, a skill of its own: it begins one above what is read in time.
     var freeLevel: Double { min(10, max(1, saved.levels?["~free"] ?? 1 + (reader ?? 1.7))) }
+    func freeLevel(whole: Bool) -> Double { whole ? min(10, max(1, freeLevel + (saved.levels?[Self.freeWhole] ?? 0))) : freeLevel }
+    /// Under these names stands how much higher or lower than extracts whole pieces are read, in time and in free tempo.
+    private static let whole = "~by:~whole", freeWhole = "~free:whole"
+    /// What is their own comes out the more, the more of them were read: half after four, as for a style.
+    private func learn(_ name: String, _ seems: Double) {
+        let own = saved.levels?[name] ?? 0, count = saved.read?[name] ?? 0
+        saved.levels = (saved.levels ?? [:]).merging([name: own + (seems - own) / Double(count + 5)]) { $1 }
+        saved.read = (saved.read ?? [:]).merging([name: count + 1]) { $1 }
+    }
     /// Exercises that Sight reading made today of what went wrong twice.
     var madeToday: Int { day.tries["~made"] ?? 0 }
     func countMade() {
@@ -1594,14 +1611,16 @@ extension Course {
     }
 
     /// Counts an extract that was read in free tempo, by how much of it was right; on the average the middle of the band is.
-    func played(free id: String, level given: Double, marks: Int, sharps: Int, share: Double) {
+    func played(free id: String, level given: Double, marks: Int, sharps: Int, share: Double, whole: Bool = false) {
         saved.seen.insert(id)
-        let level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0))), old = freeLevel, count = saved.read?["~free"] ?? 0
+        let level = whole ? given : min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0))), old = freeLevel(whole: whole), count = saved.read?["~free"] ?? 0
         let seems = atLeast(level + room(share), old, share)
         if isOnlyEasier(level, old, seems) { return save() }
-        saved.levels = (saved.levels ?? [:]).merging(["~free": min(10, max(1, old + (seems - old) * (count < 10 ? 0.3 : 0.15)))]) { $1 }
+        let base = freeLevel + (seems - old) * (count < 10 ? 0.3 : 0.15)
+        saved.levels = (saved.levels ?? [:]).merging(["~free": min(10, max(1, base))]) { $1 }
         saved.read = (saved.read ?? [:]).merging(["~free": count + 1]) { $1 }
-        log.notice("level in free tempo \(old) to \(self.freeLevel): \(share) at \(level)")
+        if whole { learn(Self.freeWhole, seems - base) }
+        log.notice("level in free tempo \(old) to \(self.freeLevel(whole: whole)): \(share) at \(level)")
         save()
     }
 
@@ -1626,10 +1645,11 @@ extension Course {
     /// Counts an extract. How much of it was right tells the reader's level: 20 points less are about one level
     /// more. It is also a step for its key, if it was no easier than the key's grade, or a miss, if it was no harder.
     /// `level`: that of the library; `marks`: its difficulties.
-    func played(extract id: String, style: String, level given: Double, marks: Int = 0, _ item: String, share: Double, staves: [Double], alone: Bool, shifted: Bool = false) {
+    /// `whole`: a whole piece. All that is hard in it stands in its marks, so it tells nothing of any one of them.
+    func played(extract id: String, style: String, level given: Double, marks: Int = 0, _ item: String, share: Double, staves: [Double], alone: Bool, shifted: Bool = false, whole: Bool = false) {
         saved.seen.insert(id)
         if alone { return save() }
-        let sharps = Self.key(item)?.key.sharps ?? 0, level = min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0)))
+        let sharps = Self.key(item)?.key.sharps ?? 0, level = whole ? given : min(10, max(1, given + (fit?.off(marks, sharps: sharps, id: id) ?? 0)))
         if shifted {
             let old = shiftedLevel
             if isOnlyEasier(level, old, level + off(share) / 2) { return save() }
@@ -1639,23 +1659,26 @@ extension Course {
         }
         if isPlacing { return placed(item, share, level: level) }
         saved.items[item, default: Item()].hand = weakHand(staves)
-        let old = self.level(style), seems = atLeast(level + room(share), old, share), more = seems - level
+        let old = self.level(style, whole: whole), seems = atLeast(level + room(share), old, share), more = seems - level
         if isOnlyEasier(level, old, seems) {
             note(share >= hard)
             log.notice("level \(style, privacy: .public) stays \(old): \(share) at \(level), the easiest that lies on \(self.settings.room.name, privacy: .public)")
             count(of: item)
             return save()
         }
-        saved.results = ((saved.results ?? []) + [Fit.Result(id: id, marks: marks, sharps: sharps, off: old - given - more)]).suffix(Fit.kept)
+        if !whole { saved.results = ((saved.results ?? []) + [Fit.Result(id: id, marks: marks, sharps: sharps, off: old - given - more)]).suffix(Fit.kept) }
         fitted = nil
         note(share >= hard)
         // The first ones move the reader's level faster. The more of a style were read, the more what is its own counts: half after four.
         let counts = saved.read ?? [:], by = "~by:\(style)", own = saved.levels?[by] ?? 0, base = (reader ?? old) + (seems - old) * (counts["~reader"] ?? 0 < 10 ? 0.3 : 0.15)
-        saved.levels = (saved.levels ?? [:]).merging([by: own + (seems - base - own) / Double((counts[by] ?? 0) + 5), "~reader": base]) { $1 }
+        // What lies in its being a whole piece is no mark of its style.
+        let wholly = whole ? saved.levels?[Self.whole] ?? 0 : 0
+        saved.levels = (saved.levels ?? [:]).merging([by: own + (seems - base - wholly - own) / Double((counts[by] ?? 0) + 5), "~reader": base]) { $1 }
         saved.levels![style] = self.level(style)
         saved.read = counts.merging([style: (counts[style] ?? 0) + 1, by: (counts[by] ?? 0) + 1, "~reader": (counts["~reader"] ?? 0) + 1]) { $1 }
+        if whole { learn(Self.whole, seems - base - own) }
         move(to: base)
-        log.notice("level \(style, privacy: .public) \(old) to \(self.level(style)): \(share) at \(level)")
+        log.notice("level \(style, privacy: .public) \(old) to \(self.level(style, whole: whole)): \(share) at \(level)")
         let grade = Self.key(item).flatMap { Self.bookLevels[$0.grade] } ?? 1.7
         self.count(of: item)
         if share >= hard ? level >= grade - 0.5 : level <= grade + 0.5 {

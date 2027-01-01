@@ -17,6 +17,8 @@ struct Area: Hashable, Identifiable {
     @MainActor var name: String {
         switch subject {
         case .keys where part == Area.free: "Free tempo"
+        case .keys where part == Area.pieces: "Whole pieces"
+        case .keys where part == Area.freePieces: "Whole pieces in free tempo"
         case .notes where part.isEmpty: "Single notes"
         case .chords, .keys, .transposing: subject.title
         case .notes, .byEar, .shift, .theory: Quiz.Kind(rawValue: part)?.title ?? part
@@ -38,7 +40,8 @@ struct Area: Hashable, Identifiable {
     /// What is trained in it.
     @MainActor var about: String? {
         switch subject {
-        case .keys: part == Area.free ? "harder music than in time: it waits until each note is right" : "new music at your level, played in time"
+        case .keys: [Area.free: "harder music than in time: it waits until each note is right", Area.pieces: "pieces at your level from the first bar to the last, played in time",
+                     Area.freePieces: "harder pieces than in time, from the first bar to the last: each waits until every note is right"][part] ?? "new music at your level, played in time"
         case .notes where part.isEmpty: "a note sounds, and you play it"
         case .chords: "a symbol such as Cm7 stands there, and you play the chord"
         case .transposing: "new music at your level, played in another key than it is written"
@@ -65,6 +68,12 @@ struct Area: Hashable, Identifiable {
     static let keys = "Key of the day"
     /// The area of Sight reading without a beat: harder music than in time.
     static let free = "free"
+    /// Those with whole pieces in place of extracts: in time, and without a beat.
+    static let pieces = "pieces", freePieces = "free pieces"
+    var readsFree: Bool { subject == .keys && [Area.free, Area.freePieces].contains(part) }
+    var readsWhole: Bool { subject == .keys && [Area.pieces, Area.freePieces].contains(part) }
+    /// An area of Sight reading beside the keys: nothing in it is learned item by item.
+    var isReading: Bool { readsFree || readsWhole }
 }
 
 extension Course {
@@ -119,7 +128,8 @@ extension Course {
 
     /// How firm a part is, 0 to 1: this is by what the areas are compared. What was not trained for long fades by two per cent a day.
     func strength(_ part: String) -> Double {
-        if subject == .keys, part == Area.free { return (freeLevel - 1) / 9 * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1))) }
+        let area = Area(subject: subject, part: part)
+        if area.isReading { return max(0, area.readsFree ? freeLevel(whole: area.readsWhole) - 1 : level("", whole: true) - 1) / 9 * pow(0.98, Double(max(0, today() - (trained[part] ?? today()) - 1))) }
         if subject == .keys { return reader.map { max(0, $0 - 1) / 9 } ?? Self.weighed(path.map(share)) }
         if part == Area.keys { return keyStrength }
         if subject == .technique, part == Area.dynamics { return Self.weighed(Shades.all.map { min(1, Double(Shades.shared.marks[$0.id]?.streak ?? 0) / 3) }) }
@@ -145,7 +155,7 @@ extension Course {
     /// Something of it was begun, and it is not all firm.
     func isAtWork(_ part: String) -> Bool {
         if part == Area.keys { return last(part) != nil || keyStrength > 0 }
-        if subject == .keys && part == Area.free { return last(part) != nil }
+        if Area(subject: subject, part: part).isReading { return last(part) != nil }
         if subject == .technique && part == Area.dynamics { return !Shades.shared.marks.isEmpty || !trained.isEmpty }
         // A ratio that the check-up took as learned comes as a new one, or all of them would come at once.
         if climbs || subject == .rhythm && isRatio(part) && !isPlayed(part) { return last(part) != nil }
@@ -163,14 +173,14 @@ extension Course {
     func hasWork(_ part: String) -> Bool {
         // A real piece that is still to come is some of it, too.
         if part == Area.keys { return keyTurn != nil || owedPiece(in: part) != nil }
-        if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free { return true }
+        if subject == .technique && part == Area.dynamics || Area(subject: subject, part: part).isReading { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
         return (members[part] ?? []).contains { !isPutAway($0) && !isLater($0) && isReached($0) && !waits($0) && !isTooSoon($0) && (self[$0].stage != .known || self[$0].due <= today()) }
     }
 
     /// What is left of it today was learned and comes back: nothing new, and nothing that a right answer would bring further.
     func hasOnlyBack(_ part: String) -> Bool {
-        if subject == .technique && part == Area.dynamics || subject == .keys && part == Area.free || part == Area.keys { return false }
+        if subject == .technique && part == Area.dynamics || Area(subject: subject, part: part).isReading || part == Area.keys { return false }
         if climbs { return !exercises(in: part).contains { isOpen($0) && !isDone($0) || smaller($0).map(isOpen) ?? false } }
         return !(members[part] ?? []).contains { !isPutAway($0) && !later.contains($0) && (self[$0].stage == .learning ? self[$0].steps < needed($0) - 1 || self[$0].due <= today() : self[$0].stage == .waiting && hasKey($0)) }
     }

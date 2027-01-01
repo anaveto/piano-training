@@ -29,6 +29,12 @@ Sheet music with a metronome, in every key: extracts of four bars from real piec
 - **After each exercise** the app says what share was right and what cost most, such as wrong notes or notes let go too soon. It can also say how the dynamics, the melody above the rest and the pedal were. They are mistakes only where "Counts" is chosen.
 - **In a break** each exercise can be heard as it was played and as it is written. "Once more" plays it again from its beginning, and "Skip" goes on to another one; both are there in every training from sheet music and in Improvisation. What is played by ear is heard once more first. One that was over counts only the first time. One button makes an exercise in every key of the bars that went wrong.
 - **Free tempo.** There is no beat, and the music is harder. The passage stays until the player presses Done or the pedal: stops, wrong keys and new starts are free. The bars in which notes were left out come once more. If they are left out again, the bars become an exercise in Learn a piece.
+- **Whole pieces.** In time and in free tempo, whole pieces can come in place of extracts, from the first bar to the last; of a sonata or a suite, one whole movement. All else is as with extracts: the level, the key, how it is judged, Too easy and Too hard.
+    - "Longest whole piece": 3 minutes at first, from 30 seconds to 30 minutes. It counts at the full tempo of the piece, with its repeats. At the tempo of reading it can take longer.
+    - Repeats are played as "Repeats as printed" in Learn a piece says.
+    - In free tempo each place that went wrong comes once more by itself, up to four bars.
+    - Whole pieces have a level of their own beside that of extracts.
+    - Before the easiest pieces, beginners get little pieces of 16 bars.
 - **The level** of an extract also follows the player's own results: whether leaps, accidentals or other things are harder or easier for this player than for most.
 
 ### Leaving notes out

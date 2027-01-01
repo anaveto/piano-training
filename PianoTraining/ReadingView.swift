@@ -4,7 +4,7 @@ import SwiftUI
 struct ReadingView: OpenPage {
     /// The styles with their composers and collections, the kinds, the metres and what is hard.
     static var nodes: [Leaf] {
-        let works = Library.shared.works, styles = Set(works.map(\.style))
+        let works = Library.shared.works + (Library.hasWholes ? Library.wholes.works : []), styles = Set(works.map(\.style))
         return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf($0, also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
             + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) } + [Leaf(reach, also: reaches.sorted { $0.key < $1.key }.map(\.value))]).once
     }
@@ -34,7 +34,7 @@ struct ReadingView: OpenPage {
                 Toggle(Self.everything, isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] }).spot(Self.everything.name)
                 Toggle(Self.evenly, isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 }).spot(Self.evenly.name)
             } footer: {
-                Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
+                Text("Every exercise comes in all keys. The numbers are the \(settings.readsWhole && !isSpare ? "whole pieces" : "extracts") that you have not read yet, and how many of them are near your level.")
             }
             Section("Styles") {
                 ForEach(rows.shown) { row in
@@ -124,5 +124,5 @@ struct ReadingView: OpenPage {
     }
     #endif
 
-    private func count() { rows.count(settings, course, library, hasBook: Bank.isThere) }
+    private func count() { rows.count(settings, course, library, Library.hasWholes ? .wholes : nil, hasBook: Bank.isThere) }
 }
