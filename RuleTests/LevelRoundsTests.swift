@@ -37,15 +37,15 @@ import Testing
 
     /// The whole step is known, and the next one is asked at once; with "Undo" it is asked again and nothing of it is known.
     @Test(.enabled(if: Finding.isThere, "this copy of the app has no extracts")) func aStepOfFindingMistakes() async throws {
-        let own = try await finder(), first = own.question?.id
-        #expect(own.step == .which)
+        let own = try await finder(), first = own.question?.id, before = own.course["which:wrong"].stage
+        #expect(own.step == .which && before != .known)
         own.skip(.easy)
         #expect(told == "“Which one is wrong” counts as known. Next: Where it is wrong")
         let second = await next(own, after: first), id = own.question?.id
         #expect(second == .place && own.course["which:missed"].stage == .known && own.course["which:wrong"].stage == .known)
         undo()
         let third = await next(own, after: id)
-        #expect(third == .which && own.course["which:wrong"].stage == .waiting)
+        #expect(third == .which && own.course["which:wrong"].stage == before)
         own.stop()
     }
     /// With one kind of mistake chosen by hand the next step asks for the same kind, and the one before brings the first step back.
@@ -65,6 +65,7 @@ import Testing
     }
     /// In a check-up it counts as right.
     @Test(.enabled(if: Finding.isThere, "this copy of the app has no extracts")) func tooEasyInTheCheckUpOfFindingMistakes() async throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
         let easy = try await finder(isPlaced: false), item = try #require(easy.question?.item)
         try #require(easy.isCheckUp)
         easy.skip(.easy)
@@ -85,12 +86,12 @@ import Testing
         return own
     }
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func aPassageOfFingering() throws {
-        let own = try fingerer(), first = own.line?.source
+        let own = try fingerer(), first = own.line?.source, before = own.course["five:2"].stage
         own.skip(.easy)
         #expect(told == "“Five keys, passage 1” counts as known. Next: Five keys, passage 2")
         #expect(own.course["five:1"].stage == .known && own.line?.stage == .five && own.line?.source != first && own.phase == .find)
         undo()
-        #expect(own.course["five:1"].stage != .known && own.course["five:2"].stage == .waiting)
+        #expect(own.course["five:1"].stage != .known && own.course["five:2"].stage == before)
         own.stop()
     }
     /// A step that is chosen by hand gives its place to the next one, and that one to the step before.
@@ -134,6 +135,13 @@ import Testing
         #expect(stage(own) == "strict:2")
         own.stop()
     }
+    /// The last stage of all, chosen by hand: it stays, and its music gets harder. No easier stage comes, though none of them was played.
+    @Test(.enabled(if: Others.isThere, "this copy of the app has no music with a partner")) func harderMusicAtTheLastStageByHand() throws {
+        let own = try duettist { ($0.autoOthers, $0.others.step, $0.others.stage) = (false, .trouble, 3) }
+        own.skip(.easy)
+        #expect(stage(own) == "trouble:3" && told?.hasSuffix(": harder music comes") == true, "\(stage(own)), \(told ?? "")")
+        own.stop()
+    }
     /// Nothing is easier than the first stage: the next music is a level easier.
     @Test(.enabled(if: Others.isThere, "this copy of the app has no music with a partner")) func easierMusicWithOthers() throws {
         let own = try duettist(), level = own.course.duetLevel(.strict)
@@ -166,9 +174,9 @@ import Testing
         own.stop()
     }
 
-    /// A leap lies between two groups: one ends with the note before it, the next begins with the note it reaches.
+    /// While both ways are tried a leap lies between two groups: one ends with the note before it, the next begins with the note it reaches.
     @Test func groupsAroundALeap() throws {
-        let own = try waller(.groups, .leap), ticks = own.line.moments[0].map(\.tick)
+        let own = try waller(.ways, .leap), ticks = own.line.moments[0].map(\.tick)
         #expect(own.groups.count == 2 && own.groups.first?.upperBound == ticks[3] && own.groups.last?.lowerBound == ticks[4])
         own.stop()
     }
@@ -187,11 +195,12 @@ import Testing
     /// Before the first key: the next step stands there, and with "Undo" the one that was left.
     @Test func aStepOfPerforming() throws {
         let (course, piece) = try performing(), own = Performer(.on, [.init(piece, isHeart: false)], Settings().performing, course, statistics(), Player())
+        let before = course["take"].stage
         var steps: [Performing.Step] = []
         own.say(.easy) { steps.append($0) }
         #expect(steps == [.start] && course["on"].stage == .known && told == "“Going on” counts as known, with 2 easier ones. Next: Starting anywhere")
         undo()
-        #expect(steps == [.start, .on] && course["on"].stage == .waiting && course["take"].stage == .waiting)
+        #expect(steps == [.start, .on] && course["on"].stage == .waiting && course["take"].stage == before && before != .known)
     }
     /// A key was struck already that day, and the cold start with it: the step before that comes.
     @Test func noColdStartLaterInTheDay() throws {

@@ -754,6 +754,20 @@ import Testing
         #expect(day.courses[own.subject]!.swaps.places.isEmpty)
     }
 
+    nonisolated static let music: [(saved: String, level: Level, next: Transposing.Kind)] = [
+        // Between these two stand the player's own chords under a tune: there are none yet.
+        (#""transposing":{"music":["tunes"]}"#, .easy, .leads), (#""transposing":{"music":["leads"]}"#, .hard, .tunes),
+        // After lead sheets stand hymns, which need 29 keys.
+        (#""keyCount":28,"transposing":{"music":["leads"]}"#, .easy, .songs)]
+
+    /// One kind of music to transpose is chosen: the next one that can come takes its place, harder or easier, as another rhythm does where one is chosen.
+    @Test(.enabled(if: LeadBook.isThere && Library.isThere, "this copy of the app has no music"), arguments: music) func anotherKindThanTheOneThatIsChosen(_ own: (saved: String, level: Level, next: Transposing.Kind)) throws {
+        let sitting = try Sitting(.transposing, #"{"autoTransposing":false,\#(own.saved)}"#), reader = sitting.reader
+        reader.skip(own.level); sitting.hand.skipped()
+        #expect(reader.phase == .playing && reader.passages[reader.playing].item.flatMap(Transposing.kind) == own.next, "\(reader.passages[reader.playing].item ?? "nothing")")
+        reader.stop()
+    }
+
     nonisolated static let pages: [(step: String, listens: Bool, level: Level, then: String)] = [("stage", false, .hard, "choir"), ("stage", true, .hard, "choir"), ("tune", true, .easy, "chord")]
 
     /// A page of several lines, or one that the app plays first: what was still to come of it goes with it, also after "Undo".
