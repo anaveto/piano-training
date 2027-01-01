@@ -104,7 +104,7 @@ enum EditorWays {
             Way("Keys change the note", "A key of the piano takes the place of the chosen note. Its length stays."),
             Way("Keys write on", "Each key is written as the next note, in the length that you chose."),
             Way("Play it in time", "Play with the metronome from the chosen bar on. The app writes down what you played, with its rhythm."),
-            Way("A keyboard with letters", "1 to 5 are fingers, 2 - 1 is a change of finger, 2 + 1 both at once. ← and → go by note, with ⌥ by beat, with ⌘ by bar; with ⇧ they choose up to there. ↑ and ↓ move the note; with ⌥ they go to the next note, with ⌘ to the other hand, with both to the next row."),
+            Way("A keyboard with letters", "1 to 5 are fingers, 2 - 1 is a change of finger, 2 + 1 both at once. ← and → go by note, with ⌥ by beat, with ⌘ by bar; with ⇧ they choose up to there. ↑ and ↓ move the note; with ⌥ they go to the next note, with ⌘ to the other hand, with both to the next row. Each of them can be another key: “Keyboard shortcuts” in the settings."),
         ]),
     ]
     static let names = Set(all.flatMap { $0.ways.map(\.name) })

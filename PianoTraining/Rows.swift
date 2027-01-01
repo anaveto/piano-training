@@ -882,6 +882,7 @@ extension Words {
     static let verdict = Words("Your own verdict first", "In which trainings you say first whether it was right, before the app shows its own verdict.")
     static let questions = Words("Questions", "The wait before the first one, and the size of the staff.")
     static let pedals = Words("Pedals", "Which pedals or keys of the piano start, pause, answer and press the buttons on the page, each to be chosen, and whether an exercise waits for them.")
+    static let keystrokes = Words("Keyboard shortcuts", "Which keys of a keyboard with letters change and choose notes in the editor and open this search, each to be chosen.")
 }
 
 /// Settings that stand on more than one page: the same words everywhere.

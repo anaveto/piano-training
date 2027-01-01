@@ -411,6 +411,8 @@ import Testing
     @Test func aStyleKeepsItsBeat() throws {
         let own = chosen(["I-IV-V-I"]) { ($0.harmony.rhythms, $0.harmony.practice, $0.listens) = (["country"], .off, false) }, reader = own.reader
         #expect(reader.passages[0].isSought && reader.passages[0].caption?.contains("in free tempo") == true)
+        // The chords of the style are short, as written.
+        own.letsGo()
         own.hand.go(Clock.now + 120) { reader.playing == 1 && reader.passages[1].isScheduled }
         let style = try #require(reader.passages.last)
         #expect(reader.playing == 1 && !style.isFree && style.caption?.contains("country") == true && style.caption?.contains("a minute") == true, "\(style.caption ?? "")")
@@ -424,6 +426,7 @@ import Testing
         var settings = Settings()
         (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.rhythms, settings.harmony.keys, settings.harmony.practice, settings.listens) = (true, ["I-IV-V-I"], [], ["country"], [MusicKey(rawValue: 7)], .off, false)
         let own = Sitting(.harmony, with: settings), reader = own.reader
+        own.letsGo()
         own.hand.go(Clock.now + 300) { reader.playing == 2 }
         #expect(reader.passages.count > 2 && reader.passages.allSatisfy { !$0.isFree } && reader.passages[1].tempo > reader.passages[0].tempo, "\(reader.passages.map(\.tempo))")
         reader.stop()

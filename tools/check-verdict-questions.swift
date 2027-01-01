@@ -612,7 +612,7 @@ func tunes() {
             wait(20) { !rig.verdict.isOpen }
             glances.append(now - said)
             if now - said < OwnVerdict.glance { wrong("goes on by itself after \(now - said) s") }
-        } else { rig.verdict.act(way.contains("mine") ? .left : .confirm) }
+        } else { rig.verdict.act(way.contains("mine") ? .left : .middle) }
         if rig.verdict.isOpen { wrong("does not go on") }
         if way.contains("mine") {
             // It counts as the player says, and another question comes.

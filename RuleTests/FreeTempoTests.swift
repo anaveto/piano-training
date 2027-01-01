@@ -7,6 +7,11 @@ import Testing
 
     /// Begun by the pedal, with one moment in three left out in time, so that free tempo comes again and again: the second, the fifth and so on, wherever they lie in the bar. Without a key at all it would be left alone, not failed.
     /// Progressions have rounds in time only with the metronome.
+    /// Where keys are struck, one after the other.
+    private func moments(_ passage: Passage) -> [Int] {
+        let notes = passage.piece.notes
+        return Set(notes.indices.filter { passage.isPlayed($0) && notes[$0].key > 0 && notes[$0].end > notes[$0].start }.map { notes[$0].start }).sorted()
+    }
     private func failing(_ subject: Subject, _ saved: String = #"{"harmony":{"isFree":false}}"#) throws -> Sitting {
         if subject == .passages {
             var work = Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]), source: .hand)
@@ -15,8 +20,7 @@ import Testing
         }
         let own = try Sitting(subject, saved)
         own.hand.change = { [unowned own] number, tick, _, hit in
-            let now = own.reader.passages[number], all = Set(now.piece.notes.indices.filter { now.isPlayed($0) && now.piece.notes[$0].key > 0 && now.piece.notes[$0].end > now.piece.notes[$0].start }.map { now.piece.notes[$0].start }).sorted()
-            return all.firstIndex(of: tick).map { $0 % 3 == 1 } == true ? [] : [hit]
+            moments(own.reader.passages[number]).firstIndex(of: tick).map { $0 % 3 == 1 } == true ? [] : [hit]
         }
         return own
     }
@@ -116,12 +120,28 @@ import Testing
         reader.stop()
     }
 
-    /// Clean rounds in time follow each other as before: the first beat of the count sounds as the last bar ends, and none is silent.
+    /// Someone who stops in the middle may have been called away: the same comes once more at its tempo. Who stops again was not: that is a mistake, and free tempo comes as after every other one.
+    @Test(arguments: [Subject.technique, .rhythm, .passages]) func stoppedTwice(_ subject: Subject) throws {
+        let own = try failing(subject), reader = own.reader
+        own.hand.change = { [unowned own] number, tick, _, hit in
+            let now = own.reader.passages[number], all = moments(now)
+            return now.isFree || all.prefix((all.count + 1) / 2).contains(tick) ? [hit] : []
+        }
+        func first() -> Int? { reader.passages.indices.first { !reader.passages[$0].isFree } }
+        try own.until(900) { _ in first().map { reader.playing >= $0 + 2 } == true }
+        let begun = try #require(first()), rounds = reader.passages[begun...(begun + 2)]
+        #expect(rounds.map(\.isFree) == [false, false, true] && reader.passages[begun].tempo == reader.passages[begun + 1].tempo, "\(rounds.map { $0.isFree ? "free" : "\($0.tempo)" })")
+        reader.stop()
+    }
+
+    /// Clean rounds in time follow each other as before: the first beat of the count sounds as the last bar ends, and none is silent. In free tempo comes only what is another exercise.
     @Test func inTimeItIsCounted() throws {
         let own = try Sitting(.technique, "{}"), reader = own.reader
         own.hand.go(Clock.now + 300) { reader.playing >= 4 && reader.passages[4].isScheduled && Clock.now > reader.passages[4].start }
         try #require(reader.passages.count > 4, "\(reader.passages.count) exercises came")
-        for number in 1...4 {
+        let timed = (1...4).filter { !reader.passages[$0].isFree }, names = reader.passages.prefix(5).map { $0.caption?.components(separatedBy: "\n")[0] ?? "" }
+        #expect(timed.contains { timed.contains($0 - 1) } && (1...4).allSatisfy { timed.contains($0) || names[$0] != names[$0 - 1] }, "in time \(timed) of \(names)")
+        for number in timed {
             let last = reader.passages[number - 1], next = reader.passages[number], beats = next.beats.counted(own.settings.gapSame, at: next.pace), second = next.pace * Double(next.beat), ticks = try before(number, own, [:]).ticks
             #expect(ticks == beats, "round \(number): \(ticks) of \(beats) beats")
             #expect(abs(next.start - last.end - Double(beats) * second) < 0.02, "round \(number): \((next.start - last.end) / second) beats")
