@@ -730,7 +730,7 @@ enum KnownPiece {
         if has { now.voices[place.voice].events[place.event].marks.remove("slash") } else { now.voices[place.voice].events[place.event].marks.insert("slash") }
         var change = ScanRepair.Change(id: id, kind: .known, bars: place.bar...place.bar, staff: was.voices[place.voice].staff,
                                        text: "The small note in bar \(place.bar + 1) was not clear. It stands \(has ? "with a stroke, short" : "without a stroke, long"), as is usual; it may be the other.", notes: [])
-        change.swap = .init(was: was, now: now)
+        change.swap = .init(was: [was], now: [now])
         return change
     }
 

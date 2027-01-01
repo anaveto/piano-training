@@ -75,7 +75,7 @@ struct Guide: Equatable {
     private static let stepsUp = "First a tune that you know, under five fingers, then new ones; one line; a tune over the notes I and V, then over the chords I, ii, IV and V; a line in each hand; tunes over chords, then with the chords that you found for them in “Harmonising tunes”; lead sheets; hymns; accompaniments; parts for wind instruments. Under five fingers it moves by a whole step, a fourth or a fifth; in all the others first by a whole step, then by a third, then by a half step, and first to the keys that most music is in."
 
     /// The styles in their order.
-    private static let order = "Chords held; the ballad; rock and pop; sixteenths, and three beats in a bar; chords between the beats; swing and blues; gospel, soul and funk; Latin."
+    private static let styleOrder = "Chords held; the ballad; rock and pop; sixteenths, and three beats in a bar; chords between the beats; swing and blues; gospel, soul and funk; Latin."
 
     /// What the app plays in a style.
     private static func band(_ style: Style, _ hasBass: Bool, _ settings: Settings, _ facts: Facts, tune: Bool) -> String? {
@@ -159,7 +159,7 @@ struct Guide: Equatable {
                     "“Swing” over the music": style.isSwung ? swing : nil,
                     "What counts": counts(style, octave(settings.exact)),
                     "What helps": "Say the rhythm aloud, then clap it. Then play it on one chord until your hands do it by themselves.",
-                    "From easy to hard": order + " Most styles come on one chord first, then on progressions that their songs are made of, then in songs that go well with them, in Lead sheets."])
+                    "From easy to hard": styleOrder + " Most styles come on one chord first, then on progressions that their songs are made of, then in songs that go well with them, in Lead sheets."])
             }
             let plays = settings.playsBass && voicing.needsBass && !facts.waits, way = switch facts.pattern {
             case .held: ""
@@ -198,7 +198,7 @@ struct Guide: Equatable {
                     "Chord symbols": symbols + further,
                     "“Swing” over the music": style.isSwung ? swing : nil,
                     "What counts": counts(style, octave(settings.exact)),
-                    "From easy to hard": order + " In the end you choose the style yourself."])
+                    "From easy to hard": styleOrder + " In the end you choose the style yourself."])
             }
             guard let way = LeadWay(rawValue: parts[0]) else { return nil }
             if way == .chart {
@@ -316,7 +316,7 @@ struct Guide: Equatable {
                 "What it is": "Bars that went wrong, or that you chose: from Sight reading, from a score, from a photo.",
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "Even or swung": facts.isEither ? either : nil,
-                "How it goes on": climb(settings) + (settings.playing.apart ? " On two staves first each hand alone, then both, then" : " Then") + " one key after the other until it goes in all of them" + (settings.playing.heart ? ", finally by heart." : ".")])
+                "How it goes on": climb(settings) + (settings.pieces.apart ? " On two staves first each hand alone, then both, then" : " Then") + " one key after the other until it goes in all of them" + (settings.playing.heart ? ", finally by heart." : ".")])
         case .performing: return nil
         case .keys:
             let own = settings.options
