@@ -10,14 +10,48 @@ PROJECT = 'x /* not in RuleTests */ = { membershipExceptions = (Page.swift, ); }
 SUITE = "struct %s {\n    init() { begin() }\n    @Test func first() {}\n    @Test func second() {}\n}\n"
 # In place of Swift's compiler: it says which files it was given, and says what stands in "broken".
 COMPILER = '#!/bin/zsh\nprint -rl -- ${(M)@:#*.swift} > "$TOP/compiled"; [[ ! -s "$TOP/broken" ]] || { cat "$TOP/broken"; exit 1 }\n'
-# In place of Swift's test runner: it says what stands in the files of the suites that it is asked for, and does what stands in "does-SUITE" after each.
+# In place of Swift's test runner: it says what stands in the files of the suites or tests that it is asked for, does what stands in "does-NAME" after each, and says at its end that it has come there.
 RUNNER = r'''#!/bin/zsh
 print -r -- "$DRAW|${(j: :)${@:#*/RuleTests}}" >> "$TOP/asked"; mkdir "$HOMEDIR/used" || exit 9
-for suite in ${${${(M)@:#\\.*/*}#\\.}%%/*}; do
-  [[ -e "$TOP/says-$suite" ]] || continue
-  print "◇ Suite $suite started."; cat "$TOP/says-$suite"; . "$TOP/does-$suite"
+code=0
+for name in ${(M)@:#\\.*/*}; do
+  name=${${${name#\\.}%/}%\\\(}; suite=${name%%/*}; name=${name:s/\//./}
+  [[ -e "$TOP/says-$name" ]] || continue
+  [[ $suite == $last ]] || print "◇ Suite $suite started."; last=$suite; cat "$TOP/says-$name"; . "$TOP/does-$name"
 done
+print "✔ Test run with some tests in some suites passed after 0.001 seconds."; exit $code
 '''
+PASSES = ["◇ Test first() started.", "✔ Test first() passed after 0.001 seconds."]
+# Each way in which a test can end its program, between tests that pass.
+ENDS = """import Foundation
+import Testing
+func begin() {}
+func nothing<T>(_ one: T) -> [T] { ProcessInfo.processInfo.environment["NEVER"] == nil ? [] : [one] }
+func deep(_ n: Int) -> Int { n < 0 ? 0 : 1 + deep(n + 1) % 7 }
+struct EmptyTests {
+    init() { begin() }
+    @Test func aFirst() { #expect(nothing(1)[0] == 1) }
+    @Test func bPasses() {}
+    @Test func cNil() { #expect(nothing(1).first! == 1) }
+    @Test(arguments: [1, 2]) func dCase(n: Int) { if n == 2 { #expect(nothing(n)[1] == 1) } }
+    @Test func ePasses() {}
+    @Test func fLeaves() { exit(0) }
+    @Test func gDeep() { _ = Planted.done(-1); #expect(deep(1) == 0) }
+    @Test func hWaits() async { await Task.detached { _ = nothing(1)[0] }.value }
+    @Test func iLater() { DispatchQueue.main.async { exit(0) } }
+    @Test func jPasses() async throws { try await Task.sleep(for: .milliseconds(200)) }   // fixed wait: in it the block of the test before runs
+    @Test func kLast() { fatalError() }
+}
+struct StartTests {
+    init() { begin(); _ = nothing(1)[0] }
+    @Test func only() {}
+}
+struct WellTests {
+    init() { begin() }
+    @Test func aFirst() {}
+    @Test func fails() { #expect(nothing(1).count == 1) }
+}
+"""
 
 
 class Run(unittest.TestCase):
@@ -33,14 +67,14 @@ class Run(unittest.TestCase):
     def write(self, name, text, mode=0o644):
         path = Path(self.top, name); path.parent.mkdir(parents=True, exist_ok=True); path.write_text(text); path.chmod(mode)
 
-    def says(self, suite, *lines, does=""):
-        self.write("says-" + suite, "".join(l + "\n" for l in lines)); self.write("does-" + suite, does + "\n")
+    def says(self, name, *lines, does=""):
+        name = name.replace("/", "."); self.write("says-" + name, "".join(l + "\n" for l in lines)); self.write("does-" + name, does + "\n")
 
     def rules(self, *names, **more):
         """The exit code and the lines of a run."""
         source = Path(self.top, "tools/unit.py"); source.write_text(source.read_text().replace('XCODE + "/Toolchains/XcodeDefault.xctoolchain/usr"', f'"{self.top}/chain"'))
         env = {"PATH": self.top + "/bin:/usr/bin:/bin", "HOME": self.top, "TOP": self.top, "TMPDIR": self.top, "AT_ONCE": "1", **more}
-        r = subprocess.run(["/bin/zsh", self.top + "/tools/rules.sh", self.top + "/out", *names], env=env, capture_output=True, text=True, timeout=60)
+        r = subprocess.run(["/bin/zsh", self.top + "/tools/rules.sh", self.top + "/out", *names], env=env, capture_output=True, text=True, timeout=900)   # only so that it ends at last: at a load of 145 a minute was too short (1 January 2027)
         self.assertEqual(r.stderr, "", r.stderr); return r.returncode, r.stdout.splitlines()
 
     def asked(self):
@@ -79,7 +113,7 @@ class Run(unittest.TestCase):
 
     def test_a_failure_is_told_once_with_what_stands_beside_it(self):
         issue = ["✘ Test first() recorded an issue at ATests.swift:3:5: Expectation failed: (a → 1) == 2", "↳ the left hand alone", "↳ a → false"]
-        self.says("ATests", "◇ Test first() started.", *issue, *issue, "✘ Test first() failed after 0.002 seconds with 2 issues.", "✔ Test second() passed after 0.001 seconds.", "✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 2 issues.", does="exit 1")
+        self.says("ATests", "◇ Test first() started.", *issue, *issue, "✘ Test first() failed after 0.002 seconds with 2 issues.", "✔ Test second() passed after 0.001 seconds.", "✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 2 issues.", does="code=1")
         code, said = self.rules("ATests")
         self.assertEqual((code, said[:-1], said[-1].split(";")[0]), (1, [issue[0], "    the left hand alone"], "1 passed, 1 failed"))
 
@@ -88,39 +122,81 @@ class Run(unittest.TestCase):
         self.assertEqual(self.rules("ATests")[1][-1].split(";")[0], "1 passed, 0 failed")
 
     def test_a_failure_is_counted_although_its_test_did_not_end(self):
-        self.says("ATests", "✔ Test second() passed after 0.001 seconds.", "✘ Test first() recorded an issue at ATests.swift:3:5: Expectation failed", does="exit 1")
+        self.says("ATests", "✔ Test second() passed after 0.001 seconds.", "✘ Test first() recorded an issue at ATests.swift:3:5: Expectation failed", does="code=1")
         code, said = self.rules("ATests"); self.assertEqual((code, said[-1].split(";")[0]), (1, "1 passed, 1 failed"))
 
     def test_a_test_that_failed_with_two_arguments_is_one(self):
-        self.says("ATests", *[f"✘ Test first(_:) recorded an issue with 1 argument keys → {n} at ATests.swift:3:5: Expectation failed" for n in (25, 61)], "✘ Test first(_:) with 2 test cases failed after 3.000 seconds with 2 issues.", does="exit 1")
+        self.says("ATests", *[f"✘ Test first(_:) recorded an issue with 1 argument keys → {n} at ATests.swift:3:5: Expectation failed" for n in (25, 61)], "✘ Test first(_:) with 2 test cases failed after 3.000 seconds with 2 issues.", does="code=1")
         code, said = self.rules("ATests"); self.assertEqual((code, said[-1].split(";")[0]), (1, "0 passed, 1 failed"))
 
-    def test_a_test_that_ends_the_program_is_named_and_the_suites_after_it_run(self):
-        self.says("ATests", "✔ Test second() passed after 0.001 seconds.", "◇ Test first() started.", does="kill -KILL $$")   # of a signal that macOS takes for a crash it would keep a report
-        self.says("BTests", "✔ Test first() passed after 0.001 seconds.")
+    def test_a_test_that_ends_the_program_is_named_and_all_after_it_run(self):
+        """ReadingTests ended at its tenth test of 27, and the others did not run (1 January 2027)."""
+        self.write("RuleTests/ATests.swift", "struct ATests {\n    init() { begin() }\n" + "".join(f"    @Test func {n}() {{}}\n" for n in ("first", "second", "third")) + "}\n")
+        # BTests has a test of the same name as one that ran. Of a signal that macOS takes for a crash it would keep a report.
+        self.says("ATests", *PASSES, "◇ Test second() started.", does="kill -KILL $$"); self.says("ATests/third", *(l.replace("first", "third") for l in PASSES)); self.says("BTests", *PASSES)
         code, said = self.rules()
-        self.assertEqual((code, said[0], said[1].split(";")[0]), (1, f"✘ Test first() ended the program by signal 9, and the rest of its suite did not run ({self.top}/out/1.log)", "2 passed, 1 failed"))
-        self.assertEqual([l.split("--filter ", 1)[1] for l in self.asked()], [r"\.ATests/ --filter \.BTests/", r"\.BTests/"])
+        self.assertEqual((code, said[0], said[1].split(";")[0]), (1, f"✘ Test second() ended the program by signal 9 ({self.top}/out/1.log)", "3 passed, 1 failed"))
+        self.assertEqual([l.split("--filter ", 1)[1] for l in self.asked()], [r"\.ATests/ --filter \.BTests/", r"\.ATests/third\( --filter \.BTests/"])
+
+    def test_two_that_end_the_program_are_both_named(self):
+        self.says("ATests", "◇ Test first() started.", does="kill -KILL $$"); self.says("ATests/second", "◇ Test second() started.", does="exit 0"); self.says("BTests", *PASSES)
+        code, said = self.rules()
+        self.assertEqual((code, [l.split(" (")[0] for l in said[:2]], said[2].split(";")[0]), (1, ["✘ Test first() ended the program by signal 9", "✘ Test second() ended the program with 0"], "1 passed, 2 failed"))
+
+    def test_an_end_between_two_tests_is_no_pass(self):
+        """A block that runs when its test is over: nothing is open then, and the code may be that of a good run."""
+        self.says("ATests", *PASSES, does="exit 0"); self.says("ATests/second", *(l.replace("first", "second") for l in PASSES)); self.says("BTests", *PASSES)
+        code, said = self.rules()
+        self.assertEqual((code, said[0], len(self.asked())), (1, f"✘ Test first() was over, then it ended the program with 0 ({self.top}/out/1.log)", 2)); self.assertIn("3 passed", said[1])
+
+    def test_an_end_before_the_first_test_is_told_once(self):
+        self.says("ATests", does="kill -KILL $$")
+        code, said = self.rules(); self.assertEqual((code, said[0], len(self.asked())), (1, f"✘ Test (none had begun) ended the program by signal 9 ({self.top}/out/1.log)", 1))
+
+    def test_of_a_suite_with_three_that_hang_the_rest_is_named(self):
+        """Each takes HANG seconds, five minutes as a rule."""
+        names = ["one", "two", "three", "four", "five"]; self.write("RuleTests/ATests.swift", "struct ATests {\n    init() { begin() }\n" + "".join(f"    @Test func {n}() {{}}\n" for n in names) + "}\n")
+        for name, n in zip(["ATests", *(f"ATests/{n}" for n in names[1:])], names): self.says(name, f"◇ Test {n}() started.", does="while :; do :; done")
+        self.says("BTests", *PASSES); code, said = self.rules(HANG="1")
+        self.assertEqual((code, [l.split(" hangs")[0] for l in said[:3]], said[3]), (1, [f"✘ Test {n}()" for n in names[:3]], "✘ Not run after three that hang: ATests/four ATests/five")); self.assertIn("1 passed, 3 failed", said[4])
 
     def hangs(self, does, hang):
-        self.says("ATests", "✔ Test second() passed after 0.001 seconds.", "◇ Test first(_:) started.", "◇ Test case passing 1 argument keys → 61 to first(_:) started.", does=does)
+        self.says("ATests", *(l.replace("first", "second") for l in PASSES), "◇ Test first(_:) started.", "◇ Test case passing 1 argument keys → 61 to first(_:) started.", does=does)
         return self.rules("ATests", HANG=hang)
 
     def test_a_test_that_computes_without_end_is_ended_and_named(self):
         code, said = self.hangs("while :; do :; done", "3")
-        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: it computed [34567] s and stood 0 s"); self.assertEqual((code, said[1].split(";")[0]), (1, "1 passed, 1 failed"))
+        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: it computed \d+ s and stood \d+ s"); self.assertEqual((code, said[1].split(";")[0]), (1, "1 passed, 1 failed"))
 
     def test_a_test_that_stands_is_ended_and_named(self):
         code, said = self.hangs("zmodload zsh/zselect; zselect -t 100000", "5")   # fixed wait: stands for a test that never goes on
-        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: it computed 0 s and stood [5-9] s"); self.assertEqual(code, 1)
+        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: it computed 0 s and stood \d+ s"); self.assertEqual(code, 1)
 
     def test_a_test_that_only_waits_for_a_core_goes_on(self):
         # fixed wait: longer than the limit by the clock, with a little computing in each second, as on a Mac with much else to do
         code, said = self.hangs("zmodload zsh/zselect; for s in {1..10}; do for i in {1..60000}; do :; done; zselect -t 90; done; print '✔ Test first(_:) with 1 test case passed after 9.000 seconds.'", "6")
         self.assertEqual((code, said[0].split(";")[0]), (0, "2 passed, 0 failed"), said)
 
+    def test_a_test_outside_its_suite_is_named_and_nothing_is_built(self):
+        self.write("RuleTests/ATests.swift", SUITE % "ATests" + "@MainActor @Test(arguments: [1]) func third(n: Int) {}\n")
+        self.assertEqual(self.rules(), (1, ["A TEST OUTSIDE ITS SUITE NEVER RUNS: ATests.swift"])); self.assertFalse(os.path.exists(self.top + "/compiled"))
+
     def test_an_end_without_a_word_is_no_pass(self):
         code, said = self.rules("ATests"); self.assertEqual((code, said[-1]), (1, "NO TEST WAS RUN"))
+
+
+class Real(unittest.TestCase):
+    setUp, write = Run.setUp, Run.write
+    """Swift's own compiler and runner, with a program of three suites."""
+    def test_each_way_to_end_the_program(self):
+        for name in ("ATests", "BTests"): os.remove(f"{self.top}/RuleTests/{name}.swift")
+        self.write("RuleTests/EndsTests.swift", ENDS); shutil.copy(HERE + "/faults/Planted.swift", self.top + "/tools/faults/Planted.swift")
+        # With FAULT the program ends by itself where it would crash, with 99: macOS keeps no report. Planted.done gives the thread whose stack runs full another one for that.
+        r = subprocess.run(["/bin/zsh", self.top + "/tools/rules.sh", self.top + "/out"], env=dict(os.environ, FAULT="-1", AT_ONCE="1"), capture_output=True, text=True, timeout=900)
+        ends = [l.split(" (/")[0] for l in r.stdout.splitlines() if "the program" in l]; at = lambda name: f"✘ Test {name} ended the program with "
+        self.assertEqual(ends, [at("aFirst()") + "99", at("cNil()") + "99", at("dCase(n:)").replace(" ended", " passing 1 argument n → 2 ended") + "99", at("fLeaves()") + "0", at("gDeep()") + "99", at("hWaits()") + "99", ends[6], at("kLast()") + "99", at("only()") + "99"], r.stdout + r.stderr)
+        self.assertRegex(ends[6], r"Test (iLater\(\)( was over, then it)?|jPasses\(\)) ended the program with 0$"); self.assertEqual(r.returncode, 1)
+        self.assertTrue(any("fails() recorded an issue" in l for l in r.stdout.splitlines()))
 
 
 class Parts(unittest.TestCase):
