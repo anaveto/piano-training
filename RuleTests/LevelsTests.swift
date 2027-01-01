@@ -185,14 +185,18 @@ import Testing
         (.solo, "I*2-IV*2:tones", .hard, "I*2:tones"),
         // A rhythm: the next way to play it; at the first way the rhythm before.
         (.rhythm, "offbeats:1", .easy, "offbeats:2"), (.rhythm, "offbeats:1", .hard, "dotted:1"), (.rhythm, "offbeats:4", .easy, "syncopes:1"),
-        (.rhythm, "syncopes:1", .hard, "offbeats:1"), (.rhythm, "compound:1", .hard, "rests:1"),
+        // Ties over the beat are as hard as eighths off the beat, and music has them more often.
+        (.rhythm, "syncopes:1", .hard, "ties:1"), (.rhythm, "compound:1", .hard, "rests:1"),
+        // The hardest of its group: first the other one that is as hard; then, as all that is harder has something easier before it that was never played, the easiest of these.
+        (.rhythm, "syncopes16:4", .easy, "rests16:1"), (.rhythm, "duplets:4", .easy, "dotted:1"),
         // On the path a seldom triad stands after the seventh chords; "|" is a triad over another bass note.
         (.chords, "7", .hard, "m"), (.chords, "m7", .easy, "maj7"), (.chords, "sus4", .hard, "|"), (.chords, "sus4", .easy, "sus2"), (.chords, "13", .hard, "9"),
         (.notes, "progression:ii7-V7-Imaj7*2", .hard, "progression:vi-IV-V-I"), (.notes, "bass:I*2-V*2", .easy, "bass:I-IV-V-I"),
         (.byEar, "melody:3", .easy, "melody:4"), (.byEar, "melody:3", .hard, "melody:2"), (.transposing, "five:2", .hard, "five:1"), (.leads, "roots", .easy, "left"), (.leads, "roots", .hard, "position")]
     @Test(arguments: steps) func theNextStep(_ subject: Subject, _ thing: String, _ level: Level, _ next: String) throws {
         let own = course(subject), item = try #require(own.things[thing]?[0])
-        #expect(try own.thing(#require(own.say(level, of: item).next)) == next)
+        let came = own.say(level, of: item).next.map(own.thing)
+        #expect(came == next)
     }
 
     /// From one in so many of everything there is, with nothing known.
@@ -377,8 +381,28 @@ import Testing
         day.engine.stop()
     }
 
+    /// Of Technique what was too easy does not come back where an exercise lies between it and the one that is too hard: five notes of harmonic minor, its whole scale, then the whole scale of major.
+    @Test(arguments: Moment.allCases) func tooHardInTechnique(_ moment: Moment) async throws {
+        func level(_ stands: String) throws -> Double { let drill = try #require(Drill(String(stands.prefix { $0 != "~" }.split(separator: ":").prefix(2).joined(separator: ":")))); return drill.source.level + drill.level }
+        let day = day(.technique)
+        var row: [String] = []
+        for _ in 0..<2 {
+            await go(20) { day.stands != nil }
+            row.append(try #require(day.stands))
+            day.press(.easy)
+        }
+        try await come(day, moment)
+        row.append(try #require(day.stands))
+        day.press(.hard)
+        #expect(Notices.shared.open?.text.contains("waits. Next: ") == true, "\(Notices.shared.open?.text ?? "nothing is said")")
+        await go(20) { day.stands != nil }
+        let new = try #require(day.stands)
+        #expect(try level(row[1]) <= level(new) && level(new) < level(row[2]), "\(row), then \(new)")
+        day.engine.stop()
+    }
+
     /// Two steps up and one down: the one before stands there again.
-    @Test(arguments: trainings.filter { $0 != .keys }, Moment.allCases) func tooHard(_ subject: Subject, _ moment: Moment) async throws {
+    @Test(arguments: trainings.filter { ![.keys, .technique].contains($0) }, Moment.allCases) func tooHard(_ subject: Subject, _ moment: Moment) async throws {
         guard there(subject) else { return }
         let day = day(subject), course = try #require(day.courses[subject])
         var row: [String] = []

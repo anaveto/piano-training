@@ -99,12 +99,24 @@ extension Course {
             others = up ? others.filter { rank($0) > at } : others.filter { rank($0) < at }.reversed()
             return near + (up ? whole(others.map(home)) : others)
         }
-        // On from a rhythm its group comes first, too.
-        let areas = others.compactMap { thing in areaLevel(thing).map { (area: home(thing), level: $0, isNear: subject != .rhythm || !up || isAkin(thing, after: own)) } }.filter { up ? $0.level > height : $0.level < height }
-            .enumerated().sorted { ($0.element.isNear ? 0 : 1, up ? $0.element.level : -$0.element.level, $0.offset) < ($1.element.isNear ? 0 : 1, up ? $1.element.level : -$1.element.level, $1.offset) }.map(\.element.area)
+        if subject == .rhythm, up { return near + whole(rhythms(after: own, others).map(home)) }
+        let areas = others.compactMap { thing in areaLevel(thing).map { (area: home(thing), level: $0) } }.filter { up ? $0.level > height : $0.level < height }
+            .enumerated().sorted { (up ? $0.element.level : -$0.element.level, $0.offset) < (up ? $1.element.level : -$1.element.level, $1.offset) }.map(\.element.area)
         // An easier area: the same progression there, or one that is no harder; of a rhythm how it begins.
         return near + (up ? whole(areas) : whole(areas).filter { hardness($0) <= hard || subject == .rhythm }.map { (thing: $0, isSame: $0.prefix { $0 != ":" } == own.prefix { $0 != ":" }) }.enumerated()
             .sorted { (areas.firstIndex(of: home($0.element.thing))!, $0.element.isSame ? 0 : 1, $0.offset) < (areas.firstIndex(of: home($1.element.thing))!, $1.element.isSame ? 0 : 1, $1.offset) }.map(\.element.thing))
+    }
+    /// On from a rhythm the harder ones come, those of its group first, then those of its group that are as hard. None comes while an easier one of its own group is open: no two against three eighths before
+    /// three to a beat. At last comes what else is open, the easiest first.
+    private func rhythms(after own: String, _ others: [String]) -> [String] {
+        func height(_ thing: String) -> Double { areaLevel(thing) ?? 0 }
+        let at = height(own), open = others.filter { height($0) < at && !things[$0]!.contains(where: isThere) }
+        func turn(_ thing: String) -> Int {
+            let isNear = isAkin(thing, after: own)
+            if height(thing) > at, !open.contains(where: { isHarder(thing, than: $0) }) { return isNear ? 0 : 2 }
+            return isNear && height(thing) == at ? 1 : 3
+        }
+        return others.enumerated().map { (thing: $0.element, turn: turn($0.element), level: height($0.element), at: $0.offset) }.sorted { ($0.turn, $0.level, $0.at) < ($1.turn, $1.level, $1.at) }.map(\.thing)
     }
     private func isBegun(_ thing: String) -> Bool { things[thing]!.contains { self[$0].stage != .waiting } }
     /// All of these areas, each once and from its first step on.
