@@ -12,7 +12,7 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
 @MainActor func go() {
     let root = CommandLine.folder(1), library = Library.shared
     var day = 100, number = 0
-    func course(_ settings: Settings = Settings(), at place: Int? = nil) -> Course {
+    func course(_ settings: Settings = .byGroups, at place: Int? = nil) -> Course {
         if place == nil { number += 1 }
         let course = Course(.technique, settings, root.appending(path: "figures-\(place ?? number)"))
         course.today = { day }
@@ -92,13 +92,13 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     // Focus on one group: only what belongs to it.
     day += 1
     let other = slow.parts.first { part in part != Area.dynamics && slow.patterns[part]?.contains(last) != true }!
-    var settings = Settings(); settings.technique.pieces = false
+    var settings = Settings.byGroups; settings.technique.pieces = false
     let switched = course(settings), none = turns(switched, 6, clean: 0.7)
     expect("none when it is switched off", none.count == 6 && !none.contains { $0.isPiece })
     // One key that goes is enough, and the piece stands in it where there is one.
     (Speeds.shared, day) = (Speeds(isKept: false), day + 1); Speeds.shared.today = { day }
     push.keys = 1; defer { push.keys = 0 }
-    let few = Settings()
+    let few = Settings.byGroups
     let single = course(few), one = turns(single, 6, clean: 0.6), played = one.first { $0.isPiece }.map(\.name)
     expect("after an exercise in one key", played.map { single.fast($0).count == 1 } ?? false, "\(one.map(\.name))")
     if let played, let key = single.fast(played).first {
@@ -111,13 +111,13 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     expect("in one group only its own pieces: \(other)", !own.isEmpty && own.allSatisfy { focused.patterns[other]!.contains($0.name) })
     // On 25 keys only patterns with a piece that lies there come; the others wait for the piano.
     (Speeds.shared, day) = (Speeds(isKept: false), day + 1); Speeds.shared.today = { day }
-    var small = Settings()
+    var small = Settings.byGroups
     (small.keyCount, small.mostKeys) = (25, 88)
     let tiny = course(small), some = turns(tiny, 12, clean: 0.6).filter(\.isPiece).map(\.name)
     expect("on 25 keys each pattern that comes has a piece there", !some.isEmpty && some.allSatisfy { group in (0..<5).allSatisfy { _ in Figures.row(group, 3, on: small.room).map { library.reach($0.extract).fits(small.room, sharps: $0.key.sharps) } == true } }, "\(some)")
     while tiny.takePiece() != nil {}
     let waiting = tiny.owed
-    tiny.adopt(Settings())
+    tiny.adopt(.byGroups)
     expect("\(waiting.count) without one wait, and come at the piano", waiting.allSatisfy { !Figures.isThere($0, on: small.room) } && waiting.allSatisfy { $0 == tiny.takePiece() } && tiny.owed.isEmpty, "\(waiting)")
     // What an older version saved.
     number += 1

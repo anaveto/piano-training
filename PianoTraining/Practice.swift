@@ -411,6 +411,8 @@ final class Practice {
         if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
         // What is begun is worked to its end: a rhythm, a progression, a round of questions.
         guard asked > 0, asked % step(block) == 0, !course.isPushing || course.turnsDone > turns else { return false }
+        // Real music with the pattern of an exercise comes right after it, while there is time.
+        if before + time < most, course.owedPiece(in: block.part) != nil { return false }
         guard let next = next(time) else { return over(true, before + time >= most / 2 ? Self.late : "nothing is left of it today") }
         guard (next.subject, next.part) != (block.subject, block.part) else { return false }
         ahead = next

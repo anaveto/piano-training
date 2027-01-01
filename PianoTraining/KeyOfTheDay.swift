@@ -22,6 +22,8 @@ extension Syllabus {
     })
     /// The line to which an exercise belongs, by its name without a key.
     static let lines = Dictionary(steps.values.flatMap { $0 }.flatMap { line, all in all.map { ($0.target.id, line) } }) { first, _ in first }
+    /// The notes a minute of each exercise on the first level that has it.
+    static let least = Dictionary(steps.values.flatMap { $0.values.joined() }.map { ($0.target.id, $0.notes) }, uniquingKeysWith: min)
 }
 
 /// Technique by the piano syllabus (Syllabus.swift), key by key. A day begins one key, with one exercise of each line that is open in it, and what a day leaves of its key comes before the next one. In each key each line goes by itself from
@@ -167,6 +169,7 @@ extension Course {
             if let back = steps(line, key).first(where: { $0.name == held[wall(line, key)] }), climb.fastest ?? 0 >= back.notes { held[wall(line, key)] = nil }
             putAway(line, ofKey: key.rawValue)
         }
+        owe(exercise)
         turnsDone += 1
         log.notice("put away \(item, privacy: .public): \(climb.fastest ?? 0) of \(exercise.goal)")
     }
@@ -177,6 +180,12 @@ extension Course {
             guard let line = Self.line(item), let all = Syllabus.steps.values.lazy.compactMap({ $0[line] }).first(where: { $0.contains { $0.item == item } }) else { return nil }
             return exercise(all.filter { $0.item == item }, climb.per)
         }
+    }
+
+    /// The keys in which an exercise was clean at the tempo that the syllabus asks for, on the day on which it was played last, and how many notes a minute that were. None where it was slower.
+    func reached(inKeys id: String) -> (keys: Set<MusicKey>, speed: Int) {
+        let all = Speeds.shared.last.filter { $0.key.hasPrefix(id + ":") && $0.value.day > 0 }, day = all.values.map(\.day).max(), own = all.filter { $0.value.day == day && $0.value.tempo >= Syllabus.least[id] ?? .max }
+        return (Set(own.keys.compactMap { $0.split(separator: ":").last.flatMap { Int($0) } }.map { MusicKey(rawValue: $0) }), own.values.map(\.tempo).max() ?? 0)
     }
 
     // MARK: Too easy, too hard (Levels.swift)
@@ -242,7 +251,7 @@ extension Course {
     var groups: [String] {
         guard goesByKeys else { return parts.filter { $0 != Area.keys } }
         let all = parts.filter { $0 != Area.keys && !isInKeys($0) }
-        guard hasWork(Area.keys) else { return all }
+        guard keyTurn != nil else { return all }
         return all.contains(where: isTrained) ? [] : all.filter { call($0) != nil || waited($0) >= settings.plan.others }
     }
 

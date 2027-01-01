@@ -307,7 +307,7 @@ struct Rota {
             let some = fields(between: between).filter(open.contains)
             guard !some.isEmpty else { continue }
             if let own = checkUp(some) { return with(own) }
-            if some.contains(.technique), had.isEmpty || courses[.technique]?.hasWork(Area.keys) == true, let own = start(.technique, strict: had.isEmpty ? 2 : 1) { return with(own) }
+            if some.contains(.technique), had.isEmpty || courses[.technique]?.keyTurn != nil, let own = start(.technique, strict: had.isEmpty ? 2 : 1) { return with(own) }
             let weak = Dictionary(uniqueKeysWithValues: some.map { ($0, weakness($0)) })
             let missing = some.filter { field in !had.contains { $0.field == field } }.sorted { (day($0), -weak[$0]!, -behind($0)) < (day($1), -weak[$1]!, -behind($1)) }, every = some.sorted { behind($0) > behind($1) }
             for (list, ways) in [(missing, [2, 1, 0]), (every, [1, 0])] { for strict in ways { for field in list { if let own = start(field, strict: strict) { return with(own) } } } }

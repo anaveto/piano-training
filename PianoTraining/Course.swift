@@ -99,6 +99,8 @@ final class Course {
         var pieces: [String: Double]?
         var piecesPlayed: [String: Int]?
         var owed: [String]?
+        /// In the key of the day: on which day each pattern had its real piece last.
+        var owedOn: [String: Int]?
         /// Lead sheets: the tune that each firm progression has, by its name and key.
         var sung: [String: Sung]?
         /// Playing by ear: a phrase was right, or the check-up was passed. Since then the rhythm counts everywhere.
@@ -1953,18 +1955,29 @@ extension Course {
     /// The keys in which an exercise goes well enough for a real piece with its pattern: one is enough, and the piece stands in one of them where there is such a piece.
     /// What rests at 120 in quarter notes, before that share of its goal, has them from there on.
     func fast(_ group: String) -> Set<MusicKey> {
+        if Syllabus.lines[group] != nil { return reached(inKeys: group).keys }
         let share = settings.technique.piecesFrom * goal(group), ends = peer(group).map { 100 * end($0, $0.values[0]) } ?? share
         return Set((keysOf[group] ?? []).filter { 100 * (Speeds.shared.last["\(group):\($0)"]?.tempo ?? 0) >= min(share, ends) }.map { MusicKey(rawValue: $0) })
     }
     /// After an exercise that goes well enough one real piece with its pattern comes.
     func owe(_ exercise: Exercise) {
-        guard subject == .technique, settings.technique.pieces, !owed.contains(exercise.group), Figures.name(exercise.group) != nil, !fast(exercise.group).isEmpty else { return }
+        guard subject == .technique, settings.technique.pieces, !owed.contains(exercise.group), let figure = Figures.name(exercise.group), !fast(exercise.group).isEmpty else { return }
+        // Several exercises of a key have the same pattern: one piece a day is enough for it.
+        if Syllabus.lines[exercise.group] != nil {
+            guard saved.owedOn?[figure] != today() else { return }
+            saved.owedOn = (saved.owedOn ?? [:]).filter { $0.value == today() }.merging([figure: today()]) { $1 }
+        }
         saved.owed = owed + [exercise.group]
         save()
     }
-    /// Takes the next one, of the area that is trained. One whose pieces all need more keys than there are waits for a keyboard that has them.
+    /// The next one of an area, or of all. One whose pieces all need more keys than there are waits for a keyboard that has them.
+    func owedPiece(in part: String?) -> String? {
+        guard settings.technique.pieces else { return nil }
+        return owed.first { group in (part == nil || patterns[part!]?.contains(group) == true || part == Area.keys && Syllabus.lines[group] != nil) && Figures.isThere(group, on: settings.room) }
+    }
+    /// Takes the next one, of the area that is trained.
     func takePiece() -> String? {
-        guard settings.technique.pieces, let next = owed.first(where: { group in (focus == nil || patterns[focus!]?.contains(group) == true) && Figures.isThere(group, on: settings.room) }) else { return nil }
+        guard let next = owedPiece(in: focus) else { return nil }
         saved.owed = owed.filter { $0 != next }
         save()
         return Figures.name(next) == nil ? nil : next

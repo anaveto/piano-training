@@ -2097,7 +2097,7 @@ final class SightReader {
     private func piece(with group: String) -> Passage? {
         guard let figure = Figures.name(group), let row = Figures.row(group, course.pieceLevel(figure: figure), in: course.fast(group), not: lastPiece, on: settings.room), let drill = Drill(group) else { return nil }
         do {
-            let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(course.speed(group), row) : settings.technique.tempo, free = isFree
+            let library = Library.shared, piece = try library.piece(row.extract, in: row.key), tempo = settings.autoTechnique ? Figures.tempo(Syllabus.lines[group] == nil ? course.speed(group) : Double(course.reached(inKeys: group).speed), row) : settings.technique.tempo, free = isFree
             var own = settings
             (own.options.rhythmOnly, own.options.hands, own.options.transposes, own.options.sings) = (false, 2, false, false)
             let caption = "\(drill.name.capitalizedFirst) in a real piece\n\(library.title(row.extract)) · \(free ? "in free tempo" : "\(tempo) quarter notes a minute")"

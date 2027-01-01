@@ -6,6 +6,8 @@ import Foundation
     struct Done: Equatable { let key: String, id: String, level: String, value: Double, first: Int, clean: Int }
     let course: Course, settings: Settings
     private(set) var day: Int
+    /// The exercises after which a real piece came.
+    private(set) var pieces: [String] = []
 
     init(_ settings: Settings = Settings(), in home: URL = scratch.appending(path: UUID().uuidString), day: Int = 1, focus: String? = Area.keys) {
         (self.settings, self.day) = (settings, day)
@@ -34,6 +36,10 @@ import Foundation
             _ = Speeds.shared.keep(climb, of: own.id, clean: turn == .clean ? tempo : nil)
         }
         if climb.isOver { course.climbed(own, climb) }
+        while let group = course.takePiece() {
+            pieces.append(group)
+            course.played(piece: group, share: 0.9)
+        }
         return Done(key: MusicKey(rawValue: climb.key).name, id: own.id, level: own.level ?? "", value: climb.per, first: first, clean: climb.say(climb.fastest ?? 0))
     }
     /// All of a day, or so many.
