@@ -19,9 +19,22 @@ struct FactoryView: View {
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary).padding(8).frame(maxWidth: .infinity).background(Color.paper) }
+                VStack(spacing: 0) {
+                    if midi.connected == nil { Text("Keyboard disconnected").font(.title3).foregroundStyle(.secondary).padding(8).frame(maxWidth: .infinity) }
+                    if site.isSilent {
+                        HStack(spacing: 16) {
+                            Text("The page has lost its sound, and an exercise may not start.")
+                            Button("Load it again") { site.open() }.buttonStyle(.tall)
+                        }
+                        .font(.title3).padding(8).frame(maxWidth: .infinity)
+                    }
+                }
+                .background(Color.paper)
             }
-            .toolbar { SettingsButton(shows: $showsSettings) }
+            .toolbar {
+                Button("Load the page again", systemImage: "arrow.clockwise") { site.open() }
+                SettingsButton(shows: $showsSettings)
+            }
             .sheet(isPresented: $showsSettings) { SettingsMenu(page: "Pedals") }
             .onPedal { if !showsSettings { site.press() } }
             .onChange(of: midi.connected?.name, initial: true) { site.keyboard = midi.connected?.name }
@@ -48,6 +61,8 @@ private struct SitePage: UIViewRepresentable {
 @MainActor @Observable final class FactorySite: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     static var shared = FactorySite()
     private(set) var fault: String?
+    /// Its sound did not come back by itself (SiteSound.swift): only loaded again it has one.
+    private(set) var isSilent = false
     /// The name of the one that is connected.
     @ObservationIgnored var keyboard: String? { didSet { tellKeyboard() } }
     @ObservationIgnored private var press = FactoryPress()
@@ -57,6 +72,8 @@ private struct SitePage: UIViewRepresentable {
         // The pedal is no touch: without this the exercise that it starts would have no sound.
         setup.mediaTypesRequiringUserActionForPlayback = []
         setup.userContentController.addUserScript(WKUserScript(source: Self.midi, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        setup.userContentController.addUserScript(WKUserScript(source: SiteSound.script, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        setup.userContentController.add(self, contentWorld: .page, name: "site")
         setup.userContentController.addUserScript(WKUserScript(source: Self.buttons, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
         setup.userContentController.add(self, contentWorld: .defaultClient, name: "pressed")
         let view = WKWebView(frame: .zero, configuration: setup)
@@ -66,7 +83,8 @@ private struct SitePage: UIViewRepresentable {
     }()
 
     func open() {
-        fault = nil
+        log.notice("Sight Reading Factory: loaded anew")
+        (fault, isSilent) = (nil, false)
         view.load(URLRequest(url: view.url ?? URL(string: "https://www.sightreadingfactory.com/sight-reading")!))
     }
 
@@ -75,6 +93,8 @@ private struct SitePage: UIViewRepresentable {
     func press(at now: Double = Clock.now) {
         guard press.takes(at: now) else { return log.notice("Sight Reading Factory: pressed twice, counts once") }
         Task {
+            // What the button begins waits for the sound.
+            _ = try? await view.callAsyncJavaScript("await pianoSound.wake()", contentWorld: .page)
             let all = (try? await ask("factory.found()") as? String).flatMap { try? JSONDecoder().decode([FactoryPress.Found].self, from: Data($0.utf8)) } ?? []
             let way = press.way(all)
             switch way {
@@ -84,14 +104,29 @@ private struct SitePage: UIViewRepresentable {
                 _ = try? await ask("factory.next()")
             }
             log.notice("Sight Reading Factory: \(all.map { "\($0.button)\($0.isInSight ? "" : " out of sight")" }) on the page, pressed \(way)")
-            if way == .key, let names = try? await ask("factory.names()") as? String { log.notice("Sight Reading Factory: its buttons are \(names)") }
+            if way == .key { await tellButtons("") }
+            // What came of it.
+            try? await Task.sleep(for: .seconds(3))
+            await tellButtons(" after 3 s")
         }
     }
+
+    private func tellButtons(_ when: String) async { if let names = try? await ask("factory.names()") as? String { log.notice("Sight Reading Factory: its buttons\(when, privacy: .public) are \(names, privacy: .public)") } }
 
     /// In a world of its own, which the site does not see. What is asked from here counts as a touch, so that the site may begin its sound.
     private func ask(_ words: String) async throws -> Any? { try await view.evaluateJavaScript(words, in: nil, contentWorld: .defaultClient) }
 
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { press.last = (message.body as? String).flatMap(FactoryPress.Button.init) ?? press.last }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "site" { return tell(message.body as? [String] ?? []) }
+        press.last = (message.body as? String).flatMap(FactoryPress.Button.init) ?? press.last
+    }
+
+    /// What its sound does and what goes wrong in it.
+    private func tell(_ said: [String]) {
+        guard said.count == 2 else { return }
+        if said[0] == "silent" { isSilent = true } else if said[0] == "sounds" { isSilent = false }
+        log.notice("Sight Reading Factory, \(said[0], privacy: .public): \(said[1], privacy: .public)")
+    }
 
     // MARK: The keys
 
@@ -106,7 +141,7 @@ private struct SitePage: UIViewRepresentable {
 
     func webView(_ view: WKWebView, didCommit navigation: WKNavigation?) {
         log.notice("Sight Reading Factory: \(view.url?.path() ?? "?") opens")
-        (fault, press.last) = (nil, nil)
+        (fault, isSilent, press.last) = (nil, false, nil)
         tellKeyboard()
     }
     func webView(_ view: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError error: Error) {
