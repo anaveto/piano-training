@@ -631,14 +631,14 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     // Of a progression with the metronome the course names one key, the others come by its ladder; in however many it is at work, it is one of the few that are drilled.
     do {
         Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
-        let own = course(.harmony, set { $0.harmony.isFree = false }), group = Harmony.group(own.learning[0]), id = Course.id(harmony: group)
+        let own = course(.harmony, set { ($0.harmony.isFree, $0.harmony.most) = (false, 200) }), group = Harmony.group(own.learning[0]), id = Course.id(harmony: group)
         func begun() -> Set<String> { Set(own.path.filter { own[$0].stage != .waiting }.map(Harmony.group)) }
         let few = begun().count
         expect("Progressions: one key of each at the start: \(own.learning)", own.learning.count == few && few == own.settings.harmonyRule.few)
         for _ in 0..<3 {
             while var climb = own.climb(harmony: group) {
                 while !climb.isOver {
-                    // Clean up to 70: past the first tempo, short of firm.
+                    // Clean up to 70: past the first tempo, short of firm, which is half the goal of 200 set by hand.
                     let turn: Climb.Turn = if case .free = climb.round { .free } else { climb.tempo <= 70 ? .clean : .mistake }
                     climb.seconds += 32 * 60 / Double(climb.tempo)
                     _ = climb.count(turn, own.settings.push, isLate: Speeds.shared.climbs(today: id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
