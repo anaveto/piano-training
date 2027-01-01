@@ -74,6 +74,30 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     }
     expect("rhythms: \(made) made, \(failed)", failed.isEmpty)
 
+    // MARK: From beat to beat
+    (failed, made) = ([:], 0)
+    var walks: [String] = [], marked = 0
+    for skill in Skill.all {
+        for metre in skill.metres {
+            let steps = skill.steps(in: metre)
+            if skill.bars.isEmpty, skill.group != .tempo, skill.id != "changing", steps.isEmpty { failed["\(skill.id) in \(metre.name): no steps", default: 0] += 1 }
+            for (number, step) in steps.enumerated() {
+                for hands in Rhythm.Hands.allCases {
+                    let exercise = Rhythm.exercise(skill, with: Skill.all.filter { $0.level <= skill.level }, in: [metre], bars: 4, hands, on: Rhythm.On.allCases[number % 4], key: keys.randomElement()!, tempo: 60, step: step, seed: number)
+                    check(exercise, "\(skill.id) in \(metre.name) \(step.name)", play: true)
+                    // Each accent stands at a note of its hand, as it is judged.
+                    guard !exercise.accents.isEmpty, let piece = try? exercise.sheet.engraved(engraver, flows: true).piece else { continue }
+                    marked += 1
+                    for staff in 0...1 where !exercise.accents[staff].isSubset(of: Set(piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.staff == staff }.map(\.start))) { failed["\(skill.id) in \(metre.name): an accent without its note", default: 0] += 1 }
+                }
+            }
+        }
+        for way in 1...3 where !Rhythm.steps("\(skill.id):\(way)").isEmpty { walks.append("\(skill.id):\(way) \(skill.metre(way).name) \(Rhythm.steps("\(skill.id):\(way)").count)") }
+    }
+    print("    steps of each: " + walks.joined(separator: ", "))
+    expect("each figure from beat to beat: \(made) made, \(marked) with accents, \(failed)", failed.isEmpty && made > 1000 && marked > 100)
+    (failed, made) = ([:], 0)
+
     // MARK: Slower and faster
     for skill in Skill.all where skill.group == .tempo {
         var wrong: [String] = [], shapes: Set<String> = []

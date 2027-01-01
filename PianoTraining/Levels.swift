@@ -226,7 +226,10 @@ extension Course {
         guard let (id, keys, goal) = pushed(item) else { return }
         Speeds.shared.know(id, keys, of: keys, goal: goal, days: settings.goalDays, gap: gap, onAll: settings.room.isWhole, settings.push)
         // The next time in other bars, or from another place of the first chord.
-        if subject == .rhythm { Speeds.shared.learned(bars: item) } else { Speeds.shared.turnPage(id, keys) }
+        if subject == .rhythm {
+            if case let steps = Rhythm.steps(item).count, steps > 0 { Speeds.shared.learned(step: steps - 1, of: id, isLast: true) }
+            Speeds.shared.learned(bars: item)
+        } else { Speeds.shared.turnPage(id, keys) }
     }
 
     /// It waits as one that was not begun; of the chords of a kind those that are known stay so.

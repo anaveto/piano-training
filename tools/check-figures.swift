@@ -264,7 +264,7 @@ func ledgers(_ piece: Piece) -> [Int] { piece.drawn.compactMap { $0.map { abs($0
     try technique("major:run", 4, "scale-widest", speed: 480)
     try technique("major:leap.1-1.48.a", 5, "leap-four-octaves-B-flat")
     try technique("major:octaves", 0, "octaves-left-lowest", speed: 480)
-    let rhythm = Rhythm.exercise(Skill.all[8], with: [], in: Skill.all[8].metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 0)
+    let ties = Skill.named["ties"]!, rhythm = Rhythm.exercise(ties, with: [], in: ties.metres, bars: 4, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 0)
     draw(try rhythm.sheet.engraved(engraver, flows: true).piece, "rhythm", to: folder)
     let progression = Progression.all[3], voicing = Voicing.allCases.first { $0.suits(progression) }!
     draw(try HarmonyExercise(progression, voicing, in: progression.keys[5], tempo: 60, start: 0)!.sheet.engraved(engraver, flows: true).piece, "progression", to: folder)

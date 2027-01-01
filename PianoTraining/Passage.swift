@@ -65,6 +65,8 @@ final class Passage {
         var swing = 0.5
         /// Where the tempo changes, in order; the metronome counts only strong beats there if `isSparse`.
         var bends: [Bend] = [], isSparse = false
+        /// The ticks of the notes with an accent, by staff.
+        var accents: [Set<Int>] = []
     }
     private(set) var tapping: Tapping?
     /// The same of a piece, where its page asks for another tempo; in free tempo the player has it.
@@ -1080,7 +1082,8 @@ final class Passage {
     /// What is said of the loudness and the pedal when it is over, and how much harder than usual the keys were struck on the whole.
     func express(touch: Double) -> (text: String?, touch: Double?) {
         let options = settings.options
-        guard options.tells, tapping == nil, !isOpenEnded else { return (nil, nil) }
+        let accents = tapping?.accents ?? []
+        guard options.tells, tapping == nil || !accents.isEmpty, !isOpenEnded else { return (nil, nil) }
         let strokes = dues.filter { $0.velocity > 0 && $0.after != nil }.map { Expression.Stroke(tick: begin($0), key: $0.key, staff: $0.staff, velocity: $0.velocity, isAccented: $0.notes.contains { piece.notes[$0].marks.contains(.accent) }) }
         var words: [String] = []
         expressed = Expression.Result()
@@ -1092,6 +1095,12 @@ final class Passage {
                 (expressed.right, expressed.count) = (expressed.right + result.right, expressed.count + result.count)
                 result.missed.forEach(show)
             }
+        }
+        // By the measure of the accents in Scales and exercises.
+        if !accents.isEmpty {
+            loudness = Expression.accents(strokes, at: accents, least: Double(settings.strict.loudness) / 3)
+            say(options.dynamics, loudness)
+            return (words.first, nil)
         }
         // Where the piece says nothing of it, nothing is said here.
         if let shade, shade.shape.isVoice {

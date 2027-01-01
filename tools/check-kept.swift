@@ -259,13 +259,17 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
             _ = speeds.keep(climb, of: id, clean: turn == "c" ? climb.clean.last : nil)
         }
     }
-    let skill = Skill.all[8], bars = "rhythm/\(skill.id):1"
+    let skill = Skill.named["ties"]!, bars = "rhythm/\(skill.id):1"
     speeds.today = { 300 }; play("major:run", [7, 8, 6], "fcccmffffcc" + "ccm"); play(bars, [0], "fccmffffcc")
     speeds.today = { 301 }; play("major:run", [7, 8, 6], "ccm"); play("major:leaps", [7, 8, 6], "fmfmfmff"); play(bars, [0], "cm"); play("passage:a", [0], "fcccm")
     speeds.settle("major:run", [7, 8, 6], goal: 144, days: 3, gaps: (3, { days, _ in 2 * days }), stuck: (4, 7))
     speeds.note([(3, 0), (4, 1)], of: "major:run", 8)
     speeds.turnPage("major:run", [7])
     speeds.keep(Rhythm.exercise(skill, with: [], in: skill.metres, bars: 2, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, seed: 1), of: "\(skill.id):1")
+    // One that stands at its second step.
+    let steps = Rhythm.steps("dotted:1")
+    var second = Rhythm.exercise(Skill.named["dotted"]!, with: [], in: [Metre([4], 4)], bars: 2, .right, on: .scale, key: MusicKey(rawValue: 7), tempo: 60, step: steps[1], seed: 1); second.step = 1
+    speeds.keep(second, of: "dotted:1"); speeds.learned(step: 0, of: "rhythm/dotted:1", isLast: false)
     let shades = Shades()
     shades.today = { 20_000 }
     for (place, shade) in Shades.all.prefix(3).enumerated() { shades.played(shade, right: 2 - place % 2, of: 2) }

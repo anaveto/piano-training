@@ -310,15 +310,30 @@ extension Course {
     /// The ratios with which one takes turns: the others that go well.
     func others(than ratio: Ratio) -> [Ratio] { path.filter(isFirm).compactMap { Rhythm.split($0)?.ratio }.filter { $0.right != ratio.right || $0.left != ratio.left } }
     func drawn(rhythm item: String) -> String {
+        // The harder forms wait until the figure went through all its steps.
+        if step(rhythm: item) != nil { return item }
         // Real pieces and simple notes are kinds of their own. Scales in both hands lie on 49 keys.
         guard isFirm(item), let own = Rhythm.split(item), own.way != Rhythm.piece, own.way != (own.ratio == nil ? Rhythm.notes : 1) else { return item }
         return drawn(item, Self.id(rhythm:), ["one", "five"] + (settings.room.keys < 49 ? [] : ["scale"]) + (own.ratio.map { others(than: $0).isEmpty } == false ? ["turns"] : []), settings.rhythm.varied)
     }
 
+    /// The step at which a rhythm stands (`Rhythm.steps`): the first that is not learned. Nothing where all are, and for a form of it: then it comes in mixed bars, others each time.
+    /// What was learned before there were steps, or by the check-up, does not begin with them, and bars of that time are worked until they are learned.
+    func step(rhythm name: String) -> Int? {
+        let speeds = Speeds.shared, id = Self.id(rhythm: name), count = Rhythm.steps(name).count
+        guard !isPlacing, count > 0 else { return nil }
+        if let learned = speeds.steps(id) { return learned < count ? learned : nil }
+        if let kept = speeds.bars[name] { return kept.step }
+        let state = self[name], record = speeds.records[id]
+        return state.stage == .known || state.isTaken == true || record?.isDone == true || record?.atGoal ?? 0 >= settings.goalDays ? nil : 0
+    }
+
     /// A rhythm comes, the same bars each time, until it is put away for the day. Nothing if it was today.
     func climb(rhythm item: String) -> Climb? {
         let form = Self.split(form: item).form, isNew = form == nil ? isUnplayed(item) : !Speeds.shared.knows(Self.id(rhythm: item))
-        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded()), most: goal(rhythm: item), limit: limit, least: least, reads: settings.rhythm.practice != .off, settings.push)
+        // Each further step begins as a new day does, below the tempo of the one before.
+        let next = (step(rhythm: item) ?? 0) > 0 ? goal(rhythm: item) * settings.push.begins / 100 : nil
+        let climb = Speeds.shared.climb(Self.id(rhythm: item), [0], start: next ?? (isNew || form != nil ? settings.push.firstTempo : Int(tempo(rhythm: item).rounded())), most: goal(rhythm: item), limit: limit, least: least, reads: settings.rhythm.practice != .off, settings.push)
         log.notice("climb \(item, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public)")
         return climb
     }
@@ -338,17 +353,22 @@ extension Course {
 
     /// It was put away for today.
     func climbed(rhythm item: String, _ climb: Climb) {
-        let rule = rule, speeds = Speeds.shared, id = Self.id(rhythm: item), goal = goal(rhythm: item)
-        speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays))
+        let rule = rule, speeds = Speeds.shared, id = Self.id(rhythm: item), goal = goal(rhythm: item), steps = Rhythm.steps(item)
+        let step = step(rhythm: item), next = step.map { $0 + (climb.isLearned ? 1 : 0) }, hasMore = next.map { $0 < steps.count } ?? false
+        // It is not done before its last step is learned.
+        speeds.settle(id, [0], goal: Int((0.99 * Double(goal)).rounded(.down)), days: hasMore ? nil : settings.goalDays, gaps: (rule.days, rule.gap), stuck: (settings.stuckTurns, settings.stuckDays))
         let tempo = max(Climb.slowest, speeds.last["\(id):0"]?.tempo ?? 0), record = speeds.records[id]!
         if case let (plain, form) = Self.split(form: item), form != nil { rest(plain, until: record.due) } else {
             reach(item, Double(tempo))
             keep(item, isKnown: record.isDone, isClean: tempo >= min(settings.push.firstTempo, goal), steps: Int(Double(tempo) / Double(goal) * Double(needed)), due: record.due)
         }
-        // Learned: other bars the next time.
-        if record.isDone { speeds.learned(bars: item) }
+        // Learned: other bars the next time, those of the next step, or the same ones swung.
+        if let step, let next, next > step {
+            if hasMore, steps[next] == .swung, let own = speeds.bars[item] { speeds.keep(own.swung(next), of: item) } else { speeds.learned(bars: item) }
+            speeds.learned(step: step, of: id, isLast: !hasMore)
+        } else if step == nil, record.isDone { speeds.learned(bars: item) }
         turnsDone += 1
-        log.notice("put away \(id, privacy: .public): \(tempo) of \(goal); \(record.account(self.today()), privacy: .public)")
+        log.notice("put away \(id, privacy: .public): \(tempo) of \(goal)\(step.map { ", step \($0 + 1) of \(steps.count)\(next == step ? "" : " learned")" } ?? "", privacy: .public); \(record.account(self.today()), privacy: .public)")
     }
 
     // MARK: Progressions

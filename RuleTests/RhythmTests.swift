@@ -73,4 +73,147 @@ import Testing
         #expect(reader.passages[reader.playing].caption?.contains("Free tempo, round 1") == true)
         reader.stop()
     }
+
+    // MARK: A figure from beat to beat
+
+    /// A bar of one hand by its beats: at which of them something else stands than the plain beat.
+    private func places(_ events: [Sheet.Event], _ skill: Skill, _ metre: Metre) -> Set<Int> {
+        var at = 0.0, isHeld = false, notes: [(start: Int, text: String)] = []
+        for event in events {
+            notes.append((Int(at.rounded()), "\(event.length.ticks) \(event.pitches.isEmpty) \(isHeld) \(event.marks.sorted())"))
+            at += event.length.ticks
+            isHeld = event.pitches.first?.isTied == true
+        }
+        var begin = 0, out: Set<Int> = []
+        for (beat, part) in metre.parts.enumerated() {
+            let plain = skill.plain(metre.unit == 16 ? 2 * part : part).signs.map { "\($0.length.ticks / (metre.unit == 16 ? 2 : 1)) false false []" }
+            if notes.filter({ (begin..<begin + part).contains($0.start) }).map(\.text) != plain { out.insert(beat) }
+            begin += part
+        }
+        return out
+    }
+
+    /// Every figure in every metre that it fits, with one hand and with both: on one beat after the other, on two, all through the bar, then mixed. Every bar is full, and the figure stands where the step says.
+    @Test(arguments: Skill.all.map(\.id)) func eachFigureFromBeatToBeat(_ id: String) throws {
+        let skill = try #require(Skill.named[id]), metres = Set(skill.metres + (Metre.common + [Metre([2, 3, 3], 16), Metre([3, 3, 3], 16)]).filter(skill.fits)).sorted { $0.name < $1.name }
+        for metre in metres {
+            let steps = skill.steps(in: metre), placed = steps.filter(\.isPlaced), beats = metre.parts.count, isShort = skill.moving.allSatisfy { $0.ticks <= 720 }
+            guard skill.bars.isEmpty, skill.group != .tempo, id != "changing" else { #expect(steps.isEmpty); continue }
+            let single = placed.compactMap { if case .beat(let beat) = $0 { beat } else { nil } }
+            #expect(!single.isEmpty && single == single.sorted() && steps == single.map(Step.beat) + [.two, .all, .mixed, .swung].filter(steps.contains), "\(metre.name): \(steps.map(\.name))")
+            #expect(steps.contains(.mixed) && Set(steps).count == steps.count)
+            for step in placed {
+                for hands in Rhythm.Hands.allCases {
+                    let own = Rhythm.exercise(skill, with: Skill.all, in: [metre], bars: 4, hands, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, step: step, seed: 1), name = "\(metre.name), \(step.name), \(hands.rawValue)"
+                    #expect(own.sheet.bars.count == 4 && own.sheet.bars.indices.allSatisfy { own.sheet.excess($0) == 0 }, "\(name): not full")
+                    #expect(own.details[0] == step.name && own.isSwung == nil)
+                    for (number, bar) in own.sheet.bars.enumerated() {
+                        // The hand that keeps the beat has quarters, also where the figure stands among even notes.
+                        let staves = hands == .right || hands == .beatLeft ? [0] : hands == .both ? [0, 1] : [1], each = staves.map { places(bar.voices[$0].events, skill, metre) }, all = each.reduce(Set<Int>()) { $0.union($1) }
+                        #expect(each.reduce(0) { $0 + $1.count } == all.count, "\(name), bar \(number + 1): both hands have it at once")
+                        switch step {
+                        case .beat(let beat):
+                            #expect(all.min() == beat && all.max()! - beat == all.count - 1 && (!isShort || all.count == 1), "\(name), bar \(number + 1): \(all.sorted())")
+                            if hands == .both { #expect(each[number % 2] == all, "\(name), bar \(number + 1): the hands take turns") }
+                        case .two: #expect(!isShort || all.count == 2 && (hands != .both || each.allSatisfy { $0.count == 1 }), "\(name), bar \(number + 1): \(all.sorted())")
+                        default: #expect(!isShort || all.count == (0..<beats).filter { beat in skill.moving.contains { $0.fits(at: beat, of: metre.plain.parts) } }.count, "\(name), bar \(number + 1): \(all.sorted())")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test(arguments: [("eighths:1", "4/4", "on beat 1, on beat 2, on beat 3, on beat 4, on two beats, all through the bar, mixed with others"),
+                      ("eighths:2", "3/4", "on beat 1, on beat 2, on beat 3, on two beats, all through the bar, mixed with others"),
+                      ("eighths:3", "2/4", "on beat 1, on beat 2, all through the bar, mixed with others"),
+                      ("quarters:1", "4/4", "on beat 1, on beat 3, all through the bar, mixed with others"),
+                      ("rests:1", "4/4", "on beat 1, on beat 2, on beat 3, on beat 4, on two beats, mixed with others"),
+                      ("dotted:1", "4/4", "on beat 1, on beat 3, all through the bar, mixed with others, the same bars with swing"),
+                      ("dotted:3", "3/4", "on beat 1, on beat 2, mixed with others, the same bars with swing"),
+                      ("compound:1", "6/8", "on beat 1, on beat 2, all through the bar, mixed with others"),
+                      ("compound:3", "12/8", "on beat 1, on beat 2, on beat 3, on beat 4, on two beats, all through the bar, mixed with others"),
+                      ("five4:1", "5/4 (3+2)", "on beat 1, on beat 2, on beat 3, on beat 4, on beat 5, on two beats, all through the bar, mixed with others"),
+                      ("uneven:3", "7/8 (2+2+3)", "on beat 1, on beat 2, on beat 3, on two beats, all through the bar, mixed with others"),
+                      ("eighths:\(Rhythm.notes)", "3/4", ""), ("son32:1", "4/4", ""), ("changing:1", "2/4", ""), ("slower:1", "4/4", ""), ("3v2:0", "", "")])
+    func stepsOfAFigure(_ item: String, _ metre: String, _ wanted: String) {
+        #expect(Rhythm.steps(item).map(\.name).joined(separator: ", ") == wanted)
+        if let (skill, _, way) = Rhythm.split(item), let skill { #expect(skill.metre(way).name == metre) }
+    }
+
+    /// Day after day in the app: one step after the other, each in the same bars until they were perfect at the full tempo. On every third day it goes wrong. Mixed bars come swung once more; after the last step there are others each time.
+    @Test(arguments: ["eighths", "dotted", "accents"]) func aStepIsLearnedAtItsFullTempo(_ id: String) throws {
+        let settings = try Settings(saved: Data(#"{"waitForPedal":false,"rhythm":{"chosen":true,"skills":["\#(id)"],"varied":0}}"#.utf8)), folder = scratch.appending(path: UUID().uuidString)
+        struct Turn { let day: Int, step: Int?, notes: [[Int]], isLearned: Bool, swing: Double }
+        var turns: [String: [Turn]] = [:], day = 0
+        while day < 200, turns.values.filter({ own in own.filter { $0.step == nil }.count > 2 }).count < 3 {
+            day += 1
+            let (reader, _, _, hand) = session(.rhythm, settings, in: folder), now = day
+            Speeds.shared.today = { now }; reader.course.today = { now }
+            hand.step = 0.02
+            reader.start(settings, waiting: false)
+            let item = try #require(reader.passages.first?.item), steps = Rhythm.steps(item)
+            // On simple notes it has no steps: it is played to its end, as on any other day.
+            if steps.isEmpty { hand.go(Clock.now + 1200) { Speeds.shared.climbs["rhythm/\(item):0"]?.isOver == true }; reader.stop(); continue }
+            let kept = try #require(Speeds.shared.bars[item]), notes = kept.sheet.bars.flatMap { $0.voices.flatMap { $0.events.map { [Int($0.length.ticks), $0.pitches.count, $0.marks.count] } } }
+            if day % 3 == 0 { hand.change = { _, tick, _, hit in [Hit(key: hit.key, on: hit.on + (tick == 0 ? 0 : 0.2), off: hit.off + 0.2)] } }
+            if let step = kept.step { #expect(reader.passages[0].caption?.contains(steps[step].name) == true, "\(reader.passages[0].caption ?? "")") }
+            hand.go(Clock.now + 1200) { Speeds.shared.climbs["rhythm/\(item):0"]?.isOver == true }
+            let climb = try #require(Speeds.shared.climbs["rhythm/\(item):0"]), before = reader.passages.filter { $0.item == item }
+            #expect(climb.isOver && climb.isLearned == (day % 3 != 0), "day \(day), \(item): \(climb.account)")
+            #expect(Set(before.map { $0.piece.notes.map(\.start) }).count == 1, "day \(day): the same bars in each round")
+            turns[item, default: []].append(Turn(day: day, step: kept.step, notes: notes, isLearned: climb.isLearned, swing: before[0].tapping?.swing ?? 0))
+            reader.stop()
+        }
+        #expect(turns.count == 3)
+        for (item, own) in turns {
+            let steps = Rhythm.steps(item), isDone = own.lastIndex { $0.step != nil }.map { $0 + 1 } ?? 0
+            #expect(own[0].step == 0 && own[..<isDone].allSatisfy { $0.step != nil } && Set(own.compactMap(\.step)) == Set(steps.indices), "\(item): \(own.map(\.step))")
+            for (last, next) in zip(own, own.dropFirst()) {
+                if let step = last.step {
+                    #expect(next.step == (last.isLearned ? step + 1 < steps.count ? step + 1 : nil : step), "\(item), day \(next.day)")
+                    if !last.isLearned || next.step != nil { #expect((next.notes == last.notes) == (!last.isLearned || steps[next.step!] == .swung), "\(item), day \(next.day): the bars") }
+                    #expect((last.swing > 0.6) == (steps[step] == .swung), "\(item), day \(last.day): swing \(last.swing)")
+                }
+            }
+            let after = own[isDone...]
+            #expect(after.count > 2 && Set(after.map(\.notes)).count > 1, "\(item): others each time")
+        }
+    }
+
+    /// What an older version kept: bars that are worked go on until they are learned; what was learned, or taken by the check-up, does not begin at beat 1; what was begun and has no bars does, at its tempo.
+    @Test func whatWasBegunStays() throws {
+        let skill = try #require(Skill.named["syncopes"]), old = Rhythm.exercise(skill, with: [], in: skill.metres, bars: 4, .left, on: .tap, key: MusicKey(rawValue: 7), tempo: 60, seed: 5)
+        var plain = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
+        for name in ["step", "isSwung"] { plain[name] = nil }
+        func keep(_ name: String, _ value: [String: Any]) throws { UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: value), forKey: name) }
+        try keep("bars", ["syncopes:1": plain])
+        try keep("lastSpeeds", ["rhythm/syncopes:1:0": ["tempo": 58, "day": 3, "isOver": true, "limit": 63], "rhythm/offbeats:1:0": ["tempo": 48, "day": 3, "isOver": true, "limit": 60], "rhythm/eighths:1:0": ["tempo": 120, "day": 3, "isOver": true, "goals": 3]])
+        try keep("records", ["rhythm/eighths:1": ["turns": [Int](), "isDone": true, "due": 5, "gap": 2, "atGoal": 3], "rhythm/offbeats:1": ["turns": [48], "isDone": false, "due": 4, "gap": 0]])
+        Speeds.shared = Speeds()
+        let settings = try Settings(saved: Data(#"{"waitForPedal":false,"rhythm":{"chosen":true,"skills":["syncopes"]}}"#.utf8)), own = Sitting(.rhythm, with: settings), course = own.reader.course
+        #expect(course.step(rhythm: "syncopes:1") == nil && own.reader.passages[0].item == "syncopes:1")
+        #expect(Speeds.shared.bars["syncopes:1"] == old && own.reader.passages[0].hand == 1)
+        #expect(own.reader.passages[0].caption?.contains("on beat") == false)
+        #expect(course.step(rhythm: "eighths:1") == nil && course.step(rhythm: "offbeats:1") == 0 && course.step(rhythm: "syncopes:2") == 0)
+        #expect(course.climb(rhythm: "offbeats:1")?.before == 48)
+        course.settled(["syncopes:3"])
+        #expect(course.step(rhythm: "syncopes:3") == nil)
+        #expect(course.step(rhythm: "3v2:0") == nil && course.step(rhythm: "eighths:1~one") == nil)
+    }
+
+    /// The accents are written. Whether they were louder is told, and makes a mistake only where the dynamics count.
+    @Test(arguments: [("Shown", false, true), ("Counts", false, false), ("Counts", true, true)]) func accents(_ dynamics: String, _ isLouder: Bool, _ isClean: Bool) throws {
+        let own = try Sitting(.rhythm, #"{"autoRhythm":false,"rhythm":{"skills":["accents"]},"options":{"dynamics":"\#(dynamics)"}}"#), first = own.reader.passages[1]
+        let accents = try #require(first.tapping?.accents), count = accents[0].count
+        #expect(count > 1 && accents[0].isSubset(of: Set(first.piece.notes.map(\.start))))
+        own.hand.change = { number, tick, _, hit in
+            let isAccent = own.reader.passages[number].tapping?.accents.first?.contains(tick) == true
+            return [Hit(key: hit.key, on: hit.on, off: hit.off, vel: isLouder && isAccent ? 72 : 60)]
+        }
+        let report = try own.report("accents")
+        #expect(report.contains("accents \(isLouder ? count : 0) of \(count)"), "\(report)")
+        #expect(first.isClean == isClean, "\(report)")
+        #expect(report.contains("no louder than the notes around it") == !isClean, "\(report)")
+    }
 }

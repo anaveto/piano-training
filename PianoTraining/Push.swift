@@ -519,6 +519,16 @@ final class Speeds {
         if isKept { Kept.set(bars, "bars") }
     }
 
+    /// How many steps of a rhythm are learned (`Rhythm.steps`); nothing before the first one.
+    func steps(_ id: String) -> Int? { numbers["\(id):0"] }
+    /// One more is learned. The step after it has its turn when the rhythm comes back, and has a tempo of its own from the start; `isLast`: there is none.
+    func learned(step: Int, of id: String, isLast: Bool) {
+        numbers["\(id):0"] = step + 1
+        if !isLast, let own = last["\(id):0"] { last["\(id):0"] = Last(tempo: 0, day: own.day, isOver: own.isOver, goals: own.goals) }
+        guard isKept else { return }
+        Kept.set(numbers, "numbers"); Kept.set(last, "lastSpeeds")
+    }
+
     /// Bars that are chosen by hand and learned make room for others, which begin as anything new.
     func renew(_ id: String, _ key: Int) {
         let name = "\(id):\(key)"
