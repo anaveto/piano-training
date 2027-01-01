@@ -357,10 +357,8 @@ import Testing
         table.run.close(table.around)
         #expect(table.told == ["stops"] && !table.stand.verdict.isOpen && !table.counts && !Notices.shared.isAtWork)
     }
-}
 
-/// "Too easy" and "Too hard" in the panel for the player's verdict.
-extension WorkRunToldTests {
+    /// "Too easy" and "Too hard" in the panel for the player's verdict.
     @Test(arguments: [(Level.easy, "Too easy"), (.hard, "Too hard")]) func whatWasTooEasyOrTooHardIsLeftFromThePanel(_ level: Level, _ told: String) {
         let table = Table(atOnce)
         table.ask()

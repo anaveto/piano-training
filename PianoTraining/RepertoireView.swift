@@ -106,9 +106,10 @@ struct RepertoireView: View {
             }
             let paused = desk.paused
             if !paused.isEmpty {
+                // No Label: in a list its words keep to the width that the list gives them, here one letter.
                 Flow {
                     Text("Not for now:").foregroundStyle(.secondary).padding(.vertical, 4)
-                    ForEach(paused) { tag in Button { desk.bringBack(tag) } label: { Label(tag.name, systemImage: "xmark").font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(Color.track.opacity(0.5), in: .capsule) }.buttonStyle(.plain).accessibilityLabel("Bring back \(tag.name)") }
+                    ForEach(paused) { tag in Button { desk.bringBack(tag) } label: { HStack(spacing: 6) { Image(systemName: "xmark").imageScale(.small); Text(tag.name) }.font(.callout).padding(.horizontal, 10).padding(.vertical, 5).background(Color.track.opacity(0.5), in: .capsule) }.buttonStyle(.plain).accessibilityLabel("Bring back \(tag.name)") }
                 }
             }
             WishRows()
