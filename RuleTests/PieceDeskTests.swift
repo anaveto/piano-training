@@ -299,7 +299,7 @@ import Testing
         desk.listen(try now(desk))
         desk.train(ratio)
         let drill = try #require(desk.drill), own = drill.settings.rhythm
-        #expect(drill.subject == .rhythm && !drill.settings.autoRhythm)
+        #expect(drill.subject == .rhythm && !drill.settings.autoRhythm && drill != PieceDesk.Exercise(settings: drill.settings))
         #expect(own.kind == .against && own.ratio == ratio && own.pair == .both && own.on == .broken && !own.switches)
         #expect(Store.shared.settings.autoRhythm && Store.shared.settings.rhythm == Settings().rhythm, "the player's own settings stay")
         #expect(desk.listening == nil)
