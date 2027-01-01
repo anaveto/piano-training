@@ -166,6 +166,13 @@ extension Sheet.Sign {
     }
     static func isTempo(_ text: String) -> Bool { let own = text.lowercased(); return tempi.contains { own.hasPrefix($0) } }
 
+    /// Words at which the tempo changes or is free, wherever they stand in the text: "a tempo", "poco rit.", "un poco più mosso", "morendo".
+    private static let bends = ["allegr", "andant", "adag", "larg", "lent", "vivac", "prest", "tempo", "mosso", "movimento", "accel", "affrett", "stringend", "stretto", "animando", "rall", "ritar", "riten", "allarg", "slent", "smorz",
+                                "moren", "calando", "rubato", "piacere", "cédez", "cedez", "serrez", "pressez", "retenu", "ralent", "mouv", "zögern", "zurückh", "eilend", "drängend", "langsam", "schnell"]
+    static func changesTempo(_ text: String) -> Bool {
+        isTempo(text) && !text.lowercased().hasPrefix("ritm") || text.lowercased().split { !$0.isLetter }.contains { word in ["rit", "string", "vivo"].contains(String(word)) || bends.contains { word.hasPrefix($0) } }
+    }
+
     /// The signs of a direction of MusicXML, those that are words in one piece.
     static func read(_ e: Node, staff: Int, tick: Int) -> [Sheet.Sign] {
         let sound = e.first("sound")?.attributes ?? [:]

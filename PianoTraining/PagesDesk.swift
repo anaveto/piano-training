@@ -146,7 +146,7 @@ final class PagesDesk {
     }
 
     /// What is said of the notes that the file holds.
-    var engravedNote: String { "The notes are in the file: they come as they are printed" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved[0].parts, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "") }
+    var engravedNote: String { "The notes are in the file: notes, rests, ties, slurs and fingers come as they are printed. Loudness, words, chord symbols, endings and some ornaments are not read" + (engraved.count == 1 ? "." : ". These pages hold \(counted(engraved[0].parts, "piece")).") + (engraved.contains { !$0.doubts.isEmpty } ? " Some bars are not certain: they are compared with the page first." : "") }
 
     /// The notes that the file holds, as a piece; the same one again if it was opened before.
     @discardableResult func use(_ one: EngravedPiece, done: (Work) -> Void) -> Task<Void, Never>? {

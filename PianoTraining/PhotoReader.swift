@@ -74,7 +74,8 @@ enum PhotoReader {
                     note.say("page \(number + 1): is read as it is")
                 }
                 do {
-                    let sheet: Sheet, own: ScanFixes, unclear: [Sheet.Place]
+                    var sheet: Sheet, own: ScanFixes
+                    let unclear: [Sheet.Place]
                     if let texts {
                         guard let words = texts[number] else { throw Sheet.Unfit("no notes") }
                         text = words
@@ -83,6 +84,13 @@ enum PhotoReader {
                         guard let reader else { throw Sheet.Unfit("no reader of pictures") }
                         let found = try await reader(picture, number + 1, note) { progress(number, $0) }
                         (sheet, own, unclear, text) = (found.sheet, found.fixes, found.unclear, found.words)
+                    }
+                    if !out.sheet.bars.isEmpty {
+                        let before = out.sheet.time(at: out.sheet.bars.count - 1), isTold = sheet.goOn(after: out.sheet)
+                        // What the page before says, too, needs no comparing.
+                        if sheet.bars.first?.time == before { own.items.removeAll { $0.change.kind == .metre && $0.change.bars.lowerBound == 0 } }
+                        if isTold { own.add(doubts: [ScanRepair.metre(before, at: 0, from: "page before")]) }
+                        for place in own.items.indices { own.items[place].id = place }
                     }
                     out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
                     out.fixes.add(own, bars: out.sheet.bars.count, down: top)
@@ -108,6 +116,8 @@ enum PhotoReader {
             let found = await KnownPiece.look(out.sheet, out.fixes, out.unclear, out.pages, isQuiet: texts != nil)
             (out.sheet, out.fixes, out.names) = (found.sheet, found.fixes, found.names)
         }
+        // The end of the piece tells the key, and that is on its last page.
+        out.sheet.isMinor = out.sheet.looksMinor
         // A bar that does not add up, or was made to.
         let bars = out.sheet.bars, wrong = bars.indices.filter { bars[$0].isRepaired || out.sheet.excess($0) != 0 }
         note.say("done: \(bars.count) bars, \(wrong.count) that did not add up\(wrong.isEmpty ? "" : " (\(wrong.prefix(40).map { String($0 + 1) }.joined(separator: " ")))"), \(out.empty.count) pages without notes\(4 * wrong.count > bars.count ? ": a poor reading" : "")")

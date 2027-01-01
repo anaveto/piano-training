@@ -3642,14 +3642,14 @@ final class SightReader {
             climbed = count(share(score), of: own, passage)
             if !readings[own].isOver, !settings.once { repeats(number) }
         }
-        let stood = turns[number]
+        let stood = turns[number], isStopped = self.isStopped(number)
         if let stood {
             let id = runs[stood].id, key = runs[stood].climb.key, climbing = runs[stood].climbing
-            if isAutomatic, !passage.isBrokenOff, runs[stood].climb.isExtra != true { tried(passage, number, runs[stood]) }
-            if passage.isBrokenOff { climbed = "stopped: \(passage.tempo) again" } else {
+            if isAutomatic, !isStopped, runs[stood].climb.isExtra != true { tried(passage, number, runs[stood]) }
+            if isStopped { climbed = "stopped: \(passage.tempo) again" } else {
                 climbed = count(passage.isClean ? .clean : .mistake, number, passage, seconds: passage.sounds(passage.piece.ticks) * passage.pace)
             }
-            if !passage.isClean, !passage.isBrokenOff, runs[stood].climb.isExtra != true, let climbing, climbing.variation == nil {
+            if !passage.isClean, !isStopped, runs[stood].climb.isExtra != true, let climbing, climbing.variation == nil {
                 let drill = played[answered - 1]?.drill, begins = part?.bars
                 let places = passage.faulty.compactMap { fault -> (place: Int, hand: Int)? in
                     (drill.map { $0.place(at: fault.tick, fault.staff, in: passage.piece.key) } ?? begins?.lastIndex { $0 <= fault.tick }).map { ($0, fault.staff) }
@@ -3658,7 +3658,7 @@ final class SightReader {
             }
             log.notice("push \(id) \(passage.isClean ? "clean" : "mistake"): \(self.climbed!)\(self.runs[stood].climb.isOver ? "; put away" : "")")
             // "not clean at 60: 4 in free tempo, then 40" says what comes; before it stands why.
-            if !passage.isBrokenOff, let why = passage.flaw({ self.bar(at: $0, of: passage, part) }) {
+            if !isStopped, let why = passage.flaw({ self.bar(at: $0, of: passage, part) }) {
                 climbed = "\(climbed!.components(separatedBy: ": ")[0]): \(why)" + (climbed!.components(separatedBy: ": ").dropFirst().map { " · \($0)" }.joined())
             }
         }
@@ -3720,7 +3720,7 @@ final class SightReader {
         if let beat {
             report = reported(passage, beat.exercise.title, share(score)) + (climbed.map { " · \($0)" } ?? "") + why + (expression.text.map { " · \($0)" } ?? "")
             log.notice("report \(self.report!, privacy: .public)")
-            if settings.autoRhythm, isFirst, stood == nil || !passage.isBrokenOff { course.played(rhythm: beat.exercise.item, beat.variation, share: share(score), staves: staves, alone: passage.hand != nil, climb: stood.map { runs[$0].climb }) }
+            if settings.autoRhythm, isFirst, stood == nil || !isStopped { course.played(rhythm: beat.exercise.item, beat.variation, share: share(score), staves: staves, alone: passage.hand != nil, climb: stood.map { runs[$0].climb }) }
             return
         }
         if let chords {
@@ -3732,7 +3732,7 @@ final class SightReader {
             }
             report = reported(passage, "\(chords.exercise.progression.name ?? chords.exercise.progression.title) in \(chords.exercise.key.name)", share(score)) + (climbed.map { " · \($0)" } ?? "") + why
             log.notice("report \(self.report!, privacy: .public)")
-            if settings.autoHarmony, stood == nil || !passage.isBrokenOff { course.played(harmony: chords.item, chords.variation, share: share(score), climb: stood.map { runs[$0].climb }) }
+            if settings.autoHarmony, stood == nil || !isStopped { course.played(harmony: chords.item, chords.variation, share: share(score), climb: stood.map { runs[$0].climb }) }
             return
         }
         if let sheet {
@@ -3773,6 +3773,12 @@ final class SightReader {
         }
         course.played("\(passage.grade!):\(passage.piece.key.rawValue)", passage.id, share: share(score), staves: staves,
                       alone: passage.hand != nil, tempo: passage.tempo, goal: settings.tempo, automatic: settings.autoKeys)
+    }
+
+    /// It was broken off and comes once more at its tempo. Twice one after the other nobody was called away: it is too fast there, and that counts as a mistake. Else it came at that tempo for ever.
+    private func isStopped(_ number: Int) -> Bool {
+        guard passages[number].isBrokenOff else { return false }
+        return number == 0 || turns[number] == nil || turns[number - 1] != turns[number] || !passages[number - 1].isBrokenOff
     }
 
     /// For a wall each round with the beat counts, also a clean one, and one of a smaller part: at which place it went wrong.
@@ -4124,7 +4130,7 @@ final class SightReader {
         own.open(to: own.piece.ticks)
         (from, hidden, isGap, atVerdict) = (0, 0, false, own)
         current = row(at: 0)
-        guard own.isPlayed, !own.isBrokenOff else {
+        guard own.isPlayed, !isStopped(playing) else {
             own.isWithheld = false
             answer()
             reckon()
