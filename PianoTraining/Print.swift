@@ -321,7 +321,7 @@ struct Printable {
     private static func moveStars(from bar: Node, to before: Node) {
         func step(_ e: Node) -> Double {
             guard ["note", "backup", "forward"].contains(e.name), e.first("chord") == nil, e.first("grace") == nil else { return 0 }
-            return (Double(e.text("duration") ?? "") ?? 0) * (e.name == "backup" ? -1 : 1)
+            return e.duration * (e.name == "backup" ? -1 : 1)
         }
         var now = 0.0, stars: [Node] = []
         bar.children = bar.children.filter { e in
@@ -462,7 +462,7 @@ struct Printable {
         for (bar, measure) in part.all("measure").enumerated() {
             var now = 0.0, last = 0.0
             for e in measure.children {
-                let length = (e.text("duration").flatMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0) * 480 / divisions
+                let length = e.duration * 480 / divisions
                 switch e.name {
                 case "attributes": if let own = e.number("divisions"), own > 0 { divisions = Double(own) }
                 case "backup": now -= length
