@@ -6,7 +6,7 @@ Its sixteen trainings go from key names to a recital. Repertoire helps you find 
 
 ![The home page: a large button "Automatic practice", below it the sixteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36.7 (January 2027). The results in the pictures are made up.
+This page describes version 36.8 (January 2027). The results in the pictures are made up.
 
 ## What you need
 

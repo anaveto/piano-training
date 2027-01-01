@@ -41,6 +41,8 @@ struct Transposing: Codable, Equatable {
     var chords = LeadWay.left
     /// The automatic mode: quarter notes a minute at the very start and at the most, and per cent by which that changes.
     var first = 60, most = 120, step = 5
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
 
     /// What one exercise asks for.
     struct Step {

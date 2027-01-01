@@ -9,7 +9,7 @@ root=${0:A:h:h}; app=$root/PianoTraining; build=$(mktemp -d); trap 'rm -r $build
 { print 'import CoreText\nimport SwiftUI'
   sed -n '/^struct SightReadingView/,$p' $app/SightReadingView.swift |
     sed -E '/^#(if !RULES|endif)$/d; /^struct .*: Rowed \{/,/^\}/d; /navigationBarTitleDisplayMode/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//; s/@State private var reader/@State var reader/; s/^(struct SightReadingView): OpenPage/\1: View/; s/[.]topBarLeading/.navigation/'
-  sed -n '/^private extension Clef/,$p' $app/Notation.swift; sed -n '/^struct SkipButton/,/^}/p; /^struct DoneButton/,/^}/p' $app/SettingsView.swift; sed -n '/^struct ScoreText/,/^}/p' $app/App.swift; sed -n '/^struct ActButton/,/^}/p; /^struct VerdictPanel/,/^}/p' $app/NoticeView.swift } > $build/Page.swift
+  sed -n '/^private extension Clef/,$p' $app/Notation.swift; sed -n '/^struct SkipButton/,/^}/p; /^struct DoneButton/,/^}/p; /^struct TimingBar/,/^}/p' $app/SettingsView.swift | sed '/Store.shared/d'; sed -n '/^struct ScoreText/,/^}/p' $app/App.swift; sed -n '/^struct ActButton/,/^}/p; /^struct VerdictPanel/,/^}/p' $app/NoticeView.swift } > $build/Page.swift
 sed '/^struct Drawing/,/^}/d; /^extension Color/d' $root/tools/session/stubs.swift > $build/stubs.swift
 # The page around the work, without the trainings that are not built here.
 sed -E '/^struct .*: Rowed \{/,/^\}/d; /^private struct ActRow/,/^}/d; /^extension (ChordTrainer|Soloist)/,/^}/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//' $app/Work.swift > $build/Work.swift

@@ -109,7 +109,7 @@ import Testing
             Melody louder | Shown | options.melody
             Right pedal | Counts | options.pedal
             Bach exercises: tempo change | 10 | tempoStep
-            Bach exercises: slowest tempo | 40 | slowest
+            Slowest tempo | 40 | slowest
             Weaker hand alone | off | weakHand
             Levels follow your own results | off | fitsLevels
             Begin with first steps: one hand, five notes | off | firstSteps
@@ -172,6 +172,7 @@ import Testing
             Done passages in another rhythm | 20 | playing.varied
             By heart | off | playing.heart
             At the end within the piece | off | playing.within
+            Slowest tempo | 40 | playing.slowest
             Dynamics | Counts | playing.options
             Bar numbers | Every bar | playing.numbers
             Loudness | Growing | playing.shade
@@ -195,6 +196,7 @@ import Testing
         Change.on("Progressions", after: "Free tempo = off", lines: """
             App plays the bass | off | playsBass
             Fastest | 180 | harmony.most
+            Slowest tempo | 40 | harmony.slowest
             Tempo change | 10 | harmony.step
             Timing | 150 | harmony.timing
             """),
@@ -221,6 +223,7 @@ import Testing
             Most frequent in | Jazz | chordSource
             Tempo at the very start | 60 | solo.first
             Fastest | 180 | solo.most
+            Slowest tempo | 40 | solo.slowest
             Tempo change | 10 | solo.step
             Known after | 6 | soloRule
             """),
@@ -236,6 +239,7 @@ import Testing
             Listen first | on | listens
             Tempo at the very start | 50 | leads.first
             Fastest | 140 | leads.most
+            Slowest tempo | 40 | leads.slowest
             Tempo change | 10 | leads.step
             Show the notes of new exercises | on | showsNew
             Timing | 150 | leads.timing
@@ -254,6 +258,7 @@ import Testing
             Exercises per key and distance | 4 | transposing.perKey
             Tempo at the very start | 50 | transposing.first
             Fastest | 140 | transposing.most
+            Slowest tempo | 40 | transposing.slowest
             Tempo change | 10 | transposing.step
             Known after | 6 | transposingRule
             """),
@@ -274,6 +279,7 @@ import Testing
             Bars of an exercise | 8 | rhythm.bars
             Listen first | on | listens
             Goal tempo for rhythms | 140 | rhythm.most
+            Slowest tempo | 40 | rhythm.slowest
             Tempo change in the check-up | 10 | rhythm.step
             Harder forms of what goes well | 30 | rhythm.varied
             Timing | 100 | rhythm.timing
@@ -312,6 +318,7 @@ import Testing
             Leaps: hide the next note | on | technique.oneByOne
             The check-up begins at | 100 | technique.first
             Goal tempo for scales | 520 | technique.most
+            Slowest tempo | 40 | technique.slowest
             Wider leaps come when these are clean at | 70 | technique.opens
             Done ones that come back in another way | 30 | technique.varied
             Real pieces after an exercise | off | technique.pieces
@@ -384,6 +391,10 @@ import Testing
         Change.on("Tempo and practice round", lines: """
             First tempo | 50 | push
             The next day begins at | 70 | push
+            Faster until the first mistake by | 30 | push
+            After one mistake by | 15 | push
+            After more mistakes by | 3 | push
+            Perfect times before it rests | 2 | push
             Longest time for one exercise | 20 | push
             """),
         Change.on("Loudness signs", lines: """
