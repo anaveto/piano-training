@@ -16,6 +16,8 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
         if place == nil { number += 1 }
         let course = Course(.technique, settings, root.appending(path: "figures-\(place ?? number)"))
         course.today = { day }
+        // As in Automatic practice: an exercise is put away after one key, and its piece follows.
+        course.hasOneKey = true
         return course
     }
     // The extracts.
@@ -91,7 +93,7 @@ func expect(_ name: String, _ isRight: Bool, _ more: String = "") { print(isRigh
     expect("read again after a new start", course(at: place).pieceLevel(figure: name) == kept && kept > 1)
     // Focus on one group: only what belongs to it.
     day += 1
-    let other = slow.parts.first { part in part != Area.dynamics && slow.patterns[part]?.contains(last) != true }!
+    let other = slow.parts.first { part in slow.patterns[part]?.isEmpty == false && slow.patterns[part]?.contains(last) != true }!
     var settings = Settings.byGroups; settings.technique.pieces = false
     let switched = course(settings), none = turns(switched, 6, clean: 0.7)
     expect("none when it is switched off", none.count == 6 && !none.contains { $0.isPiece })
