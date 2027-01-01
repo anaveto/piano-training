@@ -2,7 +2,8 @@ import Foundation
 import Testing
 
 /// The log on the disk: a file for each day, what was kept beside it, and how the oldest go.
-struct LogFilesTests {
+@MainActor struct LogFilesTests {
+    init() { begin() }
     /// A clock that stands until it is set.
     private final class Time: @unchecked Sendable { var now: Date; init(_ now: Date) { self.now = now } }
     private static func date(_ day: Int, _ hour: Int = 12, _ minute: Int = 0, _ second: Double = 0) -> Date {
@@ -123,6 +124,17 @@ struct LogFilesTests {
         #expect(names("kept/2026-12-26") == [name])
         #expect(read("kept/2026-12-26/" + name) == ["music"])
         #expect(read("2026-12-26.log") == ["09:05:07.250 kept \(name), 5 bytes"])
+    }
+
+    /// A photo that was read twice: what was written last, also on another day.
+    @Test func theLastOneWithAnEndIsFound() {
+        let own = log()
+        _ = own.keep(Data("first".utf8), "photo7-page1.musicxml")
+        time.now = Self.date(27)
+        _ = own.keep(Data("second".utf8), "photo7-page1.musicxml")
+        _ = own.keep(Data("another".utf8), "photo17-page1.musicxml")
+        #expect(own.kept("-photo7-page1.musicxml") == Data("second".utf8))
+        #expect(own.kept("-photo8-page1.musicxml") == nil)
     }
 
     /// The copies of all days lie in one folder: none has the name of another, kept at the same moment.

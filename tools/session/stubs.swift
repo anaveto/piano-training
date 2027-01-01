@@ -24,7 +24,7 @@ struct Log: Sendable {
     }
     func detail(_ l: Line) {}
     nonisolated(unsafe) static var kept: [(name: String, data: Data)] = []
-    func kept(_ end: String) -> Data? { Self.kept.last { $0.name.hasSuffix(end) }?.data }
+    func kept(_ end: String) -> Data? { Self.kept.last { "-\($0.name)".hasSuffix(end) }?.data }
     func keep(_ data: Data, _ name: String) -> String {
         if Log.on { Log.kept.append((name, data)) }
         return name

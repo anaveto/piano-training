@@ -89,6 +89,15 @@ import Testing
         """.utf8)
     }
 
+    /// What the reader of pictures writes of a page: quarter notes of the octave from C4, each with its place in the picture. "C E G E | D F A F"
+    nonisolated static func written(_ bars: String) -> String {
+        let all = bars.components(separatedBy: " | ").enumerated().map { bar, notes in
+            let own = notes.split(separator: " ").enumerated().map { place, step in "<note><!-- imgpos: (\(20 + 130 * bar + 30 * place), \(40 + 5 * ((3 * bar + place * place) % 7))) --><pitch><step>\(step)</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>" }
+            return "<measure number=\"\(bar + 1)\">\(bar == 0 ? "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>" : "")\(own.joined())</measure>"
+        }
+        return "<score-partwise><part-list><score-part id=\"P1\"/></part-list><part id=\"P1\">\(all.joined())</part></score-partwise>"
+    }
+
     /// White, with a black corner at the upper left, a tenth of each side.
     static func picture(_ width: Int = 60, _ height: Int = 80) -> UIImage {
         UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: UIGraphicsImageRendererFormat()).image { context in

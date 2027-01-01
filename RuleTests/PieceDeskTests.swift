@@ -321,6 +321,108 @@ import Testing
         desk.turnSwing(try now(desk)); try #expect(!now(desk).isSwung)
     }
 
+    // MARK: What the app reads better by now
+
+    /// A later version of the app has read these bars otherwise: they became so, or are only offered.
+    private func reads(_ desk: PieceDesk, made: [Int], offered: [Int]) async throws {
+        var kept = ScanKept(pages: [.init(text: "as it was written", height: 80)])
+        let bars = try now(desk).sheet.bars, all = (made + offered).sorted()
+        kept.changes = all.map { bar in .init(bar: bar, swap: made.contains(bar) ? .init(was: [bars[0]], now: [bars[bar]]) : .init(was: [bars[bar]], now: [bars[0]]), isMade: made.contains(bar), isOffer: !made.contains(bar)) }
+        if all.isEmpty { kept.changes = nil }
+        Pieces.shared.keep(kept, of: desk.id)
+        await desk.look()
+    }
+    private func read() throws -> PieceDesk { try open(Scores.piece(Scores.fourBars, source: .picture)) }
+
+    /// What was corrected is told apart from what is only read otherwise, with what can be done.
+    @Test(arguments: [([1], [], ["The app reads this page better now. It corrected bar 2."], ["Look at it", "Take it back", "All right"]),
+                      ([1, 3], [], ["The app reads this page better now. It corrected bars 2 and 4."], ["Look at them", "Take all back", "All right"]),
+                      ([1, 2], [3], ["The app reads this page better now. It corrected bars 2 and 3.", "It also reads bar 4 otherwise. It stays as you have it, and you choose bar by bar."], ["Look at them", "Take all back", "All right"]),
+                      ([], [1, 2], ["The app now reads bars 2 and 3 otherwise. They stay as you have them, and you choose bar by bar."], ["Look at them", nil, "Leave all as it is"])] as [([Int], [Int], [String], [String?])])
+    func whatIsReadOtherwiseNowIsTold(_ made: [Int], _ offered: [Int], _ words: [String], _ buttons: [String?]) async throws {
+        let desk = try read()
+        try await reads(desk, made: made, offered: offered)
+        try #expect(desk.later(now(desk)) == words)
+        #expect([desk.lookWord, desk.backWord, desk.leaveWord] == buttons)
+    }
+
+    @Test func nothingIsToldWhereNothingIsReadOtherwise() async throws {
+        let desk = try read()
+        try await reads(desk, made: [], offered: [])
+        try #expect(desk.changes.isEmpty && desk.later(now(desk)) == [])
+        desk.look(at: try now(desk))
+        #expect(desk.draft == nil)
+    }
+
+    /// Notes that the user wrote were read from nothing.
+    @Test func ofAPieceWrittenByHandNothingIsTold() async throws {
+        let desk = try open(Scores.fourBars)
+        try await reads(desk, made: [1], offered: [])
+        #expect(desk.changes.isEmpty)
+    }
+
+    @Test func theEditorOpensAtTheFirstOfThem() async throws {
+        let desk = try read()
+        try await reads(desk, made: [2], offered: [3])
+        desk.look(at: try now(desk))
+        #expect(desk.draft?.bars == 2..<3 && desk.draft?.isNew == false && desk.draft?.work == desk.piece)
+    }
+
+    /// Taken back or left: in both cases it is not told again.
+    @Test(arguments: [true, false]) func correctionsAreTakenBackOrStay(_ takesBack: Bool) async throws {
+        let desk = try read(), bars = try now(desk).sheet.alike
+        try await reads(desk, made: [1], offered: [])
+        await desk.settle(takesBack: takesBack)
+        #expect(desk.changes.isEmpty)
+        let second = try now(desk).sheet.alike[1]
+        #expect(second == bars[takesBack ? 0 : 1])
+    }
+
+    /// A piece from before its reading was kept, with its photo.
+    private func old() throws -> PieceDesk {
+        let own = Scores.piece("r:1", source: .picture) { $0.sheet = try! Sheet(file: Data(Scores.written("C E G E | D F A B").utf8)).confirmed }
+        Pieces.shared.save(picture: try #require(Scores.picture(300, 420).jpegData(compressionQuality: 1)), of: own.id)
+        Pieces.shared.flush()
+        return try open(own)
+    }
+    private func finds(_ bars: String) {
+        PhotoReader.reader = { _, _, _, _ in (try Sheet(file: Data(Scores.written(bars).utf8)), ScanFixes(), [], "as it was written") }
+    }
+
+    /// Its photo is read anew: what is read otherwise is offered, and it is not asked a second time.
+    @Test func anOldPhotoIsReadAnew() async throws {
+        finds("C E G E | D F A F")
+        let desk = try old()
+        await desk.look()
+        #expect(desk.isOld && desk.changes.isEmpty)
+        await desk.readAgain()
+        #expect(!desk.isOld && desk.changes.map(\.bar) == [1] && desk.message == nil && desk.progress == nil)
+    }
+
+    @Test(arguments: [("C E G E | D F A B", "The app reads it as you have it.", false), ("", "No notes were found in the photo this time. Your piece stays as it is.", true)])
+    func whatCameOfIt(_ bars: String, _ words: String, _ isOld: Bool) async throws {
+        if bars.isEmpty { PhotoReader.reader = { _, _, _, _ in throw Sheet.Unfit("nothing") } } else { finds(bars) }
+        let desk = try old(), before = desk.piece?.sheet
+        await desk.readAgain()
+        #expect(desk.message == words && desk.isOld == isOld && desk.changes.isEmpty && desk.progress == nil && desk.piece?.sheet == before)
+    }
+
+    @Test func howFarItIsIsShown() async throws {
+        PhotoReader.reader = { _, _, _, progress in
+            let end = ContinuousClock.now + .seconds(20)
+            while progress(0.25), ContinuousClock.now < end, !Task.isCancelled { await Task.yield() }
+            throw CancellationError()
+        }
+        let desk = try old()
+        #expect(desk.progress == nil)
+        let reading = Task { await desk.readAgain() }
+        await Scores.until { desk.progress == 0.25 }
+        #expect(desk.progress == 0.25)
+        reading.cancel()
+        await reading.value
+        #expect(desk.progress == nil)
+    }
+
     // MARK: Its scores and its notes
 
     @Test func theEditorOpensAtTheChosenBars() throws {

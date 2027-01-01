@@ -183,6 +183,7 @@ import Testing
         let draft = try #require(came.all.first)
         #expect(came.all.count == 1 && keys(draft) == [62, 64] && draft.work.isExercise == true && draft.work.source == .picture && draft.isNew && draft.photo == 1 && !desk.isAsked)
         #expect(draft.work.sheet.title.hasPrefix("Photo of "))
+        #expect(draft.kept?.few == 1..<3 && draft.kept?.pages.map(\.text) == ["as it was written"])
     }
 
     /// Asked for before they are read: they come as soon as they are there.
