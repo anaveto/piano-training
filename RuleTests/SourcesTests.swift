@@ -31,7 +31,34 @@ import Testing
         out += Pattern.ready.map { Entry(place: "pattern \($0.id)", says: "\($0)") }
         out += NoteSign.all.map { Entry(place: "sign \($0.id)", says: "\($0.name): \($0.meaning)") }
         out += Guide.glossary.map { Entry(place: "word \($0.word)", says: $0.meaning) }
-        return out
+        out += Changes.named.sorted { $0.key < $1.key }.map { name, own in Entry(place: "changes \(name)", says: own.chords.map { "\(steps([$0.root])) (\(steps($0.tones)))" }.joined(separator: " ")) }
+        return out + guides
+    }
+
+    /// The rows of a guide that say how the page goes on and what of it counts (docs/how-it-judges.md). Every other row, a new one too, teaches.
+    static let pages: Set = ["On the page", "What to play", "What the app plays", "What counts", "How it goes on", "What to do", "1. Listen", "2. Copy", "3. Your own", "Trading fours", "The metronome"]
+
+    /// What the guides teach beside the tables, by training and head: the different texts of all items.
+    static var guides: [Entry] {
+        let items: [Subject: [String]] = [
+            .notes: [""], .chords: [""], .keys: [""], .passages: [""], .byEar: Quiz.Kind.allCases.compactMap { kind in Quiz.items.first { Quiz.kind($0) == kind } }, .theory: Quiz.Kind.allCases.compactMap { kind in Quiz.theory.first { Quiz.kind($0) == kind } },
+            .harmony: Progression.all.map { "\($0.id):close" }, .leads: LeadWay.allCases.map(\.rawValue), .transposing: Transposing.steps.enumerated().map { "\($1.kind.rawValue):\($0 + 1)" },
+            .rhythm: Skill.all.flatMap { ["\($0.id):1", "\($0.id):\(Rhythm.piece)"] } + Ratio.ready.map { "\($0.id):1" }, .technique: Material.all.flatMap { own in Drill.usual(own).flatMap { $0 == .reach ? Leap.ready.map { "\(own.id):\($0.id):7" } : $0 == .pattern ? [] : ["\(own.id):\($0.short):7"] } }, .solo: SoloWay.allCases.map { "\(Progression.all[0].id):\($0.rawValue)" }]
+        // Each of them with all that can stand beside the music.
+        let facts = Guide.Facts(key: "D major", isSwung: true, isEither: true)
+        return Subject.allCases.flatMap { subject -> [Entry] in
+            var heads: [String] = [], texts: [String: [String]] = [:]
+            for item in items[subject] ?? [] {
+                for row in Guide.of(subject, item, Settings(), facts)?.rows ?? [] where !pages.contains(row.head) {
+                    // What is said of an answer, a form or a rhythm stands in its own line already; a progression's row has its name as the head.
+                    guard row.text != Quiz.explained(item), !Drill.Form.allCases.contains(where: { $0.rawValue == row.head }), row.head != "What it is" || subject != .rhythm else { continue }
+                    let head = subject == .harmony && Harmony.split(item)?.progression.title == row.head ? "the numerals" : row.head
+                    if texts[head] == nil { heads.append(head) }
+                    if texts[head]?.contains(row.text) != true { texts[head, default: []].append(row.text) }
+                }
+            }
+            return heads.map { Entry(place: "guide \(subject.rawValue), \($0)", says: texts[$0]!.joined(separator: " / ")) }
+        }
     }
 
     @Test func eachEntryAndTextHasItsSource() {
@@ -41,9 +68,9 @@ import Testing
         let places = Set(all.map(\.place)), old = Sources.lines.map(\.place).filter { !places.contains($0) }
         #expect(places.count == all.count && Sources.lines.count == lines.count && old.isEmpty, "twice or no longer there: \(old)")
     }
-    /// A source is an address, by its name; or it says that none was found, and why.
+    /// A source is an address or a book, by its name; or it says that none was found, and why.
     @Test func eachSourceIsKnown() {
-        let odd = Sources.lines.filter { line in line.sources.isEmpty || !line.sources.allSatisfy { Sources.named[$0]?.hasPrefix("https://") == true || $0.hasPrefix("none: ") } }
+        let odd = Sources.lines.filter { line in line.sources.isEmpty || !line.sources.allSatisfy { ["https://", "book: "].contains(where: (Sources.named[$0] ?? "").hasPrefix) || $0.hasPrefix("none: ") } }
         #expect(odd.isEmpty, "\(odd.map { "\($0.place): \($0.sources)" })")
     }
 }
