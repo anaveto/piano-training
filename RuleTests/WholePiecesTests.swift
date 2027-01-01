@@ -293,6 +293,15 @@ import Testing
             #expect(turns.time(extracts) > 0 && abs(turns.time(extracts) - turns.time(wholes)) <= 480, "\(turns.reading)")
         }
     }
+    /// Half of a session of five minutes is over: a whole piece in time, which takes some ten, is not begun any more; one in free tempo still is.
+    @Test func lateInASessionNoLongPieceBegins() throws {
+        Library.given = try Self.library([Made()])
+        let course = course(), turns = Turns(isKept: false), today = course.today()
+        for part in ["", Area.free] { turns.spend(100, .reading, today, part: part) }
+        turns.begin(.reading, "transposing", "transposing", isNew: true, today)
+        let session = try #require(turns.sessions(today).last), rota = Rota(courses: [.keys: course], all: [.keys: course], turns: turns, settings: Settings(), without: [])
+        #expect(rota.follow(session, 150, most: 300, but: nil) { Rota.usual["keys \($0.part ?? "")"] ?? 120 }?.part == Area.freePieces)
+    }
     /// The time of eight days ago no longer counts.
     @Test func theTimeIsSharedOverAWeek() {
         let turns = Turns(isKept: false)
