@@ -24,6 +24,8 @@ struct Wall: Codable, Equatable {
     struct Turn: Codable, Equatable {
         let day: Int
         var clean: [Int] = [], missed: [[Int]] = []
+        /// In the key of the day: the tempo that its level asked for.
+        var goal: Int?
     }
 
     /// `seldom`: every change that there is for it was tried. `past`: it was got over, and what helped is kept.
@@ -40,6 +42,8 @@ struct Wall: Codable, Equatable {
     var step = Step.trial
     /// The next step comes on this day; only turns after `since` tell of a new wall.
     var due: Int, since: Int
+    /// The days from one time that the place comes to the next, where it is not every day: in the key of the day the whole exercise comes between them.
+    var every: Int?
     var answer: Answer?
     /// The group in which it stops, in ticks, and the step from note to note: which moment of the hand it goes to.
     var ticks: [Int]?, at: Int?, side: Int?
@@ -64,6 +68,8 @@ struct Wall: Codable, Equatable {
     static let grid = 120
     /// So many turns of each exercise are kept.
     static let kept = 60
+    /// In the key of the day an exercise comes once a day at most: the place on one day, all of it on the next.
+    static let everyInKeys = 2
 
     /// The usual number of days from one turn to the next: one for who plays it every day, three for who plays it every third day. A holiday does not change it.
     static func gap(_ days: [Int]) -> Int {
@@ -107,6 +113,9 @@ struct Wall: Codable, Equatable {
     /// Something is to be done for it, beside the exercise itself.
     var isAtWork: Bool { [.trial, .ways, .groups].contains(step) }
     func isDue(_ day: Int) -> Bool { !isSaid || isAtWork && due <= day }
+    var days: Int { every ?? 1 }
+    /// Something was done for it on this day.
+    func isWorked(on day: Int) -> Bool { since == day || step == .ways && due == day || step == .groups && due == day + days }
     /// The whole exercise goes no faster meanwhile: it stays clean, and is not learned wrongly.
     func most(_ goal: Int, _ rule: Rule) -> Int { isAtWork ? max(Climb.slowest, min(goal, tempo * rule.cap / 100)) : goal }
     /// The tempo that the place has to reach.
@@ -119,13 +128,13 @@ struct Wall: Codable, Equatable {
     /// Both ways were played. The new one is kept; or a second one is compared at once; else the place is practised as it was. What is changed in all of it needs no place by itself.
     mutating func compared(isBetter: Bool, words: String, _ day: Int) {
         if isBetter { (kept, self.words) = (change, words) } else if answer != .all, change == 0, table.count > 1 { return change = 1 }
-        if answer == .all { (step, since) = (.whole, day) } else { (step, due) = (.groups, day + 1) }
+        if answer == .all { (step, since) = (.whole, day) } else { (step, due) = (.groups, day + days) }
     }
 
     /// The place was played by itself, and was clean up to this tempo.
     mutating func played(_ reached: Int, _ rule: Rule, _ day: Int) {
         if 100 * reached >= 99 * top(rule), !sure.contains(day) { sure.append(day) }
-        if sure.count >= rule.sure { (step, since) = (.whole, day) } else { due = day + 1 }
+        if sure.count >= rule.sure { (step, since) = (.whole, day) } else { due = day + days }
     }
 
     /// The whole of it is clean at this tempo.
@@ -140,8 +149,8 @@ struct Wall: Codable, Equatable {
         if change + 1 < table.count, hasRested || change == 0 && answer != .all { (change, step, due, hasRested) = (change + 1, .ways, day, false) }
         else if !hasRested { (hasRested, step, due, isSaid) = (true, .rest, day + rule.rest * gap, false) } else { (step, due, isSaid) = (.seldom, day + max(2, rule.turns) * gap, false) }
     }
-    /// What was changed helped at its place, and now it stands at another one.
-    func isElsewhere(_ next: Wall, near: Int) -> Bool { key != next.key || kept != nil && answer != .all && abs(place - next.place) > near }
+    /// What was changed helped at its place, and now it stands at another one. `inKeys`: it comes in another key each time.
+    func isElsewhere(_ next: Wall, near: Int, inKeys: Bool = false) -> Bool { !inKeys && key != next.key || kept != nil && answer != .all && abs(place - next.place) > near }
     /// The days for which it stays away: of the rest, and later from one time to the next.
     var away: Int { max(1, due - since) }
 }
@@ -376,8 +385,8 @@ extension Wall {
 // MARK: The record
 
 extension Speeds {
-    /// A turn of an exercise in a key: clean, or where it broke.
-    func tried(_ id: String, _ key: Int, at tempo: Int, _ isClean: Bool, _ places: [(place: Int, hand: Int)]) {
+    /// A turn of an exercise in a key: clean, or where it broke. `goal`: what its level asks for in the key of the day.
+    func tried(_ id: String, _ key: Int, at tempo: Int, _ isClean: Bool, _ places: [(place: Int, hand: Int)], goal: Int? = nil) {
         let name = "\(id):\(key)", today = today()
         var own = turns[name] ?? []
         if own.last?.day != today { own = own.suffix(Wall.kept - 1) + [.init(day: today)] }
@@ -385,6 +394,7 @@ extension Speeds {
             var met: Set<[Int]> = []
             own[own.count - 1].missed.append([tempo] + places.map { [$0.place, $0.hand] }.filter { met.insert($0).inserted }.prefix(8).joined())
         }
+        if let goal { own[own.count - 1].goal = goal }
         turns[name] = own
         keepWalls()
     }
@@ -403,6 +413,21 @@ extension Speeds {
             // Where each place has turns of its own, only that one can be found in them.
             return Wall.found(all, since: since, best: best, goal: goal, odds: odds, rule).flatMap { key > Drill.marked && $0.place != key - Drill.marked ? nil : Wall(key: key, tempo: $0.tempo, place: $0.place, hand: $0.hand, day: self.today()) }
         }.first
+    }
+
+    /// The turns of an exercise in all its keys, one after the other.
+    func turns(inKeys id: String) -> [Wall.Turn] {
+        turns.filter { $0.key.hasPrefix(id + ":") && !$0.key.dropFirst(id.count + 1).contains(":") }.sorted { $0.key < $1.key }.flatMap(\.value).sorted { $0.day < $1.day }
+    }
+
+    /// The same for an exercise of the key of the day. It comes in another key each time, and in one and the same only after weeks: its turns stand together, and the wall is in the key of today.
+    /// One that ended at the tempo of an easier level tells nothing of a faster one.
+    func wall(inKeys id: String, _ key: Int, goal: Int, _ rule: Wall.Rule) -> Wall? {
+        let all = turns(inKeys: id).filter { turn in turn.goal.map { $0 >= goal || turn.clean.max() ?? 0 < $0 } ?? true }
+        guard all.last?.day == today(), let own = Wall.found(all, since: stops[id]?.since ?? .min, goal: goal, rule) else { return nil }
+        var wall = Wall(key: key, tempo: own.tempo, place: own.place, hand: own.hand, day: today())
+        wall.every = Wall.everyInKeys
+        return wall
     }
 
     func stop(_ wall: Wall?, _ id: String) {

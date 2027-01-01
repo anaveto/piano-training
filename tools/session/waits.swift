@@ -67,6 +67,14 @@ import Foundation
 /// After pointfreeco/swift-concurrency-extras, MainSerialExecutor.swift (MIT).
 @MainActor func takeTurns() {
     guard let place = dlsym(dlopen(nil, 0), "swift_task_enqueueGlobal_hook") else { fatalError("this Swift has no swift_task_enqueueGlobal_hook") }
-    place.assumingMemoryBound(to: Enqueue?.self).pointee = { job, _ in MainActor.shared.enqueue(job) }
+    place.assumingMemoryBound(to: Enqueue?.self).pointee = { job, threads in if isOfTheSystem() { threads(job) } else { MainActor.shared.enqueue(job) } }
+}
+/// A task that one of the system's own frameworks begins, or one that goes on from there. It keeps its thread: the recognition of text (Vision) stands still until its tasks are over, and in the main thread, where a test asks for it,
+/// they would wait for the test (1 January 2027: every test that reads a photo stood).
+private func isOfTheSystem() -> Bool {
+    if String(cString: __dispatch_queue_get_label(nil)).hasSuffix(".cooperative") { return true }
+    var calls = [UnsafeMutableRawPointer?](repeating: nil, count: 8), place = Dl_info()
+    let count = backtrace(&calls, 8)
+    return calls.prefix(Int(count)).contains { $0.map { dladdr($0, &place) != 0 && strstr(place.dli_fname, "/PrivateFrameworks/") != nil } == true }
 }
 private typealias Enqueue = @convention(thin) (UnownedJob, @convention(thin) (UnownedJob) -> Void) -> Void

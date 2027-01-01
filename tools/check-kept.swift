@@ -2,6 +2,8 @@
 //   tools/session/build.sh OUT tools/check-kept.swift; OUT tools/kept [COPY...]     COPY: a folder with settings.plist and `Application Support` as they are on an iPad; it stays as it is
 //   tools/kept/settings: what each version before 35.6 kept as its settings at first, each file what is other than in the one before it. Every value is changed once, as somebody could have chosen it, and must be read.
 //   OUT make FILE     what this version keeps, made up: with every version that goes to the iPad one more file for tools/kept, by its number
+//   OUT through COPY FILE     opens a copy of the iPad's data and practises on it in every training; FILE: what is kept then, in the form of `make`. An earlier version reads it as another file of tools/kept: the way back
+//   OUT variants FILE     every setting at each other value that somebody can choose, one at a time
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -331,6 +333,8 @@ func state(copy folder: URL, at root: URL) -> State {
 MainActor.assumeIsolated {
     let arguments = Array(CommandLine.arguments.dropFirst())
     defer { empty() }
+    if arguments.first == "through" { return through(URL(fileURLWithPath: arguments[1]), URL(fileURLWithPath: arguments[2])) }
+    if arguments.first == "variants" { return variants(URL(fileURLWithPath: arguments[1])) }
     if arguments.first == "make" { return make(URL(fileURLWithPath: CommandLine.arguments[2])) }
     let made = reading(CommandLine.arguments[1]) { try FileManager.default.contentsOfDirectory(at: CommandLine.file(1), includingPropertiesForKeys: nil) }.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedAscending }
     if made.isEmpty { stop("no version is kept in \(arguments[0]): it is tools/kept") }
@@ -347,3 +351,46 @@ MainActor.assumeIsolated {
     for file in made { if let own = object(state(made: file).settings["settings"] as? Data) as? [String: Any] { chosen("version " + file.deletingPathExtension().lastPathComponent, own, known) } }
 }
 print(bad == 0 ? "all right" : "\(bad) bad"); exit(bad == 0 ? 0 : 1)
+
+/// Opens a copy of the iPad's data, practises in every training, and writes down what is kept then, in the form of `make`.
+@MainActor func through(_ folder: URL, _ out: URL) {
+    hold(); empty()
+    let all = state(copy: folder), root = FileManager.default.temporaryDirectory.appending(path: "check-kept-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: root) }
+    for (key, value) in all.settings { own.set(value, forKey: key) }
+    for (path, data) in all.files { let file = root.appending(path: path); try! FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true); try! data.write(to: file) }
+    start("the copy, opened", all, root)
+    var settings = (try? Settings(saved: own.data(forKey: "settings") ?? Data())) ?? Settings()
+    (settings.gap, settings.gapSame, settings.waitForPedal) = (0, 0, false)
+    Speeds.shared = Speeds(); Shades.shared = Shades()
+    for subject in Subject.allCases where subject.isPlayed {
+        let (reader, _, statistics, hand) = session(subject, settings, in: root)
+        reader.start(settings, waiting: false)
+        hand.go(Clock.now + 900) { reader.answered >= 4 || reader.phase != .playing }
+        print("    practised \(subject.rawValue): \(reader.answered) exercises, \(reader.phase)")
+        reader.stop(); statistics.flush(); reader.course.flush()
+    }
+    for subject in Subject.allCases where !subject.isPlayed {
+        let statistics = Statistics(root.appending(path: "statistics"))
+        statistics.begin(subject, now: .now); statistics.add(subject, [("60", true), ("62", false)]); statistics.flush()
+        guard [.notes, .chords, .theory].contains(subject) else { continue }
+        let course = Course(subject, settings, root.appending(path: "course"))
+        for turn in 0..<12 { let item = course.next(); if subject == .notes { course.answer([Int(item) ?? 60], [Int(item) ?? 60], seconds: 1) } else if subject == .chords { course.answer(chord: item, right: turn % 4 != 3, seconds: 2) } else { course.answer(heard: item, right: turn % 4 != 3, seconds: 2) } }
+        course.flush(); print("    practised \(subject.rawValue): 12 questions")
+    }
+    settings.save()
+    var files: [String: Any] = [:], kept: [String: Any] = [:]
+    for (path, data) in state(copy: root, at: root).files where !path.hasSuffix(".before") { files[path] = object(data) }
+    for key in Set(lists + ["nextPieces", "settings"]).union(all.settings.keys) { if let data = own.data(forKey: key), let value = object(data) { kept[key] = value } }
+    empty()
+    try! JSONSerialization.data(withJSONObject: ["settings": kept, "files": files], options: [.sortedKeys]).write(to: out)
+    print("through: \(kept.keys.count) lists, \(files.count) files")
+}
+
+/// Every setting of this version at each other value that somebody can choose, one at a time.
+@MainActor func variants(_ out: URL) {
+    let base = object(try! JSONEncoder().encode(Settings()))!, known = words(Settings())
+    var all: [[String: Any]] = [["place": "nothing", "settings": base]]
+    for (place, value) in leaves(base).sorted(by: { $0.key < $1.key }) { for other in others(value, known[place]) { all.append(["place": "\(place) = \(other)", "settings": setting(other, place.split(separator: ".").map(String.init)[...], in: base)]) } }
+    try! JSONSerialization.data(withJSONObject: all, options: []).write(to: out); print("\(all.count) settings")
+}

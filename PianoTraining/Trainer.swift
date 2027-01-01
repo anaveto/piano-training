@@ -444,6 +444,7 @@ final class Trainer {
             if Notices.shared.gap() { return }
         }
         if settings.autoNotes, course.isEmpty {
+            settle()   // what waits for its verdict is judged against its own question
             row = EarRow([Int]())
             stop()
             (isOut, gone) = (true, nothingToAsk)
