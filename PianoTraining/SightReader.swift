@@ -414,7 +414,7 @@ final class SightReader {
 
     /// What there is to read by the settings: extracts and the book, or whole pieces. Where none of these can come Automatic practice goes on with extracts.
     private func stock() -> Bool {
-        isWhole = course.subject == .keys && !course.isPlacing && (settings.readsWhole || course.readsWhole)
+        isWhole = asksWhole
         guard course.subject == .keys else { return true }
         if isWhole {
             shelf = Shelf(wholes: settings, seen: course.seen)
@@ -442,6 +442,8 @@ final class SightReader {
 
     /// Whole pieces come, each a movement at a time.
     private(set) var isWhole = false
+    /// Whether they are to come now: a check-up asks with extracts. It begins after the shelf was filled, and ends while music stands on the page.
+    private var asksWhole: Bool { course.subject == .keys && !isCheckUp && (settings.readsWhole || course.readsWhole) }
     /// Automatic practice had asked for them, and there is none: extracts take their place.
     private func leavesWhole() -> Bool {
         guard isWhole, course.readsWhole, !settings.readsWhole else { return false }
@@ -1116,7 +1118,7 @@ final class SightReader {
         }
         if course.subject == .keys {
             let level0 = passage.level ?? passage.grade.flatMap { Course.bookLevels[$0] } ?? course.level("")
-            return course.say(level, of: item ?? "", reading: level0, isFree ? .free : settings.options.transposes ? .shifted : .timed, style: passage.style ?? "", isBook: passage.grade != nil, whole: isWhole)
+            return course.say(level, of: item ?? "", reading: level0, isFree ? .free : settings.options.transposes ? .shifted : .timed, style: passage.style ?? "", isBook: passage.grade != nil, whole: passage.isWholePiece)
         }
         guard var item else { return nil }
         // Chosen by hand it is all music of a kind: the step with this distance.
@@ -1885,6 +1887,11 @@ final class SightReader {
             // By ear nothing is there that is played in a row.
             return false
         } else if settings.autoKeys {
+            if isWhole != asksWhole {
+                guard stock() else { return false }
+                shelf?.favour(course.gaps)
+                series.left = 0
+            }
             // With few keys another one may have what the first one has not.
             var next = choose()
             for _ in 0..<(settings.room.isWhole && !isWhole ? 0 : 5) where next == nil {
@@ -3473,7 +3480,7 @@ final class SightReader {
     /// In free tempo the bars of the last extract that went wrong, once more.
     private func second() -> Passage? {
         guard !again.isEmpty else { return nil }
-        let (passage, bars) = again.removeFirst(), name = isWhole ? passage.music?.sheet.name(bars) ?? Work.name(bars) : Work.name(bars)
+        let (passage, bars) = again.removeFirst(), name = passage.isWholePiece ? passage.music?.sheet.name(bars) ?? Work.name(bars) : Work.name(bars)
         guard let music = passage.music, let engraver = Library.shared.engraver else { return nil }
         do {
             let sheet = music.sheet.excerpt(bars), piece = try sheet.engraved(engraver, tolerant: true).piece
@@ -3508,12 +3515,12 @@ final class SightReader {
                 }
             } else { words.append("not clean yet") }
         } else {
-            if settings.autoKeys, let level = passage.level { course.played(free: passage.id, level: level, marks: passage.difficulties, sharps: passage.piece.key.sharps, share: share, whole: isWhole) } else { course.see(passage.id) }
-            if isWhole { course.see(Library.wholes.parts(of: passage.id)) }
+            if settings.autoKeys, let level = passage.level { course.played(free: passage.id, level: level, marks: passage.difficulties, sharps: passage.piece.key.sharps, share: share, whole: passage.isWholePiece) } else { course.see(passage.id) }
+            if passage.isWholePiece { course.see(Library.wholes.parts(of: passage.id)) }
             if let first = failed.first, let last = failed.last, passage.level != nil {
-                let places = isWhole ? Self.places(failed) : [first..<last + 1]
+                let places = passage.isWholePiece ? Self.places(failed) : [first..<last + 1]
                 again += places.map { (passage, $0) }
-                words.append("once more: " + (places.count > 3 ? "\(places.count) places" : places.map { isWhole ? passage.music?.sheet.name($0) ?? Work.name($0) : Work.name($0) }.joined(separator: ", ")))
+                words.append("once more: " + (places.count > 3 ? "\(places.count) places" : places.map { passage.isWholePiece ? passage.music?.sheet.name($0) ?? Work.name($0) : Work.name($0) }.joined(separator: ", ")))
             }
         }
         report = words.joined(separator: " · ")
@@ -3821,8 +3828,8 @@ final class SightReader {
             return
         }
         if let style = passage.style, let level = passage.level {
-            if settings.autoKeys { course.played(extract: passage.id, style: style, level: level, marks: passage.difficulties, passage.item ?? "", share: share(score), staves: staves, alone: passage.hand != nil, shifted: passage.shift != 0, whole: isWhole) } else { course.see(passage.id) }
-            if isWhole { course.see(Library.wholes.parts(of: passage.id)) }
+            if settings.autoKeys { course.played(extract: passage.id, style: style, level: level, marks: passage.difficulties, passage.item ?? "", share: share(score), staves: staves, alone: passage.hand != nil, shifted: passage.shift != 0, whole: passage.isWholePiece) } else { course.see(passage.id) }
+            if passage.isWholePiece { course.see(Library.wholes.parts(of: passage.id)) }
             return
         }
         course.played("\(passage.grade!):\(passage.piece.key.rawValue)", passage.id, share: share(score), staves: staves,

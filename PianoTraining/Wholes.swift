@@ -63,6 +63,11 @@ extension Library {
     }
 }
 
+extension Passage {
+    /// A whole piece of Sight reading, also one of the little ones for beginners.
+    var isWholePiece: Bool { id.contains(":whole") }
+}
+
 extension Sheet {
     fileprivate var lowest: Int? { range?.lowerBound }
 }

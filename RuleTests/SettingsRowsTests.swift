@@ -549,6 +549,8 @@ import Testing
     }
 
     @Test(arguments: trainings + shared) func eachChangesItsOwn(_ own: Change) throws {
+        // The two settings of whole pieces stand there only where the app has some.
+        if own.paths.contains(where: ["readsWhole", "wholeMost"].contains) { Library.given = try WholePiecesTests.library([.init()]) }
         let menu = OpenMenu()
         for step in own.before { try menu.set(step.name, step.said, own.page) }
         let before = Store.shared.settings

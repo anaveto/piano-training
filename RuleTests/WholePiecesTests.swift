@@ -328,6 +328,15 @@ import Testing
         Library.given = try Self.library([Made()])
         let reader = try Sitting(.keys, #"{"readsWhole":true}"#).reader
         try #require(reader.isCheckUp && !reader.passages.isEmpty)
-        #expect(!reader.isWhole && reader.passages.allSatisfy { !$0.id.contains("whole") })
+        #expect(!reader.isWhole && reader.passages.allSatisfy { !$0.isWholePiece })
+    }
+    /// Once the check-up is over, whole pieces come as is set.
+    @Test func afterTheCheckUpWholePiecesCome() throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        Library.given = try Self.library((1...10).map { Made(id: "level \($0)", level: Double($0)) })
+        let own = try Sitting(.keys, #"{"readsWhole":true}"#)
+        try #require(own.reader.isCheckUp)
+        own.hand.go(Clock.now + 1200) { own.reader.passages.contains(where: \.isWholePiece) }
+        #expect(!own.reader.isCheckUp && own.reader.passages.last?.isWholePiece == true)
     }
 }
