@@ -1,4 +1,5 @@
 import Foundation
+import PDFKit
 import Testing
 
 /// Whole runs of the shelf: books, contents pages, the search, the list of pieces and the user's own list, each with made-up input of every kind it knows. What the user would get of it is written down and compared with what stands in RuleTests/Runs/, as in RunTests.
@@ -1457,5 +1458,429 @@ import Testing
         run.say("without one \(again.all.map(\.title).sorted()), \(again.kept(first, "fingers") == nil)")
         Pieces.shared = Pieces(scratch.appending(path: UUID().uuidString))
         try run.compare("shelf pieces are kept")
+    }
+
+    // MARK: What is hard in a passage
+
+    /// Chords as they are written, one after the other in bars of four quarters.
+    private static func written(_ chords: [[Int]], _ unit: String) -> String {
+        let names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], size = ["2": 2, "4": 4, "8": 8, "8t": 12, "16": 16][unit]!
+        let all = chords.map { keys -> String in keys.isEmpty ? "r:\(unit)" : keys.map { "\(names[$0 % 12])\($0 / 12 - 1)" }.joined(separator: "+") + ":\(unit)" }
+        return stride(from: 0, to: all.count, by: size).map { first -> String in
+            let own = Array(all[first..<min(first + size, all.count)])
+            return (own + Array(repeating: "r:\(unit)", count: size - own.count)).joined(separator: " ")
+        }.joined(separator: " | ")
+    }
+    /// Steps over a first key, one chord after the other.
+    private static let figures: [(name: String, chords: [[Int]])] = {
+        func line(_ steps: [Int]) -> [[Int]] { steps.map { [$0] } }
+        func twice(_ one: [[Int]], _ count: Int) -> [[Int]] { Array(repeating: one, count: count).flatMap { $0 } }
+        let scale = [0, 2, 4, 5, 7, 9, 11, 12, 14]
+        var out: [(name: String, chords: [[Int]])] = []
+        for count in 4...8 { out += [("\(count) notes up", line(Array(scale.prefix(count)))), ("\(count) notes down", line(scale.prefix(count).reversed()))] }
+        for count in 4...7 { out += [("\(count) half steps", line(Array(0..<count))), ("\(count) whole steps", line((0..<count).map { 2 * $0 }))] }
+        out += [("up and down", line([0, 2, 4, 5, 4, 2, 0])), ("a scale with a gap", line([0, 2, 4, 7, 9, 11])), ("half and whole steps", line([0, 1, 3, 4, 6, 7]))]
+        for count in [2, 3, 4] { out += [("a trill \(count) times", twice([[0], [2]], count)), ("a trill from above \(count) times", twice([[1], [0]], count)), ("a tremolo \(count) times", twice([[0], [4]], count)), ("octaves broken \(count) times", (0..<count).flatMap { [[2 * $0], [2 * $0 + 12]] })] }
+        out += [("one note and one more", twice([[0], [2]], 2) + [[0]]), ("thirds that tremble", twice([[0, 4], [2, 5]], 3)), ("thirds that tremble far apart", twice([[0, 4], [5, 9]], 3)), ("a tremolo of chords", twice([[0, 4], [7, 12]], 3)), ("a tremolo that crosses", twice([[0, 7], [4, 9]], 3)), ("the same key and no other", twice([[0], [0]], 3))]
+        out += [("octave after octave", line([0, 12, 24, 12, 0, 12])), ("octaves down", (0..<4).flatMap { [[12 - 2 * $0], [-2 * $0]] })]
+        for count in 2...4 { out += [("\(count) octaves", (0..<count).map { [scale[$0], scale[$0] + 12] }), ("\(count) chords", (0..<count).map { [scale[$0], scale[$0] + 4, scale[$0] + 7] })] }
+        out += [("one octave again and again", twice([[0, 12]], 4)), ("octaves with a note inside", [[0, 7, 12], [2, 9, 14], [4, 11, 16]]), ("ninths", [[0, 14], [2, 16], [4, 17]])]
+        out += [("2 thirds", [[0, 4], [2, 5]]), ("3 thirds", [[0, 4], [2, 5], [4, 7]]), ("one third again and again", twice([[0, 4]], 3)), ("3 sixths", [[0, 9], [2, 11], [4, 12]]), ("2 sixths", [[0, 9], [2, 11]]), ("3 fourths", [[0, 5], [2, 7], [4, 9]]), ("thirds and a note", [[0, 4], [2], [4, 7], [5, 9]])]
+        for count in 3...5 { out.append(("one key \(count) times", twice([[0]], count))) }
+        for count in 1...3 { out += [("low high middle high \(count) times", twice(line([0, 7, 4, 7]), count)), ("root fifth tenth \(count) times", twice(line([0, 7, 16, 7]), count)), ("root fifth and minor tenth \(count) times", twice(line([0, 7, 15, 12]), count)), ("low high middle high over an octave \(count) times", twice(line([0, 14, 4, 14]), count))] }
+        for (name, tones) in [("major", [0, 4, 7]), ("minor", [0, 3, 7]), ("diminished", [0, 3, 6]), ("augmented", [0, 4, 8]), ("seventh", [0, 4, 7, 10]), ("diminished seventh", [0, 3, 6, 9]), ("minor seventh", [0, 3, 7, 10]), ("major seventh", [0, 4, 7, 11]), ("half-diminished", [0, 3, 6, 10]), ("no chord", [0, 5, 11]), ("fifth", [0, 7])] {
+            let wide = tones + tones.map { $0 + 12 }
+            out += [("\(name) up", line(wide)), ("\(name) turned", line([0, 2, 1, 2, 0, 2, 1, 2].map { tones[min($0, tones.count - 1)] })), ("\(name) up and down", line(tones + [12] + tones.reversed()))]
+        }
+        out += [("two chords one after the other", line([0, 4, 7, 12, 5, 9, 12, 17])), ("a third note apart", line([0, 4, 7, 11, 14, 17])), ("three tones", line([0, 4, 7]))]
+        for far in [11, 12, 13, 14, 24] { out += [("a leap of \(far)", line([0, far])), ("a leap of \(far) down", line([far, 0]))] }
+        return out + [("a leap of chords", [[0, 4, 7], [14, 17, 21]]), ("a leap of the lowest one", [[0, 12], [14, 16]]), ("nothing", [[]]), ("one note", [[0]])]
+    }()
+
+    @Test func whatIsHardInAPassage() throws {
+        var run = WholeRun()
+        func told(_ found: [Find]) -> String {
+            found.map { one -> String in "\(one.name) (\(one.material ?? "nothing")\(one.form.map { ", \($0)" } ?? "")\(one.repeats == 1 ? "" : ", each \(one.repeats) times"))" }.joined(separator: " · ")
+        }
+        func say(_ name: String, _ sheet: Sheet) { run.say("\(name): \(told(sheet.finds(0..<sheet.bars.count)))") }
+        for figure in Self.figures {
+            for unit in ["16", "8", "8t", "4", "2"] {
+                for hand in 0...1 {
+                    let chords = figure.chords.map { $0.map { $0 + (hand == 0 ? 60 : 45) } }
+                    say("\(figure.name), \(unit), \(hand == 0 ? "right" : "left")", sheet([(hand, Self.written(chords, unit))]))
+                }
+            }
+        }
+        // In minor the exercises are others.
+        for figure in Self.figures where !figure.name.contains("major") {
+            var own = sheet([(1, Self.written(figure.chords.map { $0.map { $0 + 45 } }, "8"))])
+            own.isMinor = true
+            say("\(figure.name), in minor", own)
+        }
+        // Two hands against each other, and an inner voice that is held.
+        let beats = ["r:4", "C4:4", "C4:8 D4:8", "r:8 D4:8", "C4:8t D4:8t E4:8t", "C4:4t D4:8t", "r:8t D4:8t E4:8t", "C4:16 D4:16 E4:16 F4:16", "r:16 D4:16 r:16 F4:16", "C4:8. F4:16", "C4:8 D4:8g E4:8"]
+        for right in beats { for left in beats { say("“\(right)” against “\(left)”", sheet([(0, "\(right) r:4 r:2"), (1, "\(left.replacing("4:", with: "3:").replacing("r3:", with: "r:")) r:4 r:2")])) } }
+        for (inside, name) in [("G4:1", "held"), ("G4:4 G4:4 G4:4 r:4", "struck anew"), ("C5:1", "at the edge"), ("E5:1", "outside"), ("r:4 G4:2.", "from the second one on")] { say("octaves over a note inside, \(name)", sheet([(0, "C4+C5:4 D4+D5:4 E4+E5:4 F4+F5:4"), (0, inside)])) }
+        // A part of it counts alone.
+        let long = sheet([(0, "C4:8 D4:8 E4:8 F4:8 G4:8 A4:8 B4:8 C5:8 | C4:4 r:4 r:2 | C4+C5:4 D4+D5:4 E4+E5:4 r:4"), (1, "r:1 | C3:8 G3:8 E3:8 G3:8 C3:8 G3:8 E3:8 G3:8 | r:1")])
+        for first in 0..<3 { for end in first + 1...3 { run.say("bars \(first + 1) to \(end): \(told(long.finds(first..<end)))") } }
+        try run.compare("shelf what is hard")
+    }
+
+    // MARK: A book that is a file
+
+    private typealias Print = BookFile.Line
+    private static func printed(_ text: String, _ x: Double, _ y: Double, _ width: Double = 0.2, high: Double = 0.013) -> Print { Print(text: text, box: CGRect(x: x, y: y, width: width, height: high)) }
+    /// Pages with words at their places, in shares of the page from its upper left corner.
+    private static func paper(_ pages: [[(text: String, x: Double, y: Double, size: Double)]], title: String? = nil) throws -> PDFDocument {
+        let data = NSMutableData()
+        var box = CGRect(x: 0, y: 0, width: 600, height: 800)
+        let context = try #require(CGDataConsumer(data: data).flatMap { CGContext(consumer: $0, mediaBox: &box, title.map { [kCGPDFContextTitle: $0] as CFDictionary }) })
+        for page in pages {
+            context.beginPDFPage(nil)
+            for one in page {
+                let font = CTFontCreateWithName("Helvetica" as CFString, one.size, nil)
+                context.textPosition = CGPoint(x: 600 * one.x, y: 800 * (1 - one.y))
+                CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: one.text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])), context)
+            }
+            context.endPDFPage()
+        }
+        context.closePDF()
+        return try #require(PDFDocument(data: data as Data))
+    }
+    private static let songs = ["Blue lamp", "Cold tea", "Day train", "Even so", "Far out", "Giant waves", "Home again", "Just a line", "Keep it", "My old coat", "Night bus", "Over the hill"]
+
+    @Test func aFileSaysItsPieces() throws {
+        var run = WholeRun()
+        func say(_ name: String, _ file: BookFile, known: [[String]] = []) {
+            var file = file
+            run.say("\(name): “\(file.title() ?? "no title")” · " + file.parts(known: known).map { "\($0.title) \($0.page + 1)–\($0.page + $0.count)" }.joined(separator: " | "))
+        }
+        // A file with print: how the contents are set, and how far the numbers on the pages are from those of the file.
+        typealias Words = (text: String, x: Double, y: Double, size: Double)
+        func contents(_ style: Int, _ songs: [String]) -> [Words] {
+            songs.enumerated().flatMap { place, song -> [Words] in
+                let y = 0.15 + 0.03 * Double(place), number = 2 * place + 1
+                switch style {
+                case 0: return [("\(song) ........... \(number)", 0.1, y, 12)]
+                case 1: return [(song, 0.1, y, 12), ("\(number)", 0.85, y, 12)]
+                case 2: return [("\(song)  \(number)", 0.1, y, 12)]
+                case 3: return [("\(place + 1). \(song)", 0.1, y, 12)]
+                case 4: return [("\(place + 1)) \(song)", place % 2 == 0 ? 0.1 : 0.55, 0.15 + 0.03 * Double(place / 2), 12)]
+                case 5: return [("\(song) … \(number)", place < 6 ? 0.1 : 0.55, 0.15 + 0.03 * Double(place % 6), 12)]
+                case 6: return [(place % 3 == 2 ? song : "\(song) ........ \(number)", 0.1, y, 12)]
+                case 7: return [("\(song) ........ \(places(place))", 0.1, y, 12)]
+                default: return [("(\(place + 7)) \(place + 1). \(song) (from somewhere)", 0.1, y, 12)]
+                }
+            }
+        }
+        // Some numbers read wrongly.
+        func places(_ place: Int) -> String { place == 4 ? "71" : place == 7 ? "2, 3," : "\(2 * place + 1)" }
+        for style in 0...8 {
+            for (name, heads, own) in [("titles on the pages", true, true), ("no titles on the pages", false, true), ("no numbers on the pages", true, false)] {
+                let songs = style < 3 ? Array(Self.songs.prefix(7)) : Self.songs
+                var pages: [[Words]] = [[("My songs", 0.3, 0.3, 40), ("for piano", 0.3, 0.5, 14)], contents(style, songs) + [("Contents", 0.4, 0.08, 20)]]
+                for page in 2..<2 + 2 * songs.count {
+                    var words: [Words] = [("Words below the notes of page \(page)", 0.1, 0.6, 10)]
+                    if heads, page % 2 == 0, page != 10 { words.append((songs[page / 2 - 1].uppercased(), 0.3, 0.1, 18)) }
+                    if page % 2 == 0, style > 2 { words.append(("\(page / 2)", 0.1, 0.16, 12)) }
+                    if own { words.append(("\(page - 1)", 0.5, 0.96, 10)) }
+                    pages.append(words)
+                }
+                say("contents \(style), \(name)", BookFile(try Self.paper(pages)))
+            }
+        }
+        // Names on the cover and in the file.
+        for title in [nil, "Evening songs", "Microsoft Word - a.doc", "a.pdf", "Abc", "Untitled 3", "123 456", "  Songs of the sea "] as [String?] {
+            for cover in [[("EVENING SONGS", 0.3, 40.0)], [("Evening", 0.2, 40), ("Songs", 0.3, 38), ("by Anna Corvin", 0.5, 16)], [("No. 12", 0.3, 40), ("Songs", 0.5, 20)], [], [("A & B", 0.2, 30), ("Two friends", 0.4, 30), ("play", 0.5, 30), ("the", 0.6, 30), ("piano", 0.7, 30)]] {
+                var pages: [[Words]] = [cover.map { ($0.0, 0.1, $0.1, $0.2) }]
+                for page in 1..<7 { pages.append([("Nothing but words, page \(page)", 0.1, 0.5, 10)]) }
+                say("the file says \(title ?? "nothing"), the cover \(cover.map { $0.0 })", BookFile(try Self.paper(pages, title: title)))
+            }
+        }
+        // A scan: what was read of its pages is given here.
+        func scan(_ count: Int, _ contents: [Int: [Print]], shift: Int, every: Int = 1, heads: [Int: String] = [:]) -> BookFile {
+            let document = PDFDocument()
+            for page in 0..<count { document.insert(PDFPage(), at: page) }
+            var read = [0: [Self.printed("MY SONGS", 0.3, 0.4, high: 0.05)]]
+            for page in 1..<count { read[page] = (page % every == 0 ? [Self.printed("\(page - shift)", 0.9, page % 2 == 0 ? 0.03 : 0.95, 0.03)] : []) + (heads[page].map { [Self.printed($0, 0.3, 0.06, high: 0.03), Self.printed("words", 0.3, 0.12)] } ?? []) + [Self.printed("E-7", 0.1, 0.32, 0.04)] }
+            for (page, lines) in contents { read[page] = lines }
+            return BookFile(document, read: read)
+        }
+        func row(_ song: String, _ number: String, _ place: Int, x: Double = 0.1, tilt: Double = 0) -> [Print] { [Self.printed(song, x, 0.2 + 0.02 * Double(place)), Self.printed(number, x + 0.35, 0.2 + 0.02 * Double(place) + tilt, 0.04)].filter { !$0.text.isEmpty } }
+        let loud = Self.songs.map { $0.uppercased() }, one = loud.enumerated().flatMap { place, song in row(song, "..\(2 * place + 1)", place) }
+        let two = loud.enumerated().flatMap { place, song in row(song, "\(2 * place + 1)", place % 6, x: place < 6 ? 0.1 : 0.53) }
+        let known = [Self.songs.map { "Anna Corvin: \($0)" }, ["Blue light", "Cold sea", "Day", "Even", "Far"]]
+        for shift in [-3, 0, 2, 5] {
+            say("a scan, numbers \(shift) away", scan(40, [1: one], shift: shift))
+            say("a scan in two columns, numbers \(shift) away", scan(40, [1: two], shift: shift))
+        }
+        for every in [2, 3, 7, 13, 50] { say("a scan, a number on every page of \(every)", scan(40, [1: one], shift: 1, every: every)) }
+        say("a scan with its contents on two pages", scan(44, [3: Array(one.prefix(12)), 4: Array(one.dropFirst(12))], shift: 4))
+        say("a scan with its contents far behind", scan(44, [14: one], shift: 14))
+        say("a scan with its contents too far behind", scan(44, [17: one], shift: 17))
+        say("a scan with a second list at its end", scan(44, [1: one, 40: two], shift: 1))
+        say("a scan, numbers a little lower", scan(40, [1: loud.enumerated().flatMap { place, song in row(song, "\(2 * place + 1)", place, tilt: 0.006) }], shift: 1))
+        say("a scan, numbers far lower", scan(40, [1: loud.enumerated().flatMap { place, song in row(song, "\(2 * place + 1)", place, tilt: 0.0095) }], shift: 1))
+        say("a scan without two titles", scan(40, [1: loud.enumerated().flatMap { place, song in row(place == 3 || place == 8 ? "" : song, "\(2 * place + 1)", place) }], shift: 1, heads: [8: "Even so", 18: "KEEP IT"]))
+        say("a scan without two numbers", scan(40, [1: loud.enumerated().flatMap { place, song in row(song, place == 3 || place == 8 ? "" : "\(2 * place + 1)", place) }], shift: 1, heads: [8: "EVEN SO", 18: "Keep it"]))
+        for (song, second, x) in [("LET US NOT TALK", "ABOUT THE WEATHER", 0.14), ("LET US NOT TALK", "ABOUT THE WEATHER", 0.1), ("LET US NOT TALK", "ABOUT THE WEATHER", 0.3)] {
+            let lines = one + [Self.printed(song, 0.1, 0.46), Self.printed(second, x, 0.476), Self.printed("27", 0.45, 0.476, 0.04)]
+            say("a scan, a title in two lines, the second at \(x)", scan(40, [1: lines], shift: 1))
+        }
+        say("a scan with specks", scan(40, [1: one + [Self.printed("-", 0.96, 0.25, 0.01), Self.printed("·", 0.02, 0.3, 0.01), Self.printed("'", 0.5, 0.31, 0.01)]], shift: 1))
+        say("a scan of a book that is known", scan(40, [1: one], shift: 1), known: known)
+        let wrong = ["BLUE LANP", "COLD TFA", "DAY TRAIN", "EVFN SO", "FAR OUT", "GLANT WAVES", "HOMF AGAIN", "XYZ ABC", "KEEP IT", "MY OLD COAT", "NICHT BUS", "OVER THE HILI"]
+        say("a known book, read with wrong letters", scan(40, [1: wrong.enumerated().flatMap { place, song in row(song, "\(2 * place + 1)", place) }], shift: 1), known: known)
+        say("no contents", scan(20, [:], shift: 1))
+        say("an empty file", BookFile(PDFDocument()))
+        // Titles as the list has them.
+        let titles = [["BLUE LAMP", "COLD TEA", "DAY TRAIN", "SONATA IV", "OPUS II"], ["Blue lamp", "Cold tea", "Day train"], ["blue lmp", "cld tea", "day trn", "even so", "far uot"], ["BLUE LAMP"], [], ["BLUE LAMP", "Cold tea"], ["ÉTUDE", "ÜBUNG", "blue lamp", "cold tea", "day train"]]
+        let lists = [[], known, [["Blue lamp (slow)", "Cold tea (Tè freddo)", "Day train", "Even so", "Far out"]], [["X: Blue lamp", "Y: Cold tea", "Z: Day train", "Étude", "Übung"]], [["Blue lamp", "Cold tea"]]]
+        for own in titles { for (place, list) in lists.enumerated() { run.say("\(own) by list \(place): \(BookFile.named(own, list))") } }
+        try run.compare("shelf books that are files")
+    }
+
+    // MARK: A piece by its notes
+
+    /// Keys one after the other, 0.4 s each.
+    private static func played(_ keys: [Int], step: Double = 0.4) -> [Identifier.Note] { keys.enumerated().map { .init(time: step * Double($0), key: $1, length: 0.3) } }
+    private static let collected = [
+        Searched(id: "veldmann-op9-1", composer: "Veldmann", title: "Evening piece", keys: Searched.tune(1)), Searched(id: "veldmann-op9-2", composer: "Veldmann", title: "Morning piece", keys: Searched.tune(2, 400)),
+        Searched(composer: "Nobody", title: "First version", keys: Searched.tune(4)), Searched(composer: "Nobody", title: "Second version", source: 1, keys: Searched.tune(4)),
+        Searched(id: "somebody-song", composer: "Somebody", title: "A song", source: 0, keys: Searched.tune(3, 90)), Searched(id: "corvin-op3", composer: "Corvin", title: "Three pieces", keys: Searched.tune(6, 500)), Searched(composer: "Tal", title: "Short", keys: Searched.tune(7, 12))
+    ]
+    private static let collectedList = made(composers: [["name": "Veldmann", "given": "Friedrich"], ["name": "Corvin", "given": "Anna"], ["name": "Van den Berg", "given": "Jan"], ["name": "Tal"]], works: [
+        ["id": "veldmann-op9", "c": 0, "t": "Two Pieces", "n": "Op. 9"], ["id": "veldmann-op9-1", "c": 0, "t": "Evening Piece", "n": "Op. 9 No. 1", "of": "Two Pieces", "play": 4, "read": 3], ["id": "veldmann-op9-2", "c": 0, "t": "Morning Piece", "n": "Op. 9 No. 2", "of": "Two Pieces", "play": 7.5],
+        ["id": "veldmann-op9-2-1", "c": 0, "t": "Morning Piece, first part", "n": "Op. 9 No. 2"], ["id": "corvin-op3", "c": 1, "t": "Three Pieces", "n": "Op. 3"], ["id": "corvin-op3-1", "c": 1, "t": "Piece in D", "n": "Op. 3 No. 1"], ["id": "corvin-op30", "c": 1, "t": "Sonata No. 2", "n": "Op. 30"],
+        ["id": "corvin-bwv774", "c": 1, "t": "Invention", "n": "BWV 774"], ["id": "corvin-bwvanh114", "c": 1, "t": "Minuet", "n": "BWV Anh. 114"], ["id": "corvin-k545", "c": 1, "t": "Easy Sonata", "n": "K. 545"], ["id": "corvin-d899-2", "c": 1, "t": "Impromptu", "n": "D. 899 No. 2"], ["id": "corvin-hobxvi-35", "c": 1, "t": "Sonata in C", "n": "Hob. XVI:35"], ["id": "corvin-woo59", "c": 1, "t": "For Elsa", "n": "WoO 59"],
+        ["id": "berg-op1", "c": 2, "t": "Sonata", "n": "Op. 1"], ["id": "tal-op5", "c": 3, "t": "Short", "n": "Op. 5"]
+    ])
+
+    @Test func wordsAboveTheMusicNameAPiece() throws {
+        var run = WholeRun()
+        let names = ["Friedrich Veldmann", "VELDMANN", "Anna Corvin (1870-1930)", "Jan van den Berg", "Tal", "Nobody at all"]
+        let numbers = ["Op. 9 No. 1", "Op. 9, Nr. 2", "opus 9 n° 2", "Oeuvre 9", "op.9/2", "Op. 3", "Op: 3 No 1", "Sonata No. 2, Op. 30", "Op. 30 No. 2", "Op 3, 1", "BWV 774", "BWV Anh. 114", "bwv anh 114", "KV 545", "K.545", "k 545", "D. 899 No. 2", "D 899, 2", "D. 899", "Hob. XVI:35", "Hob XVI/35", "WoO 59", "woo. 59", "Op. 1", "Op. 5", "Op. 1234", "No. 2", ""]
+        for name in names { for number in numbers { run.say("“\(name)” “\(number)”: \(Heading([name, number]).work(in: Self.collectedList)?.id ?? "nothing")") } }
+        for lines in [["Veldmann", "Op. 9", "No. 1"], ["Veldmann", "Op. 9", "Nr. 2", "No. 1"], ["Veldmann", "Op. 9", "No. 3"], ["Corvin and Veldmann", "Op. 9 No. 1"], ["Corvin and Veldmann", "Op. 3"], [], ["Veldmann Op. 77 Op. 9"], ["VELDMANN", "ＯＰ. 9"], ["Véldmann", "Óp. 9 no. 1"]] { run.say("\(lines): \(Heading(lines).work(in: Self.collectedList)?.id ?? "nothing")") }
+        try run.compare("shelf words above the music")
+    }
+
+    @Test func notesNameAPiece() throws {
+        var run = WholeRun()
+        let all = try #require(Identifier(Searched.file(Self.collected)))
+        func say(_ name: String, _ notes: [Identifier.Note], isPage: Bool = false, shifts: [Int] = [0], known: [Identifier.Score] = []) {
+            let found = all.find(notes, isPage: isPage, shifts: shifts, known: known), likely = Likelihood.likely(found, notes, isPage: isPage)
+            run.say("\(name): \(likely) likely of \(found.count): " + found.prefix(5).map { one -> String in
+                "\(all.line(one)), notes \(one.range.lowerBound)–\(one.range.upperBound), score \(String(format: "%.2f", one.score)), uneven \(String(format: "%.2f", one.unevenness)), shift \(one.shift)"
+            }.joined(separator: " | "))
+        }
+        for (place, piece) in Self.collected.enumerated() {
+            for count in [3, 8, 19, 20, 39, 40, 80, 200, 400, 401] where count <= piece.keys.count { say("\(count) notes of piece \(place)", Self.played(Array(piece.keys.prefix(count)))) }
+            say("the end of piece \(place)", Self.played(Array(piece.keys.suffix(30)), step: 0.25))
+        }
+        let own = Searched.tune(2, 400)
+        // One slip in so many notes, of each kind.
+        for every in [3, 5, 8, 15] {
+            say("a wrong key at every \(every)th note", Self.played(own[50..<110].enumerated().map { $0 % every == 0 ? $1 + 1 : $1 }))
+            say("a key too many at every \(every)th note", Self.played(own[50..<110].enumerated().flatMap { $0 % every == 0 ? [$1, $1 + 2] : [$1] }))
+            say("a key left out at every \(every)th note", Self.played(own[50..<110].enumerated().filter { $0.offset % every != 0 }.map(\.element)))
+        }
+        // In another key, as chords, in an uneven time, from two places, on a page, with a bass.
+        for shift in [-6, -1, 3, 6, 7] { say("\(shift) half steps away", Self.played(own[0..<60].map { $0 + shift }), shifts: Array(-6...6)); say("\(shift) half steps away, in its own key only", Self.played(own[0..<60].map { $0 + shift })) }
+        say("two places of one piece", Self.played(Array(own[0..<40]) + Array(own[200..<240])))
+        say("two pieces", Self.played(Array(own[0..<30]) + Array(Searched.tune(6, 500)[0..<30])))
+        say("in an uneven time", own[0..<60].enumerated().map { .init(time: 0.4 * Double($0) + ($0 % 3 == 0 ? 0.2 : 0), key: $1, length: 0.2) })
+        say("with a bass", own[0..<60].enumerated().flatMap { place, key -> [Identifier.Note] in [.init(time: 0.4 * Double(place), key: key, length: 0.3)] + (place % 4 == 0 ? [.init(time: 0.4 * Double(place), key: 36, length: 1.5)] : []) })
+        say("under a key that is held", [.init(time: 0, key: 100, length: 20)] + Self.played(Array(own[0..<40])).map { .init(time: $0.time + 0.1, key: $0.key, length: $0.length) })
+        for count in [60, 130, 131, 250] { say("a page of \(count) notes", Self.played(Array(own.prefix(count))), isPage: true) }
+        say("a page of another piece", Self.played(Searched.tune(9, 150)), isPage: true)
+        say("a trill", Self.played((0..<60).map { 60 + $0 % 2 }))
+        say("one key", Self.played([60]))
+        say("nothing", [])
+        let known = [Identifier.Score(Self.played(Searched.tune(11, 70))), Identifier.Score([]), Identifier.Score(Self.played(Searched.tune(12, 70), step: 0.2))]
+        for number in [11, 12] { say("what was named before, \(number)", Self.played(Array(Searched.tune(number, 70)[10..<50])), known: known) }
+        // What is heard of a passage.
+        for (item, range) in [(0, 0..<5), (1, 395..<500), (6, 3..<3), (-1, 0..<4)] {
+            run.say("heard of \(item): " + all.notes(.init(piece: item, score: 1, unevenness: 0, item: item, range: range, shift: 0), known: known).map { String(format: "%.2f:%d:%.2f", $0.time, $0.key, $0.length) }.joined(separator: " "))
+        }
+        run.say("typed: \((0..<7).filter(all.isTyped)), all of the last one \(all.notes(of: 6).count)")
+        for data in [Data(), Data("IDN1".utf8), Data("IDN2".utf8) + Data(count: 40), Data("IDN1".utf8) + Data(count: 40), (try Data(contentsOf: Searched.file(Self.collected))).dropLast(30)] { run.say("a file of \(data.count > 50 ? "too few" : "\(data.count)") bytes: \(Identifier(try Scores.file(data, "a.notes")) == nil ? "not opened" : "opened")") }
+        // What was played, in several goes.
+        var heard = Heard()
+        func told() -> String { heard.notes.map { String(format: "%.2f:%d:%.2f", $0.time, $0.key, $0.length) }.joined(separator: " ") }
+        for (key, isDown, time) in [(60, false, 9.0), (60, true, 10), (64, true, 10.5), (60, false, 10.7), (64, true, 11), (64, false, 11.005), (67, true, 11.5)] { heard.key(key, isDown, time); run.say("\(key) \(isDown ? "down" : "up") at \(time): \(told())") }
+        heard.begin(); heard.key(70, true, 50); run.say("again: \(told())")
+        heard.end(); heard.key(70, false, 51); heard.key(72, true, 52); heard.key(72, false, 53); run.say("after an end: \(told())")
+        try run.compare("shelf notes that name a piece")
+    }
+
+    /// Every button of the page, in the order in which they come to hand.
+    @Test func whatIsThisPiece() async throws {
+        var run = WholeRun(), lines: [String] = []
+        // Its log says how long the Mac took.
+        Log.on = false
+        let known = URL.applicationSupportDirectory.appending(path: "known.json")
+        try? FileManager.default.removeItem(at: known)
+        defer { try? FileManager.default.removeItem(at: known) }
+        let mine = Repertoire(root, Self.collectedList), search = PieceSearch(Searched.file(Self.collected), Self.collectedList), desk = IdentifyDesk(search, mine), player = Player()
+        func say(_ what: String) {
+            func row(_ row: IdentifyDesk.Row) -> String { "“\(row.title)” · \(row.more) · \(row.id)\(row.warning.map { " · \($0)" } ?? "")\(desk.state(row).map { " · \($0)" } ?? "")" }
+            lines = ["\(what): \(search.phase), \(search.heard.notes.count) notes, \(desk.begin)\(desk.goesOn ? ", goes on" : "")\(search.hasNotes ? ", has notes" : "")\(desk.showsCamera ? ", camera" : "")\(desk.isNaming ? ", asks for a name" : "")\(desk.isTooFew ? ", too few" : "")\(desk.offersEveryKey ? ", offers every key" : "")\(desk.playing.map { ", plays \($0)" } ?? "")"]
+            if let hint = desk.hint { lines.append("  hint: \(hint)") }
+            if let problem = search.problem { lines.append("  problem: \(problem)") }
+            if let heading = desk.heading { lines.append("  \(row(heading.row)) — \(heading.says)") }
+            for part in [desk.likely, desk.others] { if let part { lines.append("  \(part.title): " + part.matches.prefix(4).map { row(desk.row($0)) }.joined(separator: " | ")) } }
+            if let advice = desk.advice { lines.append("  \(advice)") }
+            if let told = desk.told { lines.append("  on the list: \(told.title)") }
+            if let opened = desk.opened { lines.append("  opened: \(opened)") }
+            run.say(lines.joined(separator: "\n"))
+        }
+        func play(_ keys: [Int], more: Bool = false) async { desk.record(more: more, player); search.strike(keys); search.stop(); await search.found() }
+        desk.appear()
+        say("the page opens")
+        search.stop(); search.key(60, true, 1); say("nothing is recorded yet")
+        desk.record(more: false, player); say("record")
+        search.strike(Array(Searched.tune(2)[0..<10])); say("10 keys")
+        desk.keyboard(isGone: false); say("the keyboard is there")
+        desk.keyboard(isGone: true); await search.found(); say("the keyboard is gone")
+        await play(Array(Searched.tune(2, 400)[20..<80])); say("60 notes of a piece")
+        if let match = search.matches.first { desk.play(match, player); say("it is heard"); desk.play(match, player); say("tapped again"); desk.play(match, player); await go(60); say("to its end"); desk.add(desk.row(match)); say("put on the list"); desk.open(); say("its page is opened"); desk.undo(); say("undone") }
+        desk.record(more: false, player); search.strike(Array(Searched.tune(1)[0..<12])); search.stop(); await search.found(); say("12 notes")
+        desk.record(more: true, player); search.strike(Array(Searched.tune(1)[12..<45]), from: 300); search.stop(); await search.found(); say("and 33 more")
+        await play(Searched.tune(21, 50)); say("a tune that is not there")
+        desk.everyKey(player); await search.found(); say("in every key")
+        desk.askName(player); say("the name is asked")
+        desk.name(nil, "My own tune", "Nobody"); await search.found(); say("it has a name")
+        desk.undo(); await play(Array(Searched.tune(21, 50)[5..<45])); say("played again, it is found")
+        desk.name(Self.collectedList["corvin-op30"], "", ""); await search.found(); say("it is a piece of the list")
+        await play(Searched.tune(1).map { $0 + 2 }); say("a piece two half steps higher")
+        desk.everyKey(player); await search.found(); say("in every key")
+        await play(Array(Searched.tune(3, 90)[0..<50])); say("a piece whose name is not checked")
+        if let match = search.matches.first { desk.add(desk.row(match)); say("put on the list") }
+        // Pictures.
+        func picture(_ keys: [Int], _ words: [String], fails: Bool = false) -> PieceSearch.Picture {
+            let music = PieceSearchTests.sheet(keys)
+            return .init(count: 2, words: { words }, sheet: { progress in
+                _ = progress(0, 0.5)
+                if fails { throw Sheet.Unfit("no music") }
+                return music
+            })
+        }
+        desk.photograph(player); say("the camera opens")
+        for (name, keys, words, fails) in [("a page without words", Array(Searched.tune(1)), [], false), ("a page with its name", Searched.tune(1), ["Friedrich Veldmann", "Op. 9 No. 1"], false), ("a page with the name of the set", Searched.tune(2, 120), ["Veldmann", "Op. 9"], false), ("a page with the name of another piece", Searched.tune(1), ["Corvin", "Op. 30"], false),
+            ("a name and a tune that nobody knows", Searched.tune(33, 60), ["Corvin", "Op. 3 No. 1"], false), ("no music", [], [], false), ("a page that is not read", [], ["Corvin", "Op. 3"], true)] as [(String, [Int], [String], Bool)] {
+            desk.show(player) { picture(keys, words, fails: fails) }
+            await search.found()
+            say(name)
+            if let heading = desk.heading { desk.add(heading.row); say("put on the list"); desk.undo() }
+        }
+        desk.isBelow = true; desk.disappear(player); say("a page lies above")
+        desk.appear(); desk.disappear(player); say("the page is left")
+        let bare = PieceSearch(nil, Self.collectedList); bare.record(more: false); bare.strike([60, 62, 64]); bare.stop(); await bare.found(); run.say("without a collection: \(bare.phase), \(bare.problem ?? "no problem")")
+        for (title, composer) in [("", ""), ("Ev", "Veldmann"), (" Evening piece ", " "), ("piece", "Corvin"), ("Nothing like it", "")] { let name = PieceName(title: title, composer: composer); run.say("“\(title)” by “\(composer)”: \(name.written) \(name.found(in: Self.collectedList).map(\.id))") }
+        run.say("kept: " + Known.read().map { "\($0.id) “\($0.title)” · \($0.composer) · \($0.notes.count) notes" }.joined(separator: " | "))
+        try run.compare("shelf what is this piece")
+    }
+
+    // MARK: The pages of the books
+
+    private static let answers: @Sendable (URL) async throws -> Data = { url in
+        let text = url.absoluteString.removingPercentEncoding ?? ""
+        if text.contains("silent") { throw URLError(.timedOut) }
+        guard text.contains("openlibrary"), !text.contains("9799999") else { return Data("<x/>".utf8) }
+        return try JSONSerialization.data(withJSONObject: ["docs": [["title": "Evening songs", "isbn": ["9790000000213"], "author_name": ["Anna Corvin"]], ["title": "Evening songs, second book", "isbn": ["9790000000220"], "author_name": ["Anna Corvin"]]]])
+    }
+
+    @Test func thePageOfTheBooks() async throws {
+        var run = WholeRun()
+        Log.on = false
+        let table = BookTable(packed(["publishers": ["North Press"], "books": [
+            ["n": ["9790000000015"], "p": 0, "e": "NP 1", "c": "Friedrich Veldmann", "t": "Two Pieces", "l": ["Evening Piece op. 9 no. 1", "Morning Piece op. 9 no. 2", "A tune that no list has"]], ["n": ["100200"], "p": 0, "c": "Anna Corvin", "t": "Evening pieces", "l": ["Three Pieces op. 3"]], ["n": ["100300"], "p": 0, "c": "Anna Corvin", "t": "Evening pieces for two", "l": []]
+        ]]))
+        let mine = Repertoire(root, Self.collectedList)
+        Repertoire.shared = mine
+        Originals.shared = Originals(root.appending(path: "originals"))
+        Books.shared = Books(root, Self.collectedList, table, Catalogues(load: Self.answers))
+        let books = Books.shared, desk = BooksDesk()
+        /// Numbers that are drawn have a letter in their place.
+        var drawn: [String] = []
+        func name(_ id: String) -> String { guard id.hasPrefix("own-") else { return id }; if !drawn.contains(id) { drawn.append(id) }; return "own book \(drawn.firstIndex(of: id)! + 1)" }
+        func all() -> String { books.all.map { "\(name($0.id)) “\($0.title)” · \($0.state) · \($0.loss)" }.joined(separator: " | ") }
+        func say(_ what: String) { run.say("\(what): “\(desk.text)” finds \(desk.found.map { "“\($0.title)”\(desk.isMine($0) ? " (mine)" : "")" }.joined(separator: ", ")); below it \(desk.way.map { "\($0)" } ?? "nothing")\(desk.isAsking ? ", asks" : "")\(desk.hasAll ? ", has all" : "")\(desk.isTaking ? ", takes" : "")\(desk.problem.map { "; \($0)" } ?? "")\n  \(all())") }
+        func type(_ text: String) async { desk.text = text; let search = Task { await desk.search() }; await go(1); await search.value }
+        for text in ["", "ev", "evening", "two pieces", "zzzz", "silent song", "9790000000015", "100200", "9790000000213", "9799999000006", "100300"] { await type(text); say("typed"); desk.submit(); await go(1); await Scores.until { books.asked.isEmpty }; say("return") }
+        await type("evening"); let more = desk.more(); say("more is asked"); await more.value; say("more"); let again = desk.more(); desk.text = "other"; await again.value; say("typed on meanwhile")
+        desk.text = "A book of mine"; desk.addTitle(); await Scores.until { books.asked.isEmpty }; say("a book by its title")
+        if let first = books.all.first { desk.put(first); await Scores.until { books.asked.isEmpty }; say("the same again") }
+        let marks = [("Evening song", 1), ("Silent river", 3), ("The long road", 5)]
+        let files = [try Scores.file(Scores.pages(6, marks: marks, title: "Songs of the river"), "Evening.pdf"), try Scores.file(Data("no pages".utf8), "Broken.pdf"), try Scores.file(Scores.pages(2), "Two_pages of it.pdf")]
+        let taking = desk.take(files); say("files are taken"); await taking.value; say("files")
+        desk.take(.failure(CocoaError(.fileNoSuchFile))); run.say("a file that is not there: \(desk.problem != nil)")
+        for book in books.all { let question = desk.question(book); run.say("\(name(book.id)): \(question.word)? \(question.about)") }
+        // A book that is a file.
+        if let own = books.all.first(where: { $0.title == "Songs of the river" }), let pages = books.pages(of: own) {
+            let page = BookFileDesk()
+            func told(_ what: String) { let book = books[own.id]!; run.say("\(what): “\(book.title)” \(page.found(book).map { "\($0.title) \(BookFileDesk.numbers($0))" }); add “\(page.new)” at “\(page.page)”: \(page.canAdd(pages)); \(page.about(book)); open \(page.open.map { "\($0.title) \($0.chosen ?? [])" } ?? "nothing")") }
+            told("its page")
+            for text in ["river", "x", ""] { page.text = text; told("searched “\(text)”") }
+            for (title, number) in [("", "1"), ("New one", ""), ("New one", "0"), ("New one", "7"), ("New one", "x"), ("New one", "2"), ("Last one", "6"), ("Another", "2")] { (page.new, page.page) = (title, number); told("typed"); page.add(to: books[own.id]!, pages); told("added") }
+            for title in ["  ", " Songs of the sea "] { page.title = title; page.rename(books[own.id]!); told("its title is “\(title)”") }
+            for part in (books[own.id]!.parts ?? []).prefix(2) { page.show(part.title, part.page, part.count, of: books[own.id]!, pages); told("opened") }
+            page.show("", 0, 0, of: books[own.id]!, pages); told("the whole book")
+            page.done(Scores.piece(Scores.twoBars)); told("notes were read"); await go(1); run.say("opens them: \(page.work != nil)")
+            for part in books[own.id]!.parts ?? [] { page.takeOut(part, of: books[own.id]!); told("taken out") }
+            books.change(own.id, title: "", parts: [.init(title: "B", page: 4, count: 9), .init(title: "A", page: 0, count: 0), .init(title: "C", page: 4, count: 1)]); told("other pieces")
+            books.change("nobody", title: "x"); books.removeWithFile("nobody")
+        }
+        for book in books.all { desk.remove(book); say("removed") }
+        run.say("files that are left: \(Originals.shared.all.count)")
+        for hasCamera in [true, false] { run.say(BooksDesk.help(hasCamera: hasCamera)) }
+        try run.compare("shelf the page of the books")
+    }
+
+    @Test func thePageOfABook() async throws {
+        var run = WholeRun()
+        Log.on = false
+        let table = BookTable(packed(["publishers": ["North Press"], "books": [["n": ["9790000000015"], "p": 0, "e": "NP 1", "c": "Friedrich Veldmann", "t": "Two Pieces", "l": ["Evening Piece op. 9 no. 1", "Morning Piece op. 9 no. 2", "Anna Corvin: A tune that no list has"]], ["n": ["100200"], "p": 0, "c": "Anna Corvin", "t": "Evening pieces", "l": ["Three Pieces op. 3"]]]]))
+        Repertoire.shared = Repertoire(root, Self.collectedList)
+        Books.shared = Books(root, Self.collectedList, table, Catalogues(load: Self.answers))
+        let books = Books.shared, mine = Repertoire.shared
+        for book in [Book(id: "9790000000015"), Book(id: "9799999000006"), Book(id: "9799999000013", asked: Self.noon), Book(id: "555666"), Book(id: "own-1", title: "A book of mine"), Book(id: "9799999000020", title: "Known by its title", asked: Self.noon)] {
+            if book.id == "9790000000015" { books.add(number: book.id) } else { books.put(book) }
+            var news = [0, 3]
+            let desk = BookDesk(book.id) { _, pages in pages.isEmpty ? 0 : news.removeFirst() }
+            func say(_ what: String) {
+                guard let book = desk.book else { return run.say("\(what): gone") }
+                run.say("\(what): “\(book.title)” · \(desk.about(book)) · \(book.state)\(desk.isMissing(book) ? " · " + desk.lacks(book) : "")\(desk.canLookAgain ? " · can look again" : "")\(desk.asksTitle(book) ? " · asks for its title" : "")\(desk.isReading ? " · reads" : "")\(desk.isNew ? " · new" : "")\(desk.problem.map { " · \($0)" } ?? "")\n  others \(desk.others.map(\.title)); in it " + books.contents(book).map { "\($0.line) → \($0.works.map(\.id))\(desk.own($0.line, book) == nil ? "" : " (on the list)")" }.joined(separator: " | "))
+            }
+            say("book \(book.id)")
+            for text in ["piece", "zzz", ""] { desk.text = text; await over { await desk.search() }; run.say("searched “\(text)”: " + desk.found.map { "\(desk.about($0)) \(desk.isInside($0, desk.book!))" }.joined(separator: " | ")) }
+            for id in ["corvin-op3", "veldmann-op9-1", "corvin-op3"] { desk.turn(Self.collectedList[id]!, desk.book!); say("turned \(id)") }
+            desk.turn(Self.collectedList["corvin-k545"]!, desk.book!); say("one put in by hand")
+            for line in ["A tune that no list has", "Anna Corvin: A tune that no list has", "Nobody: one: two", String(repeating: "x", count: 41) + ": a title"] { desk.add(line, desk.book!); let parts = BookDesk.parts(line, desk.book!); run.say("added “\(parts.title)” by “\(parts.composer)”: \(mine.all.last.map { "\($0.title) · \($0.composer) · \($0.book ?? "no book")" } ?? "")") }
+            run.say("no title is typed: \(desk.name(desk.book!) == nil)")
+            desk.title = "Evening songs"; await desk.name(desk.book!)?.value; say("its title is typed")
+            if let other = desk.others.first { desk.fill(other); say("filled with \(other.id)") }
+            run.say("no pictures: \(desk.take(photos: []) == nil)")
+            await desk.take(photos: [{ nil }, { Data("x".utf8) }])?.value; say("pictures that do not open")
+            await desk.take(photos: [{ nil }, { Scores.picture().pngData() }])?.value; say("a picture, nothing read"); desk.problem = nil
+            desk.showsCamera = true; let reading = desk.read([Scores.picture()]); say("a picture is read"); await reading.value; say("3 pieces read")
+            books.remove(book.id); say("removed")
+        }
+        // The camera for the barcodes.
+        var sounds = 0
+        let scan = ScanDesk { sounds += 1 }
+        func told(_ what: String) { run.say("\(what): \(scan.all.map { "\($0.id) “\($0.title)”" }) \(scan.isReading ? "reads the number" : "") \(sounds) sounds") }
+        var now = Self.noon
+        for (kind, codes, lines) in [("a book", ["9790000000015"], []), ("the same", ["9790000000015"], []), ("another", ["9799999000006"], []), ("the first again", ["9790000000015"], []), ("a code of a shop", ["0073999173871"], []), ("print below it", [], ["100200"]), ("a code that is no book", ["4006381333931"], []), ("nothing", [], []), ("two at once", ["9799999000013", "4006381333931"], []), ("words", [], ["Evening", "NP 1", "ISBN 979-0-000-00001-5"])] as [(String, [String], [String])] {
+            for _ in 0..<4 {
+                now += 0.7
+                if !codes.isEmpty || lines.isEmpty { scan.see(codes: codes.map { ("EAN13", $0) }, now) }
+                if !lines.isEmpty { scan.see(print: lines, now) }
+            }
+            told(kind)
+        }
+        try run.compare("shelf the page of a book")
     }
 }
