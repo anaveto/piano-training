@@ -713,7 +713,9 @@ final class Course {
     /// The item to ask next, never the last one again, nor the one that `other` names. Most questions go to what is being
     /// learned: to an item whose time has come, else to a new one. The others go to a known one, first to those that are
     /// due, so that nobody can tell what comes. While none is known they go to old ones; an exercise takes too long for that, and a new one goes first.
+    /// Nothing where nothing is left: no training knows that one, and each leaves it out as it does one without music.
     func next(not other: String? = nil) -> String {
+        guard !path.isEmpty else { return "" }
         func free(_ items: [String]) -> [String] { items.filter { $0 != last && $0 != other && !pending.contains($0) && isInTurn($0) } }
         // The most overdue for its distance: a missed one after three questions goes before one that is to rest for thirty.
         func urgency(_ item: String) -> Double {

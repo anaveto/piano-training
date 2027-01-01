@@ -118,6 +118,16 @@ import Testing
         desk.engine.stop()
     }
 
+    /// Whichever training asks: where nothing is left there is no next one, in the check-up and after it. It ended the app.
+    @Test(arguments: [Subject.chords, .transposing], [true, false]) func whereNothingIsLeftThereIsNoNextOne(_ subject: Subject, _ isPlacing: Bool) throws {
+        var settings = try Settings(saved: Data(Self.bare.utf8))
+        settings.keyRange = 60...60
+        let course = Course(subject, settings, scratch.appending(path: UUID().uuidString))
+        if !isPlacing { course.leaveCheckUp() }
+        try #require(course.path.isEmpty)
+        #expect(course.next().isEmpty && course.next(not: nil) { _ in true }.isEmpty)
+    }
+
     // MARK: What is chosen by hand is asked, whatever the automatic mode would have
 
     /// It would begin above the one key there is.
