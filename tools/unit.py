@@ -4,9 +4,9 @@
 
 Swift's own compiler and test runner, without Xcode's build: the first time as long as that one, afterwards only the files that a change reaches, in seconds. It builds into build/unit, or UNIT.
 It ends with each failure once and with how many passed. DRAW=NUMBER: other draws (PianoTraining/Chance.swift); BUILT=1: nothing is built.
-HANG=SECONDS (300): how long a test may take between two lines of its log, at work or not, before it is ended and named; the time in which it waits for a core does not count. The suites after it run all the same, as after one that ends the program; the rest of its own does not.
+HANG=SECONDS (300): how long a test may take between two lines of its log, at work or not, before it is ended and named; the time in which it waits for a core does not count. The tests after it run all the same, as after one that ends the program; of a suite with three that hang the rest is named and not run.
 """
-import atexit, concurrent.futures, ctypes, fcntl, json, os, re, shutil, signal, subprocess, sys, tempfile, time
+import atexit, collections, concurrent.futures, ctypes, fcntl, json, os, re, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE)
 XCODE = "/Applications/Xcode-27.2.0.app/Contents/Developer"
@@ -103,10 +103,17 @@ def suites(text):
     return sorted(set(re.findall(r"\bstruct (\w+Tests)\b", text)))
 
 
+def tests(suite, text):
+    """The names of the tests of a suite, as they stand in the files."""
+    return re.findall(r"@Test\b.*?\bfunc (\w+)\(", re.search(rf"\bstruct {suite}\b(.*?)^\}}", text, re.S | re.M)[1], re.S)
+
+
 def unbegun(files):
-    """What is said of the files of tests, text by name, that do not begin anew: such a suite goes on with the draws and the clock that the one before left, and which one that was differs from run to run."""
+    """What is said of the files of tests, text by name, that do not begin anew, or have a test that would not run: a suite without begin() goes on with the draws and the clock that the one before left, and which one that was differs from run to run."""
     own = sorted(f for f, text in files.items() if f.endswith("Tests.swift") and not re.search(r"\bbegin\(\)", text))
-    return "WITHOUT begin() IN init(): " + " ".join(own) if own else None
+    # Suites are asked for by their names: what stands in none of them never ran, and nothing was said of it (ownVerdictSkipped, until 1 January 2027).
+    out = sorted(f for f, text in files.items() if f.endswith("Tests.swift") and len(re.findall(r"@Test\b", text)) > sum(len(tests(s, text)) for s in suites(text)))
+    return "WITHOUT begin() IN init(): " + " ".join(own) if own else "A TEST OUTSIDE ITS SUITE NEVER RUNS: " + " ".join(out) if out else None
 
 
 def pattern(name, text):
@@ -124,9 +131,13 @@ def groups(names, seconds, count):
     return [own for _, own in out if own]
 
 
+def plain(said):
+    return re.sub(r"\x1b\[\d*m", "", said).replace("\u200b", "")
+
+
 def read(text):
     """Of what the runner said: each failure once with what stands beside it, how many passed and failed, the seconds of each suite, and the tests that began and never ended."""
-    lines = re.sub(r"\x1b\[\d*m", "", text).replace("\u200b", "").splitlines(); told, passed, failed, seconds, open_ = [], 0, set(), {}, []
+    lines = plain(text).splitlines(); told, passed, failed, seconds, open_ = [], 0, set(), {}, []
     for n, l in enumerate(lines):
         if re.search(r"✘ Test .*(recorded an issue|Caught error)|Fatal error|error:", l):
             own = [l[max(0, l.find("✘")):][:330]] + ["    " + m[2:400].strip() for m in lines[n + 1:n + 4] if m.startswith("↳ ") and not m.startswith("↳  ") and "→ false" not in m and "///" not in m]
@@ -142,11 +153,32 @@ def read(text):
     return told, passed, failed, seconds, open_
 
 
+def ended(code, said):
+    """Nothing where a run came to its end and said so. Else the test that the program was at, or the last one before, if one had begun; and in words what became of it."""
+    said = plain(said); left = read(said)[4]
+    if code in (0, 1) and not left and re.search(r"[✔✘] Test run with .* (passed|failed) after", said): return None
+    test = (left or re.findall(r"◇ Test (?!run |case )(.+?) started", said) or [None])[-1]
+    case = re.findall(r"◇ Test case passing (.*) to .* started", said[said.rfind(f"◇ Test {test}"):]) if left else []
+    how = "hangs: " + code if isinstance(code, str) else f"ended the program by signal {-code}" if code < 0 else f"ended the program with {code}"
+    return test, f"✘ Test {test or '(none had begun)'}{' passing ' + case[-1] if case else ''} {how if left or not test else 'was over, then it ' + how}"
+
+
+def rest(names, said, text):
+    """Of the suites and tests that were asked for those that had not begun when the program ended; of a suite that had, its tests."""
+    begun, suite = collections.defaultdict(set), None
+    for m in re.finditer(r"◇ (?:Suite (\w+)|Test (?!run |case )(\w+)\(.*) started", plain(said)):   # one after the other
+        suite = m[1] or suite
+        if m[2]: begun[suite].add(m[2])
+    if not begun: return []
+    each = [n for name in names for n in ([f"{name}/{test}" for test in tests(name, text)] if name in begun else [name])]
+    return [n for n in each if n.partition("/")[2].split("(")[0] not in begun.get(n.split("/")[0], ())]
+
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     out = os.path.abspath(sys.argv[1]); os.makedirs(out, exist_ok=True); began = time.time(); folder = os.path.abspath(os.environ.get("UNIT") or TREE + "/build/unit")
-    tests = {f: open(f"{TREE}/RuleTests/{f}").read() for f in sorted(os.listdir(TREE + "/RuleTests")) if f.endswith(".swift")}; text = "\n".join(tests.values()); wanted = sys.argv[2:] or suites(text)
-    if late := unbegun(tests): print(late); return 1
+    files = {f: open(f"{TREE}/RuleTests/{f}").read() for f in sorted(os.listdir(TREE + "/RuleTests")) if f.endswith(".swift")}; text = "\n".join(files.values()); wanted = sys.argv[2:] or suites(text)
+    if late := unbegun(files): print(late); return 1
     for name in wanted:
         if not pattern(name, text): print("NO SUCH TEST: " + name); return 1
     bundle = folder + "/RuleTests.xctest" if os.environ.get("BUILT") else build(folder, out + "/build.log")
@@ -166,25 +198,27 @@ def main():
     signal.signal(signal.SIGTERM, stopped)
 
     def follow(n, own):
-        """Runs these suites; after one that ended the program, or was ended, those that had not begun. What was said, and what ended."""
-        said, ended = "", []
+        """Runs these; after a test that ended the program, or was ended, those that had not begun. What was said, and which ended it."""
+        said, ends, hung = "", [], collections.Counter()
         while own:
-            turn = f"{n}-{len(ended) + 1}" if ended else f"{n}"; log = f"{out}/{turn}.log"; os.makedirs(f"{place}/home{turn}")
+            turn = f"{n}-{len(ends) + 1}" if ends else f"{n}"; log = f"{out}/{turn}.log"; os.makedirs(f"{place}/home{turn}")
             p = begin(place + "/RuleTests.xctest", [pattern(name, text) for name in own], log, f"{place}/home{turn}"); runs.append(p); code = watch(p, log, hang, hang)
-            now = open(log, errors="replace").read(); said += now; left = read(now)[4]
-            if code in (0, 1) and not left: return said, ended, code
-            case = (re.findall(r"◇ Test case passing (.*) to .* started", now[now.rfind("◇ Test " + left[-1]):]) or [""])[-1] if left else ""
-            ended.append((left, f"✘ Test {left[-1] if left else '(none had begun)'}{' passing ' + case if case else ''} {'hangs: ' + code if isinstance(code, str) else f'ended the program by signal {-code}' if code < 0 else f'ended the program with {code}'}{', and the rest of its suite did not run' if left else ''} ({log})"))
-            rest = [name for name in own if not re.search(rf"◇ Suite {name.split('/')[0]} started", now)]; own = rest if len(rest) < len(own) else []
-        return said, ended, 1
+            now = open(log, errors="replace").read(); said += now; end = ended(code, now)
+            if not end: return said, ends, code
+            ends.append((end[0], f"{end[1]} ({log})")); own = rest(own, now, text)
+            if isinstance(code, str) and end[0]:
+                suite = re.findall(r"◇ Suite (\w+) started", plain(now))[-1]; hung[suite] += 1
+                if hung[suite] == 3 and (left := [name for name in own if name.startswith(suite + "/")]):
+                    ends.append((None, "✘ Not run after three that hang: " + " ".join(left))); own = [name for name in own if name not in left]
+        return said, ends, 1
 
     passed, failed, bad = 0, set(), False; ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4"))), 1))
     with concurrent.futures.ThreadPoolExecutor(len(ways)) as pool:
-        for said, ended, code in pool.map(lambda way: follow(*way), ways):
+        for said, ends, code in pool.map(lambda way: follow(*way), ways):
             told, good, wrong, took, _ = read(said)
             for lines in told[:60]: print(*lines, sep="\n")
-            for left, line in ended: print(line); failed |= set(left)
-            passed += good; failed |= wrong; seconds.update(took); bad |= code != 0 or bool(ended)
+            for test, line in ends: print(line); failed |= {test} - {None}
+            passed += good; failed |= wrong; seconds.update(took); bad |= code != 0 or bool(ends)
     open(kept + ".new", "w").writelines(f"{n} {t}\n" for n, t in sorted(seconds.items())); os.replace(kept + ".new", kept)
     print(f"{passed} passed, {len(failed)} failed; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
     if not passed + len(failed): print("NO TEST WAS RUN"); bad = True
