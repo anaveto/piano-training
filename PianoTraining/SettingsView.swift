@@ -368,9 +368,11 @@ struct TrainingRows: Rowed {
                 Number("At the very start", "How many new ones the very first session begins with.", usual: first.start, rule.start, 1...20) { "\($0)" }
                 Number(isKeys ? "Comes often until" : "Asked often until", isKeys ? "How many exercises have to reach the target before something new comes less often." : "How often something new has to be right in a row before it is asked less often.",
                        usual: first.firm, rule.firm, 1...20) { isKeys ? "\($0) on target" : "\($0) right in a row" }
-                Number("Something new when fewer than", "Higher: more new ones at the same time.", usual: first.few, rule.few, 1...20) { "\($0) \(isKeys ? "come" : "are asked") often" }
-                Number("New ones at a time, at most", isKeys ? "The most that come often at the same time. When nearly all is right, up to twice as many." : "The most that are asked often at the same time. When nearly all answers are right, up to twice as many.",
-                       usual: first.most, rule.most, 1...20) { "\($0)" }
+                Number("Something new when fewer than", "Higher: more new ones at the same time.\(subject == .harmony && !settings.harmony.isFree ? " A new one also comes once each of the others had its turn." : "")", usual: first.few, rule.few, 1...20) { "\($0) \(isKeys ? "come" : "are asked") often" }
+                Only(subject != .harmony || settings.harmony.isFree) {
+                    Number("New ones at a time, at most", isKeys ? "The most that come often at the same time. When nearly all is right, up to twice as many." : "The most that are asked often at the same time. When nearly all answers are right, up to twice as many.",
+                           usual: first.most, rule.most, 1...20) { "\($0)" }
+                }
                 orderLink
             }
             Section("Known \(items)") {
@@ -860,6 +862,7 @@ struct TempoRows: Rowed {
         Section("A new exercise") {
             Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most)) { "\($0) quarter notes a minute" }
+            Number("A new progression after slower ones", "If your progressions were perfect only below the first tempo, a new one begins at this share of their tempo.", usual: Settings.first.push.known, $settings.push.known, 40...100, step: 5) { "\($0)% of their tempo" }
         }
         Section { Pushing(push: $settings.push) } header: { Text(Words.pushes.name) } footer: { Text(Pushing.about) }
     }

@@ -257,11 +257,15 @@ The player's own music.
 
 Pianists play a piece, and the player plays after them. There is no mark and no score to reach.
 
-- **What there is:** pieces with a score, and jazz and pop recordings without one, each from easy to hard.
+- **What there is:** pieces with a score, and classical pieces, jazz and pop recordings without one, each from easy to hard. The best known pianists come first; the page opens eight and the rest on a tap.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
-- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places, those that differ most, and only where the difference is larger than what writing down a recording gets wrong. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names every place where the difference is larger than what writing down a recording gets wrong, the largest first; the page opens eight and the rest on a tap. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **One hand alone** is enough: it is laid beside the same notes of the pianist. On fewer than 88 keys any octave is right.
 - **Slower:** all that sounds on this page can be heard at 25 to 100% of its own tempo, the videos at the nearest speed that YouTube has.
-- **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
+- **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it. The names of pop and jazz tunes come from the titles of the videos; a wrong one is put right with Rename.
+- **Find on YouTube:** at every piece, with recordings in the app or without. YouTube's own page of results opens in the app, with composer and title filled in. Open a video and tap "Add to this piece", as many as you like; in a concert, go to where the piece begins and tap "The piece begins here". They stand before the app's own recordings, can be renamed and are taken out with Take out. If the app has the notes of a video, they are there at once. Any other video is watched, played after and compared by ear, until its notes are written down while it plays.
+- **A recording of your own choice:** a sound file or a film, a video on YouTube, or music in the room. Video and room are heard through the iPad's microphone; the video is shown while it plays. The app writes down its notes on the iPad, however long it is, and does not keep the sound. It may be a whole concert: beside a piece with a score only that piece is kept, and of a recording without a score you choose the part. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
+- **What was not heard:** bars in which half the notes or more were not found in one of the two are left out, and the page says how many.
 
 The recordings are not in this repository; see [music-files.md](music-files.md).
 

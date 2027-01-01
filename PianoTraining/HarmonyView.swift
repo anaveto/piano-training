@@ -171,7 +171,7 @@ struct HarmonyBeat: Rowed {
                     OnStart { MetronomeListenRow().padding(.vertical, 6) }
                     Toggle(.bass, isOn: $settings.playsBass).padding(.vertical, 6)
                     }
-                    Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
+                    Number("Rounds of a short progression", "How often you play a progression of up to four bars in a row. In Automatic practice you play it once.", usual: Settings.first.harmony.rounds, $settings.harmony.rounds, 1...8) { "\($0)" }.padding(.vertical, 6)
                     Toggle(.listen, isOn: $settings.listens).padding(.vertical, 6)
                     OnStart { Waits(settings: $settings) }
                 } header: { Text("Beat") }

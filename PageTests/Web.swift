@@ -15,6 +15,7 @@ final class Web: URLProtocol {
     private static let isOn: Bool = {
         method_exchangeImplementations(class_getClassMethod(URLSessionConfiguration.self, #selector(getter: URLSessionConfiguration.ephemeral))!, class_getClassMethod(URLSessionConfiguration.self, #selector(getter: URLSessionConfiguration.answered))!)
         method_exchangeImplementations(class_getInstanceMethod(WKWebView.self, #selector(WKWebView.load(_:) as (WKWebView) -> (URLRequest) -> WKNavigation?))!, class_getInstanceMethod(WKWebView.self, #selector(WKWebView.loadPlace(_:)))!)
+        method_exchangeImplementations(class_getInstanceMethod(WKWebView.self, #selector(WKWebView.loadHTMLString(_:baseURL:)))!, class_getInstanceMethod(WKWebView.self, #selector(WKWebView.loadText(_:_:)))!)
         return true
     }()
 
@@ -38,6 +39,8 @@ extension WKWebView {
         Web.asked.append(request.url!)
         return loadPlace(request.url!.host() == "localhost" ? request : URLRequest(url: Web.page ?? URL(string: "about:blank")!))
     }
+    /// The page around a video asks YouTube for its player: here it stays white.
+    @objc fileprivate func loadText(_ text: String, _ place: URL?) -> WKNavigation? { loadText("", nil) }
 }
 
 /// Pages and files at http://localhost, by their path.

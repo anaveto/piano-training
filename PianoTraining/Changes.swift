@@ -16,7 +16,7 @@ enum Effect: Int, Comparable {
         (.made, "options.hands options.transposes options.shift options.into keyCount keyRange"),
         (.next, "once replayDone replayMost gap gapSame countsFree push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
-        (.none, "practiceLow practiceHigh practiceShort practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceOpen practiceGap practiceBreak practiceCard practiceStall placeShare mostKeys"),
+        (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare mostKeys plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
         (.none, "practiceBack errors readings leftButton rightButton alsoPedal alsoLeft alsoRight verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),
@@ -75,7 +75,7 @@ extension Settings {
     var values: [(path: String, value: any Equatable)] {
         Mirror(reflecting: self).children.flatMap { child -> [(String, any Equatable)] in
             let name = child.label!
-            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "shifted", "theory", "spare"].contains(name) else { return [(name, child.value as! any Equatable)] }
+            guard ["options", "reading", "technique", "rhythm", "harmony", "leads", "transposing", "playing", "solo", "heard", "byEar", "shifted", "theory", "spare", "plan"].contains(name) else { return [(name, child.value as! any Equatable)] }
             return Mirror(reflecting: child.value).children.map { ("\(name).\($0.label!)", $0.value as! any Equatable) }
         }
     }

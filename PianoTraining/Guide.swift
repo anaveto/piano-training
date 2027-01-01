@@ -553,11 +553,11 @@ extension Guide {
         let own = "Switch “Automatic” off to choose everything on this page."
         switch subject {
         case nil:
-            return Guide("Automatic practice", "It finds your weakest areas and works on each for a while every day.", [
+            return Guide("Automatic practice", "Many short sessions, each in another field than the two before it.", [
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What you already know is left out.",
-                "Every day": "Each training has one turn a day, on the area that needs it most. Then come the bars that you added yourself, all of them. All the time that is left goes to what never runs out: sight reading, transposing at sight, melodies by ear, improvisation, lead sheets. What a short day did not reach comes first the next day.",
+                "What comes": "Technique, pieces, reading and transposing, improvising, listening, theory and rhythm take turns, about five minutes each. A weak field comes more often. Of each the area comes that waited longest, and new ones come in from day to day. What a short day did not reach comes first the next day.",
                 "How long": "As long as you like. Stop at any time: tomorrow it goes on where it matters most.",
-                "Something else": "“Skip” leaves the exercise or the question that is open. “Too easy” takes it as known, and the next harder thing comes; “Too hard” brings back the easier one before it, and this one waits until that is known. Both change what comes on the next days, too, and “Undo” in the message takes a press back. “Next training” goes on to the next one. One that you leave in its first \(settings.practiceShort) minutes comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
+                "Something else": "“Skip” leaves the exercise or the question that is open. “Too easy” takes it as known, and the next harder thing comes; “Too hard” brings back the easier one before it, and this one waits until that is known. Both change what comes on the next days, too, and “Undo” in the message takes a press back. “Next training” goes on to the next one. What you leave before you have finished anything in it comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
                 "What is off": "With the gear on this page you turn trainings off."])
         case .keys:
             return Guide("Sight reading", "New music, played straight away and in time.", [

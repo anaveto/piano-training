@@ -306,6 +306,12 @@ class PlayerRun {
         }
     }
 
+    @ObservationIgnored private var restsFromKeys = false
+    /// While the microphone listens the iPad plays nothing: its engine would take the sound for itself and end the recording.
+    func rest(_ on: Bool) {
+        if on, playsKeys { restsFromKeys = true; playKeys(false) } else if !on, restsFromKeys { restsFromKeys = false; playKeys(true) }
+    }
+
     /// Seconds until the last note of a sequence starts and until it ends.
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) {
         let steps = Double(count - 1) * (duration + spacing)

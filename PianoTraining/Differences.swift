@@ -11,21 +11,35 @@ struct Difference: Identifiable, Equatable {
 
     /// What a recording that was written down is wrong by in one bar of 200, for length in one of 50, measured on 54 recordings with known keys: tempo and length in powers of two, loudness and tune in steps of 127.
     /// Two pianists differ by more in about one bar of ten (tools/check-alike.swift).
-    static let least: [Shaping.Side: Double] = [.tempo: 0.3, .loudness: 16, .length: 1.1, .tune: 16]
+    static let least: [Shaping.Side: Double] = [.tempo: 0.2, .loudness: 16, .length: 1.1, .tune: 16]
+
+    /// Where one of the two lacks a note, the other's does not count either: loudness, length and the top voice are taken from the same notes.
+    static func find(_ a: Take, _ b: Take, on ground: Ground) -> [Difference] { find(a.shape(beside: b, on: ground), b.shape(beside: a, on: ground), bars: ground.bars) }
 
     /// How far two playings differ in each bar. The tempo goes by the time of the whole bar: a beat that is laid wrongly makes the one beside it wrong the other way.
+    /// A bar of which half the beats or more were left out says nothing: there the tempo is wrong by nine times as much, measured on the 54 recordings.
     static func byBar(_ side: Shaping.Side, _ a: Shaping, _ b: Shaping, bars beats: [Int]) -> [Int: Double] {
-        var sums: [Int: (a: Double, b: Double, count: Double)] = [:]
+        var sums: [Int: (a: Double, b: Double, count: Double)] = [:], missed: [Int: Double] = [:]
         for beat in beats.indices {
+            if a.missed.contains(beat) || b.missed.contains(beat) { missed[beats[beat], default: 0] += 1; continue }
             guard let x = a.off(side, beat), let y = b.off(side, beat) else { continue }
             let old = sums[beats[beat]] ?? (0, 0, 0), new = side == .tempo ? (exp2(-x), exp2(-y)) : (x, y)
             sums[beats[beat]] = (old.a + new.0, old.b + new.1, old.count + 1)
         }
-        return sums.mapValues { side == .tempo ? log2($0.b / $0.a) : ($0.a - $0.b) / $0.count }
+        return sums.filter { $0.value.count > missed[$0.key] ?? 0 }.mapValues { side == .tempo ? log2($0.b / $0.a) : ($0.a - $0.b) / $0.count }
     }
 
-    /// The places that differ most, the largest first; bars next to each other that differ in the same way are one. `beats`: the bar of each beat.
-    static func find(_ a: Shaping, _ b: Shaping, bars beats: [Int], most: Int = 8) -> [Difference] {
+    /// The bars that `byBar` leaves out: half their beats or more were not found in one of the two.
+    static func silent(_ a: Shaping, _ b: Shaping, bars beats: [Int]) -> Set<Int> {
+        var missed: [Int: Int] = [:], found: [Int: Int] = [:]
+        for beat in beats.indices {
+            if a.missed.contains(beat) || b.missed.contains(beat) { missed[beats[beat], default: 0] += 1 } else if a.off(.tempo, beat) != nil, b.off(.tempo, beat) != nil { found[beats[beat], default: 0] += 1 }
+        }
+        return Set(missed.filter { $0.value >= found[$0.key] ?? 0 }.keys)
+    }
+
+    /// All places that differ, the largest first; bars next to each other that differ in the same way are one. `beats`: the bar of each beat.
+    static func find(_ a: Shaping, _ b: Shaping, bars beats: [Int]) -> [Difference] {
         var all: [Difference] = []
         for side in Shaping.Side.allCases {
             // The middle of what differs is no difference: one plays the whole passage faster or louder.
@@ -44,7 +58,7 @@ struct Difference: Identifiable, Equatable {
         func weight(_ one: Difference) -> Double { abs(one.amount) / least[one.side]! * (1 + 0.25 * Double(one.bars.count - 1)) }
         // One place for each stretch of bars: the side that differs most there.
         var out: [Difference] = []
-        for one in all.sorted(by: { weight($0) > weight($1) }) where out.count < most && !out.contains(where: { $0.bars.overlaps(one.bars) && $0.side == one.side }) { out.append(one) }
+        for one in all.sorted(by: { weight($0) > weight($1) }) where !out.contains(where: { $0.bars.overlaps(one.bars) && $0.side == one.side }) { out.append(one) }
         return out
     }
 
@@ -66,10 +80,14 @@ struct Ground {
     let notes: [Sheet.Sounding]
     /// Where each beat begins, in quarter notes, and the end; the bar of each beat; where each bar begins, and the end.
     let beats: [Double], bars: [Int], begins: [Double]
+    /// The places in `notes` of what each hand plays, where there are two.
+    let hands: [[Int]]
 
     init(_ sheet: Sheet) {
         // As written, each bar once: the beats below count them so.
         notes = sheet.sounding(tempo: 60, .plain).sorted { ($0.on, $0.key) < ($1.on, $1.key) }
+        let all = notes.map { [$0.on, Double($0.key)] }
+        hands = [0, 1].map { staff in let own = Set(sheet.sounding(tempo: 60, staff: staff, .plain).map { [$0.on, Double($0.key)] }); return all.indices.filter { own.contains(all[$0]) } }.filter { !$0.isEmpty && $0.count < all.count }
         var beats: [Double] = [], own: [Int] = [], begins: [Double] = [], at = 0
         for bar in sheet.bars.indices {
             let ticks = sheet.ticks(of: bar), time = sheet.time(at: bar)
@@ -89,6 +107,7 @@ struct Ground {
         beats = (0...count * 8).map { Double($0) / 2 }
         bars = (0..<count * 8).map { $0 / 8 }
         begins = (0...count).map { Double($0 * 4) }
+        hands = []
     }
 
     func bar(at place: Double) -> Int { max(0, (begins.firstIndex { $0 > place + 0.001 } ?? begins.count) - 1) }
@@ -96,12 +115,26 @@ struct Ground {
 
 /// A playing laid on a piece.
 struct Take {
-    let strokes: [Stroke], laid: Laid, shape: Shaping
-    init?(_ strokes: [Stroke], on ground: Ground) {
+    let strokes: [Stroke], laid: Laid, shape: Shaping, lengths: Bool
+    /// The places of its notes, where one hand plays alone.
+    let hand: [Int]?
+    init?(_ strokes: [Stroke], on ground: Ground, lengths: Bool = true) {
         guard let laid = Laid(strokes, on: ground.notes) else { return nil }
-        (self.strokes, self.laid) = (strokes, laid)
-        shape = Shaping(laid, strokes, on: ground.notes, beats: ground.beats)
+        self.init(strokes, laid, ground, lengths: lengths)
     }
+    private init(_ strokes: [Stroke], _ laid: Laid, _ ground: Ground, lengths: Bool = true, hand: [Int]? = nil) {
+        (self.strokes, self.laid, self.lengths, self.hand) = (strokes, laid, lengths, hand)
+        shape = Shaping(laid, strokes, on: ground.notes, beats: ground.beats, lengths: lengths, hand: hand)
+    }
+    /// The user's own playing: of both hands, or of one alone where hardly any note of the other was struck.
+    static func own(_ strokes: [Stroke], on ground: Ground) -> Take? {
+        let both = Laid(strokes, on: ground.notes)
+        if let both, both.share >= 0.7 { return Take(strokes, both, ground) }
+        let one = ground.hands.compactMap { hand in Laid(strokes, on: hand.map { ground.notes[$0] }).map { (laid: $0.among(hand), hand: hand) } }.max { $0.laid.pairs.count < $1.laid.pairs.count }
+        if let one, one.laid.share > both?.share ?? 0, Double(one.laid.pairs.count) > 0.9 * Double(both?.pairs.count ?? 0) { return Take(strokes, one.laid, ground, hand: one.hand) }
+        return both.map { Take(strokes, $0, ground) }
+    }
+    func shape(beside other: Take, on ground: Ground) -> Shaping { Shaping(laid, strokes, on: ground.notes, beats: ground.beats, lengths: lengths, common: Set(other.laid.pairs.map(\.note)), hand: hand) }
     /// The bars that were played, those at the ends when at least their second half was.
     func bars(_ ground: Ground) -> Range<Int> { let a = ground.bar(at: laid.range.lowerBound), b = ground.bar(at: laid.range.upperBound); return a..<b + 1 }
 

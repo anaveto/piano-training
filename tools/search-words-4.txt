@@ -31,8 +31,6 @@ bigger staff size | bigger staf size
 instruction hints | instrction hints
 = Beats after the first of a bar
 accent first beat | accent frist beat
-= Weak areas take turns within
-weak spots how often | weak spots how ofen
 = Bars without the metronome
 metronome drop bars | metronome drop bras
 = New chords
@@ -83,7 +81,7 @@ only my chords | only my chrods
 early release strictness | early relase strictness
 = Polyrhythms, right against left
 polyrhythm 3 against 2 | polyrhythm 3 agianst 2
-= An area has its turn for at most
+= A session takes about
 shorter test | shortre test
 = Loudness
 crescendo in scales | cresendo in scales

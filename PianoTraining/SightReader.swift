@@ -2158,7 +2158,7 @@ final class SightReader {
                 // Without a beat, but for what has the left hand of a piece.
                 let waits = own.isFree && under == nil
                 let start = waits ? sought?.start ?? 0 : pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4)
-                let rounds = settings.autoHarmony && course.isPlacing ? 1 : own.rounds
+                let rounds = settings.autoHarmony ? 1 : own.rounds
                 // On few keys one of the places of its first chord may do where another one does not.
                 guard let exercise = (0..<(settings.room.isWhole ? 1 : 4)).lazy.compactMap({ [settings] in HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: rounds, pattern: pattern, own: under, start: (start + $0) % 4, isFree: waits, on: settings.room) }).first else {
                     if !settings.room.isWhole { throw Lacks(room: settings.room) }

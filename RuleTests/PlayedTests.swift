@@ -56,6 +56,30 @@ import Testing
         #expect(player.keys == [down(60, 1000, 93)])
     }
 
+    /// While the microphone listens the piano sounds by itself; afterwards the iPad plays the keys again, and only if it did before.
+    @Test func theIPadRestsWhileTheMicrophoneListens() async {
+        player.playKeys(true)
+        cables.clear()
+        player.rest(true)
+        await cables.play([0x90, 60, 93])
+        #expect(sent.map(\.message) == [[0xB0, 122, 127]] && player.keys.isEmpty)
+        cables.clear()
+        player.rest(false)
+        await cables.play([0x90, 64, 93])
+        #expect(sent.map(\.message) == [[0xB0, 122, 0]] && player.keys == [down(64, 1000, 93)])
+        player.playKeys(false)
+        cables.clear()
+        player.rest(false)
+        #expect(sent.isEmpty)
+    }
+
+    @Test func afterTheMicrophoneThePianoStillSoundsByItself() async {
+        player.rest(true)
+        player.rest(false)
+        await cables.play([0x90, 60, 93])
+        #expect(sent.isEmpty && player.keys.isEmpty)
+    }
+
     /// In the middle of a training the clicks go on, and a key that is held does not sound for ever.
     @Test func keysOnThePianoAgainWhileItClicks() async {
         player.playKeys(true)

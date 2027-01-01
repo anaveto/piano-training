@@ -9,6 +9,7 @@ final class Video: NSObject, WKScriptMessageHandler {
     private(set) var problem: String?
     @ObservationIgnored let web: WKWebView
     @ObservationIgnored private var shown: String?
+    @ObservationIgnored private var begin = 0.0
     @ObservationIgnored private var wanted: (from: Double, to: Double?)?
     @ObservationIgnored private var pace = 1.0
     @ObservationIgnored var onEnd: (() -> Void)?
@@ -34,7 +35,8 @@ final class Video: NSObject, WKScriptMessageHandler {
 
     /// Shows a video, not yet playing, from a second on.
     func show(_ id: String, at start: Double) {
-        guard shown != id else { return }
+        guard shown != id || begin != start else { return }
+        begin = start
         (shown, isReady, isPlaying, problem) = (id, false, false, nil)
         let page = """
         <!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#v{margin:0;width:100%;height:100%;background:transparent}</style><div id="v"></div>
@@ -54,6 +56,13 @@ final class Video: NSObject, WKScriptMessageHandler {
     func play(from: Double, to: Double? = nil) {
         guard isReady else { wanted = (from, to); return }
         web.evaluateJavaScript("passage(\(from), \(to.map { "\($0)" } ?? "null"))")
+    }
+    /// The second it stands at.
+    func now() async -> Double? { (try? await web.evaluateJavaScript("p && p.getCurrentTime ? p.getCurrentTime() : null") as? NSNumber)?.doubleValue }
+    /// Whose channel shows it, and what it is called there.
+    func names() async -> (channel: String, title: String)? {
+        guard let own = try? await web.evaluateJavaScript("p && p.getVideoData ? [p.getVideoData().author || '', p.getVideoData().title || ''] : null") as? [String], own.count == 2 else { return nil }
+        return (own[0].replacingOccurrences(of: " - Topic", with: ""), own[1])
     }
     /// Of its own tempo; YouTube has steps of its own, and the nearest is taken.
     func pace(_ share: Double) {

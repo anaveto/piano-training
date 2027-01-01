@@ -53,7 +53,7 @@ import Testing
         Case(#"{"options":{"dynamics":"Counts"}}"#, "options.dynamics", #""Shown""#), Case(#"{"options":{"dynamics":"Off"}}"#, "options.dynamics", #""Shown""#),
         Case(#"{"rhythm":{"practice":"With the metronome"}}"#, "rhythm.practice", #""In free tempo""#), Case(#"{"harmony":{"practice":"With the metronome"}}"#, "harmony.practice", #""In free tempo""#),
         Case(#"{"options":{"sings":true}}"#, "options.sings", "false"), Case(#"{"theory":{"showNew":true}}"#, "theory.showNew", "false"),
-        Case(#"{"rightColor":[0.45,0.78,0.53]}"#, "rightColor", "[0.50,0.73,0.56]"),
+        Case(#"{"rightColor":[0.45,0.78,0.53]}"#, "rightColor", "[0.50,0.73,0.56]"), Case(#"{"push":{"minutes":10}}"#, "push.minutes", "0"),
     ]) func anOldFirstValueGivesWay(_ own: Case) throws { try check(own) }
 
     /// Another value than the first one was chosen by the player: it stays.
@@ -61,6 +61,7 @@ import Testing
         Case(#"{"technique":{"most":600}}"#, "technique.most", "600"), Case(#"{"stuckDays":9}"#, "stuckDays", "9"), Case(#"{"rhythm":{"most":140}}"#, "rhythm.most", "140"),
         Case(#"{"gap":6}"#, "gap", "6"), Case(#"{"autoAhead":3}"#, "autoAhead", "3"), Case(#"{"autoFrequent":50}"#, "autoFrequent", "50"),
         Case(#"{"rightColor":[0.1,0.2,0.3]}"#, "rightColor", "[0.1,0.2,0.3]"), Case(#"{"solo":{"goal":"change"}}"#, "solo.goal", #""change""#),
+        Case(#"{"push":{"minutes":15}}"#, "push.minutes", "15"), Case(#"{"plan":{"between":2},"push":{"minutes":10}}"#, "push.minutes", "10"),
     ]) func aValueOfOnesOwnStays(_ own: Case) throws { try check(own) }
 
     /// Who had all of the 16 kinds of chords that there were has all kinds of now; who had left some out has the same ones.
