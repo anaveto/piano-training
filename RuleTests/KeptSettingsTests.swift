@@ -17,8 +17,9 @@ extension Settings {
             "byEar.kinds": ["melody"], "shifted.kinds": ["phrase"], "heard.kinds": ["chord"], "theory.kinds": ["name"], "options.hands": 0, "playing.options.hands": 0, "technique.drill.hands": 0,
             "readings": ["evenings": ["kinds": [String](), "metres": [String](), "marks": [String](), "byAmount": true] as [String: Any]], "playing.shade": ["shape": "Fading", "low": 2, "high": 5, "beats": 0] as [String: Any],
         ]
+        for name in ["byEar", "heard", "shifted", "theory"] { lists.merge(["\(name).begins": ["whole": "One phrase"], "\(name).heardKeys": [3], "\(name).far": [2]] as [String: Any]) { $1 } }
         for name in ["practiceWithout", "practiceWithoutAreas", "hidden", "homeOpen", "verdictIn", "rhythm.against", "leads.tunes", "leads.styles", "reading.kinds", "reading.metres", "reading.marks", "byEar.chosen", "heard.chosen", "shifted.chosen", "theory.chosen"] { lists[name] = ["one"] }
-        for name in ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage", "spare", "shift"] { lists[name + "Order"] = ["one", "two"] }
+        for name in ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage", "spare", "shift", "finding", "perform"] { lists[name + "Order"] = ["one", "two"] }
 
         func other(_ value: Any, _ path: String) -> Any {
             if let list = lists[path] { return list }

@@ -71,7 +71,7 @@ extension Settings {
             (theoryRule, theoryOrder) = (first.theoryRule, first.theoryOrder)
             resetQuiz(subject)
         case .mistakes:
-            (findingRule, findingOrder, finding, firstWait) = (first.findingRule, first.findingOrder, first.finding, first.firstWait)
+            (findingRule, findingOrder, finding) = (first.findingRule, first.findingOrder, first.finding)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
             (technique.pieces, technique.piecesFrom) = (first.technique.pieces, first.technique.piecesFrom)

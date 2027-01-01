@@ -75,6 +75,19 @@ import Testing
             The octave has to be right | on | theory.exact
             Show the notes after | 3 | theory.help
             """),
+        Change.on("Finding mistakes", lines: """
+            Automatic | off | autoFinding
+            Tempo | 120 | finding
+            Pause between questions | 2.5 | finding
+            Known after | 6 | findingRule
+            Show something new first | off | finding
+            Time to play it right | 6 | finding
+            Sight reading | off | finding
+            Learn a piece | on | finding
+            Performing | on | finding
+            Days | 3 | finding
+            Mistakes at most | 5 | finding
+            """),
         Change.on("Sight reading", lines: """
             Automatic | off | autoKeys
             Free tempo | Free tempo | readsFree
@@ -110,6 +123,43 @@ import Testing
         Change.on("Sight reading", after: "Bars without the metronome = 2", lines: "Bars with the metronome | 4 | options.clickBars"),
         Change.on("Sight reading", after: "Transpose at sight = on", lines: "Transpose by | -3 | options.shift"),
         Change.on("Sight reading", after: "Melody louder = Shown", lines: "Louder by at least | 9 | options.melodyLeast"),
+        Change.on("Performing", lines: """
+            On the home screen | off | performing
+            Automatic practice begins with it | on | performing
+            A piece is in work for | 30 | performing
+            A weak bar becomes a place to begin after | 5 | performing
+            A stop is longer than | 3 | performing
+            At a fermata, a rest or the end of a section | 8 | performing
+            Going back or leaving out: from | 5 | performing
+            Most of the notes: from | 80 | performing
+            The tempo held up to | 30 | performing
+            The take is over after | 5 | performing
+            A step is done after | 5 | performRule
+            It opens the next one after | 2 | performRule
+            Back after | 7 | performRule
+            Longer each time | 3 | performRule
+            In Automatic practice the result stands for | 20 | performing
+            Easier than what you read by | 1 | performing
+            Bars, at least | 4 | performing
+            Bars, at most | 24 | performing
+            Something happens | 3 | performing
+            The page goes dark | off | performing
+            Somebody coughs | off | performing
+            The page is dark for | 10 | performing
+            The next bar has to come within | 1 | performing
+            Places in a piece, about | 10 | performing
+            Places in one turn | 6 | performing
+            Of them have to go well | 2 | performing
+            Begun within | 8 | performing
+            Then without a stop | 4 | performing
+            Pieces at first | 3 | performing
+            Pieces later | 6 | performing
+            Minutes at first, at least | 10 | performing
+            Minutes later, at least | 40 | performing
+            A recital, at least | 30 | performing
+            In a hall somebody coughs about every | 60 | performing
+            Loudness of the hall | 30 | performing
+            """),
         Change.on("Learn a piece", lines: """
             Fix clear reading errors automatically | off | correctsScans
             Beat | Free tempo | playing.isFree
@@ -264,6 +314,8 @@ import Testing
             Goal tempo for scales | 520 | technique.most
             Wider leaps come when these are clean at | 70 | technique.opens
             Done ones that come back in another way | 30 | technique.varied
+            Real pieces after an exercise | off | technique.pieces
+            Real pieces come from | 80 | technique.piecesFrom
             Back after | 5 | techniqueRule
             Longer each time | 3 | techniqueRule
             """),
