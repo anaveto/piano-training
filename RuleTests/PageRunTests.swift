@@ -41,7 +41,7 @@ import Testing
                     own.seed = turn
                     if turn == 2 { own.cut = 1..<5 }
                     let key = own.keys[[7, 1, 12][turn]], drill = own.fitted(in: key)
-                    run.attempt("\(form.rawValue) \(material) \(turn)") {
+                    run.attempt("\(form.rawValue) \(material) \(turn)") { run in
                         let sheet = drill.sheet(in: key)
                         run.say("\(form.rawValue), \(material), \(key.name), \(own.octaves) octaves, touch \(own.touch.rawValue), \(own.lengths.rawValue), \(own.loudness.rawValue)\n" + sheet.inFull.joined(separator: "\n"))
                         for fingers in turn == 0 || form == .reach ? Technique.Fingers.allCases : [.all] {

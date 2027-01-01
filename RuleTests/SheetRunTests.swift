@@ -15,7 +15,7 @@ import Testing
         var run = WholeRun()
         let sheet = own.make()
         run.say("the sheet\n" + sheet.inFull.joined(separator: "\n"))
-        run.attempt("the file") {
+        run.attempt("the file") { run in
             let file = try sheet.file(), root = try #require(Node.read(file))
             run.say("the file\n" + root.lines.joined(separator: "\n"))
             var back = try Sheet(file: file)
@@ -31,9 +31,9 @@ import Testing
     @Test(arguments: MadeSheets.all) func drawn(_ own: MadeSheets.Made) throws {
         var run = WholeRun()
         let sheet = own.make()
-        run.attempt("drawn") { run.say(try sheet.engraved(theEngraver, tolerant: true, flows: true).inFull.joined(separator: "\n")) }
+        run.attempt("drawn") { run in run.say(try sheet.engraved(theEngraver, tolerant: true, flows: true).inFull.joined(separator: "\n")) }
         for (most, tolerant, flows, empty, stops) in [(1, true, true, true, []), (2, false, false, false, [3]), (3, true, false, true, [1, 5]), (8, true, true, false, [])] as [(Int, Bool, Bool, Bool, Set<Int>)] {
-            run.attempt("\(most) bars at the most\(tolerant ? ", tolerant" : "")\(flows ? ", flowing" : "")\(empty ? ", with empty voices" : "")\(stops.isEmpty ? "" : ", lines at \(stops.sorted())")") {
+            run.attempt("\(most) bars at the most\(tolerant ? ", tolerant" : "")\(flows ? ", flowing" : "")\(empty ? ", with empty voices" : "")\(stops.isEmpty ? "" : ", lines at \(stops.sorted())")") { run in
                 let own = try sheet.engraved(theEngraver, most: most, exercise: 3, tolerant: tolerant, flows: flows, empty: empty, stops: stops)
                 run.say("\(most) bars at the most\(tolerant ? ", tolerant" : "")\(flows ? ", flowing" : "")\(empty ? ", with empty voices" : ""): lines \(own.lines), missing \(own.missing.sorted())\n"
                     + own.piece.lines.enumerated().map { "line \($0.offset): " + $0.element.inShort }.joined(separator: "\n") + "\nnotes \(digest(own.piece.notes.map(\.inFull))), spots \(digest(own.spots.map { "\($0)" }))")
@@ -46,7 +46,7 @@ import Testing
     @Test(arguments: MadeSheets.all) func onThePlate(_ own: MadeSheets.Made) throws {
         var run = WholeRun()
         let sheet = own.make()
-        run.attempt("the plate") {
+        run.attempt("the plate") { run in
             let plate = try Plate(sheet, empty: true)
             run.say("bars begin at \(plate.begins)")
             for number in plate.drawings.indices {
@@ -98,7 +98,7 @@ import Testing
         var run = WholeRun()
         let sheet = own.make()
         for sharps in -7...7 {
-            run.attempt("in \(sharps)") {
+            run.attempt("in \(sharps)") { run in
                 let new = try sheet.transposed(to: sharps)
                 run.say("in \(sharps): " + ([-6, 1].contains(sharps) ? new.inFull.joined(separator: "\n") : "\(new.range.map { "\($0)" } ?? "-") \(digest(new.inFull)), \(new.bars.map { $0.sharps.map(String.init) ?? "-" }.joined(separator: " "))") + (sheet.range.map { ", fits \(sheet.fits(sharps, $0))" } ?? ""))
             }
@@ -119,7 +119,7 @@ import Testing
         for (number, metre) in MadeSheets.metres.enumerated() {
             for pickup in number % 3 == 1 ? [nil, 240, metre.0 * 1920 / metre.1 - 120] : [nil] where pickup ?? 1 > 0 {
                 let sheet = MadeSheets.metre(metre, pickup: pickup)
-                run.attempt("\(sheet.title)") {
+                run.attempt("\(sheet.title)") { run in
                     let bars = try sheet.whole().all("part/measure")
                     run.say("\(sheet.title) \(metre.2.map { "\($0)" } ?? "")\(pickup.map { " after \($0)" } ?? ""), counted \(sheet.metres.map(\.name)), beat \(sheet.bars[0].time!.beat)")
                     for bar in bars {
@@ -265,6 +265,6 @@ import Testing
 
 extension WholeRun {
     /// What goes wrong is written down, too.
-    mutating func attempt(_ name: String, _ work: () throws -> Void) { do { try work() } catch { failed(name, error) } }
+    mutating func attempt(_ name: String, _ work: (inout WholeRun) throws -> Void) { do { try work(&self) } catch { failed(name, error) } }
     private mutating func failed(_ name: String, _ error: any Error) { say("\(name): \(error)") }
 }

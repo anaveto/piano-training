@@ -16,21 +16,21 @@ import Testing
     @Test(arguments: MadeFiles.all) func read(_ own: MadeFiles.Made) throws {
         var run = WholeRun()
         let file = own.make()
-        run.attempt("read") {
+        run.attempt("read") { run in
             let sheet = try Sheet(file: file)
             run.say(sheet.inFull.joined(separator: "\n"))
             var old = sheet
             old.mend()
             run.say("read by an earlier version and mended: " + old.told(from: sheet) + (old == sheet ? "" : "\n" + old.bars.flatMap(\.inFull).joined(separator: "\n")))
-            run.attempt("drawn") { let own = try sheet.fitted.engraved(theEngraver, tolerant: true, flows: true); run.say("drawn in lines \(own.lines), missing \(own.missing.sorted()), \(digest(own.inFull))") }
-            run.attempt("over its file") {
+            run.attempt("drawn") { run in let own = try sheet.fitted.engraved(theEngraver, tolerant: true, flows: true); run.say("drawn in lines \(own.lines), missing \(own.missing.sorted()), \(digest(own.inFull))") }
+            run.attempt("over its file") { run in
                 var changed = sheet
                 changed.insertBar(after: 0)
                 run.say("as it is, over its file: \(try sheet.written(over: file) == file ? "the file itself" : "written anew"), changed: \(digest(Node.read(try changed.written(over: file))?.lines ?? []))")
                 if file.range(of: Data("lyric".utf8)) != nil { run.say((Node.read(try changed.written(over: file))?.lines ?? []).filter { $0.contains("lyric") || $0.hasPrefix("measure") }.joined(separator: "\n")) }
             }
         }
-        run.attempt("for the printer") {
+        run.attempt("for the printer") { run in
             let all = try Printable(file)
             run.say("\"\(all.title)\" \"\(all.subtitle)\" by \"\(all.composer)\" \"\(all.arranger)\" from \"\(all.source)\" \"\(all.rights)\", \(all.count) bars, free \(all.rests.map { thousandth($0) }.joined(separator: " "))")
             run.say("notes " + all.notes.map { "\($0.id) \($0.bar) \($0.place)" }.joined(separator: ", "))
@@ -39,7 +39,7 @@ import Testing
             guard let first = some.first, let last = some.last else { return }
             run.say("with fingers of one's own: " + (Node.read(Data(try Printable(file, [first: "5", last: "", some[some.count / 2]: "1-2", "nowhere": "3"]).text().utf8))?.lines.filter { $0.contains("finger") || $0.contains("fing") }.joined(separator: "\n") ?? ""))
         }
-        run.attempt("printed") { run.say(Self.told(try PrintedScore(file, title: "", composer: ""), isShort: true)) }
+        run.attempt("printed") { run in run.say(Self.told(try PrintedScore(file, title: "", composer: ""), isShort: true)) }
         try run.compare("print \(own.name)")
     }
 
@@ -70,7 +70,7 @@ import Testing
     @Test(arguments: MadeSheets.all) func printed(_ own: MadeSheets.Made) throws {
         var run = WholeRun()
         let sheet = own.make()
-        run.attempt("printed") { run.say(Self.told(try PrintedScore(sheet.written(), title: sheet.title, composer: sheet.composer), isShort: false)) }
+        run.attempt("printed") { run in run.say(Self.told(try PrintedScore(sheet.written(), title: sheet.title, composer: sheet.composer), isShort: false)) }
         try run.compare("print sheet \(own.name)")
     }
 
@@ -79,7 +79,7 @@ import Testing
         var run = WholeRun()
         let sheet = MadeSheets.all.first { $0.name == name }!.make(), file = try sheet.written()
         for paper in PrintedScore.Paper.allCases { for size in [5.0, 6.5, 8, 10] {
-            run.attempt("\(paper.rawValue) \(size)") {
+            run.attempt("\(paper.rawValue) \(size)") { run in
                 let numbers = size == 5 ? BarNumbers.bars : size == 8 ? .none : .lines
                 let own = try PrintedScore(file, title: size == 8 ? "" : "Nocturne in C, for the tests of this app, a name that is longer than the page is wide, Op. 99 No. 3, KV 9", composer: size < 7 ? "Nobody" : "", source: size == 5 ? "Made up" : "", paper: paper, size: size, numbers: numbers)
                 run.say("\(paper.rawValue), \(size) high, numbers \(numbers.rawValue)\n" + Self.told(own, isShort: true))
@@ -172,13 +172,13 @@ import Testing
         let four = MadeSheets.sheet([(0, "E5:4 F5:4 G5:8 F5:8 E5:4 | D5:2 C5:2"), (0, "C5:4 C5:2 B4:4 | B4:2 C5:2"), (1, "G3:2. G3:4 | G3:2 E3:2"), (1, "C3:4 A2:4 G2:2 | r:4 G2:4 C3:2")]), two = MadeSheets.sheet([(0, "E5:4/trill-mark/above_sharp F5:4 G#5:4 A5:4 | B5+D6:2 C6:2"), (1, "C3:2 G3:2 | G2:2 C3:2")]), wide = MadeSheets.sheet([(0, Array(repeating: "C5:16 D5:16 E5:16 F5:16 G5:16 F5:16 E5:16 D5:16 C5:16 D5:16 E5:16 F5:16 G5:16 F5:16 E5:16 D5:16", count: 6).joined(separator: " | ")), (1, "")]), change = MadeSheets.sheet([(0, "C5:1 | C5:1"), (1, "")]) { $0.bars[1].sharps = 3 }, high = MadeSheets.sheet([(0, "C8:1"), (1, "A0:1")])
         for (name, sheet) in [("four voices", four), ("two voices", two), ("a wide one", wide), ("a change of key", change), ("the whole keyboard", high)] {
             for (number, layout) in Music.Layout.allCases.enumerated() {
-                run.attempt("\(name), \(layout)") {
+                run.attempt("\(name), \(layout)") { run in
                     let music = try Self.music(sheet, swing: number == 0 ? "either" : "0:8 960:0", sung: "72:0:480 74:480:960 x")
                     run.say("\(name), \(layout), \(music.sharps) sharps\n" + (try Sheet.engraved(music, layout, theEngraver, exercise: 7, key: MusicKey(rawValue: 7))).inFull.joined(separator: "\n"))
                 }
             }
             for sharps in [-7, -3, 0, 1, 4, 6] {
-                run.attempt("\(name) in \(sharps)") {
+                run.attempt("\(name) in \(sharps)") { run in
                     let music = try Self.music(sheet, sung: "72:0:480").transposed(to: sharps)
                     run.say("\(name) in \(sharps): sung \(Music.sung(music.root).map { "\($0.key)" }), \(digest(music.root.lines))" + (sharps == 1 ? "\n" + music.root.lines.joined(separator: "\n") : ""))
                 }
