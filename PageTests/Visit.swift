@@ -143,6 +143,8 @@ private struct Acts: ViewModifier {
     func back(_ place: SourceLocation = #_sourceLocation) async throws {
         let button = drawn.bar.flatMap { bar in all.filter { $0.traits.contains(.button) && $0.isHittable && bar.convert(bar.bounds, to: drawn.window).contains($0.frame) }.min { $0.frame.minX < $1.frame.minX } }
         guard let button else { return _ = Issue.record("no way back", sourceLocation: place) }
+        // Twice the page that was to be left still stood there (36.5, 1 January 2027), and nothing told what had been touched.
+        print("back from \(bar ?? "the first page") by \(button.label ?? "-") at \(Int(button.frame.midX)), \(Int(button.frame.midY))")
         try await hand.fingerTap(at: CGPoint(x: button.frame.midX, y: button.frame.midY))
         try await drawn.settle()
     }
@@ -178,11 +180,17 @@ private struct Acts: ViewModifier {
     /// Takes something out of the menu of a row; its button is only a part of the row, or stands beside the name as one of its own.
     func choose(_ name: String, from row: String, _ place: SourceLocation = #_sourceLocation) async throws {
         try await scroll(to: row, begins: true, place)
-        guard let it = one(row, .button, begins: true) ?? one(row, begins: true) else { return }
-        let own = it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
-            // At the end of the row, or under a long explanation.
-            : all.filter { $0.traits.contains(.button) && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
-        guard let own else { return _ = Issue.record("\(row) has no menu; \(it.frame)", sourceLocation: place) }
+        func button() -> CGRect? {
+            guard let it = one(row, .button, begins: true) ?? one(row, begins: true) else { return nil }
+            return it.traits.contains(.button) ? drawn.views(UIButton.self).map { $0.convert($0.bounds, to: drawn.window) }.first { it.frame.contains(CGPoint(x: $0.midX, y: $0.midY)) }
+                // At the end of the row, or under a long explanation.
+                : all.filter { $0.traits.contains(.button) && $0.frame.midY > it.frame.minY }.map(\.frame).min { $0.minY < $1.minY }
+        }
+        // The menu of a row that is a button itself comes after its name, on a full Mac a second and more.
+        if one(row, .button, begins: true) != nil { guard try await wait(5, "\(row) has no menu", place, until: { button() != nil }) else { return } }
+        // Under a long explanation it can still lie below the screen when the name of the row is there.
+        for _ in 0..<5 { if let own = button(), own.midY < drawn.window.bounds.maxY - 40 { break }; guard drawn.goOn(0.2) else { break }; try await drawn.settle() }
+        guard let own = button() else { return _ = Issue.record("\(row) has no menu; \(one(row, begins: true)?.frame ?? .null)", sourceLocation: place) }
         // The same name may stand in other rows, too: the one in a view that came with the menu, once it has come to rest.
         let behind = Set(drawn.views(UIView.self, in: drawn.window).map(ObjectIdentifier.init))
         func entry() -> CGRect? { all.first { $0.label == name && !behind.contains(ObjectIdentifier($0.element.containerView)) }?.frame }

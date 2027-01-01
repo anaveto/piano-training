@@ -50,7 +50,8 @@ for index, (number, data) in enumerate(zip(numbers, samples)):
     headers += text(str(number)) + struct.pack("<IIIIIBbHH", start, start + len(data), start, start + len(data),
                                                         RATE, number, 0, 0, 1)
     bags += struct.pack("<HH", index * 3, 0)
-    generators += struct.pack("<HBB", 43, max(number - 1, 21), min(number + 1, 108))
+    # The lowest and the highest one also sound what the octave buttons of a small keyboard move beyond a piano.
+    generators += struct.pack("<HBB", 43, number - 1 if index else 0, number + 1 if index + 1 < len(numbers) else 127)
     generators += struct.pack("<Hh", 38, round(1200 * math.log2(RELEASE))) + struct.pack("<HH", 53, index)
 count = len(numbers)
 nothing = struct.pack("<HHHHH", 0, 0, 0, 0, 0)

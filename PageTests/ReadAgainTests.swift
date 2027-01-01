@@ -90,7 +90,7 @@ import Testing
     /// start. The other one is read again when the user wants it: bar 3 is offered as well, and nothing is changed in either.
     @Test(.enabled(if: PhotoReader.isThere, "this copy of the app has no reader")) func piecesFromBefore() async throws {
         let print = try PrintedScore(Made.sheet(8).written(over: nil), title: "Little tune", composer: "", paper: .a4, size: PrintedScore.size, fingers: [:], numbers: .lines)
-        let page = try #require(PDFDocument(data: print.pdf())?.page(at: 0)), picture = try #require(await ScorePages.picture(of: page))
+        let page = try #require(PDFDocument(data: print.pdf())?.page(at: 0)), picture = try #require(await PagesDesk.picture(of: page))
         let first = try await PhotoReader.read(1, from: "a printed page", progress: { _, _ in true }) { _ in picture }
         var mine = first.sheet.confirmed
         try #require(mine.bars.count == 8)

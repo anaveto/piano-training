@@ -113,7 +113,7 @@ struct ChosenGround: View {
 
     /// A head or a rest, also a small one.
     static func isNote(_ code: Int) -> Bool {
-        let own = SheetLine.plain(code)
+        let own = PlateLine.plain(code)
         return (0xE0A0...0xE0FF).contains(own) || (0xE4E0...0xE4FF).contains(own)
     }
 

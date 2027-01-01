@@ -819,7 +819,8 @@ struct ScanSigns {
                     // Along the line, away from the stem: up at its right, down at its left.
                     let count = max(5, Int((side > 0 ? 0.95 : 0.6) * u)), own = (0..<count).filter { k in
                         let far = (side > 0 ? 0.22 : 0.18) * u + Double(k) / (1 + lean * lean).squareRoot(), a = Double(stem.x) + side * far, b = y + Double(stem.way) * (from + side * far * lean)
-                        return isInk(Int(a.rounded()), Int(b.rounded()), page.values) || isInk(Int(a.rounded()), Int(b.rounded()) + 1, page.values)
+                        // The head itself, at the left of its stem, is no stroke.
+                        return abs(b - y) > 0.5 * u && (isInk(Int(a.rounded()), Int(b.rounded()), page.values) || isInk(Int(a.rounded()), Int(b.rounded()) + 1, page.values))
                     }
                     best = max(best, Double(own.count) / Double(count))
                 }
