@@ -175,7 +175,7 @@ struct PrintedScore: @unchecked Sendable {
                 context.saveGState()
                 context.translateBy(x: CGFloat(place) * paper.page.width, y: 0)
                 draw(page, in: context)
-                context.restoreGState()
+                context.restoreGState()    // no fault: a side begins with a fresh state, and only its second page is moved
             }
             context.endPDFPage()
         }

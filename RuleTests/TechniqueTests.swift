@@ -277,6 +277,25 @@ import Testing
         let report = try own.report("dynamics ")
         #expect(!report.contains(" too loud") && !report.contains(" too soft"))
     }
+
+    // MARK: Leaps on the page
+
+    struct Leaps: Sendable, CustomTestStringConvertible {
+        let testDescription: String, group: String, right: [String], left: [String]
+    }
+    nonisolated static let leaps = [
+        Leaps(testDescription: "one hand after the other", group: "major:leap.1-1.12.a", right: ["nnnn", "nnnn", "", ""], left: ["", "", "nnnn", "nnnn"]),
+        Leaps(testDescription: "from off the keys, one hand after the other", group: "major:leap.f1.0.a", right: ["n-n-", "n-n-", "", ""], left: ["", "", "n-n-", "n-n-"]),
+        Leaps(testDescription: "both hands at once", group: "major:leap.1-1.12.t", right: ["nnnn", "nnnn", "nnnn", "nnnn"], left: ["nnnn", "nnnn", "nnnn", "nnnn"]),
+    ]
+
+    /// While one hand leaps the bars of the other are empty, and not four rests each. By its bars: n is a note, - a rest beside notes.
+    @Test(arguments: leaps) func theHandThatWaitsHasEmptyBars(_ own: Leaps) throws {
+        let sheet = Drill(own.group, speed: 60, hand: nil, variation: nil).sheet(in: MusicKey(rawValue: 7))
+        func bars(_ hand: Int) -> [String] { sheet.bars.map { $0.voices[hand].events.filter { $0.length.type != 0 }.map { $0.pitches.isEmpty ? "-" : "n" }.joined() } }
+        #expect(bars(0) == own.right)
+        #expect(bars(1) == own.left)
+    }
 }
 
 /// Studies out of books.
