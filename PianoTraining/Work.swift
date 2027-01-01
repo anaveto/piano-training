@@ -10,6 +10,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     var isAttended: Bool { get }
     /// It came to its end by itself.
     var isAtEnd: Bool { get }
+    /// Nothing of what is chosen can be asked or played, and the page says so: other settings, or another keyboard, begin it anew.
+    var isOut: Bool { get }
     /// The right pedal is a part of what is played.
     var usesRightPedal: Bool { get }
     /// What the player says before the app does, where the settings ask for it. After an exercise or an answer the engine gives nothing away, asks with
@@ -50,6 +52,7 @@ enum Turn: Equatable { case listen, soon(Int), play }
 
 extension Engine {
     var isAtEnd: Bool { false }
+    var isOut: Bool { false }
     var usesRightPedal: Bool { false }
     func hasTapped(_ settings: Settings) -> Bool { false }
     var isTapped: Bool { get { false } set {} }
@@ -74,7 +77,7 @@ extension Engine {
     var isOver: (() -> Bool)? { get set }
     /// Nothing that it trains can be asked. Only music can be missing: notes and chords are always there.
     var onEmpty: (() -> Void)? { get set }
-    /// Said where the page says what to do: of a question that went with a change of the settings.
+    /// Said where the page says what to do: of a question that went with a change of the settings, or that nothing can be asked.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
     var isTold: Bool { get }
@@ -157,6 +160,8 @@ extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
     /// lower end where nothing else stands then.
     @Entry var sign: PedalSign?
+    /// Said above what to do: until a key is struck, which question went, as the new settings no longer ask for it; or that nothing can be asked.
+    @Entry var gone: String?
     /// What was chosen in a break begins, unless the pedal is waited for.
     @Entry var goOn: () -> Void = {}
 }
@@ -225,6 +230,7 @@ struct WorkPage: ViewModifier {
             .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
             .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
             .environment(\.sign, sign)
+            .environment(\.gone, (engine as? any Asking)?.gone)
             .environment(\.goOn) { if running { start(false) } else if !isOn, !settings.waitForPedal { toggle() } }
             .overlay {
                 if lacksKeys { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
@@ -313,9 +319,10 @@ struct WorkPage: ViewModifier {
 
     /// The player's verdict stays open as long as its question does; where another one comes in a pause, that waits.
     private func adopt() {
-        let wasOpen = engine.verdict.isOpen
+        let wasOpen = engine.verdict.isOpen, wasOut = engine.isOut
         engine.adopt(settings)
         if wasOpen, !engine.verdict.isOpen, !running { engine.hold() }
+        if wasOut, running { start(false) }
     }
 
     private func update() {

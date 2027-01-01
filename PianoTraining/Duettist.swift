@@ -453,6 +453,7 @@ extension OthersExercise {
 }
 
 extension Duettist: Engine {
+    var isOut: Bool { phase == .stopped && isEmpty }
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }
     func hold() { if phase == .playing || phase == .said { toggle() } }

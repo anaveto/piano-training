@@ -706,7 +706,11 @@ import Testing
         let own = settings(88) { ($0.keyRange, $0.autoFingers, $0.fingering.stages) = (part, false, [.five]) }
         let trainer = Fingerer(Player(), Statistics(scratch.appending(path: UUID().uuidString)), Course(.fingers, own, scratch.appending(path: UUID().uuidString)))
         trainer.start(own, waiting: true)
-        #expect((trainer.line.map { own.room.fits($0.ends) } ?? false) == isThere && trainer.isEmpty == !isThere)
+        #expect((trainer.line.map { own.room.fits($0.ends) } ?? false) == isThere && trainer.isOut == !isThere)
+        // With all keys there is one.
+        let piano = settings(88) { ($0.autoFingers, $0.fingering.stages) = (false, [.five]) }
+        trainer.adopt(piano); trainer.start(piano, waiting: true)
+        #expect(trainer.line != nil && !trainer.isOut)
         trainer.stop()
     }
     @Test func nothingOnAPart() {
@@ -782,6 +786,11 @@ import Testing
         let trainer = Duettist(Player(), Statistics(scratch.appending(path: UUID().uuidString)), Course(.others, own, scratch.appending(path: UUID().uuidString)))
         trainer.start(own, waiting: true)
         #expect(trainer.exercise == nil && trainer.isEmpty && own.room.nothing == "Nothing of this lies on the 25 keys of the keyboard in use")
+        // With the piano it is there again.
+        #expect(trainer.isOut)
+        let piano = settings(88) { $0.autoOthers = false; $0.others = own.others }
+        trainer.adopt(piano); trainer.start(piano, waiting: true)
+        #expect(trainer.exercise != nil && !trainer.isOut)
     }
 
     /// The tune that stands in for the piano part leaves the level of the piano parts as it was, and counts for the step.

@@ -70,6 +70,15 @@ import Testing
         own.start(settings)
         await go(20) { own.phase == .stopped }
         #expect(own.phase == .stopped && own.question == nil && own.gone?.hasPrefix("Nothing of what is chosen") == true)
+        // A key changes nothing of it. The page begins it anew with other settings.
+        own.key(60, true); own.key(60, false)
+        #expect(own.isOut && own.gone != nil)
+        own.lacks = { _, _ in false }
+        own.start(settings)
+        #expect(!own.isOut && own.gone == nil)
+        await go(20) { own.takesAnswer }
+        #expect(own.takesAnswer && own.question != nil)
+        own.stop()
     }
 
     /// Wrong at first: it counts as wrong, the notes of the answer stand there from then on, and the right chord ends it.

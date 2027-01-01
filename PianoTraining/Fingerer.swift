@@ -638,7 +638,7 @@ final class RoundPlayer {
 
 extension Fingerer: Engine {
     var usesRightPedal: Bool { true }
-    var isAtEnd: Bool { isEmpty }
+    var isOut: Bool { isEmpty }
     func guide(_ settings: Settings) -> Guide? { guide }
 }
 

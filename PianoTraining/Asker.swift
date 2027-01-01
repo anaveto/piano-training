@@ -243,6 +243,7 @@ final class Asker {
     private var misses = 0
     /// What to say of a question that stood open and went, as the settings no longer ask for it; until the next key.
     var gone: String?
+    private(set) var isOut = false
     /// The question that stood open when it was stopped: it comes once more, and what was counted of it stays.
     @ObservationIgnored private var kept: (question: Question, isNew: Bool, helps: Bool, misses: Int, isCounted: Bool)?
     /// A question waits that had a wrong answer.
@@ -398,6 +399,7 @@ final class Asker {
     }
 
     private func settle() {
+        if isOut { (isOut, gone) = (false, nil) }
         verdict.drop()
         if taken?.isUnfinished == true || (question?.want.map { 2 * strokes.count < $0.line.count }) == true { judging = nil }
         judging?().count(nil)
@@ -1036,7 +1038,7 @@ final class Asker {
         log.notice("nothing of \(self.course.subject.rawValue, privacy: .public) can be asked; left out: \(self.missing.sorted(), privacy: .public)")
         question = nil
         stop()
-        gone = "Nothing of what is chosen can be asked here. Choose something else in the settings."
+        (isOut, gone) = (true, "Nothing of what is chosen can be asked here. Choose something else in the settings.")
         onEmpty?()
     }
 
