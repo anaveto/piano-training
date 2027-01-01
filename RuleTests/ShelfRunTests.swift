@@ -2339,4 +2339,215 @@ import Testing
         for sizes in [[(60, 80)], [(60, 80), (80, 50)], [(60, 80), (80, 50), (10, 200)]] { let own = PhotoReader.joined(sizes.map { Scores.picture($0.0, $0.1) }); run.say("joined \(sizes.count): \(Int(own.size.width)) x \(Int(own.size.height)), pages \(own.pageBoxes.map { "\(Int($0.minY))+\(Int($0.height))" }), apart again \(PhotoReader.pages(of: own).map { "\(Int($0.size.width)) x \(Int($0.size.height))" })") }
         try run.compare("shelf pictures that are read")
     }
+
+    // MARK: A library of extracts
+
+    /// Bars of quarters for one or two hands, as the files of extracts have them: each note with its key.
+    private static func extract(_ right: [[Int]], _ left: [[Int]], beats: Int = 4, fifths: Int = 0, type: String = "quarter", more: String = "") -> String {
+        let letters = ["C", "C", "D", "D", "E", "F", "F", "G", "G", "A", "A", "B"]
+        func notes(_ hand: [[Int]], _ staff: Int) -> String {
+            hand.map { keys -> String in
+                if keys.isEmpty { return "<note><rest/><duration>1</duration><voice>\(staff)</voice><type>\(type)</type><staff>\(staff)</staff></note>" }
+                return keys.enumerated().map { place, key -> String in
+                    let alter = [1, 3, 6, 8, 10].contains(key % 12) ? "<alter>1</alter>" : ""
+                    return "<note key=\"\(key)\">\(place > 0 ? "<chord/>" : "")<pitch><step>\(letters[key % 12])</step>\(alter)<octave>\(key / 12 - 1)</octave></pitch><duration>1</duration><voice>\(staff)</voice><type>\(type)</type><staff>\(staff)</staff></note>"
+                }.joined()
+            }.joined()
+        }
+        let bars = stride(from: 0, to: max(right.count, left.count), by: beats).enumerated().map { number, first -> String in
+            let head = number == 0 ? "<attributes><divisions>1</divisions><key><fifths>\(fifths)</fifths></key><time><beats>\(beats)</beats><beat-type>4</beat-type></time><staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes>" : ""
+            let one = Array(right.dropFirst(first).prefix(beats)), two = Array(left.dropFirst(first).prefix(beats))
+            return "<measure number=\"\(number + 1)\">\(head)\(notes(one, 1))<backup><duration>\(one.count)</duration></backup>\(notes(two, 2))\(more)</measure>"
+        }.joined()
+        return "<score-partwise><part-list><score-part id=\"P1\"><part-name/></score-part></part-list><part id=\"P1\">\(bars)</part></score-partwise>"
+    }
+
+    private struct Held { let id: String, style: String, composer: String, collection: String, kind: String; var lines: [(text: String, level: Int, marks: [String], swing: Int, isMinor: Bool, beats: Int, changes: Bool)] }
+    private static let held: [Held] = {
+        func line(_ keys: [Int]) -> [[Int]] { keys.map { [$0] } }
+        let five = line([60, 62, 64, 65, 67, 65, 64, 62]), low = line([48, 50, 52, 53, 55, 53, 52, 50]), rests = Array(repeating: [Int](), count: 8)
+        let chords = [[48, 52, 55], [48, 53, 57], [47, 50, 55], [48, 52, 55], [48, 52, 55], [48, 53, 57], [47, 50, 55], [48, 52, 55]]
+        return [
+            Held(id: "a", style: "Folk", composer: "Trad.", collection: "Songs", kind: "Song", lines: [(extract(five, rests), 10, [], 0, false, 4, false), (extract(five, low), 15, [], 0, false, 4, false), (extract(line([57, 59, 60, 62, 64, 62, 60, 59]), low), 20, ["accidentals"], 0, true, 4, false)]),
+            Held(id: "b", style: "Folk", composer: "Corvin", collection: "Songs", kind: "Accompaniment", lines: [(extract(five, chords), 30, ["chords"], 1, false, 4, false), (extract(line([60, 72, 64, 79, 84, 72, 60, 55]), chords, fifths: 1), 45, ["chords", "leaps"], 2, false, 4, false)]),
+            Held(id: "c", style: "Baroque", composer: "Veldmann", collection: "Suites", kind: "Dance", lines: [(extract(line([60, 62, 64, 65, 67, 69]), line([48, 50, 52, 53, 55, 57]), beats: 3), 35, [], 0, false, 3, false), (extract(line([96, 98, 100, 101, 103, 101, 100, 98]), line([24, 26, 28, 29, 31, 29, 28, 26])), 70, ["ledger lines"], 0, false, 4, false), (extract(five, low), 75, [], 3, false, 4, true)]),
+            Held(id: "d", style: "Baroque", composer: "Tal", collection: "Studies", kind: "Study", lines: [(extract([[60, 64], [62, 65], [64, 67], [65, 69]], line([48, 48, 48, 48])), 50, ["chords", "two parts in one hand"], 0, false, 4, false)]),
+            Held(id: "e", style: "Four parts", composer: "Tal", collection: "Hymns", kind: "Hymn", lines: [(extract([[60, 64], [62, 65], [64, 67], [60, 64]], [[48, 55], [47, 55], [48, 55], [48, 52]]), 55, ["chords"], 0, false, 4, false)]),
+            Held(id: "f", style: "Hymns", composer: "Trad.", collection: "Hymns", kind: "Hymn", lines: [(extract([[60, 64], [62, 65], [64, 67], [60, 64]], chords), 25, ["chords"], 0, false, 4, false), ("no music", 95, [], 0, false, 4, false)])
+        ]
+    }()
+    /// A file as the app reads it.
+    private static func library(_ held: [Held], halves: [String] = []) throws -> Library {
+        func short(_ value: Int) -> [UInt8] { [UInt8(value % 256), UInt8(value / 256)] }
+        func long(_ value: Int) -> Data { withUnsafeBytes(of: UInt32(value).littleEndian) { Data($0) } }
+        var rows = Data(), works: [[String: Any]] = [], texts: [Data] = []
+        for (number, one) in held.enumerated() {
+            texts.append(try (Data(one.lines.map(\.text).joined(separator: "\n").utf8) as NSData).compressed(using: .lzma) as Data)
+            for (place, line) in one.lines.enumerated() {
+                let bits = Library.bits(Set(line.marks)) | line.swing << 13 | (line.changes ? 1 << 15 : 0)
+                rows += short(number) + short(4 * place + 1) + short(bits) + short(place)
+                rows += [UInt8(place == 2 ? 1 : 2), line.isMinor ? 1 : 0, 0, UInt8(line.beats), 4] + (0..<15).map { UInt8(min(250, line.level * 5 / 2 + abs($0 - 7) * 5)) }
+            }
+        }
+        // The texts stand behind the list, whose own length depends on where they are: each place has the same number of digits.
+        func list(_ first: Int) throws -> Data {
+            var at = first
+            works = zip(held, texts).map { one, text in
+                defer { at += text.count }
+                return ["id": one.id, "title": "Piece \(one.id)", "composer": one.composer, "style": one.style, "collection": one.collection, "kind": one.kind, "source": "", "licence": "", "offset": at, "length": text.count]
+            }
+            return try (JSONSerialization.data(withJSONObject: works, options: .sortedKeys) as NSData).compressed(using: .lzma) as Data
+        }
+        let begins = 16 + rows.count, place = begins + 20_000
+        var names = try list(place)
+        let size = names.count
+        names += Data(count: 20_000 - names.count)
+        let data = Data("SRB3".utf8) + long(rows.count / 28) + long(begins) + long(size) + rows + names + texts.joined()
+        let lists = try Scores.file(Data(halves.joined(separator: "\n").utf8), "Own.list")
+        return Library([try Scores.file(data, "Own.scores")], halves: lists)
+    }
+
+    @Test func extractsAreChosen() throws {
+        var run = WholeRun()
+        Log.on = false
+        let library = try Self.library(Self.held, halves: ["a:1-2"])
+        func name(_ index: Int?) -> String { index.map(library.id) ?? "nothing" }
+        for index in library.extracts.indices {
+            let own = library.extracts[index], reach = library.reach(index)
+            run.say("\(library.title(index)) · \(library.id(index)) · \(own.metre)\(own.isMinor ? " minor" : "")\(own.changes ? " changes" : "") · swing \(own.swing) · marks \(Library.difficulties.indices.filter { own.marks >> $0 & 1 == 1 }.map { Library.difficulties[$0] }) · levels \([-7, 0, 3, 7].map { library.level(index, sharps: $0) }) · right \(reach.right) left \(reach.left) in \(reach.sharps)")
+            for hands in [[0], [1], [0, 1]] { for inPlace in [false, true] where library.isLine(index, hands, inPlace: inPlace) { run.say("  a line in \(hands)\(inPlace ? ", under five fingers" : "")") } }
+            let fits = [25, 37, 49, 61, 76, 88].map { keys in [nil, 0, 1].map { hand in reach.fits(Room(keys: keys), sharps: 2, by: 3, hand: hand) ? "1" : "0" }.joined() }
+            run.say("  fits on 25 to 88 keys, both hands, right, left: \(fits.joined(separator: " "))")
+            for (sharps, hand) in [(0, nil), (2, 0), (-3, 1)] as [(Int, Int?)] where own.layout == .two {
+                let text = (try? library.sheet(index, in: MusicKey(rawValue: sharps + 7), alone: hand)).map { sheet in sheet.bars.map { "\($0.notes)" }.joined(separator: " / ") } ?? "not read"
+                run.say("  in \(sharps), hand \(hand ?? 2): \(text)")
+            }
+        }
+        // What may be read.
+        var readings: [(name: String, reading: Reading)] = [("everything", Reading())]
+        func add(_ name: String, _ change: (inout Reading) -> Void) { var own = Reading(); change(&own); readings.append((name, own)) }
+        add("songs") { $0.chosen = ["Folk/Trad./Songs"] }; add("a style") { $0.chosen = ["Folk/Trad./Songs", "Folk/Corvin/Songs"] }; add("nothing") { $0.chosen = [] }; add("a book") { $0.chosen = [Reading.book] }
+        add("dances") { $0.kinds = ["Dance"] }; add("in three") { $0.metres = ["3/4"] }; add("with chords") { $0.marks = ["chords"] }; add("with leaps or ledger lines") { $0.marks = ["leaps", "ledger lines"] }; add("by amount") { $0.byAmount = true }; add("dances in four with chords") { ($0.kinds, $0.metres, $0.marks) = (["Dance"], ["4/4"], ["chords"]) }
+        add("many places") { $0.chosen = ["Folk/Trad./Songs", "Baroque/Veldmann/Suites", "Four parts/Tal/Hymns", "Hymns/Trad./Hymns", "New/A/B", "New/C/D", "Other/E/F"] }
+        let places = library.works.map(\.place) + ["New/A/B", "New/C/D", "New/G/H", "Other/E/F", "Other/I/J"]
+        for (name, reading) in readings {
+            run.say("\(name): “\(reading.name(["My choice": readings[1].reading], of: places))” · " + reading.extracts(of: library).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.map(library.id))" }.joined(separator: " · "))
+            for hasBook in [false, true] {
+                var shelf = Shelf(reading, library, hasBook: hasBook, seen: ["a:1-2"])
+                run.say("  \(hasBook ? "with" : "without") the book: empty \(shelf.isEmpty), only the book \(shelf.hasOnlyBook), styles \(shelf.styles.sorted())")
+                guard !shelf.isEmpty else { continue }
+                run.say("  12 turns: \((0..<12).map { _ in shelf.style() })")
+            }
+        }
+        // Extracts come one after the other, each with the music and keys that a session may ask for.
+        for (name, change) in [("as they are", { _ in }), ("in three", { $0.metre = "3/4" }), ("swung", { $0.swing = 1 }), ("with leaps", { $0.favour([Ability(id: "r.leap.5"), Ability(id: "r.ledger.1.up"), Ability(id: "r.right")]) }), ("on 49 keys", { $0.room = Room(keys: 49) }), ("harder for this reader", { $0.fit = Fit([.init(id: "a:1-2", marks: 0, sharps: 0, off: 1.5), .init(id: "b:1-2", marks: 4, sharps: 3, off: -1)], size: Library.difficulties.count) })] as [(String, (inout Shelf) -> Void)] {
+            var shelf = Shelf(Reading(), library, hasBook: false, seen: ["a:1-2", "c:1-2"])
+            change(&shelf)
+            for style in library.styles.keys.sorted() {
+                for search in Shelf.Search.allCases {
+                    for (key, level) in [(MusicKey(rawValue: 7), 1.0...2), (MusicKey(rawValue: 9), 3...5), (MusicKey(rawValue: 22), 1...3), (MusicKey(rawValue: 7), 9...10)] {
+                        let found = shelf.pop(style, key: key, level: level, slack: 0.5, search)
+                        run.say("\(name), \(style), \(search), key \(key.rawValue), \(level): \(name == "on 49 keys" && found != nil ? "\(shelf.fits(found!, key: key, hand: nil)) " : "")\(found.map(library.id) ?? "nothing")\(found.map { String(format: " %.2f", shelf.level($0, sharps: key.sharps, isKnown: true)) } ?? "")")
+                    }
+                }
+            }
+        }
+        // What a step of Transposition takes.
+        for step in Transposing.steps { let shelf = Shelf(step, library, seen: []); run.say("\(step.name): \(library.extracts.indices.filter { step.takes($0, of: library) }.map(library.id)), styles \(shelf.styles.sorted())") }
+        let broken = Library([try Scores.file(Data("SRB2 no file".utf8), "x.scores")], halves: nil); run.say("a file of another kind: \(broken.extracts.count)")
+        for text in ["", "<note key=\"60\">", "<fifths>-3</fifths><note key=\"60\"><staff>2</staff><note key=\"200\"><staff>1</staff><fifths>4</fifths>", "<note key=\"5"] { let reach = Library.Reach(text.utf8); run.say("“\(text)”: \(reach.sharps) right \(reach.right) left \(reach.left)") }
+        try run.compare("shelf extracts")
+    }
+
+    @Test func theReachOfAllExtractsIsKept() async throws {
+        var run = WholeRun()
+        Log.on = false
+        let folder = root.appending(path: "caches")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for time in ["measured", "read", "damaged"] {
+            if time == "damaged" { for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) { try Data("x".utf8).write(to: file) } }
+            let library = try Self.library(Self.held)
+            run.say("\(time): known before \(library.isMeasured) \(library.knows(0))"); _ = library.reach(0); run.say("  one alone \(library.knows(0)) \(library.knows(1))")
+            var isDone = 0
+            library.measure(folder) { isDone += 1 }; library.measure(folder) { isDone += 10 }
+            await Scores.until { isDone > 0 }
+            library.measure(folder) { isDone += 100 }
+            run.say("  after it \(library.isMeasured) \(isDone): " + library.extracts.indices.map { let own = library.reach($0); return "\(own.right.low)–\(own.right.high) \(own.left.low)–\(own.left.high)" }.joined(separator: " | "))
+            var shelf = Shelf(Reading(), library, hasBook: false, seen: []); shelf.room = Room(keys: 25)
+            run.say("  on 25 keys: " + library.styles.keys.sorted().map { style in "\(style) \(shelf.pop(style, key: MusicKey(rawValue: 7), level: 1...10, slack: 0, .new, hand: 0).map(library.id) ?? "nothing")" }.joined(separator: " · "))
+        }
+        try run.compare("shelf the reach of extracts")
+    }
+
+    // MARK: Rhythms in pieces
+
+    @Test func rhythmsInPieces() throws {
+        var run = WholeRun()
+        Log.on = false
+        let library = try Self.library(Self.held)
+        let rows: [String: [[Any]]] = [
+            "eighths": [["a:1-2", 1.5, 1, 1, 0, 2], ["a:5-2", 2.0, 3, 0, 0, 2], ["b:1-2", 4.0, 2, 1, 0, 4, 240, [[0, "rit."], [960, "a tempo"], [1920]]], ["c:1-2", 3.0, 3, 1, 2, 3], ["nobody:1-2", 2.0, 1, 1, 0, 2], ["e:1-2", 2.5, 1, 1, 0, 2]],
+            "3:2": [["d:1-2", 5.0, 3, 1, 0, 6], ["a:1-2", 1.0, 3, 1, 1, 3]], "sixteenths": [["a:1-2"], ["b:5-2", 6.0, 1, 0, 1, 4, 480, [[0, "accel."], [5000, "rit."], [9000, ""]]]]
+        ]
+        let file = try Scores.file((JSONSerialization.data(withJSONObject: rows) as NSData).compressed(using: .lzma) as Data, "Own.rhythms"), other = try Scores.file(Data("x".utf8), "Other.rhythms"), book = RhythmBook([file, other], library)
+        for thing in rows.keys.sorted() + ["nothing"] {
+            run.say("\(thing): " + book.all(thing).map { "\($0.id) level \($0.level) hands \($0.hands)\($0.isPlain ? " plain" : "") key \($0.key.rawValue) \($0.metre) \($0.density) notes\($0.isUneven ? " uneven" : "") \($0.changes.map { "\($0.tick) \($0.name)" })" }.joined(separator: " | "))
+            for level in [0.5, 2, 3.5, 9] {
+                for hand in [nil, 0, 1] as [Int?] {
+                    for (name, keys, metres, last) in [("any", [], [], nil), ("in G", [MusicKey(rawValue: 8)], [], nil), ("in three", [], [Metre([3], 4)], nil), ("another one", [], [], "a:1-2")] as [(String, Set<MusicKey>, Set<Metre>, String?)] {
+                        run.say("  level \(level), hand \(hand ?? 2), \(name): \(book.row(thing, level, in: keys, hand: hand, metres: metres, not: last)?.id ?? "nothing")")
+                    }
+                }
+            }
+            run.say("  that fits nothing: \(book.row(thing, 3, fits: { _ in false })?.id ?? "nothing"), only d: \(book.row(thing, 3, fits: { $0.id.hasPrefix("d") })?.id ?? "nothing")")
+        }
+        for changes in [[], [(0, "rit."), (1920, "")], [(0, "rit."), (3840, "")], [(0, "accel."), (960, "rit."), (1920, "")], [(0, "accel."), (4800, "")], [(0, "accel."), (960, "a tempo"), (1920, "rit."), (2400, "")], [(0, "rit."), (960, "accel."), (1920, "")]] as [[(Int, String)]] {
+            let own = Rhythm.bends(changes.map { (tick: $0.0, name: $0.1) }); run.say("\(changes.map { "\($0.0) \($0.1)" }): \(own.bends.map { "\($0.start)–\($0.end) from \($0.from) to \($0.to)" }) \(own.words.map { "\($0.tick) \($0.name) \($0.part ?? 0)" })")
+        }
+        for isRatio in [true, false] { run.say("simple notes: \(Rhythm.simple(isRatio))") }
+        try run.compare("shelf rhythms in pieces")
+    }
+
+    // MARK: The scores of a piece
+
+    @Test func theScoresOfAPiece() async throws {
+        var run = WholeRun()
+        Log.on = false
+        for piece in Pieces.shared.all { Pieces.shared.delete(piece.id) }
+        defer { (Pieces.shared.shelves, Pieces.shared.scores) = ([], nil); for piece in Pieces.shared.all { Pieces.shared.delete(piece.id) } }
+        let list = made(composers: [["name": "Corvin", "given": "Anna"]], works: [["id": "corvin-1", "c": 0, "t": "Evening", "scores": [["typed"], ["imslp", "Evening (Corvin, Anna)"], ["musescore", "https://example.org/1"]]], ["id": "corvin-2", "c": 0, "t": "Morning", "scores": [["own", "mine"]]], ["id": "corvin-3", "c": 0, "t": "Noon", "scores": [["musescore", "https://example.org/3"]]], ["id": "corvin-4", "c": 0, "t": "Night"]])
+        Repertoire.shared = Repertoire(root, list)
+        for hasFiles in [false, true] {
+            if hasFiles { Pieces.shared.scores = try Scores.shelf("Repertoire", "Repertoire", [.init(id: "corvin-1", title: "Evening", composer: "Anna Corvin", source: "a free score"), .init(id: "corvin-4", title: "Night", text: Data("no music".utf8))]); Pieces.shared.shelves = [try Scores.shelf("Own", "My scores", [.init(id: "mine", title: "My morning", composer: "Corvin")])] }
+            for number in 1...4 {
+                let work = list["corvin-\(number)"]!, desk = ScoreDesk(), piece = ScorePiece(id: work.id, title: work.title, composer: "Anna Corvin", page: work.page, museScore: work.museScore)
+                var used: [String] = []
+                func say(_ what: String, hasParts: Bool = false) {
+                    let own = ScoreList(desk: desk, piece: piece, listed: work, hasParts: hasParts, own: used.last) { used.append($0) }
+                    run.say("\(work.title), \(what): ready \(own.readyID ?? "none") “\(own.readyDetail)” used \(own.used == nil ? "none" : Pieces.shared[own.used!]?.title ?? "gone") \(own.usesReady ? "(the ready one)" : "") · \(own.all.map { one in own.detail(one) }) · its pages \(own.original?.name ?? "none") · \(own.advice.prefix(90)) · \(own.archived)\(desk.pages.map { " · open: \($0.name) \($0.count ?? 0)" } ?? "")\(desk.problem.map { " · \($0)" } ?? "")\(desk.showsCamera ? " · camera" : "")\(desk.printed == nil ? "" : " · prints")")
+                    (desk.pages, desk.problem, desk.printed) = (nil, nil, nil)
+                }
+                let scores = ScoreList(desk: desk, piece: piece, listed: work, own: nil) { used.append($0) }
+                say("at first"); say("with parts", hasParts: true); scores.printOut(); say("printed"); scores.chooseReady(); say("the ready one is chosen"); scores.printOut(); say("printed again")
+                desk.showsCamera = true; desk.take([Scores.picture(), Scores.picture(80, 60)], from: "Camera", for: piece); say("two pictures"); desk.take([], from: "Camera", for: piece); say("no picture")
+                await desk.take(photos: [{ nil }, { Scores.picture().jpegData(compressionQuality: 1) }], for: piece); say("a photo")
+                for (name, data) in [("a.pdf", Scores.pages(2)), ("b.jpg", Scores.picture().jpegData(compressionQuality: 1)!), ("c.musicxml", Scores.notes()), ("d.txt", Data("x".utf8)), ("e.pdf", Data())] { var done: [Work] = []; desk.take(.success(try Scores.file(data, name)), for: piece) { done.append($0) }; say("file \(name), notes \(done.count)"); if let first = done.first { scores.choose(first.id); say("its notes are used") } }
+                desk.take(.failure(CocoaError(.fileNoSuchFile)), for: piece) { _ in }; run.say("no file: \(desk.problem != nil)"); desk.problem = nil
+                // The page of its notes knows whose they are.
+                for notes in Pieces.shared.all.prefix(3) {
+                    for onList in [false, true] {
+                        if onList { Repertoire.shared.add(work) }
+                        let owner = ScoreOwner(piece: notes), asked = owner.asked
+                        owner.use(notes.id)
+                        run.say("  “\(notes.title)”\(onList ? ", on the list" : ""): belongs to \(owner.belongs ?? "nothing"), asked as “\(asked.title)” · \(asked.composer) · \(asked.page ?? "no page") · \(asked.museScore ?? "no version"); its own notes \(owner.own == notes.id); opens \(owner.open(notes.id, on: desk)?.title ?? "nothing"), the ready one \(owner.open(nil, on: desk)?.title ?? desk.problem ?? "nothing")")
+                        desk.problem = nil
+                    }
+                    Repertoire.shared.remove(work.id)
+                }
+                for one in Originals.shared.all { Originals.shared.delete(one) }
+                for piece in Pieces.shared.all { Pieces.shared.delete(piece.id) }
+            }
+        }
+        try run.compare("shelf the scores of a piece")
+    }
 }
