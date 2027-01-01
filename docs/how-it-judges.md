@@ -26,7 +26,7 @@ Beside each yellow or red note stands a small sign that says why. A tap near it 
 | ♮ ♯ ♭ | played natural, sharp or flat |
 | a letter, such as D or F♯ | this key was played in its place |
 | ∅ | missed |
-| arrow up and down | the right notes, not in the position nearest to the chord before |
+| arrow up and down | the right notes, not in the position that follows from the chord before, or not from the note that the page names |
 | rest, struck out | a key was still down in the rest |
 | + | a key too many |
 | ✕ | a wrong key that belongs to no single note |
@@ -90,10 +90,11 @@ The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. 
 
 In Progressions and Lead sheets most ways of playing ask for each chord close to the one before. Without notes on the page:
 
-- The position with the least way from the chord before is right: the half steps of all fingers together. Two that are equally near are both right.
+- The position with the least way from the chord before is right: the half steps of all fingers together. Of two that are equally near the one that keeps a shared note is right, then the one that goes against the bass, or where the bass leaps, down after a seventh; if nothing decides, both are.
+- In close chords, where no note is shared and the bass goes a step, the hand goes against the bass: D G B over G after F A C over F. With the bass it would run in octaves and fifths beside it. From V to vi, and from ♭VII to i, both are right, because the leading note goes up. Between V and VI in minor, and after a diminished chord a half step below, the nearest one is right.
 - What counts is the chord as it was played. After a wrong one the position on the page is right as well.
-- The first chord may lie in any octave. As long as the hands lie as on the page, or whole octaves away, what the page writes is right.
-- In another position the whole chord is red. The app says once which position was the nearest, and how far both were.
+- The first chord may lie in any position, unless the page names its lowest note: “right hand from B up”. As long as the hands lie as on the page, or whole octaves away, what the page writes is right.
+- In another position the whole chord is red. The app says once which position is right and why: how far both were, or that the hand went with the bass.
 - A bass note by itself may lie in any octave. A chord on its root has one position. "The octave has to be right" asks for the very keys of the page.
 
 ## Progressions

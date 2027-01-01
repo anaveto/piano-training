@@ -5,6 +5,40 @@ import Foundation
 struct Positions {
     let tick: Int, staves: Set<Int>, forms: [[Int]]
     var under: Int?
+    /// The page names the note from which it is to begin: then no other position is right.
+    var isNamed = false
+    /// How it follows from the chord before.
+    var way: Way?
+
+    /// A position that is not right although its notes are.
+    enum Fault { case far, along, seventh, shared, start }
+    /// How the hand goes on to the next chord in close position. The nearest one is right; of two equally near ones the one that keeps a shared note where it is, then the one that goes against the bass,
+    /// or where that leaps, down after a seventh (Keyboard Skills for the Practical Musician, page 21). Where no note is shared and the bass goes a step, the hand goes against it: with it the notes would run in octaves and fifths beside it (Heacox, Keyboard Training in Harmony, chapter 1, 6;
+    /// Keyboard Skills for the Practical Musician, page 20).
+    struct Way {
+        enum Rule { case nearest, against, either }
+        /// 1: the bass goes a step up, -1: down, 0: it stays or leaps, and may leap to either side. `hand`: where the hand goes then, if nothing else decides.
+        let bass: Int, hand: Int, rule: Rule
+    }
+
+    nonisolated static func right(_ all: [[Int]], after before: [Int], _ way: Way?) -> [[Int]] {
+        func least(_ some: [[Int]], _ cost: ([Int]) -> Int) -> [[Int]] {
+            let least = some.map(cost).min()
+            return some.filter { cost($0) == least }
+        }
+        func nearest(_ some: [[Int]]) -> [[Int]] { least(least(some) { movement(before, $0) }) { -kept(before, $0) } }
+        let near = nearest(all), hand = way?.hand ?? 0, against = hand == 0 ? [] : nearest(all.filter { direction(before, $0) == hand })
+        guard let way, !against.isEmpty else { return near }
+        switch way.rule {
+        case .against: return against
+        case .either: return near + against
+        case .nearest: return near.contains(against[0]) ? against : near
+        }
+    }
+    /// How many notes stay where they are.
+    nonisolated static func kept(_ a: [Int], _ b: [Int]) -> Int { Set(a).intersection(b).count }
+    /// 1: the hand goes up, -1: down.
+    nonisolated static func direction(_ a: [Int], _ b: [Int]) -> Int { (b.reduce(0, +) * a.count - a.reduce(0, +) * b.count).signum() }
 
     /// Half steps that the fingers move in all.
     nonisolated static func movement(_ a: [Int], _ b: [Int]) -> Int {
@@ -24,7 +58,7 @@ enum Voicing: String, Codable, CaseIterable {
          "fourths": "Fourths, left hand", "spread": "Rootless, two hands", "drop2": "Drop 2", "upper": "Upper structures, two hands"][rawValue]!
     }
     var details: String {
-        ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord nearest by, with the symbol's 9, 11 or 13", "left": "the left hand moves as little as it can", "open": "left hand root and fifth, right hand third and root",
+        ["root": "only the note that the symbol names", "position": "each chord from its root up, 1 3 5 or 1 3 5 7", "close": "left hand the root, right hand the chord nearest by, with the symbol's 9, 11 or 13", "left": "each chord in the left hand, nearest by", "open": "left hand root and fifth, right hand third and root",
          "shell": "root and seventh, or root and third", "guide": "left hand the root, right hand third and seventh", "rootless": "3 5 7 9, or 7 9 3 5; on dominant chords 13 for 5, ♭9 and ♭13 before a minor chord; on ø and dim7 the root for 9",
          "fourths": "stacked fourths", "spread": "third and seventh in the left hand, 9 and 5 or 13 in the right hand", "drop2": "a close chord whose second note from the top goes down an octave", "upper": "third and seventh in the left hand, a triad of another root in the right, as D over C7"][rawValue]!
     }
@@ -167,25 +201,46 @@ enum Voicing: String, Codable, CaseIterable {
     /// Each chord's notes, right hand and left hand, each as near to those before as can be. `start`: which form the first chord takes.
     /// `under`: for a tune, the keys that the left hand stays under. `bars`: the bars in which each chord stands; within one, neither hand goes where the other one has been.
     /// On a keyboard with fewer keys the hands come as near to each other as they have to.
-    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
-        let usual = voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, keys: nil)
+    /// `bass`: the lowest notes, where the chords do not say so themselves.
+    func voiced(_ chords: [Numeral], in key: MusicKey, start: Int = 0, under: [Int]? = nil, bars: [ClosedRange<Int>]? = nil, mixed: Bool = false, bass: [Int]? = nil, on room: Room = .whole) -> [[[Sheet.Pitch]]]? {
+        let ways = ways(chords, in: key, bass: bass), usual = voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: nil)
         if room.isWhole || usual.map({ room.fits($0.joined().joined().map(\.key)) }) == true { return usual }
-        return room.places.lazy.compactMap { voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, keys: $0) }.first
+        return room.places.lazy.compactMap { voiced(chords, in: key, start: start, under: under, bars: bars, mixed: mixed, ways: ways, keys: $0) }.first
     }
 
-    private func voiced(_ chords: [Numeral], in key: MusicKey, start: Int, under: [Int]?, bars: [ClosedRange<Int>]?, mixed: Bool, keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
+    /// How each chord follows from the one before.
+    func ways(_ chords: [Numeral], in key: MusicKey, bass: [Int]? = nil) -> [Positions.Way?] {
+        let low = bass ?? chords.map { let own = $0.low(in: key); return Sheet.Pitch(step: own.letter, alter: own.alter).key }
+        return chords.indices.map { index in
+            guard index > 0 else { return nil }
+            let from = chords[index - 1], to = chords[index], by = ((low[index] - low[index - 1]) % 12 + 12) % 12, root = (to.semitones - from.semitones + 12) % 12, step = by == 1 || by == 2 ? 1 : by == 10 || by == 11 ? -1 : 0
+            func has(_ chord: Numeral, _ notes: Set<Int>) -> Bool { notes.isSubset(of: chord.type.intervals.map(\.semitones)) }
+            let hand = step != 0 ? -step : from.type.intervals.contains { $0.letters == 6 } ? -1 : 0
+            let isApart = Set(from.type.intervals.map { $0.semitones % 12 }).isDisjoint(with: to.type.intervals.map { ($0.semitones + root) % 12 })
+            // In the other ways of playing, those of jazz, chords a second apart often go side by side (Smith, Jazz Theory, page 43).
+            guard step != 0, isApart, [.close, .left].contains(self) else { return .init(bass: step, hand: hand, rule: .nearest) }
+            let isMajor = has(from, [0, 4, 7])
+            // A leading note goes up to its goal, and not down by an augmented second: V and VI in minor, back as well (Heacox, 20), and the root of a diminished chord.
+            if isMajor && has(to, [0, 4, 7]) && (root == 1 || root == 11) || has(from, [0, 3, 6]) && root == 1 { return .init(bass: step, hand: hand, rule: .nearest) }
+            // V vi, and the same two chords as ♭VII i: books let the leading note go up with the bass where it is on top, and songs always (Hutchinson, 26.7.4; Keyboard Skills, page 20, on I V vi IV).
+            if isMajor, has(to, [0, 3, 7]), root == 2, from.semitones == 7 || from.semitones == 10 { return .init(bass: step, hand: hand, rule: .either) }
+            return .init(bass: step, hand: hand, rule: .against)
+        }
+    }
+
+    private func voiced(_ chords: [Numeral], in key: MusicKey, start: Int, under: [Int]?, bars: [ClosedRange<Int>]?, mixed: Bool, ways: [Positions.Way?], keys: ClosedRange<Int>?) -> [[[Sheet.Pitch]]]? {
         /// The places that a chord can take after those before it, the best one first. `meets`: a hand goes where the other one has been in the same bar.
         func options(_ number: Int, after out: [[[Sheet.Pitch]]], free: Bool = false, reach: Int = 0, beyond: Int = 0) -> [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] {
             let chord = chords[number], forms = forms(chord.type, mixed: mixed, toMinor: chord.goesToMinor).map { form in chord.bass.map { "\($0)" + form.dropFirst() } ?? form }
             let same = bars.map { bars in out.indices.filter { bars[$0].overlaps(bars[number]) }.map { out[$0] } } ?? []
             let floor = same.compactMap { $0[1].last?.key }.max() ?? 0, ceiling = same.compactMap { $0[0].first?.key }.min() ?? 127
             var all: [(cost: Double, hands: [[Sheet.Pitch]], meets: Bool)] = []
-            for (index, form) in forms.enumerated() where free || !out.isEmpty || under != nil || index == start % forms.count {
+            for (index, form) in forms.enumerated() where free || !out.isEmpty || index == start % forms.count {
                 let parts = form.split(separator: "|").map(String.init), left = places(parts[0], chord, key, staff: 1, under: under?[number], follows: !out.isEmpty, beyond: beyond, on: keys), right = parts.count > 1 ? places(parts[1], chord, key, staff: 0, follows: !out.isEmpty, beyond: beyond, on: keys) : [[]]
                 for low in left {
                     for high in right where high.isEmpty || low.last!.key < high[0].key && isTogether(low.map(\.key), high.map(\.key), reach) {
                         let hands = [high, low]
-                        let cost = (0...1).reduce(0.0) { sum, staff in
+                        var cost = (0...1).reduce(0.0) { sum, staff in
                             let own = hands[staff]
                             guard !own.isEmpty else { return sum }
                             let off = abs(Double(own.map(\.key).reduce(0, +)) / Double(own.count) - ranges[staff].middle)
@@ -193,6 +248,12 @@ enum Voicing: String, Codable, CaseIterable {
                             // The bass goes where it has to.
                             let isBass = staff == 1 && own.count == 1 && self != .drop2
                             return sum + Double(Self.movement(before, own)) * (isBass ? 0.2 : 1) + (near.contains(staff) ? 0.02 * off : 0.25 * max(0, off - 3))
+                        }
+                        // As `Positions.right` has it: what decides between equally near ones is less than a half step in all.
+                        if let last = out.last, let way = ways[number], !near.isEmpty {
+                            let from = near.flatMap { last[$0].map(\.key) }.sorted(), to = near.flatMap { hands[$0].map(\.key) }.sorted(), isAlong = way.hand != 0 && Positions.direction(from, to) != way.hand
+                            cost -= 0.2 * Double(Positions.kept(from, to))
+                            if isAlong { cost += way.rule == .against ? 1000 : 0.15 }
                         }
                         all.append((cost, hands, low.last!.key >= ceiling || high.first.map { $0.key <= floor } == true))
                     }
@@ -215,7 +276,8 @@ enum Voicing: String, Codable, CaseIterable {
         }
         var out: [[[Sheet.Pitch]]] = []
         for number in chords.indices {
-            guard let best = options(number, after: out).first else { return nil }
+            // Under a low tune the first chord may have no room in its own form: then it lies as it can.
+            guard let best = options(number, after: out).first ?? (out.isEmpty && under != nil ? options(number, after: out, free: true).first : nil) else { return nil }
             guard best.meets, let bars, var first = out.indices.first(where: { bars[$0].overlaps(bars[number]) }) else { out.append(best.hands); continue }
             // No place is left beside the chords before it in the bar: they go elsewhere, all of them together as near as can be.
             while first > 0, bars[first - 1].overlaps(bars[first]) { first -= 1 }
@@ -257,6 +319,15 @@ enum Voicing: String, Codable, CaseIterable {
             out += (3...7).map { keys(parts[1], $0) }.filter { low.last! < $0[0] && (isTogether(low, $0) || $0[0] - low.last! == hands[0][0].key - hands[1].last!.key) }.map { low + $0 }
         }
         return out
+    }
+
+    /// Where the first chord does not lie in the first of its forms, for triads on its root, the note from which it does: "right hand from B up" for Em as B E G. Of two hands that of the right one.
+    /// No figure and no slash: these name the lowest note of all, and that is the root in the other hand, or left to the bass.
+    func begins(_ hands: [[Sheet.Pitch]], _ chord: Numeral, in key: MusicKey, mixed: Bool = false) -> String? {
+        guard let hand = near.min(), let low = hands[hand].first, let form = forms(chord.type, mixed: mixed).first else { return nil }
+        let parts = form.split(separator: "|").map(String.init), usual = tones(parts[hand == 0 ? 1 : 0], chord, key)[0].key
+        guard (low.key - usual) % 12 != 0 else { return nil }
+        return "\(hand == 0 ? "right" : "left") hand from \(Music.letters[low.step % 7] + String(repeating: low.alter < 0 ? "♭" : "♯", count: abs(low.alter))) up"
     }
 
     /// Which of its forms was taken, where another one has other notes: "1–7" or "1–3" of a shell, of an upper structure the triad, "A♭ over 3–7".

@@ -167,7 +167,7 @@ struct HarmonyMaterial: View {
             ForEach(Voicing.allCases, id: \.self) { voicing in
                 Toggle(voicing.name, voicing.details, isOn: Binding { own.voicings.contains(voicing) } set: { _ in settings.harmony.voicings.formSymmetricDifference([voicing]) }).spot(voicing.name).padding(.vertical, 4)
             }
-        } header: { Text("Voicings") } footer: { Text("The open chord is for triads. Shell, root with third and seventh, rootless, fourths, Drop 2 and upper structures are for chords with a seventh. Each chord comes in the position closest to the one before, and only that one is right.") }
+        } header: { Text("Voicings") } footer: { Text("The open chord is for triads. Shell, root with third and seventh, rootless, fourths, Drop 2 and upper structures are for chords with a seventh. Each chord comes in the position closest to the one before, and only that one is right. In close chords that share no note the hand goes against the bass; the info button of an exercise shows how.") }
         Section("Keys") { SightKeyPicker(keys: $settings.harmony.keys) }
     }
 }
