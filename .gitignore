@@ -21,6 +21,7 @@ __pycache__/
 *.onnx
 target/
 *.pieces
+*.wholes
 *.list
 *.notes
 # The drums, the bass and the strings (tools/cut-band.py), out of a file of its own.
