@@ -202,7 +202,7 @@ extension Room {
             tune = (Quiz.rest(item), kind.isShift ? Shift.song(item) : LeadBook.shared.named[Quiz.rest(item)]?.song, (kind.base == .whole ? 0 : 12) + (kind.isShift ? 2 : 0))
         }
         if let keys = tunes[tune.id] { return keys + tune.more }
-        let notes = tune.song?.written.map(\.note.key) ?? [], keys = notes.isEmpty ? 0 : notes.max()! - notes.min()! + 12
+        let keys = tune.song?.reach.map { $0.count + 11 } ?? 0
         tunes[tune.id] = keys
         return keys + tune.more
     }

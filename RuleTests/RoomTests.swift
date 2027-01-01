@@ -58,6 +58,32 @@ import Testing
         return kind == .hands ? .hands(item, in: key, tempo: 90, given: true, on: room) : Question(item, in: key, tempo: 90, given: true)
     }
 
+    /// An exercise of Technique lies there when all its keys do, over one octave or over more, whichever keyboard was asked about before.
+    @Test func exercisesOfTechnique() throws {
+        let items = Technique().items, some = try stride(from: 0, to: items.count, by: 97).map { try #require(Drill.split(items[$0])) }
+        for size in [61, 25, 49, 32, 76, 25] {
+            let room = Room(keys: size)
+            for (group, key) in some.map({ ($0.group, $0.key) }) {
+                // One way after the other: over so many octaves, and in parallel where contrary motion goes too far. A test has one only.
+                let drill = try #require(Drill(group)), ways = drill.exam != nil ? [drill] : ((1...drill.range).map { (drill.motion, $0) } + (drill.motion == .contrary ? [(.octave, 1)] : [])).map { motion, octaves in
+                    var own = drill
+                    (own.motion, own.octaves) = (motion, octaves)
+                    return own
+                }
+                let lies = ways.contains { room.fits($0.hands(in: key).joined().joined().map(\.key)) }
+                #expect(Drill.lies(group, in: key, on: room) == lies, "\(group) in \(key.name) on \(size) keys")
+            }
+        }
+    }
+
+    /// How far a tune goes, by the bars that are played of it: a key in a bar that is left out is none of it, and rests are no keys.
+    @Test func howFarATuneGoes() {
+        func note(_ step: Int) -> [Int] { [step, 0, 4, 0, 1, 1, 0] }
+        let bars = [[note(35), note(39)], [[-1, 0, 2, 0, 1, 1, 0], note(42)], [note(60)]].map { Tune.Bar(n: $0, c: []) }
+        func song(_ order: [Int]) -> Song { Song(time: [2, 4], sharps: 0, bars: bars, order: order, phrases: [0], swing: nil) }
+        #expect(song([0, 1, 0]).reach == 60...72 && song([2]).reach?.count == 1 && song([]).reach == nil)
+    }
+
     /// A whole tune lies on the keys in every key and at each step of its way, with a bass below it where one is asked for; one that goes farther waits.
     @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes"), arguments: sizes) func wholeTunes(_ keys: Int) throws {
         let settings = settings(keys), room = settings.room
