@@ -409,7 +409,7 @@ import Testing
     @Test func whileTheNextOneIsAskedAboutTheLastResultIsGone() async throws {
         let own = try await asked()
         own.solo.verdict.act(.right)
-        own.solo.verdict.act(.confirm)
+        own.solo.verdict.act(.middle)
         await own.until { $0.solo.verdict.isAsking }
         #expect(own.solo.report != nil)
         #expect(try look(own).text == " ")
@@ -479,7 +479,7 @@ import Testing
         // The hands stay off the keys from here on.
         await RuleTests.go(60) { own.solo.asksDone }
         let done = try #require(look(own).done)
-        #expect(done.keys == own.settings[act: .confirm] && !done.isPedal)
+        #expect(done.keys == own.settings[act: .done] && !done.isPedal)
         own.solo.key(60, true, at: Clock.now, velocity: 60)
         #expect(try look(own).done?.isPedal == true)
         own.solo.stop()

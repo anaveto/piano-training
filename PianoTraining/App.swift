@@ -219,6 +219,7 @@ struct SettingsPages: Rowed {
                 }
             }
             Page(.pedals) { PedalRows(settings: $settings) }
+            Page(.keystrokes) { KeystrokeRows(settings: $settings) }
             ErrorCount()
         }
         Aside {
