@@ -24,6 +24,12 @@ extension Syllabus {
     static let lines = Dictionary(steps.values.flatMap { $0 }.flatMap { line, all in all.map { ($0.target.id, line) } }) { first, _ in first }
     /// The notes a minute of each exercise on the first level that has it.
     static let least = Dictionary(steps.values.flatMap { $0.values.joined() }.map { ($0.target.id, $0.notes) }, uniquingKeysWith: min)
+    /// How an exercise is written on the first level that asks for this tempo.
+    static func drill(_ id: String, at tempo: Int) -> Drill? {
+        let all = targets[id] ?? []
+        return (all.filter { $0.notes >= tempo }.min { $0.notes < $1.notes } ?? all.max { $0.notes < $1.notes })?.drill
+    }
+    private static let targets = Dictionary(grouping: steps.values.flatMap { $0.values.joined() }.map(\.target), by: \.id)
 }
 
 /// Technique by the piano syllabus (Syllabus.swift), key by key. A day begins one key, with one exercise of each line that is open in it, and what a day leaves of its key comes before the next one. In each key each line goes by itself from
@@ -95,7 +101,7 @@ extension Course {
         return Syllabus.Line.allCases.filter { line in
             let at = step(line, key)
             guard let next = open(line, key).first else { return false }
-            return next.target.level.rawValue <= level + (at > 0 ? 1 : 0) && settings.room.takes(next.item, of: .technique)
+            return next.target.level.rawValue <= level + (at > 0 ? 1 : 0) && settings.room.takes(next.item, of: .technique) && !rests(atWall: next.target.id)
         }
     }
 
@@ -103,8 +109,11 @@ extension Course {
     private func day(_ line: Syllabus.Line, _ key: MusicKey, ofLevels: Bool = false) -> Int { (steps(line, key).map(\.item) + (line == .legato && !ofLevels ? [older(key)] : [])).compactMap { Speeds.shared.last[$0]?.day }.max() ?? -1 }
 
     private static func line(_ item: String) -> Syllabus.Line? { item.lastIndex(of: ":").flatMap { Syllabus.lines[String(item[..<$0])] } }
-    /// The lines that had their turn today, in whichever key.
-    private var played: Set<Syllabus.Line> { Set(Speeds.shared.climbs.filter { $0.value.day == today() && $0.value.isOver }.keys.compactMap(Self.line)) }
+    /// The lines that had their turn today, in whichever key, and those of which the place at a wall had it.
+    private var played: Set<Syllabus.Line> {
+        let day = today(), walls = settings.wall.isOn ? Speeds.shared.stops.filter { $0.value.isWorked(on: day) }.keys.compactMap { Syllabus.lines[$0] } : []
+        return Set(Speeds.shared.climbs.filter { $0.value.day == day && $0.value.isOver }.keys.compactMap(Self.line)).union(walls)
+    }
 
     /// The key that waited longest, of several the first one of the syllabus. A chromatic scale is the same in major and minor: the other one of the two has it on another round.
     private var nextVisit: KeyVisit? {
@@ -128,9 +137,9 @@ extension Course {
         let key = MusicKey(rawValue: visit.key)
         let open = visit.left.compactMap(Syllabus.Line.init).filter { !played.contains($0) }.enumerated().compactMap { place, line -> (turn: KeyTurn, day: Int, place: Int)? in
             let all = open(line, key)
-            guard let next = all.first, settings.room.takes(next.item, of: .technique) else { return nil }
+            guard let next = all.first, settings.room.takes(next.item, of: .technique), !rests(atWall: next.target.id) else { return nil }
             let climb = Speeds.shared.climbs[next.item].flatMap { $0.day == today() && !$0.isOver ? $0 : nil }, own = exercise(all, climb?.per), push = daily(settings.push)
-            guard Speeds.shared.nextKey(own.id, own.keys, most: own.goal, per: own.drill!.perBeat, push) != nil else { return nil }
+            guard Speeds.shared.nextKey(own.id, own.keys, most: most(own.id, own.goal), per: own.drill!.perBeat, push) != nil else { return nil }
             return (KeyTurn(visit: visit, key: key, target: next.target, exercise: own, isMidway: climb != nil), day(line, key), place)
         }
         return open.min { ($0.turn.isMidway ? 0 : 1, $0.day, $0.place) < ($1.turn.isMidway ? 0 : 1, $1.day, $1.place) }?.turn
@@ -153,7 +162,7 @@ extension Course {
 
     func nextInKey(_ push: Push) -> Turn? {
         guard let turn = keyTurn, case let own = turn.exercise,
-              let climb = Speeds.shared.climb(own.id, own.keys, start: start(own), most: own.goal, least: least, per: own.drill!.perBeat, reads: settings[practice: subject] != .off, daily(push)) else { return nil }
+              let climb = Speeds.shared.climb(own.id, own.keys, start: start(own), most: most(own.id, own.goal), least: least, per: own.drill!.perBeat, reads: settings[practice: subject] != .off, isHeld: isAtWall(own.id), daily(push)) else { return nil }
         // Closed and opened again the app goes on in the same key.
         if !visits.contains(where: { $0.key == turn.visit.key }) { begin(turn.visit) }
         log.notice("key of the day: \(turn.key.name, privacy: .public), \(turn.target.line.rawValue, privacy: .public), \(turn.target.level.name, privacy: .public): climb \(own.id, privacy: .public) \(climb.account, privacy: .public)")
@@ -169,6 +178,9 @@ extension Course {
             if let back = steps(line, key).first(where: { $0.name == held[wall(line, key)] }), climb.fastest ?? 0 >= back.notes { held[wall(line, key)] = nil }
             putAway(line, ofKey: key.rawValue)
         }
+        watch(exercise.id, [climb.key], exercise.goal, inKeys: true)
+        // The keys that were begun do not wait for what rests now.
+        if rests(atWall: exercise.id) { leave(line) { key in steps(line, MusicKey(rawValue: key)).contains { $0.target.id == exercise.id } } }
         owe(exercise)
         turnsDone += 1
         log.notice("put away \(item, privacy: .public): \(climb.fastest ?? 0) of \(exercise.goal)")

@@ -3798,7 +3798,7 @@ final class SightReader {
             let all = places(passage.firstFaulty) { drill.shape(at: $0, $1, in: key) }
             for mark in drill.marks(in: key) { speeds.tried(own.group, mark, at: tempo, isClean, all) }
         } else if let drill {
-            speeds.tried(own.group, run.climb.key, at: tempo, isClean, places(passage.faulty) { drill.origin(at: $0, $1, in: key) })
+            speeds.tried(own.group, run.climb.key, at: tempo, isClean, places(passage.faulty) { drill.origin(at: $0, $1, in: key) }, goal: own.level == nil ? nil : own.goal)
         } else if let part = parts[number], !part.bars.isEmpty {
             // A part of a passage begins later in it, in bars of the same length.
             let before = max(0, part.first - (Pieces.shared.find(own.group + ":heart")?.1.bars.lowerBound ?? 0)) * passage.piece.bar
