@@ -751,7 +751,8 @@ final class SightReader {
         // The last note of an exercise may still be due when the next one has begun. After the very last one its last beat comes again.
         // One that is to be heard first is heard from its beginning.
         func isHeard(_ number: Int) -> Bool { passages[number].tapping?.isHeard == true && Self.now < passages[number].end }
-        let left = near.indices.first(where: { passages[$0].isFree ? passages[$0].isScheduled && !passages[$0].isDone : passages[$0].next != nil || isHeard($0) }) ?? playing, beats = passages[left].beats
+        // What was judged or skipped is over, however much of it is open.
+        let left = near.indices.first(where: { $0 >= answered && (passages[$0].isFree ? passages[$0].isScheduled && !passages[$0].isDone : passages[$0].next != nil || isHeard($0)) }) ?? playing, beats = passages[left].beats
         // One in free tempo goes on where it stood.
         if passages[left].isFree {
             (playing, from) = (left, 0)
@@ -2964,6 +2965,8 @@ final class SightReader {
             return tellDone()
         }
         if passages[playing].isFree {
+            // When it is over nobody knows: what stands after it loses the time that it had before this one was put in.
+            for index in passages.indices.dropFirst(playing + 1) { schedule(passages[index], at: beginning(of: passages[index], after: passages[index - 1])) }
             // What was looked for before a pause is heard once more.
             let isOpen = passages[playing].isScheduled
             if isOpen || beginsAtOnce(passages[playing]) { wait() } else { countIn() }
