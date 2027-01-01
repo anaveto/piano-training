@@ -487,6 +487,22 @@ import Testing
         try await end(app)
     }
 
+    /// One finger leaves a chord and the others stay: a moment later the page shows what still sounds. When the last ones go, too, that stays to be read.
+    @Test func freePlayFollowsTheHand() async throws {
+        let app = try await Visit(on: NavigationStack { CategoryPage(places: Category.music.places, courses: .shared, place: .freePlay) }, Drawn.upright)
+        try await app.wait(long, "no page hears the keys") { Drawn.midi.onKey != nil }
+        for key in [60, 64, 67, 70] { Drawn.midi.onKey?(key, true, 1, 80) }
+        try await app.see("C7")
+        try await app.see("C  E  G  B♭")
+        Drawn.midi.onKey?(70, false, 2, 0)
+        try await app.see("C  E  G")
+        #expect(app.one("C") != nil && app.one("C7") == nil)
+        for key in [60, 64, 67] { Drawn.midi.onKey?(key, false, 3, 0) }
+        try await app.drawn.settle()
+        #expect(app.one("C  E  G") != nil)
+        try await app.close()
+    }
+
     /// As large as the iPads are, held both ways, and beside another app.
     nonisolated private static let sizes = [Drawn.upright, Drawn.across, CGSize(width: 744, height: 1133), CGSize(width: 1133, height: 744), CGSize(width: 585, height: 820), CGSize(width: 400, height: 1180)]
 

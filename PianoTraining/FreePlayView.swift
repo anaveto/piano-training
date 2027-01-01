@@ -36,12 +36,11 @@ struct FreePlayView: View {
             midi.onSustain = { play.pedal($0, at: $1) }
             // Nobody touches the screen while playing.
             UIApplication.shared.isIdleTimerDisabled = true
-            log.notice("free play opens: \(midi.connected?.name ?? "no keyboard", privacy: .public), \(player.output.rawValue, privacy: .public)")
+            log.notice("playing freely: \(midi.connected?.name ?? "no keyboard", privacy: .public), \(player.output.rawValue, privacy: .public)")
         }
         .onDisappear {
             (midi.onKey, midi.onSustain) = (nil, nil)
             UIApplication.shared.isIdleTimerDisabled = false
-            log.notice("free play closes")
         }
     }
 }
