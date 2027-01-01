@@ -8,7 +8,7 @@ struct Rapid: Codable, Equatable {
     /// Of one round, also in Automatic practice.
     var minutes = 5
 
-    /// Keys so near to each other, in seconds, are one answer; and nobody answers sooner after a question begins.
+    /// Keys so near to each other, in seconds, are struck as one.
     static let together = 0.1
     /// So long at most the keys of a missed answer may sound on before the question is heard again.
     static let lifting = 0.3
@@ -57,14 +57,14 @@ struct RapidTry {
     let asked: Set<Int>
     /// On few keys their buttons move them: there any octave is right, the same for all notes of a chord.
     let isAnyOctave: Bool
-    /// When it sounds, and the last moment for an answer; none where there is all the time.
-    let begin: Double, end: Double?
+    /// The last moment for an answer; none where there is all the time.
+    let end: Double?
     /// The keys that came down since then, and when one of them was lifted last.
     private(set) var struck: [Int] = []
     private var lifted: [Int: Double] = [:]
     private var down: Set<Int>
 
-    init(_ asked: Set<Int>, isAnyOctave: Bool, begin: Double, end: Double?, down: Set<Int>) { (self.asked, self.isAnyOctave, self.begin, self.end, self.down) = (asked, isAnyOctave, begin, end, down) }
+    init(_ asked: Set<Int>, isAnyOctave: Bool, end: Double?, down: Set<Int>) { (self.asked, self.isAnyOctave, self.end, self.down) = (asked, isAnyOctave, end, down) }
 
     private var shifts: [Int] { isAnyOctave ? stride(from: -96, through: 96, by: 12).map { $0 } : [0] }
     /// All of these belong to the answer.
@@ -79,7 +79,6 @@ struct RapidTry {
 
     mutating func press(_ key: Int, at time: Double) -> Said {
         down.insert(key)
-        guard time >= begin + (end == nil ? 0 : Rapid.together) else { return .open }
         struck.append(key)
         // Where there is all the time a wrong key is no end of it.
         if end != nil, !fit(struck) { return .wrong }
@@ -89,12 +88,5 @@ struct RapidTry {
     mutating func lift(_ key: Int, at time: Double) {
         down.remove(key)
         if struck.contains(key) { lifted[key] = time }
-    }
-
-    /// When it is missed if no other key comes: at its end, a moment later where a part of a chord is down, and as soon where all that was played of it was let go.
-    var missed: Double? {
-        guard let end else { return nil }
-        guard !struck.isEmpty else { return end }
-        return struck.contains(where: down.contains) ? end + Rapid.together : min(end, lifted.values.max() ?? end) + Rapid.together
     }
 }
