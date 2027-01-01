@@ -455,7 +455,8 @@ import Testing
 
     /// "Too hard" where a training has nothing easier, or "Too easy" where it has nothing harder: with the next question the training comes that has it, in the same session where it is of the same field, and "Undo" leads
     /// back, before it came, from its card and out of it. One that is left out today does not come.
-    @Test(arguments: [([.notes, .byEar], true), ([.keys, .theory], false)] as [([Subject], Bool)], Level.allCases) func anotherTrainingHasWhatIsEasier(_ both: [Subject], _ isOneField: Bool, _ level: Level) throws {
+    @Test(arguments: [([.notes, .byEar], true), ([.keys, .theory], false)] as [([Subject], Bool)], Level.allCases) func anotherTrainingHasWhatIsEasier(_ own: ([Subject], Bool), _ level: Level) throws {
+        let (both, isOneField) = own
         let day = Rounds(both), practice = day.practice
         practice.start()
         practice.begin()
