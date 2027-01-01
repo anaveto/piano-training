@@ -311,7 +311,8 @@ def read_all(pieces, work):
     """{index: what `one` says}, kept in WORK/read.b64 under the piece's id."""
     os.makedirs(work, exist_ok=True); kept, found, place = f'{work}/read.b64', {}, {p['id']: i for i, p in enumerate(pieces)}
     if os.path.exists(kept):
-        for line in open(kept, 'rb').read().split(b'\n')[:-1]:
+        data = open(kept, 'rb').read(); os.truncate(kept, data.rfind(b'\n') + 1)      # a line that a break cut goes
+        for line in data.split(b'\n')[:-1]:
             ident, own = pickle.loads(base64.b64decode(line))
             if ident in place: found[place[ident]] = own
         print(len(found), 'pieces are done', file=sys.stderr, flush=True)

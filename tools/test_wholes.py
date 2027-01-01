@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_wholes.py: the rules of tools/sight-reading/make-wholes.py with made-up scores: which titles name a part, which tempo a piece gets and where it is written, what stops before its end, which of two editions
 comes, and what stands in the file, byte by byte. A second, without the app and without scikit-learn."""
-import importlib.util, json, lzma, os, pathlib, struct, sys, tempfile, unittest
+import base64, importlib.util, json, lzma, os, pathlib, pickle, struct, sys, tempfile, unittest
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/sight-reading']
@@ -142,6 +142,13 @@ class Doubles(unittest.TestCase):
     def test_editions_go_by_their_source(self):
         said = ['DCML, Lausanne', 'https://github.com/OpenScore/Lieder', 'a free file by a user of MuseScore, compared with what 12 pianists play', 'https://musescore.com/score/1']
         self.assertEqual(sorted(said[::-1], key=wholes.edition), said)
+
+
+class Break(unittest.TestCase):
+    def test_after_a_break_the_work_goes_on_behind_the_last_whole_line(self):
+        line = lambda ident: base64.b64encode(pickle.dumps((ident, dict(missing='x')))) + b'\n'
+        with tempfile.TemporaryDirectory() as folder:
+            kept = pathlib.Path(folder, 'read.b64'); kept.write_bytes(line('a') + line('b')[:20]); found = wholes.read_all([dict(id='b'), dict(id='a')], folder); self.assertEqual(found, {1: dict(missing='x')}); self.assertEqual(kept.read_bytes(), line('a'))
 
 
 class File(unittest.TestCase):
