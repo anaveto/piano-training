@@ -95,10 +95,10 @@ import Vision
         let app = try await open(.notes, #"{"waitForPedal":false}"#)
         try await app.wait(10, "it does not begin by itself") { app.one("Pause") != nil && app.one("Skip") != nil }
         try await shared(app, "Pedals") {
-            // It changes places with the middle one, which now presses the left button.
-            try await app.choose("Left pedal", from: "Starts, pauses and confirms")
+            for name in ["Left pedal", "Middle pedal"] { try await app.choose(name, from: "Start and go on") }
         }
-        #expect(Store.shared.settings[act: .confirm] == [67] && Store.shared.settings[act: .left] == [66])
+        #expect(Store.shared.settings[act: .start] == [67])
+        Store.shared.settings[act: .pause] = [67]
         // What the app does itself, over its first page (App.swift).
         Drawn.midi.acts = Store.shared.settings.acts; defer { Drawn.midi.acts = Settings().acts }
         try await app.see("Pause")
@@ -146,6 +146,39 @@ import Vision
             return turns.filter { $0 == "Listen" }.count > 4
         }
         #expect(app.says("100%"), "\(app.all.compactMap(\.label))")
+        try await app.close()
+    }
+
+    /// Rapid fire: lifting the right key brings the next question, without a button; after two misses the answer stands there and is played. The time is long here, for a Mac on which the page comes late.
+    @Test func rapidFire() async throws {
+        let log = Told(), app = try await open(.rapid, #"{"waitForPedal":false,"rapid":{"answer":10}}"#)
+        func heard(_ count: Int) async throws -> [Int] {
+            func all() -> [[Int]] { log.lines.compactMap { $0.firstMatch(of: #/heard ([0-9+]+) last=/#).map { $0.1.split(separator: "+").compactMap { Int($0) } } } }
+            try await app.wait(20, "not \(count) times something to answer") { all().count >= count }
+            #expect(all().count == count)
+            return all()[count - 1]
+        }
+        func picture(_ name: String) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "rapid fire \(name).png") }
+        let first = try await heard(1)
+        try await app.see("Play the note")
+        #expect(app.one("Empty staff") != nil && app.one("I don’t know")?.isHittable == true)
+        app.isClear()
+        picture("asked")
+        try await app.strike([first])
+        let second = try await heard(2)
+        #expect(app.says("100%"), "\(app.all.compactMap(\.label))")
+        try await app.strike([[second[0] + 1]])
+        try await app.see("Once more")
+        #expect(try await heard(3) == second && app.one("Sheet music") != nil)
+        picture("once more")
+        try await app.strike([[second[0] + 1]])
+        try await app.see("Play this note")
+        #expect(try await heard(4) == second && app.one("Sheet music") != nil)
+        app.isClear()
+        picture("shown")
+        try await app.strike([second])
+        #expect(try await heard(5) != second)
+        #expect(app.says("50%"), "\(app.all.compactMap(\.label))")
         try await app.close()
     }
 

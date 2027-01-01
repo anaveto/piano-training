@@ -114,6 +114,7 @@ extension Asker: Asking {
 }
 
 extension MistakeFinder: Asking {}
+extension RapidTrainer: Asking {}
 
 /// Plays round after round, each with a share of its own.
 @MainActor protocol Graded: AnyObject {
@@ -148,18 +149,20 @@ extension SightReader: Engine, HasTiming {
 
 extension Act {
     /// What stands before the start and in every pause, in the user's words.
-    /// `own`: the pedals and keys that start.
-    static func sign(_ own: [Int], button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false, pauses: Bool = true) -> String {
-        let pausing = own.filter { !sparesRight || $0 != 64 }
-        let start = "Press \(button ?? "the play button in the top right")\(hasKeyboard ? " (or \(Act.names(own)))" : "") to start. "
+    /// `own`: the pedals and keys that start; `pause`, `again`: those that pause and that play once more, where they are others.
+    static func sign(_ own: [Int], pause: [Int]? = nil, again: [Int]? = nil, button: String? = nil, hasKeyboard: Bool, sparesRight: Bool = false, hearsAgain: Bool = false, pauses: Bool = true) -> String {
+        let pausing = (pause ?? own).filter { !sparesRight || $0 != 64 }, again = again ?? own
+        let start = "Press \(button ?? "the play button in the top right")\(hasKeyboard && !own.isEmpty ? " (or \(Act.names(own)))" : "") to start. "
         if !pauses { return start + "There is no pause." }
         // Where another button starts, the one that pauses is not there yet.
-        let pause = button == nil ? "Press the button again" : "The pause button in the top right"
+        let pause = button == nil ? "Press the button again" : "The pause button in the top right", end = button == nil ? " to pause" : " pauses"
         if !hasKeyboard { return start + (button == nil ? "Press it again to pause." : pause + " pauses.") }
-        if hearsAgain { return start + pause + (button == nil ? " to pause, " : " pauses, ") + "\(Act.names(own)) \(own.count == 1 ? "plays" : "play") the same once more." }
-        if pausing.isEmpty { return start + pause + (button == nil ? " to pause." : " pauses.") }
-        if button != nil { return start + pause + " (or \(Act.names(pausing))) pauses." }
-        return start + (pausing == own ? "Press it again to pause." : pause + " (or \(Act.names(pausing))) to pause.")
+        if hearsAgain {
+            let only = pausing.filter { !again.contains($0) }, isOne = again.count == 1 || again.allSatisfy { $0 < 1000 }
+            return start + pause + (only.isEmpty ? "" : " (or \(Act.names(only)))") + end + (again.isEmpty ? "." : ", \(Act.names(again)) \(isOne ? "plays" : "play") the same once more.")
+        }
+        if pausing.isEmpty { return start + pause + end + "." }
+        return start + (button == nil && Set(pausing) == Set(own) ? "Press it again to pause." : pause + " (or \(Act.names(pausing)))" + end + ".")
     }
 }
 
@@ -261,7 +264,7 @@ struct WorkPage: ViewModifier {
                 if let practice { Button("End") { practice.end() } }
             }
             .sheet(isPresented: $run.isSet) { SettingsMenu(subject: engine.course.subject, practice: practice) }
-            .onAct { run.act($0, pressed: midi.pressed, now) }
+            .onActs { run.act($0, pressed: midi.pressed, now) }
             .onAppear {
                 before = before ?? statistics.today(home)
                 run.tell(now)
@@ -306,24 +309,26 @@ extension View {
         modifier(WorkPage(engine, settings, home: home, waiting: waiting, practice: practice, isCovered: isCovered, isEmpty: isEmpty, repeats: repeats, isTitled: isTitled, start: start))
     }
 
-    /// What the pedal does on this page, until another page stands above it.
-    func onPedal(_ action: @escaping () -> Void) -> some View {
+    /// What the pedals and keys of an act do on this page, until another page stands above it.
+    func onPedal(_ own: Act, _ action: @escaping () -> Void) -> some View {
         onAct { act in
-            if act == .confirm { action() }
-            return act == .confirm
+            if act == own { action() }
+            return act == own
         }
     }
 
-    /// The same for all acts; `false`: this one has no use here.
-    func onAct(_ action: @escaping (Act) -> Bool) -> some View { modifier(PedalAction(action: action)) }
+    /// The same for all acts; `false`: this one has no use here, and the next one of the same pedal has its turn.
+    func onAct(_ action: @escaping (Act) -> Bool) -> some View { onActs { $0.contains(where: action) } }
+    /// All acts of the pedal or key that was pressed, at once.
+    func onActs(_ action: @escaping ([Act]) -> Bool) -> some View { modifier(PedalAction(action: action)) }
 }
 
 private struct PedalAction: ViewModifier {
     /// The action of the page as it is now, and not as it was when it appeared.
-    final class Latest { var action: (Act) -> Bool = { _ in false } }
+    final class Latest { var action: ([Act]) -> Bool = { _ in false } }
     @Environment(Midi.self) private var midi
     @State private var latest = Latest()
-    let action: (Act) -> Bool
+    let action: ([Act]) -> Bool
 
     func body(content: Content) -> some View {
         latest.action = action
@@ -352,7 +357,7 @@ struct PedalSign: View {
     }
 
     private var words: some View {
-        let text = Act.sign(settings[act: .confirm], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain, pauses: pauses)
+        let text = Act.sign(settings[act: .start], pause: settings[act: .pause], again: settings[act: .again], button: button, hasKeyboard: midi.connected != nil, sparesRight: sparesRight, hearsAgain: hearsAgain, pauses: pauses)
         return ViewThatFits(in: .horizontal) {
             Text(text).font(.title2).lineLimit(1)
             // As many lines as it takes: cut off it would not say how to pause.
@@ -371,45 +376,68 @@ struct PedalSign: View {
 
 #endif
 
-/// The settings of the pedal; they hold for every training.
+/// The pedals and keys of every act; they hold for every training.
 struct PedalRows: Rowed {
     @Binding var settings: Settings
 
     var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the play button or the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. In Sight Reading Factory it presses “Start” and “Next”. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
-            ActRow("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left, $settings)
-            ActRow("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right, $settings)
-        } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.") }
+        } footer: { Text("Below, each line can have one or more pedals, any keys of the piano, or none. The same pedal or key can stand in several lines: it does what the page has a use for at that moment. A key that does something is no note then. They hold in every training and in Automatic practice.") }
+        part("While you practice", [.start, .pause, .done, .again], "While you hold keys, the right pedal stays a pedal, except where it starts or pauses.")
+        part("Answers", [.no, .yes, .back, .confirm, .mine, .goOn], "The buttons for your own verdict, and those of “\(Subject.mistakes.title)”.")
+        part(Subject.mistakes.title, [.earlier, .later, .take], "Which kind of mistake it was, without leaving the piano.")
+        part("Messages of the app", [.away, .accept], nil)
+        Each(Site.allCases, id: \.self) { part($0.name, $0.acts, "What they press on its page. Where the page does not show the button, nothing is pressed.") }
+        Aside {
+            SwiftUI.Section { ResetButton(title: "Default pedals", loss: "Every line gets the pedals back that it had at first, and the keys of the piano go.") { settings.bindings = [:] }.disabled(settings.bindings.isEmpty) }
+        }
+    }
+
+    private func part(_ title: String, _ acts: [Act], _ more: String?) -> some Part {
+        Titled(title) { Section { Each(acts, id: \.self) { ActRow($0, $settings) } } header: { Text(title) } footer: { if let more { Text(more) } } }
+    }
+}
+
+extension Act {
+    /// Its name in the settings, and what it does.
+    var words: Words {
+        switch self {
+        case .start: Words("Start and go on", "Begins an exercise, and goes on after a pause. On the pages before it presses “Start”, “Begin now”, “Play” or “Practise in every key”.")
+        case .pause: Words("Pause", "The right pedal does not pause where it belongs to the music.")
+        case .done: Words("Done in free tempo", "Says that you are done with the round, once you have struck a key.")
+        case .again: Words("Hear it again", "By ear, in free tempo: plays once more what you look for.")
+        case .no: Words("Incorrect, or the first one", "The left one of the two buttons.")
+        case .yes: Words("Correct, or the second one", "The right one of the two buttons.")
+        case .back: Words("Back", "From marking the mistakes to the question before it.")
+        case .confirm: Words("Confirm", "All mistakes are marked.")
+        case .mine: Words("Mine is right", "Your verdict counts, and not the app's.")
+        case .goOn: Words("Continue", "After the app's verdict.")
+        case .earlier: Words("The kind before", nil)
+        case .later: Words("The next kind", nil)
+        case .take: Words("Take this kind", nil)
+        case .away: Words("Take a message away", "Also “Not now” and “Go on”.")
+        case .accept: Words("The button of a message", "Such as “Practise now”. Where a message has none, it goes.")
+        case .factoryStart, .factoryNext, .factoryRetry, .marvelPlay, .marvelNext, .marvelAgain: Words(Site.allCases.lazy.flatMap(\.buttons).first { $0.act == self }?.name ?? rawValue, nil)
+        }
     }
 }
 
 /// The pedals and keys of one act.
 private struct ActRow: Row {
     @Environment(Midi.self) private var midi
-    let words: Words, act: Act
+    let act: Act
     @Binding var settings: Settings
+    var words: Words { act.words }
 
-    init(_ name: String, _ about: String, _ act: Act, _ settings: Binding<Settings>) { (words, self.act, _settings) = (Words(name, about), act, settings) }
+    init(_ act: Act, _ settings: Binding<Settings>) { (self.act, _settings) = (act, settings) }
 
     #if !RULES
     var body: some View {
         let own = settings[act: act]
-        Labeled(words) {
-            if midi.learning == act { Button("Press it on the piano now") { listen(nil) } } else {
-                Menu(Act.title(own)) {
-                    ForEach(Act.pedals + own.filter { !Act.pedals.contains($0) }, id: \.self) { number in
-                        Toggle(Act.title([number]), nil, isOn: Binding { own.contains(number) } set: { _ in settings.turn(number, for: act) }).disabled(own == [number])
-                    }
-                    Button("A key of the piano…") { listen(act) }.disabled(midi.connected == nil)
-                }
-                // The app's own switch would stand there as grey rows that cannot be chosen.
-                .toggleStyle(.automatic)
-            }
-        }
-        .padding(.vertical, 6)
-        .onDisappear { if midi.learning == act { listen(nil) } }
+        BoundRow(words: words, now: Act.title(own), waits: midi.learning == act ? "Press it on the piano now" : nil, another: "A key of the piano…", isAlone: midi.connected == nil,
+                 choices: (Act.pedals + own.filter { !Act.pedals.contains($0) }).map { number in (Act.title([number]), Binding { settings[act: act].contains(number) } set: { _ in settings.turn(number, for: act) }) },
+                 first: own == act.usual ? nil : Act.title(act.usual), rival: settings.rival(of: act).map { ($0.act.words.name, Act.names($0.shared)) }) { listen($0 ? act : nil) } reset: { settings[act: act] = act.usual }
     }
 
     private func listen(_ act: Act?) {
@@ -423,6 +451,41 @@ private struct ActRow: Row {
 }
 
 #if !RULES
+/// A line with what an act is bound to: a menu takes one away, adds one that is pressed, or brings the first ones back.
+struct BoundRow: View {
+    let words: Words, now: String
+    /// It waits for the one that is pressed now, in these words.
+    let waits: String?
+    let another: String
+    /// Nothing is there that could be pressed.
+    let isAlone: Bool
+    let choices: [(name: String, isOn: Binding<Bool>)]
+    /// What it had at first, where it has others now.
+    let first: String?
+    /// The act that goes before this one, and what they share.
+    let rival: (name: String, shared: String)?
+    let listen: (Bool) -> Void, reset: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Labeled(words) {
+                if let waits { Button(waits) { listen(false) } } else {
+                    Menu(now.isEmpty ? "None" : now) {
+                        ForEach(choices, id: \.name) { Toggle($0.name, nil, isOn: $0.isOn) }
+                        Button(another) { listen(true) }.disabled(isAlone)
+                        if let first { Button("As at first: \(first)", action: reset) }
+                    }
+                    // The app's own switch would stand there as grey rows that cannot be chosen.
+                    .toggleStyle(.automatic)
+                }
+            }
+            if let rival { Label("“\(rival.name)” has \(rival.shared), too, and goes first.", systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.secondary) }
+        }
+        .padding(.vertical, 6)
+        .onDisappear { if waits != nil { listen(false) } }
+    }
+}
+
 /// Below the settings of a training: begins it, by the pedal too.
 struct StartButton: View {
     @Environment(Midi.self) private var midi
@@ -449,7 +512,7 @@ struct StartButton: View {
             }
         }
         .padding(.bottom, 24)
-        .onPedal { if !isOff, !isCovered { start(true) } }
+        .onPedal(.start) { if !isOff, !isCovered { start(true) } }
     }
 }
 #endif

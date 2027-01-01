@@ -92,6 +92,7 @@ extension Subject {
         case .performing: 0xD8A79B
         case .spare: 0xE8CE8F
         case .mistakes: 0xE3D491
+        case .rapid: 0x5FA8A8
         case .others: 0xA9CBB4
         }
         return Color(hex: hex)

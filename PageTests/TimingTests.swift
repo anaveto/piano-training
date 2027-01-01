@@ -7,8 +7,8 @@ import Testing
 /// training with a beat, always in the same place. What follows from a touch stands in RuleTests/ByHandTests.swift.
 @MainActor @Suite(.serialized) struct TimingTests {
     nonisolated static let all: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .passages, .byEar, .notes, .solo] + (Others.isThere ? [.others] : [])
-    /// Where a training has free tempo by itself at first, it is set to the metronome; by ear one is chosen that has a beat.
-    private static let own: [Subject: String] = [.harmony: #""harmony":{"isFree":false}"#, .byEar: #""autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:6"],"isFree":false}"#,
+    /// Where a training has free tempo by itself at first, it is set to the metronome; by ear one is chosen that has a beat. Without "heard" the settings would be read as those of an old version, in which every kind is on.
+    private static let own: [Subject: String] = [.harmony: #""harmony":{"isFree":false}"#, .byEar: #""autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:6"],"isFree":false}"#,
                                                  .notes: #""autoNotes":false,"asksNotes":false,"heard":{"kinds":["progression"],"chosen":["progression:I-V-vi-IV"],"isFree":false}"#]
     /// In the room of the whole iPad, of half of it, and of a narrow window beside another app.
     nonisolated static let rooms: [(CGSize, DynamicTypeSize)] = [(Drawn.upright, .large), (Drawn.across, .large), (CGSize(width: 585, height: 820), .large), (CGSize(width: 400, height: 1180), .large), (Drawn.upright, .accessibility2), (CGSize(width: 400, height: 1180), .accessibility2)]

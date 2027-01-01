@@ -73,6 +73,8 @@ extension Settings {
             resetQuiz(subject)
         case .mistakes:
             (findingRule, findingOrder, finding) = (first.findingRule, first.findingOrder, first.finding)
+        case .rapid:
+            (rapidRule, rapidOrder, rapid) = (first.rapidRule, first.rapidOrder, first.rapid)
         case .technique:
             (techniqueRule, techniqueOrder) = (first.techniqueRule, first.techniqueOrder)
             (technique.pieces, technique.piecesFrom) = (first.technique.pieces, first.technique.piecesFrom)
@@ -227,6 +229,9 @@ struct TrainingRows: Rowed {
             asked
             rule($settings.theoryRule, Settings.first.theoryRule, of: "questions")
             quiz
+        case .rapid:
+            Section { RapidAsks() }
+            rule($settings.rapidRule, Settings.first.rapidRule, of: "questions", isTimed: false)
         case .mistakes:
             Section {
                 Toggle(.automatic, isOn: $settings.autoFinding)
@@ -246,6 +251,7 @@ struct TrainingRows: Rowed {
                     Page("Keys", "The keys in which the music is written.", entries: { SightKeyPicker(keys: .constant([])).nodes }) { PaperForm { SightKeyPicker(keys: $settings.sightKeys) } }
                 }
                 Page("What to read", "The books, pieces and kinds of music that come.", entries: { ReadingView.nodes }) { ReadingView(settings: $settings, course: course) }
+                ReadingPieces()
                 Choice(.free, [false, true], $settings.readsFree) { $0 ? "Free tempo" : "In time" }
                 ReadingTempo()
                 ReadingTurns()
@@ -336,7 +342,7 @@ struct TrainingRows: Rowed {
                 Only(subject != .others) { Elsewhere(.gettingFaster) }
                 Elsewhere(.signs)
             }
-            Only(subject.isPlayed || [.notes, .byEar, .mistakes, .performing].contains(subject)) { Elsewhere(.look) }
+            Only(subject.isPlayed || [.notes, .byEar, .mistakes, .performing, .rapid].contains(subject)) { Elsewhere(.look) }
             Only(!subject.isPlayed && ![.byEar, .performing].contains(subject)) { Elsewhere(.questions) }
             Elsewhere(.pedals)
             Aside { ErrorCount() }
@@ -445,7 +451,7 @@ struct TrainingRows: Rowed {
     }
 
     private var order: Binding<[String]> {
-        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .others: $settings.othersOrder; case .transposing: $settings.transposingOrder; case .rhythm: $settings.rhythmOrder; case .fingers: $settings.fingerOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder; case .mistakes: $settings.findingOrder; case .performing: $settings.performOrder }
+        switch subject { case .notes: $settings.noteOrder; case .byEar: $settings.byEarOrder; case .shift: $settings.shiftOrder; case .theory: $settings.theoryOrder; case .chords: $settings.chordOrder; case .keys: $settings.keyOrder; case .harmony: $settings.harmonyOrder; case .solo: $settings.soloOrder; case .leads: $settings.leadsOrder; case .spare: $settings.spareOrder; case .others: $settings.othersOrder; case .transposing: $settings.transposingOrder; case .rhythm: $settings.rhythmOrder; case .fingers: $settings.fingerOrder; case .technique: $settings.techniqueOrder; case .passages: $settings.passageOrder; case .mistakes: $settings.findingOrder; case .rapid: $settings.rapidOrder; case .performing: $settings.performOrder }
     }
 
     /// The rule in numbers.

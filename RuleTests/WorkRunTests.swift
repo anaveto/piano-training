@@ -4,7 +4,7 @@ import Testing
 /// What starts, pauses, holds and ends the work of a training: "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more." (Settings, Pedals.)
 /// Every training with its own engine, as its page has it; time goes by on the clock of the tests. A take of Performing is no work that is paused.
 @MainActor struct WorkRunTests {
-    nonisolated static let asked: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .mistakes], played = Subject.there.filter { !asked.contains($0) && $0 != .performing }
+    nonisolated static let asked: [Subject] = [.notes, .byEar, .shift, .chords, .theory, .mistakes, .rapid], played = Subject.there.filter { !asked.contains($0) && $0 != .performing }
     /// Those that have a practice round: it is in free tempo, and the pedal says when it is done with.
     nonisolated static let free: [Subject] = [.technique, .rhythm, .harmony, .passages]
     /// Progressions have one only where they have a beat.
@@ -69,7 +69,7 @@ import Testing
     /// The right pedal belongs to the music where something is played: it starts, and says nothing after that.
     @Test(arguments: played) func theRightPedalOnlyStarts(_ subject: Subject) async throws {
         let desk = try Bench(subject, #"{"options":{},"pedal":64,"rightButton":66}"#)
-        #expect(desk.settings[act: .confirm] == [64])
+        #expect(desk.settings[act: .start] == [64])
         desk.pedal()
         #expect(desk.run.running)
         await desk.go(1)
@@ -131,19 +131,19 @@ import Testing
         #expect(!desk.run.running)
     }
 
-    @Test(arguments: [Act.left, .right], asked + played) func theOtherTwoPedalsDoNothingWithoutAVerdict(_ act: Act, _ subject: Subject) throws {
+    @Test(arguments: [[Act].left, .right], asked + played) func theOtherTwoPedalsDoNothingWithoutAVerdict(_ acts: [Act], _ subject: Subject) throws {
         let desk = try Bench(subject)
-        #expect(!desk.run.act(act, pressed: 66, desk.around))
+        #expect(!desk.run.act(acts, pressed: 66, desk.around))
         desk.pedal()
-        #expect(!desk.run.act(act, pressed: 66, desk.around) && desk.run.running)
+        #expect(!desk.run.act(acts, pressed: 66, desk.around) && desk.run.running)
     }
 
     /// Once the two passages sound, the outer pedals are the two answers there, and the work goes on.
-    @Test(arguments: [(Act.left, 0), (.right, 1)]) func inFindingMistakesTheOuterPedalsAreTheAnswers(_ act: Act, _ version: Int) async throws {
+    @Test(arguments: [(.left, 0), (.right, 1)] as [([Act], Int)]) func inFindingMistakesTheOuterPedalsAreTheAnswers(_ acts: [Act], _ version: Int) async throws {
         let desk = try Bench(.mistakes, #"{"autoFinding":false,"finding":{"chosen":["which"],"kinds":["missed"]}}"#), finder = try #require(desk.engine as? MistakeFinder)
         desk.pedal()
         await desk.go(30) { finder.question != nil }
-        #expect(desk.run.act(act, pressed: nil, desk.around))
+        #expect(desk.run.act(acts, pressed: nil, desk.around))
         #expect(finder.version == version && desk.run.running)
     }
 
@@ -319,8 +319,8 @@ import Testing
         (self.player, self.statistics) = (player, statistics)
         let start: (Bool, Settings) -> Void
         switch subject {
-        case .notes, .byEar, .shift, .chords, .theory, .mistakes:
-            let own: any Asking = switch subject { case .mistakes: MistakeFinder(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); case .theory, .shift: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
+        case .notes, .byEar, .shift, .chords, .theory, .mistakes, .rapid:
+            let own: any Asking = switch subject { case .mistakes: MistakeFinder(player, statistics, course); case .rapid: RapidTrainer(player, statistics, course); case .chords: ChordTrainer(player, statistics, course); case .theory, .shift: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
             own.enter()
             (engine, start) = (own, { if !$0 { own.start($1) } })
         case .solo:
@@ -354,9 +354,10 @@ import Testing
     /// The page is made anew until nothing changes any more.
     func look() { while run.look(around) {} }
 
-    /// The one that confirms, as the settings have it.
+    /// The one that starts, as the settings have it.
     func pedal() {
-        _ = run.act(.confirm, pressed: settings[act: .confirm][0], around)
+        let number = settings[act: .start][0]
+        _ = run.act(settings.acts[number]!, pressed: number, around)
         look()
     }
     func button() { run.toggle(around); look() }

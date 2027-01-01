@@ -5,8 +5,8 @@ import Foundation
     let report: SkillReport
     /// Trainings of which all is shown.
     var open: Set<Subject> = []
-    /// The user's own pieces are no ability, nor is a recital.
-    static let subjects = Subject.there.filter { ![.passages, .performing].contains($0) }
+    /// The user's own pieces are no ability, nor is a recital; what rapid fire asks is shown in its own lists.
+    static let subjects = Subject.there.filter(\.hasCheckUp)
     static let few = 5
 
     private func all(_ subject: Subject) -> [SkillReport.Line] { report.lines.filter { $0.ability.subject == subject } }

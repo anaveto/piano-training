@@ -120,7 +120,7 @@ private struct FingerList: OpenPage {
             (rows, owns) = (stage.map { settings.fingering.listed($0) } ?? Fingering.found(), [])
             guard stage == .page else { return }
             // Each bar of them is looked at, a piece at a time.
-            for work in Pieces.shared.all {
+            for work in Pieces.shared.all where !work.isAside {
                 await Task.yield()
                 if Task.isCancelled { return }
                 owns += settings.fingering.listed(work)
@@ -262,7 +262,10 @@ struct FingerStage: View {
         case .stopped: return " "
         case .find: return line.stage.task + (trainer.divides ? " A tap on a note gives it to the other hand." : "") + " Nothing counts yet."
         case .tell(let hand): return "\(Self.hands[hand].capitalized) hand: which fingers were they? Play them on C D E F G, \(hand == 0 ? "the thumb" : "the little finger") on C."
-        case .reach(let hand, let low, let high): return "Can your \(Self.hands[hand]) hand hold \(Fingering.name(low, line.sharps)) and \(Fingering.name(high, line.sharps)) at once? Hold the two keys, in any octave."
+        case .reach(let hand, let low, let high):
+            let moment = line.moments[hand].first { $0.keys.contains(low) && $0.keys.contains(high) }
+            func name(_ key: Int) -> String { moment?.name(key, line.sharps) ?? Fingering.name(key, line.sharps) }
+            return "Can your \(Self.hands[hand]) hand hold \(name(low)) and \(name(high)) at once? Hold the two keys, in any octave."
         case .answer: return trainer.answer.map { showsLoose ? "Without stretching" : $0.title } ?? " "
         case .groups: return trainer.walk?.isJoined == true ? "Now all of it, with no gap between the groups." : "Group by group. The music waits for each note."
         case .compare: return trainer.isResting ? trainer.report ?? " " : trainer.trial?.next?.way == 1 ? trainer.takesLoose ? "Now without stretching" : "Now the other way" : "Now your fingers"
@@ -365,7 +368,7 @@ struct FingerStage: View {
         case .compare, .play:
             VStack(spacing: 10) {
                 // The count before the music.
-                if trainer.asksDone { DoneButton(keys: settings[act: .confirm], action: trainer.done) } else { Text(trainer.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
+                if trainer.asksDone { DoneButton(keys: settings[act: .done], action: trainer.done) } else { Text(trainer.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
                 if let trial = trainer.trial, trainer.phase == .compare { Text("Round \(min(trial.number + 1, trial.rounds.count)) of \(trial.rounds.count)").foregroundStyle(.secondary) }
                 // While the player's own verdict is asked for its buttons stand there.
                 if !trainer.verdict.isOpen {

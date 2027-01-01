@@ -15,28 +15,28 @@ import Testing
     }
 
     @Test func aPopUpWithSomethingToDoAsksWhether() throws {
-        #expect(try #require(notices("Practise now", waits: true).open).choices == [.init(name: "Not now", act: .left), .init(name: "Practise now", act: .right)])
+        #expect(try #require(notices("Practise now", waits: true).open).choices == [.init(name: "Not now", act: .away), .init(name: "Practise now", act: .accept)])
     }
-    @Test func aPopUpThatOnlyTellsGoesOn() throws { #expect(try #require(notices(nil, waits: true).open).choices == [.init(name: "Go on", act: .confirm)]) }
+    @Test func aPopUpThatOnlyTellsGoesOn() throws { #expect(try #require(notices(nil, waits: true).open).choices == [.init(name: "Go on", act: .away)]) }
 
     /// Each button is the pedal that is named on it: it takes the word away, and "Practise now" alone begins something.
     @Test(arguments: [("Practise now", "Not now", 0), ("Practise now", "Practise now", 1), (nil, "Go on", 0)] as [(String?, String, Int)]) func eachButtonDoesWhatItSays(_ button: String?, _ tapped: String, _ done: Int) throws {
         var count = 0
         let notices = notices(button, waits: true) { count += 1 }, choice = try #require(notices.open?.choices.first { $0.name == tapped })
-        #expect(notices.act(choice.act) && notices.open == nil && count == done)
+        #expect(notices.act([choice.act]).isUsed && notices.open == nil && count == done)
     }
 
     /// What a pedal does with a word that waits for nobody. While music is played the right one belongs to the music and the left one may be a note, too; the middle one takes the word away and does not pause. Before the start the middle one begins as well.
     @Test(arguments: [
-        (.right, true, nil, false, true, 0), (.right, true, "Practise now", false, true, 0), (.left, true, nil, false, false, 0), (.confirm, true, nil, true, false, 0), (.confirm, true, "Practise now", true, false, 0),
-        (.right, false, nil, false, true, 0), (.right, false, "Practise now", true, false, 1), (.left, false, nil, true, false, 0), (.confirm, false, nil, false, false, 0),
-    ] as [(Act, Bool, String?, Bool, Bool, Int)]) func aPedalUnderAWordAtTheTop(_ act: Act, _ isAtWork: Bool, _ button: String?, _ isTaken: Bool, _ stays: Bool, _ done: Int) {
+        (.right, true, nil, false, true, 0), (.right, true, "Practise now", false, true, 0), (.left, true, nil, false, false, 0), (.middle, true, nil, true, false, 0), (.middle, true, "Practise now", true, false, 0),
+        (.right, false, nil, false, true, 0), (.right, false, "Practise now", true, false, 1), (.left, false, nil, true, false, 0), (.middle, false, nil, false, false, 0),
+    ] as [([Act], Bool, String?, Bool, Bool, Int)]) func aPedalUnderAWordAtTheTop(_ acts: [Act], _ isAtWork: Bool, _ button: String?, _ isTaken: Bool, _ stays: Bool, _ done: Int) {
         var count = 0
         let notices = notices(button, waits: false) { count += 1 }
         notices.isAtWork = isAtWork
-        #expect(notices.act(act) == isTaken && (notices.open != nil) == stays && count == done)
+        #expect(notices.act(acts).isUsed == isTaken && (notices.open != nil) == stays && count == done)
     }
-    @Test func withoutAWordEveryPedalIsThePages() { for act in Act.allCases { #expect(!Notices().act(act)) } }
+    @Test func withoutAWordEveryPedalIsThePages() { for act in Act.allCases { let found = Notices().act([act]); #expect(!found.isUsed && found.rest == [act]) } }
 
     /// It goes by itself after the seconds that are set; a pop-up stays.
     @Test(arguments: [false, true]) func itGoesByItself(_ waits: Bool) async {
@@ -97,7 +97,7 @@ import Testing
         var own = Settings()
         own.askVerdict(true, in: .rhythm)
         own.askVerdicts(true)
-        #expect(Subject.allCases.filter { !own.asksVerdict($0) } == [.mistakes, .performing] && own.verdictIn.isEmpty, "where mistakes are what is asked for, and in a performance, nobody is asked")
+        #expect(Subject.allCases.filter { !own.asksVerdict($0) } == [.mistakes, .performing, .rapid] && own.verdictIn.isEmpty, "where mistakes are what is asked for, in a performance and in rapid fire, nobody is asked")
         own.askVerdicts(false)
         #expect(!Subject.allCases.contains(where: own.asksVerdict))
         own.askVerdict(true, in: .rhythm)

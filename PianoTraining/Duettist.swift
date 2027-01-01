@@ -465,6 +465,10 @@ final class Duettist {
         guard phase != .stopped, !isCheckUp || verdict.yields() else { return }
         let waits = phase == .ready
         log.notice("playing with others \(self.exercise?.title ?? "", privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        if let exercise {
+            statistics.notes.add(NoteLog.Left(training: Subject.others.rawValue, how: isCheckUp && level != .easy ? "could not play it" : level.how, exercise: "\(exercise.step.rawValue):\(exercise.stage) \(exercise.mark)", key: exercise.sheet.key(at: 0).rawValue, tempo: Int(exercise.tempo),
+                                              title: exercise.title, automatic: settings.autoOthers))
+        }
         verdict.drop()
         open = nil
         halt()
@@ -501,7 +505,7 @@ final class Duettist {
             let own = press.moment.flatMap { run.played[$0] }, off = own.map { Int((1000 * (press.time - $0.partner)).rounded()) } ?? 0
             return [press.moment.map { Int(exercise.moments[$0].tick) } ?? -1, press.key, 0, press.moment == nil ? 0 : 2, off, Int(1000 * ((press.end ?? press.time) - press.time)), press.velocity]
         }
-        statistics.notes.add(NoteLog.Exercise(kind: "others", exercise: "\(group) \(exercise.mark)", key: exercise.sheet.key(at: 0).rawValue, tempo: Int(exercise.tempo), beat: 480, hand: nil, share: result.together, notes: notes, wrong: [], automatic: settings.autoOthers))
+        statistics.notes.add(NoteLog.Exercise(kind: "others", exercise: "\(group) \(exercise.mark)", key: exercise.sheet.key(at: 0).rawValue, tempo: Int(exercise.tempo), beat: 480, hand: nil, share: result.together, notes: notes, wrong: [], automatic: settings.autoOthers, title: exercise.title))
         (points, count) = (points + (result.gap == nil ? result.share : result.together) * Double(max(1, result.pairs)), count + max(1, result.pairs))
         tallies[group] = tallies[group, default: Tally()] + Tally(points: result.together * Double(max(1, result.pairs)), count: max(1, result.pairs))
         statistics.set(.others, tallies)

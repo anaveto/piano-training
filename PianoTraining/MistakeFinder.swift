@@ -268,23 +268,31 @@ final class MistakeFinder {
 
     func confirm() { if isMarking, isWhole { finish() } }
 
-    /// The pedals: left and right are the two buttons, or move along the kinds, and the middle one takes what stands there. `false`: it pauses.
+    /// The pedals: two are the buttons, two move along the kinds, and one takes what stands there. `false`: it has no use here now.
     func act(_ act: Act) -> Bool {
         guard phase == .asking, !isNew, let question else { return false }
-        guard version != nil else {
-            guard act != .confirm else { return false }
-            choose(act == .left ? 0 : 1)
-            return true
+        switch act {
+        case .no where version == nil: choose(0)
+        case .yes where version == nil: choose(1)
+        case .earlier where version != nil && question.step.asksKind: point(-1)
+        case .later where version != nil && question.step.asksKind: point(1)
+        case .take:
+            guard version != nil, let pointed else { return false }
+            take(pointed)
+        case .confirm where version != nil && isWhole: finish()
+        case .back where version != nil && step != .own: back()
+        default: return false
         }
-        if act == .confirm {
-            if let pointed { take(pointed) } else if isWhole { finish() } else { return false }
-            return true
-        }
-        if question.step.asksKind {
-            let all = kinds, now = pointed.flatMap(all.firstIndex)
-            pointed = all[now.map { ($0 + (act == .left ? all.count - 1 : 1)) % all.count } ?? (act == .left ? all.count - 1 : 0)]
-        } else if act == .left { back() } else { confirm() }
         return true
+    }
+
+    /// The first one of them that it has a use for.
+    func act(_ acts: [Act]) -> Bool { acts.contains { act($0) } }
+
+    /// One kind on or back, and round the ends.
+    private func point(_ by: Int) {
+        let all = kinds, now = pointed.flatMap(all.firstIndex)
+        pointed = all[now.map { ($0 + by + all.count) % all.count } ?? (by < 0 ? all.count - 1 : 0)]
     }
 
     func key(_ note: Int, _ down: Bool) {
@@ -341,6 +349,8 @@ final class MistakeFinder {
             course.pass(question.item, isEasy: true)
         } else if let level { say(level, question.item) }
         log.notice("finding \(question.item, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        // Once it was answered it is not left.
+        if phase == .asking { statistics.notes.add(NoteLog.Left(training: Subject.mistakes.rawValue, how: level.how, notes: question.mistakes.map(\.tick), chord: question.item, symbol: question.id, says: question.title, automatic: settings.autoFinding)) }
         quiet()
         clear()
         (self.question, asked, phase) = (nil, nil, .asking)
@@ -387,7 +397,7 @@ final class MistakeFinder {
         asked = nil
         if isKnown { course.answer(heard: question.item, right: isRight, seconds: seconds) }
         statistics.notes.add(NoteLog.Answer(kind: "finding", notes: question.mistakes.map(\.tick), chord: question.item, symbol: question.id, played: marks.compactMap(\.place?.tick), velocities: [], right: isRight, seconds: seconds,
-                                            automatic: settings.autoFinding))
+                                            automatic: settings.autoFinding, source: question.id, says: question.title))
         log.notice("finding \(question.item, privacy: .public) \(isRight ? "correct" : "incorrect", privacy: .public): \(question.mistakes.map(\.words).joined(separator: "; "), privacy: .public); said \(self.version ?? -1) \(self.marks.map { "\($0.kind?.rawValue ?? "-")@\($0.place?.tick ?? -1)" }.joined(separator: " "), privacy: .public)")
     }
 

@@ -108,7 +108,7 @@ struct Terrain {
         start = max(0, min(chords.count - 1, chords.partitioningPlace { $0.at >= bars[part.lowerBound] - 0.01 }))
         goal = max(start, part.upperBound < sheet.bars.count ? chord(bars[part.upperBound] - 0.02) ?? 0 : chords.count - 1)
         // At the first beat it is the tempo of the whole.
-        changesTempo = part.contains { bar in sheet.bars[bar].signs?.contains { (bar > part.lowerBound || $0.tick > 0) && ($0.speed != nil || $0.name == "tempo" || Sheet.Sign.isTempo($0.text ?? "")) } == true }
+        changesTempo = part.contains { bar in sheet.bars[bar].signs?.contains { (bar > part.lowerBound || $0.tick > 0) && ($0.speed != nil || $0.name == "tempo" || Sheet.Sign.changesTempo($0.text ?? "")) } == true }
         self.fine = fine.flatMap { $0 + 1 < sheet.bars.count ? chord(bars[$0 + 1] - 0.02) : nil }
     }
 

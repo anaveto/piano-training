@@ -128,17 +128,21 @@ final class OwnVerdict {
         }
     }
 
-    func act(_ act: Act) {
+    /// `false`: it has no use here now.
+    @discardableResult func act(_ act: Act) -> Bool {
         switch (stage, act) {
-        case (.asked, .left): say(false)
-        case (.asked, .right): say(true)
-        case (.marking, .left): (stage, isCorrect, marks, last) = (.asked, nil, [], nil)
-        case (.marking, _): judge()
-        case (.told, .left): overrule()
-        case (.told, _): goOn()
-        default: break
+        case (.asked, .no): say(false)
+        case (.asked, .yes): say(true)
+        case (.marking, .back): (stage, isCorrect, marks, last) = (.asked, nil, [], nil)
+        case (.marking, .confirm): judge()
+        case (.told, .mine) where differs: overrule()
+        case (.told, .goOn): goOn()
+        default: return false
         }
+        return true
     }
+    /// The first of them that has a use here.
+    @discardableResult func act(_ acts: [Act]) -> Bool { acts.contains { act($0) } }
 
     /// The player says nothing this time: the app judges and counts as always, nothing is counted of the player's own, and it goes on.
     func skip() {

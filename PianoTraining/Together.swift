@@ -268,7 +268,7 @@ extension Songs {
         let mine = Repertoire.shared, book = LeadBook.shared
         var own = mine.all.filter { $0.state != .want }.map { piece in mine.list[piece.id].map(SongStyle.of).flatMap { $0.isEmpty ? nil : $0 } ?? titled[plain(piece.title)] ?? [] }
         // Studies that the app has ready are no choice of a style until they are played.
-        own += Pieces.shared.all.filter { $0.isExercise != true && ($0.source != .own || !$0.plays.isEmpty) }.map { titled[plain($0.title)] ?? [] }
+        own += Pieces.shared.listed.filter { $0.source != .own || !$0.plays.isEmpty }.map { titled[plain($0.title)] ?? [] }
         if let chosen = leads?.settings.leads { own += chosen.styles.map { SongStyle.of([$0]) } + chosen.tunes.map { SongStyle.of(book.named[$0]?.styles ?? []) } }
         if own.allSatisfy(\.isEmpty) { own = met.map { styles[String($0.dropFirst(mark("").count))] ?? [] } }
         let count = Dictionary(own.flatMap { $0 }.map { ($0, 1) }, uniquingKeysWith: +), most = count.values.max()

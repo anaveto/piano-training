@@ -158,11 +158,18 @@ final class Trainer {
     func stop() {
         if phase != .stopped { log.notice("notes stops") }
         settle()
+        if open != nil, asked != nil, left != question { leave("not answered"); left = question }
         task?.cancel()
         hush()
         kept = open ?? kept
         (phase, incorrect, row.isNew, isNamed, row.isGiven, isAsked, given) = (.stopped, false, false, false, false, false, nil)
     }
+
+    /// What was heard and not answered stands in the record, too; on a page that is left and opened again only once.
+    private func leave(_ how: String) {
+        statistics.notes.add(NoteLog.Left(training: course.subject.rawValue, how: how, notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, source: row.source, says: row.title, automatic: settings.autoNotes))
+    }
+    @ObservationIgnored private var left: [Int]?
 
     private func settle() {
         if isOut { (isOut, gone) = (false, nil) }
@@ -332,7 +339,7 @@ final class Trainer {
         }
         asked = nil
         statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: played, velocities: statistics.notes.velocities(played.map { $0 + octaves }),
-                                            right: right, seconds: seconds, automatic: settings.autoNotes))
+                                            right: right, seconds: seconds, automatic: settings.autoNotes, source: row.source, says: row.title))
     }
 
     /// The answer is whole, and the player says first how it went. One note alone is not shown: it would tell.
@@ -388,6 +395,8 @@ final class Trainer {
         }
         guard phase != .stopped, !question.isEmpty else { return }
         log.notice("notes \(self.question, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        // Once it was answered it is not left.
+        if asked != nil { leave(level.how) }
         if let level {
             let item = item, undo = course.wayBack(), said = course.say(level, of: item)
             if !settings.autoNotes { _ = course.swaps.put(said, course) }
@@ -426,7 +435,7 @@ final class Trainer {
             if course.isPlacing { course.pass(row.item) } else { course.answer(row, question.map { _ in -1 }, isRight: false, seconds: 0) }
             score.add(false)
             statistics.add(.notes, question.map { ("\($0)", false) })
-            statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes))
+            statistics.notes.add(NoteLog.Answer(kind: "ear", notes: question, chord: EarRow.isTogether(row.item) ? row.item : nil, played: [], velocities: [], right: false, seconds: nil, automatic: settings.autoNotes, source: row.source, says: row.title))
         }
         (asked, strokes, tries, phase, incorrect, isShifted, isApart) = (nil, [], [], .shown, false, false, false)
         hush()
@@ -444,6 +453,7 @@ final class Trainer {
             if Notices.shared.gap() { return }
         }
         if settings.autoNotes, course.isEmpty {
+            settle()   // what waits for its verdict is judged against its own question
             row = EarRow([Int]())
             stop()
             (isOut, gone) = (true, nothingToAsk)
@@ -817,6 +827,7 @@ final class ChordTrainer {
         }
         guard isOn, let chord else { return }
         log.notice("chord \(chord.id, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        if asked != nil { statistics.notes.add(NoteLog.Left(training: course.subject.rawValue, how: level.how, chord: chord.id, symbol: symbol, automatic: settings.autoChords)) }
         if let level {
             let undo = course.wayBack(), said = course.say(level, of: chord.id)
             if !settings.autoChords, course.swaps.put(said, course) != nil { brought = said.next }

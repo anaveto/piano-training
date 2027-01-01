@@ -194,7 +194,7 @@ import Testing
         #expect(first.contains("2nd of 4 late") && first.contains("3rd of 4 early"))
         // The third of each four and the second of them are marked, the others not.
         let graded = own.reader.passages[1], marks = Dictionary(grouping: graded.piece.notes.indices.filter { graded.piece.notes[$0].key > 0 && graded.piece.notes[$0].start < 3840 }) { graded.piece.notes[$0].start / 120 % 4 }
-        #expect(marks[1]!.contains { graded.marks[$0] == .off } && marks[2]!.contains { graded.marks[$0] == .off })
+        #expect(marks[1, default: []].contains { graded.marks[$0] == .off } && marks[2, default: []].contains { graded.marks[$0] == .off })
         own.isUneven = false
         #expect(try own.report("% right").contains("clean at 93, now 103"))
         own.isUneven = true

@@ -37,6 +37,12 @@ extension Date {
     init() { self = .now }
 }
 
+/// What of these lies on few keys is known: it is looked for beside everything else.
+@MainActor func known(_ subject: Subject, _ items: [String], on room: Room) async {
+    let own = Lying.of(subject)!
+    while !own.knows(items, on: room) { await withCheckedContinuation { told in own.measure(items, on: room) { told.resume() } } }
+}
+
 /// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes. The same draws come in each run.
 @MainActor func begin() {
     if let lacking { print("error: wrong start: \(lacking)"); exit(2) }
@@ -53,6 +59,7 @@ extension Date {
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
     (EarMusic.shared, EarMusic.readsBeside) = (EarMusic(), false)
+    Library.given = nil
 }
 
 /// What the bundle of the tests lacks. Without it every sheet is empty, and the first test that takes its first row would end the program without a word (31 December 2026).

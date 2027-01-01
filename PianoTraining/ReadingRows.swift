@@ -44,10 +44,10 @@ struct ReadingRows {
     }
 
     /// The levels that are read now, in this style.
-    @MainActor private static func near(_ style: String, _ settings: Settings, _ course: Course) -> ClosedRange<Double> {
+    @MainActor private static func near(_ style: String, _ settings: Settings, _ course: Course, _ isWhole: Bool) -> ClosedRange<Double> {
         let isSpare = course.subject == .spare
         if isSpare ? settings.autoSpare : settings.autoKeys {
-            guard isSpare else { return course.range(style) }
+            guard isSpare else { return course.range(style, whole: isWhole) }
             let level = course.pageLevel(SpareStep.allCases.first { !course.isFirm($0.rawValue) } ?? .stage)
             return level - 0.5...level + 0.5
         }
@@ -55,24 +55,24 @@ struct ReadingRows {
         return Double(low) / 10...Double(max(low, high)) / 10
     }
 
-    /// The rows with what is left to read under the filters, whatever is chosen.
-    @MainActor mutating func count(_ settings: Settings, _ course: Course, _ library: Library, hasBook: Bool) {
-        let isSpare = course.subject == .spare
+    /// The rows with what is left to read under the filters, whatever is chosen. `wholes`: whole pieces, which are counted where they are what is read.
+    @MainActor mutating func count(_ settings: Settings, _ course: Course, _ extracts: Library, _ wholes: Library? = nil, hasBook: Bool) {
+        let isSpare = course.subject == .spare, isWhole = wholes != nil && !isSpare && settings.readsWhole, library = isWhole ? wholes! : extracts
         library.reach = settings.handReach
         var filters = isSpare ? settings.spare.reading : settings.reading
         (filters.chosen, filters.others) = (nil, true)
         let fitting = filters.extracts(of: library), seen = course.seen.union(isSpare ? course.reading?.seen ?? [] : [])
         var found: [String: Row] = [:]
-        for work in library.works {
+        for work in isSpare ? extracts.works : extracts.works + (wholes?.works ?? []) {
             let parts = [work.style, work.composer, work.collection]
             for depth in 0..<3 {
                 let path = Array(parts[0...depth])
-                found[Self.id(path), default: Row(path: path, title: parts[depth])].places.insert(work.place)
+                found[Self.id(path), default: Row(path: path, title: depth == 0 ? Reading.title(work.style) : parts[depth])].places.insert(work.place)
             }
         }
         for (style, extracts) in fitting {
-            let level = Self.near(style, settings, course)
-            for index in extracts {
+            let level = Self.near(style, settings, course, isWhole)
+            for index in extracts where !isWhole || library.lengths[index].seconds(asPrinted: settings.playing.asPrinted) <= Double(settings.wholeMost) {
                 let work = library.work(index), unread = !seen.contains(library.id(index)), near = unread && level.contains(library.level(index, sharps: 0))
                 for id in [style, "\(style)/\(work.composer)", work.place] {
                     found[id]!.all += 1
@@ -90,6 +90,9 @@ struct ReadingRows {
 }
 
 extension Reading {
+    /// The name of a style on the page. “Early modern” is in books the time from about 1500 to 1800; here it is Satie, Debussy and Ravel to Bartók. What was chosen and the levels keep the name that they have.
+    static func title(_ style: String) -> String { style == "Early modern" ? "Early 20th century" : style }
+
     /// Below each list of what the music has to have.
     static func foot(_ about: String?, _ chosen: Set<String>) -> String { [about, chosen.isEmpty ? "None chosen: all of them." : nil].compactMap { $0 }.joined(separator: " ") }
 }

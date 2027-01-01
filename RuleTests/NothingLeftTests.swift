@@ -33,6 +33,7 @@ import Testing
         case let own as EarTrainer: own.part == .notes ? asks(own.notes.phase != .stopped, !own.notes.question.isEmpty, own.gone) : own.part == .short ? asks(own.short.phase != .stopped, own.short.question != nil, own.gone) : nil
         case let own as Soloist: own.phase == .stopped ? own.exercise != nil ? "it has ended, and an exercise stands there" : own.report == nil ? "it has ended without a word" : nil : own.exercise == nil ? "it runs, and nothing is to be played" : nil
         case let own as MistakeFinder: asks(own.phase != .stopped, own.question != nil, own.isOut ? nothingToAsk : nil)
+        case let own as RapidTrainer: asks(own.phase != .stopped, own.phase == .starting || !own.question.isEmpty, own.isOut ? nothingToAsk : nil)
         case let own as Fingerer: asks(own.phase != .stopped, own.line != nil, own.isOut ? nothingToAsk : nil)
         case let own as Duettist: asks(own.phase != .stopped, own.exercise != nil, own.isOut ? nothingToAsk : nil)
         default: "another training"

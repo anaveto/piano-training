@@ -194,7 +194,7 @@ func moment(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: In
         #expect(facts.prefix(4).map(\.value) == ["0 min", "–", "0", "–"])
     }
 
-    @Test(arguments: [(Subject.notes, "Answers"), (.chords, "Answers"), (.byEar, "Answers"), (.shift, "Answers"), (.theory, "Answers"), (.mistakes, "Answers"), (.performing, "Takes"), (.keys, "Notes"), (.rhythm, "Notes"), (.passages, "Notes"), (.fingers, "Notes"), (.others, "Notes")])
+    @Test(arguments: [(Subject.notes, "Answers"), (.chords, "Answers"), (.byEar, "Answers"), (.shift, "Answers"), (.theory, "Answers"), (.mistakes, "Answers"), (.rapid, "Answers"), (.performing, "Takes"), (.keys, "Notes"), (.rhythm, "Notes"), (.passages, "Notes"), (.fingers, "Notes"), (.others, "Notes")])
     func whatIsPlayedIsCountedInNotes(_ subject: Subject, _ word: String) throws {
         #expect(try practised([Int: [Subject: Double]]()).facts(subject, [], Course(subject, Settings(), scratch.appending(path: UUID().uuidString)))[2].name == word)
     }

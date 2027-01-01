@@ -25,6 +25,7 @@ struct PianoTrainingApp: App {
         Task.detached {
             _ = Glyph.paths
             _ = Library.shared
+            if Library.hasWholes { _ = Library.wholes }
             // Which music fits five fingers, or fewer keys, where it was measured before.
             await MainActor.run { Library.shared.measure(again: false) }
             _ = PieceList.shared
@@ -95,7 +96,7 @@ struct HomeView: View {
             }
             .onPaper()
             .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) { SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
+                ToolbarItemGroup(placement: .topBarTrailing) { HistoryButton(player: player, statistics: statistics); SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
             }
             .sheet(isPresented: $showsSettings) { SettingsMenu() }
             .onAppear {
@@ -218,6 +219,7 @@ struct SettingsPages: Rowed {
                 }
             }
             Page(.pedals) { PedalRows(settings: $settings) }
+            Page(.keystrokes) { KeystrokeRows(settings: $settings) }
             ErrorCount()
         }
         Aside {
@@ -730,8 +732,11 @@ struct TrainingView<Question: View, Controls: View>: View {
     var share = 0.38
     /// The question needs the whole width: the rows of errors stand beside the settings.
     var isBroad = false
+    /// It comes to an end by itself, and the button begins it again.
+    var repeats = false
     @ViewBuilder let question: Question
     @ViewBuilder let controls: Controls
+    @Environment(Player.self) private var player
     @Environment(Statistics.self) private var statistics
     @State private var showsProgress = false
     @State private var showsAll = false
@@ -747,7 +752,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             let wide = AskedPage.isAcross(area.size)
             QuestionLayout(isAcross: wide, isBroad: isBroad, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
-                    .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
+                    .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, repeats: repeats, isTitled: true) { if !$0 { trainer.start(settings) } }
                 // As many rows as there is height for.
                 ViewThatFits(in: .vertical) {
                     ForEach((1...max(1, settings.errors)).reversed(), id: \.self) { count in
@@ -771,7 +776,11 @@ struct TrainingView<Question: View, Controls: View>: View {
         .onChange(of: trainer.isTold, initial: true) { told = .next(told, trainer, statistics) }
         .onPaper()
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
-        .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) }
+            // A question that stands open has no name there.
+            ToolbarItem(placement: .topBarTrailing) { HistoryButton(player: player, statistics: statistics, subject: subject) }
+        }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

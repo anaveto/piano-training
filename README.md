@@ -1,12 +1,12 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. It shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
-Its eighteen trainings go from key names to a recital. Repertoire helps you find and print pieces.
+Its nineteen trainings go from key names to a recital. Repertoire helps you find and print pieces.
 
-![The home page: a large button "Automatic practice", below it the eighteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the nineteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 37 (January 2027). The results in the pictures are made up.
+This page describes version 39 (January 2027). The results in the pictures are made up.
 
 ## What you need
 
@@ -19,42 +19,44 @@ This page describes version 37 (January 2027). The results in the pictures are m
 
 **Reading**
 
-- **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What goes wrong comes again. Beginners start with one hand and three notes.
+- **Sight reading.** Short extracts of real pieces and songs, and whole pieces, new to you, in every key, with the metronome or at your own pace. What goes wrong comes again. Beginners start with one hand and three notes.
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
 - **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
-- **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account: the middle pedal presses “Start” and “Next”.
+- **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account: the middle pedal presses “Start”, the right one “Next”, the left one “Retry”.
+- **Piano Marvel.** Its [site](https://pianomarvel.com), with your account: the library, lessons, graded pieces and the sight reading test hear your piano. The middle pedal plays and stops, the right one goes to the next piece, the left one plays again.
 
 **Listening**
 
 - **Notes and chords by ear.** The app plays notes, intervals, chords, scales, bass lines, progressions or bars of real pieces, and you find them.
+- **Rapid fire by ear.** Five minutes of notes a tenth of a second long, answered at once: lift the right key, and the next one sounds. From C4–G4 to all keys and to chords.
 - **Playing by ear.** The app plays a phrase of a tune, and you find it, at your own pace or in time. Later come whole tunes, with your own bass and chords.
 - **Transposing by ear.** You hear something in one key and play it in another.
-- **Finding mistakes.** You hear a passage twice and find the mistake in one.
+- **Finding mistakes.** You find the mistake in what you hear.
 
 **Theory**
 
 - **Chord notation.** You play the chord of a symbol such as Cm7: 80 kinds, the most frequent first.
-- **Progressions.** Chord sequences from songs, blues and jazz, in every key.
+- **Progressions.** From songs, blues and jazz, in every key.
 - **Keys, intervals, analysis.** Written questions, answered on the piano, up to chords in real pieces.
 
 **Technique**
 
-- **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
-- **Fingering.** You find fingers for real passages, then see another way.
+- **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, patterns and pedal, in every key, then in real pieces.
+- **Fingering.** You find fingers for real passages, then see others.
 - **Rhythm.** Rhythms for one hand or two, up to 7 against 5.
 
 **Making music**
 
 - **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
 - **Playing with others.** The app sings or plays the other part; you follow or lead.
-- **Free play.** The iPad sounds what you play and shows its notes and chords.
+- **Free play.** The iPad sounds what you play and shows its notes and chords; the circle of fifths and four other charts open beside them.
 
 **Pieces**
 
 - **Great performances** (needs music files). Play after pianists on YouTube or your own recordings; see and hear where you differ.
 - **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. Step by step, and bars that go wrong become exercises.
-- **Performing.** A piece once, to the end, as before listeners.
+- **Performing.** A piece once, as before listeners.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -71,6 +73,7 @@ One tap, and the app leads you through the trainings.
 - Each exercise begins with an ungraded practice round.
 - "Too easy" and "Too hard" beside everything change what comes next.
 - Scales and exercises, rhythms and pieces must be perfect before they get faster. Elsewhere 80 to 90% should be right.
+- "History" shows everything that was played, heard and asked, by day: to practise it again, to hear it, or to open the whole piece.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
@@ -128,15 +131,15 @@ The music for Sight reading and Lead sheets and the files of Repertoire are not 
 
 ### What holds here
 
-What the app is held to, with the last value (1 January 2027). A change that touches a line measures it again; "open" is being worked on.
+What the app is held to, with the last value (1 January 2027). A change that touches a line measures it again; a line that is not met names the work that has taken it.
 
-- **Rules are right:** every rule test passes; `tools/rules.sh OUTPUT_DIR`, 2,370 tests: open, the whole run after the last join is still to come; the one before it passed in under 3 minutes.
-- **The tests notice a fault:** each one put into a new line of a rule is found; `tools/faults.py OUTPUT_DIR`: open, 30 of 52 on a branch of version 36.9, tests for the rest are written.
-- **What is played as written is right:** every passage for Sight reading with a trill or a grace note, in free tempo and in time: open, 0 and 3 of 7,562 marked wrong.
-- **Every word is whole,** in windows from 375 points and with every text size; the page tests read each word as it is drawn, `tools/test.sh OUTPUT_DIR PageTests`: open in version 36.9 for the line over the music and the names of what is learned, mended since.
+- **Rules are right:** every rule test passes; `tools/rules.sh OUTPUT_DIR`, version 39: 2,776 passed, 83 failed, not met: taken by `mac queue`.
+- **The tests notice a fault:** each one put into a new line of a rule is found; `tools/faults.py OUTPUT_DIR`: 30 of 52 on a branch of version 36.9, tests for the rest are written, not met: taken by `unit tests`.
+- **What is played as written is right:** every passage for Sight reading with a trill or a grace note, in free tempo and in time: 0 and 3 of 7,562 marked wrong, not met: taken by `mac queue`.
+- **Every word is whole,** in windows from 375 points and with every text size; the page tests read each word as it is drawn, `tools/test.sh OUTPUT_DIR PageTests`: in version 36.9 cut in the line over the music and the names of what is learned, mended since and to be run on 39, not met: taken by `mac queue`.
 - **Nothing lies on anything else or over the edge:** the same page tests: met.
-- **It answers at once:** no touch keeps it busy for 0.4 seconds or more; `StillTests` among the page tests: open, 14 places in version 36.8, the longest 0.8 seconds.
-- **The same code gives the same result:** draws, clock and files of a test are its own ([docs/tests.md](docs/tests.md)); a test that passes only the second time is mended: open, one of the page tests of version 36.9.
+- **It answers at once:** no touch keeps it busy for 0.4 seconds or more; `StillTests` among the page tests: 14 places in version 36.8, the longest 0.8 seconds, not met: taken by `mac queue`.
+- **The same code gives the same result:** draws, clock and files of a test are its own ([docs/tests.md](docs/tests.md)); a test that passes only the second time is mended: one of the page tests of version 36.9, not met: taken by `unit tests`.
 - **Nothing of others in here:** no music under copyright, no practice records; what the app needs and this repository leaves out stands in [docs/music-files.md](docs/music-files.md): met.
 
 ### Releases

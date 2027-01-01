@@ -4,8 +4,8 @@ import SwiftUI
 struct ReadingView: OpenPage {
     /// The styles with their composers and collections, the kinds, the metres and what is hard.
     static var nodes: [Leaf] {
-        let works = Library.shared.works, styles = Set(works.map(\.style))
-        return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf($0, also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
+        let works = Library.shared.works + (Library.hasWholes ? Library.wholes.works : []), styles = Set(works.map(\.style))
+        return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf(Reading.title($0), also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
             + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) } + [Leaf(reach, also: reaches.sorted { $0.key < $1.key }.map(\.value))]).once
     }
     private static let everything = Words("Everything", "All styles, also those of later versions. The pieces of composers whom no list knows, “Other pieces”, have a tick of their own. Off: only the styles ticked below."), evenly = Words("Each style as often as the others", "Off: a style with more music comes more often.")
@@ -24,6 +24,7 @@ struct ReadingView: OpenPage {
     @State private var rows = ReadingRows()
 
     private var isSpare: Bool { course.subject == .spare }
+    private var isWhole: Bool { settings.readsWhole && !isSpare }
     private var own: Binding<Reading> { isSpare ? $settings.spare.reading : $settings.reading }
     private var reading: Reading { own.wrappedValue }
 
@@ -34,7 +35,7 @@ struct ReadingView: OpenPage {
                 Toggle(Self.everything, isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] }).spot(Self.everything.name)
                 Toggle(Self.evenly, isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 }).spot(Self.evenly.name)
             } footer: {
-                Text("Each extract comes in every key, or in the keys that you chose. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
+                Text("Each \(isWhole ? "piece" : "extract") comes in every key, or in the keys that you chose. The numbers are the \(isWhole ? "whole pieces" : "extracts") that you have not read yet, and how many of them are near your level.")
             }
             Section("Styles") {
                 ForEach(rows.shown) { row in
@@ -124,5 +125,5 @@ struct ReadingView: OpenPage {
     }
     #endif
 
-    private func count() { rows.count(settings, course, library, hasBook: Bank.isThere) }
+    private func count() { rows.count(settings, course, library, Library.hasWholes ? .wholes : nil, hasBook: Bank.isThere) }
 }

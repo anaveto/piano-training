@@ -55,7 +55,7 @@ extension Course {
     /// What the line above an exercise says of it.
     func remark(_ item: String) -> String? { isPlacing ? "check-up" : isNew(item) ? "new" : nil }
     /// One comes the next time that the training begins.
-    var awaitsPlacement: Bool { !waitsForKeys && (placement != nil || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps || isPostponed) && Self.checksUp && ![.passages, .performing].contains(subject)) }
+    var awaitsPlacement: Bool { !waitsForKeys && (placement != nil || (isUntouched || isOutdated || lacksSpeeds || lacksLeaps || isPostponed) && Self.checksUp && subject.hasCheckUp) }
     private var readsLevels: Bool { subject == .keys && !settings.reading.isBookAlone }
     /// The check-up goes by kinds; Technique by speeds, and extracts by levels.
     var hasKinds: Bool { !climbs && !readsLevels }
@@ -238,7 +238,7 @@ extension Course {
     var asksMore: Bool { placement.map { waiting.isEmpty && !isDecided($0) } ?? false }
 
     func startCheckUp() {
-        guard ![.passages, .performing].contains(subject), !path.isEmpty else { return }
+        guard subject.hasCheckUp, !path.isEmpty else { return }
         isPostponed = false
         placement = Placement(rungs: subject == .technique ? probes.count : 0, size: path.count)
         if hasKinds { (placement!.plan, placement!.kinds) = (plan, [:]) }

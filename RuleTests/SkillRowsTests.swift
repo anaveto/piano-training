@@ -23,7 +23,7 @@ import Testing
         #expect(rows.lines(.keys).count == 6 && rows.button(.keys) == "Fewer")
     }
     @Test func fiveNeedNoButton() { #expect(SkillRows(report: report(Array(Self.six.prefix(5)))).button(.keys) == nil) }
-    @Test func onesOwnPiecesAndARecitalAreNoAbility() { #expect(Subject.there.filter { !SkillRows.subjects.contains($0) } == [.passages, .performing]) }
+    @Test func onesOwnPiecesARecitalAndRapidFireAreNoAbility() { #expect(Subject.there.filter { !SkillRows.subjects.contains($0) } == [.rapid, .passages, .performing]) }
 
     @Test func anEmptyPageSaysWhy() {
         let nothing = SkillRows(report: SkillReport())
@@ -33,7 +33,8 @@ import Testing
     }
 
     /// Of Sight reading 60 notes are needed, of Theory 15 answers; before that only how many there were. All right is never quite sure.
-    @Test(arguments: [("r.right", 0.5, 100, "50% ± 10"), ("r.right", 1, 60, "100% ± 2"), ("r.right", 0.5, 59, "59 notes"), ("r.right", 1, 1, "1 note"), ("y.chords", 0.8, 15, "80% ± 21"), ("y.chords", 0.5, 14, "14 answers"), ("y.chords", 0, 1, "1 answer")])
+    /// By Wilson's interval of 95 % (Wikipedia, Binomial proportion confidence interval): 60 of 60 may be 94 %, 12 of 15 may be 55 %, 50 of 100 may be 40 %.
+    @Test(arguments: [("r.right", 0.5, 100, "50% ± 10"), ("r.right", 1, 60, "100% ± 7"), ("r.right", 0.5, 59, "59 notes"), ("r.right", 1, 1, "1 note"), ("y.chords", 0.8, 15, "80% ± 26"), ("y.chords", 0.5, 14, "14 answers"), ("y.chords", 0, 1, "1 answer")])
     func howWellItGoesIsSaidOnceEnoughWasPlayed(_ id: String, _ share: Double, _ count: Int, _ said: String) {
         #expect(line(id, share, count).numbers == said)
     }

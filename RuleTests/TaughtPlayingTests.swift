@@ -140,14 +140,14 @@ import Testing
         #expect(own.expressed.count > 0 && (own.expressed.right == own.expressed.count) == isRight, "\(own.expressed)")
         #expect(own.isClean == isRight)
     }
-    /// A hairpin that begins at an fp goes out from the soft that follows it.
-    @Test func louderAgainAfterFortepiano() throws {
-        var music = line("C5:4 D5:4 E5:4 F5:4 | G5:4 G5:4 G5:2", signs: [("fp", 0), ("crescendo", 0)])
+    /// fp: loud, and soft at once after it. A hairpin that begins there goes out from that soft, so it grows from the second note on.
+    @Test(arguments: [([82, 44, 50, 56, 62, 68, 74, 80], true), ([82, 82, 82, 82, 82, 82, 82, 82], false)]) func louderAgainAfterFortepiano(_ loud: [Int], _ isRight: Bool) throws {
+        var music = line("C5:8 D5:8 E5:8 F5:8 G5:8 F5:8 E5:8 D5:8 | G5:4 G5:4 G5:2", signs: [("fp", 0), ("crescendo", 0)])
         music.bars[1].signs = [Sheet.Sign(name: "stop", staff: 0, tick: 0), Sheet.Sign(name: "f", staff: 0, tick: 0)]
         let own = try passage(music) { $0.options.dynamics = .counted }
-        play(own, zip(exact(own), [82, 44, 56, 70, 82, 82, 82]).map { Hit(key: $0.key, on: $0.on, off: $0.off, vel: $1) })
+        play(own, zip(exact(own), loud + [82, 82, 82]).map { Hit(key: $0.key, on: $0.on, off: $0.off, vel: $1) })
         _ = own.express(touch: 0)
-        #expect(own.expressed.count > 1 && own.expressed.right == own.expressed.count, "\(own.expressed)")
+        #expect(own.expressed.count > 1 && (own.expressed.right == own.expressed.count) == isRight, "\(own.expressed)")
     }
     /// A note with sf is struck with force: louder than its neighbours it is no uneven one.
     @Test(arguments: [("sf", true), ("", false)]) func forceIsNotUneven(_ sign: String, _ isRight: Bool) throws {

@@ -241,10 +241,34 @@ struct Options: Codable, Equatable {
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
 
-/// What pedals or keys of the piano do besides music: `confirm` also starts, pauses and goes on; the other two are the buttons
-/// that stand side by side on a page.
-enum Act: CaseIterable {
-    case confirm, left, right
+/// What pedals and keys of the piano do besides music. Each has pedals and keys of its own, and one pedal or key may stand for several: then it does the first one here that the page has a use for at that moment.
+enum Act: String, CaseIterable, Codable {
+    /// The buttons of an answer: the player's own verdict (OwnVerdict.swift), and "Finding mistakes" (MistakeFinder.swift).
+    case no, yes, back, earlier, later, take, confirm, mine, goOn
+    /// The work of a training (WorkRun.swift), and the pages before it.
+    case done, again, pause, start
+    /// A message of the app (Notices.swift).
+    case away, accept
+    /// The buttons of a site (Site.swift).
+    case factoryStart, factoryNext, factoryRetry, marvelPlay, marvelNext, marvelAgain
+
+    /// The pedals that it has until others are chosen.
+    var usual: [Int] {
+        switch self {
+        case .take, .done, .again, .pause, .start, .factoryStart, .marvelPlay: [66]
+        case .no, .back, .earlier, .mine, .factoryRetry, .marvelAgain: [67]
+        case .yes, .later, .accept, .factoryNext, .marvelNext: [64]
+        case .confirm: [64, 66]
+        case .goOn: [66, 64]
+        case .away: [66, 67]
+        }
+    }
+
+    /// One of the buttons on a page. While keys are held the right pedal belongs to the music and presses none.
+    var isButton: Bool { ![.take, .done, .again, .pause, .start, .away].contains(self) }
+
+    /// Those that can be done at the same moment: one pedal for two of them does the first one only.
+    static let together: [[Act]] = [[.no, .yes], [.back, .confirm], [.earlier, .later], [.mine, .goOn], [.accept, .away]] + Site.allCases.map(\.acts)
 
     /// The pedals have their controller numbers, the keys of the piano theirs from 1000 on.
     static let pedals = [67, 66, 64]
@@ -255,13 +279,22 @@ enum Act: CaseIterable {
         let key = number - 1000
         return "the key \(["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][key % 12])\(key / 12 - 1)"
     }
-    /// "the middle pedal or the key A0".
-    static func names(_ numbers: [Int]) -> String { numbers.map(name).joined(separator: " or ") }
+    /// "the middle pedal or the key A0", "the right or middle pedal".
+    static func names(_ numbers: [Int]) -> String {
+        let all = numbers.filter { $0 < 1000 }.map { pedalNames[$0] ?? "middle" }, keys = numbers.filter { $0 >= 1000 }.map(name)
+        return ((all.isEmpty ? [] : ["the \(all.count > 2 ? all.dropLast().joined(separator: ", ") + " or " + all.last! : all.joined(separator: " or ")) pedal"]) + keys).joined(separator: " or ")
+    }
     /// "Middle pedal or key A0".
     static func title(_ numbers: [Int]) -> String {
-        let all = numbers.map { String(name($0).dropFirst(4)) }.joined(separator: " or ")
+        let all = names(numbers).replacingOccurrences(of: "the ", with: "")
         return all.prefix(1).uppercased() + all.dropFirst()
     }
+}
+
+extension [Act] {
+    /// What each of the three pedals does until something else is chosen.
+    static let left = of(67), middle = of(66), right = of(64)
+    static func of(_ pedal: Int) -> [Act] { Act.allCases.filter { $0.usual.contains(pedal) } }
 }
 
 /// How near a mark has to be to a mistake.
@@ -330,6 +363,9 @@ struct Settings: Codable, Equatable {
     var replayMost = 4
     /// Sight reading without a beat.
     var readsFree = false
+    /// Sight reading with whole pieces, a movement at a time, in place of extracts; how long one may be at its full tempo, in seconds.
+    var readsWhole = false
+    var wholeMost = 180
     /// The countdown begins at the pedal, not when the sheet music opens.
     var waitForPedal = true
     /// What sight reading judges, and what is still green: milliseconds off the beat, percent off the note's length.
@@ -352,6 +388,8 @@ struct Settings: Codable, Equatable {
     var theoryRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 5, start: 3, days: 2)
     /// Nobody finds version, place and kind by chance: fewer are enough.
     var findingRule = Rule(known: 4, judgeSlow: false, firm: 2, most: 4, start: 2, days: 2)
+    /// Five notes at first, and a new one as soon as four of them are firm.
+    var rapidRule = Rule(known: 5, judgeSlow: false, firm: 3, most: 6, start: 5, days: 2)
     var keyRule = Rule(known: 4, distance: 0, nextDay: false, slips: 2, firm: 4, most: 4, start: 2, days: 1)
     var techniqueRule = Rule(known: 4, slips: 2, firm: 2, most: 6, start: 4, days: 2)
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
@@ -383,6 +421,7 @@ struct Settings: Codable, Equatable {
     var shiftOrder: [String] = []
     var theoryOrder: [String] = []
     var findingOrder: [String] = []
+    var rapidOrder: [String] = []
     var chordOrder: [String] = []
     var keyOrder: [String] = []
     var techniqueOrder: [String] = []
@@ -409,6 +448,7 @@ struct Settings: Codable, Equatable {
     var asksNotes = true
     var theory = Quiz(.theory)
     var finding = Finding()
+    var rapid = Rapid()
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
     var lineSize = 100
@@ -562,13 +602,10 @@ struct Settings: Codable, Equatable {
     var showsTask = true
     /// The colours come for a whole bar, when the next one begins; otherwise note by note.
     var scoresBars = true
-    /// The controller number of the pedal that starts and pauses: 66 the middle one, 67 the left, 64 the right.
-    var pedal = 66
-    /// What presses the left and the right one of two buttons: a pedal, or a key (`Act`).
-    var leftButton = 67
-    var rightButton = 64
-    /// Other pedals and keys that do the same as these three.
-    var alsoPedal: [Int] = [], alsoLeft: [Int] = [], alsoRight: [Int] = []
+    /// The pedals and keys of each act for which others were chosen than the usual ones (`Act.usual`), by its name.
+    var bindings: [String: [Int]] = [:]
+    /// The same for the keys of a keyboard with letters (Keystrokes.swift).
+    var typed: [String: [Keystroke]] = [:]
     /// The player says first how it went: in every training, also in those of a later version, or in these.
     var verdictEverywhere = false
     var verdictIn: Set<String> = []
@@ -648,10 +685,11 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["plan"] == nil, push.minutes == 10 { push.minutes = Push().minutes }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["showsNew"] == nil, (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
-        // Before version 36 only one pedal did something: the others give way to it.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
-            if pedal == leftButton { leftButton = 66 }
-            if pedal == rightButton { rightButton = 66 }
+        // Before each act had pedals and keys of its own a pedal or a key had all the acts together that one of the three pedals has at first; before version 36 only one pedal did something, and the others gave way to it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["bindings"] == nil, let pedal = old["pedal"] as? Int {
+            func own(_ name: String, _ more: String, _ usual: Int) -> [Int] { [old[name] as? Int ?? (pedal == usual ? 66 : usual)] + (old[more] as? [Int] ?? []) }
+            let all = [66: [pedal] + (old["alsoPedal"] as? [Int] ?? []), 67: own("leftButton", "alsoLeft", 67), 64: own("rightButton", "alsoRight", 64)]
+            for act in Act.allCases { self[act: act] = act.usual.flatMap { all[$0]! } }
         }
         let first = Settings()
         // The levels of loudness are taken by their number, and each is above the one before.
@@ -768,18 +806,24 @@ struct Settings: Codable, Equatable {
     private static let byUse = [[60, 64, 67, 65, 62], [69, 72, 71], [70, 66, 68, 63, 61], [55, 57, 74, 58, 59, 50, 53, 52, 48, 76, 56, 51, 54, 73, 79, 77, 75, 81, 78, 49, 80, 83, 82],
                         [84, 86, 85, 88, 87, 89, 91, 90, 92, 93, 94, 95, 96, 46, 43, 45, 47, 44, 41, 40, 36, 38, 39, 42, 37, 33, 35, 34, 31, 29, 32, 30, 27, 28, 26, 25, 24, 23, 22, 21] + Array(97...108)]
 
+    /// The same five groups of these keys alone.
+    static func notes(_ range: ClosedRange<Int>) -> [[Int]] {
+        var groups = byUse.map { $0.filter(range.contains) }
+        // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
+        if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
+            groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
+            groups[next].removeAll(where: groups[0].contains)
+        }
+        return groups
+    }
+
     /// From the first note to bars of real pieces, inside of the range and up to so many notes in a row.
     var noteItems: [String] {
         // On the keys that there are.
         let low = room.isWhole ? autoLow : max(autoLow, room.range.lowerBound), high = room.isWhole ? max(autoLow, autoHigh) : min(max(autoLow, autoHigh), room.range.upperBound)
         // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
         guard low <= high else { return [] }
-        var groups = Self.byUse.map { $0.filter((low...high).contains) }
-        // Where none of the first octave is wanted, it begins with white keys of the next one all the same.
-        if groups[..<3].allSatisfy(\.isEmpty), let next = groups.firstIndex(where: { !$0.isEmpty }) {
-            groups[0] = Array((groups[next].filter { Written(key: $0).alter == 0 } + groups[next]).prefix(5))
-            groups[next].removeAll(where: groups[0].contains)
-        }
+        let groups = Self.notes(low...high)
         func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
         let width = high - low, isWide = autoTogether && autoCount > 1
         func some(_ least: Int, _ items: [(String, count: Int)]) -> [String] { isWide && width >= least ? items.filter { $0.count <= autoCount }.map(\.0) : [] }
@@ -809,34 +853,23 @@ struct Settings: Codable, Equatable {
         Kept.set(self, "settings")
     }
 
-    /// The pedals and keys of an act, at least one.
+    /// The pedals and keys of an act; without one only its button on the page does it.
     subscript(act act: Act) -> [Int] {
-        get { switch act { case .confirm: [pedal] + alsoPedal; case .left: [leftButton] + alsoLeft; case .right: [rightButton] + alsoRight } }
-        set {
-            guard let first = newValue.first else { return }
-            let more = Array(newValue.dropFirst())
-            switch act { case .confirm: (pedal, alsoPedal) = (first, more); case .left: (leftButton, alsoLeft) = (first, more); case .right: (rightButton, alsoRight) = (first, more) }
-        }
+        get { bindings[act.rawValue] ?? act.usual }
+        set { bindings[act.rawValue] = newValue == act.usual ? nil : newValue }
     }
 
-    /// Gives an act one more pedal or key, or takes it away again. The only one of another act changes places with the first one of this.
-    mutating func turn(_ number: Int, for act: Act) {
-        let own = self[act: act]
-        if own.contains(number) {
-            if own.count > 1 { self[act: act] = own.filter { $0 != number } }
-            return
-        }
-        guard let other = acts[number] else { return self[act: act].append(number) }
-        if self[act: other].count > 1 {
-            self[act: other].removeAll { $0 == number }
-            self[act: act].append(number)
-        } else {
-            self[act: other] = [self[act: act][0]]
-            self[act: act][0] = number
-        }
+    /// Gives an act one more pedal or key, or takes it away again. What else that one does stays.
+    mutating func turn(_ number: Int, for act: Act) { if self[act: act].contains(number) { self[act: act].removeAll { $0 == number } } else { self[act: act].append(number) } }
+
+    /// The act that goes before this one where both could be done, and the pedals and keys that they share.
+    func rival(of act: Act) -> (act: Act, shared: [Int])? {
+        guard let all = Act.together.first(where: { $0.contains(act) }) else { return nil }
+        return all.prefix { $0 != act }.lazy.map { other in (other, self[act: act].filter(self[act: other].contains)) }.first { !$0.1.isEmpty }
     }
 
-    var acts: [Int: Act] { Dictionary(Act.allCases.flatMap { act in self[act: act].map { ($0, act) } }) { first, _ in first } }
+    /// What each pedal and key does, the first one first.
+    var acts: [Int: [Act]] { Dictionary(Act.allCases.flatMap { act in self[act: act].map { ($0, [act]) } }, uniquingKeysWith: +) }
 }
 
 /// How a row of notes goes on that is made up.

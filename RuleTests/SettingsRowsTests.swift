@@ -75,6 +75,12 @@ import Testing
             The octave has to be right | on | theory.exact
             Show the notes after | 3 | theory.help
             """),
+        Change.on("Rapid fire by ear", lines: """
+            Length of the question | 0.3 | rapid
+            Time to answer | 1.5 | rapid
+            Length of a round | 8 | rapid
+            Known after | 6 | rapidRule
+            """),
         Change.on("Finding mistakes", lines: """
             Automatic | off | autoFinding
             Tempo | 120 | finding
@@ -90,6 +96,8 @@ import Testing
             """),
         Change.on("Sight reading", lines: """
             Automatic | off | autoKeys
+            Extracts or whole pieces | Whole pieces | readsWhole
+            Longest whole piece | 5 | wholeMost
             Free tempo | Free tempo | readsFree
             Tempo | 90 | tempo
             Exercises per key | 5 | perKey
@@ -547,6 +555,8 @@ import Testing
     }
 
     @Test(arguments: trainings + shared) func eachChangesItsOwn(_ own: Change) throws {
+        // The two settings of whole pieces stand there only where the app has some.
+        if own.paths.contains(where: ["readsWhole", "wholeMost"].contains) { Library.given = try WholePiecesTests.library([.init()]) }
         let menu = OpenMenu()
         for step in own.before { try menu.set(step.name, step.said, own.page) }
         let before = Store.shared.settings

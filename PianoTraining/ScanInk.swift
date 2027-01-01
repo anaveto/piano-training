@@ -466,20 +466,24 @@ final class ScanInk {
 
     // MARK: Turns
 
-    /// The turns above the staves: they look like the font's, more than like the inverted one. A clear one stays the same when it is turned round.
-    private(set) lazy var turns: [(x: Double, y: Double, staff: Double, isClear: Bool)] = {
-        let u = space, drawn = [UInt16(0xE567), 0xE568].compactMap { Self.sign($0, space: 40, edge: 0).map { Self.figure($0, 24, 16) } }
-        guard drawn.count == 2 else { return [] }
+    /// The turns above the staves: they look like one of the font's. A clear one stays the same when it is turned round. An inverted one is upside down, or has a stroke through it and is higher.
+    private(set) lazy var turns: [(x: Double, y: Double, staff: Double, isClear: Bool, isInverted: Bool)] = {
+        let u = space, drawn = [UInt16(0xE567), 0xE568, 0xE569].compactMap { Self.sign($0, space: 40, edge: 0).map { Self.figure($0, 24, 16) } }
+        guard drawn.count == 3 else { return [] }
         return spots.indices.compactMap { i in
             let s = spots[i], (w, h) = (Double(s.width), Double(s.height)), x = Double(s.left) + w / 2, y = Double(s.top) + h / 2
-            guard (1.2 * u...2.8 * u).contains(w), (0.55 * u...1.5 * u).contains(h), (1.35...3).contains(w / h),
+            let isHigh = w / h < 1.35
+            guard (1.2 * u...2.8 * u).contains(w), (isHigh ? 0.95 * u...2.2 * u : 0.55 * u...1.5 * u).contains(h), (0.95...3).contains(w / h),
                   let under = staves.firstIndex(where: { $0.left <= x && x <= $0.right + u && (0.2 * u...8.5 * u).contains($0.top(at: x) - y) }) else { return nil }
             // Between the hands it may stand below the upper staff.
             let staff = under % 2 == 1 && y - staves[under - 1].top(at: x) - 4 * u < staves[under].top(at: x) - y ? staves[under - 1] : staves[under]
             let own = Self.figure(shape(of: i, width: s.width), 24, 16)
             func like(_ other: [Float]) -> Float { zip(own, other).reduce(0) { $0 + $1.0 * $1.1 } }
-            guard like(drawn[0]) > 0.35, like(drawn[0]) > like(drawn[1]) else { return nil }
-            return (x, y, staff.middle, like(drawn[0]) > like(drawn[1]) + 0.15 && like(own.reversed()) > 0.8 && Double(s.area) < 0.62 * w * h)
+            // With the stroke it is 0.95 and more like the font's, a trill and a mordent at most 0.52.
+            if isHigh { return like(drawn[2]) > 0.7 ? (x, y, staff.middle, true, true) : nil }
+            let isInverted = like(drawn[1]) > like(drawn[0]), best = like(drawn[isInverted ? 1 : 0]), other = like(drawn[isInverted ? 0 : 1])
+            guard best > 0.35 else { return nil }
+            return (x, y, staff.middle, best > other + 0.15 && like(own.reversed()) > 0.8 && Double(s.area) < 0.62 * w * h, isInverted)
         }
     }()
 

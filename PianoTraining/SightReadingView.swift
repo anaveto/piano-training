@@ -13,7 +13,7 @@ struct SightSetupView: View {
     }
 
     private var hasKeys: Bool { settings.autoKeys || !settings.sightKeys.isEmpty }
-    private var hasExercises: Bool { settings.reading.chosen?.isEmpty != true && !settings.reading.isEmpty }
+    private var hasExercises: Bool { settings.reading.chosen?.isEmpty != true && settings.hasReading }
 
     var body: some View {
         if Bank.isThere || !Library.shared.extracts.isEmpty { setup } else {
@@ -22,7 +22,7 @@ struct SightSetupView: View {
     }
 
     private var setup: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "key", isEmpty: !hasKeys || !hasExercises) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "key", isEmpty: !hasKeys || !hasExercises, note: settings.lacksWhole) {
             Section {
                 Toggle(.automatic, isOn: $settings.autoKeys).padding(.vertical, 6)
                 NavigationLink { Same(ReadingView(settings: $settings, course: course)) } label: {
@@ -37,6 +37,7 @@ struct SightSetupView: View {
             }
             if !settings.autoKeys { Section("Keys") { SightKeyPicker(keys: $settings.sightKeys) } }
         } more: {
+            if Library.hasWholes { Section("Music") { ReadingPieces() } }
             Section("Beat") {
                 Picker("Beat", nil, selection: $settings.readsFree) {
                     Text("In time").tag(false)
@@ -929,6 +930,18 @@ struct ReadingTempo: Rowed {
 
     var rows: some Part {
                     Tempo(.tempo, usual: nil, $settings.tempo, 20...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6)
+    }
+}
+
+/// Extracts or whole pieces, and how long one of these may be.
+struct ReadingPieces: Rowed {
+    @Stored var settings
+
+    var rows: some Part {
+        Only(Library.hasWholes) {
+            Choice(.whole, [false, true], $settings.readsWhole) { $0 ? "Whole pieces" : "Extracts" }
+            Number(.wholeMost, usual: Settings.first.wholeMost, $settings.wholeMost, Settings.wholeRange, step: 30) { Settings.said(seconds: $0) }.padding(.vertical, 6)
+        }
     }
 }
 

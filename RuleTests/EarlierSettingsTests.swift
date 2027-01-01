@@ -19,13 +19,26 @@ import Testing
         #expect(all as? NSObject == wanted)
     }
 
-    /// The number of the pedal was taken for whether the pedal is judged: no setting at all was read, and the app began with those of the first day. Whichever pedal starts, the two others are the buttons.
+    /// The number of the pedal was taken for whether the pedal is judged: no setting at all was read, and the app began with those of the first day.
+    @Test(arguments: [Case(#"{"pedal":66,"tempo":84}"#, "tempo", "84"), Case(#"{"pedal":66}"#, "options.pedal", #""Off""#)]) func aPedalIsNoJudgement(_ own: Case) throws { try check(own) }
+
+    /// Three lines had all acts among them: "Starts, pauses and confirms", "Left button" and "Right button". Each act keeps the pedals and keys of its line. Before there were buttons for pedals, whichever pedal started, the two others became the buttons.
     @Test(arguments: [
-        Case(#"{"pedal":66,"tempo":84}"#, "tempo", "84"), Case(#"{"pedal":66}"#, "options.pedal", #""Off""#),
-        Case(#"{"pedal":66}"#, "pedal", "66"), Case(#"{"pedal":66}"#, "leftButton", "67"), Case(#"{"pedal":66}"#, "rightButton", "64"),
-        Case(#"{"pedal":67}"#, "pedal", "67"), Case(#"{"pedal":67}"#, "leftButton", "66"), Case(#"{"pedal":67}"#, "rightButton", "64"),
-        Case(#"{"pedal":64}"#, "pedal", "64"), Case(#"{"pedal":64}"#, "leftButton", "67"), Case(#"{"pedal":64}"#, "rightButton", "66"),
-    ]) func thePedalThatStartsStays(_ own: Case) throws { try check(own) }
+        (#"{"pedal":66}"#, [66], [67], [64]), (#"{"pedal":67}"#, [67], [66], [64]), (#"{"pedal":64}"#, [64], [67], [66]),
+        (#"{"pedal":66,"leftButton":67,"rightButton":64,"alsoPedal":[1060],"alsoLeft":[],"alsoRight":[1021,1022]}"#, [66, 1060], [67], [64, 1021, 1022]),
+        (#"{"pedal":64,"leftButton":1036,"rightButton":66}"#, [64], [1036], [66]),
+    ] as [(String, [Int], [Int], [Int])]) func thePedalsStay(_ saved: String, _ middle: [Int], _ left: [Int], _ right: [Int]) throws {
+        let settings = try Settings(saved: Data(saved.utf8))
+        for act in [Act.take, .done, .again, .pause, .start, .factoryStart, .marvelPlay] { #expect(settings[act: act] == middle, "\(act)") }
+        for act in [Act.no, .back, .earlier, .mine, .factoryRetry, .marvelAgain] { #expect(settings[act: act] == left, "\(act)") }
+        for act in [Act.yes, .later, .accept, .factoryNext, .marvelNext] { #expect(settings[act: act] == right, "\(act)") }
+        #expect(settings[act: .away] == middle + left && Set(settings[act: .confirm]) == Set(middle + right) && Set(settings[act: .goOn]) == Set(middle + right))
+        // Kept and read again they are the same, and what is changed then stays changed.
+        var next = try Settings(saved: JSONEncoder().encode(settings))
+        #expect(next == settings)
+        next[act: .start] = []
+        #expect(try Settings(saved: JSONEncoder().encode(next))[act: .start] == [])
+    }
 
     /// What the player had chosen goes to where it stands now.
     @Test(arguments: [
