@@ -60,7 +60,7 @@ This page describes version 36.9 (January 2027). The results in the pictures are
 One tap, and the app leads you through the trainings.
 
 - At first, each training checks what you know.
-- Each training has a few minutes a day, on your weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
+- Technique, pieces, reading, improvising, listening, theory and rhythm take turns, in sessions of about five minutes. A weak field comes more often, and new things come in from day to day.
 - Each exercise begins with an ungraded practice round.
 - "Too easy" and "Too hard" beside everything change what comes next.
 - Scales and exercises, rhythms and pieces must be perfect before they get faster. Elsewhere 80 to 90% should be right.

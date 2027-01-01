@@ -440,9 +440,9 @@ struct Settings: Codable, Equatable {
     /// Per cent right at least and at most, in each training by itself and in Automatic practice: below it gets easier, above harder.
     var practiceLow = 80
     var practiceHigh = 90
-    /// Automatic practice: minutes of a block at least and at most, minutes of a session (0: no end), and the trainings that it leaves out.
-    var practiceShort = 3
+    /// Automatic practice: about so many minutes a session of one field is long, minutes of all of it (0: no end), and the trainings that it leaves out.
     var practiceBlock = 5
+    var plan = Plan()
     /// Minutes that a check-up takes at most, alone, too.
     var practiceCheckUp = 5
     var practiceLength = 0
@@ -458,16 +458,11 @@ struct Settings: Codable, Equatable {
     /// And the largest number of those that are paired.
     var mostKeys = 88
     var practiceNew = 1
-    /// So many areas of one training are weak and at work at a time.
-    var practiceOpen = 2
-    /// While the days are too short for all areas: one of which nothing is learned comes back every day, one that is no longer weak after so many, a firmer one later.
-    var practiceGap = 10
     /// Per cent of the practice of a day that go to what was learned and comes back, at most.
     var practiceBack = 15
     var practiceBreak = 30
-    /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
+    /// Seconds that what comes next is announced.
     var practiceCard = 4
-    var practiceStall = 2
     /// The check-up: per cent right that pass an exercise.
     var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
@@ -594,6 +589,8 @@ struct Settings: Codable, Equatable {
         }
         // Before version 22 new questions of Theory came with their answer.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { theory.showNew = false }
+        // Before the day was shared out between the fields an exercise ended after ten minutes.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["plan"] == nil, push.minutes == 10 { push.minutes = Push().minutes }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["showsNew"] == nil, (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
         // Before version 36 only one pedal did something: the others give way to it.

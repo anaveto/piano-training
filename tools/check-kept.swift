@@ -219,6 +219,7 @@ let left: [(places: String, why: String)] = [
     ("practiceLong technique.groupsADay technique.keysADay technique.step playing.step playing.first playing.newKeys push.first push.confirms push.clean push.failed push.step push.alone push.fallen push.tries", "one exercise in one key at a time, up its ladder"),
     ("isTheory place met", "says what a training is, nobody chooses it"),
     ("theory.given", "Theory gives no first note"),
+    ("practiceShort practiceStall practiceGap practiceOpen", "a session has one length, what waited longest comes first, and what is weak keeps nothing new out"),
 ]
 
 /// Numbers that stand in another measure now, where the one beside the first comes out as the first does, and those that are tried. What got faster went by per cent, by five beats at least: 7 % and 9 % of 60 were five beats as 8 % was.

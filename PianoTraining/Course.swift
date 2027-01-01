@@ -76,10 +76,6 @@ final class Course {
         /// And the one on which a turn of it was broken off after its least time.
         var broken: [String: Int]?
         var began: [String: Int]?
-        /// How many seconds the last turn of each took.
-        var ahead: [String: Double]?
-        /// What can be practised without end: its last turn, counted over all trainings.
-        var free: [String: Int]?
         var day: Day?
         /// The check-up that runs (Placement.swift), and whether there was one.
         var placement: Placement?
@@ -137,14 +133,16 @@ final class Course {
     /// Of Lead sheets in automatic practice: the chords that are firm in Chord notation. Tunes with others come later.
     @ObservationIgnored var reads: Set<String>?
     @ObservationIgnored var arrange: (() -> Void)?
+    /// Each exercise has one key a day. Automatic practice sets it, and leaves it with no training.
+    @ObservationIgnored var hasOneKey = false
     /// Automatic practice trains one part at a time.
     private(set) var focus: String?
     /// Of Sight reading the area in free tempo.
     private(set) var readsFree = false
     /// Exercises that were put away since the app began.
     @ObservationIgnored var turnsDone = 0
-    /// For the loudness: one exercise in one key with one loudness, until it was right twice or had its time.
-    struct Loudness { let group: String, key: Int, shade: Shade?; var right = 0, seconds = 0.0 }
+    /// For the loudness: one exercise in one key with one loudness, until it was right twice, or wrong as often in a row as ends an exercise.
+    struct Loudness { let group: String, key: Int, shade: Shade?; var right = 0, misses = 0, seconds = 0.0 }
     static let twice = 2
     @ObservationIgnored var loudness: Loudness?
     @ObservationIgnored var easyKeys: [Int] = []
@@ -329,29 +327,18 @@ final class Course {
     func isTrained(_ part: String) -> Bool { trained[part] == today() }
     /// On which the first area had its turn.
     var firstDay: Int? { saved.began?.values.min() }
+    /// The last day on which an area was begun.
+    var lastNew: Int { saved.began?.filter { !isOwn($0.key) }.values.max() ?? 0 }
     var begunToday: Int { (saved.began ?? [:]).filter { $0.value == today() && !isOwn($0.key) }.count }
     func isOwn(_ part: String) -> Bool { subject == .passages && Pieces.shared.isOwn(part) }
-    /// The training had its turn today: one of its areas was trained. Bars that the user added have turns of their own.
-    var hadTurn: Bool { trained.contains { $0.value == today() && !isOwn($0.key) } }
     /// The last day on which an area of it was at work.
     var lastDay: Int? { trained.merging(saved.broken ?? [:]) { max($0, $1) }.filter { !isOwn($0.key) }.values.max() }
-    /// The number of the last turn of what can be practised without end.
-    func turn(free part: String) -> Int { saved.free?[part] ?? 0 }
-    var lastFree: Int { saved.free?.values.max() ?? 0 }
-    func took(free part: String, _ turn: Int) {
-        saved.free = (saved.free ?? [:]).merging([part: turn]) { $1 }
-        save()
-    }
-
-    /// It has had its turn today, of so many seconds.
-    func train(_ part: String, seconds: Double = 0) {
+    /// It has had its turn today.
+    func train(_ part: String) {
         if !isAtWork(part) || trained[part] == nil { saved.began = (saved.began ?? [:]).merging([part: today()]) { old, _ in old } }
         saved.trained = (saved.trained ?? [:]).merging([part: today()]) { $1 }
-        saved.ahead = (saved.ahead ?? [:]).merging([part: seconds]) { $1 }
         save()
     }
-
-    func ahead(_ part: String) -> Double { saved.ahead?[part] ?? 0 }
 
     /// Its turn was broken off: today it can go on, but tomorrow it does not go before those that had none.
     func breakOff(_ part: String) {
@@ -681,7 +668,8 @@ final class Course {
                 return item
             }
         }
-        let learning = free(Array(drilled.prefix(pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
+        // Of progressions with the metronome all that are at work take turns.
+        let learning = free(Array(drilled.prefix(subject == .harmony && !settings.harmony.isFree ? .max : pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
         let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked, rule($0)) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
         let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
@@ -866,7 +854,15 @@ final class Course {
         // What is put away until tomorrow is still being learned; when nothing else is left, a new one comes all the same.
         // A progression is one, in however many keys it is at work.
         func open() -> Int { Set(items(.learning).filter { isDrilled($0) && (focus == nil || part(of: $0) == focus) && !later.contains($0) }.map(unit)).count }
-        while open() < rule.few || isDaily && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
+        while open() < rule.few || isRoundOver || isDaily && learning.isEmpty && due.isEmpty || path.count - items(.waiting).count < rule.start, let item = upcoming { bring(item) }
+    }
+
+    /// Each progression at work with the metronome had its turn since the last new one had its first: a further one comes, however slow they still are. One that rests keeps none back.
+    private var isRoundOver: Bool {
+        guard subject == .harmony, !settings.harmony.isFree, !isPlacing else { return false }
+        let own = items(.learning).filter { self[$0].isTaken != true && !later.contains($0) && (focus == nil || part(of: $0) == focus) }, days = Speeds.shared.days
+        guard let newest = own.max(by: { self[$0].since < self[$1].since }), let first = days[Self.id(harmony: unit(newest))] else { return false }
+        return own.allSatisfy { isPutAway($0) || days[Self.id(harmony: unit($0))] ?? -1 >= first }
     }
 
     private func bring(_ item: String) {
@@ -1325,10 +1321,13 @@ extension Course {
     func wasPlayed(rhythm item: String) -> Bool { saved.levels?[item] != nil }
 
     /// Quarter notes a minute at which a progression comes, "I-V-vi-IV:close", or a way of playing a lead sheet, in all keys the same, or a step of Transposition: at first
-    /// somewhat slower than those played before; a progression at the first tempo that is set, whatever a check-up found.
+    /// somewhat slower than those played before. A progression at the first tempo that is set, whatever a check-up found, or below what was clean in others where that was slower.
     func tempo(harmony group: String) -> Double {
         let own = beat, others = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") }.map { $1 / own.pace($0) }.sorted()
-        if subject == .harmony, !isPlacing, isUnplayed(group), saved.byHand?[group] == nil { return Double(min(own.first, own.most)) }
+        if subject == .harmony, !isPlacing, isUnplayed(group), saved.byHand?[group] == nil {
+            let clean = (saved.levels ?? [:]).filter { !$0.key.hasPrefix("~") && !isUnplayed($0.key) }.map { $1 / own.pace($0) }.sorted(), first = Double(min(own.first, own.most))
+            return clean.isEmpty ? first : min(first, max(Double(least), Double(settings.push.known) / 100 * own.pace(group) * clean[clean.count / 2]))
+        }
         let tempo = saved.levels?[group] ?? own.pace(group) * (others.isEmpty ? Double(own.first) : 0.9 * others[others.count / 2])
         return within(Double(least), Double(max(own.first, own.most, least)), tempo, group)
     }

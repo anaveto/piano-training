@@ -8,10 +8,12 @@ import Observation
 struct Push: Codable, Equatable {
     /// The very first time: beats a minute.
     var firstTempo = 60
+    /// A new one after others that were slower than that: per cent of what was clean in them.
+    var known = 80
     /// Rounds in free tempo after a failure.
     var freeRounds = 4
     /// So long is one exercise worked on a day, in minutes; 0: as long as it takes.
-    var minutes = 10
+    var minutes = 0
     /// So many keys of an exercise have their turn on a day; 0: as many as there is time for.
     var keys = 0
     /// Clean ones at the fastest tempo below the mistake, the first one among them.
@@ -32,6 +34,8 @@ struct Climb: Codable, Equatable {
 
     /// The slowest that the app plays.
     static let slowest = 20
+    /// So many graded rounds in a row that were not clean end it for the day.
+    static let tries = 3
     /// Beats a minute at which it ends, however well it goes: faster teaches nothing more. Only a real piece goes on to a faster tempo of its own, and what is set by hand to that.
     static let fastest = 120
     /// No end but the tempo that is wanted.
@@ -166,7 +170,7 @@ struct Climb: Codable, Equatable {
         let next = isNew ? steps.first { $0 < now } ?? min(now, floor) : max(floor, now > fastest ?? .max ? fastest! : now - step(push))
         if !isNew { stop = min(stop ?? now, now) }
         // At a slowest tempo that is set it is tried once more; as slowly as the app plays at all it is over.
-        (frees, played, ends, begins) = (max(1, push.freeRounds), 0, failures >= 3 || isLate || next >= now && (least == nil || fell == now), nil)
+        (frees, played, ends, begins) = (max(1, push.freeRounds), 0, failures >= Self.tries || isLate || next >= now && (least == nil || fell == now), nil)
         fell = now
         if !ends { tempo = next }
         return "not clean at \(say(now)): \(frees) in free tempo, then " + (ends ? "it rests until tomorrow" : "\(say(next))")
@@ -182,7 +186,7 @@ struct Climb: Codable, Equatable {
     mutating func beginBeat() {
         guard !isOver else { return }
         (played, ends) = (frees, false)
-        if failures >= 3 { failures = 0 }
+        if failures >= Self.tries { failures = 0 }
     }
     /// It was too fast today already, and nothing of it is open: it grows in smaller steps.
     func after(_ last: Speeds.Last?) -> Climb {
@@ -395,6 +399,8 @@ final class Speeds {
         guard !isLate(id, push) else { return nil }
         // The next one has its turn on the next day, whatever this one reached: first those that were never played, then the one that waited longest.
         if push.keys > 0 { return all.filter(\.isOver).count < push.keys ? open.min { last["\(id):\($0)"]?.day ?? -1 < last["\(id):\($1)"]?.day ?? -1 } : nil }
+        // Without a longest time a further key begins in the first ten minutes of the exercise, or it would never come to the next exercise.
+        guard push.minutes > 0 || all.reduce(0, { $0 + $1.seconds }) < 600 else { return nil }
         let begun = keys.filter { last["\(id):\($0)"] != nil || tempo(id, $0) != nil }, fastest = begun.compactMap { tempo(id, $0) }.max() ?? 0
         guard fastest >= min(most, Int(Double(push.firstTempo) * per)) else { return begun.isEmpty ? open.first : open.first(where: begun.contains) }
         let slow = open.filter { begun.contains($0) && 10 * (tempo(id, $0) ?? 0) < 9 * fastest }.min { tempo(id, $0) ?? 0 < tempo(id, $1) ?? 0 }

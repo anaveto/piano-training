@@ -118,7 +118,7 @@ import Foundation
 }
 /// What the app keeps beside the folder of a session, as on the first day. What one part of a check leaves there would choose the exercises of the next one: after questions on loudness
 /// Technique asked one more, an exercise without a ladder, and check-session broke off (31 December 2026).
-@MainActor func anew() { (Speeds.shared, Shades.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Returning(isKept: false)) }
+@MainActor func anew() { (Speeds.shared, Shades.shared, Turns.shared, Returning.shared) = (Speeds(isKept: false), Shades(isKept: false), Turns(isKept: false), Returning(isKept: false)) }
 
 /// `folder`: that of a session before, which it goes on from.
 @MainActor func session(_ subject: Subject, _ settings: Settings, in folder: URL? = nil) -> (r: SightReader, player: Player, st: Statistics, hand: Hand) {

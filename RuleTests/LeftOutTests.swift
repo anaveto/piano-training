@@ -50,7 +50,8 @@ import Testing
         guard subject != .keys || Bank.isThere else { return }
         let own = try Sitting(subject, Self.long), reader = own.reader
         func pause() throws {
-            try own.until { $0.reader.phase == .playing && $0.reader.passages[$0.reader.playing].heard.count > 1 }
+            // One chord by its lowest note has no second one.
+            try own.until { let own = $0.reader.passages[$0.reader.playing]; return $0.reader.phase == .playing && own.heard.count >= min(2, own.piece.notes.count) }
             reader.pause()
             #expect(reader.phase == .paused)
         }
@@ -68,7 +69,7 @@ import Testing
         reader.skip()
         own.hand.skipped()
         #expect(reader.phase == .ready && reader.passages[reader.playing] !== left && left.isSkipped)
-        #expect(reader.accuracy == nil)
+        #expect(reader.accuracy == nil, "\(reader.passages.prefix(reader.playing + 1).map { "\($0.id) \($0.piece.notes.count) notes, right \($0.score)" })")
         own.hand.again()
         reader.resume()
         try own.until { $0.reader.phase == .playing && !$0.reader.passages[$0.reader.playing].heard.isEmpty }

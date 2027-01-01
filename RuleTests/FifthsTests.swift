@@ -360,7 +360,7 @@ import Testing
         try JSONSerialization.data(withJSONObject: ["version": 3, "items": [String: Any](), "asked": 90, "times": [Double](), "seen": [String](), "isPlaced": true, "trained": days, "began": days]).write(to: folder.appending(path: "theory.json"))
         let course = Course(.theory, settings, folder)
         #expect(before.allSatisfy { course.isAtWork($0) && course.strength($0) < Course.weak })
-        #expect(course.areas(new: settings.practiceNew, most: settings.practiceOpen).filter(\.isNew).map(\.area.part) == ["circle"])
+        #expect(course.areas(new: settings.practiceNew).filter(\.isNew).map(\.area.part) == ["circle"])
     }
 
     /// Who had all kinds of Theory has the circle, too, after an update; who had chosen some keeps them.
