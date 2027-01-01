@@ -469,26 +469,12 @@ final class Practice {
 
     /// Asked before each question whether its time is over; and where the training has nothing that could be asked, the next one comes.
     func attend(_ trainer: some Asking) {
-        let over = { [weak self, weak trainer] (isEmpty: Bool) in
-            let score = trainer?.score ?? Score(), share = score.answers == 0 ? nil : Double(score.right) / Double(score.answers)
-            // The page changes when the question at hand is done with.
-            Task { self?.finish(share: share, isEmpty: isEmpty && share == nil) }
-        }
-        trainer.isOver = { [weak self] in
-            guard self?.isOver() == true else { return false }
-            over(false)
-            return true
-        }
-        trainer.onEmpty = { over(true) }
+        trainer.isOver = { [weak self, weak trainer] in self?.closes { trainer?.score.share } == true }
+        trainer.onEmpty = { [weak self, weak trainer] in self?.leaves { trainer?.score.share } }
     }
     func attend(_ trainer: Soloist) {
-        let over = { [weak self, weak trainer] (isEmpty: Bool) in _ = Task { self?.finish(share: trainer?.accuracy, isEmpty: isEmpty && trainer?.accuracy == nil) } }
-        trainer.isOver = { [weak self] in
-            guard self?.isOver() == true else { return false }
-            over(false)
-            return true
-        }
-        trainer.onEmpty = { over(true) }
+        trainer.isOver = { [weak self, weak trainer] in self?.closes { trainer?.accuracy } == true }
+        trainer.onEmpty = { [weak self, weak trainer] in self?.leaves { trainer?.accuracy } }
     }
 
     func addMore() {

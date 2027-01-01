@@ -1,5 +1,4 @@
-import CoreGraphics
-import Foundation
+import SwiftUI
 
 /// The bars of a page as they stand in its picture, found by the lines alone: they are chosen there before a note is read.
 struct PictureBars: Equatable {
@@ -267,5 +266,27 @@ extension Work {
         var own = sheet.excerpt(range)
         own.title = "\(sheet.name(range).prefix(1).uppercased() + sheet.name(range).dropFirst()) of \(title)"
         return Work(id: id, sheet: own, source: source, excerpts: [Excerpt(id: "\(id)/1", bars: 0..<own.bars.count)], isExercise: true)
+    }
+}
+
+/// Where the bars of an exercise come from.
+enum BarSource: Identifiable {
+    case picture(UIImage), pieces, draft(Draft)
+    var id: String { switch self { case .picture(let picture): "picture \(ObjectIdentifier(picture).hashValue)"; case .pieces: "pieces"; case .draft(let draft): draft.id } }
+    /// "Photo of 28 December", and the next one of that day "Photo of 28 December, 2".
+    @MainActor static func name(_ kind: String) -> String {
+        alone("\(kind) \(Date.now.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "en_GB"))))")
+    }
+    /// Two exercises from one page have two names.
+    @MainActor static func alone(_ name: String) -> String {
+        let names = Set(Pieces.shared.exercises.map(\.title))
+        return names.contains(name) ? (2...).lazy.map { "\(name), \($0)" }.first { !names.contains($0) }! : name
+    }
+    /// Notes that are written by hand, or played.
+    @MainActor static var hand: BarSource {
+        var sheet = Sheet()
+        sheet.title = name("Written on")
+        sheet.bars = [Sheet.Bar(clefs: [.treble, .bass], time: Sheet.Time(), sharps: 0)]
+        return .draft(Draft(Work(id: Pieces.newID(), sheet: sheet, source: .hand, isExercise: true), isNew: true))
     }
 }

@@ -52,9 +52,8 @@ extension Visit {
 @MainActor @Suite(.serialized) struct AskedTests {
     /// The whole tunes with what is chosen of them.
     private struct Chosen: View {
-        let all: [String]
         @State private var own = Quiz(.shift)
-        var body: some View { WholeTunesPage(own: $own, kind: .memory, all: all) }
+        var body: some View { WholeTunesPage(own: $own, kind: .memory) }
     }
 
     init() { Drawn.step("silent") }
@@ -165,7 +164,7 @@ extension Visit {
         try await app.close()
         let all = Shift.items.filter { $0.hasPrefix("memory:") }, title = try #require(Shift.tune(all[1])?.title)
         for size in [Drawn.upright, Drawn.across] {
-            let page = try await Visit(on: NavigationStack { Chosen(all: all) }, size)
+            let page = try await Visit(on: NavigationStack { Chosen() }, size)
             #expect(page.said("\(all.count) tunes, the easy ones first") != nil && page.one("Choose none, so that all come") == nil)
             page.isClear()
             if size == Drawn.upright {

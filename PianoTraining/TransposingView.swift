@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Transposition: which music, how far, and in which keys.
 struct TransposingView: View {
     let player: Player
@@ -11,18 +12,15 @@ struct TransposingView: View {
         (self.player, self.statistics, self.course) = (player, statistics, course)
     }
 
-    private var own: Transposing { settings.transposing }
-    private var isEmpty: Bool { settings.autoTransposing ? course.isEmpty : own.list.isEmpty }
-
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "music and distance", isEmpty: isEmpty,
-                  note: isEmpty && own.music.contains(where: \.hasMusic) ? "No chosen distance leads from a chosen key of the page to a chosen key to play in." : nil) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "music and distance", isEmpty: TransposingMaterial.isEmpty(settings, course), note: TransposingMaterial.note(settings, course)) {
             TransposingStart(course: course)
-            if !settings.autoTransposing || own.chosen { TransposingMaterial() }
+            if TransposingMaterial.isAsked(settings) { TransposingMaterial() }
             TransposingWays()
         } more: { TransposingBeat() }
     }
 }
+#endif
 
 /// What the start page of Transposition begins with.
 struct TransposingStart: Rowed {
@@ -43,6 +41,14 @@ struct TransposingStart: Rowed {
 
 /// Which music, and how far.
 struct TransposingMaterial: Rowed {
+    /// On the start page it stands where something is chosen by hand.
+    static func isAsked(_ settings: Settings) -> Bool { !settings.autoTransposing || settings.transposing.chosen }
+    /// Nothing can come of what is chosen.
+    static func isEmpty(_ settings: Settings, _ course: Course) -> Bool { settings.autoTransposing ? course.isEmpty : settings.transposing.list.isEmpty }
+    /// Why, where there would be music for it.
+    static func note(_ settings: Settings, _ course: Course) -> String? {
+        isEmpty(settings, course) && settings.transposing.music.contains(where: \.hasMusic) ? "No chosen distance leads from a chosen key of the page to a chosen key to play in." : nil
+    }
     @Stored var settings
     private var own: Transposing { settings.transposing }
 

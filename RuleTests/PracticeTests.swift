@@ -121,7 +121,7 @@ import Testing
         let before = try #require(day.courses[.notes]!.placement)
         try #require(before.questions == 3)
         if closed {
-            day.engine.stop()
+            day.engine.stop(); day.courses.flush()
             day = Rounds([.notes, .theory], small, in: home)
             day.practice.start()
             #expect(!(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp))
@@ -382,8 +382,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            own.isOver = { [practice] in practice.isOver(after: $0) }
-            own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
+            practice.lead(own)
             own.start(practice.settings, waiting: practice.waits)
         }
     }
