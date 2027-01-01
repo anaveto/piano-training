@@ -491,12 +491,6 @@ final class ChordTrainer {
         ask(again)
     }
 
-    /// Nothing of what is chosen can be asked, and the page says so.
-    private func end() {
-        chord = nil
-        gone = nothingToAsk
-    }
-
     func stop() {
         if isOn { log.notice("chords stops") }
         settle()
@@ -742,7 +736,7 @@ final class ChordTrainer {
             chord = nil
             return stop()
         }
-        if settings.autoChords, course.isEmpty { return end() }
+        if settings.autoChords, course.isEmpty { return gone = nothingToAsk }
         // A message holds the work: when it is gone the page starts it again.
         if again == nil, Notices.shared.gap() { return }
         isNew = false
@@ -770,7 +764,7 @@ final class ChordTrainer {
         log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
         if chord == nil {
             log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)")
-            return end()
+            return gone = nothingToAsk
         }
         guard isNew || newWriting != nil, settings.chordHelp, help.isEmpty else { return }
         task = Task {

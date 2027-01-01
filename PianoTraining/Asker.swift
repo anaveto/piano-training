@@ -368,7 +368,6 @@ final class Asker {
 
     /// Nothing of what is chosen can be asked, and the page says so.
     private func end() {
-        question = nil
         stop()
         gone = nothingToAsk
     }

@@ -80,7 +80,23 @@ import Testing
         let reader = try #require(desk.reader)
         #expect(reader.passages.count <= reader.playing + 1, "another one stands ready")
         await desk.go(120) { !desk.run.running }
-        #expect(!desk.run.running && reader.phase == .stopped)
+        #expect(!desk.run.running && reader.phase == .stopped && reader.answered == reader.passages.count)
+    }
+
+    /// Single notes are asked, and then only one key is left, which is none of them: the question goes with the others.
+    @Test func whereTheNotesOfAQuestionGoItGoesToo() async throws {
+        var own = Settings()
+        (own.autoLow, own.autoHigh, own.heard.limited, own.heard.kinds) = (70, 72, true, [])
+        let desk = try desk(.notes, own), ear = try #require(desk.engine as? EarTrainer)
+        desk.pedal()
+        await desk.go(3)
+        try #require(ear.part == .notes && !ear.notes.question.isEmpty)
+        (own.keyCount, own.keyRange) = (1, 60...60)
+        desk.around.settings = own
+        desk.look()
+        await desk.go(3)
+        #expect(ear.notes.question.isEmpty && ear.gone == nothingToAsk, "\(ear.notes.question) \(ear.gone ?? "")")
+        desk.engine.stop()
     }
 
     // MARK: What is chosen by hand is asked, whatever the automatic mode would have
@@ -107,6 +123,16 @@ import Testing
         await desk.go(3)
         #expect(desk.run.running && trainer.chord?.id == "2:m", "\(trainer.chord?.id ?? "no chord")")
         desk.engine.stop()
+    }
+
+    /// No piece is in practice, and one is played by itself, again and again.
+    @Test func aPieceByItselfComesAgainWhereNoneIsInPractice() throws {
+        let work = Work(id: Pieces.newID(), sheet: sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]), source: .hand)
+        Pieces.shared.save(work)
+        let own = Sitting(.passages, with: Settings(), .init(id: work.id, bars: 0..<3, tempo: 70, repeats: true))
+        try #require(own.reader.course.isEmpty)
+        try own.until { $0.reader.playing > 1 }
+        own.reader.stop()
     }
 
     // MARK: The book of sight reading on few keys
@@ -165,6 +191,22 @@ import Testing
         own.r.resume()
         let bank = try Bank(#require(Bank.file(8))), new = own.r.passages.dropFirst().compactMap { own in bank.entries.first { $0.exercise == own.piece.exercise && $0.key == own.piece.key } }.map(bank.piece)
         #expect(new.contains { !$0.lies(on: was.room, was.options) }, "only what lay there before")
+        own.r.stop()
+    }
+
+    /// Pieces by hand, without the book: they come, and where the book is chosen in place of them its exercises do.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func piecesAndThenTheBook() throws {
+        guard Bank.isThere else { return }
+        let book = try reading(4, 88)
+        var pieces = book
+        (pieces.reading.chosen, pieces.once, pieces.levelLow, pieces.levelHigh) = (Set(Library.shared.works.filter { $0.style == "Ragtime" }.map(\.place)), true, 40, 100)
+        let own = session(.keys, pieces)
+        own.r.start(pieces, waiting: false)
+        #expect(!own.r.passages.isEmpty && own.r.passages.allSatisfy { $0.style != nil }, "\(own.r.report ?? "")")
+        own.r.adopt(book)
+        own.r.pause()
+        own.r.resume()
+        #expect(!own.r.passages.isEmpty && own.r.passages.allSatisfy { $0.style == nil }, "\(own.r.passages.map(\.id))")
         own.r.stop()
     }
 
