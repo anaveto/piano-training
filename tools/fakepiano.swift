@@ -100,6 +100,8 @@ func answer(_ word: UInt32, _ source: MIDIEndpointRef) {
 
 /// Sight reading: the exercises by the time of their first note, in the order of the session.
 var starts: [Double] = []
+/// The name of each of them; the one that the app names next, and from which tick it is played; and when the session was last paused.
+var names: [Double: String] = [:], coming = (name: "", from: 0), paused = Double.infinity
 /// How often each key was struck.
 var strikes: [Int: Int] = [:]
 /// What to do at which time of the host clock, for the exercise with that start.
@@ -124,13 +126,16 @@ func read(_ line: String) throws {
     // A long exercise comes in several lines.
     let isNew = !starts.contains(start)
     if isNew {
-        // After a break the session goes on with new times: the old plan ends, and its keys go up.
+        // After a break the session goes on with new times: the old plan ends, and its keys go up. The exercise that was broken off keeps its number: counted by the times,
+        // it was the next one after a pause as long as itself, and was played right in place of left out (1 January 2027).
         if let last = starts.last, start < last {
             planned.filter(\.up).forEach { $0.work() }
             planned = []
-            starts.removeAll { $0 >= start }
+            let same = starts.indices.filter { names[starts[$0]] == coming.name }
+            starts.removeSubrange((same.last { starts[$0] <= paused } ?? same.first ?? starts.firstIndex { $0 >= start }!)...)
         }
         starts.append(start)
+        names[start] = coming.name
     }
     let part = starts.firstIndex(of: start)!
     let slips = staff == nil && !exact
@@ -160,7 +165,7 @@ func read(_ line: String) throws {
             at(start + Double(end) * tick - 0.1, up: true) { send([0x20B04000], source) }
         }
     }
-    if part == 0, isNew, slips, let first = notes.first, let free = (first[0]...127).first(where: { key in !notes.contains { $0[0] == key } }) {
+    if part == 0, isNew, slips, coming.from == 0, let first = notes.first, let free = (first[0]...127).first(where: { key in !notes.contains { $0[0] == key } }) {
         let key = UInt32(free) << 8
         at(start + 3.3) { send([0x20900050 | key], source) }
         at(start + 3.5, up: true) { send([0x20900000 | key], source) }
@@ -302,6 +307,8 @@ func handleLine(_ line: String) throws {
     let text = String(line[range.upperBound...])
     say(String(format: "%6.2f  ", Date().timeIntervalSince(start)) + text)
     if text.hasPrefix("STEP ") { return try obey(String(text.dropFirst(5))) }
+    if let one = text.firstMatch(of: /^(?:exercise|practice round) (.+?) in .+? at [\d.]+ from (\d+)/) { coming = try (String(one.1), whole(one.2)) }
+    if text.hasPrefix("paused; ") { paused = Double(mach_absolute_time()) * Double(timebase.numer) / Double(timebase.denom) / 1e9 }
     if text.hasPrefix("notes start=") { if !silent { try read(text) }; return }
     if text.contains(" stops after ") {
         (left, moments) = (left + 1, [])
