@@ -24,6 +24,16 @@ import Testing
         #expect((without..<100).contains(corrected))
     }
 
+    /// A long note held on a little is right, and the rest after it too as long as half of it is heard: a dotted half of 1.5 s, a rest of half a second.
+    @Test(arguments: [(0.0, Mark.right), (0.2, .right), (0.3, .wrong)]) func heldIntoAShortRest(_ over: Double, _ judged: Mark) throws {
+        let line = sheet([(0, "C5:2. r:4 | D5:1")])
+        let own = Passage(try line.engraved(theEngraver, tolerant: true).piece, Settings(), tempo: 120, extract: ("x", "", 1))
+        own.bars = line.begins; own.schedule(start: 100, tick: own.pace)
+        play(own, exact(own).map { $0.key == 72 ? Hit(key: 72, on: $0.on, off: 101.5 + over) : $0 })
+        let note = try #require(own.piece.notes.firstIndex { $0.key == 72 }), rest = try #require(own.piece.notes.firstIndex { $0.key == 0 && $0.start == 3 * Piece.quarter })
+        #expect(own.marks[note] == .right && own.marks[rest] == judged, "note \(own.marks[note].map { "\($0)" } ?? "none"), rest \(own.marks[rest].map { "\($0)" } ?? "none")")
+    }
+
     /// What the app plays from the page is right when it is played so: every ornament that a score can name, and a sign above that names none.
     @Test(arguments: Sheet.ornaments + ["wavy-line", "wavy-line-end", "tremolo-1", "tremolo-2", "tremolo-3", "above sharp"]) func playedAsTheAppPlaysIt(_ sign: String) throws {
         var line = sheet([(0, "C5:2 D5:2 | E5:1")]); line.bars[0].voices[0].events[1].marks.insert(sign)
