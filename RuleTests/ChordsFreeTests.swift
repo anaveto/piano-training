@@ -222,7 +222,7 @@ import Testing
         before.r.start(settings, waiting: false)
         before.hand.go(Clock.now + 100) { before.r.answered >= 3 }
         #expect(before.r.course.isPushing)
-        before.r.stop()
+        before.r.stop(); before.r.course.flush()
         settings.harmony.isFree = true
         let (reader, player, _, hand) = session(.harmony, settings, in: folder)
         reader.start(settings, waiting: false)

@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// Finding mistakes: the music, which of two versions is wrong or whether the only one is, and then where and what it is.
 struct FindView: View {
     @State private var finder: MistakeFinder
@@ -43,6 +44,8 @@ private struct FindRows: View {
     }
 }
 
+#endif
+
 /// How fast the music is, and how long the answer stays.
 struct FindingAsks: Rowed {
     @Stored var settings
@@ -59,6 +62,7 @@ struct FindPicker: View {
     private static let most = Words("Bars at most", "The easy steps have two bars, the others four.")
     static var nodes: [Leaf] { Finding.Step.allCases.map { Leaf($0.name) } + Finding.Kind.allCases.map { Leaf($0.name) } + [Leaf(.levels), Leaf(most)] + SightKeyPicker(keys: .constant([])).nodes }
 
+    #if !RULES
     var body: some View {
         PaperForm {
             Section { chips(Finding.Step.allCases.map { ($0.rawValue, $0.name) }, $own.chosen) } header: { Text("Steps") } footer: { Text("With none chosen all of them come.") }
@@ -81,8 +85,10 @@ struct FindPicker: View {
         }
         .padding(.vertical, 4)
     }
+    #endif
 }
 
+#if !RULES
 struct FoundView: View {
     @Environment(\.sign) private var sign
     let finder: MistakeFinder, settings: Settings
@@ -237,3 +243,4 @@ private struct RingsView: View {
         finder.tap(.init(note: best, tick: notes[best].start, staff: notes[best].staff))
     }
 }
+#endif

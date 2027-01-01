@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Playing with others: which step, how hard, and what stands on the page.
 struct OthersView: View {
     let player: Player
@@ -9,9 +10,8 @@ struct OthersView: View {
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
-    private var isEmpty: Bool { settings.autoOthers ? settings.others.path.isEmpty : !settings.others.has(settings.others.step, settings.others.stage) }
-
     var body: some View {
+        let isEmpty = settings.othersStart.isEmpty
         SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: isEmpty) {
             if isEmpty { Section { Text("No music fits all of your choices.").foregroundStyle(.secondary) } }
             OthersStart(course: course)
@@ -21,6 +21,7 @@ struct OthersView: View {
         }
     }
 }
+#endif
 
 /// What the start page of Playing with others begins with.
 struct OthersStart: Rowed {
@@ -117,6 +118,7 @@ struct MusicChoice: View {
     @State private var search = ""
     @State private var rows: [Row] = []
 
+    #if !RULES
     var body: some View {
         let found = rows.filter { row in search.isEmpty || row.title.localizedStandardContains(search) || row.about.contains { $0.localizedStandardContains(search) } }
         PaperList {
@@ -147,8 +149,10 @@ struct MusicChoice: View {
         // Thousands: only once, and only for who opens the page.
         .onAppear { if rows.isEmpty { rows = all().sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending } } }
     }
+    #endif
 }
 
+#if !RULES
 /// One piece after the other.
 struct OthersPage: OpenPage {
     @State private var trainer: Duettist
@@ -296,7 +300,7 @@ struct OthersStage: View {
             Color.clear
             // The bars that the player marked.
             ForEach(bars.filter { trainer.verdict.marks.contains(exercise.place(plate.begins[$0])) }, id: \.self) { bar in
-                let span = SheetLine(plate: plate, number: number).span(bar)
+                let span = PlateLine(plate: plate, number: number).span(bar)
                 Capsule().fill(MarksView.color).frame(width: max(8, (span.upperBound - span.lowerBound) * scale - 6), height: 5).offset(x: (Drawing.margin + span.lowerBound) * scale + 3)
             }
             ForEach(exercise.words.filter { from <= $0.tick && $0.tick < to }, id: \.self) { word in
@@ -356,3 +360,4 @@ struct BreathSign: View {
         .frame(width: 44, height: 44)
     }
 }
+#endif

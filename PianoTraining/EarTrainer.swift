@@ -25,21 +25,24 @@ final class EarTrainer: Asking {
         (notes, short, rows) = (Trainer(player, statistics, course), Asker(player, statistics, course), SightReader(player, statistics, course))
         (short.verdict, rows.verdict) = (notes.verdict, notes.verdict)
         if !hasNotes { (part, drew) = (.short, .short) }
-        notes.isOther = { [unowned self] in
+        // Each of the three may be at work a moment longer than this one: once it is gone nobody asks any more.
+        notes.isOther = { [weak self] in
+            guard let self else { return true }
             guard Quiz.kind($0) != nil else { return false }
             part = .short
             short.ask($0, settings)
             return true
         }
-        short.isOther = { [unowned self] in
+        short.isOther = { [weak self] in
+            guard let self else { return true }
             guard Quiz.kind($0) == nil else { return false }
             part = .notes
             notes.ask($0, settings)
             return true
         }
-        (notes.onRow, short.onRow) = ({ [unowned self] in take($0, $1) }, { [unowned self] in take($0, $1) })
-        rows.onEnd = { [unowned self] in
-            guard part == .rows else { return }
+        (notes.onRow, short.onRow) = ({ [weak self] in self?.take($0, $1) ?? true }, { [weak self] in self?.take($0, $1) ?? true })
+        rows.onEnd = { [weak self] in
+            guard let self, part == .rows else { return }
             next?.cancel()
             next = Task { [weak self] in
                 guard let self else { return }
@@ -72,6 +75,8 @@ final class EarTrainer: Asking {
     var awaitsKey: Bool { part == .rows && rows.awaitsKey }
     func done() { rows.done() }
     var asksAgain: Bool { part == .rows && rows.asksAgain }
+    /// A whole tune, and what is played in one's own way, is heard again after a mistake, and not when the pedal asks for it.
+    var willAskAgain: Bool? { switch part { case .notes: nil; case .short: short.question == nil ? nil : false; case .rows: rows.willAskAgain } }
     func replay() { rows.replay() }
     var strays: Int { notes.strays + short.strays + rows.strays }
     /// In a pause, unless the question that waits there was missed.

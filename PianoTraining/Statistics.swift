@@ -17,6 +17,8 @@ enum Subject: String, CaseIterable, Identifiable {
     var isPlayed: Bool { ![.notes, .byEar, .shift, .chords, .theory, .mistakes, .performing].contains(self) }
     /// The player's own verdict can come before the app's; where mistakes are what is asked for, it is the answer. A performance is not interrupted by a question.
     var hasVerdict: Bool { self != .mistakes && self != .performing }
+    /// A performance goes on to its end: no pedal and no button pauses it.
+    var pauses: Bool { self != .performing }
 }
 
 /// The six categories: a card of the home screen each, and the order of every list. A new training is one word in its line.

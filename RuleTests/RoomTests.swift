@@ -100,6 +100,17 @@ import Testing
         reader.stop()
     }
 
+    /// Before all of the music was measured, too, each passage goes as far as its own notes.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func eachTellsItsReach() throws {
+        let library = Library()
+        #expect(!library.isMeasured)
+        for index in stride(from: 0, to: library.extracts.count, by: library.extracts.count / 60) {
+            let keys = try library.music(index).root.every("note").compactMap { $0.attributes["key"].flatMap(Int.init) }, own = library.reach(index), low = try #require(keys.min()), high = try #require(keys.max())
+            #expect((Int(min(own.right.low, own.left.low)), Int(max(own.right.high, own.left.high))) == (low, high), "\(library.id(index))")
+            for room in [25, 37, 49, 61].map(Room.init(keys:)) { #expect(own.fits(room, sharps: Int(own.sharps)) == room.fits(low, high), "\(library.id(index)) on \(room.name)") }
+        }
+    }
+
     /// Each step of Leaving notes out has pages that lie on the keys, and what is played there belongs to them.
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: SpareStep.allCases, [25, 49]) func leftOut(_ step: SpareStep, _ keys: Int) throws {
         let settings = settings(keys) { own in (own.autoSpare, own.spare.step, own.spare.levelLow, own.spare.levelHigh) = (false, step, 10, 60) }, (reader, _, _, hand) = session(.spare, settings)
@@ -134,7 +145,8 @@ import Testing
     @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [25, 37, 61]) func bothHandsSoundThere(_ keys: Int) throws {
         let settings = settings(keys), room = settings.room
         for (number, item) in (settings.byEar.path + settings.shifted.path).filter({ Quiz.kind($0)?.base == .hands }).enumerated() {
-            guard let plain = asked(item, in: every[number % every.count], on: room) else { continue }
+            // What does not lie there is not asked.
+            guard let plain = asked(item, in: every[number % every.count], on: room), plain.fits(room) else { continue }
             let question = plain.lying(on: room), want = try #require(question.want), lines = (want.line + want.low).map(\.key)
             #expect(question.sounds.allSatisfy { room.range.contains($0.key) } && lines.allSatisfy(room.range.contains) && Set(lines).isSubset(of: question.sounds.map(\.key)), "\(item): \(lines) sounds \(question.sounds.map(\.key))")
             #expect(Set(zip(plain.sounds, question.sounds).map { $1.key - $0.key }).count == 1, "\(item) is another one")
@@ -293,6 +305,12 @@ import Testing
             asker.skip()
         }
         asker.stop()
+    }
+
+    /// Hard pieces for both hands go over more keys: what is hardly ever found there waits, and the easy ones come.
+    @Test(arguments: [(25, 8), (32, 10), (37, 12)]) func realPiecesByEar(_ keys: Int, _ last: Int) {
+        let path = Course(.byEar, settings(keys), scratch.appending(path: UUID().uuidString)).path
+        #expect(path.filter { $0.hasPrefix("hands:") } == (1...last).map { "hands:\($0)" })
     }
 
     /// Three octaves go to a keyboard with 37 keys and not to one with 25; more waits for more.

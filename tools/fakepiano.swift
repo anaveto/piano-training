@@ -33,11 +33,11 @@ var inputs: [String: MIDIEndpointRef] = [:]
 /// The clock of the small one stands here, as that of the real SMK25Mini does by Bluetooth: all that it sends has this stamp.
 var standing: Double?
 
-/// `time`: when it was meant to be, in seconds of the host clock; the timer comes up to 2 ms later.
+/// `time`: when it was meant to be, in seconds of the host clock; the timer comes up to 2 ms later. Without it, now: each message of a real keyboard has its time, too.
 func send(_ bytes: [UInt32], _ source: MIDIEndpointRef, at time: Double? = nil) {
     var list = MIDIEventList()
     let packet = MIDIEventListInit(&list, ._1_0), time = (isSmall ? standing : nil) ?? time
-    _ = MIDIEventListAdd(&list, 1024, packet, time.map { UInt64($0 * 1e9 * Double(timebase.denom) / Double(timebase.numer)) } ?? 0, bytes.count, bytes)
+    _ = MIDIEventListAdd(&list, 1024, packet, time.map { UInt64($0 * 1e9 * Double(timebase.denom) / Double(timebase.numer)) } ?? mach_absolute_time(), bytes.count, bytes)
     MIDIReceivedEventList(source, &list)
 }
 

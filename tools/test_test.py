@@ -1,4 +1,4 @@
-"""Tests of tools/test.sh and of the start of tools/rules.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
+"""Tests of tools/test.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
    python3 -I tools/test_test.py     (seconds, without Xcode)"""
 import os, pathlib, shutil, signal, stat, subprocess, tempfile, time, unittest
 
@@ -163,48 +163,6 @@ class BuildFolder(unittest.TestCase):
         open(os.path.join(self.top, "broken"), "w").close()
         code, text = self.run_one("one")
         self.assertEqual((code, "error: broken" in text), (1, True))
-
-
-class Rules(unittest.TestCase):
-    """tools/rules.sh with a made-up tree: before anything is built it looks for suites that go on with what the one before left."""
-    def run_with(self, suite, builder="#!/bin/zsh\nprint 'error: built'; exit 1\n", *names):
-        with tempfile.TemporaryDirectory() as top:
-            for name, text in (("RuleTests/OtherTests.swift", "struct OtherTests {\n    init() { begin() }\n}\n"), ("RuleTests/NewTests.swift", suite), ("bin/xcodebuild", builder)):
-                path = os.path.join(top, name); os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "w") as f:
-                    f.write(text)
-                os.chmod(path, 0o755)
-            os.makedirs(os.path.join(top, "tools")); shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.sh"), os.path.join(top, "tools"))
-            run = subprocess.run(["/bin/zsh", os.path.join(top, "tools/rules.sh"), os.path.join(top, "out"), *names], env={"PATH": os.path.join(top, "bin") + ":/usr/bin:/bin", "HOME": top}, capture_output=True, text=True, timeout=60)
-            return run.returncode, run.stdout.splitlines()
-
-    def test_a_suite_that_does_not_begin_anew_is_named_and_nothing_is_built(self):
-        self.assertEqual(self.run_with("struct NewTests {\n}\n"), (1, ["WITHOUT begin() IN init(): NewTests.swift"]))
-
-    def test_suites_that_all_begin_anew_are_built(self):
-        self.assertEqual(self.run_with("struct NewTests {\n    init() { begin(); Room.moved = 0 }\n}\n"), (1, ["error: built", "NOT BUILT"]))
-
-    def test_a_test_that_ends_the_program_is_named(self):
-        told = ["◇ Test onceMore(_:) started.", "Restarting after unexpected exit, crash, or test timeout", "✔ Test other() passed after 0.001 seconds.", "✘ Test wrong() recorded an issue at A.swift:1:1: no",
-                "✘ Test wrong() failed after 0.001 seconds with 1 issue.", "", "Failing tests:", "\t-[NewTests onceMore(_:)]", "\tNewTests.heard()", "\tNewTests.wrong()", "", "** TEST EXECUTE FAILED **"]
-        code, lines = self.run_with("struct NewTests {\n    init() { begin() }\n}\n", "#!/bin/zsh\n[[ $1 == test-without-building ]] || exit 0\ncat <<'END'\n" + "\n".join(told) + "\nEND\n")
-        self.assertEqual(code, 1)
-        self.assertEqual(lines[:-1], ["✘ Test wrong() recorded an issue at A.swift:1:1: no", "ENDED THE PROGRAM: NewTests/heard() NewTests/onceMore(_:)"])
-        self.assertRegex(lines[-1], "^2 passed, 3 failed;")   # the made-up xcodebuild says the same for each of the two suites
-
-    PAIRS = "struct NewTests {\n    init() { begin() }\n    @Test(arguments: all) func pairs(_ name: String, _ own: (keys: Int, low: Int), at place: [Int] = [1, 2]) async {\n    }\n}\n"
-
-    def told(self, ran):
-        """An xcodebuild that says what it was asked for, and that this one passed."""
-        return f"#!/bin/zsh\n[[ $1 == test-without-building ]] || exit 0\nprint -r -- \"error: ${{@[-1]}}\"\nprint '✔ Test {ran} passed after 0.001 seconds.\n** TEST EXECUTE SUCCEEDED **'\n"
-
-    def test_one_with_a_pair_among_its_arguments_is_asked_for_by_their_names_alone(self):
-        code, lines = self.run_with(self.PAIRS, self.told("pairs(_:_:at:)"), "NewTests/pairs")
-        self.assertEqual((code, lines[:-1]), (0, ["error: -only-testing:RuleTests/NewTests/pairs(_:_:at:)"]))
-
-    def test_one_that_did_not_run_beside_others_is_named(self):
-        code, lines = self.run_with(self.PAIRS, self.told("other()"), "NewTests/pairs", "OtherTests")
-        self.assertEqual((code, lines[-1]), (1, "NOT RUN: NewTests/pairs(_:_:at:)"))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Improvisation: over which progressions, with which notes, in which keys.
 struct SoloView: View {
     let player: Player
@@ -10,10 +11,9 @@ struct SoloView: View {
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
     private var own: Solo { settings.solo }
-    private var hasExercises: Bool { settings.autoSolo || !own.list.isEmpty }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: settings.soloStart.isEmpty) {
             SoloStart(course: course)
             if !settings.autoSolo || own.chosen { SoloMaterial() }
         } more: { SoloWays() }
@@ -92,53 +92,41 @@ struct SoloStage: View {
 
     @ViewBuilder private var exercise: some View {
         if let exercise = trainer.exercise {
-            // Without a beat nothing marks a place.
-            let place = place(exercise), own = exercise.moments[exercise.moment(at: place)], isOn = trainer.phase == .playing && !trainer.asksDone
-            // In free tempo nobody is asked.
-            let asks = settings.asksVerdict(.solo) && !trainer.isFree, panel = trainer.verdict.isOpen && sign?.verdict != nil, line = line(exercise)
-            // A line of its own above what to do, in the round that came for it.
-            let gone = trainer.phase == .playing ? trainer.gone : nil, text = gone.map { line == " " ? $0 : "\($0)\n\(line)" } ?? line
-            let stage = exercise.stage(at: beat), isPlayed = isOn && (stage == .copy || stage == .own && exercise.round > 0)
-            // A line to copy that is not written is found by ear: neither the staff nor the keys tell it.
-            let isByEar = !exercise.line.isEmpty && !settings.solo.writes && stage != .own
-            // What did not sound before is read from the staff the first time.
-            let isRead = exercise.tune == nil && exercise.listened == 0 && beat < exercise.copied, isHidden = isPlayed && !isRead && (settings.autoSolo && exercise.round > 0 || exercise.tune != nil)
-            // What fits is no help in copying, and it would be one where it counts.
-            let shows = trainer.shows && !trainer.asksDone && !isByEar && !(settings.autoSolo && stage == .copy)
+            let look = SoloLook(trainer: trainer, settings: settings, exercise: exercise), fitting = look.fitting, panel = trainer.verdict.isOpen && sign?.verdict != nil, text = look.text
             VStack(spacing: 18) {
                 VStack(spacing: 4) {
-                    Text(exercise.tune?.title ?? "\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
-                    Text("\(exercise.tune == nil ? (exercise.step == .own ? "" : exercise.step.name + " · ") + (exercise.limit.map { $0 + " · " } ?? "") + exercise.progression.label : "\(exercise.way.name) · \(exercise.key.full)") · \(trainer.tempo) quarter notes a minute").foregroundStyle(.secondary)
+                    Text(look.title).font(.title.bold())
+                    Text(look.about).foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.77)
-                if let plate, exercise.tune == nil ? exercise.line.isEmpty || settings.solo.writes : exercise.score != nil && settings.solo.writes {
+                if let plate, settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.
-                    let bar = exercise.round > 0 ? Int(place / exercise.bar) : 0, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
+                    let bar = look.bar, number = plate.engraving.lines.firstIndex { $0.contains(bar) } ?? 0
                     // Each as high as the highest, so that one stands there alone.
                     let room = Color.clear.aspectRatio(SheetLine.width / Double(plate.engraving.piece.lines.map(\.height).max() ?? 1), contentMode: .fit)
                     // What is played from memory is not there then; its room stays.
-                    if isHidden { room.frame(maxWidth: 760, maxHeight: 240) } else { room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) }.transaction { $0.animation = nil } } }
+                    if look.isHidden { room.frame(maxWidth: 760, maxHeight: 240) } else { room.overlay { Lines(top: number, end: plate.engraving.lines.count, seconds: settings.scroll) { number in room.overlay { SheetLine(plate: plate, number: number) }.transaction { $0.animation = nil } } }
                         .clipped().frame(maxWidth: 760, maxHeight: 240)
-                        .opacity(isOn && exercise.round > 0 && exercise.stage(at: beat) == .own ? 0.3 : 1)
-                        .accessibilityElement().accessibilityLabel(exercise.tune != nil ? "Tune" : exercise.line.isEmpty ? "Motif" : "Line")
+                        .opacity(look.isPale ? 0.3 : 1)
+                        .accessibilityElement().accessibilityLabel(exercise.tune == nil ? "Line" : "Tune")
                     }
                 }
-                chart(exercise, isOn || trainer.phase == .ready && trainer.from > exercise.first ? place : nil)
-                Text(text).font(.title2.bold()).foregroundStyle(isOn && beat >= 0 && !exercise.isUsers(beat) ? Color.reading : .primary).multilineTextAlignment(.center).lineLimit(gone != nil ? 3 : text.contains("\n") ? 2 : 1).minimumScaleFactor(0.5)
+                chart(look)
+                Text(text).font(.title2.bold()).multilineTextAlignment(.center).lineLimit(look.lines).minimumScaleFactor(0.5)
                     // It says nothing while the work waits. At the lower end the sign would take its height from the keys.
-                    .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: isCounted ? nil : trainer.left) }.padding(.top, 8)
-                if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { trainer.onceMore(); goOn() } }
+                    .frame(maxWidth: .infinity).overlay { if !panel { sign?.fixedSize(horizontal: false, vertical: true) } }.overlay(alignment: .leading) { CountBadge(left: look.left) }.padding(.top, 8)
+                if let own = trainer.repeated { Button("Once more in \(own.key.name)", systemImage: "arrow.counterclockwise") { look.onceMore { goOn() } } }
                 // Between the chords, which are tapped, and the keyboard, which gives it its height.
                 if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) }
                 Spacer(minLength: 0)
-                KeysPicture(strong: shows ? exercise.way == .guide ? own.guide : own.tones : [], light: shows ? exercise.way == .tones ? [] : exercise.way == .guide ? own.scale : own.scale.subtracting(own.tones) : [],
+                KeysPicture(strong: fitting.strong, light: fitting.light,
                             // Whether a key fits is not said before the player's own verdict.
-                            pressed: trainer.pressed.mapValues { asks ? Self.held : settings.color($0) }, sounding: isByEar || settings.autoSolo && isPlayed ? [] : trainer.sounding)
+                            pressed: trainer.pressed.mapValues { look.tellsKeys ? settings.color($0) : Self.held }, sounding: look.sounding)
                     .frame(maxHeight: 220)
-                if trainer.phase != .stopped, !trainer.verdict.isOpen {
+                if look.canSkip {
                     HStack(spacing: 20) {
-                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp) { trainer.skip(); if trainer.phase == .ready { goOn() } }
-                        if trainer.asksDone { DoneButton(keys: settings[act: .confirm], isPedal: !trainer.awaitsKey, action: trainer.done) }
+                        SkipButton(course: trainer.course, isCheckUp: trainer.isCheckUp) { look.skip { goOn() } }
+                        if let done = look.done { DoneButton(keys: done.keys, isPedal: done.isPedal, action: trainer.done) }
                     }
                 }
             }
@@ -162,89 +150,40 @@ struct SoloStage: View {
         }
     }
 
-    /// The sign of the turn counts.
-    private var isCounted: Bool { if case .soon = trainer.turn { true } else { false } }
-
-    /// While it is counted off, where it goes on.
-    private var beat: Double { max(trainer.beat, trainer.from) }
-
-    /// The beat of the progression, also while the app plays it before the first bar.
-    private func place(_ exercise: SoloExercise) -> Double {
-        if beat >= 0 { return beat }
-        let stage = exercise.stage(at: beat), long = exercise.way == .chorus ? exercise.modelled : exercise.round
-        // While it is counted, where it goes on.
-        guard stage != .count, long > 0 else { return 0 }
-        // Back from the last bar that the app plays: the notes before the first one belong to that.
-        let heard = stage == .copy ? beat + exercise.modelled : long + (beat + exercise.modelled + exercise.counted).truncatingRemainder(dividingBy: long)
-        return beat < -exercise.modelled - exercise.counted - (exercise.listened / long).rounded(.down) * long ? 0 : heard.truncatingRemainder(dividingBy: long)
-    }
-
-    private func line(_ exercise: SoloExercise) -> String {
-        switch trainer.phase {
-        case .stopped, .ready: return " "
-        // What it says of the exercise before is not meant for this one.
-        case .said: return trainer.verdict.isAsking ? " " : trainer.report ?? " "
-        case .playing:
-            if trainer.asksDone { return exercise.way == .fours && exercise.step == .own ? "You play, as slowly as you like" : "Copy the line, as slowly as you like" }
-            // What the sign of the turn says does not stand here again.
-            switch exercise.stage(at: beat) {
-            case .count, .app: return " "
-            case .listen: return exercise.phrases.isEmpty ? "Read the tune over its chords" : exercise.tune == nil ? " " : exercise.way == .chorus ? "Its first bars" : "The tune"
-            case .copy where exercise.tune != nil: return exercise.way == .chorus ? "Play its first bars back" : "Play the tune as it is"
-            case .copy where exercise.step != .own:
-                return beat >= exercise.copied ? "Now alone" : settings.solo.along ? "Play it together with the app" : exercise.listened > 0 ? "Play it back" : "Play it"
-            case .copy: return "Copy the line" + (settings.solo.along ? ", the app plays along" : "")
-            case .own where exercise.tune != nil:
-                let bar = Int(beat / exercise.bar) + 1
-                return switch exercise.way {
-                case .half: beat < exercise.half ? "Play the tune as it is" : "Change it from here on: keep going"
-                case .varied: "Now change all of it: keep going"
-                default: "Improvise: bar \(bar) of \(exercise.bars)"
-                }
-            case .own where exercise.step == .change: return exercise.change.task
-            case .own where exercise.step == .manner: return "Now one like it: keep going"
-            case .own where exercise.round > 0: return "Your own line now: keep going"
-            case .own: return exercise.way == .fours || settings.asksVerdict(.solo) ? " " : trainer.report ?? " "
-            }
-        }
-    }
-
     /// One round of the progression, or of the song, four bars in a row; of a long one the row that is played stands at the top. In the player's own verdict
     /// all of it can be scrolled, and a tap on a chord marks what was played over it, in whichever round.
-    private func chart(_ exercise: SoloExercise, _ place: Double?) -> some View {
-        let now = place.map(exercise.moment), bars = exercise.tune == nil ? exercise.progression.bars : Int(exercise.round / exercise.bar), isOpen = trainer.verdict.isOpen
-        let rows = (bars + 3) / 4, room = exercise.tune == nil ? rows : min(rows, exercise.score == nil ? 5 : 3), at = Int((place ?? 0) / exercise.bar) % bars
-        return Color.clear.frame(height: 60 * Double(room) - 8).overlay {
-            if isOpen, rows > room {
-                ScrollView { VStack(spacing: 0) { ForEach(0..<rows, id: \.self) { row($0, exercise, now, at) } } }
+    private func chart(_ look: SoloLook) -> some View {
+        let chart = look.chart, isOpen = trainer.verdict.isOpen, (rows, seen, top) = look.rows
+        return Color.clear.frame(height: 60 * Double(seen) - 8).overlay {
+            if isOpen, rows > seen {
+                ScrollView { VStack(spacing: 0) { ForEach(0..<rows, id: \.self) { row(chart, $0) } } }
             } else {
-                Lines(top: min(at / 4, rows - room), end: rows, seconds: settings.scroll) { row($0, exercise, now, at) }
+                Lines(top: top, end: rows, seconds: settings.scroll) { row(chart, $0) }
             }
         }
         .clipped()
         .accessibilityElement(children: isOpen ? .contain : .combine)
         .accessibilityLabel("Chords")
-        .accessibilityValue(now.map { exercise.moments[$0].symbol } ?? "")
+        .accessibilityValue(look.now)
     }
 
-    private func row(_ row: Int, _ exercise: SoloExercise, _ now: Int?, _ at: Int) -> some View {
-        let count = exercise.progression.chords.count, first = Array(exercise.moments.prefix(count).enumerated()), verdict = trainer.verdict
+    private func row(_ chart: [[SoloLook.Cell]], _ row: Int) -> some View {
+        let verdict = trainer.verdict
         return HStack(spacing: 8) {
             ForEach(4 * row..<4 * row + 4, id: \.self) { bar in
-                let from = exercise.bar * Double(bar), here = first.filter { $0.element.from < from + exercise.bar && $0.element.to > from }
+                let here = bar < chart.count ? chart[bar] : []
                 HStack(spacing: 4) {
-                    ForEach(here, id: \.offset) { index, own in
-                        let isNow = now.map { $0 % count == index } == true && at == bar, mark = exercise.place(of: index), isMarked = verdict.marks.contains(mark), fault = trainer.faults[index]
-                        Text(own.from >= from ? own.symbol : "–").font(.title.weight(isNow ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.4)
+                    ForEach(here) { own in
+                        Text(own.symbol).font(.title.weight(own.isNow ? .bold : .regular)).lineLimit(1).minimumScaleFactor(0.4)
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(fault.map { settings.color($0) } ?? (isNow ? Color.button : Color.card), in: .rect(cornerRadius: 8))
-                            .overlay { if isMarked { RoundedRectangle(cornerRadius: 8).strokeBorder(Self.ring, lineWidth: 2.5) } }
+                            .background(own.fault.map { settings.color($0) } ?? (own.isNow ? Color.button : Color.card), in: .rect(cornerRadius: 8))
+                            .overlay { if own.isMarked { RoundedRectangle(cornerRadius: 8).strokeBorder(Self.ring, lineWidth: 2.5) } }
                             .contentShape(.rect)
-                            .onTapGesture { verdict.mark(mark) }
+                            .onTapGesture { verdict.mark(own.place) }
                             .allowsHitTesting(verdict.stage == .marking)
                             .accessibilityAddTraits(verdict.stage == .marking ? .isButton : [])
-                            .accessibilityAddTraits(isMarked ? .isSelected : [])
-                            .accessibilityValue(fault.map { $0 == .wrong ? "red" : "yellow" } ?? "")
+                            .accessibilityAddTraits(own.isMarked ? .isSelected : [])
+                            .accessibilityValue(own.said)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -260,29 +199,31 @@ struct KeysPicture: View {
     /// The keys that are down, in the colour of what they count for.
     let pressed: [Int: Color]
     let sounding: Set<Int>
-    private static let whites = (48...96).filter { [0, 2, 4, 5, 7, 9, 11].contains($0 % 12) }
+    private var keys: KeysLook { .init(strong: strong, light: light, pressed: Set(pressed.keys), sounding: sounding) }
 
     private func color(_ key: Int, isBlack: Bool) -> Color {
-        if let own = pressed[key] { return own }
-        if sounding.contains(key) { return Color(hex: 0xEBC38A) }
+        switch keys.look(key) {
+        case .pressed: pressed[key]!
+        case .sounding: Color(hex: 0xEBC38A)
         // Each has to stand out from a white key and from a black one.
-        if strong.contains(key % 12) { return Color(hex: isBlack ? 0xA3CCE0 : 0x7FA9BE) }
-        if light.contains(key % 12) { return Color(hex: isBlack ? 0x6A8897 : 0xBFD8E3) }
-        return Color(hex: isBlack ? 0x4A4640 : 0xFFFDF9)
+        case .strong: Color(hex: isBlack ? 0xA3CCE0 : 0x7FA9BE)
+        case .light: Color(hex: isBlack ? 0x6A8897 : 0xBFD8E3)
+        case .plain: Color(hex: isBlack ? 0x4A4640 : 0xFFFDF9)
+        }
     }
 
     var body: some View {
         Canvas { context, size in
-            let width = size.width / Double(Self.whites.count)
-            for (place, key) in Self.whites.enumerated() {
+            let width = size.width / Double(KeysLook.whites.count)
+            for (place, key) in KeysLook.whites.enumerated() {
                 let box = Path(roundedRect: CGRect(x: Double(place) * width, y: 0, width: width, height: size.height), cornerRadius: 3)
                 context.fill(box, with: .color(color(key, isBlack: false)))
                 context.stroke(box, with: .color(Color(white: 0.6)), lineWidth: 1)
                 if key % 12 == 0 { context.draw(Text("C\(key / 12 - 1)").font(.footnote).foregroundStyle(.secondary), at: CGPoint(x: (Double(place) + 0.5) * width, y: size.height - 12)) }
             }
-            for (place, key) in Self.whites.enumerated() where [0, 2, 5, 7, 9].contains(key % 12) && key < 96 {
+            for (place, key) in KeysLook.blacks {
                 let box = Path(roundedRect: CGRect(x: (Double(place) + 0.68) * width, y: 0, width: 0.64 * width, height: 0.62 * size.height), cornerRadius: 3)
-                context.fill(box, with: .color(color(key + 1, isBlack: true)))
+                context.fill(box, with: .color(color(key, isBlack: true)))
                 context.stroke(box, with: .color(Color(white: 0.3)), lineWidth: 1)
             }
         }
@@ -291,6 +232,7 @@ struct KeysPicture: View {
         .accessibilityValue(strong.sorted().map { "\($0)" }.joined(separator: " "))
     }
 }
+#endif
 
 /// What the start page of Improvisation begins with.
 struct SoloStart: Rowed {
@@ -370,6 +312,7 @@ struct SoloMaterial: View {
 
     static func nodes(_ source: ChordSource) -> [Leaf] { SoloWay.there.map { Leaf(Words($0.name, $0.details)) } + ProgressionPicker.nodes(source) + SightKeyPicker(keys: .constant([])).nodes }
 
+    #if !RULES
     var body: some View {
         Section("What to play") {
             ForEach(SoloWay.there) { way in
@@ -389,4 +332,5 @@ struct SoloMaterial: View {
         ProgressionPicker(chosen: $settings.solo.progressions, source: settings.chordSource)
         Section("Keys") { SightKeyPicker(keys: $settings.solo.keys) }
     }
+    #endif
 }

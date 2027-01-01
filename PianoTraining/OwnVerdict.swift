@@ -46,13 +46,17 @@ final class OwnVerdict {
     /// The two verdicts in words; they stay until the next question.
     private(set) var said: String?
     var isOpen: Bool { stage != nil }
+    var asksWhere: String { marks.isEmpty ? "Where was it? Tap the place, or play its key" : "\(counted(marks.count, "place")) marked" }
     /// The app's verdict is not known to the player yet.
     var isAsking: Bool { stage == .asked || stage == .marking }
     /// The two verdicts are not the same: the player may say that the app is wrong.
     var differs: Bool { stage == .told && judged?.isCorrect != isCorrect }
 
     /// How often the player's verdict was the same as the app's, by training.
-    struct Tally: Codable { var asked = 0, agreed = 0 }
+    struct Tally: Codable {
+        var asked = 0, agreed = 0
+        var words: String { "Your verdict was right \(agreed) of \(asked) times" }
+    }
     static func tally(_ subject: Subject) -> Tally { tallies[subject.rawValue] ?? Tally() }
     private static var tallies: [String: Tally] { Kept.list("ownVerdicts", "counts of your own verdicts") }
 
@@ -106,7 +110,8 @@ final class OwnVerdict {
         guard stage == .told, isCorrect == true, let judged, judged.isCorrect, !judged.hasMore else { return }
         task?.cancel()
         task = Task {
-            guard (try? await Task.sleep(for: .seconds(Self.glance))) != nil, !Task.isCancelled else { return }
+            try? await Clock.wait(Self.glance)
+            guard !Task.isCancelled else { return }
             goOn()
         }
     }
@@ -212,6 +217,13 @@ final class OwnVerdict {
 extension Settings {
     /// Whether the player's own verdict comes first in a training.
     func asksVerdict(_ subject: Subject) -> Bool { subject.hasVerdict && (verdictEverywhere || verdictIn.contains(subject.rawValue)) }
+
+    /// In all trainings, also those of a later version, or in none.
+    mutating func askVerdicts(_ asks: Bool) { (verdictEverywhere, verdictIn) = (asks, []) }
+    /// What is looked for in free tempo is not judged as a whole.
+    func isJudged(_ subject: Subject) -> Bool {
+        switch subject { case .byEar: !byEar.isFree; case .harmony: harmony.hasBeat(autoHarmony); default: true }
+    }
 
     mutating func askVerdict(_ asks: Bool, in subject: Subject) {
         guard subject.hasVerdict else { return }

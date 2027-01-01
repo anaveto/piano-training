@@ -1053,8 +1053,13 @@ final class SightReader {
         if own != asksDone { asksDone = own }
         let awaits = own && !isFree && passages[playing].isFree && passages[playing].heard.isEmpty
         if awaits != awaitsKey { awaitsKey = awaits }
-        let hears = isSought && !passages[playing].isDone && playing > 0 && passages[playing - 1].tapping?.isHeard == true || isThere && leadsToSearch(playing)
+        let hears = phase == .playing && willAskAgain == true
         if hears != asksAgain { asksAgain = hears }
+    }
+    /// By the question itself: some are in free tempo although that is switched off (`isAlone`), and of progressions only some are heard.
+    var willAskAgain: Bool? {
+        guard passages.indices.contains(playing) else { return nil }
+        return leadsToSearch(playing) || passages[playing].isSought && !passages[playing].isDone && playing > 0 && passages[playing - 1].tapping?.isHeard == true
     }
 
     /// The app plays it, and then it is looked for without a beat: none is heard with it either.
@@ -1364,6 +1369,9 @@ final class SightReader {
             (passage, isNew) = (next, !settings.transposing.isFree)
         } else if let next = second() {
             passage = next
+        } else if course.subject != .keys {
+            // By ear nothing is there that is played in a row.
+            return false
         } else if settings.autoKeys {
             // With few keys another one may have what the first one has not.
             var next = choose()
@@ -3671,6 +3679,7 @@ final class SightReader {
     private func finish(goesOn: Bool = false) {
         record()
         answer()
+        reckon()
         if turnToNext() {
             let waits = !goesOn && !isFree
             log.notice("a movement is over, \(self.movement + 1) of \(self.movements.count) \(waits ? "waits" : "begins")")

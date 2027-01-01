@@ -97,7 +97,7 @@ import Testing
         own.solo.stop()
     }
 
-    /// By itself the easiest comes first, with nothing learned of it; an idea is copied and then changed before one like it is played, so what was right without a mistake counts once.
+    /// By itself the easiest comes first, with nothing learned of it. An idea is copied, then changed, and then one like it is played: also without a mistake it goes on by one of these.
     @Test func easiestFirst() async throws {
         let own = try Soloing(saved: "{}"), course = own.solo.course, first = try #require(course.learning.first)
         #expect(course.name(first).hasPrefix("One chord in C"))
@@ -107,7 +107,7 @@ import Testing
         own.solo.toggle()
         await own.until { $0.solo.phase == .said }
         #expect(own.says("^C: 100% right"), "\(own.solo.report ?? "nothing")")
-        #expect(course[first].steps == 1)
+        #expect(course[first].steps == 1 && own.settings.easySteps == 2)
         own.solo.stop()
     }
 

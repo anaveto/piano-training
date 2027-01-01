@@ -3,10 +3,6 @@ import Foundation
 /// "1 beat", "2 beats".
 func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
 
-extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
-}
-
 /// A number that is typed for a setting. It means what the page shows: "1 day" may be kept as 2, "held up to 110%" as 10.
 struct Typing {
     let range: ClosedRange<Int>, text: (Int) -> String
@@ -680,6 +676,8 @@ struct Settings: Codable, Equatable {
             if harmony.practice == .beat { harmony.practice = first.harmony.practice }
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Before version 37 one's own line came after the one that was copied, without being asked for.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["solo"] as? [String: Any], old["goal"] == nil { solo.goal = .own }
         // Before version 35.12 the first note stood there each time, or never, and the line to copy was on the staff.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["earMetronome"] == nil {
             func isOff(_ name: String) -> Bool { (old[name] as? [String: Any])?["given"] as? Bool == false }

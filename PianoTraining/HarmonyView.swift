@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Progressions: which ones, how their chords are laid out, in which keys, and what is seen.
 struct HarmonyView: View {
     let player: Player
@@ -15,9 +16,6 @@ struct HarmonyView: View {
     }
 
     private var own: Harmony { settings.harmony }
-    private var hasExercises: Bool { settings.autoHarmony || own.waits && !own.works.isEmpty || own.works.contains { $0.climb(own.tempo, settings.push) != nil } }
-    /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { settings.autoHarmony || own.waits ? 0 : own.works.filter { $0.climb(own.tempo, settings.push) == nil }.count }
     /// Lead sheets with what is set on its page, at the tempo that it has reached.
     private var song: Settings {
         var own = settings
@@ -27,8 +25,8 @@ struct HarmonyView: View {
     }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: !hasExercises,
-                  note: resting == 0 ? nil : hasExercises ? "\(resting) rest\(resting == 1 ? "s" : "") until tomorrow" : "Everything rests until tomorrow.") {
+        let start = settings.harmonyStart
+        SetUpPage(player, statistics, course, $settings, errorsBy: "progression", isEmpty: start.isEmpty, note: start.note) {
             HarmonyStart(course: course)
             if LeadBook.isThere {
                 Section {
@@ -51,19 +49,21 @@ struct HarmonyView: View {
         }
     }
 }
+#endif
 
 /// What the left hand plays under the chords: what the voicing says, or an accompaniment that was taken from a piece.
 struct OwnAccompaniments: Part {
-    @Binding var own: [Accompaniment]
     @Binding var chosen: String?
     /// Those that fit here.
     let all: [Accompaniment]
     /// Where it can come.
     let way: String
+    let remove: (Accompaniment) -> Void
 
     private var words: Words { Words("Left hand in “\(way)”", "What the left hand has under the tune or the chords: the usual notes, or those of a piece it was taken from.") }
     var nodes: [Leaf] { all.isEmpty ? [] : [Leaf(words, also: all.map(\.name))] }
 
+    #if !RULES
     var body: some View {
         if !all.isEmpty {
             Picker(words, selection: $chosen) {
@@ -74,16 +74,14 @@ struct OwnAccompaniments: Part {
             .padding(.vertical, 6).spot(words.name)
             ForEach(all) { one in
                 LabeledContent("From \(one.name)") {
-                    Button(role: .destructive) {
-                        own.removeAll { $0.id == one.id }
-                        if chosen == one.id { chosen = nil }
-                    } label: { Text("Remove").foregroundStyle(.badText) }
+                    Button(role: .destructive) { remove(one) } label: { Text("Remove").foregroundStyle(.badText) }
                     .buttonStyle(.borderless)
                 }
                 .padding(.vertical, 6)
             }
         }
     }
+    #endif
 }
 
 /// Which progressions, by their groups.
@@ -93,24 +91,21 @@ struct ProgressionPicker: View {
 
     static func nodes(_ source: ChordSource) -> [Leaf] { Progression.order(source).map { Leaf($0.title, also: [$0.name, $0.label, $0.group.rawValue].compactMap { $0 }) } }
 
+    #if !RULES
     var body: some View {
         Section {
             ForEach(Progression.Group.allCases, id: \.self) { group in
-                let all = Progression.order(source).filter { $0.group == group }, some = all.filter { chosen.contains($0.id) }
+                let row = ProgressionRow(group, source)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(group.rawValue).foregroundStyle(.secondary)
                         Spacer()
-                        Button(some.count == all.count ? "None" : "All") {
-                            let ids = Set(all.map(\.id))
-                            if some.count == all.count { chosen.subtract(ids) } else { chosen.formUnion(ids) }
-                        }
-                        .buttonStyle(.borderless).accessibilityLabel("\(some.count == all.count ? "None" : "All") of \(group.rawValue)")
+                        Button(row.button(chosen)) { chosen = row.turned(chosen) }
+                        .buttonStyle(.borderless).accessibilityLabel("\(row.button(chosen)) of \(group.rawValue)")
                     }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 8)], spacing: 8) {
-                        ForEach(all) { progression in
-                            // The numerals of a long one do not fit beside its name.
-                            Chip(title: progression.title.count > 24 ? progression.name ?? progression.title : progression.label, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }.spot(progression.title)
+                        ForEach(row.all) { progression in
+                            Chip(title: progression.chip, on: chosen.contains(progression.id)) { chosen.formSymmetricDifference([progression.id]) }.spot(progression.title)
                         }
                     }
                 }
@@ -118,6 +113,7 @@ struct ProgressionPicker: View {
             }
         } header: { Text("Progressions") } footer: { Text("In each group the most frequent ones first, counted in 136,000 songs and 1,186 jazz standards.") }
     }
+    #endif
 }
 
 /// What the start page of Progressions begins with.
@@ -145,7 +141,7 @@ struct HarmonyWays: Rowed {
         Section {
             Choice(.page, Harmony.Shown.allCases, $settings.harmony.shown) { $0 == .numerals && own.numbers ? "Numbers" : $0.rawValue }
             Choice("Rhythm of the chords", "Held: once, until the next chord. Quarter notes: on every beat. Charleston: long, then short off the beat. Broken: note by note.", Harmony.Pattern.allCases, $settings.harmony.pattern, \.rawValue)
-            OwnAccompaniments(own: $settings.harmony.own, chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name)
+            OwnAccompaniments(chosen: $settings.harmony.chosenOwn, all: own.fitting, way: Voicing.close.name) { settings.remove($0) }
             Menued(.order, Technique.Order.allCases, $settings.harmony.order, \.rawValue)
         } header: { Text("How") } footer: { Text("Without the notes only the first chord is written out.") }
         }

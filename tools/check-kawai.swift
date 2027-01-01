@@ -94,6 +94,8 @@ func check(_ name: String, _ isRight: Bool, _ more: String = "") { if !isRight {
         await wait(farewell + 3 * delay + 60)
         app.whenKnown { clicks.append($0) }
         await wait(100)
+        // On a full Mac its last answer comes later.
+        for _ in 0..<60 where clicks.count < 2 || app.state != .signedIn || !app.sings { await wait(50) }
         if clicks != [true, true] || app.state != .signedIn || !app.sings { check("out and in again after \(gap) ms, its word on it after \(farewell) ms, its answers after \(delay) ms: the piano clicks", false, "\(clicks) \(app.state) sings \(app.sings)") }
     }
     check("out and in again in 84 ways", true)

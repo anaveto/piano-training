@@ -1,6 +1,34 @@
 import SwiftUI
 
 extension Settings {
+    static func load() -> Settings {
+        guard let data = UserDefaults.standard.data(forKey: "settings") else { return Settings() }
+        do { return try Settings(saved: data) } catch {
+            log.error("settings not read: \(error, privacy: .public)")
+            guard let all = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                log.error("all settings begin anew, \(data.count) bytes kept as \(log.keep(data, "settings.json"))")
+                return Settings()
+            }
+            // One value that this version does not know takes its first one: all others stay, those of the same training too.
+            var anew: [String] = []
+            func known(_ saved: [String: Any], _ first: [String: Any], _ place: [String]) -> [String: Any] {
+                var own = saved
+                for (key, value) in saved {
+                    let path = place + [key], alone = path.reversed().reduce(value) { [$1: $0] }
+                    if (try? Settings(saved: JSONSerialization.data(withJSONObject: alone))) != nil { continue }
+                    if let group = value as? [String: Any], let first = first[key] as? [String: Any] { own[key] = known(group, first, path) } else {
+                        own[key] = first[key]
+                        anew.append(path.joined(separator: "."))
+                    }
+                }
+                return own
+            }
+            let first = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(Settings()))) as? [String: Any], own = known(all, first ?? [:], [])
+            log.error("settings that begin anew: \(anew.sorted()); all of them kept as \(log.keep(data, "settings.json"))")
+            return (try? Settings(saved: JSONSerialization.data(withJSONObject: own))) ?? Settings()
+        }
+    }
+
     private mutating func resetQuiz(_ subject: Subject) {
         let first = Settings()[quiz: subject]
         (self[quiz: subject].first, self[quiz: subject].exact, self[quiz: subject].help) = (first.first, first.exact, first.help)
@@ -119,6 +147,7 @@ extension Settings {
     }
 }
 
+#if !RULES
 /// The gear: it opens the one menu.
 struct SettingsButton: View {
     @Binding var shows: Bool
@@ -141,6 +170,7 @@ struct MenuBar: Commands {
         CommandGroup(after: .appSettings) { Button("Settings of This Page…") { shows = true }.disabled(shows == nil) }
     }
 }
+#endif
 
 /// The settings of one training that do not stand on its start page.
 struct TrainingRows: Rowed {
@@ -219,7 +249,7 @@ struct TrainingRows: Rowed {
                 ReadingTempo()
                 ReadingTurns()
             }
-            OptionsSection(options: $settings.options, metronome: settings.metronome)
+            OptionsSection(options: $settings.options, metronome: settings.metronome, isFree: settings.readsFree)
             reading
             rule($settings.keyRule, Settings.first.keyRule, of: "keys")
         case .passages:
@@ -937,10 +967,11 @@ struct OrderView: View {
     @Binding var order: [String]
     @State private var search = ""
 
+    #if !RULES
     var body: some View {
         PaperList {
             Section {
-                ForEach(found, id: \.self) { item in
+                ForEach(found(search), id: \.self) { item in
                     HStack(spacing: 16) {
                         Text(course.name(item))
                         Spacer()
@@ -955,11 +986,7 @@ struct OrderView: View {
                     // Among found ones a place says nothing.
                     .moveDisabled(!search.isEmpty)
                 }
-                .onMove { from, to in
-                    var path = course.path
-                    path.move(fromOffsets: from, toOffset: to)
-                    order = path
-                }
+                .onMove { move($0, to: $1) }
             } footer: {
                 Text("What is known or being learned stays so.")
             }
@@ -972,18 +999,25 @@ struct OrderView: View {
             ResetButton(title: "Default order", loss: "Your own order is lost. Answers and progress stay.") { order = [] }.disabled(order.isEmpty)
         }
     }
+    #endif
 
     /// Those whose name begins with what is typed, "Bb7" and "c#m" for B♭7 and C♯m.
-    private var found: [String] {
+    func found(_ search: String) -> [String] {
         func plain(_ text: String) -> String { text.replacing("♭", with: "b").replacing("♯", with: "#").replacing(" ", with: "") }
         let typed = plain(search)
         return typed.isEmpty ? course.path : course.path.filter { plain(course.name($0)).range(of: typed, options: [.anchored, .caseInsensitive]) != nil }
     }
 
     /// Before all that has not come in yet.
-    private func put(_ item: String) {
+    func put(_ item: String) {
         var path = course.path.filter { $0 != item }
         path.insert(item, at: path.firstIndex { course[$0].stage == .waiting } ?? path.count)
+        order = path
+    }
+
+    func move(_ from: IndexSet, to: Int) {
+        var path = course.path
+        path.move(fromOffsets: from, toOffset: to)
         order = path
     }
 }
@@ -1060,6 +1094,7 @@ struct StylesPage: View {
     @Binding var chosen: Set<String>
     static var nodes: [Leaf] { Style.all.map { Leaf(Words($0.name, $0.details)) } }
 
+    #if !RULES
     var body: some View {
         PaperList {
             ForEach(Style.Step.allCases, id: \.self) { step in
@@ -1074,6 +1109,7 @@ struct StylesPage: View {
         .navigationTitle("Styles")
         .navigationBarTitleDisplayMode(.inline)
     }
+    #endif
 }
 
 /// The beats counted off between two exercises.
@@ -1094,10 +1130,11 @@ struct Waits: Rowed {
 struct SkipButton: View {
     let course: Course, isCheckUp: Bool
     let action: () -> Void
+    var title: String { !isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know" }
 
-    var body: some View {
-        Button(!isCheckUp ? "Skip" : course.subject.isPlayed ? "I can’t play this" : "I don’t know", action: action).buttonStyle(.tall).font(.title3).fixedSize()
-    }
+    #if !RULES
+    var body: some View { Button(title, action: action).buttonStyle(.tall).font(.title3).fixedSize() }
+    #endif
 }
 
 /// Ends a round in free tempo, as the pedals and keys do that stand below it.
@@ -1109,6 +1146,7 @@ struct DoneButton: View {
     /// `isPedal`: the pedal says the same now. Where it does not yet, its name keeps its place.
     init(_ title: String = "Done", keys: [Int], isPedal: Bool = true, action: @escaping () -> Void) { (self.title, self.keys, self.isPedal, self.action) = (title, keys, isPedal, action) }
 
+    #if !RULES
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
@@ -1119,6 +1157,7 @@ struct DoneButton: View {
         }
         .buttonStyle(.main).accessibilityLabel(title)
     }
+    #endif
 }
 
 /// When a tempo is a limit that practice alone does not get past, and what comes then (Wall.swift).

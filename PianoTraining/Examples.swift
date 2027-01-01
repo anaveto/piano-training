@@ -133,7 +133,7 @@ struct ExampleBook {
 
     /// One of the group, at most this hard; where there is none so easy, one of the easiest. `sharps`: the signature that it has when the question comes in its key.
     func row(_ kind: Quiz.Kind, _ group: String, most level: Double, sharps: (Row) -> Int, where fits: (Row) -> Bool = { _ in true }) -> (row: Row, extract: Int?, sharps: Int)? {
-        let all = (rows[kind]?[group] ?? []).filter { abs(sharps($0)) <= 7 && (numbers[$0.id] != nil || SongPassage.isTune($0.id) && LeadBook.isThere || Scores.isThere($0.id)) && fits($0) }, easy = all.filter { $0.level <= level }
+        let all = (rows[kind]?[group] ?? []).filter { abs(sharps($0)) <= 7 && (numbers[$0.id] != nil || SongPassage.isTune($0.id) && LeadBook.isThere || ReadyScores.isThere($0.id)) && fits($0) }, easy = all.filter { $0.level <= level }
         guard let row = easy.count >= 6 ? easy.randomElement() : all.sorted(by: { $0.level < $1.level }).prefix(6).randomElement() else { return nil }
         return (row, numbers[row.id], sharps(row))
     }
@@ -200,7 +200,7 @@ extension Question {
         let isWhole = kind == .home || kind == .moved || kind == .modal
         out.example = Example(id: row.id, extract: extract, key: MusicKey(rawValue: signs + (row.isMinor ? 22 : 7)), marked: isWhole ? nil : row.from..<row.to, isNote: kind == .foreign)
         let isOfKind = [.chain, .carry, .pattern, .swap, .modal, .modern, .subject, .long].contains(kind)
-        if Scores.isThere(row.id) {
+        if ReadyScores.isThere(row.id) {
             guard let passage = PiecePassage(row.id), var sheet = try? passage.sheet.transposed(to: signs) else { return nil }
             sheet.isMinor = row.isMinor
             (out.example!.sheet, out.example!.stops, out.example!.named) = (sheet, passage.stops, passage.title)

@@ -138,9 +138,10 @@ extension Question {
             made!.take(own, 60 / Double(tempo), given: isGiven)
         case .phrase:
             guard let level = Int(rest) else { return nil }
-            let all = Phrase.all(level, minor: key.isMinor), narrow = all.indices.filter { index in
+            // Within an octave, or the keys that there are.
+            let all = Phrase.all(level, minor: key.isMinor), most = min(12, room.keys - 1), narrow = all.indices.filter { index in
                 let keys = all[index].notes.map(\.semitones)
-                return keys.max()! - keys.min()! <= 12
+                return keys.max()! - keys.min()! <= most
             }
             made = (narrow.randomElement() ?? all.indices.randomElement()).flatMap { Question("melody:\(level)", in: key, tempo: tempo, given: isGiven, phrase: $0) }
         case .row: made = Question("progression:\(rest)", in: key, tempo: tempo, given: isGiven)

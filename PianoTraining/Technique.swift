@@ -586,7 +586,8 @@ extension Drill {
             return Self.meet([zip(own[0], lengths).map { ($0, $1) }, own[1].enumerated().map { ($1, motion.isParallel ? lengths[$0] : Sheet.Length(type: 1)) }])
         }
         if hands == 2 {
-            if form == .held, !motion.isParallel { lift = 1; fit() }
+            // What is held stands in `thumbs` and not in these lines: a sixth apart the left hand would go to the key that the right thumb has only just left.
+            if form == .held, !motion.isParallel || motion == .sixth { lift = 1; fit() }
             while lift < 3, meets() { lift += 1; fit() }
         }
         return motion == .crossed ? (both(base), base, base + 1 + lift) : (both(base), base + lift, base - 1)

@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Fingering: which stages.
 struct FingeringView: View {
     let player: Player
@@ -11,10 +12,8 @@ struct FingeringView: View {
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
-    private var hasExercises: Bool { settings.autoFingers || !settings.fingering.stages.isEmpty }
-
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "stage", isEmpty: !hasExercises, isCovered: looks) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "stage", isEmpty: settings.fingersStart.isEmpty, isCovered: looks) {
             FingerStart(course: course)
             Section {
                 NavigationLink { Same(FingerList(player: player, statistics: statistics, course: course)) } label: { Text("List of passages") }.padding(.vertical, 6)
@@ -29,6 +28,7 @@ struct FingeringView: View {
         .sheet(isPresented: $looks, onDismiss: { look = Look.kept }) { LookPage() }
     }
 }
+#endif
 
 /// What the start page of Fingering begins with.
 struct FingerStart: Rowed {
@@ -70,6 +70,7 @@ private struct FingerRows: Rowed {
     }
 }
 
+#if !RULES
 /// The passages behind the stages, and those whose fingers were found: a tap plays one of them.
 private struct FingerList: OpenPage {
     /// A new one with each tap.
@@ -546,3 +547,4 @@ private struct RoundMarks: View {
         MarksView(row: row, width: Self.width, marks: verdict.marks)
     }
 }
+#endif

@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 @main
 struct PianoTrainingApp: App {
     @State private var midi: Midi
@@ -45,68 +46,19 @@ struct PianoTrainingApp: App {
         .commands { MenuBar() }
     }
 }
+#endif
 
-/// The trainings' automatic modes.
-@MainActor
-struct Courses {
-    static let shared = Courses()
-    let notes = Course(.notes, .load()), chords = Course(.chords, .load()), keys = Course(.keys, .load()), technique = Course(.technique, .load())
-    let harmony = Course(.harmony, .load())
-    let byEar = Course(.byEar, .load()), shift = Course(.shift, .load())
-    let theory = Course(.theory, .load())
-    let leads = Course(.leads, .load())
-    let transposing = Course(.transposing, .load())
-    let solo = Course(.solo, .load())
-    let rhythm = Course(.rhythm, .load())
-    let fingers = Course(.fingers, .load())
-    let passages = Course(.passages, .load())
-    let performing = {
-        let course = Course(.performing, .load())
-        course.isThere = { Takes.shared.isThere($0, $1) }
+extension Courses {
+    static let shared = {
+        let all = Courses(.load())
+        all.performing.isThere = { Takes.shared.isThere($0, $1) }
         Takes.room = { Store.shared.settings.room }
-        return course
-    }()
-    let spare = Course(.spare, .load())
-    let mistakes = Course(.mistakes, .load())
-    let others = Course(.others, .load())
-
-    init() {
-        // How hard its pages are hangs on what is read in Sight reading.
-        (spare.reading, others.reading) = (keys, keys)
         OwnPlaying.performed = OwnTakes.of
-    }
-
-    subscript(_ subject: Subject) -> Course { switch subject { case .notes: notes; case .byEar: byEar; case .shift: shift; case .chords: chords; case .harmony: harmony; case .leads: leads; case .transposing: transposing; case .theory: theory; case .keys: keys; case .rhythm: rhythm; case .technique: technique; case .fingers: fingers; case .passages: passages; case .solo: solo; case .spare: spare; case .mistakes: mistakes; case .others: others; case .performing: performing } }
-
-    /// Every training goes on by these settings.
-    func adopt(_ settings: Settings) { for subject in Subject.allCases { self[subject].adopt(settings) } }
-
-    /// Those whose selection holds nothing that could be played: they would show an empty page.
-    func empty(_ settings: Settings) -> [Subject] {
-        Subject.there.filter { subject in
-            guard ![.passages, .performing].contains(subject), !settings.practiceWithout.contains(subject.rawValue) else { return false }
-            return subject == .keys && settings.reading.isEmpty || self[subject].isEmpty
-        }
-    }
-
-    /// Those that automatic practice leads through. Sight reading needs its exercises, and Pieces a passage.
-    func all(_ settings: Settings) -> [Subject: Course] {
-        var all: [Subject: Course] = [.notes: notes, .byEar: byEar, .shift: shift, .chords: chords, .harmony: harmony, .theory: theory, .rhythm: rhythm, .technique: technique, .solo: solo, .transposing: transposing]
-        if LeadBook.isThere { all[.leads] = leads }
-        if Fingering.isThere { all[.fingers] = fingers }
-        if Finding.isThere { all[.mistakes] = mistakes }
-        if Bank.isThere || !Library.shared.extracts.isEmpty { all[.keys] = keys }
-        if !performing.path.isEmpty { all[.performing] = performing }
-        if !Library.shared.extracts.isEmpty { all[.spare] = spare }
-        if Others.isThere { all[.others] = others }
-        let empty = empty(settings)
-        all = all.filter { !settings.practiceWithout.contains($0.key.rawValue) && !empty.contains($0.key) }
-        // Passages of pieces, and the exercises that were made in Technique.
-        if passages.parts.contains(where: { !Area(subject: .passages, part: $0).isOff(settings) }) { all[.passages] = passages }
         return all
-    }
+    }()
 }
 
+#if !RULES
 struct HomeView: View {
     let courses: Courses
     @Environment(Midi.self) private var midi
@@ -161,7 +113,7 @@ struct HomeView: View {
     /// The numbers take little room until they are opened; what was opened stays so.
     @ViewBuilder private func numbers(isWide: Bool) -> some View {
         let weakest = WeakestView(courses: courses, settings: settings, isOpen: opened("weakest"))
-        let week = WeekView(wrong: settings.color(.wrong), courses: courses, subjects: shown, isOpen: opened("week"))
+        let week = WeekView(wrong: settings.color(.wrong), courses: courses, subjects: settings.shown, isOpen: opened("week"))
         if isWide {
             HStack(alignment: .top, spacing: 16) {
                 weakest
@@ -176,39 +128,34 @@ struct HomeView: View {
         Binding { settings.homeOpen.contains(card) } set: { isOpen in
             // Another page may have changed the settings since.
             var now = Store.shared.settings
-            if isOpen { now.homeOpen.insert(card) } else { now.homeOpen.remove(card) }
-
+            now.open(card, isOpen)
             withAnimation(now.moving) { settings = now }
         }
     }
 
     /// One tap, and the app leads through everything; below it what it begins with, and why.
     private var practice: some View {
-        let chosen = courses.all(settings), first = Practice.needed(chosen)
+        let offer = courses.offer(settings)
         return NavigationLink { Same(AutomaticView(player: player, courses: courses)) } label: {
             VStack(spacing: 4) {
                 Text("Automatic practice").font(.title.bold())
-                if let first { Text("\(first.title). \(first.reason)").font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
+                if let words = offer.words { Text(words).font(.title3).lineLimit(type.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.7) }
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.vertical, 8)
         }
         .buttonStyle(.main)
-        .disabled(chosen.isEmpty)
+        .disabled(!offer.isOpen)
         .accessibilityLabel("Automatic practice")
     }
 
-    /// What would otherwise go wrong without a word.
-    @ViewBuilder private var notices: some View {
-        let none = courses.empty(settings), waiting = none.filter { courses[$0].lacksKeys }, empty = none.filter { !waiting.contains($0) }
-        ForEach(Kept.lost + (empty.isEmpty ? [] : ["Left out of Automatic practice, because nothing goes with what is chosen there: " + empty.map(\.title).joined(separator: " · ")])
-                + (waiting.isEmpty ? [] : ["Left out of Automatic practice until a keyboard with more keys is connected: " + waiting.map(\.title).joined(separator: " · ")]), id: \.self) {
+    private var notices: some View {
+        ForEach(courses.notices(settings), id: \.self) {
             Text($0).font(.title3).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.vertical, 12).background(Color.card, in: .rect(cornerRadius: 16))
         }
     }
 
-    private var shown: [Subject] { Subject.there.filter { !settings.hidden.contains($0.rawValue) } }
 }
 
 struct KeyboardRow: View {
@@ -228,15 +175,7 @@ struct KeyboardRow: View {
     }
 }
 
-extension Midi {
-    var problem: String? {
-        switch bluetooth {
-        case .poweredOff: "Bluetooth is off."
-        case .unauthorized: "Bluetooth is not allowed: Settings › Apps › Piano Training › Bluetooth."
-        default: nil
-        }
-    }
-}
+#endif
 
 /// All settings there are: the top page of the menu, and below it every other one.
 struct SettingsPages: Rowed {
@@ -335,11 +274,10 @@ struct SoundRows: Rowed {
             } header: {
                 Text("Sound")
             } footer: {
-                if let keyboard = midi.connected, !midi.receives, player.output != .separate {
-                    Text("\(keyboard.name) takes no MIDI: the questions play on the iPad, and the keyboard keeps its own sound.")
-                }
+                if let silent { Text(silent) }
             }
             Section("MIDI keyboard") {
+              #if !RULES
               Aside {
                 ForEach(midi.keyboards) { keyboard in
                     Button { midi.select(keyboard) } label: { KeyboardRow(keyboard: keyboard) }
@@ -353,10 +291,11 @@ struct SoundRows: Rowed {
                     }
                 }
               }
+              #endif
               Only(midi.selectedID != nil) {
-                Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { Keyboards.shared.book.current?.keys ?? 88 } set: { Keyboards.shared.set(keys: $0) }, 25...88) { "\($0) keys" }
+                Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { midi.paired.book.current?.keys ?? 88 } set: { midi.paired.set(keys: $0) }, 25...88) { "\($0) keys" }
                 Toggle("Only a part of the keys", "Whatever you have to play, and all that you have to find by ear, stays between two keys that you choose. Each keyboard has its own.", isOn: part.isSet)
-                When(Keyboards.shared.book.current?.only != nil, "Only a part of the keys") {
+                When(midi.paired.book.current?.only != nil, "Only a part of the keys") {
                     Labeled("From the lowest to the highest key", "What does not fit between them waits, and its training says so. With fewer keys than a training needs nothing of it comes.") {
                         HStack(spacing: 6) {
                             NotePicker(title: "Lowest key", value: part.lowest, range: 21...part.highest.wrappedValue)
@@ -367,16 +306,21 @@ struct SoundRows: Rowed {
                     }
                 }
               }
-              Aside { if let own = Keyboards.shared.book.current { Button("Forget \(own.name)", role: .destructive) { midi.forget(own.id) } } }
+              #if !RULES
+              Aside { if let own = midi.paired.book.current { Button("Forget \(own.name)", role: .destructive) { midi.forget(own.id) } } }
+              #endif
             }
     }
 
-    /// The part of the keys that is set by hand for the keyboard in use: at first all that it has.
+    /// What is said of a keyboard to which nothing can be sent, though it was to sound.
+    var silent: String? {
+        guard let keyboard = midi.connected, !midi.receives, player.output != .separate else { return nil }
+        return "\(keyboard.name) takes no MIDI: the questions play on the iPad, and the keyboard keeps its own sound."
+    }
+
     private var part: (isSet: Binding<Bool>, lowest: Binding<Int>, highest: Binding<Int>, most: Int) {
-        let keyboards = Keyboards.shared, keys = keyboards.book.current?.keys ?? 88, own = keyboards.book.current?.only ?? Room(keys: keys).range
-        return (Binding { keyboards.book.current?.only != nil } set: { keyboards.set(only: $0 ? Room(keys: keys).range : nil) },
-                Binding { own.lowerBound } set: { keyboards.set(only: $0...max($0, own.upperBound)) },
-                Binding { own.upperBound } set: { keyboards.set(only: min($0, own.lowerBound)...$0) }, min(108, own.lowerBound + keys - 1))
+        let keyboards = midi.paired
+        return (Binding { keyboards.book.current?.only != nil } set: { keyboards.set(hasPart: $0) }, Binding { keyboards.part.lowerBound } set: { keyboards.set(lowest: $0) }, Binding { keyboards.part.upperBound } set: { keyboards.set(highest: $0) }, keyboards.mostOfPart)
     }
 
     /// The words of sheet music for how hard a key is struck.
@@ -581,6 +525,7 @@ private struct DayRow: Row {
     var body: some View { Number(words, usual: 4, $dayBegins, 0...8) { "\($0):00" } }
 }
 
+#if !RULES
 struct EarTrainingView: View {
     @State private var trainer: EarTrainer
     @Stored var settings
@@ -592,7 +537,7 @@ struct EarTrainingView: View {
 
     var body: some View {
         TrainingView(title: trainer.course.subject.title, trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: !settings.autoNotes && (settings.asksNotes ? settings.notes.isEmpty : settings.heard.list.isEmpty), share: 0.3) {
+                     isEmpty: settings.lacksNotes, share: 0.3) {
             HeardView(trainer: trainer, settings: settings)
         } controls: {
             SoundSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -649,10 +594,10 @@ struct EarQuestion: View {
     var body: some View {
         VStack(spacing: 16) {
             if let given = trainer.given {
-                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: room).staffFirst()
+                PlayedView(answer: given, verdict: trainer.verdict, settings: settings, room: trainer.room(settings)).staffFirst()
             } else {
                 // Only what was played, and how it was; before it, the first note of a kind that was never right.
-                NotationView(moments: trainer.tries.isEmpty && trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : trainer.tries.map { $0.map { Written(key: $0.key) } }, room: room, size: Double(settings.staffSize) / 100,
+                NotationView(moments: trainer.tries.isEmpty && trainer.row.isGiven ? [[trainer.row.moments[0][0]]] : trainer.tries.map { $0.map { Written(key: $0.key) } }, room: trainer.room(settings), size: Double(settings.staffSize) / 100,
                              colors: trainer.tries.map { $0.map { settings.color($0.isRight ? .right : .wrong) } })
                     .staffFirst()
             }
@@ -665,38 +610,9 @@ struct EarQuestion: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play again")
             }
-            Prompt(prompt, trainer.incorrect ? false : trainer.phase == .shown && !trainer.played.isEmpty ? true : nil, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
+            Prompt(trainer.prompt(settings), trainer.isRight, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    /// The staves for every question that these settings allow, as long as this one.
-    private var room: StaffLayout.Room {
-        let steps = ((settings.autoNotes ? trainer.course.room : settings.notes) + trainer.tried.map(\.key)).map { Written(key: $0).step }
-        return .init(steps: (steps.min() ?? 28)...(steps.max() ?? 34), count: trainer.question.isEmpty ? settings.autoNotes ? 1 : settings.count : max(trainer.row.moments.count, trainer.tries.count), chords: !trainer.row.isLine)
-    }
-
-    private var prompt: String { settings.autoNotes && trainer.course.isPlacing ? [trainer.course.placingText, state].filter { $0 != " " }.joined(separator: ": ") : state }
-
-    private var state: String {
-        if trainer.incorrect, trainer.isApart { return "The right notes, but not together" }
-        if trainer.incorrect, trainer.row.isPiece { return "\(SkillReport.percent(trainer.share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
-        if trainer.incorrect, trainer.isShifted { return trainer.question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
-        if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }
-        if trainer.given != nil, !trainer.isNamed { return " " }
-        switch trainer.phase {
-        case .answering:
-            let count = trainer.question.count, row = trainer.row, what = row.item.split(separator: ":").first
-            if trainer.isNamed { return "New note: \(trainer.course.name("\(trainer.question[0])"))" }
-            if trainer.isNew { return "A new note: play what you hear" }
-            if count == 1 { return "Play the note" }
-            let task = row.isLine ? "Play the \(count) notes" : what == "p" ? "Play the \(row.moments.count) pairs" : what == "m" ? "Play notes and \(row.item.contains("pair") ? "pairs" : "chords")"
-                : what == "r" ? row.item == "r:1" ? "Play the bar with both hands" : "Play the \(row.item.dropFirst(2)) bars with both hands" : "Play with both hands"
-            return "\(task)\(row.isGiven ? ", the first note stands there" : ""): \(trainer.played.count) of \(count)\(row.isLine ? "" : " notes")"
-        // Where it is from.
-        case .shown: return trainer.isNamed ? "New note: \(trainer.course.name("\(trainer.question[0])"))" : trainer.row.title ?? " "
-        case .stopped, .playing: return " "
-        }
     }
 }
 
@@ -712,7 +628,7 @@ struct ChordTrainingView: View {
 
     var body: some View {
         TrainingView(title: "Chord notation", trainer: trainer, settings: $settings, isCovered: chooses,
-                     isEmpty: !settings.autoChords && !settings.byFrequency && (settings.roots.isEmpty || settings.chords.isEmpty)) {
+                     isEmpty: settings.lacksChords) {
             ChordQuestion(trainer: trainer, settings: settings)
         } controls: {
             ChordSettings(settings: $settings, course: trainer.course, chooses: $chooses)
@@ -733,10 +649,6 @@ extension EnvironmentValues {
     @Entry var told: ListsBefore?
 }
 
-struct ListsBefore: Equatable {
-    let session: [String: Tally], all: [String: Tally], learning: [String], steps: [String: Int]
-}
-
 struct ChordQuestion: View {
     @Environment(Midi.self) private var midi
     @Environment(\.isAcross) private var isAcross
@@ -753,7 +665,7 @@ struct ChordQuestion: View {
                         Text(trainer.chord == nil ? " " : trainer.symbol).font(.system(size: 96, weight: .medium))
                             .lineLimit(1).minimumScaleFactor(0.4)
                         // Once there is an answer, the usual way of writing it.
-                        Text(usual ?? " ").font(.title).foregroundStyle(.secondary)
+                        Text(trainer.usual ?? " ").font(.title).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     Group {
@@ -764,22 +676,8 @@ struct ChordQuestion: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            Prompt(prompt, trainer.correct, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
+            Prompt(trainer.prompt(settings), trainer.correct, isCheckUp: trainer.isCheckUp, isOpen: trainer.isOpen, pass: trainer.pass, skip: trainer.skip)
         }
-    }
-
-    private var prompt: String {
-        if trainer.chord == nil { return !settings.autoChords && !settings.byFrequency && (settings.roots.isEmpty || settings.chords.isEmpty) ? "No chord is chosen" : " " }
-        if trainer.isTurned { return "The notes are right, the lowest one is not" }
-        if let given = trainer.given { return given.isIncomplete ? "The chord was not complete" : " " }
-        return !trainer.answer.isEmpty ? " " : !trainer.help.isEmpty ? "Play these notes" : settings.autoChords && trainer.course.isPlacing ? "\(trainer.course.placingText): Play the chord" : trainer.isNew ? "New chord"
-            : trainer.newWriting != nil ? "New way of writing" : "Play the chord"
-    }
-
-    private var usual: String? {
-        guard let chord = trainer.chord, !trainer.answer.isEmpty || !trainer.help.isEmpty else { return nil }
-        let name = Chord(root: chord.root, type: chord.type, bass: chord.bass).symbol
-        return name == trainer.symbol ? nil : "= \(name)"
     }
 }
 
@@ -834,7 +732,7 @@ struct TrainingView<Question: View, Controls: View>: View {
             .padding(24)
         }
         .environment(\.told, told)
-        .onChange(of: trainer.isTold, initial: true) { told = trainer.isTold ? nil : told ?? ListsBefore(session: statistics.session(subject), all: statistics.allTime(subject), learning: course.learning, steps: Dictionary(course.learning.map { ($0, course[$0].steps) }) { $1 }) }
+        .onChange(of: trainer.isTold, initial: true) { told = .next(told, trainer, statistics) }
         .onPaper()
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong)) }
         .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
@@ -963,16 +861,14 @@ struct AgainButton: View {
 
 /// How much was right since the start, beside Back: of answers their number, too; of notes it would say little.
 struct ScoreText: View {
-    private let score: Score?, share: Double?
+    private let words: Score.Words?
 
-    init(score: Score) { (self.score, share) = (score, score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
-    init(share: Double?) { (score, self.share) = (nil, share) }
+    init(score: Score) { words = score.words }
+    init(share: Double?) { words = .init(share: share) }
 
     var body: some View {
-        if let text = share?.formatted(.percent.precision(.fractionLength(0))) {
-            Text((score.map { "\($0.right)/\($0.answers)   " } ?? "") + text)
-                .font(.title2.bold()).monospacedDigit().fixedSize()
-                .accessibilityLabel(score.map { "Score \($0.right) of \($0.answers), \(text)" } ?? "Accuracy \(text)")
+        if let words {
+            Text(words.text).font(.title2.bold()).monospacedDigit().fixedSize().accessibilityLabel(words.spoken)
         }
     }
 }
@@ -981,7 +877,7 @@ struct Verdict: View {
     let correct: Bool?
 
     var body: some View {
-        Text(correct.map { $0 ? "Correct" : "Incorrect" } ?? " ")
+        Text(Score.said(correct))
             .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
             .foregroundStyle(correct == true ? .goodText : .badText)
     }
@@ -991,10 +887,10 @@ struct Verdict: View {
 struct CourseView: View {
     @Environment(\.told) private var told
     let course: Course
-    private var now: [String] { told?.learning ?? course.learning }
+    private var at: CourseAt { .init(course: course, told: told) }
 
     var body: some View {
-        let most = min(now.count, max(2, min(3, course.drilled.count)))
+        let most = at.most
         if course.awaitsPlacement { checkUp } else {
         VStack(alignment: .leading, spacing: 14) {
             // As many as have room with their names.
@@ -1007,7 +903,7 @@ struct CourseView: View {
                 }
             }
             // What comes next goes below where there is no room for it; the name of a piece needs the whole line.
-            let next = told != nil ? nil : course.climbs ? course.newest : course.upcoming.map(course.name)
+            let next = at.next
             ViewThatFits(in: .horizontal) {
                 if !course.climbs { HStack(spacing: 28) { known; if let next { fact("Next", next) } }.fixedSize() }
                 VStack(alignment: .leading, spacing: 14) { HStack(spacing: 28) { known }; if let next { fact("Next", next) } }
@@ -1021,7 +917,7 @@ struct CourseView: View {
     private var checkUp: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(course.isPlacing ? course.placingText : "Begins with a check-up").bold()
+                Text(at.checkUp).bold()
                 Text("Finds out in a few minutes where to begin, from easy to hard.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -1032,22 +928,20 @@ struct CourseView: View {
 
     /// Technique and Pieces: exercises on the way to their tempo.
     private var climbing: some View {
-        let work = course.atWork
+        let work = at.climbing
         return HStack(spacing: 28) {
             Text("At work")
-            ForEach(Array(work.prefix(3).enumerated()), id: \.offset) { fact($1.name, SkillReport.percent($1.share)) }
-            if work.isEmpty { Text("Nothing yet").foregroundStyle(.secondary) }
-            if work.count > 3 { Text("and \(work.count - 3) more").foregroundStyle(.secondary) }
+            ForEach(Array(work.shown.enumerated()), id: \.offset) { fact($1.name, $1.value) }
+            if let more = work.more { Text(more).foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }
     }
 
     private func learning(_ count: Int) -> some View {
-        let learning = now
-        return HStack(spacing: 28) {
+        HStack(spacing: 28) {
             Text("Learning")
-            ForEach(learning.prefix(count), id: \.self) { item in
-                let right = told?.steps[item] ?? course[item].steps
+            ForEach(at.learning.prefix(count), id: \.self) { item in
+                let right = at.steps(item)
                 HStack(spacing: 10) {
                     Text(course.short(item)).bold()
                     if course.needed(item) > 8 {
@@ -1063,18 +957,12 @@ struct CourseView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Learning \(course.name(item)): \(right) of \(course.needed(item))")
             }
-            if count == 0 { Text("Nothing new").foregroundStyle(.secondary) }
-            if learning.count > count, count > 0 { Text("and \(learning.count - count) more").foregroundStyle(.secondary) }
+            if let more = at.more(than: count) { Text(more).foregroundStyle(.secondary) }
             Spacer(minLength: 0)
         }
     }
 
-    @ViewBuilder private var known: some View {
-        fact("Known", course.standing)
-        if course.subject == .chords { fact("Reads the symbols of tunes", "up to level \(course.settings.symbolLevel(of: course.items(.known)))") }
-        if course.subject == .notes { fact("Chords of tunes known by ear", course.tuneChords) }
-        fact("Due today", "\(course.due.count)")
-    }
+    private var known: some View { ForEach(at.known, id: \.name) { fact($0.name, $0.value) } }
 
     private func fact(_ name: String, _ value: String) -> some View {
         HStack(spacing: 10) {
@@ -1085,6 +973,7 @@ struct CourseView: View {
         .accessibilityLabel("\(name): \(value)")
     }
 }
+#endif
 
 /// Two settings beside each other, and more of them two to a line; one under the other in a narrow window or with large text, where their words would break.
 struct Pair<Content: View>: View {
@@ -1092,6 +981,7 @@ struct Pair<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var type
     @ViewBuilder let content: Content
 
+    #if !RULES
     var body: some View {
         if size == .compact || type.isAccessibilitySize { VStack(spacing: 16) { content } } else {
             Group(subviews: content) { all in
@@ -1106,6 +996,7 @@ struct Pair<Content: View>: View {
             }
         }
     }
+    #endif
 }
 
 struct SoundSettings: View {
@@ -1115,7 +1006,10 @@ struct SoundSettings: View {
     @Binding var chooses: Bool
     /// In the automatic mode both come, and what stands below is of the one or of the other.
     @State private var isNotes = true
+    /// Below stands what is set of single notes, or of the other questions: as asked by hand, or as looked at in the automatic mode, `isNotes`.
+    static func showsNotes(_ settings: Settings, _ isNotes: Bool) -> Bool { settings.autoNotes ? isNotes : settings.asksNotes }
 
+    #if !RULES
     var body: some View {
         Toggle(.automatic, isOn: $settings.autoNotes)
         if settings.autoNotes { CourseView(course: course) }
@@ -1124,7 +1018,7 @@ struct SoundSettings: View {
             Text("Intervals, chords and more").tag(false)
         }
         .pickerStyle(.segmented)
-        if settings.autoNotes ? isNotes : settings.asksNotes { notes } else { QuizRows(settings: $settings, subject: .notes, chooses: $chooses) }
+        if Self.showsNotes(settings, isNotes) { notes } else { QuizRows(settings: $settings, subject: .notes, chooses: $chooses) }
     }
 
     @ViewBuilder private var notes: some View {
@@ -1132,6 +1026,7 @@ struct SoundSettings: View {
         if !settings.autoNotes { material }
         Pair { NoteAnswers() }
     }
+    #endif
 
     @ViewBuilder private var material: some View {
         Pair { NoteMaterial() }
@@ -1145,6 +1040,14 @@ struct ChordSettings: View {
     let course: Course
     @Binding var chooses: Bool
 
+    /// The most frequent chords by their symbols, as many as are read.
+    static func names(_ settings: Settings) -> String {
+        let chords = settings.frequent.prefix(settings.frequentCount), first = chords.prefix(150)
+        return first.compactMap { Chord(id: $0.id)?.symbol }.joined(separator: "   ") + (chords.count > first.count ? "   and \(chords.count - first.count) more" : "")
+    }
+    static func count(_ settings: Settings) -> String { "\(settings.chords.count) of \(ChordType.allCases.count) kinds of chords on \(settings.roots.count) of 12 roots" }
+
+    #if !RULES
     var body: some View {
         Pair { ChordAsks() }
         if settings.autoChords { CourseView(course: course) } else { material }
@@ -1154,8 +1057,7 @@ struct ChordSettings: View {
     @ViewBuilder private var material: some View {
         ChordFrom()
         if settings.byFrequency {
-            let chords = settings.frequent.prefix(settings.frequentCount), first = chords.prefix(150)
-            let names = Text(first.compactMap { Chord(id: $0.id)?.symbol }.joined(separator: "   ") + (chords.count > first.count ? "   and \(chords.count - first.count) more" : ""))
+            let names = Text(Self.names(settings))
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             ViewThatFits(in: .vertical) {
                 names
@@ -1165,12 +1067,13 @@ struct ChordSettings: View {
             .fixedSize(horizontal: false, vertical: true)
         } else {
             HStack {
-                Text("\(settings.chords.count) of \(ChordType.allCases.count) kinds of chords on \(settings.roots.count) of 12 roots")
+                Text(Self.count(settings))
                 Spacer()
                 Button("Choose chords") { chooses = true }
             }
         }
     }
+    #endif
 }
 
 /// The time of single notes.
@@ -1273,10 +1176,15 @@ struct ChordFrom: Rowed {
 struct ChordPicker: View {
     @Binding var settings: Settings
 
+    /// What the button of a group does: all of it, or none where all are chosen.
+    static func title(_ group: [ChordType], _ settings: Settings) -> String { settings.chords.isSuperset(of: group) ? "None" : "All" }
+    static func turn(_ group: [ChordType], _ settings: inout Settings) { settings.chords = settings.chords.isSuperset(of: group) ? settings.chords.subtracting(group) : settings.chords.union(group) }
+
     static func nodes(_ settings: Settings) -> [Leaf] {
         keyNames.map { Leaf("Root notes \($0)", also: SightKeyPicker.said($0)) } + ChordType.groups.flatMap { group in group.types.map { Leaf("C" + $0.rawValue, also: [$0.rawValue, group.name] + $0.writings) } }
     }
 
+    #if !RULES
     var body: some View {
         PaperForm {
             Section("Roots") { VStack(spacing: 16) { KeyPicker("Root notes", nil, keys: $settings.roots) } }
@@ -1300,9 +1208,9 @@ struct ChordPicker: View {
                     HStack {
                         Text(group.name)
                         Spacer()
-                        let on = settings.chords.isSuperset(of: group.types)
-                        Button(on ? "None" : "All") { settings.chords = on ? settings.chords.subtracting(group.types) : settings.chords.union(group.types) }
-                            .accessibilityLabel("\(group.name), \(on ? "None" : "All")")
+                        let title = Self.title(group.types, settings)
+                        Button(title) { Self.turn(group.types, &settings) }
+                            .accessibilityLabel("\(group.name), \(title)")
                             .textCase(nil)
                     }
                 }
@@ -1312,18 +1220,21 @@ struct ChordPicker: View {
         .buttonStyle(.borderless)
         .navigationBarTitleDisplayMode(.inline)
     }
+    #endif
 }
 
 struct KeyPicker: View {
     let words: Words
     @Binding var keys: Set<Int>
+    static let sets: [(String, Set<Int>)] = [("All", Set(0..<12)), ("White", Set(0..<12).subtracting(blackKeys)), ("Black", blackKeys), ("None", Set())]
 
     init(_ name: String, _ about: String?, keys: Binding<Set<Int>>) { (words, _keys) = (Words(name, about), keys) }
 
+    #if !RULES
     var body: some View {
         Labeled(words) {
             HStack(spacing: 20) {
-                ForEach([("All", Set(0..<12)), ("White", Set(0..<12).subtracting(blackKeys)), ("Black", blackKeys), ("None", Set())], id: \.0) { name, some in
+                ForEach(Self.sets, id: \.0) { name, some in
                     // With two lines beside them the buttons would lose the name.
                     if words.about == nil { Button(name) { keys = some } } else { Button(name) { keys = some }.accessibilityLabel("\(words.name), \(name)") }
                 }
@@ -1335,6 +1246,7 @@ struct KeyPicker: View {
             }
         }
     }
+    #endif
 }
 
 struct Chip: View {
@@ -1342,6 +1254,7 @@ struct Chip: View {
     let on: Bool
     let toggle: () -> Void
 
+    #if !RULES
     var body: some View {
         Button(action: toggle) {
             Text(title)
@@ -1353,4 +1266,5 @@ struct Chip: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
+    #endif
 }

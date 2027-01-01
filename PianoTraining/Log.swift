@@ -47,101 +47,13 @@ struct Log: Sendable {
     func flush() { file.flush() }
 }
 
-/// One file for each day, "2026-12-26.log", every line with its time. The oldest are deleted.
-private final class LogFile: @unchecked Sendable {
-    private static let days = 60, bytes = 300_000_000
-    /// The same for the kept files, "kept/2026-12-28/kept-2026-12-28-032815.123-4F1C-name.xml".
-    private static let keptDays = 30, keptBytes = 100_000_000
-    private let queue = DispatchQueue(label: "log", qos: .utility)
-    private let folder = URL.libraryDirectory.appending(path: "Logs")
-    private let time = DateFormatter(), day = DateFormatter(), stamp = DateFormatter()
-    private var name = "", handle: FileHandle?, missed = (lines: 0, reason: "")
-
-    init() {
-        for form in [time, day, stamp] { form.locale = Locale(identifier: "en_US_POSIX") }
-        (time.dateFormat, day.dateFormat, stamp.dateFormat) = ("HH:mm:ss.SSS", "yyyy-MM-dd", "yyyy-MM-dd-HHmmss.SSS")
-    }
-
-    func add(_ text: String) {
-        let now = Date.now
-        queue.async { [self] in write(text, now) }
-    }
-
-    private func write(_ text: String, _ now: Date) {
-        let name = day.string(from: now)
-        if name != self.name || handle == nil { open(name) }
-        func put(_ text: String) throws {
-            guard let handle else { throw CocoaError(.fileNoSuchFile) }
-            try handle.write(contentsOf: Data("\(time.string(from: now)) \(text.replacingOccurrences(of: "\n", with: " / "))\n".utf8))
-        }
-        do {
-            if missed.lines > 0 { try put("ERROR the log did not take \(missed.lines) lines: \(missed.reason)") }
-            missed = (0, "")
-            try put(text)
-        } catch { missed = (missed.lines + 1, "\(error)") }
-    }
-
-    private func open(_ name: String) {
-        try? handle?.close()
-        let file = folder.appending(path: name + ".log")
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        if !FileManager.default.fileExists(atPath: file.path) { FileManager.default.createFile(atPath: file.path, contents: nil) }
-        handle = try? FileHandle(forWritingTo: file)
-        _ = try? handle?.seekToEnd()
-        self.name = name
-        // Their names sort by day.
-        let old = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []).filter { $0.pathExtension == "log" }.sorted { $0.lastPathComponent > $1.lastPathComponent }
-        var sum = 0
-        for (index, file) in old.enumerated() {
-            sum += (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            if index >= Self.days || index > 0 && sum > Self.bytes { try? FileManager.default.removeItem(at: file) }
-        }
-        let faults = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix("fault-") }.sorted { $0.lastPathComponent > $1.lastPathComponent }
-        for file in faults.dropFirst(Self.days) { try? FileManager.default.removeItem(at: file) }
-        clear(.now)
-    }
-
-    /// The copy on the Mac holds all of them in one folder: the name is one of its own.
-    func keep(_ data: Data, _ name: String) -> String {
-        let now = Date.now, own = "kept-\(stamp.string(from: now))-\(UUID().uuidString.prefix(4))-" + String(name.map { $0.isLetter || $0.isNumber || ".-_".contains($0) ? $0 : "_" }.suffix(60))
-        queue.async { [self] in
-            guard data.count <= Self.keptBytes else { return write("ERROR not kept: \(own), \(data.count) bytes, more than \(Self.keptBytes)", now) }
-            let folder = kept.appending(path: day.string(from: now))
-            do {
-                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                try data.write(to: folder.appending(path: own), options: .atomic)
-                write("kept \(own), \(data.count) bytes", now)
-            } catch { write("ERROR not kept: \(own), \(data.count) bytes: \(error)", now) }
-            clear(now)
-        }
-        return own
-    }
-
-    private var kept: URL { folder.appending(path: "kept") }
-
-    /// Their names sort by time.
-    private func clear(_ now: Date) {
-        let files = FileManager.default, first = day.string(from: now.addingTimeInterval(-86400 * Double(Self.keptDays)))
-        var sum = 0
-        for folder in ((try? files.contentsOfDirectory(at: kept, includingPropertiesForKeys: nil)) ?? []).sorted(by: { $0.lastPathComponent > $1.lastPathComponent }) {
-            for file in ((try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []).sorted(by: { $0.lastPathComponent > $1.lastPathComponent }) {
-                sum += (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-                if sum > Self.keptBytes { try? files.removeItem(at: file) }
-            }
-            if folder.lastPathComponent < first || (try? files.contentsOfDirectory(atPath: folder.path))?.isEmpty == true { try? files.removeItem(at: folder) }
-        }
-    }
-
-    func flush() { queue.sync {} }
-}
-
 /// Writes down what no training sees: how the app begins and ends, the pages, touches, every setting that changes, faults and standstills.
 @MainActor
 final class Watch: NSObject, MXMetricManagerSubscriber {
     static let shared = Watch()
     private var values: [String: String] = [:]
     private var isWaiting = false
-    private let pulse = OSAllocatedUnfairLock(initialState: (sent: 0.0, answered: 0.0, isActive: false))
+    private let pulse = OSAllocatedUnfairLock(initialState: Pulse())
     private var timer: DispatchSourceTimer?
     private let state = URL.libraryDirectory.appending(path: "Logs/state.txt")
 
@@ -177,12 +89,12 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         on(UIApplication.didBecomeActiveNotification) { [self] _ in
             log.notice("app in front")
             keep("active")
-            pulse.withLock { $0 = (0, 0, true) }
+            pulse.withLock { $0.turn(active: true) }
             touches()
         }
         on(UIApplication.willResignActiveNotification) { [self] _ in
             log.notice("app no longer in front")
-            pulse.withLock { $0.isActive = false }
+            pulse.withLock { $0.turn(active: false) }
         }
         on(UIApplication.didEnterBackgroundNotification) { [self] _ in
             log.notice("app in the background, battery \(Int(100 * UIDevice.current.batteryLevel)) %")
@@ -215,39 +127,20 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
 
     // MARK: Settings
 
-    /// Everything that the app keeps in its settings, each value by its path.
-    private static func defaults() -> [String: String] {
-        var all: [String: String] = [:]
-        func add(_ path: String, _ value: Any) {
-            if let parts = value as? [String: Any] {
-                for (key, part) in parts { add(path + "." + key, part) }
-            } else if let data = value as? Data {
-                if let parts = try? JSONSerialization.jsonObject(with: data) { add(path, parts) } else { all[path] = "\(data.count) bytes" }
-            } else {
-                let text = (value as? [Any]).map { "\($0.count): " + $0.map { "\($0)" }.joined(separator: " ") } ?? "\(value)"
-                all[path] = text.count > 600 ? text.prefix(600) + "…" : text
-            }
-        }
-        // The speeds of the exercises are no settings, grow for months, and are in the log by themselves.
-        let grown: Set = ["speeds", "lastSpeeds", "climbs", "numbers", "bars", "hands", "records", "spots", "shades", "turns", "stops", "fingers"]
-        for (key, value) in UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:] where !grown.contains(key) { add(key, value) }
-        return all
-    }
+    private static func defaults() -> [String: String] { LoggedSettings.flat(UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]) }
 
-    /// All of them once a day; at the other starts of the day those that are not as they were at the last one.
     private static func list(_ values: [String: String]) {
         Task.detached(priority: .utility) {
             let file = URL.cachesDirectory.appending(path: "settings-in-the-log.json"), day = Date.now.formatted(.iso8601.year().month().day())
-            let last = (try? JSONDecoder().decode([String: String].self, from: Data(contentsOf: file))) ?? [:], old = last["day"] == day ? last : [:]
-            log.detail(old.isEmpty ? "settings, all \(values.count):" : "settings, those that changed since the last start:")
-            for key in Set(values.keys).union(old.keys).subtracting(["day"]).sorted() where old[key] != values[key] { log.detail("setting \(key) = \(values[key] ?? "none")") }
-            do { try JSONEncoder().encode(values.merging(["day": day]) { $1 }).write(to: file, options: .atomic) } catch { log.error("settings of this start not written: \(error)") }
+            let last = (try? JSONDecoder().decode([String: String].self, from: Data(contentsOf: file))) ?? [:], (lines, next) = LoggedSettings.start(values, last, day)
+            for line in lines { log.detail("\(line)") }
+            do { try JSONEncoder().encode(next).write(to: file, options: .atomic) } catch { log.error("settings of this start not written: \(error)") }
         }
     }
 
     private func changes() {
         let new = Self.defaults()
-        for key in Set(new.keys).union(values.keys).sorted() where new[key] != values[key] { log.detail("setting \(key): \(values[key] ?? "none") -> \(new[key] ?? "none")") }
+        for line in LoggedSettings.changes(values, new) { log.detail("\(line)") }
         values = new
     }
 
@@ -271,16 +164,7 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         private func label(_ touch: UITouch) -> String? {
             guard let window = view as? UIWindow else { return nil }
             let point = window.convert(touch.location(in: window), to: window.screen.coordinateSpace)
-            var best: (size: CGFloat, text: String)?
-            func look(_ object: NSObject, _ depth: Int) {
-                guard depth < 40 else { return }
-                let frame = object.accessibilityFrame
-                if frame.contains(point), let text = object.accessibilityLabel, !text.isEmpty, frame.width * frame.height < best?.size ?? .infinity { best = (frame.width * frame.height, text) }
-                let inside = object.accessibilityElements as? [NSObject] ?? (object as? UIView)?.subviews ?? []
-                inside.forEach { look($0, depth + 1) }
-            }
-            look(window, 0)
-            return best.map { String($0.text.prefix(80)) }
+            return TouchedWords.label(at: point, in: window as NSObject, frame: \.accessibilityFrame, words: \.accessibilityLabel) { $0.accessibilityElements as? [NSObject] ?? ($0 as? UIView)?.subviews ?? [] }
         }
     }
 
@@ -301,15 +185,9 @@ final class Watch: NSObject, MXMetricManagerSubscriber {
         timer.schedule(deadline: .now() + 1, repeating: 0.5)
         timer.setEventHandler {
             let now = ProcessInfo.processInfo.systemUptime
-            let asks = pulse.withLock { beat -> Bool in
-                guard beat.isActive, beat.sent == 0 else { return false }
-                beat.sent = now
-                return true
-            }
-            guard asks else { return }
+            guard pulse.withLock({ $0.ask(now) }) else { return }
             DispatchQueue.main.async {
-                let late = ProcessInfo.processInfo.systemUptime - now
-                if pulse.withLock({ beat in defer { beat.sent = 0 }; return beat.isActive }), late > 0.4 { log.error("stood still for \(Int(1000 * late)) ms") }
+                if let late = pulse.withLock({ $0.answer(now, ProcessInfo.processInfo.systemUptime) }) { log.error("stood still for \(late) ms") }
             }
         }
         timer.resume()

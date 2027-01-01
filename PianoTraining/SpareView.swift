@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Leaving notes out: how far it is, or which step comes and how hard its music is.
 struct SpareView: View {
     let player: Player
@@ -18,12 +19,13 @@ struct SpareView: View {
     }
 
     private var setup: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: settings.spare.keys.isEmpty || settings.spare.reading.chosen?.isEmpty == true) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "step", isEmpty: settings.spareStart.isEmpty) {
             SpareStart(course: course)
             Section("Keys") { SightKeyPicker(keys: $settings.spare.keys) }
         } more: { SpareBeat() }
     }
 }
+#endif
 
 /// What the start page of Leaving notes out begins with.
 struct SpareStart: Rowed {

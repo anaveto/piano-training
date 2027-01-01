@@ -9,7 +9,7 @@ struct PiecePassage {
     /// "Repertoire/mozart-k280-m1#0-4+88-96"
     init?(_ id: String) {
         let halves = id.split(separator: "#").map(String.init)
-        guard halves.count == 2, let title = Scores.title(id), let whole = Scores.sheet(id) else { return nil }
+        guard halves.count == 2, let title = ReadyScores.title(id), let whole = ReadyScores.sheet(id) else { return nil }
         let parts: [Range<Int>] = halves[1].split(separator: "+").compactMap { part in
             let ends = part.split(separator: "-").compactMap { Int($0) }
             return ends.count == 2 && ends[0] < ends[1] && ends[1] <= whole.bars.count ? ends[0]..<ends[1] : nil

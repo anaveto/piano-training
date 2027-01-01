@@ -1,12 +1,12 @@
 # Piano Training
 
-Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a connected digital piano, and the app shows which notes were right and what was wrong with the others.
+Piano Training is an iPad app for people who learn or play the piano. The app shows or plays something, you play it on a digital piano connected to the iPad, and it shows which notes were right and what was wrong with the others.
 
-Its eighteen trainings go from the names of keys to a recital.
+Its eighteen trainings go from key names to a recital. Repertoire helps you find and print pieces.
 
-![The home page: a large button "Automatic practice", below it the eighteen trainings and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
+![The home page: a large button "Automatic practice", below it the eighteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36.6 (January 2027). The results in the pictures are made up.
+This page describes version 36.7 (January 2027). The results in the pictures are made up.
 
 ## What you need
 
@@ -19,7 +19,7 @@ This page describes version 36.6 (January 2027). The results in the pictures are
 
 **Reading**
 
-- **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What goes wrong comes again, up to four times. Beginners start with one hand and three notes.
+- **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What goes wrong comes again. Beginners start with one hand and three notes.
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
 - **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
@@ -40,18 +40,18 @@ This page describes version 36.6 (January 2027). The results in the pictures are
 **Technique**
 
 - **Scales and exercises.** Scales, arpeggios, chords, octaves, trills, leaps, finger patterns and pedal, in every key.
-- **Fingering.** You find fingers for real passages and compare them with another way.
-- **Rhythm.** Written rhythms for one hand or two, up to 7 against 5.
+- **Fingering.** You find fingers for real passages, then see another way.
+- **Rhythm.** Rhythms for one hand or two, up to 7 against 5.
 
 **Making music**
 
 - **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
 - **Playing with others.** The app sings or plays the other part; you follow or lead.
-- **Free play.** You hear whatever you play from the iPad, and see its notes and chords.
+- **Free play.** You hear what you play from the iPad, and see its notes and chords.
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. You learn it step by step, and bars that go wrong become exercises.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it in steps, and bars that go wrong become exercises.
 - **Performing.** A piece once, to the end, as before listeners.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
@@ -64,8 +64,8 @@ This page describes version 36.6 (January 2027). The results in the pictures are
 
 One tap, and the app leads you through the trainings.
 
-- At first each training checks what you know.
-- Each training has a few minutes a day, on its weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
+- The first time, a training begins with a check-up of what you know.
+- Each training has a few minutes a day, on your weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
 - Each exercise begins with an ungraded practice round.
 - Scales and exercises, rhythms and your pieces must be perfect before they get faster. Elsewhere the difficulty changes so you get 80 to 90% right.
 
@@ -77,9 +77,9 @@ One tap, and the app leads you through the trainings.
 
 ## Repertoire
 
-Without its files you can still learn and print your own pieces.
+Without [its files](#what-you-need) you can still learn and print your own pieces.
 
-- **Find.** 43,700 piano pieces with their level. It suggests short ones for your weakest areas, or only from your books.
+- **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
 - **Learn and print.** 2,270 have a score in the app.
 - **My books.** A PDF of a book opens by the titles of its pieces, to read, print and play.
 - **What is this piece?** Play some of it or photograph a page, and the app looks for it.
