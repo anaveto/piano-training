@@ -91,7 +91,7 @@ import Testing
         Change.on("Sight reading", lines: """
             Automatic | off | autoKeys
             Extracts or whole pieces | Whole pieces | readsWhole
-            Longest whole piece | 5 minutes | wholeMost
+            Longest whole piece | 5 | wholeMost
             Free tempo | Free tempo | readsFree
             Tempo | 90 | tempo
             Exercises per key | 5 | perKey

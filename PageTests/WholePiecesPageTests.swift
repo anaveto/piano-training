@@ -21,7 +21,7 @@ import Testing
         try await app.scroll(to: "Longest whole piece", begins: true)
         #expect(app.says("3 minutes"))
         try await app.step("Longest whole piece", up: true)
-        #expect(Store.shared.settings.wholeMost == 210 && app.says("3 minutes 30 seconds"))
+        #expect(Store.shared.settings.wholeMost == 210 && app.says("3.5 minutes"))
         let told = Visit.told(":whole")
         try await app.tap("Start")
         try await begins(app, after: told)

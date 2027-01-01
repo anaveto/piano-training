@@ -79,19 +79,16 @@ extension Settings {
     @MainActor var hasReading: Bool {
         guard readsWhole else { return !reading.isEmpty }
         let own = (reading, wholeMost, playing.asPrinted)
-        if let found = Self.found, found.for == own { return found.isThere }
+        if let found = Self.found, found.for == own, found.in === Library.wholes { return found.isThere }
         let isThere = !Shelf(wholes: self, seen: []).isEmpty
-        Self.found = (own, isThere)
+        Self.found = (own, .wholes, isThere)
         return isThere
     }
-    @MainActor private static var found: (for: (Reading, Int, Bool), isThere: Bool)?
+    @MainActor private static var found: (for: (Reading, Int, Bool), in: Library, isThere: Bool)?
     /// Said above the button that does not begin then.
     @MainActor var lacksWhole: String? { readsWhole && reading.chosen?.isEmpty != true && !hasReading ? "No whole piece of up to \(Self.said(seconds: wholeMost)) is among what you chose to read." : nil }
-    /// "3 minutes", "1 minute 30 seconds".
-    static func said(seconds: Int) -> String {
-        let (minutes, rest) = (seconds / 60, seconds % 60)
-        return [minutes == 0 ? nil : "\(minutes) minute\(minutes == 1 ? "" : "s")", rest == 0 ? nil : "\(rest) seconds"].compactMap { $0 }.joined(separator: " ")
-    }
+    /// "3 minutes", "3.5 minutes": one number, as it can be typed, and for each second another one.
+    static func said(seconds: Int) -> String { "\((Double(seconds) / 60).formatted(.number.precision(.fractionLength(0...2)))) minute\(seconds == 60 ? "" : "s")" }
 }
 
 extension Shelf {

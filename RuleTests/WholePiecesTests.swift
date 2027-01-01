@@ -141,10 +141,16 @@ import Testing
         settings.playing.asPrinted = asPrinted
         #expect(Shelf(wholes: settings, seen: [], try Self.library([Made(seconds: 200, once: 110)])).styles == there)
     }
-    @Test(arguments: [(30, "30 seconds"), (60, "1 minute"), (180, "3 minutes"), (210, "3 minutes 30 seconds")]) func theLimitIsSaidInMinutes(_ seconds: Int, _ words: String) { #expect(Settings.said(seconds: seconds) == words) }
+    @Test(arguments: [(30, "0.5 minutes"), (60, "1 minute"), (180, "3 minutes"), (210, "3.5 minutes"), (1800, "30 minutes")]) func theLimitIsSaidInMinutes(_ seconds: Int, _ words: String) { #expect(Settings.said(seconds: seconds) == words) }
 
+    /// The value is tapped and another one typed, in minutes as it stands there; what lies outside is not taken.
+    @Test(arguments: [("5", 300), ("0.5", 30), ("2.25", 135), ("30", 1800), ("31", 180), ("0.4", 180)]) func theLimitIsTyped(_ typed: String, _ seconds: Int) throws {
+        Library.given = try Self.library([Made()])
+        try OpenMenu().set("Longest whole piece", typed, "Sight reading")
+        #expect(Store.shared.settings.wholeMost == seconds)
+    }
     /// Behind the info button: how long they may be by the setting.
-    @Test(arguments: [(180, "up to 3 minutes at full tempo"), (90, "up to 1 minute 30 seconds at full tempo")]) func theGuideTellsHowLongTheyAre(_ most: Int, _ words: String) throws {
+    @Test(arguments: [(180, "up to 3 minutes at full tempo"), (90, "up to 1.5 minutes at full tempo")]) func theGuideTellsHowLongTheyAre(_ most: Int, _ words: String) throws {
         Library.given = try Self.library([Made()])
         var settings = Settings()
         settings.wholeMost = most
