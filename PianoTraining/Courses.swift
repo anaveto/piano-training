@@ -86,6 +86,8 @@ extension Category {
         (columns == 3 ? [.reading, .listening, .theory, .technique, .pieces, .music] : allCases).filter { !$0.places(settings).isEmpty }
     }
     static func columns(_ width: Double, isLarge: Bool) -> Int { isLarge ? (width < 700 ? 1 : 2) : width < 360 ? 1 : width < 800 ? 2 : 3 }
+    /// The cards go from left to right, and then below the first ones.
+    static func column(_ number: Int, of count: Int, _ all: [Category]) -> [Category] { stride(from: number, to: all.count, by: count).map { all[$0] } }
 }
 
 /// The page of a category: the training that is chosen on it, and the one that stands there.
@@ -102,6 +104,12 @@ struct Opened {
     @MainActor mutating func turn(_ statistics: Statistics) {
         if let subject = place.subject { before = statistics.today(subject) }
         open = place
+    }
+
+    /// The number of the chosen one in the switch at the top.
+    subscript(among places: [Place]) -> Int {
+        get { places.firstIndex(of: place) ?? 0 }
+        set { place = places[newValue] }
     }
 }
 

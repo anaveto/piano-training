@@ -23,7 +23,7 @@ struct CategoryCards: View {
         let count = Category.columns(width, isLarge: type.isAccessibilitySize), all = Category.cards(settings, columns: count)
         HStack(alignment: .top, spacing: 14) {
             ForEach(0..<count, id: \.self) { column in
-                VStack(spacing: 14) { ForEach(Array(stride(from: column, to: all.count, by: count)), id: \.self) { card(all[$0]) } }.frame(maxWidth: .infinity)
+                VStack(spacing: 14) { ForEach(Category.column(column, of: count, all), id: \.self) { card($0) } }.frame(maxWidth: .infinity)
             }
         }
     }
@@ -158,7 +158,7 @@ struct CategoryPage: OpenPage {
         }
     }
 
-    private var choice: some View { Names(names: places.map(\.title), chosen: Binding { places.firstIndex(of: place) ?? 0 } set: { pages.place = places[$0] }).fixedSize() }
+    private var choice: some View { Names(names: places.map(\.title), chosen: $pages[among: places]).fixedSize() }
 
     private var menu: some View {
         Menu {

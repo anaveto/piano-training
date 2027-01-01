@@ -147,6 +147,12 @@ import Testing
         #expect(Category.columns(width, isLarge: isLarge) == count)
     }
 
+    /// The cards go from left to right, and then below the first ones.
+    @Test(arguments: [(1, [[0, 1, 2, 3, 4, 5]]), (2, [[0, 2, 4], [1, 3, 5]]), (3, [[0, 3], [1, 4], [2, 5]]), (4, [[0, 4], [1, 5], [2], [3]])]) func theCardsGoFromLeftToRight(_ count: Int, _ columns: [[Int]]) {
+        let all = Array(Category.allCases.prefix(6))
+        #expect((0..<count).map { Category.column($0, of: count, all) } == columns.map { $0.map { all[$0] } })
+    }
+
     /// What was opened stays so at the next start, and what was closed too.
     @Test func theNumbersStayAsTheyWereLeft() throws {
         var settings = Settings()
@@ -190,6 +196,16 @@ import Testing
         pages.place = .training(.rhythm)
         pages.turn(statistics)
         #expect(pages.before == 40)
+    }
+
+    /// The switch at the top has the number of the one that is chosen, and a tap on it chooses by number.
+    @Test func theSwitchCountsTheTrainingsOfTheCategory() {
+        let places: [Place] = [.training(.notes), .training(.keys), .training(.technique)]
+        var pages = Opened(.training(.keys))
+        #expect(pages[among: places] == 1)
+        pages[among: places] = 2
+        #expect(pages.place == .training(.technique))
+        #expect(Opened(.training(.rhythm))[among: places] == 0, "one that is no longer among them")
     }
 
     @Test(arguments: [(1, 200.0, 1000.0, false, Switch.none), (2, 580, 1000, false, .bar), (2, 581, 1000, false, .row), (2, 968, 1000, false, .row), (2, 969, 1000, false, .menu), (2, 100, 1000, true, .menu), (1, 200, 1000, true, .none)])
