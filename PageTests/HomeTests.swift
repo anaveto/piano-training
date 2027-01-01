@@ -90,16 +90,20 @@ import Testing
         try await app.close()
     }
 
-    /// Beside another app the others of a category stand in a menu, whose name is not cut off.
+    /// Beside another app the others of a category stand in a menu below the bar, whose name has the width of the page.
     @Test(arguments: Category.allCases.filter { $0.places.count > 1 }, windows) func othersInAMenu(_ category: PianoTraining.Category, _ size: CGSize) async throws {
         let app = try await Visit("{}", size), names = category.places.map(\.title)
-        func menu(_ name: String) -> ElementSnapshot? { app.drawn.bar.flatMap { bar in app.all.first { $0.label == name && $0.traits.contains(.button) && bar.convert(bar.bounds, to: app.drawn.window).contains($0.frame) } } }
+        func menu(_ name: String) -> ElementSnapshot? { app.drawn.bar.flatMap { bar in
+            let low = bar.convert(bar.bounds, to: app.drawn.window).maxY
+            return app.all.first { $0.label == name && $0.traits.contains(.button) && (low - 1...low + 60).contains($0.frame.minY) }
+        } }
         try await app.scroll(to: names[0], .button)
         try await app.tap(names[0])
         for name in names.dropFirst() {
             let before = names[names.firstIndex(of: name)! - 1]
             try await app.wait(5, "no menu at \(before)") { menu(before) != nil }
-            #expect(try #require(menu(before)).frame.minX >= 0)
+            let frame = try #require(menu(before)).frame
+            #expect(frame.minX >= 0 && frame.maxX <= size.width, "\(frame)")
             try await app.tap(before)
             try await app.tap(name)
             try await app.wait(5, "\(name) does not open") { menu(name) != nil }

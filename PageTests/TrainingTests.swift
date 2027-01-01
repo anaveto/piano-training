@@ -200,10 +200,11 @@ import Vision
         try await app.turn("Automatic")
         try await app.scroll(to: "Notes asked, None")
         try await app.tap("Notes asked, None")
-        try await app.see("No chosen note in this range")
+        // Above it stands that the question asked until then is gone.
+        try await app.wait(5, "No chosen note in this range") { app.says("No chosen note in this range") }
         try await app.scroll(to: "G")
         try await app.tap("C")
-        try await app.see("Play the note", within: 10)
+        try await app.wait(10, "Play the note") { app.says("Play the note") }
         try await app.tap("E")
         try await app.tap("G")
         #expect(Store.shared.settings.keys == [0, 4, 7])
@@ -378,8 +379,10 @@ import Vision
     @Test(arguments: asked) func settingsHaveRoomForTheirWords(_ subject: Subject) async throws {
         let app = try await open(subject, #"{"autoNotes":false,"asksNotes":false,"autoByEar":false,"autoChords":false,"autoTheory":false}"#)
         try await app.drawn.settle()
-        let words = app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { (name: $0.label!, room: $0.frame.size) }
-        try #require(words.count > 4, "\(words)")
+        func written() -> [(name: String, room: CGSize)] { app.everything.filter { $0.traits.contains(.staticText) && $0.label!.contains(where: \.isLetter) }.map { ($0.label!, $0.frame.size) } }
+        // On a full Mac the music comes line by line.
+        try await app.wait(10, "only \(written())") { written().count > 4 }
+        let words = written()
         let narrow = words.filter { $0.room.width < 100 && $0.room.height > 60 }
         #expect(narrow.isEmpty, "\(narrow)")
         try await app.close()

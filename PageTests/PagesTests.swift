@@ -76,9 +76,9 @@ import Testing
             Button("Scales and exercises") {}.lineLimit(1).frame(width: 90)
         }, Drawn.upright)
         try await drawn.settle()
-        let cut = drawn.seen
+        let cut = drawn.seen, whole = Set(cut.filter { !$0.contains("|") })
         // The narrow one breaks at each of its lines.
-        #expect(cut.filter { !$0.contains("|") } == ["12:13 to 14:15", "Scales and exercises"] && cut.contains { $0.contains("|") }, "\(cut)")
+        #expect(whole == Set(["12:13 to 14:15", "Scales and exercises"]) && cut.contains { $0.contains("|") }, "\(cut)")
         drawn.forget()
         drawn.close()
     }

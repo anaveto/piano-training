@@ -61,6 +61,8 @@ import Testing
 
     func close() {
         for one in cut.sorted() { Issue.record("cut or broken: \(one)") }
+        // The next page closes this one once more: it is told here only.
+        forget()
         window.rootViewController?.dismiss(animated: false)
         window.rootViewController = nil
         window.isHidden = true
