@@ -109,7 +109,7 @@ let root = CommandLine.folder(1)
         known.append(firm.filter { course[$0].stage == .known }.count)
     }
     expect("one right answer is not enough, on the second day they are known: \(known) after 200 questions each, \(back) of them such", known[0] == 0 && known[1] >= 15)
-    // Sight reading by level: twenty per cent less right for each level above one's own.
+    // Sight reading by level: twenty per cent less right for each level above one's own. From the easiest to the hardest it is four steps: who goes wrong only there plays six at the most, the others five.
     for own in [1.5, 3, 5, 8] {
         var found: [Double] = [], count: [Int] = [], begun: Set<Int> = [], jumps = 0, rose = 0
         for turn in 0..<40 {
@@ -131,7 +131,7 @@ let root = CommandLine.folder(1)
         found.sort(); count.sort()
         print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
         expect("begins without signs, two more after each that went well; \(Double(rose) / 40) signs at the most", begun == [0] && jumps == 0)
-        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= 5)
+        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= (own < 8 ? 5 : 6))
     }
 }
 

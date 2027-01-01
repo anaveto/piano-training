@@ -112,7 +112,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 
 /// How much music is looked through until an exercise is there, while the page stands still: none for five fingers before all of it was measured, few afterwards.
 @MainActor func search() {
-    let library = Library.shared, folder = URL(fileURLWithPath: ProcessInfo.processInfo.environment["HOMEDIR"]!)
+    let library = Library.shared, folder = ownFolder()
     func looks(_ step: Transposing.Step, _ number: Int) -> (all: [Int], made: Int) {
         var settings = Settings(); settings.autoTransposing = true
         var before = library.looked, all: [Int] = [], own = 0
