@@ -51,7 +51,7 @@ Signs and colors can be switched off.
 
 ## Accents
 
-How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder. In Scales and exercises with "Accent on every ..." an accent that is not at least 5 of 127 steps louder than its neighbors is yellow.
+How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: an accent can also be made by length or by a touch of waiting. In Scales and exercises with "Accent on every ..." an accent that is not at least 5 of 127 steps louder than its neighbors is yellow.
 
 ## Loudness
 
@@ -59,6 +59,7 @@ How much louder the notes with an accent were than those beside them is told aft
 - "Dynamics: Counts" in the options makes it one, in Sight reading, Learn a piece, and Scales and exercises. The melody above the rest and the pedal have the same choice in Sight reading and Learn a piece.
 - In Sight reading and Learn a piece the first sign has to come within about one step, such as from mp to mf, measured from how hard the player usually strikes. After that only the change counts: louder where the next sign is louder.
 - fp is loud at its own note or chord and soft right after it; the same holds for mfp, ffp and sfp. pf is a little loud, between mf and f. sf, sfz, sff, fz and rf are accents.
+- A crescendo or a diminuendo is heard between its first and its last third, with at least two notes in each; a shorter one is not judged.
 - A hairpin that leads to no sign is taken as one step, such as from p to mp. The words cresc. and dim. are not judged.
 - The pedal, where it counts, has to come down and up within 0.35 seconds of its sign. Without signs it changes with each new bass note.
 - An accent in Rhythm is right when it is louder than the four nearest notes without one in the same hand, by a third of what "Single notes too loud or too soft" in Scales and exercises allows: 5 of 127 steps. The switch is the one of Sight reading, "Dynamics".
@@ -85,7 +86,7 @@ How much louder the notes with an accent were than those beside them is told aft
 - An ornament that is written out in notes is judged note by note.
 - In free tempo no key is wrong, and none in an ornament.
 
-The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. Bach (the little book for Wilhelm Friedemann).
+The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. Bach (the little book for Wilhelm Friedemann). How a trill begins does not: there it begins on the key above, here either is right, and Listen begins on the written note. In music of Bach's time the short sign also means a trill from the key above, of four notes or more.
 
 ## Chords close to one another
 

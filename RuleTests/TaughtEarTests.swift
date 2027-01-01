@@ -105,7 +105,7 @@ import Testing
     }
 
     /// What the judging takes as right stands under "What counts": one octave for a line, doubled notes and the ninth for chords, the seventh of a goal.
-    @Test(arguments: [(Subject.shift, "phrase:2", "in any octave that you stay in"), (.shift, "row", "may be doubled in another octave. The ninth of V7 may be added."), (.theory, "aims:major:I", "with its seventh or without"),
+    @Test(arguments: [(Subject.shift, "phrase:2", "in any octave that you stay in"), (.shift, "row", "may be doubled in another octave. The ninth of V7 may be added."), (.theory, "aims:major:I", "with its seventh or without"), (.byEar, "melody:3", "drawn in the nearest octave that has room"),
                       (.theory, "onward:major:2", "on a V chord ♭9 too"), (.theory, "suits:major:V7/ii", "in any octave that you stay in"), (.theory, "ornament:trill", "in any octave that you stay in"), (.theory, "goes:major:leading", "The right answer.")])
     func whatCountsIsSaid(_ subject: Subject, _ item: String, _ words: String) throws {
         let item = item == "row" ? try #require(Shift.items.first { $0.hasPrefix("row:") }) : item
@@ -128,11 +128,17 @@ import Testing
         #expect(Slipped.own(take)?.mistakes.map { $0.words.components(separatedBy: " ").last } == word.map { [$0] })
     }
 
-    /// Open Music Theory, "Minor Scales": G minor has B♭ and, before G, F♯; C minor E♭ and B. F, F♯ and A stay as they are: no E♯.
-    @Test(arguments: [([66, 67, 69, 70, 72], "F♯  G  A  B♭  C"), ([71, 72, 74, 75, 77], "B  C  D  E♭  F"), ([65, 66, 69], "F  F♯  A"), ([60, 61, 62], "C  C♯  D"), ([69, 70, 72], "A  B♭  C")])
+    /// Open Music Theory, "Minor Scales": G minor has B♭ and, before G, F♯; C minor E♭ and B. F, F♯, A and B are no chord and stay as they are: no E♯.
+    @Test(arguments: [([66, 67, 69, 70, 72], "F♯  G  A  B♭  C"), ([71, 72, 74, 75, 77], "B  C  D  E♭  F"), ([65, 66, 69, 71], "F  F♯  A  B"), ([60, 61, 62], "C  C♯  D"), ([69, 70, 72], "A  B♭  C")])
     func keysInMinorHaveTheirNames(_ keys: [Int], _ names: String) {
         var play = FreePlay()
         for key in keys { play.key(key, true, at: 1) }
         #expect(play.names == names)
+    }
+    /// Open Music Theory, "Seventh Chords": a minor triad with a major seventh is F♯ A C♯ E♯. Where that name stands, its notes have their names in it.
+    @Test func aChordsNotesHaveItsNames() {
+        var play = FreePlay()
+        for key in [65, 66, 69] { play.key(key, true, at: 1) }
+        #expect(play.chord?.symbol == "F♯m(maj7)/E♯" && play.names == "E♯  F♯  A", "\(play.chord?.symbol ?? "none") \(play.names)")
     }
 }

@@ -282,7 +282,7 @@ struct Guide: Equatable {
                     + (skill!.id == "alone" ? "While it changes, the metronome ticks only on the first beat of each bar: you keep the rest." : "The metronome follows."),
                 "The metronome": settings.divides && !facts.waits ? "Below \(settings.divideBelow) beats a minute it also ticks softly between the beats, dividing them as the rhythm does." : nil,
                 "What counts": "When you press each key, against the beat, and how long you hold it. Up to \(settings.rhythm.timing) ms early or late is green, less between fast notes; what is more than twice as far off does not count. " + (settings.rhythm.judgesEvenness && !isReal ? "Each note is also compared with those around it. " : "") + colours + pedalled,
-                "Accents": skill?.name.lowercased().contains("accents") == true ? "A note with the sign > is louder than the others. After the exercise you read how many were." + (settings.options.dynamics == .counted ? " One that was not is a mistake." : "") : nil,
+                "Accents": skill?.name.lowercased().contains("accents") == true ? "A note with the sign > is louder than the others." + (settings.options.dynamics == .no ? "" : " It is right from \(Int((Double(settings.strict.loudness) / 3).rounded(.up))) of 127 steps above the four nearest notes without the sign. After the exercise you read how many were.") + (settings.options.dynamics == .counted ? " One that was not is a mistake." : "") : nil,
                 "How it goes on": facts.pushes ? climb(settings) + (settings.autoRhythm && !Rhythm.steps(item).isEmpty ? " A new rhythm goes through the bar: on beat 1, on the other beats, on two, all through the bar, then mixed with others. The next step comes when this one was perfect at the full tempo." : "") : isReal && !facts.isCheckUp ? stays(settings) : !settings.autoRhythm && settings.rhythm.kind == .echo ? stays(settings, isHeard: true) : steady,
                 "In which order": "What comes most often in the piano pieces that the app has comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first."])
         case .technique:
@@ -416,6 +416,9 @@ struct Guide: Equatable {
                 "How it goes on": kind.hasBeat ? stays(settings, isHeard: true, isFree: isFree) : nil,
                 "How often it sounds": kind.isShift && !kind.isWhole ? "Twice until you got it right once, then once. You can answer before the second time." : nil,
                 "After a mistake": kind.isShift && !kind.isWhole && kind.base != .hands ? "Play it in the key you heard, then in the new one. That is help and does not count." : nil])
+            if subject != .theory, kind.hasBeat, !isExact, let place = own.rows.firstIndex(where: { $0.head == "What counts" }) {
+                own.rows[place] = Row(head: "What counts", text: own.rows[place].text + " A key far above or below the staff is drawn in the nearest octave that has room.")
+            }
             // What the very item means, unless that would be the answer.
             if facts.isOpen || !Quiz.isAnswer(item), let text = Quiz.explained(item, besides: facts.isOpen ? nil : facts.asked) { own.rows.insert(Row(head: Quiz.name(item) ?? kind.title, text: text), at: 0) }
             return own
