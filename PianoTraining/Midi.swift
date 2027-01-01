@@ -154,7 +154,7 @@ final class Midi {
                 if let last = keys.last { self.channel = last[0] & 0x0F }
                 for message in messages {
                     if message[0] < 0xA0 { self.moveKey(Int(message[1]), isDown(message), time, Int(message[2])) }
-                    else if message[0] & 0xF0 == 0xB0, (64...67).contains(message[1]) { self.movePedal(Int(message[1]), message[2] >= 64, time) }
+                    else if (64...67).contains(message[1]) { self.movePedal(Int(message[1]), message[2] >= 64, time) }
                 }
             }
         }
