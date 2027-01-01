@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_wholes.py: the rules of tools/sight-reading/make-wholes.py with made-up scores: which titles name a part, which tempo a piece gets and where it is written, what stops before its end, which of two editions
 comes, and what stands in the file, byte by byte. A second, without the app and without scikit-learn."""
-import base64, importlib.util, json, lzma, os, pathlib, pickle, struct, sys, tempfile, unittest
+import base64, importlib.util, json, lzma, os, pathlib, pickle, re, struct, sys, tempfile, unittest
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/sight-reading']
@@ -136,6 +136,33 @@ class Whole(unittest.TestCase):
         bars = f'<measure number="1">{three}{note("C", 6)}{back}{note("G", 5, staff=2)}{back}{note("C", 2, staff=3)}</measure><measure number="2">{note("C", 6)}{back}{note("G", 2, staff=2)}{back}{note("C", 2, staff=3)}</measure>'
         root = self.made(score(('Piano', bars)), about='x', piece=dict(written='piano'))
         self.assertEqual([[n.findtext('staff') for n in bar.iter('note')] for bar in root.iter('measure')], [['1', '1', '2'], ['1', '2', '2']]); self.assertEqual(root.findtext('.//staves'), '2'); self.assertEqual([c.get('number') for c in root.iter('clef')], ['1', '2'])
+
+
+    def test_finer_parts_of_a_quarter_than_the_app_reads_are_rounded_and_the_bar_stays_whole(self):
+        three = ''.join(note('C', 5, 1).replace('<duration>1<', f'<duration>{n}<') for n in (155195340, 155195340, 155194440)); fine = re.sub(r'<(divisions|duration)>(\d)<', lambda m: f'<{m[1]}>{int(m[2]) * 465585120}<', f'<measure number="1">{TWO}{three}{note("D", 5, 1)}{note("D", 5, 2)}{note("E", 5, 2, more="<chord/>")}<backup><duration>4</duration></backup>{note("C", 3, staff=2)}</measure>')
+        root = self.made(score(('Piano', fine))); self.assertEqual([e.text for e in root.iter('divisions')], ['720720']); self.assertEqual([int(e.text) for e in root.iter('duration')], [240240, 240241, 240239, 720720, 1441440, 1441440, 2882880, 2882880])
+
+    def test_moves_to_and_fro_that_are_too_far_become_one(self):
+        far = lambda tag, length: f'<{tag}><duration>{length}</duration></{tag}>'; bars = piano('C', 'D')
+        for moves in (far('backup', 9004) + far('forward', 9000), far('backup', 9004) + sign('dolce') + far('forward', 9000), far('forward', 9000) + far('backup', 9004)):
+            with self.subTest(moves): self.assertEqual([(e.tag, e.findtext('duration')) for e in self.made(score(('Piano', bars.replace(far('backup', 4), moves, 1)))).iter() if e.tag in ('backup', 'forward')], [('backup', '4')] * 2)
+
+
+class Damaged(unittest.TestCase):
+    """Movements that the piano alone does not fill, or that a broken conversion wrote again and again."""
+    def why(self, *bars):
+        rest = '<note><rest/><duration>4</duration><voice>1</voice><staff>1</staff></note>'; whole = ''.join(f'<measure number="{i + 1}">{TWO if i == 0 else ""}{note(b, 5) if b != "-" else rest}</measure>' for i, b in enumerate(bars))
+        own = dict(two=False, bars=len(bars), notes=20, end=dict(empty=0, closes=True, open=False), unread={}, windows=5, sharps=0, levels=[[3.]] * 15, **wholes.fills(ET.fromstring(score(('Piano', whole))), 0, len(bars)))
+        return wholes.unfit(dict(title='Minuet', style='Classical'), dict(whole='', low=False), own)
+
+    def test_a_movement_where_the_piano_is_silent_for_four_bars_is_none_for_the_piano_alone(self):
+        self.assertEqual(self.why(*'CDEF----CDEC'), 'four bars or more without a note'); self.assertEqual(self.why(*'CDEFCDEC----'), 'four bars or more without a note'); self.assertIsNone(self.why(*'CDEF---CDE---C'))
+
+    def test_a_few_bars_that_come_again_without_end_are_a_damaged_file(self):
+        self.assertEqual(self.why(*'GAB' + 'CDEFC' * 40), 'the same bars without end'); self.assertEqual(self.why(*'C' * 40), 'the same bars without end')
+
+    def test_a_song_of_many_verses_and_a_bass_that_stays_are_whole_pieces(self):
+        self.assertIsNone(self.why(*'CDEFGFEC' * 20)); self.assertIsNone(self.why(*('CCCD' * 4 + 'CCCF' * 4) * 3))
 
 
 class Numbers(unittest.TestCase):
