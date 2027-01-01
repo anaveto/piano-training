@@ -63,8 +63,11 @@ extension Course {
     /// The kinds of the path in the order in which they come in, with their items, the easy ones first.
     private var kinds: [(name: String, items: [String])] {
         var order: [String] = [], all: [String: [String]] = [:]
-        for item in path {
+        // A whole tune takes too long for a check-up: it comes when its phrases, or its parts, go well.
+        for item in path where !(hasWholes && Quiz.isWhole(item)) && (subject != .leads || Leads.split(item)?.way.isWhole != true) {
             let own = kind(of: item)
+            // A song is played, not taken as learned with another one.
+            if subject == .solo, SoloWay(rawValue: own)?.isOnSongs == true { continue }
             if all[own] == nil { order.append(own) }
             all[own, default: []].append(item)
         }
@@ -187,8 +190,8 @@ extension Course {
         if isLate(own) { return true }
         if subject == .technique { return open(own).isEmpty }
         if hasKinds, own.plan == nil { return false }
-        // Two in a row that tell the same.
-        if readsLevels { return own.levels.count >= 5 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
+        // Two in a row that tell the same. From the easiest on it is four steps to the hardest: whoever goes wrong only there needs two more.
+        if readsLevels { return own.levels.count >= 6 || own.levels.count >= 2 && own.isLeast != true && abs(own.levels.suffix(2).first! - own.levels.last!) <= 1 }
         return own.target(isPlayed: subject.isPlayed, looks: gapQuestions, within: near) == nil && deeper(own) == nil
     }
 
@@ -339,9 +342,13 @@ extension Course {
         return last.isEmpty ? lowest : last.reduce(0, +) / Double(last.count)
     }
 
-    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning.
-    func pass(_ item: String, level: Double? = nil) {
+    /// "I don't know": that is no slip, and nothing is guessed. The kind is not known, or only its beginning. "Too easy" is as good as right.
+    func pass(_ item: String, level: Double? = nil, isEasy: Bool = false) {
         guard isPlacing else { return }
+        if isEasy {
+            log.notice("too easy: \(item, privacy: .public)")
+            return subject == .technique ? placed(drill: Drill.split(item)?.group ?? item, 1) : placed(item, 1, level: level)
+        }
         log.notice("not known: \(item, privacy: .public)")
         if subject == .technique { placed(drill: Drill.split(item)?.group ?? item, 0) } else { placed(item, 0, level: level, isUnknown: true) }
     }

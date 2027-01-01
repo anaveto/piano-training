@@ -25,6 +25,27 @@ struct LeadView: View {
 }
 #endif
 
+/// Keys by their signs, for music in major and in minor alike.
+struct SignPicker: View {
+    @Binding var keys: Set<Int>
+
+    var body: some View {
+        HStack(spacing: 24) {
+            Button("All") { keys = Set(-7...7) }
+            Button("None") { keys = [] }
+        }
+        .buttonStyle(.borderless)
+        .padding(.vertical, 6)
+        HStack(spacing: 6) {
+            ForEach(-7...7, id: \.self) { sharps in
+                Chip(title: Leads.chip(sharps), on: keys.contains(sharps)) { keys.formSymmetricDifference([sharps]) }
+                    .accessibilityLabel(Leads.signs(sharps)).spot(Leads.signs(sharps))
+            }
+        }
+        .padding(.vertical, 6)
+    }
+}
+
 /// Which tunes come: some styles, or single ones; all where nothing is chosen.
 struct TunesPage: View {
     @Binding var settings: Settings
@@ -66,7 +87,7 @@ struct TunesPage: View {
                     }
                     .spot(tune.title)
                 }
-            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, OpenBook and other open collections, their chords compared with those of the collection iRb; the other tunes from OpenEWLD.") }
+            } header: { Text("\(found.count) tune\(found.count == 1 ? "" : "s")") } footer: { Text("Jazz standards from MuseScore, OpenBook and other open collections, their chords compared with those of the collection iRb; other songs from MuseScore and its collection PDMX, and from OpenEWLD.") }
         }
         .font(.title3)
         .navigationTitle("Tunes")
@@ -85,7 +106,7 @@ struct LeadStart: Rowed {
                 Section {
                     AutomaticRows(course, isOn: $settings.autoLeads, chosen: $settings.leads.chosen)
                 } footer: {
-                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. Tempo and tunes get harder as you improve."
+                    Text(settings.autoLeads ? "Eight bars of a tune with its chord symbols, in all keys. In a new key the chords are written out; later they appear once you have played them. When tune and chords go well, the left hand is yours: first in eight bars, then in whole tunes, then from memory. Tempo and tunes get harder as you improve."
                          : "Every chosen way in every chosen key. Tunes come at random; chosen ones from beginning to end.")
                 }
     }
@@ -126,14 +147,17 @@ struct LeadTunes: Rowed {
     private var own: Leads { settings.leads }
 
     var rows: some Part {
-        let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map { LeadBook.shared.all[$0].tune }).count
+        let takes = LeadBook.shared.takes(own), count = takes.count, tunes = Set(takes.map(\.tune)).count
+        let ways = settings.autoLeads && (!own.chosen || own.ways.isEmpty) ? Set(LeadWay.allCases) : own.ways, wholes = ways.filter { own.isWhole($0, automatic: settings.autoLeads) }.count
+        let whole = wholes == 0 ? 0 : LeadBook.shared.takes(own, whole: true).count, parts = "\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s")", songs = "\(whole) whole tune\(whole == 1 ? "" : "s")"
         Section {
             Page("Tunes", "Which styles and tunes come, and which of them swing.", detail: own.tunes.isEmpty ? own.styles.isEmpty ? "All" : own.styles.sorted().joined(separator: ", ") : "\(own.tunes.count) chosen", searches: true, entries: { TunesPage.nodes }) { TunesPage(settings: $settings) }
+            When(!settings.autoLeads || own.chosen, "Automatic", "off") { Toggle("Whole tunes", "In every way of playing, from the first bar to the last. Off: four or eight bars at a time.", isOn: $settings.leads.whole).padding(.vertical, 6) }
             When(!settings.autoLeads, "Automatic", "off") {
                 Toggle("Only tunes of some levels", "Off: tunes of every level come.", isOn: $settings.leads.byLevel).padding(.vertical, 6)
                 When(own.byLevel, "Only tunes of some levels") { Levels(.tunes, .lead, $settings.leads.levelLow, $settings.leads.levelHigh).padding(.vertical, 6) }
             }
-        } footer: { Text("\(count) exercise\(count == 1 ? "" : "s") from \(tunes) tune\(tunes == 1 ? "" : "s") to choose from") }
+        } footer: { Text((wholes == 0 ? parts : wholes == ways.count ? songs : "\(parts) and \(songs)") + " to choose from") }
     }
 }
 
@@ -170,19 +194,7 @@ struct LeadMaterial: View {
             }
         }
         Section {
-            HStack(spacing: 24) {
-                Button("All") { settings.leads.keys = Set(-7...7) }
-                Button("None") { settings.leads.keys = [] }
-            }
-            .buttonStyle(.borderless)
-            .padding(.vertical, 6)
-            HStack(spacing: 6) {
-                ForEach(-7...7, id: \.self) { sharps in
-                    Chip(title: Leads.chip(sharps), on: own.keys.contains(sharps)) { settings.leads.keys.formSymmetricDifference([sharps]) }
-                        .accessibilityLabel(Leads.signs(sharps)).spot(Leads.signs(sharps))
-                }
-            }
-            .padding(.vertical, 6)
+            SignPicker(keys: $settings.leads.keys)
         } header: { Text("Keys") } footer: { Text("By their signs: a tune in minor comes in the minor key.") }
     }
     #endif

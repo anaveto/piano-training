@@ -99,7 +99,15 @@ struct Choice<Value: Hashable>: Row {
     #if !RULES
     var body: some View {
         Group {
-            if words.about == nil { LabeledContent(words.name) { picker.fixedSize() } } else {
+            if words.about == nil {
+                ViewThatFits(in: .horizontal) {
+                    LabeledContent(words.name) { picker.fixedSize() }
+                    VStack(alignment: .leading, spacing: 6) {
+                        label
+                        picker
+                    }
+                }
+            } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) {
                         label.frame(minWidth: 300, idealWidth: 300, maxWidth: .infinity, alignment: .leading)
@@ -123,21 +131,57 @@ struct Choice<Value: Hashable>: Row {
         }
     }
 
-    private var picker: some View {
-        Picker(words.name, nil, selection: $chosen) { ForEach(values, id: \.self) { Text(name($0)) } }.pickerStyle(.segmented).labelsHidden()
-    }
+    private var picker: some View { Segments(words.name, values, $chosen, name) }
 }
 
 /// A row with something else beside its name.
 struct Labeled<Content: View>: Row {
+    @Environment(\.isTight) private var isTight
     let words: Words
     let content: Content
 
     init(_ words: Words, @ViewBuilder content: () -> Content) { (self.words, self.content) = (words, content()) }
     init(_ name: String, _ about: String?, @ViewBuilder content: () -> Content) { self.init(Words(name, about), content: content) }
 
-    var body: some View { LabeledContent { content } label: { Named(words) } }
+    var body: some View {
+        if isTight {
+            VStack(alignment: .leading, spacing: 8) {
+                Named(words, stacked: true)
+                content
+            }
+        } else { LabeledContent { content } label: { Named(words) } }
+    }
 }
+
+#if !RULES
+/// Words with something to tap beside them; it stands below where the words would have too little room, and one of them would break.
+struct Beside<Name: View, Content: View>: View {
+    /// As wide as the longest word, "Improvisation".
+    @ScaledMetric(relativeTo: .title3) private var least = 130.0
+    @ViewBuilder let words: Name
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { words.frame(minWidth: 0, idealWidth: least, maxWidth: .infinity, alignment: .leading); content.fixedSize() }
+            VStack(alignment: .leading, spacing: 8) { words; content }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// What is known of something: its name and the value beside it. Wider than a whole row they stand under each other, and what is still too long goes on in the next line.
+struct Fact<Value: View>: View {
+    let name: Text, value: Value
+    var line = VerticalAlignment.center
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: line, spacing: 10) { name; value }
+            VStack(alignment: .leading, spacing: 2) { name; value }.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+#endif
 
 /// The number beside a stepper. A tap on it opens a field, to type it.
 struct TypedNumber: View {
@@ -255,6 +299,7 @@ extension EnvironmentValues {
 struct SoundPicker<Sound: ListedSound>: View {
     @Environment(Player.self) private var player
     @Environment(\.isBrief) private var isBrief
+    @Environment(\.isTight) private var isTight
     let words: Words, spoken: String
     @Binding var sound: Sound
     let hidden: HiddenSounds<Sound>
@@ -264,20 +309,35 @@ struct SoundPicker<Sound: ListedSound>: View {
 
     #if !RULES
     var body: some View {
-        HStack(spacing: 8) {
-            arrow(-1, "chevron.left", "Previous \(spoken)")
-            VStack(alignment: .leading, spacing: 0) {
-                // The menu says it, too.
-                if isBrief { Text(words.name).accessibilityHidden(true) }
-                menu
+        if isTight {
+            VStack(alignment: .leading, spacing: 8) {
+                named
+                HStack(spacing: 24) { previous; next; eye }
             }
-            // The arrows stand at the same place for every sound and in every row.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            arrow(1, "chevron.right", "Next \(spoken)")
-            Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
-                .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
-                .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
+        } else {
+            HStack(spacing: 8) {
+                previous
+                // The arrows stand at the same place for every sound and in every row.
+                named.frame(maxWidth: .infinity, alignment: .leading)
+                next
+                eye
+            }
         }
+    }
+
+    private var named: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // The menu says it, too.
+            if isBrief { Text(words.name).accessibilityHidden(true) }
+            menu
+        }
+    }
+    private var previous: some View { arrow(-1, "chevron.left", "Previous \(spoken)") }
+    private var next: some View { arrow(1, "chevron.right", "Next \(spoken)") }
+    private var eye: some View {
+        Button { hide(sound, !isHidden) } label: { symbol(isHidden ? "eye.slash" : "eye") }
+            .buttonStyle(.borderless).disabled(!isHidden && !hidden.canHide(sound))
+            .accessibilityLabel(isHidden ? "Bring back \(sound.name), \(spoken)" : "Hide \(sound.name), \(spoken)")
     }
 
     private var menu: some View {
@@ -416,17 +476,64 @@ struct MetronomeListenTempoRow: Row {
 /// The time signature of the listen button.
 struct MetronomeListenTimeSignatureRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
+    @State private var isOpen = false
+    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. “Other…” takes any time signature. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
     var said: [String] { MetronomeMetre.all.map(\.name) }
 
     #if !RULES
     var body: some View {
         @Bindable var player = player
-        SwiftUI.Picker(selection: $player.listenMetre) { ForEach(MetronomeMetre.all) { Text($0.name).tag($0) } } label: { Named(words) }
+        let own = player.listenMetre
+        SwiftUI.Picker(selection: Binding<MetronomeMetre?> { own } set: { if let metre = $0 { player.listenMetre = metre } else { isOpen = true } }) {
+            // Below the 29 it would lie under the edge of the menu, which opens at its top.
+            Text("Other…").tag(MetronomeMetre?.none)
+            if !MetronomeMetre.all.contains(own) { Text(own.written).tag(Optional(own)) }
+            ForEach(MetronomeMetre.all) { Text($0.name).tag(Optional($0)) }
+        } label: { Named(words) }
             .pickerStyle(.menu)
+            .popover(isPresented: $isOpen) { TypedMetre(name: words.name, metre: $player.listenMetre, isOpen: $isOpen) }
     }
     #endif
 }
+
+#if !RULES
+/// The field for a time signature that is not in the list, written as in a score.
+private struct TypedMetre: View {
+    let name: String
+    @Binding var metre: MetronomeMetre
+    @Binding var isOpen: Bool
+    @Environment(\.dynamicTypeSize) private var type
+    @State private var typed = ""
+    @FocusState private var isTyping: Bool
+
+    private var own: MetronomeMetre? { MetronomeMetre.named(typed) }
+    private var isOut: Bool { !typed.isEmpty && own == nil }
+
+    var body: some View {
+        // At the largest text the words below the field are higher than what the keyboard leaves of the page: they scroll, and the field stays in sight.
+        ScrollView { field }.scrollBounceBehavior(.basedOnSize).frame(width: 340)
+            .presentationCompactAdaptation(.popover)
+            .onAppear { (typed, isTyping) = ("", true) }
+            // Left empty or not to be read the old one stays.
+            .onDisappear { if let own { metre = own } }
+    }
+    private var field: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(name).font(.headline)
+            // Large text: the button below the field, whole.
+            (type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))) {
+                TextField(metre.written, text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().textFieldStyle(.roundedBorder).focused($isTyping).frame(width: 200)
+                    .accessibilityLabel(name).onSubmit { if !isOut { isOpen = false } }
+                // The page behind it has a "Done" of its own.
+                Button("Done") { isOpen = false }.disabled(isOut).fixedSize().accessibilityLabel("Done with the time signature")
+            }
+            Text(own?.written ?? "As 15/16, or with its groups as 2+2+3/8: 1 to 99 beats of whole notes (1) to 128ths").font(.callout).foregroundStyle(isOut ? Color.badText : .secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.title3).padding(20).frame(width: 340, alignment: .leading)
+    }
+}
+#endif
 
 /// Starts and stops the beat and subdivision sounds at the chosen tempo and time signature.
 struct MetronomeListenRow: Row {
@@ -487,6 +594,15 @@ struct MetronomeButton: View {
 }
 #endif
 
+/// The tempo where the app chooses: as it goes, kept as 0, or one that stays.
+struct SetTempo: Rowed {
+    @Binding var tempo: Int
+
+    var rows: some Part {
+        Number(.setTempo, usual: nil, Binding { max(15, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, 15...240, step: 5) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+    }
+}
+
 /// The same in a bar where there is no room for its name.
 struct BareNumber<Value: Strideable>: Row {
     let words: Words
@@ -546,12 +662,14 @@ struct Levels: Row {
 struct OwnLevel: Row {
     let words: Words
     @Binding var level: Double?
+    /// As it stands there; a guess is no single number.
+    let shown: String?
 
-    init(_ name: String, _ about: String?, _ level: Binding<Double?>) { (words, _level) = (Words(name, about), level) }
+    init(_ name: String, _ about: String?, _ level: Binding<Double?>, shown: String?) { (words, _level, self.shown) = (Words(name, about), level, shown) }
 
     /// 0 is none.
     var own: Binding<Double> { Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 } }
-    var typed: TypedNumber { TypedNumber(words.name, level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", own, 0...12, grain: 0.5) }
+    var typed: TypedNumber { TypedNumber(words.name, shown ?? "not set", own, 0...12, grain: 0.5) }
 
     var body: some View { Labeled(words) { Stepper(value: own, in: 0...12, step: 0.5) { typed }.fixedSize().accessibilityLabel(words.name) } }
 }
@@ -735,10 +853,12 @@ extension Words {
     static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
+    static let setTempo = Words("Tempo", "As it goes: the app makes it faster or slower by how much is right. A tempo that you set stays as it is.")
     static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen keyboard beat and subdivision sounds as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen iPad sounds.")
     static let earMetronome = Words("Metronome by ear", "Ticks while you listen and while you play by ear. Off: only the count-off ticks, and you find the rhythm by ear, too. Reading has a switch of its own.")
     static let metronomeSound = Words("Metronome sound", "What it sounds like: the piano's keyboard beat and subdivision sounds, the iPad beat and subdivision sounds, separate beat and subdivision volumes, and a listen button at any tempo and time signature.")
+    static let oneKey = Words("One key first", "The next key comes once the first one was right, with a beat at the first tempo. Off: the keys do not wait for each other.")
     static let listen = Words("Listen first", "The app plays the exercise, or the line to copy, once before you play it. The sign at the top says when to listen and when to play.")
     static let tune = Words("App plays the tune", "Where you only accompany, the app plays the tune. Off: you play the chords with the metronome alone.")
     static let bass = Words("App plays the bass", "Where the hands leave out the lowest note of a chord, the app plays it. You do not play that note.")
@@ -765,7 +885,7 @@ extension Words {
     static let showAnswer = Words("Show answer when incorrect", "The right answer is shown and the next question follows. Off: the same question stays until it is right.")
     static let tellAnswer = Words("Play the answer when incorrect", "The right answer sounds, and the next question follows. Off: the same question stays until it is right.")
     static let firstWait = Words("Wait before the first question", "The silence between the start and the first question.")
-    static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
+    static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Transposing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
     static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has, in every training.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
     static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")

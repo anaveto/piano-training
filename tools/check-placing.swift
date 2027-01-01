@@ -20,7 +20,7 @@ func percent(_ share: Double) -> Int { Int((100 * share).rounded()) }
     case .notes where Quiz.kind(item) == nil:
         let question = Int(item).map { [$0] } ?? course.question(item, after: []).notes
         course.answer(question, isRight ? question : question.dropLast() + [question.last! + 1], seconds: 0.5 * Double(question.count))
-    case .notes, .byEar, .theory: course.answer(heard: item, right: isRight, seconds: 2)
+    case .notes, .byEar, .shift, .theory: course.answer(heard: item, right: isRight, seconds: 2)
     case .rhythm: course.played(rhythm: item, share: isRight ? 0.95 : 0.4, staves: [1, 1], alone: false)
     default: course.played(harmony: item, share: isRight ? 0.95 : 0.4)
     }
@@ -31,7 +31,7 @@ let took: [Subject: Double] = [.notes: 10.4, .chords: 7, .theory: 24, .byEar: 14
 
 /// Every training that asks by kinds: where a player's knowledge ends, it is found, in few steps.
 @MainActor func kinds() {
-    for subject in [Subject.notes, .chords, .byEar, .theory, .rhythm, .harmony, .leads, .solo] {
+    for subject in [Subject.notes, .chords, .byEar, .shift, .theory, .rhythm, .harmony, .leads, .solo] {
         var most = 0, back: [String] = [], first: Set<String> = [], begins: Set<String> = [], odd: [String] = [], lines: [String] = [], twice: Set<String> = []
         let count = { let course = Course(subject, Settings(), home()); course.startCheckUp(); return course.placement!.plan!.count }()
         for passes in [false, true] { for knows in 0...count {
@@ -66,7 +66,7 @@ let took: [Subject: Double] = [.notes: 10.4, .chords: 7, .theory: 24, .byEar: 14
 
 /// One wrong answer of someone who knows all, and one lucky one of someone who knows nothing.
 @MainActor func slips() {
-    for subject in [Subject.notes, .chords, .byEar, .theory] {
+    for subject in [Subject.notes, .chords, .byEar, .shift, .theory] {
         var least = 1.0, most = 0.0
         for number in 0..<8 { for knows in [true, false] {
             let course = Course(subject, Settings(), home())

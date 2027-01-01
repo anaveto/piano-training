@@ -338,6 +338,7 @@ import Testing
             """),
         Change.on("Tempo and practice round", lines: """
             First tempo | 50 | push
+            A new progression after slower ones | 60 | push
             The next day begins at | 70 | push
             Faster until the first mistake by | 30 | push
             After one mistake by | 15 | push
@@ -389,13 +390,11 @@ import Testing
             The hard spot alone after | 4 | partTurns
             Put aside after | 7 | stuckTurns
             Put aside for | 6 | stuckDays
-            An area has its turn for at least | 4 | practiceShort
-            An area has its turn for at most | 10 | practiceBlock
+            A session takes about | 10 | practiceBlock
+            Other fields between two sessions of one | 1 | plan.between
+            Questions in a row | 20 | plan.round
             New areas a day in each training | 0 | practiceNew
-            Weak areas of one training at work at a time | 4 | practiceOpen
-            Weak areas take turns within | 5 | practiceGap
             What you know comes back for at most | 30 | practiceBack
-            Next area without progress for | 5 | practiceStall
             What comes next is announced for | 8 | practiceCard
             Suggests a break after | 45 | practiceBreak
             A session ends after | 60 | practiceLength
@@ -404,6 +403,14 @@ import Testing
             Check-up of “Scales and exercises”: faster from | 90 | clean
             """),
     ].flatMap { $0 }
+
+    /// The share of each field of Automatic practice, beside the switch of the training of that name.
+    @Test(arguments: [("Technique", "plan.technique"), ("Pieces", "plan.pieces"), ("Reading", "plan.reading"), ("Improvising", "plan.improvising"), ("Listening", "plan.ear"), ("Theory", "plan.theory"), ("Rhythm", "plan.rhythm")])
+    func eachFieldHasItsShare(_ name: String, _ path: String) throws {
+        let menu = OpenMenu(), before = Store.shared.settings
+        try menu.set(name, "50", "Automatic practice", in: "Shares of the time")
+        #expect(Store.shared.settings.changes(since: before) == [path])
+    }
 
     @Test(arguments: trainings + shared) func eachChangesItsOwn(_ own: Change) throws {
         let menu = OpenMenu()

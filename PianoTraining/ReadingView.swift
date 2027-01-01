@@ -1,15 +1,17 @@
 import SwiftUI
 
-/// "What to read": styles, composers and collections, each on, partly on or off, and filters across all of them.
+/// "What to read": styles, composers and collections, each on, partly on or off, and filters across all of them. Leaving notes out has a choice of its own.
 struct ReadingView: OpenPage {
     /// The styles with their composers and collections, the kinds, the metres and what is hard.
     static var nodes: [Leaf] {
         let works = Library.shared.works, styles = Set(works.map(\.style))
         return ([everything, evenly].map { Leaf($0) } + styles.sorted().map { Leaf($0, also: ["Styles"]) } + Set(works.flatMap { [$0.composer, $0.collection] }).subtracting(styles).sorted().map { Leaf($0) }
-            + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) }).once
+            + (Set(works.map(\.kind)).sorted() + metres + Library.difficulties).map { Leaf($0) } + [Leaf(reach, also: reaches.sorted { $0.key < $1.key }.map(\.value))]).once
     }
-    private static let everything = Words("Everything", "All styles, also those of later versions. Off: only the styles ticked below."), evenly = Words("Each style as often as the others", "Off: a style with more music comes more often.")
-    private static let metres = ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8"]
+    private static let everything = Words("Everything", "All styles, also those of later versions. The pieces of composers whom no list knows, “Other pieces”, have a tick of their own. Off: only the styles ticked below."), evenly = Words("Each style as often as the others", "Off: a style with more music comes more often.")
+    private static let reach = Words("Reach of one hand", "The widest chord that you have to strike with one hand. Music with a wider one does not come, unless it is rolled. The same in every training with real music.")
+    private static let reaches = [12: "Octave", 14: "Ninth", 16: "Tenth", 17: "Eleventh", 19: "Twelfth"]
+    private static let metres = ["2/4", "3/4", "4/4", "2/2", "3/8", "6/8", "9/8", "12/8", Reading.changing]
 
     @Environment(\.sought) private var sought
     @Binding var settings: Settings
@@ -21,14 +23,16 @@ struct ReadingView: OpenPage {
     private let library = Library.shared
     @State private var rows = ReadingRows()
 
-    private var reading: Reading { settings.reading }
+    private var isSpare: Bool { course.subject == .spare }
+    private var own: Binding<Reading> { isSpare ? $settings.spare.reading : $settings.reading }
+    private var reading: Reading { own.wrappedValue }
 
     #if !RULES
     var body: some View {
         PaperList {
             Section {
-                Toggle(Self.everything, isOn: Binding { reading.chosen == nil } set: { settings.reading.chosen = $0 ? nil : [] }).spot(Self.everything.name)
-                Toggle(Self.evenly, isOn: Binding { !reading.byAmount } set: { settings.reading.byAmount = !$0 }).spot(Self.evenly.name)
+                Toggle(Self.everything, isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] }).spot(Self.everything.name)
+                Toggle(Self.evenly, isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 }).spot(Self.evenly.name)
             } footer: {
                 Text("Every exercise comes in all keys. The numbers are the extracts that you have not read yet, and how many of them are near your level.")
             }
@@ -37,12 +41,15 @@ struct ReadingView: OpenPage {
                     line(row).spot(row.title)
                 }
             }
-            chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), $settings.reading.kinds)
-            chips("Metres", nil, Self.metres, $settings.reading.metres)
-            chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, $settings.reading.marks)
+            chips("Kinds", nil, Set(library.works.map(\.kind)).sorted(), own.kinds)
+            chips("Metres", nil, Self.metres.filter { !isSpare || $0 != Reading.changing }, own.metres)
+            chips("Only music with", "Only music that has at least one of the ticked things comes, such as leaps.", Library.difficulties, own.marks)
+            Section {
+                Choice(Self.reach, Self.reaches.keys.sorted() + [127], $settings.handReach) { Self.reaches[$0] ?? "Any" }.spot(Self.reach.name)
+            }
             Section("Saved selections") {
                 ForEach(settings.readings.keys.sorted(), id: \.self) { name in
-                    Button { settings.reading = settings.readings[name]! } label: {
+                    Button { own.wrappedValue = settings.readings[name]! } label: {
                         HStack {
                             Text(name)
                             Spacer()
@@ -61,11 +68,12 @@ struct ReadingView: OpenPage {
             count()
             rows.unfold(sought)
         }
-        .onChange(of: settings.reading) { count() }
+        .onChange(of: reading) { count() }
+        .onChange(of: settings.handReach) { count() }
         .alert("Name of the selection", isPresented: $asksName) {
             TextField("Name", text: $name)
             Button("Save") {
-                settings.keepReading(as: name)
+                settings.keep(reading, as: name)
                 name = ""
             }
             Button("Cancel", role: .cancel) { name = "" }
@@ -75,7 +83,7 @@ struct ReadingView: OpenPage {
     private func line(_ row: ReadingRows.Row) -> some View {
         let state = rows.state(row, reading)
         return HStack(spacing: 16) {
-            Button { settings.reading.chosen = rows.turned(row, reading) } label: {
+            Button { own.wrappedValue = rows.turned(row, reading) } label: {
                 Image(systemName: state == .off ? "circle" : state == .partly ? "minus.circle.fill" : "checkmark.circle.fill").font(.title2)
                     .foregroundStyle(state == .off ? Color.reading : Color.accentColor)
             }
@@ -83,7 +91,7 @@ struct ReadingView: OpenPage {
             .accessibilityLabel(row.title)
             .accessibilityValue(state.rawValue)
             Button {
-                if row.opens { withAnimation(Store.shared.settings.moving) { rows.open.formSymmetricDifference([row.id]) } } else { settings.reading.chosen = rows.turned(row, reading) }
+                if row.opens { withAnimation(Store.shared.settings.moving) { rows.open.formSymmetricDifference([row.id]) } } else { own.wrappedValue = rows.turned(row, reading) }
             } label: {
                 HStack {
                     Text(row.title)
@@ -98,7 +106,7 @@ struct ReadingView: OpenPage {
             .buttonStyle(.plain)
             .accessibilityLabel(row.title)
             .accessibilityValue(row.opens ? rows.open.contains(row.id) ? "expanded" : "collapsed" : "")
-            Button("Only this") { settings.reading.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
+            Button("Only this") { own.wrappedValue.chosen = row.places }.buttonStyle(.tall).accessibilityLabel("Only \(row.title)")
         }
         .padding(.leading, CGFloat(row.depth) * 36)
         .padding(.vertical, 4)

@@ -43,9 +43,11 @@ private struct SessionView: View {
                         switch block.subject {
                         case .notes: AskingBlock(trainer: EarTrainer(player, statistics, courses.notes), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
                         case .chords: AskingBlock(trainer: ChordTrainer(player, statistics, courses.chords), practice: practice) { ChordQuestion(trainer: $0, settings: practice.settings) }
-                        case .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
+                        case .shift, .theory: AskingBlock(trainer: Asker(player, statistics, courses[block.subject]), practice: practice) { AskedView(trainer: $0, settings: practice.settings) }
                         case .solo: SoloBlock(practice, player, statistics, courses.solo)
-                        case .byEar, .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
+                        // Melodies follow each other on the page; with whole tunes the questions take turns.
+                        case .byEar where block.part != Quiz.Kind.melody.rawValue: AskingBlock(trainer: EarTrainer(player, statistics, courses.byEar), practice: practice) { HeardView(trainer: $0, settings: practice.settings) }
+                        case .byEar, .harmony, .leads, .keys, .transposing, .rhythm, .technique, .passages, .spare: SightReadingView(player, statistics, courses[block.subject], practice.settings, waiting: practice.waits, practice: practice)
                         }
                     }
                 }
@@ -170,7 +172,7 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
             .onAppear {
                 trainer.enter()
-                trainer.isOver = { practice.closes { trainer.score.share } }
+                practice.attend(trainer)
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
@@ -192,7 +194,7 @@ private struct SoloBlock: View {
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
             .onAppear {
                 trainer.enter()
-                trainer.isOver = { practice.closes { trainer.accuracy } }
+                practice.attend(trainer)
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }

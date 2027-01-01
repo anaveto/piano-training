@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// How an exercise was played apart from the right notes: the loudness that its signs ask for, the melody above the rest, the pedal.
 struct Expression {
@@ -16,7 +17,8 @@ struct Expression {
     struct Fine { var level = 1.25, change = 0.0 }
 
     /// How hard the keys are usually struck from ppp to fff; what the settings say.
-    static var usual = [22.0, 32, 44, 56, 68, 82, 96, 110]
+    static var usual: [Double] { get { levels.withLock { $0 } } set { levels.withLock { $0 = newValue } } }
+    private static let levels = OSAllocatedUnfairLock(initialState: [22.0, 32, 44, 56, 68, 82, 96, 110])
     static let names = ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"]
 
     static func velocity(_ level: Double) -> Double {
@@ -173,10 +175,10 @@ struct Expression {
     // MARK: Melody
 
     /// The right hand's highest notes against all others, bar by bar.
-    static func melody(_ strokes: [Stroke], bar: Int, upbeat: Int, least: Int) -> Result {
+    static func melody(_ strokes: [Stroke], begins: [Int], least: Int) -> Result {
         var result = Result(), all: [Double] = []
         let top = Dictionary(grouping: strokes.filter { $0.staff == 0 }, by: \.tick).mapValues { $0.max { $0.key < $1.key }!.key }
-        for (_, own) in Dictionary(grouping: strokes, by: { $0.tick < upbeat ? -1 : ($0.tick - upbeat) / max(1, bar) }).sorted(by: { $0.key < $1.key }) {
+        for (_, own) in Dictionary(grouping: strokes, by: { own in begins.lastIndex { $0 <= own.tick } ?? 0 }).sorted(by: { $0.key < $1.key }) {
             let high = own.filter { $0.staff == 0 && top[$0.tick] == $0.key }, rest = own.filter { !($0.staff == 0 && top[$0.tick] == $0.key) }
             guard high.count > 1, rest.count > 1 else { continue }
             func mean(_ strokes: [Stroke]) -> Double { Double(strokes.reduce(0) { $0 + $1.velocity }) / Double(strokes.count) }

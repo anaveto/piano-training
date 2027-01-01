@@ -54,7 +54,7 @@ extension Sheet {
     mutating func fit(_ bar: Int) -> String? {
         guard excess(bar) != 0 else { return nil }
         let old = self, whole = ticks(of: bar)
-        for spot in looseTuplets(bar) { (bars[bar].voices[spot.voice].events[spot.event].length.actual, bars[bar].voices[spot.voice].events[spot.event].length.normal) = (1, 1) }
+        for spot in looseTuplets(bar) { bars[bar].voices[spot.voice].events[spot.event].length.groups = [] }
         if excess(bar) != 0 {
             self = old
             for voice in bars[bar].voices.indices where isOdd(voice, in: bar) { if let new = fitting(bars[bar].voices[voice].events, bar: bar, voice: voice) { bars[bar].voices[voice].events = new } }

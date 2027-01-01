@@ -13,7 +13,7 @@ struct TransposingView: View {
     }
 
     var body: some View {
-        SetUpPage(player, statistics, course, $settings, errorsBy: "music and distance", isEmpty: TransposingMaterial.isEmpty(settings, course)) {
+        SetUpPage(player, statistics, course, $settings, errorsBy: "music and distance", isEmpty: TransposingMaterial.isEmpty(settings, course), note: TransposingMaterial.note(settings, course)) {
             TransposingStart(course: course)
             if TransposingMaterial.isAsked(settings) { TransposingMaterial() }
             TransposingWays()
@@ -29,9 +29,12 @@ struct TransposingStart: Rowed {
 
     var rows: some Part {
         Section {
-            AutomaticRows(course, isOn: $settings.autoTransposing, chosen: $settings.transposing.chosen)
+            AutomaticRows(course, isOn: $settings.autoTransposing, chosen: $settings.transposing.chosen) {
+                if course.hasTuneLevel { LabeledContent("Your level to read", value: Scale.reading.number(course.tuneLevel)).padding(.vertical, 6) }
+            }
+            When(!settings.autoTransposing, "Automatic", "off") { Levels(.levels, .reading, $settings.transposing.levelLow, $settings.transposing.levelHigh).padding(.vertical, 6) }
         } footer: {
-            Text("The page stays in its key and you play it in another one: the line above the music says in which, and how far up or down that is. The music is new each time" + (settings.autoTransposing ? "; only the first step moves tunes that you have played before." : "."))
+            Text("The page stays in its key and you play it in another one: the line above the music says in which, and how far up or down that is. The music is new each time" + (settings.autoTransposing ? "; only the first step moves tunes that you have played before." : ". The level is that of the key that you play."))
         }
     }
 }
@@ -42,13 +45,26 @@ struct TransposingMaterial: Rowed {
     static func isAsked(_ settings: Settings) -> Bool { !settings.autoTransposing || settings.transposing.chosen }
     /// Nothing can come of what is chosen.
     static func isEmpty(_ settings: Settings, _ course: Course) -> Bool { settings.autoTransposing ? course.isEmpty : settings.transposing.list.isEmpty }
+    /// Why, where there would be music for it.
+    static func note(_ settings: Settings, _ course: Course) -> String? {
+        isEmpty(settings, course) && settings.transposing.music.contains(where: \.hasMusic) ? "No chosen distance leads from a chosen key of the page to a chosen key to play in." : nil
+    }
     @Stored var settings
     private var own: Transposing { settings.transposing }
+
+    /// A key that is chosen by itself has as many sharps or flats as it has.
+    private func keys(_ own: WritableKeyPath<Transposing, Set<MusicKey>>) -> Binding<Set<MusicKey>> {
+        Binding { settings.transposing[keyPath: own] } set: { new in
+            let more = new.subtracting(settings.transposing[keyPath: own])
+            if more.count == 1 { settings.transposing.signs = max(settings.transposing.signs, abs(more.first!.sharps)) }
+            settings.transposing[keyPath: own] = new
+        }
+    }
 
     var rows: some Part {
         Section("Music") {
             Each(Transposing.Kind.there) { kind in
-                Toggle(kind.name, kind.details, isOn: Binding { own.music.contains(kind) } set: { _ in settings.transposing.music.formSymmetricDifference([kind]) }).padding(.vertical, 6)
+                Toggle(kind.name, kind.details + (kind.hasMusic ? "" : " There are none yet."), isOn: Binding { own.music.contains(kind) } set: { _ in settings.transposing.music.formSymmetricDifference([kind]) }).padding(.vertical, 6)
             }
         }
         Section {
@@ -56,13 +72,17 @@ struct TransposingMaterial: Rowed {
                 Toggle(one.name, one.about, isOn: Binding { own.far.contains(one.far) } set: { _ in settings.transposing.far.formSymmetricDifference([one.far]) }).padding(.vertical, 6)
             }
             Choice("Up or down", "Whether you play higher or lower than what is written.", Transposing.Way.allCases, $settings.transposing.way, \.rawValue)
-            Number("Sharps or flats, at most", "In the key of the page and in the key that you play. Fewer is easier.", usual: Settings.first.transposing.signs, $settings.transposing.signs, 1...6) { "\($0)" }.padding(.vertical, 6)
+            Number("Sharps or flats, at most", "In the key of the page and in the key that you play. Fewer is easier.", usual: Settings.first.transposing.signs, $settings.transposing.signs, 1...7) { "\($0)" }.padding(.vertical, 6)
         } header: { Text("How far") } footer: {
             Text("A part for a wind instrument goes only down: a whole step or a minor third for a clarinet, a fifth for a horn, a major sixth for a saxophone.")
         }
+        Section("Keys of the page") { SightKeyPicker(keys: keys(\.written)) }
+        Section { SightKeyPicker(keys: keys(\.played)) } header: { Text("Keys to play in") } footer: {
+            Text("An exercise comes where both keys, the distance and the number of sharps or flats fit together.")
+        }
     }
 
-    /// From a half step to a major sixth, and what C on the page becomes.
+    /// From a half step to an octave, and what C on the page becomes.
     private static let distances: [(far: Int, name: String, about: String)] = zip(1..., [
         "C on the page becomes D♭ or B. Helps a singer for whom one note lies too high or too low.",
         "C on the page becomes D or B♭. A clarinet or trumpet in B♭ sounds this much lower than its part.",
@@ -72,7 +92,10 @@ struct TransposingMaterial: Rowed {
         "C on the page becomes F♯ or G♭, as far from it upward as downward.",
         "C on the page becomes G or F. A horn in F sounds this much lower than its part.",
         "C on the page becomes A♭ or E.",
-        "C on the page becomes A or E♭. An alto saxophone sounds this much lower than its part."
+        "C on the page becomes A or E♭. An alto saxophone sounds this much lower than its part.",
+        "C on the page becomes B♭ or D.",
+        "C on the page becomes B or D♭.",
+        "The same notes an octave higher or lower. A guitar or double bass sounds this much lower than its part."
     ]).map { far, about in (far, Options.distances[far].prefix(1).uppercased() + Options.distances[far].dropFirst(), about) }
 }
 
@@ -98,6 +121,9 @@ struct TransposingBeat: Rowed {
     var rows: some Part {
         Section("Beat") {
             When(!settings.autoTransposing, "Automatic", "off") { Number(.tempo, usual: nil, $settings.transposing.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+            When(settings.autoTransposing, "Automatic") { SetTempo(tempo: $settings.transposing.fixed) }
+            Toggle(.free, isOn: $settings.transposing.isFree).padding(.vertical, 6)
+            Toggle(.listen, isOn: $settings.transposing.listens).padding(.vertical, 6)
             OnStart { Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6) }
             OnStart { MetronomeBeatVolume().padding(.vertical, 6) }
             OnStart { MetronomeSubdivisionVolume().padding(.vertical, 6) }

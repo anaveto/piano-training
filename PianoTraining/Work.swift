@@ -10,6 +10,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     var isAttended: Bool { get }
     /// It came to its end by itself.
     var isAtEnd: Bool { get }
+    /// Nothing of what is chosen can be asked or played, and the page says so: other settings, or another keyboard, begin it anew.
+    var isOut: Bool { get }
     /// The right pedal is a part of what is played.
     var usesRightPedal: Bool { get }
     /// What the player says before the app does, where the settings ask for it. After an exercise or an answer the engine gives nothing away, asks with
@@ -37,6 +39,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// The same of the question that waits in a pause; `nil`: none is there yet.
     var willAskAgain: Bool? { get }
     func replay()
+    /// What is at hand is left, and the next one comes. `level`: it was too easy or too hard (Levels.swift).
+    func skip(_ level: Level?)
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
@@ -50,6 +54,7 @@ enum Turn: Equatable { case listen, soon(Int), play }
 
 extension Engine {
     var isAtEnd: Bool { false }
+    var isOut: Bool { false }
     var usesRightPedal: Bool { false }
     func hasTapped(_ settings: Settings) -> Bool { false }
     var isTapped: Bool { get { false } set {} }
@@ -74,6 +79,8 @@ let nothingToAsk = "Nothing of what is chosen can be asked here. Choose somethin
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be asked.
+    var onEmpty: (() -> Void)? { get set }
     /// Said where the page says what to do: of a question that went with a change of the settings, or that nothing can be asked.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
@@ -156,6 +163,8 @@ extension EnvironmentValues {
     /// While the work waits for the pedal: the sign for it; while it waits for the player's own verdict: the panel for that. Each page has a place at its
     /// lower end where nothing else stands then.
     @Entry var sign: PedalSign?
+    /// Said above what to do: until a key is struck, which question went, as the new settings no longer ask for it; or that nothing can be asked.
+    @Entry var gone: String?
     /// What was chosen in a break begins, unless the pedal is waited for.
     @Entry var goOn: () -> Void = {}
 }
@@ -209,12 +218,13 @@ struct WorkPage: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
-                // Its place stays at the end, when there is nothing to do any more: the music does not move. A question says by itself what to do.
-                if settings.showsTask, !repeats, !(engine is any Asking) { ZStack { TaskLine(guide: engine.guide(settings)) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
+                // A question says by itself what to do.
+                if settings.showsTask, !repeats, !(engine is any Asking) { TaskLine(guide: engine.guide(settings)).padding(.horizontal, 20).background(Color.paper) }
             }
             .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
             .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
             .environment(\.sign, sign)
+            .environment(\.gone, (engine as? any Asking)?.gone)
             .environment(\.goOn) { run.goOn(now) }
             .overlay {
                 if run.lacksKeys(now) { Text("Keyboard disconnected").font(.title).padding(24).background(.regularMaterial, in: .capsule) }
@@ -234,6 +244,7 @@ struct WorkPage: ViewModifier {
                 before = before ?? statistics.today(home)
                 run.tell(now)
                 engine.verdict.note = { statistics.notes.add($0) }
+                engine.verdict.leave = { run.leave($0, now) }
                 midi.onKey = { run.key($0, $1, at: $2, velocity: $3, now) }
                 midi.onSustain = { engine.sustain($0, $1) }
                 practice?.settle = {

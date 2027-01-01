@@ -26,7 +26,7 @@ extension WorkRun.Sign {
     var head: String { block.id == 0 ? "First" : "Next" }
     var reason: String { hasKeyboard ? block.reason : "Keyboard disconnected" }
     /// How to start it at once; not where nothing waits for the pedal.
-    var sign: WorkRun.Sign? { practice.settings.waitForPedal && hasKeyboard ? .before(block.subject, practice.settings) : nil }
+    var sign: WorkRun.Sign? { practice.asksPedal && hasKeyboard ? .before(block.subject, practice.settings) : nil }
 
     func pedal() { if hasKeyboard, !isSet { practice.begin(started: true) } }
 
@@ -59,6 +59,11 @@ extension Practice {
         guard isOver() else { return false }
         Task { finish(share: share()) }
         return true
+    }
+
+    /// Nothing of it can be asked any more: where nothing was answered either, it is not taken again today.
+    func leaves(_ share: @escaping () -> Double?) {
+        Task { finish(share: share(), isEmpty: share() == nil) }
     }
 
     // MARK: The line over an area

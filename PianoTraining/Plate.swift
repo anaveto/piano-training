@@ -30,7 +30,7 @@ struct Plate {
 
     /// Music that is no sheet, as an extract to read; notes that are left out, with their stems.
     init(_ piece: Piece, without hidden: Set<Int> = []) {
-        let begins = Array(stride(from: 0, to: piece.ticks, by: piece.bar)) + [piece.ticks]
+        let begins = piece.begins
         engraving = Engraving(piece: piece, spots: [], lines: piece.lines.map { line in (begins.lastIndex { $0 <= line.start } ?? 0)..<max(1, begins.firstIndex { $0 >= line.end } ?? begins.count - 1) })
         (self.begins, drawings, edges, beats) = (begins, piece.lines.map { Drawing($0, of: piece, secret: hidden) }, piece.lines.map(\.edges), Beats(piece))
     }
@@ -61,7 +61,7 @@ struct PlateLine {
 
     /// The colour behind a bar, and where it can be chosen: from above the upper staff to below the lower one.
     func box(_ bar: Int) -> CGRect {
-        let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves[1]) + 6 * Drawing.space
+        let span = span(bar), top = Double(line.staves[0]) - 2 * Drawing.space, bottom = Double(line.staves.last!) + 6 * Drawing.space
         return CGRect(x: span.lowerBound, y: top, width: span.upperBound - span.lowerBound, height: bottom - top)
     }
     /// All of them, as parts of the width of the line.
@@ -102,13 +102,8 @@ struct PlateLine {
         return line.glyphs.first { $0.note >= 0 && Self.plain($0.code) == 0xE4E3 && span.contains(Double($0.x)) && abs(Double($0.y) - place.y) < 5 * Drawing.space }.map { plate.engraving.spots[$0.note] }
     }
 
-    /// The head of a note, or of any note of a chord.
-    func head(_ handle: Engraving.Spot) -> Piece.Glyph? {
-        line.heads.first { let own = plate.engraving.spots[$0.note]; return own.place == handle.place && (handle.pitch == nil || own.pitch == handle.pitch) }
-    }
-
     /// Without what makes a sign small.
-    private static func plain(_ code: Int) -> Int { code >= 0x12000 ? code - 0x4000 : code >= 0x10000 ? code - 0x2000 : code }
+    static func plain(_ code: Int) -> Int { code >= 0x12000 ? code - 0x4000 : code >= 0x10000 ? code - 0x2000 : code }
 
     // MARK: What stands there
 
@@ -125,12 +120,4 @@ struct PlateLine {
     }
     /// Above a bar that can be chosen.
     static func label(_ name: Int) -> String { name == 0 ? "Upbeat" : "\(name)" }
-}
-
-/// A finger that holds the chosen note: it goes up or down by whole steps.
-enum HandleSteps {
-    /// A finger that only trembles holds still. `height`: how far it went down; `step`: the height of one step.
-    static func steps(_ old: Int?, _ height: Double, _ step: Double) -> Int? { old != nil || abs(height) > 6 ? Int((-height / step).rounded()) : nil }
-    /// What is told of it: each new number of steps, and the last one once more when the finger is gone.
-    static func told(_ old: Int?, _ new: Int?) -> (steps: Int, isOver: Bool)? { new.map { ($0, false) } ?? old.map { ($0, true) } }
 }

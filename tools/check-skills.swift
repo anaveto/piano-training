@@ -16,7 +16,7 @@ let root = CommandLine.folder(1)
 
 /// Left in the middle, the very first check-up goes on where it was.
 @MainActor func leftCheckUps() {
-    for subject in [Subject.chords, .notes, .byEar, .theory, .keys] {
+    for subject in [Subject.chords, .notes, .byEar, .shift, .theory, .keys] {
         let folder = root.appending(path: "left-\(subject.rawValue)")
         var course = Course(subject, Settings(), folder), last: Placement?
         course.begin()
@@ -24,7 +24,7 @@ let root = CommandLine.folder(1)
             let item = course.next()
             switch subject {
             case .chords: course.answer(chord: item, right: true, seconds: 2)
-            case .notes, .byEar, .theory: hear(course, item, true)
+            case .notes, .byEar, .shift, .theory: hear(course, item, true)
             default: course.played(item, "2-\(item)", share: 1, staves: [1, 1], alone: false, tempo: 60, goal: 60, automatic: true)
             }
         }
@@ -50,10 +50,9 @@ let root = CommandLine.folder(1)
             if subject == .notes {
                 let asked = course.next(not: previous.last.map { "\($0)" })
                 guard Quiz.kind(asked) == nil else { hear(course, asked, Double.random(in: 0..<1) < (course.path.firstIndex(of: asked)! < known ? 0.96 : 0.25)); continue }
-                let (question, _) = course.question(asked, after: previous)
-                let item = question.count > 1 ? "x\(question.count)" : "\(question[0])", knows = course.path.firstIndex(of: item)! < known
+                let row = course.question(asked, after: previous), question = row.notes, knows = course.path.firstIndex(of: row.item)! < known
                 let right = Double.random(in: 0..<1) < (knows ? 0.96 : 0.25)
-                course.answer(question, right ? question : question.map { $0 + 1 }, seconds: 1)
+                course.answer(row, right ? question : question.map { $0 + 1 }, isRight: right, seconds: 1)
                 previous = question
                 continue
             }
@@ -68,6 +67,23 @@ let root = CommandLine.folder(1)
             }
         }
         return (questions, Double(course.path.filter { course.isFirm($0) || course[$0].stage == .known }.count) / Double(course.path.count), course)
+    }
+    // Leaving notes out: a page of each step, from the first on.
+    for skill in [0.0, 0.3, 1] {
+        let all = (0..<40).map { number -> (asked: Int, firm: Int) in
+            let course = Course(.spare, Settings(), root.appending(path: "spare-\(skill)-\(number)")), known = Int(skill * Double(course.path.count))
+            course.today = { day }
+            course.begin()
+            var asked = 0
+            while course.isPlacing, asked < 60 {
+                asked += 1
+                let item = course.next(), share = course.path.firstIndex(of: item)! < known ? Double.random(in: 0.88...1) : .random(in: 0.3...0.7)
+                course.played(spare: item, ids: ["\(asked)"], .init(beats: (0..<8).map { _ in share > 0.8 }, points: 20 * share, count: 20, keys: 20), isLow: false)
+            }
+            return (asked, course.path.filter(course.isFirm).count)
+        }
+        let asked = all.map(\.asked).sorted(), firm = all.map(\.firm).sorted(), known = Int(skill * 13)
+        expect("Leaving notes out, \(known) steps of 13 known: \(asked[0]) to \(asked[39]) pages, found \(firm[0]) to \(firm[39])", asked[39] <= 14 && firm[39] <= known && firm[0] >= known - 1)
     }
     for subject in [Subject.notes, .byEar, .chords, .rhythm] {
         for skill in [0.0, 0.1, 0.4, 0.8, 1] {
@@ -109,7 +125,7 @@ let root = CommandLine.folder(1)
         known.append(firm.filter { course[$0].stage == .known }.count)
     }
     expect("one right answer is not enough, on the second day they are known: \(known) after 200 questions each, \(back) of them such", known[0] == 0 && known[1] >= 15)
-    // Sight reading by level: twenty per cent less right for each level above one's own.
+    // Sight reading by level: twenty per cent less right for each level above one's own. From the easiest to the hardest it is four steps: who goes wrong only there plays six at the most, the others five.
     for own in [1.5, 3, 5, 8] {
         var found: [Double] = [], count: [Int] = [], begun: Set<Int> = [], jumps = 0, rose = 0
         for turn in 0..<40 {
@@ -131,7 +147,7 @@ let root = CommandLine.folder(1)
         found.sort(); count.sort()
         print("    reads level \(own): \(count[20]) exercises (\(count[0]) to \(count[39])), found \(found[4]) to \(found[35])")
         expect("begins without signs, two more after each that went well; \(Double(rose) / 40) signs at the most", begun == [0] && jumps == 0)
-        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= 5)
+        expect("level \(own)", abs(found[20] - own) <= 0.7 && count[39] <= (own < 8 ? 5 : 6))
     }
 }
 
@@ -142,7 +158,7 @@ let root = CommandLine.folder(1)
     func kind(_ course: Course, _ item: String) -> String {
         switch course.subject {
         case .chords: String(item.drop { $0 != ":" })
-        case .notes: Quiz.kind(item)?.rawValue ?? (item.hasPrefix("x") ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys")
+        case .notes: Quiz.kind(item)?.rawValue ?? (Int(item) == nil ? "x" : ["1", "3", "6", "8", "10"].contains("\(Int(item)! % 12)") ? "black keys" : "white keys")
         case .transposing: course.kind(of: item)
         default: course.part(of: item)
         }
@@ -172,8 +188,8 @@ let root = CommandLine.folder(1)
                     if subject == .notes {
                         let own = course.next(not: previous.last.map { "\($0)" })
                         guard Quiz.kind(own) == nil else { hear(course, own, kind(course, own) != gap); continue }
-                        let (question, _) = course.question(own, after: previous), knows = gap == "x" ? question.count == 1 : gap != "black keys" || question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
-                        course.answer(question, knows ? question : question.map { $0 + 1 }, seconds: 1)
+                        let row = course.question(own, after: previous), question = row.notes, knows = gap == "x" ? question.count == 1 : gap != "black keys" || question.allSatisfy { ![1, 3, 6, 8, 10].contains($0 % 12) }
+                        course.answer(row, knows ? question : question.map { $0 + 1 }, isRight: knows, seconds: 1)
                         previous = question
                         continue
                     }
@@ -304,9 +320,9 @@ let root = CommandLine.folder(1)
         }
         return asked
     }
-    func new(_ course: Course) -> [String] { course.areas(new: 1, most: 2).filter(\.isNew).map(\.area.part) }
+    func new(_ course: Course) -> [String] { course.areas(new: 1).filter(\.isNew).map(\.area.part) }
     for (name, leaps, chords, first) in [("no leap", 0, 1, "Leaps"), ("the first six leaps", 6, 1, "Leaps"), ("all leaps, slow chords", 1000, 0.4, "Chords"), ("no leap, slow chords", 0, 0.4, "Leaps")] {
-        Speeds.shared = Speeds(isKept: false)
+        anew()
         let course = Course(.technique, Settings(), folder.appending(path: name))
         _ = play(course, leaps: leaps, chords: chords)
         let all = course.parts.filter { $0 != Area.dynamics }.map { "\($0) \(Int((100 * course.strength($0)).rounded())) %" }
@@ -320,7 +336,7 @@ let root = CommandLine.folder(1)
     // Saved by older versions: what they asked, and what comes now.
     for (name, levels, ladder, speeds, leaps) in [("version 19", ["major:p1353": 111.0, "fifties:walking": 44], nil as Int?, true, true), ("version 25", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], nil, false, true),
                                                   ("version 19, then the leaps in 26", ["major:p1353": 111], 4, true, false), ("version 26", ["major:run": 200, "M:run": 180, "M:solid": 60, "major:octaves": 90], 4, false, false)] {
-        Speeds.shared = Speeds(isKept: false)
+        anew()
         let own = folder.appending(path: name)
         try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
         var saved: [String: Any] = ["items": [String: Any](), "asked": 1, "isPlaced": true, "version": 2, "times": [Double](), "seen": [String](), "levels": levels]

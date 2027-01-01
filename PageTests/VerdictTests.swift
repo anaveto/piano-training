@@ -18,7 +18,7 @@ import Testing
     init() { for step in ["leave", "loud"] { Drawn.step(step) } }
 
     /// From the first page into a training that asks for the verdict.
-    private func open(_ subject: Subject, _ size: CGSize = Drawn.upright, _ more: String? = nil, waits: Bool = false) async throws -> Visit {
+    private func open(_ subject: Subject, _ size: CGSize = Drawn.upright, _ more: String? = nil, waits: Bool = false, type: DynamicTypeSize = .large) async throws -> Visit {
         if subject == .passages {
             Made.begin()
             var own = Made.piece(2, hasLeft: false)
@@ -26,7 +26,7 @@ import Testing
             Pieces.shared.save(own)
         }
         let name = subject == .passages ? "Learn a piece" : subject.title
-        let app = try await Visit("{" + [#""verdictEverywhere":true,"waitForPedal":\#(waits),"countdown":2"#, more ?? Self.own[subject] ?? ""].filter { !$0.isEmpty }.joined(separator: ",") + "}", size)
+        let app = try await Visit("{" + [#""verdictEverywhere":true,"waitForPedal":\#(waits),"countdown":2"#, more ?? Self.own[subject] ?? ""].filter { !$0.isEmpty }.joined(separator: ",") + "}", size, type: type)
         if size == Drawn.upright { try await app.scroll(to: name, .button) }
         // On a page that lies across no finger arrives.
         try app.activate(name)
@@ -56,7 +56,7 @@ import Testing
 
     /// Of the panel nothing hangs over the edge or lies on something else.
     private func look(_ app: Visit, _ place: SourceLocation = #_sourceLocation) {
-        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Skip", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
+        let faults = app.drawn.faults.filter { fault in ["Correct", "Incorrect", "Skip", "Too hard", "Too easy", "Back", "Confirm", "Continue"].contains { fault.hasPrefix($0 + " ") || fault.contains("\"\($0)\"") } }
         #expect(faults.isEmpty, sourceLocation: place)
     }
 
@@ -93,10 +93,12 @@ import Testing
         try await app.wait(5, "the app's verdict") { told(app)?.hasPrefix("You: incorrect. The app: ") == true }
         #expect(lines(app).contains { $0.value?.hasPrefix("green ") == true })
         look(app)
+        // The music goes on only as the page is looked at: on a full Mac the whole count passed between two looks.
+        Clock.now = Clock.now; defer { Clock.release() }
         Drawn.step("pedal")
         try await app.wait(6, "it does not go on") { isGone(app) }
         // After what was wrong comes the same in free tempo, which has no count and waits for the first key, or something new with its count. What the app plays first has none.
-        if subject != .byEar { try await app.wait(6, "nothing comes after it") { app.one("Done", .button) != nil || app.one("Count ", begins: true) != nil } }
+        if subject != .byEar { try await app.wait(6, "nothing comes after it") { Clock.now += 0.1; return app.one("Done", .button) != nil || app.one("Count ", begins: true) != nil } }
         try await app.close()
     }
 
@@ -160,6 +162,51 @@ import Testing
     }
 
     // MARK: Automatic practice
+
+    /// "Too easy" stands beside the question how it went, and "Too hard" beside the place that is looked for: a finger on one of them, and the next thing comes.
+    @Test(arguments: (music + asked).filter { $0 != .passages }, ["Too easy", "Too hard"]) func tooEasyAndTooHard(_ subject: Subject, _ name: String) async throws {
+        let app = try await open(subject)
+        try await waitForQuestion(app)
+        // Else the test piano has answered the next question before the page is looked at. What is asked while it rests it never answers, so that each button has a page of its own.
+        Drawn.step("silent"); defer { Drawn.step("loud") }
+        if name == "Too hard" { try await app.tap("Incorrect") }
+        try await app.wait(5, "\(name) cannot be touched") { app.one(name, .button)?.isHittable == true }
+        try await app.tap(name)
+        let said = subject == .keys ? name == "Too easy" ? ["Harder music", "counts as known"] : ["asie", "waits. Next: "] : name == "Too easy" ? ["counts as known"] : ["waits. Next: ", "comes again, slower", "easier music comes", "begins anew"]
+        try await app.wait(5, "it does not say what comes") { said.contains { app.says($0) } }
+        try await app.wait(8, "the question stays") { app.one(question) == nil && app.one("Confirm", .button) == nil && app.one("Pause") != nil }
+        try await app.close()
+    }
+
+    /// At each size of an iPad and in a narrow window, with the usual text and with the largest, all the buttons of the panel are whole, beside the question, the marks and the app's verdict; what is asked has room between them, and the panel is no wider than its page.
+    @Test(arguments: LevelTests.sizes, [DynamicTypeSize.large, .accessibility5]) func thePanelHasRoom(_ size: CGSize, _ type: DynamicTypeSize) async throws {
+        // One training of each kind of page: sheet music, a question by ear, improvisation.
+        for subject in [Subject.rhythm, .notes, .solo] {
+            let app = try await open(subject, size, type: type)
+            try await waitForQuestion(app)
+            func look(_ names: [String], _ words: String) {
+                let said = "\(subject) \(Int(size.width)) x \(Int(size.height)) \(type) \(names[0])", all = names.compactMap { name in app.all.filter { $0.label == name && $0.traits.contains(.button) }.max { $0.frame.minY < $1.frame.minY } }   // the bar has a "Back", too
+                Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "verdict \(said).png")
+                #expect(all.count == names.count && all.allSatisfy { $0.frame.height >= 30 && app.drawn.window.bounds.contains($0.frame) }, "\(said): \(all.map(\.frame))")
+                #expect(app.all.contains { $0.label!.hasPrefix(words) && $0.frame.width > 100 && $0.frame.height > 15 }, "\(said): \(app.all.filter { $0.label!.hasPrefix(words) }.map(\.frame))")
+                if names[0] != "Continue", let first = all.first, let last = all.last {
+                    // In the middle of the page, or left of the card with the errors where that stands beside it.
+                    let width = app.drawn.window.bounds.width, card = app.all.first { $0.label == "Most errors" && $0.frame.minX > width / 2 }
+                    #expect(card.map { last.frame.maxX < $0.frame.minX } ?? (abs(first.frame.minX + last.frame.maxX - width) < 2), "\(said): \(first.frame) and \(last.frame)")
+                }
+                self.look(app)
+            }
+            look(["Incorrect", "Too hard", "Skip", "Too easy", "Correct"], question)
+            try app.activate("Incorrect")
+            try await app.wait(5, "no place is asked for") { app.one("Confirm", .button) != nil }
+            look(["Back", "Too hard", "Skip", "Too easy", "Confirm"], place)
+            try app.activate("Confirm")
+            try await app.wait(5, "the app's verdict") { told(app) != nil }
+            look(["Continue", "Too hard", "Too easy"], "You: ")
+            try await app.close()
+            for step in ["leave", "loud"] { Drawn.step(step) }
+        }
+    }
 
     /// The verdict is asked for there, too, in a check-up as well, and then the work goes on.
     func automaticPractice(_ subject: Subject) async throws {

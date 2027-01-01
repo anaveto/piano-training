@@ -38,6 +38,7 @@ extension URL {
     Waiting.shared.end()
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
+    (EarMusic.shared, EarMusic.readsBeside) = (EarMusic(), false)
 }
 
 /// What the bundle of the tests lacks. Without it every sheet is empty, and the first test that takes its first row would end the program without a word (31 December 2026).
@@ -57,36 +58,4 @@ extension URL {
         Waiting.shared.wake()
         await Waiting.shared.others()
     }
-}
-
-/// Who waits for which moment.
-@MainActor final class Waiting {
-    static let shared = Waiting()
-    private var all: [(id: UUID, at: Double, go: CheckedContinuation<Void, any Error>)] = []
-    var next: Double? { all.map(\.at).min() }
-
-    func wait(_ seconds: Double) async throws {
-        let id = UUID(), at = Clock.now + max(0, seconds)
-        try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { (go: CheckedContinuation<Void, any Error>) in
-                if Task.isCancelled { go.resume(throwing: CancellationError()) } else { all.append((id, at, go)) }
-            }
-        } onCancel: { Task { @MainActor in self.end { gone in gone == id } } }
-    }
-
-    /// The first of those whose time has come: one at a time, as they would in the app.
-    func wake() {
-        guard let first = all.indices.min(by: { all[$0].at < all[$1].at }), all[first].at <= Clock.now else { return }
-        all.remove(at: first).go.resume()
-    }
-
-    func end(_ which: (UUID) -> Bool = { _ in true }) {
-        let gone = all.filter { which($0.id) }
-        all.removeAll { which($0.id) }
-        gone.forEach { $0.go.resume(throwing: CancellationError()) }
-    }
-
-    /// The tasks that were woken or begun do what they have to do until they wait or are over.
-    /// Each turn goes through the queue of the main thread, in which they stand: `Task.yield` did not wait for them, and in an optimised build the time ran on before the next question was asked.
-    func others() async { for _ in 0..<20 { await withCheckedContinuation { next in DispatchQueue.main.async { next.resume() } } } }
 }

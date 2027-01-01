@@ -352,6 +352,25 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
         let own = Phrase.all(level, minor: false), sizes = own.map(\.notes.count)
         print("     level \(level): \(sizes.min()!) to \(sizes.max()!) notes, as \(own[own.count / 2].title) \(own[own.count / 2].notes.map(\.semitones))")
     }
+    // A phrase of a swung tune: its off-beats come late, and nothing else moves; the others sound as they are written.
+    var late = 0, onTime: [String] = [], moved: [String] = [], swung = 0
+    for level in 1...Phrase.levels {
+        for (number, own) in Phrase.all(level, minor: false).enumerated() {
+            guard let asked = Question("melody:\(level)", in: c, tempo: 90, given: true, phrase: number) else { continue }
+            let begin = own.notes[0].start - (own.swing?.from ?? 0), pair = own.swing.map { 3840 / $0.unit } ?? 0
+            if own.swing != nil { swung += 1 }
+            // One that begins on an off-beat counts its time from there.
+            let isOff = pair > 0 && begin % pair != 0
+            for (note, sound) in zip(own.notes, asked.sounds) {
+                let into = pair > 0 ? (note.start - (own.swing?.from ?? 0)) % pair : 0, far = sound.on - Double(note.start) / 480 * 60 / 90
+                if pair > 0, 2 * into == pair, !isOff {
+                    let isEven = own.notes.contains { other in [other.start, other.start + other.length].contains { ($0 - note.start + into) / pair == 0 && $0 >= note.start - into && ($0 - note.start + into) % (pair / 2) != 0 } }
+                    if far > 0.05 { late += 1 } else if !isEven { onTime.append("\(own.title) \(note.start)") }
+                } else if !isOff, into == 0, abs(far) > 0.001 { moved.append("\(own.title) \(note.start)") }
+            }
+        }
+    }
+    expect("phrases of swung tunes are swung", late > 0 && onTime.isEmpty && moved.isEmpty, "\(swung) phrases, \(late) off-beats late, even \(onTime.count) \(onTime.prefix(3)), moved \(moved.count) \(moved.prefix(3))")
     // The key is the tune's: a phrase of its beginning in C and in E♭ is the same three half steps higher.
     let one = Question("melody:5", in: c, tempo: 90, given: true, phrase: 3)!, other = Question("melody:5", in: MusicKey(rawValue: 4), tempo: 90, given: true, phrase: 3)!
     expect("a melody moves with the key", Set(zip(one.notes, other.notes).map { ($1 - $0 + 120) % 12 }) == [3] && Set(zip(one.notes, other.notes).map { $1 - $0 }).count == 1)
@@ -410,5 +429,21 @@ func corrected(_ heard: Question, at place: Int, holds: Bool) -> Bool? {
     }
 }
 MainActor.assumeIsolated { go() }
+
+// What was played in place of the answer stands there, and when the question is put again all that was right before is right.
+func line(_ keys: [Int]) -> [[Written]] { keys.map { [Written(key: $0)] } }
+for (name, second) in [("another way", [62, 60, 62, 60]), ("another note", [60, 61, 60, 62])] {
+    var own = Question(item: "ornament:trill", kind: .ornament, key: MusicKey(rawValue: 7)); (own.answer, own.isLine) = (line([60, 62, 60, 62]), true)
+    if name == "another way" { own.ways = [line(second)] } else { own.others = [1: line([61])] }
+    for played in [second, [60, 62, 60, 62], second] {
+        own.stand(played.map { [$0] })
+        let again = [[60, 62, 60, 62], second].map { keys in play(own) { $0 = keys.map { [$0] } }.last == .right }
+        expect("\(name): \(played) stands there, and both are right again", own.notes == played && again == [true, true], "\(own.notes) \(again)")
+    }
+}
+
+// How much of the chords of tunes the progressions by ear have, known one after the other.
+let byEar = Quiz.items.filter { $0.hasPrefix("progression:") }.map { Progression.named[String($0.dropFirst(12))]! }, shares = byEar.indices.map { Numeral.share(of: Array(byEar[...$0])) }
+expect("the chords of tunes by ear: \([1, 5, 10, 20, byEar.count].map { shares[$0 - 1] })", zip(shares, shares.dropFirst()).allSatisfy { $0 <= $1 } && shares.last! > 0.9 && shares.last! <= 1)
 print(bad == 0 ? "all checks passed" : "\(bad) BAD")
 exit(bad == 0 ? 0 : 1)

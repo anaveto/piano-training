@@ -2,12 +2,12 @@ import Foundation
 import Observation
 
 /// Something that notes and answers tell about: "r.ledger.1.down" are the left hand's notes below the staff. The first letter is
-/// the training: r reading, f what stands in music, e notes and chords by ear, b playing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, m transposing at sight, t technique; the letter alone
+/// the training: r reading, f what stands in music, e notes and chords by ear, b playing by ear, s transposing by ear, y theory, c chords, h rhythm, p progressions, i improvisation, l lead sheets, o leaving notes out, m transposing at sight, t technique; the letter alone
 /// is all of it.
 struct Ability: Identifiable, Hashable {
     let id: String
 
-    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "m": .transposing, "t": .technique]
+    static let trainings: [Character: Subject] = ["r": .keys, "f": .keys, "e": .notes, "b": .byEar, "s": .shift, "y": .theory, "c": .chords, "h": .rhythm, "p": .harmony, "i": .solo, "l": .leads, "o": .spare, "m": .transposing, "t": .technique]
     var subject: Subject { Self.trainings[id.first!]! }
     private var parts: [String] { id.split(separator: ".", omittingEmptySubsequences: false).map(String.init) }
 
@@ -29,10 +29,11 @@ struct Ability: Identifiable, Hashable {
         case "f":
             let own = parts[2], name = parts[1] == "t" ? Drill(own)?.name : parts[1] == "h" ? Ratio(own)?.name : ChordType(rawValue: own).map { "Chords like \(Chord(root: 0, type: $0).symbol)" }
             return "In music: " + (name ?? own)
+        case "e" where EarRow.together[parts[1]] != nil: return EarRow.together[parts[1]]!
         case "e" where ["note", "row", "up", "down"].contains(parts[1]):
             let number = Int(parts[2]) ?? 0
             return parts[1] == "note" ? keyNames[number] : parts[1] == "row" ? "\(number) notes in a row" : (number > 12 ? "More than an octave" : Self.intervals[number].prefix(1).uppercased() + Self.intervals[number].dropFirst()) + " \(parts[1])"
-        case "e", "b", "y":
+        case "e", "b", "s", "y":
             switch parts[1] {
             case "kind": return Quiz.Kind(rawValue: parts[2])?.title ?? rest
             case "keys": return parts[2] == "few" ? "Keys with up to 3 signs" : "Keys with 4 signs and more"
@@ -45,6 +46,8 @@ struct Ability: Identifiable, Hashable {
         case "h": return parts[1] == "hand" ? (parts[2] == "0" ? "Right hand" : "Left hand") : parts[1] == "ratio" ? Ratio(parts[2])?.name ?? rest : Skill.named[parts[1]]?.name ?? rest
         case "l" where parts[1] == "way": return LeadWay(rawValue: parts[2])?.name ?? rest
         case "i" where parts[1] == "way": return SoloWay(rawValue: parts[2])?.name ?? rest
+        case "o" where parts[1] == "step": return SpareStep(rawValue: parts[2])?.name ?? rest
+        case "o" where parts[1] == "part": return ["The bass", "The tune", "The note of the chord"][min(2, Int(parts[2]) ?? 0)]
         case "m" where parts[1] == "kind": return Transposing.name(parts[2]) ?? rest
         case "m" where parts[1] == "by": return Int(parts[2]).map { by in let name = Options.steps(by).dropFirst(2); return name.prefix(1).uppercased() + name.dropFirst() } ?? rest
         case "p", "l", "i", "m":
@@ -64,7 +67,8 @@ struct Ability: Identifiable, Hashable {
         switch (parts[0], parts[1]) {
         case ("e", "note"): return Int(item).map { $0 % 12 == Int(parts[2]) } ?? false
         case ("e", "row"): return item == "x\(parts[2])"
-        case ("e", let what), ("b", let what), ("y", let what):
+        case ("e", let what) where EarRow.together[what] != nil: return item.hasPrefix(what + ":")
+        case ("e", let what), ("b", let what), ("s", let what), ("y", let what):
             return what != "keys" && Self.heard(item).contains(id)
         case ("c", let kind):
             guard let chord = Chord(id: item) else { return false }
@@ -76,11 +80,12 @@ struct Ability: Identifiable, Hashable {
             guard let (_, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return false }
             return what == "voicing" ? voicing.rawValue == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
         case ("i", let what):
-            guard let (_, way) = Solo.split(item), let key = Harmony.key(item) else { return false }
+            guard let way = Solo.way(item), let key = Harmony.key(item) else { return false }
             return what == "way" ? way.rawValue == parts[2] : what == "keys" && (abs(key.sharps) > 3) == (parts[2] == "many")
         case ("l", let what):
             guard let (way, sharps) = Leads.split(item) else { return false }
             return what == "way" ? way.rawValue == parts[2] : what == "keys" && (abs(sharps) > 3) == (parts[2] == "many")
+        case ("o", "step"): return item == parts[2]
         case ("m", "kind"): return Transposing.kind(item)?.rawValue == parts[2]
         case ("t", let what):
             guard let (group, key) = Drill.split(item), let drill = Drill(group) else { return false }
@@ -105,7 +110,7 @@ struct Ability: Identifiable, Hashable {
         }
         return out
     }
-    static func letter(_ kind: Quiz.Kind) -> String { kind.isTheory ? "y" : kind.place == .notes ? "e" : "b" }
+    static func letter(_ kind: Quiz.Kind) -> String { kind.isTheory ? "y" : kind.place == .notes ? "e" : kind.isShift ? "s" : "b" }
 
     static func signature(_ sharps: Int) -> String { sharps == 0 ? "r.signs.0" : "r.\(sharps > 0 ? "sharps" : "flats").\(abs(sharps) > 3 ? 4 : 1)" }
 
@@ -230,6 +235,8 @@ final class SkillMap {
         func add(_ ids: some Sequence<String>, _ points: Double) { rows[ids.sorted().joined(separator: " "), default: Tally()] = rows[ids.sorted().joined(separator: " "), default: Tally()] + Tally(points: points, count: 1) }
         guard let kind = try? decoder.decode(Kind.self, from: line).kind else { return log.error("skill map: an answer was not read: \(String(decoding: line.prefix(120), as: UTF8.self), privacy: .public)") }
         if kind == "ear", let answer = try? decoder.decode(Answer.self, from: line), let notes = answer.notes {
+            // Several notes at once are no steps of a tune.
+            if let own = answer.chord?.first { return add(["e", "e.\(own)"], answer.right ? 1 : 0) }
             for (index, note) in notes.enumerated() {
                 // After a wrong note the rest says nothing about the ear.
                 guard index < answer.played.count, answer.played[..<index].elementsEqual(notes[..<index]) else { break }
@@ -275,6 +282,12 @@ final class SkillMap {
             case "lead":
                 guard parts.count > 2 else { return }
                 ids = ["l", "l.way.\(parts[0])", "l.shown.\(parts[1])", "l.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
+            case "spare":
+                // The step, and whether a note was the bass, of the tune or of the chord.
+                guard let step = parts.first else { return }
+                ids = ["o", "o.step.\(step)", "o.keys.\(abs(MusicKey(rawValue: exercise.key).sharps) > 3 ? "many" : "few")"]
+                for note in notes { add(ids + (note.count > 7 ? ["o.part.\(note[7])"] : []), Double(note[3]) / 2) }
+                return
             case "transposed":
                 // By 0 half steps: a tune as it is written, before it is moved.
                 guard parts.count > 2, parts[1] != "0" else { return }

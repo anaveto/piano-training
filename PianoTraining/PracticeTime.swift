@@ -122,7 +122,7 @@ extension Statistics {
         let all = Set(days), tally = history(subject).filter { all.contains($0.day) }.flatMap(\.tallies.values).reduce(Tally(), +)
         let reached = days.filter { isReached(subject, on: $0) }.count
         return [("Time", spoken(seconds(subject, days))), ("Target reached", target(subject) == nil ? "–" : reached == 1 ? "1 day" : "\(reached) days"),
-                ([.notes, .chords, .byEar, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
+                ([.notes, .chords, .byEar, .shift, .theory].contains(subject) ? "Answers" : "Notes", "\(tally.count)"),
                 ("Right", tally.right ?? "–"),
                 ("Known now", course.standing)]
     }

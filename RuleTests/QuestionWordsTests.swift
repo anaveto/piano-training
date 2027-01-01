@@ -45,6 +45,35 @@ import Testing
         #expect(own.prompt(settings) == "Play the 3 notes: 1 of 3")
     }
 
+    /// Something with several notes at once, in the automatic mode.
+    private func row(_ item: String) async throws -> (own: Trainer, settings: Settings) {
+        let settings = try Settings(saved: Data(#"{"autoNotes":true,"heard":{}}"#.utf8)), own = trainer(settings)
+        own.ask(item, settings)
+        await go(20) { own.phase == .answering }
+        try #require(own.row.item == item)
+        return (own, settings)
+    }
+    @Test(arguments: [("x3", "Play the 3 notes: 0 of 3"), ("p:third:2", "Play the 2 pairs: 0 of 4 notes"), ("m:pair:3", "Play notes and pairs: 0 of N notes"), ("m:chord:3", "Play notes and chords: 0 of N notes"),
+                      ("b:12:3", "Play with both hands: 0 of N notes"), ("r:1", "Play the bar with both hands: 0 of N notes"), ("r:4", "Play the 4 bars with both hands: 0 of N notes")])
+    func ofSeveralAtOnceItSaysWhatTheyAre(_ item: String, _ words: String) async throws {
+        let (own, settings) = try await row(item)
+        #expect(own.prompt(settings) == words.replacingOccurrences(of: "N", with: "\(own.question.count)"))
+        own.stop()
+    }
+    /// Each key goes up before the next one comes down.
+    @Test func whatSoundsTogetherIsPlayedTogether() async throws {
+        let (own, settings) = try await row("p:third:2")
+        for key in own.question { own.key(key, true); own.key(key, false) }
+        #expect(own.isRight == false && own.prompt(settings) == "The right notes, but not together")
+        own.stop()
+    }
+    @Test func ofBarsOfAPieceMostIsEnough() async throws {
+        let (own, settings) = try await row("r:1"), high = try #require(own.question.max()) + 1
+        for key in own.question.indices { own.key(high + key % 2, true); own.key(high + key % 2, false) }
+        #expect(own.isRight == false && own.prompt(settings) == "0% of the notes; 85% are enough")
+        own.stop()
+    }
+
     @Test func theRightNoteIsCorrect() async {
         let settings = byHand(), own = await asked(settings)
         own.key(64, true)
@@ -149,8 +178,9 @@ import Testing
     }
 
     @Test func theAutomaticModeHasTheFirstOctave() async {
+        // From C4 to C5.
         let settings = Settings(), own = trainer(settings)
-        #expect(own.room(settings).steps == 28...34 && own.room(settings).count == 1)
+        #expect(own.room(settings).steps == 28...35 && own.room(settings).count == 1)
     }
 
     @Test func withoutANoteTheStaffStands() {
@@ -366,9 +396,10 @@ import Testing
     }
 
     @Test func whatIsKnownAndDueIsCounted() throws {
-        let theory = try at(.theory), chords = try at(.chords)
+        let theory = try at(.theory), chords = try at(.chords), notes = try at(.notes)
         #expect(theory.known.map(\.name) == ["Known", "Due today"] && theory.known.map(\.value) == ["0 of \(theory.course.path.count)", "0"])
         #expect(chords.known.map(\.name) == ["Known", "Reads the symbols of tunes", "Due today"] && chords.known[1].value.hasPrefix("up to level "))
+        #expect(notes.known.map(\.name) == ["Known", "Chords of tunes known by ear", "Due today"] && notes.known[1].value == "0%")
     }
 
     @Test func aCheckUpIsAnnounced() throws {

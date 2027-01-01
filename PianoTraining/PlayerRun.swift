@@ -198,7 +198,7 @@ class PlayerRun {
     private func beginListenSchedule() {
         listenTask?.cancel()
         let audition = MetronomeAudition(tempo: listenTempo, metre: listenMetre)
-        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds
+        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds * Double(audition.bars)
         let ahead = 0.08 + latency, start = Clock.now + 0.17 + ahead
         listenTask = Task { @MainActor [weak self] in
             var bar = 0
@@ -304,6 +304,12 @@ class PlayerRun {
             stop()
             resetPiano()
         }
+    }
+
+    @ObservationIgnored private var restsFromKeys = false
+    /// While the microphone listens the iPad plays nothing: its engine would take the sound for itself and end the recording.
+    func rest(_ on: Bool) {
+        if on, playsKeys { restsFromKeys = true; playKeys(false) } else if !on, restsFromKeys { restsFromKeys = false; playKeys(true) }
     }
 
     /// Seconds until the last note of a sequence starts and until it ends.

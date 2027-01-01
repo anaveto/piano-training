@@ -1,12 +1,11 @@
 import Foundation
 import Observation
 
-/// Automatic practice: a bit of everything each day. Each training has one turn a day, on the area (Areas.swift) that needs it most, since what was practised settles in
-/// sleep; then come all the bars that the user added, each of them. What time is left goes to what can be practised without end, as reading new music. What a short
-/// day did not reach comes first on the next one. The daily targets play no part in it.
+/// Automatic practice: many short sessions, each in another field than the two before it (Fields.swift). A session is about five minutes long: one thing is worked from its
+/// beginning to its end, and what is short is followed by something else of the same field. The daily targets play no part in it.
 @MainActor @Observable
 final class Practice {
-    /// A check-up, an area on its turn of the day, or what can be practised without end.
+    /// A check-up, an area on its turn of the day, or what comes again on the same day because it is other music or other questions each time.
     enum Kind { case checkUp, area, free }
 
     struct Block: Identifiable, Equatable {
@@ -17,6 +16,8 @@ final class Practice {
         var kind = Kind.area
         /// Why it comes now.
         let reason: String
+        /// It belongs to the same session as the one before it.
+        var goesOn = false
         /// As in the statistics: with the count-offs, without the pauses.
         var seconds = 0.0
         /// The share of right answers, and what has become firm or known.
@@ -24,6 +25,7 @@ final class Practice {
         var learned: [String] = []
         @MainActor var title: String { part.map { Area(subject: subject, part: $0) }.flatMap { $0.part.isEmpty || $0.name == subject.title ? nil : "\(home.title): \($0.name)" } ?? subject.title }
         @MainActor var home: Subject { Area(subject: subject, part: part ?? "").home }
+        @MainActor var field: Field { Field(Area(subject: subject, part: part ?? "")) }
     }
 
     enum Stage: Equatable { case card, training, done }
@@ -52,36 +54,45 @@ final class Practice {
     @ObservationIgnored private var isLeft = false
     /// The trainings that are not at work have not heard of a change yet.
     @ObservationIgnored private var isChanged = false
-    /// What the block is for, what was firm before it, and when something was gained last, in its seconds.
-    @ObservationIgnored private var aims: Set<String> = []
+    /// What was firm before it.
     @ObservationIgnored private var firm: Set<String> = []
-    @ObservationIgnored private var gain = (steps: 0, at: 0.0)
     /// The exercises that were put away before it began.
     @ObservationIgnored private var turns = 0
     /// Why the block ended by itself.
     @ObservationIgnored private var ending: String?
-    /// The areas that were skipped before their least time, and how often: they keep their turn, and come after all others once more in this session.
+    /// What was skipped before anything of it was finished, and how often: it keeps its turn, and comes after all others once more in this session.
     @ObservationIgnored private var skipped: [String: Int] = [:]
     private static let late = "its time is over"
-    /// In the seconds of the block: when it was opened, and when the last thing began that it has: a question, a piece of music or an exercise, with all its tries.
-    @ObservationIgnored private var opened = 0.0
+    /// What follows in the same session, once the block ended for it.
+    @ObservationIgnored private var ahead: Need?
+    /// How often it was asked for something new, and how long the session had gone before the block.
+    @ObservationIgnored private var asked = 0
+    @ObservationIgnored private var before = 0.0
+    /// The shortest of what could follow, in seconds.
+    @ObservationIgnored private var shortest: Double?
+    /// It goes on after the app was closed: its turn is counted already.
+    @ObservationIgnored private var resumes = false
+    @ObservationIgnored private let turnsOfDay: Turns
+    /// In the seconds of the block: when the last thing began that it has: a round of questions, a piece of music or an exercise, with all its tries.
     @ObservationIgnored private var begun = 0.0
     /// The block waits for the pedal.
     @ObservationIgnored private(set) var waits = false
     @ObservationIgnored var now: () -> Date = { .now }
 
     /// `subjects`: the trainings that can be had.
-    init(_ courses: [Subject: Course], _ statistics: Statistics, _ settings: Settings) {
-        (self.courses, self.statistics) = (courses, statistics)
+    init(_ courses: [Subject: Course], _ statistics: Statistics, _ settings: Settings, _ turns: Turns? = nil) {
+        (self.courses, self.statistics, turnsOfDay) = (courses, statistics, turns ?? .shared)
         self.settings = Self.steered(settings)
         without = Self.notToday
     }
 
     func start() {
         guard blocks.isEmpty else { return }
+        courses.values.forEach { $0.hasOneKey = true }
         write("start", strengths: strengths)
         if let own = Self.stopped(courses, without) {
             blocks = [own]
+            resumes = turnsOfDay.sessions(day).last?.field == blocks[0].field
             return write("choice", reason: "stopped before")
         }
         if let data = UserDefaults.standard.data(forKey: "openBlock") { log.notice("the block that was open does not go on, off today are \(self.without.map(\.rawValue).sorted(), privacy: .public): \(String(decoding: data, as: UTF8.self), privacy: .public)") }
@@ -96,7 +107,7 @@ final class Practice {
     /// The app was closed by the system or replaced in the middle of a block: it goes on, while something is left of it.
     private static func stopped(_ courses: [Subject: Course], _ without: Set<Subject>) -> Block? {
         guard let open = open(), let subject = Subject(rawValue: open.subject), let course = courses[subject], comes(Area(subject: subject, part: open.part ?? ""), without) else { return nil }
-        let own = Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", seconds: open.seconds)
+        let own = Block(id: 0, subject: subject, part: open.part, kind: open.isFree ? .free : open.isCheckUp ? .checkUp : .area, reason: "Goes on where it stopped", goesOn: true, seconds: open.seconds)
         return canBegin(own, course) ? own : nil
     }
     /// There is something to ask or to play in it, and it is not switched off.
@@ -135,8 +146,8 @@ final class Practice {
     /// The settings of a session: every training by itself.
     private static func steered(_ settings: Settings) -> Settings {
         var settings = settings
-        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true)
-        (settings.readsFree, settings.leavesAreas) = (false, true)
+        (settings.autoSolo, settings.autoTheory, settings.autoNotes, settings.autoByEar, settings.autoShift, settings.autoChords, settings.autoKeys, settings.autoTechnique, settings.autoRhythm, settings.autoHarmony, settings.autoLeads, settings.autoSpare, settings.autoTransposing) = (true, true, true, true, true, true, true, true, true, true, true, true, true)
+        (settings.readsFree, settings.spare.isFree, settings.leavesAreas) = (false, false, true)
         settings.push.keys = 1
         return settings
     }
@@ -145,108 +156,71 @@ final class Practice {
 
     struct Need: Equatable {
         let subject: Subject, part: String?, kind: Kind
-        /// How firm it is, 0 to 1, and by what it stands in line.
-        let strength: Double, reason: String
-        var rank = 0.0
+        /// How firm it is, 0 to 1.
+        var strength: Double, reason: String
+        /// The number of its last turn (Fields.swift).
+        var last = -1
+        /// It was begun today and is not put away; it goes on in the session that was broken off.
+        var isMidway = false, goesOn = false
+        /// It was never worked on.
+        var isNew = false
         @MainActor var title: String { Block(id: 0, subject: subject, part: part, reason: "").title }
         var id: String { "\(subject.rawValue).\(part ?? "")" }
         var area: Area { Area(subject: subject, part: part ?? "") }
     }
 
-    /// The trainings in the order in which they have their check-up.
-    private static let order: [Subject] = [.notes, .chords, .theory, .rhythm, .byEar, .keys, .technique, .harmony, .leads, .transposing, .solo, .passages]
-
-    /// Nobody plays from chord symbols who cannot read them: these trainings come as soon as the chords of their first exercise are firm in Chord notation.
+    /// Nobody plays from chord symbols who cannot read them: these trainings come as soon as the chords of their first exercise are firm in Chord notation. And notes are
+    /// left out by those who read music for two hands, past the first steps of Sight reading.
     static func waits(_ subject: Subject, _ courses: [Subject: Course]) -> Bool {
+        // Nor plays in another key what cannot be found in its own.
+        if subject == .shift, let tunes = courses[.byEar] {
+            let phrases = tunes.path.filter { Quiz.kind($0) == .melody }
+            return tunes.awaitsPlacement || !phrases.isEmpty && !phrases.contains(where: tunes.isFirm)
+        }
+        if subject == .spare, let keys = courses[.keys] { return keys.awaitsPlacement || keys.ownLevel.map { $0 < FirstSteps.end } ?? false }
         guard [.harmony, .leads, .solo].contains(subject), let chords = courses[.chords], let own = courses[subject] else { return false }
         return chords.awaitsPlacement || !Together.isReady(chords, own)
     }
 
-    /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak; then each training that had none, on the area that stands first in
-    /// it (Areas.swift); then the bars that the user added. What did not come on the day before goes before all others.
-    /// `all`: also those that were left out for today, for what waits for them.
-    static func needs(_ courses: [Subject: Course], all: [Subject: Course]? = nil) -> [Need] {
-        let open = order.filter { !waits($0, all ?? courses) }.compactMap { courses[$0] }, placed = open.filter { !$0.awaitsPlacement }
-        let first = (all ?? courses).values.compactMap(\.firstDay).min(), isClosed = !Returning.shared.isOpen
-        let areas = placed.flatMap { course in
-            let all = course.areas(new: course.settings.practiceNew, most: course.settings.practiceOpen, since: first), days = course.waited(since: first)
-            // What was learned and comes back has had its share of the day (Returning.swift): it goes on when nothing else waits.
-            let late = { (area: Area) -> Double in isClosed && course.hasOnlyBack(area.part) ? 10_000 : 0 }
-            let turn = course.hadTurn ? nil : all.filter { !$0.area.isOwn }.min { $0.rank + late($0.area) < $1.rank + late($1.area) }
-            return (turn.map { [(course, $0, rank: rank($0.rank * Double($0.waited) / Double(days), days, 1) + late($0.area))] } ?? [])
-                + all.filter(\.area.isOwn).map { (course, $0, rank: rank($0.rank, $0.waited, 2) + late($0.area)) }
-        }
-        // One that was switched off while the session is open has none either.
-        return open.filter { $0.awaitsPlacement && !Area(subject: $0.subject, part: "").isOff($0.settings) }.map { Need(subject: $0.subject, part: nil, kind: .checkUp, strength: 0, reason: "Check-up: finds where to begin") }
-            + areas.map { course, own, rank in
-                Need(subject: course.subject, part: own.area.part, kind: .area, strength: own.strength,
-                     reason: own.area.isOwn ? "Added by you: " + (own.strength < 0.005 ? "not learned yet" : "\(SkillReport.percent(own.strength)) learned") : course.isAtWall(own.area.part) ? "The keys that failed last time" : course.call(own.area.part).map { "Goes wrong in music: \($0.ability.name.replacingOccurrences(of: "In music: ", with: "")), \(SkillReport.percent($0.share)) right" } ?? (own.strength < 0.005 ? "New: not learned yet" : (own.isNew ? "New, and among the weakest: " : own.strength < Course.weak ? "Among the weakest: " : "") + "\(SkillReport.percent(own.strength)) learned" + (own.waited > 1 && !own.isNew ? ", last worked on \(own.waited) days ago" : "")), rank: rank)
-            }.sorted { $0.rank < $1.rank }
+    /// All that waits for its turn today: first the check-ups, without which nobody knows what is weak, then what waited longest. `all`: also the trainings that were left out for
+    /// today, for what waits for them.
+    static func needs(_ courses: [Subject: Course], all: [Subject: Course]? = nil, without: Set<Subject> = []) -> [Need] {
+        guard let settings = courses.values.first?.settings else { return [] }
+        return Rota(courses: courses, all: all ?? courses, turns: .shared, settings: settings, without: without).waiting
     }
-
-    /// `place`: 1 for a training, 2 for bars that the user added, 0 for what did not come on the day before or was begun today and is not put away.
-    private static func rank(_ rank: Double, _ waited: Int, _ place: Int) -> Double { rank + (rank == 0 || waited > 1 ? 0 : 1000 * Double(place)) }
 
     /// A training that is left out today leaves the bars that the user added: each of those is left out by itself.
     private static func comes(_ area: Area, _ without: Set<Subject>) -> Bool { area.isOwn || !without.contains(area.home) }
     private func comes(_ area: Area) -> Bool { Self.comes(area, without) }
 
-    /// Reading and transposing take always other music, a lead sheet another tune, a melody by ear another phrase, and what is made up is never the same.
-    /// In this order: between the two ways of reading stands another training.
-    private static let endless: [(subject: Subject, part: String?)] = [(.keys, nil), (.byEar, Quiz.Kind.melody.rawValue), (.keys, Area.free), (.transposing, nil), (.leads, nil), (.solo, nil)]
-
     /// What a session would begin with now.
-    var needed: Need? { Self.needed(courses) }
+    var needed: Need? { choose() }
 
     /// Without what was put off for today.
     static func needed(_ courses: [Subject: Course]) -> Need? {
+        guard let settings = courses.values.first?.settings else { return nil }
         let without = notToday
         if let own = stopped(courses, without) { return Need(subject: own.subject, part: own.part, kind: own.kind, strength: 0, reason: own.reason) }
-        return arranged(courses, without) { needs(courses).first { comes($0.area, without) } ?? free(courses.filter { !without.contains($0.key) }, all: courses) }
+        return arranged(courses, without) { Rota(courses: courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses, turns: .shared, settings: settings, without: without).next() }
     }
 
     /// So many areas, the weakest at the top; those that do not come today any more stand after all that still waits.
     static func weakest(_ courses: [Subject: Course], _ count: Int) -> [Need] {
-        let without = notToday, waiting = arranged(courses, without) { needs(courses).filter { comes($0.area, without) }.sorted { ($0.kind == .checkUp ? 0 : 1, $0.strength) < ($1.kind == .checkUp ? 0 : 1, $1.strength) } }
+        let without = notToday, waiting = arranged(courses, without) { needs(courses, without: without).filter { comes($0.area, without) }.sorted { ($0.kind == .checkUp ? 0 : 1, $0.strength) < ($1.kind == .checkUp ? 0 : 1, $1.strength) } }
         let listed = Set(waiting.map(\.id)), others = courses.values.filter { !$0.awaitsPlacement && !waits($0.subject, courses) }.flatMap { course in
             course.parts.map { Area(subject: course.subject, part: $0) }.filter { course.isTrained($0.part) || course.isAtWork($0.part) }.filter { !$0.isOff(course.settings) }.map { area in
                 Need(subject: course.subject, part: area.part, kind: .area, strength: course.strength(area.part), reason: "\(SkillReport.percent(course.strength(area.part))) learned; "
-                     + (course.isTrained(area.part) ? "it had its turn today" : course.hadTurn && !area.isOwn ? "\(course.subject.title) had its turn today" : "it comes on another day"))
+                     + (course.isTrained(area.part) ? "it had its turn today" : "it comes on another day"))
             }.filter { !listed.contains($0.id) }
         }
         return Array((waiting + others.sorted { ($0.strength, $0.id) < ($1.strength, $1.id) }).prefix(count))
     }
 
-    /// They take turns, from one session to the next, too: what had its turn longest ago comes.
-    private static func free(_ courses: [Subject: Course], all: [Subject: Course]) -> Need? {
-        endless.compactMap { own -> (need: Need, turn: Int)? in
-            // Who cannot read chord symbols yet improvises on two notes, the same over all chords.
-            let isEarly = own.subject == .solo && waits(.solo, all), part = isEarly ? SoloWay.few.rawValue : own.part
-            guard isEarly || !waits(own.subject, all), let course = courses[own.subject], !course.isSpent, !Area(subject: own.subject, part: "").isOff(course.settings) else { return nil }
-            // What is off does not come here either: one of its areas, or all of them.
-            let off = course.settings.practiceWithoutAreas, parts = course.parts.filter { !off.contains(Area(subject: own.subject, part: $0).id) }
-            guard part.map(parts.contains) ?? parts.contains(where: { $0 != Area.free }), !isEarly || course.hasWork(SoloWay.few.rawValue) else { return nil }
-            return (Need(subject: own.subject, part: part, kind: .free, strength: course.strength, reason: "Everything had its turn today; this one never runs out"), course.turn(free: name(own.subject, part)))
-        }.min { $0.turn < $1.turn }?.need
-    }
-
-    /// By this name the turns are counted: Improvisation is one, on two notes and on all.
-    private static func name(_ subject: Subject, _ part: String?) -> String { subject == .solo ? "" : part ?? "" }
-    private func tookFree(_ block: Block) { courses[block.subject]?.took(free: Self.name(block.subject, block.part), 1 + (courses.values.map(\.lastFree).max() ?? 0)) }
-
-    /// All that waits, without what is put off for today: an exercise made in Technique goes with Technique.
-    private var waiting: [Need] { Self.needs(courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses).filter { comes($0.area) } }
-
-    private func id(_ block: Block) -> String { Need(subject: block.subject, part: block.part, kind: block.kind, strength: 0, reason: "").id }
-
-    /// The first in line, and not the same training twice in a row while another one waits.
-    private func choose() -> Need? {
-        let open = courses.filter { !without.contains($0.key) }, waiting = self.waiting.filter { need in skipped[need.id] == nil || block.map(id) != need.id }
-        let all = (0...1).flatMap { times in waiting.filter { skipped[$0.id, default: 0] == times } }
-        // Without another training that waits for the same turn: what was learned does not go before it.
-        let now = all.first.map { first in all.filter { ($0.rank < 10_000) == (first.rank < 10_000) } } ?? []
-        return now.first { $0.kind == .checkUp } ?? now.first { $0.subject != block?.subject } ?? now.first ?? Self.free(open, all: courses)
-    }
+    private var day: Int { courses.values.first?.today() ?? 0 }
+    /// An exercise made in Technique goes with Technique.
+    private var choice: Rota { Rota(courses: courses.filter { $0.key == .passages || !without.contains($0.key) }, all: courses, turns: turnsOfDay, settings: settings, without: without, skipped: skipped) }
+    private var waiting: [Need] { choice.waiting }
+    private func choose() -> Need? { choice.next() }
 
     // MARK: What is written down of it
 
@@ -271,40 +245,46 @@ final class Practice {
 
     // MARK: The session
 
-    /// On to the next block, or to the end.
-    private func go() {
+    /// On to the next block, `next` in the same session, or to the end.
+    private func go(_ next: Need? = nil) {
         let over = settings.practiceLength > 0 && total >= Double(settings.practiceLength) * 60
         // Bars that went wrong a moment ago may have become an exercise.
         courses[.passages]?.adopt(settings)
         // What was switched off or on since comes no more, or again.
         if isChanged { courses.values.forEach { $0.adopt(settings) } }
         isChanged = false
-        for subject in [Subject.chords, .harmony, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
+        for subject in [Subject.chords, .harmony, .leads, .solo] { courses[subject]?.arrange = { [weak self] in self.map { Self.arrange($0.courses, $0.without) } } }
         Self.arrange(courses, without)
-        guard !over, let next = choose() else {
+        guard let own = next ?? (over ? nil : choose()) else {
             log.notice("no further block: \(over ? "the time is over" : "nothing waits", privacy: .public); \(Int(self.total)) s of \(self.settings.practiceLength) min, left out \(self.without.map(\.rawValue).sorted(), privacy: .public)")
             return end()
         }
-        blocks.append(Block(id: blocks.count, subject: next.subject, part: next.part, kind: next.kind, reason: next.reason))
+        blocks.append(Block(id: blocks.count, subject: own.subject, part: own.part, kind: own.kind, reason: own.reason, goesOn: next != nil || own.goesOn))
         stage = .card
         keep()
         let all = waiting.map { (Area(subject: $0.subject, part: $0.part ?? "").id, $0.strength) }
-        write("choice", reason: next.reason, needs: Dictionary(all) { first, _ in first })
+        write("choice", reason: own.reason, needs: Dictionary(all) { first, _ in first })
     }
 
-    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today.
+    /// A common progression comes before a rare chord, and no progression before its chords, while both trainings come today; no song comes before its chords. No tune comes before its chords
+    /// either, unless Chord notation is off or has its check-up still to come. A progression that is firm gets a tune in Lead sheets.
     private static func arrange(_ courses: [Subject: Course], _ without: Set<Subject>) {
-        guard let chords = courses[.chords], let harmony = courses[.harmony] else { return }
+        Songs.arrange(courses, isStrict: true)
+        courses[.leads]?.sequences = courses[.harmony].flatMap { harmony in harmony.awaitsPlacement ? nil : { Together.sequences(harmony) } }
+        guard let chords = courses[.chords] else { return }
+        if let leads = courses[.leads] { (leads.later, leads.knows) = chords.awaitsPlacement ? ([], nil) : (Together.later(chords, leads: leads), Together.knows(chords)) }
+        guard let harmony = courses[.harmony] else { return }
         let isBoth = !without.contains(.chords) && !without.contains(.harmony) && !harmony.awaitsPlacement && !waits(.harmony, courses)
         (chords.later, harmony.later) = isBoth ? Together.later(chords, harmony) : ([], [])
-        if let solo = courses[.solo] { solo.later = !without.contains(.chords) && !without.contains(.solo) && !solo.awaitsPlacement && !waits(.solo, courses) ? Together.waiting(chords, solo) : [] }
-        courses[.leads]?.reads = without.contains(.chords) ? nil : Set(chords.path.filter(chords.isFirm))
+        // Beside the songs whose chords are not firm yet.
+        if let solo = courses[.solo], !without.contains(.chords), !without.contains(.solo), !solo.awaitsPlacement, !waits(.solo, courses) { solo.later.formUnion(Together.waiting(chords, solo)) }
     }
 
     /// The same for one question from outside of a session; what was set stays as it was.
     private static func arranged<Answer>(_ courses: [Subject: Course], _ without: Set<Subject>, _ answer: () -> Answer) -> Answer {
-        let before = courses.mapValues(\.later)
-        defer { before.forEach { courses[$0]?.later = $1 } }
+        let before = courses.mapValues { ($0.later, $0.sooner, $0.knows, $0.sequences, $0.hasOneKey) }
+        defer { for (subject, own) in before { if let course = courses[subject] { (course.later, course.sooner, course.knows, course.sequences, course.hasOneKey) = own } } }
+        courses.values.forEach { $0.hasOneKey = true }
         arrange(courses, without)
         return answer()
     }
@@ -319,36 +299,64 @@ final class Practice {
 
     var total: Double { blocks.reduce(0) { $0 + $1.seconds } }
 
+    /// Only a new session waits for the pedal: what follows in one comes as the next exercise of a training does.
+    var asksPedal: Bool { settings.waitForPedal && !(blocks.count > 1 && block?.goesOn == true) }
+
     /// The card was seen: the training stands there, and begins with the pedal unless this has `started` it on the card.
     func begin(started: Bool = false) {
         guard stage == .card, let block, let course = courses[block.subject] else { return }
-        waits = settings.waitForPedal && !started
+        waits = asksPedal && !started
         course.adopt(settings)
         course.focus(on: block.part)
+        course.turnTo = { [weak self] in self?.turn(to: $0) ?? false }
         course.steer(Double(settings.practiceLow) / 100...Double(settings.practiceHigh) / 100, gently: blocks.count == 1)
-        aims = course.readsFree ? [] : Set(course.drilled + course.due.prefix(20))
         firm = Set(course.path.filter(course.isFirm))
         isLeft = false
-        (gain, more, turns, ending, climb) = ((steps(course), 0), 0, course.turnsDone, nil, nil)
-        (opened, begun) = (block.seconds, block.seconds)
+        (more, turns, ending, climb, ahead, asked, begun) = (0, course.turnsDone, nil, nil, nil, 0, block.seconds)
+        if !resumes { turnsOfDay.begin(block.field, line(block), Area(subject: block.subject, part: block.part ?? "").id, isNew: !block.goesOn, day) }
+        resumes = false
+        before = (turnsOfDay.sessions(day).last?.seconds ?? block.seconds) - block.seconds
+        look()
         stage = .training
         keep()
         write("begin")
     }
 
-    private func steps(_ course: Course) -> Int { course.items(.learning).reduce(course.items(.known).reduce(0) { $0 + course.needed($1) }) { $0 + course[$1].steps } }
+    private func need(_ block: Block) -> Need { Need(subject: block.subject, part: block.part, kind: block.kind, strength: 0, reason: block.reason) }
+    private func line(_ block: Block) -> String { Rota.line(need(block)) }
+
+    /// "Too easy" at the end of an area: the block goes on with the next one, where the next step is. That was the turn of the first one. Not to an area that is off or left out today.
+    private func turn(to part: String) -> Bool {
+        guard stage == .training, let block, block.kind == .area || block.kind == .free && block.part != nil, let course = courses[block.subject], course.parts.contains(part), !Area(subject: block.subject, part: part).isOff(settings) else { return false }
+        if let own = block.part, block.kind == .area { course.train(own) }
+        blocks[blocks.count - 1].part = part
+        course.focus(on: part)
+        turnsOfDay.begin(block.field, line(blocks[blocks.count - 1]), Area(subject: block.subject, part: part).id, isNew: false, day)
+        // A round of questions goes on, with others.
+        (turns, begun) = (course.turnsDone, step(block) == 1 ? block.seconds : begun)
+        look()
+        keep()
+        write("turn", reason: "nothing harder was left in \(block.part ?? "it")")
+        return true
+    }
 
     /// A sign of practice: the time since the last one counts for the block as it does for the day.
     func practise() {
         guard stage == .training, let block else { return }
-        blocks[blocks.count - 1].seconds += statistics.practise(block.home, now: now())
+        spend(statistics.practise(block.home, now: now()))
     }
 
     /// A pause began: it does not count from its first second on.
     func rest() {
         guard stage == .training else { return }
-        blocks[blocks.count - 1].seconds += statistics.rest(now: now())
+        spend(statistics.rest(now: now()))
+        turnsOfDay.keep()
         keep()
+    }
+
+    private func spend(_ seconds: Double) {
+        blocks[blocks.count - 1].seconds += seconds
+        turnsOfDay.spend(seconds, blocks[blocks.count - 1].field, day)
     }
 
     /// Asked before each new question, piece of music or exercise, and not before the further tries at one: the block is over.
@@ -356,51 +364,77 @@ final class Practice {
     func isOver(after: Double = 0) -> Bool {
         guard stage == .training, let block, let course = courses[block.subject] else { return true }
         let time = block.seconds + after
+        // Pages with sheet music bring the first one without this question.
+        if asked == 0, time - begun >= 1 { asked = 1 }
         if ends(block, course, time) { return true }
-        learn(block, until: time)
-        begun = time
+        if asked % step(block) == 0 {
+            learn(block, until: time)
+            look()
+        }
+        asked += 1
         return false
     }
 
+    /// So many questions are one thing, like one piece of music or one exercise.
+    private func step(_ block: Block) -> Int { block.kind != .checkUp && Rota.isBrief(block.subject, settings) ? max(1, settings.plan.round) : 1 }
+
     private func ends(_ block: Block, _ course: Course, _ time: Double) -> Bool {
         if over(isLeft, "it was switched off") { return true }
-        // Whatever it is, one of it comes, also where it goes on after its time.
-        let isFirst = time - opened < 1, isLate = !isFirst && isLate(block, time)
-        if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") || over(isLate, Self.late) }
-        if isFirst { return false }
-        if course.climbs, block.part != Area.dynamics { return course.turnsDone > turns && over(!course.hasWork(block.part ?? ""), "nothing is left of it today") || over(isLate, Self.late) }
-        // Of Rhythm an area is one pattern: put away, it does not come again in other bars.
-        if block.subject == .rhythm, block.kind == .area, over(course.turnsDone > turns, "rests until another day") { return true }
-        // A progression that is begun is worked to its end.
-        if course.isPushing, course.turnsDone == turns { return false }
-        if over(isLate, Self.late) { return true }
-        if course.isPushing { return false }
-        if over(course.isSpent, "nothing is left of it today") { return true }
-        let steps = steps(course), short = min(longest(block), Double(settings.practiceShort) * 60 + more)
-        // It came while there was time for what comes back: that is over now, and other areas have more to do.
-        if block.kind == .area, block.seconds >= short, !Returning.shared.isOpen, course.hasOnlyBack(block.part ?? ""), over(true, "what comes back has had its share of the day") { return true }
-        if steps > gain.steps { gain = (steps, block.seconds) }
-        guard block.kind == .area else { return false }
-        if !aims.isEmpty, block.seconds >= short, aims.allSatisfy({ course.isFirm($0) && !(Returning.shared.isOpen && course.due.contains($0)) }) { return over(true, "all of it is learned") }
-        return over(block.seconds >= short && block.seconds - gain.at >= Double(60 * settings.practiceStall), "nothing gained for \(counted(settings.practiceStall, "minute"))")
+        // Whatever it is, one of it comes.
+        if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
+        // What is begun is worked to its end: a rhythm, a progression, a round of questions.
+        guard asked > 0, asked % step(block) == 0, !course.isPushing || course.turnsDone > turns else { return false }
+        guard let next = next(time) else { return over(true, before + time >= most / 2 ? Self.late : "nothing is left of it today") }
+        guard (next.subject, next.part) != (block.subject, block.part) else { return false }
+        ahead = next
+        return over(true, "something else of the same field follows")
     }
 
-    private func longest(_ block: Block) -> Double { Double(block.kind == .checkUp ? settings.practiceCheckUp : settings.practiceBlock) * 60 + more }
+    /// The check-up is done: is there something else to follow it?
+    private func follows(_ time: Double) -> Bool {
+        ahead = next(time)
+        return true
+    }
 
-    /// At this time of the block nothing new begins: with one more of the usual length it would end farther from the time of an area than without it.
-    private func isLate(_ block: Block, _ time: Double) -> Bool { time + length(block, until: time) / 2 >= longest(block) }
+    /// What comes after this in the same session; the same again where it has no end of its own, or where the user wants more of it.
+    private func next(_ time: Double) -> Need? {
+        guard let block, let course = courses[block.subject], let session = turnsOfDay.sessions(day).last else { return nil }
+        let own = need(block), spent = before + time
+        // A rhythm that was put away does not come again in other bars.
+        let isDone = block.kind == .checkUp || block.subject == .rhythm || course.isSpent || course.climbs && block.part != Area.dynamics && !course.hasWork(block.part ?? "")
+        if !isDone, more > 0 || [.solo, .leads].contains(block.subject) { return spent + length(own) / 2 < most ? own : nil }
+        return choice.follow(session, spent, most: most, but: isDone ? own : nil, length: length)
+    }
 
-    /// How long a question, a piece of music or an exercise takes the player with all its tries, in seconds: as those before it, and the one at hand counts for a fifth.
+    /// The time of a session, in seconds.
+    private var most: Double { Double(settings.practiceBlock) * 60 + more }
+    /// A check-up has a time of its own.
+    private func longest(_ block: Block) -> Double { block.kind == .checkUp ? Double(settings.practiceCheckUp) * 60 + more : most }
+
+    /// How long one thing takes the player with all its tries, in seconds: as those before it, and the one at hand counts for a fifth.
     private func length(_ block: Block, until time: Double) -> Double {
         let own = max(0, time - begun)
-        return Self.lengths[kind(block)].map { $0 + (own - $0) / 5 } ?? own
+        return Self.lengths[kind(need(block))].map { $0 + (own - $0) / 5 } ?? own
     }
-    private func learn(_ block: Block, until time: Double) { if time - begun >= 1 { Self.lengths[kind(block)] = length(block, until: time) } }
+    private func learn(_ block: Block, until time: Double) {
+        if asked > 0, time - begun >= 1 { Self.lengths[kind(need(block))] = length(block, until: time) }
+        begun = time
+    }
+    private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
-    private func kind(_ block: Block) -> String { (block.kind == .checkUp ? "check-up " : "") + block.subject.rawValue + ([Area.free, Area.dynamics].contains(block.part) ? " \(block.part!)" : "") }
+    private func kind(_ need: Need) -> String {
+        (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + ([Area.free, Area.dynamics].contains(need.part) ? " \(need.part!)" : "")
+    }
     private static var lengths: [String: Double] {
         get { UserDefaults.standard.dictionary(forKey: "usualLengths") as? [String: Double] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: "usualLengths") }
+    }
+
+    /// For the page: the shortest of what could follow.
+    private func look() {
+        shortest = nil
+        guard let block, block.kind != .checkUp, let session = turnsOfDay.sessions(day).last else { return }
+        shortest = more > 0 || [.solo, .leads].contains(block.subject) ? length(need(block)) : choice.shortest(session.field, but: block.subject == .rhythm ? need(block) : nil, length: length)
     }
 
     /// How much of the block is left.
@@ -408,18 +442,22 @@ final class Practice {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
         if block.kind == .checkUp { return course.placingLeft }
         if course.climbs, block.part != Area.dynamics { return climb }
-        if course.isPushing, block.seconds >= longest(block) { return climb ?? Left(share: 1, text: "until this one rests") }
+        if course.isPushing, before + block.seconds >= most { return climb ?? Left(share: 1, text: "until this one rests") }
         // The minutes stand at the top of the page.
-        return Left(share: min(1, block.seconds / longest(block)), text: "")
+        return Left(share: min(1, (before + block.seconds) / most), text: "")
     }
 
-    /// The time of the block; `today`: of its training.
+    /// The time of the session; `today`: of its training.
     func time(_ today: Double) -> WorkTime? {
         guard stage == .training, let block, let course = courses[block.subject] else { return nil }
-        let seconds = block.seconds + statistics.waited(block.home, now: now()), limit = longest(block)
-        // What is begun is finished, however long it takes; of Rhythm an area is one pattern.
-        if seconds >= begun && isLate(block, seconds) || block.subject == .rhythm && block.kind == .area { return WorkTime(spent: seconds, today: today, isEndless: true) }
-        return .block(seconds, limit: limit, word: "about ", share: block.kind == .checkUp ? course.placingLeft?.share : nil, today: today)
+        let own = block.seconds + statistics.waited(block.home, now: now()), seconds = before + own
+        if block.kind == .checkUp {
+            if own >= begun, asked > 0, own + length(block, until: own) / 2 >= longest(block) { return WorkTime(spent: own, today: today, isEndless: true) }
+            return .block(own, limit: longest(block), word: "about ", share: course.placingLeft?.share, today: today)
+        }
+        // What is begun is finished, however long it takes.
+        guard let shortest, seconds + shortest / 2 < most else { return WorkTime(spent: seconds, today: today, isEndless: true) }
+        return .block(seconds, limit: most, word: "about ", today: today)
     }
 
     /// Why the block ends by itself.
@@ -437,27 +475,39 @@ final class Practice {
             if !isOwn(block) { without.insert(block.home) }
         }
         rest()
-        if ending != nil, !isLeft { learn(block, until: blocks[blocks.count - 1].seconds) }
+        if ending != nil, !isLeft, asked > 0, asked % step(block) == 0 { learn(block, until: blocks[blocks.count - 1].seconds) }
         if block.kind == .area { course.putAwayLeft(in: block.part, until: course.today()) }
         blocks[blocks.count - 1].share = share
         // Skipped or late: what was passed until then counts, and the training begins without the rest of it. With a smaller keyboard it stays as it is until the larger one is back.
         if block.kind == .checkUp, !course.waitsForKeys { if !course.awaitsPlacement { course.finishPlacing() } else if isEmpty || !without.contains(block.home) { course.leaveCheckUp() } }
         blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement || course.waitsForKeys ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
-        if block.kind == .area, !isEmpty || isOwn(block) {
-            // Skipped before the least time it has not had its turn.
-            let seconds = blocks[blocks.count - 1].seconds
-            if isEmpty || ending != nil || seconds >= Double(settings.practiceShort) * 60 { course.train(block.part ?? "", seconds: seconds) } else { skipped[id(block), default: 0] += 1 }
-        }
-        if block.kind == .free, !isEmpty { tookFree(block) }
+        // Skipped before anything of it was finished it has not had its turn.
+        if block.kind != .checkUp, ending == nil, !isEmpty, asked <= step(block) {
+            skipped[need(block).id, default: 0] += 1
+            turnsOfDay.giveBack()
+        } else if block.kind == .area, !isEmpty || isOwn(block) { course.train(block.part ?? "") }
         course.steer(nil)
         course.focus(on: nil)
+        course.turnTo = nil
         write("end", reason: ending ?? "skipped", seconds: block.seconds, share: share, learned: blocks[blocks.count - 1].learned)
-        go()
+        // Skipped, or left out for today: another field.
+        go(ending == nil || isEmpty || isLeft ? nil : ahead.flatMap { comes($0.area) ? $0 : nil })
+    }
+
+    /// Asked before each question whether its time is over; and where the training has nothing that could be asked, the next one comes.
+    func attend(_ trainer: some Asking) {
+        trainer.isOver = { [weak self, weak trainer] in self?.closes { trainer?.score.share } == true }
+        trainer.onEmpty = { [weak self, weak trainer] in self?.leaves { trainer?.score.share } }
+    }
+    func attend(_ trainer: Soloist) {
+        trainer.isOver = { [weak self, weak trainer] in self?.closes { trainer?.accuracy } == true }
+        trainer.onEmpty = { [weak self, weak trainer] in self?.leaves { trainer?.accuracy } }
     }
 
     func addMore() {
         more += Double(settings.practiceBlock) * 60
-        ending = nil
+        (ending, ahead) = (nil, nil)
+        look()
         write("more")
     }
 
@@ -483,14 +533,13 @@ final class Practice {
         // Broken off in the middle of a block by "End".
         rest()
         if stage == .training, let block {
-            let isLong = block.seconds >= Double(settings.practiceShort) * 60, part = block.part ?? ""
-            if block.kind == .free, isLong { tookFree(block) }
+            let part = block.part ?? ""
             // That was its turn, unless an exercise is not worked to its end: it goes on today, and tomorrow it does not go before what had none.
             if block.kind == .area, let course = courses[block.subject] {
-                if course.turnsDone > turns || isLong && !course.isMidway(part) {
+                if course.turnsDone > turns || asked > step(block) && !course.isMidway(part) {
                     course.putAwayLeft(in: part, until: course.today())
-                    course.train(part, seconds: block.seconds)
-                } else if isLong { course.breakOff(part) }
+                    course.train(part)
+                } else if course.isMidway(part) { course.breakOff(part) }
             }
             write("end", reason: "the session was ended", seconds: block.seconds)
         }
@@ -499,7 +548,7 @@ final class Practice {
             $0.steer(nil)
             $0.focus(on: nil)
         }
-        courses.values.forEach { ($0.arrange, $0.later, $0.reads) = (nil, [], nil) }
+        courses.values.forEach { ($0.arrange, $0.later, $0.knows, $0.sequences, $0.hasOneKey, $0.turnTo) = (nil, [], nil, nil, false, nil) }
         if stage != .done { write("over", seconds: total, strengths: strengths) }
         stage = .done
         keep()

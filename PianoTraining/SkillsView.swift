@@ -121,9 +121,7 @@ struct SkillsPage: OpenPage {
 
     private func checkUp(_ course: Course) -> some View {
         let own = course.checkUp
-        return HStack {
-            Text(own.says).foregroundStyle(.secondary)
-            Spacer()
+        return Beside { Text(own.says).foregroundStyle(.secondary) } content: {
             if let button = own.button { Button(button) { course.turnCheckUp(); placing += 1 } }
         }
         .id(placing)

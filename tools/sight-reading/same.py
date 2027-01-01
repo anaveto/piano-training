@@ -2,8 +2,9 @@
 """Takes out of the extracts what is there twice apart from its key.   same.py OUT_FOLDER FILE.scores... [FILE.leads...] [FILE.pieces...]
 
 Extracts: the same keys at the same beats in the same metre, moved by any interval, also where all bars of a shorter one stand in a longer one. The
-longer one stays; of two alike the one that also comes on more staves, that has a composer, whose style has fewer extracts. Those with quarter tones,
-which a piano does not have, go, too, and those with a bar that is longer than its metre: the metronome would count another bar than the printed one.
+longer one stays; of two alike the one that is there already (in the environment: OLD, a folder with the files of before), that also comes on more staves, that has a
+composer, whose style has fewer extracts. Those with quarter tones, which a piano does not have, go, too, and those with a bar that is longer than its metre: the metronome
+would count another bar than the printed one.
 NEW=NAME.scores,... : only these lose extracts, also one of which all bars but one stand in another file; the rest stays as it is, with the lists that count its
 extracts by number (Halves.list, Theory.passages).
 Tunes (.leads): the same notes and chords; the one of the tune with more parts stays, and every part keeps its number.
@@ -17,15 +18,16 @@ SIGNS = {'staccato', 'accent', 'tenuto', 'strong-accent', 'staccatissimo', 'slur
 
 
 def bars(root):
-    """Of each bar the set of (key, beat), a note held by a tie once more, and how many quarters long it is; the parts together."""
+    """Of each bar the set of (key, beat), a note held by a tie once more, how many quarters long it is, and how many its metre has; the parts together."""
     out = []
     for part in root.findall('part'):
-        unit = 1
+        unit, full = 1, 4
         for number, bar in enumerate(part.findall('measure')):
-            if number == len(out): out.append([set(), 0])
+            if number == len(out): out.append([set(), 0, full])
             now = last = 0
             for e in bar:
                 if e.tag == 'attributes' and e.findtext('divisions'): unit = int(e.findtext('divisions'))
+                if e.tag == 'attributes' and e.findtext('time/beats'): full = out[number][2] = 4 * sum(map(int, e.findtext('time/beats').split('+'))) / int(e.findtext('time/beat-type'))
                 if e.tag == 'note' and e.find('grace') is None:
                     begin = last if e.find('chord') is not None else now
                     if e.find('chord') is None: last, now = now, now + int(e.findtext('duration') or 0) / unit
@@ -46,13 +48,13 @@ def form(bars):
 
 
 def forms(job):
-    """Of each extract of a piece the forms of all its runs of bars, {(first, bars): form}, and the quarters of its longest bar; None where it has quarter tones."""
+    """Of each extract of a piece the forms of all its runs of bars, {(first, bars): form}, and by how many quarters a bar is longer than its metre; None where it has quarter tones."""
     out = []
     for line in lzma.decompress(job).decode().split('\n'):
         root = ET.fromstring(line)
         if any(float(e.text or 0) % 1 for e in root.iter('alter')): out.append(None); continue
-        read = bars(root); own = [notes for notes, _ in read]
-        out.append(({(a, b - a): form(own[a:b]) for a in range(len(own)) for b in range(a + 1, len(own) + 1)}, max((long for _, long in read), default=0)))
+        read = bars(root); own = [notes for notes, *_ in read]
+        out.append(({(a, b - a): form(own[a:b]) for a in range(len(own)) for b in range(a + 1, len(own) + 1)}, max((long - full for _, long, full in read), default=0)))
     return out
 
 
@@ -68,17 +70,23 @@ def scores(paths, out):
             work, bar, _, line = struct.unpack('<HHHH', row[:8])
             if own[work][line] is None: quarter[f].add(i); continue
             runs, longest = own[work][line]
-            if longest > 4 * row[11] / row[12] + 0.01:
+            if longest > 0.01:
                 long[f].add(i)
-                if os.environ.get('LIST'): print('  ', os.path.basename(files[f][0]), works[work]['id'], bar, f'a bar of {longest:g} quarters in {row[11]}/{row[12]}')
+                if os.environ.get('LIST'): print('  ', os.path.basename(files[f][0]), works[work]['id'], bar, f'a bar {longest:g} quarters longer than its metre')
                 continue
             every.append((f, i, works[work], bar, (row[11], row[12]), runs))
     gone = collections.defaultdict(set, {f: quarter[f] | long[f] for f in range(len(files))})
+    there = set()
+    for path in paths if os.environ.get('OLD') else ():
+        before = os.path.join(os.environ['OLD'], os.path.basename(path))
+        if not os.path.exists(before): continue
+        data = open(before, 'rb').read(); count, end, length = struct.unpack('<III', data[4:16]); works = json.loads(lzma.decompress(data[end:end + length]))
+        for i in range(count): work, bar = struct.unpack('<HH', data[16 + 28 * i:20 + 28 * i]); there.add((os.path.basename(path), works[work]['id'], bar, data[24 + 28 * i]))
     size = collections.Counter(x[2]['style'] for x in every); length = [max(n for _, n in x[5]) for x in every]
     new = {f for f, (path, *_) in enumerate(files) if os.path.basename(path) in os.environ.get('NEW', '').split(',')}
     def rank(k):
         f, i, work, *_ = every[k]
-        return f in new, -length[k], work['style'] != 'Four parts', work['composer'] in ('Various', 'Traditional', ''), size[work['style']], os.path.basename(files[f][0]), i
+        return f in new, -length[k], (os.path.basename(files[f][0]), work['id'], every[k][3], length[k]) not in there, work['style'] != 'Four parts', work['composer'] in ('Various', 'Traditional', ''), size[work['style']], os.path.basename(files[f][0]), i
     kept, kinds = {}, collections.Counter()
     for k in sorted(range(len(every)), key=rank):
         f, i, work, bar, metre, runs = every[k]; whole = runs[0, length[k]]
@@ -109,7 +117,7 @@ def scores(paths, out):
         for i, row in enumerate(rows):
             if i in place: table.append(struct.pack('<H', place[i][0]) + row[2:6] + struct.pack('<H', place[i][1]) + row[8:])
         end = lzma.compress(json.dumps(names, ensure_ascii=False).encode(), preset=6)
-        with open(os.path.join(out, os.path.basename(path)), 'wb') as file: file.write(b'SRB3' + struct.pack('<III', len(table), offset, len(end)) + b''.join(table) + b''.join(body) + end)
+        with open(os.path.join(out, os.path.basename(path)), 'wb') as file: file.write(data[:4] + struct.pack('<III', len(table), offset, len(end)) + b''.join(table) + b''.join(body) + end)
         print(f'{os.path.basename(path)}: {len(rows)} extracts, {len(gone[f])} out, {len(table)} stay; pieces {len(works)}, {len(works) - len(names)} out')
     print(f'{sum(len(rows) for *_, rows in files)} extracts, {sum(map(len, gone.values()))} out: {sum(map(len, quarter.values()))} with quarter tones, {sum(map(len, long.values()))} with a bar too long,', ', '.join(f'{n} {what} in {where}' for (what, where), n in sorted(kinds.items())))
 
@@ -150,7 +158,7 @@ def pieces(path, out, drop):
     for e in entries:
         if drop and re.fullmatch(drop, e['id']): gone.append((e, 'elsewhere in the app')); continue
         root = ET.fromstring(re.sub(r'<!DOCTYPE[^>]*>', '', lzma.decompress(blocks[e['id']]).decode())); own = bars(root); at, notes = 0, set()
-        for bar, long in own: notes |= {(key, round(at + begin, 3)) for key, begin in bar}; at += long
+        for bar, long, _ in own: notes |= {(key, round(at + begin, 3)) for key, begin in bar}; at += long
         name = form([notes]) if len(notes) > 7 else None; signs = sum(x.tag in SIGNS for x in root.iter())
         if name in met and name:
             other, more = met[name]

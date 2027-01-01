@@ -184,6 +184,37 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)).reading.name(settings.readings) == "Rags")
     }
 
+    /// Music with a chord wider than the reach of one hand does not come, and the wider the reach the more music there is.
+    @Test func reachOfOneHand() throws {
+        let library = Library.shared, before = library.reach
+        defer { library.reach = before }
+        var counts: [Int] = []
+        for reach in [12, 14, 16, 127] {
+            var settings = try own("{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"gapSame\":1}")
+            settings.handReach = reach
+            let (reader, _, _, _) = session(.keys, settings)
+            reader.start(settings, waiting: false)
+            let all = library.styles.values.joined()
+            #expect(!reader.passages.isEmpty && all.allSatisfy { library.extracts[$0].reach <= reach }, "\(reach)")
+            counts.append(all.count)
+            reader.stop()
+        }
+        #expect(zip(counts, counts.dropFirst()).allSatisfy { $0 < $1 }, "\(counts)")
+    }
+
+    /// Pieces whose metre changes, counted off and one after the other without a gap: played as written they are right to their end.
+    @Test(arguments: [1, 0]) func changingMetres(_ gap: Int) throws {
+        let settings = try own("{\"autoKeys\":false,\"levelHigh\":100,\"gap\":\(gap),\"gapSame\":\(gap),\"tempo\":60,\"reading\":{\"metres\":[\"\(Reading.changing)\"]}}")
+        let (reader, _, _, hand) = session(.keys, settings)
+        hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
+        reader.start(settings, waiting: false)
+        hand.go(Clock.now + 240) { reader.playing == 2 }
+        #expect(reader.playing == 2)
+        for own in reader.passages { #expect(try #require(own.music).sheet.bars.compactMap(\.time).count > 1, "\(own.id)") }
+        #expect(try #require(reader.accuracy) > 0.9, "\(reader.report ?? "")")
+        reader.stop()
+    }
+
     @Test(arguments: [("three staves", "on three staves", 3), ("four staves", "on four staves", 4), ("alto and tenor clefs", "alto and tenor clefs", 4)])
     func hymnsOnMoreStaves(_ mark: String, _ words: String, _ staves: Int) throws {
         var settings = try own("{\"autoKeys\":false,\"levelHigh\":100,\"gap\":1,\"gapSame\":1,\"sightKeys\":[4,18],\"reading\":{\"marks\":[\"\(mark)\"]}}")
@@ -408,6 +439,31 @@ import Testing
         #expect(reader.phase == .playing)
         reader.stop()
         #expect(reader.hearing == nil)
+    }
+
+    /// What is played again in a break is marked until its last note has sounded, and no longer.
+    @Test func whatIsHeardAgainIsMarkedUntilItIsOver() async throws {
+        let settings = book(), (reader, player, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        hand.go(Clock.now + 60) { reader.playing == 1 }
+        reader.pause()
+        let own = reader.passages[0]
+        reader.hear(own, asWritten: true)
+        await go(try #require(player.performed.last?.notes.map(\.off).max()))
+        #expect(reader.hearing?.passage === own)
+        await go(1)
+        #expect(reader.hearing == nil)
+    }
+
+    /// While music goes on, the keys are looked after more than a hundred times in a second, and the iPad rests between two looks.
+    @Test func itLooksAHundredTimesInASecondAndRestsBetween() async {
+        let settings = book(), (reader, _, _, _) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        var looks = 0
+        await go(1) { looks += 1; return false }
+        #expect(looks > 100 && looks < 150, "\(looks)")
     }
 
     @Test func rightHandWithTheAppAtTheLeft() throws {

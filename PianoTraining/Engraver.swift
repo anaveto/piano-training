@@ -108,12 +108,24 @@ struct Music {
         }
     }
 
-    /// The same music in the key with this signature, at most 7 semitones up or down: of two ways the one closer to the staves.
+    /// The same music in the key with this signature, at most 7 semitones up or down: of two ways the one closer to the staves. Where both leave the keyboard, the
+    /// other way round, however far. A signature inside moves along.
     func transposed(to sharps: Int) throws -> Music {
         let steps = sharps - self.sharps
-        if Set(root.every("fifths").map(\.text)).count > 1 { throw Unfit("change of key") }
         if steps == 0 { return self }
         let root = root.copy(), notes = root.every("note")
+        // Along the line of fifths each stretch with a signature of its own goes as far as that does: with more than seven signs it is written in the other way.
+        var way: [Int] = [], here = steps
+        for bar in root.every("measure") {
+            for e in bar.children {
+                for own in e.name == "attributes" ? e.every("fifths") : [] {
+                    let old = Int(own.text) ?? 0, new = old + steps
+                    here = (new > 7 ? new - 12 : new < -7 ? new + 12 : new) - old
+                    own.text = "\(old + here)"
+                }
+                if e.name == "note" { way.append(here) }
+            }
+        }
         // Letters above the lowest line of the staff, of each note under the clef that holds there.
         var places: [Int] = [], clefs: [String: Int] = [:]
         for bar in root.every("measure") {
@@ -134,9 +146,10 @@ struct Music {
             return places.map { max(0, $0 + far - 9, -1 - $0 - far) }.reduce(0, +) + (keys.max()! + shift > 108 || keys.min()! + shift < 21 ? 1_000_000 : 0)
         }
         let up = ((7 * steps) % 12 + 12) % 12
-        let shift = [up, up - 12].filter { abs($0) <= 7 }.min { (outside($0), abs($0)) < (outside($1), abs($1)) }!
+        func order(_ shift: Int) -> (Int, Int, Int, Int) { (outside(shift) >= 1_000_000 ? 1 : 0, abs(shift) > 7 ? 1 : 0, outside(shift), abs(shift)) }
+        let shift = [up, up - 12].min { order($0) < order($1) }!
         if outside(shift) >= 1_000_000 { throw Unfit("off the keyboard") }
-        for note in notes {
+        for (note, steps) in zip(notes, way) {
             note.children.removeAll { $0.name == "accidental" }
             guard let pitch = note.first("pitch") else { continue }
             let (step, alter, octave) = Self.pitch(note), new = Self.along(step, alter, steps)
@@ -152,7 +165,6 @@ struct Music {
         }
         Self.freeStems(root)
         root.attributes["sung"] = root.attributes["sung"].map { _ in Self.sung(root).map { "\($0.key + shift):\($0.start):\($0.end)" }.joined(separator: " ") }
-        for e in root.every("fifths") { e.text = "\(sharps)" }
         for e in root.every("key") { e.children.removeAll { $0.name == "mode" } }
         try Self.writeSigns(root.first("part")!, sharps)
         return Music(root: root)
@@ -218,11 +230,11 @@ struct Music {
                 guard let sign = signs[alter] else { throw Unfit("sign") }
                 let isTwo = heads[Moment(begin: begin, main: main, place: place)]!.count > 1, isUnsure = isTwo || isOpen.contains(place)
                 if isTwo { isOpen.insert(place) } else { isOpen.remove(place) }
-                // A tie carries its sign over the bar line, for itself only.
-                let asked = note.attributes.removeValue(forKey: "sign")
-                if note.all("tie").contains(where: { $0.attributes["type"] == "stop" }) { continue }
+                // A tie carries its sign over the bar line, for itself only; one that the page has there all the same is seen.
+                let asked = note.attributes.removeValue(forKey: "sign"), isHeld = note.all("tie").contains { $0.attributes["type"] == "stop" }
+                if isHeld, asked != "yes" { continue }
                 let usual = now[place] ?? signature[step]!, reminder = now[place] == nil && before[place] ?? alter != alter
-                if alter == usual, !isUnsure, let asked {
+                if isHeld || alter == usual && !isUnsure, let asked {
                     if asked == "yes" { note.children.insert(Node("accidental", ["cautionary": "yes"], text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 } else if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 now[place] = alter
@@ -235,6 +247,7 @@ struct Music {
 
 extension Music {
     /// A page leaves out the numbers of tuplets that go on, and a passage out of it can lack the bar that has them: the first group of each kind, so many notes in so long a time, gets its number.
+    /// The parts of one that goes over a bar line have theirs at the bracket (`partGroups`).
     static func numberTuplets(_ root: Node) {
         struct Kind: Hashable { let notes: Int, length: Int }
         struct Group { let mark: Node, notes: Int, start: Int, staff: String; var isBeamed = true }
@@ -254,7 +267,7 @@ extension Music {
                     let voice = (e.text("voice") ?? "1") + ":", marks = e.all("notations/tuplet")
                     if isMain { (last, now) = (now, now + length) }
                     if let notes = e.number("time-modification/actual-notes") {
-                        for mark in marks where mark.attributes["type"] == "start" { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last, staff: e.text("staff") ?? "1") }
+                        for mark in marks where mark.attributes["type"] == "start" && mark.attributes["over"] == nil { open[voice + (mark.attributes["number"] ?? "1")] = Group(mark: mark, notes: notes, start: begin + last, staff: e.text("staff") ?? "1") }
                     }
                     if isMain, e.first("beam") == nil { for name in open.keys where name.hasPrefix(voice) { open[name]!.isBeamed = false } }
                     for mark in marks where mark.attributes["type"] == "stop" {
@@ -278,6 +291,24 @@ extension Music {
         }
     }
 
+    /// Three staves as two, one for each hand.
+    var folded: Music {
+        guard let hands = root.attributes["hands"]?.split(separator: " ").compactMap({ Int($0) }), hands.count > 2 else { return self }
+        let root = root.copy()
+        root.attributes["hands"] = nil
+        root.attributes["octaves"] = root.attributes["octaves"].map { text in
+            text.split(separator: " ").enumerated().map { $0.offset % 4 == 2 ? "\(hands[Int($0.element)!])" : String($0.element) }.joined(separator: " ")
+        }
+        for e in root.every("measure").flatMap(\.children) {
+            if let staff = e.first("staff"), let number = Int(staff.text) { staff.text = "\(hands[number - 1] + 1)" }
+            e.first("staves")?.text = "2"
+            // The clef of a hand is that of its first staff.
+            e.children.removeAll { $0.name == "clef" && hands.firstIndex(of: hands[Int($0.attributes["number"] ?? "1")! - 1])! + 1 != Int($0.attributes["number"] ?? "1")! }
+            for clef in e.all("clef") { clef.attributes["number"] = "\(hands[Int(clef.attributes["number"] ?? "1")! - 1] + 1)" }
+        }
+        return Music(root: root)
+    }
+
     /// How music in four voices stands on the page, from the easiest to the hardest.
     enum Layout: Int, CaseIterable {
         case two, three, four, clefs
@@ -292,6 +323,14 @@ extension Music {
             case .clefs: [("G", 2, 0), ("C", 3, 0), ("C", 4, 0), ("F", 4, 0)]
             }
         }
+    }
+
+    /// The upper staff, where nothing else is written.
+    func alone() -> Music {
+        let root = root.copy()
+        for e in root.every("attributes") { e.children.removeAll { $0.name == "staves" || $0.name == "clef" && $0.attributes["number"] == "2" } }
+        root.attributes["hands"] = "0"
+        return Music(root: root)
     }
 
     /// Soprano, alto, tenor and bass, two on each staff, as a score with more staves.
@@ -909,8 +948,6 @@ private struct Reader {
         for (number, octaveLine) in octaveLines.enumerated() { try draw(octaveLine, rooms[number], &height, &tops) }
         if checks { try readBack(tops) }
         let right = staves.map(\.right).max()!
-        // The star that ends a pedal stands behind the last note: at the end of a row it stays on the page. It is 1.8 spaces wide.
-        glyphs = glyphs.map { $0.code == 0xE655 ? .init(note: $0.note, code: $0.code, x: min($0.x, right - space * 9 / 5), y: $0.y) : $0 }
         // Words that would go on beyond the line end with it.
         for index in words.indices where words[index].anchor == 0 { words[index].x = max(0, min(words[index].x, right + margin - Int(words[index].parts.reduce(0) { $0 + 0.5 * $1.size * Double($1.text.count) }))) }
         // A rest for the whole first bar stands in its middle: the bar begins as far to its left as it ends to its right.
@@ -978,7 +1015,8 @@ private struct Reader {
 
     private func readBack(_ tops: [Int]) throws {
         struct Place: Hashable { let staff: Int, step: Int, bar: Int }
-        let space = Self.space, middle = (tops[0] + 4 * space + tops[1]) / 2
+        // Under a single staff there is no other one that an octave line could belong to.
+        let space = Self.space, middle = tops.count > 1 ? (tops[0] + 4 * space + tops[1]) / 2 : .max
         let table = Dictionary(grouping: clefs) { clef in tops.indices.min { abs(clef.y - tops[$0] - 2 * space) < abs(clef.y - tops[$1] - 2 * space) }! }.mapValues { $0.sorted { $0.x < $1.x } }
         struct Moment: Hashable { let staff: Int, step: Int, start: Int, key: Int }
         // The sign of one of two equal notes that stand side by side holds for both.

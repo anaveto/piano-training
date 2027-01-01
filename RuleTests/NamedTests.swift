@@ -32,7 +32,8 @@ import Testing
         let card = try #require(day.practice.block)
         #expect((card.title, card.kind, card.reason) == (named.title, named.kind, named.reason))
         day.begin()
-        await go(8) { day.isOpen || day.practice.blocks.count > 1 }
+        // A whole tune is heard to its end before the first phrase of it is asked.
+        await go(240) { day.isOpen || day.practice.blocks.count > 1 }
         #expect(day.isOpen && !day.engine.isAtEnd && day.practice.stage == .training, "nothing to play of \(named.title), \(named.kind)")
         #expect(day.practice.blocks.map(\.title) == [named.title])
         day.engine.stop()

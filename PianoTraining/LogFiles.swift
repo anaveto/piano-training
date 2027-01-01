@@ -76,6 +76,14 @@ final class LogFile: @unchecked Sendable {
 
     private var kept: URL { folder.appending(path: "kept") }
 
+    /// The last one whose name ends so.
+    func kept(_ end: String) -> Data? {
+        queue.sync {
+            let all = FileManager.default.enumerator(at: kept, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+            return all.filter { $0.lastPathComponent.hasSuffix(end) }.max { $0.lastPathComponent < $1.lastPathComponent }.flatMap { try? Data(contentsOf: $0) }
+        }
+    }
+
     /// Their names sort by time.
     private func clear(_ now: Date) {
         let files = FileManager.default, first = day.string(from: now.addingTimeInterval(-86400 * Double(keptDays)))

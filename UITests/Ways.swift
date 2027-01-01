@@ -34,11 +34,11 @@ extension UITests {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         step("pedal")
-        XCTAssertTrue(begun)
-        hold(60) { colours(1).first ?? 0 < 10 }
-        // The second line, of which the keyboard plays nothing, has begun.
-        hold(40) { colours(2).dropFirst(2).first ?? 0 == 0 }
+        // The first line is over, and the second one, of which the keyboard plays nothing, has begun.
+        said("judged ")
+        said("missed ")
         step("pedal")
+        said("paused")
         XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 3))
         let second = colours(2), share = accuracy()
         XCTAssertGreaterThan(second.dropFirst(2).first ?? 0, 0)
@@ -50,7 +50,7 @@ extension UITests {
         XCTAssertEqual(colours(1).dropFirst(), [0, 0, 1])
         step("pedal")
         XCTAssertTrue(begun)
-        // The piano plays the rest of the line late or not at all, as the pause fell: the coloured notes become more either way.
+        // The piano leaves out the rest of this line, too: the coloured notes become more.
         func judged(_ colours: [Int]) -> Int { colours.prefix(3).reduce(0, +) }
         hold(40) { judged(colours(2)) <= judged(second) }
         XCTAssertGreaterThan(judged(colours(2)), judged(second))
@@ -156,7 +156,7 @@ extension UITests {
         shot("played")
     }
 
-    /// A photo of a page is read, one bar corrected, the piece confirmed and played.
+    /// A photo of a page is read, one bar corrected on the page made larger by two fingers with the iPad on its side, the piece confirmed and played.
     func testWayPhoto() throws {
         start()
         step("picture")
@@ -165,11 +165,21 @@ extension UITests {
         photo()
         whole()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 120))
-        choose(1)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(line(1).waitForExistence(timeout: 10))
+        settled(2)
+        // The bar in the middle stays between the fingers.
+        let middle = line(1).frame.midX, own = (1...12).first { bar($0).exists && bar($0).frame.maxX > middle } ?? 1, width = bar(own).frame.width
+        line(1).pinch(withScale: 2, velocity: 4)
+        settled(2)
+        XCTAssertGreaterThan(bar(own).frame.width, 1.5 * width)
+        XCTAssertFalse(app.buttons["Undo"].isEnabled)
+        choose(own)
         app.buttons["Touch"].firstMatch.tap()
         app.buttons["Tenuto"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Undo"].isEnabled)
         shot("corrected")
+        XCUIDevice.shared.orientation = .portrait
         app.buttons["Done"].tap()
         let piece = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' bars'")).firstMatch
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Files with progress. One that cannot be read is kept beside the others, and the state of the day before takes its place.
 ///
@@ -6,8 +7,9 @@ import Foundation
 /// `Speeds.join`. `tools/check-kept.swift` begins from what each version wrote.
 enum Kept {
     /// What was not read since the app started, for the home screen: what it is, in the words of the app, and what takes its place.
-    nonisolated(unsafe) private(set) static var lost: [String] = []
-    static func miss(_ name: String, _ then: String) { lost.append("Could not be read: \(name). \(then)") }
+    static var lost: [String] { missed.withLock { $0 } }
+    private static let missed = OSAllocatedUnfairLock<[String]>(initialState: [])
+    static func miss(_ name: String, _ then: String) { missed.withLock { $0.append("Could not be read: \(name). \(then)") } }
 
     /// `name`: goes on after "Could not be read:".
     static func read<Value: Decodable>(_ type: Value.Type, _ file: URL, _ name: String) -> Value? {

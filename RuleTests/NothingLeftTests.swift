@@ -60,6 +60,25 @@ import Testing
         }
     }
 
+    /// What asks says why nothing comes, also after a key; Automatic practice hears of it and goes on. With all keys back it asks again.
+    @Test(arguments: [Subject.byEar, .shift, .chords]) func whereNothingLiesOnTheKeysTheReasonStaysUntilTheyAreBack(_ subject: Subject) async throws {
+        let desk = try desk(subject, settings(subject, true)), own = try #require(desk.engine as? any Asking)
+        var told = 0
+        own.onEmpty = { told += 1 }
+        desk.pedal()
+        await desk.go(3)
+        desk.around.settings = try settings(subject, true, 60...60)
+        desk.look()
+        await desk.go(1)
+        desk.press(60)
+        #expect(own.isOut && own.gone == nothingToAsk && told == 1)
+        desk.around.settings = try settings(subject, true)
+        desk.look()
+        await desk.go(3)
+        #expect(!own.isOut && own.gone != nothingToAsk && fault(desk) == nil, "\(fault(desk) ?? "")")
+        own.stop()
+    }
+
     /// Automatic, but only with what is chosen, and nothing is.
     private static let bare = #"{"transposing":{"chosen":true,"far":[]}}"#
 

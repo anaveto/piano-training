@@ -1,41 +1,74 @@
 import Foundation
 
-/// The settings of Notes and chords by ear besides single notes, and of Playing by ear, where something is heard and played back, and of Theory (Theory.swift), where a written question is answered on the keys.
+/// The settings of Notes and chords by ear besides single notes, and of Playing by ear, where something is heard and played back, of Transposing by ear (Shift.swift), where it is played in another key, and of Theory (Theory.swift), where a written question is answered on the keys.
 struct Quiz: Codable, Equatable {
     /// The training that asks, by its name in `Subject`.
-    enum Place: String, Codable { case notes, byEar, theory }
+    enum Place: String, Codable { case notes, byEar, shift, theory }
     enum Kind: String, Codable, CaseIterable, Identifiable {
         case side, interval, degree, chord, mode, melody, voices, bass, progression
+        // Real music, whole tunes phrase by phrase (Recall.swift).
+        case whole, roots, backed, hands
+        // Heard in one key, played in another (Shift.swift).
+        case familiar, phrase, memory, bassed, chorded, row, both, song
         case name, staff, signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
+        // Fifths.swift.
+        case circle
         // Of real pieces (Examples.swift).
         case made, leads, home, ending, foreign, moved
-        static let theory = Array(allCases.dropFirst(9))
+        // Of tunes with chord symbols (SongExamples.swift).
+        case chart, aims, suits, returns, built, section
+        // What the hand has to do on the page (SignExamples.swift).
+        case goes, ornament, sign, word, repeats
+        // Several chords in a tune (SongExamples.swift).
+        case onward, between
+        static let theory = Array(allCases.dropFirst(21))
         static func all(in place: Place) -> [Kind] { allCases.filter { $0.place == place } }
         var id: String { rawValue }
         var isTheory: Bool { Self.theory.contains(self) }
-        var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved].contains(self) }
+        /// Each of its items is a tune.
+        var isWhole: Bool { [.whole, .roots, .backed].contains(base) }
+        var isShift: Bool { Self.bases[self] != nil }
+        /// How it goes: what is played in another key goes as in its own one.
+        var base: Kind { Self.bases[self] ?? self }
+        private static let bases: [Kind: Kind] = [.familiar: .melody, .phrase: .melody, .memory: .whole, .bassed: .roots, .chorded: .backed, .row: .progression, .both: .hands, .song: .backed]
+        var isExample: Bool { [.made, .leads, .home, .ending, .foreign, .moved, .goes, .ornament, .sign, .word].contains(self) || isSong }
+        var isSong: Bool { [.chart, .aims, .suits, .returns, .built, .section, .repeats, .onward, .between].contains(self) }
         /// The answers stand there in words, to be tapped.
         var isTapped: Bool { [.made, .ending, .foreign].contains(self) }
-        /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
-        /// It has a tempo and lengths, and is judged as Sight reading is.
+        /// It has a tempo and lengths, and is judged as Sight reading is; what is played in one's own way, or in another key than it was heard in, is not.
         var hasBeat: Bool { [.melody, .mode, .bass, .voices, .progression].contains(self) }
-        var place: Place { isTheory ? .theory : self == .melody ? .byEar : .notes }
+        /// What is short is heard in Notes and chords by ear, a tune in Playing by ear.
+        var place: Place { isTheory ? .theory : isShift ? .shift : [.melody, .whole, .roots, .backed, .hands].contains(self) ? .byEar : .notes }
         /// The three things that Theory asks, which are learned and judged apart.
         enum Part: String, CaseIterable { case play = "Play what is named", find = "Find it in real pieces", lead = "Lead it on" }
-        var part: Part? { !isTheory ? nil : [.made, .home, .ending, .foreign, .moved].contains(self) ? .find : [.leads, .tune].contains(self) ? .lead : .play }
+        var part: Part? { !isTheory ? nil : [.made, .home, .ending, .foreign, .moved, .chart, .returns, .built, .section, .sign, .word].contains(self) ? .find : [.leads, .tune, .aims, .goes, .repeats, .onward, .between].contains(self) ? .lead : .play }
         var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
+                                    "whole": "Whole tunes", "roots": "Whole tunes with their bass", "backed": "Whole tunes with chords", "hands": "Real pieces with both hands",
+                                    "familiar": "Known tunes in another key", "phrase": "New phrases in another key", "memory": "Whole tunes in every key", "bassed": "Tunes with bass in another key", "chorded": "Tunes with chords in another key",
+                                    "row": "Chords in another key", "both": "Both hands in another key", "song": "Songs higher or lower",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
-                                    "far": "Notes far from the staff", "clef": "Other clefs",
-                                    "made": "Chords in real pieces", "leads": "Where chords lead", "home": "Keys of real pieces", "ending": "Phrase endings", "foreign": "Notes outside the chord", "moved": "Changes of key"][rawValue]! }
+                                    "far": "Notes far from the staff", "clef": "Other clefs", "circle": "Keys on the circle of fifths",
+                                    "made": "Chords in real pieces", "leads": "Where chords lead", "home": "Keys of real pieces", "ending": "Phrase endings", "foreign": "Notes outside the chord", "moved": "Changes of key",
+                                    "chart": "Chords in songs", "aims": "Where ii–V leads", "suits": "Scales for chords outside the key", "returns": "Where a part begins", "built": "The form of a tune", "section": "Which part it is",
+                                    "goes": "Notes that want to go on", "ornament": "Ornaments", "sign": "Signs", "word": "Words on the page", "repeats": "Repeats and jumps",
+                                    "onward": "Going on with several chords", "between": "A dominant in between"][rawValue]! }
         var details: String {
             ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "mode": "one after the other up to the octave, from major to the blues scale", "name": "as F♯ or B♭, in any octave",
              "staff": "one written note on the lines and between them, treble and bass clef", "interval": "two notes, up, down or together", "degree": "one note after a cadence that gives the key", "chord": "the kind and which note is the lowest",
              "melody": "a phrase of a tune, longer and harder step by step", "bass": "the lowest notes of a progression", "progression": "its chords, in any position",
+             "whole": "phrase by phrase, then in a row, then all of it from memory", "roots": "a tune that is known, its bass notes under it", "backed": "a tune that is known, the left hand your own way", "hands": "one bar to four, both hands, in your own way",
+             "familiar": "the beginning of a tune, with the same five fingers", "phrase": "up to an octave wide, longer and harder step by step", "memory": "up to an octave wide, from memory, each time in another key", "bassed": "eight bars, the bass note under each chord",
+             "chorded": "eight bars, first with I and V, then with IV", "row": "from V–I to whole progressions", "both": "two bars of a real piece, then four", "song": "as a singer asks for it, as a whole step lower",
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major, in any position",
              "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note", "tune": "chords that fit the notes of a tune",
              "far": "one written note on ledger lines, in the octave in which it is written", "clef": "one written note in the alto, tenor or soprano clef",
-             "made": "the chord that coloured notes make, broken or spread out", "leads": "the chord that follows a dominant", "home": "the tonic of a passage", "ending": "how a phrase comes to rest", "foreign": "what a note does that is not in its chord", "moved": "the key in which a passage ends"][rawValue]!
+             "circle": "the major and the minor key of a place, relative and neighbouring keys, their sharps and flats",
+             "made": "the chord that coloured notes make, broken or spread out", "leads": "the chord that follows a dominant", "home": "the tonic of a passage", "ending": "how a phrase comes to rest", "foreign": "what a note does that is not in its chord", "moved": "the key in which a passage ends",
+             "chart": "the place of a chord symbol in the key", "aims": "the chord that both prepare", "suits": "what goes with a chord that the key does not have", "returns": "the first part again, the bridge, the chorus", "built": "as A A B A, over the whole tune",
+             "section": "the bridge, or the first part again",
+             "goes": "the leading note and the seventh, played on", "ornament": "trills, turns, rolled chords and small notes, played", "sign": "what a sign asks of the hand", "word": "what rit. or dolce asks for", "repeats": "the bar that comes next",
+             "onward": "a tune that stops, and its next two or three chords", "between": "two chords of a tune, and the dominant that leads from one to the other"][rawValue]!
         }
     }
 
@@ -69,9 +102,11 @@ struct Quiz: Codable, Equatable {
     init(_ place: Place = .byEar) {
         (self.place, kinds, met) = (place, Set(Kind.all(in: place)), Set(Kind.all(in: place)))
         if place == .theory { (spacing, help, repeats, showNew) = (1.2, 1, true, false) }
+        // The first mistake leads back to the key in which it was heard.
+        if place == .shift { help = 3 }
     }
 
-    var all: [String] { place == .theory ? Self.theory : place == .notes ? Self.short : Self.tunes }
+    var all: [String] { place == .theory ? Self.theory : place == .notes ? Self.short : place == .shift ? Shift.items : Self.tunes }
 
     /// What Notes and chords by ear asks besides single notes, and what Playing by ear does. Two declarations: of two closures in one the first stood for both.
     private static let short = items.filter { kind($0)?.place == .notes }
@@ -82,9 +117,10 @@ struct Quiz: Codable, Equatable {
         var all: [(level: Double, item: String)] = [], met: Set<[String]> = []
         for (rank, size) in [12, 7, 4, 2, 1].enumerated() { all.append((-1 + 0.2 * Double(rank), "side:\(size)")) }
         for level in 1...Duet.levels { all.append((3.5 + 1.1 * Double(level), "voices:\(level)")) }
-        for (rank, size) in [12, 7, 4, 5, 2, 3, 1, 9, 8, 10, 11, 6, 16, 14, 15, 13].enumerated() {
-            for (way, more) in [("u", 0.0), ("d", 1.5), ("t", 3)] { all.append((0.4 * Double(rank) + more, "interval:\(way)\(size)")) }
+        for (rank, size) in [2, 1, 3, 5, 4, 7, 12, 9, 8, 6, 10, 11, 14, 16, 13, 15].enumerated() {
+            for (way, more) in [("u", 0.0), ("d", 1.5)] { all.append((0.4 * Double(rank) + more, "interval:\(way)\(size)")) }
         }
+        for (rank, size) in [12, 3, 4, 7, 5, 8, 9, 6, 10, 2, 11, 1, 16, 14, 15, 13].enumerated() { all.append((3 + 0.4 * Double(rank), "interval:t\(size)")) }
         for (rank, degree) in [0, 7, 4, 2, 5, 9, 11].enumerated() { all.append((1 + 0.3 * Double(rank), "degree:major\(degree)")) }
         for (rank, degree) in [0, 7, 3, 2, 5, 8, 10].enumerated() { all.append((2.5 + 0.3 * Double(rank), "degree:minor\(degree)")) }
         for (rank, degree) in [10, 3, 8, 6, 1].enumerated() { all.append((6 + 0.4 * Double(rank), "degree:major\(degree)")) }
@@ -104,6 +140,10 @@ struct Quiz: Codable, Equatable {
             // One that stands still is no line.
             if zip(own.chords, own.chords.dropFirst()).allSatisfy({ $0.semitones != $1.semitones }) { all.append((2 + level, "bass:\(own.id)")) }
         }
+        for level in stride(from: 1, through: hands, by: 1) { all.append((6 + 1.1 * Double(level), "hands:\(level)")) }
+        for (rank, tune) in WholeTunes.all.enumerated() {
+            for (way, more) in [(Kind.whole, 0.0), (.roots, 1), (.backed, 2)] { all.append((5 + more + 0.1 * Double(rank), "\(way.rawValue):\(tune.id)")) }
+        }
         return all.enumerated().sorted { ($0.element.level, $0.offset) < ($1.element.level, $1.offset) }.map(\.element.item)
     }()
 
@@ -116,6 +156,12 @@ struct Quiz: Codable, Equatable {
     /// Which notes may be the lowest. Turned round, some chords are the same as others: Am7 over C is C6, and Am7♭5 Cm6.
     static func turns(_ type: String) -> [Int] { ["", "m", "dim"].contains(type) ? [0, 1, 2] : ["7", "maj7", "m(maj7)"].contains(type) ? [0, 1, 2, 3] : ["m7", "m7♭5"].contains(type) ? [0, 2, 3] : [0] }
 
+    /// Levels of real pieces with both hands; without the library there are none.
+    static let hands = Library.isThere ? 12 : 0
+    static func isWhole(_ item: String) -> Bool { kind(item)?.isWhole == true }
+
+    /// Its answer is tapped.
+    static func isTapped(_ item: String) -> Bool { kind(item)?.isTapped == true || Fifths.parts(item)?.ask.isTapped == true }
     static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
     static func rest(_ item: String) -> String { String(item.drop { $0 != ":" }.dropFirst()) }
     private static func has(_ item: String, _ minor: Bool) -> Bool {
@@ -123,7 +169,10 @@ struct Quiz: Codable, Equatable {
         case .degree: rest(item).hasPrefix("minor") == minor
         case .bass, .progression: Progression.named[rest(item)]?.isMinor == minor
         case .chord: ["m", "m7", "m6", "m9", "m(maj7)", "dim", "dim7", "m7♭5"].contains(rest(item).split(separator: ":", omittingEmptySubsequences: false)[0]) == minor
-        case .melody, .voices: true
+        case .melody, .voices, .hands, .phrase, .both: true
+        case .whole, .roots, .backed: LeadBook.shared.named[rest(item)]?.minor == minor
+        case .familiar, .memory, .bassed, .chorded, .song: Shift.tune(item)?.minor == minor
+        case .row: Progression.named[rest(item)]?.isMinor == minor
         case .mode: Material.named[rest(item)]?.isMinor == minor
         default: !minor
         }
@@ -170,6 +219,15 @@ struct Quiz: Codable, Equatable {
         case .voices: return "Two voices, \(Scale.voices.words(Double(rest) ?? 1))"
         case .bass: return Progression.named[rest].map { "Bass line of \($0.name ?? $0.title)" }
         case .progression: return Progression.named[rest].map { $0.name ?? $0.title }
+        case .whole: return LeadBook.shared.named[rest].map { "“\($0.title)”" }
+        case .roots: return LeadBook.shared.named[rest].map { "“\($0.title)” with its bass" }
+        case .backed: return LeadBook.shared.named[rest].map { "“\($0.title)” with chords" }
+        case .hands, .both: return "Both hands, level \(rest)"
+        case .familiar, .memory, .song: return Shift.tune(item).map { "“\($0.title)”" }
+        case .bassed: return Shift.tune(item).map { "“\($0.title)” with its bass" }
+        case .chorded: return Shift.tune(item).map { "“\($0.title)” with chords" }
+        case .phrase: return "New phrases, \(Scale.melody.words(Double(rest) ?? 1))"
+        case .row: return Progression.named[rest].map { $0.name ?? $0.title }
         default: return theoryName(item)
         }
     }
@@ -198,7 +256,7 @@ enum Clef: String, CaseIterable {
 
 /// A question: what sounds, and what has to be played.
 struct Question {
-    let item: String, kind: Quiz.Kind, key: MusicKey
+    var item: String, kind: Quiz.Kind, key: MusicKey
     /// One moment after the other: a note, or the notes of a chord.
     var answer: [[Written]] = []
     /// What stands on the staff from the beginning.
@@ -216,10 +274,27 @@ struct Question {
     var may: [Set<Int>] = []
     /// Notes, 0 to 11, that a moment may do without: the fifth of a chord with a seventh. And other chords that are right as well.
     var lacks: [Set<Int>] = [], others: [Int: [[Written]]] = [:]
+    /// Other ways to play a line, each as right as a whole; and whether the octave has to be right.
+    var ways: [[[Written]]] = [], isExact = false
     /// A tune whose chords are looked for: any that fit are right.
     var tune: Harmonising?
     /// A passage of a real piece; and answers in words, one of which is right.
     var example: Example?, choices: [String] = []
+    /// A part of a whole tune; and what is asked for where it is played in one's own way.
+    var part: Phrases?, want: Recall.Want?
+    struct Phrases { let title: String, form: WholeTune.Form, phrases: Range<Int>, count: Int, isFromMemory: Bool }
+    /// So many of the sounds, the first ones, are the tune, and the others go under it; nothing where all go together.
+    var upper: Int?
+    /// Transposing by ear: the key in which it is heard, what sounds there, and how far away it is played, where that is asked for in words.
+    var heardIn: MusicKey?, asHeard: [Sheet.Sounding]?, way: String?
+    /// In two goes, after a mistake: first the same where it was heard, then this one again.
+    var back: [Question] = [], goal: [Question] = []
+    var isAgain = false
+    /// So many times it sounds before the answer, which need not wait for the second one.
+    var hearings = 1
+    /// The circle of fifths, with what is asked on it.
+    var fifths: Fifths?
+    var isTapped: Bool { !choices.isEmpty || fifths?.ask.isTapped == true }
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
     /// The extract that a phrase is from.
@@ -234,18 +309,60 @@ struct Question {
     var last: Double { sounds.map(\.on).max() ?? 0 }
     var end: Double { sounds.map(\.off).max() ?? 0 }
     var notes: [Int] { answer.joined().map(\.key) }
-    /// The keyboard has too few keys to tell the octave: any one is right, also of what has to be read.
+    /// The keyboard has too few keys to tell the octave, or a key is asked for and no note: any one is right, also of what has to be read.
     var isAfloat = false
-    /// What has to be struck lies on the keys that there are: what was heard as a whole, of Theory all but a line each moment by itself.
+    /// What has to be struck lies on the keys that there are: what was heard as a whole; of Theory all but a line, and the bass and the chords of a whole tune, each moment by itself.
     func fits(_ room: Room) -> Bool {
-        if room.isWhole || tune != nil || !choices.isEmpty { return true }
-        return kind.isTheory && !isLine ? answer.allSatisfy { room.fits($0.map(\.key)) } : room.fits(reach)
+        if room.isWhole || tune != nil || isTapped { return true }
+        // Where it was heard it is played, too, after a mistake.
+        guard back.allSatisfy({ $0.fits(room) }) else { return false }
+        if let want { return room.fits((want.line + want.low).map(\.key)) }
+        return (kind.isTheory || part != nil) && !isLine ? answer.allSatisfy { room.fits($0.map(\.key)) } : room.fits(reach)
     }
     /// The keys that it takes. Whether a note is higher or lower than another one can be told only where there are keys on both sides of that one.
     private var reach: [Int] { side == nil ? (answer + given).joined().map(\.key) : given.joined().flatMap { [$0.key - 3, $0.key + 3] } + notes }
-    /// On the keys as they are now, on the page and as it sounds: what the app plays is what has to be found. A note that is read from its clef stays on its line, and so does a passage of a real piece.
+    /// On the keys as they are now, on the page and as it sounds: what the app plays is what has to be found. A note that is read from its clef stays on its line, and so does a passage of a real piece in Theory.
     @MainActor func lying(on room: Room) -> Question {
-        guard !room.isWhole, tune == nil, example == nil, choices.isEmpty else { return self }
+        if room.isWhole { return self }
+        var next = tune != nil || !choices.isEmpty || example != nil && want == nil ? self : part != nil || want != nil ? tuneLying(on: room) : allLying(on: room)
+        // The bass of a whole tune that goes farther than the keys changes its octave.
+        if isLine, !room.fits(notes) { next.isLine = false }
+        // Where the keys do not tell the octave any one is right.
+        next.isAfloat = isAfloat || !room.hasOctaves(next.notes)
+        // After a mistake it is played where it was heard, and then where it is asked for.
+        (next.back, next.goal) = (back.map { $0.lying(on: room) }, goal.map { $0.lying(on: room) })
+        if let asHeard {
+            var heard = self
+            heard.sounds = asHeard
+            let off = sounds.isEmpty ? 0 : next.sounds[0].key - sounds[0].key
+            next.asHeard = next.back.first?.sounds ?? (room.fits(asHeard.prefix(upper ?? asHeard.count).map(\.key)) ? heard.tuneLying(on: room).sounds : asHeard.map { $0.at($0.key + off) })
+        }
+        return next
+    }
+    /// A whole tune, or both hands of a piece: the tune as it is, with an octave for its bass below it where there are the keys. Its bass and each chord lie in the nearest octave that has theirs.
+    @MainActor private func tuneLying(on room: Room) -> Question {
+        let count = upper ?? sounds.count, line = sounds.prefix(count).map(\.key)
+        guard let low = line.min(), let high = line.max() else { return self }
+        let hasBass = count < sounds.count && room.fits(low - 12, high), by = room.lift(hasBass ? low - 12 : low, high)
+        let place: (Int) -> Int = hasBass ? { $0 + by } : room.lying(line)
+        func under(_ key: Int) -> Int { room.lying([key + by])(key + by) }
+        func moved(_ note: Written, _ to: Int) -> Written { note.up((to - note.key) / 12) }
+        var next = self
+        next.sounds = sounds.prefix(count).map { $0.at(place($0.key)) }
+        for (_, own) in Dictionary(grouping: sounds.dropFirst(count), by: \.on).sorted(by: { $0.key < $1.key }) {
+            let bass = own[0].at(under(own[0].key)), chord = room.lying(own.dropFirst().map { $0.key + by })
+            next.sounds += [bass] + own.dropFirst().map { $0.at(chord($0.key + by)) }.filter { $0.key != bass.key }
+        }
+        next.answer = answer.map { moment in
+            part?.form == .chords ? room.lying(moment) : moment.map { moved($0, part?.form == .bass ? under($0.key) : place($0.key)) }
+        }
+        next.given = given.isEmpty ? [] : Array(next.answer.prefix(given.count))
+        next.want?.line = want!.line.map { (place($0.key), $0.at) }
+        next.want?.low = want!.low.map { (place($0.key), $0.at) }
+        return next
+    }
+    /// Something short: all of it so many octaves away; where together it goes farther than the keys, each moment as it sounds.
+    @MainActor private func allLying(on room: Room) -> Question {
         var next = self
         guard clef == nil, room.fits(reach) else {
             for (_, moment) in Dictionary(grouping: sounds.indices, by: { sounds[$0].on }) {
@@ -278,6 +395,24 @@ struct Question {
     }
     /// The same at another tempo.
     mutating func slow(by share: Double) { sounds = sounds.map { Sheet.Sounding(key: $0.key, on: share * $0.on, off: share * $0.off, velocity: $0.velocity) } }
+    /// The answer with what was played in its place, where something else is as right.
+    func answered(_ played: [Set<Int>]) -> [[Written]] {
+        let line = ([answer] + ways).first { zip($0, played).allSatisfy { own, keys in Set(own.map { $0.key % 12 }) == Set(keys.map { $0 % 12 }) } } ?? answer
+        return line.enumerated().map { place, own in
+            guard played.indices.contains(place), case let keys = Set(played[place].map { $0 % 12 }) else { return own }
+            return others[place]?.first { Set($0.map { $0.key % 12 }) == keys } ?? own
+        }
+    }
+
+    /// What was played stands there, and what stood there before stays as right: the question may be asked again.
+    mutating func stand(_ played: [Set<Int>]) {
+        let before = answer
+        answer = answered(played)
+        guard answer != before else { return }
+        for place in others.keys where before[place] != answer[place] { others[place]!.append(before[place]) }
+        if !ways.isEmpty { ways.append(before) }
+    }
+
     /// A note so many letters and half steps above another one, without three signs.
     static func above(_ root: Written, _ letters: Int, _ semitones: Int) -> Written {
         let key = root.key + semitones
@@ -403,17 +538,27 @@ struct Question {
             let all = Phrase.all(level, minor: key.isMinor)
             guard !all.isEmpty else { return nil }
             let own = all[(phrase ?? Int.random(in: 0..<all.count)) % all.count]
-            // The octave in which it lies around the middle of the right hand.
-            let tonic = Self.tonic(key, from: 48), middle = own.notes.map(\.semitones).reduce(0, +) / own.notes.count
-            let octave = Int((Double(67 - tonic.key - middle) / 12).rounded()), root = Written(step: tonic.step + 7 * octave, alter: tonic.alter)
-            answer = own.notes.map { [Self.above(root, $0.letters, $0.semitones)] }
-            (given, isLine) = (isGiven ? [answer[0]] : [], true)
-            for (note, moment) in zip(own.notes, answer) { sound([moment[0].key], Double(note.start - own.notes[0].start) / 480 * beat, 0.95 * Double(note.length) / 480 * beat) }
-            (says, source, self.phrase, hand) = (own.title, own.source, own, 0)
-            parts = [zip(own.notes, answer).map { Part(notes: $1, start: $0.start, end: $0.start + $0.length) }]
+            take(own, beat, given: isGiven)
+            source = own.source
         default: return nil
         }
         guard answer.joined().allSatisfy({ (21...108).contains($0.key) }), sounds.allSatisfy({ (21...108).contains($0.key) }) else { return nil }
+    }
+
+    /// A phrase, in the octave in which it lies around the middle of the right hand.
+    mutating func take(_ own: Phrase, _ beat: Double, given isGiven: Bool) {
+        let tonic = Self.tonic(key, from: 48), middle = own.notes.map(\.semitones).reduce(0, +) / own.notes.count
+        let octave = Int((Double(67 - tonic.key - middle) / 12).rounded()), root = Written(step: tonic.step + 7 * octave, alter: tonic.alter)
+        answer = own.notes.map { [Self.above(root, $0.letters, $0.semitones)] }
+        (given, isLine) = (isGiven ? [answer[0]] : [], true)
+        let swung = Swung(own.swing.map { [Piece.Swing(tick: 0, unit: $0.unit)] } ?? [], upbeat: own.swing?.from ?? 0, pace: beat / 480, times: own.notes.flatMap { [$0.start, $0.start + $0.length] })
+        func second(_ tick: Int) -> Double { (swung.sounds(Double(tick)) - swung.sounds(Double(own.notes[0].start))) / 480 * beat }
+        sounds = zip(own.notes, answer).map { note, moment in
+            let at = second(note.start)
+            return Sheet.Sounding(key: moment[0].key, on: at, off: at + 0.95 * (second(note.start + note.length) - at))
+        }
+        (says, phrase, hand) = (own.title, own, 0)
+        parts = [zip(own.notes, answer).map { Part(notes: $1, start: $0.start, end: $0.start + $0.length) }]
     }
 }
 
@@ -431,7 +576,8 @@ extension Question {
     func sheet(tempo: Int) -> Sheet? {
         guard !parts.isEmpty else { return nil }
         let staves = parts.map { $0.map { part in (pitches: part.notes.sorted { $0.key < $1.key }.map { Sheet.Pitch(step: $0.step, alter: $0.alter) }, start: part.start, end: part.end) } }
-        let sheet = Sheet(staves, time: phrase?.time ?? .init(), upbeat: phrase?.upbeat ?? 0, key: key, tempo: tempo)
+        var sheet = Sheet(staves, time: phrase?.time ?? .init(), upbeat: phrase?.upbeat ?? 0, key: key, tempo: tempo)
+        if let swing = phrase?.swing, swing.from <= 0 { sheet.bars[0].swing = swing.unit }
         return sheet.bars.indices.allSatisfy { sheet.excess($0) == 0 } ? sheet : nil
     }
 }
@@ -440,6 +586,8 @@ extension Question {
 struct Phrase {
     struct Note: Hashable { let letters: Int, semitones: Int, start: Int, length: Int }
     let title: String, isMinor: Bool, notes: [Note]
+    /// The notes that are swung, 8 or 16, and where a pair of them begins.
+    var swing: (unit: Int, from: Int)?
     /// Its metre, and the ticks of the bar that it begins in where that is an upbeat. The notes are counted from the beginning of this bar.
     var time = Sheet.Time(), upbeat = 0
     /// The extract of the tune.
@@ -517,7 +665,7 @@ struct Phrase {
                         let last = part.last!, rest = whole - last.start % whole
                         guard notes.allSatisfy({ $0.length > 0 && ($0.start % 30 == 0 && $0.length % 30 == 0 || $0.start % 40 == 0 && $0.length % 40 == 0) }) else { continue }
                         let phrase = Phrase(title: "“\(tune.title)”", isMinor: tune.minor, notes: notes.dropLast() + [Note(letters: notes.last!.letters, semitones: notes.last!.semitones, start: notes.last!.start, length: min(rest, notes.last!.length))],
-                                            time: time, upbeat: cut > 0 ? whole - cut : 0, source: "\(tune.id)/\(extract.number ?? place + 1)")
+                                            swing: Self.swing(extract.swing, at: begin), time: time, upbeat: cut > 0 ? whole - cut : 0, source: "\(tune.id)/\(extract.number ?? place + 1)")
                         let keys = phrase.notes.map(\.semitones)
                         if Set(keys).count > 1, keys.max()! - keys.min()! <= 19, met.insert(phrase.notes).inserted { all.append(phrase) }
                     }
@@ -528,6 +676,15 @@ struct Phrase {
         let sorted = all.map { ($0.level, $0) }.sorted { $0.0 < $1.0 }.map(\.1)
         return (0..<levels).map { Array(sorted[sorted.count * $0 / levels..<sorted.count * ($0 + 1) / levels]) }
     }()
+
+    /// What holds at a tick, with the beginning of a pair from there.
+    static func swing(_ marks: [[Int]]?, at tick: Int) -> (unit: Int, from: Int)? {
+        guard let mark = marks?.last(where: { $0[0] <= tick }), mark[1] > 0 else { return nil }
+        return (mark[1], mark[0] - tick)
+    }
+
+    /// The first level whose phrases are as hard as this one.
+    static func step(_ level: Double) -> Int { (read.firstIndex { ($0.last?.level ?? 0) >= level } ?? levels - 1) + 1 }
 
     /// Without tunes in the app they are made up: steps along the scale, with more notes and more leaps from level to level.
     static func all(_ level: Int, minor: Bool) -> [Phrase] {
@@ -629,9 +786,12 @@ struct Attempt {
     /// Once more after a wrong answer: keys that are down already belong to it, and what is left when one goes up can be right.
     private var isAgain = false
 
-    init(_ question: Question, exact: Bool) { (self.question, self.exact) = (question, !question.isAfloat && (exact || question.clef != nil)) }
+    /// The answer and the other ways to play it, as far as they fit what was played.
+    private var lines: [[[Written]]]
 
-    private var want: [Written] { question.answer[done] }
+    init(_ question: Question, exact: Bool) { (self.question, self.exact, lines) = (question, !question.isAfloat && (exact || question.clef != nil || question.isExact), [question.answer] + question.ways) }
+
+    private var want: [Written] { lines[0][done] }
     private var may: Set<Int> { question.may.isEmpty ? [] : question.may[done] }
     private var lacks: Set<Int> { question.lacks.isEmpty || done >= question.lacks.count ? [] : question.lacks[done] }
 
@@ -706,9 +866,10 @@ struct Attempt {
             return fits.contains { new.isSubset(of: $0.classes) } ? .open : .wrong
         }
         if want.count == 1 {
-            let off = note - want[0].key
-            guard exact ? off == 0 : question.isLine && shift != nil ? off == shift : off % 12 == 0 else { return .wrong }
-            shift = off
+            func off(_ line: [[Written]]) -> Int? { ([line[done]] + (question.others[done] ?? [])).map { note - $0[0].key }.first { exact ? $0 == 0 : question.isLine && shift != nil ? $0 == shift : $0 % 12 == 0 } }
+            let fitting = lines.filter { off($0) != nil }
+            guard let own = fitting.first.flatMap(off) else { return .wrong }
+            (lines, shift) = (fitting, own)
             return advance()
         }
         let own = held.subtracting(left)

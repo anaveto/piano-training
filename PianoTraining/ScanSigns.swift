@@ -2,6 +2,26 @@ import CoreText
 import Foundation
 import Vision
 
+extension ScanRepair {
+    /// What the app makes of a page: `file` is what the reader wrote for this picture. `say`: each step, for the log.
+    /// Whoever changes what comes out of it raises `ScanKept.now`: the pieces that were read before are then corrected once more.
+    static func corrected(_ file: Data, _ picture: CGImage, say: (String) -> Void) throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place]) {
+        var sheet = try Sheet(file: file)
+        sheet.repairRhythm()
+        say("lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
+        let ink = ScanInk(picture), own = plain(sheet, file: file, picture: picture, ink: ink)
+        var fixes = ScanFixes(own.changes, own.doubts, in: &sheet), unclear: [Sheet.Place] = []
+        say("\(own.changes.count) corrections, \(own.doubts.count) doubts\((own.changes + own.doubts).prefix(30).map { "; " + $0.words }.joined())")
+        if let ink {
+            let signs = ScanSigns.added(to: sheet, ink: ink, picture: picture)
+            (sheet, unclear) = (signs.sheet, signs.unclear)
+            fixes.add(ScanFixes([], signs.doubts, in: &sheet), bars: 0, down: 0)
+            signs.said.forEach(say)
+        } else { say("no lines of a staff to be seen") }
+        return (sheet, fixes, unclear)
+    }
+}
+
 /// What the reader of pictures leaves out stands in the ink all the same: slurs, hairpins, fingers, words and the stroke of a grace note.
 struct ScanSigns {
     private let ink: ScanInk, picture: CGImage

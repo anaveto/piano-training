@@ -19,11 +19,29 @@ extension Sheet.Bar {
 }
 
 extension Sheet {
+    /// Hairpins that are open at the same time get numbers of their own, and each keeps the end that stands in its hand: many files count those of both hands as number 1.
+    mutating func numberHairpins() {
+        var open: [(written: Int, staff: Int, number: Int)] = []
+        for bar in bars.indices {
+            for place in (bars[bar].signs ?? []).indices where bars[bar].signs![place].isHairpin {
+                let sign = bars[bar].signs![place], same = open.firstIndex { $0.written == sign.number && $0.staff == sign.staff }
+                if sign.name == "stop" {
+                    if let own = same ?? open.firstIndex(where: { $0.written == sign.number }) { bars[bar].signs![place].number = open.remove(at: own).number }
+                } else {
+                    if let same { open.remove(at: same) }
+                    let number = ([sign.number] + Array(1...open.count + 1)).first { number in !open.contains { $0.number == number } }!
+                    open.append((sign.number, sign.staff, number))
+                    bars[bar].signs![place].number = number
+                }
+            }
+        }
+    }
+
     /// Without the signs that earlier versions of the app did not keep.
     var notesAlone: Sheet {
         var out = self
         for bar in out.bars.indices {
-            out.bars[bar].signs = out.bars[bar].signs?.filter { $0.isHairpin || $0.name.hasPrefix("pedal ") || Piece.Sign.level($0.name) != nil }.map { var own = $0; own.isAbove = nil; return own }
+            out.bars[bar].signs = out.bars[bar].signs?.filter { $0.isHairpin || $0.isPedal || Piece.Sign.level($0.name) != nil }.map { var own = $0; (own.isAbove, own.line) = (nil, nil); return own }
             (out.bars[bar].octaves, out.bars[bar].opens, out.bars[bar].closes, out.bars[bar].ending, out.bars[bar].edge) = (nil, nil, nil, nil, nil)
             out.bars[bar].sortSigns()
             for voice in out.bars[bar].voices.indices {
@@ -171,7 +189,9 @@ extension Sheet.Sign {
             case "dynamics":
                 for own in kind.children { let name = own.name == "other-dynamics" ? own.text.filter { !$0.isWhitespace } : own.name; if isLoudness(name) { add(name) } else if own.name == "other-dynamics" { words += " " + own.text } }
             case "wedge" where ["crescendo", "diminuendo", "stop"].contains(type): add(type, Int(kind.attributes["number"] ?? "") ?? 1)
-            case "pedal" where ["start", "stop", "change"].contains(type): add("pedal " + type)
+            case "pedal" where ["start", "stop", "change"].contains(type) || ["resume", "discontinue"].contains(type) && kind.attributes["line"] == "yes":
+                add("pedal " + type)
+                if kind.attributes["line"] == "yes" { out[out.count - 1].line = type == "start" && kind.attributes["sign"] == "yes" ? .signed : .whole }
             case "words", "other-direction":
                 words += " " + kind.text
                 isBold = isBold || kind.attributes["font-weight"] == "bold"
@@ -234,7 +254,7 @@ extension Sheet.Sign {
         case "metronome":
             let unit = (text ?? "quarter").filter { $0 != "." }, dots = (text ?? "").filter { $0 == "." }.count
             kind = Node("metronome", [:], [Node("beat-unit", text: unit)] + (0..<dots).map { _ in Node("beat-unit-dot") } + [Node("per-minute", text: "\(number)")])
-        default: kind = name.hasPrefix("pedal ") ? Node("pedal", ["type": String(name.dropFirst(6)), "line": "no", "sign": "yes"]) : Node("dynamics", [:], [Self.named.contains(name) ? Node(name) : Node("other-dynamics", text: name)])
+        default: kind = isPedal ? Node("pedal", ["type": String(name.dropFirst(6)), "line": line == nil ? "no" : "yes", "sign": line == .whole ? "no" : "yes"]) : Node("dynamics", [:], [Self.named.contains(name) ? Node(name) : Node("other-dynamics", text: name)])
         }
         if let id { kind.attributes["id"] = id }
         return Node("direction", ["placement": stands ? "above" : "below"], [Node("direction-type", [:], [kind]), Node("staff", text: "\(staff + 1)")] + (sound.map { [$0] } ?? []))

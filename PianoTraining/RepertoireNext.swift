@@ -56,7 +56,9 @@ struct NextPieces {
 
     /// Where the pieces to learn lie: about two thirds of the hardest that were played, so that each is learned in a short time. How long the last ones took moves it.
     var centre: Double {
-        let levels = own.filter { [.can, .once].contains($0.state) }.compactMap { one in (list[one.id]?.play ?? one.level).map { $0 + (shifts.shift[one.id] ?? 0) } }.sorted()
+        let played = own.filter { [.can, .once].contains($0.state) }, graded = played.filter { list[$0.id]?.play != nil || $0.isGuessed != true }
+        // A guess can be levels off: it counts only where hardly anything else is known.
+        let levels = (graded.count < 3 ? played : graded).compactMap { one in (list[one.id]?.play ?? one.level).map { $0 + (shifts.shift[one.id] ?? 0) } }.sorted()
         var level = levels.isEmpty ? min(8, (reads ?? 2) + 1) : max(1, levels[min(levels.count - 1, levels.count * 9 / 10)] * 0.62)
         let days = own.compactMap { one in one.begun.flatMap { begun in one.learned.map { $0.timeIntervalSince(begun) / 86400 } } }.suffix(5)
         if days.count >= 2 { level += days.reduce(0) { $0 + ($1 < 10 ? 0.3 : $1 > 45 ? -0.3 : 0) } }

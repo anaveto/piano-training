@@ -52,6 +52,10 @@ struct Work: Codable, Equatable, Identifiable {
     }
     /// Whether it is as the app reads a file now. Nothing in pieces from before it told silence from rounding, no once they are mended, yes when their file was looked at, too.
     var isMended: Bool? = true
+    /// Whether the pedal lines of its file are drawn as lines; nothing in pieces from before the app told them from Ped. and the star.
+    var hasPedalLines: Bool? = true
+    /// The number of the app's corrections by which its photo was read, or read again (ScanKept.swift); nothing where that is still to be done.
+    var corrected: Int?
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
     var isExercise: Bool?
 
@@ -70,11 +74,12 @@ struct Work: Codable, Equatable, Identifiable {
     }
 
     /// Another version of the same sheet. What was practised moves along with its bars: a bar that stayed as it is finds its place again, and
-    /// changed ones between two such bars follow in their order.
-    mutating func take(_ new: Sheet) {
-        let old = sheet.bars, place = Self.places(from: old, to: new.bars)
-        // What was played in a bar counts for its notes: with other ones it begins anew.
-        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].flatMap { new.bars[$0].notes == old[bar].notes ? ($0, own) : nil } : nil })
+    /// changed ones between two such bars follow in their order. `keeping`: bars, by their old numbers, that the app itself read otherwise.
+    mutating func take(_ new: Sheet, keeping: Set<Int> = []) {
+        // Without the slurs, which get new numbers when one bar comes or goes.
+        let old = sheet.bars, place = Self.places(from: sheet.unslurred, to: new.unslurred)
+        // What was played in a bar counts for its notes: with other ones it begins anew, if the user changed them.
+        plays = Dictionary(uniqueKeysWithValues: plays.compactMap { bar, own in place.indices.contains(bar) ? place[bar].flatMap { new.bars[$0].notes == old[bar].notes || keeping.contains(bar) ? ($0, own) : nil } : nil })
         excerpts = excerpts.compactMap { excerpt in
             let own = excerpt.bars.clamped(to: 0..<old.count).compactMap { place[$0] }
             guard let first = own.first, let last = own.last else { return nil }
@@ -178,6 +183,8 @@ final class Pieces {
                     piece.sheet.mend()
                     piece.isMended = false
                 }
+                // One that was saved before the hairpins of both hands were told apart.
+                piece.sheet.numberHairpins()
                 all.append(piece)
             } catch {
                 log.error("piece not read: \(file.lastPathComponent, privacy: .public) \(error, privacy: .public)")
@@ -234,9 +241,12 @@ final class Pieces {
     func delete(_ id: String) {
         all.removeAll { $0.id == id }
         queue.async { [folder] in
-            for name in [id + ".json", id + ".jpg", id + ".musicxml", id + ".fingers"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
+            for name in [id + ".json", id + ".jpg", id + ".musicxml", id + ".fingers", id + ".read"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
         }
     }
+
+    /// The piece that is open in the note editor.
+    @ObservationIgnored var edited: String?
 
     /// Waits until all is on the disk.
     func flush() { queue.sync {} }
@@ -252,14 +262,18 @@ final class Pieces {
         }
     }
 
-    /// What is kept beside a piece: the file that it was read from ("musicxml"), the user's own fingerings ("fingers").
+    /// What is kept beside a piece: the file that it was read from ("musicxml"), the user's own fingerings ("fingers"), what the reader wrote of its picture ("read").
     func kept(_ id: String, _ kind: String) -> Data? {
         flush()
         return try? Data(contentsOf: folder.appending(path: id + "." + kind))
     }
-    func keep(_ data: Data, _ kind: String, of id: String) {
+    func keep(_ data: Data, _ kind: String, of id: String) { keep(kind, of: id) { data } }
+    /// Made beside the pages, as it takes a moment to pack.
+    func keep(_ reading: ScanKept, of id: String) { keep("read", of: id) { try reading.packed() } }
+    private func keep(_ kind: String, of id: String, _ data: @escaping @Sendable () throws -> Data) {
         queue.async { [folder] in
             do {
+                let data = try data()
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 try data.write(to: folder.appending(path: id + "." + kind), options: .atomic)
             } catch { log.error("\(kind, privacy: .public) not written: \(error, privacy: .public)") }
@@ -289,6 +303,36 @@ final class Pieces {
         save(piece)
         keep(text, "musicxml", of: id)
         return piece
+    }
+
+    /// The file of a ready score by the id of its piece, "repertoire-bach-bwv846".
+    private func text(of id: String) -> Data? {
+        let parts = id.split(separator: "-", maxSplits: 1)
+        guard parts.count == 2, let shelf = (shelves + [scores].compactMap { $0 }).first(where: { $0.id.lowercased() == parts[0] }), let entry = shelf.entries.first(where: { $0.id == parts[1] }) else { return nil }
+        return try? shelf.text(entry)
+    }
+
+    /// Ready scores that this version of the app has right: what was opened of them before takes the mended notes, where the user changed nothing in it and its bars are the same ones. `text`: the checks give files of their own.
+    func renew(_ text: ((String) -> Data?)? = nil) {
+        for var piece in all where piece.source == .own {
+            guard let old = kept(piece.id, "musicxml"), let own = (text ?? self.text)(piece.id), own != old, var was = try? Sheet(file: old), var new = try? Sheet(file: own) else { continue }
+            for bar in was.bars.indices where bar < piece.sheet.bars.count { was.bars[bar].swing = piece.sheet.bars[bar].swing }
+            let isSame = was.cleared.bars == piece.sheet.cleared.bars
+            guard isSame, new.bars.count == was.bars.count else {
+                log.notice("ready score \(piece.id, privacy: .public) stays as it was opened: \(isSame ? "its bars are other ones" : "changed since")")
+                continue
+            }
+            // Swing that the user turned stays turned.
+            if piece.scoreSwing != nil {
+                piece.scoreSwing = Dictionary(uniqueKeysWithValues: new.bars.indices.compactMap { bar in new.bars[bar].swing.map { (bar, $0) } })
+                for bar in was.bars.indices { new.bars[bar].swing = was.bars[bar].swing }
+            }
+            (new.title, new.composer) = (piece.sheet.title, piece.sheet.composer)
+            piece.sheet = new
+            save(piece)
+            keep(own, "musicxml", of: piece.id)
+            log.notice("ready score \(piece.id, privacy: .public) taken anew")
+        }
     }
 
     // MARK: What is practised
@@ -365,6 +409,8 @@ final class Pieces {
 
     /// The tempo of each bar, from the first one on, when a piece was last played freely.
     @ObservationIgnored var freely: (id: String, first: Int, tempos: [Double?])?
+    /// Where "Too easy" and "Too hard" led on the page of a step of "Learn it step by step", with each bar's results before that; no step: slower, or easier, than it asks.
+    @ObservationIgnored var stepped: (stage: Work.Stage?, before: [Int: [Work.Play]])?
 
     /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {

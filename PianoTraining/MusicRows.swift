@@ -62,7 +62,7 @@ extension Drawing {
     /// What stands in it. The buttons stand at the count-off after it where nothing stands above it: they would push the music down there.
     func heading(_ passage: Passage) -> (isThere: Bool, hasButtons: Bool) {
         let isCounted = if case .counted = reader.rows.last(where: { $0.passage === passage }).flatMap(reader.ending) { true } else { false }
-        let hasButtons = hasButtons(passage) && !(isBare(passage) && isCounted)
+        let hasButtons = hasButtons(passage) && !(isBare(passage) && isCounted) || reader.canChoose(passage)
         return (passage.caption != nil || passage.target != nil || hasButtons, hasButtons)
     }
     /// The count-off after it has its buttons.
@@ -73,7 +73,7 @@ extension Drawing {
 
     /// The lines of the heading. `plays`: what the app plays of it, said before the rest of the last line.
     func words(_ passage: Passage) -> (large: [String], caption: (first: String, plays: String?, last: String)?) {
-        let large = [passage.isPractice ? "Practice round: this one is not graded" : nil, passage.target.map { "Play it in \($0.name), \(Options.steps(passage.shift))" }, passage.octaves].compactMap { $0 }
+        let large = [passage.isPractice ? "Practice round: this one is not graded" : nil, passage.target.map { "\(passage.tapping?.isHeard == true ? "It sounds" : "Play it") in \($0.name), \(Options.steps(passage.shift))" }, passage.octaves].compactMap { $0 }
         return (large, passage.caption.map { caption in
             let lines = caption.components(separatedBy: "\n")
             return (lines.dropLast().map { $0 + "\n" }.joined(), passage.plays, lines.last!)
@@ -139,12 +139,12 @@ extension Settings {
 }
 
 extension SightReader.Row {
-    /// How a note stands there: with the colour of its mark, black, grey as one that is not to be played, or not at all.
-    enum Look: Equatable { case mark(Mark), black, grey }
+    /// How a note stands there: with the colour of its mark, black, dark grey as one that may be left out, grey as one that is not to be played, or not at all.
+    enum Look: Equatable { case mark(Mark), black, aside, grey }
     @MainActor func look(of note: Int, colored: Bool) -> Look? {
         guard passage.isSeen(note) else { return nil }
         if colored, let mark = passage.shown(note) { return .mark(mark) }
-        return passage.isPlayed(note) ? .black : .grey
+        return passage.isGrey(note) ? .aside : passage.isPlayed(note) ? .black : .grey
     }
 
     /// The wrong keys of this line. Without colours they are not drawn: in black they would be part of the music.
