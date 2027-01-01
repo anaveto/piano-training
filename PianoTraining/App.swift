@@ -710,7 +710,7 @@ struct TrainingView<Question: View, Controls: View>: View {
 
     var body: some View {
         GeometryReader { area in
-            let wide = area.size.width > area.size.height
+            let wide = AskedPage.isAcross(area.size)
             QuestionLayout(isAcross: wide, needs: subject == .chords ? 450 * type...450 * type : 420 * type...500 * type, most: share * area.size.height) {
                 question.frame(maxWidth: .infinity, maxHeight: .infinity).environment(\.isAcross, wide)
                     .work(trainer, settings, waiting: settings.waitForPedal, isCovered: isCovered || showsProgress, isEmpty: isEmpty, isTitled: true) { if !$0 { trainer.start(settings) } }
@@ -890,9 +890,10 @@ struct Verdict: View {
     let correct: Bool?
 
     var body: some View {
-        Text(Score.said(correct))
+        // As wide before the answer as after it: what stands above and beside it stays where it is.
+        Text(Score.said(false)).hidden()
+            .overlay { Text(Score.said(correct)).foregroundStyle(correct == true ? .goodText : .badText) }
             .font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
-            .foregroundStyle(correct == true ? .goodText : .badText)
     }
 }
 
@@ -972,15 +973,10 @@ struct CourseView: View {
 
     private var known: some View { ForEach(at.known, id: \.name) { fact($0.name, $0.value) } }
 
-    private func fact(_ name: String, _ said: String) -> some View {
-        let value = Text(said).foregroundStyle(.secondary).monospacedDigit()
-        // Wider than a whole row: under each other, and what is still too long goes on in the next line.
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { Text(name); value }
-            VStack(alignment: .leading, spacing: 2) { Text(name); value }.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): \(said)")
+    private func fact(_ name: String, _ value: String) -> some View {
+        Fact(name: Text(name), value: Text(value).foregroundStyle(.secondary).monospacedDigit())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(name): \(value)")
     }
 }
 #endif
@@ -1206,6 +1202,8 @@ struct ChordPicker: View {
 }
 
 struct KeyPicker: View {
+    /// The least width for the name and what it says, with the sets beside them.
+    @ScaledMetric(relativeTo: .title3) private var least = 130.0
     let words: Words
     @Binding var keys: Set<Int>
     static let sets: [(String, Set<Int>)] = [("All", Set(0..<12)), ("White", Set(0..<12).subtracting(blackKeys)), ("Black", blackKeys), ("None", Set())]
@@ -1214,19 +1212,27 @@ struct KeyPicker: View {
 
     #if !RULES
     var body: some View {
-        Labeled(words) {
+        // Beside the name where that keeps its words whole, else below it, in as many lines as they need.
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: 20) {
-                ForEach(Self.sets, id: \.0) { name, some in
-                    // With two lines beside them the buttons would lose the name.
-                    if words.about == nil { Button(name) { keys = some } } else { Button(name) { keys = some }.accessibilityLabel("\(words.name), \(name)") }
-                }
+                Named(words, stacked: true).frame(minWidth: 0, idealWidth: least, maxWidth: .infinity, alignment: .leading)
+                sets
             }
+            VStack(alignment: .leading, spacing: 8) {
+                Named(words, stacked: true)
+                Flow(gap: 20, lines: 8) { sets }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         HStack(spacing: 6) {
             ForEach(0..<12, id: \.self) { key in
                 Chip(title: keyNames[key], on: keys.contains(key)) { keys.formSymmetricDifference([key]) }.spot("\(words.name) \(keyNames[key])")
             }
         }
+    }
+
+    private var sets: some View {
+        ForEach(Self.sets, id: \.0) { name, some in Button(name) { keys = some }.fixedSize().accessibilityLabel("\(words.name), \(name)") }
     }
     #endif
 }
