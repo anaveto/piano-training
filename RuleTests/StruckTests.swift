@@ -307,13 +307,13 @@ import Testing
         #expect(got.keys.map(\.down) == [true, false])
     }
 
-    /// The end of a stroke may get lost by Bluetooth: struck again, the key is a note where nothing is done with it.
+    /// The end of a stroke may get lost by Bluetooth: struck again, the key is a note where nothing is done with it, and comes up as one.
     @Test func struckAgainBeforeItCameUp() async {
         midi.acts = [1060: .confirm]
         await cables.play(down(60))
         got.passes = [.confirm]
-        await cables.play(down(60))
-        #expect(got.struck == [60])
+        await cables.play(down(60), up(60))
+        #expect(got.keys.map { [$0.note, $0.down ? 1 : 0] } == [[60, 1], [60, 0]])
     }
 
     // MARK: Chosen by pressing it

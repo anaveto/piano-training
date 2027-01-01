@@ -179,6 +179,8 @@ final class Midi {
     private func moveKey(_ note: Int, _ down: Bool, _ time: Double, _ velocity: Int) {
         if down { keysDown.insert(note) } else { keysDown.remove(note) }
         if down {
+            // The end of the stroke before may have got lost.
+            keysTaken.remove(note)
             room().hear(note)
             let number = Act.number(ofKey: note)
             pressed = number
