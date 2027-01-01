@@ -64,6 +64,13 @@ func moment(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: In
         #expect(try week([.rhythm], [0: [.rhythm: seconds]]).today(.rhythm) == words)
     }
 
+    /// Read out it has its name, and says what the check mark shows.
+    @Test(arguments: [(299.0, "Today Rhythm: 4 of 5 min"), (300, "Today Rhythm: 5 of 5 min, reached")]) func whatIsReadOutOfToday(_ seconds: Double, _ words: String) throws {
+        let own = try week([.rhythm], [0: [.rhythm: seconds], 1: [.rhythm: 600]], targets: ["rhythm": 5, "keys": 0])
+        #expect(own.spokenToday(.rhythm) == words && own.spokenToday(.keys) == nil)
+        #expect(own.spokenWeek(.rhythm, Statistics.last(7)) == "7 days Rhythm: 15 min")
+    }
+
     @Test(arguments: [(0.0, 0.0), (150, 0.5), (300, 1), (900, 1)])
     func theBarIsFullAtTheTargetAndGoesNoFurther(_ seconds: Double, _ share: Double) throws {
         #expect(try week([.rhythm], [0: [.rhythm: seconds]], targets: ["rhythm": 5]).way(.rhythm) == share)
@@ -206,5 +213,11 @@ func moment(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: In
     @Test(arguments: [(5.0, 1.0), (6, 5), (25, 5), (26, 10), (75, 15), (76, 30), (300, 60), (6000, 1200), (6001, 3000)])
     func theChartOfMinutesHasFiveLinesAtMost(_ most: Double, _ step: Double) {
         #expect(Statistics.step(upTo: most) == step)
+    }
+
+    /// The highest day reaches the top; with hardly any practice the chart still goes to five minutes.
+    @Test(arguments: [([:], 5.0), ([0: [.keys: 120]], 5), ([0: [.keys: 600, .rhythm: 300], 1: [.keys: 300]], 15)] as [([Int: [Subject: Double]], Double)]) func howFarTheChartGoes(_ days: [Int: [Subject: Double]], _ top: Double) throws {
+        let statistics = try practised(days)
+        #expect(PracticeSpan.week.top(PracticeSpan.week.parts(PracticeSpan.week.days(statistics)), statistics) == top)
     }
 }

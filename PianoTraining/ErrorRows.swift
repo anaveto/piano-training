@@ -25,6 +25,18 @@ extension Statistics {
     }
 }
 
+/// The days beside each other on a line: the past week at least, up to the end of today. A few have their number beside them.
+struct DayRange {
+    let points: [(day: Date, value: Double)]
+    var now = Date.practice
+
+    var isNumbered: Bool { points.count <= 10 }
+    var days: ClosedRange<Date> {
+        let today = Calendar.current.startOfDay(for: now), week = Calendar.current.date(byAdding: .day, value: -6, to: today)!
+        return min(points.first?.day ?? week, week)...today.addingTimeInterval(43200)
+    }
+}
+
 /// The answers of a training by day: of all, or of the one row that is chosen.
 @MainActor struct AnswerSums {
     let statistics: Statistics, subject: Subject

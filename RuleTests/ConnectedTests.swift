@@ -53,6 +53,15 @@ import Testing
         #expect(midi.keyboards == [Keyboard(id: Cables.pianoID, name: "CA701 MIDI", online: true), Keyboard(id: Cables.smallID, name: "SMK25Mini", online: true)])
     }
 
+    /// The one in use stands out also while it is off; the sign of the connection comes with it.
+    @Test func howThePairedOnesStandThere() {
+        pair(Cables.small, Cables.piano)
+        func looks() -> [String] { midi.shown.map { let own = midi.look($0); return own.spoken + (own.isUsed ? ", used" : "") + (own.isConnected ? ", on" : "") } }
+        #expect(looks() == ["CA701 MIDI, Disconnected, used", "SMK25Mini, Disconnected"])
+        cables.on(Cables.small, Cables.piano)
+        #expect(looks() == ["CA701 MIDI, Connected, used, on", "SMK25Mini, On"])
+    }
+
     /// Its name tells how many keys it has, or the user does; the settings go by that.
     @Test(arguments: [(nil, 25), (49, 49)] as [(Int?, Int)]) func pairedItHasItsKeys(_ chosen: Int?, _ keys: Int) throws {
         cables.on(Cables.small)

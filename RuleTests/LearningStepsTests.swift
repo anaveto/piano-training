@@ -216,4 +216,66 @@ import Testing
         Pieces.shared.finish("gone", .firstReading, [:])
         #expect(Pieces.shared.all.count == count)
     }
+
+    // MARK: What stands before a row, and the page that it opens
+
+    @Test(arguments: [(Work.Hold?.none, false, "circle", false), (nil, true, "play.circle.fill", false), (.new, false, "circle", false), (.begun, true, "play.circle.fill", false), (.begun, false, "circle", false),
+                      (.firm, false, "checkmark.circle", true), (.firm, true, "checkmark.circle", true), (.done, true, "checkmark.circle.fill", true)])
+    func theSignBeforeARow(_ hold: Work.Hold?, _ isNext: Bool, _ image: String, _ isReached: Bool) {
+        let row = LearningSteps.Row(title: "", text: "", isNext: isNext, hold: hold, stage: .whole)
+        #expect(row.image == image && row.isReached == isReached)
+    }
+
+    @Test func whatAStepBroughtIsKeptOnceItsPageIsClosed() throws {
+        var own = piece(), turn = LearningTurn()
+        Pieces.shared.save(own)
+        func readings() throws -> Int { try #require(Pieces.shared[own.id]).way?.readings.count ?? 0 }
+        turn.finish(own.id)
+        turn.begin(.firstReading, of: own)
+        #expect(turn.part?.bars == 0..<16 && turn.part?.isFree == true)
+        own.plays = every(right(0))
+        Pieces.shared.save(own)
+        turn.finish(own.id)
+        #expect(try readings() == 0, "its page is open")
+        turn.part = nil
+        turn.finish(own.id)
+        #expect(try readings() == 1)
+        turn.finish(own.id)
+        #expect(try readings() == 1, "once")
+    }
+
+    // MARK: Where the sections begin
+
+    @Test func theBarsAmongWhichSectionsAreSet() {
+        let bars = steps(piece()).bars
+        #expect(bars.map(\.name) == (1...16).map(String.init) && bars.indices.filter { bars[$0].begins } == [0, 8] && bars.indices.filter { bars[$0].isFirst } == [0])
+        #expect(bars[1].spoken == "bar 2" && bars[8].spoken == "bar 9, a section begins")
+    }
+    @Test func anUpbeatIsNamed() {
+        var own = piece()
+        own.sheet.bars[0].ticks = 480
+        #expect(steps(own).bars.prefix(3).map(\.name) == ["Upbeat", "1", "2"])
+    }
+    @Test func sectionsOfOnesOwnAndTheSuggestedOnes() throws {
+        var own = piece()
+        own.way = nil
+        Pieces.shared.save(own)
+        func now() throws -> Work { try #require(Pieces.shared[own.id]) }
+        let suggested = own.sections
+        #expect(try steps(now()).isAsSuggested)
+        Pieces.shared.setSections([4, 6], of: own.id)
+        #expect(try now().sections.map(\.lowerBound) == [0, 4, 6] && !steps(now()).isAsSuggested)
+        Pieces.shared.setSections(nil, of: own.id)
+        #expect(try now().sections == suggested && steps(now()).isAsSuggested)
+    }
+    /// What was played of it stays.
+    @Test func otherSectionsLeaveTheReadings() throws {
+        let own = piece([:], way([one(0.9)]))
+        Pieces.shared.save(own)
+        Pieces.shared.setSections([4], of: own.id)
+        #expect(Pieces.shared[own.id]?.way?.readings == [one(0.9)])
+        let count = Pieces.shared.all.count
+        Pieces.shared.setSections([4], of: "gone")
+        #expect(Pieces.shared.all.count == count)
+    }
 }

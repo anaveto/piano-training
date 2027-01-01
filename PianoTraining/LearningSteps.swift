@@ -72,9 +72,49 @@ import Foundation
 
     /// The first bars of the sections, after a tap on a bar: it sets or removes a beginning.
     func begins(turning bar: Int) -> [Int] { Set(piece.sections.map(\.lowerBound)).symmetricDifference([bar]).sorted() }
+
+    /// The bars among which the sections are set. The first one always begins one.
+    struct Bar: Equatable { let name: String, spoken: String, begins: Bool, isFirst: Bool }
+    var bars: [Bar] {
+        let begins = Set(piece.sections.map(\.lowerBound))
+        return piece.sheet.bars.indices.map { bar in
+            Bar(name: piece.sheet.number(bar) == 0 ? "Upbeat" : "\(piece.sheet.number(bar))", spoken: piece.sheet.name(bar..<bar + 1) + (begins.contains(bar) ? ", a section begins" : ""), begins: begins.contains(bar), isFirst: bar == 0)
+        }
+    }
+    var isAsSuggested: Bool { piece.way?.begins == nil }
+}
+
+extension LearningSteps.Row {
+    /// What was reached; else which one comes next.
+    var isReached: Bool { hold ?? .new >= .firm }
+    var image: String { hold == .done ? "checkmark.circle.fill" : hold == .firm ? "checkmark.circle" : isNext ? "play.circle.fill" : "circle" }
+}
+
+/// The step whose page is open, and each bar's results before it.
+@MainActor struct LearningTurn {
+    var part: SightReader.Part?
+    private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
+
+    mutating func begin(_ stage: Work.Stage, of piece: Work) { (part, running) = (LearningSteps(piece: piece).part(stage), (stage, piece.plays)) }
+
+    /// What the last step brought is kept once its page is closed.
+    mutating func finish(_ id: String) {
+        guard part == nil, let running else { return }
+        self.running = nil
+        Pieces.shared.finish(id, running.stage, running.before)
+    }
 }
 
 extension Pieces {
+    /// Where the sections of a piece begin; without any, as suggested.
+    func setSections(_ begins: [Int]?, of id: String) {
+        guard var piece = self[id] else { return }
+        var way = piece.way ?? Way()
+        way.begins = begins
+        piece.way = way
+        save(piece)
+    }
+
     /// What a step brought, once its page is closed. `before`: each bar's results until then.
     func finish(_ id: String, _ stage: Work.Stage, _ before: [Int: [Work.Play]]) {
         guard var piece = self[id] else { return }

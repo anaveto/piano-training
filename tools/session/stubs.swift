@@ -26,7 +26,13 @@ struct Log: Sendable {
     func keep(_ data: Data, _ name: String) -> String { name }
 }
 let log = Log()
-struct Drawing { init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) {} }
+struct Drawing {
+    /// Where the heads stand; nothing else is drawn.
+    let heads: [Int: (x: Double, y: Double)]
+    var boxes: [CGRect] = []
+    init(_ line: Piece.Line, of piece: Piece, secret: Set<Int> = []) { heads = Dictionary(line.heads.map { ($0.note, (Double($0.x) + 0.6 * Self.space, Double($0.y))) }) { first, _ in first } }
+    @MainActor func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] { [] }
+}
 @MainActor @Observable final class Player {
     /// What is set for the sound, as at the first start.
     var output = Output.separate

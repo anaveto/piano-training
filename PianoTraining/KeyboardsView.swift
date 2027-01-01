@@ -24,7 +24,7 @@ struct KeyboardCard: View {
     }
 
     private func chip(_ paired: Paired) -> some View {
-        let isUsed = paired.id == midi.selectedID, isConnected = midi.connected?.id == paired.id, state = midi.state(of: paired.id)
+        let (isUsed, isConnected, state, spoken) = midi.look(paired)
         return Button { midi.tap(paired) } label: {
             HStack(spacing: 8) {
                 if isConnected { Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.good) }
@@ -41,7 +41,7 @@ struct KeyboardCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(paired.name), \(state)")
+        .accessibilityLabel(spoken)
         .accessibilityAddTraits(isConnected ? [.isButton, .isSelected] : .isButton)
     }
 }

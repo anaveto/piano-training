@@ -447,6 +447,12 @@ extension Midi {
     /// The new ones that the first page asks about.
     var offered: [Keyboard] { new.filter { !paired.book.refused.contains($0.id) } }
 
+    /// How a paired one stands among the others: the one that is waited for, or that is connected; and its name with what it does, as it is read out.
+    func look(_ one: Paired) -> (isUsed: Bool, isConnected: Bool, state: String, spoken: String) {
+        let state = state(of: one.id)
+        return (one.id == selectedID, connected?.id == one.id, state, "\(one.name), \(state)")
+    }
+
     func state(of id: String) -> String {
         if paired.book[id] == nil { return "Not paired" }
         if keyboards.contains(where: { $0.id == id && $0.online }) { return id == selectedID ? "Connected" : "On" }
