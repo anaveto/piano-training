@@ -600,9 +600,11 @@ struct CountOff: View {
             Text(beats.map { "Count-off: \($0) beat\($0 == 1 ? "" : "s")" } ?? "Count-off").font(.headline)
             TimelineView(.animation(minimumInterval: 0.05, paused: reader.phase != .playing)) { _ in
                 // A long one gets smaller dots.
-                let done = reader.counted(after: row), size = 14 * min(1, 24 / Double(max(1, beats ?? 0)))
+                let done = reader.counted(after: row), size = 14 * min(1, 24 / Double(max(1, beats ?? 0))), strong = reader.strong(after: row, beats ?? 0)
                 HStack(spacing: size * 4 / 7) {
                     ForEach(0..<(beats ?? 0), id: \.self) { beat in
+                        // The first beat of a bar is larger, as it is louder.
+                        let size = strong[beat] ? 1.5 * size : size
                         Circle().fill(beat < done ? Color.accentColor : .clear).overlay { Circle().strokeBorder(Color.accentColor, lineWidth: size / 7) }.frame(width: size, height: size)
                     }
                 }
@@ -688,7 +690,8 @@ struct SymbolsView: View {
         }
         .frame(height: Self.height(symbols, type))
         .accessibilityElement()
-        .accessibilityLabel("Chords " + places(row.line, 1).filter { seen.contains($0.tick) }.map(\.name).joined(separator: " "))
+        // From which note the first one goes up is heard as well.
+        .accessibilityLabel("Chords " + places(row.line, 1).filter { seen.contains($0.tick) }.map { $0.more.contains(" hand from ") ? "\($0.name), \($0.more)," : $0.name }.joined(separator: " "))
     }
 }
 
@@ -883,20 +886,19 @@ struct Drawing {
 
     /// A key by ear, as it was struck: in its octave, or the nearest that the line has room for; and a thin line for as long as it was down, where there is a beat.
     @MainActor func paths(of press: Passage.Press, at x: Double, in row: SightReader.Row) -> [Path] {
-        let key = row.placed(press.key, press.staff)
-        return head(key, press.staff, at: x, in: row) + (row.held(press, at: x).map { [Path(CGRect(x: $0.lowerBound, y: row.height(of: key, press.staff) - 0.12 * Self.space, width: $0.upperBound - $0.lowerBound, height: 0.24 * Self.space))] } ?? [])
+        let key = row.placed(press.key, press.staff, near: press.tick)
+        return head(row.passage.written(key, near: press.tick), press.staff, at: x, in: row) + (row.held(press, at: x).map { [Path(CGRect(x: $0.lowerBound, y: row.height(of: key, press.staff, near: press.tick) - 0.12 * Self.space, width: $0.upperBound - $0.lowerBound, height: 0.24 * Self.space))] } ?? [])
     }
 
     /// A wrong key: its note head where it was pressed.
-    func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] { head(extra.key, extra.staff, at: row.line.x(extra.tick), in: row) }
+    @MainActor func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] { head(row.passage.written(extra.key, near: extra.tick), extra.staff, at: row.line.x(extra.tick), in: row) }
 
     /// The head of a note, with sign and ledger lines.
-    private func head(_ key: Int, _ staff: Int, at x: Double, in row: SightReader.Row) -> [Path] {
-        let (note, sign) = row.passage.piece.key.written(key)
+    private func head(_ note: Written, _ staff: Int, at x: Double, in row: SightReader.Row) -> [Path] {
         let topStep = staff == 0 ? 38 : 26, top = Double(staff == 0 ? row.line.staves[0] : row.line.staves.last!)
         func y(_ step: Int) -> Double { top + Double(topStep - step) * Self.space / 2 }
         var path = Self.sign(0xE0A4, x: x, y: y(note.step)), lines = Path()
-        if sign {
+        if note.alter != OwnChords.sign(note.step, row.passage.piece.key.sharps) {
             let glyph = Glyph.accidental(note.alter)
             path.addPath(Self.sign(Int(glyph.rawValue), x: x - (glyph.width + 0.2) * Self.space, y: y(note.step)))
         }

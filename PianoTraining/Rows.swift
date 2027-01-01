@@ -477,7 +477,7 @@ struct HiddenSoundsRow: Row {
 /// The tempo of the listen button, from 1 to 500 quarter notes a minute.
 struct MetronomeListenTempoRow: Row {
     @Environment(Player.self) private var player
-    let words = Words("Listen tempo", "How fast the listen metronome goes. In 6/8, 9/8 and 12/8 the beats are dotted notes.")
+    let words = Words("Listen tempo", "How fast the listen metronome goes. In 3/8, 6/8, 9/8 and 12/8 the beats are dotted notes.")
 
     #if !RULES
     var body: some View {
@@ -491,7 +491,7 @@ struct MetronomeListenTempoRow: Row {
 struct MetronomeListenTimeSignatureRow: Row {
     @Environment(Player.self) private var player
     @State private var isOpen = false
-    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. “Other…” takes any time signature. In 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
+    let words = Words("Listen time signature", "How many beats a bar the listen metronome has. “Other…” takes any time signature. In 3/8 the whole bar is one beat; in 6/8, 9/8 and 12/8 a beat is a dotted note. The beats subdivide in two, or in three for dotted beats, up to 600 clicks a minute; in the trainings only slow beats do.")
     var said: [String] { MetronomeMetre.all.map(\.name) }
 
     #if !RULES
@@ -895,12 +895,12 @@ extension Words {
     static let change = Words("Tempo change", "How much faster or slower the next exercise is after too many or too few right notes. Far from the target it is up to three times as much. Until it was too fast for the second time it grows in the larger steps of “Get faster when perfect”.")
     static let slowest = Words("Slowest tempo", "The app goes no slower than this by itself, however often something goes wrong. You can still set a slower tempo on the page of an exercise. Off: it goes down to 20.")
     static let goalScales = Words("Goal tempo for scales", "A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less.")
-    static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures, and rhythms that get faster by themselves, are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
+    static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures, and rhythms that get faster by themselves, are done at less. A beat is a quarter; in 3/8, 6/8, 9/8 and 12/8 a dotted quarter.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
     static let partnersTempo = Words("Tempo", "As it goes: 80, 90 or 100% of the usual tempo, by the stage. A tempo that you set stays, with the band and with one player. The music still gets harder and the steps go on, but no step is known at a slower tempo than it has as it goes.")
     static let setTempo = Words("Tempo", "As it goes: the app makes it faster or slower by how much is right. A tempo that you set stays as it is.")
-    static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8. Off: only the count before the start ticks.")
+    static let metronome = Words("Metronome", "Ticks while you play, on the beats of the metre: quarters in 4/4, halves in 2/2, dotted quarters in 6/8 and in 3/8, which has one beat to the bar here. Books also count 3/8 in three. Where a piece gives its tempo in eighths, each eighth ticks. Off: only the count before the start ticks.")
     static let pianoClicks = Words("Metronome from the piano", "The piano plays the chosen keyboard beat and subdivision sounds as its own drum clicks, also in its headphones. Off, or where the piano does not answer: the iPad plays the chosen iPad sounds.")
     static let earMetronome = Words("Metronome by ear", "Ticks while you listen and while you play by ear. Off: only the count-off ticks, and you find the rhythm by ear, too. Reading has a switch of its own.")
     static let metronomeSound = Words("Metronome sound", "What it sounds like: the piano's keyboard beat and subdivision sounds, the iPad beat and subdivision sounds, separate beat and subdivision volumes, and a listen button at any tempo and time signature.")
@@ -921,7 +921,7 @@ extension Words {
     static let swing = Words("Swing", "The first of two eighths gets this share of the beat, the second the rest. 67 : 33 is triplet swing; fast swing is nearer to 50 : 50.")
     static let scroll = Words("Scroll to the next line", "How long the page takes to move up by a line. 0: at once.")
 
-    static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second.")
+    static let timing = Words("Timing", "A note this much too early or too late is still green, beyond it yellow. Higher is easier. 100 ms is a tenth of a second. Each note of a chord counts by itself: where evenness does not count, a chord may come a little apart.")
     static let noteLength = Words("Note length", "A note that you let go too early or hold too long turns yellow.")
     static let octave = Words("The octave has to be right", "An answer or a chord counts only in the right octave. Off: any octave is right, unless the notes are on the page; of chords that follow one another the nearest one is.")
     static let evenness = Words("Evenness", "Each note is compared with the ones around it, and uneven ones turn yellow.")
@@ -938,7 +938,7 @@ extension Words {
     static let staffSize = Words("Size of the staff", "How large the notes are. The same in “Notes and chords by ear”, “Playing by ear”, “Transposing by ear”, “Chord notation” and “Keys, intervals, analysis”.")
     static let errors = Words("Rows under “Most errors”", "How many lines the list of most errors has, in every training.")
     static let frequent = Words("Most frequent chords", "How many of the most frequent chords are asked. The percentage: how much of all written chords they are.")
-    static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest.")
+    static let levels = Words("Level to read", "Only music between these two levels comes. The scale is the same in the whole app: 0 is the easiest, 12 the hardest. 1 to 8 are about the grades of the exams of the Associated Board (ABRSM), 9 to 11 its diplomas.")
     static let tunes = Words("Level to read", "Only tunes between these two levels come. The scale is the same in the whole app, from 0 to 12; the tunes here go up to 6.")
     static let book = Words("Bach exercises, level to read", "How hard they are to read. The book's own number is in brackets.")
     static let range = Words("Range", "The lowest and the highest note that is asked.")

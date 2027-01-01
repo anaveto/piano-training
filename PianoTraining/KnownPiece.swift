@@ -134,19 +134,19 @@ enum KnownPiece {
                     let near = missing.min { abs($0 - tone.pitch.key) < abs($1 - tone.pitch.key) }
                     if let near, let rank = tone.spot.pitch {
                         missing.removeAll { $0 == near }
-                        out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches[rank] = spelled(near, like: tone.pitch, read.sharps(at: bar))
+                        out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches[rank] = spelled(near, like: tone.pitch, read.sharps(at: bar), read.isMinor)
                     } else if let rank = tone.spot.pitch { out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches.remove(at: rank) }
                 }
-                for key in missing { if let near = own.min(by: { abs($0.pitch.key - key) < abs($1.pitch.key - key) }) { out.bars[bar].voices[near.spot.voice].events[near.spot.event].pitches.append(spelled(key, like: nil, read.sharps(at: bar), isAcross: near.pitch.isAcross)) } }
+                for key in missing { if let near = own.min(by: { abs($0.pitch.key - key) < abs($1.pitch.key - key) }) { out.bars[bar].voices[near.spot.voice].events[near.spot.event].pitches.append(spelled(key, like: nil, read.sharps(at: bar), read.isMinor, isAcross: near.pitch.isAcross)) } }
             } else if abs(cost[i][j] - cost[i - 1][j] - Double(a[i - 1].count) - 0.05) < 1e-9 { i -= 1 } else { j -= 1 }
         }
         return (out, places)
     }
 
     /// On the line or space where the note was read, if a sign makes it that key.
-    private static func spelled(_ key: Int, like read: Sheet.Pitch?, _ sharps: Int, isAcross: Bool = false) -> Sheet.Pitch {
+    private static func spelled(_ key: Int, like read: Sheet.Pitch?, _ sharps: Int, _ isMinor: Bool, isAcross: Bool = false) -> Sheet.Pitch {
         if let read { let alter = read.alter + key - read.key; if abs(alter) <= 2, abs(key - read.key) <= 2, abs(alter) < 2 || abs(read.alter) == 1 { return .init(step: read.step, alter: alter, isAcross: read.isAcross) } }
-        var out = Sheet.Pitch(key: key, sharps: sharps)
+        var out = Sheet.Pitch(key: key, sharps: sharps, isMinor: isMinor)
         out.isAcross = read?.isAcross ?? isAcross
         return out
     }
@@ -696,8 +696,8 @@ enum KnownPiece {
 
     /// Small notes at which the picture does not show whether they have the stroke: as the known score has them, else as the clear ones of the same page, which the reading did already,
     /// else as is usual in print: a single small eighth has it in 94 of 100 cases in Romantic music and 73 in Classical music, but in 26 in Baroque music.
-    static func strokes(_ sheet: Sheet, _ unclear: [Sheet.Place], known: Sheet, tops: [Double], isBaroque: Bool) -> Sheet {
-        var out = sheet
+    static func strokes(_ sheet: Sheet, _ unclear: [Sheet.Place], known: Sheet, tops: [Double], isBaroque: Bool) -> (sheet: Sheet, guessed: [Sheet.Place]) {
+        var out = sheet, guessed: [Sheet.Place] = []
         func has(_ sheet: Sheet, _ place: Sheet.Place) -> Bool { sheet.bars[place.bar].voices[place.voice].events[place.event].marks.contains("slash") }
         /// Small notes that stand alone.
         func single(_ sheet: Sheet, _ bar: Int) -> [Sheet.Place] {
@@ -712,12 +712,26 @@ enum KnownPiece {
             let own = sheet.bars[place.bar].voices[place.voice], keys = own.events[place.event].pitches.map(\.key)
             let twin = agreement >= 0.85 ? pairs[place.bar].flatMap { bar in single(known, bar).first { known.bars[bar].voices[$0.voice].staff == own.staff && known.bars[bar].voices[$0.voice].events[$0.event].pitches.map(\.key) == keys } } : nil
             let isOn: Bool, why: String
-            if let twin { (isOn, why) = (has(known, twin), "the score") } else if clearPages.contains(page(place.bar)) { (isOn, why) = (has(sheet, place), "the others of the page") } else { (isOn, why) = (!isBaroque, "what is usual") }
+            if let twin { (isOn, why) = (has(known, twin), "the score") } else if clearPages.contains(page(place.bar)) { (isOn, why) = (has(sheet, place), "the others of the page") } else {
+                (isOn, why) = (!isBaroque, "what is usual")
+                guessed.append(place)
+            }
             if isOn { out.bars[place.bar].voices[place.voice].events[place.event].marks.insert("slash") } else { out.bars[place.bar].voices[place.voice].events[place.event].marks.remove("slash") }
             said.append("bar \(place.bar + 1) \(isOn ? "with" : "without") by \(why)")
         }
         if !said.isEmpty { log.notice("known piece: strokes of small notes: \(said.joined(separator: ", "), privacy: .public)") }
-        return out
+        return (out, guessed)
+    }
+
+    /// A small note whose stroke was guessed: what stands there, and its bar the other way round.
+    static func otherwise(_ sheet: Sheet, _ place: Sheet.Place, id: Int) -> ScanRepair.Change {
+        let was = sheet.bars[place.bar], has = was.voices[place.voice].events[place.event].marks.contains("slash")
+        var now = was
+        if has { now.voices[place.voice].events[place.event].marks.remove("slash") } else { now.voices[place.voice].events[place.event].marks.insert("slash") }
+        var change = ScanRepair.Change(id: id, kind: .known, bars: place.bar...place.bar, staff: was.voices[place.voice].staff,
+                                       text: "The small note in bar \(place.bar + 1) was not clear. It stands \(has ? "with a stroke, short" : "without a stroke, long"), as is usual; it may be the other.", notes: [])
+        change.swap = .init(was: [was], now: [now])
+        return change
     }
 
     /// Once for a reading, after all its pages are read, repaired and joined. `score`: a typed score of the app. `unclear`: small notes at which the picture does not show the stroke.
@@ -740,8 +754,12 @@ enum KnownPiece {
         }
         if !unclear.isEmpty {
             let composer = out.names.first?.composer ?? "", eras = composer.isEmpty ? [] : list.works.filter { list.composer($0) == composer }.compactMap(\.era)
-            sheet = strokes(sheet, unclear, known: known, tops: pictures.map(\.top), isBaroque: 2 * eras.count { $0 == .baroque } > eras.count)
+            let guessed: [Sheet.Place]
+            (sheet, guessed) = strokes(sheet, unclear, known: known, tops: pictures.map(\.top), isBaroque: 2 * eras.count { $0 == .baroque } > eras.count)
             out.sheet.bars = sheet.bars
+            // A guess is told, and can be turned round.
+            let first = (out.fixes.items.map(\.id).max() ?? -1) + 1
+            out.fixes.add(doubts: guessed.enumerated().map { index, place in otherwise(sheet, place, id: first + index) })
         }
         guard !known.bars.isEmpty || !notes.isEmpty else { return out }
         let eyes = pictures.compactMap { Eye($0.image, top: $0.top) }

@@ -745,7 +745,7 @@ extension Piece {
         guard !moved.isEmpty else { return self }
         let own = notes.map { note in
             guard moved.contains(where: { $0.holds(note) }) else { return note }
-            return Note(key: note.key, start: note.start, end: note.end, staff: 1 - note.staff, voice: note.voice, touch: note.touch, row: note.row ?? note.staff, last: note.last, marks: note.marks)
+            return Note(key: note.key, start: note.start, end: note.end, staff: 1 - note.staff, voice: note.voice, touch: note.touch, row: note.row ?? note.staff, ties: note.ties, marks: note.marks)
         }
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings, extras: extras, counted: counted)
     }
@@ -755,7 +755,7 @@ extension Piece {
         guard !moments.isEmpty else { return self }
         let own = notes.map { note in
             guard note.key > 0, [.plain, .legato, .tenuto, .portato].contains(note.touch), moments.contains(where: { $0.staff == note.staff && $0.tick == note.start }) else { return note }
-            return Note(key: note.key, start: note.start, end: note.end, staff: note.staff, voice: note.voice, touch: .rolled, row: note.row, last: note.last, marks: note.marks)
+            return Note(key: note.key, start: note.start, end: note.end, staff: note.staff, voice: note.voice, touch: .rolled, row: note.row, ties: note.ties, marks: note.marks)
         }
         return Piece(exercise: exercise, key: key, beats: beats, unit: unit, upbeat: upbeat, ticks: ticks, notes: own, lines: lines, signs: signs, sung: sung, swings: swings, extras: extras, counted: counted)
     }

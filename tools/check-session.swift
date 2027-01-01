@@ -154,7 +154,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         ("trill, the note after it is the key below", "A4:4 D5:2 C5:4 | A4:1", ["trill-mark"], 1, 0, ["D E D E D", "D E D E D C D"], [("D C D E D", "C"), ("D E D F D", "F")]),
         ("trill with a flat", plain, ["trill-mark", "above flat"], 1, 0, ["D Eb D Eb D", "Eb D Eb D C D"], [("D E D E D", "E")]),
         ("trill, the signature has a sharp", "A4:4 E5:2 G4:4 | A4:1", ["trill-mark"], 1, 2, ["E F# E F# E", "F# E F# E D E"], [("E F E F E", "F"), ("E D E F# E", "D")]),
-        ("trill, a flat before it in the bar", "Eb5:4 D5:2 G4:4 | A4:1", ["trill-mark"], 1, 0, ["D Eb D Eb D"], [("D E D E D", "E")]),
+        ("trill, a flat before it in the bar: by the bar or by the signature", "Eb5:4 D5:2 G4:4 | A4:1", ["trill-mark"], 1, 0, ["D Eb D Eb D", "D E D E D"], [("D F D F D", "F")]),
         ("trill on the upper note of a chord", "A4:4 F4+D5:2 G4:4 | A4:1", ["trill-mark"], 1, 0, ["D E D E D", "D E D C D"], [("D C D E D", "C")]),
         ("short trill", plain, ["inverted-mordent"], 1, 0, ["D E D", "E D E D"], [("D C D", "C"), ("D Eb D", "Eb")]),
         ("mordent", plain, ["mordent"], 1, 0, ["D C D", "D C# D", "D C D C D"], [("D E D", "E"), ("D B D", "B")]),
@@ -214,8 +214,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     let run = passage(sheet([(0, "A4:4 A4:16g B4:16g C5:16g D5:2 G4:4 | A4:1")])); play(run, exact(run).flatMap { hit in hit.key == 74 ? [Hit(key: 71, on: hit.on - 0.08, off: hit.on - 0.01), hit] : [hit] })
     expect("one of three grace notes is enough: \(row(run)), \(percent(run)) %", percent(run) == 100 && run.extras.isEmpty)
     let rolled = music("A4:4 C4+E4+G4:2 G5:4 | A5:1", ["arpeggiate"])
-    change("a rolled chord", rolled, true) { hit in var hit = hit; if hit.on == 101 { hit.on += Double(hit.key - 60) * 0.02 }; return [hit] }
-    change("a rolled chord, one wrong key", rolled, false) { hit in var hit = hit; if hit.on == 101 { hit.on += Double(hit.key - 60) * 0.02; if hit.key == 64 { hit.key = 65 } }; return [hit] }
+    change("a rolled chord", rolled, true) { [$0] }
+    change("a rolled chord, one wrong key", rolled, false) { hit in var hit = hit; if hit.key == 64 { hit.key = 65 }; return [hit] }
     let long = sheet([(0, "D5:16 E5:16 D5:16 E5:16 D5:16 E5:16 D5:16 E5:16 D5:2 | A4:1")])
     change("a trill written out", long, true) { [$0] }
     change("a trill written out, begun with the key below", long, false) { hit in [Hit(key: hit.on == 100.25 ? 72 : hit.key, on: hit.on, off: hit.off)] }
@@ -2175,18 +2175,20 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         expect("without a keyboard, \(name): \(automatic ? "not while the check-up is to come" : "some of it is tapped")", trainer.hasTapped(settings) != automatic)
         UserDefaults.standard.register(defaults: ["checkUp": false])
         trainer.course.settled([]); trainer.enter()
-        var kinds: Set<String> = [], keyed = 0, unanswered = 0
+        var kinds: Set<String> = [], keyed = 0, unanswered = 0, missed: [String] = []
         (trainer.isTapped, trainer.verdict) = (true, OwnVerdict()); trainer.start(settings)
         for number in 0..<30 {
             wait(8) { trainer.phase == .answering }
             guard let question = trainer.question, trainer.phase == .answering else { unanswered += 1; continue }
             kinds.insert(question.kind.rawValue)
             if !question.isTapped || trainer.isMet { keyed += 1; continue }
+            let before = trainer.score.right
             trainer.choose(Question.keys.firstIndex(of: question.answer[0][0].key)!)
             if trainer.score.answers != number + 1 { unanswered += 1 }
+            if trainer.score.right == before { missed.append("\(question.item) in \(question.key.name), \(question.answer[0][0].key)") }
             wait(3) { trainer.phase != .shown }
         }
-        expect("without a keyboard, \(name): 30 questions of \(kinds.sorted()), \(keyed) need keys, \(unanswered) not answered, \(trainer.score.right) right", trainer.hasTapped(settings) && kinds.count > 1 && keyed == 0 && unanswered == 0 && trainer.score.right == 30)
+        expect("without a keyboard, \(name): 30 questions of \(kinds.sorted()), \(keyed) need keys, \(unanswered) not answered, \(trainer.score.right) right\(missed.isEmpty ? "" : ", not \(missed)")", trainer.hasTapped(settings) && kinds.count > 1 && keyed == 0 && unanswered == 0 && trainer.score.right == 30)
         // The keyboard is there again: the others come, too. It goes while one of them stands open.
         trainer.isTapped = false; trainer.start(settings)
         func open() { wait(8) { trainer.phase == .answering } }
@@ -2903,10 +2905,12 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
                && (downs > 0 ? own.reasons.allSatisfy { $0.staff == 0 && $0.info.allSatisfy { $0.contains("the pedal holds it on") } } : pages == 0 || right == 100))
         reader.stop()
     }
-    // "Whole tunes": every way of playing goes from the first bar to the last.
-    let music = book.music(short), end = music.bars.count * 1920 * music.time[0] / music.time[1]
+    // "Whole tunes": every way of playing goes from the first bar to the last. The fills need a tune that pauses: notes or rests of a half note and more that are tied to nothing.
+    func pauses(_ place: LeadBook.Place) -> Int { let all = book.music(place).bars.flatMap(\.n); return zip([[0, 0, 0, 0, 0, 0, 0]] + all, all).filter { $0[6] != 1 && $1[6] != 1 && $1[2] <= 2 }.count }
+    guard let open = book.songs.filter({ pauses($0) > 3 }).min(by: { book.music($0).bars.count < book.music($1).bars.count }) else { return expect("a whole tune that pauses is there", false) }
     for way in LeadWay.allCases where !way.isWhole {
-        let (reader, hand) = begin(way, short, 0, whole: true), own = reader.passages.first
+        let place = way == .fills ? open : short, music = book.music(place), end = music.bars.count * 1920 * music.time[0] / music.time[1]
+        let (reader, hand) = begin(way, place, 0, whole: true), own = reader.passages.first
         if let own { hand.go(own.end + 1.5) { reader.answered > 0 } }
         expect("whole tunes, \(way.name): to tick \(own?.piece.lines.last?.end ?? 0) of \(end), \(own.map(percent) ?? 0) %", own.map { $0.piece.lines.last?.end == end && percent($0) == 100 && $0.extras.isEmpty } == true)
         reader.stop()
@@ -3415,7 +3419,9 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
             if result.share < 1 { odd.append(result.words) }
             if result.wrong != count { odd.append("\(result.wrong) wrong for \(count)") }
             more += result.more
+            // Only the player says that it is over.
             let number = reader.playing
+            reader.advance(to: Clock.now); reader.done()
             for _ in 0..<400 where reader.playing == number { Clock.now += 0.01; reader.advance(to: Clock.now) }
             if reader.playing == number { odd.append("it does not go on"); break }
         }

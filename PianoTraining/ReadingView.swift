@@ -24,6 +24,7 @@ struct ReadingView: OpenPage {
     @State private var rows = ReadingRows()
 
     private var isSpare: Bool { course.subject == .spare }
+    private var isWhole: Bool { settings.readsWhole && !isSpare }
     private var own: Binding<Reading> { isSpare ? $settings.spare.reading : $settings.reading }
     private var reading: Reading { own.wrappedValue }
 
@@ -34,7 +35,7 @@ struct ReadingView: OpenPage {
                 Toggle(Self.everything, isOn: Binding { reading.chosen == nil } set: { own.wrappedValue.chosen = $0 ? nil : [] }).spot(Self.everything.name)
                 Toggle(Self.evenly, isOn: Binding { !reading.byAmount } set: { own.wrappedValue.byAmount = !$0 }).spot(Self.evenly.name)
             } footer: {
-                Text("Every exercise comes in all keys. The numbers are the \(settings.readsWhole && !isSpare ? "whole pieces" : "extracts") that you have not read yet, and how many of them are near your level.")
+                Text("Each \(isWhole ? "piece" : "extract") comes in every key, or in the keys that you chose. The numbers are the \(isWhole ? "whole pieces" : "extracts") that you have not read yet, and how many of them are near your level.")
             }
             Section("Styles") {
                 ForEach(rows.shown) { row in

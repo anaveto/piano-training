@@ -319,7 +319,7 @@ struct SoundRows: Rowed {
                 Number("Number of keys", "How many keys the keyboard in use has. Nothing comes that needs more. Each keyboard has its own number.", usual: nil, Binding { midi.paired.book.current?.keys ?? 88 } set: { midi.paired.set(keys: $0) }, 25...88) { "\($0) keys" }
                 Toggle("Only a part of the keys", "Whatever you have to play, and all that you have to find by ear, stays between two keys that you choose. Each keyboard has its own.", isOn: part.isSet)
                 When(midi.paired.book.current?.only != nil, "Only a part of the keys") {
-                    Labeled("From the lowest to the highest key", "What does not fit between them waits, and its training says so. With fewer keys than a training needs nothing of it comes.") {
+                    Labeled("From the lowest to the highest key", "What does not fit between them waits, and its training says so. With fewer keys than a training needs nothing of it comes. C4 is middle C; some keyboards call it C3.") {
                         HStack(spacing: 6) {
                             NotePicker(title: "Lowest key", value: part.lowest, range: 21...part.highest.wrappedValue)
                             Text("–")
@@ -415,7 +415,7 @@ struct AreaRows: Rowed {
     @Stored var settings
 
     var rows: some Part {
-            Section { Aside { EmptyView() } } footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. The lowest number comes first.") }
+            Section { Aside { EmptyView() } } footer: { Text("An area is one skill, such as 3 against 2. One that is off does not come. The number says how well it is learned, from 0 to 100%; what comes most often in music counts most. It falls a little on each day without practice. Of Sight reading it is your level: 100% is level 10. The lowest number comes first.") }
             Each(Subject.there.filter { !settings.practiceWithout.contains($0.rawValue) }) { subject in
                 let areas = ([subject] + (subject == .technique ? [.passages] : [])).flatMap { own in courses[own].parts.map { Area(subject: own, part: $0) } }.filter { $0.home == subject }
                 Only(!areas.isEmpty) {
@@ -502,7 +502,7 @@ struct PracticeRows: Rowed {
             } header: {
                 Text("Target for exercises, rhythms and pieces: perfect")
             } footer: {
-                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect. Perfect there again, it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands under “\(Words.gettingFaster.name)”.")
+                Text("Perfect: every note right, on the beat and even. An exercise begins slowly and gets faster after each perfect time, until the first mistake. Then you play it some times in free tempo, and it comes back at the tempo that was perfect and goes on in smaller steps. At the fastest tempo below the mistake it rests until the next day. So it gets up to its goal tempo over the days. It goes faster than that only when you set the tempo yourself, in the training itself. How large the steps are stands under “\(Words.gettingFaster.name)”.")
             }
             Section {
                 Number("A session takes about", "What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you.", usual: first.practiceBlock, $settings.practiceBlock, 1...60) { "\($0) min" }

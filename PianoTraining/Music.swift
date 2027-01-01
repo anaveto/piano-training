@@ -61,6 +61,14 @@ struct Written: Hashable {
         self.init(step: (key / 12 - 1) * 7 + letter, alter: key % 12 - Self.naturals[letter])
     }
 
+    /// The key on this letter, with up to two signs; none where that is not enough. `letter`: from C up.
+    init?(key: Int, letter: Int) {
+        let alter = ((key - Self.naturals[letter]) % 12 + 18) % 12 - 6
+        guard abs(alter) < 3 else { return nil }
+        self.init(step: ((key - alter) / 12 - 1) * 7 + letter, alter: alter)
+    }
+
+    var name: String { Music.letters[letter] + ["𝄫", "♭", "", "♯", "𝄪"][alter + 2] }
     /// From C up, also below the lowest C of a piano.
     var letter: Int { (step % 7 + 7) % 7 }
     var key: Int { ((step - letter) / 7 + 1) * 12 + Self.naturals[letter] + alter }

@@ -110,7 +110,7 @@ extension Passage.Slip {
         case .upLate: return [bar(0.38, 0.24, 0.1, 0.56), bar(0.14, 0.7, 0.34, 0.1), arrow(0.42, 1.26, 0.42)]
         case .key(let name, let isSign):
             guard isSign || name.count > 1 else { return [] }
-            let sign: Glyph = name.last == "♯" ? .sharp : name.last == "♭" ? .flat : .natural
+            let sign: Glyph = ["♯": .sharp, "♭": .flat, "𝄪": .doubleSharp, "𝄫": .doubleFlat][name.last!] ?? .natural
             let path = glyph(sign.rawValue, isSign ? 0.82 : 0.64, isSign ? 0.5 : 0.95)
             return [path, path.strokedPath(.init(lineWidth: 0.05))]
         case .missed: return [Path(ellipseIn: CGRect(x: 0.23, y: 0.23, width: 0.54, height: 0.54)).strokedPath(.init(lineWidth: 0.12)), turned(bar(0.45, 0.08, 0.1, 0.84), .pi / 4)]

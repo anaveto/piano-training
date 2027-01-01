@@ -82,7 +82,7 @@ extension SoloExercise {
         let moments = (0..<rounds).flatMap { number in
             changes.indices.map { index -> Moment in
                 let chord = numerals[index], at = Double(number) * round, symbol = chord.symbol(in: key) + (changes[index].chord.bass == nil ? "" : "/" + Numeral.name(lows[index]))
-                return Self.moment(chord, in: key, from: at + changes[index].from, to: at + changes[index].to, symbol: symbol, isBlues: isBlues)
+                return Self.moment(index, of: numerals, in: key, from: at + changes[index].from, to: at + changes[index].to, symbol: symbol, isBlues: isBlues)
             }
         }
 
@@ -116,7 +116,7 @@ extension SoloExercise {
         let upbeat = plan.listens && loops > 0 ? line.map(\.on).filter { $0 >= -counted }.min().map { max(0, (-$0 / pulse).rounded(.up) * pulse) } ?? 0 : 0, ends = -model - counted
         var backing: [Note] = []
         if plays, let hands = (isJazz && low ? Voicing.rootless : .left).voiced(numerals, in: key, start: 0, mixed: true) {
-            backing += Self.chords(moments, hands.map { $0.flatMap { $0 }.map(\.key) }, isJazz: isJazz, bar: bar)
+            backing += Self.chords(moments, Self.fitting(moments, hands.map { $0.flatMap { $0 }.map(\.key) }, numerals, way), isJazz: isJazz, bar: bar)
         }
         if low { backing += Self.bass(moments, (0..<rounds).flatMap { _ in zip(numerals, lows).map { ($0, $1) } }, changes.map { $0.chord.bass != nil }, isJazz: isJazz, bar: bar, pulse: pulse) }
         func moved(_ notes: [Note], _ beats: Double) -> [Note] { notes.map { Note(key: $0.key, on: $0.on + beats, off: $0.off + beats, force: $0.force) } }

@@ -295,7 +295,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
         let own = try Pieces.shared.sheet(item), high = keys(own).map { $0[1] }
         check((try? own.engraved(engraver)) != nil && (item.hasSuffix("in") || abs(high[0] - 60) <= 7), "\(Pieces.shared.name(item)!), \(own.bars.count) bars")
     }
-    // Its theme in both hands.
+    // Its upper line in both hands.
     for apart in [1, 2] {
         let both = Pieces.shared.add(0..<2, of: id, apart: apart)!, own = Pieces.shared[id]!
         let all = Pieces.shared.items(of: both, own), theme = keys(sheet.excerpt(0..<2)).reduce(into: [Int: Int]()) { $0[$1[0]] = max($0[$1[0]] ?? 0, $1[1]) }

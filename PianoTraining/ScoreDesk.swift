@@ -103,7 +103,7 @@ final class ScoreDesk {
     var advice: String {
         let best = ready != nil ? "The app's pick is the score that is in the app: it needs no download, plays and prints."
             : hasParts ? "The app's pick: the scores that are with its parts above."
-            : piece.page != nil ? "The app's pick is IMSLP, an urtext edition there: it has what the composer wrote, and old complete editions are free."
+            : piece.page != nil ? "The app's pick is IMSLP, an urtext edition there: it aims to print what the composer wrote, without additions by an editor, and old complete editions are free."
             : !(piece.museScore ?? "").isEmpty ? "The app's pick is MuseScore: a version there was found to fit."
             : "The app knows no score of it for certain; the searches look by its name."
         return best + " All others can be taken as well.\n\nPDF is for printing: the pages come out as they were published. MusicXML is for playing, practising and correcting in the app: it holds the notes themselves. The app can also read the notes from a PDF or a picture, with mistakes that you correct."

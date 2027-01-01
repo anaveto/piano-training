@@ -1,0 +1,3 @@
+# main as it stood before the install of everything at once (the user, 1 January 2027, 17:21 UTC: "just get main onto the ipad with quick checks to prevent data loss, egregious problems, etc and then do the comprehensive regression testing and fixes as a follow up").
+# What came into main since is looked at in one run (docs/tests.md, "Held by the tests"). This file goes with that run.
+59849d9cf2e629efd1fcf8c97b4dfc0dfc5b1ec6 main

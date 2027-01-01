@@ -230,7 +230,7 @@ struct Chord: Equatable {
 
     var id: String { "\(root):\(type.rawValue)" + (bass.map { "|\($0)" } ?? "") }
 
-    static func name(_ note: Written) -> String { "CDEFGAB".map(String.init)[note.letter] + ["𝄫", "♭", "", "♯", "𝄪"][note.alter + 2] }
+    static func name(_ note: Written) -> String { note.name }
 
     var symbol: String { written(as: type.rawValue) }
 
@@ -294,8 +294,33 @@ extension Chord {
                 }
             }
         }
+        // Over its own root a chord of five notes and more keeps its name though the fifth or the ninth is missing: C E G A B♭ is C13, and not Am7♭9/C.
+        var ranked: [Set<Int>: Double] = [:]
+        for type in ChordType.allCases {
+            let all = Set(type.intervals.map { $0.semitones % 12 }), share = shares[Kind(type: type, bass: 0)]
+            for left in [2, 7] where all.count > 5 && type.entry.optional.contains(left) {
+                let notes = all.subtracting([left])
+                guard let share, names[notes]?.bass != 0 || ranked[notes] != nil, ranked[notes] ?? -1 < share else { continue }
+                (names[notes], ranked[notes]) = ((type, 0), share)
+            }
+        }
         return names
     }()
+
+    /// The bass notes that each kind of chord is written over somewhere, as half steps above its root.
+    private static let writtenOver: [ChordType: Set<Int>] = FrequentChord.all.reduce(into: [:]) { $0[$1.type, default: []].insert($1.bass ?? 0) }
+
+    /// The other chords that have just these notes, over the same lowest one: Am7/C beside C6. Only what is written somewhere over that bass: C E G is no Em(♯5)/B♯, and Cmaj7 no Em♭6/C.
+    /// A chord of equal steps, dim7 or aug, has each of its notes as a root.
+    static func alsoNamed(_ keys: some Collection<Int>) -> [Chord] {
+        guard let low = keys.min(), let own = named(keys) else { return [] }
+        let notes = Set(keys.map { ($0 - low) % 12 })
+        return notes.sorted().flatMap { root in
+            let bass = (12 - root) % 12
+            return ChordType.allCases.filter { type in (type == own.type || writtenOver[type]?.contains(bass) == true) && Set(type.intervals.map { ($0.semitones + root) % 12 }) == notes }
+                .map { Chord(root: (low + root) % 12, type: $0, bass: root == 0 ? nil : bass) }
+        }.filter { $0 != own }
+    }
 }
 
 /// Where the frequencies come from (ChordOrder.swift).

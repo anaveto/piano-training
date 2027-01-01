@@ -91,6 +91,11 @@ struct FirstSteps: Equatable {
             }
             sheet.bars.append(bar)
         }
+        // The finger of the first note of each hand says where the hand lies.
+        for (hand, notes) in [right, low].enumerated() {
+            guard let bar = sheet.bars.firstIndex(where: { !$0.voices[hand].events[0].pitches.isEmpty }), let place = notes.firstIndex(of: sheet.bars[bar].voices[hand].events[0].pitches[0]) else { continue }
+            sheet.bars[bar].voices[hand].events[0].pitches[0].finger = "\(hand == 0 ? place + 1 : 5 - place)"
+        }
         return sheet
     }
 

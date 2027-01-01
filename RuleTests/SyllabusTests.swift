@@ -149,6 +149,16 @@ import Testing
         return own.hands(in: key)
     }
 
+    /// The words about an exercise ask whether fingers stand at its notes: on 1 January 2027 the app ended there, at the first exercise of the key of the day.
+    @Test func eachOneTellsWhetherItHasFingers() {
+        for key in Syllabus.keys {
+            let all = Syllabus.Line.allCases.flatMap { $0.targets(in: key) }
+            #expect(!all.isEmpty && all.allSatisfy { !$0.drill.hasNumbers(.none) })
+            let some = all.filter { $0.drill.hasNumbers(.all) }.map(\.id), legato = Syllabus.Line.legato.targets(in: key).map(\.id)
+            #expect(legato.allSatisfy(some.contains), "\(key.rawValue): \(legato.filter { !some.contains($0) })")
+        }
+    }
+
     @Test func pentascale() throws {
         let key = Syllabus.keys[0], all = Syllabus.Line.legato.targets(in: key), notes = "C4 D4 E4 F4 G4 F4 E4 D4 C4 C4+E4+G4"
         for (target, rests) in [(all[0], "- - -"), (all[1], "- -")] {
