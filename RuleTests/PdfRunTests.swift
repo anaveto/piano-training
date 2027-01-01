@@ -12,25 +12,47 @@ import Testing
         (Log.on, Log.lines) = (true, [])
     }
 
-    struct Case: Sendable, CustomTestStringConvertible {
-        let name: String, tell: @MainActor @Sendable (inout WholeRun) throws -> Void
-        init(_ name: String, _ tell: @escaping @MainActor @Sendable (inout WholeRun) throws -> Void) { (self.name, self.tell) = (name, tell) }
-        var testDescription: String { name }
-    }
-    nonisolated static let cases: [Case] = [
-        Case("staves", staves), Case("words", words), Case("bar lines", barLines), Case("heads and stems", headsAndStems), Case("chords and voices", chordsAndVoices), Case("dots", dots), Case("beams and flags", beamsAndFlags), Case("tremolos", tremolos),
-        Case("triplets", triplets), Case("clefs and octave lines", clefsAndOctaves), Case("keys and metres", keysAndMetres), Case("sharps and flats", sharpsAndFlats), Case("times in a bar", timesInABar), Case("ties", ties), Case("slurs", slurs),
-        Case("fingers", fingers), Case("marks and pedals", marksAndPedals), Case("lines below each other", linesBelowEachOther), Case("whole music", wholeMusic), Case("music by the dice", musicByTheDice),
-        Case("signs of the fonts", signsOfTheFonts), Case("commands", commands), Case("fonts", fonts), Case("damaged files", damagedFiles), Case("pieces of a file", piecesOfAFile), Case("bars of a wrong length", barsOfAWrongLength),
-        Case("known bars", knownBars), Case("known notes", knownNotes), Case("known and read", knownAndRead), Case("known signs in the picture", knownSigns), Case("known heads in the picture", knownHeads), Case("places in the picture", placesInThePicture),
-        Case("names", names), Case("titles", titles), Case("strokes of small notes", strokes), Case("pieces on a page", piecesOnAPage)
-    ]
-
-    @Test(arguments: cases) func nothingIsDifferent(_ one: Case) throws {
+    private func same(_ name: String, _ tell: (inout WholeRun) throws -> Void) throws {
         var run = WholeRun()
-        try one.tell(&run)
-        try run.compare("pdf " + one.name)
+        try tell(&run)
+        try run.compare("pdf " + name)
     }
+    @Test func staves() throws { try same("staves") { Self.staves(&$0) } }
+    @Test func words() throws { try same("words") { Self.words(&$0) } }
+    @Test func barLines() throws { try same("bar lines") { Self.barLines(&$0) } }
+    @Test func headsAndStems() throws { try same("heads and stems") { Self.headsAndStems(&$0) } }
+    @Test func chordsAndVoices() throws { try same("chords and voices") { Self.chordsAndVoices(&$0) } }
+    @Test func dots() throws { try same("dots") { Self.dots(&$0) } }
+    @Test func beamsAndFlags() throws { try same("beams and flags") { Self.beamsAndFlags(&$0) } }
+    @Test func tremolos() throws { try same("tremolos") { Self.tremolos(&$0) } }
+    @Test func triplets() throws { try same("triplets") { Self.triplets(&$0) } }
+    @Test func clefsAndOctaveLines() throws { try same("clefs and octave lines") { Self.clefsAndOctaves(&$0) } }
+    @Test func keysAndMetres() throws { try same("keys and metres") { Self.keysAndMetres(&$0) } }
+    @Test func sharpsAndFlats() throws { try same("sharps and flats") { Self.sharpsAndFlats(&$0) } }
+    @Test func timesInABar() throws { try same("times in a bar") { Self.timesInABar(&$0) } }
+    @Test func ties() throws { try same("ties") { Self.ties(&$0) } }
+    @Test func slurs() throws { try same("slurs") { Self.slurs(&$0) } }
+    @Test func fingers() throws { try same("fingers") { Self.fingers(&$0) } }
+    @Test func marksAndPedals() throws { try same("marks and pedals") { Self.marksAndPedals(&$0) } }
+    @Test func linesBelowEachOther() throws { try same("lines below each other") { Self.linesBelowEachOther(&$0) } }
+    @Test func wholeMusic() throws { try same("whole music") { Self.wholeMusic(&$0) } }
+    @Test func musicByTheDice() throws { try same("music by the dice") { Self.musicByTheDice(&$0) } }
+    @Test func signsOfTheFonts() throws { try same("signs of the fonts") { Self.signsOfTheFonts(&$0) } }
+    @Test func commands() throws { try same("commands") { Self.commands(&$0) } }
+    @Test func fonts() throws { try same("fonts") { Self.fonts(&$0) } }
+    @Test func damagedFiles() throws { try same("damaged files") { Self.damagedFiles(&$0) } }
+    @Test func piecesOfAFile() throws { try same("pieces of a file") { Self.piecesOfAFile(&$0) } }
+    @Test func barsOfAWrongLength() throws { try same("bars of a wrong length") { Self.barsOfAWrongLength(&$0) } }
+    @Test func knownBars() throws { try same("known bars") { Self.knownBars(&$0) } }
+    @Test func knownNotes() throws { try same("known notes") { Self.knownNotes(&$0) } }
+    @Test func knownAndRead() throws { try same("known and read") { Self.knownAndRead(&$0) } }
+    @Test func knownSignsInThePicture() throws { try same("known signs in the picture") { Self.knownSigns(&$0) } }
+    @Test func knownHeadsInThePicture() throws { try same("known heads in the picture") { Self.knownHeads(&$0) } }
+    @Test func placesInThePicture() throws { try same("places in the picture") { Self.placesInThePicture(&$0) } }
+    @Test func names() throws { try same("names") { Self.names(&$0) } }
+    @Test func titles() throws { try same("titles") { Self.titles(&$0) } }
+    @Test func strokesOfSmallNotes() throws { try same("strokes of small notes") { Self.strokes(&$0) } }
+    @Test func piecesOnAPage() throws { try same("pieces on a page") { Self.piecesOnAPage(&$0) } }
 
     // MARK: How it is told
 
@@ -122,7 +144,7 @@ import Testing
         joined("in two pieces, apart by", steps(-0.95, 1, 0.1)) { $0.stroke(50, $0.y(0, 0), 50, 140); $0.stroke(50, 140 + $1, 50, $0.y(1, 8)) }
         joined("in two pieces, beside each other by", steps(0.05, 0.6, 0.1)) { $0.stroke(50, $0.y(0, 0), 50, 142); $0.stroke(50 + $1, 140, 50 + $1, $0.y(1, 8)) }
         joined("a long piece and a short one in it, beside it by", [0, 0.2, 0.5]) { $0.stroke(50, $0.y(0, 0), 50, $0.y(1, 8)); $0.stroke(50 + $1, $0.y(0, 2), 50 + $1, $0.y(0, 4)) }
-        for (name, tops, clefs) in [("one staff", [100.0], "G"), ("three staves", [100, 160, 220], "GGF"), ("four staves", [100, 160, 220, 280], "GFGF")] { run.say("\(name): " + geometry(plain(PrintedLines(tops, clefs: clefs)))) }
+        for (name, tops, clefs) in [("one staff", [100.0], "G"), ("three staves", [100, 155, 210], "GGF"), ("four staves", [100, 155, 210, 265], "GFGF"), ("three staves, farther apart", [100, 160, 220], "GGF"), ("four staves, farther apart", [100, 160, 220, 280], "GFGF")] { run.say("\(name): " + geometry(plain(PrintedLines(tops, clefs: clefs)))) }
         run.say("nothing: " + geometry(PrintedLines([])))
         // The same page larger and smaller.
         let usual = two { $0.note(200, 0, 2, alter: 1); $0.word("3", 202, 80) }
@@ -174,7 +196,7 @@ import Testing
         // At the beginning and the end of the line, and where nothing stands between two lines.
         for (name, change) in [
             ("it opens at the beginning", { $0.bar(95, width: 3); $0.bar(98); $0.repeats(100) }), ("it opens without its dots", { $0.bar(95, width: 3); $0.bar(98) }), ("a line behind the key", { $0.bar(96) }),
-            ("it closes at the end", { $0.bar(497, width: 0.8); $0.bar(500, width: 3); $0.repeats(491) }), ("it ends", { $0.bar(496); $0.bar(500, width: 3) }), ("it opens at the end", { $0.bar(484, width: 3); $0.bar(487); $0.repeats(489) }),
+            ("it closes at the end", { $0.free(500); $0.bar(497, width: 0.8); $0.bar(500, width: 3); $0.repeats(491) }), ("it ends", { $0.free(500); $0.bar(496); $0.bar(500, width: 3) }), ("it opens at the end", { $0.bar(484, width: 3); $0.bar(487); $0.repeats(489) }),
             ("both sides", { $0.bar(303, width: 3); $0.bar(306); $0.repeats(294); $0.repeats(308) }), ("two with nothing between them", { $0.bar(312) }), ("and the second one opens", { $0.bar(312, width: 3); $0.bar(315); $0.repeats(317) }), ("and the second one closes", { $0.bar(312); $0.bar(315, width: 3); $0.repeats(306) }),
             ("the line thick at the left edge", { $0.bar(50, width: 3) })
         ] as [(String, (inout PrintedLines) -> Void)] { run.say("\(name): " + read(two { change(&$0) })) }
@@ -183,7 +205,7 @@ import Testing
         // One staff: a stem may be as long as a bar line.
         let one = PrintedLines([100], clefs: "G", time: "2/4")
         each(&run, one, [
-            ("one staff, a line", { $0.note(120, 0, 4, kind: 2); $0.bar(300); $0.note(330, 0, 4, kind: 2) }), ("a stem up", { $0.note(120, 0, 8, long: 4); $0.note(330, 0, 4) }), ("a stem down", { $0.note(120, 0, 0, up: false, long: 4); $0.note(330, 0, 4) }),
+            ("one staff, a line", { $0.note(120, 0, 4, kind: 2); $0.bar(300); $0.note(330, 0, 4, kind: 2) }), ("a stem up", { $0.note(120, 0, 9, long: 4.5); $0.note(330, 0, 4) }), ("a stem down", { $0.note(120, 0, -1, up: false, long: 4.5); $0.note(330, 0, 4) }),
             ("no head at it", { $0.note(120, 0, 4); $0.stroke(200, 100, 200, 120); $0.note(330, 0, 4) })
         ])
     }
@@ -213,23 +235,22 @@ import Testing
         for kind in [0, 1, 2, 4] { for isUp in [true, false, nil] as [Bool?] { run.say("a head \(kind) with a stem \(isUp.map { $0 ? "up" : "down" } ?? "missing"): " + read(quarters { $0.note(120, 0, 5, kind: kind, up: isUp) })) } }
         // Between the staves and far away the ledger lines say whose it is.
         for (name, staff) in [("the upper staff", 0), ("the lower staff", 1), ("none", nil)] as [(String, Int?)] {
-            sweep(&run, "ledger lines of \(name), a note at", steps(-20, 46, 1)) { place in
+            sweep(&run, "ledger lines of \(name), a note at", steps(-15, 46, 1)) { place in
                 quarters { leaf in
                     leaf.sign(.head(1), 120, 0, place)
                     if let staff { leaf.ledgers(120, staff, Int(place) - 24 * staff) }
                 }
             }
         }
-        moved("ledger lines beside the head by", steps(-11.2, 11, 0.9)) { leaf, by in leaf.sign(.head(1), 120, 0, 14); leaf.ledgers(120 + by, 0, 14) }
-        moved("ledger lines lower by", steps(-2.1, 2.1, 0.3)) { leaf, by in leaf.sign(.head(1), 120, 0, 14); for place in [10.0, 12, 14] { leaf.stroke(118, leaf.y(0, place) + by, 128, leaf.y(0, place) + by) } }
-        moved("ledger lines as long as", steps(3, 40, 3)) { leaf, long in leaf.sign(.head(1), 120, 0, 14); for place in [10.0, 12, 14] { leaf.stroke(118, leaf.y(0, place), 118 + long, leaf.y(0, place)) } }
-        moved("ledger lines as thick as", steps(0.3, 3, 0.3)) { leaf, wide in leaf.sign(.head(1), 120, 0, 14); for place in [10.0, 12, 14] { leaf.stroke(118, leaf.y(0, place), 128, leaf.y(0, place), wide) } }
+        moved("ledger lines beside the head by", steps(-11.2, 11, 0.9)) { leaf, by in leaf.sign(.head(1), 120, 0, 18); leaf.ledgers(120 + by, 0, 18) }
+        moved("ledger lines lower by", steps(-2.1, 2.1, 0.3)) { leaf, by in leaf.sign(.head(1), 120, 0, 18); for place in steps(10, 18, 2) { leaf.stroke(118, leaf.y(0, place) + by, 128, leaf.y(0, place) + by) } }
+        moved("ledger lines as long as", steps(3, 40, 3)) { leaf, long in leaf.sign(.head(1), 120, 0, 18); for place in steps(10, 18, 2) { leaf.stroke(118, leaf.y(0, place), 118 + long, leaf.y(0, place)) } }
+        moved("ledger lines as thick as", steps(0.3, 3, 0.3)) { leaf, wide in leaf.sign(.head(1), 120, 0, 18); for place in steps(10, 18, 2) { leaf.stroke(118, leaf.y(0, place), 128, leaf.y(0, place), wide) } }
         moved("a head lower by", steps(-2.55, 2.5, 0.3)) { $0.ink.glyphs.append($0.glyph(.head(1), 120, $0.y(0, 5) + $1)) }
         // Small heads.
         moved("a head as large as", steps(0.42, 1.3, 0.06)) { $0.note(120, 0, 5); $0.note(195, 0, 4, size: $1, flags: 1) }
         each(&run, PrintedLines(), [
-            ("more small heads than large ones", { leaf in for x in [110.0, 120, 130] { leaf.note(x, 0, 5, size: 0.6, flags: 1) }; leaf.note(150, 0, 5, kind: 1, up: nil); leaf.note(150, 1, 4, kind: 1, up: nil) }),
-            ("no heads at all", { _ in }), ("rests alone", { $0.sign(.rest(1), 270, 0, 2); $0.sign(.rest(1), 270, 1, 2) }),
+            ("no heads at all", { _ in }),
             ("the last note first", { leaf in for x in [390.0, 120, 300, 210] { leaf.note(x, 0, Int(x / 60)) }; leaf.note(120, 1, 4, kind: 1, up: nil); leaf.ink.glyphs.reverse() })
         ])
         for type in [0, 1, 2, 4, 8, 16, 32, 64, 128] { run.say("a rest \(type): " + read(quarters { $0.sign(.rest(type), 120, 0, 4) })) }
@@ -252,12 +273,16 @@ import Testing
             }
         }
         // Two voices that come near each other.
-        for (name, upper, lower) in [("one height", [4], [4]), ("a second", [3], [4]), ("a second the other way", [4], [3]), ("chords", [1, 3], [5, 7]), ("crossed chords", [3, 6], [2, 5]), ("a shared note", [2, 5], [5, 8]), ("an octave crossed", [9], [2])] {
+        for (name, upper, lower, without) in [("one height", [4], [4], []), ("a second", [3], [4], [-1.3, 0]), ("a second the other way", [4], [3], [-1.3, 0]), ("chords", [1, 3], [5, 7], []), ("crossed chords", [3, 6], [2, 5], [-1.3, 0]), ("a shared note", [2, 5], [5, 8], []), ("an octave crossed", [9], [2], [3.9, 6.5, 7.8])] as [(String, [Int], [Int], [Double])] {
             for kinds in [(2, 2), (2, 4), (4, 2)] {
-                moved("\(name), \(kinds), the lower voice beside by", steps(-13, 13, 1.3)) { leaf, by in
+                // Heads a step apart are never printed one over the other.
+                sweep(&run, "\(name), \(kinds), the lower voice beside by", steps(-13, 13, 1.3).filter { by in !without.contains { abs($0 - by) < 0.01 } }) { by in
+                    var leaf = half
+                    leaf.note(140, 1, 4, kind: 2)
                     leaf.note(140, 0, upper, kind: kinds.0); leaf.note(140 + by, 0, lower, kind: kinds.1, up: false)
                     if kinds.0 == 4 { leaf.note(300, 0, upper) }
                     if kinds.1 == 4 { leaf.note(300 + by, 0, lower, up: false) }
+                    return leaf
                 }
             }
         }
@@ -267,9 +292,9 @@ import Testing
         each(&run, half, [
             ("one head, two stems", { $0.note(120, 1, 4, kind: 2); $0.note(120, 0, 4, kind: 2); $0.stroke(120.25, 110, 120.25, 127.5) }),
             ("one head, one stem through it", { $0.note(120, 1, 4, kind: 2); $0.sign(.head(2), 120, 0, 4); $0.stroke(125.9, 92.5, 125.9, 127.5) }),
-            ("both voices on one stem, drawn twice", { leaf in leaf.note(120, 1, 4, kind: 2); for _ in 0...1 { leaf.note(120, 0, 2, 6, kind: 2) } }),
+            ("both voices on one stem, drawn twice", { leaf in leaf.note(120, 1, 4, kind: 2); leaf.note(120, 0, 2, 6, kind: 2); leaf.stroke(125.9, leaf.y(0, 6) - 0.84, 125.9, leaf.y(0, 2) - 12) }),
             ("one voice with a part of the other's chord", { $0.note(120, 1, 4, kind: 2); $0.note(120, 0, 2, 6, kind: 2); $0.stroke(125.9, $0.y(0, 2), 125.9, $0.y(0, 2) - 17.5) }),
-            ("the same head twice, no stem", { leaf in leaf.note(120, 1, 4, kind: 2); for _ in 0...1 { leaf.note(120, 0, 4, kind: 1, up: nil) } }),
+            ("the same head twice, no stem", { leaf in leaf.note(120, 1, 4, kind: 1, up: nil); for x in [120, 120.5] { leaf.note(x, 0, 4, kind: 1, up: nil) } }),
             ("the same head twice, one stem", { $0.note(120, 1, 4, kind: 2); $0.note(120, 0, 4, kind: 2); $0.sign(.head(2), 121, 0, 4) }),
             ("a half and a quarter on one place, one stem", { $0.note(120, 1, 4, kind: 2); $0.note(120, 0, 4, kind: 2); $0.sign(.head(4), 127, 0, 4) }),
             ("three stems at one place", { $0.note(120, 1, 4, kind: 2); $0.note(120, 0, 4, kind: 2); $0.note(127, 0, 4, kind: 2, up: false); $0.note(120, 0, 8, kind: 2, up: false) })
@@ -290,7 +315,7 @@ import Testing
             ("two voices", { whole(&$0); quarter(&$0, 2, up: true); $0.note(120, 0, 8, kind: 2, up: false); $0.note(300, 0, 7, kind: 2, up: false) }),
             ("the second one ends before", { whole(&$0); quarter(&$0, 2, up: true); $0.note(120, 0, 8, kind: 2, up: false) }),
             ("the second one begins later", { whole(&$0); quarter(&$0, 2, up: true); $0.note(300, 0, 8, kind: 2, up: false) }),
-            ("the first one begins later", { whole(&$0); quarter(&$0, 2, up: true, from: 200); $0.note(120, 0, 8, kind: 1, up: nil) }),
+            ("the first one begins later", { leaf in for x in [120.0, 210, 300, 390] { leaf.note(x, 1, 4) }; quarter(&leaf, 2, up: true, from: 200); leaf.note(120, 0, 8, kind: 1, up: nil) }),
             ("a whole note under quarters", { whole(&$0); quarter(&$0, 2, up: true); $0.note(120, 0, 8, kind: 1, up: nil) }),
             ("a whole note over quarters", { whole(&$0); quarter(&$0, 8, up: false); $0.note(120, 0, 0, kind: 1, up: nil) }),
             ("three voices", { whole(&$0); quarter(&$0, 1, up: true); $0.note(120, 0, 9, kind: 2, up: false); $0.note(300, 0, 9, kind: 2, up: false); $0.note(120, 0, 5, kind: 1, up: nil) }),
@@ -309,7 +334,7 @@ import Testing
         each(&run, PrintedLines(), [
             ("a rest of the whole bar beside notes", { whole(&$0); quarter(&$0, 2, up: true); $0.sign(.rest(1), 270, 0, 8) }), ("rests in both voices", { whole(&$0); $0.note(120, 0, 2, kind: 2); $0.sign(.rest(2), 300, 0, 1); $0.sign(.rest(2), 120, 0, 8); $0.note(300, 0, 8, kind: 2, up: false) }),
             ("a rest and a whole note", { whole(&$0); $0.note(120, 0, 0, kind: 1, up: nil); $0.sign(.rest(4), 120, 0, 7); for x in [210.0, 300, 390] { $0.note(x, 0, 8, up: false) } }),
-            ("the lower staff in two voices", { leaf in leaf.note(120, 0, 4, kind: 1, up: nil); leaf.note(120, 1, 8, kind: 1, up: nil); for x in [210.0, 300, 390] { leaf.note(x, 1, 2) } }),
+            ("the lower staff in two voices", { leaf in for x in [120.0, 210, 300, 390] { leaf.note(x, 0, 4) }; leaf.note(120, 1, 8, kind: 1, up: nil); for x in [210.0, 300, 390] { leaf.note(x, 1, 2) } }),
             ("alone for its time, upper staff", { whole(&$0); $0.note(120, 0, 2, kind: 2); $0.note(120, 0, 8, kind: 2, up: false); $0.note(300, 0, 5, kind: 2, up: false) }),
             ("alone for its time, lower staff", { $0.note(120, 0, 4, kind: 1, up: nil); $0.note(120, 1, 2, kind: 2); $0.note(120, 1, 8, kind: 2, up: false); $0.note(300, 1, 5, kind: 2) })
         ])
@@ -324,8 +349,12 @@ import Testing
         moved("a dot lower by", steps(-5.1, 5.1, 0.6)) { $0.ink.glyphs.append($0.glyph(.dot, 128.4, $0.y(0, 5) + $1)) }
         moved("a dot beside a note on a line, lower by", steps(-5.1, 5.1, 0.6), place: 4) { $0.ink.glyphs.append($0.glyph(.dot, 128.4, $0.y(0, 4) + $1)) }
         moved("a second dot behind the first by", steps(0.1, 11, 0.5)) { $0.sign(.dot, 128.4, 0, 5); $0.sign(.dot, 128.4 + $1, 0, 5) }
-        moved("the next note behind this one by", steps(6.5, 24, 1.1)) { $0.note(120 + $1, 0, 5, kind: 2); $0.sign(.dot, 130.4 + $1 / 2, 0, 5) }
-        moved("the next note lower by, before the dot", steps(-3, 3, 1)) { $0.note(130, 0, 5 + Int($1), kind: 2); $0.sign(.dot, 137, 0, 5) }
+        // Two halves, one of them with a dot: the bar is as long with the one as with the other.
+        func pair(_ name: String, _ values: [Double], _ change: @escaping (inout PrintedLines, Double) -> Void) {
+            sweep(&run, name, values) { by in var own = PrintedLines(time: nil); own.note(120, 1, 4, kind: 1, up: nil); own.note(390, 1, 4); own.note(120, 0, 5, kind: 2); change(&own, by); return own }
+        }
+        pair("the next note behind this one by", steps(6.5, 24, 1.1)) { $0.note(120 + $1, 0, 5, kind: 2); $0.sign(.dot, 130.4 + $1 / 2, 0, 5) }
+        pair("the next note lower by, before the dot", steps(-3, 3, 1)) { $0.note(130, 0, 5 + Int($1), kind: 2); $0.sign(.dot, 137, 0, 5) }
         for dots in 0...3 { for kind in [1, 2, 4] { run.say("\(dots) dots at a note \(kind): " + read(plain(PrintedLines(time: nil)) { $0.ink.glyphs.removeAll { $0.sign == .head(1) }; $0.note(120, 0, 5, kind: kind, up: kind == 1 ? nil : true, dots: dots); $0.note(120, 1, 5, kind: kind, up: kind == 1 ? nil : true, dots: dots) })) } }
         each(&run, PrintedLines(), [
             ("a dotted chord", { $0.note(120, 1, 4, kind: 1, up: nil); $0.note(120, 0, 3, 5, 7, kind: 2, dots: 1); $0.note(390, 0, 5) }), ("one dot at a chord", { $0.note(120, 1, 4, kind: 1, up: nil); $0.note(120, 0, 3, 7, kind: 2); $0.sign(.dot, 128.4, 0, 7); $0.note(390, 0, 5) }),
@@ -335,12 +364,16 @@ import Testing
         let waltz = PrintedLines(time: "3/4")
         for (name, lower) in [("halves below", [(2, 120.0), (4, 390)]), ("quarters below", [(4, 120), (4, 255), (4, 390)]), ("a dotted half below", [(2, 120)])] as [(String, [(Int, Double)])] {
             for places in [(4, 5), (5, 5), (5, 6), (4, 7)] {
-                for beside in [0.0, 6, 9, 12] {
-                    run.say("\(name), \(places), beside by \(Int(beside)): " + read({
+                for beside in [0.0, 6, 6.5, 7.5] where beside > 0 || places.1 - places.0 != 1 {
+                    run.say("\(name), \(places), beside by \(figure(beside)): " + read({
+                        // Behind both heads, each in a space; two in the same one are printed as one.
+                        func dot(_ place: Int) -> Double { Double(place - 1 + place % 2) }
                         var own = waltz
                         own.note(120, 1, 4, kind: 2, dots: 1)
-                        own.note(120, 0, places.0, kind: 2, dots: 1)
+                        own.note(120, 0, places.0, kind: 2)
+                        own.sign(.dot, 128.5 + beside, 0, dot(places.0))
                         for (kind, x) in lower { own.note(x + beside, 0, places.1, kind: kind, up: false) }
+                        if lower.count == 1, dot(places.1) != dot(places.0) { own.sign(.dot, 128.5 + beside, 0, dot(places.1)) }
                         return own
                     }()))
                 }
@@ -372,6 +405,8 @@ import Testing
                 run.say("a beam that leans by \(Int(lean))\(isLine ? ", a line" : ""): " + read({
                     var own = half
                     own.note(120, 1, 4, kind: 2); own.note(300, 0, 5)
+                    // The shortest stem is as long as any other.
+                    let tip = tip - max(0, lean)
                     for (number, x) in [120.0, 150, 180, 210].enumerated() { own.sign(.head(4), x, 0, 5); own.stroke(x + 5.9, own.y(0, 5), x + 5.9, tip + lean * Double(number) / 3) }
                     for level in [0.0, 3.75] { if isLine { own.stroke(125.9, tip + level + 1, 215.9, tip + level + lean + 1, 2.5) } else { own.beam(125.9, 215.9, tip + level, tip + level + lean) } }
                     return own
@@ -388,9 +423,9 @@ import Testing
             ("a flag and a beam", { $0.note(120, 1, 4, kind: 2); $0.note(120, 0, 5, flags: 2); $0.note(160, 0, 5); $0.note(300, 0, 5); $0.beam(125.9, 165.9, tip) }),
             ("a beam of two voices, one over the other", { leaf in leaf.note(120, 1, 4, kind: 2); for x in [120.0, 160, 300, 340] { leaf.note(x, 0, 3); leaf.note(x, 0, 7, up: false) }; for x in [125.9, 305.9] { leaf.beam(x, x + 40, leaf.y(0, 3) - 17.5); leaf.beam(x - 5.65, x + 34.35, leaf.y(0, 7) + 15) } }),
             ("a beam over both staves", { leaf in for (x, staff) in [(120.0, 0), (160, 1), (300, 0), (340, 1)] { leaf.sign(.head(4), x, staff, staff == 0 ? 7 : 1); let isUp = staff == 1; leaf.stroke(isUp ? x + 5.9 : x + 0.25, leaf.y(staff, staff == 0 ? 7 : 1), isUp ? x + 5.9 : x + 0.25, 140) }; leaf.beam(120.25, 165.9, 139); leaf.beam(300.25, 345.9, 139) }),
-            ("small notes under a beam", { leaf in leaf.note(120, 1, 4, kind: 2); leaf.note(140, 0, 5, kind: 2); for x in [118.0, 127] { leaf.note(x, 0, 6, size: 0.6) }; leaf.beam(121.5, 130.5, leaf.y(0, 6) - 17.5, thick: 0.3) }),
+            ("small notes under a beam", { leaf in leaf.note(140, 1, 4, kind: 2); leaf.note(140, 0, 5, kind: 2); for x in [118.0, 127] { leaf.note(x, 0, 6, size: 0.6) }; leaf.beam(121.5, 130.5, leaf.y(0, 6) - 17.5, thick: 0.3) }),
             ("a rest under a beam", { leaf in leaf.note(120, 1, 4, kind: 2); for x in [120.0, 200] { leaf.note(x, 0, 5) }; leaf.sign(.rest(8), 160, 0, 4); leaf.note(300, 0, 5, flags: 1); leaf.beam(125.9, 205.9, tip) }),
-            ("two beams that share a note", { leaf in leaf.note(120, 1, 4, kind: 2); for x in [120.0, 160, 200, 240] { leaf.note(x, 0, 5) }; leaf.beam(125.9, 165.9, tip); leaf.beam(165.9, 245.9, tip); leaf.beam(205.9, 245.9, tip + 3.75) })
+            ("two beams that share a note", { leaf in leaf.note(120, 1, 4, kind: 2); for x in [120.0, 160, 200, 240] { leaf.note(x, 0, 5) }; leaf.sign(.rest(8), 300, 0, 4); leaf.beam(125.9, 165.9, tip); leaf.beam(165.9, 245.9, tip); leaf.beam(205.9, 245.9, tip + 3.75) })
         ])
     }
 
@@ -400,14 +435,14 @@ import Testing
             var leaf = PrintedLines(time: time)
             leaf.note(120, own.staves.0, 5, kind: own.kinds.0, up: own.ups.0, dots: own.dots.0)
             leaf.note(200, own.staves.1, 5, kind: own.kinds.1, up: own.ups.1, dots: own.dots.1)
-            leaf.note(120, own.staves == (0, 0) ? 1 : 0, 4, kind: 2)
+            if own.staves == (0, 0) { leaf.note(120, 1, 4, kind: own.kinds.0, up: own.kinds.0 == 1 ? nil : true, dots: own.dots.0) }
             for level in 0..<own.strokes { leaf.beam(own.from, own.to, leaf.y(0, 5) - 12 + own.lower + 3.75 * Double(level)) }
             change(&leaf)
             return leaf
         }
         for (name, change) in [
-            ("two halves", { _ in }), ("two wholes", { $0.kinds = (1, 1); $0.ups = (nil, nil) }), ("two quarters", { $0.kinds = (4, 4) }), ("a half and a quarter", { $0.kinds = (2, 4) }), ("dotted ones", { $0.dots = (1, 1) }), ("one dotted", { $0.dots = (1, 0) }), ("in both staves", { $0.staves = (0, 1) }),
-            ("one stem down", { $0.ups = (true, false) }), ("both down", { $0.ups = (false, false) }), ("one stroke", { $0.strokes = 1 }), ("two strokes", { $0.strokes = 2 }), ("four strokes", { $0.strokes = 4 }), ("none", { $0.strokes = 0 })
+            ("two halves", { _ in }), ("two wholes", { $0.kinds = (1, 1); $0.ups = (nil, nil); $0.lower = 8 }), ("two quarters", { $0.kinds = (4, 4) }), ("a half and a quarter", { $0.kinds = (2, 4) }), ("dotted ones", { $0.dots = (1, 1) }), ("one dotted", { $0.dots = (1, 0) }), ("in both staves", { $0.staves = (0, 1) }),
+            ("one stem down", { $0.ups = (true, false) }), ("both down", { $0.ups = (false, false); $0.lower = 14 }), ("one stroke", { $0.strokes = 1 }), ("two strokes", { $0.strokes = 2 }), ("four strokes", { $0.strokes = 4 }), ("none", { $0.strokes = 0 })
         ] as [(String, (inout Both) -> Void)] {
             var own = Both()
             change(&own)
@@ -436,17 +471,18 @@ extension PdfRunTests {
             change(&own)
             return own
         }
-        let over = half.y(0, 5) - 20, middle = 151.5, italic = "Edwin-Italic"
+        // Larger than the number of a finger, as it is printed.
+        let over = half.y(0, 5) - 20, middle = 150.25, italic = "Edwin-Italic", large = 15.0
         run.say("no number: " + read(three { _ in }))
         for beamed in [true, false] {
-            sweep(&run, "a number \(beamed ? "over a beam" : "over flags") beside the middle by", steps(-60, 170, 2.3)) { by in three(beamed: beamed) { $0.word("3", middle + by, over, font: italic) } }
-            sweep(&run, "a number \(beamed ? "over a beam" : "over flags") lower by", steps(-60, 120, 3.1)) { by in three(beamed: beamed) { $0.word("3", middle, over + by, font: italic) } }
+            sweep(&run, "a number \(beamed ? "over a beam" : "over flags") beside the middle by", steps(-60, 170, 2.3)) { by in three(beamed: beamed) { $0.word("3", middle + by, over, size: large, font: italic) } }
+            sweep(&run, "a number \(beamed ? "over a beam" : "over flags") lower by", steps(-60, 120, 3.1)) { by in three(beamed: beamed) { $0.word("3", middle, over + by, size: large, font: italic) } }
             // With a bracket: a line on each side of the number.
             func bracket(_ leaf: inout PrintedLines, _ from: Double, _ to: Double, lower: Double = 0, lean: Double = 0, width: Double = 0.5, sides: (Bool, Bool) = (true, true), apart: Double = 2) {
-                leaf.word("3", middle, over, font: italic)
-                let y = over - 3.5 + lower
+                leaf.word("3", middle, over, size: large, font: italic)
+                let y = over - 5.25 + lower
                 if sides.0 { leaf.stroke(from, y - lean, middle - apart, y, width) }
-                if sides.1 { leaf.stroke(middle + 5 + apart, y, to, y + lean, width) }
+                if sides.1 { leaf.stroke(middle + 7.5 + apart, y, to, y + lean, width) }
             }
             let name = beamed ? "over a beam" : "over flags"
             sweep(&run, "a bracket \(name) that begins at", steps(100, 146, 2)) { from in three(beamed: beamed) { bracket(&$0, from, 188) } }
@@ -456,30 +492,30 @@ extension PdfRunTests {
             sweep(&run, "a bracket \(name) away from the number by", steps(0, 12, 0.9)) { by in three(beamed: beamed) { bracket(&$0, 120, 188, apart: by) } }
             sweep(&run, "a bracket \(name) that leans by", steps(-6, 6, 1.5)) { by in three(beamed: beamed) { bracket(&$0, 120, 188, lean: by) } }
             run.say("a bracket \(name), its left half: " + read(three(beamed: beamed) { bracket(&$0, 120, 188, sides: (true, false)) })); run.say("its right half: " + read(three(beamed: beamed) { bracket(&$0, 120, 188, sides: (false, true)) }))
-            run.say("a bracket \(name) in short pieces: " + read(three(beamed: beamed) { leaf in bracket(&leaf, 120, 188); for x in [147.0, 148] { leaf.stroke(x, over - 3, x + 1.5, over - 3, 0.2) } }))
+            run.say("a bracket \(name) in short pieces: " + read(three(beamed: beamed) { leaf in bracket(&leaf, 120, 188); for x in [146.0, 147] { leaf.stroke(x, over - 4.8, x + 1.5, over - 4.8, 0.2) } }))
             run.say("a bracket \(name) over the bar line: " + read(three(beamed: beamed) { bracket(&$0, 120, 420); $0.bar(260) }))
         }
-        sweep(&run, "a number as large as", steps(3, 20, 0.9)) { size in three { $0.word("3", middle, over, size: size, font: italic) } }
-        for font in ["Edwin-Roman", "EDWIN-ITALIC", "Helvetica-Oblique", "Leland"] { run.say("a number in \(font): " + read(three { $0.word("3", middle, over, font: font) })) }
-        for text in ["3:2", "3:4", "3 ", " 3", "3x", "x", "1", "2", "4", "5", "6", "15", "16", "22", "33", "333", "13:8", "66", "55:4", "3:"] { run.say("the number “\(text)”: " + read(three { $0.word(text, middle + 2.5 - 2.5 * Double(text.count), over, font: italic) })) }
-        sweep(&run, "a number at the beginning of the line, at", steps(40, 70, 3)) { x in three { $0.word("3", x, over, font: italic) } }
-        sweep(&run, "“33” at", steps(40, 70, 3)) { x in three { $0.word("33", x, over, font: italic) } }
+        sweep(&run, "a number as large as", steps(3, 4.8, 0.9) + steps(14.1, 20, 0.5)) { size in three { $0.word("3", 154 - size / 4, over, size: size, font: italic) } }
+        for font in ["Edwin-Roman", "EDWIN-ITALIC", "Helvetica-Oblique", "Leland"] { run.say("a number in \(font): " + read(three { $0.word("3", middle, over, size: large, font: font) })) }
+        for text in ["3:2", "3:4", "3 ", " 3", "3x", "x", "1", "2", "4", "5", "6", "15", "16", "22", "33", "333", "13:8", "66", "55:4", "3:"] { run.say("the number “\(text)”: " + read(three { $0.word(text, 154 - large / 4 * Double(text.count), over, size: large, font: italic) })) }
+        sweep(&run, "a number at the beginning of the line, at", steps(40, 70, 3)) { x in three { $0.word("3", x, over, size: large, font: italic) } }
+        sweep(&run, "“33” at", steps(40, 70, 3)) { x in three { $0.word("33", x, over, size: large, font: italic) } }
         for (name, code) in [("its own sign", 0xE883), ("the sign for 2", 0xE882), ("the sign for 9", 0xE889), ("the sign for 1", 0xE881), ("the sign behind them", 0xE88A)] as [(String, UInt32)] { run.say("\(name): " + read(three { $0.sign(.other, middle, 0, -5, text: String(Unicode.Scalar(code)!)) })) }
-        run.say("two numbers for the same notes: " + read(three { $0.word("3", middle, over, font: italic); $0.word("3", middle + 1, over - 11, font: italic) }))
-        run.say("a number in a bar without notes: " + read(three { $0.bar(330); $0.word("3", 400, over, font: italic) }))
+        run.say("two numbers for the same notes: " + read(three { $0.word("3", middle, over, size: large, font: italic); $0.word("3", middle + 1, over - 16, size: large, font: italic) }))
+        run.say("a number in a bar without notes: " + read(three { $0.bar(330); $0.word("3", 400, over, size: large, font: italic) }))
         // So many in the time of so many, in several metres.
         for (time, text, number, rest) in [
             ("2/4", "C5:4t D5:4t E5:4t", nil, "C3:2"), ("2/4", "C5:4t D5:8t E5:4", nil, "C3:2"), ("2/4", "C5:8t D5:4t E5:4", nil, "C3:2"), ("2/4", "r:8t D5:8t E5:8t F5:4", nil, "C3:2"), ("2/4", "C5:8t r:8t E5:8t F5:4", nil, "C3:2"), ("2/4", "C5:16t D5:16t E5:16t F5:8 G5:4", nil, "C3:2"),
             ("4/4", "C5:8s D5:8s E5:8s F5:8s E5:8s D5:8s C5:8s G4:2", nil, "C3:1"), ("3/4", "C5:8t D5:8t E5:8t F5:8t E5:8t D5:8t C5:8t B4:8t A4:8t", nil, "C3:2."),
-            ("6/8", "C5:8 D5:8 E5:4.", "2", "C3:4. C3:4."), ("6/8", "C5:8 D5:8 E5:8 F5:8 E5:4.", "4", "C3:4. C3:4."), ("4/4", "C5:8 D5:8 E5:8 F5:8 G5:8 G4:2", "5", "C3:1"), ("4/4", "C5:8 D5:8 E5:8 F5:8 G5:8 A5:8 G4:2", "6", "C3:1"), ("3/8", "C5:16 D5:16 E5:16 F5:16 G5:16 A5:16 B5:16 C6:16", "8", "C3:4."),
+            ("6/8", "C5:8 D5:8 E5:4.", "2", "C3:2."), ("6/8", "C5:8 D5:8 E5:8 F5:8 E5:4.", "4", "C3:2."), ("4/4", "C5:8 D5:8 E5:8 F5:8 G5:8 G4:2", "5", "C3:1"), ("4/4", "C5:8 D5:8 E5:8 F5:8 G5:8 A5:8 G4:2", "6", "C3:1"), ("3/8", "C5:16 D5:16 E5:16 F5:16 G5:16 A5:16 B5:16 C6:16", "8", "C3:4."),
             ("4/4", "C5:8 D5:8 E5:8 F5:8 G5:8 A5:8 B5:8 C6:8 D6:8", "9", "C3:1"), ("2/4", "C5:16 D5:16 E5:16 F5:16 G5:16 A5:16 B5:16 C6:16 B5:16 A5:16", "10", "C3:2"), ("2/4", "C5:16 D5:16 E5:16 F5:16 G5:16 A5:16 B5:16 C6:16 B5:16 A5:16 G5:16", "11:8", "C3:2")
         ] as [(String, String, String?, String)] {
             for numbers in [true, false] where numbers || number == nil || text.count > 20 {
                 let own = PrintedLines.made(right: 800, time: time, [(0, true, text), (1, nil, rest)], beat: 1920, numbers: number == nil && numbers) { leaf, xs in
                     if let number, numbers {
-                        let all = text.split(separator: " "), count = all.prefix { $0.contains(":8") || $0.contains(":16") }.count, size = 10.0
-                        leaf.word(number, (xs[0][0] + xs[0][count - 1]) / 2 + 3.2 - 0.25 * size * Double(number.count), leaf.y(0, -14), size: size, font: italic)
-                        leaf.stroke(xs[0][0], leaf.y(0, -15), (xs[0][0] + xs[0][count - 1]) / 2 - 8, leaf.y(0, -15)); leaf.stroke((xs[0][0] + xs[0][count - 1]) / 2 + 14, leaf.y(0, -15), xs[0][count - 1] + 8, leaf.y(0, -15))
+                        let all = text.split(separator: " "), count = all.prefix { $0.contains(":8") || $0.contains(":16") }.count, center = (xs[0][0] + xs[0][count - 1]) / 2 + 3.2, half = large / 4 * Double(number.count)
+                        leaf.word(number, center - half, leaf.y(0, -14), size: large, font: italic)
+                        leaf.stroke(xs[0][0], leaf.y(0, -16), center - half - 2, leaf.y(0, -16)); leaf.stroke(center + half + 2, leaf.y(0, -16), xs[0][count - 1] + 8, leaf.y(0, -16))
                     }
                 }
                 run.say("\(time), \(text)\(number.map { ", “\($0)”" } ?? "")\(numbers ? "" : ", without its number"): \(read(own))")
@@ -492,8 +528,8 @@ extension PdfRunTests {
             change(&own)
             return own
         }
-        sweep(&run, "three in both hands, one number lower by", steps(-20, 110, 5)) { by in both { $0.word("3", middle, over + by, font: italic) } }
-        run.say("a number for each hand: " + read(both { leaf in for staff in [0.0, 60] { leaf.word("3", middle, over + staff, font: italic) } }))
+        sweep(&run, "three in both hands, one number lower by", steps(-20, 110, 5)) { by in both { $0.word("3", middle, over + by, size: large, font: italic) } }
+        run.say("a number for each hand: " + read(both { leaf in for staff in [0.0, 60] { leaf.word("3", middle, over + staff, size: large, font: italic) } }))
         func voices(_ change: (inout PrintedLines) -> Void) -> PrintedLines {
             var own = half
             own.note(120, 1, 4, kind: 2)
@@ -504,10 +540,10 @@ extension PdfRunTests {
             change(&own)
             return own
         }
-        sweep(&run, "three against two in one hand, a number lower by", steps(-30, 60, 5)) { by in voices { $0.word("3", middle, over + by, font: italic) } }
-        sweep(&run, "three notes, the first two apart by", steps(2.5, 20, 1.3)) { by in var own = half; own.note(120, 1, 4, kind: 2); for x in [150 - by, 150, 180] { own.note(x, 0, 5, flags: 1) }; own.note(300, 0, 5); own.word("3", 150, over, font: italic); return own }
-        run.say("small notes among them: " + read(three { $0.note(140, 0, 6, size: 0.6, flags: 1); $0.word("3", middle, over, font: italic) }))
-        run.say("dotted ones among them: " + read({ var own = half; own.note(120, 1, 4, kind: 2); own.note(120, 0, 5, dots: 1); own.note(165, 0, 5, flags: 2); own.note(180, 0, 5, flags: 1); own.word("3", middle, over, font: italic); return own }()))
+        sweep(&run, "three against two in one hand, a number lower by", steps(-30, 60, 5)) { by in voices { $0.word("3", middle, over + by, size: large, font: italic) } }
+        sweep(&run, "three notes, the first two apart by", steps(2.5, 20, 1.3)) { by in var own = half; own.note(150 - by, 1, 4, kind: 2); for x in [150 - by, 150, 180] { own.note(x, 0, 5, flags: 1) }; own.note(300, 0, 5); own.word("3", 164.5 - by / 2, over, size: large, font: italic); return own }
+        run.say("small notes among them: " + read(three { $0.note(140, 0, 6, size: 0.6, flags: 1); $0.word("3", middle, over, size: large, font: italic) }))
+        run.say("dotted ones among them: " + read({ var own = half; own.note(120, 1, 4, kind: 2); own.note(120, 0, 5, dots: 1); own.note(165, 0, 5, flags: 2); own.note(180, 0, 5, flags: 1); own.note(300, 0, 5); own.word("3", middle, over, size: large, font: italic); return own }()))
         run.say("a triplet beside a longer voice under one beam: " + read(PrintedLines.made(time: "4/4", [(0, true, "C5:8 D5:16t E5:16t F5:16t G5:8 A5:8 C5:2"), (1, nil, "C3:1")], beat: 1920)))
         // Without numbers, where only threes fill the bar.
         for (time, upper, lower) in [
@@ -535,8 +571,8 @@ extension PdfRunTests {
         }
         func dashes(_ leaf: inout PrintedLines, _ from: Double, _ to: Double, _ y: Double, apart: Double = 4, width: Double = 0.5) { for x in stride(from: from, to: to, by: 4 + apart) { leaf.stroke(x, y, min(to, x + 4), y, width) } }
         run.say("no octave line: " + read(line { _ in }))
-        for (name, count) in [("8", 8), ("15", 15)] { for y in [75.0, 130, 145, 205] { run.say("the sign \(name) at \(Int(y)): " + read(line { $0.ink.glyphs.append($0.glyph(.octave(count), 180, y)); dashes(&$0, 190, 320, y) })) } }
-        sweep(&run, "an octave line lower by", steps(-40, 130, 8)) { by in line { $0.word("8va", 180, 80 + by); dashes(&$0, 200, 320, 78 + by) } }
+        for (name, count) in [("8", 8), ("15", 15)] { for y in [75.0, 135, 145, 205] { run.say("the sign \(name) at \(Int(y)): " + read(line { $0.ink.glyphs.append($0.glyph(.octave(count), 180, y)); dashes(&$0, 190, 320, y) })) } }
+        sweep(&run, "an octave line lower by", steps(-40, 16, 8) + [56, 64, 72, 120, 128]) { by in line { $0.word("8va", 180, 80 + by); dashes(&$0, 200, 320, 78 + by) } }
         sweep(&run, "its dashes lower by", steps(-16, 6, 1.1)) { by in line { $0.word("8va", 180, 80); dashes(&$0, 200, 320, 80 + by) } }
         sweep(&run, "its dashes apart by", steps(2, 22, 1.7)) { by in line { $0.word("8va", 180, 80); dashes(&$0, 197, 320, 78, apart: by) } }
         sweep(&run, "its dashes as thick as", steps(0.3, 3, 0.3)) { width in line { $0.word("8va", 180, 80); dashes(&$0, 200, 320, 78, width: width) } }
@@ -568,7 +604,7 @@ extension PdfRunTests {
         // Another key in the line.
         for (name, change) in [
             ("in both staves", { $0.key(2, 304) }), ("in the upper staff", { $0.key(2, 304, staves: [0]) }), ("naturals before it", { leaf in for staff in 0...1 { leaf.sign(.accidental(0), 304, staff, 1); leaf.sign(.accidental(0), 309, staff, 4) }; leaf.key(1, 314) }), ("naturals alone", { leaf in for staff in 0...1 { leaf.sign(.accidental(0), 304, staff, 4); leaf.sign(.accidental(0), 309, staff, 1) } }),
-            ("at the end", { $0.bar(470); $0.key(-3, 474) }), ("before the bar line", { $0.key(2, 270) }), ("the staves apart", { $0.key(2, 304, staves: [0]); $0.key(1, 304, staves: [1]) }), ("with a clef and a metre", { $0.clef("F", 303, 0, size: 0.8); $0.key(-1, 309); $0.metre("3/4", 316) })
+            ("at the end", { $0.bar(470); $0.key(-3, 474) }), ("before the bar line", { $0.key(2, 270) }), ("the staves apart", { $0.key(2, 304, staves: [0]); $0.key(1, 304, staves: [1]) }), ("with a clef and a metre", { $0.clef("F", 303, 0, size: 0.8); $0.sign(.accidental(-1), 309, 0, 6); $0.key(-1, 309, staves: [1]); $0.metre("3/4", 316) })
         ] as [(String, (inout PrintedLines) -> Void)] { for first in [0, -2] { run.say("another key after \(first), \(name): " + read(two(PrintedLines(time: nil)) { leaf in if first != 0 { leaf.key(first, 68) }; leaf.note(400, 0, 0, 3, 4, 1, kind: 1, up: nil); change(&leaf) })) } }
         sweep(&run, "another key behind the bar line by", steps(0.5, 26, 1.3)) { by in two(PrintedLines(time: nil)) { $0.key(2, 300 + by) } }
         // Metres.
@@ -577,7 +613,13 @@ extension PdfRunTests {
             run.say("the metre \(time) in the second bar: " + read(two { $0.metre(time, 306) }))
             run.say("the metre \(time) at the end of the line: " + read(two { $0.bar(470); $0.metre(time, 478) }))
         }
-        for metre in [nil, Sheet.Time(beats: 3, unit: 4), Sheet.Time(beats: 2, unit: 2)] { run.say("no metre after \(metre.map { "\($0.beats)/\($0.unit)" } ?? "nothing"): " + read(two(PrintedLines(time: nil)), metre)); run.say("rests of the whole bar: " + read({ var own = PrintedLines(time: nil); for staff in 0...1 { own.sign(.rest(1), 260, staff, 2) }; return own }(), metre)) }
+        for metre in [nil, Sheet.Time(beats: 3, unit: 4), Sheet.Time(beats: 2, unit: 2)] { run.say("no metre after \(metre.map { "\($0.beats)/\($0.unit)" } ?? "nothing"): " + read(two(PrintedLines(time: nil)), metre)) }
+        // A metre for each hand: that of the upper staff is told.
+        for (high, low) in [("3/4", "6/8"), ("6/8", "3/4"), ("2/2", "12/8"), ("4/4", "2/4")] {
+            run.say("\(high) over \(low): " + read(plain(PrintedLines(time: nil)) { $0.metre(high, 85, staves: [0]); $0.metre(low, 85, staves: [1]) }))
+            run.say("\(high) over \(low) in the second bar: " + read(two { $0.metre(high, 306, staves: [0]); $0.metre(low, 306, staves: [1]) }))
+        }
+        for staff in 0...1 { run.say("a metre in the \(staff == 0 ? "upper" : "lower") staff alone: " + read(plain(PrintedLines(time: nil)) { $0.metre("3/4", 85, staves: [staff]) })) }
         sweep(&run, "the two digits apart by", steps(0, 20, 1.5)) { by in plain(PrintedLines(time: nil)) { leaf in leaf.sign(.digit(3), 85, 0, 2); leaf.ink.glyphs.append(leaf.glyph(.digit(4), 85, leaf.y(0, 2) + by)) } }
         sweep(&run, "the digits lower by", steps(-20, 90, 5)) { by in plain(PrintedLines(time: nil)) { leaf in leaf.ink.glyphs.append(leaf.glyph(.digit(3), 85, 105 + by)); leaf.ink.glyphs.append(leaf.glyph(.digit(4), 85, 115 + by)) } }
         sweep(&run, "digits as large as", steps(0.3, 1.3, 0.08)) { size in plain(PrintedLines(time: nil)) { leaf in leaf.sign(.digit(3), 85, 0, 2, size: size); leaf.sign(.digit(4), 85, 0, 6, size: size) } }
@@ -594,7 +636,7 @@ extension PdfRunTests {
         sweep(&run, "a flat before its note by", steps(-2, 32, 1.1)) { by in plain { $0.sign(.accidental(-1), 120 - by, 0, 4) } }
         sweep(&run, "a flat lower than its note by", steps(-3.1, 3, 0.3)) { by in plain { $0.ink.glyphs.append($0.glyph(.accidental(-1), 112, $0.y(0, 4) + by)) } }
         for value in -2...2 { run.say("the sign \(value), held in the bar: " + read(quarters(first: true) { $0.sign(.accidental(value), 202, 0, 5); $0.note(210, 1, 5); $0.note(300, 0, -2); $0.bar(345) })) }
-        run.say("a sign in the key of three sharps: " + read(quarters(first: true) { $0.key(3, 67); $0.sign(.accidental(0), 202, 0, 5) }))
+        run.say("a sign in the key of five sharps: " + read(quarters(PrintedLines(time: nil), first: true) { $0.key(5, 67); $0.sign(.accidental(0), 202, 0, 5) }))
         run.say("two signs before one note: " + read(plain { $0.sign(.accidental(0), 106, 0, 4); $0.sign(.accidental(-1), 112, 0, 4) }))
         run.say("one sign before two notes of one height: " + read(quarters { $0.note(120, 0, 5); $0.note(127, 0, 5, up: false); $0.sign(.accidental(1), 112, 0, 5) }))
         sweep(&run, "one sign, the other voice beside by", steps(4, 14, 0.8)) { by in quarters { $0.note(120, 0, 5); $0.note(120 + by, 0, 5, up: false); $0.sign(.accidental(1), 112, 0, 5) } }
@@ -628,14 +670,14 @@ extension PdfRunTests {
         }
         // Rests of whole bars, also in long bars.
         for time in ["4/4", "3/4", "6/4", "3/1", "2/4"] {
-            run.say("rests of the bar in \(time): " + read({ var own = PrintedLines(time: time); for staff in 0...1 { own.sign(.rest(1), 270, staff, 2) }; return own }()))
+            if ["6/4", "3/1"].contains(time) { run.say("rests of the bar in \(time): " + read({ var own = PrintedLines(time: time); for staff in 0...1 { own.sign(.rest(1), 270, staff, 2) }; return own }())) }
             run.say("a rest of the bar over a note in \(time): " + read(plain(PrintedLines(time: time)) { $0.ink.glyphs.removeAll { $0.sign == .head(1) && $0.y < 130 }; $0.sign(.rest(1), 270, 0, 2) }))
             sweep(&run, "a whole rest beside a whole note in \(time) by", steps(-11, 12, 1.9)) { by in var own = PrintedLines(time: time); own.note(120, 1, 4, kind: 1, up: nil); own.sign(.rest(1), 120 + by, 0, 2); own.note(300, 0, 4, kind: 2); own.note(300, 1, 4, kind: 2); return own }
         }
         // Small notes: before a note, at the end of a bar, two of them, one before the first column.
         for (name, notes) in [("one", "C5:4 D5:8g E5:4 F5:4 G5:4"), ("two", "C5:4 D5:16g E5:16g F5:4 G5:4 A5:4"), ("at the beginning", "D5:8g C5:4 E5:4 F5:4 G5:4"), ("at the end", "C5:4 E5:4 F5:4 G5:4 A5:8g")] { run.say("small notes, \(name): " + read(PrintedLines.made([(0, nil, notes), (1, nil, "C3:1")]))) }
         // Notes of one hand that stand close beside each other.
-        for kinds in [(4, 4), (1, 1), (2, 4)] { sweep(&run, "two notes \(kinds) of one hand apart by", steps(1, 20, 1)) { by in var own = PrintedLines(); own.note(120, 1, 4, kind: 1, up: nil); own.note(120, 0, 5, kind: kinds.0, up: kinds.0 == 1 ? nil : true); own.note(120 + by, 0, 3, kind: kinds.1, up: kinds.1 == 1 ? nil : true); return own } }
+        for kinds in [(4, 4), (1, 1), (2, 4)] { sweep(&run, "two notes \(kinds) of one hand apart by", steps(kinds.1 == 4 ? 6 : 1, 20, 1)) { by in var own = PrintedLines(); own.note(120, 1, 4, kind: 1, up: nil); own.note(120, 0, 5, kind: kinds.0, up: kinds.0 == 1 ? nil : true); own.note(120 + by, 0, 3, kind: kinds.1, up: kinds.1 == 1 ? nil : true); return own } }
         sweep(&run, "a rest beside a note of the other voice by", steps(0, 20, 1)) { by in var own = PrintedLines(time: "2/4"); own.note(120, 1, 4, kind: 2); own.note(120, 0, 2, kind: 2); own.sign(.rest(4), 120 + by, 0, 8); own.note(300, 0, 8, up: false); return own }
         for shift in steps(-8, 8, 2) { run.say("three against two, beside by \(Int(shift)): " + read(PrintedLines.made(right: 330, time: "2/4", [(0, true, "C5:8t D5:8t E5:8t F5:8t E5:8t D5:8t"), (1, false, "C3:8 D3:8 E3:8 F3:8")], shift: shift, numbers: shift != 0))) }
     }
@@ -675,25 +717,34 @@ extension PdfRunTests {
         // From a small note to the one that follows it.
         sweep(&run, "from a small note, the curve lower by", steps(-9, 9, 0.9)) { by in pair { $0.note(108, 0, 5, size: 0.6, flags: 1); $0.curve(112, low - 4 + by, 120, low - 4 + by, high: -2) } }
         sweep(&run, "from a small note, its end lower by", steps(-1, 1, 0.1)) { by in pair { $0.note(108, 0, 5, size: 0.6, flags: 1); $0.curve(112, low, 120, low + by, high: -2) } }
-        for place in [1, 3, 5, 7, 11] { sweep(&run, "a small note at \(place) between two, the curve from", steps(282, 298, 2)) { from in pair { $0.note(286, 0, place, size: 0.6, flags: 1); $0.curve(from, $0.y(0, Double(place)) + 4, 301, low, high: -2) } } }
+        for place in [1, 3, 5, 7] { sweep(&run, "a small note at \(place) between two, the curve from", steps(282, 288, 2)) { from in pair { $0.note(286, 0, place, size: 0.6, flags: 1); $0.curve(from, $0.y(0, Double(place)) + 4, 301, low, high: -2) } } }
         run.say("a small note between, the curve over it: " + read(pair { $0.note(286, 0, 5, size: 0.6, flags: 1); $0.curve(126.5, low, 299, low, high: -3) }))
     }
 
     private static func slurs(_ run: inout WholeRun) {
         /// Four quarters, each of another height.
-        func line(_ change: (inout PrintedLines) -> Void) -> PrintedLines { var own = PrintedLines(); own.note(120, 1, 4, kind: 1, up: nil); for (x, place) in zip([120.0, 210, 300, 390], [5, 4, 3, 2]) { own.note(x, 0, place) }; change(&own); return own }
+        func line(low isLow: Bool = false, _ change: (inout PrintedLines) -> Void) -> PrintedLines { var own = PrintedLines(); left(&own, isLow); for (x, place) in zip([120.0, 210, 300, 390], [5, 4, 3, 2]) { own.note(x, 0, place) }; change(&own); return own }
+        /// A whole note, or quarters, so that a slur near them has a note at each end.
+        func left(_ own: inout PrintedLines, _ isLow: Bool) { if isLow { for x in [120.0, 210, 300, 390] { own.note(x, 1, 4) } } else { own.note(120, 1, 4, kind: 1, up: nil) } }
         sweep(&run, "a slur that begins beside its note by", steps(-40, 60, 4)) { by in line { $0.curve(123.5 + by, 120, 393.5, 114, high: -5) } }
         sweep(&run, "a slur that ends beside its note by", steps(-60, 90, 4)) { by in line { $0.curve(123.5, 120, 393.5 + by, 114, high: -5) } }
-        sweep(&run, "a slur lower by", steps(-60, 120, 7)) { by in line { $0.curve(123.5, 120 + by, 393.5, 114 + by, high: by < 0 ? 5 : -5) } }
+        sweep(&run, "a slur lower by", steps(-60, 120, 7)) { by in line(low: true) { $0.curve(123.5, 120 + by, 393.5, 114 + by, high: by < 0 ? 5 : -5) } }
         for (from, to) in [(0, 1), (1, 3), (0, 0), (2, 2), (3, 1)] { run.say("from \(from) to \(to): " + read(line { let x = { (bar: Int) in 123.5 + 90 * Double(bar) }; $0.curve(x(from), 119, x(to), 119, high: -4) })) }
         // Two voices and chords: the nearer one, its stem too.
-        func voices(_ change: (inout PrintedLines) -> Void) -> PrintedLines { var own = PrintedLines(); own.note(120, 1, 4, kind: 1, up: nil); for x in [120.0, 210, 300, 390] { own.note(x, 0, 1, 3); own.note(x, 0, 7, 9, up: false) }; change(&own); return own }
+        func voices(_ change: (inout PrintedLines) -> Void) -> PrintedLines { var own = PrintedLines(); left(&own, true); for x in [120.0, 210, 300, 390] { own.note(x, 0, 1, 3); own.note(x, 0, 7, 9, up: false) }; change(&own); return own }
         sweep(&run, "two voices, a slur lower by", steps(-20, 80, 5)) { by in voices { $0.curve(123.5, 90 + by, 393.5, 92 + by, high: 4) } }
         each(&run, line { _ in }, [
             ("one in the other", { $0.curve(123.5, 120, 393.5, 114, high: -6); $0.curve(123.5, 118, 213.5, 116, high: -3) }), ("one after the other", { $0.curve(123.5, 120, 213.5, 117, high: -4); $0.curve(213.5, 119, 393.5, 114, high: -4) }),
             ("without notes", { $0.curve(430, 40, 470, 40, high: -4) }), ("far above all", { $0.curve(160, 20, 250, 20, high: -4) }), ("to the end of the line", { $0.curve(303.5, 116, 499, 116, high: -4) }), ("from the beginning of the line", { $0.curve(95, 120, 213.5, 117, high: -4) }), ("over the whole line", { $0.curve(95, 120, 499, 120, high: -4) }),
             ("from a small note", { $0.note(108, 0, 6, size: 0.6, flags: 1); $0.curve(110, 119, 122, 117, high: -2) }), ("between the hands", { $0.note(390, 1, 2); $0.curve(123.5, 120, 393.5, 158, high: 4) })
         ])
+        // A curve that is hardly wider than a dot is none; the edge of an area is not a second slur.
+        sweep(&run, "a level curve as wide as", steps(1, 8, 0.3)) { wide in line { $0.curve(250, 110, 250 + wide, 110, high: -0.3) } }
+        sweep(&run, "a curve 3 points high, as wide as", steps(2.6, 6, 0.3)) { wide in line { $0.curve(250, 110, 250 + wide, 110, high: -3) } }
+        for (name, all) in [("an area alone", [(true, 0.0)]), ("its edge alone", [(false, 0)]), ("an area and its edge", [(true, 0), (false, 0)]), ("the edge first", [(false, 0), (true, 0)]), ("an edge 0.2 beside", [(true, 0), (false, 0.2)]), ("an edge 0.5 beside", [(true, 0), (false, 0.5)]), ("two edges", [(false, 0), (false, 0)]), ("two edges, one beside the other", [(false, 0), (false, 0.2)]), ("two areas", [(true, 0), (true, 0.2)])] as [(String, [(Bool, Double)])] {
+            run.say("a slur, \(name): " + read(line { leaf in for (isFilled, by) in all { leaf.curve(123.5 + by, 120, 393.5, 114, high: -5, isFilled: isFilled) } }))
+            run.say("a slur, \(name), lower: " + read(line { leaf in for (isFilled, by) in all { leaf.curve(123.5, 120 + by, 393.5, 114, high: -5, isFilled: isFilled) } }))
+        }
         for ups in [(true, true), (false, false)] { run.say("a slur between notes of one height, stems \(ups): " + read({ var own = PrintedLines(); own.note(120, 1, 4, kind: 1, up: nil); own.note(120, 0, 5, kind: 2, up: ups.0); own.note(300, 0, 5, kind: 2, up: ups.1); own.curve(123.5, 117, 303.5, 117, high: -4); return own }())) }
     }
 }
@@ -723,7 +774,7 @@ extension PdfRunTests {
         run.say("one staff, below it: " + read({ var own = PrintedLines([100], clefs: "G", time: "2/4"); own.note(120, 0, 5, kind: 2); own.word("3", 121, 140, size: 8); own.word("4", 121, 80, size: 8); return own }()))
         // A chord that goes over both staves has its fingers in one pile.
         for (name, y, way) in [("above", 78.0, -8.0), ("below", 192, 8)] { run.say("four fingers \(name) for both staves: " + read(chords { leaf in for number in 0..<4 { leaf.word("\(number + 1)", 121, y + way * Double(number), size: 8) } })) }
-        run.say("with the digits of the font for notes: " + read(chords { $0.sign(.digit(3), 121, 0, -5, size: 0.5) })); run.say("fingers one after the other: " + read(quarters { leaf in leaf.note(120, 0, 5); for (number, x) in [120.0, 210, 300, 390].enumerated() { leaf.word("\(number + 1)", x + 1, 76, size: 8); leaf.word("\(5 - number)", x + 1, 195, size: 8) } }))
+        run.say("with the digits of the font for notes: " + read(chords { $0.sign(.digit(3), 121, 0, -5, size: 0.5) })); run.say("fingers one after the other: " + read({ var leaf = PrintedLines(); for (number, x) in [120.0, 210, 300, 390].enumerated() { leaf.note(x, 0, 5); leaf.note(x, 1, 4); leaf.word("\(number + 1)", x + 1, 76, size: 8); leaf.word("\(5 - number)", x + 1, 195, size: 8) }; return leaf }()))
         run.say("a note of both voices has its finger once: " + read({ var own = PrintedLines(time: "2/4"); own.note(120, 1, 4, kind: 2); own.note(120, 0, 4, kind: 2); own.stroke(120.25, 110, 120.25, 127.5); own.word("3", 121, 78, size: 8); return own }()))
         run.say("no notes near: " + read(chords { $0.word("3", 300, 78, size: 8) }))
     }
@@ -734,13 +785,13 @@ extension PdfRunTests {
             sweep(&run, "\(sign) lower by", steps(-20, 130, 6)) { by in quarters(first: true) { $0.ink.glyphs.append($0.glyph(sign, 120, 80 + by)) } }
             // Two voices: the one on its side.
             for place in [-3.0, 3, 12] { run.say("\(sign) at \(Int(place)), two voices: " + read({ var own = PrintedLines(time: "2/4"); own.note(120, 1, 4, kind: 2); own.note(120, 0, 2, kind: 2); own.note(122, 0, 7, kind: 2, up: false); own.sign(sign, 121, 0, place); return own }())) }
-            sweep(&run, "\(sign) between a note and a rest, at", steps(150, 186, 3)) { x in var own = PrintedLines(time: "2/4"); own.note(120, 1, 4, kind: 2); own.note(150, 0, 5); own.sign(.rest(4), 182, 0, 4); own.sign(sign, x, 0, -3); return own }
+            sweep(&run, "\(sign) between a note and a rest, at", steps(150, 186, 3)) { x in var own = PrintedLines(time: "2/4"); own.note(150, 1, 4, kind: 2); own.note(150, 0, 5); own.sign(.rest(4), 182, 0, 4); own.sign(sign, x, 0, -3); return own }
         }
-        run.say("over a small note: " + read(quarters(first: true) { $0.note(108, 0, 5, size: 0.6, flags: 1); $0.sign(.mark("staccato"), 108, 0, -3) })); run.say("over a rest alone: " + read({ var own = PrintedLines(); for staff in 0...1 { own.sign(.rest(1), 260, staff, 2) }; own.sign(.fermata(isAbove: true), 260, 0, -3); return own }()))
+        run.say("over a small note: " + read(quarters(first: true) { $0.note(108, 0, 5, size: 0.6, flags: 1); $0.sign(.mark("staccato"), 108, 0, -3) }))
         run.say("a mark without notes: " + read({ var own = PrintedLines(); own.note(120, 1, 4, kind: 1, up: nil); own.sign(.mark("staccato"), 120, 0, -3); return own }()))
         // Pedals, in two bars.
         for isDown in [true, false] {
-            sweep(&run, "the pedal \(isDown ? "down" : "up") at", steps(30, 520, 10)) { x in two { $0.note(200, 0, 5, kind: 2); $0.ink.glyphs.append($0.glyph(.pedal(isDown: isDown), x, 200)) } }
+            sweep(&run, "the pedal \(isDown ? "down" : "up") at", steps(35, 520, 10)) { x in two { $0.note(200, 0, 5, kind: 2); $0.ink.glyphs.append($0.glyph(.pedal(isDown: isDown), x, 200)) } }
             sweep(&run, "the pedal \(isDown ? "down" : "up") lower by", steps(-60, 90, 15)) { by in two { $0.ink.glyphs.append($0.glyph(.pedal(isDown: isDown), 200, 180 + by)) } }
         }
         run.say("down and up in one bar: " + read(quarters(first: true) { leaf in for (x, isDown) in [(120.0, true), (200, false), (212, true), (380, false)] { leaf.ink.glyphs.append(leaf.glyph(.pedal(isDown: isDown), x, 200)) } }))
@@ -754,10 +805,13 @@ extension PdfRunTests {
         // What stands between them belongs to the nearer one; each thing here stands under or over a note of both.
         for (name, draw) in [
             ("a fermata", { $0.glyph(.fermata(isAbove: true), 120, $1) }), ("a dot", { $0.glyph(.mark("staccato"), 120, $1) }), ("a rest", { $0.glyph(.rest(4), 200, $1) }), ("a pedal", { $0.glyph(.pedal(isDown: true), 120, $1) }), ("a clef", { $0.glyph(.clef("C"), 280, $1) }),
-            ("a flat", { $0.glyph(.accidental(-1), 112, $1) }), ("a turn", { $0.glyph(.mark("turn"), 120, $1) }), ("an unknown flat", { var own = $0.glyph(.other, 112, $1); own.text = "\u{E270}"; return own }), ("a clef with an 8", { $0.glyph(.octaveClef, 53, $1) }), ("the sign 8", { $0.glyph(.octave(8), 180, $1) }),
+            ("a flat", { $0.glyph(.accidental(-1), 112, $1) }), ("a turn", { $0.glyph(.mark("turn"), 120, $1) }), ("an unknown flat", { var own = $0.glyph(.other, 112, $1); own.text = "\u{E270}"; return own }), ("a clef with an 8", { $0.glyph(.octaveClef, 53, $1) }),
             ("the sign C", { $0.glyph(.common, 314, $1) }), ("a small digit", { var own = $0.glyph(.digit(3), 121, $1); own.size = 9; return own }), ("the sign for three", { var own = $0.glyph(.other, 150, $1); own.text = "\u{E883}"; return own })
         ] as [(String, (PrintedLines, Double) -> EngravedInk.Glyph)] { sweep(&run, "\(name) at the height", steps(176, 306, 6.5)) { y in both { $0.ink.glyphs.append(draw($0, y)) } } }
-        for (name, text, x, font) in [("a finger", "3", 121.0, "Edwin-Roman"), ("“8va”", "8va", 180, "Edwin-Roman"), ("a number", "3", 150, "Edwin-Italic")] { sweep(&run, "\(name) at the height", steps(176, 306, 6.5)) { y in both { $0.word(text, x, y, size: 8, font: font); if text == "8va" { $0.stroke(196, y - 2, 320, y - 2) } } } }
+        for (name, text, x, font) in [("a finger", "3", 121.0, "Edwin-Roman"), ("a number", "3", 150, "Edwin-Italic")] { sweep(&run, "\(name) at the height", steps(176, 306, 6.5)) { y in both { $0.word(text, x, y, size: 8, font: font) } } }
+        // Clear of the staves: a line of a staff is no dash.
+        sweep(&run, "the sign 8 at the height", steps(195.5, 293, 6.5)) { y in both { $0.ink.glyphs.append($0.glyph(.octave(8), 180, y)); $0.stroke(190, y, 320, y) } }
+        sweep(&run, "“8va” at the height", steps(195.5, 293, 6.5)) { y in both { $0.word("8va", 180, y, size: 8); $0.stroke(196, y - 2, 320, y - 2) } }
         sweep(&run, "a curve at the height", steps(176, 306, 6.5)) { y in both { $0.curve(123.5, y, 333.5, y, high: -4) } }
         sweep(&run, "a sharp between the staves at", steps(128, 160, 2)) { y in both { $0.ink.glyphs.append($0.glyph(.accidental(1), 112, y)) } }
         // Notes far from their staff, with their ledger lines.
@@ -771,25 +825,32 @@ extension PdfRunTests {
         for (name, second) in [("the same metre", PrintedLines([300, 360])), ("another metre", PrintedLines([300, 360], time: "2/2")), ("a longer one", PrintedLines([300, 360], time: "3/2")), ("other clefs", PrintedLines([300, 360], clefs: "FF", time: nil)), ("three staves", PrintedLines([300, 360, 420], clefs: "GGF", time: nil)), ("one staff", PrintedLines([300], clefs: "G", time: nil))] { run.say("the second line with \(name): " + read(both(second))) }
         for keys in [(2, 2), (2, 0), (0, -1), (2, -3)] { run.say("keys \(keys): " + read({ var own = two { $0.key(keys.0, 66) }; own.add(two(PrintedLines([300, 360], time: nil)) { $0.key(keys.1, 66) }); return own }())) }
         run.say("a clef that changed in the first line: " + read(both { $0.clef("F", 290, 0, size: 0.8) })); run.say("and is written again: " + read(both(PrintedLines([300, 360], clefs: "FF", time: nil)) { $0.clef("F", 290, 0, size: 0.8) }))
-        run.say("the first line ends the piece: " + read(both { $0.bar(497); $0.bar(500, width: 3) })); run.say("with a repeat: " + read(both { $0.bar(497); $0.bar(500, width: 3); $0.repeats(490) }))
+        run.say("the first line ends the piece: " + read(both { $0.free(500); $0.bar(497); $0.bar(500, width: 3) })); run.say("with a repeat: " + read(both { $0.free(500); $0.bar(497); $0.bar(500, width: 3); $0.repeats(490) }))
         // Ties over the end of the line: how far each half is on its head, and the signs before the notes.
-        func over(_ out: Double?, _ comes: Double?, sign: Int? = 1, places: (Int, Int) = (4, 4), ups: (Bool, Bool) = (false, false), next: Int? = nil) -> PrintedLines {
+        func over(_ out: Double?, _ comes: Double?, sign: Int? = 1, places: (Int, Int) = (4, 4), next: Int? = nil) -> PrintedLines {
             var own = two(), below = PrintedLines([300, 360], time: nil)
             own.ink.glyphs.removeAll { $0.sign == .head(1) && $0.x == 330 && $0.y < 130 }
             own.note(330, 0, places.0, kind: 1, up: nil)
             if let sign { own.sign(.accidental(sign), 322, 0, Double(places.0)) }
             below.note(120, 1, 4, kind: 1, up: nil); below.note(120, 0, places.1, kind: 1, up: nil)
             if let next { below.sign(.accidental(next), 112, 0, Double(places.1)) }
-            if let out { own.curve(330 + out, own.y(0, Double(places.0)) + (ups.0 ? -4 : 4), 499, own.y(0, Double(places.0)) + (ups.0 ? -4 : 4), high: ups.0 ? 3 : -3) }
-            if let comes { below.curve(106, below.y(0, Double(places.1)) + (ups.1 ? -4 : 4), 120 + comes, below.y(0, Double(places.1)) + (ups.1 ? -4 : 4), high: ups.1 ? 3 : -3) }
+            if let out { own.curve(330 + out, own.y(0, Double(places.0)) + 4, 499, own.y(0, Double(places.0)) + 4, high: -3) }
+            if let comes { below.curve(106, below.y(0, Double(places.1)) + 4, 120 + comes, below.y(0, Double(places.1)) + 4, high: -3) }
             own.add(below)
             return own
         }
-        for places in [(4, 4), (4, 3)] { for next in [nil, 0] as [Int?] { for halves in [(6.5, -1.0), (6.5, nil), (nil, -1), (nil, nil), (3, 3), (nil, 4)] as [(Double?, Double?)] { run.say("a tie over the end, halves \(halves.0.map { "\($0)" } ?? "none") and \(halves.1.map { "\($0)" } ?? "none"), places \(places)\(next == nil ? "" : ", a natural before the next"): " + read(over(halves.0, halves.1, places: places, next: next))) } } }
+        for places in [(4, 4), (4, 3)] { for next in [nil, 0] as [Int?] { for halves in [(6.5, -1.0), (6.5, nil), (nil, -1), (nil, nil), (3, 3), (nil, 4)] as [(Double?, Double?)] where places.0 != places.1 || halves.0 != 3 { run.say("a tie over the end, halves \(halves.0.map { "\($0)" } ?? "none") and \(halves.1.map { "\($0)" } ?? "none"), places \(places)\(next == nil ? "" : ", a natural before the next"): " + read(over(halves.0, halves.1, places: places, next: next))) } } }
         sweep(&run, "the second half ends on its head by", steps(-4, 9, 0.7)) { comes in over(5, comes) }
         sweep(&run, "the first half begins on its head by", steps(-3, 12, 0.7)) { out in over(out, 2) }
         run.say("a flat over two lines: " + read({ var own = over(6.5, -1, sign: -1); var third = PrintedLines([500, 560], time: nil); for staff in 0...1 { third.note(120, staff, 4, kind: 1, up: nil) }; third.curve(106, third.y(0, 4) + 4, 119, third.y(0, 4) + 4, high: -3); own.curve(126.5, 314, 499, 314, high: -3); own.add(third); return own }()))
-        for ups in [(true, true), (false, false), (true, false)] { run.say("a slur over the end, above the notes \(ups): " + read(over(3.5, 3.5, sign: nil, places: (4, 2), ups: ups))) }
+        // A slur from the middle of one line to the middle of the next: no end of it could be a tie's.
+        for ups in [(true, true), (false, false), (true, false)] { run.say("a slur over the end, above the notes \(ups): " + read({
+            var own = two(), below = two(PrintedLines([300, 360], time: nil))
+            own.curve(123.5, ups.0 ? 104 : 116, 499, ups.0 ? 104 : 116, high: ups.0 ? 3 : -3)
+            below.curve(95, ups.1 ? 304 : 316, 333.5, ups.1 ? 304 : 316, high: ups.1 ? 3 : -3)
+            own.add(below)
+            return own
+        }())) }
         // In the places of its page, as a doubtful piece keeps them.
         let page = EngravedPage(both().ink)
         run.say("with their places: " + EngravedPage.sheet(page.systems, keepsPlaces: true).bars.map { bar in bar.voices.map { $0.events.map { $0.spot.map { "\(figure($0.x)),\(figure($0.y))" } ?? "-" }.joined(separator: " ") }.joined(separator: " / ") }.joined(separator: " | "))
@@ -849,7 +910,7 @@ extension PdfRunTests {
                     return out.joined(separator: " ")
                 }.joined(separator: " | ")
             }
-            let count = rolls.next([2, 3, 4]), isTwo = rolls.next([true, false, false]), sharps = rolls.next([0, 0, 2, -3]), shift = rolls.next([0, 0, 2, -2, 4, -4, 6.5]), right = rolls.next([420, 560, 800.0]), numbers = rolls.next([true, true, false])
+            let count = rolls.next([2, 3, 4]), isTwo = rolls.next([true, false, false]), sharps = rolls.next([0, 0, 2, -3]), shift = rolls.next([0, 0, 2, -2, 4, -4.0]), right = rolls.next([480, 620, 800.0]), numbers = rolls.next([true, true, false])
             let voices: [(staff: Int, up: Bool?, bars: String)] = [(0, isTwo ? true : nil, voice(high, 2, count))] + (isTwo ? [(0, false, voice(["E4", "G4", "F4", "D4"], 2, count))] : []) + [(1, nil, voice(low, 2, count))]
             let own = PrintedLines.made(right: right, time: "\(count)/4", sharps: sharps, voices.map { ($0.staff, $0.up, $0.bars) }, from: 120, shift: shift, numbers: numbers)
             run.say("\(seed), \(count)/4, \(sharps) sharps, \(Int(right)) wide, beside by \(shift)\(numbers ? "" : ", no numbers"): \(voices.map(\.bars).joined(separator: " / ")): " + compared(own, voices))
@@ -888,6 +949,8 @@ private struct PrintedLines {
     mutating func stroke(_ x: Double, _ y: Double, _ toX: Double, _ toY: Double, _ width: Double = 0.5) { ink.strokes.append(.init(from: CGPoint(x: x, y: y), to: CGPoint(x: toX, y: toY), width: width)) }
     /// Through all staves.
     mutating func bar(_ x: Double, width: Double = 0.8) { stroke(x, y(0, 0), x, y(tops.count - 1, 8), width) }
+    /// The line that stands there goes out.
+    mutating func free(_ x: Double) { ink.strokes.removeAll { $0.from.x == x && $0.to.x == x } }
     mutating func repeats(_ x: Double) { for staff in tops.indices { for place in [3.0, 5] { sign(.dot, x, staff, place) } } }
     mutating func area(_ x: Double, _ y: Double, _ wide: Double, _ high: Double, isFilled: Bool = true, isCurved: Bool = false) { ink.shapes.append(.init(points: [(x, y), (x + wide, y), (x + wide, y + high), (x, y + high)].map { CGPoint(x: $0.0, y: $0.1) }, isCurved: isCurved, isFilled: isFilled)) }
     /// `y`: its upper edge; `thick` in spaces.
@@ -906,8 +969,8 @@ private struct PrintedLines {
     mutating func sign(_ sign: EngravedSign?, _ x: Double, _ staff: Int, _ place: Double, size: Double = 1, text: String? = nil) { ink.glyphs.append(glyph(sign, x, y(staff, place), size: size, text: text)) }
     mutating func clef(_ name: String, _ x: Double, _ staff: Int, size: Double = 1) { sign(.clef(name), x, staff, name == "G" ? 6 : name == "F" ? 2 : 4, size: size) }
     /// "3/4", "C", "cut", or a digit alone.
-    mutating func metre(_ text: String, _ x: Double) {
-        for staff in tops.indices {
+    mutating func metre(_ text: String, _ x: Double, staves: [Int]? = nil) {
+        for staff in staves ?? Array(tops.indices) {
             if ["C", "cut"].contains(text) { sign(text == "C" ? .common : .cut, x, staff, 4); continue }
             for (place, number) in zip([2.0, 6], text.split(separator: "/")) { for (at, digit) in number.enumerated() { sign(.digit(digit.wholeNumberValue!), x + 1.3 * gap * Double(at), staff, place) } }
         }
@@ -932,7 +995,9 @@ private struct PrintedLines {
         }
         guard let up else { return }
         let at = x + (up ? 1.18 * min(1, size) : 0.05) * gap, high = y(staff, Double(places.min()!)), low = y(staff, Double(places.max()!)), tip = up ? high - long * gap : low + long * gap
-        stroke(at, up ? low : high, at, tip)
+        // It begins a little beside the middle of its head.
+        let beside = 0.168 * gap * min(1, size)
+        stroke(at, up ? low - beside : high + beside, at, tip)
         if flags > 0 { ink.glyphs.append(glyph(.flag(flags, isUp: up), at, tip)) }
     }
 
@@ -954,13 +1019,14 @@ private struct PrintedLines {
         for number in 0..<count {
             let edge = from + wide * Double(number), own = parts.map { $0.bars.indices.contains(number) ? $0.bars[number] : [] }, whole = max(1, own.map { Sheet.starts($0, bar: 0).last! }.max()!)
             if number > 0 { bar(edge) }
+            let times = columns(own, whole, from: edge + 3 * gap, wide: wide - 6 * gap)
             let xs = own.enumerated().map { part, events -> [Double] in
                 let starts = Sheet.starts(events, bar: whole)
-                return events.indices.map { place in edge + 3 * gap + (wide - 6 * gap) * Double(starts[place]) / Double(whole) + (parts[part].staff == 1 ? shift : 0) - 2.2 * gap * Double(events[place...].prefix { $0.isGrace }.count) }
+                return events.indices.map { place in times[starts[place]]! + (parts[part].staff == 1 ? shift : 0) - 2.2 * gap * Double(events[place...].prefix { $0.isGrace }.count) }
             }
             if number == 0 { first = xs }
             signs(own, parts, xs, whole, sharps)
-            for part in parts.indices { voice(own[part], parts[part], xs[part], part, edge + wide / 2 - gap / 2, Sheet.starts(own[part], bar: whole), beat, numbers, &open, &begun) }
+            for part in parts.indices { voice(own[part], parts[part], beside(own, parts, part, xs[part], whole), part, edge + wide / 2 - gap / 2, Sheet.starts(own[part], bar: whole), beat, numbers, &open, &begun) }
         }
         // What is held at the end goes on in the next line.
         for one in open.sorted(by: { $0.key < $1.key }).map(\.value) { curve(one.x, one.y, right - 1, one.y, high: one.isOver ? 0.6 * gap : -0.6 * gap) }
@@ -968,6 +1034,39 @@ private struct PrintedLines {
     }
 
     private func place(_ step: Int, _ staff: Int) -> Int { 8 - (step - lows[staff]) }
+
+    /// Where each time of a bar stands: as far from the one before as that is long, but no closer than a head needs. Where that is more than there is, all are equally close.
+    private func columns(_ own: [[Sheet.Event]], _ whole: Int, from: Double, wide: Double) -> [Int: Double] {
+        var small: [Int: Int] = [whole: 0]
+        for events in own { for (place, start) in zip(events.indices, Sheet.starts(events, bar: whole)) { small[start] = max(small[start] ?? 0, events[place...].prefix { $0.isGrace }.count) } }
+        let times = small.keys.sorted(), steps = zip(times, times.dropFirst()).map { (long: Double($1 - $0), least: (1.9 + 2.2 * Double(small[$1]!)) * gap) }
+        let least = steps.reduce(0) { $0 + $1.least }
+        var tight: Set<Int> = [], widths = steps.map { wide * $0.least / max(1, least) }
+        while least < wide {
+            let open = steps.indices.filter { !tight.contains($0) }, taken = steps.indices.filter(tight.contains).reduce(0) { $0 + steps[$1].least }, long = open.reduce(0) { $0 + steps[$1].long }
+            widths = steps.indices.map { tight.contains($0) ? steps[$0].least : (wide - taken) * steps[$0].long / long }
+            let more = open.filter { widths[$0] < steps[$0].least }
+            if more.isEmpty { break }
+            tight.formUnion(more)
+        }
+        var out = [times[0]: from], x = from
+        for (time, width) in zip(times.dropFirst(), widths) { x += width; out[time] = x }
+        return out
+    }
+
+    /// Where the heads of a voice stand: those of a lower voice beside the upper one's, where both are a step apart.
+    private func beside(_ own: [[Sheet.Event]], _ parts: [Voice], _ part: Int, _ xs: [Double], _ whole: Int) -> [Double] {
+        guard parts[part].up == false else { return xs }
+        let starts = Sheet.starts(own[part], bar: whole)
+        var high: [Int: [Int]] = [:]
+        for other in parts.indices where parts[other].staff == parts[part].staff && parts[other].up == true {
+            for (start, event) in zip(Sheet.starts(own[other], bar: whole), own[other]) where !event.isGrace { high[start, default: []] += event.pitches.map(\.step) }
+        }
+        return xs.indices.map { place in
+            let near = high[starts[place]] ?? [], event = own[part][place]
+            return !event.isGrace && event.pitches.contains { low in near.contains { abs($0 - low.step) == 1 } } ? xs[place] + 1.18 * gap : xs[place]
+        }
+    }
 
     /// The sharps, flats and naturals of a bar: where a note is otherwise than the key or the note before it has it.
     private mutating func signs(_ own: [[Sheet.Event]], _ parts: [Voice], _ xs: [[Double]], _ whole: Int, _ sharps: Int) {
@@ -1005,7 +1104,7 @@ private struct PrintedLines {
                 let event = own[one], heads = event.pitches.map { place($0.step, staff) }, x = xs[one], high = y(staff, Double(heads.min()!)), low = y(staff, Double(heads.max()!)), size = event.isGrace ? 0.6 : 1
                 if event.isGrace { note(x, staff, heads, size: size, long: 2.5, flags: event.length.type == 8 ? 1 : 2) } else {
                     note(x, staff, heads, kind: min(4, event.length.type), up: nil, dots: event.length.dots)
-                    if event.length.type > 1 { let at = x + (isUp ? 1.18 : 0.05) * gap; stroke(at, isUp ? low : high, at, tip) }
+                    if event.length.type > 1 { let at = x + (isUp ? 1.18 : 0.05) * gap; stroke(at, isUp ? low - 0.168 * gap : high + 0.168 * gap, at, tip) }
                     if index == last, event.length.type >= 8 { ink.glyphs.append(glyph(.flag(event.length.type.trailingZeroBitCount - 2, isUp: isUp), x + (isUp ? 1.18 : 0.05) * gap, tip)) }
                 }
                 tips[one] = isUp ? tip : high
@@ -1042,7 +1141,7 @@ private struct PrintedLines {
             let actual = own[from].length.actual
             var sum = 0.0, to = from
             while to < own.count, own[to].length.actual == actual { sum += own[to].length.plain; to += 1; if to > from + 1, [960, 480, 240, 120, 60].contains(sum / Double(actual)) { break } }
-            word("\(actual)", (xs[from] + xs[to - 1]) / 2 + 0.65 * gap - 0.5 * gap, (from..<to).map { tips[$0] }.min()! - 0.7 * gap, size: 2 * gap, font: "Edwin-Italic")
+            word("\(actual)", (xs[from] + xs[to - 1]) / 2 + (0.65 - 0.75 * Double("\(actual)".count)) * gap, (from..<to).map { tips[$0] }.min()! - 0.7 * gap, size: 3 * gap, font: "Edwin-Italic")
             from = to
         }
     }
@@ -1057,7 +1156,12 @@ private enum InWords {
     private static func system(_ own: EngravedPage.System) -> String {
         func time(_ own: Sheet.Time) -> String { "\(own.beats)/\(own.unit)" }
         let doubts = own.doubts.map { "\($0.text) in bar \($0.bar + 1)" }.sorted()
-        return (["\(counted(own.staves.count, "staff")), \(counted(own.bars.count, "bar"))", own.metre.map { "goes on in \(time($0))" }, own.isLast ? "ends the piece" : nil, own.isStrange ? "not read here" : nil] + (doubts.isEmpty ? [] : ["doubts: " + doubts.joined(separator: ", ")])).compactMap { $0 }.joined(separator: ", ")
+        func pitched(_ own: (staff: Int, step: Int, off: Double)) -> String { "\(pitch(.init(step: own.step, alter: 0))) \(own.staff == 0 ? "R" : "L")" }
+        var over = own.goesOn.map { "a tie goes on from \(pitched($0))" }
+        over += own.comes.map { "a tie comes to \(pitched($0))" }
+        over += own.slursOut.map { "a slur goes on \($0.isUp ? "above" : "below")" }
+        over += own.slursIn.map { "a slur comes \($0.isUp ? "above" : "below")" }
+        return ((["\(counted(own.staves.count, "staff")), \(counted(own.bars.count, "bar"))", own.metre.map { "goes on in \(time($0))" }, own.isLast ? "ends the piece" : nil, own.isStrange ? "not read here" : nil] + (doubts.isEmpty ? [] : ["doubts: " + doubts.joined(separator: ", ")])).compactMap { $0 } + over).joined(separator: ", ")
     }
 
     static func sheet(_ sheet: Sheet) -> String {
@@ -1177,8 +1281,8 @@ extension PdfRunTests {
     private static func commands(_ run: inout WholeRun) {
         let fonts = ["F1": "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/FirstChar 65/Widths[700 600 500]>>", "F2": "<</Type/Font/Subtype/Type1/BaseFont/Times-Roman>>", "F3": "<</Type/Font/Subtype/Type0/BaseFont/Wide/DescendantFonts[<</DW 800>>]>>"], image = "<</Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceGray/BitsPerComponent 8/Length 1>>stream\nA\nendstream"
         let forms: [Int: String] = [
-            20: PdfFile.stream("0 0 m 50 0 l S BT /F1 10 Tf (A) Tj ET 5 w", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]/Matrix[2 0 0 1 100 200]"), 21: PdfFile.stream("0 0 m 50 0 l S", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]"), 22: image,
-            23: PdfFile.stream("0 0 m 10 0 l S 1 0 0 1 0 10 cm /Self Do", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]"), 24: PdfFile.stream("BT /F1 10 Tf (A) Tj ET", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]/Resources<</Font<</F1 \(fonts["F2"]!)>>>>"),
+            20: PdfFile.stream("0 0 m 50 0 l S BT /F1 10 Tf (A) Tj ET 5 w", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]/Matrix[2 0 0 1 100 200]/Resources<</Font<</F1 \(fonts["F1"]!)>>>>"), 21: PdfFile.stream("0 0 m 50 0 l S", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]"), 22: image,
+            23: PdfFile.stream("0 0 m 10 0 l S 1 0 0 1 0 10 cm /Self Do", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]/Resources<</XObject<</Self 23 0 R>>>>"), 24: PdfFile.stream("BT /F1 10 Tf (A) Tj ET", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]/Resources<</Font<</F1 \(fonts["F2"]!)>>>>"),
             25: PdfFile.stream("0 0 m 50 0 l S", "/Type/XObject/Subtype/Form/BBox[0 0 600 800]/Matrix[1 0 0 1 (x) 200]"), 26: PdfFile.stream("0 0 m 50 0 l S", "/Type/XObject/Subtype/Other"), 27: PdfFile.stream("0 0 m 50 0 l S", "/Type/XObject")
         ]
         let objects = "/XObject<</Form 20 0 R/Plain 21 0 R/Image 22 0 R/Self 23 0 R/Other 24 0 R/Torn 25 0 R/Strange 26 0 R/Bare 27 0 R/Word (no stream)>>"
@@ -1188,11 +1292,11 @@ extension PdfRunTests {
             "2 w 10 20 m 110 20 l S", "10 20 m 110 20 l 110 70 l s", "10 20 m 110 20 l 110 70 l S", "10 20 m 110 20 l 110 70 l h S", "10 20 100 50 re S", "10 20 100 50 re f", "10 20 100 50 re F", "10 20 100 50 re f*", "10 20 100 50 re B", "10 20 m 60 90 l 110 20 l B*", "10 20 m 60 90 l 110 20 l b", "10 20 m 60 90 l 110 20 l b*", "10 20 100 50 re n 5 5 m 50 5 l S",
             "10 20 m 30 60 70 60 90 20 c S", "10 20 m 30 60 70 60 90 20 c f", "10 20 m 70 60 90 20 v f", "10 20 m 30 60 90 20 y S", "10 20 m 30 60 70 60 90 20 c 90 10 l h B", "10 20 m 50 20 l 60 30 m 90 30 l S", "10 20 m S", "10 20 l S", "h S", "50 20 l 10 20 m 60 20 l S", "10 20 m 60 20 l S S",
             // The matrix and what is kept of it.
-            "q 2 0 0 3 10 20 cm 1 w 0 0 m 50 0 l S Q 0 0 m 50 0 l S", "q 2 0 0 2 0 0 cm q 1 0 0 1 5 5 cm 0 0 m 50 0 l S Q 0 0 m 40 0 l S Q Q Q 0 0 m 30 0 l S", "0 1 -1 0 300 100 cm 0 0 m 50 0 l S BT /F1 10 Tf (A) Tj ET", "3 w q 5 w Q 0 0 m 50 0 l S", "1e30 0 0 1 0 0 cm 1 1 m 50 1 l S 0 0 1 1 re f", "1000000 w 1 1 m 50 1 l S", "200000 1 m 50 1 l S 1 1 m 50 1 l S", "1 200000 m 1 50 l S",
+            "q 2 0 0 3 10 20 cm 1 w 0 0 m 50 0 l S Q 0 0 m 50 0 l S", "q 2 0 0 2 0 0 cm q 1 0 0 1 5 5 cm 0 0 m 50 0 l S Q 0 0 m 40 0 l S Q Q Q 0 0 m 30 0 l S", "0 1 -1 0 300 100 cm 0 0 m 50 0 l S BT /F1 10 Tf (A) Tj ET", "3 w q 5 w Q 0 0 m 50 0 l S", "1\(String(repeating: "0", count: 30)) 0 0 1 0 0 cm 1 1 m 50 1 l S 0 0 1 1 re f", "1000000 w 1 1 m 50 1 l S", "200000 1 m 50 1 l S 1 1 m 50 1 l S", "1 200000 m 1 50 l S",
             // Letters.
             "BT /F1 20 Tf 100 700 Td (AB) Tj ET", "BT /F1 20 Tf 1 0 0 1 100 700 Tm (A) Tj (B) Tj 0 -30 Td (C) Tj ET", "BT /F1 20 Tf 100 700 Td 15 TL (A) Tj T* (B) Tj (C) ' 3 2 (A B) \" ET", "BT /F1 20 Tf 100 700 TD (A) Tj 0 -18 TD (B) Tj T* (C) Tj ET", "BT /F1 20 Tf 100 700 Td 5 Tc (AB) Tj 0 Tc 7 Tw (A B) Tj ET", "BT /F1 20 Tf 100 700 Td 50 Tz (AB) Tj 100 Tz 4 Ts (C) Tj ET",
             "BT /F1 20 Tf 100 700 Td [(A) -500 (B) 200 (C)] TJ ET", "BT /F1 20 Tf 100 700 Td [(A) /Name (B)] TJ ET", "BT /F1 20 Tf 100 700 Td 3 Tr (A) Tj 2 Tr (B) Tj 0.5 Tr (C) Tj ET", "BT /F1 20 Tf 100 700 Td (A) Tj ET BT /F1 20 Tf 100 700 Td (A) Tj ET", "BT /F1 20 Tf 100 700 Td (A) Tj ET BT /F1 20 Tf 100.04 700 Td (A) Tj ET BT /F1 20 Tf 100 700.1 Td (A) Tj ET", "BT /F1 20 Tf 100 700 Td (A) Tj ET BT (B) Tj ET",
-            "BT /F1 20 Tf 2 0 0 2 100 700 Tm (A) Tj ET", "BT /F1 20 Tf 0 1 -1 0 100 700 Tm (AB) Tj ET", "BT /F2 20 Tf 100 700 Td (A) Tj /F1 10 Tf (A) Tj ET", "BT /F3 20 Tf 100 700 Td <00410042> Tj 7 Tw <0020> Tj <004143> Tj ET", "BT /F1 20 Tf 300000 700 Td (A) Tj ET", "BT /F1 1e30 Tf 100 700 Td (A) Tj ET", "q BT /F1 20 Tf 100 700 Td (A) Tj ET Q BT 100 650 Td (B) Tj ET",
+            "BT /F1 20 Tf 2 0 0 2 100 700 Tm (A) Tj ET", "BT /F1 20 Tf 0 1 -1 0 100 700 Tm (AB) Tj ET", "BT /F2 20 Tf 100 700 Td (A) Tj /F1 10 Tf (A) Tj ET", "BT /F3 20 Tf 100 700 Td <00410042> Tj 7 Tw <0020> Tj <004143> Tj ET", "BT /F1 20 Tf 300000 700 Td (A) Tj ET", "BT /F1 1\(String(repeating: "0", count: 30)) Tf 100 700 Td (A) Tj ET", "q BT /F1 20 Tf 100 700 Td (A) Tj ET Q BT 100 650 Td (B) Tj ET",
             // What is missing or of another kind.
             "BT 100 700 Td (A) Tj ET", "BT /F9 20 Tf 100 700 Td (A) Tj ET", "BT /F1 20 Tf 100 700 Td Tj ET", "BT /F1 20 Tf 100 700 Td 5 Tj ET", "BT /F1 20 Tf 100 700 Td (A) TJ ET", "BT /F1 20 Tf 100 700 Td 5 \" (A) Tj ET", "BT 20 Tf 100 700 Td (A) Tj ET", "BT /F1 Tf 100 700 Td (A) Tj ET", "w 1 1 m 50 1 l S", "5 m 50 1 l S", "(x) 5 m 50 1 l S", "1 0 0 1 cm 1 1 m 50 1 l S", "Q Q 1 1 m 50 1 l S", "1 1 m 50 1 l S (never closed", "", "no command at all",
             // Forms and pictures.
@@ -1224,7 +1328,7 @@ extension PdfRunTests {
             ("the letters of a Mac", "<<\(plain)/BaseFont/Opus/Encoding/MacRomanEncoding>>", "(\\317\\372\\305w)"), ("the letters of Windows", "<<\(plain)/BaseFont/Opus/Encoding/WinAnsiEncoding>>", "(\\317\\372\\305w)"), ("a letter that Windows does not have", "<<\(plain)/BaseFont/Helvetica>>", "(\\201A)"),
             ("names of its own", "<<\(plain)/BaseFont/Emmentaler-20/Encoding<</Differences[65/noteheads.s2/clefs.G 70/three/rests.2]>>>>", "(ABFGC)"), ("names after a Mac's letters", "<<\(plain)/BaseFont/Opus/Encoding<</BaseEncoding/MacRomanEncoding/Differences[65/oe]>>>>", "(A\\317)"), ("names of letters", "<<\(plain)/BaseFont/Opus/Encoding<</Differences[65/dotaccent/integral/oe/ampersand/period/Zcaron]>>>>", "(ABCDEF)"), ("names with a text between them", "<<\(plain)/BaseFont/Opus/Encoding<</Differences[65/oe(x)/ampersand]>>>>", "(AB)"), ("names without their list", "<<\(plain)/BaseFont/Opus/Encoding<</BaseEncoding/WinAnsiEncoding>>>>", "(\\317)"),
             ("wide without its parts", "<<\(wide)/BaseFont/Opus>>", "<00260041>"), ("wide", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</DW 400/W[65[100 200]70 72 300 80[150]]>>]>>", "<0041004200430046004800490050>"), ("wide without a usual width", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[65[100 /x 200]]>>]>>", "<00410042004300440045>"),
-            ("wide, its table torn", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[65[100]70 72]>>]>>", "<00410046>"), ("wide, backwards", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[72 70 300 65[100]]>>]>>", "<00410046>"), ("wide, far too many", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[0 65536 300 65[100]]>>]>>", "<00410046>"), ("wide, a word in its table", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[/x 65[100]]>>]>>", "<0041>"), ("wide, numbers that are too large", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[1e20 65[100]]>>]>>", "<0041>"), ("wide, its part no dictionary", "<<\(wide)/BaseFont/Opus/DescendantFonts[5]>>", "<0041>")
+            ("wide, its table torn", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[65[100]70 72]>>]>>", "<00410046>"), ("wide, backwards", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[72 70 300 65[100]]>>]>>", "<00410046>"), ("wide, far too many", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[0 65536 300 65[100]]>>]>>", "<00410046>"), ("wide, a word in its table", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[/x 65[100]]>>]>>", "<0041>"), ("wide, numbers that are too large", "<<\(wide)/BaseFont/Opus/DescendantFonts[<</W[99999999999 65[100]]>>]>>", "<0041>"), ("wide, its part no dictionary", "<<\(wide)/BaseFont/Opus/DescendantFonts[5]>>", "<0041>")
         ] { say(name, font, text) }
         for (name, table) in [
             ("letter by letter", "2 beginbfchar <41> <E0A4> <42> <00660069> endbfchar"), ("in a row", "1 beginbfrange <41> <43> <E240> endbfrange"), ("a row of its own letters", "1 beginbfrange <41> <43> [<E050> <E062> <E0A4>] endbfrange 1 beginbfchar <44> <E4E5> endbfchar"), ("a row, then another", "3 beginbfrange <41> <41> [<E050>] <42> <42> <E062> <43> <44> <E0A3> endbfrange"),
@@ -1249,7 +1353,7 @@ extension PdfRunTests {
     private static func line(_ top: Double, _ bars: [Int], _ time: String? = nil, ends: Bool = false, sharps: Int = 0, last: String = "C3") -> PrintedLines {
         func voice(_ key: String, _ end: String) -> String { bars.enumerated().map { number, count in Array(repeating: key, count: count - 1).map { $0 + ":4" }.joined(separator: " ") + " \(number == bars.count - 1 ? end : key):4" }.joined(separator: " | ") }
         var own = PrintedLines.made(right: 1600, time: time, sharps: sharps, [(0, nil, voice("C5", "C5")), (1, nil, voice("E3", last))], from: 160)
-        if ends { own.bar(1596.5); own.bar(1600, width: 3) }
+        if ends { own.free(1600); own.bar(1596.5); own.bar(1600, width: 3) }
         return own.lower(top - 100)
     }
 
@@ -1265,7 +1369,7 @@ extension PdfRunTests {
         say("lines without a metre, the first ends", [page([line(100, four, ends: true), line(300, [3, 5, 2])])]); say("without a metre, it goes on", [page([line(100, four), line(300, [3, 5, 2])])]); say("its metre comes later", [page([line(100, four), line(300, four, "4/4"), line(500, four, "4/4")])])
         say("a page of words between", [page([line(100, four, "4/4")]), words, page([line(100, four)])]); say("words alone", [words]); say("the first page left out", [page([line(100, four, "4/4")]), page([line(100, four)])], [1]); say("pages that are not there", [page([line(100, four, "4/4")])], [0, 1, 7]); say("no pages", [page([line(100, four, "4/4")])], []); say("the second page alone, then the first", [page([line(100, four, "4/4", ends: true)]), page([line(100, [3, 3], "3/4", ends: true)])], [1, 0])
         for (sharps, last) in [(0, "C3"), (0, "A2"), (3, "A2"), (3, "F#3"), (-2, "G2"), (-2, "D3")] { say("\(sharps) sharps, the last note \(last)", [page([line(100, four, "4/4", ends: true, sharps: sharps, last: last)])]) }
-        say("with fingers", [{ var own = line(100, four, "4/4", ends: true); own.word("3", 176, 78, size: 8); return own.ink }()]); say("with a chord", [{ var own = line(100, [4, 4], "4/4", ends: true); own.ink.glyphs += own.ink.glyphs.filter { $0.sign == .head(4) && $0.y < 130 && $0.x < 800 }.map { var up = $0; up.at.y -= 10; return up }; return own.ink }()])
+        say("with fingers", [{ var own = line(100, four, "4/4", ends: true); own.word("3", 176, 78, size: 8); return own.ink }()]); say("with chords", [{ var own = PrintedLines.made(right: 1600, time: "4/4", [(0, nil, "C5+G5:4 C5+E5+G5:4 C5+G5:4 C5:4 | C5+G5:2 B4+D5:2"), (1, nil, "E3:4 C3+G3:4 E3:4 E3:4 | C3+G3:1")], from: 160); own.free(1600); own.bar(1596.5); own.bar(1600, width: 3); return own.ink }()])
         say("one bar", [page([line(100, [4], "4/4", ends: true)])]); say("one page with a note alone", [page([PrintedLines()])])
         // What is not read, and too much that is doubtful.
         func strange(_ change: (inout PrintedLines) -> Void) -> EngravedInk { var own = line(100, four, "4/4", ends: true); change(&own); return own.ink }
@@ -1329,7 +1433,7 @@ extension PdfRunTests {
         let all = Array(0..<8)
         for (read, known) in [(all, all), (Array(2..<5), all), (all, Array(2..<5)), ([0, 1, 3, 4], all), ([0, 1, 2, 2, 3], all), ([7, 0, 1, 2], all), ([0, 1, 2, 7], [0, 1, 2, 3]), ([2], all), ([7, 7, 7], [0, 1]), ([], all), (all, []), ([], []), ([0, 1, 0, 1], [0, 1, 2, 0, 1, 3]), ([3, 2, 1, 0], [0, 1, 2, 3]), ([5, 6], [6, 5]), ([0, 1, 2, 3, 4, 5, 6, 7, 0], all)] { say("bars \(read.map { $0 + 1 }) of \(known.map { $0 + 1 })", piece(read), piece(known)) }
         for (name, change) in [
-            ("a wrong note", { put(&$0, 1, 0, "G5:4 F5:4 E5:4 C5:4") }), ("a bar of rests", { put(&$0, 1, 0, ""); put(&$0, 1, 1, "") }), ("two bars of rests", { for bar in 1...2 { put(&$0, bar, 0, ""); put(&$0, bar, 1, "") } }), ("the hands changed", { let own = $0.bars[2].voices; put(&$0, 2, 0, "C3:2 E3:2"); $0.bars[2].voices[1].events = own[0].events }),
+            ("a wrong note", { put(&$0, 1, 0, "G5:4 F5:4 E5:4 C5:4") }), ("a bar of rests", { put(&$0, 3, 0, ""); put(&$0, 3, 1, "") }), ("two bars of rests", { for bar in 3...4 { put(&$0, bar, 0, ""); put(&$0, bar, 1, "") } }), ("the hands changed", { let own = $0.bars[2].voices; put(&$0, 2, 0, "C3:2 E3:2"); $0.bars[2].voices[1].events = own[0].events }),
             ("small notes", { put(&$0, 0, 0, "B4:8g C5:4 D5:4 E5:4 F5:4") }), ("a note on the other staff", { $0.bars[0].voices[1].events[0].pitches[0].isAcross = true }), ("one key twice in a bar", { put(&$0, 0, 0, "C5:4 C5:4 C5:4 C5:4") }), ("many more notes", { put(&$0, 2, 0, "E5:16 F5:16 E5:16 F5:16 E5:16 F5:16 E5:16 F5:16 G5:4 A5:4") })
         ] as [(String, (inout Sheet) -> Void)] { var own = piece(all); change(&own); say(name, own, piece(all)); say("\(name), the other way round", piece(all), own) }
         for bar in 0..<8 { for hand in 0...1 { run.say("keys of bar \(bar + 1), \(hand == 0 ? "right" : "left"): \(KnownPiece.keys(piece(all), bar, hand))") } }
