@@ -146,6 +146,7 @@ import Testing
     @Test(arguments: heard) func switchedOnItTicksAllTheTime(_ subject: Subject, _ saved: String) throws {
         let own = try Sitting(subject, #"{"earMetronome":true,\#(saved)}"#), reader = own.reader
         own.hand.go(Clock.now + 200) { reader.answered >= 2 }
+        try #require(reader.passages.count >= 2)
         for passage in reader.passages[..<2] { #expect(own.player.clicks.contains { $0.at > passage.start + 0.05 && $0.at < passage.end - 0.05 }, "\(passage.tapping?.isHeard == true ? "heard" : "played")") }
         reader.stop()
     }
