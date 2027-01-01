@@ -103,6 +103,8 @@ import Testing
         let said = own.say(.hard, of: item)
         #expect(said.next == nil && own[item].stage == .learning && own[item].steps == 0, "\(said), \(own[item])")
         #expect(own.held.isEmpty && !own.isHeld(item))
+        // What rests is not said to begin anew: it comes on the next day.
+        if !said.isAgain { #expect(own.words(said).contains(subject == .rhythm ? "comes again tomorrow: nothing is easier here" : "begins anew: nothing is easier here"), "\(own.words(said))") }
         let day = subject == .rhythm ? 101 : 100
         (own.today, Speeds.shared.today) = ({ day }, { day })
         own.begin()
@@ -649,7 +651,11 @@ import Testing
 
     /// A session with it, the exercises in time: in free tempo nobody is asked.
     private func asking(_ subject: Subject) throws -> Rounds {
-        day(subject, try Settings(saved: Data(#"{"verdictEverywhere":true,"byEar":{"isFree":false},"harmony":{"isFree":false}}"#.utf8)))
+        let day = Rounds([subject], try Settings(saved: Data(#"{"verdictEverywhere":true,"byEar":{"isFree":false},"harmony":{"isFree":false}}"#.utf8)))
+        // The first melody of all goes by its notes alone, and there nobody is asked.
+        day.courses[.byEar]?.phraseWasRight()
+        day.practice.start(); day.begin()
+        return day
     }
     /// Something is played or answered, until it is asked how it went.
     private func come(_ day: Rounds, to stage: Asked) async throws {
@@ -674,6 +680,8 @@ import Testing
     @Test(arguments: trainings, presses) func whereItIsAskedHowItWent(_ subject: Subject, _ press: (stage: Asked, level: Level)) async throws {
         guard there(subject) else { return }
         let day = try asking(subject), course = try #require(day.courses[subject]), verdict = day.engine.verdict
+        // At its slowest tempo the first rhythm would rest until tomorrow: a step higher something is easier.
+        if subject == .rhythm, press.level == .hard { await go(20) { day.stands != nil }; day.press(.easy) }
         try await come(day, to: press.stage)
         let old = try #require(day.stands), number = (day.engine as? SightReader)?.playing
         day.press(press.level)

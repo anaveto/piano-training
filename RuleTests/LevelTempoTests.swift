@@ -49,13 +49,15 @@ import Testing
         var settings = Settings.byGroups
         settings.technique.slowest = 50
         let own = course(.technique, settings), first = own.exercises(in: "Scales")[0], key = first.keys[0]
-        var row: [Int] = []
+        var row: [Int] = [], said: Said?
         while row.count < 40, case .climb(let exercise, let climb) = own.nextTurn(settings.push), exercise.id == first.id {
             row.append(climb.say(climb.tempo))
             _ = Speeds.shared.keep(climb, of: first.id, clean: nil)
-            guard own.say(.hard, of: first, key).isAgain else { break }
+            said = own.say(.hard, of: first, key)
+            guard said?.isAgain == true else { break }
         }
         #expect(row == [60, 50], "\(row)")
+        #expect(own.words(try #require(said)).contains("comes again tomorrow: nothing is easier here"))
         #expect(Speeds.shared.rests(first.id, key))
     }
 

@@ -661,6 +661,8 @@ extension Course {
     /// Easy ones first, and what stands in much music before what stands in little: ten times as often is worth two levels.
     static func rank(_ group: String) -> Double {
         guard let drill = Drill(group) else { return .infinity }
-        return drill.source.level + drill.level - 2 * log10(1 + (figureUses[group] ?? 5))
+        // Five fingers in one place are counted nowhere: they are worth what the scale is that they lead to, and so stand before it.
+        let uses = figureUses[group] ?? (drill.form == .five ? figureUses["\(drill.material):run"] : nil) ?? 5
+        return drill.source.level + drill.level - 2 * log10(1 + uses)
     }
 }

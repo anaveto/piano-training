@@ -374,6 +374,19 @@ import Testing
         #expect(open.allSatisfy { WholeTunes.phrases[String(Quiz.rest($0).prefix { $0 != "/" })] ?? 99 <= 5 }, "\(open.prefix(5))")
     }
 
+    /// A rhythm was played for minutes and then left off, and the app is closed: that was the turn of its field. One that was left off at once had none.
+    @Test(arguments: [(200.0, false), (60, true)]) func leftOffAfterMinutesItHadItsTurn(_ seconds: Double, _ comesAgain: Bool) throws {
+        let home = scratch.appending(path: UUID().uuidString), first = Rounds([.rhythm, .theory], in: home)
+        first.practice.start()
+        while let block = first.practice.block, block.field != .rhythm { first.work(60); try #require(first.practice.stage == .card, "no rhythm comes") }
+        first.work(seconds, isSkipped: true)
+        first.practice.end(); first.courses.flush()
+        Turns.shared = Turns()
+        let next = Rounds([.rhythm, .theory], in: home)
+        next.practice.start()
+        #expect((next.practice.block?.field == .rhythm) == comesAgain, "\(next.practice.block?.title ?? "nothing")")
+    }
+
     /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be, as long as the others have something left.
     @Test(arguments: [true, false]) func twoOthersComeBetween(_ isClosed: Bool) throws {
         let all = Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }
@@ -682,13 +695,15 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     }
 
     /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds. There is a sign every 20 seconds, for a longer gap than `idle` counts as a pause.
-    func work(_ seconds: Double) {
+    /// `isSkipped`: each was left off before its end.
+    func work(_ seconds: Double, isSkipped: Bool = false) {
         practice.begin()
         var count = 0
         while !practice.isOver(), count < 1000 {
             count += 1
             let end = Clock.now + seconds
             while Clock.now < end { Clock.now = min(end, Clock.now + 20); practice.practise() }
+            if !isSkipped, let block = practice.block, let course = courses[block.subject], course.worksOneByOne { course.turnsDone += 1 }
         }
         #expect(count < 1000, "\(practice.block?.title ?? "-") does not end, \(practice.block?.seconds ?? 0) s")
         practice.finish(share: 1)

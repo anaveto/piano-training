@@ -527,8 +527,8 @@ final class Practice {
         // Skipped or late: what was passed until then counts, and the training begins without the rest of it. With a smaller keyboard it stays as it is until the larger one is back.
         if block.kind == .checkUp, !course.waitsForKeys { if !course.awaitsPlacement { course.finishPlacing() } else if isEmpty || !without.contains(block.home) { course.leaveCheckUp() } }
         blocks[blocks.count - 1].learned = block.kind == .checkUp ? course.awaitsPlacement || course.waitsForKeys ? [] : [course.begins] : course.path.filter { course.isFirm($0) && !firm.contains($0) }.map(course.name)
-        // Skipped before anything of it was finished it has not had its turn; nor where of exercises all were skipped or too easy, and nothing of it is left.
-        if block.kind != .checkUp, !isEmpty, !isPlayed, course.worksOneByOne && block.kind == .area ? course.turnsDone == turns : ending == nil && asked <= step(block) {
+        // Skipped before anything of it was finished it has not had its turn; nor where of exercises all were skipped or too easy, and nothing of it is left. Once its time is over it had one.
+        if block.kind != .checkUp, !isEmpty, !isPlayed, course.worksOneByOne && block.kind == .area ? course.turnsDone == turns && ending != Self.late : ending == nil && asked <= step(block) {
             skipped[need(block).id, default: 0] += 1
             turnsOfDay.giveBack()
         } else if block.kind == .area, !isEmpty || isOwn(block) { course.train(block.part ?? "") }

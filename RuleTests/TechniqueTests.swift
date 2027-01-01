@@ -128,6 +128,12 @@ import Testing
         #expect(own.reader.passages.filter { !$0.isPractice && isFirst($0) }.map(\.tempo) == [60, 80, 100, 120])
     }
 
+    /// Five fingers in one place lead to the scale: in every kind of key they stand before it, however often the scale is found in music.
+    @Test(arguments: ["major", "harmonic"]) func fiveFingersBeforeTheScale(_ material: String) throws {
+        let order = Course(.technique, .byGroups, scratch.appending(path: UUID().uuidString)).exercises(in: "Scales").map(\.group)
+        #expect(try #require(order.firstIndex(of: "\(material):five")) < #require(order.firstIndex(of: "\(material):run")), "\(order.prefix(6))")
+    }
+
     /// A round in free tempo stays until it is said to be done, whatever is played or not; an exercise that is skipped gives its place to another one.
     @Test func doneAndSkip() throws {
         let own = try Sitting(.technique, #"{"waitForPedal":false}"#), reader = own.reader

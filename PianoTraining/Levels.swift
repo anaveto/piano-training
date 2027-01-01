@@ -521,13 +521,20 @@ extension Course {
         })
     }
 
+    /// At the slowest tempo there is nothing easier: it rests until the next day.
+    private func isAtRest(_ item: String) -> Bool {
+        if climbs, let (group, key) = Drill.split(item) { return Speeds.shared.rests(group, key.rawValue) }
+        guard let (id, _, _) = pushed(item) else { return false }
+        return Speeds.shared.rests(id, subject == .harmony ? Harmony.key(item)?.rawValue ?? 0 : 0)
+    }
+
     func words(_ said: Said) -> String {
         let isEasy = said.level == .easy, next = said.next.map { "Next: \(title($0))" }
         if subject == .keys, said.next == nil { return said.isAgain ? isEasy ? "Harder music from now on" : "Easier music from now on" : isEasy ? "This is the hardest music there is" : "This is the easiest music there is" }
         let own = "“\(title(said.item))”"
         guard let next else {
             return said.isAgain ? isEasy ? "\(own): harder music comes" : subject.isPlayed && [.leads, .transposing, .spare, .others].contains(subject) ? "\(own): easier music comes" : "\(own) comes again, slower"
-                : isEasy ? "\(own) counts as known: it was the hardest here" : "\(own) begins anew: nothing is easier here"
+                : isEasy ? "\(own) counts as known: it was the hardest here" : "\(own) \(isAtRest(said.item) ? "comes again tomorrow" : "begins anew"): nothing is easier here"
         }
         return isEasy ? "\(own) counts as known\(said.easier == 0 ? "" : ", with \(said.easier) easier one\(said.easier == 1 ? "" : "s")"). \(next)" : "\(own) waits. \(next)"
     }
