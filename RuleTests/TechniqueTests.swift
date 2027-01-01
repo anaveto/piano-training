@@ -301,15 +301,29 @@ import Testing
         #expect(asked(Self.loud, nil)[1] != nil && asked([], nil) == [nil, nil, nil])
     }
 
-    /// How loud new music is to be played is chosen by what it has: nothing for two hands where one plays, and in reading no change within two beats. What went wrong last comes first, if it suits.
-    @Test(arguments: [(Shade(low: 2), true), (Shade(shape: .growing, beats: 4), true), (Shade(shape: .right), false)]) func aLoudnessThatSuitsTheMusic(_ shade: Shade, _ comes: Bool) throws {
+    /// How loud new music is to be played is chosen by what it has: what went wrong last comes with the first music that it suits. A player who does what is asked lets nothing else go wrong before that.
+    @Test(arguments: [Shade(low: 2), Shade(shape: .growing, beats: 4)]) func whatWentWrongLastComesWithTheFirstMusicItSuits(_ shade: Shade) throws {
+        let own = try reading(afterFailing: shade)
+        defer { own.reader.stop() }
+        func suits(_ own: Passage) -> Bool { own.shade != nil && shade.fits(own.piece.ticks, notesPerBeat: own.piece.density, hands: 1, chords: own.piece.hasChords) }
+        try own.until(2000) { $0.reader.passages.contains(where: suits) }
+        #expect(own.reader.passages.first(where: suits)?.shade == shade, "\(own.reader.passages.map { ($0.caption, $0.shade?.name, suits($0)) })")
+    }
+    /// The right hand louder than the left one is nothing for music with one hand, whenever it went wrong.
+    @Test func nothingForTwoHandsWhereOnePlays() throws {
+        let shade = Shade(shape: .right), own = try reading(afterFailing: shade)
+        defer { own.reader.stop() }
+        try own.until { $0.reader.playing == 6 }
+        let found = own.reader.passages.compactMap(\.shade)
+        #expect(!found.isEmpty && !found.contains(shade), "\(found.map(\.name))")
+    }
+    /// Sight reading for the right hand alone, where each piece without signs gets a loudness and this one went wrong last.
+    private func reading(afterFailing shade: Shade) throws -> Sitting {
         Kept.set([shade.id: Shades.Mark()], "shades")
         Shades.shared = Shades()
         let own = try Sitting(.keys, shaded: #""autoKeys":false,"once":true,"options":{"dynamics":"Counts","shaded":100,"hands":0}"#)
-        try own.until { $0.reader.playing == 6 }
-        let found = own.reader.passages.compactMap(\.shade)
-        #expect(!found.isEmpty && found.contains(shade) == comes, "\(found.map(\.name))")
-        own.reader.stop()
+        own.shades()
+        return own
     }
     /// Forte and piano every two beats: while reading it would come too quickly, however much is played in that time.
     @Test func noQuickChangeWhileReading() throws {
