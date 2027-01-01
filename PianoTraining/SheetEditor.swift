@@ -138,15 +138,14 @@ struct SheetEditor: View {
             }
             .onPaper()
             .background { typed }
-            .background { arrows }
             .navigationTitle(!sheet.title.isEmpty ? sheet.title : !draft.isNew ? draft.work.title : draft.work.isExercise == true ? "New exercise" : "New piece")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     Button("Cancel") { if before.isEmpty && !draft.isNew { close() } else { leaves = true } }
                         .confirmationDialog(draft.isNew ? "Leave without saving?" : "Leave without the changes?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
-                    Button("Undo", systemImage: "arrow.uturn.backward") { undo() }.disabled(before.isEmpty).keyboardShortcut("z")
-                    Button("Redo", systemImage: "arrow.uturn.forward") { redo() }.disabled(after.isEmpty).keyboardShortcut("z", modifiers: [.command, .shift])
+                    Button("Undo", systemImage: "arrow.uturn.backward") { undo() }.disabled(before.isEmpty)
+                    Button("Redo", systemImage: "arrow.uturn.forward") { redo() }.disabled(after.isEmpty)
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if progress == nil {
@@ -495,26 +494,22 @@ struct SheetEditor: View {
         } else { edit { try $0.write(entry.id, text, on: target) } }
     }
 
-    /// Fingers and the delete key of a keyboard with letters: buttons that nobody sees.
+    /// What the keys of a keyboard with letters do, as the settings have them (Keystrokes.swift).
     private var typed: some View {
-        Group {
-            ForEach(0...5, id: \.self) { finger in Button("") { Touched.name = "Typed \(finger)"; put(finger: finger == 0 ? nil : "\(finger)") }.keyboardShortcut(KeyEquivalent(Character("\(finger)")), modifiers: []) }
-            Button("") { Touched.name = "Typed -"; join("-") }.keyboardShortcut("-", modifiers: [])
-            ForEach([EventModifiers(), .shift], id: \.rawValue) { more in Button("") { Touched.name = "Typed +"; join("+") }.keyboardShortcut("+", modifiers: more) }
-            Button("") { Touched.name = "Delete key"; delete() }.keyboardShortcut(.delete, modifiers: [])
-        }
-        .opacity(0).allowsHitTesting(false).accessibilityHidden(true).disabled(progress != nil || recorder != nil)
-    }
-
-    /// The arrows alone go by note, and up and down move it; with more keys they do as the buttons; with the shift key they choose all up to there.
-    private static let along: [(size: Step.Size, more: UIKeyModifierFlags)] = [(.note, []), (.beat, .alternate), (.bar, .command)]
-    private static let upright: [(size: Step.Size, more: UIKeyModifierFlags)] = [(.note, .alternate), (.hand, .command), (.row, [.alternate, .command])]
-    private var arrows: some View {
-        ArrowKeys(isOn: progress == nil && recorder == nil && entry == nil && !showsFacts && !showsSigns, along: Self.along.map(\.more).flatMap { [$0, $0.union(.shift)] }, upright: [[]] + Self.upright.map(\.more)) { key, more in
-            let isUpright = [UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].contains(key), isOn = [UIKeyCommand.inputRightArrow, UIKeyCommand.inputDownArrow].contains(key)
-            if let own = (isUpright ? Self.upright : Self.along).first(where: { $0.more == more.subtracting(.shift) }) { return go(Step(size: own.size, isUpright: isUpright, isOn: isOn), extends: more.contains(.shift)) }
-            Touched.name = isOn ? "Arrow down" : "Arrow up"
-            move(isOn ? -1 : 1)
+        KeystrokeKeys(isOn: progress == nil && recorder == nil && entry == nil && !showsFacts && !showsSigns, all: Store.shared.settings.typings) { typing in
+            if case .go(let step, let chooses) = typing { return go(step, extends: chooses) }
+            Touched.name = "Key “\(typing.words.name)”"
+            switch typing {
+            case .undo: undo()
+            case .redo: redo()
+            case .delete: delete()
+            case .up: move(1)
+            case .down: move(-1)
+            case .finger(let number): put(finger: number == 0 ? nil : "\(number)")
+            case .after: join("-")
+            case .together: join("+")
+            case .go, .search: break
+            }
         }
     }
 
@@ -1383,33 +1378,5 @@ private struct Facts: View {
         .interactiveDismissDisabled(isChanged)
         .onAppear { if before == nil { before = sheet } }
         .presentationSizing(.page)
-    }
-}
-
-/// The arrows of a keyboard with letters, by themselves and with the keys that are named here. iPadOS keeps them for itself where a key command does not ask to come first, and `keyboardShortcut` never asks. It listens while no field is open: a field moves its cursor with them.
-private struct ArrowKeys: UIViewRepresentable {
-    let isOn: Bool, along: [UIKeyModifierFlags], upright: [UIKeyModifierFlags], press: (String, UIKeyModifierFlags) -> Void
-
-    func makeUIView(context: Context) -> Ear { Ear() }
-    func updateUIView(_ ear: Ear, context: Context) {
-        (ear.isOn, ear.press) = (isOn, press)
-        ear.keys = [UIKeyCommand.inputRightArrow, UIKeyCommand.inputLeftArrow].flatMap { key in along.map { (key, $0) } } + [UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].flatMap { key in upright.map { (key, $0) } }
-        // After the update: what listened until now may answer with one of its own.
-        DispatchQueue.main.async { ear.listen() }
-    }
-
-    final class Ear: UIView {
-        var isOn = false, keys: [(input: String, more: UIKeyModifierFlags)] = [], press: (String, UIKeyModifierFlags) -> Void = { _, _ in }
-        override var canBecomeFirstResponder: Bool { isOn }
-        override var keyCommands: [UIKeyCommand]? {
-            keys.map { key in
-                let own = UIKeyCommand(input: key.input, modifierFlags: key.more, action: #selector(pressed))
-                own.wantsPriorityOverSystemBehavior = true
-                return own
-            }
-        }
-        override func didMoveToWindow() { listen() }
-        func listen() { if isOn, window != nil, !isFirstResponder { becomeFirstResponder() } }
-        @objc private func pressed(_ own: UIKeyCommand) { if isOn, let input = own.input { press(input, own.modifierFlags) } }
     }
 }

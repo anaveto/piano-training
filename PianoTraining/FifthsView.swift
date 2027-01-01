@@ -22,7 +22,7 @@ struct FifthsView: View {
             let radius = max(1, min(area.size.width, area.size.height) / 2 - 3), middle = CGPoint(x: area.size.width / 2, y: area.size.height / 2)
             ZStack {
                 Canvas { context, _ in draw(context, middle, radius) }
-                if isOpen, let sharps = circle.signature { centre(sharps, radius).position(middle) }
+                if isOpen, let sharps = circle.signature { Self.centre(sharps, radius).position(middle) }
                 if let tap { places(middle, radius, tap) }
             }
         }
@@ -37,8 +37,8 @@ struct FifthsView: View {
         return CGPoint(x: middle.x + far * sin(angle), y: middle.y - far * cos(angle))
     }
 
-    private func shape(_ field: Fifths.Field, _ middle: CGPoint, _ radius: Double) -> Path {
-        let from = Angle.degrees(30 * Double(field.place) - 105), to = from + .degrees(30), (low, high) = field.isMinor ? (Self.hole, Self.border) : (Self.border, 1)
+    static func shape(_ field: Fifths.Field, _ middle: CGPoint, _ radius: Double) -> Path {
+        let from = Angle.degrees(30 * Double(field.place) - 105), to = from + .degrees(30), (low, high) = field.isMinor ? (hole, border) : (border, 1)
         return Path {
             $0.addArc(center: middle, radius: radius * high, startAngle: from, endAngle: to, clockwise: false)
             $0.addArc(center: middle, radius: radius * low, startAngle: to, endAngle: from, clockwise: true)
@@ -46,16 +46,21 @@ struct FifthsView: View {
         }
     }
 
+    /// The names of a place in its field, one below the other.
+    static func write(_ names: [String], in field: Fifths.Field, _ context: GraphicsContext, _ middle: CGPoint, _ radius: Double) {
+        for (number, name) in names.enumerated() {
+            let size = radius * (names.count > 1 ? field.isMinor ? 0.082 : 0.1 : field.isMinor ? 0.105 : 0.145), at = point(field, middle, radius)
+            context.draw(Text(name).font(.system(size: size, weight: field.isMinor ? .medium : .semibold)).foregroundStyle(Color.primary), at: CGPoint(x: at.x, y: at.y + (Double(number) - Double(names.count - 1) / 2) * 1.15 * size))
+        }
+    }
+
     private func draw(_ context: GraphicsContext, _ middle: CGPoint, _ radius: Double) {
         let found = circle.asked.prefix(done), shown = circle.shown(done, isOpen)
         for field in Fifths.Field.all {
-            let path = shape(field, middle, radius), own = names(field)
+            let path = Self.shape(field, middle, radius), own = names(field)
             context.fill(path, with: .color(found.contains(field) ? right : shown.contains(field) ? .way : field.isMinor ? Color(hex: 0xE3E8E6) : .card))
             context.stroke(path, with: .color(Color(hex: 0xB9AF9F)), lineWidth: 1)
-            for (number, name) in own.enumerated() {
-                let size = radius * (own.count > 1 ? field.isMinor ? 0.082 : 0.1 : field.isMinor ? 0.105 : 0.145), at = Self.point(field, middle, radius)
-                context.draw(Text(name).font(.system(size: size, weight: field.isMinor ? .medium : .semibold)).foregroundStyle(Color.primary), at: CGPoint(x: at.x, y: at.y + (Double(number) - Double(own.count - 1) / 2) * 1.15 * size))
-            }
+            Self.write(own, in: field, context, middle, radius)
         }
         for ring in isOpen ? [] : circle.rings(done) {
             // One field, or a major key together with the minor one inside it.
@@ -69,8 +74,8 @@ struct FifthsView: View {
     }
 
     /// The signature of what was asked for, as it stands on the staff, and how many signs that are.
-    private func centre(_ sharps: Int, _ radius: Double) -> some View {
-        let side = 2 * Self.hole * radius
+    static func centre(_ sharps: Int, _ radius: Double) -> some View {
+        let side = 2 * hole * radius
         return VStack(spacing: 0.02 * radius) {
             NotationView(moments: [], room: .init(steps: 30...38, count: 1), signature: sharps, clef: .treble).frame(width: 0.86 * side, height: 0.46 * side)
             Text(Fifths.signs(sharps)).font(.system(size: 0.1 * radius, weight: .medium)).lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: 0.72 * side)
@@ -80,7 +85,7 @@ struct FifthsView: View {
     /// Each place as a button, the major key and the minor one together.
     private func places(_ middle: CGPoint, _ radius: Double, _ tap: @escaping (Int) -> Void) -> some View {
         ForEach(0..<12, id: \.self) { place in
-            let path = shape(.init(place: place, isMinor: false), middle, radius).union(shape(.init(place: place, isMinor: true), middle, radius)), box = path.boundingRect
+            let path = Self.shape(.init(place: place, isMinor: false), middle, radius).union(Self.shape(.init(place: place, isMinor: true), middle, radius)), box = path.boundingRect
             Button { tap(place) } label: { Color.clear.frame(width: box.width, height: box.height).contentShape(path.offsetBy(dx: -box.minX, dy: -box.minY)) }
                 .buttonStyle(.plain).accessibilityLabel(Fifths.where(place)).position(x: box.midX, y: box.midY)
         }

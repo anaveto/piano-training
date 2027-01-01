@@ -170,6 +170,126 @@ import Testing
 
     // MARK: Beside the other groups
 
+    // MARK: Where the tempo stops
+
+    /// Day after day up to the one on which the scale in major stands at a limit: each key has its turn once, all stop at 70 at the same note.
+    private func atAWall() throws -> (learner: Learner, id: String, wall: Wall) {
+        let learner = Learner(), id = Self.first[0]
+        learner.breaks = (id, 4)
+        while Speeds.shared.stops[id] == nil {
+            try #require(learner.day < 24)
+            #expect(learner.course.wallTurn == nil)
+            _ = learner.practise(upTo: 70)
+            learner.nextDay()
+        }
+        return (learner, id, try #require(Speeds.shared.stops[id]))
+    }
+
+    /// "if there's a wall that can't be breached when trying to push tempo, it means the technique is at fault": found in the key of the day, too, where no key comes twice before all had their turn.
+    @Test func aLimitInEveryKey() throws {
+        let (learner, id, wall) = try atAWall()
+        #expect(Speeds.shared.turns(inKeys: id).count == 8 && Set(Speeds.shared.turns.keys.filter { $0.hasPrefix(id + ":") }).count == 8)
+        #expect(wall.tempo == 70 && wall.place == 4 && wall.hand == 0 && wall.step == .trial)
+        // On the next day the trial comes, in the key in which it stopped last.
+        #expect(learner.course.wallTurn?.id == id && learner.course.hasWork(Area.keys))
+        #expect(Speeds.shared.turns["\(id):\(wall.key)"]?.last?.day == learner.day - 1)
+        #expect(learner.course.walled(id, wall) != nil)
+    }
+
+    /// The place has its turn on one day, the whole exercise on another, no faster than it is clean: never both on a day, or it would come in two keys.
+    @Test func thePlaceAndTheWholeTakeTurns() throws {
+        let (learner, id, found) = try atAWall()
+        var wall = found, places: [Int] = [], wholes: [Int] = []
+        wall.table = [.init(kind: .grouped)]
+        wall.compared(isBetter: true, words: "in groups", learner.day)
+        Speeds.shared.stop(wall, id)
+        for _ in 0..<12 {
+            if let due = learner.course.wallTurn, due.id == id {
+                places.append(learner.day)
+                var own = due.wall
+                own.played(60, learner.settings.wall, learner.day)
+                Speeds.shared.stop(own, id)
+                #expect(learner.course.wallTurn?.id != id)
+                #expect(!learner.practise(upTo: 70).contains { $0.id == id })
+            } else {
+                let whole = learner.practise(upTo: 70).filter { $0.id == id }
+                #expect(whole.allSatisfy { $0.clean <= 59 }, "\(whole)")
+                wholes += whole.map { _ in learner.day }
+            }
+            learner.nextDay()
+        }
+        #expect(places.count == 5 && zip(places.dropFirst(), places).allSatisfy { $0 - $1 == 2 }, "\(places)")
+        #expect(!wholes.isEmpty && Set(wholes).isDisjoint(with: places), "\(wholes)")
+    }
+
+    /// The place was clean on two days: the whole goes on past the limit, in whichever key, and then the wall is over.
+    @Test func pastTheLimit() throws {
+        let (learner, id, found) = try atAWall()
+        var wall = found
+        wall.step = .groups
+        for day in [learner.day - 3, learner.day - 1] { wall.played(81, learner.settings.wall, day) }
+        #expect(wall.step == .whole)
+        Speeds.shared.stop(wall, id)
+        while Speeds.shared.stops[id]?.step != .past, learner.day < 40 {
+            #expect(learner.practise(upTo: 100).filter { $0.id == id }.allSatisfy { $0.clean == 100 })
+            learner.nextDay()
+        }
+        #expect(Speeds.shared.stops[id]?.step == .past)
+    }
+
+    /// Every change was tried and it still stops there: it rests. The keys go on without it, one a day.
+    @Test func aRestInEveryKey() throws {
+        let (learner, id, found) = try atAWall()
+        var wall = found
+        (wall.step, wall.since, wall.table, wall.change) = (.whole, learner.day - 1, [.init(kind: .grouped), .init(kind: .fingers)], 1)
+        Speeds.shared.stop(wall, id)
+        while !learner.course.rests(atWall: id) {
+            try #require(learner.day < 60)
+            _ = learner.practise(upTo: 70)
+            learner.nextDay()
+        }
+        let until = try #require(Speeds.shared.records[id]?.due)
+        #expect(until - learner.day > learner.settings.wall.rest - 2)
+        var keys: [String] = []
+        for _ in 0..<10 {
+            let day = learner.practise(upTo: 70)
+            #expect(!day.isEmpty && !day.contains { $0.id == id }, "\(day)")
+            keys += Set(day.map(\.key))
+            learner.nextDay()
+        }
+        #expect(Set(keys).count >= 9, "\(keys)")
+        #expect(!learner.course.visits.contains { $0.day < learner.day - 2 && $0.left.contains(Syllabus.Line.legato.rawValue) })
+    }
+
+    /// Eight keys that ended at 60 because their level asks for no more say nothing of 120; eight that broke on the way there do.
+    @Test(arguments: [(60, false), (120, true)]) func anEasierLevelIsNoLimit(_ goal: Int, _ isOne: Bool) {
+        let speeds = Speeds.shared, id = Self.first[0]
+        for day in 1...9 {
+            speeds.today = { day }
+            speeds.tried(id, day, at: 50, true, [], goal: goal)
+            speeds.tried(id, day, at: 59, false, [(4, 0)], goal: goal)
+            speeds.tried(id, day, at: 60, true, [], goal: goal)
+        }
+        speeds.tried(id, 9, at: 61, false, [(4, 0)], goal: 120)
+        #expect((speeds.wall(inKeys: id, 9, goal: 120, Settings().wall) != nil) == isOne)
+    }
+
+    /// A trial begins where the exercise broke: each note of each hand is found again at its own time, where the left hand comes after the right one, too; in the notes of the level, with all its fingers.
+    @Test(arguments: ["C", "Am"]) func theMusicOfEachLimit(_ name: String) throws {
+        let learner = Learner(), key = try #require(Syllabus.keys.first { $0.name == name })
+        for target in try #require(Syllabus.steps[key.rawValue]).values.joined().map(\.target) {
+            for hand in 0...1 {
+                let drill = target.drill, own = target.key(key)
+                let music = try #require(learner.course.walled(target.id, Wall(key: own.rawValue, tempo: target.notes, place: 0, hand: hand, day: 1)), "\(target.id)")
+                #expect(music.per == drill.perBeat && !music.groups.isEmpty, "\(target.id)")
+                guard !music.line.moments[hand].isEmpty, !(drill.exam?.isApart == false && hand == 1) else { continue }
+                let found = music.line.moments[hand].map { moment in drill.origin(at: moment.tick, hand, in: own).map { music.tick($0) } ?? -1 }
+                #expect(found == music.line.moments[hand].map(\.tick), "\(target.id), hand \(hand)")
+                #expect(music.fingers[hand].allSatisfy { !$0.contains(0) }, "\(target.id), hand \(hand)")
+            }
+        }
+    }
+
     private func areas(_ learner: Learner) -> Set<String> { Set(learner.course.areas(new: 1).map(\.area.part)) }
 
     /// While the key has something left it comes alone; then the groups that the syllabus does not have. Scales, chords and arpeggios come no more by themselves.

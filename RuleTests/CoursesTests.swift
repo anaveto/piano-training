@@ -101,15 +101,19 @@ import Testing
         #expect(courses.all(settings, hasMusic: true).isEmpty)
     }
 
-    @Test func whatNeedsMoreKeysSaysSo() {
-        let settings = only([.technique, .theory], tooWide), courses = Courses(settings, folder)
+    @Test func whatNeedsMoreKeysSaysSo() async {
+        let settings = only([.technique, .theory], tooWide)
+        await known(.technique, settings.technique.items, on: settings.room)
+        let courses = Courses(settings, folder)
         #expect(courses.notices(settings, lost: []) == ["Left out of Automatic practice until a keyboard with more keys is connected: Scales and exercises"])
         #expect(Set(courses.all(settings).keys) == [.theory])
     }
 
     /// Both reasons at once, each in a line of its own, after what could not be read.
-    @Test func eachReasonHasItsLine() {
-        let settings = only([.keys, .technique]) { tooWide(&$0); $0.reading.chosen = [] }, lines = Courses(settings, folder).notices(settings, lost: ["Could not be read: the settings."])
+    @Test func eachReasonHasItsLine() async {
+        let settings = only([.keys, .technique]) { tooWide(&$0); $0.reading.chosen = [] }
+        await known(.technique, settings.technique.items, on: settings.room)
+        let lines = Courses(settings, folder).notices(settings, lost: ["Could not be read: the settings."])
         #expect(lines.count == 3 && lines[0] == "Could not be read: the settings.")
         #expect(lines.dropFirst().map { $0.components(separatedBy: ": ").last } == ["Sight reading", "Scales and exercises"])
     }
@@ -124,7 +128,7 @@ import Testing
 
     @Test func eachTrainingStandsUnderItsCategory() {
         #expect(Category.allCases.map { $0.places.map(\.title) } == [
-            ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight", "Sight Reading Factory"], ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
+            ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight", "Sight Reading Factory", "Piano Marvel"], ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
             ["Scales and exercises", "Fingering", "Rhythm"], ["Improvisation", "Playing with others", "Free play"], ["Learn a piece", "Performing", "Repertoire"] + (Performances.isThere ? ["Great performances"] : [])])
     }
 
@@ -132,7 +136,7 @@ import Testing
         var settings = Settings()
         settings.hidden = ["rhythm", "factory", "freePlay", "repertoire", "performances"]
         #expect(Category.technique.places(settings) == [.training(.technique), .training(.fingers)])
-        #expect(!Category.reading.places(settings).contains(.factory))
+        #expect(!Category.reading.places(settings).contains(.site(.factory)))
         #expect(Category.music.places(settings) == [.training(.solo), .training(.others)])
         #expect(Category.pieces.places(settings) == [.training(.passages), .training(.performing)])
         #expect(settings.shown == Subject.there.filter { $0 != .rhythm })

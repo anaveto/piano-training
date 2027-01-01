@@ -71,7 +71,8 @@ import Testing
         var settings = Settings()
         settings.options.dynamics = judged
         settings.strict.loudness = 15
-        let text = try #require(try #require(Guide.of(.rhythm, "accents:1", settings)).rows.first { $0.head == "Accents" }?.text)
+        let guide = try #require(Guide.of(.rhythm, "accents:1", settings))
+        let text = try #require(guide.rows.first { $0.head == "Accents" }?.text)
         #expect(text.hasPrefix("A note with the sign > is louder than the others."))
         #expect(text.contains("5 of 127 steps above the four nearest notes") == isTold && text.contains("you read how many") == isTold && text.contains("is a mistake") == isCounted, "\(text)")
         // 65 among notes of 60 is an accent, 64 is none.

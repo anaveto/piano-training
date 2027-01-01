@@ -120,7 +120,7 @@ extension Course {
         switch subject {
         case .technique:
             guard Drill(id) != nil else { return nil }
-            var drill = Drill(id, speed: Double(wall.tempo), value: value(id, at: wall.tempo), hand: nil, variation: nil), key = MusicKey(rawValue: wall.key), drawn: Drill.Drawn?
+            var drill = Syllabus.drill(id, at: wall.tempo) ?? Drill(id, speed: Double(wall.tempo), value: value(id, at: wall.tempo), hand: nil, variation: nil), key = MusicKey(rawValue: wall.key), drawn: Drill.Drawn?
             if drill.isDrawn {
                 key = keysOf[id]?.first.map(MusicKey.init) ?? MusicKey(rawValue: drill.source.isMinor ? 22 : 7)
                 drawn = wall.drawn ?? drill.drawn(for: wall.place, wall.hand, in: key)
@@ -141,7 +141,9 @@ extension Course {
                     if let moment = line.moments[staff].firstIndex(where: { $0.tick == starts[index] }), fingers[staff][moment].count == own.count { fingers[staff][moment] = own }
                 }
             }
-            var out = Walled(id: id, line: line, per: Double(drill.figure), fingers: fingers, starts: Drill.starts(lengths[hands[0].isEmpty ? 1 : 0]), octaves: drill.octaves)
+            // Where the hands play one after the other each counts from the beginning, with its rests.
+            let counted = hands[0].isEmpty || drill.exam?.isApart == true && wall.hand == 1 ? 1 : 0
+            var out = Walled(id: id, line: line, per: drill.perBeat, fingers: fingers, starts: Drill.starts(lengths[counted]), octaves: drill.octaves)
             if drawn != nil {
                 (out.drill, out.drawn, out.key) = (drill, drawn, key.rawValue)
                 out.shapes = (0...1).map { staff in Dictionary(uniqueKeysWithValues: zip(Drill.starts(lengths[staff]), drill.shapes(staff, in: key)).compactMap { tick, shape in shape.map { (tick, $0) } }) }
@@ -195,7 +197,9 @@ extension Course {
         // Without a record of a leap it is the widest one.
         let place = drill?.form == .orders ? key - Drill.marked : counts.max { ($0.value, -$0.key) < ($1.value, -$1.key) }?.key ?? drill?.leap.reach ?? speeds.spot(id, key)?.place ?? 0
         let hands = Set(missed.filter { abs($0.place - place) < 2 }.map(\.hand))
-        return Wall(key: key, tempo: turns.flatMap(\.clean).max() ?? speeds.last["\(id):\(key)"]?.tempo ?? tempo, place: place, hand: hands.count == 1 ? hands.first! : 2, day: today())
+        var wall = Wall(key: key, tempo: turns.flatMap(\.clean).max() ?? speeds.last["\(id):\(key)"]?.tempo ?? tempo, place: place, hand: hands.count == 1 ? hands.first! : 2, day: today())
+        if Syllabus.lines[id] != nil { wall.every = Wall.everyInKeys }
+        return wall
     }
 }
 
@@ -312,6 +316,7 @@ final class Waller {
     private var tried: String { counted(min(wall.change + 1, max(1, wall.table.count)), "change") }
     private func save(_ wall: Wall?) { Speeds.shared.stop(wall, own.id) }
     private func say(_ text: String) { (report, phase) = (text, .said) }
+    private var nextTime: String { wall.days == 1 ? "tomorrow" : "in \(counted(wall.days, "day"))" }
 
     /// Not now: tomorrow.
     func later() {
@@ -532,7 +537,7 @@ final class Waller {
 
     private func alone() {
         guard let climb = Speeds.shared.climb(name, [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), limit: Climb.unlimited, least: course.least, per: own.per, reads: false, settings.push) else {
-            wall.due = course.today() + 1
+            wall.due = course.today() + wall.days
             save(wall)
             return isDone = true
         }
@@ -595,9 +600,9 @@ final class Waller {
         }
         climb!.skip()
         keepClimb()
-        wall.due = course.today() + 1
+        wall.due = course.today() + wall.days
         save(wall)
-        say(words + ". The place comes again tomorrow.")
+        say(words + ". The place comes again \(nextTime).")
     }
 
     private func climbed(_ turn: Climb.Turn) {
@@ -612,7 +617,7 @@ final class Waller {
         wall.played(reached, rule, course.today())
         save(wall)
         log.notice("wall place clean at \(reached) of \(self.wall.top(self.rule)), \(self.wall.sure.count) days: \(self.wall.step.rawValue, privacy: .public)")
-        say(wall.step == .whole ? "Clean at \(own.say(reached)) on \(counted(wall.sure.count, "day")). Now all of it goes on, past \(own.say(wall.tempo))." : wall.sure.count > days ? "Clean at \(own.say(reached)). Tomorrow it comes with the notes after it." : "\(reached > 0 ? "Clean at \(own.say(reached))" : "Not clean") today. Tomorrow it goes on, up to \(own.say(wall.top(rule))).")
+        say(wall.step == .whole ? "Clean at \(own.say(reached)) on \(counted(wall.sure.count, "day")). Now all of it goes on, past \(own.say(wall.tempo))." : wall.sure.count > days ? "Clean at \(own.say(reached)). \(nextTime.capitalizedFirst) it comes with the notes after it." : "\(reached > 0 ? "Clean at \(own.say(reached))" : "Not clean") today. \(nextTime.capitalizedFirst) it goes on, up to \(own.say(wall.top(rule))).")
     }
 
     // MARK: At speed

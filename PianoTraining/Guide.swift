@@ -424,13 +424,14 @@ struct Guide: Equatable {
             return own
         case .mistakes:
             guard let (step, _) = Finding.split(item) else { return nil }
-            let one = settings[act: .left], other = settings[act: .right], names = step.isPair ? ("the first one", "the second one") : ("Incorrect", "Correct")
+            let one = settings[act: .no], other = settings[act: .yes], along = settings[act: .earlier] + settings[act: .later], take = settings[act: .take], names = step.isPair ? ("the first one", "the second one") : ("Incorrect", "Correct")
             let task = step == .own ? "Something that you played yourself, as it sounded. Say what went wrong." : step.isPair ? "The same music twice, once with a mistake. Say which one is wrong" + (step.asksPlace ? step.asksKind ? ", where, and what it is." : ", and where." : ".")
                 : step == .heart ? "First as it is written, then to be judged: is it the same? If not, say what is wrong." : "Is it as it is written? If not, say what is wrong."
             return Guide("\(Subject.mistakes.title): \(step.name.lowercased())", task, [
                 "What to do": "Read along while it sounds. The answer need not wait for the end." + (step.asksPlace ? " A mistake is pointed out with a tap on its note, or with its key on the piano; the same key again takes the next place where it stands." : "")
                     + (step.isPair ? "" : " There may be no mistake, one or several."),
-                "The pedals": (step == .own ? "" : "\(Act.title(one)): \(names.0). \(Act.title(other)): \(names.1). ") + (step.asksKind ? "After that the two go along the kinds of mistakes, and \(Act.names(settings[act: .confirm])) takes one." : ""),
+                "The pedals": (step == .own ? "" : [(one, names.0), (other, names.1)].filter { !$0.0.isEmpty }.map { "\(Act.title($0.0)): \($0.1). " }.joined())
+                    + (!step.asksKind || along.isEmpty ? "" : "After that \(along == one + other && step != .own ? "the two" : Act.names(along)) go along the kinds of mistakes\(take.isEmpty ? "" : ", and \(Act.names(take)) takes one")."),
                 "The kinds of mistakes": !step.asksKind ? nil : "Missing note: one that is written did not sound. Extra note: one sounded that is not written. Wrong key: another note in place of the written one. Rhythm: a note too early or too late. Stop: the music stood still for a moment."
                     + (step < .played ? "" : " Loud note: one note sticks out. Tune covered: the left hand is louder than the tune. Pedal: it stays down too long, and the harmonies run into each other. Tempo: it gets faster."),
                 "What counts": step == .which ? "Which one is wrong." : "\(step.isPair ? "Which one, the place" : "Whether it is right, each place")\(step.asksKind ? " and the kind" : ""), all together. "
@@ -801,7 +802,7 @@ extension Guide {
             "1. Find the place": "Short groups, each by itself up to the first note of the next one, a little faster than your limit. Each has two tries. If one hand is enough to stop it, the app finds that out, too.",
             "2. Change something": "One movement, or other fingers, for this kind of place. The drawing shows it at half the tempo. Begin without sound, then two notes, then the group. “Something else” shows what other changes there are for it. In a rhythm it is another grouping, between two chords which keys stay down. Where no place is slower than the rest, one thing changes in all of it.",
             "3. Play both ways": "Yours and the new one, in turns, slowly, at your limit and faster. The new way stays only if it is clearly clean more often.",
-            "4. The days after": "The place comes by itself for \(counted(rule.sure, "day")) or more, until it is clean faster than your limit. The whole exercise stays below the limit meanwhile, then it gets faster again.",
+            "4. The days after": "The place comes by itself for \(counted(rule.sure, "day")) or more, until it is clean faster than your limit. The whole exercise stays below the limit meanwhile, then it gets faster again. In the key of the day the place and the whole exercise take turns from day to day.",
             "If it does not help": "Something else comes, then it is left out for \(counted(rule.rest, "turn")): \(counted(rule.rest, "day")) if you play it every day, longer if you play less often. If the limit still stands, the next change comes, until each one that fits has had its turn. Then it comes once in \(counted(rule.turns, "turn")), and later the place is looked for anew.",
             "What the app knows": "It hears the result, not the movement. It names the place and what often helps there, never a cause.",
             "If it hurts": "Stop and rest."])

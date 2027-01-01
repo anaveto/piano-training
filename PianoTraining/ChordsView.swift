@@ -46,7 +46,7 @@ struct ChordsView: View {
         }
         .interactiveDismissDisabled(!own.isEmpty)
         .task(id: Shown(chords: own.chords.map(\.keys), isEvery: isEvery)) { await engrave() }
-        .onPedal { if own.isExercise { save() } }
+        .onPedal(.start) { if own.isExercise { save() } }
         .onAppear { midi.onKey = { key, down, time, _ in own.key(key, down, time) } }
     }
 
