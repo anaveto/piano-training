@@ -122,10 +122,10 @@ nonisolated private let parts = [(88, 48, 72), (88, 53, 77), (88, 43, 67), (88, 
         if subject == .leads, !LeadBook.isThere || subject == .keys && Library.shared.extracts.isEmpty { return }
         hand.change = { number, tick, _, hit in
             let passage = reader.passages[number]
-            // Any key counts for a rhythm alone: each hand takes one at its end of the part.
-            if passage.tapping?.split != nil { return [Hit(key: hit.key < 60 ? part.low : part.high, on: hit.on, off: hit.off)] }
             return [isShort(passage, hit.key - passage.lift, tick) ? Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2) : hit]
         }
+        // For a rhythm alone each hand takes a key at its end of the part.
+        hand.tap = { $0 < 60 ? part.low : part.high }
         reader.start(own, waiting: false)
         guard reader.phase == .playing else {
             #expect(reader.course.lacksKeys || reader.report?.contains("the keys from") == true, "\(subject) says nothing: \(reader.report ?? "")")
