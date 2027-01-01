@@ -191,7 +191,9 @@ struct EarRow {
 
 /// Real music for the rows of Ear: the tunes of the app, and what one hand or both play in its extracts.
 @MainActor final class EarMusic {
-    static let shared = EarMusic()
+    static var shared = EarMusic()
+    /// Off for the tests: how soon it is read differs from run to run, and with it what is asked.
+    static var readsBeside = true
 
     struct Line: Sendable { let title: String, keys: [Int] }
     /// An extract by its moments. `hands`: what the right hand strikes in each, and the left one. `bars`: which moments are in each bar, and when it begins, in quarter notes.
@@ -225,11 +227,14 @@ struct EarRow {
     func prepare(pieces: Bool) {
         if !isAsked, LeadBook.isThere {
             isAsked = true
-            Task.detached(priority: .utility) { let own = Self.lines(of: .shared); await MainActor.run { self.lines = own } }
+            read({ Self.lines(of: .shared) }) { self.lines = $0 }
         }
         guard pieces, !areAsked, library == nil, Library.isThere else { return }
         areAsked = true
-        Task.detached(priority: .utility) { let easy = Self.easy(Library.shared); await MainActor.run { self.take(.shared, easy) } }
+        read({ Self.easy(.shared) }) { self.take(.shared, $0) }
+    }
+    private func read<Value: Sendable>(_ own: @escaping @Sendable () -> Value, _ take: @escaping @MainActor (Value) -> Void) {
+        if Self.readsBeside { Task.detached(priority: .utility) { let own = own(); await MainActor.run { take(own) } } } else { take(own()) }
     }
 
     nonisolated static func easy(_ library: Library) -> [Int] {
@@ -249,11 +254,11 @@ struct EarRow {
                 var there = 0
                 for (number, piece) in pieces.enumerated() where there < 3 && !used.contains("\(item) \(piece.id)") {
                     if find(item, in: piece, known, most) != nil { there += 1 }
-                    if number % 10 == 9 { try? await Task.sleep(for: .milliseconds(10)) }
+                    if number % 10 == 9 { try? await pause(0.01) }
                 }
                 for _ in 0..<40 where there < 3 {
                     if let own = gather(for: item), find(item, in: own, known, most) != nil { there += 1 }
-                    try? await Task.sleep(for: .milliseconds(30))
+                    try? await pause(0.03)
                 }
             }
             task = nil
@@ -295,10 +300,10 @@ struct EarRow {
             used.insert("\(item) \(piece.id)")
             return own
         }
-        /// Reads on for so many seconds.
+        /// Reads on for so many seconds, and as many extracts as fit into them.
         func search(_ seconds: Double, _ most: Int) -> EarRow? {
-            let end = ProcessInfo.processInfo.systemUptime + seconds
-            while library != nil, !easy.isEmpty, ProcessInfo.processInfo.systemUptime < end { if let own = gather(for: item).flatMap({ taken($0, most) }) { return own } }
+            let end = Clock.now + seconds
+            for _ in 0..<Int(400 * seconds) where library != nil && !easy.isEmpty && Clock.now < end { if let own = gather(for: item).flatMap({ taken($0, most) }) { return own } }
             return nil
         }
         for piece in pieces.filter({ !used.contains("\(item) \($0.id)") }).shuffled() { if let own = taken(piece, most) { return own } }

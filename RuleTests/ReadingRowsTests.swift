@@ -103,6 +103,15 @@ import Testing
         #expect(rows.turned(try row("Exercises", rows), chosen(Self.all)).chosen == nil)
     }
 
+    /// "Other pieces", whose composer no list knows, come where they are ticked, and only then.
+    @Test func otherPiecesAreOffUntilTheyAreTicked() throws {
+        let rows = try rows(Settings(), Self.library(Self.music + [(Reading.unknown, "Nobody", "Songs", [10])])), other = try row(Reading.unknown, rows), first = Reading()
+        #expect(try rows.state(other, first) == .off && rows.state(row("Folk", rows), first) == .on)
+        let all = rows.turned(other, first)
+        #expect(all.chosen == nil && all.others == true && rows.state(other, all) == .on)
+        #expect(rows.turned(other, all) == first)
+    }
+
     // MARK: How much is left
 
     private func hard(_ low: Int, _ high: Int) -> Settings { var own = Settings(); (own.autoKeys, own.levelLow, own.levelHigh) = (false, low, high); return own }
@@ -186,5 +195,34 @@ import Testing
         var rows = try rows(Settings(), Self.library([("Hymns", "Robert Lowry", "Gospel hymns", [10]), ("Hymns", "Robert Lowry D. D.", "Old hymns", [10])]))
         rows.open = ["Hymns", "Hymns/Robert Lowry"]
         #expect(rows.shown.map(\.title) == ["Hymns", "Robert Lowry", "Gospel hymns", "Robert Lowry D. D."])
+    }
+
+    // MARK: In Leaving notes out
+
+    /// `read`: in Sight reading, `played`: here.
+    private func spare(_ saved: String = "{}", read: [String] = [], played: [String] = [], hasBook: Bool = false) throws -> ReadingRows {
+        let settings = try Settings(saved: Data(saved.utf8)), course = session(.spare, settings).r.course
+        for id in read { try #require(course.reading).see(id) }
+        for id in played { course.see(id) }
+        var rows = ReadingRows()
+        rows.count(settings, course, try Self.library(), hasBook: hasBook)
+        return rows
+    }
+    @Test func thereItsOwnLevelsCount() throws {
+        #expect(try row("Baroque", spare(#"{"autoSpare":false,"levelLow":90,"levelHigh":100,"spare":{"levelLow":10,"levelHigh":20}}"#)).left == "5 unread, 2 near your level")
+        #expect(try row("Baroque", spare(#"{"autoSpare":false,"levelLow":90,"levelHigh":100,"spare":{"levelLow":40,"levelHigh":30}}"#)).left == "5 unread, 1 near your level")
+    }
+    /// By itself the pages are as hard as those of the first step that is not firm yet.
+    @Test func byItselfTheyGoByTheStepThatIsLearned() throws {
+        let course = session(.spare, Settings()).r.course, library = try Self.library([("Folk", "Trad.", "Songs", [14, 16, 24, 26])])
+        var rows = ReadingRows()
+        rows.count(Settings(), course, library, hasBook: false)
+        #expect(try course.pageLevel(.first) == 2 && row("Folk", rows).left == "4 unread, 2 near your level")
+    }
+    @Test func whatWasReadInSightReadingIsReadThereToo() throws {
+        #expect(try row("Baroque/Bach/Notebook", spare(read: ["w2:1-1"])).unread == 2 && row("Baroque/Bach/Notebook", spare(read: ["w2:1-1"], played: ["w2:2-1"])).unread == 1)
+    }
+    @Test func theBookOfExercisesIsNotForIt() throws {
+        #expect(try spare(hasBook: true).shown.map(\.title) == ["Baroque", "Folk", "Zydeco"])
     }
 }

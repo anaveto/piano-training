@@ -1317,6 +1317,9 @@ final class SightReader {
             (passage, isNew) = (next, !settings.transposing.isFree)
         } else if let next = second() {
             passage = next
+        } else if course.subject != .keys {
+            // By ear nothing is there that is played in a row.
+            return false
         } else if settings.autoKeys {
             // With few keys another one may have what the first one has not.
             var next = choose()

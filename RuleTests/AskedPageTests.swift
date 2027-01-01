@@ -291,6 +291,64 @@ import Testing
         own.stop()
     }
 
+    // MARK: Whole tunes, and what is played in another key
+
+    /// Asked for in the automatic mode, whatever is learned.
+    private func heard(_ subject: Subject, _ kind: Quiz.Kind, _ more: String = "") async throws -> (page: AskedPage, own: Asker, item: String) {
+        let settings = try Settings(saved: Data(#"{"heard":{},"verdictEverywhere":false\#(more)}"#.utf8)), all = page(subject, settings), item = try #require(settings[quiz: subject].items(kind).first)
+        all.own.ask(item, settings)
+        await go(400) { all.own.takesAnswer }
+        try #require(all.own.question?.item == item)
+        return (all.page, all.own, item)
+    }
+
+    @Test(.enabled(if: LeadBook.isThere), arguments: [(Quiz.Kind.whole, "", "notes"), (.roots, ": its bass notes", "notes"), (.backed, ": its chords", "chords")])
+    func aWholeTuneIsHeardPhraseByPhrase(_ kind: Quiz.Kind, _ what: String, _ asked: String) async throws {
+        let (page, own, _) = try await heard(.byEar, kind), part = try #require(own.question?.part), count = own.question!.answer.count
+        #expect(page.title == part.title && page.name == nil && part.words == "Phrase 1 of \(part.count)\(what)")
+        #expect(page.prompt == "Play the \(count) \(asked): 0 of \(count)")
+        own.stop()
+    }
+    /// The two keys stand above it, and under them which tune it is: a new one is called new.
+    @Test(.enabled(if: LeadBook.isThere), arguments: [(Quiz.Kind.familiar, "New: "), (.memory, "")]) func inAnotherKeyBothKeysAreTold(_ kind: Quiz.Kind, _ new: String) async throws {
+        let (page, own, item) = try await heard(.shift, kind), question = try #require(own.question), tune = try #require(Shift.tune(item))
+        #expect(page.title == "Heard in \(try #require(question.heardIn).full). Play it in \(question.key.full).")
+        #expect(page.name == "\(new)“\(tune.title)”")
+        own.stop()
+    }
+    @Test(.enabled(if: Library.isThere)) func ofBothHandsOnlyHowMuchWasThereIsTold() async throws {
+        let (page, own, _) = try await heard(.byEar, .hands, #","byEar":{"help":1}"#)
+        #expect(page.title == "Both hands in \(own.question!.key.name)" && page.prompt == "Play it with both hands, in your own way")
+        await press(own, 21)
+        #expect(page.prompt == "It counts when the hands rest")
+        // A few keys are no try yet.
+        for key in 22...41 { await press(own, key) }
+        await go(60) { own.phase == .shown }
+        #expect(page.prompt.wholeMatch(of: /\d+% of the tune was there, \d+% is enough/) != nil, "\(page.prompt)")
+        own.stop()
+    }
+
+    @Test(arguments: [(WholeTune.Form.listen, 0..<4, false, "The whole tune"), (.line, 1..<2, false, "Phrase 2 of 4"), (.line, 1..<3, false, "Phrases 2 to 3 of 4"), (.bass, 0..<1, false, "Phrase 1 of 4: its bass notes"),
+                      (.chords, 0..<2, false, "Phrases 1 to 2 of 4: its chords"), (.free, 0..<2, true, "Phrases 1 to 2 of 4 from memory"), (.free, 0..<4, true, "The whole tune from memory")])
+    func whichPhrasesAreAskedForIsSaid(_ form: WholeTune.Form, _ phrases: Range<Int>, _ isFromMemory: Bool, _ words: String) {
+        #expect(Question.Phrases(title: "", form: form, phrases: phrases, count: 4, isFromMemory: isFromMemory).words == words)
+    }
+
+    /// Melodies alone are played in time, line after line; more than these is asked for one by one.
+    @Test(arguments: [(#""kinds":["melody"]"#, false), (#""kinds":["whole"]"#, true), (#""kinds":["melody","hands"]"#, true)]) func melodiesAloneHaveTheirOwnPage(_ kinds: String, _ asks: Bool) throws {
+        #expect(try Settings(saved: Data(#"{"heard":{},"autoByEar":false,"byEar":{\#(kinds)}}"#.utf8)).asksTunes == asks)
+    }
+
+    /// Hundreds of tunes are chosen in a list with a search.
+    @Test(.enabled(if: LeadBook.isThere)) func wholeTunesAreFoundByTitleAndComposer() throws {
+        var own = Settings().byEar
+        let all = own.tunes(.whole, ""), one = try #require(all.first { $0.words.contains(",") }), composer = String(one.words.prefix { $0 != "," })
+        #expect(all.count == own.items(.whole).count && own.chosenTunes(.whole) == "All")
+        #expect(own.tunes(.whole, one.title).contains { $0.item == one.item } && own.tunes(.whole, composer).contains { $0.item == one.item } && own.tunes(.whole, "no such tune").isEmpty)
+        own.turn(one.item)
+        #expect(own.chosenTunes(.whole) == "1 chosen" && own.chosenTunes(.roots) == "All")
+    }
+
     // MARK: A tune, and passages of real pieces
 
     @Test(.enabled(if: LeadBook.isThere)) func theChordsOfATuneAreNamedAsTheyAreFound() async throws {

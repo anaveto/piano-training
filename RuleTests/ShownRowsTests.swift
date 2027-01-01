@@ -12,7 +12,7 @@ import Testing
     @Test(arguments: [
         ("Notes and chords by ear", "What is asked"), ("Chord notation", "Chords from"), ("Sight reading", "Level to read"), ("Sight reading", "Keys"), ("Progressions", "What is on the page"),
         ("Improvisation", "From key to key"), ("Improvisation", "Tempo"), ("Lead sheets", "Only tunes of some levels"), ("Lead sheets", "Show the notes of the chords"), ("Lead sheets", "Tempo"),
-        ("Transposing at sight", "Hands"), ("Transposing at sight", "Tempo"), ("Rhythm", "Exercise"), ("Rhythm", "Hands"), ("Rhythm", "Tempo"), ("Scales and exercises", "From key to key"), ("Scales and exercises", "Tempo"),
+        ("Transposing at sight", "Hands"), ("Transposing at sight", "Level to read"), ("Leaving notes out", "What you have to play"), ("Leaving notes out", "Level to read"), ("Rhythm", "Exercise"), ("Rhythm", "Hands"), ("Rhythm", "Tempo"), ("Scales and exercises", "From key to key"), ("Scales and exercises", "Tempo"),
     ]) func byHandOnlyWithoutAutomatic(_ page: String, _ name: String) throws {
         let menu = OpenMenu()
         #expect(!menu.shows(name, page))
@@ -204,7 +204,7 @@ import Testing
 
     /// Without a line to copy the app has none to play along, and the player's own one has to come.
     @Test func improvisationWithoutALineToCopy() throws {
-        let menu = OpenMenu { ($0.solo.matches, $0.solo.frees) = (0, 1) }
+        let menu = OpenMenu { ($0.autoSolo, $0.solo.goal, $0.solo.matches, $0.solo.frees) = (false, .own, 0, 1) }
         #expect(try menu.line("App plays the line along", "Improvisation").isGrey)
         try menu.set("Then your own line", "0", "Improvisation")
         #expect(Store.shared.settings.solo.frees == 1)
@@ -215,8 +215,13 @@ import Testing
     }
     @Test func tradingFours() {
         #expect(shows("Trading fours in each key", "Improvisation"))
-        #expect(!shows("Trading fours in each key", "Improvisation") { ($0.autoSolo, $0.solo.ways) = (false, [.tones]) })
-        #expect(shows("Trading fours in each key", "Improvisation") { ($0.autoSolo, $0.solo.ways) = (false, [.tones, .fours]) })
+        #expect(!shows("Trading fours in each key", "Improvisation") { ($0.autoSolo, $0.solo.goal, $0.solo.ways) = (false, .own, [.tones]) })
+        #expect(shows("Trading fours in each key", "Improvisation") { ($0.autoSolo, $0.solo.goal, $0.solo.ways) = (false, .own, [.tones, .fours]) })
+    }
+    /// A line of one's own belongs to "Play your own": an idea that is only copied or changed has none of its rows.
+    @Test(arguments: [SoloStep.copy, .change, .manner]) func improvisationWithoutALineOfOnesOwn(_ goal: SoloStep) {
+        let names = Set(OpenMenu { ($0.autoSolo, $0.solo.goal, $0.solo.ways) = (false, goal, [.tones, .fours]) }.lines("Improvisation").map(\.name))
+        #expect(names.isDisjoint(with: ["Copy the line", "Then your own line", "Trading fours in each key"]) && names.contains("App plays the line along"))
     }
 
     /// The left hand of a lead sheet has what can be made of its symbols, under the tune that the right hand plays.
@@ -259,7 +264,7 @@ import Testing
     /// Each training leads to what it shares with others, and to nothing that has no part in it.
     @Test(arguments: Subject.allCases) func theSameInAllTrainings(_ subject: Subject) {
         let played = ["Strictness", "Count-off and metronome", "Tempo and practice round", "Loudness signs", "Sheet music and colors", "Pedals"]
-        let expected: [Subject: [String]] = [.notes: ["Strictness", "Count-off and metronome", "Sheet music and colors", "Questions", "Pedals"], .byEar: ["Strictness", "Count-off and metronome", "Sheet music and colors", "Pedals"], .chords: ["Questions", "Pedals"], .theory: ["Questions", "Pedals"]]
+        let expected: [Subject: [String]] = [.notes: ["Strictness", "Count-off and metronome", "Sheet music and colors", "Questions", "Pedals"], .byEar: ["Strictness", "Count-off and metronome", "Sheet music and colors", "Pedals"], .chords: ["Questions", "Pedals"], .theory: ["Questions", "Pedals"], .shift: ["Questions", "Pedals"]]
         #expect(OpenMenu().lines(subject.title).filter { $0.section == "The same in all trainings" }.map(\.name) == (expected[subject] ?? played) + ["Rows under “Most errors”"])
     }
 

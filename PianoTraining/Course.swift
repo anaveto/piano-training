@@ -1122,11 +1122,11 @@ extension Course {
     func readAhead() async throws {
         guard EarMusic.shared.library == nil, wantsPieces, Library.isThere else { return }
         EarMusic.shared.prepare(pieces: true)
-        let clock = ContinuousClock(), end = clock.now + .seconds(2)
-        while EarMusic.shared.library == nil, clock.now < end { try await Task.sleep(for: .milliseconds(50)) }
+        let end = Clock.now + 2
+        while EarMusic.shared.library == nil, Clock.now < end { try await pause(0.05) }
         lookAhead()
         guard learning.contains(where: { $0.hasPrefix("r:") }) else { return }
-        while EarMusic.shared.isLooking, clock.now < end { try await Task.sleep(for: .milliseconds(50)) }
+        while EarMusic.shared.isLooking, Clock.now < end { try await pause(0.05) }
     }
 
     /// Bars of a piece have more notes with each step.

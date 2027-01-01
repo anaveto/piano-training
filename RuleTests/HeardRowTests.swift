@@ -54,7 +54,7 @@ import Testing
     }
 
     nonisolated private static let heard = [
-        (Subject.byEar, #""autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:3"],"tempo":90,"isFree":false}"#), (.byEar, #""autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:8"],"tempo":120,"isFree":false}"#),
+        (Subject.byEar, #""autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:3"],"tempo":90,"isFree":false}"#), (.byEar, #""autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:8"],"tempo":120,"isFree":false}"#),
         (.rhythm, #""autoRhythm":false,"rhythm":{"kind":"Echo","practice":"Off"}"#)]
 
     /// Nobody set it: the count-off gives the tempo, and nothing ticks while a melody or a rhythm is heard or played back.

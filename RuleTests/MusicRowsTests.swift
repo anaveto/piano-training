@@ -295,7 +295,7 @@ import Testing
     }
 
     @Test(arguments: [(Subject.byEar, 66, [66]), (.byEar, 64, []), (.notes, 64, [64])]) func byEarTheSameCanBeHeardAgain(_ subject: Subject, _ pedal: Int, _ keys: [Int]) async throws {
-        let settings = try Settings(saved: Data(#"{"options":{},"pedal":\#(pedal),"rightButton":67,"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#.utf8)), statistics = Statistics(scratch.appending(path: UUID().uuidString))
+        let settings = try Settings(saved: Data(#"{"options":{},"pedal":\#(pedal),"rightButton":67,"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#.utf8)), statistics = Statistics(scratch.appending(path: UUID().uuidString))
         let reader = SightReader(Player(), statistics, Course(subject, settings, scratch.appending(path: UUID().uuidString)))
         #expect(page(reader).again(settings) == nil)
         reader.enter()
@@ -372,7 +372,7 @@ import Testing
     }
 
     @Test func whatIsToBeFoundByEarIsNotShown() throws {
-        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), row = try #require(own.reader.rows.first), hidden = row.passage.piece.notes.indices.filter { !row.passage.isSeen($0) }
+        let own = try Sitting(.byEar, #"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), row = try #require(own.reader.rows.first), hidden = row.passage.piece.notes.indices.filter { !row.passage.isSeen($0) }
         #expect(!hidden.isEmpty && hidden.allSatisfy { row.look(of: $0, colored: true) == nil })
         own.reader.stop()
     }
@@ -417,7 +417,7 @@ import Testing
 
     /// Without a beat they stand one after the other, those that were struck together above each other, and the last ones where there are more than the line has room for.
     @Test(arguments: [3, 80]) func keysByEarStandInTheirOrder(_ count: Int) throws {
-        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
+        let own = try Sitting(.byEar, #"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
         let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
@@ -436,7 +436,7 @@ import Testing
     }
 
     @Test func keysStruckTogetherStandTogether() throws {
-        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
+        let own = try Sitting(.byEar, #"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
         let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
@@ -453,7 +453,7 @@ import Testing
 
     /// With a beat each key stands where it was struck.
     @Test func withABeatKeysStandAtTheirTime() throws {
-        let own = try Sitting(.byEar, #"{"autoByEar":false,"byEar":{"kinds":["melody"],"chosen":["melody:2"],"isFree":false}}"#), reader = own.reader
+        let own = try Sitting(.byEar, #"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:2"],"isFree":false}}"#), reader = own.reader
         own.hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }
         own.hand.go(Clock.now + 200) { reader.passages[reader.playing].presses.count >= 2 }
         let row = reader.rows[reader.current], presses = row.presses

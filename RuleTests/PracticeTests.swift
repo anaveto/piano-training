@@ -64,8 +64,7 @@ import Testing
         #expect(day.practice.stage == .card || day.practice.stage == .done)
         #expect(!day.courses[subject]!.awaitsPlacement)
         #expect(day.practice.blocks.first?.learned == [day.courses[subject]!.begins])
-        // Of a melody nothing was played, so there is no share of right notes.
-        #expect(day.practice.blocks.first?.share == (subject == .byEar ? nil : 0))
+        #expect(day.practice.blocks.first?.share == 0)
     }
 
     /// Major scales in no major key: nothing to play. In a major key there is something.
@@ -367,6 +366,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
         case .chords: ask(ChordTrainer(player, statistics, course))
+        // Melodies follow each other on the page; with whole tunes the questions take turns.
+        case .byEar where practice.block?.part != Quiz.Kind.melody.rawValue: ask(EarTrainer(player, statistics, course))
         case .theory, .shift:
             let own = Asker(player, statistics, course)
             if lacks.contains(subject) { own.lacks = { _, _ in true } }
@@ -535,12 +536,12 @@ extension Asking {
             }
         }
         switch self {
-        case let own as Trainer: await press(own.question.map { [$0] })
+        case let own as Trainer: await press(own.row.moments.map { $0.map(\.key) })
         case let own as Asker: if let question = own.question { await press(question.moments, side: question.side) }
         case let own as ChordTrainer: if let chord = own.chord { await press([chord.notes.map(\.key)]) }
         case let own as EarTrainer:
             switch own.part {
-            case .notes: await press(own.notes.question.map { [$0] })
+            case .notes: await press(own.notes.row.moments.map { $0.map(\.key) })
             case .short: if let question = own.short.question { await press(question.moments, side: question.side) }
             case .rows:
                 let hand = Hand(own.rows, statistics)

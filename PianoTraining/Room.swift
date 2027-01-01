@@ -140,7 +140,7 @@ extension Room {
         case .transposing: return Transposing.least(item) <= keys
         case .chords: return Chord.lies(item, on: self)
         case .notes, .theory: return !isPart || Question.lies(item, on: self)
-        case .byEar, .shift: return Self.least(tune: item, subject) <= keys && (!isPart || Question.lies(item, on: self))
+        case .byEar, .shift: return max(Self.least(tune: item, subject), Self.least(hands: item)) <= keys && (!isPart || Question.lies(item, on: self))
         case .solo: return Self.least(tune: item, subject) <= keys && (!isPart || SoloExercise.lies(on: self))
         // Of 916 pages for a choir one in sixty lies on 25 keys, and one in four on 32 (31 December 2026).
         case .spare: return item != SpareStep.choir.rawValue || keys >= 29
@@ -151,6 +151,12 @@ extension Room {
 
 extension Room {
     @MainActor private static var tunes: [String: Int] = [:]
+
+    /// With so many keys at least one try in twenty finds bars of a real piece as hard as this, over all keys: from level 9 on fewer do on 25 keys, and from 11 on on 32 (1 January 2027). In another key all levels are easier than that.
+    private static func least(hands item: String) -> Int {
+        guard Quiz.kind(item) == .hands, let level = Int(Quiz.rest(item)) else { return 0 }
+        return level <= 8 ? 25 : level <= 10 ? 32 : 37
+    }
 
     /// With so many keys a whole tune lies there in every key; under it, where that is asked for, an octave for the bass. All else is drawn anew each time.
     @MainActor private static func least(tune item: String, _ subject: Subject) -> Int {

@@ -126,7 +126,8 @@ import Testing
         let settings = try Settings(saved: Data(#"{"heard":{"limited":true,"kinds":[]}}"#.utf8)), course = Course(.notes, settings, folder), trainer = EarTrainer(player, statistics, course)
         trainer.enter(); trainer.start(settings)
         #expect(course.learning.map(course.name).sorted() == ["C4", "E4", "G4"])
-        #expect(course.standing == "0 of 12 notes")
+        // From C4 to C5.
+        #expect(course.standing == "0 of 13 notes")
         await go(5) { trainer.takesAnswer }
         let note = try #require(trainer.notes.question.first), own = trainer.notes
         #expect(trainer.part == .notes && [60, 64, 67].contains(note))

@@ -653,6 +653,8 @@ struct Settings: Codable, Equatable {
             if harmony.practice == .beat { harmony.practice = first.harmony.practice }
         }
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["heard"] == nil { part(hasQuiz: old["byEar"] != nil) }
+        // Before version 37 one's own line came after the one that was copied, without being asked for.
+        if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["solo"] as? [String: Any], old["goal"] == nil { solo.goal = .own }
         // Before version 35.12 the first note stood there each time, or never, and the line to copy was on the staff.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["earMetronome"] == nil {
             func isOff(_ name: String) -> Bool { (old[name] as? [String: Any])?["given"] as? Bool == false }

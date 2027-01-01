@@ -307,6 +307,12 @@ import Testing
         asker.stop()
     }
 
+    /// Hard pieces for both hands go over more keys: what is hardly ever found there waits, and the easy ones come.
+    @Test(arguments: [(25, 8), (32, 10), (37, 12)]) func realPiecesByEar(_ keys: Int, _ last: Int) {
+        let path = Course(.byEar, settings(keys), scratch.appending(path: UUID().uuidString)).path
+        #expect(path.filter { $0.hasPrefix("hands:") } == (1...last).map { "hands:\($0)" })
+    }
+
     /// Three octaves go to a keyboard with 37 keys and not to one with 25; more waits for more.
     @Test func whatWaits() throws {
         func items(_ keys: Int) -> Set<String> { Set(Course(.technique, settings(keys), scratch.appending(path: UUID().uuidString)).path) }

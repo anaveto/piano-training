@@ -252,13 +252,21 @@ final class Soloist {
     private func seconds(_ beat: Double) -> Double { (exercise?.isSwung == true ? SoloExercise.swung(beat, settings.solo.swing) : beat) * 60 / Double(tempo) }
 
     private func choose() {
-        let own = settings.solo
         (faults, isPast, isBegun) = ([:], false, false)
         if let own = waiting {
             waiting = nil
             take(own)
             return from = own.exercise.first
         }
+        // Thousands may lack their notes: one after the other, as one inside the other they ended the app.
+        while !draws() {}
+        from = exercise?.first ?? 0
+        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars) }
+    }
+
+    /// The next exercise, or none where nothing is left; `false`: it cannot be played in any way, and another one is to come.
+    private func draws() -> Bool {
+        let own = settings.solo
         (number, reading, isFree) = (number + 1, nil, false)
         if settings.autoSolo {
             let next = course.next(not: item)
@@ -274,10 +282,9 @@ final class Soloist {
         exercise = recipe.flatMap { made($0, tempo: tempo) }
         if exercise == nil, let recipe, missing.insert(recipe.item).inserted {
             if settings.autoSolo { course.skipped.insert(recipe.item) }
-            return choose()
+            return false
         }
-        from = exercise?.first ?? 0
-        if exercise?.isAnswered == true, !settings.once, !isCheckUp { reading = AtSight(bars: settings.bars) }
+        return true
     }
 
     /// The notes that fit stand there; once it is firm the chord symbols are enough, and over a song they are from the beginning on. They do not tell the two notes.
