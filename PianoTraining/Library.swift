@@ -364,7 +364,10 @@ extension Reading {
         let said = (names.isEmpty ? "Nothing" : names.count > 4 ? names.prefix(3).joined(separator: ", ") + " and \(names.count - 3) more" : names.joined(separator: ", "))
         return said + (filters.isEmpty ? "" : " with \(filters)")
     }
-    @MainActor var isBookAlone: Bool { chosen == [Self.book] && hasBook || Library.shared.extracts.isEmpty }
+    @MainActor var isBookAlone: Bool {
+        chosen == [Self.book] && hasBook
+            || Library.shared.extracts.isEmpty   // no fault: only a copy of the app without its music has none
+    }
 
     /// Among the metres to choose from: it changes inside.
     static let changing = "changing metre"

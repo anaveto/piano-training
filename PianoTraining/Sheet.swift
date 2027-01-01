@@ -488,7 +488,7 @@ extension Sheet {
                         if number == 0, let own = bars[index].time, let mark = e.first("direction-type/metronome"), mark.first("per-minute") != nil, mark.first("beat-unit-dot") == nil {
                             let metre = Metre(own.beats, own.unit), unit = mark.text("beat-unit")
                             if unit == "half", metre.halved != metre { bars[index].time!.counted = metre.halved }
-                            if unit == "eighth", own.unit == 8, own.beats % 3 == 0, own.beats > 3 { bars[index].time!.counted = Metre([own.beats], 8) }
+                            if unit == "eighth", own.unit == 8, own.beats % 3 == 0 { bars[index].time!.counted = Metre(own.beats == 3 ? [1, 1, 1] : [own.beats], 8) }
                         }
                         let at = max(0, Int(now.rounded())), new = Sign.read(e, staff: staff(e), tick: at)
                         if !new.isEmpty { bars[index].signs = (bars[index].signs ?? []) + new }

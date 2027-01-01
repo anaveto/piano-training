@@ -18,6 +18,7 @@ struct Metre: Codable, Hashable, Identifiable, Sendable {
         let eighth = 1920 / unit
         return groups.flatMap { group -> [Int] in
             if group % 3 == 0 { return Array(repeating: 3 * eighth, count: group / 3) }
+            if group == 1 { return [eighth] }
             return Array(repeating: 2 * eighth, count: group / 2 - group % 2) + (group % 2 == 0 ? [] : [3 * eighth])
         }
     }

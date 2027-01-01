@@ -53,6 +53,110 @@ import Testing
         #expect(BookFile.named(["Sonata in C", "Rondo"], []) == ["Sonata in C", "Rondo"])
     }
 
+    // MARK: Its title
+
+    /// What is largest on the cover, in as many as four lines; capitals throughout are only how covers are printed. Numbers are no title, nor are three letters or a whole paragraph.
+    @Test(arguments: [([("SONGS FOR", 0.05), ("THE EVENING", 0.05), ("for young players", 0.02)], "Songs For The Evening"), ([("Evening songs", 0.05), ("Ann Example", 0.03)], "Evening songs"), ([("Songs", 0.05), ("& dances", 0.042)], "Songs & dances"),
+                      ([("12", 0.08), ("Evening songs", 0.05)], "Evening songs"), ([("Abc", 0.05)], nil), ([(String(repeating: "songs ", count: 20), 0.05)], nil), ([], nil)] as [([(String, Double)], String?)])
+    func theLargestPrintOfTheCover(_ cover: [(String, Double)], _ title: String?) throws {
+        let lines = cover.enumerated().map { place, one in Line(text: one.0, box: CGRect(x: 0.2, y: 0.2 + 0.1 * Double(place), width: 0.5, height: one.1)) }
+        var file = BookFile(try #require(PDFDocument(data: Scores.pages(6))), read: [0: lines])
+        #expect(file.title() == title)
+    }
+
+    /// The title in the file counts, but not where a program has written the name of a document there, or nothing that is a name: then it is what the cover has.
+    @Test(arguments: [("Songs of the evening", "Songs of the evening"), ("Microsoft Word - songs.doc", nil), ("songs_final.indd", nil), ("Untitled", nil), ("12-345", nil), ("Op", nil)] as [(String, String?)])
+    func theTitleInTheFile(_ own: String, _ title: String?) throws {
+        let document = try #require(PDFDocument(data: Scores.pages(2)))
+        document.documentAttributes = [PDFDocumentAttribute.titleAttribute: own]
+        var file = BookFile(document, read: [0: [Line(text: "Evening songs", box: CGRect(x: 0.2, y: 0.2, width: 0.5, height: 0.08))]])
+        #expect(file.title() == title ?? "Evening songs")
+    }
+
+    /// Much more than the title is read on the picture of a cover.
+    @Test func aScanSaysNoTitle() throws {
+        var file = try scan(contents)
+        #expect(file.title() == nil)
+    }
+
+    // MARK: The marks in the file
+
+    /// Six pages with these marks; `page`: counted from 0.
+    private func marked(_ marks: [(name: String, page: Int?)], isAction: Bool = false) throws -> BookFile {
+        let document = try #require(PDFDocument(data: Scores.pages(6))), root = PDFOutline()
+        for (place, own) in marks.enumerated() { root.insertChild(mark(own.name, own.page, in: document, isAction: isAction), at: place) }
+        document.outlineRoot = root
+        return BookFile(document)
+    }
+    private func mark(_ name: String, _ page: Int?, in document: PDFDocument, isAction: Bool = false) -> PDFOutline {
+        let own = PDFOutline(), place = page.flatMap(document.page(at:)).map { PDFDestination(page: $0, at: .zero) }
+        own.label = name
+        if isAction { own.action = place.map(PDFActionGoTo.init) } else { own.destination = place }
+        return own
+    }
+
+    /// A mark without a name, or without a page, is no piece: the one before it goes on.
+    @Test(arguments: [("  ", 2), ("", 2), ("A heading", nil)] as [(String, Int?)]) func aMarkWithoutNameOrPageIsNoPiece(_ name: String, _ page: Int?) throws {
+        var file = try marked([("Evening song", 0), (name, page), ("Silent river", 3), ("The long road", 4)])
+        #expect(file.parts() == [.init(title: "Evening song", page: 0, count: 3), .init(title: "Silent river", page: 3, count: 1), .init(title: "The long road", page: 4, count: 2)])
+    }
+
+    /// Programs write the place of a mark in one of two ways.
+    @Test(arguments: [false, true]) func whereAMarkLeads(_ isAction: Bool) throws {
+        var file = try marked([("Evening song", 0), ("Silent river", 2), ("The long road", 4)], isAction: isAction)
+        #expect(file.parts().map(\.page) == [0, 2, 4])
+    }
+
+    /// Of a chapter with pieces under it only the pieces count.
+    @Test func onlyTheInnermostMarksArePieces() throws {
+        let document = try #require(PDFDocument(data: Scores.pages(6))), root = PDFOutline(), chapter = mark("Part one", 0, in: document)
+        for (place, own) in [("Evening song", 1), ("Silent river", 2)].enumerated() { chapter.insertChild(mark(own.0, own.1, in: document), at: place) }
+        root.insertChild(chapter, at: 0)
+        root.insertChild(mark("The long road", 4, in: document), at: 1)
+        document.outlineRoot = root
+        var file = BookFile(document)
+        #expect(file.parts().map(\.title) == ["Evening song", "Silent river", "The long road"])
+    }
+
+    // MARK: The numbers on the pages
+
+    /// 14 pages with print, the second one the contents: six pieces of two pages each from the third page on, which has the number 1. `says`: what is printed on a page, counted from 0; `numbers`: the numbers at its top and at its foot.
+    private func printed(_ says: (Int) -> String, numbers: (Int) -> [Int?]) throws -> BookFile {
+        let data = NSMutableData(), context = try #require(CGDataConsumer(data: data).flatMap { CGContext(consumer: $0, mediaBox: nil, nil) })
+        for page in 0..<14 {
+            context.beginPDFPage(nil)
+            context.textPosition = CGPoint(x: 70, y: 400)
+            CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: says(page))), context)
+            context.endPDFPage()
+        }
+        context.closePDF()
+        var read = [0: [], 1: Self.pieces.enumerated().map { place, title in line("\(title) ..... \(2 * place + 1)", 0.1, 0.2 + 0.05 * Double(place), 0.5) }]
+        for page in 2..<14 { read[page] = zip(numbers(page), [0.03, 0.95]).compactMap { number, y in number.map { line("\($0)", 0.9, y, 0.03) } } }
+        return BookFile(try #require(PDFDocument(data: data as Data)), read: read)
+    }
+    private static let pieces = ["Blue lamp", "Cold tea", "Day train", "Even so", "Far out", "Giant waves"]
+    private static func title(_ page: Int) -> String { page > 1 ? pieces[(page - 2) / 2] : "My songs" }
+
+    /// At the foot of every page stands a number of something else, at the top of only five its own one: the titles tell which of the two the contents mean.
+    @Test func theTitlesSayWhichNumbersCount() throws {
+        var file = try printed(Self.title) { [$0 < 7 ? $0 - 1 : nil, $0 + 1] }
+        #expect(file.parts() == Self.pieces.enumerated().map { .init(title: $1, page: 2 * $0 + 2, count: 2) })
+    }
+
+    /// Where no page has the title in print, the number that most pages have counts.
+    @Test func elseTheNumberOfMostPagesCounts() throws {
+        var file = try printed({ _ in "Words of a song" }) { [$0 - 1, $0 < 7 ? $0 + 1 : nil] }
+        #expect(file.parts().map(\.page) == [2, 4, 6, 8, 10, 12])
+    }
+
+    /// Two pages with a number may be chance; three are enough.
+    @Test(arguments: [(2, []), (3, [2, 4, 6, 8, 10, 12])]) func threePagesHaveToAgree(_ count: Int, _ pages: [Int]) throws {
+        var file = try printed(Self.title) { [$0 < 2 + count ? $0 - 1 : nil, nil] }
+        #expect(file.parts().map(\.page) == pages)
+    }
+
+    // MARK: A damaged file
+
     /// A damaged file has numbers that no page and no whole number holds: what stands there is left out, the rest is read, and the app stays open.
     @Test(arguments: ["99999999999999999999999", "-99999999999999999999999", "9223372036854775807"]) func numbersThatNoPageHas(_ far: String) throws {
         let commands = "\(far) Tr 0 Tr BT /F1 10 Tf 100 700 Td (A) Tj \(far) 0 Td (A) Tj ET 50 50 m \(far) 50 l S 10 10 m 90 10 l S"

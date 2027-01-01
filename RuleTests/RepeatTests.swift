@@ -62,4 +62,29 @@ import Testing
     @Test(arguments: [("{}", [1, 2, 1, 2]), (#"{"playing":{"tempo":70}}"#, [1, 2, 1, 2]), (#"{"playing":{"asPrinted":false}}"#, [1, 2])]) func theSwitch(_ saved: String, _ order: [Int]) throws {
         #expect(try played(piece(["|:", ":|"], (4, 4)), Settings(saved: Data(saved.utf8)), bars: 0..<2).bars == order)
     }
+
+    // MARK: Listening to it
+
+    /// The bars that are heard, each a second long, by the seconds at which they begin. `bars`: these alone, in this order.
+    private func heard(_ page: [String], _ bars: [Int]? = nil, _ manner: Sheet.Manner = .init()) -> (bars: [Int], isEven: Bool) {
+        let notes = piece(page, (4, 4)).sheet.sounding(tempo: 240, order: bars, manner).sorted { $0.on < $1.on }
+        return (notes.map { [60: 1, 62: 2, 64: 3, 65: 4, 67: 5, 69: 6][$0.key]! }, zip(notes.indices, notes).allSatisfy { abs($1.on - Double($0)) < 0.001 })
+    }
+
+    /// Who listens to the piece hears each bar as often as the page asks for it, one after the other.
+    @Test(arguments: pages) func listeningGoesInTheOrderOfThePage(_ page: Page) {
+        let heard = heard(page.bars)
+        #expect(heard.bars == page.order)
+        #expect(heard.isEven)
+    }
+
+    /// Where the bars are named these are heard, in their order.
+    @Test func listeningToSomeBars() {
+        #expect(heard(["|:", "1. :|", "2.", ""], [2, 0]).bars == [3, 1])
+    }
+
+    /// The notes as they are written are heard once each.
+    @Test func listeningToWhatIsWritten() {
+        #expect(heard(["|:", "1. :|", "2.", ""], nil, .plain).bars == [1, 2, 3, 4])
+    }
 }

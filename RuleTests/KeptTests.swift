@@ -52,6 +52,13 @@ import Testing
         #expect(speeds.climbs(today: "major:run").map(\.key).sorted() == [3, 8])
     }
 
+    /// A piece that was deleted begins from the start if it comes again, also after the app was opened anew; the others stay.
+    @Test func whatWasDeletedIsForgottenForGood() {
+        Kept.set(["gone": Speeds.Record(isDone: true, due: 5), "stays": Speeds.Record(isDone: true, due: 5)], "records")
+        Speeds().forget { $0 == "gone" }
+        #expect(Speeds().records.keys.sorted() == ["stays"])
+    }
+
     /// Keys that failed stood in a list of their own.
     @Test func keysThatFailedComeSlower() throws {
         keep("walls", #"{"major:run":{"3":51},"M:broken":{"7":42}}"#)

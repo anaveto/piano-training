@@ -453,6 +453,30 @@ struct Searched {
     }
     private func titles(_ matches: ArraySlice<Identifier.Match>?) -> [String] { matches?.map { desk.row($0).title } ?? [] }
 
+    // MARK: In time with the piece
+
+    private func found(_ notes: [Identifier.Note], _ known: [[Identifier.Note]]) throws -> [Identifier.Match] {
+        try #require(Identifier(Searched.file([Searched(title: "Another one", keys: Searched.tune(8))]))).find(notes, known: known.map(Identifier.Score.init)).filter { $0.piece < 0 }
+    }
+    /// One key after the other, each at its time.
+    private func line(_ keys: [Int], _ time: (Int) -> Double) -> [Identifier.Note] { keys.enumerated().map { .init(time: time($0), key: $1, length: 0.1) } }
+
+    /// Two pieces have the same keys, one evenly, the other long and short in turn: how it was played tells them apart, in any tempo.
+    @Test(arguments: [0.2, 0.4, 0.5, 1.5]) func theRhythmTellsTwoPiecesApart(_ step: Double) throws {
+        let keys = Searched.tune(7, 40), even = line(keys) { 0.4 * Double($0) }, limping = line(keys) { 0.4 * Double($0) + ($0 % 2 == 0 ? 0 : 0.25) }
+        let evenly = try found(line(keys) { step * Double($0) }, [limping, even]), unevenly = try found(line(keys) { step / 0.4 * limping[$0].time }, [limping, even])
+        #expect(evenly.map(\.piece) == [-2, -1] && evenly.allSatisfy { $0.score > 0.99 }, "the keys are all there in both")
+        #expect(unevenly.map(\.piece) == [-1, -2])
+    }
+
+    /// A chord that is struck one key after the other, in an even tempo, is as good as one struck at once.
+    @Test func brokenChordsAreInTime() throws {
+        let low = Searched.tune(7, 30), chords = low.enumerated().flatMap { step, key in [0, 15].map { Identifier.Note(time: 0.5 * Double(step), key: key + $0, length: 0.3) } }
+        let broken = low.enumerated().flatMap { step, key in [0, 15].map { Identifier.Note(time: 0.5 * Double(step) + Double($0) / 150, key: key + $0, length: 0.3) } }
+        #expect(try #require(found(broken, [chords]).first).worth > 0.99)
+        #expect(try #require(found(chords, [chords]).first).worth > 0.99)
+    }
+
     // MARK: What it offers
 
     @Test func beforeAnythingIsPlayed() {

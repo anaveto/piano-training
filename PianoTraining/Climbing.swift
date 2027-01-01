@@ -142,7 +142,8 @@ extension Course {
         // One that comes in another way is an exercise of its own. A way that is no longer given does not come again.
         let others = Speeds.shared.records.keys.filter { $0.contains("~") && !$0.hasSuffix("~part") && !Speeds.shared.records[$0]!.isDone }.sorted().compactMap { id -> Exercise? in
             let parts = id.split(separator: "~").map(String.init)
-            return parts.count == 2 && patterns[part]?.contains(parts[0]) == true && Drill.variations(parts[0]).contains(parts[1]) ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
+            guard parts.count == 2 else { return nil }   // no fault: no name has more than one ~, so there are always two
+            return patterns[part]?.contains(parts[0]) == true && Drill.variations(parts[0]).contains(parts[1]) ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
         }
         // What goes wrong in music goes before what is at work.
         let called = SkillMap.shared.called(.technique)
