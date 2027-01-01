@@ -9,6 +9,8 @@ OTHER = {'SheetEditor.swift', 'BooksView.swift', 'IdentifyView.swift', 'Learning
 WITHIN = {('RepertoirePiece', None), ('PrintSheet', None), ('RhythmMaterial', '"Each beat"'), ('NotePicker', None), ('SoundSettings', '"Settings of"'),
           # What a page shows, and no setting.
           ('CategoryPage', '"Training"'), ('StatisticsPage', '"Time"'), ('MostListedView', None),
+          # Of one piece and its recordings: whose way of playing stands on the page, and which part of a recording is kept.
+          ('PerformancesView', '"Kind of music"'), ('RecordingView', '"Which part"'),
           # “Free tempo” of the menu, as two words side by side.
           ('SightSetupView', '"Beat"')}
 
