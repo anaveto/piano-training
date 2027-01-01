@@ -91,6 +91,15 @@ import Testing
         #expect(desk.picks.prefix(4).compactMap(\.work.play).min()! > levels.prefix(4).max()! - 1 && desk.picks.map(\.id) != first)
     }
 
+    /// What was wished for is there after the next start, and so is that it was taken back.
+    @Test func aWishIsKept() {
+        let wishes = Wishes()
+        (wishes.wish.shift, wishes.wish.stay, wishes.wish.eras) = (2, .days, [0])
+        #expect(Wishes().wish == wishes.wish)
+        wishes.wish = NextPieces.Wish()
+        #expect(Wishes().wish == NextPieces.Wish())
+    }
+
     /// Chosen again at once: the first choice says nothing any more, however late it is ready.
     @Test func onlyTheLastChoiceCounts() async {
         desk.choose(courses)

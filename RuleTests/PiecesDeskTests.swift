@@ -286,6 +286,14 @@ import Testing
         #expect(Pieces.shared.listed.map(\.title) == ["Abendlied"] && Pieces.shared.listed.first?.sheet.composer == "Nobody")
     }
 
+    /// It is a PDF by its name and its first line, and has nothing to show.
+    @Test func aPDFWithoutPagesIsToldAndNotTaken() throws {
+        let desk = try desk(), empty = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n"
+        desk.take(.success(try Scores.file(Data(empty.utf8), "empty.pdf")))
+        #expect(desk.problem?.hasPrefix("empty.pdf: ") == true && desk.pages == nil && desk.page == nil)
+        #expect(Pieces.shared.all.isEmpty && Originals.shared.all.isEmpty)
+    }
+
     @Test func aFileThatIsNoScoreSaysSo() throws {
         let desk = try desk(), file = try Scores.file(Data("a letter".utf8), "letter.txt")
         desk.take(.success(file))
