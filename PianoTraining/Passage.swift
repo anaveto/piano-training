@@ -1976,7 +1976,7 @@ struct Follower {
             if new[step].map({ $0.worth < worth }) ?? true { new[step] = (worth, left.filter { $0 != due }, due, before, leaps) }
         }
         // The note on this very key before one of the same name that may lie in any octave: the melody has its own, and the chord gets the key that comes for it.
-        func due(_ notes: [Int]) -> Int? { keys.lazy.compactMap { key in notes.first { names[$0] == key } }.first }
+        func due(_ notes: [Int]) -> Int? { keys.compactMap { key in notes.first { names[$0] == key } }.first }
         for (step, place) in open.sorted(by: { $0.key < $1.key }) {
             offer(step, place.worth - 1, place.left, nil, place.last)
             if let own = due(place.left) { offer(step, place.worth + 1, place.left, own, place.last) }
