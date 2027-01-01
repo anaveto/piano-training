@@ -118,6 +118,25 @@ import Testing
         reader.stop()
     }
 
+    /// A pause just after an exercise that failed, before its round in free tempo begins: it goes on with that round, and nothing of the exercise comes again.
+    @Test func aPauseBeforeTheRoundInFreeTempo() throws {
+        var settings = book()
+        settings.once = false
+        let (reader, _, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0], half = first.piece.ticks / 2
+        hand.change = { number, tick, _, hit in number == 0 && tick > half ? [] : [hit] }
+        hand.ends = false
+        hand.go(Clock.now + 200) { reader.answered == 1 }
+        try #require(reader.passages[1].isFree && !reader.passages[1].isScheduled)
+        reader.pause()
+        #expect(reader.playing == 1, "it stands at \(reader.playing)")
+        reader.resume()
+        hand.go(Clock.now + 20) { reader.passages[1].isScheduled }
+        #expect(reader.playing == 1 && reader.passages[1].isScheduled && reader.answered == 1)
+        reader.stop()
+    }
+
     /// "Skip" in the round in free tempo that follows a failure: the round in time of the same music goes, too, and another piece comes.
     @Test func aSkippedPieceTakesItsRoundsAlong() throws {
         var settings = book()
