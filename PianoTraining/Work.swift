@@ -74,11 +74,13 @@ extension Engine {
     func act(_ act: Act) -> Bool { false }
 }
 
+let nothingToAsk = "Nothing of what is chosen can be asked here. Choose something else in the settings."
+
 /// One that asks questions, with no beat.
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
-    /// Nothing that it trains can be asked. Only music can be missing: notes and chords are always there.
+    /// Nothing that it trains can be asked.
     var onEmpty: (() -> Void)? { get set }
     /// Said where the page says what to do: of a question that went with a change of the settings, or that nothing can be asked.
     var gone: String? { get }
@@ -94,10 +96,6 @@ extension Asking {
     var hasBeat: Bool { false }
     var isTold: Bool { true }
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) { key(note, down) }
-}
-
-extension Asking {
-    var onEmpty: (() -> Void)? { get { nil } set {} }
 }
 
 extension Trainer: Asking {

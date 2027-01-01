@@ -328,6 +328,21 @@ import Testing
         #expect((first.subject, first.kind, first.reason) == (.notes, .checkUp, "Check-up: finds where to begin"))
     }
 
+    /// Improvisation ends with its five minutes as the others do, after an exercise. A key each second, and the pedal where a round in free tempo waits for it.
+    @Test func improvisationEndsWithItsTime() async {
+        let day = Rounds([.solo])
+        day.practice.start(); day.begin()
+        #expect(day.practice.block?.subject == .solo && day.runs)
+        var key = 60
+        for _ in 0..<1200 where day.practice.stage == .training {
+            if let own = day.engine as? Soloist { if own.asksDone { own.done() } else { own.key(key, true, at: Clock.now, velocity: 64); own.key(key, false, at: Clock.now) } }
+            key = key == 60 ? 62 : 60
+            day.practice.practise()
+            await go(1)
+        }
+        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s")
+    }
+
     /// "Automatic practice stands still in Theory passages when a key has no piece of the level": a training that finds nothing in any key is over at once, and does not come again in the session.
     @Test(arguments: [Subject.theory, .shift, .solo, .mistakes]) func nothingCanBeAsked(_ subject: Subject) async {
         let day = Rounds([subject])

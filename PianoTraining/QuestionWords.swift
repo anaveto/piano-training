@@ -20,7 +20,7 @@ extension Trainer {
     func prompt(_ settings: Settings) -> String { settings.autoNotes && course.isPlacing ? [course.placingText, state(settings)].filter { $0 != " " }.joined(separator: ": ") : state(settings) }
 
     private func state(_ settings: Settings) -> String {
-        if incorrect, isApart { return "The right notes, but not together" }
+        if isApart { return "The right notes, but not together" }
         if incorrect, row.isPiece { return "\(SkillReport.percent(share)) of the notes; \(SkillReport.percent(EarRow.enough)) are enough" }
         if incorrect, isShifted { return question.count == 1 ? "The right note, in another octave" : "The right notes, in another octave" }
         if !settings.autoNotes, settings.notes.isEmpty { return "No chosen note in this range" }

@@ -14,6 +14,7 @@ import Foundation
         if beat >= 0 { return beat }
         let long = exercise.way == .chorus ? exercise.modelled : exercise.round
         // While it is counted, where it goes on.
+        // no fault: trading fours has no round, and its count ends where its first bar begins
         guard stage != .count, long > 0 else { return 0 }
         // Back from the last bar that the app plays: the notes before the first one belong to that.
         let heard = stage == .copy ? beat + exercise.modelled : long + (beat + exercise.modelled + exercise.counted).truncatingRemainder(dividingBy: long)
@@ -41,7 +42,7 @@ import Foundation
     /// What is played from memory is not on the staff then. What did not sound before is read from it the first time.
     var isHidden: Bool {
         let isRead = exercise.tune == nil && exercise.listened == 0 && beat < exercise.copied
-        return isPlayed && !isRead && (settings.autoSolo && exercise.round > 0 || exercise.tune != nil)
+        return isPlayed && !isRead && (settings.autoSolo || exercise.tune != nil)
     }
     /// The bar of the line that is seen on the staff.
     var bar: Int { Int(place / exercise.bar) }
@@ -89,7 +90,7 @@ import Foundation
                 }
             case .own where exercise.step == .change: return exercise.change.task
             case .own where exercise.step == .manner: return "Now one like it: keep going"
-            case .own: return exercise.way == .fours && exercise.step == .own ? " " : "Your own line now: keep going"
+            case .own: return exercise.way == .fours ? " " : "Your own line now: keep going"
             }
         }
     }

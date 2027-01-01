@@ -136,6 +136,7 @@ final class MistakeFinder {
         while true {
             let item: String
             if settings.autoFinding {
+                guard !course.isEmpty else { return end() }
                 course.skipped.formUnion(missing)
                 item = course.next()
             } else {

@@ -268,11 +268,11 @@ struct EarRow {
                 var there = 0
                 for (number, piece) in pieces.enumerated() where there < 3 && !used.contains("\(item) \(piece.id)") {
                     if find(item, in: piece, known, most) != nil { there += 1 }
-                    if number % 10 == 9 { try? await pause(0.01) }
+                    if number % 10 == 9 { try? await pause(0.01) }   // no fault: the page is drawn meanwhile
                 }
                 for _ in 0..<40 where there < 3 {
                     if let own = gather(for: item), find(item, in: own, known, most) != nil { there += 1 }
-                    try? await pause(0.03)
+                    try? await pause(0.03)   // no fault: the page is drawn meanwhile
                 }
             }
             task = nil
@@ -317,7 +317,7 @@ struct EarRow {
         /// Reads on for so many seconds, and as many extracts as fit into them.
         func search(_ seconds: Double, _ most: Int) -> EarRow? {
             let end = Clock.now + seconds
-            for _ in 0..<Int(400 * seconds) where library != nil && !easy.isEmpty && Clock.now < end { if let own = gather(for: item).flatMap({ taken($0, most) }) { return own } }
+            for _ in 0..<Int(400 * seconds) where Clock.now < end { if let own = gather(for: item).flatMap({ taken($0, most) }) { return own } }   // no fault: the clock of the tests stands still while it reads
             return nil
         }
         for piece in pieces.filter({ !used.contains("\(item) \($0.id)") }).shuffled() { if let own = taken(piece, most) { return own } }

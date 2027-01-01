@@ -30,4 +30,21 @@ import Testing
         own.follow(53, at: 1, velocity: 64)
         #expect(own.waiting == 3840 && own.extras.isEmpty)
     }
+
+    /// What may be left out and is played all the same is right between the last note that counted and the next one, as often as it stands there.
+    @Test func whatIsPlayedAllTheSameTurnsGreen() throws {
+        let own = try page("C5:1 | C5:1 | C5:1 | C5:1", "F3:4 C4:4 E4:4 C4:4 | G3:1 | F3:4 A3:4 C4:4 A3:4 | C3:1")
+        func marks(_ key: Int) -> [Mark?] { own.piece.notes.indices.filter { own.piece.notes[$0].key == key }.map { own.marks[$0] } }
+        own.follow(53, at: 0, velocity: 64)
+        #expect((1...3).map { own.follow(60, at: Double($0), velocity: 64) } == [.right, .right, nil] && own.spared?.more == 2)
+        #expect(marks(60) == [.right, .right, nil] && marks(64) == [nil])
+        #expect(own.follow(57, at: 4, velocity: 64) == .wrong && own.follow(66, at: 5, velocity: 64) == .wrong && marks(57) == [nil, nil] && own.extras.map(\.key) == [57, 66])
+    }
+
+    /// The first bars are begun again, and the third one goes as the first: until it is certain where the hands are, no note turns green.
+    @Test func whereThePlaceIsNotCertainNothingTurnsGreen() throws {
+        let own = try page("C5:1 | C5:1 | C5:1 | C5:1 | C5:1", "F3:4 C4:4 F3:4 C4:4 | G3:4 D4:4 G3:4 D4:4 | F3:4 A3:4 C4:4 A3:4 | D3:4 C4:4 D3:4 C4:4 | C3:1")
+        #expect([53, 53, 55, 53, 53, 55, 60].enumerated().map { own.follow($0.element, at: Double($0.offset), velocity: 64) } == [.right, .right, .right, .right, nil, nil, nil])
+        #expect(own.piece.notes.indices.filter { own.piece.notes[$0].key == 60 }.allSatisfy { own.marks[$0] == nil })
+    }
 }

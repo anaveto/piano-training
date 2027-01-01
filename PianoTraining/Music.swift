@@ -643,6 +643,8 @@ struct Settings: Codable, Equatable {
             if pedal == rightButton { rightButton = 66 }
         }
         let first = Settings()
+        // The levels of loudness are taken by their number, and each is above the one before.
+        if levels.count != first.levels.count || zip(levels, levels.dropFirst()).contains(where: { $0 >= $1 }) { levels = first.levels }
         // Before progressions came in free tempo what grows by itself went on up to 200 and 160: beyond 120 there is nothing to learn. A limit that the user set stays.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["isFree"] == nil {
             if harmony.most == 200 { harmony.most = first.harmony.most }

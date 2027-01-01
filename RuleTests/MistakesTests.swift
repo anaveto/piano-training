@@ -23,6 +23,16 @@ import Testing
         own.stop()
     }
 
+    /// A mistake is marked by its key: with fewer than twelve there is nothing to ask, and it says so.
+    @Test func onTooFewKeysItEnds() async {
+        var settings = Settings()
+        (settings.autoFinding, settings.keyCount, settings.keyRange) = (true, 88, 60...70)
+        let own = MistakeFinder(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course(.mistakes, settings))
+        own.enter(); own.start(settings)
+        await go(20) { own.isOut }
+        #expect(own.isOut && own.phase == .stopped && own.question == nil)
+    }
+
     /// An area of Automatic practice of which nothing is left, such as one's own playing on a day without any, does not go on with another area.
     @Test(arguments: [(Subject.mistakes, "own"), (.mistakes, "which"), (.theory, "numeral")]) func theAreaStays(_ subject: Subject, _ part: String) {
         let own = course(subject)
@@ -74,5 +84,25 @@ import Testing
         own.enter(); own.start(Settings(), waiting: true)
         #expect(own.line != nil && own.line?.item != first && own.phase == .find && !own.isEmpty)
         own.stop()
+    }
+
+    /// Every passage was found on more keys than there are now: it says so.
+    @Test func whereEveryPassageWaitsForMoreKeysFingeringEnds() {
+        Fingering.Shelf.shared = .init(isKept: false)
+        defer { Fingering.Shelf.shared = .init(isKept: false) }
+        var settings = Settings()
+        (settings.keyRange, settings.fingering.count) = (48...72, 1)
+        for item in settings.fingering.items { Fingering.Shelf.shared[item] = .init(source: "x", from: 0, bars: 2, hand: 0, fingers: [[[1]], []], tempo: 60, day: 1, ends: [36, 64]) }
+        let own = Fingerer(Player(), Statistics(scratch.appending(path: UUID().uuidString)), Course(.fingers, settings, scratch.appending(path: UUID().uuidString)))
+        own.start(settings, waiting: false)
+        #expect(own.isOut && own.line == nil && own.phase == .stopped)
+    }
+
+    @Test func withoutAnyStepPlayingWithOthersEnds() {
+        var settings = Settings()
+        settings.others.steps = []
+        let own = Duettist(Player(), Statistics(scratch.appending(path: UUID().uuidString)), Course(.others, settings, scratch.appending(path: UUID().uuidString)))
+        own.start(settings, waiting: false)
+        #expect(own.isOut && own.exercise == nil && own.phase == .stopped)
     }
 }

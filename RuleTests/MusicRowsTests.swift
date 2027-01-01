@@ -173,6 +173,26 @@ import Testing
         own.reader.stop()
     }
 
+    /// Where nothing stands over it and the next one is counted off below it, they stand there and not above.
+    @Test func theButtonsStandOnce() throws {
+        let own = try sixLines(), first = own.reader.passages[0], alone = try passage([(0, "C4:4 D4:4 E4:4 F4:4 | G4:1")])
+        play(alone, exact(alone))
+        own.hand.go(Clock.now + 60) { first.heard.count > 3 }
+        own.reader.pause()
+        #expect(page(own.reader).heading(first) == (false, false) && page(own.reader).hasButtonsBelow(first))
+        #expect(page(own.reader).heading(alone) == (true, true), "nothing is counted off after it")
+        own.reader.stop()
+    }
+
+    /// The tune of a page can be named before a note of it was played.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func theTuneCanBeNamedInABreak() throws {
+        let own = try Sitting(.spare, #"{"autoSpare":false,"spare":{"step":"tune","levelLow":10,"levelHigh":60}}"#), last = try #require(own.reader.passages.last)
+        #expect(!page(own.reader).heading(last).hasButtons)
+        own.reader.pause()
+        #expect(last.heard.isEmpty && page(own.reader).heading(last) == (true, true))
+        own.reader.stop()
+    }
+
     /// Without a word above it the buttons would push the music down: they stand at the count-off below it.
     @Test func withoutAHeadingTheButtonsStandBelow() throws {
         let own = try scales(), first = own.reader.passages[0], bare = try passage([(0, "C4:4 D4:4 E4:4 F4:4 | G4:1")])
@@ -430,7 +450,7 @@ import Testing
         let own = try Sitting(.byEar, #"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
-        let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
+        let row = try #require(reader.rows.indices.contains(reader.current) ? reader.rows[reader.current] : nil), strange = own.hand.stranger(reader.playing)
         #expect(row.presses.isEmpty)
         for _ in 0..<count {
             Clock.now += 0.5
@@ -449,7 +469,7 @@ import Testing
         let own = try Sitting(.byEar, #"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:1"]}}"#), reader = own.reader
         own.hand.due = .infinity
         own.hand.go(Clock.now + 60) { reader.turn == .play }
-        let row = reader.rows[reader.current], strange = own.hand.stranger(reader.playing)
+        let row = try #require(reader.rows.indices.contains(reader.current) ? reader.rows[reader.current] : nil), strange = own.hand.stranger(reader.playing)
         for (key, after) in [(strange, 0.5), (strange + 12, 0.01), (strange, 0.5)] {
             Clock.now += after
             reader.advance(to: Clock.now)
@@ -466,7 +486,7 @@ import Testing
         let own = try Sitting(.byEar, #"{"autoByEar":false,"heard":{},"byEar":{"kinds":["melody"],"chosen":["melody:2"],"isFree":false}}"#), reader = own.reader
         own.hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }
         own.hand.go(Clock.now + 200) { reader.passages[reader.playing].presses.count >= 2 }
-        let row = reader.rows[reader.current], presses = row.presses
+        let row = try #require(reader.rows.indices.contains(reader.current) ? reader.rows[reader.current] : nil), presses = row.presses
         try #require(!presses.isEmpty)
         #expect(presses.allSatisfy { $0.x == row.line.x(min($0.press.tick, Double(row.passage.piece.ticks) - 1)) && $0.press.tick >= Double(row.line.start) })
         #expect(zip(presses, presses.dropFirst()).allSatisfy { $0.x < $1.x })
