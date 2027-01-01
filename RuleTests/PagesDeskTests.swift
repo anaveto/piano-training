@@ -335,16 +335,28 @@ import Testing
     @Test func newNotesInTheFileComeWithoutATap() async throws {
         let desk = try open(Scores.engraved([[7, 5, 3, 1]])), came = await opens(desk)
         #expect(came?.sheet.bars.count == 2 && came?.source == .file && desk.progress == nil && Pieces.shared.all.map(\.id) == [came?.id])
+        #expect(await opens(desk) == nil, "they are there already")
     }
 
-    enum Before: CaseIterable { case old, ofABook, withNotes, withOtherNotes, withAReadyScore, aVolume, several }
-    /// Pages that were there before, those of a book, and those of a piece that has its notes are for looking and printing; of a volume the pages are chosen first, of several pieces one.
+    /// Bars that are not certain are compared with the page first, without a tap too. Left there, they do not come again.
+    @Test func newNotesThatAreNotCertainAreShownOnce() async throws {
+        let desk = try open(Scores.engraved(Array(repeating: [7, 5, 3, 1], count: 9) + [[7, 5, 3, 1, 0]], isOne: true))
+        #expect(await opens(desk) == nil && desk.engraved.count == 1)
+        await Scores.until { desk.draft != nil }
+        #expect(desk.draft?.work.sheet.bars.count == 20 && Pieces.shared.all.isEmpty)
+        desk.draft = nil
+        #expect(!desk.begin({ false }) { _ in })
+    }
+
+    enum Before: CaseIterable { case old, ofABook, withNotes, withOtherNotes, withAReadyScore, aVolume, several, withoutItsPages }
+    /// Pages that were there before, those of a book, and those of a piece that has its notes are for looking and printing; of a volume the pages are chosen first, of several pieces one. The file can have fewer pages than were chosen once.
     @Test(arguments: Before.allCases) func nothingBeginsByItself(_ before: Before) async throws {
         reads()
         var own = before == .ofABook ? try await originals.take(book: Scores.file(Scores.pages(2), "Songs.pdf"), moves: false)
             : try taken(before == .aVolume ? Scores.pages(17) : before == .several ? Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7]]) : Scores.pages(2))
         switch before {
         case .old: own.added = Date(timeIntervalSinceNow: -70)
+        case .withoutItsPages: own.chosen = [24]
         case .withNotes: Repertoire.shared.put(OwnPiece(id: "chopin-op9-2", title: "Nocturne", composer: "Chopin", work: Scores.piece("C4:4 D4:4 E4:4 F4:4").id))
         case .withOtherNotes: originals.use(Scores.piece("C4:4 D4:4 E4:4 F4:4").id, for: "chopin-op9-2")
         case .withAReadyScore:

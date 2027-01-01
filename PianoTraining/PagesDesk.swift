@@ -23,8 +23,7 @@ final class PagesDesk {
     @ObservationIgnored private var read = ""
     /// The pages of it, where they are not all.
     @ObservationIgnored private var source: Taken?
-    /// They came in a moment ago: their notes are waited for.
-    @ObservationIgnored private var isNew = false
+    @ObservationIgnored private let opened = Date()
     /// The notes were taken or read without a tap.
     @ObservationIgnored private var hasBegun = false
 
@@ -46,7 +45,7 @@ final class PagesDesk {
         // A volume holds more than the piece: there the choice comes first.
         isChoosing = taken.chosen == nil && own.pageCount > 16
         chosen = (taken.chosen ?? (isChoosing ? [] : Array(0..<own.pageCount))).filter { $0 < own.pageCount }
-        (document, written, isNew) = (own, PageNumbers.name(chosen), taken.isBook != true && taken.added.timeIntervalSinceNow > -60)
+        (document, written) = (own, PageNumbers.name(chosen))
     }
 
     /// The pages as they are printed, where that is not as they came.
@@ -131,17 +130,19 @@ final class PagesDesk {
 
     // MARK: The notes
 
-    /// They are new, and the piece has no notes, neither in the app nor from another file.
+    /// They came in a moment before the page opened, and the piece has no notes, neither in the app nor from another file.
     private var isAwaited: Bool {
-        guard isNew else { return false }
+        guard taken.isBook != true, taken.added.timeIntervalSince(opened) > -60 else { return false }
         let own = taken.piece.flatMap { Repertoire.shared[$0]?.work }, listed = taken.piece.flatMap { Repertoire.shared.list[$0] }
         return Originals.shared.use(of: ScorePiece(id: taken.piece, title: taken.title, composer: taken.composer), own) == nil && listed.flatMap(Pieces.shared.score) == nil
     }
 
-    /// Their notes without a tap, once the pages are chosen: out of the file, or read. It happens once: what the user stopped or left does not begin again.
-    func begin(_ isPrinting: @escaping () -> Bool, done: (Work) -> Void) {
-        guard !Task.isCancelled, isAwaited, !hasBegun, !isChoosing, reading == nil, !chosen.isEmpty, engraved.count < 2 else { return }
-        if let own = engraved.first { hasBegun = true; use(own, done: done) } else if PhotoReader.isThere { hasBegun = true; start(isPrinting) }
+    /// Their notes without a tap, once the pages are chosen: out of the file, or read. It happens once: what the user stopped or left does not begin again. Whether it began.
+    @discardableResult func begin(_ isPrinting: @escaping () -> Bool, done: (Work) -> Void) -> Bool {
+        guard !Task.isCancelled, isAwaited, !hasBegun, !isChoosing, reading == nil, !chosen.isEmpty, engraved.count < 2 else { return false }
+        if let own = engraved.first { use(own, done: done) } else if PhotoReader.isThere { start(isPrinting) } else { return false }
+        hasBegun = true
+        return true
     }
 
     /// What is said of the notes that the file holds.
