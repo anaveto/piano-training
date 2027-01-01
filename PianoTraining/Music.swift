@@ -204,10 +204,12 @@ struct Options: Codable, Equatable {
     /// Whether something is said after each exercise.
     var tells: Bool { [dynamics, melody, pedal].contains { $0 != .no } }
 
+    /// By chance one of these.
+    static let drawn = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]
     /// How far a piece is moved, so that it stays on the keyboard.
     func moved(_ piece: Piece) -> Int {
         guard transposes else { return 0 }
-        let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
+        let by = shift != 0 ? shift : Self.drawn.randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
         return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
     }
@@ -600,6 +602,8 @@ struct Settings: Codable, Equatable {
             if pedal == rightButton { rightButton = 66 }
         }
         let first = Settings()
+        // The levels of loudness are taken by their number, and each is above the one before.
+        if levels.count != first.levels.count || zip(levels, levels.dropFirst()).contains(where: { $0 >= $1 }) { levels = first.levels }
         // Before progressions came in free tempo what grows by itself went on up to 200 and 160: beyond 120 there is nothing to learn. A limit that the user set stays.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["isFree"] == nil {
             if harmony.most == 200 { harmony.most = first.harmony.most }
@@ -649,9 +653,11 @@ struct Settings: Codable, Equatable {
         }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            // The kinds that there were at first: who still has just these never chose, and has all when new ones come.
+            let first: [String: Set<Quiz.Kind>] = ["theory": [.signature, .above, .place, .numeral, .scale, .cadence, .tones, .figures, .tune, .far, .clef], "heard": [.interval, .degree, .chord, .bass, .progression]]
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
-                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample } : self[keyPath: quiz].met
-                if self[keyPath: quiz].kinds.isSuperset(of: met) { self[keyPath: quiz].kinds = all }
+                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample && $0 != .circle } : self[keyPath: quiz].met
+                if self[keyPath: quiz].kinds.isSuperset(of: met) || met != all && self[keyPath: quiz].kinds == first[name] { self[keyPath: quiz].kinds = all }
                 self[keyPath: quiz].met = all
             }
         }

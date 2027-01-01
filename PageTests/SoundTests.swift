@@ -77,8 +77,9 @@ import Testing
         try await app.tap("Done with the time signature")
         try await app.wait(5, "\(shown())") { player.listenMetre == Metre([2, 2, 3, 2, 2], 8) && shown().contains("11/8 (2+2+3+2+2)") }
         isKept()
-        try await app.choose("3/4", from: row)
-        try await app.wait(5, "\(shown())") { player.listenMetre == Metre([3], 4) && shown().contains("3/4") }
+        // At the largest text three entries stand whole in the menu.
+        try await app.choose("4/4", from: row)
+        try await app.wait(5, "\(shown())") { player.listenMetre == .fourFour && shown().contains("4/4") }
         try await app.close()
     }
 

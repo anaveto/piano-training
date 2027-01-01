@@ -216,6 +216,8 @@ struct Progression: Identifiable {
         return out
     }()
     static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+    /// How hard each is to keep in mind: so many different chords, and two more for chords of four notes.
+    static let sizes = Dictionary(uniqueKeysWithValues: all.map { ($0.id, Set($0.chords.map(\.text)).count + ($0.isTriads ? 0 : 2)) })
     /// The most frequent ones first; those of one group that nothing counted as they are listed.
     static func order(_ source: ChordSource) -> [Progression] {
         all.enumerated().sorted { ($1.element.share(source), $0.offset) < ($0.element.share(source), $1.offset) }.map(\.element)

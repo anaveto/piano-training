@@ -5,6 +5,7 @@
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
+MainActor.assumeIsolated { hold() }
 UserDefaults.standard.register(defaults: ["checkUp": false])
 nonisolated(unsafe) var failed = 0
 nonisolated(unsafe) var lookedAt = 0
@@ -1866,15 +1867,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("what is spent and what is left are 10 minutes together, at every second; not at \(odd.prefix(5))", odd.isEmpty)
 }
 
-/// So many seconds, and no longer. Until something is done: on a Mac with much else to do for as many looks as it has time for otherwise.
-@MainActor func wait(_ seconds: Double, until isDone: (() -> Bool)? = nil) {
-    let end = Date.now + seconds, ahead = Clock.now - ProcessInfo.processInfo.systemUptime
-    var looks = isDone == nil ? 0 : Int(1000 * seconds)
-    // The time stands still but for what a check moves it: here it goes on by itself.
-    while Date.now < end || looks > 0, isDone?() != true { looks -= 1; RunLoop.main.run(mode: .default, before: .now + 0.001); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
-}
-/// So many seconds, and no longer, with a look each time: 200 looks of a full Mac took a second, in which a question was heard again. One wait, as the time of a look between two of them is lost to the app's clock.
-@MainActor func watch(_ seconds: Double, _ look: @escaping () -> Void) { let end = Date.now + seconds; wait(seconds) { look(); return Date.now >= end } }
+/// So many seconds with a look at each thousandth of one.
+@MainActor func watch(_ seconds: Double, _ look: () -> Void) { let end = Clock.now + seconds; while Clock.now < end { wait(0.001); look() } }
 
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.
 @MainActor func questions() {
@@ -2050,7 +2044,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             wait(8) { trainer.phase == .answering }
             guard let question = trainer.question, trainer.phase == .answering else { unanswered += 1; continue }
             kinds.insert(question.kind.rawValue)
-            if question.choices.isEmpty || trainer.isMet { keyed += 1; continue }
+            if !question.isTapped || trainer.isMet { keyed += 1; continue }
             trainer.choose(Question.keys.firstIndex(of: question.answer[0][0].key)!)
             if trainer.score.answers != number + 1 { unanswered += 1 }
             wait(3) { trainer.phase != .shown }
@@ -2059,10 +2053,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         // The keyboard is there again: the others come, too. It goes while one of them stands open.
         trainer.isTapped = false; trainer.start(settings)
         func open() { wait(8) { trainer.phase == .answering } }
-        for _ in 0..<80 where { open(); return trainer.question?.choices.isEmpty == false }() { trainer.choose(0); wait(3) { trainer.phase != .shown } }
-        let isKeyed = trainer.question?.choices.isEmpty == true
+        for _ in 0..<80 where { open(); return trainer.question?.isTapped == true }() { trainer.choose(0); wait(3) { trainer.phase != .shown } }
+        let isKeyed = trainer.question?.isTapped == false
         trainer.isTapped = true; trainer.start(settings); open()
-        expect("with a keyboard, \(name): what needs keys comes, too, and gives way when it goes", isKeyed && trainer.question?.choices.isEmpty == false)
+        expect("with a keyboard, \(name): what needs keys comes, too, and gives way when it goes", isKeyed && trainer.question?.isTapped == true)
         trainer.stop()
     }
     let others = [Subject.notes, .byEar].filter { let (reader, player, statistics, _) = session($0, Settings()); return Asker(player, statistics, reader.course).hasTapped(Settings()) }

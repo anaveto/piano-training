@@ -623,12 +623,14 @@ struct Levels: Row {
 struct OwnLevel: Row {
     let words: Words
     @Binding var level: Double?
+    /// As it stands there; a guess is no single number.
+    let shown: String?
 
-    init(_ name: String, _ about: String?, _ level: Binding<Double?>) { (words, _level) = (Words(name, about), level) }
+    init(_ name: String, _ about: String?, _ level: Binding<Double?>, shown: String?) { (words, _level, self.shown) = (Words(name, about), level, shown) }
 
     /// 0 is none.
     var own: Binding<Double> { Binding { level ?? 0 } set: { level = $0 == 0 ? nil : $0 } }
-    var typed: TypedNumber { TypedNumber(words.name, level?.formatted(.number.precision(.fractionLength(1))) ?? "not set", own, 0...12, grain: 0.5) }
+    var typed: TypedNumber { TypedNumber(words.name, shown ?? "not set", own, 0...12, grain: 0.5) }
 
     var body: some View { Labeled(words) { Stepper(value: own, in: 0...12, step: 0.5) { typed }.fixedSize().accessibilityLabel(words.name) } }
 }

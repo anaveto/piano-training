@@ -7,6 +7,8 @@ struct Quiz: Codable, Equatable {
     enum Kind: String, Codable, CaseIterable, Identifiable {
         case side, interval, degree, chord, mode, melody, voices, bass, progression
         case name, staff, signature, above, place, numeral, scale, cadence, tones, figures, tune, far, clef
+        // Fifths.swift.
+        case circle
         // Of real pieces (Examples.swift).
         case made, leads, home, ending, foreign, moved
         static let theory = Array(allCases.dropFirst(9))
@@ -26,7 +28,7 @@ struct Quiz: Codable, Equatable {
         var title: String { ["side": "Higher or lower", "voices": "Two voices at once", "mode": "Scales and modes", "name": "Names of the keys", "staff": "Notes on the staff", "interval": "Intervals", "degree": "Scale degrees", "chord": "Chords", "melody": "Melodies", "bass": "Bass lines", "progression": "Progressions",
                                     "signature": "Key signatures", "above": "Intervals above and below a note", "place": "Scale degrees", "numeral": "Roman numerals", "scale": "Scales and modes", "cadence": "Cadences",
                                     "tones": "Guide tones, relatives, substitutes", "figures": "Figured bass", "tune": "Harmonising tunes",
-                                    "far": "Notes far from the staff", "clef": "Other clefs",
+                                    "far": "Notes far from the staff", "clef": "Other clefs", "circle": "Keys on the circle of fifths",
                                     "made": "Chords in real pieces", "leads": "Where chords lead", "home": "Keys of real pieces", "ending": "Phrase endings", "foreign": "Notes outside the chord", "moved": "Changes of key"][rawValue]! }
         var details: String {
             ["side": "two notes: is the second one higher, lower or the same", "voices": "two lines together, first side by side, then each its own way", "mode": "one after the other up to the octave, from major to the blues scale", "name": "as F♯ or B♭, in any octave",
@@ -35,6 +37,7 @@ struct Quiz: Codable, Equatable {
              "signature": "the tonic of a signature, and the signs of a key in their order", "above": "as a minor sixth below D♭", "place": "as ♭6 in E♭ major", "numeral": "as V7/ii in A♭ major, in any position",
              "scale": "from the tonic up to the octave", "cadence": "two or three chords, in any position", "tones": "third and seventh, the relative key, the tritone substitute", "figures": "the chord over a bass note", "tune": "chords that fit the notes of a tune",
              "far": "one written note on ledger lines, in the octave in which it is written", "clef": "one written note in the alto, tenor or soprano clef",
+             "circle": "the major and the minor key of a place, relative and neighbouring keys, their sharps and flats",
              "made": "the chord that coloured notes make, broken or spread out", "leads": "the chord that follows a dominant", "home": "the tonic of a passage", "ending": "how a phrase comes to rest", "foreign": "what a note does that is not in its chord", "moved": "the key in which a passage ends"][rawValue]!
         }
     }
@@ -116,6 +119,8 @@ struct Quiz: Codable, Equatable {
     /// Which notes may be the lowest. Turned round, some chords are the same as others: Am7 over C is C6, and Am7♭5 Cm6.
     static func turns(_ type: String) -> [Int] { ["", "m", "dim"].contains(type) ? [0, 1, 2] : ["7", "maj7", "m(maj7)"].contains(type) ? [0, 1, 2, 3] : ["m7", "m7♭5"].contains(type) ? [0, 2, 3] : [0] }
 
+    /// Its answer is tapped.
+    static func isTapped(_ item: String) -> Bool { kind(item)?.isTapped == true || Fifths.parts(item)?.ask.isTapped == true }
     static func kind(_ item: String) -> Kind? { Kind(rawValue: String(item.prefix { $0 != ":" })) }
     static func rest(_ item: String) -> String { String(item.drop { $0 != ":" }.dropFirst()) }
     private static func has(_ item: String, _ minor: Bool) -> Bool {
@@ -220,6 +225,9 @@ struct Question {
     var tune: Harmonising?
     /// A passage of a real piece; and answers in words, one of which is right.
     var example: Example?, choices: [String] = []
+    /// The circle of fifths, with what is asked on it.
+    var fifths: Fifths?
+    var isTapped: Bool { !choices.isEmpty || fifths?.ask.isTapped == true }
     /// What stands below each moment once it is right, and what is said at the end.
     var names: [String] = [], says = ""
     /// The extract that a phrase is from.
@@ -234,11 +242,11 @@ struct Question {
     var last: Double { sounds.map(\.on).max() ?? 0 }
     var end: Double { sounds.map(\.off).max() ?? 0 }
     var notes: [Int] { answer.joined().map(\.key) }
-    /// The keyboard has too few keys to tell the octave: any one is right, also of what has to be read.
+    /// The keyboard has too few keys to tell the octave, or a key is asked for and no note: any one is right, also of what has to be read.
     var isAfloat = false
     /// What has to be struck lies on the keys that there are: what was heard as a whole, of Theory all but a line each moment by itself.
     func fits(_ room: Room) -> Bool {
-        if room.isWhole || tune != nil || !choices.isEmpty { return true }
+        if room.isWhole || tune != nil || isTapped { return true }
         return kind.isTheory && !isLine ? answer.allSatisfy { room.fits($0.map(\.key)) } : room.fits(reach)
     }
     /// The keys that it takes. Whether a note is higher or lower than another one can be told only where there are keys on both sides of that one.

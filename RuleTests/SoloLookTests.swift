@@ -311,8 +311,8 @@ import Testing
         try look(own).skip { begun += 1 }
         #expect(begun == 0 && own.solo.phase == .playing && own.solo.beat < 0, "it runs already")
         own.solo.toggle()
-        try look(own).skip { begun += 1 }
-        #expect(begun == 1)
+        try look(own).skip(.hard) { begun += 1 }
+        #expect(begun == 1 && Notices.shared.open?.id == "level", "nothing is said of what was too hard")
         own.solo.stop()
         #expect(try !look(own).canSkip)
     }
