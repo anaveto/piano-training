@@ -11,7 +11,7 @@ enum History {
         var exercise: String?, key: Int?, tempo: Int?, hand: Int?, share: Double?, notes: [[Int]] = [], wrong: [[Int]] = [], again: Bool?
         /// Of a take of Performing.
         var step: String?, piece: String?, work: String?, bars: [Int]?
-        /// From version 40 on: what it was called, where each note ended and the metre; the tune that a question was from, and what was said of it at the end; of what was left the training and how.
+        /// Since there is a history: what it was called, where each note ended and the metre; the tune that a question was from, and what was said of it at the end; of what was left the training and how.
         var title: String?, ends: [Int]?, metre: [Int]?, source: String?, says: String?, training: String?, how: String?
         var automatic: Bool?
 

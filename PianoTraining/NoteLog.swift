@@ -17,7 +17,7 @@ final class NoteLog {
         /// Seconds; nothing where it was not the first answer.
         let seconds: Double?
         let automatic: Bool
-        /// By ear: the tune that it was from, as LeadBook names its extracts, and what was said of it at the end (since version 40).
+        /// By ear: the tune that it was from, as LeadBook names its extracts, and what was said of it at the end (since there is a history, History.swift).
         var source: String?, says: String?
     }
 
@@ -50,11 +50,11 @@ final class NoteLog {
         var again: Bool?
         /// Where beats of another length begin: [[0, 720]] in 6/8 (Ticks.swift).
         var beats: [[Int]]?
-        /// What stood above it, where each of its notes ends, and its metre: beats, unit, the ticks of an upbeat. With them it can be written again when its files are gone, or when it was made up (since version 40).
+        /// What stood above it, where each of its notes ends, and its metre: beats, unit, the ticks of an upbeat. With them it can be written again when its files are gone, or when it was made up (since there is a history, History.swift).
         var title: String?, ends: [Int]?, metre: [Int]?
     }
 
-    /// What was asked or stood there and was not played to its end (since version 40). `how`: "skipped", "too easy", "too hard", "could not play it" in a check-up, "broken off", "not played", "not answered".
+    /// What was asked or stood there and was not played to its end (since there is a history, History.swift). `how`: "skipped", "too easy", "too hard", "could not play it" in a check-up, "broken off", "not played", "not answered".
     struct Left: Encodable {
         var at = Date.now.timeIntervalSince1970
         var kind = "left"

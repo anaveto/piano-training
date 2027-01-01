@@ -133,7 +133,7 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
   - It can be searched, and narrowed to one training, to what had mistakes, or to what was left.
   - An entry shows the notes, each bar in the color of how it went the last time, and what its training says of it, with the pages to read on. "Practise it" opens it as a piece, with its tempo, hands and bars to choose. "Train it" or "Ask me again" begins its training with this alone. "Listen" plays it. "The whole piece" or "The whole tune" opens all of it, where the app has it.
   - By ear, a question that was not answered stands there without its name until "Show what it was" is tapped.
-  - The entries begin with the first day of the record. Up to version 39 the record had no lengths of notes, no name of a melody and nothing of what was skipped: there the lengths and the name are found again from the notes, as far as that goes.
+  - The entries begin with the first day of the record. Before this page was there, the record had no lengths of notes, no name of a melody and nothing of what was skipped: there the lengths and the name are found again from the notes, as far as that goes.
 
 ## Settings and records
 

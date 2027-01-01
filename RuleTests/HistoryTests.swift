@@ -115,7 +115,7 @@ import Testing
         #expect(sheet.begins == [0, 1440] && sheet.key(at: 0).name == "G major")
         #expect(sounds(sheet, 72) == [[0, 43, 1440], [0, 67, 960], [960, 69, 1440]])
     }
-    /// Before version 40 the lengths were not written down.
+    /// Before there was a history the lengths were not written down.
     @Test func withoutItsLengthANoteGoesOnToTheNextOne() throws {
         let notes = try #require(HistoryThing(try only(reading("gone:1-2", share: 1))).notes())
         #expect(notes.isGuessed && sounds(notes.sheet, 60) == [[0, 60, 480], [480, 62, 1920]])
@@ -215,7 +215,7 @@ import Testing
         let work = try #require(desk.opened.flatMap { Pieces.shared[$0] })
         #expect(work.sheet.bars.count >= tune.song!.count && desk.message == nil)
     }
-    /// The record did not say the tune before version 40: its notes do.
+    /// The record did not say the tune before there was a history: its notes do.
     @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes")) func aMelodyOfAnEarlierVersionIsKnownByItsNotes() throws {
         let phrase = try #require(Phrase.all(3, minor: false).first { !$0.isMinor && $0.notes.count > 5 }), tonic = Question.tonic(MusicKey(rawValue: 7), from: 60).key
         let thing = HistoryThing(try only(answer("melody:3", phrase.notes.map { tonic + $0.semitones }, right: true)))

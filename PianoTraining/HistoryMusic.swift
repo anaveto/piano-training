@@ -77,7 +77,7 @@ struct HistoryThing {
         return Int(rest).flatMap { number in own.extracts.indices.first { (own.extracts[$0].number ?? $0 + 1) == number } }.map { .init(tune: tune, extract: $0) }
     }
 
-    /// Before version 40 the record did not say which tune a melody was from: those whose notes go the same way, from the same place of the key. Often it is one; where there are more they all stand there.
+    /// Before there was a history the record did not say which tune a melody was from: those whose notes go the same way, from the same place of the key. Often it is one; where there are more they all stand there.
     var heard: [Phrase] {
         guard entry.isQuestion, let line = line({ $0.asked.count > 2 ? $0 : nil }), let key = line.tone, [.melody, .phrase].contains(line.chord.flatMap(Quiz.kind)) else { return [] }
         let first = line.asked[0], tonic = Question.tonic(key, from: 60).key
