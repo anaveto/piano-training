@@ -62,7 +62,7 @@ struct Metre: Codable, Hashable, Identifiable, Sendable {
     /// From where to where in the bar each group goes.
     private static func spans(_ groups: [Int], _ unit: Int) -> [Range<Int>] { groups.indices.map { index in let begin = groups[..<index].reduce(0, +) * 1920 / unit; return begin..<begin + groups[index] * 1920 / unit } }
     /// How many of the notes lie across a border of the groups without filling whole ones.
-    private static func crossed(_ groups: [Int], _ unit: Int, _ notes: [Range<Int>]) -> Int {
+    static func crossed(_ groups: [Int], _ unit: Int, _ notes: [Range<Int>]) -> Int {
         let edges = spans(groups, unit).map(\.lowerBound) + [groups.reduce(0, +) * 1920 / unit]
         return notes.filter { note in edges.contains { note.lowerBound < $0 && $0 < note.upperBound } && !(edges.contains(note.lowerBound) && edges.contains(note.upperBound)) }.count
     }

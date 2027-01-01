@@ -51,7 +51,7 @@ Signs and colors can be switched off.
 
 ## Accents
 
-How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder. In Scales and exercises with "Accent on every ..." an accent that is not at least 5 of 127 steps louder than its neighbors is yellow.
+How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: an accent can also be made by length or by a touch of waiting. In Scales and exercises with "Accent on every ..." an accent that is not at least 5 of 127 steps louder than its neighbors is yellow.
 
 ## Loudness
 
@@ -59,6 +59,7 @@ How much louder the notes with an accent were than those beside them is told aft
 - "Dynamics: Counts" in the options makes it one, in Sight reading, Learn a piece, and Scales and exercises. The melody above the rest and the pedal have the same choice in Sight reading and Learn a piece.
 - In Sight reading and Learn a piece the first sign has to come within about one step, such as from mp to mf, measured from how hard the player usually strikes. After that only the change counts: louder where the next sign is louder.
 - fp is loud at its own note or chord and soft right after it; the same holds for mfp, ffp and sfp. pf is a little loud, between mf and f. sf, sfz, sff, fz and rf are accents.
+- A crescendo or a diminuendo is heard between its first and its last third, with at least two notes in each; a shorter one is not judged.
 - A hairpin that leads to no sign is taken as one step, such as from p to mp. The words cresc. and dim. are not judged.
 - The pedal, where it counts, has to come down and up within 0.35 seconds of its sign. Without signs it changes with each new bass note.
 - An accent in Rhythm is right when it is louder than the four nearest notes without one in the same hand, by a third of what "Single notes too loud or too soft" in Scales and exercises allows: 5 of 127 steps. The switch is the one of Sight reading, "Dynamics".
@@ -85,7 +86,7 @@ How much louder the notes with an accent were than those beside them is told aft
 - An ornament that is written out in notes is judged note by note.
 - In free tempo no key is wrong, and none in an ornament.
 
-The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. Bach (the little book for Wilhelm Friedemann).
+The keys follow the tables of C. P. E. Bach (*Versuch*, chapter 2) and of J. S. Bach (the little book for Wilhelm Friedemann). How a trill begins does not: there it begins on the key above, here either is right, and Listen begins on the written note. In music of Bach's time the short sign also means a trill from the key above, of four notes or more.
 
 ## Chords close to one another
 
@@ -180,7 +181,7 @@ After two changes that did not help it is left out for 14 turns: 14 days for a p
 
 A page is good when all of this holds. The numbers can be changed in the settings of the training.
 
-- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are 1 and 3 in 4/4, both beats in 6/8, and 1 in 2/4 and 3/4.
+- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are here 1 and 3 in 4/4, 1 in 2/4 and 3/4, and each dotted quarter in 6/8, 9/8 and 12/8. Books call the second one of 6/8 the weak one; it counts here, as it comes as seldom as a strong beat in 4/4.
 - **What counts is there:** 80% of the bass notes, the tune and the one more note of each chord together, and two of three bass notes.
 - **Few wrong keys:** at most 1 in 20, and one slip is always allowed. A key is wrong when it is neither on the page at that beat nor in its chord.
 
@@ -195,7 +196,7 @@ A try is good when all of this holds.
 - **Together:** two notes that belong together are not far apart. This is the average distance over the whole piece, early or late alike. In strict tempo it may be 80 thousandths of a second in the first stage, 50 in the second and 30 in the third. Where the tempo is free it may be 100, 70 and 50. The setting "Distance allowed" makes this wider or closer.
 - **Own notes in time:** 70% of the player's notes in the first stage, 80% in the second and 85% in the third.
 - **Back in the next bar:** after a bar in which less than half was played, the next bar is there again. Stopping, repeating a note or going back costs more than a wrong note.
-- **What the step asks for:** the entry on its beat, the softer sound under the singer, the slower bar where the player leads.
+- **What the step asks for:** the entry on its beat, the softer sound under the singer, the slower bar where the player leads. How loud both are is compared over two bars each, in the last stage, where loud and soft change faster, over one. Where the singer hardly got softer in what the player played, nothing is said of going along.
 
 Two players are usually [30 to 50 thousandths of a second](https://www.frontiersin.org/articles/10.3389/fnhum.2013.00253) apart. A single wrong note costs nothing.
 
@@ -209,7 +210,9 @@ Playing by ear, and the rows of notes, scales, bass lines, two voices and progre
 
 With “Free tempo” off they are played in time and judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
 
-A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
+A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake. In one or two bars eight notes of ten are enough, in sixteen or more two of three. With a bass, three of four chords have their bass note, as the first or the lowest one; of two or three chords one may lack it. With chords, each of these has its third or seventh too, and in half of the chords it is played besides the tune. What was missing is said: the phrases, the chords, the bass, or that there were too few notes.
+
+In Theory the chord that something leads to is right with its seventh and without, never with both sevenths. Where several chords are asked for, a ninth may be added, on V also ♭9, to a major chord a sixth, and to a chord of three notes its seventh.
 
 ## Performing
 
