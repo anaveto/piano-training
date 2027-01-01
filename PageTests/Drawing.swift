@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import Testing
 @testable import PianoTraining
@@ -36,11 +37,13 @@ import Testing
         step("add A")
         return .shared
     }()
-    /// A step that tools/test.sh does when it reads it.
+    /// A step of the test piano, which reads it in the app's log, so that it comes to it after what the app said before, and before what it says after; printed for whoever reads the test's.
     static func step(_ name: String) {
         if name.hasSuffix(" A") { isAway = name == "remove A" }
+        steps.notice("STEP \(name, privacy: .public)")
         print("STEP \(name)"); fflush(stdout)
     }
+    private static let steps = os.Logger(subsystem: "PianoTraining", category: "app")
     /// The first keyboard that is seen is paired without a tap.
     static var pairs = true
     /// The test piano was taken away: nothing waits for it.
@@ -142,9 +145,9 @@ import Testing
     }
 
     /// The next screen of it; false at its end.
-    func goOn() -> Bool {
+    func goOn(_ share: Double = 0.8) -> Bool {
         guard let list, list.contentOffset.y < Self.end(list) - 1 else { return false }
-        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + 0.8 * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: min(Self.end(list), list.contentOffset.y + share * list.bounds.inset(by: list.adjustedContentInset).height)), animated: false)
         return true
     }
 

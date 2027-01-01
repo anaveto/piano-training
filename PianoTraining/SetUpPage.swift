@@ -51,7 +51,7 @@ struct SetUpPage<Rows: View, More: View>: View {
                 }
                 .font(.title3)
             }
-            if course.lacksKeys { Text("Waits for a keyboard with more keys: the one in use has \(settings.keyCount)").font(.title3).foregroundStyle(.secondary) }
+            if course.lacksKeys { Text(settings.room.isPart ? "Waits for more keys: only \(settings.room.name) are set for the keyboard in use" : "Waits for a keyboard with more keys: the one in use has \(settings.keyCount)").font(.title3).foregroundStyle(.secondary) }
             StartButton(settings: settings, isDisabled: isEmpty || course.lacksKeys, isCovered: isCovered || showsProgress || showsSettings) { (byPedal, anyway, started) = ($0, false, true) }
         }
         .onPaper()

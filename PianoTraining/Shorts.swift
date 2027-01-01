@@ -59,7 +59,7 @@ import Foundation
     /// Whether one of this length lies on the keys; until it is known how far they go there is one.
     func isThere(_ bars: ClosedRange<Int>, on room: Room) -> Bool {
         if room.isWhole || !library.isMeasured { return true }
-        let name = "\(room.keys) \(bars)", own = found[name] ?? works.keys.contains { !stretches($0, bars, on: room).isEmpty }
+        let name = "\(room.name) \(bars)", own = found[name] ?? works.keys.contains { !stretches($0, bars, on: room).isEmpty }
         found[name] = own
         return own
     }

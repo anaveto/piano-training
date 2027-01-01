@@ -258,7 +258,7 @@ final class Soloist {
             // Eight bars of a tune until that is firm, then sixteen, and all of it once it is known.
             recipe = recipe(next, course.step(solo: next), notes: course.notes(solo: next), bars: course[next].stage == .known ? 0 : course.isFirm(next) ? 16 : 8)
         } else {
-            if deck.isEmpty { deck = own.list.reversed().filter { !missing.contains($0) } }
+            if deck.isEmpty { deck = own.list.reversed().filter { settings.room.takes($0, of: .solo) && !missing.contains($0) } }
             (item, tempo) = (nil, own.tempo)
             recipe = deck.popLast().map { chosen($0, number: number) }
         }
@@ -292,7 +292,8 @@ final class Soloist {
         out.idea = (open.isEmpty ? all.shuffled() : open).first { idea in
             var next = out
             next.idea = idea
-            return made(next, tempo: tempo).map { $0.source != nil && settings.room.fits($0.line.map(\.key)) } == true
+            // As it is written: on the keys each note could be put by itself.
+            return drawn(next, tempo, false, false).map { $0.source != nil && settings.room.fits($0.line.map(\.key)) } == true
         }
         return out
     }
@@ -300,7 +301,8 @@ final class Soloist {
     /// What it was the first time, copied alone the other times: the player's own line comes only once.
     private func made(_ recipe: Recipe, tempo: Int, isFree: Bool = false, isAgain: Bool = false) -> SoloExercise? {
         var out = lacks(recipe.item) ? nil : drawn(recipe, tempo, isFree, isAgain)
-        if !settings.room.holdsBoth { out?.middle = 0 }
+        out?.lie(on: settings.room)
+        if !settings.room.holdsBoth || settings.room.isPart && out.map({ own in (own.line + own.phrases).contains { $0.key < own.middle } }) == true { out?.middle = 0 }
         return out
     }
     private func drawn(_ recipe: Recipe, _ tempo: Int, _ isFree: Bool, _ isAgain: Bool) -> SoloExercise? {
@@ -321,7 +323,7 @@ final class Soloist {
         if way == .motif { plan.change = .place }
         return SoloExercise(progression, way, in: key, bars: own.bars, turn: recipe.number, chords: own.chords, bass: own.bass, plan: plan, idea: recipe.idea,
                             // After a line that was heard as between two rounds in one key; in free tempo there is no beat to keep.
-                            count: isFree && !settings.countsFree ? 0 : counted((way != .fours || step != .own) && plan.listens ? settings.gapSame : settings.countdown, tempo))
+                            count: isFree && !settings.countsFree ? 0 : counted((way != .fours || step != .own) && plan.listens ? settings.gapSame : settings.countdown, tempo), on: settings.room)
     }
 
     /// A time that is set in beats at 60 a minute, in quarter notes.

@@ -7,7 +7,11 @@ struct Sheet: Codable, Equatable {
     enum Instrument: String, CaseIterable, Decodable { case piano, singer, drums, bass, violin, cello, flute }
     /// One key, in seconds; of the drums by its number in General MIDI.
     /// `velocity`: nothing where it is as loud as all that the app plays.
-    struct Sounding { let key: Int, on: Double, off: Double; var velocity: Int?, by = Instrument.piano }
+    struct Sounding {
+        let key: Int, on: Double, off: Double
+        var velocity: Int?, by = Instrument.piano
+        func at(_ key: Int) -> Sounding { Sounding(key: key, on: on, off: off, velocity: velocity, by: by) }
+    }
 
     /// `step`: letters from C0, 7 to an octave. `isTied`: held into the next note. `isAcross`: on the other hand's staff.
     struct Pitch: Codable, Hashable {

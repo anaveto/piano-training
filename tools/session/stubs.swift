@@ -41,12 +41,15 @@ struct Plate {
     @discardableResult func perform(_ notes: [Sheet.Sounding], at time: Double? = nil, follows: Bool = false) throws -> Double {
         if !follows, let last = performed.last, let at = last.at, (last.notes.map(\.off).max() ?? 0) + at > Clock.now { cut += 1 }
         performed.append((time, notes))
+        sounded.append(notes.map(\.key))
         return time ?? Clock.now
     }
     func ahead(for all: Set<Sheet.Instrument>) -> Double { 0.07 }
     /// The questions of Ear and the chords.
     var played: [[Int]] = []
-    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }) }
+    /// The keys of all that it played, in order.
+    var sounded: [[Int]] = []
+    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }); sounded.append(moments.flatMap { $0 }) }
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
     func stop() { stops += 1 }
     /// Applause and coughs.
