@@ -86,6 +86,7 @@ private struct SitePage: UIViewRepresentable {
     @ObservationIgnored private(set) lazy var view: WKWebView = {
         let setup = WKWebViewConfiguration()
         setup.allowsInlineMediaPlayback = true
+        if let browser = site.browser { setup.applicationNameForUserAgent = browser }
         // The pedal is no touch: without this the exercise that it starts would have no sound.
         setup.mediaTypesRequiringUserActionForPlayback = []
         setup.userContentController.addUserScript(WKUserScript(source: Self.midi, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
@@ -175,12 +176,15 @@ private struct SitePage: UIViewRepresentable {
 
     // MARK: What is added to the site
 
-    /// Finds the buttons by what they are called, each by its innermost part: one that is covered, grey or hidden cannot be pressed by hand either.
-    private var buttons: String { "const called = { \(site.buttons.map { "\($0.act.rawValue): /^(\($0.called))$/" }.joined(separator: ", ")) };" + Self.finding }
+    /// Finds the buttons by what they are called or where they stand, each by its innermost part: one that is covered, grey or hidden cannot be pressed by hand either.
+    private var buttons: String {
+        let all = site.buttons.map { #"{ act: "\#($0.act.rawValue)", called: /^(\#($0.called))$/, at: "\#($0.at ?? "")", keyed: "\#($0.key?.at ?? "")", key: \#($0.key?.number ?? 0) }"# }
+        return "const buttons = [\(all.joined(separator: ", "))];" + Self.finding
+    }
     private static let finding = #"""
     var piano = (() => {
         const says = one => [one.value, one.textContent, one.getAttribute("aria-label"), one.title].map(text => String(text ?? "").replace(/\s+/g, " ").trim().toLowerCase());
-        const kind = one => Object.keys(called).find(act => says(one).some(text => called[act].test(text)));
+        const is = (one, { called, at, keyed }) => at && one.matches(at) || keyed && one.matches(keyed) || says(one).some(text => called.test(text));
         const isFree = one => one.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && !one.closest(":disabled, [aria-disabled=true], [inert]");
         // true or false: in sight or not; null: something lies over it.
         const sight = one => {
@@ -193,12 +197,18 @@ private struct SitePage: UIViewRepresentable {
         let all = [];
         return {
             found() {
-                const named = [...document.querySelectorAll("body *")].filter(one => one instanceof HTMLElement && one.childElementCount < 6 && kind(one));
-                const seen = named.filter(one => !named.some(other => other !== one && one.contains(other)) && isFree(one)).map(one => [one, sight(one)]).filter(([, isInSight]) => isInSight !== null);
-                all = seen.map(([one]) => one);
-                return JSON.stringify(seen.map(([one, isInSight]) => ({ act: kind(one), isInSight })));
+                const parts = [...document.querySelectorAll("body *")].filter(one => one instanceof HTMLElement && one.childElementCount < 6);
+                all = buttons.flatMap(button => {
+                    const named = parts.filter(one => is(one, button));
+                    return named.filter(one => !named.some(other => other !== one && one.contains(other)) && isFree(one)).map(one => ({ ...button, one, isInSight: sight(one) }));
+                }).filter(({ isInSight }) => isInSight !== null);
+                return JSON.stringify(all.map(({ act, isInSight }) => ({ act, isInSight })));
             },
-            press(place) { all[place].click(); },
+            press(place) {
+                const { one, keyed, key } = all[place];
+                if (!keyed || !one.matches(keyed)) return one.click();
+                for (const type of ["keydown", "keyup"]) document.body.dispatchEvent(new KeyboardEvent(type, { key: String.fromCharCode(key), keyCode: key, which: key, bubbles: true, cancelable: true }));
+            },
             names() { return [...document.querySelectorAll("button, a, [role=button], input[type=button], input[type=submit]")].filter(isFree).slice(0, 40).map(one => (says(one).find(text => text) ?? "." + one.className).slice(0, 30)).join(" | "); }
         };
     })();
@@ -214,9 +224,15 @@ private struct SitePage: UIViewRepresentable {
         };
         const input = port(["midimessage", "statechange"], {
             id: "piano", type: "input", manufacturer: "", name: "", version: "", state: "disconnected", connection: "closed",
-            open() { this.connection = "open"; return Promise.resolve(this); }, close() { this.connection = "closed"; return Promise.resolve(this); }
+            open() { return turn("open"); }, close() { return turn("closed"); }
         });
         const access = port(["statechange"], { inputs: new Map(), outputs: new Map(), sysexEnabled: false });
+        const tell = () => { for (const one of [input, access]) one.dispatchEvent(Object.assign(new Event("statechange"), { port: input })); };
+        // That it was opened is told, too, before the promise is kept: Piano Marvel looks for the keyboard only then.
+        const turn = connection => {
+            if (input.connection != connection) { input.connection = connection; tell(); }
+            return Promise.resolve(input);
+        };
         let told, first = new Promise(done => told = done);
         // It waits for the app's first word: a site looks at the inputs once, and may not look again.
         navigator.requestMIDIAccess = () => first.then(() => access);
@@ -226,7 +242,7 @@ private struct SitePage: UIViewRepresentable {
                 input.state = state;
                 if (name === null) access.inputs.delete(input.id); else { input.name = name; access.inputs.set(input.id, input); }
                 told();
-                if (isNew) for (const one of [input, access]) one.dispatchEvent(Object.assign(new Event("statechange"), { port: input }));
+                if (isNew) tell();
             },
             play(bytes, ago) {
                 const event = Object.assign(new Event("midimessage"), { data: new Uint8Array(bytes) });

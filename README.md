@@ -24,6 +24,7 @@ This page describes version 37 (January 2027). The results in the pictures are m
 - **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
 - **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account: the middle pedal presses “Start” and “Next”.
+- **Piano Marvel.** Its [site](https://pianomarvel.com), with your account: the library, lessons, graded pieces and the sight reading test hear your piano, and the pedals play, go on to the next piece and play again.
 
 **Listening**
 

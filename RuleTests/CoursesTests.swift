@@ -124,7 +124,7 @@ import Testing
 
     @Test func eachTrainingStandsUnderItsCategory() {
         #expect(Category.allCases.map { $0.places.map(\.title) } == [
-            ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight", "Sight Reading Factory"], ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
+            ["Sight reading", "Leaving notes out", "Lead sheets", "Transposing at sight", "Sight Reading Factory", "Piano Marvel"], ["Notes and chords by ear", "Playing by ear", "Transposing by ear", "Finding mistakes"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
             ["Scales and exercises", "Fingering", "Rhythm"], ["Improvisation", "Playing with others", "Free play"], ["Learn a piece", "Performing", "Repertoire"] + (Performances.isThere ? ["Great performances"] : [])])
     }
 

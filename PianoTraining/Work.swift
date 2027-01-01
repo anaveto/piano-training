@@ -417,7 +417,7 @@ extension Act {
         case .take: Words("Take this kind", nil)
         case .away: Words("Take a message away", "Also “Not now” and “Go on”.")
         case .accept: Words("The button of a message", "Such as “Practise now”. Where a message has none, it goes.")
-        case .factoryStart, .factoryNext, .factoryRetry: Words(Site.allCases.lazy.flatMap(\.buttons).first { $0.act == self }?.name ?? rawValue, nil)
+        case .factoryStart, .factoryNext, .factoryRetry, .marvelPlay, .marvelNext, .marvelAgain: Words(Site.allCases.lazy.flatMap(\.buttons).first { $0.act == self }?.name ?? rawValue, nil)
         }
     }
 }
