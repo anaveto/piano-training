@@ -11,7 +11,9 @@
       "containerPath" : "container:PianoTraining.xcodeproj",
       "identifier" : "B1000000000000000000000B",
       "name" : "PianoTraining"
-    }
+    },
+    "testTimeoutsEnabled" : true,
+    "defaultTestExecutionTimeAllowance" : 600
   },
   "testTargets" : [
     {
