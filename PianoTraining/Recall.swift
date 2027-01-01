@@ -12,11 +12,15 @@ enum Recall {
         var low: [(key: Int, at: Int)] = [], chords: [(from: Int, to: Int, name: String, bass: Int, core: Set<Int>)] = []
         /// So long, in bars.
         var bars = 0.0, bar = 1920
+        /// So many chords may be off: one of four, and of two or three one.
+        var spare: Int { max(chords.count / 4, chords.count > 1 ? 1 : 0) }
     }
 
     struct Heard {
         /// How much of the tune was there, 0 to 1, and of the bass line; the phrases that were not, and the chords, by their numbers.
         var share = 0.0, low = 1.0, lost: [Int] = [], off: [Int] = []
+        /// Where the upper line has too few notes, how many it has; and the chords whose third or seventh was in the tune alone.
+        var few: Int?, bare = 0
         var isRight = false
     }
 
@@ -116,6 +120,7 @@ enum Recall {
                 from += 1
             }
         }
+        if 5 * best.line.count < 4 * keys.count { heard.few = best.line.count }
         // Nor phrases in a row that last six.
         var row = 0
         for (number, begin) in want.phrases.enumerated() {
@@ -135,7 +140,6 @@ enum Recall {
         }
         if !want.low.isEmpty { heard.low = pair(want.low.map(\.key), line(strokes, from: best.split, isHigh: false).map { strokes[$0].key }).share }
         // The tune may bring the note that makes a chord, but not everywhere.
-        var bare = 0
         for (number, chord) in want.chords.enumerated() {
             // Before the first note of the tune and after its last there is nothing that says when.
             let begin = fixed.first.map { Double(chord.from) < $0.0 } ?? true ? -Double.infinity : time(chord.from), end = fixed.last.map { Double(chord.to) > $0.0 } ?? true ? Double.infinity : time(chord.to)
@@ -149,10 +153,10 @@ enum Recall {
             let hand = own.filter { !isLed.contains($0) }.map { strokes[$0].key }
             let isLow = begin.isFinite && end.isFinite ? hand.first.map { $0 % 12 == chord.bass } ?? false || hand.min().map { $0 % 12 == chord.bass } ?? false : hand.contains { $0 % 12 == chord.bass }
             if !isLow || !chord.core.isEmpty && !own.contains(where: { chord.core.contains(strokes[$0].key % 12) }) { heard.off.append(number) }
-            if !chord.core.isEmpty, !hand.contains(where: { chord.core.contains($0 % 12) }) { bare += 1 }
+            if !chord.core.isEmpty, !hand.contains(where: { chord.core.contains($0 % 12) }) { heard.bare += 1 }
         }
         let isTune = heard.share >= bound(want.bars) && isWhole
-        heard.isRight = isTune && heard.low >= bound(want.bars) - 0.05 && 4 * heard.off.count <= max(want.chords.count, want.chords.count > 1 ? 4 : 0) && 2 * bare <= want.chords.count
+        heard.isRight = isTune && heard.low >= bound(want.bars) - 0.05 && heard.off.count <= want.spare && 2 * heard.bare <= want.chords.count
         // Something has to be worked on: the phrase of which least was there.
         if !isTune, heard.lost.isEmpty, let worst = parts.indices.min(by: { parts[$0].found * parts[$1].all < parts[$1].found * parts[$0].all }) { heard.lost = [worst] }
         return heard
@@ -197,7 +201,7 @@ struct WholeTune {
             let low = change.chord.bass.map { chord.low($0.letter, $0.semitones, in: key) } ?? chord.root(in: key)
             var bass = Written(step: low.letter + 14, alter: low.alter)
             while bass.key < 40 { bass.step += 7 }
-            return (change.from, change.to, chord, bass, isNumbered ? Shift.number(chord) : chord.symbol(in: key) + (change.chord.bass == nil ? "" : "/" + Numeral.name(low)), key)
+            return (change.from, change.to, chord, bass, isNumbered ? Shift.number(chord, over: change.chord.bass) : chord.symbol(in: key) + (change.chord.bass == nil ? "" : "/" + Numeral.name(low)), key)
         }
         guard line.allSatisfy({ (21...108).contains($0.note.key) }), !chords.isEmpty, !parts.isEmpty else { return nil }
     }
@@ -343,6 +347,12 @@ extension Question {
         return hands(item, bars: level <= 4 ? 1 : level <= 8 ? 2 : 4, middle: 1 + 0.7 * Double(level - 1), most: 5 + 2 * level, in: key, tempo: tempo, given: isGiven, on: room, library)
     }
 
+    /// The first notes of both hands, or of the one that begins alone, as they are written in the key: B in C minor, not C♭.
+    static func begins(_ high: [(key: Int, at: Int)], _ low: [(key: Int, at: Int)], in key: MusicKey) -> [Written] {
+        let first = min(high[0].at, low[0].at)
+        return [low, high].filter { $0[0].at == first }.map { key.written($0[0].key).note }
+    }
+
     /// `middle`: about as hard to read. `most`: moments in it.
     static func hands(_ item: String, bars: Int, middle: Double, most: Int, in key: MusicKey, tempo: Int, given isGiven: Bool, on room: Room, _ library: Library) -> Question? {
         func lies(_ index: Int) -> Bool { room.isWhole || library.reach(index).fits(room, sharps: key.sharps) }
@@ -368,7 +378,7 @@ extension Question {
             example = Example(id: example.id, extract: index, key: key, marked: end < piece.ticks ? 0..<end : nil, isNote: false, end: end)
             guard let sounds = try? example.engrave(tempo: tempo) else { continue }
             (question.example, question.sounds, question.says) = (example, sounds, example.title)
-            let first = min(high[0].at, low[0].at), begin = [low, high].filter { $0[0].at == first }.map { Question.written($0[0].key, in: key) }
+            let begin = begins(high, low, in: key)
             (question.answer, question.given) = ([begin], isGiven ? [begin] : [])
             let want = Recall.Want(line: high, phrases: [high[0].at], low: low, bars: Double(bars), bar: piece.bar)
             // Where the hands cross, the two lines are not told apart, however well they are played.
@@ -377,19 +387,5 @@ extension Question {
             return question
         }
         return nil
-    }
-
-    /// A key of the keyboard as it is written in this key: a note of its scale, else the sharp or the flat that the signature leans to.
-    static func written(_ note: Int, in key: MusicKey) -> Written {
-        let own = [-1, 0, 1].compactMap { alter -> Written? in
-            let plain = Written(key: note - alter)
-            return plain.alter == 0 ? Written(step: plain.step, alter: alter) : nil
-        }
-        let signs = { (note: Written) -> Int in
-            let letter = note.step % 7, order = [3, 0, 4, 1, 5, 2, 6], place = order.firstIndex(of: letter)!
-            let usual = key.sharps > place ? 1 : -key.sharps > 6 - place ? -1 : 0
-            return abs(note.alter - usual) * 4 + abs(note.alter - (key.sharps >= 0 ? 1 : -1))
-        }
-        return own.min { signs($0) < signs($1) } ?? Written(key: note)
     }
 }

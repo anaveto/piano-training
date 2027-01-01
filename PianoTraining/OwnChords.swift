@@ -71,6 +71,20 @@ struct OwnChords: Equatable {
         } ?? 0
     }
 
+    /// The same in major and minor. The raised seventh of a minor key counts as one of its notes where its tonic and its third are there, too: F♯ G A B♭ is in G minor. A white key
+    /// is not made a sharp for that: F F♯ A stays as it is.
+    static func key(of keys: [Int]) -> MusicKey {
+        let all = (-6...6).flatMap { [MusicKey(rawValue: $0 + 7), MusicKey(rawValue: $0 + 22)] }
+        func cost(_ key: MusicKey) -> Int {
+            let tonic = ((key.sharps * 7 + 9) % 12 + 12) % 12, classes = Set(keys.map { $0 % 12 }), isMinor = key.isMinor && classes.isSuperset(of: [tonic, (tonic + 3) % 12])
+            return keys.filter { one in
+                let (note, sign) = key.written(one)
+                return sign && !(isMinor && one % 12 == (tonic + 11) % 12 && (note.alter == 0 || Written(key: one).alter != 0))
+            }.count
+        }
+        return all.min { (cost($0), abs($0.sharps), $0.isMinor ? 1 : 0) < (cost($1), abs($1.sharps), $1.isMinor ? 1 : 0) }!
+    }
+
     /// The sign that a note on this step has by the signature.
     static func sign(_ step: Int, _ sharps: Int) -> Int {
         // F C G D A E B, and backwards for the flats.

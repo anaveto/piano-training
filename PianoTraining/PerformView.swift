@@ -468,7 +468,7 @@ struct PerformRows: Rowed {
             Seconds("At a fermata, a rest or the end of a section", "There you may take your time. Only a longer wait is a stop.", usual: first.pause, $settings.performing.pause, least: 0.5, most: 20)
             Number("Going back or leaving out: from", "So many chords again, or left out, are more than a slip of the finger.", usual: first.again, $settings.performing.again, 2...10) { counted($0, "chord") }
             Number("Most of the notes: from", "A whole piece with so many notes right counts as played in Repertoire.", usual: first.good, $settings.performing.good, 50...100) { "\($0) of 100" }
-            Number("The tempo held up to", "A greater change from the first third to the last one is mentioned. Slower playing is never a mistake.", usual: first.held, $settings.performing.held, 5...100, step: 5) { "\($0)% change" }
+            Number("The tempo held up to", "How much the tempo may change from the first third to the last one. More than this is called faster or slower, less than this but more than 5% a little faster or slower. It never decides whether the take went well.", usual: first.held, $settings.performing.held, 5...100, step: 5) { "\($0)% change" }
             Seconds("The take is over after", "So much silence after the last note.", usual: first.silence, $settings.performing.silence, least: 1)
         }
         Section("Steps") {

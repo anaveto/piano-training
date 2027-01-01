@@ -7,7 +7,7 @@ extension ScanRepair {
     /// Whoever changes what comes out of it raises `ScanKept.now`: the pieces that were read before are then corrected once more.
     static func corrected(_ file: Data, _ picture: CGImage, say: (String) -> Void) throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place]) {
         var sheet = try Sheet(file: file)
-        sheet.repairRhythm()
+        sheet.repairRhythm(file)
         say("lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
         let ink = ScanInk(picture), own = plain(sheet, file: file, picture: picture, ink: ink)
         var fixes = ScanFixes(own.changes, own.doubts, in: &sheet), unclear: [Sheet.Place] = []
@@ -160,7 +160,7 @@ struct ScanSigns {
                     // Its time is long for the room that it has: the others of the bar stand as close as this one and the note between.
                     guard old.length.type > 0, old.length.dots == 0, !old.length.isTuplet, Int(old.length.ticks) == ticks, ticks >= 240, b.x - a.x > 1.5 * ScanInk.median(steps) * Double(ticks) / 2, b.x - a.x > 3.2 * u,
                           own.contains(where: { $0.tick != a.tick && sheet.bars[bar].voices[$0.events[0].voice].events[$0.events[0].event].length.ticks <= Double(ticks / 2) }) else { continue }
-                    let line = a.line + staff, middle = (a.x + b.x) / 2, clef = sheet.bars[...bar].flatMap(\.clefs).last { $0.staff == staff } ?? (staff == 0 ? .treble : .bass)
+                    let line = a.line + staff, middle = (a.x + b.x) / 2, tick = a.tick + ticks / 2, whole = sheet.ticks(of: bar)
                     var best = (like: 0.0, x: 0.0, height: 0)
                     for height in -4...12 {
                         let y = top(line, middle) + (4 - Double(height) / 2) * gap(line) + (a.down + b.down) / 2
@@ -168,7 +168,12 @@ struct ScanSigns {
                     }
                     Self.trace("missing? bar \(bar + 1) staff \(staff) after \(a.tick): \(best)")
                     guard best.like > 0.7, let spot = old.spot else { continue }
-                    let step = clef.low + best.height, before = sheet.bars[bar].voices[first.voice].events[...first.event].flatMap(\.pitches).last { $0.step == step }
+                    // The clef and the octave line that hold there, and the last sign on its line, in whichever voice it stands.
+                    let clef = sheet.bars[bar].clefs.sorted { $0.tick < $1.tick }.last { $0.staff == staff && $0.tick <= tick } ?? sheet.clef(staff, at: bar)
+                    let step = clef.low + best.height + 7 * (sheet.bars[bar].octaves?.first { $0.staff == staff && $0.from <= tick && tick < $0.to ?? whole }?.up ?? 0)
+                    let before = sheet.bars[bar].voices.flatMap { voice in
+                        zip(voice.events, Sheet.starts(voice.events, bar: whole)).flatMap { event, start in event.pitches.filter { $0.step == step && ($0.isAcross ? 1 - voice.staff : voice.staff) == staff && start <= tick }.map { (start: start, alter: $0.alter) } }
+                    }.sorted { $0.start < $1.start }.last
                     var note = Sheet.Event(pitches: [Sheet.Pitch(step: step, alter: before?.alter ?? Self.sign(of: step, sheet.sharps(at: bar)))], length: half)
                     note.spot = CGPoint(x: best.x * scale, y: Double(spot.y) + (top(line, middle) + (4 - Double(best.height) / 2) * gap(line) - a.bottom) * scale)
                     sheet.bars[bar].voices[first.voice].events[first.event].length = half
@@ -868,7 +873,7 @@ struct ScanSigns {
     // MARK: Ornaments
 
     /// What the ornaments look like at 24 by 16 points, and how wide they are for their height. The reader takes every mordent and turn for the same one.
-    private static let drawnOrnaments: [(name: String, values: [Float], wide: Double)] = [("trill-mark", 0xE566), ("mordent", 0xE56D), ("inverted-mordent", 0xE56C), ("inverted-mordent", 0xE56E), ("turn", 0xE567), ("inverted-turn", 0xE568), ("fermata", 0xE4C0)].compactMap { name, code in
+    private static let drawnOrnaments: [(name: String, values: [Float], wide: Double)] = [("trill-mark", 0xE566), ("mordent", 0xE56D), ("inverted-mordent", 0xE56C), ("inverted-mordent", 0xE56E), ("turn", 0xE567), ("inverted-turn", 0xE568), ("inverted-turn", 0xE569), ("fermata", 0xE4C0)].compactMap { name, code in
         ScanInk.sign(UInt16(code), space: 60, edge: 0).map { (name, ScanInk.figure($0, 24, 16), Double($0.width) / Double($0.height)) }
     }
 
@@ -877,7 +882,7 @@ struct ScanSigns {
         func isMarked(_ i: Int) -> Bool { columns[i].events.contains { !sheet.bars[columns[i].bar].voices[$0.voice].events[$0.event].marks.isDisjoint(with: names) } }
         let open = columns.indices.filter { i in isMarked(i) && !found.contains { $0.column == i } }
         guard !open.isEmpty else { return }
-        let kinds = [("trill-mark", 0xE566), ("mordent", 0xE56D), ("inverted-mordent", 0xE56C), ("inverted-mordent", 0xE56E), ("turn", 0xE567), ("inverted-turn", 0xE568)].flatMap { name, code in
+        let kinds = [("trill-mark", 0xE566), ("mordent", 0xE56D), ("inverted-mordent", 0xE56C), ("inverted-mordent", 0xE56E), ("turn", 0xE567), ("inverted-turn", 0xE568), ("inverted-turn", 0xE569)].flatMap { name, code in
             [0.9, 1, 1.1].compactMap { size in ScanInk.sign(UInt16(code), space: u * size, edge: 1).map { (name: name, shape: $0.soft(max(0.6, 0.06 * u))) } }
         }
         func look(_ i: Int) -> (name: String, like: Double, other: Double) {
@@ -960,12 +965,15 @@ struct ScanSigns {
     private static func plain(_ word: String) -> [Character] { Array(word.lowercased().filter(\.isLetter)) }
     /// Letters that look the same in two alphabets are those of the word's other ones.
     private static let twins: [Character: Character] = ["а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x", "і": "i", "ѕ": "s", "ј": "j", "к": "k", "м": "m", "т": "t", "А": "A", "Е": "E", "О": "O", "Р": "P", "С": "C", "Т": "T", "М": "M", "К": "K", "В": "B", "Н": "H", "Х": "X"]
-    private static func spelled(_ read: String) -> String {
+    /// A frequent word whose letters were not all read right. Its ending stays: a melody is "marcata", notes are "staccati".
+    static func spelled(_ read: String) -> String {
         let letters = read.filter(\.isLetter), isMixed = letters.contains { $0.unicodeScalars.first!.value < 0x250 } && letters.contains { twins[$0] != nil }
         let word = isMixed && letters.allSatisfy { $0.unicodeScalars.first!.value < 0x250 || twins[$0] != nil } ? String(read.map { twins[$0] ?? $0 }) : read
         let own = plain(word)
         guard own.count >= 5, let near = frequent.first(where: { other in let other = plain(other); return other.count == own.count && (1...own.count / 4).contains(zip(own, other).count { $0 != $1 }) }) else { return word }
-        return word.first!.isUppercase ? near.prefix(1).uppercased() + near.dropFirst() : near
+        let last = own[own.count - 1], isOther = near.hasSuffix("o") && !near.hasSuffix("ndo") && "aei".contains(last) || near.hasSuffix("e") && last == "i"
+        let new = isOther ? near.dropLast() + String(last) : near
+        return word.first!.isUppercase ? new.prefix(1).uppercased() + new.dropFirst() : new
     }
     /// Loudness is the reader's; and what is no word.
     private static func isWord(_ text: Text) -> Bool {

@@ -132,7 +132,7 @@ extension Question {
             guard let goal = numeral(), let end = more[5] as? Int, let marked = example?.marked else { return false }
             let notes = chord(goal, from: 52)
             (example!.stop, example!.end, example!.tones) = (marked.upperBound, end, notes.map { $0.key % 12 })
-            (answer, may) = ([notes], [goal.type.intervals[1].semitones == 3 ? [(notes[0].key + 10) % 12] : [(notes[0].key + 10) % 12, (notes[0].key + 11) % 12]])
+            lead(to: notes)
             (asks, says) = ("ii and V are coloured. Play the chord that they lead to", "ii–V of \(parts.last!) in \(key.full), then \(goal.symbol(in: major))")
         case .suits:
             guard let own = numeral(), let marked = example?.marked else { return false }
@@ -171,8 +171,8 @@ extension Question {
             }
             guard chords.count == rows.count, chords.count > 1 else { return false }
             (answer, names) = (chords.map { chord($0.numeral, from: 52) }, chords.map(\.name))
-            // A ninth, a sixth or a seventh may be there, and the fifth of a chord with a seventh may be missing.
-            may = zip(chords, answer).map { own, notes in Set((own.numeral.type.intervals[1].semitones == 3 ? [2, 10] : own.name.hasPrefix("V") ? [2, 9, 10] : [2, 9, 11]).map { (notes[0].key + $0) % 12 }) }
+            // The fifth of a chord with a seventh may be missing.
+            may = zip(chords, answer).map { own, notes in Set(Self.added(to: own.numeral.type, own.name).map { (notes[0].key + $0) % 12 }) }
             lacks = answer.map { $0.count == 4 && $0[2].key - $0[0].key == 7 ? [$0[2].key % 12] : [] }
             says = chords.map { $0.numeral.symbol(in: major) }.joined(separator: " – ")
             if kind == .onward {
@@ -193,6 +193,19 @@ extension Question {
         default: return false
         }
         return true
+    }
+
+    /// A chord that something leads to is right with its seventh and without: one of both where the tune has none, and its own where it has one.
+    mutating func lead(to goal: [Written]) {
+        let root = goal[0].key
+        (answer, may) = ([goal], [goal.count > 3 ? [] : goal[1].key - root == 3 ? [(root + 10) % 12] : [(root + 10) % 12, (root + 11) % 12]])
+        if goal.count > 3 { others[0] = [Other(notes: Array(goal.prefix(3)), lacks: [], name: "", says: "")] }
+    }
+
+    /// What may be there besides the notes of a chord, in half steps over its root: a ninth, in a major chord a sixth, over V ♭9 too, and the seventh where it has none.
+    static func added(to type: ChordType, _ name: String) -> Set<Int> {
+        let isMinor = type.intervals[1].semitones == 3, isDominant = name.hasPrefix("V")
+        return Set([2] + (isMinor ? [] : [9]) + (isDominant ? [1] : []) + (type.intervals.count > 3 ? [] : [isMinor || isDominant ? 10 : 11]))
     }
 
     /// One note of a scale from its root: letters and half steps, and what is as good there.
