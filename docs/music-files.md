@@ -41,8 +41,8 @@ The author's copy of the app holds about 72,000 extracts from 10,000 pieces for 
 
 - Whole scores of the pieces that the extracts come from, and a record of each movement that Sight reading may ask for: where it stands, how long it takes at the full tempo with its repeats and with each bar once, its level in every key, its metre, and which keys each hand needs. A ready score (`.pieces`) is named there and not stored again.
 - `tools/sight-reading/make-wholes.py` makes the file from the same MusicXML files as the extracts, and with the same model for the levels. `tools/sight-reading/movements.swift` is the app's own reading of a score: the tool asks it for the movements, their order and their length.
-- A record gets each movement that is whole and for two hands. Titles such as “excerpt” or “theme from”, scores that break off, technical exercises and a second edition of the same piece get none; their scores are there to be looked up all the same.
-- The full tempo is the one on the page. Without one it comes from the tempo word, by the table of MuseScore, or else from the marked pieces of the same style and metre. Programs write 120 or 80 by themselves where nobody gave a tempo; such a number counts as none.
+- A record gets each movement that is whole and for two hands. Titles such as “excerpt” or “theme from”, scores that break off or that repeat a few bars without end, technical exercises and a second edition of the same piece get none; their scores are there to be looked up all the same. Empty bars behind the last note are taken off, so that a record can have fewer bars than a ready score.
+- The full tempo is the first one on the page: before the first note, behind the rests or the notes of an upbeat, or at the second bar. Without one it comes from the tempo word, by the table of MuseScore, or else from the marked pieces of the same style and metre. Programs write 120 or 80 by themselves where nobody gave a tempo; such a number counts as none.
 - Scores of any length are in it. “Longest whole piece” only decides what comes.
 - `tools/test_wholes.py` tests these rules with made-up scores.
 
