@@ -1760,7 +1760,7 @@ import Testing
         if let match = search.matches.first { desk.add(desk.row(match)); say("put on the list") }
         // Pictures.
         func picture(_ keys: [Int], _ words: [String], fails: Bool = false) -> PieceSearch.Picture {
-            let music = PieceSearchTests.sheet(keys)
+            let music = PieceSearch.sheet(keys)
             return .init(count: 2, words: { words }, sheet: { progress in
                 _ = progress(0, 0.5)
                 if fails { throw Sheet.Unfit("no music") }
@@ -1852,7 +1852,7 @@ import Testing
             let desk = BookDesk(book.id) { _, pages in pages.isEmpty ? 0 : news.removeFirst() }
             func say(_ what: String) {
                 guard let book = desk.book else { return run.say("\(what): gone") }
-                run.say("\(what): “\(book.title)” · \(desk.about(book)) · \(book.state)\(desk.isMissing(book) ? " · " + desk.lacks(book) : "")\(desk.canLookAgain ? " · can look again" : "")\(desk.asksTitle(book) ? " · asks for its title" : "")\(desk.isReading ? " · reads" : "")\(desk.isNew ? " · new" : "")\(desk.problem.map { " · \($0)" } ?? "")\n  others \(desk.others.map(\.title)); in it " + books.contents(book).map { "\($0.line) → \($0.works.map(\.id))\(desk.own($0.line, book) == nil ? "" : " (on the list)")" }.joined(separator: " | "))
+                run.say("\(what): “\(book.title)” · \(desk.about(book)) · \(book.state)\(desk.isMissing(book) ? " · " + desk.lacks(book) : "")\(desk.canLookAgain ? " · can look again" : "")\(desk.asksTitle(book) ? " · asks for its title" : "")\(desk.isReading ? " · reads" : "")\(desk.isNew ? " · new" : "")\(desk.problem.map { " · \($0)" } ?? "")\n  others \(desk.others.map(\.title)); in it " + books.contents(book).map { "\($0.text) → \($0.works.map(\.id))\(desk.own($0.text, book) == nil ? "" : " (on the list)")" }.joined(separator: " | "))
             }
             say("book \(book.id)")
             for text in ["piece", "zzz", ""] { desk.text = text; await over { await desk.search() }; run.say("searched “\(text)”: " + desk.found.map { "\(desk.about($0)) \(desk.isInside($0, desk.book!))" }.joined(separator: " | ")) }
@@ -1864,7 +1864,7 @@ import Testing
             if let other = desk.others.first { desk.fill(other); say("filled with \(other.id)") }
             run.say("no pictures: \(desk.take(photos: []) == nil)")
             await desk.take(photos: [{ nil }, { Data("x".utf8) }])?.value; say("pictures that do not open")
-            await desk.take(photos: [{ nil }, { Scores.picture().pngData() }])?.value; say("a picture, nothing read"); desk.problem = nil
+            await desk.take(photos: [{ nil }, { Scores.picture().jpegData(compressionQuality: 1) }])?.value; say("a picture, nothing read"); desk.problem = nil
             desk.showsCamera = true; let reading = desk.read([Scores.picture()]); say("a picture is read"); await reading.value; say("3 pieces read")
             books.remove(book.id); say("removed")
         }
@@ -1882,5 +1882,312 @@ import Testing
             told(kind)
         }
         try run.compare("shelf the page of a book")
+    }
+
+    // MARK: The pages of the pieces
+
+    @Test func thePageOfAPiece() async throws {
+        var run = WholeRun()
+        let player = Player(), course = try Scores.course()
+        let songs: [(name: String, voices: [String], change: (inout Work) -> Void)] = [
+            ("four bars", [Scores.fourBars, "C3:1 | G3:1 | C3:1 | G3:1"], { _ in }),
+            ("one bar with a left hand of chords", ["C5:1", "C3:8 G3:8 E3:8 G3:8 C3:8 G3:8 E3:8 G3:8"], { $0.source = .picture }),
+            ("in three", ["C4:4 D4:4 E4:4 | F4:2. | C4:4 D4:4 E4:4", "C3:4 E3+G3:4 E3+G3:4 | r:2. | C2:4 C6:4 C2:4"], { $0.sheet.bars[0].time = .init(beats: 3, unit: 4); $0.sheet.tempo = 132 }),
+            ("in six eighths, with swing", ["C4:8 D4:8 E4:8 F4:8 G4:8 A4:8 | C4:2."], { $0.sheet.bars[0].time = .init(beats: 6, unit: 8); $0.turnSwing(); $0.sheet.bars[1].isFirst = true; $0.sheet.bars[1].signs = [.init(name: "metronome", number: 150, staff: 0, tick: 0, text: "quarter")] })
+        ]
+        for song in songs {
+            let piece = Scores.piece(song.voices[0], song.voices.count > 1 ? song.voices[1] : "r:1", title: "A \(song.name) piece", composer: "Corvin", change: song.change), desk = PieceDesk(piece.id, course, player)
+            func say(_ what: String) {
+                guard let piece = desk.piece else { return run.say("\(what): gone, bars \(desk.bars), tempo \(desk.tempo)") }
+                let went = piece.sheet.bars.indices.map { bar -> String in desk.went(bar, piece).map { "\($0)" } ?? "-" }.joined(separator: " ")
+                var words = ["bars \(desk.bars)\(desk.chosen == nil ? "" : " chosen")", "\(desk.tempo): \(desk.shown(desk.tempo))", "went \(went)"]
+                if desk.rests { words.append("rests") }
+                if let fastest = desk.fastest(piece) { words.append(fastest) }
+                if let lacks = desk.lacksWords(piece) { words.append(lacks) }
+                words.append("button \(desk.playWord(true)) \(desk.canPlay(piece, true)) / \(desk.playWord(false)) \(desk.canPlay(piece, false))")
+                if let own = desk.accompaniment { words.append("its left hand can go under chords, \(own.ticks) ticks") }
+                words.append("in every key \(desk.isPractised(piece)), its theme \([0, 1, 2].map { desk.canPractise(piece, $0) })")
+                if let part = desk.part { words.append("plays \(part.bars) at \(part.tempo), hand \(part.hand ?? 2), sharps \(part.sharps ?? 99)\(part.isFree ? ", free" : "")\(part.pushes ? ", faster" : "")\(part.repeats ? ", again" : "")\(part.anyway ? ", anyway" : "")\(part.asPrinted ? ", as printed" : "")") }
+                if let listening = desk.listening { words.append("sounds \(listening.bars) from \(String(format: "%.2f", listening.start))") }
+                if let message = desk.message { words.append(message) }
+                run.say("\(what): \(words.joined(separator: " · "))")
+            }
+            say(song.name)
+            for bars in [0..<1, 1..<3, 2..<9, nil] as [Range<Int>?] { desk.choose(bars); say("chosen \(bars.map { "\($0)" } ?? "nothing")") }
+            for (tempo, hand, sharps) in [(100, 2, nil), (50, 0, nil), (150, 1, 3), (5, 2, -2), (80, 2, 0)] as [(Int, Int, Int?)] {
+                Store.shared.settings.playing.tempo = tempo
+                (desk.hand, desk.sharps) = (hand, sharps)
+                desk.play(true); say("plays at \(tempo) %, hand \(hand), sharps \(sharps ?? 99)")
+                desk.part = nil
+                desk.listen(desk.piece!); say("listens")
+                let begins = desk.piece!.sheet.bars.indices.reduce(into: [0]) { $0.append($0.last! + desk.piece!.sheet.ticks(of: $1)) }
+                for _ in 0..<4 { await go(1.7); run.say("  the music is at \(desk.position(begins).map { "\(Int($0))" } ?? "nothing")") }
+                desk.hush(); say("hushed")
+            }
+            Store.shared.settings.playing.tempo = 100
+            (desk.hand, desk.sharps) = (2, nil)
+            desk.play(false); say("without a keyboard")
+            for change in [{ $0.isFree = true }, { $0.isFree = false; $0.pushes = true }, { $0.repeats = true }, { $0.asPrinted = true }, { $0 = Settings().playing }] as [(inout Playing) -> Void] { change(&Store.shared.settings.playing); desk.play(true); say("another setting"); desk.part = nil }
+            for open in ["options", "settings", "print", "pages", "scores", "nothing"] { (desk.showsOptions, desk.showsSettings, desk.prints, desk.showsPages, desk.showsScores) = (open == "options", open == "settings", open == "print", open == "pages", open == "scores"); desk.pedal(true); run.say("the pedal under \(open): \(desk.part != nil)"); desk.part = nil }
+            desk.choose(0..<1); desk.practise(desk.piece!); say("bar 1 in every key"); desk.practise(desk.piece!, 1); say("its theme too")
+            if let own = desk.accompaniment { desk.use(own); say("its left hand under chords") }
+            desk.choose(1..<2); if let own = desk.accompaniment { desk.use(own); say("another left hand under chords") }
+            desk.turnSwing(desk.piece!); run.say("swing: \(desk.piece!.sheet.bars.map { $0.swing ?? -1 })"); desk.turnSwing(desk.piece!)
+            desk.train("major", .run, 2); run.say("an exercise: \(desk.drill.map { "\($0.settings.technique.materials) \($0.settings.technique.forms) \($0.settings.technique.drill.repeats) \($0.settings.autoTechnique)" } ?? "")")
+            desk.change(desk.piece!); run.say("the editor at \(desk.draft?.bars.map { "\($0)" } ?? "nothing"), picture \(desk.picture != nil)"); desk.pedal(true); desk.draft = nil
+            // How it went: last three plays of a bar.
+            for plays in [[], [1.0], [0.97, 0.94], [0.5, 1, 1], [0.2, 0.3, 1, 1, 1], [1, 1, 0.6], [0.74], [0.75], [0.95]] as [[Double]] {
+                for isSlow in [false, true] { var piece = desk.piece!; piece.plays = [0: plays.map { .init(share: $0, isSlow: isSlow, day: nil) }]; run.say("plays \(plays)\(isSlow ? ", slow" : ""): \(desk.went(0, piece).map { "\($0)" } ?? "nothing")") }
+            }
+            // A keyboard with few keys.
+            for keys in [25, 37, 49, 61, 88] { Store.shared.settings.keyCount = keys; desk.choose(nil); say("\(keys) keys"); desk.hand = 1; say("the left hand of it"); desk.sharps = 5; say("in B major"); (desk.hand, desk.sharps) = (2, nil) }
+            let speeds = desk.part(at: desk.tempo).movements(of: desk.piece!.sheet)
+            Kept.set(Dictionary(uniqueKeysWithValues: speeds.map { ("\($0.speed):0", Speeds.Last(tempo: 80, day: Date.days(since: 2026), isOver: true)) }), "lastSpeeds")
+            Kept.set(Dictionary(uniqueKeysWithValues: speeds.map { ("\($0.speed):0", Speeds.Best(tempo: 96, at: Self.noon)) }), "speeds")
+            Speeds.shared = Speeds(); Store.shared.settings.playing.pushes = true
+            say("pushed to its limit today"); desk.play(true); say("played anyway"); Store.shared.settings.playing.pushes = false
+            let other = Scores.piece(Scores.twoBars); desk.show(other); run.say("other notes open: \(desk.other != nil)"); desk.show(desk.piece!)
+            for missing in [[], [0], [1], [0, 1]] as [Set<Int>] { run.say("missing \(missing.sorted()): \(PieceDesk.missing(missing, of: desk.piece!) ?? "nothing")") }
+            Pieces.shared.delete(piece.id); desk.play(true); desk.pedal(true); say("deleted")
+        }
+        try run.compare("shelf the page of a piece")
+    }
+
+    @Test func thePageOfThePieces() async throws {
+        var run = WholeRun()
+        Log.on = false
+        for piece in Pieces.shared.all { Pieces.shared.delete(piece.id) }
+        let course = try Scores.course(), desk = PiecesDesk(course)
+        func say(_ what: String) {
+            let open = [("files", desk.showsFiles), ("camera", desk.showsCamera), ("chords", desk.showsChords), ("a draft", desk.draft != nil), ("pages", desk.pages != nil), ("a shelf", desk.shelf != nil), ("a picture", desk.page != nil)].filter { $0.1 }.map { $0.0 }
+            run.say("\(what): \(desk.help) · \(desk.note ?? "no note") · empty \(desk.isEmpty) · course \(desk.hasCourse) · passages \(desk.hasPassages) · open \(open) covered \(desk.isCovered) · \(desk.calls) calls\(desk.problem.map { " · \($0)" } ?? "")\(desk.opened == nil ? "" : " · opens one")\n  " + Pieces.shared.listed.map { piece in "“\(piece.title)” \(desk.about(piece))\(desk.weak(piece).map { " · \($0)" } ?? "")" + piece.excerpts.map { " [\($0.isOn ? "on" : "off"): \(desk.about($0, of: piece))]" }.joined() }.joined(separator: " | "))
+            desk.problem = nil
+        }
+        desk.appear(); say("no piece")
+        desk.write(); say("a new one is written"); desk.draft = nil
+        let one = Scores.piece(Scores.fourBars, "C3:1 | G3:1 | C3:1 | G3:1", title: "First", composer: "Corvin"), two = Scores.piece(Scores.twoBars, title: "Second")
+        for (piece, bars) in [(one, 0..<2), (one, 2..<4), (two, 0..<1)] { Pieces.shared.add(bars, of: piece.id); desk.adopt() }
+        say("two pieces, three passages")
+        func now(_ id: String) -> Work { Pieces.shared[id]! }
+        desk.turn(now(one.id).excerpts[0], of: now(one.id), false); say("one passage off")
+        desk.turn(now(one.id).excerpts[0], of: now(one.id), true); say("and on")
+        desk.delete(now(one.id).excerpts[1], of: now(one.id)); say("one passage deleted")
+        for keys in [25, 49, 88] { Store.shared.settings.keyCount = keys; say("\(keys) keys") }
+        desk.delete(now(two.id)); say("a piece deleted")
+        for (name, data) in [("Song.musicxml", Scores.notes(title: "A song", composer: "Tal")), ("Bare.xml", Scores.notes()), ("Pages.pdf", Scores.pages(3)), ("Broken.pdf", Data("no pages".utf8)), ("Broken.musicxml", Data("no music".utf8)), ("Nothing.txt", Data()), ("Picture.jpg", Scores.picture().jpegData(compressionQuality: 1)!)] {
+            desk.take(.success(try Scores.file(data, name))); say("taken \(name)"); (desk.pages, desk.page) = (nil, nil)
+            Inbox.shared.file = try Scores.file(data, name, in: "Inbox"); let file = Inbox.shared.file!; desk.takeInbox(); say("from another app \(name)"); run.say("  its copy is gone: \(!FileManager.default.fileExists(atPath: file.path))"); (desk.pages, desk.page) = (nil, nil)
+        }
+        desk.takeInbox(); desk.take(.failure(CocoaError(.userCancelled))); run.say("not opened: \(desk.problem != nil)"); desk.problem = nil
+        await desk.take { Scores.picture().jpegData(compressionQuality: 1) }; say("a photo"); await desk.take { nil }; run.say("no photo: \(desk.problem != nil)"); desk.problem = nil
+        let shelf = try Scores.shelf("Own", "My scores", [.init(id: "s1", title: "Alder", composer: "Tal"), .init(id: "s2", title: "Birch", composer: "Corvin", group: "Trees"), .init(id: "s3", title: "Broken", text: Data("no music".utf8)), .init(id: "s4", title: "Scale", composer: "Corvin", group: "Exercises", whole: true)])
+        let other = try Scores.shelf("Studies", "Studies", [.init(id: "t1", title: "Alder", composer: "Tal"), .init(id: "t2", title: "Birch", composer: "Corvin", group: "Trees"), .init(id: "t3", title: "Cedar", composer: "Tal"), .init(id: "t4", title: "Oak", composer: "Corvin", group: "Trees")])
+        for own in [shelf, other] { for text in ["", "tal", "trees", "b", "zzz"] { run.say("\(own.title) “\(text)”: " + own.parts(text).map { part in "\(part.heading ?? "all"): " + part.entries.map { "\($0.title) (\(own.beside($0)))" }.joined(separator: ", ") }.joined(separator: " | ")) } }
+        for entry in shelf.entries { desk.open(entry, of: shelf); say("opened \(entry.title)") }
+        var exercise = Work(id: "ab12", sheet: sheet([(0, Scores.twoBars)], title: "My exercise"), source: .hand)
+        exercise.isExercise = true; exercise.excerpts = [Excerpt(id: "ab12/1", bars: 0..<2)]; Pieces.shared.save(exercise)
+        for starts in [false, true] { desk.keep(Pieces.shared["ab12"]!, starts); await go(1); say("an exercise of the user's own, \(starts ? "begun at once" : "kept")") }
+        desk.keep(now(one.id), true); await go(1); say("a piece is kept")
+        desk.done(now(one.id)); await go(1); say("notes were read")
+        let original = Originals.shared.all.first { $0.kind == .pages }; run.say("about pages: \(original.map { desk.about($0) } ?? "nothing")")
+        for piece in Pieces.shared.all { Pieces.shared.delete(piece.id) }
+        try run.compare("shelf the page of the pieces")
+    }
+
+    // MARK: The page of the repertoire
+
+    @Test func thePageOfTheRepertoire() async throws {
+        var run = WholeRun()
+        Log.on = false
+        let list = Self.graded()
+        emptied(list)
+        let mine = Repertoire.shared, courses = Courses(Settings(), root)
+        func library(_ titles: [(String, String, String)]?) -> PieceLookup { RepertoireDeskTests.library(titles.map { $0.map { (title: $0.0, composer: $0.1, book: $0.2) } }) }
+        for hasList in [false, true] {
+            let desk = RepertoireDesk(hasList: hasList, library([]))
+            desk.choose(courses); await desk.choosing?.value
+            run.say("\(hasList ? "with" : "without") a list: \(desk.picks.count) pieces, \(desk.without ?? "no word")")
+        }
+        let desk = RepertoireDesk(hasList: true, library([("Evening rain", "Corvin, Anna", ""), ("Evening sun", "", "Album of evenings")]))
+        func say(_ what: String) async {
+            desk.choose(courses); await desk.choosing?.value
+            var lines = ["\(what): level \(desk.centre.map { String(format: "%.1f", $0) } ?? "none"), \(desk.without ?? "\(desk.picks.count) pieces")"]
+            lines += desk.picks.map { pick in "  \(pick.area.map { "\($0)" } ?? "to read"): \(pick.id) · \(desk.line(pick)) · " + desk.marks(pick).map { "\($0.likes ? "+" : "-")\($0.tag.id)" }.joined(separator: " ") }
+            lines += desk.groups.map { group in "  \(group.state.rawValue): " + group.pieces.map { "\($0.title) · \(desk.line($0))" }.joined(separator: " | ") }
+            if let back = desk.back { lines.append("  comes back: \(back.now.map(\.title)), \(back.rest ?? "nothing else")") }
+            lines.append("  left out \(desk.leftOut.map(\.rawValue)), paused \(desk.paused.map(\.id))\(desk.isNew ? ", new" : "")\(desk.message.map { ", \($0)" } ?? "")\(desk.told.map { ", added \($0.title)" } ?? "")\(desk.opened.map { ", opened \($0)" } ?? "")")
+            run.say(lines.joined(separator: "\n"))
+        }
+        await say("a new page")
+        for (place, work) in list.works.enumerated() where place % 17 == 3 { mine.add(work, [OwnPiece.State.learning, .want, .can, .once][place % 4]) }
+        await say("some pieces on the list")
+        if let pick = desk.picks.first { desk.refuse(pick, courses); await desk.choosing?.value; await say("one is refused") }
+        for area in Trained.allCases.prefix(3) { var wish = NextPieces.Wish(); wish[area] = true; Wishes.shared.wish = wish; await say("only \(area.rawValue), “\(wish.chosen)”"); wish[area] = false; run.say("  again “\(wish.chosen)”") }
+        for id in (list.styles + list.otherKinds).prefix(4) { guard let aim = PieceAim(id: id) ?? PieceAim(id: "kind:" + id) else { run.say("no aim \(id)"); continue }; var wish = NextPieces.Wish(); wish[aim] = true; Wishes.shared.wish = wish; await say("\(aim.name), “\(wish.chosen)”"); wish[aim] = false; run.say("  again “\(wish.chosen)”") }
+        run.say("styles \(list.styles), others \(list.otherKinds)")
+        var wish = NextPieces.Wish(); wish.fromBooks = true; Wishes.shared.wish = wish; await say("only from books"); wish.takeWeakest(); wish.fromBooks = nil; Wishes.shared.wish = wish
+        for area in Trained.allCases.prefix(2) { mine.taste.choices[PieceTag(.trains, area.rawValue).id] = .paused }; await say("two areas are left out")
+        desk.bringBack(Trained.allCases[0]); if let tag = desk.paused.first { desk.bringBack(tag) }; await say("they are back")
+        // The search, here and in the libraries.
+        for text in ["", "piece", "study 12", "evening rain", "zzz qqq", "x", "12"] {
+            desk.text = text; await over { await desk.search() }
+            run.say("“\(text)”: " + desk.found.works.prefix(5).map { "\($0.title) · \(desk.line($0)) · \(desk.state($0.id) ?? "not mine")" }.joined(separator: " | ") + " / " + desk.found.bare.prefix(5).map { "\($0.title) · \(desk.line($0))" }.joined(separator: " | ") + " / \(desk.found.isSure ? "sure" : "not sure") / " + (desk.online?.pieces.map { "\($0.title) · \(desk.line($0))" }.joined(separator: " | ") ?? "not asked") + " / " + (desk.nothing.map { "\($0.says ?? "no word") “\($0.text)”" } ?? "something"))
+            if let first = desk.found.works.first { desk.add(first); run.say("  added: \(desk.state(first.id) ?? "no")") }
+            if let first = desk.found.bare.first { desk.add(first); run.say("  added a title: \(mine.all.last?.title ?? "")") }
+            if let first = desk.online?.pieces.first { desk.add(first); run.say("  added from a library: \(desk.told?.title ?? "nothing"), “\(desk.text)”") }
+        }
+        for (name, lookup) in [("no library answers", library(nil)), ("no library has it", library([]))] { let other = RepertoireDesk(hasList: true, lookup); other.text = "zzz qqq"; await over { await other.search() }; run.say("\(name): \(other.nothing.map { $0.says ?? "no word" } ?? "something")") }
+        desk.hand("By hand", "Nobody", 4.4); await say("by hand"); desk.open(); await say("its page"); desk.hand("By hand too", ""); desk.undo(); await say("undone")
+        if let own = mine.all.first { desk.remove(own); await say("one goes") }
+        // Files go out and come in.
+        for whole in [true, false] { desk.give(whole: whole); run.say("given out: \(desk.gives.map { "\($0.type.preferredFilenameExtension ?? "")\(whole ? "" : "\n" + String(decoding: $0.data, as: UTF8.self))" } ?? "nothing")") }
+        desk.given(.failure(CocoaError(.fileWriteNoPermission))); run.say("not saved: \(desk.message != nil)"); desk.message = nil; desk.given(.success(root))
+        for (name, text) in [("lines", "Piece 3\nStudy 4, learned\nNothing like it\nPiece"), ("nothing", ""), ("table", "title;composer;state\nPiece 5;Alder;learning"), ("own file", (desk.gives.map { String(decoding: $0.data, as: UTF8.self) } ?? ""))] {
+            desk.take(.success(try Scores.file(Data(text.utf8), "list.csv")), courses); await desk.choosing?.value
+            run.say("taken \(name): unclear " + desk.unclear.map { "“\($0.line)” \($0.state?.rawValue ?? "-") \($0.found.prefix(3).map(\.id))" }.joined(separator: " | ") + " · \(desk.unclear.isEmpty ? "" : desk.asksToLeave) · \(desk.message ?? "no word") · \(Notices.shared.open?.text ?? "no notice")")
+            desk.message = nil; Notices.shared.dismiss()
+            if let first = desk.unclear.first { desk.settle(first, first.found.first); run.say("  settled: \(mine.all.last.map { "\($0.title) \($0.state.rawValue)" } ?? "")") }
+            if let first = desk.unclear.first { desk.settle(first, nil); run.say("  as it is written: \(mine.all.last.map { "\($0.title) \($0.state.rawValue)" } ?? "")") }
+            desk.leaveOutAll(); run.say("  left: \(desk.unclear.count)")
+        }
+        desk.take(.failure(CocoaError(.fileNoSuchFile)), courses); run.say("not opened: \(desk.message != nil)"); desk.message = nil
+        await say("at the end")
+        try run.compare("shelf the page of the repertoire")
+    }
+
+    // MARK: The way to a score
+
+    @Test func theWordsForAScore() throws {
+        var run = WholeRun()
+        for (title, composer) in [("Nocturne in E-flat major, Op. 9 No. 2", "Anna Corvin"), ("Sonata in C♯ minor, Op. 27, No. 2 (Evening)", "Johann Veldmann II"), ("Songs pour piano", "A. B. Tal"), ("Op. 5", "Tal"), ("", "Tal"), ("Evening", ""), ("Prelude BWV 846 for piano solo", "J. S. Corvin"), ("Hob. XVI:35", "Veldmann"), ("Op. posth.", "Corvin"), ("Waltz in A minor op 34/2", "Corvin Jr."), ("für das Klavier", "II"), ("Album “for the young”, K 9", "Corvin")] {
+            let words = ScoreWords(title: title, composer: composer)
+            run.say("“\(title)” by “\(composer)”: \(words.ways) · plain “\(words.plain)” · surname “\(words.surname)” · opus \(words.opus ?? "none") · after them " + (words.ways + ["x"]).map { words.next(after: $0) ?? "nothing" }.joined(separator: " | "))
+        }
+        for place in ScorePlace.allCases {
+            run.say("\(place.id.rawValue): \(place.about)")
+            for text in ["evening corvin", "é & ü", "example.org/a.pdf", "https://example.org", "example", "a b.c"] { run.say("  “\(text)” \(place.search(text)?.absoluteString ?? "no page")") }
+            for page in ["No results for x", "there are results", "no matches were found", "There were no results matching the query"] { run.say("  “\(page)” \(place.isVain(page))") }
+        }
+        for (type, name) in [("application/pdf", "a"), ("application/vnd.recordare.musicxml", "a.mxl"), ("text/html", "a.html"), ("text/plain", "a.PDF"), ("audio/midi", "a.mid"), ("application/zip", "a.zip")] { for isMain in [true, false] { for canShow in [true, false] { run.say("\(type) \(name) main \(isMain) shown \(canShow): \(FinderDesk.takes(type, name, isMain: isMain, canShow: canShow))") } } }
+        for error in [NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled), NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut), NSError(domain: "WebKitErrorDomain", code: 102)] { run.say("\(error.domain) \(error.code): \(FinderDesk.isFault(error))") }
+        try run.compare("shelf words for a score")
+    }
+
+    @Test func theWayToAScore() async throws {
+        var run = WholeRun()
+        Log.on = false
+        let list = made(composers: [["name": "Veldmann", "given": "Friedrich"], ["name": "Corvin", "given": "Anna"]], works: (1...25).map { ["id": "corvin-\($0)", "c": 1, "t": "Evening \($0)", "scores": [["imslp", "Evening \($0) (Corvin, Anna)"]]] as [String: Any] } + [["id": "veldmann-op9-2", "c": 0, "t": "Morning Piece", "n": "Op. 9 No. 2", "scores": [["imslp", "Two Pieces, Op.9 (Veldmann, Friedrich)"]]]])
+        Repertoire.shared = Repertoire(root, list)
+        /// What the archive answers: its list, the files of an entry, and a file.
+        let archive = InternetArchive { url in
+            let text = url.absoluteString.removingPercentEncoding ?? ""
+            if text.contains("silent") || text.contains("lost") { throw URLError(.timedOut) }
+            if text.contains("/metadata/") {
+                let id = url.deletingLastPathComponent().lastPathComponent, names: [String] = id == "imslp-a" ? ["a.pdf"] : id == "b" ? ["Corvin evening.pdf", "b_text.pdf", "b.PDF", "b.txt"] : ["c.pdf", "d.pdf"]
+                return try JSONSerialization.data(withJSONObject: ["result": names.map { ["name": $0, "size": "1200"] } + [["name": "no size.pdf"]].prefix(id == "b" ? 1 : 0)])
+            }
+            if text.contains("/download/") { return text.contains("d.pdf") ? Data("no pages".utf8) : await Scores.pages(2) }
+            guard !text.contains("nothing") else { return Data(#"{"response":{"docs":[]}}"#.utf8) }
+            return Data(#"{"response":{"docs":[{"identifier":"b","title":["Morning pieces op. 9","x"],"creator":"Veldmann","year":1901,"imagecount":"12"},{"identifier":"imslp-a","title":"Morning Piece, Op.9","creator":["Veldmann, Friedrich"]},{"identifier":"c","title":"Morning songs op. 12"},{"identifier":"lost","year":"1900"}]}}"#.utf8)
+        }
+        var loaded: [String] = []
+        func say(_ what: String, _ desk: FinderDesk) {
+            let state = switch desk.archive.state { case .asking: "asking"; case .failed(let why): why.contains("did not answer") ? "no answer" : why; case .found(let all): all.map { "\($0.id) “\($0.title)” \($0.composer) \($0.year) \($0.pages.map(String.init) ?? "-") \($0.files?.map { "\($0.name) \($0.size ?? -1)" } ?? [])\($0.other.map { " other \($0)" } ?? "")" }.joined(separator: " | ") }
+            run.say("\(what): \(desk.place.rawValue) “\(desk.text)” asked “\(desk.asked)” vain \(desk.vain) · \(desk.failed ?? "no word") · shows \(desk.address?.absoluteString ?? "the list") · \(loaded.count) pages opened · IMSLP \(desk.known.count) \(desk.known.prefix(3).map(\.page))\(desk.problem.map { " · \($0)" } ?? "")\(desk.pages.map { " · pages \($0.title) \($0.count ?? 0) from \($0.place)" } ?? "")\(desk.place == .archive ? " · archive \(state), \(desk.archive.count.map(String.init) ?? "-"), opened \(desk.archive.opened?.id ?? "-") \(desk.archive.files.map(\.name)), loading \(desk.archive.loading ?? "-")" : "")")
+        }
+        let pieces = [ScorePiece(id: "veldmann-op9-2", title: "Morning Piece, Op. 9 No. 2", composer: "Friedrich Veldmann"), ScorePiece(id: "veldmann-op9-2", title: "Morning Piece, Op. 9 No. 2", composer: "Friedrich Veldmann", page: "Two Pieces, Op.9 (Veldmann, Friedrich)", museScore: "https://example.org/1"), ScorePiece(title: "Evening", composer: "Anna Corvin", museScore: ""), ScorePiece(title: "", composer: "")]
+        for (number, piece) in pieces.enumerated() {
+            for place in ScorePlace.allCases {
+                let desk = FinderDesk(piece, at: place) { loaded.append($0.absoluteString) }
+                desk.archive.library = archive
+                desk.appear()
+                if place == .imslp, piece.page == nil { await Scores.until { !desk.known.isEmpty || number == 3 } }
+                if place == .archive, number < 3 { await Scores.until { if case .found(let all) = desk.archive.state { all.filter { $0.files != nil }.count >= 3 } else { false } } }
+                say("piece \(number)", desk)
+                desk.seen("No results", at: desk.address); desk.seen("no matches were found", at: desk.address); desk.seen("There were no results matching the query", at: desk.address); say("it is not there", desk)
+                desk.appear()
+            }
+        }
+        let desk = FinderDesk(pieces[0], at: .mutopia) { loaded.append($0.absoluteString) }
+        desk.archive.library = archive
+        desk.appear()
+        for _ in 0..<4 { desk.seen("no matches were found", at: URL(string: "https://example.org/other")); desk.seen("no matches were found", at: desk.address); say("nothing was found", desk) }
+        for text in ["  morning  ", " ", "é & ü"] { desk.search(text); say("searched “\(text)”", desk) }
+        for place in [ScorePlace.web, .imslp, .museScore, .archive] { desk.place = place; desk.begin(); await Scores.until { place != .archive || { if case .asking = desk.archive.state { false } else { true } }() }; if place != .archive { say("another place", desk) } }
+        // What the archive has.
+        for text in ["silent", "nothing at all"] { desk.search(text); await Scores.until { if case .asking = desk.archive.state { false } else { true } }; say("“\(text)”", desk) }
+        desk.search("morning piece"); await Scores.until { if case .found(let all) = desk.archive.state { all.filter { $0.files != nil }.count >= 3 } else { false } }; say("the archive", desk)
+        if case .found(let all) = desk.archive.state {
+            for entry in all {
+                var only: String?
+                desk.archive.open(entry) { only = $0.name }; say("\(entry.id) is opened", desk)
+                await Scores.until { desk.archive.loading == nil }; say("its files, at once \(only ?? "none")", desk)
+                for file in desk.archive.files.prefix(2) where entry.id != "lost" { (desk.pages, desk.problem) = (nil, nil); desk.load(file, of: entry); await Scores.until { desk.archive.loading == nil }; say("\(file.name) is loaded", desk) }
+            }
+        }
+        (desk.pages, desk.problem) = (nil, nil)
+        for (name, data) in [("a.pdf", Scores.pages(2)), ("b.musicxml", Scores.notes(title: "x")), ("c.mscz", Data("x".utf8)), ("d.mid", Data("x".utf8)), ("e.html", Data("x".utf8)), ("f.pdf", Data("%PDF-broken".utf8)), ("g.pdf", Data())] {
+            let work = desk.take(try Scores.file(data, name)); say("the browser loaded \(name), \(work.map { "a piece “\($0.title)” · \($0.sheet.composer)" } ?? "no piece")", desk); (desk.pages, desk.problem) = (nil, nil)
+        }
+        run.say("a file that is not there: \(desk.take(root.appending(path: "x/none.mid")) == nil), \(desk.problem != nil)")
+        try run.compare("shelf the way to a score")
+    }
+
+    @Test func whatCameInIsKept() async throws {
+        var run = WholeRun()
+        Log.on = false
+        let folder = root.appending(path: "originals")
+        var all = Originals(folder)
+        let song = ScorePiece(id: "corvin-op3", title: "Three Pieces", composer: "Corvin"), same = ScorePiece(title: "Three pieces!", composer: "corvin"), other = ScorePiece(title: "Other", composer: "")
+        func told(_ one: Taken) -> String { "\(one.kind.rawValue) “\(one.title)” · \(one.composer) · \(one.place) · \(one.name) · \(one.count.map(String.init) ?? "-") pages \(one.chosen.map { "\($0)" } ?? "")\(one.isBook == true ? " · a book" : "")\(one.work == nil ? "" : " · with notes")\(one.from == nil ? "" : " · read")" }
+        func say(_ what: String) {
+            Originals.shared = all
+            run.say("\(what): " + all.all.map(told).joined(separator: " | ") + "\n  loose \(all.loose.map(\.title))" + [song, same, other].map { piece in "\n  of \(piece.title): \(all.of(piece).map(\.name)), earlier \(all.earlier(piece, nil).map(told)), in use \(all.use(of: piece, nil).flatMap { Pieces.shared[$0]?.title } ?? "nothing")" }.joined())
+        }
+        say("nothing")
+        let pages = Scores.pages(3), one = try all.take(pages: pages, "a.pdf", from: "Files", for: song); say("pages")
+        _ = try all.take(pages: pages, "again.pdf", from: "Files", for: same); say("the same again"); _ = try all.take(pages: Scores.pages(4), "b.pdf", from: "IMSLP", for: same); say("other pages"); _ = try all.take(pages: pages, "c.pdf", from: "Files", for: other); say("for another piece")
+        for data in [Data(), Data("x".utf8)] { run.say("no pages: \((try? all.take(pages: data, "x.pdf", from: "Files", for: song)) == nil)") }
+        let read = Scores.piece(Scores.twoBars, title: "Three Pieces", composer: "Corvin", source: .picture); say("notes of an earlier time"); all.read(read, from: one); say("notes read from the pages")
+        run.say("read before: \(all.reading(of: one, "a.pdf") != nil) \(all.reading(of: one, "b") != nil), its pages \(all.pages(of: read).map(told) ?? "none")")
+        let notes = try all.take(notes: Scores.notes(title: "Own title", composer: "Tal"), "n.musicxml", from: "MuseScore", for: song); say("a file with notes"); let bare = try all.take(notes: Scores.notes(title: "Own title", composer: "Tal"), "n.musicxml", from: "Files", for: other); say("one for a piece without a number: \(bare.title) · \(bare.sheet.composer)")
+        _ = try all.take(notes: Scores.notes(), "n.musicxml", from: "Files", for: other); all.use(read.id, for: "corvin-op3"); say("other notes in use"); run.say("the user's own first: \(all.use(of: song, notes.id) == notes.id) \(all.use(of: song, "gone") == read.id)")
+        for chosen in [[0, 1], [0, 1], nil] as [[Int]?] { all.choose(chosen, of: one); run.say("chosen: \(all.all.first { $0.id == one.id }?.chosen ?? [])") }; all.choose([1], of: Scores.taken(2))
+        let book = try Scores.file(Scores.pages(5), "My_book of songs.pdf"); let taken = try await all.take(book: book, moves: false); _ = try await all.take(book: book, moves: true); say("a book, twice"); run.say("its file was moved: \(!FileManager.default.fileExists(atPath: book.path))")
+        run.say("no book: \((try? await all.take(book: Scores.file(Data("x".utf8), "x.pdf"), moves: true)) == nil)")
+        var ofBook = taken; (ofBook.title, ofBook.chosen) = ("Second song", [2, 3]); let second = Scores.piece(Scores.twoBars, title: "Second song"); all.read(second, from: ofBook); run.say("pages of the book: \(all.pages(of: second).map(told) ?? "none")")
+        for (width, height) in [(100, 140), (100, 280), (100, 420), (140, 100)] { run.say("a picture of \(width) x \(height): \(Originals.parted(Scores.picture(width, height)).map { "\(Int($0.size.width)) x \(Int($0.size.height))" })") }
+        let pictures = try all.take(pictures: [Scores.picture(), Scores.picture(80, 60)], from: "Camera", for: other); say("pictures"); run.say("as pages: " + (all.url(of: pictures).flatMap(PDFDocument.init).map { document in (0..<document.pageCount).map { "\(document.page(at: $0)!.bounds(for: .mediaBox))" }.joined(separator: " ") } ?? "none"))
+        Pieces.shared.save(picture: Scores.picture(100, 280).jpegData(compressionQuality: 0.9)!, of: second.id); let old = Scores.piece(Scores.twoBars, title: "Old one", source: .picture); Pieces.shared.save(picture: Scores.picture(100, 280).jpegData(compressionQuality: 0.9)!, of: old.id)
+        let kept = all.pages(of: old); run.say("as the app kept them: \(kept.map(told) ?? "none"), \(kept.flatMap { all.url(of: $0) }.flatMap(PDFDocument.init)?.pageCount ?? 0) pages, and again \(kept.flatMap { all.url(of: $0) } != nil)")
+        all = Originals(folder); say("read again")
+        for one in all.all { all.delete(one); run.say("deleted \(one.name): \(all.all.count) left, its notes \(one.work.map { Pieces.shared[$0] == nil ? "gone" : "there" } ?? "none")") }
+        try Data("damaged".utf8).write(to: folder.appending(path: "originals.json")); all = Originals(folder); say("a damaged list")
+        try run.compare("shelf what came in")
+    }
+
+    // MARK: The pages of a score
+
+    @Test func thePagesOfAScore() async throws {
+        var run = WholeRun()
+        Log.on = false
+        let song = ScorePiece(id: "corvin-op3", title: "Three Pieces", composer: "Corvin")
+        for (name, data) in [("one page", Scores.pages(1)), ("five pages", Scores.pages(5)), ("yellow pages", Scores.pages(3, isYellow: true)), ("a volume", Scores.pages(20)), ("pages with notes", try Scores.engraved([[0, 2, 4, 6], [1, 3, 5, 7]]))] {
+            let taken = try Originals.shared.take(pages: data, name + ".pdf", from: "Files", for: song), desk = PagesDesk(taken)
+            func say(_ what: String) {
+                run.say("\(what): chosen \(desk.chosen) “\(desk.written)”\(desk.isChoosing ? ", chooses" : "")\(desk.mustChoose ? ", must choose" : "")\(desk.canChoose ? ", can choose" : "")\(desk.isWhole ? ", whole" : "")\(desk.isStained ? ", stained" : "")\(desk.isMaking ? ", makes" : "")\(desk.canDelete ? ", can be deleted" : "")\(desk.hasNotes ? ", has notes" : "")\(desk.problem.map { ", \($0)" } ?? "") · " + PrintedScore.Paper.allCases.map { "\($0.rawValue): \(desk.note($0))" }.joined(separator: " / ") + (desk.engraved.isEmpty ? "" : " · \(desk.engravedNote)"))
+            }
+            say(name); desk.open(); say("opened"); desk.open()
+            await over { await desk.prepare(cleans: true) }; run.say("prepared: cleaning \(desk.isCleaning(true)) \(desk.isCleaning(false)), clean \(desk.shown(cleans: true)?.pageCount ?? 0) \(desk.shown(cleans: false) == nil)"); say("prepared")
+            for text in ["2", "1-3", "3-1", "2, 4", "9", "0", "x", "", "1-99", "1,1,2"] { desk.written = text; desk.submit(); say("written “\(text)”") }
+            for number in [0, 2, 1, 4, 4] { desk.tap(number); say("tapped \(number)") }
+            desk.takeAll(); say("all"); desk.isChoosing = false; desk.take([]); say("none")
+            for paper in PrintedScore.Paper.allCases { for cleans in [false, true] { var printed = "nothing"; await desk.printOut(paper, cleans: cleans) { data, title, sides in printed = "“\(title)” \(sides) sides, \(PDFDocument(data: data)?.pageCount ?? 0) pages"; return cleans ? "The printer is off." : nil }?.value; run.say("printed on \(paper.rawValue)\(cleans ? ", cleaned" : ""): \(printed), \(desk.problem ?? "no problem")"); desk.problem = nil } }
+            for one in desk.engraved { var done: Work?; await desk.use(one) { done = $0 }?.value; run.say("its notes, page \(one.page): \(done.map { "“\($0.title)” \($0.sheet.bars.map(\.notes))" } ?? "looked at first: \(desk.draft != nil)")"); desk.draft = nil; desk.use(one) { run.say("again the same: \($0.id == done?.id)") } }
+            desk.stop(); desk.leave(); run.say("nothing was read: \(desk.confirm() == nil)")
+            Originals.shared.delete(taken); run.say("deleted: \(desk.canDelete)")
+        }
+        let gone = PagesDesk(Scores.taken(2)); gone.open(); run.say("its file is gone: \(gone.problem ?? "")"); await over { await gone.prepare(cleans: true) }; run.say("nothing is printed: \(gone.printOut(.a4, cleans: true) { _, _, _ in nil } == nil)")
+        try run.compare("shelf the pages of a score")
     }
 }
