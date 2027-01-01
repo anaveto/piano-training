@@ -73,6 +73,12 @@ print(S(3).n, g(true), h([1]).count, k(true, true))
         self.assertEqual(found, [("turned round", "a")])
         self.assertEqual(run(), ["3", "1", "1", "true"])
 
+    def test_a_loop_without_end_and_a_first_value_stay(self):
+        """`while true` is no condition: with one the function would have an end that gives nothing back. A `let` without a value gets its first one further down, one that may be nil, too."""
+        found, run = self.planted("var n = 0\nfunc f(_ a: Int?) -> Int {\n    let b: Int?\n    if let a { n += 1; b = a } else { b = nil }\n    while true { if b == nil { return 0 }; return b! }\n}\nfunc g(_ a: Int) -> Int? {\n    var c: Int?\n    if a > 1 { c = a; n += 1 }\n    return c\n}\nprint(f(4), f(nil), g(2) ?? 0, n)\n")
+        self.assertEqual(found, [("turned round", "b == nil"), ("turned round", "a > 1"), ("not done", "c = a"), ("not done", "n += 1")])
+        self.assertEqual([run(), run(3), run(4)], [["4", "0", "2", "2"], ["4", "0", "0", "2"], ["4", "0", "2", "1"]])
+
     def test_only_the_lines_named(self):
         found, _ = self.planted("func f(_ a: Bool) -> Int { if a { return 1 }; return 2 }\nfunc g(_ a: Bool) -> Int { if !a { return 1 }; return 2 }\nprint(f(true))\n", ":2-3")
         self.assertEqual(found, [("turned round", "!a")])
