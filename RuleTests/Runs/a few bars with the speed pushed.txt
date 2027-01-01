@@ -1,0 +1,312 @@
+    log 1000.000 passages starts: the piece
+    log 1000.000 piece the piece: 2 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 practice round the piece in C at 0.0 from 0: Made for the tests, bars 3 to 4
+C · Free tempo, round 1 of 1
+0.00 what to do, number 1: Learn a piece | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
+    log 1000.004 hit 55 at 0 staff 1, no beat
+    log 1000.004 hit 76 at 0 staff 0, no beat
+    log 1000.004 hit 48 at 0 staff 1, no beat
+    log 1000.004 hit 72 at 0 staff 0, no beat
+    log 1000.304 hit 77 at 480 staff 0, no beat
+    log 1000.304 hit 74 at 480 staff 0, no beat
+    log 1000.604 hit 55 at 960 staff 1, no beat
+    log 1000.604 hit 76 at 960 staff 0, no beat
+    log 1000.604 hit 43 at 960 staff 1, no beat
+    log 1000.604 hit 79 at 960 staff 0, no beat
+    log 1000.904 hit 53 at 1920 staff 1, no beat
+    log 1000.904 hit 77 at 1920 staff 0, no beat
+    log 1001.204 hit 79 at 2080 staff 0, no beat
+    log 1001.504 hit 81 at 2240 staff 0, no beat
+    log 1001.804 hit 55 at 2400 staff 1, no beat
+    log 1001.804 hit 79 at 2400 staff 0, no beat
+    log 1002.104 hit 57 at 2880 staff 1, no beat
+    log 1002.104 hit 77 at 2880 staff 0, no beat
+    log 1002.404 hit 76 at 3120 staff 0, no beat
+    log 1002.704 hit 74 at 3360 staff 0, no beat
+    log 1003.004 done with the piece
+    log 1003.004 practice round the piece in C in free tempo
+    log 1003.004 exercise the piece in C at 1007.304 from 0: Made for the tests, bars 3 to 4
+C · 60 quarter notes a minute · try at 60
+3.00 playing, exercise 0, row 0 · 0 of 0 · says Free tempo: now at 60
+    log 1003.304 4 beats counted before the piece, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+3.30 what to do, number 2: Learn a piece | Play the bars perfectly: every note right, even, on the beat.
+  What counts: Right notes, on the beat and even. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself.
+3.30 playing, exercise 1, row 1 · count 4 · 0 of 0 · says Free tempo: now at 60
+4.30 playing, exercise 1, row 1 · count 3 · 0 of 0 · says Free tempo: now at 60
+5.30 playing, exercise 1, row 1 · count 2 · 0 of 0 · says Free tempo: now at 60
+6.30 playing, exercise 1, row 1 · count 1 · 0 of 0 · says Free tempo: now at 60
+    log 1007.304 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1007.304 hit 55 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1007.304 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1007.304 hit 76 0 ms at 0 staff 0, green, 100 ms allowed
+7.30 playing, exercise 1, row 1 · 0 of 0 · says Free tempo: now at 60
+    log 1008.304 released 72 after 995 of 1000 ms, 575 asked at 0
+    log 1008.304 released 76 after 995 of 1000 ms, 575 asked at 0
+    log 1008.304 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1008.304 hit 77 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1009.256 released 55 after 1950 of 2000 ms, 1150 asked at 0
+    log 1009.304 released 48 after 1995 of 2000 ms, 1150 asked at 0
+    log 1009.304 released 74 after 995 of 1000 ms, 575 asked at 480
+    log 1009.304 released 77 after 995 of 1000 ms, 575 asked at 480
+    log 1009.304 hit 43 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1009.304 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1009.304 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1009.304 hit 79 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1011.304 released 43 after 1995 of 2000 ms, 1150 asked at 960
+    log 1011.304 released 55 after 1995 of 2000 ms, 1150 asked at 960
+    log 1011.304 released 76 after 1995 of 2000 ms, 1150 asked at 960
+    log 1011.304 released 79 after 1995 of 2000 ms, 1150 asked at 960
+    log 1011.304 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1011.304 hit 77 0 ms at 1920 staff 0, green, 100 ms allowed
+11.30 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says Free tempo: now at 60
+    log 1011.640 released 77 after 328 of 333 ms, 66 asked at 1920
+    log 1011.640 hit 79 0 ms at 2080 staff 0, green, 100 ms allowed
+    log 1011.972 released 79 after 328 of 333 ms, 66 asked at 2080
+    log 1011.972 hit 81 0 ms at 2240 staff 0, green, 100 ms allowed
+    log 1012.304 released 53 after 995 of 1000 ms, 575 asked at 1920
+    log 1012.304 released 81 after 328 of 333 ms, 66 asked at 2240
+    log 1012.304 hit 55 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1012.304 hit 79 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1013.304 released 55 after 995 of 1000 ms, 575 asked at 2400
+    log 1013.304 released 79 after 995 of 1000 ms, 575 asked at 2400
+    log 1013.304 hit 57 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1013.304 hit 77 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1013.804 released 77 after 495 of 500 ms, 300 asked at 2880
+    log 1013.804 hit 76 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1014.304 released 76 after 495 of 500 ms, 300 asked at 3120
+    log 1014.304 hit 74 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1015.304 judged the piece: 20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+    log 1015.304 exercise the piece in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1015.304 push the piece/2-4:own:2 clean: clean at 60, now 80
+    log 1015.304 report 100% right · clean at 60, now 80
+    log 1015.304 piece the piece: 2 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1015.304 exercise the piece in C at 1019.804 from 0: Made for the tests, bars 3 to 4
+C · 80 quarter notes a minute · faster until the first mistake
+    log 1015.304 line 3 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1015.304 6 beats counted before the piece, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1015.304 released 57 after 2000 of 2000 ms, 1150 asked at 2880
+    log 1015.304 released 74 after 1000 of 1000 ms, 575 asked at 3360
+15.30 playing, exercise 2, row 2 · count 6 · share 1000 · 0 of 0 · says 100% right · clean at 60, now 80
+16.06 playing, exercise 2, row 2 · count 5 · share 1000 · 0 of 0 · says 100% right · clean at 60, now 80
+16.80 playing, exercise 2, row 2 · count 4 · share 1000 · 0 of 0 · says 100% right · clean at 60, now 80
+17.56 playing, exercise 2, row 2 · count 3 · share 1000 · 0 of 0 · says 100% right · clean at 60, now 80
+18.30 playing, exercise 2, row 2 · count 2 · share 1000 · 0 of 0 · says 100% right · clean at 60, now 80
+19.06 playing, exercise 2, row 2 · count 1 · share 1000 · 0 of 0 · says 100% right · clean at 60, now 80
+    log 1019.804 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1019.804 hit 55 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1019.804 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1019.804 hit 76 0 ms at 0 staff 0, green, 100 ms allowed
+19.80 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says 100% right · clean at 60, now 80
+    log 1020.556 released 72 after 745 of 750 ms, 431 asked at 0
+    log 1020.556 released 76 after 745 of 750 ms, 431 asked at 0
+    log 1020.556 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1020.556 hit 77 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1021.256 released 55 after 1450 of 1500 ms, 862 asked at 0
+    log 1021.304 released 48 after 1495 of 1500 ms, 862 asked at 0
+    log 1021.304 released 74 after 745 of 750 ms, 431 asked at 480
+    log 1021.304 released 77 after 745 of 750 ms, 431 asked at 480
+    log 1021.304 hit 43 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1021.304 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1021.304 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1021.304 hit 79 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1022.804 released 43 after 1495 of 1500 ms, 862 asked at 960
+    log 1022.804 released 55 after 1495 of 1500 ms, 862 asked at 960
+    log 1022.804 released 76 after 1495 of 1500 ms, 862 asked at 960
+    log 1022.804 released 79 after 1495 of 1500 ms, 862 asked at 960
+    log 1022.804 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1022.804 hit 77 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1023.056 released 77 after 245 of 250 ms, 50 asked at 1920
+    log 1023.056 hit 79 0 ms at 2080 staff 0, green, 100 ms allowed
+    log 1023.304 released 79 after 245 of 250 ms, 50 asked at 2080
+    log 1023.304 hit 81 0 ms at 2240 staff 0, green, 100 ms allowed
+    log 1023.556 released 53 after 745 of 750 ms, 431 asked at 1920
+    log 1023.556 released 81 after 245 of 250 ms, 50 asked at 2240
+    log 1023.556 hit 55 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1023.556 hit 79 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1024.304 released 55 after 744 of 749 ms, 431 asked at 2400
+    log 1024.304 released 79 after 744 of 749 ms, 431 asked at 2400
+    log 1024.304 hit 57 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1024.304 hit 77 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1024.680 released 77 after 369 of 375 ms, 224 asked at 2880
+    log 1024.680 hit 76 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1025.056 released 76 after 369 of 375 ms, 224 asked at 3120
+    log 1025.056 hit 74 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1025.804 judged the piece: 20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+    log 1025.804 exercise the piece in C right 1.0 staves [1.0, 1.0] tempo 80
+    log 1025.804 push the piece/2-4:own:2 clean: clean at 80, now 100, faster than ever
+    log 1025.804 report 100% right · clean at 80, now 100, faster than ever
+    log 1025.804 piece the piece: 2 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1025.804 exercise the piece in C at 1030.004 from 0: Made for the tests, bars 3 to 4
+C · 100 quarter notes a minute · faster until the first mistake
+    log 1025.804 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1025.804 7 beats counted before the piece, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1025.804 released 57 after 1500 of 1500 ms, 862 asked at 2880
+    log 1025.804 released 74 after 750 of 750 ms, 431 asked at 3360
+25.80 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+25.81 playing, exercise 3, row 3 · count 7 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+26.40 playing, exercise 3, row 3 · count 6 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+27.00 playing, exercise 3, row 3 · count 5 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+27.60 playing, exercise 3, row 3 · count 4 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+28.20 playing, exercise 3, row 3 · count 3 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+28.81 playing, exercise 3, row 3 · count 2 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+29.41 playing, exercise 3, row 3 · count 1 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+    log 1030.008 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1030.008 hit 55 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1030.008 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1030.008 hit 76 0 ms at 0 staff 0, green, 100 ms allowed
+30.01 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says 100% right · clean at 80, now 100, faster than ever
+    log 1030.608 released 72 after 594 of 599 ms, 345 asked at 0
+    log 1030.608 released 76 after 594 of 599 ms, 345 asked at 0
+    log 1030.608 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1030.608 hit 77 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1031.156 released 55 after 1150 of 1200 ms, 690 asked at 0
+    log 1031.208 released 48 after 1194 of 1200 ms, 690 asked at 0
+    log 1031.208 released 74 after 595 of 600 ms, 345 asked at 480
+    log 1031.208 released 77 after 595 of 600 ms, 345 asked at 480
+    log 1031.208 hit 43 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1031.208 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1031.208 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1031.208 hit 79 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1032.408 released 43 after 1194 of 1200 ms, 690 asked at 960
+    log 1032.408 released 55 after 1194 of 1200 ms, 690 asked at 960
+    log 1032.408 released 76 after 1194 of 1200 ms, 690 asked at 960
+    log 1032.408 released 79 after 1194 of 1200 ms, 690 asked at 960
+    log 1032.408 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1032.408 hit 77 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1032.608 released 77 after 194 of 199 ms, 40 asked at 1920
+    log 1032.608 hit 79 0 ms at 2080 staff 0, green, 100 ms allowed
+    log 1032.808 released 79 after 194 of 200 ms, 40 asked at 2080
+    log 1032.808 hit 81 0 ms at 2240 staff 0, green, 100 ms allowed
+    log 1033.008 released 53 after 594 of 599 ms, 345 asked at 1920
+    log 1033.008 released 81 after 194 of 200 ms, 40 asked at 2240
+    log 1033.008 hit 55 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1033.008 hit 79 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1033.608 released 55 after 594 of 599 ms, 345 asked at 2400
+    log 1033.608 released 79 after 594 of 599 ms, 345 asked at 2400
+    log 1033.608 hit 57 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1033.608 hit 77 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1033.908 released 77 after 295 of 300 ms, 180 asked at 2880
+    log 1033.908 hit 76 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1034.208 released 76 after 294 of 299 ms, 180 asked at 3120
+    log 1034.208 hit 74 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1034.808 judged the piece: 20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+    log 1034.808 exercise the piece in C right 1.0 staves [1.0, 1.0] tempo 100
+    log 1034.808 push the piece/2-4:own:2 clean: clean at 100, now 120, faster than ever
+    log 1034.808 report 100% right · clean at 100, now 120, faster than ever
+    log 1034.808 piece the piece: 2 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1034.808 exercise the piece in C at 1038.804 from 0: Made for the tests, bars 3 to 4
+C · 120 quarter notes a minute · faster until the first mistake
+    log 1034.808 line 5 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1034.808 8 beats counted before the piece, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1034.808 released 57 after 1200 of 1200 ms, 690 asked at 2880
+    log 1034.808 released 74 after 599 of 599 ms, 345 asked at 3360
+34.81 playing, exercise 4, row 4 · count 8 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+35.31 playing, exercise 4, row 4 · count 7 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+35.81 playing, exercise 4, row 4 · count 6 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+36.31 playing, exercise 4, row 4 · count 5 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+36.81 playing, exercise 4, row 4 · count 4 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+37.31 playing, exercise 4, row 4 · count 3 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+37.81 playing, exercise 4, row 4 · count 2 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+38.31 playing, exercise 4, row 4 · count 1 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+    log 1038.808 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1038.808 hit 55 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1038.808 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1038.808 hit 76 0 ms at 0 staff 0, green, 100 ms allowed
+38.81 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says 100% right · clean at 100, now 120, faster than ever
+    log 1039.308 released 72 after 494 of 500 ms, 287 asked at 0
+    log 1039.308 released 76 after 494 of 500 ms, 287 asked at 0
+    log 1039.308 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1039.308 hit 77 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1039.756 released 55 after 950 of 1000 ms, 575 asked at 0
+    log 1039.808 released 48 after 994 of 1000 ms, 575 asked at 0
+    log 1039.808 released 74 after 494 of 500 ms, 287 asked at 480
+    log 1039.808 released 77 after 494 of 500 ms, 287 asked at 480
+    log 1039.808 hit 43 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1039.808 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1039.808 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1039.808 hit 79 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1040.808 released 43 after 994 of 1000 ms, 575 asked at 960
+    log 1040.808 released 55 after 994 of 1000 ms, 575 asked at 960
+    log 1040.808 released 76 after 994 of 1000 ms, 575 asked at 960
+    log 1040.808 released 79 after 994 of 1000 ms, 575 asked at 960
+    log 1040.808 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1040.808 hit 77 0 ms at 1920 staff 0, green, 83 ms allowed
+    log 1040.972 released 77 after 161 of 166 ms, 33 asked at 1920
+    log 1040.972 hit 79 0 ms at 2080 staff 0, green, 83 ms allowed
+    log 1041.140 released 79 after 161 of 166 ms, 33 asked at 2080
+    log 1041.140 hit 81 0 ms at 2240 staff 0, green, 83 ms allowed
+    log 1041.308 released 53 after 494 of 500 ms, 287 asked at 1920
+    log 1041.308 released 81 after 161 of 166 ms, 33 asked at 2240
+    log 1041.308 hit 55 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1041.308 hit 79 0 ms at 2400 staff 0, green, 83 ms allowed
+    log 1041.808 released 55 after 494 of 500 ms, 287 asked at 2400
+    log 1041.808 released 79 after 494 of 500 ms, 287 asked at 2400
+    log 1041.808 hit 57 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1041.808 hit 77 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1042.056 released 77 after 244 of 250 ms, 150 asked at 2880
+    log 1042.056 hit 76 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1042.308 released 76 after 244 of 250 ms, 150 asked at 3120
+    log 1042.308 hit 74 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1042.808 judged the piece: 20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+    log 1042.808 exercise the piece in C right 1.0 staves [1.0, 1.0] tempo 120
+    log 1042.808 push the piece/2-4:own:2 clean: clean at 120, fast enough: rests until tomorrow, faster than ever; put away
+    log 1042.808 report 100% right · clean at 120, fast enough: rests until tomorrow, faster than ever
+    log 1042.808 no exercise after the 5 on the page: nothing was found; the last one stands there
+    log 1042.808 passages stops after 5 exercises: the last one is over
+42.81 what to do: nothing
+42.81 stopped, exercise 4, row 4 · share 1000 · 0 of 0 · says 100% right · clean at 120, fast enough: rests until tomorrow, faster than ever
+42.81 stopped, exercise 4, row 4 · share 1000 · 0 of 0 · says 100% right · clean at 120, fast enough: rests until tomorrow, faster than ever
+42.81 exercise 0: the piece, C, 60 a minute, 3840 long, Made for the tests, bars 3 to 4
+C · Free tempo, round 1 of 1, all by the player, hand both, in free tempo
+  notes 0+480:72 0+480:76 480+480:74 480+480:77 960+960:76 960+960:79 0+960:48l 0+960:55l 960+960:43l 960+960:55l 1920+160:77 2080+160:79 2240+160:81 2400+480:79 2880+240:77 3120+240:76 3360+480:74 1920+480:53l 2400+480:55l 2880+960:57l
+  marks gggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  20 green, 0 yellow, 0 red of 20, 0 other keys; no beat; clean
+42.81 exercise 1: the piece, C, 60 a minute, 3840 long, Made for the tests, bars 3 to 4
+C · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+480:72 0+480:76 480+480:74 480+480:77 960+960:76 960+960:79 0+960:48l 0+960:55l 960+960:43l 960+960:55l 1920+160:77 2080+160:79 2240+160:81 2400+480:79 2880+240:77 3120+240:76 3360+480:74 1920+480:53l 2400+480:55l 2880+960:57l
+  marks gggggggggggggggggggg, 20.0 of 20
+  signs 
+
+  wrong keys 
+  20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+42.81 exercise 2: the piece, C, 80 a minute, 3840 long, Made for the tests, bars 3 to 4
+C · 80 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+480:72 0+480:76 480+480:74 480+480:77 960+960:76 960+960:79 0+960:48l 0+960:55l 960+960:43l 960+960:55l 1920+160:77 2080+160:79 2240+160:81 2400+480:79 2880+240:77 3120+240:76 3360+480:74 1920+480:53l 2400+480:55l 2880+960:57l
+  marks gggggggggggggggggggg, 20.0 of 20
+  signs 
+
+  wrong keys 
+  20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+42.81 exercise 3: the piece, C, 100 a minute, 3840 long, Made for the tests, bars 3 to 4
+C · 100 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+480:72 0+480:76 480+480:74 480+480:77 960+960:76 960+960:79 0+960:48l 0+960:55l 960+960:43l 960+960:55l 1920+160:77 2080+160:79 2240+160:81 2400+480:79 2880+240:77 3120+240:76 3360+480:74 1920+480:53l 2400+480:55l 2880+960:57l
+  marks gggggggggggggggggggg, 20.0 of 20
+  signs 
+
+  wrong keys 
+  20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+42.81 exercise 4: the piece, C, 120 a minute, 3840 long, Made for the tests, bars 3 to 4
+C · 120 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+480:72 0+480:76 480+480:74 480+480:77 960+960:76 960+960:79 0+960:48l 0+960:55l 960+960:43l 960+960:55l 1920+160:77 2080+160:79 2240+160:81 2400+480:79 2880+240:77 3120+240:76 3360+480:74 1920+480:53l 2400+480:55l 2880+960:57l
+  marks gggggggggg----------, 20.0 of 20
+  signs 
+
+  wrong keys 
+  20 green, 0 yellow, 0 red of 20, 0 other keys; timing within 100 ms; clean
+42.81 the app played 
+42.81 beats 3.30! 4.30 5.30 6.30 7.30! 8.30 9.30 10.30 11.30! 12.30 13.30 14.30 15.30! 16.05 16.80! 17.55 18.30 19.05 19.80! 20.55 21.30 22.05 22.80! 23.55 24.30 25.05 25.80! 26.40 27.00 27.60! 28.20 28.80 29.40 30.00! 30.60 31.20 31.80 32.40! 33.00 33.60 34.20 34.80! 35.30 35.80 36.30 36.80! 37.30 37.80 38.30 38.80! 39.30 39.80 40.30 40.80! 41.30 41.80 42.30
+42.81 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,66,1,0],[0,55,1,2,0,-1,60,1,0],[0,72,0,2,0,-1,60,0,0],[0,76,0,2,0,-1,63,0,0],[480,74,0,2,0,-1,66,0,0],[480,77,0,2,0,-1,66,0,0],[960,43,1,2,0,-1,63,1,0],[960,55,1,2,0,-1,66,1,0],[960,76,0,2,0,-1,60,0,0],[960,79,0,2,0,-1,60,0,0],[1920,53,1,2,0,-1,66,1,0],[1920,77,0,2,0,-1,60,0,0],[2080,79,0,2,0,-1,61,0,0],[2240,81,0,2,0,-1,68,0,1],[2400,55,1,2,0,-1,60,1,0],[2400,79,0,2,0,-1,63,0,0],[2880,57,1,2,0,-1,66,1,0],[2880,77,0,2,0,-1,66,0,0],[3120,76,0,2,0,-1,60,0,0],[3360,74,0,2,0,-1,63,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","key":7,"kind":"piece","notes":[[0,48,1,2,0,1995,61,1,0],[0,55,1,2,0,1950,67,1,0],[0,72,0,2,0,995,67,0,0],[0,76,0,2,0,995,61,0,0],[480,74,0,2,0,995,61,0,0],[480,77,0,2,0,995,61,0,0],[960,43,1,2,0,1995,61,1,0],[960,55,1,2,0,1995,64,1,0],[960,76,0,2,0,1995,67,0,0],[960,79,0,2,0,1995,67,0,0],[1920,53,1,2,0,995,61,1,0],[1920,77,0,2,0,328,64,0,0],[2080,79,0,2,0,328,65,0,0],[2240,81,0,2,0,328,66,0,1],[2400,55,1,2,0,995,67,1,0],[2400,79,0,2,0,995,61,0,0],[2880,57,1,2,0,-1,61,1,0],[2880,77,0,2,0,495,61,0,0],[3120,76,0,2,0,495,67,0,0],[3360,74,0,2,0,-1,61,0,0]],"share":1,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","key":7,"kind":"piece","notes":[[0,48,1,2,0,1495,68,1,0],[0,55,1,2,0,1450,62,1,0],[0,72,0,2,0,745,62,0,0],[0,76,0,2,0,745,65,0,0],[480,74,0,2,0,745,68,0,0],[480,77,0,2,0,745,68,0,0],[960,43,1,2,0,1495,65,1,0],[960,55,1,2,0,1495,68,1,0],[960,76,0,2,0,1495,62,0,0],[960,79,0,2,0,1495,62,0,0],[1920,53,1,2,0,745,68,1,0],[1920,77,0,2,0,245,62,0,0],[2080,79,0,2,0,245,63,0,0],[2240,81,0,2,0,245,61,0,1],[2400,55,1,2,0,744,62,1,0],[2400,79,0,2,0,744,65,0,0],[2880,57,1,2,0,-1,68,1,0],[2880,77,0,2,0,369,68,0,0],[3120,76,0,2,0,369,62,0,0],[3360,74,0,2,0,-1,65,0,0]],"share":1,"tempo":80,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","key":7,"kind":"piece","notes":[[0,48,1,2,0,1194,63,1,0],[0,55,1,2,0,1150,60,1,0],[0,72,0,2,0,594,60,0,0],[0,76,0,2,0,594,63,0,0],[480,74,0,2,0,595,63,0,0],[480,77,0,2,0,595,63,0,0],[960,43,1,2,0,1194,63,1,0],[960,55,1,2,0,1194,66,1,0],[960,76,0,2,0,1194,60,0,0],[960,79,0,2,0,1194,60,0,0],[1920,53,1,2,0,594,63,1,0],[1920,77,0,2,0,194,60,0,0],[2080,79,0,2,0,194,67,0,0],[2240,81,0,2,0,194,68,0,1],[2400,55,1,2,0,594,60,1,0],[2400,79,0,2,0,594,63,0,0],[2880,57,1,2,0,-1,63,1,0],[2880,77,0,2,0,295,63,0,0],[3120,76,0,2,0,294,60,0,0],[3360,74,0,2,0,-1,63,0,0]],"share":1,"tempo":100,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"the piece","key":7,"kind":"piece","notes":[[0,48,1,2,0,994,61,1,0],[0,55,1,2,0,950,64,1,0],[0,72,0,2,0,494,64,0,0],[0,76,0,2,0,494,67,0,0],[480,74,0,2,0,494,61,0,0],[480,77,0,2,0,494,61,0,0],[960,43,1,2,0,994,61,1,0],[960,55,1,2,0,994,61,1,0],[960,76,0,2,0,994,64,0,0],[960,79,0,2,0,994,64,0,0],[1920,53,1,2,0,494,61,1,0],[1920,77,0,2,0,161,64,0,0],[2080,79,0,2,0,161,65,0,0],[2240,81,0,2,0,161,63,0,1],[2400,55,1,2,0,494,64,1,0],[2400,79,0,2,0,494,61,0,0],[2880,57,1,2,0,-1,61,1,0],[2880,77,0,2,0,244,61,0,0],[3120,76,0,2,0,244,64,0,0],[3360,74,0,2,0,-1,67,0,0]],"share":1,"tempo":120,"uneven":[],"wrong":[]}
+42.81 file /statistics/2026-11-06.json
+  {"passages Made for the tests, bars 3 to 4":{"count":80,"points":80}}

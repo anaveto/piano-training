@@ -1,0 +1,533 @@
+    log 1000.000 rhythm starts
+    log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise sixteenths:4 in C at 1004.785 from 0: Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute
+0.00 what to do, number 1: Rhythm: Sixteenths | Sixteenths in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 5 · 0 of 0
+1.36 playing, exercise 0, row 0 · count 4 · 0 of 0
+2.22 playing, exercise 0, row 0 · count 3 · 0 of 0
+3.07 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.93 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.388 the app plays 17 notes of sixteenths:4 at 1004.785
+    log 1004.788 hit 65 0 ms at 0 staff 0, green, 70 ms allowed
+4.79 playing, exercise 0, row 0 · 0 of 0
+    log 1005.216 released 65 after 423 of 428 ms, 257 asked at 0
+    log 1005.216 wrong 80 at 240; the nearest open note is 68 at 240 staff 0, 0 ms
+    log 1005.356 missed 68 at 240 staff 0, waited 140 ms
+    log 1005.644 hit 76 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1006.072 released 76 after 423 of 428 ms, 246 asked at 480
+    log 1006.072 hit 74 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1006.500 released 74 after 423 of 428 ms, 246 asked at 720
+    log 1006.500 hit 67 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1007.360 released 67 after 852 of 857 ms, 514 asked at 960
+    log 1007.360 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1008.216 released 71 after 857 of 857 ms, 514 asked at 1440
+8.22 playing, exercise 0, row 0 · share 833 · 0 of 0
+    log 1008.356 missed 72 at 1920 staff 0, waited 140 ms
+    log 1009.000 missed 74 at 2280 staff 0, waited 140 ms
+    log 1009.164 hit 76 90 ms at 2400 staff 0, yellow, 70 ms allowed
+    log 1009.716 released 76 after 552 of 642 ms, 385 asked at 2400
+    log 1011.644 hit 71 0 ms at 3840 staff 0, green, 70 ms allowed
+11.64 playing, exercise 0, row 0 · share 611 · 0 of 0
+    log 1012.072 released 71 after 423 of 428 ms, 257 asked at 3840
+    log 1012.072 wrong 86 at 4080; the nearest open note is 74 at 4080 staff 0, 0 ms
+    log 1012.212 missed 74 at 4080 staff 0, waited 140 ms
+    log 1012.500 hit 65 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1012.632 released 65 after 128 of 642 ms, 385 asked at 4320
+    log 1012.632 too short 65 at 4320 staff 0: the key came up after 128 ms, 385 asked
+    log 1013.144 hit 60 0 ms at 4680 staff 0, green, 70 ms allowed
+    log 1013.360 released 60 after 209 of 214 ms, 42 asked at 4680
+    log 1013.360 hit 60 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1013.488 released 60 after 128 of 642 ms, 385 asked at 4800
+    log 1013.488 too short 60 at 4800 staff 0: the key came up after 128 ms, 385 asked
+    log 1014.000 hit 59 0 ms at 5160 staff 0, green, 70 ms allowed
+    log 1014.216 released 59 after 209 of 214 ms, 42 asked at 5160
+    log 1014.216 hit 67 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1014.216 hit 71 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1014.216 hit 74 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1015.072 released 67 after 852 of 857 ms, 514 asked at 5280
+    log 1015.072 released 74 after 852 of 857 ms, 514 asked at 5280
+    log 1015.072 wrong 66 at 5760; the nearest open note is 71 at 5760 staff 0, 0 ms
+    log 1015.212 missed 71 at 5760 staff 0, waited 140 ms
+    log 1015.288 held too long 71 at 5280 staff 0, 1071 ms allowed
+15.67 playing, exercise 0, row 0 · share 667 · 0 of 0
+    log 1015.716 hit 75 0 ms at 6120 staff 0, green, 70 ms allowed
+    log 1015.748 released 71 after 1533 of 857 ms, 457 asked at 5280
+    log 1015.760 released 75 after 42 of 214 ms, 42 asked at 6120
+    log 1015.760 too short 75 at 6120 staff 0: the key came up after 42 ms, 42 asked
+    log 1016.360 hit 79 0 ms at 6480 staff 0, green, 70 ms allowed
+    log 1016.788 released 79 after 423 of 428 ms, 246 asked at 6480
+    log 1016.788 hit 59 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1016.788 hit 64 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1016.928 missed 67 at 6720 staff 0, waited 140 ms
+    log 1017.088 far too late 67 299 ms at 6720 staff 0
+    log 1018.500 judged sixteenths:4: 13 green, 5 yellow, 6 red of 24, 3 other keys; timing within 70 ms, 35 % of the way to the next note; 6 wrong, 5 of 24 yellow for time or length, 10 % allowed; red at 240 staff 0: G♯ played an octave too high; red at 1920 staff 0: C missed; red at 2280 staff 0: D missed; yellow at 2400 staff 0: E late by 90 ms; red at 4080 staff 0: D played an octave too high; yellow at 4320 staff 0: F short, held 129 of 643 ms, an eighth is 429 ms, green from 386 ms; yellow at 4800 staff 0: C short, held 129 of 643 ms, an eighth is 429 ms, green from 386 ms; yellow at 5280 staff 0: B long, held 1533 instead of 857 ms, green up to 1071 ms; red at 5760 staff 0: F♯ played instead of B; yellow at 6120 staff 0: D♯ short, held 43 of 214 ms, green from 43 ms; red at 6720 staff 0: G late by 300 ms: too far off to count
+    log 1018.500 exercise sixteenths:4 in C right 0.645 staves [0.645, 1.0] tempo 70
+    log 1018.500 new music sixteenths:4, try 1 with the beat: 65 of 100; it stays
+    log 1018.500 report Sixteenths, in real pieces: 65% right · 5 ms late on average · ± 21 ms · in free tempo, then once more in time · 6 wrong notes
+    log 1018.500 line 2 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1018.500 line 3 ready, in time; 2 exercises stood there, 13 s to play
+    log 1018.500 0 beats counted before sixteenths:4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1018.500 practice round sixteenths:4 in C at 0.0 from 0: Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · Free tempo
+    log 1018.500 hit 65 at 0 staff 0, no beat
+    log 1018.500 released 59 after 1714 of 1714 ms, 1028 asked at 6720
+    log 1018.500 released 64 after 1714 of 1714 ms, 1028 asked at 6720
+18.50 what to do, number 2: Rhythm: Sixteenths | Sixteenths in a real piece: play what is written, in time. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+18.50 playing, exercise 1, row 1 · asks whether it is done · share 646 · 0 of 0 · says Sixteenths, in real pieces: 65% right · 5 ms late on average · ± 21 ms · in free tempo, then once more in time · 6 wrong notes
+    log 1018.800 hit 68 at 240 staff 0, no beat
+    log 1019.100 hit 76 at 480 staff 0, no beat
+    log 1019.400 hit 74 at 720 staff 0, no beat
+    log 1019.700 hit 67 at 960 staff 0, no beat
+    log 1020.000 hit 71 at 1440 staff 0, no beat
+    log 1020.300 hit 72 at 1920 staff 0, no beat
+    log 1020.600 hit 74 at 2280 staff 0, no beat
+    log 1020.900 hit 76 at 2400 staff 0, no beat
+    log 1020.900 free 66: not what comes at 3840
+    log 1021.200 hit 71 at 3840 staff 0, no beat
+    log 1021.500 hit 74 at 4080 staff 0, no beat
+    log 1021.800 free 77: not what comes at 4320
+    log 1022.100 free 60: not what comes at 4320
+    log 1022.100 free 60: no place in the music is certain
+    log 1022.400 free 72: no place in the music is certain
+    log 1022.700 free: from 4680 on once more
+    log 1022.700 hit 60 at 4680 staff 0, no beat
+    log 1022.700 hit 60 at 4800 staff 0, no beat
+    log 1022.700 hit 59 at 5160 staff 0, no beat
+    log 1023.000 hit 74 at 5280 staff 0, no beat
+    log 1023.000 hit 67 at 5280 staff 0, no beat
+    log 1023.000 hit 71 at 5280 staff 0, no beat
+    log 1023.000 hit 71 at 5760 staff 0, no beat
+    log 1023.600 free 87: not what comes at 6120
+    log 1023.900 free 79: not what comes at 6120
+    log 1024.204 free 67: no place in the music is certain
+    log 1024.204 free: from 6480 on once more
+    log 1024.204 hit 79 at 6480 staff 0, no beat
+    log 1024.204 hit 59 at 6720 staff 0, no beat
+    log 1024.204 hit 67 at 6720 staff 0, no beat
+    log 1024.204 hit 64 at 6720 staff 0, no beat
+    log 1024.508 done with sixteenths:4
+    log 1024.508 practice round sixteenths:4 in C in free tempo
+    log 1024.508 exercise sixteenths:4 in C at 1026.522 from 0: Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute
+24.51 playing, exercise 1, row 1 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1024.812 2 beats counted before sixteenths:4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+24.81 what to do: number 1
+24.81 playing, exercise 2, row 2 · count 2 · share 646 · 0 of 0 · says Free tempo: now in time
+25.67 playing, exercise 2, row 2 · count 1 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1026.124 the app plays 17 notes of sixteenths:4 at 1026.522
+26.52 playing, exercise 2, row 2 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1026.616 hit 65 89 ms at 0 staff 0, yellow, 70 ms allowed
+    log 1026.952 released 65 after 333 of 428 ms, 257 asked at 0
+    log 1026.952 hit 68 0 ms at 240 staff 0, green, 70 ms allowed
+    log 1027.312 hit 76 -69 ms at 480 staff 0, green, 70 ms allowed
+    log 1027.380 released 68 after 428 of 428 ms, 246 asked at 240
+    log 1027.812 released 76 after 493 of 428 ms, 246 asked at 480
+    log 1027.812 hit 74 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1028.240 released 74 after 423 of 428 ms, 246 asked at 720
+    log 1028.240 hit 67 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1029.096 released 67 after 852 of 857 ms, 514 asked at 960
+    log 1029.096 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1029.952 released 71 after 852 of 857 ms, 514 asked at 1440
+    log 1029.952 wrong 84 at 1919; the nearest open note is 72 at 1920 staff 0, 0 ms
+    log 1030.092 missed 72 at 1920 staff 0, waited 140 ms
+    log 1030.596 wrong 86 at 2280; the nearest open note is 74 at 2280 staff 0, 0 ms
+    log 1030.736 missed 74 at 2280 staff 0, waited 140 ms
+    log 1030.952 missed 76 at 2400 staff 0, waited 140 ms
+    log 1031.112 far too late 76 299 ms at 2400 staff 0
+    log 1033.472 hit 71 89 ms at 3840 staff 0, yellow, 70 ms allowed
+    log 1033.812 released 71 after 333 of 428 ms, 257 asked at 3840
+    log 1033.812 hit 74 0 ms at 4080 staff 0, green, 70 ms allowed
+    log 1034.240 released 74 after 423 of 428 ms, 246 asked at 4080
+    log 1034.240 hit 65 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1034.880 released 65 after 637 of 642 ms, 385 asked at 4320
+    log 1034.880 hit 60 0 ms at 4680 staff 0, green, 70 ms allowed
+    log 1035.044 released 60 after 164 of 214 ms, 42 asked at 4680
+    log 1035.096 hit 60 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1035.740 released 60 after 637 of 642 ms, 385 asked at 4800
+    log 1035.740 hit 59 0 ms at 5160 staff 0, green, 70 ms allowed
+    log 1035.952 released 59 after 209 of 214 ms, 42 asked at 5160
+    log 1035.952 hit 67 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1035.952 hit 71 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1035.952 hit 74 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1035.972 wrong 66 at 5291; the nearest open note is 71 at 5760 staff 0, -837 ms
+    log 1036.760 released 71 after 807 of 857 ms, 457 asked at 5280
+    log 1036.812 released 67 after 852 of 857 ms, 514 asked at 5280
+    log 1036.812 released 74 after 852 of 857 ms, 514 asked at 5280
+    log 1036.812 hit 71 0 ms at 5760 staff 0, green, 70 ms allowed
+    log 1037.068 released 71 after 257 of 642 ms, 385 asked at 5760
+    log 1037.068 too short 71 at 5760 staff 0: the key came up after 257 ms, 385 asked
+    log 1037.132 wrong 71 at 5940; the nearest open note is 75 at 6120 staff 0, -321 ms
+    log 1037.452 hit 75 0 ms at 6120 staff 0, green, 70 ms allowed
+    log 1037.668 released 75 after 214 of 214 ms, 42 asked at 6120
+    log 1038.096 hit 79 0 ms at 6480 staff 0, green, 70 ms allowed
+    log 1038.524 released 79 after 423 of 428 ms, 246 asked at 6480
+    log 1038.524 hit 59 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1038.524 hit 67 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1038.544 wrong 66 at 6731; the nearest open note is 64 at 6720 staff 0, 19 ms
+    log 1038.616 hit 64 89 ms at 6720 staff 0, yellow, 70 ms allowed
+    log 1040.240 judged sixteenths:4: 17 green, 3 yellow, 4 red of 24, 5 other keys; timing within 70 ms, 35 % of the way to the next note; 6 wrong, 3 of 24 yellow for time or length, 10 % allowed; yellow at 0 staff 0: F late by 90 ms; red at 1920 staff 0: C played an octave too high; red at 2280 staff 0: D played an octave too high; red at 2400 staff 0: E late by 300 ms: too far off to count; yellow at 3840 staff 0: B late by 90 ms; red at 5291 staff 0: F♯ extra: there is no note there; yellow at 5760 staff 0: B short, held 257 of 643 ms, an eighth is 429 ms, green from 386 ms; red at 5940 staff 0: B extra: there is no note there; red at 6720 staff 0: F♯ played instead of E
+    log 1040.240 exercise sixteenths:4 in C right 0.711 staves [0.711, 1.0] tempo 70
+    log 1040.240 new music sixteenths:4, try 2 with the beat: 71 of 100; it stays
+    log 1040.240 report Sixteenths, in real pieces: 71% right · 5 ms late on average · ± 32 ms · in free tempo, then once more in time · 6 wrong notes
+    log 1040.240 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1040.240 line 5 ready, in time; 2 exercises stood there, 13 s to play
+    log 1040.240 0 beats counted before sixteenths:4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1040.240 practice round sixteenths:4 in C at 0.0 from 0: Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · Free tempo
+    log 1040.240 hit 65 at 0 staff 0, no beat
+    log 1040.240 free 66: not what comes at 240
+    log 1040.240 released 59 after 1714 of 1714 ms, 1028 asked at 6720
+    log 1040.240 released 67 after 1714 of 1714 ms, 1028 asked at 6720
+    log 1040.240 released 64 after 1624 of 1714 ms, 1028 asked at 6720
+40.24 what to do: number 2
+40.24 playing, exercise 3, row 3 · asks whether it is done · share 646 · 0 of 0 · says Sixteenths, in real pieces: 71% right · 5 ms late on average · ± 32 ms · in free tempo, then once more in time · 6 wrong notes
+    log 1040.544 hit 68 at 240 staff 0, no beat
+    log 1040.848 hit 76 at 480 staff 0, no beat
+    log 1041.152 hit 74 at 720 staff 0, no beat
+    log 1041.456 free 66: not what comes at 960
+    log 1041.760 free 71: not what comes at 960
+    log 1042.064 free 72: no place in the music is certain
+    log 1042.368 free: from 1440 on once more
+    log 1042.368 hit 71 at 1440 staff 0, no beat
+    log 1042.368 hit 72 at 1920 staff 0, no beat
+    log 1042.368 hit 74 at 2280 staff 0, no beat
+    log 1042.672 hit 76 at 2400 staff 0, no beat
+    log 1042.976 hit 71 at 3840 staff 0, no beat
+    log 1042.976 free 66: not what comes at 4080
+    log 1043.280 hit 74 at 4080 staff 0, no beat
+    log 1043.584 hit 65 at 4320 staff 0, no beat
+    log 1043.888 hit 60 at 4680 staff 0, no beat
+    log 1044.192 hit 60 at 4800 staff 0, no beat
+    log 1044.800 free 74: not what comes at 5160
+    log 1044.800 free 67: no place in the music is certain
+    log 1044.800 free 71: no place in the music is certain
+    log 1045.104 free: from 5280 on once more
+    log 1045.104 hit 67 at 5280 staff 0, no beat
+    log 1045.104 hit 71 at 5280 staff 0, no beat
+    log 1045.104 hit 74 at 5280 staff 0, no beat
+    log 1045.104 hit 71 at 5760 staff 0, no beat
+    log 1045.408 hit 75 at 6120 staff 0, no beat
+    log 1045.712 hit 79 at 6480 staff 0, no beat
+    log 1046.016 hit 67 at 6720 staff 0, no beat
+    log 1046.016 hit 59 at 6720 staff 0, no beat
+    log 1046.016 hit 64 at 6720 staff 0, no beat
+    log 1046.016 free 66: not what comes at 6720
+    log 1046.320 done with sixteenths:4
+    log 1046.320 practice round sixteenths:4 in C in free tempo
+    log 1046.320 exercise sixteenths:4 in C at 1048.334 from 0: Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute
+46.32 playing, exercise 3, row 3 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1046.624 2 beats counted before sixteenths:4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+46.62 what to do: number 1
+46.62 playing, exercise 4, row 4 · count 2 · share 646 · 0 of 0 · says Free tempo: now in time
+47.48 playing, exercise 4, row 4 · count 1 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1047.936 the app plays 17 notes of sixteenths:4 at 1048.334
+48.34 playing, exercise 4, row 4 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1048.476 missed 65 at 0 staff 0, waited 140 ms
+    log 1048.636 far too late 65 299 ms at 0 staff 0
+    log 1048.764 wrong 66 at 239; the nearest open note is 68 at 240 staff 0, 0 ms
+    log 1048.904 missed 68 at 240 staff 0, waited 140 ms
+    log 1049.192 hit 76 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1049.624 released 76 after 423 of 428 ms, 246 asked at 480
+    log 1049.624 hit 74 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1049.644 wrong 66 at 731; the nearest open note is 67 at 960 staff 0, -408 ms
+    log 1050.052 released 74 after 423 of 428 ms, 246 asked at 720
+    log 1050.052 hit 67 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1050.908 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1051.124 held too long 67 at 960 staff 0, 1071 ms allowed
+    log 1051.680 released 67 after 1628 of 857 ms, 514 asked at 960
+    log 1051.764 released 71 after 852 of 857 ms, 514 asked at 1440
+    log 1051.764 hit 72 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1052.408 released 72 after 637 of 642 ms, 385 asked at 1920
+    log 1052.408 hit 74 0 ms at 2280 staff 0, green, 70 ms allowed
+    log 1052.624 released 74 after 209 of 214 ms, 42 asked at 2280
+    log 1052.624 hit 76 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1053.264 released 76 after 642 of 642 ms, 385 asked at 2400
+    log 1055.332 missed 71 at 3840 staff 0, waited 140 ms
+    log 1055.492 far too late 71 299 ms at 3840 staff 0
+    log 1055.624 wrong 66 at 4079; the nearest open note is 74 at 4080 staff 0, 0 ms
+    log 1055.764 missed 74 at 4080 staff 0, waited 140 ms
+    log 1056.052 hit 65 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1056.692 released 65 after 637 of 642 ms, 385 asked at 4320
+    log 1056.692 hit 60 0 ms at 4680 staff 0, green, 70 ms allowed
+    log 1056.856 released 60 after 164 of 214 ms, 42 asked at 4680
+    log 1056.908 hit 60 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1057.552 released 60 after 637 of 642 ms, 385 asked at 4800
+    log 1057.552 hit 59 0 ms at 5160 staff 0, green, 70 ms allowed
+    log 1057.592 released 59 after 42 of 214 ms, 42 asked at 5160
+    log 1057.764 hit 67 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1057.764 hit 71 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1057.764 hit 74 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1058.572 released 71 after 807 of 857 ms, 457 asked at 5280
+    log 1058.624 released 67 after 852 of 857 ms, 514 asked at 5280
+    log 1058.624 released 74 after 852 of 857 ms, 514 asked at 5280
+    log 1058.624 hit 71 0 ms at 5760 staff 0, green, 70 ms allowed
+    log 1059.264 released 71 after 637 of 642 ms, 385 asked at 5760
+    log 1059.264 hit 75 0 ms at 6120 staff 0, green, 70 ms allowed
+    log 1059.480 released 75 after 214 of 214 ms, 42 asked at 6120
+    log 1060.048 missed 79 at 6480 staff 0, waited 140 ms
+    log 1060.268 hit 67 -69 ms at 6720 staff 0, green, 70 ms allowed
+    log 1060.336 hit 59 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1060.476 missed 64 at 6720 staff 0, waited 140 ms
+    log 1060.636 far too late 64 299 ms at 6720 staff 0
+    log 1062.052 judged sixteenths:4: 17 green, 1 yellow, 6 red of 24, 3 other keys; timing within 70 ms, 35 % of the way to the next note; 7 wrong; red at 0 staff 0: F late by 300 ms: too far off to count; red at 240 staff 0: F♯ played instead of G♯; red at 731 staff 0: F♯ extra: there is no note there; yellow at 960 staff 0: G long, held 1628 instead of 857 ms, green up to 1071 ms; red at 3840 staff 0: B late by 300 ms: too far off to count; red at 4080 staff 0: F♯ played instead of D; red at 6480 staff 0: G missed; red at 6720 staff 0: E late by 300 ms: too far off to count
+    log 1062.052 exercise sixteenths:4 in C right 0.7 staves [0.7, 1.0] tempo 70
+    log 1062.052 new music sixteenths:4, try 3 with the beat: 70 of 100; it stays
+    log 1062.052 report Sixteenths, in real pieces: 70% right · on the beat on average · ± 16 ms · in free tempo, then once more in time · 7 wrong notes
+    log 1062.052 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1062.052 line 7 ready, in time; 2 exercises stood there, 13 s to play
+    log 1062.052 0 beats counted before sixteenths:4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1062.052 practice round sixteenths:4 in C at 0.0 from 0: Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · Free tempo
+    log 1062.052 hit 65 at 0 staff 0, no beat
+    log 1062.052 released 67 after 1784 of 1714 ms, 1028 asked at 6720
+    log 1062.052 released 59 after 1714 of 1714 ms, 1028 asked at 6720
+62.05 what to do: number 2
+62.05 playing, exercise 5, row 5 · asks whether it is done · share 646 · 0 of 0 · says Sixteenths, in real pieces: 70% right · on the beat on average · ± 16 ms · in free tempo, then once more in time · 7 wrong notes
+    log 1062.356 hit 68 at 240 staff 0, no beat
+    log 1062.660 hit 76 at 480 staff 0, no beat
+    log 1062.964 hit 74 at 720 staff 0, no beat
+    log 1063.268 hit 67 at 960 staff 0, no beat
+    log 1063.572 hit 71 at 1440 staff 0, no beat
+    log 1063.876 hit 72 at 1920 staff 0, no beat
+    log 1064.180 hit 74 at 2280 staff 0, no beat
+    log 1064.484 hit 76 at 2400 staff 0, no beat
+    log 1064.788 hit 71 at 3840 staff 0, no beat
+    log 1065.092 hit 74 at 4080 staff 0, no beat
+    log 1065.396 free 66: not what comes at 4320
+    log 1065.700 free 60: not what comes at 4320
+    log 1066.004 free 66: not what comes at 4320
+    log 1066.308 free 47: not what comes at 4320
+    log 1066.612 free 67: no place in the music is certain
+    log 1066.612 free 71: no place in the music is certain
+    log 1066.916 free: from 5280 on once more
+    log 1066.916 hit 67 at 5280 staff 0, no beat
+    log 1066.916 hit 71 at 5280 staff 0, no beat
+    log 1066.916 hit 74 at 5280 staff 0, no beat
+    log 1066.916 hit 71 at 5760 staff 0, no beat
+    log 1067.220 free 66: not what comes at 6120
+    log 1067.524 free 79: not what comes at 6120
+    log 1067.828 free 67: no place in the music is certain
+    log 1067.828 free: from 6480 on once more
+    log 1067.828 hit 79 at 6480 staff 0, no beat
+    log 1067.828 hit 59 at 6720 staff 0, no beat
+    log 1067.828 hit 67 at 6720 staff 0, no beat
+    log 1067.828 hit 64 at 6720 staff 0, no beat
+    log 1068.132 done with sixteenths:4
+    log 1068.132 practice round sixteenths:4 in C in free tempo
+    log 1068.132 exercise sixteenths:4 in C at 1070.146 from 0: Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute
+68.13 playing, exercise 5, row 5 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1068.436 2 beats counted before sixteenths:4, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+68.44 what to do: number 1
+68.44 playing, exercise 6, row 6 · count 2 · share 646 · 0 of 0 · says Free tempo: now in time
+69.29 playing, exercise 6, row 6 · count 1 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1069.748 the app plays 17 notes of sixteenths:4 at 1070.146
+    log 1070.148 hit 65 0 ms at 0 staff 0, green, 70 ms allowed
+70.15 playing, exercise 6, row 6 · share 646 · 0 of 0 · says Free tempo: now in time
+    log 1070.576 released 65 after 423 of 428 ms, 257 asked at 0
+    log 1070.576 hit 68 0 ms at 240 staff 0, green, 70 ms allowed
+    log 1070.748 released 68 after 171 of 428 ms, 246 asked at 240
+    log 1070.748 too short 68 at 240 staff 0: the key came up after 171 ms, 246 asked
+    log 1070.792 wrong 68 at 359; the nearest open note is 76 at 480 staff 0, -214 ms
+    log 1071.004 hit 76 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1071.436 released 76 after 423 of 428 ms, 246 asked at 480
+    log 1071.436 hit 74 0 ms at 720 staff 0, green, 70 ms allowed
+    log 1071.864 released 74 after 423 of 428 ms, 246 asked at 720
+    log 1071.864 hit 67 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1072.720 released 67 after 852 of 857 ms, 514 asked at 960
+    log 1072.720 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1073.576 released 71 after 852 of 857 ms, 514 asked at 1440
+    log 1073.576 wrong 66 at 1919; the nearest open note is 72 at 1920 staff 0, 0 ms
+    log 1073.716 missed 72 at 1920 staff 0, waited 140 ms
+    log 1074.220 wrong 66 at 2280; the nearest open note is 74 at 2280 staff 0, 0 ms
+    log 1074.360 missed 74 at 2280 staff 0, waited 140 ms
+    log 1074.364 hit 76 -69 ms at 2400 staff 0, green, 70 ms allowed
+    log 1075.076 released 76 after 712 of 642 ms, 385 asked at 2400
+    log 1077.004 hit 71 0 ms at 3840 staff 0, green, 70 ms allowed
+    log 1077.436 released 71 after 423 of 428 ms, 257 asked at 3840
+    log 1077.436 hit 74 0 ms at 4080 staff 0, green, 70 ms allowed
+    log 1077.604 released 74 after 171 of 428 ms, 246 asked at 4080
+    log 1077.604 too short 74 at 4080 staff 0: the key came up after 171 ms, 246 asked
+    log 1077.648 wrong 74 at 4200; the nearest open note is 65 at 4320 staff 0, -214 ms
+    log 1077.864 hit 65 0 ms at 4320 staff 0, green, 70 ms allowed
+    log 1078.504 hit 60 0 ms at 4680 staff 0, green, 70 ms allowed
+    log 1078.524 wrong 66 at 4691; the nearest open note is 60 at 4800 staff 0, -194 ms
+    log 1078.668 held too long 65 at 4320 staff 0, 803 ms allowed
+    log 1078.668 released 60 after 164 of 214 ms, 42 asked at 4680
+    log 1078.720 hit 60 0 ms at 4800 staff 0, green, 70 ms allowed
+    log 1079.084 released 65 after 1221 of 642 ms, 385 asked at 4320
+    log 1079.364 hit 59 0 ms at 5160 staff 0, green, 70 ms allowed
+    log 1079.524 held too long 60 at 4800 staff 0, 803 ms allowed
+    log 1079.576 released 59 after 209 of 214 ms, 42 asked at 5160
+    log 1079.576 hit 71 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1079.576 hit 74 0 ms at 5280 staff 0, green, 70 ms allowed
+    log 1079.596 wrong 66 at 5291; the nearest open note is 67 at 5280 staff 0, 19 ms
+    log 1079.716 missed 67 at 5280 staff 0, waited 140 ms
+    log 1079.940 released 60 after 1221 of 642 ms, 385 asked at 4800
+    log 1080.384 released 71 after 807 of 857 ms, 457 asked at 5280
+    log 1080.436 released 74 after 857 of 857 ms, 514 asked at 5280
+    log 1080.524 hit 71 89 ms at 5760 staff 0, yellow, 70 ms allowed
+    log 1081.076 released 71 after 547 of 642 ms, 385 asked at 5760
+    log 1081.076 hit 75 0 ms at 6120 staff 0, green, 70 ms allowed
+    log 1081.400 held too long 75 at 6120 staff 0, 321 ms allowed
+    log 1081.484 released 75 after 407 of 214 ms, 42 asked at 6120
+    log 1081.720 wrong 91 at 6480; the nearest open note is 79 at 6480 staff 0, 0 ms
+    log 1081.860 missed 79 at 6480 staff 0, waited 140 ms
+    log 1082.148 hit 59 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1082.148 hit 64 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1082.148 hit 67 0 ms at 6720 staff 0, green, 70 ms allowed
+    log 1083.864 judged sixteenths:4: 14 green, 6 yellow, 4 red of 24, 7 other keys; timing within 70 ms, 35 % of the way to the next note; 7 wrong, 6 of 24 yellow for time or length, 10 % allowed; yellow at 240 staff 0: G♯ short, held 171 of 429 ms, a sixteenth is 214 ms, green from 246 ms; red at 359 staff 0: G♯ extra: there is no note there; red at 1920 staff 0: F♯ played instead of C; red at 2280 staff 0: F♯ played instead of D; yellow at 4080 staff 0: D short, held 171 of 429 ms, a sixteenth is 214 ms, green from 246 ms; red at 4200 staff 0: D extra: there is no note there; yellow at 4320 staff 0: F long, held 1221 instead of 643 ms, green up to 804 ms; red at 4691 staff 0: F♯ extra: there is no note there; yellow at 4800 staff 0: C long, held 1221 instead of 643 ms, green up to 804 ms; red at 5280 staff 0: F♯ played instead of G; yellow at 5760 staff 0: B late by 90 ms; yellow at 6120 staff 0: D♯ long, held 407 instead of 214 ms, green up to 321 ms; red at 6480 staff 0: G played an octave too high
+    log 1083.864 exercise sixteenths:4 in C right 0.629 staves [0.629, 1.0] tempo 70
+    log 1083.864 new music sixteenths:4, try 4 with the beat: 63 of 100; the next one comes
+    log 1083.864 report Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+    log 1083.864 exercise sevens:4 in C at 1086.431 from 0: Seven to a beat, in real pieces
+C · right hand · Made for the tests: Piece 1, bars 1 to 4 · 70 quarter notes a minute
+    log 1083.864 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1083.864 3 beats counted before sevens:4, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1083.864 released 59 after 1714 of 1714 ms, 1028 asked at 6720
+    log 1083.864 released 64 after 1714 of 1714 ms, 1028 asked at 6720
+    log 1083.864 released 67 after 1714 of 1714 ms, 1028 asked at 6720
+83.86 what to do, number 3: Rhythm: Seven to a beat | Seven to a beat in a real piece: play what is written, in time.
+  On the page: The upper staff is for the right hand, the lower one for the left. Bars from a real piece that have this rhythm, different ones each time. “How hard” sets how hard they are; at first as hard as Automatic has come. If only one hand plays, the app plays the other one.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: From 80% right the first time, the next one comes. Otherwise it stays: in free tempo, then in time, and so on, until it is 95% right in time. After 4 rounds in time the next one comes in any case. Only the first time counts for your level. Skip leaves it.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+83.86 playing, exercise 7, row 7 · share 646 · 0 of 0 · says Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+83.87 playing, exercise 7, row 7 · count 3 · share 646 · 0 of 0 · says Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+84.72 playing, exercise 7, row 7 · count 2 · share 646 · 0 of 0 · says Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+85.58 playing, exercise 7, row 7 · count 1 · share 646 · 0 of 0 · says Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+    log 1086.036 the app plays 10 notes of sevens:4 at 1086.431
+    log 1086.364 hit 60 -69 ms at 0 staff 0, green, 70 ms allowed
+86.44 playing, exercise 7, row 7 · share 646 · 0 of 0 · says Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+    log 1088.100 released 60 after 1734 of 1714 ms, 985 asked at 0
+    log 1088.148 hit 60 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1089.004 released 60 after 852 of 857 ms, 171 asked at 960
+    log 1089.004 hit 62 0 ms at 1440 staff 0, green, 70 ms allowed
+89.00 playing, exercise 7, row 7 · share 673 · 0 of 0 · says Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+    log 1090.004 rhythm stops after 7 exercises
+90.00 stopped, exercise 7, row 7 · share 673 · 0 of 0 · says Sixteenths, in real pieces: 63% right · on the beat on average · ± 25 ms · 4 tries, on to the next one · 7 wrong notes
+90.00 exercise 0: sixteenths:4, C, 70 a minute, 7680 long, Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+240:65 240+240:68 480+240:76 720+240:74 960+480:67 1440+480:71 0+720:49l 0+720:53l 0+720:57l 720+240:48l 960+480:50l 1440+480:52l 1920+360:72 2280+120:74 2400+360:76 2760+120:0 2880+960:0 1920+960:53l 2880+960:52l 3840+240:71 4080+240:74 4320+360:65 4680+120:60 4800+360:60 5160+120:59 5280+480:67 5280+480:71 5280+480:74 3840+720:0l 4560+240:48l 4800+240:48l 5040+240:52l 5280+240:50l 5520+240:52l 5760+360:71 6120+120:75 6240+240:0 6480+240:79 6720+960:59 6720+960:64 6720+960:67 5760+960:55l 5760+960:59l 5760+960:62l 6720+960:48l
+  marks grgggg------rry----grygyggyg------ry-gggr----, 15.5 of 24
+  signs 
+  wrong at 240: played G♯ | G♯ played an octave too high
+  wrong at 1920: missed | C missed
+  wrong at 2280: missed | D missed
+  off at 2400: late | E late by 90 ms
+  wrong at 4080: played D | D played an octave too high
+  off at 4320: short | F short, held 129 of 643 ms, an eighth is 429 ms, green from 386 ms
+  off at 4800: short | C short, held 129 of 643 ms, an eighth is 429 ms, green from 386 ms
+  off at 5280: long | B long, held 1533 instead of 857 ms, green up to 1071 ms
+  wrong at 5760: played F♯ | F♯ played instead of B
+  off at 6120: short | D♯ short, held 43 of 214 ms, green from 43 ms
+  wrong at 6720: late | G late by 300 ms: too far off to count
+  wrong keys 80@240 86@4080 66@5760
+  13 green, 5 yellow, 6 red of 24, 3 other keys; timing within 70 ms, 35 % of the way to the next note; 6 wrong, 5 of 24 yellow for time or length, 10 % allowed; red at 240 staff 0: G♯ played an octave too high; red at 1920 staff 0: C missed; red at 2280 staff 0: D missed; yellow at 2400 staff 0: E late by 90 ms; red at 4080 staff 0: D played an octave too high; yellow at 4320 staff 0: F short, held 129 of 643 ms, an eighth is 429 ms, green from 386 ms; yellow at 4800 staff 0: C short, held 129 of 643 ms, an eighth is 429 ms, green from 386 ms; yellow at 5280 staff 0: B long, held 1533 instead of 857 ms, green up to 1071 ms; red at 5760 staff 0: F♯ played instead of B; yellow at 6120 staff 0: D♯ short, held 43 of 214 ms, green from 43 ms; red at 6720 staff 0: G late by 300 ms: too far off to count
+90.00 exercise 1: sixteenths:4, C, 70 a minute, 7680 long, Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · Free tempo, all by the player, hand 0, in free tempo
+  notes 0+240:65 240+240:68 480+240:76 720+240:74 960+480:67 1440+480:71 0+720:49l 0+720:53l 0+720:57l 720+240:48l 960+480:50l 1440+480:52l 1920+360:72 2280+120:74 2400+360:76 2760+120:0 2880+960:0 1920+960:53l 2880+960:52l 3840+240:71 4080+240:74 4320+360:65 4680+120:60 4800+360:60 5160+120:59 5280+480:67 5280+480:71 5280+480:74 3840+720:0l 4560+240:48l 4800+240:48l 5040+240:52l 5280+240:50l 5520+240:52l 5760+360:71 6120+120:75 6240+240:0 6480+240:79 6720+960:59 6720+960:64 6720+960:67 5760+960:55l 5760+960:59l 5760+960:62l 6720+960:48l
+  marks gggggg------ggg----gg-gggggg------g--gggg----, 0.0 of 0
+  signs 
+
+  wrong keys 
+  22 green, 0 yellow, 0 red of 24, 5 other keys; no beat; not to its end
+90.00 exercise 2: sixteenths:4, C, 70 a minute, 7680 long, Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+240:65 240+240:68 480+240:76 720+240:74 960+480:67 1440+480:71 0+720:49l 0+720:53l 0+720:57l 720+240:48l 960+480:50l 1440+480:52l 1920+360:72 2280+120:74 2400+360:76 2760+120:0 2880+960:0 1920+960:53l 2880+960:52l 3840+240:71 4080+240:74 4320+360:65 4680+120:60 4800+360:60 5160+120:59 5280+480:67 5280+480:71 5280+480:74 3840+720:0l 4560+240:48l 4800+240:48l 5040+240:52l 5280+240:50l 5520+240:52l 5760+360:71 6120+120:75 6240+240:0 6480+240:79 6720+960:59 6720+960:64 6720+960:67 5760+960:55l 5760+960:59l 5760+960:62l 6720+960:48l
+  marks yggggg------rrr----ygggggggg------yg-ggrg----, 18.5 of 26
+  signs 
+  off at 0: late | F late by 90 ms
+  wrong at 1920: played C | C played an octave too high
+  wrong at 2280: played D | D played an octave too high
+  wrong at 2400: late | E late by 300 ms: too far off to count
+  off at 3840: late | B late by 90 ms
+  off at 5760: short | B short, held 257 of 643 ms, an eighth is 429 ms, green from 386 ms
+  wrong at 6720: played F♯ | F♯ played instead of E
+  wrong at 5291: extra | F♯ extra: there is no note there
+  wrong at 5940: extra | B extra: there is no note there
+  wrong keys 84@1920 86@2280 66@5291 71@5940 66@6731
+  17 green, 3 yellow, 4 red of 24, 5 other keys; timing within 70 ms, 35 % of the way to the next note; 6 wrong, 3 of 24 yellow for time or length, 10 % allowed; yellow at 0 staff 0: F late by 90 ms; red at 1920 staff 0: C played an octave too high; red at 2280 staff 0: D played an octave too high; red at 2400 staff 0: E late by 300 ms: too far off to count; yellow at 3840 staff 0: B late by 90 ms; red at 5291 staff 0: F♯ extra: there is no note there; yellow at 5760 staff 0: B short, held 257 of 643 ms, an eighth is 429 ms, green from 386 ms; red at 5940 staff 0: B extra: there is no note there; red at 6720 staff 0: F♯ played instead of E
+90.00 exercise 3: sixteenths:4, C, 70 a minute, 7680 long, Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · Free tempo, all by the player, hand 0, in free tempo
+  notes 0+240:65 240+240:68 480+240:76 720+240:74 960+480:67 1440+480:71 0+720:49l 0+720:53l 0+720:57l 720+240:48l 960+480:50l 1440+480:52l 1920+360:72 2280+120:74 2400+360:76 2760+120:0 2880+960:0 1920+960:53l 2880+960:52l 3840+240:71 4080+240:74 4320+360:65 4680+120:60 4800+360:60 5160+120:59 5280+480:67 5280+480:71 5280+480:74 3840+720:0l 4560+240:48l 4800+240:48l 5040+240:52l 5280+240:50l 5520+240:52l 5760+360:71 6120+120:75 6240+240:0 6480+240:79 6720+960:59 6720+960:64 6720+960:67 5760+960:55l 5760+960:59l 5760+960:62l 6720+960:48l
+  marks gggg-g------ggg----ggggg-ggg------gg-gggg----, 0.0 of 0
+  signs 
+
+  wrong keys 
+  22 green, 0 yellow, 0 red of 24, 6 other keys; no beat; not to its end
+90.00 exercise 4: sixteenths:4, C, 70 a minute, 7680 long, Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+240:65 240+240:68 480+240:76 720+240:74 960+480:67 1440+480:71 0+720:49l 0+720:53l 0+720:57l 720+240:48l 960+480:50l 1440+480:52l 1920+360:72 2280+120:74 2400+360:76 2760+120:0 2880+960:0 1920+960:53l 2880+960:52l 3840+240:71 4080+240:74 4320+360:65 4680+120:60 4800+360:60 5160+120:59 5280+480:67 5280+480:71 5280+480:74 3840+720:0l 4560+240:48l 4800+240:48l 5040+240:52l 5280+240:50l 5520+240:52l 5760+360:71 6120+120:75 6240+240:0 6480+240:79 6720+960:59 6720+960:64 6720+960:67 5760+960:55l 5760+960:59l 5760+960:62l 6720+960:48l
+  marks rrggyg------ggg----rrggggggg------gg-rgrg----, 17.5 of 25
+  signs 
+  wrong at 0: late | F late by 300 ms: too far off to count
+  wrong at 240: played F♯ | F♯ played instead of G♯
+  off at 960: long | G long, held 1628 instead of 857 ms, green up to 1071 ms
+  wrong at 3840: late | B late by 300 ms: too far off to count
+  wrong at 4080: played F♯ | F♯ played instead of D
+  wrong at 6480: missed | G missed
+  wrong at 6720: late | E late by 300 ms: too far off to count
+  wrong at 731: extra | F♯ extra: there is no note there
+  wrong keys 66@240 66@731 66@4080
+  17 green, 1 yellow, 6 red of 24, 3 other keys; timing within 70 ms, 35 % of the way to the next note; 7 wrong; red at 0 staff 0: F late by 300 ms: too far off to count; red at 240 staff 0: F♯ played instead of G♯; red at 731 staff 0: F♯ extra: there is no note there; yellow at 960 staff 0: G long, held 1628 instead of 857 ms, green up to 1071 ms; red at 3840 staff 0: B late by 300 ms: too far off to count; red at 4080 staff 0: F♯ played instead of D; red at 6480 staff 0: G missed; red at 6720 staff 0: E late by 300 ms: too far off to count
+90.00 exercise 5: sixteenths:4, C, 70 a minute, 7680 long, Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · Free tempo, all by the player, hand 0, in free tempo
+  notes 0+240:65 240+240:68 480+240:76 720+240:74 960+480:67 1440+480:71 0+720:49l 0+720:53l 0+720:57l 720+240:48l 960+480:50l 1440+480:52l 1920+360:72 2280+120:74 2400+360:76 2760+120:0 2880+960:0 1920+960:53l 2880+960:52l 3840+240:71 4080+240:74 4320+360:65 4680+120:60 4800+360:60 5160+120:59 5280+480:67 5280+480:71 5280+480:74 3840+720:0l 4560+240:48l 4800+240:48l 5040+240:52l 5280+240:50l 5520+240:52l 5760+360:71 6120+120:75 6240+240:0 6480+240:79 6720+960:59 6720+960:64 6720+960:67 5760+960:55l 5760+960:59l 5760+960:62l 6720+960:48l
+  marks gggggg------ggg----gg----ggg------g--gggg----, 0.0 of 0
+  signs 
+
+  wrong keys 
+  19 green, 0 yellow, 0 red of 24, 6 other keys; no beat; not to its end
+90.00 exercise 6: sixteenths:4, C, 70 a minute, 7680 long, Sixteenths, in real pieces
+C · right hand · Made for the tests: Piece 2, bars 9 to 12 · 70 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+240:65 240+240:68 480+240:76 720+240:74 960+480:67 1440+480:71 0+720:49l 0+720:53l 0+720:57l 720+240:48l 960+480:50l 1440+480:52l 1920+360:72 2280+120:74 2400+360:76 2760+120:0 2880+960:0 1920+960:53l 2880+960:52l 3840+240:71 4080+240:74 4320+360:65 4680+120:60 4800+360:60 5160+120:59 5280+480:67 5280+480:71 5280+480:74 3840+720:0l 4560+240:48l 4800+240:48l 5040+240:52l 5280+240:50l 5520+240:52l 5760+360:71 6120+120:75 6240+240:0 6480+240:79 6720+960:59 6720+960:64 6720+960:67 5760+960:55l 5760+960:59l 5760+960:62l 6720+960:48l
+  marks gygggg------rrg----gyygygrgg------yy-rggg----, 17.0 of 27
+  signs 
+  off at 240: short | G♯ short, held 171 of 429 ms, a sixteenth is 214 ms, green from 246 ms
+  wrong at 1920: played F♯ | F♯ played instead of C
+  wrong at 2280: played F♯ | F♯ played instead of D
+  off at 4080: short | D short, held 171 of 429 ms, a sixteenth is 214 ms, green from 246 ms
+  off at 4320: long | F long, held 1221 instead of 643 ms, green up to 804 ms
+  off at 4800: long | C long, held 1221 instead of 643 ms, green up to 804 ms
+  wrong at 5280: played F♯ | F♯ played instead of G
+  off at 5760: late | B late by 90 ms
+  off at 6120: long | D♯ long, held 407 instead of 214 ms, green up to 321 ms
+  wrong at 6480: played G | G played an octave too high
+  wrong at 360: extra | G♯ extra: there is no note there
+  wrong at 4200: extra | D extra: there is no note there
+  wrong at 4691: extra | F♯ extra: there is no note there
+  wrong keys 68@360 66@1920 66@2280 74@4200 66@4691 66@5291 91@6480
+  14 green, 6 yellow, 4 red of 24, 7 other keys; timing within 70 ms, 35 % of the way to the next note; 7 wrong, 6 of 24 yellow for time or length, 10 % allowed; yellow at 240 staff 0: G♯ short, held 171 of 429 ms, a sixteenth is 214 ms, green from 246 ms; red at 359 staff 0: G♯ extra: there is no note there; red at 1920 staff 0: F♯ played instead of C; red at 2280 staff 0: F♯ played instead of D; yellow at 4080 staff 0: D short, held 171 of 429 ms, a sixteenth is 214 ms, green from 246 ms; red at 4200 staff 0: D extra: there is no note there; yellow at 4320 staff 0: F long, held 1221 instead of 643 ms, green up to 804 ms; red at 4691 staff 0: F♯ extra: there is no note there; yellow at 4800 staff 0: C long, held 1221 instead of 643 ms, green up to 804 ms; red at 5280 staff 0: F♯ played instead of G; yellow at 5760 staff 0: B late by 90 ms; yellow at 6120 staff 0: D♯ long, held 407 instead of 214 ms, green up to 321 ms; red at 6480 staff 0: G played an octave too high
+90.00 exercise 7: sevens:4, C, 70 a minute, 5760 long, Seven to a beat, in real pieces
+C · right hand · Made for the tests: Piece 1, bars 1 to 4 · 70 quarter notes a minute, The app plays the left hand, hand 0
+  notes 0+960:60 960+480:60 0+480:48l 480+960:52l 1440+960:62 2400+480:60 1440+480:53l 1920+480:55l 2400+480:52l 2880+960:62 3840+480:65 2880+480:53l 3360+480:55l 3840+480:52l 4320+960:64 5280+480:60 4320+960:50l 5280+480:48l
+  marks gg----------------, 3.0 of 3
+  signs 
+
+  wrong keys 
+  3 green, 0 yellow, 0 red of 8, 0 other keys; timing within 70 ms, 35 % of the way to the next note; not to its end
+90.00 the app played 17 17 17 17 10
+90.00 beats 0.50 1.36! 2.21 3.07 3.93 4.79! 5.64 6.50 7.36 8.21! 9.07 9.93 10.79 11.64! 12.50 13.36 14.21 15.07! 15.93 16.79 17.64 24.81 25.67 26.52! 27.38 28.24 29.09 29.95! 30.81 31.67 32.52 33.38! 34.24 35.09 35.95 36.81! 37.67 38.52 39.38 46.62 47.48 48.33! 49.19 50.05 50.91 51.76! 52.62 53.48 54.33 55.19! 56.05 56.91 57.76 58.62! 59.48 60.33 61.19 68.43 69.29 70.15! 71.00 71.86 72.72 73.57! 74.43 75.29 76.15 77.00! 77.86 78.72 79.57 80.43! 81.29 82.15 83.00 83.86! 84.72 85.57 86.43! 87.29 88.15 89.00! 89.86
+90.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"sixteenths:4","hand":0,"key":7,"kind":"rhythm","notes":[[0,65,0,2,0,423,62,0,0],[240,68,0,0,-9999,-1,-1,0,0],[480,76,0,2,0,423,64,0,0],[720,74,0,2,0,423,63,0,0],[960,67,0,2,0,852,61,0,0],[1440,71,0,2,0,857,65,0,0],[1920,72,0,0,-9999,-1,-1,0,0],[2280,74,0,0,-9999,-1,-1,0,0],[2400,76,0,1,90,552,64,0,0],[3840,71,0,2,0,423,62,0,0],[4080,74,0,0,-9999,-1,-1,0,0],[4320,65,0,1,0,128,68,0,0],[4680,60,0,2,0,209,61,0,-1],[4800,60,0,1,0,128,68,0,-1],[5160,59,0,2,0,209,64,0,-1],[5280,67,0,2,0,852,63,0,0],[5280,71,0,1,0,1533,61,0,0],[5280,74,0,2,0,852,61,0,0],[5760,71,0,0,-9999,-1,-1,0,0],[6120,75,0,1,0,42,68,0,0],[6480,79,0,2,0,423,118,0,0],[6720,59,0,2,0,-1,61,0,-1],[6720,64,0,2,0,-1,62,0,0],[6720,67,0,0,-9999,-1,-1,0,0]],"share":0.645,"tempo":70,"wrong":[[240,80,0],[4080,86,0],[5760,66,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"sixteenths:4","hand":0,"key":7,"kind":"practice round","notes":[[0,65,0,2,0,-1,61,0,0],[240,68,0,2,0,-1,61,0,0],[480,76,0,2,0,-1,63,0,0],[720,74,0,2,0,-1,62,0,0],[960,67,0,2,0,-1,60,0,0],[1440,71,0,2,0,-1,64,0,0],[1920,72,0,2,0,-1,68,0,0],[2280,74,0,2,0,-1,68,0,0],[2400,76,0,2,0,-1,63,0,0],[3840,71,0,2,0,-1,61,0,0],[4080,74,0,2,0,-1,61,0,0],[4320,65,0,-1,-9999,-1,-1,0,0],[4680,60,0,2,0,-1,60,0,-1],[4800,60,0,2,0,-1,60,0,-1],[5160,59,0,2,0,-1,67,0,-1],[5280,67,0,2,0,-1,66,0,0],[5280,71,0,2,0,-1,60,0,0],[5280,74,0,2,0,-1,64,0,0],[5760,71,0,2,0,-1,61,0,0],[6120,75,0,-1,-9999,-1,-1,0,0],[6480,79,0,2,0,-1,64,0,0],[6720,59,0,2,0,-1,64,0,-1],[6720,64,0,2,0,-1,61,0,0],[6720,67,0,2,0,-1,65,0,0]],"tempo":70,"wrong":[[3840,66,0],[4320,77,0],[4320,60,1],[6120,87,0],[6120,79,0]]}
+  {"again":true,"at":1793966400,"automatic":false,"beat":480,"exercise":"sixteenths:4","hand":0,"key":7,"kind":"rhythm","notes":[[0,65,0,1,89,333,64,0,0],[240,68,0,2,0,428,60,0,0],[480,76,0,2,-69,493,66,0,0],[720,74,0,2,0,423,61,0,0],[960,67,0,2,0,852,68,0,0],[1440,71,0,2,0,852,63,0,0],[1920,72,0,0,-9999,-1,-1,0,0],[2280,74,0,0,-9999,-1,-1,0,0],[2400,76,0,0,-9999,-1,-1,0,0],[3840,71,0,1,89,333,64,0,0],[4080,74,0,2,0,423,60,0,0],[4320,65,0,2,0,637,61,0,0],[4680,60,0,2,0,164,63,0,-1],[4800,60,0,2,0,637,61,0,-1],[5160,59,0,2,0,209,66,0,-1],[5280,67,0,2,0,852,118,0,0],[5280,71,0,2,0,807,63,0,0],[5280,74,0,2,0,852,63,0,0],[5760,71,0,1,0,257,60,0,0],[6120,75,0,2,0,214,61,0,0],[6480,79,0,2,0,423,67,0,0],[6720,59,0,2,0,-1,63,0,-1],[6720,64,0,0,89,-1,64,0,0],[6720,67,0,2,0,-1,64,0,0]],"share":0.711,"tempo":70,"wrong":[[1919,84,0],[2280,86,0],[5291,66,0],[5940,71,0],[6731,66,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"sixteenths:4","hand":0,"key":7,"kind":"practice round","notes":[[0,65,0,2,0,-1,63,0,0],[240,68,0,2,0,-1,68,0,0],[480,76,0,2,0,-1,118,0,0],[720,74,0,2,0,-1,64,0,0],[960,67,0,-1,-9999,-1,-1,0,0],[1440,71,0,2,0,-1,66,0,0],[1920,72,0,2,0,-1,61,0,0],[2280,74,0,2,0,-1,61,0,0],[2400,76,0,2,0,-1,65,0,0],[3840,71,0,2,0,-1,63,0,0],[4080,74,0,2,0,-1,68,0,0],[4320,65,0,2,0,-1,60,0,0],[4680,60,0,2,0,-1,62,0,-1],[4800,60,0,2,0,-1,60,0,-1],[5160,59,0,-1,-9999,-1,-1,0,-1],[5280,67,0,2,0,-1,64,0,0],[5280,71,0,2,0,-1,62,0,0],[5280,74,0,2,0,-1,62,0,0],[5760,71,0,2,0,-1,63,0,0],[6120,75,0,2,0,-1,60,0,0],[6480,79,0,2,0,-1,66,0,0],[6720,59,0,2,0,-1,62,0,-1],[6720,64,0,2,0,-1,63,0,0],[6720,67,0,2,0,-1,63,0,0]],"tempo":70,"wrong":[[240,66,0],[960,66,0],[960,71,0],[4080,66,0],[5160,74,0],[6720,66,0]]}
+  {"again":true,"at":1793966400,"automatic":false,"beat":480,"exercise":"sixteenths:4","hand":0,"key":7,"kind":"rhythm","notes":[[0,65,0,0,-9999,-1,-1,0,0],[240,68,0,0,-9999,-1,-1,0,0],[480,76,0,2,0,423,64,0,0],[720,74,0,2,0,423,63,0,0],[960,67,0,1,0,1628,61,0,0],[1440,71,0,2,0,852,118,0,0],[1920,72,0,2,0,637,60,0,0],[2280,74,0,2,0,209,60,0,0],[2400,76,0,2,0,642,64,0,0],[3840,71,0,0,-9999,-1,-1,0,0],[4080,74,0,0,-9999,-1,-1,0,0],[4320,65,0,2,0,637,68,0,0],[4680,60,0,2,0,164,61,0,-1],[4800,60,0,2,0,637,68,0,-1],[5160,59,0,2,0,42,68,0,-1],[5280,67,0,2,0,852,67,0,0],[5280,71,0,2,0,807,61,0,0],[5280,74,0,2,0,852,65,0,0],[5760,71,0,2,0,637,62,0,0],[6120,75,0,2,0,214,68,0,0],[6480,79,0,0,-9999,-1,-1,0,0],[6720,59,0,2,0,-1,65,0,-1],[6720,64,0,0,-9999,-1,-1,0,0],[6720,67,0,2,-69,-1,66,0,0]],"share":0.699,"tempo":70,"wrong":[[239,66,0],[731,66,0],[4079,66,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"sixteenths:4","hand":0,"key":7,"kind":"practice round","notes":[[0,65,0,2,0,-1,65,0,0],[240,68,0,2,0,-1,61,0,0],[480,76,0,2,0,-1,67,0,0],[720,74,0,2,0,-1,62,0,0],[960,67,0,2,0,-1,60,0,0],[1440,71,0,2,0,-1,64,0,0],[1920,72,0,2,0,-1,68,0,0],[2280,74,0,2,0,-1,68,0,0],[2400,76,0,2,0,-1,63,0,0],[3840,71,0,2,0,-1,65,0,0],[4080,74,0,2,0,-1,61,0,0],[4320,65,0,-1,-9999,-1,-1,0,0],[4680,60,0,-1,-9999,-1,-1,0,-1],[4800,60,0,-1,-9999,-1,-1,0,-1],[5160,59,0,-1,-9999,-1,-1,0,-1],[5280,67,0,2,0,-1,66,0,0],[5280,71,0,2,0,-1,64,0,0],[5280,74,0,2,0,-1,64,0,0],[5760,71,0,2,0,-1,61,0,0],[6120,75,0,-1,-9999,-1,-1,0,0],[6480,79,0,2,0,-1,68,0,0],[6720,59,0,2,0,-1,64,0,-1],[6720,64,0,2,0,-1,65,0,0],[6720,67,0,2,0,-1,118,0,0]],"tempo":70,"wrong":[[4320,66,0],[4320,60,1],[4320,66,0],[4320,47,1],[6120,66,0],[6120,79,0]]}
+  {"again":true,"at":1793966400,"automatic":false,"beat":480,"exercise":"sixteenths:4","hand":0,"key":7,"kind":"rhythm","notes":[[0,65,0,2,0,423,64,0,0],[240,68,0,1,0,171,60,0,0],[480,76,0,2,0,423,66,0,0],[720,74,0,2,0,423,65,0,0],[960,67,0,2,0,852,63,0,0],[1440,71,0,2,0,852,67,0,0],[1920,72,0,0,-9999,-1,-1,0,0],[2280,74,0,0,-9999,-1,-1,0,0],[2400,76,0,2,-69,712,66,0,0],[3840,71,0,2,0,423,64,0,0],[4080,74,0,1,0,171,60,0,0],[4320,65,0,1,0,1221,61,0,0],[4680,60,0,2,0,164,63,0,-1],[4800,60,0,1,0,1221,61,0,-1],[5160,59,0,2,0,209,61,0,-1],[5280,67,0,0,-9999,-1,-1,0,0],[5280,71,0,2,0,807,63,0,0],[5280,74,0,2,0,857,63,0,0],[5760,71,0,1,89,547,64,0,0],[6120,75,0,1,0,407,61,0,0],[6480,79,0,0,-9999,-1,-1,0,0],[6720,59,0,2,0,-1,63,0,-1],[6720,64,0,2,0,-1,64,0,0],[6720,67,0,2,0,-1,64,0,0]],"share":0.629,"tempo":70,"wrong":[[359,68,0],[1919,66,0],[2280,66,0],[4200,74,0],[4691,66,0],[5291,66,0],[6480,91,0]]}
+90.00 file /statistics/2026-11-06.json
+  {"rhythm sevens:4":{"count":3,"points":3},"rhythm sixteenths:4":{"count":24,"points":15.5}}

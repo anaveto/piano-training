@@ -1,0 +1,1222 @@
+    log 1000.000 technique starts
+    log 1000.000 climb major:broken:1o2 key 7, graded(60) of 80; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise major:broken:1o2 in C at 1004.5 from 0: C major, broken sevenths on every step
+1 octave · 60 quarter notes a minute · try at 60
+0.00 what to do, number 1: Scales and exercises: Arpeggios | Play it perfectly: every note right, even, on the beat.
+  What to play: The written notes, with the written fingering.
+  Broken chords: The notes of the chord one after the other, then the same in its next position.
+  What counts: Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1005.000 released 48 after 495 of 500 ms, 100 asked at 0
+    log 1005.000 released 60 after 495 of 500 ms, 100 asked at 0
+    log 1005.000 hit 52 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1005.000 hit 64 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1005.500 released 52 after 495 of 500 ms, 100 asked at 240
+    log 1005.500 released 64 after 495 of 500 ms, 100 asked at 240
+    log 1005.500 hit 55 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1005.500 hit 67 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1006.000 released 55 after 495 of 500 ms, 100 asked at 480
+    log 1006.000 released 67 after 495 of 500 ms, 100 asked at 480
+    log 1006.000 hit 59 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1006.000 hit 71 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1006.500 released 59 after 495 of 500 ms, 100 asked at 720
+    log 1006.500 released 71 after 495 of 500 ms, 100 asked at 720
+    log 1006.500 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1006.500 hit 62 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1007.000 released 50 after 495 of 500 ms, 100 asked at 960
+    log 1007.000 released 62 after 495 of 500 ms, 100 asked at 960
+    log 1007.000 hit 53 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1007.000 hit 65 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1007.500 released 53 after 495 of 500 ms, 100 asked at 1200
+    log 1007.500 released 65 after 495 of 500 ms, 100 asked at 1200
+    log 1007.500 hit 57 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1007.500 hit 69 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1008.000 released 57 after 495 of 500 ms, 100 asked at 1440
+    log 1008.000 released 69 after 495 of 500 ms, 100 asked at 1440
+    log 1008.000 hit 60 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1008.000 hit 72 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1008.500 released 60 after 495 of 500 ms, 100 asked at 1680
+    log 1008.500 released 72 after 495 of 500 ms, 100 asked at 1680
+    log 1008.500 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1008.500 hit 64 0 ms at 1920 staff 0, green, 100 ms allowed
+8.50 playing, exercise 0, row 0 · share 1000 · 0 of 0
+    log 1009.000 released 52 after 495 of 500 ms, 100 asked at 1920
+    log 1009.000 released 64 after 495 of 500 ms, 100 asked at 1920
+    log 1009.000 hit 55 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1009.000 hit 67 0 ms at 2160 staff 0, green, 100 ms allowed
+    log 1009.500 released 55 after 495 of 500 ms, 100 asked at 2160
+    log 1009.500 released 67 after 495 of 500 ms, 100 asked at 2160
+    log 1009.500 hit 59 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1009.500 hit 71 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1010.000 released 59 after 495 of 500 ms, 100 asked at 2400
+    log 1010.000 released 71 after 495 of 500 ms, 100 asked at 2400
+    log 1010.000 hit 62 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1010.000 hit 74 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1010.500 released 62 after 495 of 500 ms, 100 asked at 2640
+    log 1010.500 released 74 after 495 of 500 ms, 100 asked at 2640
+    log 1010.500 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1010.500 hit 65 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1011.000 released 53 after 495 of 500 ms, 100 asked at 2880
+    log 1011.000 released 65 after 495 of 500 ms, 100 asked at 2880
+    log 1011.000 hit 57 0 ms at 3120 staff 1, green, 100 ms allowed
+    log 1011.000 hit 69 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1011.500 released 57 after 495 of 500 ms, 100 asked at 3120
+    log 1011.500 released 69 after 495 of 500 ms, 100 asked at 3120
+    log 1011.500 hit 60 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1011.500 hit 72 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1012.000 released 60 after 495 of 500 ms, 100 asked at 3360
+    log 1012.000 released 72 after 495 of 500 ms, 100 asked at 3360
+    log 1012.000 hit 64 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1012.000 hit 76 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1012.500 released 64 after 495 of 500 ms, 100 asked at 3600
+    log 1012.500 released 76 after 495 of 500 ms, 100 asked at 3600
+    log 1012.500 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1012.500 hit 67 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1013.000 released 55 after 495 of 500 ms, 100 asked at 3840
+    log 1013.000 released 67 after 495 of 500 ms, 100 asked at 3840
+    log 1013.000 hit 59 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1013.000 hit 71 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1013.500 released 59 after 495 of 500 ms, 100 asked at 4080
+    log 1013.500 released 71 after 495 of 500 ms, 100 asked at 4080
+    log 1013.500 hit 62 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1013.500 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1014.000 released 62 after 495 of 500 ms, 100 asked at 4320
+    log 1014.000 released 74 after 495 of 500 ms, 100 asked at 4320
+    log 1014.000 hit 65 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1014.000 hit 77 0 ms at 4560 staff 0, green, 100 ms allowed
+    log 1014.500 released 65 after 495 of 500 ms, 100 asked at 4560
+    log 1014.500 released 77 after 495 of 500 ms, 100 asked at 4560
+    log 1014.500 hit 57 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1014.500 hit 69 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1015.000 released 57 after 495 of 500 ms, 100 asked at 4800
+    log 1015.000 released 69 after 495 of 500 ms, 100 asked at 4800
+    log 1015.000 hit 60 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1015.000 hit 72 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1015.500 released 60 after 495 of 500 ms, 100 asked at 5040
+    log 1015.500 released 72 after 495 of 500 ms, 100 asked at 5040
+    log 1015.500 hit 64 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1015.500 hit 76 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1016.000 released 64 after 495 of 500 ms, 100 asked at 5280
+    log 1016.000 released 76 after 495 of 500 ms, 100 asked at 5280
+    log 1016.000 hit 67 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1016.000 hit 79 0 ms at 5520 staff 0, green, 100 ms allowed
+    log 1016.500 released 67 after 495 of 500 ms, 100 asked at 5520
+    log 1016.500 released 79 after 495 of 500 ms, 100 asked at 5520
+    log 1016.500 hit 59 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1016.500 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1017.000 released 59 after 495 of 500 ms, 100 asked at 5760
+    log 1017.000 released 71 after 495 of 500 ms, 100 asked at 5760
+    log 1017.000 hit 62 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1017.000 hit 74 0 ms at 6000 staff 0, green, 100 ms allowed
+    log 1017.500 released 62 after 495 of 500 ms, 100 asked at 6000
+    log 1017.500 released 74 after 495 of 500 ms, 100 asked at 6000
+    log 1017.500 hit 65 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1017.500 hit 77 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1018.000 released 65 after 495 of 500 ms, 100 asked at 6240
+    log 1018.000 released 77 after 495 of 500 ms, 100 asked at 6240
+    log 1018.000 hit 69 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1018.000 hit 81 0 ms at 6480 staff 0, green, 100 ms allowed
+    log 1018.500 released 69 after 495 of 500 ms, 100 asked at 6480
+    log 1018.500 released 81 after 495 of 500 ms, 100 asked at 6480
+    log 1018.500 hit 71 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1018.500 hit 83 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1019.000 released 71 after 495 of 500 ms, 100 asked at 6720
+    log 1019.000 released 83 after 495 of 500 ms, 100 asked at 6720
+    log 1019.000 hit 67 0 ms at 6960 staff 1, green, 100 ms allowed
+    log 1019.000 hit 79 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1019.500 released 67 after 495 of 500 ms, 100 asked at 6960
+    log 1019.500 released 79 after 495 of 500 ms, 100 asked at 6960
+    log 1019.500 hit 64 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1019.500 hit 76 0 ms at 7200 staff 0, green, 100 ms allowed
+    log 1020.000 released 64 after 495 of 500 ms, 100 asked at 7200
+    log 1020.000 released 76 after 495 of 500 ms, 100 asked at 7200
+    log 1020.000 hit 60 0 ms at 7440 staff 1, green, 100 ms allowed
+    log 1020.000 hit 72 0 ms at 7440 staff 0, green, 100 ms allowed
+    log 1020.500 released 60 after 495 of 500 ms, 100 asked at 7440
+    log 1020.500 released 72 after 495 of 500 ms, 100 asked at 7440
+    log 1020.500 hit 69 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1020.500 hit 81 0 ms at 7680 staff 0, green, 100 ms allowed
+20.50 playing, exercise 0, row 1 · share 1000 · 0 of 0
+    log 1021.000 released 69 after 495 of 500 ms, 100 asked at 7680
+    log 1021.000 released 81 after 495 of 500 ms, 100 asked at 7680
+    log 1021.000 hit 65 0 ms at 7920 staff 1, green, 100 ms allowed
+    log 1021.000 hit 77 0 ms at 7920 staff 0, green, 100 ms allowed
+    log 1021.500 released 65 after 495 of 500 ms, 100 asked at 7920
+    log 1021.500 released 77 after 495 of 500 ms, 100 asked at 7920
+    log 1021.500 hit 62 0 ms at 8160 staff 1, green, 100 ms allowed
+    log 1021.500 hit 74 0 ms at 8160 staff 0, green, 100 ms allowed
+    log 1022.000 released 62 after 495 of 500 ms, 100 asked at 8160
+    log 1022.000 released 74 after 495 of 500 ms, 100 asked at 8160
+    log 1022.000 hit 59 0 ms at 8400 staff 1, green, 100 ms allowed
+    log 1022.000 hit 71 0 ms at 8400 staff 0, green, 100 ms allowed
+    log 1022.500 released 59 after 495 of 500 ms, 100 asked at 8400
+    log 1022.500 released 71 after 495 of 500 ms, 100 asked at 8400
+    log 1022.500 hit 67 0 ms at 8640 staff 1, green, 100 ms allowed
+    log 1022.500 hit 79 0 ms at 8640 staff 0, green, 100 ms allowed
+    log 1023.000 released 67 after 495 of 500 ms, 100 asked at 8640
+    log 1023.000 released 79 after 495 of 500 ms, 100 asked at 8640
+    log 1023.000 hit 64 0 ms at 8880 staff 1, green, 100 ms allowed
+    log 1023.000 hit 76 0 ms at 8880 staff 0, green, 100 ms allowed
+    log 1023.500 released 64 after 495 of 500 ms, 100 asked at 8880
+    log 1023.500 released 76 after 495 of 500 ms, 100 asked at 8880
+    log 1023.500 hit 60 0 ms at 9120 staff 1, green, 100 ms allowed
+    log 1023.500 hit 72 0 ms at 9120 staff 0, green, 100 ms allowed
+    log 1024.000 released 60 after 495 of 500 ms, 100 asked at 9120
+    log 1024.000 released 72 after 495 of 500 ms, 100 asked at 9120
+    log 1024.000 hit 57 0 ms at 9360 staff 1, green, 100 ms allowed
+    log 1024.000 hit 69 0 ms at 9360 staff 0, green, 100 ms allowed
+    log 1024.500 released 57 after 494 of 500 ms, 100 asked at 9360
+    log 1024.500 released 69 after 494 of 500 ms, 100 asked at 9360
+    log 1024.500 hit 65 0 ms at 9600 staff 1, green, 100 ms allowed
+    log 1024.500 hit 77 0 ms at 9600 staff 0, green, 100 ms allowed
+    log 1025.000 released 65 after 494 of 500 ms, 100 asked at 9600
+    log 1025.000 released 77 after 494 of 500 ms, 100 asked at 9600
+    log 1025.000 hit 62 0 ms at 9840 staff 1, green, 100 ms allowed
+    log 1025.000 hit 74 0 ms at 9840 staff 0, green, 100 ms allowed
+    log 1025.500 released 62 after 494 of 500 ms, 100 asked at 9840
+    log 1025.500 released 74 after 494 of 500 ms, 100 asked at 9840
+    log 1025.500 hit 59 0 ms at 10080 staff 1, green, 100 ms allowed
+    log 1025.500 hit 71 0 ms at 10080 staff 0, green, 100 ms allowed
+    log 1026.000 released 59 after 494 of 500 ms, 100 asked at 10080
+    log 1026.000 released 71 after 494 of 500 ms, 100 asked at 10080
+    log 1026.000 hit 55 0 ms at 10320 staff 1, green, 100 ms allowed
+    log 1026.000 hit 67 0 ms at 10320 staff 0, green, 100 ms allowed
+    log 1026.500 released 55 after 494 of 500 ms, 100 asked at 10320
+    log 1026.500 released 67 after 494 of 500 ms, 100 asked at 10320
+    log 1026.500 hit 64 0 ms at 10560 staff 1, green, 100 ms allowed
+    log 1026.500 hit 76 0 ms at 10560 staff 0, green, 100 ms allowed
+    log 1027.000 released 64 after 494 of 500 ms, 100 asked at 10560
+    log 1027.000 released 76 after 494 of 500 ms, 100 asked at 10560
+    log 1027.000 hit 60 0 ms at 10800 staff 1, green, 100 ms allowed
+    log 1027.000 hit 72 0 ms at 10800 staff 0, green, 100 ms allowed
+    log 1027.500 released 60 after 494 of 500 ms, 100 asked at 10800
+    log 1027.500 released 72 after 494 of 500 ms, 100 asked at 10800
+    log 1027.500 hit 57 0 ms at 11040 staff 1, green, 100 ms allowed
+    log 1027.500 hit 69 0 ms at 11040 staff 0, green, 100 ms allowed
+    log 1028.000 released 57 after 494 of 500 ms, 100 asked at 11040
+    log 1028.000 released 69 after 494 of 500 ms, 100 asked at 11040
+    log 1028.000 hit 53 0 ms at 11280 staff 1, green, 100 ms allowed
+    log 1028.000 hit 65 0 ms at 11280 staff 0, green, 100 ms allowed
+    log 1028.500 released 53 after 494 of 500 ms, 100 asked at 11280
+    log 1028.500 released 65 after 494 of 500 ms, 100 asked at 11280
+    log 1028.500 hit 62 0 ms at 11520 staff 1, green, 100 ms allowed
+    log 1028.500 hit 74 0 ms at 11520 staff 0, green, 100 ms allowed
+    log 1029.004 released 62 after 494 of 500 ms, 100 asked at 11520
+    log 1029.004 released 74 after 494 of 500 ms, 100 asked at 11520
+    log 1029.004 hit 59 0 ms at 11760 staff 1, green, 100 ms allowed
+    log 1029.004 hit 71 0 ms at 11760 staff 0, green, 100 ms allowed
+    log 1029.504 released 59 after 494 of 500 ms, 100 asked at 11760
+    log 1029.504 released 71 after 494 of 500 ms, 100 asked at 11760
+    log 1029.504 hit 55 0 ms at 12000 staff 1, green, 100 ms allowed
+    log 1029.504 hit 67 0 ms at 12000 staff 0, green, 100 ms allowed
+    log 1030.004 released 55 after 494 of 500 ms, 100 asked at 12000
+    log 1030.004 released 67 after 494 of 500 ms, 100 asked at 12000
+    log 1030.004 hit 52 0 ms at 12240 staff 1, green, 100 ms allowed
+    log 1030.004 hit 64 0 ms at 12240 staff 0, green, 100 ms allowed
+    log 1030.504 released 52 after 494 of 500 ms, 100 asked at 12240
+    log 1030.504 released 64 after 494 of 500 ms, 100 asked at 12240
+    log 1030.504 hit 60 0 ms at 12480 staff 1, green, 100 ms allowed
+    log 1030.504 hit 72 0 ms at 12480 staff 0, green, 100 ms allowed
+    log 1031.004 released 60 after 494 of 500 ms, 100 asked at 12480
+    log 1031.004 released 72 after 494 of 500 ms, 100 asked at 12480
+    log 1031.004 hit 57 0 ms at 12720 staff 1, green, 100 ms allowed
+    log 1031.004 hit 69 0 ms at 12720 staff 0, green, 100 ms allowed
+    log 1031.504 released 57 after 494 of 500 ms, 100 asked at 12720
+    log 1031.504 released 69 after 494 of 500 ms, 100 asked at 12720
+    log 1031.504 hit 53 0 ms at 12960 staff 1, green, 100 ms allowed
+    log 1031.504 hit 65 0 ms at 12960 staff 0, green, 100 ms allowed
+    log 1032.004 released 53 after 494 of 500 ms, 100 asked at 12960
+    log 1032.004 released 65 after 494 of 500 ms, 100 asked at 12960
+    log 1032.004 hit 50 0 ms at 13200 staff 1, green, 100 ms allowed
+    log 1032.004 hit 62 0 ms at 13200 staff 0, green, 100 ms allowed
+    log 1032.504 released 50 after 494 of 500 ms, 100 asked at 13200
+    log 1032.504 released 62 after 494 of 500 ms, 100 asked at 13200
+    log 1032.504 hit 48 0 ms at 13440 staff 1, green, 100 ms allowed
+    log 1032.504 hit 60 0 ms at 13440 staff 0, green, 100 ms allowed
+    log 1036.504 judged major:broken:1o2: 114 green, 0 yellow, 0 red of 114, 0 other keys; timing within 100 ms; clean
+    log 1036.504 exercise major:broken:1o2 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1036.504 push major:broken:1o2 clean: clean at 60, now 80
+    log 1036.504 report C major, broken sevenths on every step: 100% right · clean at 60, now 80
+    log 1036.504 exercise major:broken:1o2 in C at 1038.0 from 0: C major, broken sevenths on every step
+1 octave · 80 quarter notes a minute · faster until the first mistake
+    log 1036.504 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1036.504 2 beats counted before major:broken:1o2, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1036.504 released 48 after 4000 of 4000 ms, 3000 asked at 13440
+    log 1036.504 released 60 after 4000 of 4000 ms, 3000 asked at 13440
+36.50 playing, exercise 1, row 2 · count 2 · share 1000 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+37.25 playing, exercise 1, row 2 · count 1 · share 1000 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1038.004 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1038.004 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
+38.00 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1038.376 released 48 after 369 of 375 ms, 75 asked at 0
+    log 1038.376 released 60 after 369 of 375 ms, 75 asked at 0
+    log 1038.376 hit 52 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1038.376 hit 64 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1038.752 released 52 after 369 of 375 ms, 75 asked at 240
+    log 1038.752 released 64 after 369 of 375 ms, 75 asked at 240
+    log 1038.752 hit 55 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1038.752 wrong 79 at 480; the nearest open note is 67 at 480 staff 0, 0 ms
+    log 1039.052 missed 67 at 480 staff 0, waited 300 ms
+    log 1039.128 released 55 after 369 of 375 ms, 75 asked at 480
+    log 1039.128 hit 59 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1039.128 hit 71 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1039.504 released 59 after 369 of 375 ms, 75 asked at 720
+    log 1039.504 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1039.504 hit 62 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1039.652 held too long 71 at 720 staff 0, 525 ms allowed
+    log 1039.840 released 71 after 712 of 375 ms, 75 asked at 720
+    log 1039.876 released 50 after 369 of 375 ms, 75 asked at 960
+    log 1039.876 released 62 after 369 of 375 ms, 75 asked at 960
+    log 1039.876 hit 53 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1039.876 wrong 77 at 1200; the nearest open note is 65 at 1200 staff 0, 0 ms
+    log 1040.176 missed 65 at 1200 staff 0, waited 300 ms
+    log 1040.252 released 53 after 369 of 375 ms, 75 asked at 1200
+    log 1040.252 hit 57 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1040.252 hit 69 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1040.628 released 57 after 369 of 375 ms, 75 asked at 1440
+    log 1040.628 hit 60 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1040.628 hit 72 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1040.776 held too long 69 at 1440 staff 0, 525 ms allowed
+    log 1040.964 released 69 after 712 of 375 ms, 75 asked at 1440
+    log 1041.004 released 60 after 369 of 375 ms, 75 asked at 1680
+    log 1041.004 released 72 after 369 of 375 ms, 75 asked at 1680
+    log 1041.004 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1041.004 hit 64 0 ms at 1920 staff 0, green, 100 ms allowed
+41.00 playing, exercise 1, row 2 · share 977 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1041.376 released 52 after 369 of 375 ms, 75 asked at 1920
+    log 1041.376 released 64 after 369 of 375 ms, 75 asked at 1920
+    log 1041.376 hit 55 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1041.376 hit 67 0 ms at 2160 staff 0, green, 100 ms allowed
+    log 1041.752 released 55 after 369 of 375 ms, 75 asked at 2160
+    log 1041.752 hit 59 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1041.844 hit 71 89 ms at 2400 staff 0, green, 100 ms allowed
+    log 1041.904 held too long 67 at 2160 staff 0, 525 ms allowed
+    log 1042.088 released 67 after 712 of 375 ms, 75 asked at 2160
+    log 1042.128 released 59 after 369 of 375 ms, 75 asked at 2400
+    log 1042.128 released 71 after 279 of 375 ms, 75 asked at 2400
+    log 1042.128 hit 62 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1042.128 hit 74 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1042.504 released 62 after 369 of 375 ms, 75 asked at 2640
+    log 1042.504 released 74 after 369 of 375 ms, 75 asked at 2640
+    log 1042.504 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1042.504 hit 65 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1042.876 released 53 after 369 of 375 ms, 75 asked at 2880
+    log 1042.876 hit 57 0 ms at 3120 staff 1, green, 100 ms allowed
+    log 1042.968 hit 69 89 ms at 3120 staff 0, green, 100 ms allowed
+    log 1043.028 held too long 65 at 2880 staff 0, 525 ms allowed
+    log 1043.216 released 65 after 712 of 375 ms, 75 asked at 2880
+    log 1043.252 released 57 after 369 of 375 ms, 75 asked at 3120
+    log 1043.252 released 69 after 279 of 375 ms, 75 asked at 3120
+    log 1043.252 hit 60 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1043.252 hit 72 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1043.628 released 60 after 369 of 375 ms, 75 asked at 3360
+    log 1043.628 released 72 after 369 of 375 ms, 75 asked at 3360
+    log 1043.628 hit 64 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1043.628 hit 76 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1044.004 released 64 after 369 of 375 ms, 75 asked at 3600
+    log 1044.004 released 76 after 369 of 375 ms, 75 asked at 3600
+    log 1044.004 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+44.00 playing, exercise 1, row 2 · share 969 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1044.092 hit 67 89 ms at 3840 staff 0, green, 100 ms allowed
+    log 1044.376 released 55 after 369 of 375 ms, 75 asked at 3840
+    log 1044.376 released 67 after 279 of 375 ms, 75 asked at 3840
+    log 1044.376 hit 59 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1044.376 hit 71 0 ms at 4080 staff 0, green, 100 ms allowed
+44.38 playing, exercise 1, row 2 · share 966 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1044.752 released 59 after 369 of 375 ms, 75 asked at 4080
+    log 1044.752 released 71 after 369 of 375 ms, 75 asked at 4080
+    log 1044.752 hit 62 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1044.752 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1045.128 released 62 after 369 of 375 ms, 75 asked at 4320
+    log 1045.128 released 74 after 369 of 375 ms, 75 asked at 4320
+    log 1045.128 hit 77 0 ms at 4560 staff 0, green, 100 ms allowed
+    log 1045.216 hit 65 89 ms at 4560 staff 1, green, 100 ms allowed
+    log 1045.504 released 77 after 369 of 375 ms, 75 asked at 4560
+    log 1045.504 released 65 after 279 of 375 ms, 75 asked at 4560
+    log 1045.504 hit 57 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1045.504 hit 69 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1045.876 released 57 after 369 of 375 ms, 75 asked at 4800
+    log 1045.876 released 69 after 369 of 375 ms, 75 asked at 4800
+    log 1045.876 hit 60 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1045.876 hit 72 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1046.252 released 60 after 369 of 375 ms, 75 asked at 5040
+    log 1046.252 released 72 after 369 of 375 ms, 75 asked at 5040
+    log 1046.252 hit 64 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1046.252 hit 76 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1046.628 released 64 after 369 of 375 ms, 75 asked at 5280
+    log 1046.628 released 76 after 369 of 375 ms, 75 asked at 5280
+    log 1046.628 hit 67 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1046.628 hit 79 0 ms at 5520 staff 0, green, 100 ms allowed
+    log 1047.004 released 67 after 369 of 375 ms, 75 asked at 5520
+    log 1047.004 released 79 after 369 of 375 ms, 75 asked at 5520
+    log 1047.004 wrong 47 at 5760; the nearest open note is 59 at 5760 staff 1, 0 ms
+    log 1047.004 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+47.00 playing, exercise 1, row 2 · share 963 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1047.304 missed 59 at 5760 staff 1, waited 300 ms
+    log 1047.376 released 71 after 369 of 375 ms, 75 asked at 5760
+    log 1047.376 hit 62 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1047.376 hit 74 0 ms at 6000 staff 0, green, 100 ms allowed
+    log 1047.752 released 62 after 369 of 375 ms, 75 asked at 6000
+    log 1047.752 released 74 after 369 of 375 ms, 75 asked at 6000
+    log 1047.752 hit 65 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1047.752 hit 77 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1048.128 released 65 after 369 of 375 ms, 75 asked at 6240
+    log 1048.128 released 77 after 369 of 375 ms, 75 asked at 6240
+    log 1048.128 hit 69 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1048.128 hit 81 0 ms at 6480 staff 0, green, 100 ms allowed
+    log 1048.504 released 69 after 369 of 375 ms, 75 asked at 6480
+    log 1048.504 released 81 after 369 of 375 ms, 75 asked at 6480
+    log 1048.504 hit 71 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1048.504 wrong 95 at 6720; the nearest open note is 83 at 6720 staff 0, 0 ms
+    log 1048.804 missed 83 at 6720 staff 0, waited 300 ms
+    log 1048.876 released 71 after 369 of 375 ms, 75 asked at 6720
+    log 1048.876 hit 67 0 ms at 6960 staff 1, green, 100 ms allowed
+    log 1048.876 hit 79 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1049.252 released 79 after 369 of 375 ms, 75 asked at 6960
+    log 1049.252 hit 64 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1049.252 hit 76 0 ms at 7200 staff 0, green, 100 ms allowed
+    log 1049.404 held too long 67 at 6960 staff 1, 525 ms allowed
+    log 1049.588 released 67 after 712 of 375 ms, 75 asked at 6960
+    log 1049.628 released 64 after 369 of 375 ms, 75 asked at 7200
+    log 1049.628 released 76 after 369 of 375 ms, 75 asked at 7200
+    log 1049.628 hit 60 0 ms at 7440 staff 1, green, 100 ms allowed
+    log 1049.628 hit 72 0 ms at 7440 staff 0, green, 100 ms allowed
+    log 1050.004 released 60 after 369 of 375 ms, 75 asked at 7440
+    log 1050.004 released 72 after 369 of 375 ms, 75 asked at 7440
+    log 1050.004 hit 69 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1050.004 hit 81 0 ms at 7680 staff 0, green, 100 ms allowed
+50.00 playing, exercise 1, row 3 · share 952 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1050.376 released 69 after 369 of 375 ms, 75 asked at 7680
+    log 1050.376 released 81 after 369 of 375 ms, 75 asked at 7680
+    log 1050.376 hit 65 0 ms at 7920 staff 1, green, 100 ms allowed
+    log 1050.376 hit 77 0 ms at 7920 staff 0, green, 100 ms allowed
+    log 1050.752 released 65 after 369 of 375 ms, 75 asked at 7920
+    log 1050.752 released 77 after 369 of 375 ms, 75 asked at 7920
+    log 1050.752 hit 62 0 ms at 8160 staff 1, green, 100 ms allowed
+    log 1050.752 hit 74 0 ms at 8160 staff 0, green, 100 ms allowed
+    log 1051.128 released 62 after 369 of 375 ms, 75 asked at 8160
+    log 1051.128 released 74 after 369 of 375 ms, 75 asked at 8160
+    log 1051.128 hit 59 0 ms at 8400 staff 1, green, 100 ms allowed
+    log 1051.128 hit 71 0 ms at 8400 staff 0, green, 100 ms allowed
+    log 1051.504 released 59 after 369 of 375 ms, 75 asked at 8400
+    log 1051.504 released 71 after 369 of 375 ms, 75 asked at 8400
+    log 1051.504 hit 79 0 ms at 8640 staff 0, green, 100 ms allowed
+    log 1051.592 hit 67 89 ms at 8640 staff 1, green, 100 ms allowed
+    log 1051.876 released 79 after 369 of 375 ms, 75 asked at 8640
+    log 1051.876 released 67 after 279 of 375 ms, 75 asked at 8640
+    log 1051.876 hit 64 0 ms at 8880 staff 1, green, 100 ms allowed
+    log 1051.876 hit 76 0 ms at 8880 staff 0, green, 100 ms allowed
+    log 1052.252 released 64 after 369 of 375 ms, 75 asked at 8880
+    log 1052.252 released 76 after 369 of 375 ms, 75 asked at 8880
+    log 1052.252 hit 60 0 ms at 9120 staff 1, green, 100 ms allowed
+    log 1052.252 hit 72 0 ms at 9120 staff 0, green, 100 ms allowed
+    log 1052.628 released 60 after 369 of 375 ms, 75 asked at 9120
+    log 1052.628 released 72 after 369 of 375 ms, 75 asked at 9120
+    log 1052.628 hit 57 0 ms at 9360 staff 1, green, 100 ms allowed
+    log 1052.628 wrong 81 at 9360; the nearest open note is 69 at 9360 staff 0, 0 ms
+    log 1052.928 missed 69 at 9360 staff 0, waited 300 ms
+    log 1053.004 released 57 after 369 of 375 ms, 75 asked at 9360
+    log 1053.004 hit 65 0 ms at 9600 staff 1, green, 100 ms allowed
+    log 1053.004 hit 77 0 ms at 9600 staff 0, green, 100 ms allowed
+53.00 playing, exercise 1, row 3 · share 948 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1053.376 released 65 after 369 of 375 ms, 75 asked at 9600
+    log 1053.376 released 77 after 369 of 375 ms, 75 asked at 9600
+    log 1053.376 hit 62 0 ms at 9840 staff 1, green, 100 ms allowed
+    log 1053.376 hit 74 0 ms at 9840 staff 0, green, 100 ms allowed
+    log 1053.752 released 62 after 369 of 375 ms, 75 asked at 9840
+    log 1053.752 released 74 after 369 of 375 ms, 75 asked at 9840
+    log 1053.752 hit 59 0 ms at 10080 staff 1, green, 100 ms allowed
+    log 1053.752 hit 71 0 ms at 10080 staff 0, green, 100 ms allowed
+    log 1054.128 released 59 after 369 of 375 ms, 75 asked at 10080
+    log 1054.128 released 71 after 369 of 375 ms, 75 asked at 10080
+    log 1054.128 hit 55 0 ms at 10320 staff 1, green, 100 ms allowed
+    log 1054.128 hit 67 0 ms at 10320 staff 0, green, 100 ms allowed
+    log 1054.504 released 55 after 369 of 375 ms, 75 asked at 10320
+    log 1054.504 released 67 after 369 of 375 ms, 75 asked at 10320
+    log 1054.504 hit 64 0 ms at 10560 staff 1, green, 100 ms allowed
+    log 1054.504 hit 76 0 ms at 10560 staff 0, green, 100 ms allowed
+    log 1054.876 released 64 after 369 of 375 ms, 75 asked at 10560
+    log 1054.876 released 76 after 369 of 375 ms, 75 asked at 10560
+    log 1054.876 hit 60 0 ms at 10800 staff 1, green, 100 ms allowed
+    log 1054.876 hit 72 0 ms at 10800 staff 0, green, 100 ms allowed
+    log 1055.252 released 60 after 369 of 375 ms, 75 asked at 10800
+    log 1055.252 released 72 after 369 of 375 ms, 75 asked at 10800
+    log 1055.252 hit 57 0 ms at 11040 staff 1, green, 100 ms allowed
+    log 1055.252 hit 69 0 ms at 11040 staff 0, green, 100 ms allowed
+    log 1055.628 released 57 after 369 of 375 ms, 75 asked at 11040
+    log 1055.628 hit 65 0 ms at 11280 staff 0, green, 100 ms allowed
+    log 1055.716 hit 53 89 ms at 11280 staff 1, green, 100 ms allowed
+    log 1055.776 held too long 69 at 11040 staff 0, 525 ms allowed
+    log 1055.964 released 69 after 712 of 375 ms, 75 asked at 11040
+    log 1056.004 released 65 after 369 of 375 ms, 75 asked at 11280
+    log 1056.004 released 53 after 279 of 375 ms, 75 asked at 11280
+    log 1056.004 hit 62 0 ms at 11520 staff 1, green, 100 ms allowed
+    log 1056.004 hit 74 0 ms at 11520 staff 0, green, 100 ms allowed
+56.00 playing, exercise 1, row 3 · share 950 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1056.376 released 62 after 369 of 375 ms, 75 asked at 11520
+    log 1056.376 released 74 after 369 of 375 ms, 75 asked at 11520
+    log 1056.376 hit 59 0 ms at 11760 staff 1, green, 100 ms allowed
+    log 1056.376 hit 71 0 ms at 11760 staff 0, green, 100 ms allowed
+    log 1056.752 released 59 after 369 of 375 ms, 75 asked at 11760
+    log 1056.752 released 71 after 369 of 375 ms, 75 asked at 11760
+    log 1056.752 wrong 43 at 12000; the nearest open note is 55 at 12000 staff 1, 0 ms
+    log 1056.752 hit 67 0 ms at 12000 staff 0, green, 100 ms allowed
+    log 1057.052 missed 55 at 12000 staff 1, waited 300 ms
+    log 1057.128 released 67 after 369 of 375 ms, 75 asked at 12000
+    log 1057.128 hit 52 0 ms at 12240 staff 1, green, 100 ms allowed
+    log 1057.128 hit 64 0 ms at 12240 staff 0, green, 100 ms allowed
+    log 1057.504 released 52 after 369 of 375 ms, 75 asked at 12240
+    log 1057.504 released 64 after 369 of 375 ms, 75 asked at 12240
+    log 1057.504 hit 60 0 ms at 12480 staff 1, green, 100 ms allowed
+    log 1057.504 hit 72 0 ms at 12480 staff 0, green, 100 ms allowed
+57.50 playing, exercise 1, row 3 · share 948 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1057.876 released 60 after 369 of 375 ms, 75 asked at 12480
+    log 1057.876 released 72 after 369 of 375 ms, 75 asked at 12480
+    log 1057.876 hit 57 0 ms at 12720 staff 1, green, 100 ms allowed
+    log 1057.968 hit 69 89 ms at 12720 staff 0, green, 100 ms allowed
+    log 1058.252 released 57 after 369 of 375 ms, 75 asked at 12720
+    log 1058.252 released 69 after 279 of 375 ms, 75 asked at 12720
+    log 1058.252 hit 53 0 ms at 12960 staff 1, green, 100 ms allowed
+    log 1058.252 hit 65 0 ms at 12960 staff 0, green, 100 ms allowed
+    log 1058.628 released 53 after 369 of 375 ms, 75 asked at 12960
+    log 1058.628 released 65 after 369 of 375 ms, 75 asked at 12960
+    log 1058.628 hit 50 0 ms at 13200 staff 1, green, 100 ms allowed
+    log 1058.628 hit 62 0 ms at 13200 staff 0, green, 100 ms allowed
+    log 1059.004 released 50 after 369 of 375 ms, 75 asked at 13200
+    log 1059.004 released 62 after 369 of 375 ms, 75 asked at 13200
+    log 1059.004 hit 48 0 ms at 13440 staff 1, green, 100 ms allowed
+    log 1059.004 hit 60 0 ms at 13440 staff 0, green, 100 ms allowed
+59.00 playing, exercise 1, row 3 · share 947 · 0 of 0 · says C major, broken sevenths on every step: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1062.004 judged major:broken:1o2: 95 green, 13 yellow, 6 red of 114, 6 other keys; timing within 100 ms; 6 wrong, 13 of 114 yellow for time or length, 10 % allowed, uneven: 7 notes out of time, left hand first by 13 ms; red at 480 staff 0: G played an octave too high; yellow at 720 staff 0: B long, held 712 instead of 375 ms, green up to 525 ms; red at 1200 staff 0: F played an octave too high; yellow at 1440 staff 0: A long, held 712 instead of 375 ms, green up to 525 ms; yellow at 2160 staff 0: G long, held 712 instead of 375 ms, green up to 525 ms; yellow at 2400 staff 0: B late by 90 ms beside its neighbours; yellow at 2880 staff 0: F long, held 712 instead of 375 ms, green up to 525 ms; yellow at 3120 staff 0: A late by 90 ms beside its neighbours; yellow at 3840 staff 0: G late by 90 ms beside its neighbours; yellow at 4560 staff 1: F late by 90 ms beside its neighbours; red at 5760 staff 1: B played an octave too low; red at 6720 staff 0: B played an octave too high; yellow at 6960 staff 1: G long, held 712 instead of 375 ms, green up to 525 ms; yellow at 8640 staff 1: G late by 90 ms beside its neighbours; red at 9360 staff 0: A played an octave too high; yellow at 11040 staff 0: A long, held 712 instead of 375 ms, green up to 525 ms; yellow at 11280 staff 1: F late by 90 ms beside its neighbours; red at 12000 staff 1: G played an octave too low; yellow at 12720 staff 0: A late by 90 ms beside its neighbours
+    log 1062.004 exercise major:broken:1o2 in C right 0.890 staves [0.850, 0.929] tempo 80
+    log 1062.004 push major:broken:1o2 mistake: not clean at 80: 4 in free tempo, then 60
+    log 1062.004 report 89% right · not clean at 80: bar 1 of 8: G played an octave too high; in all 7 notes out of time, left hand first by 13 ms · 4 in free tempo, then 60
+    log 1062.004 line 14 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1062.004 0 beats counted before major:broken:1o2, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1062.004 practice round major:broken:1o2 in C at 0.0 from 0: C major, broken sevenths on every step
+1 octave · Free tempo, round 1 of 4
+    log 1062.004 released 60 after 3003 of 3000 ms, 2250 asked at 13440
+    log 1062.004 hit 60 at 0 staff 0, no beat
+    log 1062.004 released 48 after 3003 of 3000 ms, 2250 asked at 13440
+    log 1062.004 hit 48 at 0 staff 1, no beat
+62.00 what to do, number 2: Scales and exercises: Arpeggios | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What to play: The written notes, with the written fingering.
+  Broken chords: The notes of the chord one after the other, then the same in its next position.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+62.00 playing, exercise 2, row 4 · asks whether it is done · share 945 · 0 of 0 · says 89% right · not clean at 80: bar 1 of 8: G played an octave too high; in all 7 notes out of time, left hand first by 13 ms · 4 in free tempo, then 60 · figures time ± 23 ms · loudness ± 2 · hands 12 ms apart
+    log 1062.308 hit 52 at 240 staff 1, no beat
+    log 1062.308 hit 64 at 240 staff 0, no beat
+    log 1062.612 hit 67 at 480 staff 0, no beat
+    log 1062.612 hit 55 at 480 staff 1, no beat
+    log 1062.916 hit 59 at 720 staff 1, no beat
+    log 1062.916 hit 71 at 720 staff 0, no beat
+    log 1063.220 hit 62 at 960 staff 0, no beat
+    log 1063.220 hit 50 at 960 staff 1, no beat
+    log 1063.524 hit 65 at 1200 staff 0, no beat
+    log 1063.524 hit 53 at 1200 staff 1, no beat
+    log 1063.828 hit 69 at 1440 staff 0, no beat
+    log 1063.828 hit 57 at 1440 staff 1, no beat
+    log 1064.132 hit 60 at 1680 staff 1, no beat
+    log 1064.132 hit 72 at 1680 staff 0, no beat
+    log 1064.436 hit 52 at 1920 staff 1, no beat
+    log 1064.436 hit 64 at 1920 staff 0, no beat
+    log 1064.740 hit 67 at 2160 staff 0, no beat
+    log 1064.740 hit 55 at 2160 staff 1, no beat
+    log 1065.044 hit 59 at 2400 staff 1, no beat
+    log 1065.044 hit 71 at 2400 staff 0, no beat
+    log 1065.348 hit 62 at 2640 staff 1, no beat
+    log 1065.348 hit 74 at 2640 staff 0, no beat
+    log 1065.652 hit 65 at 2880 staff 0, no beat
+    log 1065.652 hit 53 at 2880 staff 1, no beat
+    log 1065.956 hit 69 at 3120 staff 0, no beat
+    log 1065.956 hit 57 at 3120 staff 1, no beat
+    log 1066.260 hit 60 at 3360 staff 1, no beat
+    log 1066.260 hit 72 at 3360 staff 0, no beat
+    log 1066.564 hit 76 at 3600 staff 0, no beat
+    log 1066.564 hit 64 at 3600 staff 1, no beat
+    log 1066.868 hit 67 at 3840 staff 0, no beat
+    log 1066.868 hit 55 at 3840 staff 1, no beat
+    log 1067.172 hit 59 at 4080 staff 1, no beat
+    log 1067.172 hit 71 at 4080 staff 0, no beat
+    log 1067.476 hit 62 at 4320 staff 1, no beat
+    log 1067.476 hit 74 at 4320 staff 0, no beat
+    log 1067.780 hit 65 at 4560 staff 1, no beat
+    log 1067.780 hit 77 at 4560 staff 0, no beat
+    log 1068.084 hit 69 at 4800 staff 0, no beat
+    log 1068.084 hit 57 at 4800 staff 1, no beat
+    log 1068.388 hit 60 at 5040 staff 1, no beat
+    log 1068.388 hit 72 at 5040 staff 0, no beat
+    log 1068.692 hit 76 at 5280 staff 0, no beat
+    log 1068.692 hit 64 at 5280 staff 1, no beat
+    log 1068.996 hit 67 at 5520 staff 1, no beat
+    log 1068.996 hit 79 at 5520 staff 0, no beat
+    log 1069.300 hit 59 at 5760 staff 1, no beat
+    log 1069.300 hit 71 at 5760 staff 0, no beat
+    log 1069.604 hit 62 at 6000 staff 1, no beat
+    log 1069.604 hit 74 at 6000 staff 0, no beat
+    log 1069.908 hit 65 at 6240 staff 1, no beat
+    log 1069.908 hit 77 at 6240 staff 0, no beat
+    log 1070.212 hit 69 at 6480 staff 1, no beat
+    log 1070.212 hit 81 at 6480 staff 0, no beat
+    log 1070.516 hit 83 at 6720 staff 0, no beat
+    log 1070.516 hit 71 at 6720 staff 1, no beat
+    log 1070.820 hit 67 at 6960 staff 1, no beat
+    log 1070.820 hit 79 at 6960 staff 0, no beat
+    log 1071.124 hit 76 at 7200 staff 0, no beat
+    log 1071.124 hit 64 at 7200 staff 1, no beat
+    log 1071.428 hit 60 at 7440 staff 1, no beat
+    log 1071.428 hit 72 at 7440 staff 0, no beat
+71.43 playing, exercise 2, row 5 · asks whether it is done · share 945 · 0 of 0 · says 89% right · not clean at 80: bar 1 of 8: G played an octave too high; in all 7 notes out of time, left hand first by 13 ms · 4 in free tempo, then 60 · figures time ± 23 ms · loudness ± 2 · hands 12 ms apart
+    log 1071.732 hit 69 at 7680 staff 1, no beat
+    log 1071.732 hit 81 at 7680 staff 0, no beat
+    log 1072.036 hit 65 at 7920 staff 1, no beat
+    log 1072.036 hit 77 at 7920 staff 0, no beat
+    log 1072.340 hit 62 at 8160 staff 1, no beat
+    log 1072.340 hit 74 at 8160 staff 0, no beat
+    log 1072.644 hit 59 at 8400 staff 1, no beat
+    log 1072.644 hit 71 at 8400 staff 0, no beat
+    log 1072.948 hit 67 at 8640 staff 1, no beat
+    log 1072.948 hit 79 at 8640 staff 0, no beat
+    log 1073.252 hit 76 at 8880 staff 0, no beat
+    log 1073.252 hit 64 at 8880 staff 1, no beat
+    log 1073.556 hit 60 at 9120 staff 1, no beat
+    log 1073.556 hit 72 at 9120 staff 0, no beat
+    log 1073.860 hit 69 at 9360 staff 0, no beat
+    log 1073.860 hit 57 at 9360 staff 1, no beat
+    log 1074.164 hit 65 at 9600 staff 1, no beat
+    log 1074.164 hit 77 at 9600 staff 0, no beat
+    log 1074.468 hit 62 at 9840 staff 1, no beat
+    log 1074.468 hit 74 at 9840 staff 0, no beat
+    log 1074.772 hit 59 at 10080 staff 1, no beat
+    log 1074.772 hit 71 at 10080 staff 0, no beat
+    log 1075.076 hit 67 at 10320 staff 0, no beat
+    log 1075.076 hit 55 at 10320 staff 1, no beat
+    log 1075.380 hit 76 at 10560 staff 0, no beat
+    log 1075.380 hit 64 at 10560 staff 1, no beat
+    log 1075.684 hit 60 at 10800 staff 1, no beat
+    log 1075.684 hit 72 at 10800 staff 0, no beat
+    log 1075.988 hit 69 at 11040 staff 0, no beat
+    log 1075.988 hit 57 at 11040 staff 1, no beat
+    log 1076.292 hit 65 at 11280 staff 0, no beat
+    log 1076.292 hit 53 at 11280 staff 1, no beat
+    log 1076.596 hit 62 at 11520 staff 1, no beat
+    log 1076.596 hit 74 at 11520 staff 0, no beat
+    log 1076.900 hit 59 at 11760 staff 1, no beat
+    log 1076.900 hit 71 at 11760 staff 0, no beat
+    log 1077.204 hit 67 at 12000 staff 0, no beat
+    log 1077.204 hit 55 at 12000 staff 1, no beat
+    log 1077.508 hit 52 at 12240 staff 1, no beat
+    log 1077.508 hit 64 at 12240 staff 0, no beat
+    log 1077.812 hit 60 at 12480 staff 1, no beat
+    log 1077.812 hit 72 at 12480 staff 0, no beat
+    log 1078.116 hit 69 at 12720 staff 0, no beat
+    log 1078.116 hit 57 at 12720 staff 1, no beat
+    log 1078.420 hit 65 at 12960 staff 0, no beat
+    log 1078.420 hit 53 at 12960 staff 1, no beat
+    log 1078.724 hit 62 at 13200 staff 0, no beat
+    log 1078.724 hit 50 at 13200 staff 1, no beat
+    log 1079.028 hit 60 at 13440 staff 0, no beat
+    log 1079.028 hit 48 at 13440 staff 1, no beat
+    log 1079.332 done with major:broken:1o2
+    log 1079.332 practice round major:broken:1o2 in C in free tempo
+    log 1079.332 0 beats counted before major:broken:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1079.332 practice round major:broken:1o2 in C at 0.0 from 0: C major, broken sevenths on every step
+1 octave · Free tempo, round 2 of 4
+79.33 playing, exercise 3, row 6 · asks whether it is done · share 945 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1079.636 hit 60 at 0 staff 0, no beat
+    log 1079.636 hit 48 at 0 staff 1, no beat
+    log 1079.940 hit 52 at 240 staff 1, no beat
+    log 1079.940 hit 64 at 240 staff 0, no beat
+    log 1080.244 hit 67 at 480 staff 0, no beat
+    log 1080.244 hit 55 at 480 staff 1, no beat
+    log 1080.548 hit 59 at 720 staff 1, no beat
+    log 1080.548 hit 71 at 720 staff 0, no beat
+    log 1080.852 hit 62 at 960 staff 0, no beat
+    log 1080.852 hit 50 at 960 staff 1, no beat
+    log 1081.156 hit 65 at 1200 staff 0, no beat
+    log 1081.156 hit 53 at 1200 staff 1, no beat
+    log 1081.460 hit 69 at 1440 staff 0, no beat
+    log 1081.460 hit 57 at 1440 staff 1, no beat
+    log 1081.764 hit 60 at 1680 staff 1, no beat
+    log 1081.764 hit 72 at 1680 staff 0, no beat
+    log 1082.068 hit 52 at 1920 staff 1, no beat
+    log 1082.068 hit 64 at 1920 staff 0, no beat
+    log 1082.372 hit 67 at 2160 staff 0, no beat
+    log 1082.372 hit 55 at 2160 staff 1, no beat
+    log 1082.676 hit 59 at 2400 staff 1, no beat
+    log 1082.676 hit 71 at 2400 staff 0, no beat
+    log 1082.980 hit 62 at 2640 staff 1, no beat
+    log 1082.980 hit 74 at 2640 staff 0, no beat
+    log 1083.284 hit 65 at 2880 staff 0, no beat
+    log 1083.284 hit 53 at 2880 staff 1, no beat
+    log 1083.588 hit 69 at 3120 staff 0, no beat
+    log 1083.588 hit 57 at 3120 staff 1, no beat
+    log 1083.892 hit 60 at 3360 staff 1, no beat
+    log 1083.892 hit 72 at 3360 staff 0, no beat
+    log 1084.196 hit 76 at 3600 staff 0, no beat
+    log 1084.196 hit 64 at 3600 staff 1, no beat
+    log 1084.500 hit 67 at 3840 staff 0, no beat
+    log 1084.500 hit 55 at 3840 staff 1, no beat
+    log 1084.804 hit 59 at 4080 staff 1, no beat
+    log 1084.804 hit 71 at 4080 staff 0, no beat
+    log 1085.108 hit 62 at 4320 staff 1, no beat
+    log 1085.108 hit 74 at 4320 staff 0, no beat
+    log 1085.412 hit 65 at 4560 staff 1, no beat
+    log 1085.412 hit 77 at 4560 staff 0, no beat
+    log 1085.716 hit 69 at 4800 staff 0, no beat
+    log 1085.716 hit 57 at 4800 staff 1, no beat
+    log 1086.020 hit 60 at 5040 staff 1, no beat
+    log 1086.020 hit 72 at 5040 staff 0, no beat
+    log 1086.324 hit 76 at 5280 staff 0, no beat
+    log 1086.324 hit 64 at 5280 staff 1, no beat
+    log 1086.628 hit 67 at 5520 staff 1, no beat
+    log 1086.628 hit 79 at 5520 staff 0, no beat
+    log 1086.932 hit 59 at 5760 staff 1, no beat
+    log 1086.932 hit 71 at 5760 staff 0, no beat
+    log 1087.236 hit 62 at 6000 staff 1, no beat
+    log 1087.236 hit 74 at 6000 staff 0, no beat
+    log 1087.540 hit 65 at 6240 staff 1, no beat
+    log 1087.540 hit 77 at 6240 staff 0, no beat
+    log 1087.844 hit 69 at 6480 staff 1, no beat
+    log 1087.844 hit 81 at 6480 staff 0, no beat
+    log 1088.148 hit 83 at 6720 staff 0, no beat
+    log 1088.148 hit 71 at 6720 staff 1, no beat
+    log 1088.452 hit 67 at 6960 staff 1, no beat
+    log 1088.452 hit 79 at 6960 staff 0, no beat
+    log 1088.756 hit 76 at 7200 staff 0, no beat
+    log 1088.756 hit 64 at 7200 staff 1, no beat
+    log 1089.060 hit 60 at 7440 staff 1, no beat
+    log 1089.060 hit 72 at 7440 staff 0, no beat
+89.06 playing, exercise 3, row 7 · asks whether it is done · share 945 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1089.364 hit 69 at 7680 staff 1, no beat
+    log 1089.364 hit 81 at 7680 staff 0, no beat
+    log 1089.668 hit 65 at 7920 staff 1, no beat
+    log 1089.668 hit 77 at 7920 staff 0, no beat
+    log 1089.972 hit 62 at 8160 staff 1, no beat
+    log 1089.972 hit 74 at 8160 staff 0, no beat
+    log 1090.276 hit 59 at 8400 staff 1, no beat
+    log 1090.276 hit 71 at 8400 staff 0, no beat
+    log 1090.580 hit 67 at 8640 staff 1, no beat
+    log 1090.580 hit 79 at 8640 staff 0, no beat
+    log 1090.884 hit 76 at 8880 staff 0, no beat
+    log 1090.884 hit 64 at 8880 staff 1, no beat
+    log 1091.188 hit 60 at 9120 staff 1, no beat
+    log 1091.188 hit 72 at 9120 staff 0, no beat
+    log 1091.492 hit 69 at 9360 staff 0, no beat
+    log 1091.492 hit 57 at 9360 staff 1, no beat
+    log 1091.796 hit 65 at 9600 staff 1, no beat
+    log 1091.796 hit 77 at 9600 staff 0, no beat
+    log 1092.100 hit 62 at 9840 staff 1, no beat
+    log 1092.100 hit 74 at 9840 staff 0, no beat
+    log 1092.404 hit 59 at 10080 staff 1, no beat
+    log 1092.404 hit 71 at 10080 staff 0, no beat
+    log 1092.708 hit 67 at 10320 staff 0, no beat
+    log 1092.708 hit 55 at 10320 staff 1, no beat
+    log 1093.012 hit 76 at 10560 staff 0, no beat
+    log 1093.012 hit 64 at 10560 staff 1, no beat
+    log 1093.316 hit 60 at 10800 staff 1, no beat
+    log 1093.316 hit 72 at 10800 staff 0, no beat
+    log 1093.620 hit 69 at 11040 staff 0, no beat
+    log 1093.620 hit 57 at 11040 staff 1, no beat
+    log 1093.924 hit 65 at 11280 staff 0, no beat
+    log 1093.924 hit 53 at 11280 staff 1, no beat
+    log 1094.228 hit 62 at 11520 staff 1, no beat
+    log 1094.228 hit 74 at 11520 staff 0, no beat
+    log 1094.532 hit 59 at 11760 staff 1, no beat
+    log 1094.532 hit 71 at 11760 staff 0, no beat
+    log 1094.836 hit 67 at 12000 staff 0, no beat
+    log 1094.836 hit 55 at 12000 staff 1, no beat
+    log 1095.140 hit 52 at 12240 staff 1, no beat
+    log 1095.140 hit 64 at 12240 staff 0, no beat
+    log 1095.444 hit 60 at 12480 staff 1, no beat
+    log 1095.444 hit 72 at 12480 staff 0, no beat
+    log 1095.748 hit 69 at 12720 staff 0, no beat
+    log 1095.748 hit 57 at 12720 staff 1, no beat
+    log 1096.052 hit 65 at 12960 staff 0, no beat
+    log 1096.052 hit 53 at 12960 staff 1, no beat
+    log 1096.356 hit 62 at 13200 staff 0, no beat
+    log 1096.356 hit 50 at 13200 staff 1, no beat
+    log 1096.660 hit 60 at 13440 staff 0, no beat
+    log 1096.660 hit 48 at 13440 staff 1, no beat
+    log 1096.964 done with major:broken:1o2
+    log 1096.964 practice round major:broken:1o2 in C in free tempo
+    log 1096.964 0 beats counted before major:broken:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1096.964 practice round major:broken:1o2 in C at 0.0 from 0: C major, broken sevenths on every step
+1 octave · Free tempo, round 3 of 4
+96.96 playing, exercise 4, row 8 · asks whether it is done · share 945 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1097.268 hit 60 at 0 staff 0, no beat
+    log 1097.268 hit 48 at 0 staff 1, no beat
+    log 1097.572 hit 52 at 240 staff 1, no beat
+    log 1097.572 hit 64 at 240 staff 0, no beat
+    log 1097.876 hit 67 at 480 staff 0, no beat
+    log 1097.876 hit 55 at 480 staff 1, no beat
+    log 1098.180 hit 59 at 720 staff 1, no beat
+    log 1098.180 hit 71 at 720 staff 0, no beat
+    log 1098.484 hit 62 at 960 staff 0, no beat
+    log 1098.484 hit 50 at 960 staff 1, no beat
+    log 1098.788 hit 65 at 1200 staff 0, no beat
+    log 1098.788 hit 53 at 1200 staff 1, no beat
+    log 1099.092 hit 69 at 1440 staff 0, no beat
+    log 1099.092 hit 57 at 1440 staff 1, no beat
+    log 1099.396 hit 60 at 1680 staff 1, no beat
+    log 1099.396 hit 72 at 1680 staff 0, no beat
+    log 1099.700 free 40: not what comes at 1920
+    log 1099.700 hit 64 at 1920 staff 0, no beat
+    log 1100.004 hit 67 at 2160 staff 0, no beat
+    log 1100.004 hit 55 at 2160 staff 1, no beat
+    log 1100.308 hit 59 at 2400 staff 1, no beat
+    log 1100.308 hit 71 at 2400 staff 0, no beat
+    log 1100.612 hit 62 at 2640 staff 1, no beat
+    log 1100.612 hit 74 at 2640 staff 0, no beat
+    log 1100.916 hit 65 at 2880 staff 0, no beat
+    log 1100.916 hit 53 at 2880 staff 1, no beat
+    log 1101.220 hit 69 at 3120 staff 0, no beat
+    log 1101.220 hit 57 at 3120 staff 1, no beat
+    log 1101.524 hit 60 at 3360 staff 1, no beat
+    log 1101.524 hit 72 at 3360 staff 0, no beat
+    log 1101.828 hit 76 at 3600 staff 0, no beat
+    log 1101.828 hit 64 at 3600 staff 1, no beat
+    log 1102.132 hit 67 at 3840 staff 0, no beat
+    log 1102.132 hit 55 at 3840 staff 1, no beat
+    log 1102.436 hit 59 at 4080 staff 1, no beat
+    log 1102.436 hit 71 at 4080 staff 0, no beat
+    log 1102.740 hit 62 at 4320 staff 1, no beat
+    log 1102.740 hit 74 at 4320 staff 0, no beat
+    log 1103.044 hit 65 at 4560 staff 1, no beat
+    log 1103.044 hit 77 at 4560 staff 0, no beat
+    log 1103.348 hit 69 at 4800 staff 0, no beat
+    log 1103.348 hit 57 at 4800 staff 1, no beat
+    log 1103.652 hit 60 at 5040 staff 1, no beat
+    log 1103.652 hit 72 at 5040 staff 0, no beat
+    log 1103.956 free 88: not what comes at 5280
+    log 1103.956 hit 64 at 5280 staff 1, no beat
+    log 1104.260 hit 67 at 5520 staff 1, no beat
+    log 1104.260 hit 79 at 5520 staff 0, no beat
+    log 1104.564 hit 59 at 5760 staff 1, no beat
+    log 1104.564 hit 71 at 5760 staff 0, no beat
+    log 1104.868 hit 62 at 6000 staff 1, no beat
+    log 1104.868 free 86: not what comes at 6000
+    log 1105.172 hit 65 at 6240 staff 1, no beat
+    log 1105.172 hit 77 at 6240 staff 0, no beat
+    log 1105.476 hit 69 at 6480 staff 1, no beat
+    log 1105.476 hit 81 at 6480 staff 0, no beat
+    log 1105.780 hit 83 at 6720 staff 0, no beat
+    log 1105.780 hit 71 at 6720 staff 1, no beat
+    log 1106.084 hit 67 at 6960 staff 1, no beat
+    log 1106.084 hit 79 at 6960 staff 0, no beat
+    log 1106.388 hit 76 at 7200 staff 0, no beat
+    log 1106.692 hit 60 at 7440 staff 1, no beat
+    log 1106.692 hit 72 at 7440 staff 0, no beat
+106.70 playing, exercise 4, row 9 · asks whether it is done · share 945 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1106.996 hit 69 at 7680 staff 1, no beat
+    log 1106.996 hit 81 at 7680 staff 0, no beat
+    log 1107.300 hit 65 at 7920 staff 1, no beat
+    log 1107.300 hit 77 at 7920 staff 0, no beat
+    log 1107.604 hit 62 at 8160 staff 1, no beat
+    log 1107.604 hit 74 at 8160 staff 0, no beat
+    log 1107.908 hit 59 at 8400 staff 1, no beat
+    log 1107.908 hit 71 at 8400 staff 0, no beat
+    log 1108.212 hit 67 at 8640 staff 1, no beat
+    log 1108.212 hit 79 at 8640 staff 0, no beat
+    log 1108.516 hit 76 at 8880 staff 0, no beat
+    log 1108.516 hit 64 at 8880 staff 1, no beat
+    log 1108.820 hit 60 at 9120 staff 1, no beat
+    log 1108.820 free 84: not what comes at 9120
+    log 1109.124 hit 69 at 9360 staff 0, no beat
+    log 1109.124 hit 57 at 9360 staff 1, no beat
+    log 1109.428 hit 65 at 9600 staff 1, no beat
+    log 1109.428 hit 77 at 9600 staff 0, no beat
+    log 1109.732 hit 62 at 9840 staff 1, no beat
+    log 1109.732 hit 74 at 9840 staff 0, no beat
+    log 1110.036 hit 59 at 10080 staff 1, no beat
+    log 1110.036 hit 71 at 10080 staff 0, no beat
+    log 1110.340 hit 67 at 10320 staff 0, no beat
+    log 1110.340 hit 55 at 10320 staff 1, no beat
+    log 1110.644 hit 76 at 10560 staff 0, no beat
+    log 1110.644 hit 64 at 10560 staff 1, no beat
+    log 1110.948 hit 60 at 10800 staff 1, no beat
+    log 1110.948 hit 72 at 10800 staff 0, no beat
+    log 1111.252 hit 69 at 11040 staff 0, no beat
+    log 1111.252 hit 57 at 11040 staff 1, no beat
+    log 1111.556 hit 65 at 11280 staff 0, no beat
+    log 1111.556 hit 53 at 11280 staff 1, no beat
+    log 1111.860 hit 62 at 11520 staff 1, no beat
+    log 1111.860 hit 74 at 11520 staff 0, no beat
+    log 1112.164 hit 59 at 11760 staff 1, no beat
+    log 1112.164 hit 71 at 11760 staff 0, no beat
+    log 1112.468 hit 67 at 12000 staff 0, no beat
+    log 1112.468 hit 55 at 12000 staff 1, no beat
+    log 1112.772 hit 52 at 12240 staff 1, no beat
+    log 1112.772 hit 64 at 12240 staff 0, no beat
+    log 1113.076 hit 60 at 12480 staff 1, no beat
+    log 1113.076 hit 72 at 12480 staff 0, no beat
+    log 1113.380 hit 69 at 12720 staff 0, no beat
+    log 1113.380 hit 57 at 12720 staff 1, no beat
+    log 1113.684 hit 65 at 12960 staff 0, no beat
+    log 1113.684 hit 53 at 12960 staff 1, no beat
+    log 1113.988 hit 62 at 13200 staff 0, no beat
+    log 1113.988 hit 50 at 13200 staff 1, no beat
+    log 1114.292 free 72: not what comes at 13440
+    log 1114.292 hit 48 at 13440 staff 1, no beat
+    log 1114.596 done with major:broken:1o2
+    log 1114.596 practice round major:broken:1o2 in C in free tempo
+    log 1114.596 0 beats counted before major:broken:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1114.596 practice round major:broken:1o2 in C at 0.0 from 0: C major, broken sevenths on every step
+1 octave · Free tempo, round 4 of 4
+114.60 playing, exercise 5, row 10 · asks whether it is done · share 945 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1114.900 hit 60 at 0 staff 0, no beat
+    log 1114.900 hit 48 at 0 staff 1, no beat
+    log 1115.204 hit 52 at 240 staff 1, no beat
+    log 1115.204 hit 64 at 240 staff 0, no beat
+    log 1115.508 hit 67 at 480 staff 0, no beat
+    log 1115.508 hit 55 at 480 staff 1, no beat
+    log 1115.812 hit 59 at 720 staff 1, no beat
+    log 1115.812 hit 71 at 720 staff 0, no beat
+    log 1116.116 hit 62 at 960 staff 0, no beat
+    log 1116.116 hit 50 at 960 staff 1, no beat
+    log 1116.420 hit 65 at 1200 staff 0, no beat
+    log 1116.420 hit 53 at 1200 staff 1, no beat
+    log 1116.724 hit 69 at 1440 staff 0, no beat
+    log 1116.724 hit 57 at 1440 staff 1, no beat
+    log 1117.028 hit 60 at 1680 staff 1, no beat
+    log 1117.028 hit 72 at 1680 staff 0, no beat
+    log 1117.332 hit 52 at 1920 staff 1, no beat
+    log 1117.332 hit 64 at 1920 staff 0, no beat
+    log 1117.636 hit 67 at 2160 staff 0, no beat
+    log 1117.636 hit 55 at 2160 staff 1, no beat
+    log 1117.940 hit 59 at 2400 staff 1, no beat
+    log 1117.940 hit 71 at 2400 staff 0, no beat
+    log 1118.244 hit 62 at 2640 staff 1, no beat
+    log 1118.244 hit 74 at 2640 staff 0, no beat
+    log 1118.548 hit 65 at 2880 staff 0, no beat
+    log 1118.548 hit 53 at 2880 staff 1, no beat
+    log 1118.852 hit 69 at 3120 staff 0, no beat
+    log 1118.852 hit 57 at 3120 staff 1, no beat
+    log 1119.156 hit 60 at 3360 staff 1, no beat
+    log 1119.156 hit 72 at 3360 staff 0, no beat
+    log 1119.460 hit 76 at 3600 staff 0, no beat
+    log 1119.460 hit 64 at 3600 staff 1, no beat
+    log 1119.764 hit 67 at 3840 staff 0, no beat
+    log 1119.764 hit 55 at 3840 staff 1, no beat
+    log 1120.068 hit 59 at 4080 staff 1, no beat
+    log 1120.068 hit 71 at 4080 staff 0, no beat
+    log 1120.372 hit 62 at 4320 staff 1, no beat
+    log 1120.372 hit 74 at 4320 staff 0, no beat
+    log 1120.676 hit 65 at 4560 staff 1, no beat
+    log 1120.676 hit 77 at 4560 staff 0, no beat
+    log 1120.980 hit 69 at 4800 staff 0, no beat
+    log 1120.980 hit 57 at 4800 staff 1, no beat
+    log 1121.284 hit 60 at 5040 staff 1, no beat
+    log 1121.284 hit 72 at 5040 staff 0, no beat
+    log 1121.588 hit 76 at 5280 staff 0, no beat
+    log 1121.588 hit 64 at 5280 staff 1, no beat
+    log 1121.892 hit 67 at 5520 staff 1, no beat
+    log 1121.892 hit 79 at 5520 staff 0, no beat
+    log 1122.196 hit 59 at 5760 staff 1, no beat
+    log 1122.196 hit 71 at 5760 staff 0, no beat
+    log 1122.500 hit 62 at 6000 staff 1, no beat
+    log 1122.500 hit 74 at 6000 staff 0, no beat
+    log 1122.804 hit 65 at 6240 staff 1, no beat
+    log 1122.804 hit 77 at 6240 staff 0, no beat
+    log 1123.108 hit 69 at 6480 staff 1, no beat
+    log 1123.108 hit 81 at 6480 staff 0, no beat
+    log 1123.412 hit 83 at 6720 staff 0, no beat
+    log 1123.412 hit 71 at 6720 staff 1, no beat
+    log 1123.716 hit 67 at 6960 staff 1, no beat
+    log 1123.716 hit 79 at 6960 staff 0, no beat
+    log 1124.020 hit 76 at 7200 staff 0, no beat
+    log 1124.020 hit 64 at 7200 staff 1, no beat
+    log 1124.324 hit 60 at 7440 staff 1, no beat
+    log 1124.324 hit 72 at 7440 staff 0, no beat
+124.33 playing, exercise 5, row 11 · asks whether it is done · share 945 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1124.628 hit 69 at 7680 staff 1, no beat
+    log 1124.628 hit 81 at 7680 staff 0, no beat
+    log 1124.932 hit 65 at 7920 staff 1, no beat
+    log 1124.932 hit 77 at 7920 staff 0, no beat
+    log 1125.236 hit 62 at 8160 staff 1, no beat
+    log 1125.236 hit 74 at 8160 staff 0, no beat
+    log 1125.540 hit 59 at 8400 staff 1, no beat
+    log 1125.540 hit 71 at 8400 staff 0, no beat
+    log 1125.844 hit 67 at 8640 staff 1, no beat
+    log 1125.844 hit 79 at 8640 staff 0, no beat
+    log 1126.148 hit 76 at 8880 staff 0, no beat
+    log 1126.148 hit 64 at 8880 staff 1, no beat
+    log 1126.452 hit 60 at 9120 staff 1, no beat
+    log 1126.452 hit 72 at 9120 staff 0, no beat
+    log 1126.756 hit 69 at 9360 staff 0, no beat
+    log 1126.756 hit 57 at 9360 staff 1, no beat
+    log 1127.060 hit 65 at 9600 staff 1, no beat
+    log 1127.060 hit 77 at 9600 staff 0, no beat
+    log 1127.364 hit 62 at 9840 staff 1, no beat
+    log 1127.364 hit 74 at 9840 staff 0, no beat
+    log 1127.668 hit 59 at 10080 staff 1, no beat
+    log 1127.668 hit 71 at 10080 staff 0, no beat
+    log 1127.972 hit 67 at 10320 staff 0, no beat
+    log 1127.972 hit 55 at 10320 staff 1, no beat
+    log 1128.276 hit 76 at 10560 staff 0, no beat
+    log 1128.276 hit 64 at 10560 staff 1, no beat
+    log 1128.580 hit 60 at 10800 staff 1, no beat
+    log 1128.580 hit 72 at 10800 staff 0, no beat
+    log 1128.884 hit 69 at 11040 staff 0, no beat
+    log 1128.884 hit 57 at 11040 staff 1, no beat
+    log 1129.188 hit 65 at 11280 staff 0, no beat
+    log 1129.188 hit 53 at 11280 staff 1, no beat
+    log 1129.492 hit 62 at 11520 staff 1, no beat
+    log 1129.492 hit 74 at 11520 staff 0, no beat
+    log 1129.796 hit 59 at 11760 staff 1, no beat
+    log 1129.796 hit 71 at 11760 staff 0, no beat
+    log 1130.100 hit 67 at 12000 staff 0, no beat
+    log 1130.100 hit 55 at 12000 staff 1, no beat
+    log 1130.404 hit 52 at 12240 staff 1, no beat
+    log 1130.404 hit 64 at 12240 staff 0, no beat
+    log 1130.708 hit 60 at 12480 staff 1, no beat
+    log 1130.708 hit 72 at 12480 staff 0, no beat
+    log 1131.012 hit 69 at 12720 staff 0, no beat
+    log 1131.012 hit 57 at 12720 staff 1, no beat
+    log 1131.316 hit 65 at 12960 staff 0, no beat
+    log 1131.316 hit 53 at 12960 staff 1, no beat
+    log 1131.620 hit 62 at 13200 staff 0, no beat
+    log 1131.620 hit 50 at 13200 staff 1, no beat
+    log 1131.924 hit 60 at 13440 staff 0, no beat
+    log 1131.924 hit 48 at 13440 staff 1, no beat
+    log 1132.228 done with major:broken:1o2
+    log 1132.228 practice round major:broken:1o2 in C in free tempo
+    log 1132.228 exercise major:broken:1o2 in C at 1133.527 from 0: C major, broken sevenths on every step
+1 octave · 60 quarter notes a minute · faster again, below 80
+132.23 playing, exercise 5, row 11 · share 945 · 0 of 0 · says Free tempo: now at 60
+    log 1132.532 1 beats counted before major:broken:1o2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+132.53 what to do: number 1
+132.53 playing, exercise 6, row 12 · count 1 · share 945 · 0 of 0 · says Free tempo: now at 60
+    log 1133.532 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1133.532 hit 60 0 ms at 0 staff 0, green, 100 ms allowed
+133.53 playing, exercise 6, row 12 · share 945 · 0 of 0 · says Free tempo: now at 60
+    log 1134.032 released 48 after 494 of 500 ms, 100 asked at 0
+    log 1134.032 released 60 after 494 of 500 ms, 100 asked at 0
+    log 1134.032 hit 52 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1134.032 hit 64 0 ms at 240 staff 0, green, 100 ms allowed
+    log 1134.532 released 52 after 494 of 500 ms, 100 asked at 240
+    log 1134.532 released 64 after 494 of 500 ms, 100 asked at 240
+    log 1134.532 hit 55 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1134.532 hit 67 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1135.032 released 55 after 494 of 500 ms, 100 asked at 480
+    log 1135.032 released 67 after 494 of 500 ms, 100 asked at 480
+    log 1135.032 hit 59 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1135.032 hit 71 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1135.532 released 59 after 494 of 500 ms, 100 asked at 720
+    log 1135.532 released 71 after 494 of 500 ms, 100 asked at 720
+    log 1135.532 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1135.532 hit 62 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1136.032 released 50 after 494 of 500 ms, 100 asked at 960
+    log 1136.032 released 62 after 494 of 500 ms, 100 asked at 960
+    log 1136.032 hit 53 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1136.032 hit 65 0 ms at 1200 staff 0, green, 100 ms allowed
+    log 1136.532 released 53 after 494 of 500 ms, 100 asked at 1200
+    log 1136.532 released 65 after 494 of 500 ms, 100 asked at 1200
+    log 1136.532 hit 57 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1136.532 hit 69 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1137.032 released 57 after 494 of 500 ms, 100 asked at 1440
+    log 1137.032 released 69 after 494 of 500 ms, 100 asked at 1440
+    log 1137.032 hit 60 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1137.032 hit 72 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1137.532 released 60 after 494 of 500 ms, 100 asked at 1680
+    log 1137.532 released 72 after 494 of 500 ms, 100 asked at 1680
+    log 1137.532 hit 52 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1137.532 hit 64 0 ms at 1920 staff 0, green, 100 ms allowed
+137.53 playing, exercise 6, row 12 · share 949 · 0 of 0 · says Free tempo: now at 60
+    log 1138.032 released 52 after 494 of 500 ms, 100 asked at 1920
+    log 1138.032 released 64 after 494 of 500 ms, 100 asked at 1920
+    log 1138.032 hit 55 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1138.032 hit 67 0 ms at 2160 staff 0, green, 100 ms allowed
+    log 1138.532 released 55 after 494 of 500 ms, 100 asked at 2160
+    log 1138.532 released 67 after 494 of 500 ms, 100 asked at 2160
+    log 1138.532 hit 59 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1138.532 hit 71 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1139.032 released 59 after 494 of 500 ms, 100 asked at 2400
+    log 1139.032 released 71 after 494 of 500 ms, 100 asked at 2400
+    log 1139.032 hit 62 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1139.032 hit 74 0 ms at 2640 staff 0, green, 100 ms allowed
+    log 1139.532 released 62 after 494 of 500 ms, 100 asked at 2640
+    log 1139.532 released 74 after 494 of 500 ms, 100 asked at 2640
+    log 1139.532 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1139.532 hit 65 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1140.032 released 53 after 494 of 500 ms, 100 asked at 2880
+    log 1140.032 released 65 after 494 of 500 ms, 100 asked at 2880
+    log 1140.032 hit 57 0 ms at 3120 staff 1, green, 100 ms allowed
+    log 1140.032 hit 69 0 ms at 3120 staff 0, green, 100 ms allowed
+    log 1140.532 released 57 after 494 of 500 ms, 100 asked at 3120
+    log 1140.532 released 69 after 494 of 500 ms, 100 asked at 3120
+    log 1140.532 hit 60 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1140.532 hit 72 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1141.032 released 60 after 494 of 500 ms, 100 asked at 3360
+    log 1141.032 released 72 after 494 of 500 ms, 100 asked at 3360
+    log 1141.032 hit 64 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1141.032 hit 76 0 ms at 3600 staff 0, green, 100 ms allowed
+    log 1141.532 released 64 after 494 of 500 ms, 100 asked at 3600
+    log 1141.532 released 76 after 494 of 500 ms, 100 asked at 3600
+    log 1141.532 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1141.532 hit 67 0 ms at 3840 staff 0, green, 100 ms allowed
+141.53 playing, exercise 6, row 12 · share 952 · 0 of 0 · says Free tempo: now at 60
+    log 1142.032 released 55 after 494 of 500 ms, 100 asked at 3840
+    log 1142.032 released 67 after 494 of 500 ms, 100 asked at 3840
+    log 1142.032 hit 59 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1142.032 hit 71 0 ms at 4080 staff 0, green, 100 ms allowed
+    log 1142.532 released 59 after 494 of 500 ms, 100 asked at 4080
+    log 1142.532 released 71 after 494 of 500 ms, 100 asked at 4080
+    log 1142.532 hit 62 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1142.532 hit 74 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1143.032 released 62 after 494 of 500 ms, 100 asked at 4320
+    log 1143.032 released 74 after 494 of 500 ms, 100 asked at 4320
+    log 1143.032 hit 65 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1143.032 hit 77 0 ms at 4560 staff 0, green, 100 ms allowed
+    log 1143.532 released 65 after 494 of 500 ms, 100 asked at 4560
+    log 1143.532 released 77 after 494 of 500 ms, 100 asked at 4560
+    log 1143.532 hit 57 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1143.532 hit 69 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1144.032 released 57 after 494 of 500 ms, 100 asked at 4800
+    log 1144.032 released 69 after 494 of 500 ms, 100 asked at 4800
+    log 1144.032 hit 60 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1144.032 hit 72 0 ms at 5040 staff 0, green, 100 ms allowed
+    log 1144.532 released 60 after 494 of 500 ms, 100 asked at 5040
+    log 1144.532 released 72 after 494 of 500 ms, 100 asked at 5040
+    log 1144.532 hit 64 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1144.532 hit 76 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1145.032 released 64 after 494 of 500 ms, 100 asked at 5280
+    log 1145.032 released 76 after 494 of 500 ms, 100 asked at 5280
+    log 1145.032 hit 67 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1145.032 hit 79 0 ms at 5520 staff 0, green, 100 ms allowed
+    log 1145.532 released 67 after 494 of 500 ms, 100 asked at 5520
+    log 1145.532 released 79 after 494 of 500 ms, 100 asked at 5520
+    log 1145.532 hit 59 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1145.532 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+145.53 playing, exercise 6, row 12 · share 955 · 0 of 0 · says Free tempo: now at 60
+    log 1146.032 released 59 after 494 of 500 ms, 100 asked at 5760
+    log 1146.032 released 71 after 494 of 500 ms, 100 asked at 5760
+    log 1146.032 hit 62 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1146.032 hit 74 0 ms at 6000 staff 0, green, 100 ms allowed
+    log 1146.532 released 62 after 494 of 500 ms, 100 asked at 6000
+    log 1146.532 released 74 after 494 of 500 ms, 100 asked at 6000
+    log 1146.532 hit 65 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1146.532 hit 77 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1147.032 released 65 after 494 of 500 ms, 100 asked at 6240
+    log 1147.032 released 77 after 494 of 500 ms, 100 asked at 6240
+    log 1147.032 hit 69 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1147.032 hit 81 0 ms at 6480 staff 0, green, 100 ms allowed
+    log 1147.532 released 69 after 494 of 500 ms, 100 asked at 6480
+    log 1147.532 released 81 after 494 of 500 ms, 100 asked at 6480
+    log 1147.532 hit 71 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1147.532 hit 83 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1148.032 released 71 after 494 of 500 ms, 100 asked at 6720
+    log 1148.032 released 83 after 494 of 500 ms, 100 asked at 6720
+    log 1148.032 hit 67 0 ms at 6960 staff 1, green, 100 ms allowed
+    log 1148.032 hit 79 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1148.532 released 67 after 494 of 500 ms, 100 asked at 6960
+    log 1148.532 released 79 after 494 of 500 ms, 100 asked at 6960
+    log 1148.532 hit 64 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1148.532 hit 76 0 ms at 7200 staff 0, green, 100 ms allowed
+    log 1149.032 released 64 after 494 of 500 ms, 100 asked at 7200
+    log 1149.032 released 76 after 494 of 500 ms, 100 asked at 7200
+    log 1149.032 hit 60 0 ms at 7440 staff 1, green, 100 ms allowed
+    log 1149.032 hit 72 0 ms at 7440 staff 0, green, 100 ms allowed
+    log 1149.532 released 60 after 494 of 500 ms, 100 asked at 7440
+    log 1149.532 released 72 after 494 of 500 ms, 100 asked at 7440
+    log 1149.532 hit 69 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1149.532 hit 81 0 ms at 7680 staff 0, green, 100 ms allowed
+149.53 playing, exercise 6, row 13 · share 957 · 0 of 0 · says Free tempo: now at 60
+    log 1150.004 technique stops after 6 exercises
+150.00 stopped, exercise 6, row 13 · share 957 · 0 of 0 · says Free tempo: now at 60
+150.00 exercise 0: major:broken:1o2, C, 60 a minute, 15360 long, C major, broken sevenths on every step
+1 octave · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+240:60 240+240:64 480+240:67 720+240:71 960+240:62 1200+240:65 1440+240:69 1680+240:72 0+240:48l 240+240:52l 480+240:55l 720+240:59l 960+240:50l 1200+240:53l 1440+240:57l 1680+240:60l 1920+240:64 2160+240:67 2400+240:71 2640+240:74 2880+240:65 3120+240:69 3360+240:72 3600+240:76 1920+240:52l 2160+240:55l 2400+240:59l 2640+240:62l 2880+240:53l 3120+240:57l 3360+240:60l 3600+240:64l 3840+240:67 4080+240:71 4320+240:74 4560+240:77 4800+240:69 5040+240:72 5280+240:76 5520+240:79 3840+240:55l 4080+240:59l 4320+240:62l 4560+240:65l 4800+240:57l 5040+240:60l 5280+240:64l 5520+240:67l 5760+240:71 6000+240:74 6240+240:77 6480+240:81 6720+240:83 6960+240:79 7200+240:76 7440+240:72 5760+240:59l 6000+240:62l 6240+240:65l 6480+240:69l 6720+240:71l 6960+240:67l 7200+240:64l 7440+240:60l 7680+240:81 7920+240:77 8160+240:74 8400+240:71 8640+240:79 8880+240:76 9120+240:72 9360+240:69 7680+240:69l 7920+240:65l 8160+240:62l 8400+240:59l 8640+240:67l 8880+240:64l 9120+240:60l 9360+240:57l 9600+240:77 9840+240:74 10080+240:71 10320+240:67 10560+240:76 10800+240:72 11040+240:69 11280+240:65 9600+240:65l 9840+240:62l 10080+240:59l 10320+240:55l 10560+240:64l 10800+240:60l 11040+240:57l 11280+240:53l 11520+240:74 11760+240:71 12000+240:67 12240+240:64 12480+240:72 12720+240:69 12960+240:65 13200+240:62 11520+240:62l 11760+240:59l 12000+240:55l 12240+240:52l 12480+240:60l 12720+240:57l 12960+240:53l 13200+240:50l 13440+1920:60 13440+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 114.0 of 114
+  signs 
+
+  wrong keys 
+  114 green, 0 yellow, 0 red of 114, 0 other keys; timing within 100 ms; clean
+150.00 exercise 1: major:broken:1o2, C, 80 a minute, 15360 long, C major, broken sevenths on every step
+1 octave · 80 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+240:60 240+240:64 480+240:67 720+240:71 960+240:62 1200+240:65 1440+240:69 1680+240:72 0+240:48l 240+240:52l 480+240:55l 720+240:59l 960+240:50l 1200+240:53l 1440+240:57l 1680+240:60l 1920+240:64 2160+240:67 2400+240:71 2640+240:74 2880+240:65 3120+240:69 3360+240:72 3600+240:76 1920+240:52l 2160+240:55l 2400+240:59l 2640+240:62l 2880+240:53l 3120+240:57l 3360+240:60l 3600+240:64l 3840+240:67 4080+240:71 4320+240:74 4560+240:77 4800+240:69 5040+240:72 5280+240:76 5520+240:79 3840+240:55l 4080+240:59l 4320+240:62l 4560+240:65l 4800+240:57l 5040+240:60l 5280+240:64l 5520+240:67l 5760+240:71 6000+240:74 6240+240:77 6480+240:81 6720+240:83 6960+240:79 7200+240:76 7440+240:72 5760+240:59l 6000+240:62l 6240+240:65l 6480+240:69l 6720+240:71l 6960+240:67l 7200+240:64l 7440+240:60l 7680+240:81 7920+240:77 8160+240:74 8400+240:71 8640+240:79 8880+240:76 9120+240:72 9360+240:69 7680+240:69l 7920+240:65l 8160+240:62l 8400+240:59l 8640+240:67l 8880+240:64l 9120+240:60l 9360+240:57l 9600+240:77 9840+240:74 10080+240:71 10320+240:67 10560+240:76 10800+240:72 11040+240:69 11280+240:65 9600+240:65l 9840+240:62l 10080+240:59l 10320+240:55l 10560+240:64l 10800+240:60l 11040+240:57l 11280+240:53l 11520+240:74 11760+240:71 12000+240:67 12240+240:64 12480+240:72 12720+240:69 12960+240:65 13200+240:62 11520+240:62l 11760+240:59l 12000+240:55l 12240+240:52l 12480+240:60l 12720+240:57l 12960+240:53l 13200+240:50l 13440+1920:60 13440+1920:48l
+  marks ggrygryggggggggggyygyyggggggggggyggggggggggyggggggggrgggrggggygggggggggrggggygggggggggyggggggggygggggyggggrggggggg, 101.5 of 114
+  signs 
+  wrong at 480: played G | G played an octave too high
+  off at 720: long | B long, held 712 instead of 375 ms, green up to 525 ms
+  wrong at 1200: played F | F played an octave too high
+  off at 1440: long | A long, held 712 instead of 375 ms, green up to 525 ms
+  off at 2160: long | G long, held 712 instead of 375 ms, green up to 525 ms
+  off at 2400: late | B late by 90 ms beside its neighbours
+  off at 2880: long | F long, held 712 instead of 375 ms, green up to 525 ms
+  off at 3120: late | A late by 90 ms beside its neighbours
+  off at 3840: late | G late by 90 ms beside its neighbours
+  off at 4560: late | F late by 90 ms beside its neighbours
+  wrong at 5760: played B | B played an octave too low
+  wrong at 6720: played B | B played an octave too high
+  off at 6960: long | G long, held 712 instead of 375 ms, green up to 525 ms
+  off at 8640: late | G late by 90 ms beside its neighbours
+  wrong at 9360: played A | A played an octave too high
+  off at 11040: long | A long, held 712 instead of 375 ms, green up to 525 ms
+  off at 11280: late | F late by 90 ms beside its neighbours
+  wrong at 12000: played G | G played an octave too low
+  off at 12720: late | A late by 90 ms beside its neighbours
+  wrong keys 79@480 77@1200 47@5760 95@6720 81@9360 43@12000
+  95 green, 13 yellow, 6 red of 114, 6 other keys; timing within 100 ms; 6 wrong, 13 of 114 yellow for time or length, 10 % allowed, uneven: 7 notes out of time, left hand first by 13 ms; red at 480 staff 0: G played an octave too high; yellow at 720 staff 0: B long, held 712 instead of 375 ms, green up to 525 ms; red at 1200 staff 0: F played an octave too high; yellow at 1440 staff 0: A long, held 712 instead of 375 ms, green up to 525 ms; yellow at 2160 staff 0: G long, held 712 instead of 375 ms, green up to 525 ms; yellow at 2400 staff 0: B late by 90 ms beside its neighbours; yellow at 2880 staff 0: F long, held 712 instead of 375 ms, green up to 525 ms; yellow at 3120 staff 0: A late by 90 ms beside its neighbours; yellow at 3840 staff 0: G late by 90 ms beside its neighbours; yellow at 4560 staff 1: F late by 90 ms beside its neighbours; red at 5760 staff 1: B played an octave too low; red at 6720 staff 0: B played an octave too high; yellow at 6960 staff 1: G long, held 712 instead of 375 ms, green up to 525 ms; yellow at 8640 staff 1: G late by 90 ms beside its neighbours; red at 9360 staff 0: A played an octave too high; yellow at 11040 staff 0: A long, held 712 instead of 375 ms, green up to 525 ms; yellow at 11280 staff 1: F late by 90 ms beside its neighbours; red at 12000 staff 1: G played an octave too low; yellow at 12720 staff 0: A late by 90 ms beside its neighbours
+150.00 exercise 2: major:broken:1o2, C, 60 a minute, 15360 long, C major, broken sevenths on every step
+1 octave · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+240:60 240+240:64 480+240:67 720+240:71 960+240:62 1200+240:65 1440+240:69 1680+240:72 0+240:48l 240+240:52l 480+240:55l 720+240:59l 960+240:50l 1200+240:53l 1440+240:57l 1680+240:60l 1920+240:64 2160+240:67 2400+240:71 2640+240:74 2880+240:65 3120+240:69 3360+240:72 3600+240:76 1920+240:52l 2160+240:55l 2400+240:59l 2640+240:62l 2880+240:53l 3120+240:57l 3360+240:60l 3600+240:64l 3840+240:67 4080+240:71 4320+240:74 4560+240:77 4800+240:69 5040+240:72 5280+240:76 5520+240:79 3840+240:55l 4080+240:59l 4320+240:62l 4560+240:65l 4800+240:57l 5040+240:60l 5280+240:64l 5520+240:67l 5760+240:71 6000+240:74 6240+240:77 6480+240:81 6720+240:83 6960+240:79 7200+240:76 7440+240:72 5760+240:59l 6000+240:62l 6240+240:65l 6480+240:69l 6720+240:71l 6960+240:67l 7200+240:64l 7440+240:60l 7680+240:81 7920+240:77 8160+240:74 8400+240:71 8640+240:79 8880+240:76 9120+240:72 9360+240:69 7680+240:69l 7920+240:65l 8160+240:62l 8400+240:59l 8640+240:67l 8880+240:64l 9120+240:60l 9360+240:57l 9600+240:77 9840+240:74 10080+240:71 10320+240:67 10560+240:76 10800+240:72 11040+240:69 11280+240:65 9600+240:65l 9840+240:62l 10080+240:59l 10320+240:55l 10560+240:64l 10800+240:60l 11040+240:57l 11280+240:53l 11520+240:74 11760+240:71 12000+240:67 12240+240:64 12480+240:72 12720+240:69 12960+240:65 13200+240:62 11520+240:62l 11760+240:59l 12000+240:55l 12240+240:52l 12480+240:60l 12720+240:57l 12960+240:53l 13200+240:50l 13440+1920:60 13440+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  114 green, 0 yellow, 0 red of 114, 0 other keys; no beat; clean
+150.00 exercise 3: major:broken:1o2, C, 60 a minute, 15360 long, C major, broken sevenths on every step
+1 octave · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+240:60 240+240:64 480+240:67 720+240:71 960+240:62 1200+240:65 1440+240:69 1680+240:72 0+240:48l 240+240:52l 480+240:55l 720+240:59l 960+240:50l 1200+240:53l 1440+240:57l 1680+240:60l 1920+240:64 2160+240:67 2400+240:71 2640+240:74 2880+240:65 3120+240:69 3360+240:72 3600+240:76 1920+240:52l 2160+240:55l 2400+240:59l 2640+240:62l 2880+240:53l 3120+240:57l 3360+240:60l 3600+240:64l 3840+240:67 4080+240:71 4320+240:74 4560+240:77 4800+240:69 5040+240:72 5280+240:76 5520+240:79 3840+240:55l 4080+240:59l 4320+240:62l 4560+240:65l 4800+240:57l 5040+240:60l 5280+240:64l 5520+240:67l 5760+240:71 6000+240:74 6240+240:77 6480+240:81 6720+240:83 6960+240:79 7200+240:76 7440+240:72 5760+240:59l 6000+240:62l 6240+240:65l 6480+240:69l 6720+240:71l 6960+240:67l 7200+240:64l 7440+240:60l 7680+240:81 7920+240:77 8160+240:74 8400+240:71 8640+240:79 8880+240:76 9120+240:72 9360+240:69 7680+240:69l 7920+240:65l 8160+240:62l 8400+240:59l 8640+240:67l 8880+240:64l 9120+240:60l 9360+240:57l 9600+240:77 9840+240:74 10080+240:71 10320+240:67 10560+240:76 10800+240:72 11040+240:69 11280+240:65 9600+240:65l 9840+240:62l 10080+240:59l 10320+240:55l 10560+240:64l 10800+240:60l 11040+240:57l 11280+240:53l 11520+240:74 11760+240:71 12000+240:67 12240+240:64 12480+240:72 12720+240:69 12960+240:65 13200+240:62 11520+240:62l 11760+240:59l 12000+240:55l 12240+240:52l 12480+240:60l 12720+240:57l 12960+240:53l 13200+240:50l 13440+1920:60 13440+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  114 green, 0 yellow, 0 red of 114, 0 other keys; no beat; clean
+150.00 exercise 4: major:broken:1o2, C, 60 a minute, 15360 long, C major, broken sevenths on every step
+1 octave · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+240:60 240+240:64 480+240:67 720+240:71 960+240:62 1200+240:65 1440+240:69 1680+240:72 0+240:48l 240+240:52l 480+240:55l 720+240:59l 960+240:50l 1200+240:53l 1440+240:57l 1680+240:60l 1920+240:64 2160+240:67 2400+240:71 2640+240:74 2880+240:65 3120+240:69 3360+240:72 3600+240:76 1920+240:52l 2160+240:55l 2400+240:59l 2640+240:62l 2880+240:53l 3120+240:57l 3360+240:60l 3600+240:64l 3840+240:67 4080+240:71 4320+240:74 4560+240:77 4800+240:69 5040+240:72 5280+240:76 5520+240:79 3840+240:55l 4080+240:59l 4320+240:62l 4560+240:65l 4800+240:57l 5040+240:60l 5280+240:64l 5520+240:67l 5760+240:71 6000+240:74 6240+240:77 6480+240:81 6720+240:83 6960+240:79 7200+240:76 7440+240:72 5760+240:59l 6000+240:62l 6240+240:65l 6480+240:69l 6720+240:71l 6960+240:67l 7200+240:64l 7440+240:60l 7680+240:81 7920+240:77 8160+240:74 8400+240:71 8640+240:79 8880+240:76 9120+240:72 9360+240:69 7680+240:69l 7920+240:65l 8160+240:62l 8400+240:59l 8640+240:67l 8880+240:64l 9120+240:60l 9360+240:57l 9600+240:77 9840+240:74 10080+240:71 10320+240:67 10560+240:76 10800+240:72 11040+240:69 11280+240:65 9600+240:65l 9840+240:62l 10080+240:59l 10320+240:55l 10560+240:64l 10800+240:60l 11040+240:57l 11280+240:53l 11520+240:74 11760+240:71 12000+240:67 12240+240:64 12480+240:72 12720+240:69 12960+240:65 13200+240:62 11520+240:62l 11760+240:59l 12000+240:55l 12240+240:52l 12480+240:60l 12720+240:57l 12960+240:53l 13200+240:50l 13440+1920:60 13440+1920:48l
+  marks gggggggggggggggggggggggg-ggggggggggggg-gggggggggg-gggggggggggg-ggggggg-ggggggggggggggggggggggggggggggggggggggggg-g, 0.0 of 0
+  signs 
+
+  wrong keys 
+  108 green, 0 yellow, 0 red of 114, 5 other keys; no beat; not to its end
+150.00 exercise 5: major:broken:1o2, C, 60 a minute, 15360 long, C major, broken sevenths on every step
+1 octave · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+240:60 240+240:64 480+240:67 720+240:71 960+240:62 1200+240:65 1440+240:69 1680+240:72 0+240:48l 240+240:52l 480+240:55l 720+240:59l 960+240:50l 1200+240:53l 1440+240:57l 1680+240:60l 1920+240:64 2160+240:67 2400+240:71 2640+240:74 2880+240:65 3120+240:69 3360+240:72 3600+240:76 1920+240:52l 2160+240:55l 2400+240:59l 2640+240:62l 2880+240:53l 3120+240:57l 3360+240:60l 3600+240:64l 3840+240:67 4080+240:71 4320+240:74 4560+240:77 4800+240:69 5040+240:72 5280+240:76 5520+240:79 3840+240:55l 4080+240:59l 4320+240:62l 4560+240:65l 4800+240:57l 5040+240:60l 5280+240:64l 5520+240:67l 5760+240:71 6000+240:74 6240+240:77 6480+240:81 6720+240:83 6960+240:79 7200+240:76 7440+240:72 5760+240:59l 6000+240:62l 6240+240:65l 6480+240:69l 6720+240:71l 6960+240:67l 7200+240:64l 7440+240:60l 7680+240:81 7920+240:77 8160+240:74 8400+240:71 8640+240:79 8880+240:76 9120+240:72 9360+240:69 7680+240:69l 7920+240:65l 8160+240:62l 8400+240:59l 8640+240:67l 8880+240:64l 9120+240:60l 9360+240:57l 9600+240:77 9840+240:74 10080+240:71 10320+240:67 10560+240:76 10800+240:72 11040+240:69 11280+240:65 9600+240:65l 9840+240:62l 10080+240:59l 10320+240:55l 10560+240:64l 10800+240:60l 11040+240:57l 11280+240:53l 11520+240:74 11760+240:71 12000+240:67 12240+240:64 12480+240:72 12720+240:69 12960+240:65 13200+240:62 11520+240:62l 11760+240:59l 12000+240:55l 12240+240:52l 12480+240:60l 12720+240:57l 12960+240:53l 13200+240:50l 13440+1920:60 13440+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  114 green, 0 yellow, 0 red of 114, 0 other keys; no beat; clean
+150.00 exercise 6: major:broken:1o2, C, 60 a minute, 15360 long, C major, broken sevenths on every step
+1 octave · 60 quarter notes a minute · faster again, below 80, all by the player, hand both
+  notes 0+240:60 240+240:64 480+240:67 720+240:71 960+240:62 1200+240:65 1440+240:69 1680+240:72 0+240:48l 240+240:52l 480+240:55l 720+240:59l 960+240:50l 1200+240:53l 1440+240:57l 1680+240:60l 1920+240:64 2160+240:67 2400+240:71 2640+240:74 2880+240:65 3120+240:69 3360+240:72 3600+240:76 1920+240:52l 2160+240:55l 2400+240:59l 2640+240:62l 2880+240:53l 3120+240:57l 3360+240:60l 3600+240:64l 3840+240:67 4080+240:71 4320+240:74 4560+240:77 4800+240:69 5040+240:72 5280+240:76 5520+240:79 3840+240:55l 4080+240:59l 4320+240:62l 4560+240:65l 4800+240:57l 5040+240:60l 5280+240:64l 5520+240:67l 5760+240:71 6000+240:74 6240+240:77 6480+240:81 6720+240:83 6960+240:79 7200+240:76 7440+240:72 5760+240:59l 6000+240:62l 6240+240:65l 6480+240:69l 6720+240:71l 6960+240:67l 7200+240:64l 7440+240:60l 7680+240:81 7920+240:77 8160+240:74 8400+240:71 8640+240:79 8880+240:76 9120+240:72 9360+240:69 7680+240:69l 7920+240:65l 8160+240:62l 8400+240:59l 8640+240:67l 8880+240:64l 9120+240:60l 9360+240:57l 9600+240:77 9840+240:74 10080+240:71 10320+240:67 10560+240:76 10800+240:72 11040+240:69 11280+240:65 9600+240:65l 9840+240:62l 10080+240:59l 10320+240:55l 10560+240:64l 10800+240:60l 11040+240:57l 11280+240:53l 11520+240:74 11760+240:71 12000+240:67 12240+240:64 12480+240:72 12720+240:69 12960+240:65 13200+240:62 11520+240:62l 11760+240:59l 12000+240:55l 12240+240:52l 12480+240:60l 12720+240:57l 12960+240:53l 13200+240:50l 13440+1920:60 13440+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg--------------------------------------------------, 66.0 of 66
+  signs 
+
+  wrong keys 
+  66 green, 0 yellow, 0 red of 114, 0 other keys; timing within 100 ms; not to its end
+150.00 the app played 
+150.00 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 12.50! 13.50 14.50 15.50 16.50! 17.50 18.50 19.50 20.50! 21.50 22.50 23.50 24.50! 25.50 26.50 27.50 28.50! 29.50 30.50 31.50 32.50! 33.50 34.50 35.50 36.50! 37.25 38.00! 38.75 39.50 40.25 41.00! 41.75 42.50 43.25 44.00! 44.75 45.50 46.25 47.00! 47.75 48.50 49.25 50.00! 50.75 51.50 52.25 53.00! 53.75 54.50 55.25 56.00! 56.75 57.50 58.25 59.00! 59.75 60.50 61.25 132.53 133.53! 134.53 135.53 136.53 137.53! 138.53 139.53 140.53 141.53! 142.53 143.53 144.53 145.53! 146.53 147.53 148.53 149.53!
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"major:broken:1o2","key":7,"kind":"technique","notes":[[0,48,1,2,0,495,66,1,0],[0,60,0,2,0,495,60,0,-1],[240,52,1,2,0,495,60,1,0],[240,64,0,2,0,495,60,0,0],[480,55,1,2,0,495,60,1,0],[480,67,0,2,0,495,60,0,0],[720,59,1,2,0,495,63,1,0],[720,71,0,2,0,495,63,0,0],[960,50,1,2,0,495,60,1,0],[960,62,0,2,0,495,60,0,0],[1200,53,1,2,0,495,60,1,0],[1200,65,0,2,0,495,60,0,0],[1440,57,1,2,0,495,63,1,0],[1440,69,0,2,0,495,63,0,0],[1680,60,1,2,0,495,60,1,1],[1680,72,0,2,0,495,63,0,0],[1920,52,1,2,0,495,63,1,0],[1920,64,0,2,0,495,63,0,0],[2160,55,1,2,0,495,63,1,0],[2160,67,0,2,0,495,63,0,0],[2400,59,1,2,0,495,63,1,0],[2400,71,0,2,0,495,66,0,0],[2640,62,1,2,0,495,63,1,1],[2640,74,0,2,0,495,66,0,0],[2880,53,1,2,0,495,63,1,0],[2880,65,0,2,0,495,63,0,0],[3120,57,1,2,0,495,63,1,0],[3120,69,0,2,0,495,66,0,0],[3360,60,1,2,0,495,63,1,1],[3360,72,0,2,0,495,66,0,0],[3600,64,1,2,0,495,66,1,2],[3600,76,0,2,0,495,60,0,0],[3840,55,1,2,0,495,63,1,-2],[3840,67,0,2,0,495,66,0,0],[4080,59,1,2,0,495,66,1,-1],[4080,71,0,2,0,495,60,0,0],[4320,62,1,2,0,495,66,1,0],[4320,74,0,2,0,495,60,0,0],[4560,65,1,2,0,495,66,1,0],[4560,77,0,2,0,495,60,0,0],[4800,57,1,2,0,495,66,1,-2],[4800,69,0,2,0,495,60,0,0],[5040,60,1,2,0,495,66,1,-1],[5040,72,0,2,0,495,60,0,0],[5280,64,1,2,0,495,60,1,0],[5280,76,0,2,0,495,63,0,0],[5520,67,1,2,0,495,60,1,0],[5520,79,0,2,0,495,63,0,0],[5760,59,1,2,0,495,60,1,-1],[5760,71,0,2,0,495,63,0,0],[6000,62,1,2,0,495,60,1,0],[6000,74,0,2,0,495,63,0,0],[6240,65,1,2,0,495,60,1,0],[6240,77,0,2,0,495,63,0,0],[6480,69,1,2,0,495,63,1,0],[6480,81,0,2,0,495,63,0,1],[6720,71,1,2,0,495,60,1,0],[6720,83,0,2,0,495,60,0,1],[6960,67,1,2,0,495,63,1,0],[6960,79,0,2,0,495,66,0,0],[7200,64,1,2,0,495,63,1,0],[7200,76,0,2,0,495,63,0,0],[7440,60,1,2,0,495,66,1,-1],[7440,72,0,2,0,495,60,0,0],[7680,69,1,2,0,495,66,1,0],[7680,81,0,2,0,495,60,0,1],[7920,65,1,2,0,495,63,1,0],[7920,77,0,2,0,495,63,0,0],[8160,62,1,2,0,495,60,1,0],[8160,74,0,2,0,495,63,0,0],[8400,59,1,2,0,495,60,1,-1],[8400,71,0,2,0,495,63,0,0],[8640,67,1,2,0,495,66,1,0],[8640,79,0,2,0,495,60,0,0],[8880,64,1,2,0,495,66,1,0],[8880,76,0,2,0,495,66,0,0],[9120,60,1,2,0,495,60,1,-1],[9120,72,0,2,0,495,63,0,0],[9360,57,1,2,0,494,60,1,-2],[9360,69,0,2,0,494,60,0,0],[9600,65,1,2,0,494,66,1,2],[9600,77,0,2,0,494,66,0,0],[9840,62,1,2,0,494,63,1,1],[9840,74,0,2,0,494,66,0,0],[10080,59,1,2,0,494,63,1,0],[10080,71,0,2,0,494,63,0,0],[10320,55,1,2,0,494,66,1,0],[10320,67,0,2,0,494,60,0,0],[10560,64,1,2,0,494,60,1,2],[10560,76,0,2,0,494,60,0,0],[10800,60,1,2,0,494,63,1,1],[10800,72,0,2,0,494,66,0,0],[11040,57,1,2,0,494,63,1,0],[11040,69,0,2,0,494,63,0,0],[11280,53,1,2,0,494,66,1,0],[11280,65,0,2,0,494,60,0,0],[11520,62,1,2,0,494,66,1,1],[11520,74,0,2,0,494,60,0,0],[11760,59,1,2,0,494,66,1,0],[11760,71,0,2,0,494,66,0,0],[12000,55,1,2,0,494,60,1,0],[12000,67,0,2,0,494,63,0,0],[12240,52,1,2,0,494,60,1,0],[12240,64,0,2,0,494,60,0,0],[12480,60,1,2,0,494,66,1,1],[12480,72,0,2,0,494,60,0,0],[12720,57,1,2,0,494,63,1,0],[12720,69,0,2,0,494,66,0,0],[12960,53,1,2,0,494,60,1,0],[12960,65,0,2,0,494,63,0,0],[13200,50,1,2,0,494,60,1,0],[13200,62,0,2,0,494,60,0,0],[13440,48,1,2,0,-1,60,1,0],[13440,60,0,2,0,-1,63,0,-1]],"share":1,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.935,"exercise":"major:broken:1o2","key":7,"kind":"technique","notes":[[0,48,1,2,0,369,61,1,0],[0,60,0,2,0,369,64,0,-1],[240,52,1,2,0,369,64,1,0],[240,64,0,2,0,369,67,0,0],[480,55,1,2,0,369,64,1,0],[480,67,0,0,-9999,-1,-1,0,0],[720,59,1,2,0,369,67,1,0],[720,71,0,1,0,712,61,0,0],[960,50,1,2,0,369,64,1,0],[960,62,0,2,0,369,67,0,0],[1200,53,1,2,0,369,64,1,0],[1200,65,0,0,-9999,-1,-1,0,0],[1440,57,1,2,0,369,67,1,0],[1440,69,0,1,0,712,61,0,0],[1680,60,1,2,0,369,67,1,1],[1680,72,0,2,0,369,61,0,0],[1920,52,1,2,0,369,67,1,0],[1920,64,0,2,0,369,61,0,0],[2160,55,1,2,0,369,67,1,0],[2160,67,0,1,0,712,61,0,0],[2400,59,1,2,0,369,61,1,0],[2400,71,0,1,89,279,64,0,0],[2640,62,1,2,0,369,61,1,1],[2640,74,0,2,0,369,61,0,0],[2880,53,1,2,0,369,67,1,0],[2880,65,0,1,0,712,61,0,0],[3120,57,1,2,0,369,61,1,0],[3120,69,0,1,89,279,64,0,0],[3360,60,1,2,0,369,61,1,1],[3360,72,0,2,0,369,61,0,0],[3600,64,1,2,0,369,64,1,2],[3600,76,0,2,0,369,64,0,0],[3840,55,1,2,0,369,61,1,-2],[3840,67,0,1,89,279,64,0,0],[4080,59,1,2,0,369,64,1,-1],[4080,71,0,2,0,369,64,0,0],[4320,62,1,2,0,369,64,1,0],[4320,74,0,2,0,369,64,0,0],[4560,65,1,1,89,279,64,1,0],[4560,77,0,2,0,369,64,0,0],[4800,57,1,2,0,369,64,1,-2],[4800,69,0,2,0,369,64,0,0],[5040,60,1,2,0,369,64,1,-1],[5040,72,0,2,0,369,64,0,0],[5280,64,1,2,0,369,67,1,0],[5280,76,0,2,0,369,67,0,0],[5520,67,1,2,0,369,64,1,0],[5520,79,0,2,0,369,67,0,0],[5760,59,1,0,-9999,-1,-1,1,-1],[5760,71,0,2,0,369,67,0,0],[6000,62,1,2,0,369,67,1,0],[6000,74,0,2,0,369,67,0,0],[6240,65,1,2,0,369,64,1,0],[6240,77,0,2,0,369,67,0,0],[6480,69,1,2,0,369,67,1,0],[6480,81,0,2,0,369,61,0,1],[6720,71,1,2,0,369,64,1,0],[6720,83,0,0,-9999,-1,-1,0,1],[6960,67,1,1,0,712,61,1,0],[6960,79,0,2,0,369,61,0,0],[7200,64,1,2,0,369,67,1,0],[7200,76,0,2,0,369,61,0,0],[7440,60,1,2,0,369,64,1,-1],[7440,72,0,2,0,369,64,0,0],[7680,69,1,2,0,369,64,1,0],[7680,81,0,2,0,369,64,0,1],[7920,65,1,2,0,369,67,1,0],[7920,77,0,2,0,369,61,0,0],[8160,62,1,2,0,369,67,1,0],[8160,74,0,2,0,369,61,0,0],[8400,59,1,2,0,369,64,1,-1],[8400,71,0,2,0,369,67,0,0],[8640,67,1,1,89,279,64,1,0],[8640,79,0,2,0,369,64,0,0],[8880,64,1,2,0,369,61,1,0],[8880,76,0,2,0,369,64,0,0],[9120,60,1,2,0,369,67,1,-1],[9120,72,0,2,0,369,67,0,0],[9360,57,1,2,0,369,64,1,-2],[9360,69,0,0,-9999,-1,-1,0,0],[9600,65,1,2,0,369,61,1,2],[9600,77,0,2,0,369,64,0,0],[9840,62,1,2,0,369,61,1,1],[9840,74,0,2,0,369,61,0,0],[10080,59,1,2,0,369,67,1,0],[10080,71,0,2,0,369,61,0,0],[10320,55,1,2,0,369,64,1,0],[10320,67,0,2,0,369,64,0,0],[10560,64,1,2,0,369,64,1,2],[10560,76,0,2,0,369,67,0,0],[10800,60,1,2,0,369,61,1,1],[10800,72,0,2,0,369,61,0,0],[11040,57,1,2,0,369,67,1,0],[11040,69,0,1,0,712,61,0,0],[11280,53,1,1,89,279,64,1,0],[11280,65,0,2,0,369,64,0,0],[11520,62,1,2,0,369,64,1,1],[11520,74,0,2,0,369,64,0,0],[11760,59,1,2,0,369,61,1,0],[11760,71,0,2,0,369,64,0,0],[12000,55,1,0,-9999,-1,-1,1,0],[12000,67,0,2,0,369,67,0,0],[12240,52,1,2,0,369,64,1,0],[12240,64,0,2,0,369,67,0,0],[12480,60,1,2,0,369,61,1,1],[12480,72,0,2,0,369,64,0,0],[12720,57,1,2,0,369,61,1,0],[12720,69,0,1,89,279,64,0,0],[12960,53,1,2,0,369,64,1,0],[12960,65,0,2,0,369,67,0,0],[13200,50,1,2,0,369,64,1,0],[13200,62,0,2,0,369,67,0,0],[13440,48,1,2,0,-1,67,1,0],[13440,60,0,2,0,-1,67,0,-1]],"share":0.890,"tempo":80,"uneven":["7 notes out of time","left hand first by 13 ms"],"wrong":[[480,79,0],[1200,77,0],[5760,47,1],[6720,95,0],[9360,81,0],[12000,43,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:broken:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,68,1,0],[0,60,0,2,0,-1,62,0,-1],[240,52,1,2,0,-1,62,1,0],[240,64,0,2,0,-1,62,0,0],[480,55,1,2,0,-1,62,1,0],[480,67,0,2,0,-1,62,0,0],[720,59,1,2,0,-1,65,1,0],[720,71,0,2,0,-1,65,0,0],[960,50,1,2,0,-1,62,1,0],[960,62,0,2,0,-1,62,0,0],[1200,53,1,2,0,-1,62,1,0],[1200,65,0,2,0,-1,62,0,0],[1440,57,1,2,0,-1,65,1,0],[1440,69,0,2,0,-1,65,0,0],[1680,60,1,2,0,-1,62,1,1],[1680,72,0,2,0,-1,65,0,0],[1920,52,1,2,0,-1,65,1,0],[1920,64,0,2,0,-1,65,0,0],[2160,55,1,2,0,-1,65,1,0],[2160,67,0,2,0,-1,65,0,0],[2400,59,1,2,0,-1,65,1,0],[2400,71,0,2,0,-1,68,0,0],[2640,62,1,2,0,-1,65,1,1],[2640,74,0,2,0,-1,68,0,0],[2880,53,1,2,0,-1,65,1,0],[2880,65,0,2,0,-1,65,0,0],[3120,57,1,2,0,-1,65,1,0],[3120,69,0,2,0,-1,68,0,0],[3360,60,1,2,0,-1,65,1,1],[3360,72,0,2,0,-1,68,0,0],[3600,64,1,2,0,-1,68,1,2],[3600,76,0,2,0,-1,62,0,0],[3840,55,1,2,0,-1,65,1,-2],[3840,67,0,2,0,-1,68,0,0],[4080,59,1,2,0,-1,68,1,-1],[4080,71,0,2,0,-1,62,0,0],[4320,62,1,2,0,-1,68,1,0],[4320,74,0,2,0,-1,62,0,0],[4560,65,1,2,0,-1,68,1,0],[4560,77,0,2,0,-1,62,0,0],[4800,57,1,2,0,-1,68,1,-2],[4800,69,0,2,0,-1,62,0,0],[5040,60,1,2,0,-1,68,1,-1],[5040,72,0,2,0,-1,62,0,0],[5280,64,1,2,0,-1,62,1,0],[5280,76,0,2,0,-1,65,0,0],[5520,67,1,2,0,-1,62,1,0],[5520,79,0,2,0,-1,65,0,0],[5760,59,1,2,0,-1,62,1,-1],[5760,71,0,2,0,-1,65,0,0],[6000,62,1,2,0,-1,62,1,0],[6000,74,0,2,0,-1,65,0,0],[6240,65,1,2,0,-1,62,1,0],[6240,77,0,2,0,-1,65,0,0],[6480,69,1,2,0,-1,65,1,0],[6480,81,0,2,0,-1,65,0,1],[6720,71,1,2,0,-1,62,1,0],[6720,83,0,2,0,-1,62,0,1],[6960,67,1,2,0,-1,65,1,0],[6960,79,0,2,0,-1,68,0,0],[7200,64,1,2,0,-1,65,1,0],[7200,76,0,2,0,-1,65,0,0],[7440,60,1,2,0,-1,68,1,-1],[7440,72,0,2,0,-1,62,0,0],[7680,69,1,2,0,-1,68,1,0],[7680,81,0,2,0,-1,62,0,1],[7920,65,1,2,0,-1,65,1,0],[7920,77,0,2,0,-1,65,0,0],[8160,62,1,2,0,-1,62,1,0],[8160,74,0,2,0,-1,65,0,0],[8400,59,1,2,0,-1,62,1,-1],[8400,71,0,2,0,-1,65,0,0],[8640,67,1,2,0,-1,68,1,0],[8640,79,0,2,0,-1,62,0,0],[8880,64,1,2,0,-1,68,1,0],[8880,76,0,2,0,-1,68,0,0],[9120,60,1,2,0,-1,62,1,-1],[9120,72,0,2,0,-1,65,0,0],[9360,57,1,2,0,-1,62,1,-2],[9360,69,0,2,0,-1,62,0,0],[9600,65,1,2,0,-1,68,1,2],[9600,77,0,2,0,-1,68,0,0],[9840,62,1,2,0,-1,65,1,1],[9840,74,0,2,0,-1,68,0,0],[10080,59,1,2,0,-1,65,1,0],[10080,71,0,2,0,-1,65,0,0],[10320,55,1,2,0,-1,68,1,0],[10320,67,0,2,0,-1,62,0,0],[10560,64,1,2,0,-1,62,1,2],[10560,76,0,2,0,-1,62,0,0],[10800,60,1,2,0,-1,65,1,1],[10800,72,0,2,0,-1,68,0,0],[11040,57,1,2,0,-1,65,1,0],[11040,69,0,2,0,-1,65,0,0],[11280,53,1,2,0,-1,68,1,0],[11280,65,0,2,0,-1,62,0,0],[11520,62,1,2,0,-1,68,1,1],[11520,74,0,2,0,-1,62,0,0],[11760,59,1,2,0,-1,68,1,0],[11760,71,0,2,0,-1,68,0,0],[12000,55,1,2,0,-1,62,1,0],[12000,67,0,2,0,-1,65,0,0],[12240,52,1,2,0,-1,62,1,0],[12240,64,0,2,0,-1,62,0,0],[12480,60,1,2,0,-1,68,1,1],[12480,72,0,2,0,-1,62,0,0],[12720,57,1,2,0,-1,65,1,0],[12720,69,0,2,0,-1,68,0,0],[12960,53,1,2,0,-1,62,1,0],[12960,65,0,2,0,-1,65,0,0],[13200,50,1,2,0,-1,62,1,0],[13200,62,0,2,0,-1,62,0,0],[13440,48,1,2,0,-1,62,1,0],[13440,60,0,2,0,-1,65,0,-1]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:broken:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,63,1,0],[0,60,0,2,0,-1,66,0,-1],[240,52,1,2,0,-1,66,1,0],[240,64,0,2,0,-1,60,0,0],[480,55,1,2,0,-1,66,1,0],[480,67,0,2,0,-1,60,0,0],[720,59,1,2,0,-1,60,1,0],[720,71,0,2,0,-1,63,0,0],[960,50,1,2,0,-1,66,1,0],[960,62,0,2,0,-1,60,0,0],[1200,53,1,2,0,-1,66,1,0],[1200,65,0,2,0,-1,60,0,0],[1440,57,1,2,0,-1,60,1,0],[1440,69,0,2,0,-1,63,0,0],[1680,60,1,2,0,-1,60,1,1],[1680,72,0,2,0,-1,63,0,0],[1920,52,1,2,0,-1,60,1,0],[1920,64,0,2,0,-1,63,0,0],[2160,55,1,2,0,-1,60,1,0],[2160,67,0,2,0,-1,63,0,0],[2400,59,1,2,0,-1,63,1,0],[2400,71,0,2,0,-1,66,0,0],[2640,62,1,2,0,-1,63,1,1],[2640,74,0,2,0,-1,63,0,0],[2880,53,1,2,0,-1,60,1,0],[2880,65,0,2,0,-1,63,0,0],[3120,57,1,2,0,-1,63,1,0],[3120,69,0,2,0,-1,66,0,0],[3360,60,1,2,0,-1,63,1,1],[3360,72,0,2,0,-1,63,0,0],[3600,64,1,2,0,-1,66,1,2],[3600,76,0,2,0,-1,66,0,0],[3840,55,1,2,0,-1,63,1,-2],[3840,67,0,2,0,-1,66,0,0],[4080,59,1,2,0,-1,66,1,-1],[4080,71,0,2,0,-1,60,0,0],[4320,62,1,2,0,-1,66,1,0],[4320,74,0,2,0,-1,66,0,0],[4560,65,1,2,0,-1,66,1,0],[4560,77,0,2,0,-1,66,0,0],[4800,57,1,2,0,-1,66,1,-2],[4800,69,0,2,0,-1,60,0,0],[5040,60,1,2,0,-1,66,1,-1],[5040,72,0,2,0,-1,66,0,0],[5280,64,1,2,0,-1,60,1,0],[5280,76,0,2,0,-1,60,0,0],[5520,67,1,2,0,-1,60,1,0],[5520,79,0,2,0,-1,60,0,0],[5760,59,1,2,0,-1,60,1,-1],[5760,71,0,2,0,-1,60,0,0],[6000,62,1,2,0,-1,60,1,0],[6000,74,0,2,0,-1,60,0,0],[6240,65,1,2,0,-1,60,1,0],[6240,77,0,2,0,-1,60,0,0],[6480,69,1,2,0,-1,60,1,0],[6480,81,0,2,0,-1,63,0,1],[6720,71,1,2,0,-1,66,1,0],[6720,83,0,2,0,-1,60,0,1],[6960,67,1,2,0,-1,63,1,0],[6960,79,0,2,0,-1,63,0,0],[7200,64,1,2,0,-1,60,1,0],[7200,76,0,2,0,-1,63,0,0],[7440,60,1,2,0,-1,66,1,-1],[7440,72,0,2,0,-1,66,0,0],[7680,69,1,2,0,-1,66,1,0],[7680,81,0,2,0,-1,60,0,1],[7920,65,1,2,0,-1,60,1,0],[7920,77,0,2,0,-1,63,0,0],[8160,62,1,2,0,-1,60,1,0],[8160,74,0,2,0,-1,63,0,0],[8400,59,1,2,0,-1,60,1,-1],[8400,71,0,2,0,-1,60,0,0],[8640,67,1,2,0,-1,66,1,0],[8640,79,0,2,0,-1,66,0,0],[8880,64,1,2,0,-1,63,1,0],[8880,76,0,2,0,-1,66,0,0],[9120,60,1,2,0,-1,60,1,-1],[9120,72,0,2,0,-1,60,0,0],[9360,57,1,2,0,-1,66,1,-2],[9360,69,0,2,0,-1,60,0,0],[9600,65,1,2,0,-1,63,1,2],[9600,77,0,2,0,-1,66,0,0],[9840,62,1,2,0,-1,63,1,1],[9840,74,0,2,0,-1,63,0,0],[10080,59,1,2,0,-1,60,1,0],[10080,71,0,2,0,-1,63,0,0],[10320,55,1,2,0,-1,66,1,0],[10320,67,0,2,0,-1,60,0,0],[10560,64,1,2,0,-1,66,1,2],[10560,76,0,2,0,-1,60,0,0],[10800,60,1,2,0,-1,63,1,1],[10800,72,0,2,0,-1,63,0,0],[11040,57,1,2,0,-1,60,1,0],[11040,69,0,2,0,-1,63,0,0],[11280,53,1,2,0,-1,66,1,0],[11280,65,0,2,0,-1,66,0,0],[11520,62,1,2,0,-1,66,1,1],[11520,74,0,2,0,-1,66,0,0],[11760,59,1,2,0,-1,63,1,0],[11760,71,0,2,0,-1,66,0,0],[12000,55,1,2,0,-1,60,1,0],[12000,67,0,2,0,-1,60,0,0],[12240,52,1,2,0,-1,66,1,0],[12240,64,0,2,0,-1,60,0,0],[12480,60,1,2,0,-1,63,1,1],[12480,72,0,2,0,-1,66,0,0],[12720,57,1,2,0,-1,63,1,0],[12720,69,0,2,0,-1,66,0,0],[12960,53,1,2,0,-1,60,1,0],[12960,65,0,2,0,-1,60,0,0],[13200,50,1,2,0,-1,66,1,0],[13200,62,0,2,0,-1,60,0,0],[13440,48,1,2,0,-1,60,1,0],[13440,60,0,2,0,-1,60,0,-1]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:broken:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[0,60,0,2,0,-1,64,0,-1],[240,52,1,2,0,-1,64,1,0],[240,64,0,2,0,-1,64,0,0],[480,55,1,2,0,-1,64,1,0],[480,67,0,2,0,-1,64,0,0],[720,59,1,2,0,-1,67,1,0],[720,71,0,2,0,-1,67,0,0],[960,50,1,2,0,-1,64,1,0],[960,62,0,2,0,-1,64,0,0],[1200,53,1,2,0,-1,64,1,0],[1200,65,0,2,0,-1,64,0,0],[1440,57,1,2,0,-1,67,1,0],[1440,69,0,2,0,-1,67,0,0],[1680,60,1,2,0,-1,64,1,1],[1680,72,0,2,0,-1,67,0,0],[1920,52,1,-1,-9999,-1,-1,1,0],[1920,64,0,2,0,-1,67,0,0],[2160,55,1,2,0,-1,67,1,0],[2160,67,0,2,0,-1,67,0,0],[2400,59,1,2,0,-1,61,1,0],[2400,71,0,2,0,-1,61,0,0],[2640,62,1,2,0,-1,67,1,1],[2640,74,0,2,0,-1,61,0,0],[2880,53,1,2,0,-1,67,1,0],[2880,65,0,2,0,-1,67,0,0],[3120,57,1,2,0,-1,61,1,0],[3120,69,0,2,0,-1,61,0,0],[3360,60,1,2,0,-1,67,1,1],[3360,72,0,2,0,-1,61,0,0],[3600,64,1,2,0,-1,61,1,2],[3600,76,0,2,0,-1,64,0,0],[3840,55,1,2,0,-1,61,1,-2],[3840,67,0,2,0,-1,61,0,0],[4080,59,1,2,0,-1,61,1,-1],[4080,71,0,2,0,-1,64,0,0],[4320,62,1,2,0,-1,61,1,0],[4320,74,0,2,0,-1,64,0,0],[4560,65,1,2,0,-1,61,1,0],[4560,77,0,2,0,-1,64,0,0],[4800,57,1,2,0,-1,61,1,-2],[4800,69,0,2,0,-1,64,0,0],[5040,60,1,2,0,-1,61,1,-1],[5040,72,0,2,0,-1,64,0,0],[5280,64,1,2,0,-1,64,1,0],[5280,76,0,-1,-9999,-1,-1,0,0],[5520,67,1,2,0,-1,64,1,0],[5520,79,0,2,0,-1,67,0,0],[5760,59,1,2,0,-1,64,1,-1],[5760,71,0,2,0,-1,67,0,0],[6000,62,1,2,0,-1,64,1,0],[6000,74,0,-1,-9999,-1,-1,0,0],[6240,65,1,2,0,-1,64,1,0],[6240,77,0,2,0,-1,67,0,0],[6480,69,1,2,0,-1,67,1,0],[6480,81,0,2,0,-1,61,0,1],[6720,71,1,2,0,-1,64,1,0],[6720,83,0,2,0,-1,64,0,1],[6960,67,1,2,0,-1,67,1,0],[6960,79,0,2,0,-1,61,0,0],[7200,64,1,-1,-9999,-1,-1,1,0],[7200,76,0,2,0,-1,67,0,0],[7440,60,1,2,0,-1,61,1,-1],[7440,72,0,2,0,-1,64,0,0],[7680,69,1,2,0,-1,61,1,0],[7680,81,0,2,0,-1,64,0,1],[7920,65,1,2,0,-1,67,1,0],[7920,77,0,2,0,-1,61,0,0],[8160,62,1,2,0,-1,64,1,0],[8160,74,0,2,0,-1,67,0,0],[8400,59,1,2,0,-1,64,1,-1],[8400,71,0,2,0,-1,67,0,0],[8640,67,1,2,0,-1,61,1,0],[8640,79,0,2,0,-1,64,0,0],[8880,64,1,2,0,-1,61,1,0],[8880,76,0,2,0,-1,61,0,0],[9120,60,1,2,0,-1,64,1,-1],[9120,72,0,-1,-9999,-1,-1,0,0],[9360,57,1,2,0,-1,64,1,-2],[9360,69,0,2,0,-1,64,0,0],[9600,65,1,2,0,-1,61,1,2],[9600,77,0,2,0,-1,61,0,0],[9840,62,1,2,0,-1,67,1,1],[9840,74,0,2,0,-1,61,0,0],[10080,59,1,2,0,-1,67,1,0],[10080,71,0,2,0,-1,61,0,0],[10320,55,1,2,0,-1,61,1,0],[10320,67,0,2,0,-1,64,0,0],[10560,64,1,2,0,-1,64,1,2],[10560,76,0,2,0,-1,64,0,0],[10800,60,1,2,0,-1,67,1,1],[10800,72,0,2,0,-1,61,0,0],[11040,57,1,2,0,-1,67,1,0],[11040,69,0,2,0,-1,67,0,0],[11280,53,1,2,0,-1,61,1,0],[11280,65,0,2,0,-1,64,0,0],[11520,62,1,2,0,-1,61,1,1],[11520,74,0,2,0,-1,64,0,0],[11760,59,1,2,0,-1,61,1,0],[11760,71,0,2,0,-1,61,0,0],[12000,55,1,2,0,-1,64,1,0],[12000,67,0,2,0,-1,67,0,0],[12240,52,1,2,0,-1,64,1,0],[12240,64,0,2,0,-1,64,0,0],[12480,60,1,2,0,-1,61,1,1],[12480,72,0,2,0,-1,64,0,0],[12720,57,1,2,0,-1,61,1,0],[12720,69,0,2,0,-1,61,0,0],[12960,53,1,2,0,-1,64,1,0],[12960,65,0,2,0,-1,67,0,0],[13200,50,1,2,0,-1,64,1,0],[13200,62,0,2,0,-1,64,0,0],[13440,48,1,2,0,-1,64,1,0],[13440,60,0,-1,-9999,-1,-1,0,-1]],"tempo":60,"wrong":[[1920,40,1],[5280,88,0],[6000,86,0],[9120,84,0],[13440,72,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:broken:1o2","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,65,1,0],[0,60,0,2,0,-1,68,0,-1],[240,52,1,2,0,-1,68,1,0],[240,64,0,2,0,-1,62,0,0],[480,55,1,2,0,-1,68,1,0],[480,67,0,2,0,-1,62,0,0],[720,59,1,2,0,-1,62,1,0],[720,71,0,2,0,-1,65,0,0],[960,50,1,2,0,-1,68,1,0],[960,62,0,2,0,-1,62,0,0],[1200,53,1,2,0,-1,68,1,0],[1200,65,0,2,0,-1,62,0,0],[1440,57,1,2,0,-1,62,1,0],[1440,69,0,2,0,-1,65,0,0],[1680,60,1,2,0,-1,62,1,1],[1680,72,0,2,0,-1,65,0,0],[1920,52,1,2,0,-1,62,1,0],[1920,64,0,2,0,-1,65,0,0],[2160,55,1,2,0,-1,62,1,0],[2160,67,0,2,0,-1,65,0,0],[2400,59,1,2,0,-1,65,1,0],[2400,71,0,2,0,-1,68,0,0],[2640,62,1,2,0,-1,65,1,1],[2640,74,0,2,0,-1,65,0,0],[2880,53,1,2,0,-1,62,1,0],[2880,65,0,2,0,-1,65,0,0],[3120,57,1,2,0,-1,65,1,0],[3120,69,0,2,0,-1,68,0,0],[3360,60,1,2,0,-1,65,1,1],[3360,72,0,2,0,-1,65,0,0],[3600,64,1,2,0,-1,68,1,2],[3600,76,0,2,0,-1,68,0,0],[3840,55,1,2,0,-1,65,1,-2],[3840,67,0,2,0,-1,68,0,0],[4080,59,1,2,0,-1,68,1,-1],[4080,71,0,2,0,-1,62,0,0],[4320,62,1,2,0,-1,68,1,0],[4320,74,0,2,0,-1,68,0,0],[4560,65,1,2,0,-1,68,1,0],[4560,77,0,2,0,-1,68,0,0],[4800,57,1,2,0,-1,68,1,-2],[4800,69,0,2,0,-1,62,0,0],[5040,60,1,2,0,-1,68,1,-1],[5040,72,0,2,0,-1,68,0,0],[5280,64,1,2,0,-1,62,1,0],[5280,76,0,2,0,-1,62,0,0],[5520,67,1,2,0,-1,62,1,0],[5520,79,0,2,0,-1,62,0,0],[5760,59,1,2,0,-1,62,1,-1],[5760,71,0,2,0,-1,62,0,0],[6000,62,1,2,0,-1,62,1,0],[6000,74,0,2,0,-1,62,0,0],[6240,65,1,2,0,-1,62,1,0],[6240,77,0,2,0,-1,62,0,0],[6480,69,1,2,0,-1,62,1,0],[6480,81,0,2,0,-1,65,0,1],[6720,71,1,2,0,-1,68,1,0],[6720,83,0,2,0,-1,62,0,1],[6960,67,1,2,0,-1,65,1,0],[6960,79,0,2,0,-1,65,0,0],[7200,64,1,2,0,-1,62,1,0],[7200,76,0,2,0,-1,65,0,0],[7440,60,1,2,0,-1,68,1,-1],[7440,72,0,2,0,-1,68,0,0],[7680,69,1,2,0,-1,68,1,0],[7680,81,0,2,0,-1,62,0,1],[7920,65,1,2,0,-1,62,1,0],[7920,77,0,2,0,-1,65,0,0],[8160,62,1,2,0,-1,62,1,0],[8160,74,0,2,0,-1,65,0,0],[8400,59,1,2,0,-1,62,1,-1],[8400,71,0,2,0,-1,62,0,0],[8640,67,1,2,0,-1,68,1,0],[8640,79,0,2,0,-1,68,0,0],[8880,64,1,2,0,-1,65,1,0],[8880,76,0,2,0,-1,68,0,0],[9120,60,1,2,0,-1,62,1,-1],[9120,72,0,2,0,-1,62,0,0],[9360,57,1,2,0,-1,68,1,-2],[9360,69,0,2,0,-1,62,0,0],[9600,65,1,2,0,-1,65,1,2],[9600,77,0,2,0,-1,68,0,0],[9840,62,1,2,0,-1,65,1,1],[9840,74,0,2,0,-1,65,0,0],[10080,59,1,2,0,-1,62,1,0],[10080,71,0,2,0,-1,65,0,0],[10320,55,1,2,0,-1,68,1,0],[10320,67,0,2,0,-1,62,0,0],[10560,64,1,2,0,-1,68,1,2],[10560,76,0,2,0,-1,62,0,0],[10800,60,1,2,0,-1,65,1,1],[10800,72,0,2,0,-1,65,0,0],[11040,57,1,2,0,-1,62,1,0],[11040,69,0,2,0,-1,65,0,0],[11280,53,1,2,0,-1,68,1,0],[11280,65,0,2,0,-1,68,0,0],[11520,62,1,2,0,-1,68,1,1],[11520,74,0,2,0,-1,68,0,0],[11760,59,1,2,0,-1,65,1,0],[11760,71,0,2,0,-1,68,0,0],[12000,55,1,2,0,-1,62,1,0],[12000,67,0,2,0,-1,62,0,0],[12240,52,1,2,0,-1,68,1,0],[12240,64,0,2,0,-1,62,0,0],[12480,60,1,2,0,-1,65,1,1],[12480,72,0,2,0,-1,68,0,0],[12720,57,1,2,0,-1,65,1,0],[12720,69,0,2,0,-1,68,0,0],[12960,53,1,2,0,-1,62,1,0],[12960,65,0,2,0,-1,62,0,0],[13200,50,1,2,0,-1,68,1,0],[13200,62,0,2,0,-1,62,0,0],[13440,48,1,2,0,-1,62,1,0],[13440,60,0,2,0,-1,62,0,-1]],"tempo":60,"wrong":[]}
+150.00 file /statistics/2026-11-06.json
+  {"technique major:broken":{"count":294,"points":281.5}}

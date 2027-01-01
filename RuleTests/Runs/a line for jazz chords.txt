@@ -1,0 +1,173 @@
+    log 1000.000 improvisation starts, waits for the pedal
+    log 1000.000 solo ii7-V7-Imaj7*2:guide in C bars=16 tempo=160 from=-22.0 counted=0.0 swing=62
+0.00 exercise ii7-V7-Imaj7*2 guide in C, 16 bars, swung, 32.0 copied, 16.0 a round, 22.0 before, 6 counted
+  0.00 to 4.00 Dm7 ii7 tones 0+2+5+9 guide 0+5 scale 0+2+4+5+7+9+11 altered 
+  4.00 to 8.00 G7 V7 tones 2+5+7+11 guide 5+11 scale 0+2+4+5+7+9+11 altered 
+  8.00 to 16.00 Cmaj7 Imaj7 tones 0+4+7+11 guide 4+11 scale 0+2+4+5+7+9+11 altered 
+  16.00 to 20.00 Dm7 ii7 tones 0+2+5+9 guide 0+5 scale 0+2+4+5+7+9+11 altered 
+  20.00 to 24.00 G7 V7 tones 2+5+7+11 guide 5+11 scale 0+2+4+5+7+9+11 altered 
+  24.00 to 32.00 Cmaj7 Imaj7 tones 0+4+7+11 guide 4+11 scale 0+2+4+5+7+9+11 altered 
+  32.00 to 36.00 Dm7 ii7 tones 0+2+5+9 guide 0+5 scale 0+2+4+5+7+9+11 altered 
+  36.00 to 40.00 G7 V7 tones 2+5+7+11 guide 5+11 scale 0+2+4+5+7+9+11 altered 
+  40.00 to 48.00 Cmaj7 Imaj7 tones 0+4+7+11 guide 4+11 scale 0+2+4+5+7+9+11 altered 
+  48.00 to 52.00 Dm7 ii7 tones 0+2+5+9 guide 0+5 scale 0+2+4+5+7+9+11 altered 
+  52.00 to 56.00 G7 V7 tones 2+5+7+11 guide 5+11 scale 0+2+4+5+7+9+11 altered 
+  56.00 to 64.00 Cmaj7 Imaj7 tones 0+4+7+11 guide 4+11 scale 0+2+4+5+7+9+11 altered 
+  the app: 53@-22.00--20.70 0.80 57@-22.00--20.70 0.80 60@-22.00--20.70 0.80 64@-22.00--20.70 0.80 53@-20.50--20.10 0.80 57@-20.50--20.10 0.80 60@-20.50--20.10 0.80 64@-20.50--20.10 0.80 53@-18.00--16.70 0.80 57@-18.00--16.70 0.80 59@-18.00--16.70 0.80 64@-18.00--16.70 0.80 53@-16.50--16.10 0.80 57@-16.50--16.10 0.80 59@-16.50--16.10 0.80 64@-16.50--16.10 0.80 52@-14.00--12.70 0.80 55@-14.00--12.70 0.80 59@-14.00--12.70 0.80 62@-14.00--12.70 0.80 52@-12.50--12.10 0.80 55@-12.50--12.10 0.80 59@-12.50--12.10 0.80 62@-12.50--12.10 0.80 52@-10.00--8.70 0.80 55@-10.00--8.70 0.80 59@-10.00--8.70 0.80 62@-10.00--8.70 0.80 52@-8.50--8.10 0.80 55@-8.50--8.10 0.80 59@-8.50--8.10 0.80 62@-8.50--8.10 0.80 38@-22.00--21.08 1.00 41@-21.00--20.08 1.00 45@-20.00--19.08 1.00 42@-19.00--18.08 1.00 43@-18.00--17.08 1.00 47@-17.00--16.08 1.00 50@-16.00--15.08 1.00 37@-15.00--14.08 1.00 36@-14.00--13.08 1.00 40@-13.00--12.08 1.00 43@-12.00--11.08 1.00 40@-11.00--10.08 1.00 36@-10.00--9.08 1.00 43@-9.00--8. … 4819 signs, all of them: 2ee05823ef5f51e0
+  the line: 72@0.00-4.00 1.25 71@4.00-8.00 1.25 71@8.00-12.00 1.25 71@12.00-16.00 1.25
+0.00 what to do, number 1: Improvisation: guide tones | Begin each new chord with its third or seventh.
+  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then speak.
+  1. Listen: The app plays a short line over the chords, once round. Then it counts you in: “Your turn in 4, 3, 2, 1” at the top of the page.
+  2. Copy: Play the same line together with the app. You find it by ear. Any octave will do.
+  3. Your own: The chords go on, and the line is yours. Keep going: a simple line without a gap is better than a clever one with holes. Repeat a bit of the line you copied, change its rhythm, turn it round.
+  How it goes on: If the line you copied was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  Which notes: Each new chord begins with its third or seventh on top; then any notes of its scale. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not.
+  What counts: How much of the line was right; whether your own went on without a gap; and how many of its notes fit. There are no marks for taste.
+  From easy to hard: One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales.
+0.00 playing, beat -23, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+0.50 playing, beat -22, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+0.88 playing, beat -21, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+1.25 playing, beat -20, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+1.62 playing, beat -19, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+2.00 playing, beat -18, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+2.38 playing, beat -17, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+2.75 playing, beat -16, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+3.12 playing, beat -15, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+3.50 playing, beat -14, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+3.88 playing, beat -13, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+4.25 playing, beat -12, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+4.62 playing, beat -11, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+5.00 playing, beat -10, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+5.38 playing, beat -9, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+5.75 playing, beat -8, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+6.12 playing, beat -7, listen · tempo 160 · turn listen · 0.0 of 0, 0 stray
+6.50 playing, beat -6, count · tempo 160 · 6 left · turn soon(6) · 0.0 of 0, 0 stray
+6.88 playing, beat -5, count · tempo 160 · 5 left · turn soon(5) · 0.0 of 0, 0 stray
+7.25 playing, beat -4, count · tempo 160 · 4 left · turn soon(4) · 0.0 of 0, 0 stray
+7.62 playing, beat -3, count · tempo 160 · 3 left · turn soon(3) · 0.0 of 0, 0 stray
+8.00 playing, beat -2, count · tempo 160 · 2 left · turn soon(2) · 0.0 of 0, 0 stray
+8.38 playing, beat -1, count · tempo 160 · 1 left · turn soon(1) · 0.0 of 0, 0 stray
+8.75 playing, beat 0, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+8.75 playing, beat 0, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+9.12 playing, beat 1, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+9.50 playing, beat 2, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+9.88 playing, beat 3, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+10.20 playing, beat 3, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+10.25 playing, beat 4, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+10.25 playing, beat 4, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+10.62 playing, beat 5, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+11.00 playing, beat 6, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+11.38 playing, beat 7, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+11.70 playing, beat 7, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+11.75 playing, beat 8, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+11.75 playing, beat 8, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+12.12 playing, beat 9, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+12.50 playing, beat 10, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+12.88 playing, beat 11, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+13.20 playing, beat 11, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+13.25 playing, beat 12, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+13.25 playing, beat 12, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+13.62 playing, beat 13, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+14.00 playing, beat 14, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+14.38 playing, beat 15, copy · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 wrong
+14.70 playing, beat 15, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+14.75 playing, beat 16, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+15.12 playing, beat 17, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+15.50 playing, beat 18, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+15.88 playing, beat 19, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+16.25 playing, beat 20, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+16.62 playing, beat 21, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+17.00 playing, beat 22, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+17.38 playing, beat 23, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+17.75 playing, beat 24, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+18.12 playing, beat 25, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+18.50 playing, beat 26, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+18.88 playing, beat 27, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+19.25 playing, beat 28, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+19.62 playing, beat 29, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+20.00 playing, beat 30, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+20.38 playing, beat 31, copy · tempo 160 · turn play · 0.0 of 0, 0 stray
+20.75 playing, beat 32, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+20.75 playing, beat 32, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+21.12 playing, beat 33, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+21.50 playing, beat 34, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+21.88 playing, beat 35, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+22.20 playing, beat 35, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+22.25 playing, beat 36, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+22.25 playing, beat 36, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+22.62 playing, beat 37, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+23.00 playing, beat 38, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+23.38 playing, beat 39, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+23.70 playing, beat 39, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+23.75 playing, beat 40, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+23.75 playing, beat 40, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+24.12 playing, beat 41, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+24.50 playing, beat 42, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+24.88 playing, beat 43, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 71 right
+25.20 playing, beat 43, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+25.25 playing, beat 44, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+25.25 playing, beat 44, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+25.62 playing, beat 45, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+26.00 playing, beat 46, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+26.38 playing, beat 47, own · tempo 160 · turn play · 0.0 of 0, 0 stray · down 72 right
+26.70 playing, beat 47, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+26.75 playing, beat 48, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+27.12 playing, beat 49, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+27.50 playing, beat 50, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+27.88 playing, beat 51, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+28.25 playing, beat 52, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+28.62 playing, beat 53, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+29.00 playing, beat 54, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+29.38 playing, beat 55, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+29.75 playing, beat 56, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+30.12 playing, beat 57, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+30.50 playing, beat 58, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+30.88 playing, beat 59, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+31.25 playing, beat 60, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+31.62 playing, beat 61, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+32.00 playing, beat 62, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+32.38 playing, beat 63, own · tempo 160 · turn play · 0.0 of 0, 0 stray
+    log 1032.750 report C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+    log 1032.750 solo in free tempo ii7-V7-Imaj7*2:guide in C bars=8 tempo=160 from=-16.0 counted=0.0 swing=62
+32.75 exercise ii7-V7-Imaj7*2 guide in C, 8 bars, swung, 32.0 copied, 16.0 a round, 16.0 before, 0 counted
+  0.00 to 4.00 Dm7 ii7 tones 0+2+5+9 guide 0+5 scale 0+2+4+5+7+9+11 altered 
+  4.00 to 8.00 G7 V7 tones 2+5+7+11 guide 5+11 scale 0+2+4+5+7+9+11 altered 
+  8.00 to 16.00 Cmaj7 Imaj7 tones 0+4+7+11 guide 4+11 scale 0+2+4+5+7+9+11 altered 
+  16.00 to 20.00 Dm7 ii7 tones 0+2+5+9 guide 0+5 scale 0+2+4+5+7+9+11 altered 
+  20.00 to 24.00 G7 V7 tones 2+5+7+11 guide 5+11 scale 0+2+4+5+7+9+11 altered 
+  24.00 to 32.00 Cmaj7 Imaj7 tones 0+4+7+11 guide 4+11 scale 0+2+4+5+7+9+11 altered 
+  the app: 53@-16.00--14.70 0.80 57@-16.00--14.70 0.80 60@-16.00--14.70 0.80 64@-16.00--14.70 0.80 53@-14.50--14.10 0.80 57@-14.50--14.10 0.80 60@-14.50--14.10 0.80 64@-14.50--14.10 0.80 53@-12.00--10.70 0.80 57@-12.00--10.70 0.80 59@-12.00--10.70 0.80 64@-12.00--10.70 0.80 53@-10.50--10.10 0.80 57@-10.50--10.10 0.80 59@-10.50--10.10 0.80 64@-10.50--10.10 0.80 52@-8.00--6.70 0.80 55@-8.00--6.70 0.80 59@-8.00--6.70 0.80 62@-8.00--6.70 0.80 52@-6.50--6.10 0.80 55@-6.50--6.10 0.80 59@-6.50--6.10 0.80 62@-6.50--6.10 0.80 52@-4.00--2.70 0.80 55@-4.00--2.70 0.80 59@-4.00--2.70 0.80 62@-4.00--2.70 0.80 52@-2.50--2.10 0.80 55@-2.50--2.10 0.80 59@-2.50--2.10 0.80 62@-2.50--2.10 0.80 38@-16.00--15.08 1.00 41@-15.00--14.08 1.00 45@-14.00--13.08 1.00 42@-13.00--12.08 1.00 43@-12.00--11.08 1.00 47@-11.00--10.08 1.00 50@-10.00--9.08 1.00 37@-9.00--8.08 1.00 36@-8.00--7.08 1.00 40@-7.00--6.08 1.00 43@-6.00--5.08 1.00 40@-5.00--4.08 1.00 36@-4.00--3.08 1.00 43@-3.00--2.08 1.00 48@-2.00--1.08 1.00 37@-1.00--0.08 1.00 53@0.00-1.30 0.80 57@0.00-1.30 0.80 60@0.00-1.30 0.80 64@0.00-1.30 0.80 53@1.50-1.90 0.80 57@1.50-1.90 0.80 60@1.50-1.90 0.80 64@1.50-1.90 0.80 53@4.00-5.30 0.80 57@4.00-5.30 0.80 59@4.00-5.30 0.80 64@4.00-5.30 0.80 53@5.50-5.90 0.80 57@5.50-5.90 0.80 59@5.50-5.90 0.80 64@5.50-5.90 0.80 52@8.00-9.30 0.80 55@8.00-9.30 0.80 59@8.00-9.30 0.80 62@8.00-9.30 0.80 52@9.50-9.90 0.80 55@9.50-9.90 0.80 59@9.50-9.90 0.80 62@9.50-9.90 0.80 52@12.00-13.30 0.80 55@12.00-13.30 0.80 59@12.00-13.30 0.80 62@12.00-13.30 0.80 52@13.50-13.90 0.80 55@13.50-13.90 0.80 59@13.50-13.90 0.80 62@13.50-13.90 0.80 53@16.00-17.30 0.80 57@16.00-17.30 0.80 60@16.00-17.30 0.80 64@16.00-17.30 0.80 53@17.50-17.90 0.80 57@17.50-17.90 0.80 60@17.50-17.90 0.80 64@17.50-17.90 0.80 53@20.00-21.30 0.80 57@20.00-21.30 0.80 59@20.00-21.30 0.80 64@20.00-21.30 0.80 53@21.50-21.90 0.80 57@21.50-21.90 0.80 59@21.50-21.90 0.80 64@21.50-21.90 0.80 52@24.00-25.30 0.80 55@24.00-25.30 0.80 59@24.00-25.30 0.80 62@24.00-25.30 0.80 52@25.50-25.90 0.80 55@25.50-25.90 0.80 59@25.50-25.90 0.80 62@25.50-25.90 0.80 52@28.00-29.30 0.80 55@28.00-29.30 0.80 59@28.00-29.30 0.80 62@28.00-29.30 0.80 52@29.50-29.90 0.80 55@29.50-29.90 0.80 59@29.50-29.90 0.80 62@29.50-29.90 0.80 38@0.00-0.92 1.00 41@1.00-1.92 1.00 45@2.00-2.92 1.00 42@3.00-3.92 1.00 43@4.00-4.92 1.00 47@5.00-5.92 1.00 50@6.00-6.92 1.00 37@7.00-7.92 1.00 36@8.00-8.92 1.00 40@9.00-9.92 1.00 43@10.00-10.92 1.00 40@11.00-11.92 1.00 36@12.00-12.92 1.00 43@13.00-13.92 1.00 48@14.00-14.92 1.00 37@15.00-15.92 1.00 38@16.00-16.92 1.00 41@17.00-17.92 1.00 45@18.00-18.92 1.00 42@19.00-19.92 1.00 43@20.00-20.92 1.00 47@21.00-21.92 1.00 50@22.00-22.92 1.00 37@23.00-23.92 1.00 36@24.00-24.92 1.00 40@25.00-25.92 1.00 43@26.00-26.92 1.00 40@27.00-27.92 1.00 36@28.00-28.92 1.00 43@29.00-29.92 1.00 48@30.00-30.92 1.00 37@31.00-31.92 1.00
+  the line: 72@0.00-4.00 1.25 71@4.00-8.00 1.25 71@8.00-12.00 1.25 71@12.00-16.00 1.25
+32.75 said, beat -17, listen · tempo 160 free · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+34.75 playing, beat -16, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+35.12 playing, beat -15, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+35.50 playing, beat -14, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+35.88 playing, beat -13, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+36.25 playing, beat -12, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+36.62 playing, beat -11, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+37.00 playing, beat -10, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+37.38 playing, beat -9, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+37.75 playing, beat -8, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+38.12 playing, beat -7, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+38.50 playing, beat -6, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+38.88 playing, beat -5, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+39.25 playing, beat -4, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+39.62 playing, beat -3, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+40.00 playing, beat -2, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+40.38 playing, beat -1, listen · tempo 160 free · turn listen · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+40.75 playing, beat 0, copy · tempo 160 free · asks whether it is done · waits for a key · turn play · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+40.75 playing, beat 4, copy · tempo 160 free · asks whether it is done · turn play · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time · down 72 right
+42.20 playing, beat 4, copy · tempo 160 free · asks whether it is done · turn play · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+42.25 playing, beat 8, copy · tempo 160 free · asks whether it is done · turn play · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time · down 71 right
+43.70 playing, beat 8, copy · tempo 160 free · asks whether it is done · turn play · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+43.75 playing, beat 12, copy · tempo 160 free · asks whether it is done · turn play · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time · down 71 right
+45.20 playing, beat 12, copy · tempo 160 free · asks whether it is done · turn play · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+    log 1120.050 improvisation stops
+120.05 stopped, beat -17, listen · tempo 160 free · 5.686 of 12, 0 stray · says C: 47% right · the line: 3 of 8 notes · 1 gap in your own · 3 of 6 chords begin with a third or seventh · 4 of 4 notes fit · in free tempo, then once more in time
+120.05 the app played 252 52
+120.05 beats 6.50 6.88 7.25! 7.62 8.00 8.38
+120.05 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"ii7-V7-Imaj7*2:guide:notes","key":7,"kind":"solo","notes":[[0,72,0,2,0,1856,80],[1920,71,0,2,0,1856,80],[3840,71,0,2,0,1856,80],[5760,72,0,0,0,1856,80],[15360,72,0,2,0,1856,80],[17280,71,0,2,0,1856,80],[19200,71,0,2,0,1856,80],[21120,72,0,2,0,1856,80]],"share":0.473,"tempo":160,"wrong":[]}
+120.05 file /statistics/2026-11-06.json
+  {"solo ii7-V7-Imaj7*2:guide":{"count":12,"points":5.686}}

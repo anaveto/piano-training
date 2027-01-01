@@ -1,0 +1,802 @@
+    log 1000.000 rhythm starts
+    log 1000.000 check-up of rhythm begins, kinds quarters eighths rests ties dotted syncopes offbeats compoundrests swing bossa 4v5 8v9
+    log 1000.000 check-up asks Quarters and halves; 0 answered
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 no exercise after the 2 on the page: the check-up asks no more for now; an answer decides
+    log 1000.000 practice round quarters:1 in C at 0.0 from 0: Quarters and halves
+any key · left hand · 2/4 · in free tempo · check-up
+0.00 what to do, number 1: Rhythm: Quarters and halves | Play the written rhythm with one hand, on any key. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
+    log 1000.004 hit 50 at 0 staff 1, no beat
+    log 1000.304 hit 50 at 960 staff 1, no beat
+    log 1000.604 hit 50 at 1440 staff 1, no beat
+    log 1000.904 hit 50 at 1920 staff 1, no beat
+    log 1001.204 hit 50 at 2880 staff 1, no beat
+    log 1001.504 hit 50 at 3120 staff 1, no beat
+    log 1001.804 hit 50 at 3360 staff 1, no beat
+    log 1002.104 done with quarters:1
+    log 1002.104 practice round quarters:1 in C in free tempo
+    log 1002.104 exercise quarters:1 in C at 1006.404 from 0: Quarters and halves
+any key · left hand · 2/4 · 60 quarter notes a minute · check-up
+    log 1002.104 no exercise after the 2 on the page: the check-up asks no more for now; an answer decides
+2.10 playing, exercise 0, row 0 · 0 of 0 · says Practice round: not graded
+    log 1002.404 4 beats counted before quarters:1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+2.40 what to do, number 2: Rhythm: Quarters and halves | Play the written rhythm with one hand, on any key.
+  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+2.40 playing, exercise 1, row 1 · count 4 · 0 of 0 · says Practice round: not graded
+3.40 playing, exercise 1, row 1 · count 3 · 0 of 0 · says Practice round: not graded
+4.40 playing, exercise 1, row 1 · count 2 · 0 of 0 · says Practice round: not graded
+5.40 playing, exercise 1, row 1 · count 1 · 0 of 0 · says Practice round: not graded
+    log 1006.404 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+6.40 playing, exercise 1, row 1 · 0 of 0 · says Practice round: not graded
+    log 1008.356 released 50 after 1950 of 2000 ms, 1150 asked at 0
+    log 1008.404 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+8.40 playing, exercise 1, row 1 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1009.356 released 50 after 950 of 1000 ms, 575 asked at 960
+    log 1009.404 hit 50 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1010.356 released 50 after 950 of 1000 ms, 575 asked at 1440
+    log 1010.404 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1012.356 released 50 after 1950 of 2000 ms, 1150 asked at 1920
+    log 1012.404 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1012.856 released 50 after 450 of 500 ms, 100 asked at 2880
+    log 1012.904 hit 50 0 ms at 3120 staff 1, green, 70 ms allowed
+    log 1013.356 released 50 after 450 of 500 ms, 100 asked at 3120
+    log 1013.404 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1014.404 judged quarters:1: 7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1014.404 exercise quarters:1 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1014.404 report Quarters and halves: 100% right · on the beat on average · ± 0 ms
+    log 1014.404 tempo of quarters:1 60.0 to 85.111: 1.0
+    log 1014.404 check-up Quarters and halves 1.0: quarters easy, verdict open
+    log 1014.404 check-up asks Rests on the beat, harder; 1 answered
+    log 1014.404 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1014.404 no exercise after the 4 on the page: the check-up asks no more for now; an answer decides
+    log 1014.404 0 beats counted before rests:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1014.404 practice round rests:1 in C at 0.0 from 0: Rests on the beat
+any key · left hand · 3/4 · in free tempo · check-up
+    log 1014.404 released 50 after 1000 of 1000 ms, 575 asked at 3360
+    log 1014.404 hit 50 at 0 staff 1, no beat
+14.40 what to do, number 3: Rhythm: Rests on the beat | Play the written rhythm with one hand, on any key. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+14.40 playing, exercise 2, row 2 · asks whether it is done · share 1000 · 0 of 0 · says Quarters and halves: 100% right · on the beat on average · ± 0 ms
+    log 1014.704 hit 50 at 240 staff 1, no beat
+    log 1015.004 hit 50 at 480 staff 1, no beat
+    log 1015.304 hit 50 at 1920 staff 1, no beat
+    log 1015.604 hit 50 at 2880 staff 1, no beat
+    log 1015.904 hit 50 at 3120 staff 1, no beat
+    log 1016.204 hit 50 at 3360 staff 1, no beat
+    log 1016.504 hit 50 at 4320 staff 1, no beat
+    log 1016.804 hit 50 at 5280 staff 1, no beat
+    log 1017.104 done with rests:1
+    log 1017.104 practice round rests:1 in C in free tempo
+    log 1017.104 exercise rests:1 in C at 1022.079 from 0: Rests on the beat
+any key · left hand · 3/4 · 77 quarter notes a minute · check-up
+    log 1017.104 no exercise after the 4 on the page: the check-up asks no more for now; an answer decides
+17.10 playing, exercise 2, row 2 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1017.404 6 beats counted before rests:1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+17.40 what to do, number 4: Rhythm: Rests on the beat | Play the written rhythm with one hand, on any key.
+  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+17.40 playing, exercise 3, row 3 · count 6 · share 1000 · 0 of 0 · says Practice round: not graded
+18.18 playing, exercise 3, row 3 · count 5 · share 1000 · 0 of 0 · says Practice round: not graded
+18.96 playing, exercise 3, row 3 · count 4 · share 1000 · 0 of 0 · says Practice round: not graded
+19.74 playing, exercise 3, row 3 · count 3 · share 1000 · 0 of 0 · says Practice round: not graded
+20.52 playing, exercise 3, row 3 · count 2 · share 1000 · 0 of 0 · says Practice round: not graded
+21.30 playing, exercise 3, row 3 · count 1 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1022.080 hit 50 0 ms at 0 staff 1, green, 70 ms allowed
+22.08 playing, exercise 3, row 3 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1022.420 released 50 after 339 of 389 ms, 77 asked at 0
+    log 1022.472 hit 50 0 ms at 240 staff 1, green, 70 ms allowed
+    log 1022.812 released 50 after 339 of 389 ms, 77 asked at 240
+    log 1022.860 hit 50 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1023.640 released 50 after 779 of 779 ms, 448 asked at 480
+    log 1025.200 hit 50 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1026.708 released 50 after 1508 of 1558 ms, 896 asked at 1920
+    log 1026.756 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1027.096 released 50 after 339 of 389 ms, 77 asked at 2880
+    log 1027.148 hit 50 0 ms at 3120 staff 1, green, 70 ms allowed
+    log 1027.484 released 50 after 339 of 389 ms, 77 asked at 3120
+    log 1027.536 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1028.316 released 50 after 779 of 779 ms, 448 asked at 3360
+    log 1029.096 hit 50 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1029.872 released 50 after 779 of 779 ms, 448 asked at 4320
+    log 1030.652 hit 50 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1031.432 judged rests:1: 9 green, 0 yellow, 0 red of 9, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1031.432 exercise rests:1 in C right 1.0 staves [1.0, 1.0] tempo 77
+    log 1031.432 report Rests on the beat: 100% right · on the beat on average · ± 0 ms
+    log 1031.432 tempo of rests:1 76.600 to 108.658: 1.0
+    log 1031.432 check-up Rests on the beat 1.0: rests harder, verdict 2
+    log 1031.432 check-up asks Eighths off the beat, beat in the other hand, harder; 2 answered
+    log 1031.432 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1031.432 no exercise after the 6 on the page: the check-up asks no more for now; an answer decides
+    log 1031.432 0 beats counted before offbeats:2, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1031.432 practice round offbeats:2 in C at 0.0 from 0: Eighths off the beat, beat in the other hand
+any key · 2/4 · in free tempo · check-up
+    log 1031.432 hit 71 at 0 staff 0, no beat
+    log 1031.432 released 50 after 779 of 779 ms, 448 asked at 5280
+31.43 what to do, number 5: Rhythm: Eighths off the beat | One hand plays the rhythm, the other the beat, on any key. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+31.43 playing, exercise 4, row 4 · asks whether it is done · share 1000 · 0 of 0 · says Rests on the beat: 100% right · on the beat on average · ± 0 ms
+    log 1031.736 hit 50 at 240 staff 1, no beat
+    log 1032.040 hit 71 at 480 staff 0, no beat
+    log 1032.344 hit 50 at 720 staff 1, no beat
+    log 1032.648 hit 50 at 960 staff 1, no beat
+    log 1032.648 hit 71 at 960 staff 0, no beat
+    log 1032.952 hit 71 at 1440 staff 0, no beat
+    log 1033.256 hit 50 at 1680 staff 1, no beat
+    log 1033.560 hit 71 at 1920 staff 0, no beat
+    log 1033.864 hit 50 at 2160 staff 1, no beat
+    log 1034.168 hit 71 at 2400 staff 0, no beat
+    log 1034.472 hit 50 at 2640 staff 1, no beat
+    log 1034.776 hit 50 at 2880 staff 1, no beat
+    log 1034.776 hit 71 at 2880 staff 0, no beat
+    log 1035.080 hit 50 at 3360 staff 1, no beat
+    log 1035.080 hit 71 at 3360 staff 0, no beat
+    log 1035.384 done with offbeats:2
+    log 1035.384 practice round offbeats:2 in C in free tempo
+    log 1035.384 exercise offbeats:2 in C at 1039.969 from 0: Eighths off the beat, beat in the other hand
+any key · 2/4 · 98 quarter notes a minute · check-up
+    log 1035.384 no exercise after the 6 on the page: the check-up asks no more for now; an answer decides
+35.38 playing, exercise 4, row 4 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1035.688 7 beats counted before offbeats:2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+35.69 what to do, number 6: Rhythm: Eighths off the beat | One hand plays the rhythm, the other the beat, on any key.
+  On the page: The upper staff is for the right hand, the lower one for the left. You can play any key: from C4 up it counts as the right hand.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+35.69 playing, exercise 5, row 5 · count 7 · share 1000 · 0 of 0 · says Practice round: not graded
+36.30 playing, exercise 5, row 5 · count 6 · share 1000 · 0 of 0 · says Practice round: not graded
+36.91 playing, exercise 5, row 5 · count 5 · share 1000 · 0 of 0 · says Practice round: not graded
+37.52 playing, exercise 5, row 5 · count 4 · share 1000 · 0 of 0 · says Practice round: not graded
+38.14 playing, exercise 5, row 5 · count 3 · share 1000 · 0 of 0 · says Practice round: not graded
+38.75 playing, exercise 5, row 5 · count 2 · share 1000 · 0 of 0 · says Practice round: not graded
+39.36 playing, exercise 5, row 5 · count 1 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1039.972 hit 71 0 ms at 0 staff 0, green, 70 ms allowed
+39.97 playing, exercise 5, row 5 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1040.276 hit 50 0 ms at 240 staff 1, green, 70 ms allowed
+    log 1040.532 released 71 after 562 of 612 ms, 212 asked at 0
+    log 1040.584 released 50 after 301 of 306 ms, 61 asked at 240
+    log 1040.584 hit 71 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1040.892 hit 50 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1041.148 released 71 after 562 of 612 ms, 212 asked at 480
+    log 1041.148 released 50 after 256 of 306 ms, 61 asked at 720
+    log 1041.196 hit 50 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1041.196 hit 71 0 ms at 960 staff 0, green, 70 ms allowed
+    log 1041.504 released 50 after 306 of 306 ms, 61 asked at 960
+    log 1041.760 released 71 after 562 of 612 ms, 212 asked at 960
+    log 1041.808 hit 71 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1042.116 hit 50 0 ms at 1680 staff 1, green, 70 ms allowed
+    log 1042.372 released 71 after 562 of 612 ms, 212 asked at 1440
+    log 1042.420 released 50 after 301 of 306 ms, 61 asked at 1680
+    log 1042.420 hit 71 0 ms at 1920 staff 0, green, 70 ms allowed
+    log 1042.728 hit 50 0 ms at 2160 staff 1, green, 70 ms allowed
+    log 1042.984 released 71 after 562 of 612 ms, 212 asked at 1920
+    log 1043.032 released 50 after 301 of 306 ms, 61 asked at 2160
+    log 1043.032 hit 71 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1043.340 hit 50 0 ms at 2640 staff 1, green, 70 ms allowed
+    log 1043.596 released 71 after 562 of 612 ms, 212 asked at 2400
+    log 1043.596 released 50 after 256 of 306 ms, 61 asked at 2640
+    log 1043.644 hit 50 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1043.644 hit 71 0 ms at 2880 staff 0, green, 70 ms allowed
+    log 1043.952 released 50 after 306 of 306 ms, 61 asked at 2880
+    log 1044.208 released 71 after 562 of 612 ms, 212 asked at 2880
+    log 1044.256 hit 50 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1044.256 hit 71 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1044.868 judged offbeats:2: 16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1044.868 exercise offbeats:2 in C right 1.0 staves [1.0, 1.0] tempo 98
+    log 1044.868 report Eighths off the beat, beat in the other hand: 100% right · on the beat on average · ± 0 ms
+    log 1044.868 tempo of offbeats:2 97.792 to 120.0: 1.0
+    log 1044.868 check-up Eighths off the beat, beat in the other hand 1.0: offbeats harder, verdict 2
+    log 1044.868 check-up asks 8 against 9, on simple notes, harder; 3 answered
+    log 1044.868 line 8 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1044.868 no exercise after the 8 on the page: the check-up asks no more for now; an answer decides
+    log 1044.868 0 beats counted before 8v9:1, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1044.868 practice round 8v9:1 in C at 0.0 from 0: 8 against 9
+C · over 3 beats · in free tempo · check-up
+    log 1044.868 hit 60 at 0 staff 0, no beat
+    log 1044.868 hit 36 at 0 staff 1, no beat
+    log 1044.868 released 50 after 612 of 612 ms, 352 asked at 3360
+    log 1044.868 released 71 after 612 of 612 ms, 352 asked at 3360
+44.87 what to do, number 7: Rhythm: 8 against 9 | Both hands at once: 8 even notes in the right hand against 9 in the left, with the written notes. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The upper staff is for the right hand, the lower one for the left. The keys count, too.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+44.87 playing, exercise 6, row 6 · asks whether it is done · share 1000 · 0 of 0 · says Eighths off the beat, beat in the other hand: 100% right · on the beat on average · ± 0 ms
+    log 1045.172 hit 40 at 160 staff 1, no beat
+    log 1045.476 hit 64 at 180 staff 0, no beat
+    log 1045.780 hit 43 at 320 staff 1, no beat
+    log 1046.084 hit 67 at 360 staff 0, no beat
+    log 1046.388 hit 48 at 480 staff 1, no beat
+    log 1046.692 hit 72 at 540 staff 0, no beat
+    log 1046.996 hit 43 at 640 staff 1, no beat
+    log 1047.300 hit 67 at 720 staff 0, no beat
+    log 1047.604 hit 40 at 800 staff 1, no beat
+    log 1047.908 hit 64 at 900 staff 0, no beat
+    log 1048.212 hit 36 at 960 staff 1, no beat
+    log 1048.516 hit 60 at 1080 staff 0, no beat
+    log 1048.820 hit 40 at 1120 staff 1, no beat
+    log 1049.124 hit 64 at 1260 staff 0, no beat
+    log 1049.428 hit 43 at 1280 staff 1, no beat
+    log 1049.732 hit 67 at 1440 staff 0, no beat
+    log 1049.732 hit 48 at 1440 staff 1, no beat
+    log 1050.036 hit 43 at 1600 staff 1, no beat
+    log 1050.340 hit 72 at 1620 staff 0, no beat
+    log 1050.644 hit 40 at 1760 staff 1, no beat
+    log 1050.948 hit 67 at 1800 staff 0, no beat
+    log 1051.252 hit 36 at 1920 staff 1, no beat
+    log 1051.556 hit 64 at 1980 staff 0, no beat
+    log 1051.860 hit 40 at 2080 staff 1, no beat
+    log 1052.164 hit 60 at 2160 staff 0, no beat
+    log 1052.468 hit 43 at 2240 staff 1, no beat
+    log 1052.772 hit 64 at 2340 staff 0, no beat
+    log 1053.076 hit 48 at 2400 staff 1, no beat
+    log 1053.380 hit 67 at 2520 staff 0, no beat
+    log 1053.684 hit 43 at 2560 staff 1, no beat
+    log 1053.988 hit 72 at 2700 staff 0, no beat
+    log 1054.292 hit 40 at 2720 staff 1, no beat
+    log 1054.596 hit 67 at 2880 staff 0, no beat
+    log 1054.596 hit 36 at 2880 staff 1, no beat
+    log 1054.900 hit 40 at 3040 staff 1, no beat
+    log 1055.204 hit 64 at 3060 staff 0, no beat
+    log 1055.508 hit 43 at 3200 staff 1, no beat
+    log 1055.812 hit 60 at 3240 staff 0, no beat
+    log 1056.116 hit 48 at 3360 staff 1, no beat
+    log 1056.420 hit 64 at 3420 staff 0, no beat
+    log 1056.724 hit 43 at 3520 staff 1, no beat
+    log 1057.028 hit 67 at 3600 staff 0, no beat
+    log 1057.332 hit 40 at 3680 staff 1, no beat
+    log 1057.636 hit 72 at 3780 staff 0, no beat
+    log 1057.940 hit 36 at 3840 staff 1, no beat
+    log 1058.244 hit 67 at 3960 staff 0, no beat
+    log 1058.548 hit 40 at 4000 staff 1, no beat
+    log 1058.852 hit 64 at 4140 staff 0, no beat
+    log 1059.156 hit 43 at 4160 staff 1, no beat
+    log 1059.460 hit 60 at 4320 staff 0, no beat
+    log 1059.460 hit 48 at 4320 staff 1, no beat
+    log 1059.764 hit 43 at 4480 staff 1, no beat
+    log 1060.068 hit 64 at 4500 staff 0, no beat
+    log 1060.372 hit 40 at 4640 staff 1, no beat
+    log 1060.676 hit 67 at 4680 staff 0, no beat
+    log 1060.980 hit 36 at 4800 staff 1, no beat
+    log 1061.284 hit 72 at 4860 staff 0, no beat
+    log 1061.588 hit 40 at 4960 staff 1, no beat
+    log 1061.892 hit 67 at 5040 staff 0, no beat
+    log 1062.196 hit 43 at 5120 staff 1, no beat
+    log 1062.500 hit 64 at 5220 staff 0, no beat
+    log 1062.804 hit 48 at 5280 staff 1, no beat
+    log 1063.108 hit 60 at 5400 staff 0, no beat
+    log 1063.412 hit 43 at 5440 staff 1, no beat
+    log 1063.716 hit 64 at 5580 staff 0, no beat
+    log 1064.020 hit 40 at 5600 staff 1, no beat
+    log 1064.324 hit 67 at 5760 staff 0, no beat
+    log 1064.324 hit 36 at 5760 staff 1, no beat
+    log 1064.628 done with 8v9:1
+    log 1064.628 practice round 8v9:1 in C in free tempo
+    log 1064.628 exercise 8v9:1 in C at 1068.927 from 0: 8 against 9
+C · over 3 beats · 60 quarter notes a minute · check-up
+    log 1064.628 no exercise after the 8 on the page: the check-up asks no more for now; an answer decides
+64.63 playing, exercise 6, row 6 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1064.932 4 beats counted before 8v9:1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+64.93 what to do, number 8: Rhythm: 8 against 9 | Both hands at once: 8 even notes in the right hand against 9 in the left, with the written notes.
+  On the page: The upper staff is for the right hand, the lower one for the left. The keys count, too.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  In a check-up: Nothing is explained yet: what you do not know is explained when you work on it.
+64.93 playing, exercise 7, row 7 · count 4 · share 1000 · 0 of 0 · says Practice round: not graded
+65.93 playing, exercise 7, row 7 · count 3 · share 1000 · 0 of 0 · says Practice round: not graded
+66.93 playing, exercise 7, row 7 · count 2 · share 1000 · 0 of 0 · says Practice round: not graded
+67.93 playing, exercise 7, row 7 · count 1 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1068.932 hit 36 0 ms at 0 staff 1, green, 70 ms allowed
+    log 1068.932 hit 60 0 ms at 0 staff 0, green, 70 ms allowed
+68.93 playing, exercise 7, row 7 · share 1000 · 0 of 0 · says Practice round: not graded
+    log 1069.264 released 36 after 328 of 333 ms, 66 asked at 0
+    log 1069.264 hit 40 0 ms at 160 staff 1, green, 24 ms allowed
+    log 1069.304 released 60 after 369 of 375 ms, 224 asked at 0
+    log 1069.304 hit 64 0 ms at 180 staff 0, green, 24 ms allowed
+    log 1069.596 released 40 after 328 of 333 ms, 66 asked at 160
+    log 1069.596 hit 43 0 ms at 320 staff 1, green, 49 ms allowed
+    log 1069.680 released 64 after 369 of 375 ms, 224 asked at 180
+    log 1069.680 hit 67 0 ms at 360 staff 0, green, 49 ms allowed
+    log 1069.932 released 43 after 328 of 333 ms, 66 asked at 320
+    log 1069.932 hit 48 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1070.056 released 67 after 369 of 375 ms, 224 asked at 360
+    log 1070.056 hit 72 0 ms at 540 staff 0, green, 70 ms allowed
+    log 1070.264 released 48 after 328 of 333 ms, 66 asked at 480
+    log 1070.264 hit 43 0 ms at 640 staff 1, green, 70 ms allowed
+    log 1070.432 released 72 after 375 of 375 ms, 224 asked at 540
+    log 1070.520 hit 67 89 ms at 720 staff 0, yellow, 70 ms allowed
+    log 1070.596 released 43 after 328 of 333 ms, 66 asked at 640
+    log 1070.596 hit 40 0 ms at 800 staff 1, green, 70 ms allowed
+    log 1070.804 released 67 after 279 of 375 ms, 224 asked at 720
+    log 1070.804 hit 64 0 ms at 900 staff 0, green, 70 ms allowed
+    log 1070.932 released 40 after 328 of 333 ms, 66 asked at 800
+    log 1070.932 hit 36 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1071.180 released 64 after 369 of 375 ms, 224 asked at 900
+    log 1071.180 hit 60 0 ms at 1080 staff 0, green, 49 ms allowed
+    log 1071.264 released 36 after 328 of 333 ms, 66 asked at 960
+    log 1071.264 hit 40 0 ms at 1120 staff 1, green, 49 ms allowed
+    log 1071.556 released 60 after 369 of 375 ms, 224 asked at 1080
+    log 1071.556 hit 64 0 ms at 1260 staff 0, green, 24 ms allowed
+    log 1071.596 released 40 after 328 of 333 ms, 66 asked at 1120
+    log 1071.596 hit 43 0 ms at 1280 staff 1, green, 24 ms allowed
+    log 1071.932 released 64 after 369 of 375 ms, 224 asked at 1260
+    log 1071.932 released 43 after 328 of 333 ms, 66 asked at 1280
+    log 1071.932 hit 48 0 ms at 1440 staff 1, green, 70 ms allowed
+    log 1071.932 hit 67 0 ms at 1440 staff 0, green, 70 ms allowed
+71.93 playing, exercise 7, row 7 · share 990 · 0 of 0 · says Practice round: not graded
+    log 1072.264 released 48 after 328 of 333 ms, 66 asked at 1440
+    log 1072.264 hit 43 0 ms at 1600 staff 1, green, 24 ms allowed
+    log 1072.304 hit 72 0 ms at 1620 staff 0, green, 24 ms allowed
+    log 1072.456 held too long 67 at 1440 staff 0, 525 ms allowed
+    log 1072.596 released 43 after 328 of 333 ms, 66 asked at 1600
+    log 1072.596 hit 40 0 ms at 1760 staff 1, green, 49 ms allowed
+    log 1072.644 released 67 after 712 of 375 ms, 224 asked at 1440
+    log 1072.680 released 72 after 369 of 375 ms, 224 asked at 1620
+    log 1072.680 hit 67 0 ms at 1800 staff 0, green, 49 ms allowed
+    log 1072.932 released 40 after 328 of 333 ms, 66 asked at 1760
+    log 1072.932 hit 36 0 ms at 1920 staff 1, green, 70 ms allowed
+    log 1073.056 released 67 after 369 of 375 ms, 224 asked at 1800
+    log 1073.056 hit 64 0 ms at 1980 staff 0, green, 70 ms allowed
+    log 1073.264 released 36 after 328 of 333 ms, 66 asked at 1920
+    log 1073.264 hit 40 0 ms at 2080 staff 1, green, 70 ms allowed
+    log 1073.432 released 64 after 369 of 375 ms, 224 asked at 1980
+    log 1073.432 hit 60 0 ms at 2160 staff 0, green, 70 ms allowed
+    log 1073.596 released 40 after 328 of 333 ms, 66 asked at 2080
+    log 1073.596 hit 43 0 ms at 2240 staff 1, green, 70 ms allowed
+    log 1073.732 released 43 after 133 of 333 ms, 66 asked at 2240
+    log 1073.764 wrong 43 at 2319; the nearest open note is 64 at 2340 staff 0, -41 ms
+    log 1073.804 released 60 after 369 of 375 ms, 224 asked at 2160
+    log 1073.804 hit 64 0 ms at 2340 staff 0, green, 70 ms allowed
+    log 1073.932 hit 48 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1074.180 released 64 after 369 of 375 ms, 224 asked at 2340
+    log 1074.180 hit 67 0 ms at 2520 staff 0, green, 49 ms allowed
+    log 1074.264 released 48 after 328 of 333 ms, 66 asked at 2400
+    log 1074.264 hit 43 0 ms at 2560 staff 1, green, 49 ms allowed
+    log 1074.556 released 67 after 369 of 375 ms, 224 asked at 2520
+    log 1074.556 wrong 61 at 2700; the nearest open note is 72 at 2700 staff 0, 0 ms
+    log 1074.596 released 43 after 328 of 333 ms, 66 asked at 2560
+    log 1074.596 hit 40 0 ms at 2720 staff 1, green, 24 ms allowed
+    log 1074.696 missed 72 at 2700 staff 0, waited 140 ms
+    log 1074.932 released 40 after 328 of 333 ms, 66 asked at 2720
+    log 1074.932 hit 36 0 ms at 2880 staff 1, green, 70 ms allowed
+    log 1074.932 hit 67 0 ms at 2880 staff 0, green, 70 ms allowed
+74.93 playing, exercise 7, row 7 · share 955 · 0 of 0 · says Practice round: not graded
+    log 1075.264 released 36 after 328 of 333 ms, 66 asked at 2880
+    log 1075.264 hit 40 0 ms at 3040 staff 1, green, 24 ms allowed
+    log 1075.304 released 67 after 369 of 375 ms, 224 asked at 2880
+    log 1075.304 hit 64 0 ms at 3060 staff 0, green, 24 ms allowed
+    log 1075.528 hit 43 -69 ms at 3200 staff 1, yellow, 49 ms allowed
+    log 1075.596 released 40 after 333 of 333 ms, 66 asked at 3040
+    log 1075.680 released 64 after 375 of 375 ms, 224 asked at 3060
+    log 1075.772 hit 60 89 ms at 3240 staff 0, yellow, 49 ms allowed
+    log 1075.932 released 43 after 398 of 333 ms, 66 asked at 3200
+    log 1075.932 hit 48 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1076.056 released 60 after 279 of 375 ms, 224 asked at 3240
+    log 1076.056 hit 64 0 ms at 3420 staff 0, green, 70 ms allowed
+    log 1076.264 released 48 after 328 of 333 ms, 66 asked at 3360
+    log 1076.264 wrong 61 at 3519; the nearest open note is 43 at 3520 staff 1, 0 ms
+    log 1076.404 missed 43 at 3520 staff 1, waited 140 ms
+    log 1076.432 released 64 after 369 of 375 ms, 224 asked at 3420
+    log 1076.432 hit 67 0 ms at 3600 staff 0, green, 70 ms allowed
+    log 1076.596 hit 40 0 ms at 3680 staff 1, green, 70 ms allowed
+    log 1076.804 released 67 after 369 of 375 ms, 224 asked at 3600
+    log 1076.804 hit 72 0 ms at 3780 staff 0, green, 70 ms allowed
+    log 1076.932 released 40 after 328 of 333 ms, 66 asked at 3680
+    log 1076.932 hit 36 0 ms at 3840 staff 1, green, 70 ms allowed
+    log 1077.180 released 72 after 369 of 375 ms, 224 asked at 3780
+    log 1077.180 hit 67 0 ms at 3960 staff 0, green, 49 ms allowed
+    log 1077.264 released 36 after 328 of 333 ms, 66 asked at 3840
+    log 1077.264 hit 40 0 ms at 4000 staff 1, green, 49 ms allowed
+    log 1077.556 released 67 after 369 of 375 ms, 224 asked at 3960
+    log 1077.556 hit 64 0 ms at 4140 staff 0, green, 24 ms allowed
+    log 1077.596 released 40 after 328 of 333 ms, 66 asked at 4000
+    log 1077.596 hit 43 0 ms at 4160 staff 1, green, 24 ms allowed
+    log 1077.932 released 64 after 369 of 375 ms, 224 asked at 4140
+    log 1077.932 released 43 after 328 of 333 ms, 66 asked at 4160
+    log 1077.932 hit 48 0 ms at 4320 staff 1, green, 70 ms allowed
+    log 1077.932 hit 60 0 ms at 4320 staff 0, green, 70 ms allowed
+77.93 playing, exercise 7, row 7 · share 940 · 0 of 0 · says Practice round: not graded
+    log 1078.264 released 48 after 328 of 333 ms, 66 asked at 4320
+    log 1078.264 hit 43 0 ms at 4480 staff 1, green, 24 ms allowed
+    log 1078.304 released 60 after 369 of 375 ms, 224 asked at 4320
+    log 1078.304 hit 64 0 ms at 4500 staff 0, green, 24 ms allowed
+    log 1078.596 released 43 after 328 of 333 ms, 66 asked at 4480
+    log 1078.596 hit 40 0 ms at 4640 staff 1, green, 49 ms allowed
+    log 1078.680 released 64 after 369 of 375 ms, 224 asked at 4500
+    log 1078.680 hit 67 0 ms at 4680 staff 0, green, 49 ms allowed
+    log 1078.932 released 40 after 328 of 333 ms, 66 asked at 4640
+    log 1078.932 hit 36 0 ms at 4800 staff 1, green, 70 ms allowed
+    log 1079.056 released 67 after 375 of 375 ms, 224 asked at 4680
+    log 1079.196 missed 72 at 4860 staff 0, waited 140 ms
+    log 1079.264 released 36 after 328 of 333 ms, 66 asked at 4800
+    log 1079.264 hit 40 0 ms at 4960 staff 1, green, 70 ms allowed
+    log 1079.356 far too late 72 299 ms at 4860 staff 0
+    log 1079.432 hit 67 0 ms at 5040 staff 0, green, 70 ms allowed
+    log 1079.596 released 40 after 328 of 333 ms, 66 asked at 4960
+    log 1079.596 hit 43 0 ms at 5120 staff 1, green, 70 ms allowed
+    log 1079.804 released 67 after 369 of 375 ms, 224 asked at 5040
+    log 1079.804 hit 64 0 ms at 5220 staff 0, green, 70 ms allowed
+    log 1079.932 released 43 after 328 of 333 ms, 66 asked at 5120
+    log 1079.932 hit 48 0 ms at 5280 staff 1, green, 70 ms allowed
+    log 1080.180 released 64 after 369 of 375 ms, 224 asked at 5220
+    log 1080.180 hit 60 0 ms at 5400 staff 0, green, 49 ms allowed
+    log 1080.264 released 48 after 328 of 333 ms, 66 asked at 5280
+    log 1080.264 hit 43 0 ms at 5440 staff 1, green, 49 ms allowed
+    log 1080.556 released 60 after 369 of 375 ms, 224 asked at 5400
+    log 1080.556 wrong 61 at 5580; the nearest open note is 64 at 5580 staff 0, 0 ms
+    log 1080.596 released 43 after 328 of 333 ms, 66 asked at 5440
+    log 1080.596 hit 40 0 ms at 5600 staff 1, green, 24 ms allowed
+    log 1080.696 missed 64 at 5580 staff 0, waited 140 ms
+    log 1080.932 released 40 after 328 of 333 ms, 66 asked at 5600
+    log 1080.932 hit 36 0 ms at 5760 staff 1, green, 70 ms allowed
+    log 1080.932 hit 67 0 ms at 5760 staff 0, green, 70 ms allowed
+80.93 playing, exercise 7, row 7 · share 931 · 0 of 0 · says Practice round: not graded
+    log 1081.932 judged 8v9:1: 62 green, 4 yellow, 4 red of 70, 4 other keys; timing within 70 ms, 35 % of the way to the next note; 5 wrong, uneven: 3 notes out of time; yellow at 720 staff 0: G late by 90 ms; yellow at 1440 staff 0: G long, held 712 instead of 375 ms, green up to 525 ms; red at 2319 staff 1: G extra: there is no note there; red at 2700 staff 0: C♯ played instead of C; yellow at 3200 staff 1: G early by 70 ms; yellow at 3240 staff 0: C late by 90 ms; red at 3520 staff 1: C♯ played instead of G; red at 4860 staff 0: C late by 300 ms: too far off to count; red at 5580 staff 0: C♯ played instead of E
+    log 1081.932 exercise 8v9:1 in C right 0.901 staves [0.863, 0.934] tempo 60
+    log 1081.932 report 8 against 9: 90% right · on the beat on average · ± 18 ms · 5 wrong notes
+    log 1081.932 tempo of 8v9:1 60.0 to 67.637: 0.901
+    log 1081.932 check-up 8 against 9, on simple notes 0.901: 8v9 harder, verdict 2
+    log 1081.932 check-up of rhythm over after 4: 260 of 260, not known 
+    log 1081.932 next Eighths, on simple notes: before its turn, as nothing waits; 0 of 259 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 8v9:1
+    log 1081.932 climb eighths:5 key 0, free(1, of: 1) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1081.932 line 10 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1081.932 0 beats counted before eighths:5, 0 silent, 0 to look: it came late; set are 8 at 60 for another key
+    log 1081.932 practice round eighths:5 in E♭ at 0.0 from 0: Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 1 of 1
+    log 1081.932 hit 63 at 0 staff 0, no beat
+    log 1081.932 released 36 after 1000 of 1000 ms, 468 asked at 5760
+    log 1081.932 released 67 after 1000 of 1000 ms, 468 asked at 5760
+81.93 what to do, number 9: Rhythm: Eighths | One hand plays the rhythm, the other the beat, with the written notes. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The upper staff is for the right hand, the lower one for the left. The keys count, too.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+81.93 playing, exercise 8, row 8 · asks whether it is done · share 931 · 0 of 0 · says 8 against 9: 90% right · on the beat on average · ± 18 ms · 5 wrong notes
+81.94 playing, exercise 8, row 8 · asks whether it is done · share 932 · 0 of 0 · says 8 against 9: 90% right · on the beat on average · ± 18 ms · 5 wrong notes
+    log 1082.236 hit 67 at 480 staff 0, no beat
+    log 1082.236 hit 39 at 480 staff 1, no beat
+    log 1082.540 hit 43 at 720 staff 1, no beat
+    log 1082.844 hit 46 at 960 staff 1, no beat
+    log 1082.844 hit 70 at 960 staff 0, no beat
+    log 1083.148 hit 51 at 1200 staff 1, no beat
+    log 1083.452 hit 75 at 1440 staff 0, no beat
+    log 1083.756 hit 39 at 1680 staff 1, no beat
+    log 1084.060 hit 63 at 1920 staff 0, no beat
+    log 1084.364 hit 67 at 2400 staff 0, no beat
+    log 1084.364 hit 43 at 2400 staff 1, no beat
+    log 1084.668 hit 46 at 2640 staff 1, no beat
+    log 1084.972 hit 70 at 2880 staff 0, no beat
+    log 1085.276 hit 51 at 3120 staff 1, no beat
+    log 1085.580 hit 75 at 3360 staff 0, no beat
+    log 1085.580 hit 39 at 3360 staff 1, no beat
+    log 1085.884 done with eighths:5
+    log 1085.884 practice round eighths:5 in E♭ in free tempo
+    log 1085.884 exercise eighths:5 in E♭ at 1090.183 from 0: Eighths, beat in the other hand
+E♭ · 2/4 · 60 quarter notes a minute · try at 60
+85.88 playing, exercise 8, row 8 · share 932 · 0 of 0 · says Free tempo: now at 60
+    log 1086.188 4 beats counted before eighths:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+86.19 what to do, number 10: Rhythm: Eighths | One hand plays the rhythm, the other the beat, with the written notes.
+  On the page: The upper staff is for the right hand, the lower one for the left. The keys count, too.
+  The metronome: Below 60 beats a minute it also ticks between the beats, lighter and higher, dividing them as the rhythm does.
+  What counts: When you press each key, against the beat, and how long you hold it. Each note is also compared with those around it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself.
+  In which order: What music has most often comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first.
+86.19 playing, exercise 9, row 9 · count 4 · share 932 · 0 of 0 · says Free tempo: now at 60
+87.19 playing, exercise 9, row 9 · count 3 · share 932 · 0 of 0 · says Free tempo: now at 60
+88.19 playing, exercise 9, row 9 · count 2 · share 932 · 0 of 0 · says Free tempo: now at 60
+89.19 playing, exercise 9, row 9 · count 1 · share 932 · 0 of 0 · says Free tempo: now at 60
+    log 1090.188 hit 63 0 ms at 0 staff 0, green, 70 ms allowed
+90.19 playing, exercise 9, row 9 · share 932 · 0 of 0 · says Free tempo: now at 60
+    log 1091.188 released 63 after 994 of 1000 ms, 575 asked at 0
+    log 1091.188 hit 39 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1091.188 hit 67 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1091.688 released 39 after 494 of 500 ms, 100 asked at 480
+    log 1091.688 hit 43 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1092.188 released 67 after 994 of 1000 ms, 575 asked at 480
+    log 1092.188 released 43 after 494 of 500 ms, 100 asked at 720
+    log 1092.188 hit 46 0 ms at 960 staff 1, green, 70 ms allowed
+    log 1092.188 hit 70 0 ms at 960 staff 0, green, 70 ms allowed
+92.19 playing, exercise 9, row 9 · share 935 · 0 of 0 · says Free tempo: now at 60
+    log 1092.688 released 46 after 494 of 500 ms, 100 asked at 960
+    log 1092.688 hit 51 0 ms at 1200 staff 1, green, 70 ms allowed
+    log 1093.188 released 70 after 994 of 1000 ms, 575 asked at 960
+    log 1093.188 hit 75 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1093.688 released 51 after 994 of 1000 ms, 575 asked at 1200
+    log 1093.688 hit 39 0 ms at 1680 staff 1, green, 70 ms allowed
+    log 1094.188 released 75 after 994 of 1000 ms, 575 asked at 1440
+    log 1094.188 released 39 after 494 of 500 ms, 100 asked at 1680
+    log 1094.188 hit 63 0 ms at 1920 staff 0, green, 70 ms allowed
+94.19 playing, exercise 9, row 9 · share 938 · 0 of 0 · says Free tempo: now at 60
+    log 1095.188 released 63 after 994 of 1000 ms, 575 asked at 1920
+    log 1095.188 hit 43 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1095.188 hit 67 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1095.688 released 43 after 494 of 500 ms, 100 asked at 2400
+    log 1095.688 hit 46 0 ms at 2640 staff 1, green, 70 ms allowed
+    log 1096.188 released 67 after 994 of 1000 ms, 575 asked at 2400
+    log 1096.188 hit 70 0 ms at 2880 staff 0, green, 70 ms allowed
+96.19 playing, exercise 9, row 9 · share 940 · 0 of 0 · says Free tempo: now at 60
+    log 1096.688 released 46 after 994 of 1000 ms, 575 asked at 2640
+    log 1096.688 hit 51 0 ms at 3120 staff 1, green, 70 ms allowed
+    log 1097.188 released 70 after 994 of 1000 ms, 575 asked at 2880
+    log 1097.188 released 51 after 494 of 500 ms, 100 asked at 3120
+    log 1097.188 hit 39 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1097.188 hit 75 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1098.188 judged eighths:5: 17 green, 0 yellow, 0 red of 17, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+    log 1098.188 exercise eighths:5 in E♭ right 1.0 staves [1.0, 1.0] tempo 60
+    log 1098.188 push rhythm/eighths:5 clean: clean at 60, now 80
+    log 1098.188 report Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1098.188 exercise eighths:5 in E♭ at 1102.683 from 0: Eighths, beat in the other hand
+E♭ · 2/4 · 80 quarter notes a minute · faster until the first mistake
+    log 1098.188 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1098.188 6 beats counted before eighths:5, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1098.188 released 39 after 1000 of 1000 ms, 575 asked at 3360
+    log 1098.188 released 75 after 1000 of 1000 ms, 575 asked at 3360
+98.19 playing, exercise 10, row 10 · count 6 · share 940 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+98.19 playing, exercise 10, row 10 · count 6 · share 942 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+98.94 playing, exercise 10, row 10 · count 5 · share 942 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+99.69 playing, exercise 10, row 10 · count 4 · share 942 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+100.44 playing, exercise 10, row 10 · count 3 · share 942 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+101.19 playing, exercise 10, row 10 · count 2 · share 942 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+101.94 playing, exercise 10, row 10 · count 1 · share 942 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1102.688 hit 63 0 ms at 0 staff 0, green, 70 ms allowed
+102.69 playing, exercise 10, row 10 · share 942 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1103.436 released 63 after 744 of 750 ms, 431 asked at 0
+    log 1103.436 hit 39 0 ms at 480 staff 1, green, 70 ms allowed
+    log 1103.436 hit 67 0 ms at 480 staff 0, green, 70 ms allowed
+    log 1103.812 released 39 after 369 of 375 ms, 75 asked at 480
+    log 1103.812 hit 43 0 ms at 720 staff 1, green, 70 ms allowed
+    log 1104.188 released 67 after 744 of 750 ms, 431 asked at 480
+    log 1104.188 released 43 after 369 of 375 ms, 75 asked at 720
+    log 1104.188 wrong 34 at 960; the nearest open note is 46 at 960 staff 1, 0 ms
+    log 1104.188 hit 70 0 ms at 960 staff 0, green, 70 ms allowed
+104.19 playing, exercise 10, row 10 · share 944 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1104.328 missed 46 at 960 staff 1, waited 140 ms
+    log 1104.560 hit 51 0 ms at 1200 staff 1, green, 70 ms allowed
+    log 1104.936 released 70 after 744 of 750 ms, 431 asked at 960
+    log 1104.936 hit 75 0 ms at 1440 staff 0, green, 70 ms allowed
+    log 1105.312 released 51 after 744 of 750 ms, 431 asked at 1200
+    log 1105.312 hit 39 0 ms at 1680 staff 1, green, 70 ms allowed
+    log 1105.688 released 75 after 744 of 750 ms, 431 asked at 1440
+    log 1105.688 released 39 after 369 of 375 ms, 75 asked at 1680
+    log 1105.688 hit 63 0 ms at 1920 staff 0, green, 70 ms allowed
+105.69 playing, exercise 10, row 10 · share 938 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1106.436 released 63 after 744 of 750 ms, 431 asked at 1920
+    log 1106.436 hit 43 0 ms at 2400 staff 1, green, 70 ms allowed
+    log 1106.436 hit 67 0 ms at 2400 staff 0, green, 70 ms allowed
+    log 1106.812 released 43 after 369 of 375 ms, 75 asked at 2400
+    log 1106.812 hit 46 0 ms at 2640 staff 1, green, 70 ms allowed
+    log 1107.188 released 67 after 750 of 750 ms, 431 asked at 2400
+107.19 playing, exercise 10, row 10 · share 940 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1107.276 hit 70 89 ms at 2880 staff 0, yellow, 70 ms allowed
+    log 1107.560 hit 51 0 ms at 3120 staff 1, green, 70 ms allowed
+    log 1107.748 held too long 46 at 2640 staff 1, 937 ms allowed
+107.75 playing, exercise 10, row 10 · share 936 · 0 of 0 · says Eighths, beat in the other hand: 100% right · on the beat on average · ± 0 ms · clean at 60, now 80
+    log 1107.936 released 70 after 654 of 750 ms, 431 asked at 2880
+    log 1107.936 released 51 after 369 of 375 ms, 75 asked at 3120
+    log 1107.936 hit 39 0 ms at 3360 staff 1, green, 70 ms allowed
+    log 1107.936 hit 75 0 ms at 3360 staff 0, green, 70 ms allowed
+    log 1108.236 released 46 after 1424 of 750 ms, 431 asked at 2640
+    log 1108.688 judged eighths:5: 14 green, 2 yellow, 1 red of 17, 1 other keys; timing within 70 ms, 35 % of the way to the next note; 1 wrong, 2 of 17 yellow for time or length, 10 % allowed; red at 960 staff 1: B♭ played an octave too low; yellow at 2640 staff 1: B♭ long, held 1424 instead of 750 ms, green up to 938 ms; yellow at 2880 staff 0: B♭ late by 90 ms
+    log 1108.688 exercise eighths:5 in E♭ right 0.882 staves [0.937, 0.833] tempo 80
+    log 1108.688 push rhythm/eighths:5 mistake: not clean at 80: 4 in free tempo, then 60
+    log 1108.688 report 88% right · not clean at 80: bar 2 of 4: B♭ played an octave too low; bar 3 of 4: B♭ long, held 1424 instead of 750 ms; 1 more · 4 in free tempo, then 60
+    log 1108.688 line 16 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1108.688 0 beats counted before eighths:5, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1108.688 practice round eighths:5 in E♭ at 0.0 from 0: Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 1 of 4
+    log 1108.688 hit 63 at 0 staff 0, no beat
+    log 1108.688 released 39 after 750 of 750 ms, 431 asked at 3360
+    log 1108.688 released 75 after 750 of 750 ms, 431 asked at 3360
+108.69 what to do: number 9
+108.69 playing, exercise 11, row 11 · asks whether it is done · share 936 · 0 of 0 · says 88% right · not clean at 80: bar 2 of 4: B♭ played an octave too low; bar 3 of 4: B♭ long, held 1424 instead of 750 ms; 1 more · 4 in free tempo, then 60 · figures 6 ms late on average · ± 22 ms
+108.69 playing, exercise 11, row 11 · asks whether it is done · share 934 · 0 of 0 · says 88% right · not clean at 80: bar 2 of 4: B♭ played an octave too low; bar 3 of 4: B♭ long, held 1424 instead of 750 ms; 1 more · 4 in free tempo, then 60 · figures 6 ms late on average · ± 22 ms
+    log 1108.992 hit 67 at 480 staff 0, no beat
+    log 1108.992 hit 39 at 480 staff 1, no beat
+    log 1109.296 hit 43 at 720 staff 1, no beat
+    log 1109.600 hit 46 at 960 staff 1, no beat
+    log 1109.600 hit 70 at 960 staff 0, no beat
+    log 1109.904 hit 51 at 1200 staff 1, no beat
+    log 1110.208 hit 75 at 1440 staff 0, no beat
+    log 1110.512 hit 39 at 1680 staff 1, no beat
+    log 1110.816 hit 63 at 1920 staff 0, no beat
+    log 1111.120 hit 67 at 2400 staff 0, no beat
+    log 1111.120 hit 43 at 2400 staff 1, no beat
+    log 1111.424 hit 46 at 2640 staff 1, no beat
+    log 1111.728 hit 70 at 2880 staff 0, no beat
+    log 1112.032 hit 51 at 3120 staff 1, no beat
+    log 1112.336 hit 75 at 3360 staff 0, no beat
+    log 1112.336 hit 39 at 3360 staff 1, no beat
+    log 1112.640 done with eighths:5
+    log 1112.640 practice round eighths:5 in E♭ in free tempo
+    log 1112.640 0 beats counted before eighths:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1112.640 practice round eighths:5 in E♭ at 0.0 from 0: Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 2 of 4
+112.64 playing, exercise 12, row 12 · asks whether it is done · share 934 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1112.944 hit 63 at 0 staff 0, no beat
+    log 1113.248 hit 67 at 480 staff 0, no beat
+    log 1113.248 hit 39 at 480 staff 1, no beat
+    log 1113.552 hit 43 at 720 staff 1, no beat
+    log 1113.856 hit 46 at 960 staff 1, no beat
+    log 1113.856 hit 70 at 960 staff 0, no beat
+    log 1114.160 hit 51 at 1200 staff 1, no beat
+    log 1114.464 hit 75 at 1440 staff 0, no beat
+    log 1114.768 hit 39 at 1680 staff 1, no beat
+    log 1115.072 hit 63 at 1920 staff 0, no beat
+    log 1115.376 hit 67 at 2400 staff 0, no beat
+    log 1115.376 hit 43 at 2400 staff 1, no beat
+    log 1115.680 hit 46 at 2640 staff 1, no beat
+    log 1115.984 hit 70 at 2880 staff 0, no beat
+    log 1116.288 hit 51 at 3120 staff 1, no beat
+    log 1116.592 hit 75 at 3360 staff 0, no beat
+    log 1116.592 hit 39 at 3360 staff 1, no beat
+    log 1116.896 done with eighths:5
+    log 1116.896 practice round eighths:5 in E♭ in free tempo
+    log 1116.896 0 beats counted before eighths:5, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1116.896 practice round eighths:5 in E♭ at 0.0 from 0: Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 3 of 4
+116.90 playing, exercise 13, row 13 · asks whether it is done · share 934 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1117.200 hit 63 at 0 staff 0, no beat
+    log 1117.504 hit 67 at 480 staff 0, no beat
+    log 1117.504 hit 39 at 480 staff 1, no beat
+    log 1117.808 hit 43 at 720 staff 1, no beat
+    log 1118.112 hit 46 at 960 staff 1, no beat
+    log 1118.112 hit 70 at 960 staff 0, no beat
+    log 1118.416 hit 51 at 1200 staff 1, no beat
+    log 1118.720 hit 75 at 1440 staff 0, no beat
+    log 1119.024 hit 39 at 1680 staff 1, no beat
+    log 1119.328 hit 63 at 1920 staff 0, no beat
+    log 1119.632 hit 67 at 2400 staff 0, no beat
+    log 1119.632 hit 43 at 2400 staff 1, no beat
+    log 1119.936 hit 46 at 2640 staff 1, no beat
+    log 1120.004 rhythm stops after 13 exercises
+120.00 stopped, exercise 13, row 13 · share 934 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+120.00 exercise 0: quarters:1, C, 60 a minute, 3840 long, Quarters and halves
+any key · left hand · 2/4 · in free tempo · check-up, all by the player, hand 1, in free tempo
+  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
+  marks -----------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  7 green, 0 yellow, 0 red of 7, 0 other keys; no beat; clean
+120.00 exercise 1: quarters:1, C, 60 a minute, 3840 long, Quarters and halves
+any key · left hand · 2/4 · 60 quarter notes a minute · check-up, all by the player, hand 1
+  notes 0+960:0 0+960:50l 960+960:0 960+480:50l 1440+480:50l 1920+960:0 1920+960:50l 2880+960:0 2880+240:50l 3120+240:50l 3360+480:50l
+  marks -g-gg-g-ggg, 7.0 of 7
+  signs 
+
+  wrong keys 
+  7 green, 0 yellow, 0 red of 7, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+120.00 exercise 2: rests:1, C, 77 a minute, 5760 long, Rests on the beat
+any key · left hand · 3/4 · in free tempo · check-up, all by the player, hand 1, in free tempo
+  notes 0+1440:0 0+240:50l 240+240:50l 480+480:50l 960+480:0l 1440+1440:0 1440+480:0l 1920+960:50l 2880+1440:0 2880+240:50l 3120+240:50l 3360+480:50l 3840+480:0l 4320+1440:0 4320+480:50l 4800+480:0l 5280+480:50l
+  marks -----------------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  9 green, 0 yellow, 0 red of 9, 0 other keys; no beat; clean
+120.00 exercise 3: rests:1, C, 77 a minute, 5760 long, Rests on the beat
+any key · left hand · 3/4 · 77 quarter notes a minute · check-up, all by the player, hand 1
+  notes 0+1440:0 0+240:50l 240+240:50l 480+480:50l 960+480:0l 1440+1440:0 1440+480:0l 1920+960:50l 2880+1440:0 2880+240:50l 3120+240:50l 3360+480:50l 3840+480:0l 4320+1440:0 4320+480:50l 4800+480:0l 5280+480:50l
+  marks -ggg---g-ggg--g-g, 9.0 of 9
+  signs 
+
+  wrong keys 
+  9 green, 0 yellow, 0 red of 9, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+120.00 exercise 4: offbeats:2, C, 98 a minute, 3840 long, Eighths off the beat, beat in the other hand
+any key · 2/4 · in free tempo · check-up, all by the player, hand both, in free tempo
+  notes 0+480:71 480+480:71 0+240:0l 240+240:50l 480+240:0l 720+240:50l 960+480:71 1440+480:71 960+240:50l 1200+240:0l 1440+240:0l 1680+240:50l 1920+480:71 2400+480:71 1920+240:0l 2160+240:50l 2400+240:0l 2640+240:50l 2880+480:71 3360+480:71 2880+240:50l 3120+240:0l 3360+480:50l
+  marks gg-g-gggg--ggg-g-gggg-g, 0.0 of 0
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; no beat; clean
+120.00 exercise 5: offbeats:2, C, 98 a minute, 3840 long, Eighths off the beat, beat in the other hand
+any key · 2/4 · 98 quarter notes a minute · check-up, all by the player, hand both
+  notes 0+480:71 480+480:71 0+240:0l 240+240:50l 480+240:0l 720+240:50l 960+480:71 1440+480:71 960+240:50l 1200+240:0l 1440+240:0l 1680+240:50l 1920+480:71 2400+480:71 1920+240:0l 2160+240:50l 2400+240:0l 2640+240:50l 2880+480:71 3360+480:71 2880+240:50l 3120+240:0l 3360+480:50l
+  marks gg-g-gggg--ggg-g-gggg-g, 16.0 of 16
+  signs 
+
+  wrong keys 
+  16 green, 0 yellow, 0 red of 16, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+120.00 exercise 6: 8v9:1, C, 60 a minute, 6240 long, 8 against 9
+C · over 3 beats · in free tempo · check-up, all by the player, hand both, in free tempo
+  notes 0+180:60 180+180:64 360+180:67 540+180:72 720+180:67 900+180:64 1080+180:60 1260+180:64 0+160:36l 160+160:40l 320+160:43l 480+160:48l 640+160:43l 800+160:40l 960+160:36l 1120+160:40l 1280+160:43l 1440+180:67 1620+180:72 1800+180:67 1980+180:64 2160+180:60 2340+180:64 2520+180:67 2700+180:72 1440+160:48l 1600+160:43l 1760+160:40l 1920+160:36l 2080+160:40l 2240+160:43l 2400+160:48l 2560+160:43l 2720+160:40l 2880+180:67 3060+180:64 3240+180:60 3420+180:64 3600+180:67 3780+180:72 3960+180:67 4140+180:64 2880+160:36l 3040+160:40l 3200+160:43l 3360+160:48l 3520+160:43l 3680+160:40l 3840+160:36l 4000+160:40l 4160+160:43l 4320+180:60 4500+180:64 4680+180:67 4860+180:72 5040+180:67 5220+180:64 5400+180:60 5580+180:64 4320+160:48l 4480+160:43l 4640+160:40l 4800+160:36l 4960+160:40l 5120+160:43l 5280+160:48l 5440+160:43l 5600+160:40l 5760+480:67 5760+480:36l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  70 green, 0 yellow, 0 red of 70, 0 other keys; no beat; clean
+120.00 exercise 7: 8v9:1, C, 60 a minute, 6240 long, 8 against 9
+C · over 3 beats · 60 quarter notes a minute · check-up, all by the player, hand both
+  notes 0+180:60 180+180:64 360+180:67 540+180:72 720+180:67 900+180:64 1080+180:60 1260+180:64 0+160:36l 160+160:40l 320+160:43l 480+160:48l 640+160:43l 800+160:40l 960+160:36l 1120+160:40l 1280+160:43l 1440+180:67 1620+180:72 1800+180:67 1980+180:64 2160+180:60 2340+180:64 2520+180:67 2700+180:72 1440+160:48l 1600+160:43l 1760+160:40l 1920+160:36l 2080+160:40l 2240+160:43l 2400+160:48l 2560+160:43l 2720+160:40l 2880+180:67 3060+180:64 3240+180:60 3420+180:64 3600+180:67 3780+180:72 3960+180:67 4140+180:64 2880+160:36l 3040+160:40l 3200+160:43l 3360+160:48l 3520+160:43l 3680+160:40l 3840+160:36l 4000+160:40l 4160+160:43l 4320+180:60 4500+180:64 4680+180:67 4860+180:72 5040+180:67 5220+180:64 5400+180:60 5580+180:64 4320+160:48l 4480+160:43l 4640+160:40l 4800+160:36l 4960+160:40l 5120+160:43l 5280+160:48l 5440+160:43l 5600+160:40l 5760+480:67 5760+480:36l
+  marks ggggyggggggggggggyggggggrgggggggggggygggggggygrgggggggrgggrggggggggggg, 64.0 of 71
+  signs 
+  off at 720: late | G late by 90 ms
+  off at 1440: long | G long, held 712 instead of 375 ms, green up to 525 ms
+  wrong at 2700: played C♯ | C♯ played instead of C
+  off at 3200: early | G early by 70 ms
+  off at 3240: late | C late by 90 ms
+  wrong at 3520: played C♯ | C♯ played instead of G
+  wrong at 4860: late | C late by 300 ms: too far off to count
+  wrong at 5580: played C♯ | C♯ played instead of E
+  wrong at 2320: extra | G extra: there is no note there
+  wrong keys 43@2320 61@2700 61@3520 61@5580
+  62 green, 4 yellow, 4 red of 70, 4 other keys; timing within 70 ms, 35 % of the way to the next note; 5 wrong, uneven: 3 notes out of time; yellow at 720 staff 0: G late by 90 ms; yellow at 1440 staff 0: G long, held 712 instead of 375 ms, green up to 525 ms; red at 2319 staff 1: G extra: there is no note there; red at 2700 staff 0: C♯ played instead of C; yellow at 3200 staff 1: G early by 70 ms; yellow at 3240 staff 0: C late by 90 ms; red at 3520 staff 1: C♯ played instead of G; red at 4860 staff 0: C late by 300 ms: too far off to count; red at 5580 staff 0: C♯ played instead of E
+120.00 exercise 8: eighths:5, E♭, 60 a minute, 3840 long, Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 1 of 1, all by the player, hand both, in free tempo
+  notes 0+480:63 480+480:67 0+480:0l 480+240:39l 720+240:43l 960+480:70 1440+480:75 960+240:46l 1200+480:51l 1200+0:51l 1680+240:39l 1920+480:63 2400+480:67 1920+480:0l 2400+240:43l 2640+480:46l 2880+480:70 3360+480:75 2640+0:46l 3120+240:51l 3360+480:39l
+  marks gg-gggggggggg-ggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 17, 0 other keys; no beat; clean
+120.00 exercise 9: eighths:5, E♭, 60 a minute, 3840 long, Eighths, beat in the other hand
+E♭ · 2/4 · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+480:63 480+480:67 0+480:0l 480+240:39l 720+240:43l 960+480:70 1440+480:75 960+240:46l 1200+480:51l 1200+0:51l 1680+240:39l 1920+480:63 2400+480:67 1920+480:0l 2400+240:43l 2640+480:46l 2880+480:70 3360+480:75 2640+0:46l 3120+240:51l 3360+480:39l
+  marks gg-gggggggggg-ggggggg, 17.0 of 17
+  signs 
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 17, 0 other keys; timing within 70 ms, 35 % of the way to the next note; clean
+120.00 exercise 10: eighths:5, E♭, 80 a minute, 3840 long, Eighths, beat in the other hand
+E♭ · 2/4 · 80 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+480:63 480+480:67 0+480:0l 480+240:39l 720+240:43l 960+480:70 1440+480:75 960+240:46l 1200+480:51l 1200+0:51l 1680+240:39l 1920+480:63 2400+480:67 1920+480:0l 2400+240:43l 2640+480:46l 2880+480:70 3360+480:75 2640+0:46l 3120+240:51l 3360+480:39l
+  marks gg-ggggrggggg-gyygygg, 15.0 of 17
+  signs 
+  wrong at 960: played B♭ | B♭ played an octave too low
+  off at 2640: long | B♭ long, held 1424 instead of 750 ms, green up to 938 ms
+  off at 2880: late | B♭ late by 90 ms
+  wrong keys 34@960
+  14 green, 2 yellow, 1 red of 17, 1 other keys; timing within 70 ms, 35 % of the way to the next note; 1 wrong, 2 of 17 yellow for time or length, 10 % allowed; red at 960 staff 1: B♭ played an octave too low; yellow at 2640 staff 1: B♭ long, held 1424 instead of 750 ms, green up to 938 ms; yellow at 2880 staff 0: B♭ late by 90 ms
+120.00 exercise 11: eighths:5, E♭, 60 a minute, 3840 long, Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+480:63 480+480:67 0+480:0l 480+240:39l 720+240:43l 960+480:70 1440+480:75 960+240:46l 1200+480:51l 1200+0:51l 1680+240:39l 1920+480:63 2400+480:67 1920+480:0l 2400+240:43l 2640+480:46l 2880+480:70 3360+480:75 2640+0:46l 3120+240:51l 3360+480:39l
+  marks gg-gggggggggg-ggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 17, 0 other keys; no beat; clean
+120.00 exercise 12: eighths:5, E♭, 60 a minute, 3840 long, Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+480:63 480+480:67 0+480:0l 480+240:39l 720+240:43l 960+480:70 1440+480:75 960+240:46l 1200+480:51l 1200+0:51l 1680+240:39l 1920+480:63 2400+480:67 1920+480:0l 2400+240:43l 2640+480:46l 2880+480:70 3360+480:75 2640+0:46l 3120+240:51l 3360+480:39l
+  marks gg-gggggggggg-ggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 17, 0 other keys; no beat; clean
+120.00 exercise 13: eighths:5, E♭, 60 a minute, 3840 long, Eighths, beat in the other hand
+E♭ · 2/4 · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+480:63 480+480:67 0+480:0l 480+240:39l 720+240:43l 960+480:70 1440+480:75 960+240:46l 1200+480:51l 1200+0:51l 1680+240:39l 1920+480:63 2400+480:67 1920+480:0l 2400+240:43l 2640+480:46l 2880+480:70 3360+480:75 2640+0:46l 3120+240:51l 3360+480:39l
+  marks gg-gggggggggg-gg--g--, 0.0 of 0
+  signs 
+
+  wrong keys 
+  13 green, 0 yellow, 0 red of 17, 0 other keys; no beat; not to its end
+120.00 the app played 
+120.00 beats 2.40! 3.40 4.40! 5.40 6.40! 7.40 8.40! 9.40 10.40! 11.40 12.40! 13.40 17.40! 18.18 18.96 19.74! 20.52 21.30 22.08! 22.86 23.64 24.42! 25.20 25.98 26.75! 27.53 28.31 29.09! 29.87 30.65 35.68 36.30! 36.91 37.52! 38.13 38.75! 39.36 39.97! 40.58 41.19! 41.81 42.42! 43.03 43.64! 44.26 64.93 65.93! 66.93 67.93 68.93! 69.93 70.93 71.93! 72.93 73.93 74.93! 75.93 76.93 77.93! 78.93 79.93 80.93! 86.18! 87.18 88.18! 89.18 90.18! 91.18 92.18! 93.18 94.18! 95.18 96.18! 97.18 98.18! 98.93 99.68! 100.43 101.18! 101.93 102.68! 103.43 104.18! 104.93 105.68! 106.43 107.18! 107.93
+120.00 file /course/rhythm.json
+  {"asked":2,"day":{"day":309,"done":[],"parts":{"eighths":2},"tries":{}},"isPlaced":true,"items":{"2v3:0":{"due":313,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"2v3:1":{"due":341,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"2v3:4":{"due":341,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"2v5:0":{"due":317,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"2v5:1":{"due":329,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"2v5:4":{"due":329,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"2v7:0":{"due":319,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning","steps":3,"when":0},"2v7:1":{"due":325,"gap":1,"isTaken":true,"misses":0,"shown":true,"since":0,"stage":"learning"," … 30897 signs, all of them: abee196825433bde
+120.00 file /course/rhythm.json.before
+  {"asked":0,"items":{"quarters:1":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"quarters:2":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"levels":[],"low":0,"missed":[],"questions":0,"rules":2,"size":260},"seen":[],"times":[],"version":3}
+120.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,63,1,0],[960,50,1,2,0,-1,60,1,0],[1440,50,1,2,0,-1,66,1,0],[1920,50,1,2,0,-1,66,1,0],[2880,50,1,2,0,-1,60,1,0],[3120,50,1,2,0,-1,60,1,0],[3360,50,1,2,0,-1,60,1,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"quarters:1","hand":1,"key":7,"kind":"rhythm","notes":[[0,50,1,2,0,1950,61,1,0],[960,50,1,2,0,950,64,1,0],[1440,50,1,2,0,950,64,1,0],[1920,50,1,2,0,1950,61,1,0],[2880,50,1,2,0,450,67,1,0],[3120,50,1,2,0,450,67,1,0],[3360,50,1,2,0,-1,64,1,0]],"share":1,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"rests:1","hand":1,"key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,65,1,0],[240,50,1,2,0,-1,65,1,0],[480,50,1,2,0,-1,62,1,0],[1920,50,1,2,0,-1,68,1,0],[2880,50,1,2,0,-1,62,1,0],[3120,50,1,2,0,-1,62,1,0],[3360,50,1,2,0,-1,62,1,0],[4320,50,1,2,0,-1,68,1,0],[5280,50,1,2,0,-1,62,1,0]],"tempo":77,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"rests:1","hand":1,"key":7,"kind":"rhythm","notes":[[0,50,1,2,0,339,63,1,0],[240,50,1,2,0,339,60,1,0],[480,50,1,2,0,779,60,1,0],[1920,50,1,2,0,1508,63,1,0],[2880,50,1,2,0,339,60,1,0],[3120,50,1,2,0,339,60,1,0],[3360,50,1,2,0,779,66,1,0],[4320,50,1,2,0,779,63,1,0],[5280,50,1,2,0,-1,60,1,0]],"share":1,"tempo":77,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"offbeats:2","key":7,"kind":"practice round","notes":[[0,71,0,2,0,-1,61,0,0],[240,50,1,2,0,-1,67,1,0],[480,71,0,2,0,-1,61,0,0],[720,50,1,2,0,-1,64,1,0],[960,50,1,2,0,-1,64,1,0],[960,71,0,2,0,-1,67,0,0],[1440,71,0,2,0,-1,64,0,0],[1680,50,1,2,0,-1,61,1,0],[1920,71,0,2,0,-1,64,0,0],[2160,50,1,2,0,-1,67,1,0],[2400,71,0,2,0,-1,61,0,0],[2640,50,1,2,0,-1,67,1,0],[2880,50,1,2,0,-1,64,1,0],[2880,71,0,2,0,-1,61,0,0],[3360,50,1,2,0,-1,64,1,0],[3360,71,0,2,0,-1,67,0,0]],"tempo":98,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"offbeats:2","key":7,"kind":"rhythm","notes":[[0,71,0,2,0,562,68,0,0],[240,50,1,2,0,301,62,1,0],[480,71,0,2,0,562,65,0,0],[720,50,1,2,0,256,62,1,0],[960,50,1,2,0,306,68,1,0],[960,71,0,2,0,562,62,0,0],[1440,71,0,2,0,562,62,0,0],[1680,50,1,2,0,301,65,1,0],[1920,71,0,2,0,562,68,0,0],[2160,50,1,2,0,301,65,1,0],[2400,71,0,2,0,562,68,0,0],[2640,50,1,2,0,256,62,1,0],[2880,50,1,2,0,306,62,1,0],[2880,71,0,2,0,562,65,0,0],[3360,50,1,2,0,-1,68,1,0],[3360,71,0,2,0,-1,62,0,0]],"share":1,"tempo":98,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"8v9:1","key":7,"kind":"practice round","notes":[[0,36,1,2,0,-1,60,1,-2],[0,60,0,2,0,-1,66,0,-1],[160,40,1,2,0,-1,67,1,-1],[180,64,0,2,0,-1,61,0,0],[320,43,1,2,0,-1,62,1,0],[360,67,0,2,0,-1,63,0,0],[480,48,1,2,0,-1,60,1,0],[540,72,0,2,0,-1,64,0,0],[640,43,1,2,0,-1,67,1,0],[720,67,0,2,0,-1,66,0,0],[800,40,1,2,0,-1,68,1,-1],[900,64,0,2,0,-1,67,0,0],[960,36,1,2,0,-1,66,1,-2],[1080,60,0,2,0,-1,66,0,-1],[1120,40,1,2,0,-1,64,1,-1],[1260,64,0,2,0,-1,61,0,0],[1280,43,1,2,0,-1,65,1,0],[1440,48,1,2,0,-1,66,1,0],[1440,67,0,2,0,-1,63,0,0],[1600,43,1,2,0,-1,61,1,0],[1620,72,0,2,0,-1,64,0,0],[1760,40,1,2,0,-1,65,1,-1],[1800,67,0,2,0,-1,66,0,0],[1920,36,1,2,0,-1,63,1,-2],[1980,64,0,2,0,-1,61,0,0],[2080,40,1,2,0,-1,61,1,-1],[2160,60,0,2,0,-1,66,0,-1],[2240,43,1,2,0,-1,62,1,0],[2340,64,0,2,0,-1,64,0,0],[2400,48,1,2,0,-1,63,1,0],[2520,67,0,2,0,-1,63,0,0],[2560,43,1,2,0,-1,67,1,0],[2700,72,0,2,0,-1,64,0,0],[2720,40,1,2,0,-1,62,1,-1],[2880,36,1,2,0,-1,60,1,-2],[2880,67,0,2,0,-1,66,0,0],[3040,40,1,2,0,-1,64,1,-1],[3060,64,0,2,0,-1,61,0,0],[3200,43,1,2,0,-1,68,1,0],[3240,60,0,2,0,-1,66,0,-1],[3360,48,1,2,0,-1,60,1,0],[3420,64,0,2,0,-1,64,0,0],[3520,43,1,2,0,-1,64,1,0],[3600,67,0,2,0,-1,63,0,0],[3680,40,1,2,0,-1,65,1,-1],[3780,72,0,2,0,-1,64,0,0],[3840,36,1,2,0,-1,66,1,-2],[3960,67,0,2,0,-1,60,0,0],[4000,40,1,2,0,-1,61,1,-1],[4140,64,0,2,0,-1,61,0,0],[4160,43,1,2,0,-1,65,1,0],[4320,48,1,2,0,-1,66,1,0],[4320,60,0,2,0,-1,66,0,-1],[4480,43,1,2,0,-1,61,1,0],[4500,64,0,2,0,-1,64,0,0],[4640,40,1,2,0,-1,62,1,-1],[4680,67,0,2,0,-1,66,0,0],[4800,36,1,2,0,-1,60,1,-2],[4860,72,0,2,0,-1,64,0,0],[4960,40,1,2,0,-1,67,1,-1],[5040,67,0,2,0,-1,60,0,0],[5120,43,1,2,0,-1,62,1,0],[5220,64,0,2,0,-1,61,0,0],[5280,48,1,2,0,-1,60,1,0],[5400,60,0,2,0,-1,66,0,-1],[5440,43,1,2,0,-1,67,1,0],[5580,64,0,2,0,-1,64,0,0],[5600,40,1,2,0,-1,68,1,-1],[5760,36,1,2,0,-1,66,1,-2],[5760,67,0,2,0,-1,66,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":0.954,"exercise":"8v9:1","key":7,"kind":"rhythm","notes":[[0,36,1,2,0,328,67,1,-2],[0,60,0,2,0,369,61,0,-1],[160,40,1,2,0,328,65,1,-1],[180,64,0,2,0,369,68,0,0],[320,43,1,2,0,328,66,1,0],[360,67,0,2,0,369,61,0,0],[480,48,1,2,0,328,67,1,0],[540,72,0,2,0,375,68,0,0],[640,43,1,2,0,328,62,1,0],[720,67,0,1,89,279,64,0,0],[800,40,1,2,0,328,63,1,-1],[900,64,0,2,0,369,65,0,0],[960,36,1,2,0,328,64,1,-2],[1080,60,0,2,0,369,61,0,-1],[1120,40,1,2,0,328,68,1,-1],[1260,64,0,2,0,369,68,0,0],[1280,43,1,2,0,328,63,1,0],[1440,48,1,2,0,328,64,1,0],[1440,67,0,1,0,712,61,0,0],[1600,43,1,2,0,328,68,1,0],[1620,72,0,2,0,369,68,0,0],[1760,40,1,2,0,328,60,1,-1],[1800,67,0,2,0,369,64,0,0],[1920,36,1,2,0,328,61,1,-2],[1980,64,0,2,0,369,65,0,0],[2080,40,1,2,0,328,65,1,-1],[2160,60,0,2,0,369,61,0,-1],[2240,43,1,2,0,133,60,1,0],[2340,64,0,2,0,369,68,0,0],[2400,48,1,2,0,328,61,1,0],[2520,67,0,2,0,369,61,0,0],[2560,43,1,2,0,328,118,1,0],[2700,72,0,0,-9999,-1,-1,0,0],[2720,40,1,2,0,328,66,1,-1],[2880,36,1,2,0,328,64,1,-2],[2880,67,0,2,0,369,64,0,0],[3040,40,1,2,0,333,62,1,-1],[3060,64,0,2,0,375,65,0,0],[3200,43,1,1,-69,398,66,1,0],[3240,60,0,1,89,279,64,0,-1],[3360,48,1,2,0,328,64,1,0],[3420,64,0,2,0,369,68,0,0],[3520,43,1,0,-9999,-1,-1,1,0],[3600,67,0,2,0,369,61,0,0],[3680,40,1,2,0,328,63,1,-1],[3780,72,0,2,0,369,62,0,0],[3840,36,1,2,0,328,61,1,-2],[3960,67,0,2,0,369,64,0,0],[4000,40,1,2,0,328,68,1,-1],[4140,64,0,2,0,369,65,0,0],[4160,43,1,2,0,328,60,1,0],[4320,48,1,2,0,328,61,1,0],[4320,60,0,2,0,369,64,0,-1],[4480,43,1,2,0,328,65,1,0],[4500,64,0,2,0,369,68,0,0],[4640,40,1,2,0,328,60,1,-1],[4680,67,0,2,0,375,61,0,0],[4800,36,1,2,0,328,67,1,-2],[4860,72,0,0,-9999,-1,-1,0,0],[4960,40,1,2,0,328,65,1,-1],[5040,67,0,2,0,369,64,0,0],[5120,43,1,2,0,328,66,1,0],[5220,64,0,2,0,369,65,0,0],[5280,48,1,2,0,328,67,1,0],[5400,60,0,2,0,369,64,0,-1],[5440,43,1,2,0,328,62,1,0],[5580,64,0,0,-9999,-1,-1,0,0],[5600,40,1,2,0,328,63,1,-1],[5760,36,1,2,0,-1,64,1,-2],[5760,67,0,2,0,-1,61,0,0]],"share":0.901,"tempo":60,"uneven":["3 notes out of time"],"wrong":[[2319,43,1],[2700,61,0],[3519,61,0],[5580,61,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"eighths:5","key":4,"kind":"practice round","notes":[[0,63,0,2,0,-1,68,0,0],[480,39,1,2,0,-1,62,1,-1],[480,67,0,2,0,-1,68,0,0],[720,43,1,2,0,-1,65,1,0],[960,46,1,2,0,-1,65,1,0],[960,70,0,2,0,-1,68,0,0],[1200,51,1,2,0,-1,62,1,0],[1440,75,0,2,0,-1,65,0,0],[1680,39,1,2,0,-1,65,1,-1],[1920,63,0,2,0,-1,68,0,0],[2400,43,1,2,0,-1,68,1,0],[2400,67,0,2,0,-1,62,0,0],[2640,46,1,2,0,-1,68,1,0],[2880,70,0,2,0,-1,62,0,0],[3120,51,1,2,0,-1,62,1,0],[3360,39,1,2,0,-1,68,1,-1],[3360,75,0,2,0,-1,65,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"eighths:5","key":4,"kind":"rhythm","notes":[[0,63,0,2,0,994,63,0,0],[480,39,1,2,0,494,60,1,-1],[480,67,0,2,0,994,66,0,0],[720,43,1,2,0,494,60,1,0],[960,46,1,2,0,494,60,1,0],[960,70,0,2,0,994,63,0,0],[1200,51,1,2,0,994,66,1,0],[1440,75,0,2,0,994,60,0,0],[1680,39,1,2,0,494,63,1,-1],[1920,63,0,2,0,994,66,0,0],[2400,43,1,2,0,494,63,1,0],[2400,67,0,2,0,994,60,0,0],[2640,46,1,2,0,994,63,1,0],[2880,70,0,2,0,994,66,0,0],[3120,51,1,2,0,494,60,1,0],[3360,39,1,2,0,-1,66,1,-1],[3360,75,0,2,0,-1,63,0,0]],"share":1,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":0.937,"exercise":"eighths:5","key":4,"kind":"rhythm","notes":[[0,63,0,2,0,744,61,0,0],[480,39,1,2,0,369,64,1,-1],[480,67,0,2,0,744,61,0,0],[720,43,1,2,0,369,67,1,0],[960,46,1,0,-9999,-1,-1,1,0],[960,70,0,2,0,744,61,0,0],[1200,51,1,2,0,744,64,1,0],[1440,75,0,2,0,744,67,0,0],[1680,39,1,2,0,369,61,1,-1],[1920,63,0,2,0,744,61,0,0],[2400,43,1,2,0,369,61,1,0],[2400,67,0,2,0,750,64,0,0],[2640,46,1,1,0,1424,61,1,0],[2880,70,0,1,89,654,64,0,0],[3120,51,1,2,0,369,64,1,0],[3360,39,1,2,0,-1,61,1,-1],[3360,75,0,2,0,-1,67,0,0]],"share":0.882,"tempo":80,"uneven":[],"wrong":[[960,34,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"eighths:5","key":4,"kind":"practice round","notes":[[0,63,0,2,0,-1,65,0,0],[480,39,1,2,0,-1,62,1,-1],[480,67,0,2,0,-1,68,0,0],[720,43,1,2,0,-1,62,1,0],[960,46,1,2,0,-1,62,1,0],[960,70,0,2,0,-1,65,0,0],[1200,51,1,2,0,-1,68,1,0],[1440,75,0,2,0,-1,62,0,0],[1680,39,1,2,0,-1,65,1,-1],[1920,63,0,2,0,-1,68,0,0],[2400,43,1,2,0,-1,65,1,0],[2400,67,0,2,0,-1,62,0,0],[2640,46,1,2,0,-1,65,1,0],[2880,70,0,2,0,-1,68,0,0],[3120,51,1,2,0,-1,62,1,0],[3360,39,1,2,0,-1,68,1,-1],[3360,75,0,2,0,-1,65,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"eighths:5","key":4,"kind":"practice round","notes":[[0,63,0,2,0,-1,63,0,0],[480,39,1,2,0,-1,66,1,-1],[480,67,0,2,0,-1,63,0,0],[720,43,1,2,0,-1,60,1,0],[960,46,1,2,0,-1,60,1,0],[960,70,0,2,0,-1,63,0,0],[1200,51,1,2,0,-1,66,1,0],[1440,75,0,2,0,-1,60,0,0],[1680,39,1,2,0,-1,63,1,-1],[1920,63,0,2,0,-1,63,0,0],[2400,43,1,2,0,-1,63,1,0],[2400,67,0,2,0,-1,66,0,0],[2640,46,1,2,0,-1,63,1,0],[2880,70,0,2,0,-1,66,0,0],[3120,51,1,2,0,-1,66,1,0],[3360,39,1,2,0,-1,63,1,-1],[3360,75,0,2,0,-1,60,0,0]],"tempo":60,"wrong":[]}
+120.00 file /statistics/2026-11-06.json
+  {"rhythm 8v9:1":{"count":71,"points":64},"rhythm eighths:5":{"count":34,"points":32},"rhythm offbeats:2":{"count":16,"points":16},"rhythm quarters:1":{"count":7,"points":7},"rhythm rests:1":{"count":9,"points":9}}

@@ -1,0 +1,1364 @@
+0.00 quarters:1 Quarters and halves | 4/4, 60 quarter notes a minute | level 1.0, [4]/4, on Any key, hand 0, 0 bends
+  “”, 1 bars, 0 sharps, in all ff583d41e9a29245
+  voice 0: 4:71 71 2:71
+  voice 1: 0:r
+0.00 quarters:3 Quarters and halves, both hands | 3/4, 90 quarter notes a minute | level 1.0, [3]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 1 sharps, in all 9a67e66176390eff
+  voice 0: 2:67 4:67 | 67 67 67
+  voice 1: 2:43 4:43 | 43 43 43
+0.00 quarters:2 Quarters and halves, beat in the other hand | 3/4, 132 quarter notes a minute | level 1.0, [3]/4, on Five fingers, hand both, 0 bends
+  “”, 4 bars, -5 sharps, in all 1c69a11dd8f3efe2
+  voice 0: 2:61 4:63 | 2:65 4:66 | 2:68 4:66 | 65 2:63
+  voice 1: 4:49 51 53 | 54 56 54 | 53 51 49 | 51 53 54
+0.00 eighths:1 Eighths | 2/4, 60 quarter notes a minute | level 1.5, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 8 bars, 4 sharps, in all 99fde49252791fa2
+  voice 0: 8:64 68 71 76 | 64 68 71 76 | 64 68 71 76 | 64 68 71 76 | 64 68 71 76 | 64 68 71 76 | 64 68 71 76 | 64 68 4:71
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 eighths:3 Eighths, both hands | 3/4, 90 quarter notes a minute | level 1.5, [3]/4, on Scales, hand both, 0 bends
+  “”, 1 bars, 2 sharps, minor, in all 6ab6edd06343a4dd
+  voice 0: 8:71 73 74 76 78 79
+  voice 1: 8:47 49 50 52 54 55
+0.00 eighths:2 Eighths, beat in the other hand | 3/4, 132 quarter notes a minute | level 1.5, [3]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 5f89b4b7c686ab53
+  voice 0: 8:71 71 71 71 71 71 | 71 71 71 71 4:71
+  voice 1: 4:50 50 50 | 50 50 50
+0.00 rests:1 Rests on the beat | 4/4, 60 quarter notes a minute | level 2.0, [4]/4, on One note, hand 0, 0 bends
+  “”, 4 bars, -6 sharps, in all bd64f256b20f648e
+  voice 0: 4:r 66 r 66 | r r 66 66 | r 66 r 66 | r r 66 66
+  voice 1: 0:r | r | r | r
+0.00 rests:3 Rests on the beat, both hands | 3/4, 90 quarter notes a minute | level 2.0, [3]/4, on Five fingers, hand both, 0 bends
+  “”, 8 bars, 2 sharps, in all f8f3fb1680c4641f
+  voice 0: 4:r 62 64 | 66 67 r | r 69 67 | 66 64 r | 62 r 64 | r 66 67 | 69 r 67 | r 66 64
+  voice 1: 4:50 52 54 | 55 57 r | 55 54 52 | r 50 52 | 54 55 r | 57 r 55 | 54 52 r | 50 52 54
+0.00 rests:2 Rests on the beat, beat in the other hand | 3/4, 132 quarter notes a minute | level 2.0, [3]/4, on Broken chords, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 297d801ca38ead40
+  voice 0: 4:60 64 r
+  voice 1: 4:36 40 43
+0.00 sixteenths:1 Sixteenths | 4/4, 60 quarter notes a minute | level 4.0, [4]/4, on Scales, hand 0, 0 bends
+  “”, 2 bars, -2 sharps, minor, in all cd3fff3489128643
+  voice 0: 4:r 16:67 69 70 72 74 75 77 79 4:r | 16:77 75 74 72 70 69 67 69 70 72 74 75 4:77
+  voice 1: 0:r | r
+0.00 sixteenths:3 Sixteenths, both hands | 4/4, 90 quarter notes a minute | level 4.0, [4]/4, on Any key, hand both, 0 bends
+  “”, 4 bars, 0 sharps, in all 979af7daa008c0e9
+  voice 0: 16:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 4:71
+  voice 1: 16:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 4:50
+0.00 sixteenths:2 Sixteenths, beat in the other hand | 4/4, 132 quarter notes a minute | level 4.0, [4]/4, on One note, hand both, 0 bends
+  “”, 8 bars, 4 sharps, in all 9a01cf54adf4fa66
+  voice 0: 16:76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 76 76 76 76 4:76
+  voice 1: 4:52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52
+0.00 mixed:1 Eighths and sixteenths | 3/4, 60 quarter notes a minute | level 4.5, [3]/4, on Five fingers, hand 0, 0 bends
+  “”, 1 bars, -2 sharps, in all d8139493e56864c4
+  voice 0: 16:70 72 8:74 75 16:77 75 74 72 8:70
+  voice 1: 0:r
+0.00 mixed:3 Eighths and sixteenths, both hands | 2/4, 90 quarter notes a minute | level 4.5, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 6 sharps, in all c64b981bfd9e77e4
+  voice 0: 8:66 16:70 73 78 66 8:70 | 73 16:78 66 4:70
+  voice 1: 16:42 46 8:49 54 16:42 46 | 49 54 8:42 4:46
+0.00 mixed:2 Eighths and sixteenths, beat in the other hand | 3/4, 132 quarter notes a minute | level 4.5, [3]/4, on Scales, hand both, 0 bends
+  “”, 4 bars, -7 sharps, minor, in all 8052d21a5b9e8dda
+  voice 0: 8:68 16:70 71 8:73 16:75 76 78 80 8:78 | 16:76 75 8:73 71 16:70 68 8:70 16:71 73 | 8:75 16:76 78 8:80 16:78 76 75 73 8:71 | 16:70 68 8:70 16:71 73 8:75 4:76
+  voice 1: 4:44 46 47 | 49 51 52 | 54 56 54 | 52 51 49
+0.00 thirtyseconds:1 Thirty-seconds | 3/4, 60 quarter notes a minute | level 7.0, [3]/4, on Any key, hand 0, 0 bends
+  “”, 8 bars, 0 sharps, in all 702d24bb9ebde8d5
+  voice 0: 8:71 71 32:71 71 71 71 71 71 71 71 4:71 | 8:71 71 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 8:71 71 32:71 71 71 71 71 71 71 71 4:71 | 16:71 71 32:71 71 71 71 16:71 71 32:71 71 71 71 4:71 | 16:71 71 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 16:71 71 | 71 71 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 16:71 71 | 32:71 71 71 71 16:71 71 4:71 71
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 thirtyseconds:3 Thirty-seconds, both hands | 3/4, 90 quarter notes a minute | level 7.0, [3]/4, on One note, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 6ba04563d122c471
+  voice 0: 32:72 72 72 72 72 72 72 72 8:72 32:72 72 72 72 72 72 72 72 16:72 72
+  voice 1: 32:48 48 48 48 16:48 48 32:48 48 48 48 48 48 48 48 16:48 48 32:48 48 48 48
+0.00 thirtyseconds:2 Thirty-seconds, beat in the other hand | 3/4, 132 quarter notes a minute | level 7.0, [3]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, 1 sharps, in all 9442ec99dea205ff
+  voice 0: 16:67 69 32:71 72 74 72 16:71 69 32:67 69 71 72 74 72 71 69 67 69 71 72 | 74 72 71 69 67 69 71 72 74 72 71 69 67 69 71 72 4:74
+  voice 1: 4:43 45 47 | 48 50 48
+0.00 dotted:1 Dotted quarters | 2/4, 60 quarter notes a minute | level 3.0, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 4 bars, -5 sharps, in all 5594742ba8a47ce3
+  voice 0: 4.:61 8:65 | 4.:68 8:73 | 4.:61 8:65 | 4.:68 8:73
+  voice 1: 0:r | r | r | r
+0.00 dotted:3 Dotted quarters, both hands | 3/4, 90 quarter notes a minute | level 3.0, [3]/4, on Scales, hand both, 0 bends
+  “”, 8 bars, -5 sharps, minor, in all d7e2367117db2c6b
+  voice 0: 4.:70 8:72 4:73 | 4.:75 8:77 4:78~ | 4.:78 8:80 4:82 | 4.:80 8:78 4:77~ | 4.:77 8:75 4:73 | 4.:72 8:70 4:72 | 4.:73 8:75 4:77~ | 4.:77 8:78 4:80
+  voice 1: 4.:46 8:48 4:49 | 4.:51 8:53 4:54 | 4.:56 8:58~ 4:58 | 4.:56 8:54 4:53 | 4.:51 8:49~ 4:49 | 4.:48 8:46 4:48 | 4.:49 8:51 4:53 | 4.:54 8:56 4:58
+0.00 dotted:2 Dotted quarters, beat in the other hand | 4/4, 132 quarter notes a minute | level 3.0, [4]/4, on Any key, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 29b676024c927947
+  voice 0: 4.:71 8:71 4.:71 8:71
+  voice 1: 4:50 50 50 50
+0.00 offbeats:1 Eighths off the beat | 2/4, 60 quarter notes a minute | level 3.5, [2]/4, on One note, hand 0, 0 bends
+  “”, 2 bars, 6 sharps, in all 5fc059634346a8cd
+  voice 0: 8:66 r r 66 | r 66 4:66
+  voice 1: 0:r | r
+0.00 offbeats:3 Eighths off the beat, both hands | 2/4, 90 quarter notes a minute | level 3.5, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 4 bars, -6 sharps, in all 3dc717e47f409e84
+  voice 0: 8:66 r r 68 | 70 r 71 r | 73 r r 71 | 70 r 4:68
+  voice 1: 8:r 42 r 44 | 46 r 47 r | r 49 r 47 | r 46 4:44
+0.00 offbeats:2 Eighths off the beat, beat in the other hand | 2/4, 132 quarter notes a minute | level 3.5, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 8 bars, 2 sharps, in all 4afe803741187edb
+  voice 0: 8:r 62 r 66 | 69 r 74 r | r 62 r 66 | r 69 74 r | r 62 r 66 | r 69 r 74 | r 62 r 66 | r 69 4:74
+  voice 1: 4:38 42 | 45 50 | 38 42 | 45 50 | 38 42 | 45 50 | 38 42 | 45 50
+0.00 ties:1 Ties over the beat | 4/4, 60 quarter notes a minute | level 3.5, [4]/4, on Scales, hand 0, 0 bends
+  “”, 1 bars, 0 sharps, minor, in all 426bebfc9e00453c
+  voice 0: 8:69 71 72 74 76 77 4:79
+  voice 1: 0:r
+0.00 ties:3 Ties over the beat, both hands | 3/4, 90 quarter notes a minute | level 3.5, [3]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 8141bd1116c74c87
+  voice 0: 8:71 71~ 4:71 8:71 71 | 71 71~ 71 71~ 4:71
+  voice 1: 8:50 50~ 50 50 50 50~ | 50 50 4:50 50
+0.00 ties:2 Ties over the beat, beat in the other hand | 2/4, 132 quarter notes a minute | level 3.5, [2]/4, on One note, hand both, 0 bends
+  “”, 4 bars, -5 sharps, in all 7d2b2f3c1c9e7085
+  voice 0: 8:73 73~ 73 73 | 73 73~ 4:73 | 8:73 73~ 73 73~ | 73 73 4:73
+  voice 1: 4:49 49 | 49 49 | 49 49 | 49 49
+0.00 syncopes:1 Syncopated eighths | 3/4, 60 quarter notes a minute | level 4.0, [3]/4, on Five fingers, hand 0, 0 bends
+  “”, 8 bars, 4 sharps, in all c2a402533848436c
+  voice 0: 8:64 4.:66 4:68 | 8:69 4:71 8:69 4:68 | 8:66 4.:64 4:66 | 8:68 4:69 71 8:69 | 68 4:66 64 8:66 | 68 4:69 8:71 4:69 | 8:68 4:66 64 8:66 | 68 4:69 71 8:69
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 syncopes:3 Syncopated eighths, both hands | 2/4, 90 quarter notes a minute | level 4.0, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 1 bars, -2 sharps, in all be9f99c10d5f5455
+  voice 0: 8:70 4.:74
+  voice 1: 8:46 4.:50
+0.00 syncopes:2 Syncopated eighths, beat in the other hand | 3/4, 132 quarter notes a minute | level 4.0, [3]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, 6 sharps, minor, in all 707fbce77a29639e
+  voice 0: 8:63 4.:65 4:66 | 8:68 4.:70 4:71
+  voice 1: 4:39 41 42 | 44 46 47
+0.00 swing:1 Swing eighths | 3/4, 60 quarter notes a minute | level 4.2, [3]/4, on Any key, hand 0, 0 bends
+  “”, 4 bars, 0 sharps, in all 50e8bd1bfbaf5dcf
+  voice 0: 4:71 71 8:71 71 | 4:71 8:71 71 71 71 | 4:71 71 8:71 71 | 71 71 71 71 4:71
+  voice 1: 0:r | r | r | r
+0.00 swing:3 Swing eighths, both hands | 3/4, 90 quarter notes a minute | level 4.2, [3]/4, on One note, hand both, 0 bends
+  “”, 8 bars, 2 sharps, in all bc49930b81ddab85
+  voice 0: 4:74 8:74 74 74 74 | 74 74 74 74 74 74 | 4:74 8:74 74 74 74 | 74 74 74 74 4:74 | 74 8:74 74 74 74 | 74 74 74 74 74 74 | 4:74 8:74 74 74 74 | 74 74 74 74 4:74
+  voice 1: 4:50 8:50 50 50 50 | 4:50 8:50 50 4:50 | 50 8:50 50 50 50 | 50 50 50 50 50 50 | 50 50 4:50 8:50 50 | 50 50 50 50 50 50 | 50 50 4:50 8:50 50 | 4:50 50 50
+0.00 swing:2 Swing eighths, beat in the other hand | 3/4, 132 quarter notes a minute | level 4.2, [3]/4, on Five fingers, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 819bafa6d26a29ac
+  voice 0: 8:60 62 64 65 4:67
+  voice 1: 4:48 50 52
+0.00 swingoff:1 Swing eighths off the beat | 2/4, 60 quarter notes a minute | level 5.5, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 2 bars, 1 sharps, in all c4b1fd74cd171f9b
+  voice 0: 8:r 67 r 71 | r 74 4:79
+  voice 1: 0:r | r
+0.00 swingoff:3 Swing eighths off the beat, both hands | 2/4, 90 quarter notes a minute | level 5.5, [2]/4, on Scales, hand both, 0 bends
+  “”, 4 bars, 4 sharps, minor, in all 61c6c1504e64c1e3
+  voice 0: 4.:61 8:63 | 64 66 68 69 | 4.:71 8:73 | r 71 4:69
+  voice 1: 8:37 39 r 40 | 42 4:44 8:45 | 47 49 r 47 | r 45 4:44
+0.00 swingoff:2 Swing eighths off the beat, beat in the other hand | 4/4, 132 quarter notes a minute | level 5.5, [4]/4, on Any key, hand both, 0 bends
+  “”, 8 bars, 0 sharps, in all 82d0be4e87dddaf6
+  voice 0: 4.:71 8:71 71 r 71 71 | 4.:71 8:71 71 4:71 8:71 | 4.:71 8:71 71 r 71 71 | 2:71 8:71 71 4:71 | 8:71 71 r 71 2:71 | 8:r 71 r 71 4:71 8:r 71 | 71 71 r 71 2:71 | 8:r 71 r 71 71 r 4:71
+  voice 1: 4:50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 50 50 50 50
+0.00 dotted8:1 Dotted eighths | 4/4, 60 quarter notes a minute | level 5.0, [4]/4, on One note, hand 0, 0 bends
+  “”, 1 bars, -2 sharps, in all 785c8c09eb26fb78
+  voice 0: 8.:70 16:70 8.:70 16:70 8.:70 16:70 8.:70 16:70
+  voice 1: 0:r
+0.00 dotted8:3 Dotted eighths, both hands | 2/4, 90 quarter notes a minute | level 5.0, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, 6 sharps, in all 3db0c06db07c59dd
+  voice 0: 4:66 8.:68 16:70 | 8.:71 16:73 4:71
+  voice 1: 8.:42 16:44 46 8.:47 | 16:49 8.:47 4:46
+0.00 dotted8:2 Dotted eighths, beat in the other hand | 2/4, 132 quarter notes a minute | level 5.0, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 4 bars, -6 sharps, in all ba709af8f029e7e9
+  voice 0: 8.:66 16:70 8.:73 16:78 | 8.:66 16:70 8.:73 16:78 | 8.:66 16:70 8.:73 16:78 | 66 8.:70 4:73
+  voice 1: 4:42 46 | 49 54 | 42 46 | 49 54
+0.00 syncopes16:1 Syncopated sixteenths | 4/4, 60 quarter notes a minute | level 6.0, [4]/4, on Scales, hand 0, 0 bends
+  “”, 8 bars, 1 sharps, minor, in all 101a80f904925198
+  voice 0: 8t3:64 66 67 16:69 8.:71 16:72 8:74 16:76 74 8:72 16:71 | 8t3:69 67 66 16:64 8:66 16:67 8t3:69 71 72 16:74 8.:76 | 8t3:74 72 71 16:69 8.:67 16:66 8:64 16:66 67 8:69 16:71 | 72 8:74 76 74 16:72 71 8.:69 16:67 8:66 16:64 | 8t3:66 67 69 16:71 8:72 16:74 76 8:74 72 71 16:69 | 8t3:67 66 64 66 67 69 16:71 8:72 16:74 8t3:76 74 72 | 71 69 67 16:66 8:64 16:66 67 8:69 71 72 16:74 | 76 8:74 16:72 71 8.:69 16:67 8.:66 4:64
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 syncopes16:3 Syncopated sixteenths, both hands | 4/4, 90 quarter notes a minute | level 6.0, [4]/4, on Any key, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 758b6819e5cafdb4
+  voice 0: 16:71 8.:71 16:71 8.:71 16:71 8:71 16:71 71 8.:71
+  voice 1: 16:50 8:50 50 50 16:50 50 8:50 50 50 16:50
+0.00 syncopes16:2 Syncopated sixteenths, beat in the other hand | 4/4, 132 quarter notes a minute | level 6.0, [4]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 1 sharps, in all 312e8b21eaf11976
+  voice 0: 16:67 8:67 16:67 67 8.:67 16:67 8.:67 16:67 8.:67 | 16:67 8:67 16:67 8:67 67 16:67 8.:67 4:67
+  voice 1: 4:43 43 43 43 | 43 43 43 43
+0.00 rests16:1 Sixteenth rests | 4/4, 60 quarter notes a minute | level 6.0, [4]/4, on Five fingers, hand 0, 0 bends
+  “”, 4 bars, -5 sharps, in all 4063ae0734489dfe
+  voice 0: 16:r 61 63 65 66 r 68 66 65 63 r 61 r 63 65 66 | 8:r 16:r 68 66 r 65 63 r 61 8:63 16:65 66 r 68 | r 66 65 63 61 r 63 65 66 68 r 66 r 65 63 61 | 8:r 16:63 65 66 r 68 66 65 63 r 61 4:63
+  voice 1: 0:r | r | r | r
+0.00 rests16:3 Sixteenth rests, both hands | 2/4, 90 quarter notes a minute | level 6.0, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 8 bars, 4 sharps, in all 634a1285b582a51
+  voice 0: 8:r 16:64 68 71 76 r 64 | r 68 8:71 16:r 76 64 68 | 8:r 16:71 76 64 68 r 71 | r 76 64 68 71 r 76 64 | 68 r 71 76 r 64 8:68 | 16:r 71 76 64 8:r 16:r 68 | 71 r 76 64 r 68 8:71 | 16:r 76 8:64 4:68
+  voice 1: 16:40 44 r 47 52 r 40 44 | r 47 52 40 r 44 47 52 | 40 44 r 47 52 r 40 44 | 47 r 52 40 8:r 16:r 44 | 47 r 52 40 8:r 16:44 47 | 8:r 16:r 52 r 40 44 47 | 52 r 40 44 8:r 16:47 52 | 8:r 16:40 44 4:47
+0.00 rests16:2 Sixteenth rests, beat in the other hand | 2/4, 132 quarter notes a minute | level 6.0, [2]/4, on Scales, hand both, 0 bends
+  “”, 1 bars, 2 sharps, minor, in all 809b9a50009b683e
+  voice 0: 8:r 16:71 73 74 76 r 78
+  voice 1: 4:47 49
+0.00 compound:1 Three to a beat | 12/8, 60 dotted quarter notes a minute | level 3.0, [3, 3, 3, 3]/8, on Any key, hand 0, 0 bends
+  “”, 2 bars, 0 sharps, in all f22f5a98d1954f95
+  voice 0: 4.:71 4:71 8:71 4.:71 8:71 71 71 | 4:71 8:71 4.:71 4:71 8:71 4.:71
+  voice 1: 0:r | r
+0.00 compound:3 Three to a beat, both hands | 12/8, 90 dotted quarter notes a minute | level 3.0, [3, 3, 3, 3]/8, on One note, hand both, 0 bends
+  “”, 4 bars, -6 sharps, in all 8e4f8c077cf1cbdf
+  voice 0: 8:66 66 66 4.:66 8:66 66 66 66 66 66 | 4:66 8:66 4:66 8:66 4:66 8:66 66 66 66 | 66 66 66 4.:66 8:66 66 66 66 66 66 | 66 66 66 4.:66 4:66 8:66 4.:66
+  voice 1: 4:42 8:42 42 42 42 4.:42 4:42 8:42 | 4.:42 42 42 42 | 4:42 8:42 42 42 42 4.:42 4:42 8:42 | 4:42 8:42 4:42 8:42 4:42 8:42 4.:42
+0.00 compound:2 Three to a beat, beat in the other hand | 9/8, 132 dotted quarter notes a minute | level 3.0, [3, 3, 3]/8, on Five fingers, hand both, 0 bends
+  “”, 8 bars, 2 sharps, in all d96d3ed562e5b43c
+  voice 0: 8:62 64 66 67 69 67 66 64 62 | 64 66 67 69 67 66 64 62 64 | 66 67 69 67 66 64 62 64 66 | 4.:67 4:69 8:67 4:66 8:64 | 4:62 8:64 4.:66 67 | 8:69 67 66 64 62 64 4:66 8:67 | 4:69 8:67 4.:66 64 | 8:62 64 66 4:67 8:69 4.:67
+  voice 1: 4.:50 52 54 | 55 57 55 | 54 52 50 | 52 54 55 | 57 55 54 | 52 50 52 | 54 55 57 | 55 54 52
+0.00 compoundrests:1 Three to a beat, with rests | 6/8, 60 dotted quarter notes a minute | level 4.5, [3, 3]/8, on Broken chords, hand 0, 0 bends
+  “”, 1 bars, 0 sharps, in all 86a0ce3aa31e5ff
+  voice 0: 4:r 8:60 64 4:67
+  voice 1: 0:r
+0.00 compoundrests:3 Three to a beat, with rests, both hands | 6/8, 90 dotted quarter notes a minute | level 4.5, [3, 3]/8, on Scales, hand both, 0 bends
+  “”, 2 bars, -2 sharps, minor, in all 5131ac20a2bbdbe9
+  voice 0: 8:r 67 69 70 72 r | 74 75 r 4.:77
+  voice 1: 8:r 43 45 46 48 r | 50 51 r 4.:53
+0.00 compoundrests:2 Three to a beat, with rests, beat in the other hand | 12/8, 132 dotted quarter notes a minute | level 4.5, [3, 3, 3, 3]/8, on Any key, hand both, 0 bends
+  “”, 4 bars, 0 sharps, in all f11f91aa1e2e7ad9
+  voice 0: 8:71 4:71 r 8:71 4:r 8:71 71 4:71 | 8:71 71 r 71 71 r 71 r 71 71 r 71 | 71 4:71 r 8:71 4:r 8:71 71 4:71 | 8:r 71 71 71 4:71 8:71 71 r 4.:71
+  voice 1: 4.:50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 50 50 50 50
+0.00 siciliano:1 Three to a beat, dotted | 9/8, 60 dotted quarter notes a minute | level 5.0, [3, 3, 3]/8, on One note, hand 0, 0 bends
+  “”, 8 bars, 4 sharps, in all ce01814c2c86c9a9
+  voice 0: 8.:76 16:76 8:76 4:76 16:76 76 8.:76 16:76 8:76 | 8.:76 16:76 8:76 4:76 16:76 76 8.:76 16:76 8:76 | 8.:76 16:76 8:76 4:76 16:76 76 8.:76 16:76 8:76 | 4:76 16:76 76 8.:76 16:76 8:76 4:76 16:76 76 | 8.:76 16:76 8:76 4:76 16:76 76 4:76 16:76 76 | 8.:76 16:76 8:76 8.:76 16:76 8:76 8.:76 16:76 8:76 | 8.:76 16:76 8:76 4:76 16:76 76 4:76 16:76 76 | 8.:76 16:76 8:76 8.:76 16:76 8:76 4.:76
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 siciliano:3 Three to a beat, dotted, both hands | 12/8, 90 dotted quarter notes a minute | level 5.0, [3, 3, 3, 3]/8, on Five fingers, hand both, 0 bends
+  “”, 1 bars, -2 sharps, in all cd1f7bef5c3a7c42
+  voice 0: 8.:70 16:72 8:74 8.:75 16:77 8:75 8.:74 16:72 8:70 4:72 16:74 75
+  voice 1: 8.:46 16:48 8:50 8.:51 16:53 8:51 8.:50 16:48 8:46 4:48 16:50 51
+0.00 siciliano:2 Three to a beat, dotted, beat in the other hand | 12/8, 132 dotted quarter notes a minute | level 5.0, [3, 3, 3, 3]/8, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 6 sharps, in all c197ed3f4776a396
+  voice 0: 8.:66 16:70 8:73 8.:78 16:66 8:70 8.:73 16:78 8:66 4:70 16:73 78 | 8.:66 16:70 8:73 8.:78 16:66 8:70 8.:73 16:78 8:66 4.:70
+  voice 1: 4.:42 46 49 54 | 42 46 49 54
+0.00 compound16:1 Three to a beat, sixteenths | 12/8, 60 dotted quarter notes a minute | level 5.5, [3, 3, 3, 3]/8, on Scales, hand 0, 0 bends
+  “”, 4 bars, -7 sharps, minor, in all 62056c83f28a967b
+  voice 0: 8:68 16:70 71 8:73 16:75 76 8:78 80 4:78 16:76 75 8:73 71 16:70 68 | 8:70 16:71 73 8:75 76 78 16:80 78 8:76 16:75 73 8:71 4:70 16:68 70 | 8:71 16:73 75 8:76 16:78 80 8:78 76 4:75 16:73 71 8:70 68 16:70 71 | 73 75 76 78 80 78 8:76 16:75 73 8:71 70 68 16:70 71 4.:73
+  voice 1: 0:r | r | r | r
+0.00 compound16:3 Three to a beat, sixteenths, both hands | 9/8, 90 dotted quarter notes a minute | level 5.5, [3, 3, 3]/8, on Any key, hand both, 0 bends
+  “”, 8 bars, 0 sharps, in all 69c06462ed9111e2
+  voice 0: 16:71 71 71 71 71 71 4:71 16:71 71 4:71 16:71 71 | 8:71 71 16:71 71 8:71 16:71 71 8:71 71 71 16:71 71 | 71 71 71 71 71 71 4:71 16:71 71 4:71 16:71 71 | 4:71 16:71 71 4:71 16:71 71 71 71 8:71 71 | 4:71 16:71 71 71 71 8:71 71 4:71 16:71 71 | 8:71 16:71 71 8:71 71 16:71 71 8:71 71 71 16:71 71 | 4:71 16:71 71 71 71 8:71 71 4:71 16:71 71 | 8:71 16:71 71 8:71 16:71 71 71 71 71 71 4.:71
+  voice 1: 8:50 16:50 50 8:50 50 50 16:50 50 50 50 8:50 50 | 4:50 16:50 50 4:50 16:50 50 8:50 50 16:50 50 | 8:50 16:50 50 8:50 50 50 16:50 50 50 50 8:50 50 | 16:50 50 50 50 50 50 50 50 8:50 50 16:50 50 8:50 50 | 50 16:50 50 8:50 50 16:50 50 8:50 50 50 16:50 50 | 50 50 50 50 50 50 4:50 16:50 50 50 50 8:50 50 | 50 16:50 50 8:50 50 16:50 50 8:50 50 50 16:50 50 | 50 50 8:50 50 16:50 50 50 50 50 50 4.:50
+0.00 compound16:2 Three to a beat, sixteenths, beat in the other hand | 9/8, 132 dotted quarter notes a minute | level 5.5, [3, 3, 3]/8, on One note, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 866c93b12454dc8e
+  voice 0: 8:72 72 16:72 72 72 72 8:72 72 16:72 72 8:72 72
+  voice 1: 4.:48 48 48
+0.00 duplets:1 Two and four against three eighths | 6/8, 60 dotted quarter notes a minute | level 7.0, [3, 3]/8, on Five fingers, hand 0, 0 bends
+  “”, 2 bars, 1 sharps, in all 6da1bc06b2921cc8
+  voice 0: 8t2:67 69 8t4:71 72 74 72 | 8t2:71 69 4.:67
+  voice 1: 0:r | r
+0.00 duplets:3 Two and four against three eighths, both hands | 9/8, 90 dotted quarter notes a minute | level 7.0, [3, 3, 3]/8, on Broken chords, hand both, 0 bends
+  “”, 4 bars, -5 sharps, in all 49f7e00bab6c242f
+  voice 0: 8t2:61 65 68 73 61 65 | 8t4:68 73 61 65 8t2:68 73 61 65 | 68 73 61 65 68 73 | 61 65 8t4:68 73 61 65 4.:68
+  voice 1: 8t4:37 41 44 49 37 41 44 49 37 41 44 49 | 8t2:37 41 44 49 37 41 | 8t4:44 49 37 41 44 49 37 41 44 49 37 41 | 44 49 37 41 8t2:44 49 4.:37
+0.00 duplets:2 Two and four against three eighths, beat in the other hand | 9/8, 132 dotted quarter notes a minute | level 7.0, [3, 3, 3]/8, on Scales, hand both, 0 bends
+  “”, 8 bars, -5 sharps, minor, in all 68076cc6aafe96a0
+  voice 0: 8t2:70 72 8t4:73 75 77 78 8t2:80 82 | 8t4:80 78 77 75 73 72 70 72 8t2:73 75 | 77 78 8t4:80 82 80 78 8t2:77 75 | 73 72 70 72 73 75 | 8t4:77 78 80 82 80 78 77 75 8t2:73 72 | 70 72 73 75 8t4:77 78 80 82 | 80 78 77 75 73 72 70 72 8t2:73 75 | 77 78 80 82 4.:80
+  voice 1: 4.:46 48 49 | 51 53 54 | 56 58 56 | 54 53 51 | 49 48 46 | 48 49 51 | 53 54 56 | 58 56 54
+0.00 triplets:1 Triplets | 4/4, 60 quarter notes a minute | level 4.0, [4]/4, on Any key, hand 0, 0 bends
+  “”, 1 bars, 0 sharps, in all 9fbda459d98d1319
+  voice 0: 8t3:71 71 71 71 71 71 71 71 71 71 71 71
+  voice 1: 0:r
+0.00 triplets:3 Triplets, both hands | 4/4, 90 quarter notes a minute | level 4.0, [4]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 6 sharps, in all 690d7a0ec60a0e5c
+  voice 0: 8t3:66 66 66 66 66 66 66 66 66 66 66 66 | 66 66 66 66 66 66 66 66 66 4:66
+  voice 1: 8t3:42 42 42 42 42 42 42 42 42 42 42 42 | 42 42 42 42 42 42 42 42 42 4:42
+0.00 triplets:2 Triplets, beat in the other hand | 4/4, 132 quarter notes a minute | level 4.0, [4]/4, on Five fingers, hand both, 0 bends
+  “”, 4 bars, -6 sharps, in all f52822c335ec6e1c
+  voice 0: 8t3:66 68 70 71 73 71 70 68 66 68 70 71 | 73 71 70 68 66 68 70 71 73 71 70 68 | 66 68 70 71 73 71 70 68 66 68 70 71 | 73 71 70 68 66 68 70 71 73 4:71
+  voice 1: 4:42 44 46 47 | 49 47 46 44 | 42 44 46 47 | 49 47 46 44
+0.00 tripletmixed:1 Triplets with long notes and rests | 3/4, 60 quarter notes a minute | level 5.5, [3]/4, on Broken chords, hand 0, 0 bends
+  “”, 8 bars, 2 sharps, in all 340f71dd4015eafe
+  voice 0: 8t3:r 62 66 69 4t3:74 8t3:62 4t3:66 | 8t3:r 69 74 62 4t3:66 69 8t3:74 | r 62 66 69 4t3:74~ 8t3:74 4t3:62 | 8t3:66 69 r r 74 62~ 8:62 66 | 4t3:69 8t3:74 62 r 66 69 r 74 | 62 4t3:66 8t3:69 r 74 8:62 66 | 4t3:69 8t3:74 62 r 66 69 r 74 | 4:62 8t3:66 4t3:69 4:74
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 tripletmixed:3 Triplets with long notes and rests, both hands | 2/4, 90 quarter notes a minute | level 5.5, [2]/4, on Scales, hand both, 0 bends
+  “”, 1 bars, 0 sharps, minor, in all e0a43efe7d676500
+  voice 0: 4t3:69 8t3:71 72 4t3:74
+  voice 1: 8t3:45 r 47 48 50 r
+0.00 tripletmixed:2 Triplets with long notes and rests, beat in the other hand | 4/4, 132 quarter notes a minute | level 5.5, [4]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 64000d81d52fe667
+  voice 0: 8t3:71 r 71 71 4t3:71 8t3:71 r 71 r 71 71 | 71 r 71 71 71 r 71 71 r 4:71
+  voice 1: 4:50 50 50 50 | 50 50 50 50
+0.00 bigtriplets:1 Quarter triplets | 2/4, 60 quarter notes a minute | level 6.5, [2]/4, on One note, hand 0, 0 bends
+  “”, 4 bars, -5 sharps, in all 5182721490dd665f
+  voice 0: 4t3:73 73 73 | 73 73 73 | 73 73 73 | 73 73 73
+  voice 1: 0:r | r | r | r
+0.00 bigtriplets:3 Quarter triplets, both hands | 2/4, 90 quarter notes a minute | level 6.5, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 8 bars, 4 sharps, in all eec136de45967f20
+  voice 0: 4t3:64 66 68 | 69 71 69 | 68 66 64 | 66 68 69 | 71 69 68 | 66 64 66 | 68 69 71 | 69 68 66
+  voice 1: 4t3:52 54 56 | 57 59 57 | 56 54 52 | 54 56 57 | 59 57 56 | 54 52 54 | 56 57 59 | 57 56 54
+0.00 bigtriplets:2 Quarter triplets, beat in the other hand | 4/4, 132 quarter notes a minute | level 6.5, [4]/4, on Broken chords, hand both, 0 bends
+  “”, 1 bars, -2 sharps, in all 95e3428b9a0fbead
+  voice 0: 4t3:70 74 77 82 70 74
+  voice 1: 4:46 50 53 58
+0.00 sixes:1 Six to a beat | 2/4, 60 quarter notes a minute | level 6.0, [2]/4, on Scales, hand 0, 0 bends
+  “”, 2 bars, 6 sharps, minor, in all be93365bf82cd855
+  voice 0: 16t6:63 65 66 68 70 71 73 75 73 71 70 68 | 66 65 63 65 66 68 4:70
+  voice 1: 0:r | r
+0.00 sixes:3 Six to a beat, both hands | 3/4, 90 quarter notes a minute | level 6.0, [3]/4, on Any key, hand both, 0 bends
+  “”, 4 bars, 0 sharps, in all 39c157645a879b67
+  voice 0: 16t6:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 4:71
+  voice 1: 16t6:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 4:50
+0.00 sixes:2 Six to a beat, beat in the other hand | 2/4, 132 quarter notes a minute | level 6.0, [2]/4, on One note, hand both, 0 bends
+  “”, 8 bars, 2 sharps, in all 8c3c511f57d359e3
+  voice 0: 16t6:74 74 74 74 74 74 8:74 16:74 74 | 16t6:74 74 74 74 74 74 16:74 74 8:74 | 16t6:74 74 74 74 74 74 8:74 16:74 74 | 16t6:74 74 74 74 74 74 16:74 74 8:74 | 16t6:74 74 74 74 74 74 74 74 74 74 74 74 | 74 74 74 74 74 74 74 74 74 74 74 74 | 74 74 74 74 74 74 74 74 74 74 74 74 | 74 74 74 74 74 74 4:74
+  voice 1: 4:50 50 | 50 50 | 50 50 | 50 50 | 50 50 | 50 50 | 50 50 | 50 50
+0.00 fives:1 Five to a beat | 3/4, 60 quarter notes a minute | level 7.5, [3]/4, on Five fingers, hand 0, 0 bends
+  “”, 1 bars, 0 sharps, in all 533790973e11efad
+  voice 0: 16t5:60 62 64 65 67 65 64 62 60 62 64 65 67 65 64
+  voice 1: 0:r
+0.00 fives:3 Five to a beat, both hands | 2/4, 90 quarter notes a minute | level 7.5, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 1 sharps, in all 2a9f7f21ece1b42b
+  voice 0: 16t5:67 71 74 79 67 71 74 79 67 71 | 74 79 67 71 74 4:79
+  voice 1: 16:r 43 8:47 16t5:50 55 43 47 50 | 55 43 47 50 55 4:43
+0.00 fives:2 Five to a beat, beat in the other hand | 4/4, 132 quarter notes a minute | level 7.5, [4]/4, on Scales, hand both, 0 bends
+  “”, 4 bars, 4 sharps, minor, in all cde67efcfa3dbbec
+  voice 0: 16t5:61 63 64 66 68 69 71 73 71 69 68 66 64 63 61 63 64 66 68 69 | 71 73 71 69 68 66 64 63 61 63 64 66 68 69 71 73 71 69 68 66 | 64 63 61 63 64 66 68 69 71 73 71 69 68 66 64 63 61 63 64 66 | 68 69 71 73 71 69 68 66 64 63 61 63 64 66 68 4:69
+  voice 1: 4:37 39 40 42 | 44 45 47 49 | 47 45 44 42 | 40 39 37 39
+0.00 sevens:1 Seven to a beat | 3/4, 60 quarter notes a minute | level 8.5, [3]/4, on Any key, hand 0, 0 bends
+  “”, 8 bars, 0 sharps, in all aefae2c5ca07d09
+  voice 0: 16t7:71 71 71 71 71 71 71 71 71 71 71 71 71 71 16t5:71 71 71 71 71 | 16t7:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 16t5:71 71 71 71 71 | 16t7:71 71 71 71 71 71 71 16t5:71 71 71 71 71 16t7:71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16t5:71 71 71 71 71 16t7:71 71 71 71 71 71 71 4:71
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 sevens:3 Seven to a beat, both hands | 2/4, 90 quarter notes a minute | level 8.5, [2]/4, on One note, hand both, 0 bends
+  “”, 1 bars, -2 sharps, in all d77dd80449c6cbcf
+  voice 0: 16t7:70 70 70 70 70 70 70 70 70 70 70 70 70 70
+  voice 1: 16t7:46 46 46 46 46 46 46 46 46 46 46 46 46 46
+0.00 sevens:2 Seven to a beat, beat in the other hand | 3/4, 132 quarter notes a minute | level 8.5, [3]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, 6 sharps, in all 531d6ada0419b5f2
+  voice 0: 16t7:66 68 70 71 73 71 70 68 66 68 70 71 73 71 70 68 66 68 70 71 73 | 71 70 68 66 68 70 71 73 71 70 68 66 68 70 4:71
+  voice 1: 4:42 44 46 | 47 49 47
+0.00 five4:1 Five quarters | 5/4 (2+3), 60 quarter notes a minute | level 4.0, [2, 3]/4, on Broken chords, hand 0, 0 bends
+  “”, 4 bars, -6 sharps, in all a6c21f9e60e0e1b
+  voice 0: 8:66 70 4:73 8:78 66 70 73 78 66 | 2:70 8:73 78 2:66 | 8:70 73 4:78 8:66 70 73 78 66 70 | 4:73 78 66 8:70 73 4:78
+  voice 1: 0:r | r | r | r
+0.00 five4:3 Five quarters, both hands | 5/4 (2+3), 90 quarter notes a minute | level 4.0, [2, 3]/4, on Scales, hand both, 0 bends
+  “”, 8 bars, 1 sharps, minor, in all 114748c7911a377d
+  voice 0: 4:64 2:66 4:67 8:69 71 | 4:72 74 2:76 8:74 72 | 4:71 2:69 4:67 8:66 64 | 2:66 8:67 69 2:71 | 8:72 74 2:76 4:74 72 | 71 8:69 67 66 64 66 67 69 71 | 72 74 2:76 4:74 72 | 71 69 67 8:66 64 4:66
+  voice 1: 8:40 42 43 45 47 48 4:50 8:52 50 | 2:48 47 4:45 | 8:43 42 40 42 43 45 4:47 8:48 50 | 52 50 48 47 2:45 8:43 42 | 2:40 4:42 43 45 | 2:47 48 4:50 | 2:52 4:50 48 47 | 45 8:43 42 2:40 4:42
+0.00 five4:2 Five quarters, beat in the other hand | 5/4 (2+3), 132 quarter notes a minute | level 4.0, [2, 3]/4, on Any key, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 9604861ce67b0604
+  voice 0: 2:71 8:71 71 71 71 4:71
+  voice 1: 4:50 50 50 50 50
+0.00 uneven:1 Eighths in twos and threes | 7/8 (2+3+2), 120 eighth notes a minute | level 6.0, [2, 3, 2]/8, on One note, hand 0, 0 bends
+  “”, 2 bars, 1 sharps, in all a9eb279dccfe4bc
+  voice 0: 4:67 67 8:67 67 67 | 67 67 67 67 67 4:67
+  voice 1: 0:r | r
+0.00 uneven:3 Eighths in twos and threes, both hands | 5/8 (3+2), 180 eighth notes a minute | level 6.0, [3, 2]/8, on Five fingers, hand both, 0 bends
+  “”, 4 bars, -5 sharps, in all e0b021852596b476
+  voice 0: 4.:61 4:63 | 8:65 66 68 4:66 | 4.:65 4:63 | 8:61 63 65 4:66
+  voice 1: 4.:49 8:51 53 | 4.:54 8:56 54 | 4.:53 8:51 49 | 51 53 54 4:56
+0.00 uneven:2 Eighths in twos and threes, beat in the other hand | 5/8 (3+2), 264 eighth notes a minute | level 6.0, [3, 2]/8, on Broken chords, hand both, 0 bends
+  “”, 8 bars, 4 sharps, in all 9c713dc7048a1ec2
+  voice 0: 4.:64 8t3:68 71 76 | 4.:64 8:68 71 | 4.:76 8t3:64 68 71 | 4.:76 4:64 | 68 8:71 4:76 | 8:64 68 71 4:76 | 64 8:68 4:71 | 76 8:64 4:68
+  voice 1: 4.:40 4:44 | 4.:47 4:52 | 4.:40 4:44 | 4.:47 4:52 | 4.:40 4:44 | 4.:47 4:52 | 4.:40 4:44 | 4.:47 4:52
+0.00 changing:1 Changing metres | 40 dotted quarter notes a minute | level 7.0, [3, 3]/8, on Scales, hand 0, 0 bends
+  “”, 1 bars, 2 sharps, minor, in all 33a39c7a876d9ed1
+  voice 0: 4:71 73 74 8:76
+  voice 1: 0:r
+0.00 changing:3 Changing metres, both hands | 60 dotted quarter notes a minute | level 7.0, [3]/8, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all e08352849bd30de6
+  voice 0: 8:71 71 4:71 4.:71 | 8:71 71 4.:71
+  voice 1: 4:50 8:50 50 50 50 50 | 50 50 4.:50
+0.00 changing:2 Changing metres, beat in the other hand | 132 quarter notes a minute | level 7.0, [4]/4, on One note, hand both, 0 bends
+  “”, 4 bars, -6 sharps, in all 4d6dbf589b36634f
+  voice 0: 4:66 66 8:66 | 66 66 66 | 4:66 66 8:66 | 66 66 4:66
+  voice 1: 4:42 4.:42 | 42 | 4:42 4.:42 | 4:42 42
+0.00 slower:1 Ritardando | 4/4, 60 quarter notes a minute | level 4.0, [4]/4, on Five fingers, hand 0 rit.@11520, 1 bends
+  “”, 8 bars, 2 sharps, in all f226fc7f0f61e027
+  voice 0: 4:62 8:64 66 4:67 8:69 67 | 66 64 62 64 66 67 69 67 | 4:66 8:64 62 4:64 8:66 67 | 69 67 4:66 64 8:62 64 | 4:66 8:67 69 4:67 8:66 64 | 4:62 8:64 66 4:67 8:69 67 | 4:66 8:64 62 4:64 8:66 67 | 69 67 66 64 4:62 64
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 slower:3 Ritardando, both hands | 4/4, 90 quarter notes a minute | level 4.0, [4]/4, on Broken chords, hand both rit.@5760, 1 bends
+  “”, 4 bars, 0 sharps, in all fffe7964895a68af
+  voice 0: 8:60 64 67 72 4:60 8:64 67 | 72 60 64 67 4:72 60 | 8:64 67 72 60 4:64 8:67 72 | 60 64 67 72 60 64 4:67
+  voice 1: 8:36 40 43 48 4:36 8:40 43 | 48 36 40 43 48 36 4:40 | 8:43 48 36 40 4:43 8:48 36 | 4:40 8:43 48 36 40 4:43
+0.00 slower:2 Ritardando, beat in the other hand | 2/4, 132 quarter notes a minute | level 4.0, [2]/4, on Scales, hand both rit.@1920, 1 bends
+  “”, 4 bars, -2 sharps, minor, in all a3b735fdd9f48d2d
+  voice 0: 8:67 69 70 72 | 74 75 4:77 | 8:79 77 75 74 | 4:72 70
+  voice 1: 4:43 45 | 46 48 | 50 51 | 53 55
+0.00 faster:1 Accelerando | 4/4, 60 quarter notes a minute | level 4.5, [4]/4, on Any key, hand 0 accel.@5760, 1 bends
+  “”, 4 bars, 0 sharps, in all f052f5f2c4a05a53
+  voice 0: 4:71 8:71 71 4:71 8:71 71 | 4:71 8:71 71 71 71 4:71 | 71 8:71 71 4:71 8:71 71 | 71 71 71 71 4:71 71
+  voice 1: 0:r | r | r | r
+0.00 faster:3 Accelerando, both hands | 2/4, 90 quarter notes a minute | level 4.5, [2]/4, on One note, hand both accel.@5760, 1 bends
+  “”, 8 bars, 4 sharps, in all 6ee799c0e04e3a57
+  voice 0: 8:76 76 4:76 | 8:76 76 4:76 | 8:76 76 4:76 | 8:76 76 76 76 | 4:76 8:76 76 | 76 76 4:76 | 76 8:76 76 | 76 76 4:76
+  voice 1: 4:52 8:52 52 | 52 52 52 52 | 4:52 8:52 52 | 52 52 4:52 | 52 8:52 52 | 52 52 52 52 | 4:52 8:52 52 | 52 52 4:52
+0.00 faster:2 Accelerando, beat in the other hand | 3/4, 132 quarter notes a minute | level 4.5, [3]/4, on Five fingers, hand both accel.@2880, 1 bends
+  “”, 4 bars, -2 sharps, in all a3fd0e3cc9b0fe64
+  voice 0: 4:70 8:72 74 75 77 | 75 74 72 70 72 74 | 4:75 8:77 75 74 72 | 70 72 74 75 4:77
+  voice 1: 4:46 48 50 | 51 53 51 | 50 48 46 | 48 50 51
+0.00 atempo:1 Ritardando, then in tempo | 4/4, 60 quarter notes a minute | level 5.0, [4]/4, on Broken chords, hand 0 rit.@1920 a tempo@3840, 1 bends
+  “”, 4 bars, 6 sharps, in all 12d2ff363275be0
+  voice 0: 8:66 70 4:73 2:78 | 8:66 70 73 78 66 70 73 78 | 66 70 4:73 2:78 | 8:66 70 4:73 2:78
+  voice 1: 0:r | r | r | r
+0.00 atempo:3 Ritardando, then in tempo, both hands | 2/4, 90 quarter notes a minute | level 5.0, [2]/4, on Scales, hand both rit.@0 a tempo@1920, 1 bends
+  “”, 4 bars, -7 sharps, minor, in all b51dfd14cfe64f8d
+  voice 0: 8:68 70 4:71 | 73 8:75 76 | 78 80 4:78 | 8:76 75 4:73
+  voice 1: 8:44 46 47 49 | 51 52 54 56 | 54 52 51 49 | 47 46 4:44
+0.00 atempo:2 Ritardando, then in tempo, beat in the other hand | 2/4, 132 quarter notes a minute | level 5.0, [2]/4, on Any key, hand both rit.@1920 a tempo@3840, 1 bends
+  “”, 8 bars, 0 sharps, in all 215e87760298be09
+  voice 0: 8:71 71 4:71 | 8:71 71 71 71 | 71 71 4:71 | 71 71 | 71 71 | 8:71 71 71 71 | 4:71 71 | 8:71 71 4:71
+  voice 1: 4:50 50 | 50 50 | 50 50 | 50 50 | 50 50 | 50 50 | 50 50 | 50 50
+0.00 waves:1 Accelerando, then ritardando | 3/4, 60 quarter notes a minute | level 6.0, [3]/4, on One note, hand 0 accel.@0 rit.@2880, 2 bends
+  “”, 4 bars, 0 sharps, in all 93e72779aa391937
+  voice 0: 4:72 8:72 72 72 72 | 72 72 72 72 4:72 | 72 8:72 72 72 72 | 4:72 72 72
+  voice 1: 0:r | r | r | r
+0.00 waves:3 Accelerando, then ritardando, both hands | 4/4, 90 quarter notes a minute | level 6.0, [4]/4, on Five fingers, hand both accel.@0 rit.@3840, 2 bends
+  “”, 4 bars, 1 sharps, in all 9a9b79e4b3b44a84
+  voice 0: 4:r r 67 8:69 71 | 72 74 4:72 71 69 | r r 67 8:69 71 | 4:72 8:74 72 71 69 4:67
+  voice 1: 8:43 45 4:r 47 48 | 50 8:48 47 45 43 45 47 | 48 50 4:r 48 47 | 45 43 r 45
+0.00 waves:2 Accelerando, then ritardando, beat in the other hand | 2/4, 132 quarter notes a minute | level 6.0, [2]/4, on Broken chords, hand both accel.@0 rit.@1920, 2 bends
+  “”, 4 bars, -5 sharps, in all 3f4b75c9a2ae606c
+  voice 0: 4:61 65 | 68 8:73 61 | 4:65 68 | 8:73 61 4:65
+  voice 1: 4:37 41 | 44 49 | 37 41 | 44 49
+0.00 alone:1 Slower and faster on your own | 2/4, 60 quarter notes a minute | level 7.0, [2]/4, on Scales, hand 0 accel.@0 rit.@3840, 2 bends
+  “”, 8 bars, -5 sharps, minor, in all 3650ea0077f1b205
+  voice 0: 4:70 8:72 73 | 4:75 8.:77 16:78 | 4:80 8:82 80 | 78 77 8.:75 16:73 | 8:72 70 8.:72 16:73 | 8:75 77 4:78 | 8:80 82 8.:80 16:78 | 8:77 75 4:73
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 alone:3 Slower and faster on your own, both hands | 4/4, 90 quarter notes a minute | level 7.0, [4]/4, on Any key, hand both accel.@3840, 1 bends
+  “”, 4 bars, 0 sharps, in all b860b2c2f8b86bf9
+  voice 0: 8:71 71 71 71 71 71 4:71 | 8:71 71 4:71 71 8:71 71 | 71 71 71 71 71 71 4:71 | 8:71 71 4:71 71 71
+  voice 1: 4:50 8:50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 | 4:50 8:50 50 50 50 50 50 | 50 50 50 50 50 50 4:50
+0.00 alone:2 Slower and faster on your own, beat in the other hand | 2/4, 132 quarter notes a minute | level 7.0, [2]/4, on One note, hand both accel.@0 rit.@1920, 2 bends
+  “”, 4 bars, 6 sharps, in all 7cdf40209c720459
+  voice 0: 8:66 66 66 66 | 66 66 66 66 | 66 66 66 66 | 4:66 66
+  voice 1: 4:42 42 | 42 42 | 42 42 | 42 42
+0.00 tresillo:1 Tresillo, 3+3+2 | 4/4, 60 quarter notes a minute | level 4.5, [4]/4, on Five fingers, hand 0, 0 bends
+  “”, 4 bars, -6 sharps, in all 636abf79645adb2a
+  voice 0: 4.:66 68 4:70 | 4.:71 73 4:71 | 4.:70 68 4:66 | 4.:68 70 4:71
+  voice 1: 0:r | r | r | r
+0.00 tresillo:2 Tresillo, 3+3+2, beat in the other hand | 4/4, 90 quarter notes a minute | level 4.5, [4]/4, on Broken chords, hand both, 0 bends
+  “”, 8 bars, 2 sharps, in all a9e5a61ac30ae66a
+  voice 0: 4.:62 66 4:69 | 4.:74 62 4:66 | 4.:69 74 4:62 | 4.:66 69 4:74 | 4.:62 66 4:69 | 4.:74 62 4:66 | 4.:69 74 4:62 | 4.:66 69 4:74
+  voice 1: 4:38 42 45 50 | 38 42 45 50 | 38 42 45 50 | 38 42 45 50 | 38 42 45 50 | 38 42 45 50 | 38 42 45 50 | 38 42 45 50
+0.00 tresillo:2 Tresillo, 3+3+2, beat in the other hand | 4/4, 132 quarter notes a minute | level 4.5, [4]/4, on Scales, hand both, 0 bends
+  “”, 1 bars, 0 sharps, minor, in all e9c9dfcd45f07e1f
+  voice 0: 4.:69 71 4:72
+  voice 1: 4:45 47 48 50
+0.00 charleston:1 Charleston | 4/4, 60 quarter notes a minute | level 4.5, [4]/4, on Any key, hand 0, 0 bends
+  “”, 2 bars, 0 sharps, in all e84d3e25a26f8e3d
+  voice 0: 4.:71 8:71 2:r | 4.:71 8:71 2:r
+  voice 1: 0:r | r
+0.00 charleston:2 Charleston, beat in the other hand | 4/4, 90 quarter notes a minute | level 4.5, [4]/4, on One note, hand both, 0 bends
+  “”, 4 bars, -5 sharps, in all 815e00d1f85c5c
+  voice 0: 4.:73 8:73 2:r | 4.:73 8:73 2:r | 4.:73 8:73 2:r | 4.:73 8:73 2:r
+  voice 1: 4:49 49 49 49 | 49 49 49 49 | 49 49 49 49 | 49 49 49 49
+0.00 charleston:2 Charleston, beat in the other hand | 4/4, 132 quarter notes a minute | level 4.5, [4]/4, on Five fingers, hand both, 0 bends
+  “”, 8 bars, 4 sharps, in all ed27f62463d94727
+  voice 0: 4.:64 8:66 2:r | 4.:68 8:69 2:r | 4.:71 8:69 2:r | 4.:68 8:66 2:r | 4.:64 8:66 2:r | 4.:68 8:69 2:r | 4.:71 8:69 2:r | 4.:68 8:66 2:r
+  voice 1: 4:52 54 56 57 | 59 57 56 54 | 52 54 56 57 | 59 57 56 54 | 52 54 56 57 | 59 57 56 54 | 52 54 56 57 | 59 57 56 54
+0.00 habanera:1 Habanera | 2/4, 60 quarter notes a minute | level 5.0, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 1 bars, -2 sharps, in all 9f46b901009eb71c
+  voice 0: 8.:70 16:74 8:77 82
+  voice 1: 0:r
+0.00 habanera:2 Habanera, beat in the other hand | 2/4, 90 quarter notes a minute | level 5.0, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, 6 sharps, minor, in all 2272f813d6669ae9
+  voice 0: 8.:63 16:65 8:66 68 | 8.:70 16:71 8:73 75
+  voice 1: 4:39 41 | 42 44
+0.00 habanera:2 Habanera, beat in the other hand | 2/4, 132 quarter notes a minute | level 5.0, [2]/4, on Any key, hand both, 0 bends
+  “”, 4 bars, 0 sharps, in all d3b21844baa86257
+  voice 0: 8.:71 16:71 8:71 71 | 8.:71 16:71 8:71 71 | 8.:71 16:71 8:71 71 | 8.:71 16:71 8:71 71
+  voice 1: 4:50 50 | 50 50 | 50 50 | 50 50
+0.00 cinquillo:1 Cinquillo | 2/4, 60 quarter notes a minute | level 6.0, [2]/4, on One note, hand 0, 0 bends
+  “”, 8 bars, 2 sharps, in all 85f7292b99412829
+  voice 0: 8:74 16:74 8:74 16:74 8:74 | 74 16:74 8:74 16:74 8:74 | 74 16:74 8:74 16:74 8:74 | 74 16:74 8:74 16:74 8:74 | 74 16:74 8:74 16:74 8:74 | 74 16:74 8:74 16:74 8:74 | 74 16:74 8:74 16:74 8:74 | 74 16:74 8:74 16:74 8:74
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 cinquillo:2 Cinquillo, beat in the other hand | 2/4, 90 quarter notes a minute | level 6.0, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 1 bars, 0 sharps, in all 124c81bf1161de21
+  voice 0: 8:60 16:62 8:64 16:65 8:67
+  voice 1: 4:48 50
+0.00 cinquillo:2 Cinquillo, beat in the other hand | 2/4, 132 quarter notes a minute | level 6.0, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 1 sharps, in all 48abeb6aae7681dc
+  voice 0: 8:67 16:71 8:74 16:79 8:67 | 71 16:74 8:79 16:67 8:71
+  voice 1: 4:43 47 | 50 55
+0.00 hemiola:1 Hemiola in 3/4 | 3/4, 60 quarter notes a minute | level 5.0, [3]/4, on Scales, hand 0, 0 bends
+  “”, 4 bars, 4 sharps, minor, in all ad122d47d1ab933
+  voice 0: 2:61 4:63~ | 63 2:64 | 66 4:68~ | 68 2:69
+  voice 1: 0:r | r | r | r
+0.00 hemiola:2 Hemiola in 3/4, beat in the other hand | 3/4, 90 quarter notes a minute | level 5.0, [3]/4, on Any key, hand both, 0 bends
+  “”, 8 bars, 0 sharps, in all f7d2da27292e8384
+  voice 0: 2:71 4:71~ | 71 2:71 | 71 4:71~ | 71 2:71 | 71 4:71~ | 71 2:71 | 71 4:71~ | 71 2:71
+  voice 1: 4:50 50 50 | 50 50 50 | 50 50 50 | 50 50 50 | 50 50 50 | 50 50 50 | 50 50 50 | 50 50 50
+0.00 hemiola:2 Hemiola in 3/4, beat in the other hand | 3/4, 132 quarter notes a minute | level 5.0, [3]/4, on One note, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 540aab797bee5eb3
+  voice 0: 2:70 4:70~ | 70 2:70
+  voice 1: 4:46 46 46 | 46 46 46
+0.00 hemiola8:1 Hemiola in 6/8 | 6/8, 60 dotted quarter notes a minute | level 5.5, [3, 3]/8, on Five fingers, hand 0, 0 bends
+  “”, 2 bars, 6 sharps, in all ffecaf944a834d74
+  voice 0: 8:66 68 70 71 73 71 | 4:70 8:68~ 68 4:66
+  voice 1: 0:r | r
+0.00 hemiola8:2 Hemiola in 6/8, beat in the other hand | 6/8, 90 dotted quarter notes a minute | level 5.5, [3, 3]/8, on Broken chords, hand both, 0 bends
+  “”, 4 bars, -6 sharps, in all 407d882b6f908c66
+  voice 0: 8:66 70 73 78 66 70 | 4:73 8:78~ 78 4:66 | 8:70 73 78 66 70 73 | 4:78 8:66~ 66 4:70
+  voice 1: 4.:42 46 | 49 54 | 42 46 | 49 54
+0.00 hemiola8:2 Hemiola in 6/8, beat in the other hand | 6/8, 132 dotted quarter notes a minute | level 5.5, [3, 3]/8, on Scales, hand both, 0 bends
+  “”, 8 bars, 1 sharps, minor, in all e356d2489d0f36ae
+  voice 0: 8:64 66 67 69 71 72 | 4:74 8:76~ 76 4:74 | 8:72 71 69 67 66 64 | 4:66 8:67~ 67 4:69 | 8:71 72 74 76 74 72 | 4:71 8:69~ 69 4:67 | 8:66 64 66 67 69 71 | 4:72 8:74~ 74 4:76
+  voice 1: 4.:40 42 | 43 45 | 47 48 | 50 52 | 50 48 | 47 45 | 43 42 | 40 42
+0.00 son32:1 Son clave 3-2 | 4/4, 60 quarter notes a minute | level 5.5, [4]/4, on Any key, hand 0, 0 bends
+  “”, 2 bars, 0 sharps, in all 6e127093fc17128d
+  voice 0: 4.:71 71 4:71 | r 71 71 r
+  voice 1: 0:r | r
+0.00 son32:2 Son clave 3-2, beat in the other hand | 4/4, 90 quarter notes a minute | level 5.5, [4]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 1 sharps, in all 1a3828feb4dfb5d3
+  voice 0: 4.:67 67 4:67 | r 67 67 r
+  voice 1: 4:43 43 43 43 | 43 43 43 43
+0.00 son32:2 Son clave 3-2, beat in the other hand | 4/4, 132 quarter notes a minute | level 5.5, [4]/4, on Five fingers, hand both, 0 bends
+  “”, 4 bars, -5 sharps, in all e5257650843d1762
+  voice 0: 4.:61 63 4:65 | r 66 68 r | 4.:66 65 4:63 | r 61 63 r
+  voice 1: 4:49 51 53 54 | 56 54 53 51 | 49 51 53 54 | 56 54 53 51
+0.00 son23:1 Son clave 2-3 | 4/4, 60 quarter notes a minute | level 5.5, [4]/4, on Broken chords, hand 0, 0 bends
+  “”, 8 bars, 4 sharps, in all da3da7507175305f
+  voice 0: 4:r 64 68 r | 4.:71 76 4:64 | r 68 71 r | 4.:76 64 4:68 | r 71 76 r | 4.:64 68 4:71 | r 76 64 r | 4.:68 71 4:76
+  voice 1: 0:r | r | r | r | r | r | r | r
+0.00 son23:2 Son clave 2-3, beat in the other hand | 4/4, 90 quarter notes a minute | level 5.5, [4]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, 2 sharps, minor, in all 5325e1a4710197e3
+  voice 0: 4:r 71 73 r | 4.:74 76 4:78
+  voice 1: 4:47 49 50 52 | 54 55 57 59
+0.00 son23:2 Son clave 2-3, beat in the other hand | 4/4, 132 quarter notes a minute | level 5.5, [4]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 105f0a3c771289b9
+  voice 0: 4:r 71 71 r | 4.:71 71 4:71
+  voice 1: 4:50 50 50 50 | 50 50 50 50
+0.00 rumba32:1 Rumba clave 3-2 | 4/4, 60 quarter notes a minute | level 6.5, [4]/4, on One note, hand 0, 0 bends
+  “”, 4 bars, -6 sharps, in all 89d27c61f84bbc30
+  voice 0: 4.:66 8:66~ 4.:66 8:66 | 4:r 66 66 r | 4.:66 8:66~ 4.:66 8:66 | 4:r 66 66 r
+  voice 1: 0:r | r | r | r
+0.00 rumba32:2 Rumba clave 3-2, beat in the other hand | 4/4, 90 quarter notes a minute | level 6.5, [4]/4, on Five fingers, hand both, 0 bends
+  “”, 8 bars, 2 sharps, in all fe63a04af49ad408
+  voice 0: 4.:62 8:64~ 4.:64 8:66 | 4:r 67 69 r | 4.:67 8:66~ 4.:66 8:64 | 4:r 62 64 r | 4.:66 8:67~ 4.:67 8:69 | 4:r 67 66 r | 4.:64 8:62~ 4.:62 8:64 | 4:r 66 67 r
+  voice 1: 4:50 52 54 55 | 57 55 54 52 | 50 52 54 55 | 57 55 54 52 | 50 52 54 55 | 57 55 54 52 | 50 52 54 55 | 57 55 54 52
+0.00 rumba32:2 Rumba clave 3-2, beat in the other hand | 4/4, 132 quarter notes a minute | level 6.5, [4]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 4472daf5440d4da7
+  voice 0: 4.:60 8:64~ 4.:64 8:67 | 4:r 72 60 r
+  voice 1: 4:36 40 43 48 | 36 40 43 48
+0.00 bossa:1 Bossa nova clave | 4/4, 60 quarter notes a minute | level 6.0, [4]/4, on Scales, hand 0, 0 bends
+  “”, 2 bars, -2 sharps, minor, in all 359f351d7513a285
+  voice 0: 4:r 4.:67 69 | 70 72 4:74
+  voice 1: 0:r | r
+0.00 bossa:2 Bossa nova clave, beat in the other hand | 4/4, 90 quarter notes a minute | level 6.0, [4]/4, on Any key, hand both, 0 bends
+  “”, 4 bars, 0 sharps, in all 7cc51ab64940263c
+  voice 0: 4:r 4.:71 71 | 71 71 4:71 | r 4.:71 71 | 71 71 4:71
+  voice 1: 4:50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 50 50 50 50
+0.00 bossa:2 Bossa nova clave, beat in the other hand | 4/4, 132 quarter notes a minute | level 6.0, [4]/4, on One note, hand both, 0 bends
+  “”, 8 bars, 4 sharps, in all 23343cb71cd7c98b
+  voice 0: 4:r 4.:76 76 | 76 76 4:76 | r 4.:76 76 | 76 76 4:76 | r 4.:76 76 | 76 76 4:76 | r 4.:76 76 | 76 76 4:76
+  voice 1: 4:52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52 | 52 52 52 52
+0.00 3v2:1 3 against 2 | 60 quarter notes a minute, B·RLR· | level 3.850, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all ee2448c4e68cb0fa
+  voice 0: 8t3:70 72 74 75 77 75 | 4:74
+  voice 1: 8:46 48 50 51 | 4:53
+0.00 3v2:1 3 against 2 | 80 quarter notes a minute | level 3.850, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 8362fdee36a4f4d
+  voice 0: 8t3:66 70 73 66 70 73 | 66 70 73 66 70 73 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 3v2:1 3 against 2 | 60 quarter notes a minute | level 3.850, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 917d2c1cdc61ecff
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8:42 44 46 47 | 49 51 53 54 | 53 51 49 47 | 4:46
+0.00 3v2:0 3 against 2, then 4 against 3 | 80 quarter notes a minute | level 3.850, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all f682b826a04af1fe
+  voice 0: 8t3:71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 8t3:71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 8:50 50 50 50 | 8t3:50 50 50 50 50 50 | 8:50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 2v3:1 2 against 3 | 60 quarter notes a minute, B·LRL· | level 3.850, [2]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all b19809335b2acc50
+  voice 0: 8:72 72 72 72 | 4:72
+  voice 1: 8t3:48 48 48 48 48 48 | 4:48
+0.00 2v3:1 2 against 3 | 80 quarter notes a minute | level 3.850, [2]/4, on Five fingers, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all e389a5d3be26fbec
+  voice 0: 8:67 69 71 72 | 74 72 71 69 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 2v3:1 2 against 3 | 60 quarter notes a minute | level 3.850, [2]/4, on Broken chords, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 76face7cbbbb1876
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8t3:37 41 44 37 41 44 | 37 41 44 37 41 44 | 37 41 44 37 41 44 | 4:37
+0.00 2v3:1 2 against 3, then 4 against 3 | 80 quarter notes a minute | level 3.850, [2]/4, on Scales, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 37665ce0aff695cf
+  voice 0: 8:64 66 68 69 | 16:71 73 75 76 75 73 71 69 | 8:68 66 64 66 | 16:68 69 71 73 75 76 75 73 | 4:71
+  voice 1: 8t3:40 42 44 45 47 49 | 51 52 51 49 47 45 | 44 42 40 42 44 45 | 47 49 51 52 51 49 | 4:47
+0.00 4v3:0 4 against 3 | 60 quarter notes a minute, B··RL·R·LR·· | level 4.95, [2]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all ec097845e0a83160
+  voice 0: 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 8t3:50 50 50 50 50 50 | 4:50
+0.00 4v3:1 4 against 3 | 80 quarter notes a minute | level 4.95, [2]/4, on One note, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all fad4da56017334e5
+  voice 0: 16:66 66 66 66 66 66 66 66 | 66 66 66 66 66 66 66 66 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 4v3:1 4 against 3 | 60 quarter notes a minute | level 4.95, [2]/4, on Five fingers, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 96673bfd3d7cb4b6
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8t3:42 44 46 47 49 47 | 46 44 42 44 46 47 | 49 47 46 44 42 44 | 4:46
+0.00 4v3:1 4 against 3, then 4 against 3 | 80 quarter notes a minute | level 4.95, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all b348b5f140b15f58
+  voice 0: 16:62 66 69 74 62 66 69 74 | 62 66 69 74 62 66 69 74 | 62 66 69 74 62 66 69 74 | 62 66 69 74 62 66 69 74 | 4:62
+  voice 1: 8t3:38 42 45 38 42 45 | 38 42 45 38 42 45 | 38 42 45 38 42 45 | 38 42 45 38 42 45 | 4:38
+0.00 3v4:1 3 against 4 | 60 quarter notes a minute, B··LR·L·RL·· | level 4.95, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all a1897c157f69b861
+  voice 0: 8t3:60 62 64 65 67 69 | 4:71
+  voice 1: 16:36 38 40 41 43 45 47 48 | 4:47
+0.00 3v4:0 3 against 4 | 80 quarter notes a minute | level 4.95, [2]/4, on Any key, hand 0, 0 bends
+  “”, 3 bars, 0 sharps, in all 6facd3fbc01faca3
+  voice 0: 8t3:71 71 71 71 71 71 | 71 71 71 71 71 71 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 3v4:1 3 against 4 | 60 quarter notes a minute | level 4.95, [2]/4, on One note, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 140ce8375a4bc4e0
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16:49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 | 4:49
+0.00 3v4:1 3 against 4, then 4 against 3 | 80 quarter notes a minute | level 4.95, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 209a3922e4184313
+  voice 0: 8t3:64 66 68 69 71 69 | 16:68 66 64 66 68 69 71 69 | 8t3:68 66 64 66 68 69 | 16:71 69 68 66 64 66 68 69 | 4:71
+  voice 1: 16:52 54 56 57 59 57 56 54 | 8t3:52 54 56 57 59 57 | 16:56 54 52 54 56 57 59 57 | 8t3:56 54 52 54 56 57 | 4:59
+0.00 5v2:1 5 against 2 | 60 quarter notes a minute, B·R·RLR·R· | level 4.95, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all c9e98c052e4068b3
+  voice 0: 16t5:70 74 77 82 77 74 70 74 77 82 | 4:77
+  voice 1: 8:46 50 46 50 | 4:46
+0.00 5v2:1 5 against 2 | 80 quarter notes a minute | level 4.95, [2]/4, on Scales, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 3a8148f90e417190
+  voice 0: 16t5:66 68 70 71 73 75 77 78 77 75 | 73 71 70 68 66 68 70 71 73 75 | 4:77
+  voice 1: 0:r | r | 4:r
+0.00 5v2:0 5 against 2 | 60 quarter notes a minute | level 4.95, [2]/4, on Any key, hand 1, 0 bends
+  “”, 4 bars, 0 sharps, in all 4cefa71c1bc57a82
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8:50 50 50 50 | 50 50 50 50 | 50 50 50 50 | 4:50
+0.00 5v2:1 5 against 2, then 4 against 3 | 80 quarter notes a minute | level 4.95, [2]/4, on One note, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all 442978f029932b42
+  voice 0: 16t5:74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 16t5:74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 4:74
+  voice 1: 8:50 50 50 50 | 8t3:50 50 50 50 50 50 | 8:50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 2v5:1 2 against 5 | 60 quarter notes a minute, B·L·LRL·L· | level 4.95, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all e2a74ac76a0a7d9a
+  voice 0: 8:60 62 64 65 | 4:67
+  voice 1: 16t5:48 50 52 53 55 53 52 50 48 50 | 4:52
+0.00 2v5:1 2 against 5 | 80 quarter notes a minute | level 4.95, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 2cd9fad912e915d0
+  voice 0: 8:67 71 67 71 | 67 71 67 71 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 2v5:1 2 against 5 | 60 quarter notes a minute | level 4.95, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 9e18e2d89843ed69
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t5:37 39 41 42 44 46 48 49 48 46 | 44 42 41 39 37 39 41 42 44 46 | 48 49 48 46 44 42 41 39 37 39 | 4:41
+0.00 2v5:0 2 against 5, then 4 against 3 | 80 quarter notes a minute | level 4.95, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all fd4582cb66a3978a
+  voice 0: 8:71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 8:71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t5:50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 16t5:50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 5v3:1 5 against 3 | 60 quarter notes a minute, B··R·LR··RL·R·· | level 5.5, [2]/4, on One note, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all fd889db6bd20227b
+  voice 0: 16t5:70 70 70 70 70 70 70 70 70 70 | 4:70
+  voice 1: 8t3:46 46 46 46 46 46 | 4:46
+0.00 5v3:1 5 against 3 | 80 quarter notes a minute | level 5.5, [2]/4, on Five fingers, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all c13e194808ec63fc
+  voice 0: 16t5:66 68 70 71 73 71 70 68 66 68 | 70 71 73 71 70 68 66 68 70 71 | 4:73
+  voice 1: 0:r | r | 4:r
+0.00 5v3:1 5 against 3 | 60 quarter notes a minute | level 5.5, [2]/4, on Broken chords, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 48ba3ca9ddfdc0e8
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8t3:42 46 49 42 46 49 | 42 46 49 42 46 49 | 42 46 49 42 46 49 | 4:42
+0.00 5v3:1 5 against 3, then 4 against 3 | 80 quarter notes a minute | level 5.5, [2]/4, on Scales, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all e8637d41956d6f54
+  voice 0: 16t5:62 64 66 67 69 71 73 74 73 71 | 16:69 67 66 64 62 64 66 67 | 16t5:69 71 73 74 73 71 69 67 66 64 | 16:62 64 66 67 69 71 73 74 | 4:73
+  voice 1: 8t3:38 40 42 43 45 47 | 49 50 49 47 45 43 | 42 40 38 40 42 43 | 45 47 49 50 49 47 | 4:45
+0.00 3v5:0 3 against 5 | 60 quarter notes a minute, B··L·RL··LR·L·· | level 5.5, [2]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 1a7de287c4c92e6
+  voice 0: 8t3:71 71 71 71 71 71 | 4:71
+  voice 1: 16t5:50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 3v5:1 3 against 5 | 80 quarter notes a minute | level 5.5, [2]/4, on One note, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all ab9199366c678388
+  voice 0: 8t3:67 67 67 67 67 67 | 67 67 67 67 67 67 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 3v5:1 3 against 5 | 60 quarter notes a minute | level 5.5, [2]/4, on Five fingers, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 8daa735a89f41293
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t5:49 51 53 54 56 54 53 51 49 51 | 53 54 56 54 53 51 49 51 53 54 | 56 54 53 51 49 51 53 54 56 54 | 4:53
+0.00 3v5:1 3 against 5, then 4 against 3 | 80 quarter notes a minute | level 5.5, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 4276a7d909740c49
+  voice 0: 8t3:64 68 71 64 68 71 | 16:64 68 71 64 68 71 64 68 | 8t3:71 64 68 71 64 68 | 16:71 64 68 71 64 68 71 64 | 4:68
+  voice 1: 16t5:40 44 47 52 47 44 40 44 47 52 | 8t3:47 44 40 44 47 52 | 16t5:47 44 40 44 47 52 47 44 40 44 | 8t3:47 52 47 44 40 44 | 4:47
+0.00 5v4:1 5 against 4 | 60 quarter notes a minute, B···RL··R·L·R··LR··· | level 6.050, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 8cff7397f3eeb199
+  voice 0: 16t5:70 72 74 75 77 79 81 82 81 79 | 4:77
+  voice 1: 16:46 48 50 51 53 55 57 58 | 4:57
+0.00 5v4:0 5 against 4 | 80 quarter notes a minute | level 6.050, [2]/4, on Any key, hand 0, 0 bends
+  “”, 3 bars, 0 sharps, in all 259628139fdc2d5b
+  voice 0: 16t5:71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 5v4:1 5 against 4 | 60 quarter notes a minute | level 6.050, [2]/4, on One note, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all f66629e01a0dbb12
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16:42 42 42 42 42 42 42 42 | 42 42 42 42 42 42 42 42 | 42 42 42 42 42 42 42 42 | 4:42
+0.00 5v4:1 5 against 4, then 4 against 3 | 80 quarter notes a minute | level 6.050, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all f8af0059e95ccdb2
+  voice 0: 16t5:62 64 66 67 69 67 66 64 62 64 | 16:66 67 69 67 66 64 62 64 | 16t5:66 67 69 67 66 64 62 64 66 67 | 16:69 67 66 64 62 64 66 67 | 4:69
+  voice 1: 16:50 52 54 55 57 55 54 52 | 8t3:50 52 54 55 57 55 | 16:54 52 50 52 54 55 57 55 | 8t3:54 52 50 52 54 55 | 4:57
+0.00 4v5:1 4 against 5 | 60 quarter notes a minute, B···LR··L·R·L··RL··· | level 6.050, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all e48d285711323eec
+  voice 0: 16:60 64 67 72 60 64 67 72 | 4:60
+  voice 1: 16t5:36 40 43 48 43 40 36 40 43 48 | 4:43
+0.00 4v5:1 4 against 5 | 80 quarter notes a minute | level 6.050, [2]/4, on Scales, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 142b71b18a94db40
+  voice 0: 16:67 69 71 72 74 76 78 79 | 78 76 74 72 71 69 67 69 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 4v5:0 4 against 5 | 60 quarter notes a minute | level 6.050, [2]/4, on Any key, hand 1, 0 bends
+  “”, 4 bars, 0 sharps, in all 5fc6e998ff9fdc34
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t5:50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 4v5:1 4 against 5, then 4 against 3 | 80 quarter notes a minute | level 6.050, [2]/4, on One note, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all bc08e0664e68ee46
+  voice 0: 16:76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 | 76 76 76 76 76 76 76 76 | 4:76
+  voice 1: 16t5:52 52 52 52 52 52 52 52 52 52 | 8t3:52 52 52 52 52 52 | 16t5:52 52 52 52 52 52 52 52 52 52 | 8t3:52 52 52 52 52 52 | 4:52
+0.00 6v5:1 6 against 5 | 60 quarter notes a minute | level 7.15, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 848ee3bbf63a0daa
+  voice 0: 16t6:70 72 74 75 77 75 74 72 70 72 74 75 | 4:77
+  voice 1: 16t5:46 48 50 51 53 51 50 48 46 48 | 4:50
+0.00 6v5:1 6 against 5 | 80 quarter notes a minute | level 7.15, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 9d91a50891de7305
+  voice 0: 16t6:66 70 73 78 73 70 66 70 73 78 73 70 | 66 70 73 78 73 70 66 70 73 78 73 70 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 6v5:1 6 against 5 | 60 quarter notes a minute | level 7.15, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 27152e872099f5a4
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t5:42 44 46 47 49 51 53 54 53 51 | 49 47 46 44 42 44 46 47 49 51 | 53 54 53 51 49 47 46 44 42 44 | 4:46
+0.00 6v5:0 6 against 5, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all 421059a294515cd2
+  voice 0: 16t6:71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 16t6:71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t5:50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 16t5:50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 5v6:1 5 against 6 | 60 quarter notes a minute | level 7.15, [2]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 41d4296bfac2fdb2
+  voice 0: 16t5:72 72 72 72 72 72 72 72 72 72 | 4:72
+  voice 1: 16t6:48 48 48 48 48 48 48 48 48 48 48 48 | 4:48
+0.00 5v6:1 5 against 6 | 80 quarter notes a minute | level 7.15, [2]/4, on Five fingers, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 565e2ed7c9f7498
+  voice 0: 16t5:67 69 71 72 74 72 71 69 67 69 | 71 72 74 72 71 69 67 69 71 72 | 4:74
+  voice 1: 0:r | r | 4:r
+0.00 5v6:1 5 against 6 | 60 quarter notes a minute | level 7.15, [2]/4, on Broken chords, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 752c183b5cad4952
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t6:37 41 44 49 44 41 37 41 44 49 44 41 | 37 41 44 49 44 41 37 41 44 49 44 41 | 37 41 44 49 44 41 37 41 44 49 44 41 | 4:37
+0.00 5v6:1 5 against 6, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on Scales, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 65cfd6147fab853c
+  voice 0: 16t5:64 66 68 69 71 73 75 76 75 73 | 16:71 69 68 66 64 66 68 69 | 16t5:71 73 75 76 75 73 71 69 68 66 | 16:64 66 68 69 71 73 75 76 | 4:75
+  voice 1: 16t6:40 42 44 45 47 49 51 52 51 49 47 45 | 8t3:44 42 40 42 44 45 | 16t6:47 49 51 52 51 49 47 45 44 42 40 42 | 8t3:44 45 47 49 51 52 | 4:51
+0.00 7v2:0 7 against 2 | 60 quarter notes a minute, B·R·R·RLR·R·R· | level 6.050, [2]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 6800b1972d108b88
+  voice 0: 16t7:71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 8:50 50 50 50 | 4:50
+0.00 7v2:1 7 against 2 | 80 quarter notes a minute | level 6.050, [2]/4, on One note, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 38bdac4e9835f095
+  voice 0: 16t7:66 66 66 66 66 66 66 66 66 66 66 66 66 66 | 66 66 66 66 66 66 66 66 66 66 66 66 66 66 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 7v2:1 7 against 2 | 60 quarter notes a minute | level 6.050, [2]/4, on Five fingers, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all b541880bf002576c
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8:42 44 46 47 | 49 47 46 44 | 42 44 46 47 | 4:49
+0.00 7v2:1 7 against 2, then 4 against 3 | 80 quarter notes a minute | level 6.050, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all a924b227292612c7
+  voice 0: 16t7:62 66 69 74 69 66 62 66 69 74 69 66 62 66 | 16:69 74 69 66 62 66 69 74 | 16t7:69 66 62 66 69 74 69 66 62 66 69 74 69 66 | 16:62 66 69 74 69 66 62 66 | 4:69
+  voice 1: 8:38 42 38 42 | 8t3:38 42 38 42 38 42 | 8:38 42 38 42 | 8t3:38 42 38 42 38 42 | 4:38
+0.00 2v7:1 2 against 7 | 60 quarter notes a minute, B·L·L·LRL·L·L· | level 6.050, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 4e0b9c97340d09
+  voice 0: 8:60 62 64 65 | 4:67
+  voice 1: 16t7:36 38 40 41 43 45 47 48 47 45 43 41 40 38 | 4:36
+0.00 2v7:0 2 against 7 | 80 quarter notes a minute | level 6.050, [2]/4, on Any key, hand 0, 0 bends
+  “”, 3 bars, 0 sharps, in all a167e5d2947471eb
+  voice 0: 8:71 71 71 71 | 71 71 71 71 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 2v7:1 2 against 7 | 60 quarter notes a minute | level 6.050, [2]/4, on One note, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all b62378da8622a8f8
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t7:49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 4:49
+0.00 2v7:1 2 against 7, then 4 against 3 | 80 quarter notes a minute | level 6.050, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all a6645a023608bd01
+  voice 0: 8:64 66 68 69 | 16:71 69 68 66 64 66 68 69 | 8:71 69 68 66 | 16:64 66 68 69 71 69 68 66 | 4:64
+  voice 1: 16t7:52 54 56 57 59 57 56 54 52 54 56 57 59 57 | 8t3:56 54 52 54 56 57 | 16t7:59 57 56 54 52 54 56 57 59 57 56 54 52 54 | 8t3:56 57 59 57 56 54 | 4:52
+0.00 7v3:1 7 against 3 | 60 quarter notes a minute, B··R··RL·R··R·LR··R·· | level 6.600, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all f3fe5673d5e1530d
+  voice 0: 16t7:70 74 77 82 77 74 70 74 77 82 77 74 70 74 | 4:77
+  voice 1: 8t3:46 50 53 46 50 53 | 4:46
+0.00 7v3:1 7 against 3 | 80 quarter notes a minute | level 6.600, [2]/4, on Scales, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 165007a4247135ad
+  voice 0: 16t7:66 68 70 71 73 75 77 78 77 75 73 71 70 68 | 66 68 70 71 73 75 77 78 77 75 73 71 70 68 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 7v3:0 7 against 3 | 60 quarter notes a minute | level 6.600, [2]/4, on Any key, hand 1, 0 bends
+  “”, 4 bars, 0 sharps, in all 817ca6062d8d83ca
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8t3:50 50 50 50 50 50 | 50 50 50 50 50 50 | 50 50 50 50 50 50 | 4:50
+0.00 7v3:1 7 against 3, then 4 against 3 | 80 quarter notes a minute | level 6.600, [2]/4, on One note, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all 3d34a19f8ddcbd1a
+  voice 0: 16t7:74 74 74 74 74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 16t7:74 74 74 74 74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 4:74
+  voice 1: 8t3:50 50 50 50 50 50 | 50 50 50 50 50 50 | 50 50 50 50 50 50 | 50 50 50 50 50 50 | 4:50
+0.00 3v7:1 3 against 7 | 60 quarter notes a minute, B··L··LR·L··L·RL··L·· | level 6.600, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 956d0a48af769e79
+  voice 0: 8t3:60 62 64 65 67 65 | 4:64
+  voice 1: 16t7:48 50 52 53 55 53 52 50 48 50 52 53 55 53 | 4:52
+0.00 3v7:1 3 against 7 | 80 quarter notes a minute | level 6.600, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 604f92831dc03e18
+  voice 0: 8t3:67 71 74 67 71 74 | 67 71 74 67 71 74 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 3v7:1 3 against 7 | 60 quarter notes a minute | level 6.600, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 4ad36b46bf5824be
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t7:37 39 41 42 44 46 48 49 48 46 44 42 41 39 | 37 39 41 42 44 46 48 49 48 46 44 42 41 39 | 37 39 41 42 44 46 48 49 48 46 44 42 41 39 | 4:37
+0.00 3v7:0 3 against 7, then 4 against 3 | 80 quarter notes a minute | level 6.600, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all db04b333b2faac62
+  voice 0: 8t3:71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 8t3:71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t7:50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 16t7:50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 7v4:1 7 against 4 | 60 quarter notes a minute | level 7.15, [2]/4, on One note, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 33f31d9fb999325b
+  voice 0: 16t7:70 70 70 70 70 70 70 70 70 70 70 70 70 70 | 4:70
+  voice 1: 16:46 46 46 46 46 46 46 46 | 4:46
+0.00 7v4:1 7 against 4 | 80 quarter notes a minute | level 7.15, [2]/4, on Five fingers, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 1a33eff37b63b4c
+  voice 0: 16t7:66 68 70 71 73 71 70 68 66 68 70 71 73 71 | 70 68 66 68 70 71 73 71 70 68 66 68 70 71 | 4:73
+  voice 1: 0:r | r | 4:r
+0.00 7v4:1 7 against 4 | 60 quarter notes a minute | level 7.15, [2]/4, on Broken chords, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 6fd7dd0f11f271be
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16:42 46 49 54 42 46 49 54 | 42 46 49 54 42 46 49 54 | 42 46 49 54 42 46 49 54 | 4:42
+0.00 7v4:1 7 against 4, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on Scales, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all a8fde640b30e13d0
+  voice 0: 16t7:62 64 66 67 69 71 73 74 73 71 69 67 66 64 | 16:62 64 66 67 69 71 73 74 | 16t7:73 71 69 67 66 64 62 64 66 67 69 71 73 74 | 16:73 71 69 67 66 64 62 64 | 4:66
+  voice 1: 16:38 40 42 43 45 47 49 50 | 8t3:49 47 45 43 42 40 | 16:38 40 42 43 45 47 49 50 | 8t3:49 47 45 43 42 40 | 4:38
+0.00 4v7:0 4 against 7 | 60 quarter notes a minute | level 7.15, [2]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 47a7d3f0f716e03e
+  voice 0: 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t7:50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 4v7:1 4 against 7 | 80 quarter notes a minute | level 7.15, [2]/4, on One note, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all f85c48dd340e9ad0
+  voice 0: 16:67 67 67 67 67 67 67 67 | 67 67 67 67 67 67 67 67 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 4v7:1 4 against 7 | 60 quarter notes a minute | level 7.15, [2]/4, on Five fingers, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 9ddf5c850103fc85
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t7:49 51 53 54 56 54 53 51 49 51 53 54 56 54 | 53 51 49 51 53 54 56 54 53 51 49 51 53 54 | 56 54 53 51 49 51 53 54 56 54 53 51 49 51 | 4:53
+0.00 4v7:1 4 against 7, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all ca2a201a6b85ee52
+  voice 0: 16:64 68 71 76 64 68 71 76 | 64 68 71 76 64 68 71 76 | 64 68 71 76 64 68 71 76 | 64 68 71 76 64 68 71 76 | 4:64
+  voice 1: 16t7:40 44 47 52 47 44 40 44 47 52 47 44 40 44 | 8t3:47 52 47 44 40 44 | 16t7:47 52 47 44 40 44 47 52 47 44 40 44 47 52 | 8t3:47 44 40 44 47 52 | 4:47
+0.00 8v3:1 8 against 3 | 60 quarter notes a minute, B··R··R·LR··R··RL·R··R·· | level 7.15, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 73065a2a37b8ae01
+  voice 0: 32:70 72 74 75 77 79 81 82 81 79 77 75 74 72 70 72 | 4:74
+  voice 1: 8t3:46 48 50 51 53 55 | 4:57
+0.00 8v3:0 8 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on Any key, hand 0, 0 bends
+  “”, 3 bars, 0 sharps, in all 7a048dd181c3573b
+  voice 0: 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 8v3:1 8 against 3 | 60 quarter notes a minute | level 7.15, [2]/4, on One note, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 5518c27c4ed5d488
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8t3:42 42 42 42 42 42 | 42 42 42 42 42 42 | 42 42 42 42 42 42 | 4:42
+0.00 8v3:1 8 against 3, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all cc495755b4351bb2
+  voice 0: 32:62 64 66 67 69 67 66 64 62 64 66 67 69 67 66 64 | 16:62 64 66 67 69 67 66 64 | 32:62 64 66 67 69 67 66 64 62 64 66 67 69 67 66 64 | 16:62 64 66 67 69 67 66 64 | 4:62
+  voice 1: 8t3:50 52 54 55 57 55 | 54 52 50 52 54 55 | 57 55 54 52 50 52 | 54 55 57 55 54 52 | 4:50
+0.00 3v8:1 3 against 8 | 60 quarter notes a minute, B··L··L·RL··L··LR·L··L·· | level 7.15, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 172cf57a30ce6520
+  voice 0: 8t3:60 64 67 60 64 67 | 4:60
+  voice 1: 32:36 40 43 48 43 40 36 40 43 48 43 40 36 40 43 48 | 4:43
+0.00 3v8:1 3 against 8 | 80 quarter notes a minute | level 7.15, [2]/4, on Scales, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 94be0090eeea89d2
+  voice 0: 8t3:67 69 71 72 74 76 | 78 79 78 76 74 72 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 3v8:0 3 against 8 | 60 quarter notes a minute | level 7.15, [2]/4, on Any key, hand 1, 0 bends
+  “”, 4 bars, 0 sharps, in all 1409ec5b7823854a
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 3v8:1 3 against 8, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on One note, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all e6ad513262899bc6
+  voice 0: 8t3:76 76 76 76 76 76 | 16:76 76 76 76 76 76 76 76 | 8t3:76 76 76 76 76 76 | 16:76 76 76 76 76 76 76 76 | 4:76
+  voice 1: 32:52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 | 8t3:52 52 52 52 52 52 | 32:52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 | 8t3:52 52 52 52 52 52 | 4:52
+0.00 8v5:1 8 against 5 | 60 quarter notes a minute | level 8.25, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 2f0e0c2d3e5d5240
+  voice 0: 32:70 72 74 75 77 75 74 72 70 72 74 75 77 75 74 72 | 4:70
+  voice 1: 16t5:46 48 50 51 53 51 50 48 46 48 | 4:50
+0.00 8v5:1 8 against 5 | 80 quarter notes a minute | level 8.25, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 38c5ba4aefd4e802
+  voice 0: 32:66 70 73 78 73 70 66 70 73 78 73 70 66 70 73 78 | 73 70 66 70 73 78 73 70 66 70 73 78 73 70 66 70 | 4:73
+  voice 1: 0:r | r | 4:r
+0.00 8v5:1 8 against 5 | 60 quarter notes a minute | level 8.25, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 27152e872099f5a4
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t5:42 44 46 47 49 51 53 54 53 51 | 49 47 46 44 42 44 46 47 49 51 | 53 54 53 51 49 47 46 44 42 44 | 4:46
+0.00 8v5:0 8 against 5, then 4 against 3 | 80 quarter notes a minute | level 8.25, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all 1875902519b222a
+  voice 0: 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t5:50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 16t5:50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 5v8:1 5 against 8 | 60 quarter notes a minute | level 8.25, [2]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 28bc168c1355d146
+  voice 0: 16t5:72 72 72 72 72 72 72 72 72 72 | 4:72
+  voice 1: 32:48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 | 4:48
+0.00 5v8:1 5 against 8 | 80 quarter notes a minute | level 8.25, [2]/4, on Five fingers, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 565e2ed7c9f7498
+  voice 0: 16t5:67 69 71 72 74 72 71 69 67 69 | 71 72 74 72 71 69 67 69 71 72 | 4:74
+  voice 1: 0:r | r | 4:r
+0.00 5v8:1 5 against 8 | 60 quarter notes a minute | level 8.25, [2]/4, on Broken chords, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all c0975815890a8746
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32:37 41 44 49 44 41 37 41 44 49 44 41 37 41 44 49 | 44 41 37 41 44 49 44 41 37 41 44 49 44 41 37 41 | 44 49 44 41 37 41 44 49 44 41 37 41 44 49 44 41 | 4:37
+0.00 5v8:1 5 against 8, then 4 against 3 | 80 quarter notes a minute | level 8.25, [2]/4, on Scales, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all dc31ef208bf8937
+  voice 0: 16t5:64 66 68 69 71 73 75 76 75 73 | 16:71 69 68 66 64 66 68 69 | 16t5:71 73 75 76 75 73 71 69 68 66 | 16:64 66 68 69 71 73 75 76 | 4:75
+  voice 1: 32:40 42 44 45 47 49 51 52 51 49 47 45 44 42 40 42 | 8t3:44 45 47 49 51 52 | 32:51 49 47 45 44 42 40 42 44 45 47 49 51 52 51 49 | 8t3:47 45 44 42 40 42 | 4:44
+0.00 7v5:0 7 against 5 | 60 quarter notes a minute | level 7.7, [2]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all ef6c899cbeb1dd2
+  voice 0: 16t7:71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t5:50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 7v5:1 7 against 5 | 80 quarter notes a minute | level 7.7, [2]/4, on One note, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 38bdac4e9835f095
+  voice 0: 16t7:66 66 66 66 66 66 66 66 66 66 66 66 66 66 | 66 66 66 66 66 66 66 66 66 66 66 66 66 66 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 7v5:1 7 against 5 | 60 quarter notes a minute | level 7.7, [2]/4, on Five fingers, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 39c735c5e6ea5eb3
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t5:42 44 46 47 49 47 46 44 42 44 | 46 47 49 47 46 44 42 44 46 47 | 49 47 46 44 42 44 46 47 49 47 | 4:46
+0.00 7v5:1 7 against 5, then 4 against 3 | 80 quarter notes a minute | level 7.7, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all 8c9f47e45be5f9da
+  voice 0: 16t7:62 66 69 74 69 66 62 66 69 74 69 66 62 66 | 16:69 74 69 66 62 66 69 74 | 16t7:69 66 62 66 69 74 69 66 62 66 69 74 69 66 | 16:62 66 69 74 69 66 62 66 | 4:69
+  voice 1: 16t5:38 42 45 50 45 42 38 42 45 50 | 8t3:45 42 38 42 45 50 | 16t5:45 42 38 42 45 50 45 42 38 42 | 8t3:45 50 45 42 38 42 | 4:45
+0.00 5v7:1 5 against 7 | 60 quarter notes a minute | level 7.7, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 3820bdcb4223048c
+  voice 0: 16t5:60 62 64 65 67 69 71 72 71 69 | 4:67
+  voice 1: 16t7:36 38 40 41 43 45 47 48 47 45 43 41 40 38 | 4:36
+0.00 5v7:0 5 against 7 | 80 quarter notes a minute | level 7.7, [2]/4, on Any key, hand 0, 0 bends
+  “”, 3 bars, 0 sharps, in all 259628139fdc2d5b
+  voice 0: 16t5:71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 5v7:1 5 against 7 | 60 quarter notes a minute | level 7.7, [2]/4, on One note, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all b62378da8622a8f8
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t7:49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 4:49
+0.00 5v7:1 5 against 7, then 4 against 3 | 80 quarter notes a minute | level 7.7, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 34dcee9121aa03cb
+  voice 0: 16t5:64 66 68 69 71 69 68 66 64 66 | 16:68 69 71 69 68 66 64 66 | 16t5:68 69 71 69 68 66 64 66 68 69 | 16:71 69 68 66 64 66 68 69 | 4:71
+  voice 1: 16t7:52 54 56 57 59 57 56 54 52 54 56 57 59 57 | 8t3:56 54 52 54 56 57 | 16t7:59 57 56 54 52 54 56 57 59 57 56 54 52 54 | 8t3:56 57 59 57 56 54 | 4:52
+0.00 7v6:1 7 against 6 | 60 quarter notes a minute | level 8.25, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all af2c68195c1fd635
+  voice 0: 16t7:70 74 77 82 77 74 70 74 77 82 77 74 70 74 | 4:77
+  voice 1: 16t6:46 50 53 58 53 50 46 50 53 58 53 50 | 4:46
+0.00 7v6:1 7 against 6 | 80 quarter notes a minute | level 8.25, [2]/4, on Scales, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 165007a4247135ad
+  voice 0: 16t7:66 68 70 71 73 75 77 78 77 75 73 71 70 68 | 66 68 70 71 73 75 77 78 77 75 73 71 70 68 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 7v6:0 7 against 6 | 60 quarter notes a minute | level 8.25, [2]/4, on Any key, hand 1, 0 bends
+  “”, 4 bars, 0 sharps, in all 5a958062b36be072
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t6:50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 7v6:1 7 against 6, then 4 against 3 | 80 quarter notes a minute | level 8.25, [2]/4, on One note, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all 68e0f15553271a6a
+  voice 0: 16t7:74 74 74 74 74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 16t7:74 74 74 74 74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 4:74
+  voice 1: 16t6:50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 16t6:50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 6v7:1 6 against 7 | 60 quarter notes a minute | level 8.25, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all fa3c85ccecd02031
+  voice 0: 16t6:60 62 64 65 67 65 64 62 60 62 64 65 | 4:67
+  voice 1: 16t7:48 50 52 53 55 53 52 50 48 50 52 53 55 53 | 4:52
+0.00 6v7:1 6 against 7 | 80 quarter notes a minute | level 8.25, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all fa4a6e6f171f93c0
+  voice 0: 16t6:67 71 74 79 74 71 67 71 74 79 74 71 | 67 71 74 79 74 71 67 71 74 79 74 71 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 6v7:1 6 against 7 | 60 quarter notes a minute | level 8.25, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 4ad36b46bf5824be
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t7:37 39 41 42 44 46 48 49 48 46 44 42 41 39 | 37 39 41 42 44 46 48 49 48 46 44 42 41 39 | 37 39 41 42 44 46 48 49 48 46 44 42 41 39 | 4:37
+0.00 6v7:0 6 against 7, then 4 against 3 | 80 quarter notes a minute | level 8.25, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all bd2f18652763a98a
+  voice 0: 16t6:71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 16t6:71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t7:50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 16t7:50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 8v7:1 8 against 7 | 60 quarter notes a minute | level 9.350, [2]/4, on One note, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all d9c1621d0ade325f
+  voice 0: 32:70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 70 | 4:70
+  voice 1: 16t7:46 46 46 46 46 46 46 46 46 46 46 46 46 46 | 4:46
+0.00 8v7:1 8 against 7 | 80 quarter notes a minute | level 9.350, [2]/4, on Five fingers, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 2a8f6c9eea3457d5
+  voice 0: 32:66 68 70 71 73 71 70 68 66 68 70 71 73 71 70 68 | 66 68 70 71 73 71 70 68 66 68 70 71 73 71 70 68 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 8v7:1 8 against 7 | 60 quarter notes a minute | level 9.350, [2]/4, on Broken chords, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 2047e520c4d96e2
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t7:42 46 49 54 49 46 42 46 49 54 49 46 42 46 | 49 54 49 46 42 46 49 54 49 46 42 46 49 54 | 49 46 42 46 49 54 49 46 42 46 49 54 49 46 | 4:42
+0.00 8v7:1 8 against 7, then 4 against 3 | 80 quarter notes a minute | level 9.350, [2]/4, on Scales, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all b22bca98eddfc39c
+  voice 0: 32:62 64 66 67 69 71 73 74 73 71 69 67 66 64 62 64 | 16:66 67 69 71 73 74 73 71 | 32:69 67 66 64 62 64 66 67 69 71 73 74 73 71 69 67 | 16:66 64 62 64 66 67 69 71 | 4:73
+  voice 1: 16t7:38 40 42 43 45 47 49 50 49 47 45 43 42 40 | 8t3:38 40 42 43 45 47 | 16t7:49 50 49 47 45 43 42 40 38 40 42 43 45 47 | 8t3:49 50 49 47 45 43 | 4:42
+0.00 7v8:0 7 against 8 | 60 quarter notes a minute | level 9.350, [2]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 6b90ac6564fe0b60
+  voice 0: 16t7:71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 32:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 7v8:1 7 against 8 | 80 quarter notes a minute | level 9.350, [2]/4, on One note, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 938afe8877022db0
+  voice 0: 16t7:67 67 67 67 67 67 67 67 67 67 67 67 67 67 | 67 67 67 67 67 67 67 67 67 67 67 67 67 67 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 7v8:1 7 against 8 | 60 quarter notes a minute | level 9.350, [2]/4, on Five fingers, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all b4ed142360b0b9f0
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32:49 51 53 54 56 54 53 51 49 51 53 54 56 54 53 51 | 49 51 53 54 56 54 53 51 49 51 53 54 56 54 53 51 | 49 51 53 54 56 54 53 51 49 51 53 54 56 54 53 51 | 4:49
+0.00 7v8:1 7 against 8, then 4 against 3 | 80 quarter notes a minute | level 9.350, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 3f177146a9ca1e17
+  voice 0: 16t7:64 68 71 76 71 68 64 68 71 76 71 68 64 68 | 16:71 76 71 68 64 68 71 76 | 16t7:71 68 64 68 71 76 71 68 64 68 71 76 71 68 | 16:64 68 71 76 71 68 64 68 | 4:71
+  voice 1: 32:40 44 47 52 47 44 40 44 47 52 47 44 40 44 47 52 | 8t3:47 44 40 44 47 52 | 32:47 44 40 44 47 52 47 44 40 44 47 52 47 44 40 44 | 8t3:47 52 47 44 40 44 | 4:47
+0.00 9v2:1 9 against 2 | 60 quarter notes a minute, B·R·R·R·RLR·R·R·R· | level 7.15, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 2080c30c9c55a3ad
+  voice 0: 32t9:70 72 74 75 77 79 81 82 81 79 77 75 74 72 70 72 74 75 | 4:77
+  voice 1: 8:46 48 50 51 | 4:53
+0.00 9v2:0 9 against 2 | 80 quarter notes a minute | level 7.15, [2]/4, on Any key, hand 0, 0 bends
+  “”, 3 bars, 0 sharps, in all 301e88ecd7031cfb
+  voice 0: 32t9:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 9v2:1 9 against 2 | 60 quarter notes a minute | level 7.15, [2]/4, on One note, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 23d5bcb84bc76802
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 8:42 42 42 42 | 42 42 42 42 | 42 42 42 42 | 4:42
+0.00 9v2:1 9 against 2, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all 53f2bd1b403b28ae
+  voice 0: 32t9:62 64 66 67 69 67 66 64 62 64 66 67 69 67 66 64 62 64 | 16:66 67 69 67 66 64 62 64 | 32t9:66 67 69 67 66 64 62 64 66 67 69 67 66 64 62 64 66 67 | 16:69 67 66 64 62 64 66 67 | 4:69
+  voice 1: 8:50 52 54 55 | 8t3:57 55 54 52 50 52 | 8:54 55 57 55 | 8t3:54 52 50 52 54 55 | 4:57
+0.00 2v9:1 2 against 9 | 60 quarter notes a minute, B·L·L·L·LRL·L·L·L· | level 7.15, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 847dc364134ee216
+  voice 0: 8:60 64 60 64 | 4:60
+  voice 1: 32t9:36 40 43 48 43 40 36 40 43 48 43 40 36 40 43 48 43 40 | 4:36
+0.00 2v9:1 2 against 9 | 80 quarter notes a minute | level 7.15, [2]/4, on Scales, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 827341a52bb1f356
+  voice 0: 8:67 69 71 72 | 74 76 78 79 | 4:78
+  voice 1: 0:r | r | 4:r
+0.00 2v9:0 2 against 9 | 60 quarter notes a minute | level 7.15, [2]/4, on Any key, hand 1, 0 bends
+  “”, 4 bars, 0 sharps, in all 6e6fdc4d68b27fa8
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32t9:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 2v9:1 2 against 9, then 4 against 3 | 80 quarter notes a minute | level 7.15, [2]/4, on One note, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 43576c150266b9ee
+  voice 0: 8:76 76 76 76 | 16:76 76 76 76 76 76 76 76 | 8:76 76 76 76 | 16:76 76 76 76 76 76 76 76 | 4:76
+  voice 1: 32t9:52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 | 8t3:52 52 52 52 52 52 | 32t9:52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 52 | 8t3:52 52 52 52 52 52 | 4:52
+0.00 9v4:1 9 against 4 | 60 quarter notes a minute | level 8.25, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all 11c87606715bd998
+  voice 0: 32t9:70 72 74 75 77 75 74 72 70 72 74 75 77 75 74 72 70 72 | 4:74
+  voice 1: 16:46 48 50 51 53 51 50 48 | 4:46
+0.00 9v4:1 9 against 4 | 80 quarter notes a minute | level 8.25, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all c86eec14fce30fdd
+  voice 0: 32t9:66 70 73 78 73 70 66 70 73 78 73 70 66 70 73 78 73 70 | 66 70 73 78 73 70 66 70 73 78 73 70 66 70 73 78 73 70 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 9v4:1 9 against 4 | 60 quarter notes a minute | level 8.25, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 5eeaca814f318e68
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16:42 44 46 47 49 51 53 54 | 53 51 49 47 46 44 42 44 | 46 47 49 51 53 54 53 51 | 4:49
+0.00 9v4:0 9 against 4, then 4 against 3 | 80 quarter notes a minute | level 8.25, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all 5c25910baa661176
+  voice 0: 32t9:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 32t9:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16:50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 16:50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 4v9:1 4 against 9 | 60 quarter notes a minute | level 8.25, [2]/4, on One note, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 51d82505ad49eddc
+  voice 0: 16:72 72 72 72 72 72 72 72 | 4:72
+  voice 1: 32t9:48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 | 4:48
+0.00 4v9:1 4 against 9 | 80 quarter notes a minute | level 8.25, [2]/4, on Five fingers, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all c08f719bb10a9dc0
+  voice 0: 16:67 69 71 72 74 72 71 69 | 67 69 71 72 74 72 71 69 | 4:67
+  voice 1: 0:r | r | 4:r
+0.00 4v9:1 4 against 9 | 60 quarter notes a minute | level 8.25, [2]/4, on Broken chords, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all c61ca3e128103110
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32t9:37 41 44 49 44 41 37 41 44 49 44 41 37 41 44 49 44 41 | 37 41 44 49 44 41 37 41 44 49 44 41 37 41 44 49 44 41 | 37 41 44 49 44 41 37 41 44 49 44 41 37 41 44 49 44 41 | 4:37
+0.00 4v9:1 4 against 9, then 4 against 3 | 80 quarter notes a minute | level 8.25, [2]/4, on Scales, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 73a131101ad6cff3
+  voice 0: 16:64 66 68 69 71 73 75 76 | 75 73 71 69 68 66 64 66 | 68 69 71 73 75 76 75 73 | 71 69 68 66 64 66 68 69 | 4:71
+  voice 1: 32t9:40 42 44 45 47 49 51 52 51 49 47 45 44 42 40 42 44 45 | 8t3:47 49 51 52 51 49 | 32t9:47 45 44 42 40 42 44 45 47 49 51 52 51 49 47 45 44 42 | 8t3:40 42 44 45 47 49 | 4:51
+0.00 9v5:0 9 against 5 | 60 quarter notes a minute | level 8.8, [2]/4, on Any key, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 31dcf8a2ed3bfb2a
+  voice 0: 32t9:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 16t5:50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 9v5:1 9 against 5 | 80 quarter notes a minute | level 8.8, [2]/4, on One note, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all 14a51ab7610a289d
+  voice 0: 32t9:66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 | 66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 66 | 4:66
+  voice 1: 0:r | r | 4:r
+0.00 9v5:1 9 against 5 | 60 quarter notes a minute | level 8.8, [2]/4, on Five fingers, hand 1, 0 bends
+  “”, 4 bars, -6 sharps, in all 39c735c5e6ea5eb3
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 16t5:42 44 46 47 49 47 46 44 42 44 | 46 47 49 47 46 44 42 44 46 47 | 49 47 46 44 42 44 46 47 49 47 | 4:46
+0.00 9v5:1 9 against 5, then 4 against 3 | 80 quarter notes a minute | level 8.8, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all acc2fcdbacd19ef7
+  voice 0: 32t9:62 66 69 74 69 66 62 66 69 74 69 66 62 66 69 74 69 66 | 16:62 66 69 74 69 66 62 66 | 32t9:69 74 69 66 62 66 69 74 69 66 62 66 69 74 69 66 62 66 | 16:69 74 69 66 62 66 69 74 | 4:69
+  voice 1: 16t5:38 42 45 50 45 42 38 42 45 50 | 8t3:45 42 38 42 45 50 | 16t5:45 42 38 42 45 50 45 42 38 42 | 8t3:45 50 45 42 38 42 | 4:45
+0.00 5v9:1 5 against 9 | 60 quarter notes a minute | level 8.8, [2]/4, on Scales, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 85d3a62fa24b0de4
+  voice 0: 16t5:60 62 64 65 67 69 71 72 71 69 | 4:67
+  voice 1: 32t9:36 38 40 41 43 45 47 48 47 45 43 41 40 38 36 38 40 41 | 4:43
+0.00 5v9:0 5 against 9 | 80 quarter notes a minute | level 8.8, [2]/4, on Any key, hand 0, 0 bends
+  “”, 3 bars, 0 sharps, in all 259628139fdc2d5b
+  voice 0: 16t5:71 71 71 71 71 71 71 71 71 71 | 71 71 71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 0:r | r | 4:r
+0.00 5v9:1 5 against 9 | 60 quarter notes a minute | level 8.8, [2]/4, on One note, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 27473af39c8c68b4
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32t9:49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 49 | 4:49
+0.00 5v9:1 5 against 9, then 4 against 3 | 80 quarter notes a minute | level 8.8, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 5 bars, 4 sharps, in all 48800195d71e8a65
+  voice 0: 16t5:64 66 68 69 71 69 68 66 64 66 | 16:68 69 71 69 68 66 64 66 | 16t5:68 69 71 69 68 66 64 66 68 69 | 16:71 69 68 66 64 66 68 69 | 4:71
+  voice 1: 32t9:52 54 56 57 59 57 56 54 52 54 56 57 59 57 56 54 52 54 | 8t3:56 57 59 57 56 54 | 32t9:52 54 56 57 59 57 56 54 52 54 56 57 59 57 56 54 52 54 | 8t3:56 57 59 57 56 54 | 4:52
+0.00 9v8:1 9 against 8 | 60 quarter notes a minute | level 10.45, [2]/4, on Broken chords, hand both, 0 bends
+  “”, 2 bars, -2 sharps, in all ff1e09a403aea2aa
+  voice 0: 32t9:70 74 77 82 77 74 70 74 77 82 77 74 70 74 77 82 77 74 | 4:70
+  voice 1: 32:46 50 53 58 53 50 46 50 53 58 53 50 46 50 53 58 | 4:53
+0.00 9v8:1 9 against 8 | 80 quarter notes a minute | level 10.45, [2]/4, on Scales, hand 0, 0 bends
+  “”, 3 bars, 6 sharps, in all ee9698a6b3597522
+  voice 0: 32t9:66 68 70 71 73 75 77 78 77 75 73 71 70 68 66 68 70 71 | 73 75 77 78 77 75 73 71 70 68 66 68 70 71 73 75 77 78 | 4:77
+  voice 1: 0:r | r | 4:r
+0.00 9v8:0 9 against 8 | 60 quarter notes a minute | level 10.45, [2]/4, on Any key, hand 1, 0 bends
+  “”, 4 bars, 0 sharps, in all 1409ec5b7823854a
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 4:50
+0.00 9v8:1 9 against 8, then 4 against 3 | 80 quarter notes a minute | level 10.45, [2]/4, on One note, hand both, 0 bends
+  “”, 5 bars, 2 sharps, in all 7ceaaccab3a2ceca
+  voice 0: 32t9:74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 32t9:74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 74 | 16:74 74 74 74 74 74 74 74 | 4:74
+  voice 1: 32:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 32:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 8v9:1 8 against 9 | 60 quarter notes a minute | level 10.45, [2]/4, on Five fingers, hand both, 0 bends
+  “”, 2 bars, 0 sharps, in all 7c6cfcdf1d5f1d65
+  voice 0: 32:60 62 64 65 67 65 64 62 60 62 64 65 67 65 64 62 | 4:60
+  voice 1: 32t9:48 50 52 53 55 53 52 50 48 50 52 53 55 53 52 50 48 50 | 4:52
+0.00 8v9:1 8 against 9 | 80 quarter notes a minute | level 10.45, [2]/4, on Broken chords, hand 0, 0 bends
+  “”, 3 bars, 1 sharps, in all 9647a72271e08955
+  voice 0: 32:67 71 74 79 74 71 67 71 74 79 74 71 67 71 74 79 | 74 71 67 71 74 79 74 71 67 71 74 79 74 71 67 71 | 4:74
+  voice 1: 0:r | r | 4:r
+0.00 8v9:1 8 against 9 | 60 quarter notes a minute | level 10.45, [2]/4, on Scales, hand 1, 0 bends
+  “”, 4 bars, -5 sharps, in all 70e5f28997ba5c67
+  voice 0: 0:r | r | r | 4:r
+  voice 1: 32t9:37 39 41 42 44 46 48 49 48 46 44 42 41 39 37 39 41 42 | 44 46 48 49 48 46 44 42 41 39 37 39 41 42 44 46 48 49 | 48 46 44 42 41 39 37 39 41 42 44 46 48 49 48 46 44 42 | 4:41
+0.00 8v9:0 8 against 9, then 4 against 3 | 80 quarter notes a minute | level 10.45, [2]/4, on Any key, hand both, 0 bends
+  “”, 5 bars, 0 sharps, in all f4a845f6b66dc22a
+  voice 0: 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 32:71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 71 | 16:71 71 71 71 71 71 71 71 | 4:71
+  voice 1: 32t9:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 32t9:50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 50 | 8t3:50 50 50 50 50 50 | 4:50
+0.00 quarters:1: Quarters and halves, ease 1.0, pace 1.0
+0.00 quarters:2: Quarters and halves, beat in the other hand, ease 1.0, pace 1.0
+0.00 quarters:5: Quarters and halves, on simple notes, ease 1.0, pace 0.85
+0.00 quarters:4: Quarters and halves, in real pieces, ease 0.875, pace 0.7
+0.00 eighths:1: Eighths, ease 1.0, pace 1.0
+0.00 eighths:2: Eighths, beat in the other hand, ease 1.0, pace 1.0
+0.00 eighths:5: Eighths, on simple notes, ease 1.0, pace 0.85
+0.00 eighths:4: Eighths, in real pieces, ease 0.875, pace 0.7
+0.00 rests:1: Rests on the beat, ease 1.0, pace 1.0
+0.00 rests:2: Rests on the beat, beat in the other hand, ease 1.0, pace 1.0
+0.00 rests:5: Rests on the beat, on simple notes, ease 1.0, pace 0.85
+0.00 rests:4: Rests on the beat, in real pieces, ease 0.875, pace 0.7
+0.00 ties:1: Ties over the beat, ease 1.0, pace 1.0
+0.00 ties:2: Ties over the beat, beat in the other hand, ease 1.0, pace 1.0
+0.00 ties:5: Ties over the beat, on simple notes, ease 1.0, pace 0.85
+0.00 ties:4: Ties over the beat, in real pieces, ease 0.875, pace 0.7
+0.00 dotted:1: Dotted quarters, ease 1.0, pace 1.0
+0.00 dotted:2: Dotted quarters, beat in the other hand, ease 1.0, pace 1.0
+0.00 dotted:5: Dotted quarters, on simple notes, ease 1.0, pace 0.85
+0.00 dotted:4: Dotted quarters, in real pieces, ease 0.875, pace 0.7
+0.00 syncopes:1: Syncopated eighths, ease 1.0, pace 1.0
+0.00 syncopes:2: Syncopated eighths, beat in the other hand, ease 1.0, pace 1.0
+0.00 syncopes:5: Syncopated eighths, on simple notes, ease 1.0, pace 0.85
+0.00 syncopes:4: Syncopated eighths, in real pieces, ease 0.875, pace 0.7
+0.00 offbeats:1: Eighths off the beat, ease 1.0, pace 1.0
+0.00 offbeats:2: Eighths off the beat, beat in the other hand, ease 1.0, pace 1.0
+0.00 offbeats:5: Eighths off the beat, on simple notes, ease 1.0, pace 0.85
+0.00 offbeats:4: Eighths off the beat, in real pieces, ease 0.875, pace 0.7
+0.00 dotted8:1: Dotted eighths, ease 1.0, pace 1.0
+0.00 dotted8:2: Dotted eighths, beat in the other hand, ease 1.0, pace 1.0
+0.00 dotted8:5: Dotted eighths, on simple notes, ease 1.0, pace 0.85
+0.00 dotted8:4: Dotted eighths, in real pieces, ease 0.875, pace 0.7
+0.00 sixteenths:1: Sixteenths, ease 1.0, pace 0.8
+0.00 sixteenths:2: Sixteenths, beat in the other hand, ease 1.0, pace 0.8
+0.00 sixteenths:5: Sixteenths, on simple notes, ease 0.850, pace 0.68
+0.00 sixteenths:4: Sixteenths, in real pieces, ease 0.875, pace 0.7
+0.00 mixed:1: Eighths and sixteenths, ease 1.0, pace 1.0
+0.00 mixed:2: Eighths and sixteenths, beat in the other hand, ease 1.0, pace 1.0
+0.00 mixed:5: Eighths and sixteenths, on simple notes, ease 1.0, pace 0.85
+0.00 mixed:4: Eighths and sixteenths, in real pieces, ease 0.875, pace 0.7
+0.00 slower:1: Ritardando, ease 1.0, pace 1.0
+0.00 slower:2: Ritardando, beat in the other hand, ease 1.0, pace 1.0
+0.00 slower:5: Ritardando, on simple notes, ease 1.0, pace 0.85
+0.00 slower:4: Ritardando, in real pieces, ease 0.875, pace 0.7
+0.00 rests16:1: Sixteenth rests, ease 1.0, pace 0.8
+0.00 rests16:2: Sixteenth rests, beat in the other hand, ease 1.0, pace 0.8
+0.00 rests16:5: Sixteenth rests, on simple notes, ease 0.850, pace 0.68
+0.00 rests16:4: Sixteenth rests, in real pieces, ease 0.875, pace 0.7
+0.00 atempo:1: Ritardando, then in tempo, ease 1.0, pace 1.0
+0.00 atempo:2: Ritardando, then in tempo, beat in the other hand, ease 1.0, pace 1.0
+0.00 atempo:5: Ritardando, then in tempo, on simple notes, ease 1.0, pace 0.85
+0.00 atempo:4: Ritardando, then in tempo, in real pieces, ease 0.875, pace 0.7
+0.00 triplets:1: Triplets, ease 1.0, pace 1.0
+0.00 triplets:2: Triplets, beat in the other hand, ease 1.0, pace 1.0
+0.00 triplets:5: Triplets, on simple notes, ease 1.0, pace 0.85
+0.00 triplets:4: Triplets, in real pieces, ease 0.875, pace 0.7
+0.00 syncopes16:1: Syncopated sixteenths, ease 1.0, pace 1.0
+0.00 syncopes16:2: Syncopated sixteenths, beat in the other hand, ease 1.0, pace 1.0
+0.00 syncopes16:5: Syncopated sixteenths, on simple notes, ease 1.0, pace 0.85
+0.00 syncopes16:4: Syncopated sixteenths, in real pieces, ease 0.875, pace 0.7
+0.00 compound:1: Three to a beat, ease 1.0, pace 1.0
+0.00 compound:2: Three to a beat, beat in the other hand, ease 1.0, pace 1.0
+0.00 compound:5: Three to a beat, on simple notes, ease 1.0, pace 0.85
+0.00 compound:4: Three to a beat, in real pieces, ease 0.875, pace 0.7
+0.00 tripletmixed:1: Triplets with long notes and rests, ease 1.0, pace 1.0
+0.00 tripletmixed:2: Triplets with long notes and rests, beat in the other hand, ease 1.0, pace 1.0
+0.00 tripletmixed:5: Triplets with long notes and rests, on simple notes, ease 1.0, pace 0.85
+0.00 tripletmixed:4: Triplets with long notes and rests, in real pieces, ease 0.875, pace 0.7
+0.00 compound16:1: Three to a beat, sixteenths, ease 0.666, pace 0.533
+0.00 compound16:2: Three to a beat, sixteenths, beat in the other hand, ease 0.666, pace 0.533
+0.00 compound16:5: Three to a beat, sixteenths, on simple notes, ease 0.566, pace 0.453
+0.00 compound16:4: Three to a beat, sixteenths, in real pieces, ease 0.875, pace 0.7
+0.00 compoundrests:1: Three to a beat, with rests, ease 1.0, pace 1.0
+0.00 compoundrests:2: Three to a beat, with rests, beat in the other hand, ease 1.0, pace 1.0
+0.00 compoundrests:5: Three to a beat, with rests, on simple notes, ease 1.0, pace 0.85
+0.00 compoundrests:4: Three to a beat, with rests, in real pieces, ease 0.875, pace 0.7
+0.00 changing:1: Changing metres, ease 1.0, pace 1.0
+0.00 changing:2: Changing metres, beat in the other hand, ease 1.0, pace 1.0
+0.00 changing:5: Changing metres, on simple notes, ease 1.0, pace 0.85
+0.00 changing:4: Changing metres, in real pieces, ease 0.875, pace 0.7
+0.00 3v2:0: 3 against 2, ease 0.833, pace 0.666
+0.00 3v2:1: 3 against 2, on simple notes, ease 0.833, pace 0.666
+0.00 3v2:4: 3 against 2, in real pieces, ease 0.875, pace 0.7
+0.00 thirtyseconds:1: Thirty-seconds, ease 0.5, pace 0.4
+0.00 thirtyseconds:2: Thirty-seconds, beat in the other hand, ease 0.5, pace 0.4
+0.00 thirtyseconds:5: Thirty-seconds, on simple notes, ease 0.425, pace 0.34
+0.00 thirtyseconds:4: Thirty-seconds, in real pieces, ease 0.875, pace 0.7
+0.00 2v3:0: 2 against 3, ease 0.833, pace 0.666
+0.00 2v3:1: 2 against 3, on simple notes, ease 0.833, pace 0.666
+0.00 2v3:4: 2 against 3, in real pieces, ease 0.875, pace 0.7
+0.00 faster:1: Accelerando, ease 1.0, pace 1.0
+0.00 faster:2: Accelerando, beat in the other hand, ease 1.0, pace 1.0
+0.00 faster:5: Accelerando, on simple notes, ease 1.0, pace 0.85
+0.00 faster:4: Accelerando, in real pieces, ease 0.875, pace 0.7
+0.00 waves:1: Accelerando, then ritardando, ease 1.0, pace 1.0
+0.00 waves:2: Accelerando, then ritardando, beat in the other hand, ease 1.0, pace 1.0
+0.00 waves:5: Accelerando, then ritardando, on simple notes, ease 1.0, pace 0.85
+0.00 waves:4: Accelerando, then ritardando, in real pieces, ease 0.875, pace 0.7
+0.00 alone:1: Slower and faster on your own, ease 1.0, pace 1.0
+0.00 alone:2: Slower and faster on your own, beat in the other hand, ease 1.0, pace 1.0
+0.00 alone:5: Slower and faster on your own, on simple notes, ease 1.0, pace 0.85
+0.00 alone:4: Slower and faster on your own, in real pieces, ease 0.875, pace 0.7
+0.00 sixes:1: Six to a beat, ease 0.666, pace 0.533
+0.00 sixes:2: Six to a beat, beat in the other hand, ease 0.666, pace 0.533
+0.00 sixes:5: Six to a beat, on simple notes, ease 0.566, pace 0.453
+0.00 sixes:4: Six to a beat, in real pieces, ease 0.875, pace 0.7
+0.00 tresillo:1: Tresillo, 3+3+2, ease 1.0, pace 1.0
+0.00 tresillo:2: Tresillo, 3+3+2, beat in the other hand, ease 1.0, pace 1.0
+0.00 tresillo:5: Tresillo, 3+3+2, on simple notes, ease 1.0, pace 0.85
+0.00 tresillo:4: Tresillo, 3+3+2, in real pieces, ease 0.875, pace 0.7
+0.00 charleston:1: Charleston, ease 1.0, pace 1.0
+0.00 charleston:2: Charleston, beat in the other hand, ease 1.0, pace 1.0
+0.00 charleston:5: Charleston, on simple notes, ease 1.0, pace 0.85
+0.00 charleston:4: Charleston, in real pieces, ease 0.875, pace 0.7
+0.00 bigtriplets:1: Quarter triplets, ease 1.0, pace 1.0
+0.00 bigtriplets:2: Quarter triplets, beat in the other hand, ease 1.0, pace 1.0
+0.00 bigtriplets:5: Quarter triplets, on simple notes, ease 1.0, pace 0.85
+0.00 bigtriplets:4: Quarter triplets, in real pieces, ease 0.875, pace 0.7
+0.00 swing:1: Swing eighths, ease 1.0, pace 1.0
+0.00 swing:2: Swing eighths, beat in the other hand, ease 1.0, pace 1.0
+0.00 swing:5: Swing eighths, on simple notes, ease 1.0, pace 0.85
+0.00 swing:4: Swing eighths, in real pieces, ease 0.875, pace 0.7
+0.00 swingoff:1: Swing eighths off the beat, ease 1.0, pace 1.0
+0.00 swingoff:2: Swing eighths off the beat, beat in the other hand, ease 1.0, pace 1.0
+0.00 swingoff:5: Swing eighths off the beat, on simple notes, ease 1.0, pace 0.85
+0.00 swingoff:4: Swing eighths off the beat, in real pieces, ease 0.875, pace 0.7
+0.00 habanera:1: Habanera, ease 1.0, pace 1.0
+0.00 habanera:2: Habanera, beat in the other hand, ease 1.0, pace 1.0
+0.00 habanera:5: Habanera, on simple notes, ease 1.0, pace 0.85
+0.00 habanera:4: Habanera, in real pieces, ease 0.875, pace 0.7
+0.00 siciliano:1: Three to a beat, dotted, ease 1.0, pace 1.0
+0.00 siciliano:2: Three to a beat, dotted, beat in the other hand, ease 1.0, pace 1.0
+0.00 siciliano:5: Three to a beat, dotted, on simple notes, ease 1.0, pace 0.85
+0.00 siciliano:4: Three to a beat, dotted, in real pieces, ease 0.875, pace 0.7
+0.00 duplets:1: Two and four against three eighths, ease 1.0, pace 0.8
+0.00 duplets:2: Two and four against three eighths, beat in the other hand, ease 1.0, pace 0.8
+0.00 duplets:5: Two and four against three eighths, on simple notes, ease 0.850, pace 0.68
+0.00 duplets:4: Two and four against three eighths, in real pieces, ease 0.875, pace 0.7
+0.00 fives:1: Five to a beat, ease 0.8, pace 0.64
+0.00 fives:2: Five to a beat, beat in the other hand, ease 0.8, pace 0.64
+0.00 fives:5: Five to a beat, on simple notes, ease 0.68, pace 0.544
+0.00 fives:4: Five to a beat, in real pieces, ease 0.875, pace 0.7
+0.00 3v4:0: 3 against 4, ease 0.555, pace 0.444
+0.00 3v4:1: 3 against 4, on simple notes, ease 0.555, pace 0.444
+0.00 3v4:4: 3 against 4, in real pieces, ease 0.875, pace 0.7
+0.00 4v3:0: 4 against 3, ease 0.555, pace 0.444
+0.00 4v3:1: 4 against 3, on simple notes, ease 0.555, pace 0.444
+0.00 4v3:4: 4 against 3, in real pieces, ease 0.875, pace 0.7
+0.00 cinquillo:1: Cinquillo, ease 1.0, pace 1.0
+0.00 cinquillo:2: Cinquillo, beat in the other hand, ease 1.0, pace 1.0
+0.00 cinquillo:5: Cinquillo, on simple notes, ease 1.0, pace 0.85
+0.00 cinquillo:4: Cinquillo, in real pieces, ease 0.875, pace 0.7
+0.00 hemiola8:1: Hemiola in 6/8, ease 1.0, pace 1.0
+0.00 hemiola8:2: Hemiola in 6/8, beat in the other hand, ease 1.0, pace 1.0
+0.00 hemiola8:5: Hemiola in 6/8, on simple notes, ease 1.0, pace 0.85
+0.00 hemiola8:4: Hemiola in 6/8, in real pieces, ease 0.875, pace 0.7
+0.00 five4:1: Five quarters, ease 1.0, pace 1.0
+0.00 five4:2: Five quarters, beat in the other hand, ease 1.0, pace 1.0
+0.00 five4:5: Five quarters, on simple notes, ease 1.0, pace 0.85
+0.00 five4:4: Five quarters, in real pieces, ease 0.875, pace 0.7
+0.00 hemiola:1: Hemiola in 3/4, ease 1.0, pace 1.0
+0.00 hemiola:2: Hemiola in 3/4, beat in the other hand, ease 1.0, pace 1.0
+0.00 hemiola:5: Hemiola in 3/4, on simple notes, ease 1.0, pace 0.85
+0.00 hemiola:4: Hemiola in 3/4, in real pieces, ease 0.875, pace 0.7
+0.00 uneven:1: Eighths in twos and threes, ease 1.0, pace 1.0
+0.00 uneven:2: Eighths in twos and threes, beat in the other hand, ease 1.0, pace 1.0
+0.00 uneven:5: Eighths in twos and threes, on simple notes, ease 1.0, pace 0.85
+0.00 uneven:4: Eighths in twos and threes, in real pieces, ease 0.875, pace 0.7
+0.00 5v2:0: 5 against 2, ease 0.555, pace 0.444
+0.00 5v2:1: 5 against 2, on simple notes, ease 0.555, pace 0.444
+0.00 5v2:4: 5 against 2, in real pieces, ease 0.875, pace 0.7
+0.00 bossa:1: Bossa nova clave, ease 1.0, pace 1.0
+0.00 bossa:2: Bossa nova clave, beat in the other hand, ease 1.0, pace 1.0
+0.00 bossa:5: Bossa nova clave, on simple notes, ease 1.0, pace 0.85
+0.00 bossa:4: Bossa nova clave, in real pieces, ease 0.875, pace 0.7
+0.00 son32:1: Son clave 3-2, ease 1.0, pace 1.0
+0.00 son32:2: Son clave 3-2, beat in the other hand, ease 1.0, pace 1.0
+0.00 son32:5: Son clave 3-2, on simple notes, ease 1.0, pace 0.85
+0.00 son32:4: Son clave 3-2, in real pieces, ease 0.875, pace 0.7
+0.00 son23:1: Son clave 2-3, ease 1.0, pace 1.0
+0.00 son23:2: Son clave 2-3, beat in the other hand, ease 1.0, pace 1.0
+0.00 son23:5: Son clave 2-3, on simple notes, ease 1.0, pace 0.85
+0.00 son23:4: Son clave 2-3, in real pieces, ease 0.875, pace 0.7
+0.00 5v3:0: 5 against 3, ease 0.476, pace 0.380
+0.00 5v3:1: 5 against 3, on simple notes, ease 0.476, pace 0.380
+0.00 5v3:4: 5 against 3, in real pieces, ease 0.875, pace 0.7
+0.00 sevens:1: Seven to a beat, ease 0.571, pace 0.457
+0.00 sevens:2: Seven to a beat, beat in the other hand, ease 0.571, pace 0.457
+0.00 sevens:5: Seven to a beat, on simple notes, ease 0.485, pace 0.388
+0.00 sevens:4: Seven to a beat, in real pieces, ease 0.875, pace 0.7
+0.00 2v5:0: 2 against 5, ease 0.555, pace 0.444
+0.00 2v5:1: 2 against 5, on simple notes, ease 0.555, pace 0.444
+0.00 2v5:4: 2 against 5, in real pieces, ease 0.875, pace 0.7
+0.00 8v3:0: 8 against 3, ease 0.333, pace 0.266
+0.00 8v3:1: 8 against 3, on simple notes, ease 0.333, pace 0.266
+0.00 8v3:4: 8 against 3, in real pieces, ease 0.875, pace 0.7
+0.00 9v2:0: 9 against 2, ease 0.333, pace 0.266
+0.00 9v2:1: 9 against 2, on simple notes, ease 0.333, pace 0.266
+0.00 9v2:4: 9 against 2, in real pieces, ease 0.875, pace 0.7
+0.00 3v5:0: 3 against 5, ease 0.476, pace 0.380
+0.00 3v5:1: 3 against 5, on simple notes, ease 0.476, pace 0.380
+0.00 3v5:4: 3 against 5, in real pieces, ease 0.875, pace 0.7
+0.00 rumba32:1: Rumba clave 3-2, ease 1.0, pace 1.0
+0.00 rumba32:2: Rumba clave 3-2, beat in the other hand, ease 1.0, pace 1.0
+0.00 rumba32:5: Rumba clave 3-2, on simple notes, ease 1.0, pace 0.85
+0.00 rumba32:4: Rumba clave 3-2, in real pieces, ease 0.875, pace 0.7
+0.00 5v4:0: 5 against 4, ease 0.416, pace 0.333
+0.00 5v4:1: 5 against 4, on simple notes, ease 0.416, pace 0.333
+0.00 5v4:4: 5 against 4, in real pieces, ease 0.875, pace 0.7
+0.00 3v8:0: 3 against 8, ease 0.333, pace 0.266
+0.00 3v8:1: 3 against 8, on simple notes, ease 0.333, pace 0.266
+0.00 4v5:0: 4 against 5, ease 0.416, pace 0.333
+0.00 4v5:1: 4 against 5, on simple notes, ease 0.416, pace 0.333
+0.00 4v5:4: 4 against 5, in real pieces, ease 0.875, pace 0.7
+0.00 2v9:0: 2 against 9, ease 0.333, pace 0.266
+0.00 2v9:1: 2 against 9, on simple notes, ease 0.333, pace 0.266
+0.00 9v8:0: 9 against 8, ease 0.208, pace 0.166
+0.00 9v8:1: 9 against 8, on simple notes, ease 0.208, pace 0.166
+0.00 7v2:0: 7 against 2, ease 0.416, pace 0.333
+0.00 7v2:1: 7 against 2, on simple notes, ease 0.416, pace 0.333
+0.00 5v6:0: 5 against 6, ease 0.333, pace 0.266
+0.00 5v6:1: 5 against 6, on simple notes, ease 0.333, pace 0.266
+0.00 2v7:0: 2 against 7, ease 0.416, pace 0.333
+0.00 2v7:1: 2 against 7, on simple notes, ease 0.416, pace 0.333
+0.00 7v3:0: 7 against 3, ease 0.370, pace 0.296
+0.00 7v3:1: 7 against 3, on simple notes, ease 0.370, pace 0.296
+0.00 3v7:0: 3 against 7, ease 0.370, pace 0.296
+0.00 3v7:1: 3 against 7, on simple notes, ease 0.370, pace 0.296
+0.00 6v5:0: 6 against 5, ease 0.333, pace 0.266
+0.00 6v5:1: 6 against 5, on simple notes, ease 0.333, pace 0.266
+0.00 7v4:0: 7 against 4, ease 0.333, pace 0.266
+0.00 7v4:1: 7 against 4, on simple notes, ease 0.333, pace 0.266
+0.00 4v7:0: 4 against 7, ease 0.333, pace 0.266
+0.00 4v7:1: 4 against 7, on simple notes, ease 0.333, pace 0.266
+0.00 7v5:0: 7 against 5, ease 0.303, pace 0.242
+0.00 7v5:1: 7 against 5, on simple notes, ease 0.303, pace 0.242
+0.00 5v7:0: 5 against 7, ease 0.303, pace 0.242
+0.00 5v7:1: 5 against 7, on simple notes, ease 0.303, pace 0.242
+0.00 8v5:0: 8 against 5, ease 0.277, pace 0.222
+0.00 8v5:1: 8 against 5, on simple notes, ease 0.277, pace 0.222
+0.00 5v8:0: 5 against 8, ease 0.277, pace 0.222
+0.00 5v8:1: 5 against 8, on simple notes, ease 0.277, pace 0.222
+0.00 7v6:0: 7 against 6, ease 0.277, pace 0.222
+0.00 7v6:1: 7 against 6, on simple notes, ease 0.277, pace 0.222
+0.00 6v7:0: 6 against 7, ease 0.277, pace 0.222
+0.00 6v7:1: 6 against 7, on simple notes, ease 0.277, pace 0.222
+0.00 9v4:0: 9 against 4, ease 0.277, pace 0.222
+0.00 9v4:1: 9 against 4, on simple notes, ease 0.277, pace 0.222
+0.00 4v9:0: 4 against 9, ease 0.277, pace 0.222
+0.00 4v9:1: 4 against 9, on simple notes, ease 0.277, pace 0.222
+0.00 9v5:0: 9 against 5, ease 0.256, pace 0.205
+0.00 9v5:1: 9 against 5, on simple notes, ease 0.256, pace 0.205
+0.00 5v9:0: 5 against 9, ease 0.256, pace 0.205
+0.00 5v9:1: 5 against 9, on simple notes, ease 0.256, pace 0.205
+0.00 8v7:0: 8 against 7, ease 0.238, pace 0.190
+0.00 8v7:1: 8 against 7, on simple notes, ease 0.238, pace 0.190
+0.00 7v8:0: 7 against 8, ease 0.238, pace 0.190
+0.00 7v8:1: 7 against 8, on simple notes, ease 0.238, pace 0.190
+0.00 8v9:0: 8 against 9, ease 0.208, pace 0.166
+0.00 8v9:1: 8 against 9, on simple notes, ease 0.208, pace 0.166
