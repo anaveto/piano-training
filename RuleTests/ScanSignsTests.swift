@@ -140,6 +140,25 @@ import Testing
         #expect(read.signsInWords == [])
     }
 
+    /// Over quick notes it reaches from one to the next, and is still none.
+    @Test func anAccentOverQuickNotesIsNoHairpin() throws {
+        let page = PrintedPage(right: [[5, 6, nil, 6], [7, 6, 5, 6]]), x = PrintedPage.x(0, 1080)
+        let quick = (0..<4).map { page.note(0, 0, 960 + 120 * $0, [6], length: Sheet.Length(type: 16)) }
+        page.change { $0.bars[0].voices[0].events.insert(contentsOf: quick, at: 2) }
+        page.hairpin(x - 14, x + 14, PrintedPage.over(0, 2), open: 1, close: 0)
+        let read = try page.read().sheet
+        #expect(read.signsInWords == [])
+    }
+
+    /// One upright line may cross a hairpin, as a bar line does; what many of them cross is none. `strokes`: where they stand, in points from its beginning.
+    @Test(arguments: [([110], ["crescendo right 1.1", "stop right 1.3"]), ([80, 110, 140, 170], [])] as [([Double], [String])]) func linesAcrossAHairpin(_ strokes: [Double], _ signs: [String]) throws {
+        let page = PrintedPage(), u = PrintedPage.u, x = PrintedPage.x(0, 0), y = PrintedPage.top(0, 0) + 7.5 * u
+        page.hairpin(x, PrintedPage.x(0, 960), y, open: 0, close: 1.2)
+        for stroke in strokes { page.stroke([(x + stroke, y - 3 * u), (x + stroke, y + 3 * u)], 3) }
+        let read = try page.read().sheet
+        #expect(read.signsInWords == signs)
+    }
+
     /// What the reader took for hairpins is taken out: the ink shows them better. Loudness stays.
     @Test func theReadersOwnHairpinsGo() throws {
         let page = PrintedPage()
@@ -243,6 +262,17 @@ import Testing
         #expect(read.unclear == [Sheet.Place(bar: 0, voice: 0, event: 1)])
     }
 
+    /// The picture ends right over its head, and its stem goes out of it: the page is read all the same, and no note is changed.
+    @Test func aSmallNoteAtTheEdgeOfThePicture() throws {
+        let page = small(0xE560, 9), whole = page.picture(), cut = Int(PrintedPage.y(0, 0, 9) - 1.5 * PrintedPage.u), picture = try #require(whole.cropping(to: CGRect(x: 0, y: cut, width: whole.width, height: whole.height - cut)))
+        page.change { sheet in
+            for bar in sheet.bars.indices { for voice in sheet.bars[bar].voices.indices { for event in sheet.bars[bar].voices[voice].events.indices { sheet.bars[bar].voices[voice].events[event].spot!.y -= Double(cut) } } }
+        }
+        let read = ScanSigns.added(to: page.sheet, ink: try #require(ScanInk(picture)), picture: picture)
+        #expect(read.sheet.bars.map(\.notes) == page.sheet.bars.map(\.notes))
+        #expect(read.said[0].contains("2 staves"))
+    }
+
     // MARK: Ornaments
 
     /// The reader takes each of them for the same one.
@@ -299,6 +329,15 @@ import Testing
         page.change { $0.bars[1].signs = [Sheet.Sign(name: "words", staff: 0, tick: 0, text: "dolce")] }
         let read = try page.read().sheet
         #expect(read.signsInWords == ["dolce right 2.1"])
+    }
+
+    /// Letters that touch make one wide spot with many strokes side by side. A frame is as wide and has two: nothing is read there.
+    @Test func aFrameIsNoWord() throws {
+        let page = PrintedPage(), (left, right, top, bottom) = (250.0, 322.0, PrintedPage.over(0, 3), PrintedPage.over(0, 3) + 14)
+        page.stroke([(left - 2.5, top), (right, top), (right, bottom), (left, bottom), (left, top)], 5)
+        let read = try page.read()
+        #expect(read.said.contains("0 places read for words"))
+        #expect(read.sheet.signsInWords == [])
     }
 
     // MARK: Notes that were left out
