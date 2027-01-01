@@ -76,7 +76,7 @@ import Testing
     @Test func eachEntryAndTextHasItsSource() {
         let all = Self.all, lines = Dictionary(Sources.lines.map { ($0.place, $0) }) { first, _ in first }
         let missing = all.filter { lines[$0.place]?.mark != $0.mark }
-        #expect(missing.isEmpty, "Look these up, then write their lines into RuleTests/Sources.swift:\n\(missing.map { "\($0.place) | \($0.mark) | SOURCE      says: \($0.says)" }.joined(separator: "\n"))")
+        #expect(missing.isEmpty, "Look these up, then write their lines into PianoTraining/Sources.swift:\n\(missing.map { "\($0.place) | \($0.mark) | SOURCE      says: \($0.says)" }.joined(separator: "\n"))")
         let places = Set(all.map(\.place)), old = Sources.lines.map(\.place).filter { !places.contains($0) }
         #expect(places.count == all.count && Sources.lines.count == lines.count && old.isEmpty, "twice or no longer there: \(old)")
     }

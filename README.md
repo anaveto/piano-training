@@ -73,6 +73,7 @@ One tap, and the app leads you through the trainings.
 - Each exercise begins with an ungraded practice round.
 - "Too easy" and "Too hard" beside everything change what comes next.
 - Scales and exercises, rhythms and pieces must be perfect before they get faster. Elsewhere 80 to 90% should be right.
+- "History" shows everything that was played, heard and asked, by day: to practise it again, to hear it, or to open the whole piece.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |

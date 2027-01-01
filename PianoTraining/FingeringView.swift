@@ -120,7 +120,7 @@ private struct FingerList: OpenPage {
             (rows, owns) = (stage.map { settings.fingering.listed($0) } ?? Fingering.found(), [])
             guard stage == .page else { return }
             // Each bar of them is looked at, a piece at a time.
-            for work in Pieces.shared.all {
+            for work in Pieces.shared.all where !work.isAside {
                 await Task.yield()
                 if Task.isCancelled { return }
                 owns += settings.fingering.listed(work)

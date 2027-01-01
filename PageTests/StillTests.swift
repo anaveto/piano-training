@@ -109,6 +109,27 @@ import Testing
         try await app.close()
     }
 
+    /// A hundred days of a hundred exercises each: the history opens, is drawn up, searched and left.
+    @Test func history() async throws {
+        let folder = emptyFolder(), before = HistoryReader.home
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        HistoryReader.home = folder; defer { HistoryReader.home = before }
+        for day in 0..<100 {
+            let lines = (0..<100).map { #"{"kind":"reading","at":\#($0),"exercise":"gone\#($0):1-2","key":8,"tempo":72,"share":0.\#($0 % 10),"notes":[[0,67,0,2,0,1,60],[960,69,0,0,0,1,60]],"ends":[960,1440],"metre":[3,4,0],"title":"Waltz \#($0)","wrong":[]}"# }
+            try Data(lines.joined(separator: "\n").utf8).write(to: folder.appending(path: Statistics.name(Calendar.current.date(byAdding: .day, value: -day, to: .practice)!) + ".jsonl"))
+        }
+        let app = try await Visit(kept: true, reads: false)
+        try await tap("History", app, calm: 3, as: "the history opens")
+        for turn in 1...5 { try await still("the history is drawn up, \(turn)", app) { _ = app.drawn.goOn() } }
+        let field = try #require(app.drawn.views(UISearchTextField.self).last), frame = field.convert(field.bounds, to: app.drawn.window)
+        try await still("the field of its search", app, calm: 2) { try await app.hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY)) }
+        for text in ["w", "waltz", "waltz 9"] {
+            field.selectAll(nil)
+            try await still("\(text) is searched for in the history", app) { try await app.type(text) }
+        }
+        try await app.close()
+    }
+
     /// Its first exercise and those after it, 0.6 s on the iPad (31 December).
     @Test func automaticPractice() async throws {
         let app = try await Visit(kept: true, reads: false)
