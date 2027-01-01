@@ -59,6 +59,10 @@ import Testing
         // Together with a note the note alone has it.
         _ = try own.put("accent", on: Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil), Spot(bar: 0, voice: 0, event: 1, pitch: nil)]))
         #expect(own.bars[0].voices[0].events.map { $0.marks.contains("accent") } == [false, true, false, false])
+        // Of a whole bar its notes have the fermata.
+        var bar = old
+        _ = try bar.put("fermata", on: Pick(bars: 0..<1, hand: 2))
+        #expect(bar.bars[0].voices[0].events.map { $0.marks.contains("fermata") } == [false, true, true, true])
     }
 
     /// Whatever is pressed on the rest of an empty bar, or on what was put after it: the page is drawn again and the piece can be written.
@@ -188,6 +192,16 @@ import Testing
         #expect(own.bars.indices.flatMap { own.shownSigns($0).values }.count { $0.isShown } == count)
     }
     @MainActor private func signs(on own: Sheet) throws -> Int { try own.engraved(theEngraver).piece.lines.flatMap(\.glyphs).count { (0xE260...0xE264).contains($0.code) } }
+
+    /// In the file of a piece a note has a sign where it needs one, whatever was asked for; a held one only if it was asked for, and then, as where nobody needs it, as a reminder.
+    @Test(arguments: [("F#5:1~ | F#5:1", nil, ["sharp", ""]), ("F#5:1~ | F#5:1", true, ["sharp", "sharp, a reminder"]), ("F#5:1 | F#5:1", true, ["sharp", "sharp"]), ("F#5:1 | F#5:1", false, ["sharp", "sharp"]),
+                      ("F5:1 | F5:1", true, ["", "natural, a reminder"]), ("F5:1 | F5:1", false, ["", ""]), ("G5:1 | F5+F#5:1", false, ["", "natural", "sharp"])] as [(String, Bool?, [String])])
+    func whichNotesHaveASignInTheFile(_ notes: String, _ asked: Bool?, _ signs: [String]) throws {
+        var own = sheet([(0, notes)])
+        own.bars[1].voices[0].events[0].pitches[0].sign = asked
+        let file = String(decoding: try own.file(), as: UTF8.self), all = file.components(separatedBy: "<note").dropFirst().filter { $0.contains("<pitch>") }
+        #expect(all.map { note in note.firstMatch(of: #/<accidental( cautionary="yes")?>([a-z-]+)</#).map { $0.2 + ($0.1 == nil ? "" : ", a reminder") } ?? "" } == signs)
+    }
 
     /// A held note needs no sign; one that is put there is seen all the same, and goes again.
     @MainActor @Test func aSharpOnAHeldNoteIsSeen() throws {
