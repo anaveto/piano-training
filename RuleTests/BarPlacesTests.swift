@@ -145,6 +145,28 @@ import Testing
         #expect(told == [.began, .moved, .ended])
     }
 
+    /// Bars are chosen, and a finger comes to rest on a note of them: the page chooses the note, and the bars do not come back.
+    @Test func aNoteThatWasTakenInPlaceOfTheBarsStays() {
+        var pull = BarPull(), bars: Range<Int>? = 0..<3, note: Int?, handed = 0
+        for phase in [PullPhase.began, .moved, .ended] {
+            _ = BarPull.hand({ bars }, to: { bars = $0; note = nil; handed += 1 }) {
+                pull.rest(CGPoint(x: 150, y: 25), phase, places, &$0) { _, _ in (bars, note) = (nil, 7); return true }
+            }
+        }
+        #expect(note == 7)
+        #expect(bars == nil)
+        #expect(handed == 0)
+    }
+
+    /// The finger stays in the bar that it took: whoever shows the bars hears of it once.
+    @Test func theSameBarsAreHandedOnOnce() {
+        var pull = BarPull(), bars: Range<Int>?, handed: [Range<Int>?] = []
+        for phase in [PullPhase.began, .moved, .moved, .ended] {
+            _ = BarPull.hand({ bars }, to: { bars = $0; handed.append($0) }) { pull.rest(CGPoint(x: 150, y: 25), phase, places, &$0, other: nil) }
+        }
+        #expect(handed == [1..<2])
+    }
+
     @Test func nothingElseThereMeansTheBar() {
         var told: [PullPhase] = []
         #expect(rest([(150, 25, .began), (150, 125, .moved)]) { _, phase in told.append(phase); return false }.chosen == 1..<5)
