@@ -58,7 +58,7 @@ struct TransposingMaterial: Rowed {
             Choice("Up or down", "Whether you play higher or lower than what is written.", Transposing.Way.allCases, $settings.transposing.way, \.rawValue)
             Number("Sharps or flats, at most", "In the key of the page and in the key that you play. Fewer is easier.", usual: Settings.first.transposing.signs, $settings.transposing.signs, 1...6) { "\($0)" }.padding(.vertical, 6)
         } header: { Text("How far") } footer: {
-            Text("A part for a wind instrument goes only down: a whole step or a minor third for a clarinet, a fifth for a horn, a major sixth for a saxophone.")
+            Text("A part for a wind instrument goes only down: a whole step for a trumpet or clarinet in B♭, a minor third for a clarinet in A, a fifth for a horn in F, a major sixth for an alto saxophone in E♭.")
         }
     }
 

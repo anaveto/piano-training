@@ -12,7 +12,7 @@
 
 Sheet music with a metronome, in every key: extracts of at most four bars from real pieces, or exercises. The music is not in this repository; see [music-files.md](music-files.md).
 
-- **From the start.** Whoever begins to read starts with one hand that stays in its place, with a finger for each of three and then five notes.
+- **From the start.** Whoever begins to read starts with one hand that stays in its place, with a finger for each of three and then five notes. The page says how to sit, which finger has which number and where C and F lie, and the first note of each hand has its finger.
 - **What to read.** Styles, composers, collections and difficulties can be chosen, or everything comes.
 - **Until it goes well.** Each passage is read once in time. From 80% right on, the lower end of the range that is aimed at, the next one comes. Otherwise the same passage stays: in free tempo, then in time, and so on, until one round in time is 95% right. After four rounds in time, the first one among them, the next passage comes in any case. All these numbers are settings; at 100% a passage stays until it is perfect. Only the first time counts for the level. **Skip** leaves the passage. A setting brings each passage only once.
 - **The cursor** steps from note to note, by beats or by bars, or moves evenly.
@@ -133,12 +133,12 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 
 - **What is played:** scales, modes, pentatonics, arpeggios, seventh and ninth chords.
 - **In which form:** five fingers in one place, runs, chords, broken chords, octaves, octaves with held notes inside, thirds, fourths, sixths, trills, turns, one key with changing fingers, tremolo, locked hands. Chords also without their middle note, broken against the direction, or in two parts one after the other.
-- **Fingers:** the first 30 patterns of Hanon and patterns of one's own; the thumb passing under each finger; trills with each pair of fingers; one finger that holds its key while the others play.
+- **Fingers:** the first 30 patterns of Hanon with their printed fingers, and patterns of one's own; the thumb passing under each finger; trills with each pair of fingers; one finger that holds its key while the others play.
 - **Voices and pedal:** the highest or the lowest note of each chord louder than the rest; the right pedal over chord changes, judged by when it comes up.
 - **Left hand:** patterns over chord changes, from Alberti bass to stride and walking bass.
 - **Leaps** from one position of the hand to another and back, the same two for four bars, in major and minor, from a third to four octaves, from single notes to whole chords. The next passage begins on the next note of the key. Both hands go in mirror image, or one after the other. There are also places to find with the hands off the keys.
 - **Hands:** alone, together, contrary or crossed, with the left hand one position behind, or with chords in the left hand. Crossed hands come only where they are chosen, never by themselves.
-- **What stands on the page:** the notes with fingerings, the chord symbol alone, or only the next key to think of.
+- **What stands on the page:** the notes with fingerings, the chord symbol alone, or only the next key to think of. The fingerings are an offer: the app hears keys, not fingers. Where no book was found that has any, as for seventh chords that begin on another note than the root, there are none.
 - **Beat:** with the metronome, or in free tempo, until the player presses Done. 1 to 9 notes to a beat, dotted, swung or repeated.
 - **Touch:** each hand with a touch and a loudness of its own.
 - **From your own music:** some bars of a page in a photo, of one of your pieces, or written by hand become an exercise in every key. Only the chosen bars are read and corrected, and no piece is added. (Photos need the photo reader; see [Build](../README.md#build).)

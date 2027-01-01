@@ -61,6 +61,10 @@ struct Guide: Equatable {
         var isCheckUp = false, isOpen = false, asked: MusicKey?
         /// Of a rhythm: its keys count, too. The loudness that is asked for. Another key than the written one.
         var hasKeys = false, loudness: String?, key: String?
+        /// Of Scales and exercises what is on the page, with all that is different about it this time, and whether only its name stands there.
+        var drill: Drill?, isNamed = false
+        /// One of the pieces for those who begin to read.
+        var isFirst = false
         /// The page asks for swing.
         var isSwung = false
         /// Even and swung eighths are both right.
@@ -78,7 +82,7 @@ struct Guide: Equatable {
         }
         guard facts.isCheckUp else { return own }
         own.isCheckUp = true
-        let kept: Set = ["Practice round", "On the page", "What to play", "What the app plays", "What counts", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
+        let kept: Set = ["Practice round", "On the page", "Before the first note", "What to play", "What the app plays", "What counts", "1. Listen", "2. Copy", "3. Your own", "Trading fours"]
         own.rows = own.rows.filter { kept.contains($0.head) || subject == .notes && Quiz.kind(item) == nil && $0.head == "What to do" }
         if subject == .chords { own.rows.append(Row(head: "What counts", text: "All notes of the chord, in one hand or both, in any position.")) }
         if !subject.isPlayed { own.rows.append(Row(head: "What passes", text: "Two right answers of a kind, and more right than wrong; three where there are only two or three answers to choose from, one where the kind has only one question. Do not guess: “I don’t know” brings an easier question.")) }
@@ -165,12 +169,12 @@ struct Guide: Equatable {
                 "How it goes on": facts.pushes ? climb(settings) : isReal && !facts.isCheckUp ? stays(settings) : !settings.autoRhythm && settings.rhythm.kind == .echo ? stays(settings, isHeard: true) : steady,
                 "In which order": "What comes most often in the piano pieces that the app has comes first: quarters, eighths, rests, ties, dotted and syncopated notes, sixteenths, a ritardando, triplets; later 3 against 2, then what is rare. Each one on any key, then on simple notes (one note, five fingers, broken chords, a scale), then in real pieces, easy ones first."])
         case .technique:
-            guard let drill = Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
-            let page: String? = settings.autoTechnique || settings.technique.page == .notes ? nil
-                : "The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them" + (settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
+            guard let drill = facts.drill ?? Drill.split(item).flatMap({ Drill($0.group) }) else { return nil }
+            let page: String? = !facts.isNamed && (settings.autoTechnique || settings.technique.page == .notes) ? nil
+                : "The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them" + (!settings.autoTechnique && settings.technique.page == .nothing ? "; the next key comes by itself, in the chosen order." : ".")
             return Guide("\(Subject.technique.title): \(drill.family.rawValue)", (facts.waits ? "No beat\(loudness): play it as often as you like, then press Done." : "Play it perfectly: every note right, even, on the beat\(loudness).") + (drill.form == .heldOctaves ? " Stop when your hand tires." : ""), [
-                "What to play": page ?? (drill.form == .reach ? drill.leap.kind.isFind ? "Each written note or chord, with your hands off the keys before it." : "The written notes: from one position to another and back, the same two for four bars." : drill.form.hasFingers ? "The written notes, with the written fingering." : "The written notes."),
-                "Where to look": drill.form == .reach ? "At the notes, not at your hands. Feel for the groups of two and three black keys; the corner of your eye sees the rest. Move to the next place at once and be there before the beat." : nil,
+                "What to play": (page ?? (drill.form == .reach ? drill.leap.kind.isFind ? "Each written note or chord, with your hands off the keys before it." : "The written notes: from one position to another and back, the same two for four bars." : "The written notes." + (drill.hasNumbers(settings.technique.fingers) ? " The small numbers are a fingering. It is an offer: the app hears which keys you play, not with which finger or hand." : ""))) + drill.ways,
+                "Where to look": drill.form == .reach ? "At the notes as long as you can. Feel for the groups of two and three black keys; before a wide leap a short look at the key helps. Move to the next place at once and be there before the beat." : nil,
                 "How loud": facts.loudness == nil ? nil : "As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.",
                 "\(drill.form.rawValue)": drill.help,
                 "What counts": facts.waits ? freely : "Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. " + (drill.form == .reach ? "How long you hold a note does not count: your hand needs the time. " : "") + colours,
@@ -192,7 +196,8 @@ struct Guide: Equatable {
         case .keys:
             let own = settings.options
             return Guide("Sight reading", facts.waits ? "No beat: play it as often as you like, then press Done. Look ahead." : (facts.key.map { "Play it in \($0), not in the written key, in time." } ?? "Play what is written, in time.") + " Keep going if you make mistakes.", [
-                "On the page": facts.waits ? "Harder music than in time. Bars in which you left out notes come back once." : "Music you have not seen before, so hard that you get \(settings.practiceLow) to \(settings.practiceHigh)% right. The easiest pieces are for one hand that stays in place: a finger for each of five notes. The upright bar shows where the music is.",
+                "On the page": facts.waits ? "Harder music than in time. Bars in which you left out notes come back once." : "Music you have not seen before, so hard that you get \(settings.practiceLow) to \(settings.practiceHigh)% right. The easiest pieces are for one hand that stays in place: a finger for each of three to five notes. The upright bar shows where the music is.",
+                "Before the first note": !facts.isFirst ? nil : "Sit tall in front of the middle of the keyboard, your elbows about level with the keys, shoulders and wrists loose, the fingers gently curved. In both hands the fingers have numbers: 1 the thumb, 2 the index finger, 3 the middle finger, 4 the ring finger, 5 the little finger. The upper staff is for the right hand, the lower one for the left. The number at the first note of a hand says which finger plays it; each of the others lies on the next key of the scale. To find a key: C lies just left of two black keys, F just left of three.",
                 "“Swing” over the music": facts.isSwung ? swing : nil,
                 "Even or swung": facts.isEither ? either : nil,
                 "In another key": facts.key.map { "All notes move by the same distance: the piece sounds the same, only higher or lower. Think in \($0), and of the steps between the notes." },
@@ -297,6 +302,7 @@ extension Guide {
         ("Polyrhythm", ["polyrhythm", "polyrhythms", "3 against 2"], "two even rhythms at once, as 3 against 2. Also called cross rhythm."),
         ("Ledger line", ["ledger line"], "a short line for a note above or below the staff."),
         ("Clef", ["clef", "clefs"], "the sign at the beginning of a line. It says which note is where."),
+        ("Fingering", ["fingering", "finger numbers"], "the small numbers at the notes say which finger plays them. In both hands 1 is the thumb, 2 the index finger, 3 the middle finger, 4 the ring finger, 5 the little finger."),
         ("Legato, staccato", ["legato", "staccato"], "legato: each note is held until the next one sounds. Staccato: short, with a gap after it."),
         ("Tenuto, portato", ["tenuto", "portato"], "tenuto, a line at the note: held for its length. Portato, dots under a slur or a dot with a line: between legato and staccato."),
     ]
