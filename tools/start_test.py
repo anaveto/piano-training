@@ -108,6 +108,12 @@ class Start(unittest.TestCase):
                 done = subprocess.run([self.place / name, "no such part"], capture_output=True, text=True)
                 self.assertEqual((done.returncode, "BAD" in done.stdout), (2, True), done.stdout[-300:])
 
+    def test_a_part_without_the_file_that_it_looks_at_is_no_wrong_word(self):
+        """`saved` wants saved settings, which no delivery has: taken for a wrong word it ended every set of checks (31 December 2026)."""
+        if "session" not in self.names: self.skipTest("session is not among the names")
+        done = subprocess.run([self.place / "session", "saved"], capture_output=True, text=True, env={name: value for name, value in os.environ.items() if name != "SETTINGS"})
+        self.assertEqual((done.returncode, "no settings to try" in done.stdout), (0, True), done.stdout[-300:])
+
 
 if __name__ == "__main__":
     Start.names = sys.argv[1:]
