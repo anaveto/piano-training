@@ -39,7 +39,7 @@ extension Question {
             let from = written(own.pitch), to = Self.above(from, step.signum(), step)
             (example!.stop, example!.end, example!.tones, answer) = (row.to, end, [to.key % 12], [[to]])
             asks = "The coloured note wants to go on. Play the note that it leads to"
-            says = "\(Chord.name(from)), the \(part == "leading" ? "leading note" : part) of \(chord), goes \(step > 0 ? "up" : "down") to \(Chord.name(to))"
+            says = "\(Chord.name(from)), the \(part == "leading" ? "leading note" : "seventh") of \(chord), goes \(step > 0 ? "up" : "down") to \(Chord.name(to))"
             return true
         case .ornament:
             guard let own else { return false }
@@ -67,7 +67,7 @@ extension Question {
             if rest == "rolled" { example!.only!.keys = Set(event.pitches.map(\.key)) }
             asks = rest == "rolled" ? "Play the coloured chord as its sign asks, one note after the other" : ["crushed", "leaning", "several"].contains(rest) ? "Play the coloured note, with the small notes before it"
                 : lines.count > 1 ? "How does the ornament at the coloured note begin? Play its first \(first.count == 3 ? "three" : "four") notes" : "Play the ornament at the coloured note, \(first.count == 3 ? "three" : first.count == 4 ? "four" : "five") notes"
-            says = Quiz.name(item)! + ": " + spoken(first) + (rest == "crushed" ? ", the small note just before the beat" : rest == "leaning" ? ", the small note on the beat" : "")
+            says = Quiz.name(item)! + ": " + spoken(first) + (rest == "crushed" ? ", the small note as short as possible" : rest == "leaning" ? ", the small note on the beat in older music, often just before it in later music" : "")
         case .sign where Sheet.Octaves.names[rest] != nil:
             guard let own, let staff = more[1] as? Int, let from = more[3] as? Int, let to = more[4] as? Int, let up = Sheet.Octaves.names[rest] else { return false }
             let begins = sheet.begins

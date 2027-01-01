@@ -100,6 +100,9 @@ struct Sheet: Codable, Equatable {
         var ticks: Int { beats * 1920 / unit }
         /// What rests and triplets are counted by: a quarter, in 6/8 three eighths.
         var beat: Int { unit < 8 ? 480 : (beats % 3 == 0 ? 3 : 1) * 1920 / unit }
+        /// The one that is as long and has other beats: 6/8 for 3/4, 12/8 for 6/4, and the other way round.
+        var twin: Time? { [1440, 2880].contains(ticks) ? unit == 4 ? Time(beats: 2 * beats, unit: 8) : unit == 8 ? Time(beats: beats / 2, unit: 4) : nil : nil }
+        var name: String { "\(beats)/\(unit)" }
         /// 4/4 that is counted in halves shows it.
         var sign: [String: String] { counted.map { $0 == Metre(beats, unit).halved && $0 != Metre(beats, unit) } == true ? ["symbol": "cut"] : [:] }
     }
@@ -754,7 +757,7 @@ extension Sheet {
     }
 
     /// Without a word on it: by the bass at the end and the raised seventh.
-    private var looksMinor: Bool {
+    var looksMinor: Bool {
         let sharps = sharps(at: bars.count - 1), tonic = ((7 * sharps + 9) % 12 + 12) % 12
         let last = bars.last!.voices.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } }.min() ?? 0
         let keys = bars.flatMap { $0.voices.flatMap { $0.events.flatMap { $0.pitches.map { $0.key % 12 } } } }

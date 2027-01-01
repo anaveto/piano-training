@@ -47,6 +47,16 @@ import Testing
         trainer.stop()
     }
 
+    /// Two notes at once, several times in a row: the first time the lowest one stands there, and the first two times they sound twice.
+    @Test(arguments: [(0, true, true), (1, false, true), (2, false, false)]) func pairsAreHelpedAtFirst(_ right: Int, _ given: Bool, _ twice: Bool) {
+        let course = Course(.notes, Settings(), folder)
+        var state = Course.Item()
+        (state.stage, state.steps) = (.learning, right)
+        course.set("p:third:2", state)
+        let row = course.question("p:third:2", after: [])
+        #expect(row.isGiven == given && row.isTwice == twice)
+    }
+
     /// Without silence after the notes the answer does not stand there: the next question comes at once.
     @Test func withoutSilenceTheNextOneComesAtOnce() async throws {
         let (trainer, settings) = byHand { ($0.spacing, $0.repeatCorrect) = (0, false) }

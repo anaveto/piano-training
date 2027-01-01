@@ -46,7 +46,7 @@ import Testing
         let items = reader.passages.prefix(10).map { "\($0.item ?? "")" }
         #expect(Set(items).count == 10, "\(items)")
         #expect(reader.passages.prefix(10).allSatisfy { !$0.isPractice && $0.caption?.contains("in free tempo") == true && $0.caption?.contains("a minute") == false })
-        for number in 1..<10 { #expect(try #require(begun[number]) - over[number - 1]! < 1, "before \(items[number])") }
+        for number in 1..<10 { #expect(try #require(begun[number]) - #require(over[number - 1], "round \(number - 1) was never over") < 1, "before \(items[number])") }
         #expect(reader.accuracy == 1 && Speeds.shared.climbs.isEmpty)
         reader.stop()
     }
@@ -411,6 +411,8 @@ import Testing
     @Test func aStyleKeepsItsBeat() throws {
         let own = chosen(["I-IV-V-I"]) { ($0.harmony.rhythms, $0.harmony.practice, $0.listens) = (["country"], .off, false) }, reader = own.reader
         #expect(reader.passages[0].isSought && reader.passages[0].caption?.contains("in free tempo") == true)
+        // The chords of the style are short, as written.
+        own.letsGo()
         own.hand.go(Clock.now + 120) { reader.playing == 1 && reader.passages[1].isScheduled }
         let style = try #require(reader.passages.last)
         #expect(reader.playing == 1 && !style.isFree && style.caption?.contains("country") == true && style.caption?.contains("a minute") == true, "\(style.caption ?? "")")
@@ -424,6 +426,7 @@ import Testing
         var settings = Settings()
         (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.rhythms, settings.harmony.keys, settings.harmony.practice, settings.listens) = (true, ["I-IV-V-I"], [], ["country"], [MusicKey(rawValue: 7)], .off, false)
         let own = Sitting(.harmony, with: settings), reader = own.reader
+        own.letsGo()
         own.hand.go(Clock.now + 300) { reader.playing == 2 }
         #expect(reader.passages.count > 2 && reader.passages.allSatisfy { !$0.isFree } && reader.passages[1].tempo > reader.passages[0].tempo, "\(reader.passages.map(\.tempo))")
         reader.stop()

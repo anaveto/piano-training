@@ -2066,9 +2066,7 @@ final class SightReader {
             do {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 // The same notes each time until it is learned.
-                var drill = drill
-                drill.seed = pace.map { Speeds.shared.number($0.id, key.rawValue) } ?? 0
-                drill = drill.fitted(in: key, settings.room)
+                var drill = drill.numbered(pace.map { Speeds.shared.number($0.id, key.rawValue) } ?? 0, in: key, settings.room).fitted(in: key, settings.room)
                 guard settings.room.isWhole || settings.room.fits(drill.hands(in: key).joined().joined().map(\.key)) else { throw Lacks(room: settings.room) }
                 if variation == "part" { drill.cut = drill.around(Speeds.shared.spot(drill.group, key.rawValue)?.place ?? 0, in: key) }
                 if settings.autoTechnique ? variation == "loudness" : settings.technique.changes && pushed?.drill.shade == nil {
@@ -2390,8 +2388,10 @@ final class SightReader {
             heard = nil
             return next
         }
+        let began = Self.now
         for _ in 0..<tries {
             guard var own = repeated ?? question() else { return nil }
+            let found = Self.now
             repeated = nil
             own.stays = stays(own)
             do {
@@ -2399,6 +2399,8 @@ final class SightReader {
                 _ = try lying(answer)
                 (asked[passages.count], heard) = (own, answer)
                 log.notice("quiz \(own.question.item, privacy: .public) asked in \(own.question.key.name, privacy: .public), time \(own.time)\(self.isAlone(own) ? ", notes alone" : "", privacy: .public)")
+                // Up to 36.8 the first one after a start waited for the phrases of all tunes, 0.4 to 0.6 s on the iPad.
+                if Self.now - began > 0.1 { log.notice("slow: the question was found in \(Int((found - began) * 1000)) ms, its notes written in \(Int((Self.now - found) * 1000)) ms") }
                 return example
             } catch {
                 log.error("by ear \(own.question.item, privacy: .public): \(error, privacy: .public)")
@@ -3659,14 +3661,14 @@ final class SightReader {
             climbed = count(share(score), of: own, passage)
             if !readings[own].isOver, !settings.once { repeats(number) }
         }
-        let stood = turns[number]
+        let stood = turns[number], isStopped = self.isStopped(number)
         if let stood {
             let id = runs[stood].id, key = runs[stood].climb.key, climbing = runs[stood].climbing
-            if isAutomatic, !passage.isBrokenOff, runs[stood].climb.isExtra != true { tried(passage, number, runs[stood]) }
-            if passage.isBrokenOff { climbed = "stopped: \(passage.tempo) again" } else {
+            if isAutomatic, !isStopped, runs[stood].climb.isExtra != true { tried(passage, number, runs[stood]) }
+            if isStopped { climbed = "stopped: \(passage.tempo) again" } else {
                 climbed = count(passage.isClean ? .clean : .mistake, number, passage, seconds: passage.sounds(passage.piece.ticks) * passage.pace)
             }
-            if !passage.isClean, !passage.isBrokenOff, runs[stood].climb.isExtra != true, let climbing, climbing.variation == nil {
+            if !passage.isClean, !isStopped, runs[stood].climb.isExtra != true, let climbing, climbing.variation == nil {
                 let drill = played[answered - 1]?.drill, begins = part?.bars
                 let places = passage.faulty.compactMap { fault -> (place: Int, hand: Int)? in
                     (drill.map { $0.place(at: fault.tick, fault.staff, in: passage.piece.key) } ?? begins?.lastIndex { $0 <= fault.tick }).map { ($0, fault.staff) }
@@ -3675,7 +3677,7 @@ final class SightReader {
             }
             log.notice("push \(id) \(passage.isClean ? "clean" : "mistake"): \(self.climbed!)\(self.runs[stood].climb.isOver ? "; put away" : "")")
             // "not clean at 60: 4 in free tempo, then 40" says what comes; before it stands why.
-            if !passage.isBrokenOff, let why = passage.flaw({ self.bar(at: $0, of: passage, part) }) {
+            if !isStopped, let why = passage.flaw({ self.bar(at: $0, of: passage, part) }) {
                 climbed = "\(climbed!.components(separatedBy: ": ")[0]): \(why)" + (climbed!.components(separatedBy: ": ").dropFirst().map { " · \($0)" }.joined())
             }
         }
@@ -3738,7 +3740,7 @@ final class SightReader {
         if let beat {
             report = reported(passage, beat.exercise.title, share(score)) + (climbed.map { " · \($0)" } ?? "") + why + (expression.text.map { " · \($0)" } ?? "")
             log.notice("report \(self.report!, privacy: .public)")
-            if settings.autoRhythm, isFirst, stood == nil || !passage.isBrokenOff { course.played(rhythm: beat.exercise.item, beat.variation, share: share(score), staves: staves, alone: passage.hand != nil, climb: stood.map { runs[$0].climb }) }
+            if settings.autoRhythm, isFirst, stood == nil || !isStopped { course.played(rhythm: beat.exercise.item, beat.variation, share: share(score), staves: staves, alone: passage.hand != nil, climb: stood.map { runs[$0].climb }) }
             return
         }
         if let chords {
@@ -3750,7 +3752,7 @@ final class SightReader {
             }
             report = reported(passage, "\(chords.exercise.progression.name ?? chords.exercise.progression.title) in \(chords.exercise.key.name)", share(score)) + (climbed.map { " · \($0)" } ?? "") + why
             log.notice("report \(self.report!, privacy: .public)")
-            if settings.autoHarmony, stood == nil || !passage.isBrokenOff { course.played(harmony: chords.item, chords.variation, share: share(score), climb: stood.map { runs[$0].climb }) }
+            if settings.autoHarmony, stood == nil || !isStopped { course.played(harmony: chords.item, chords.variation, share: share(score), climb: stood.map { runs[$0].climb }) }
             return
         }
         if let sheet {
@@ -3793,6 +3795,12 @@ final class SightReader {
                       alone: passage.hand != nil, tempo: passage.tempo, goal: settings.tempo, automatic: settings.autoKeys)
     }
 
+    /// It was broken off and comes once more at its tempo. Twice one after the other nobody was called away: it is too fast there, and that counts as a mistake. Else it came at that tempo for ever.
+    private func isStopped(_ number: Int) -> Bool {
+        guard passages[number].isBrokenOff else { return false }
+        return number == 0 || turns[number] == nil || turns[number - 1] != turns[number] || !passages[number - 1].isBrokenOff
+    }
+
     /// For a wall each round with the beat counts, also a clean one, and one of a smaller part: at which place it went wrong.
     private func tried(_ passage: Passage, _ number: Int, _ run: Run) {
         let speeds = Speeds.shared, tempo = run.climb.tempo, isClean = passage.isClean
@@ -3816,7 +3824,7 @@ final class SightReader {
             let all = places(passage.firstFaulty) { drill.shape(at: $0, $1, in: key) }
             for mark in drill.marks(in: key) { speeds.tried(own.group, mark, at: tempo, isClean, all) }
         } else if let drill {
-            speeds.tried(own.group, run.climb.key, at: tempo, isClean, places(passage.faulty) { drill.origin(at: $0, $1, in: key) })
+            speeds.tried(own.group, run.climb.key, at: tempo, isClean, places(passage.faulty) { drill.origin(at: $0, $1, in: key) }, goal: own.level == nil ? nil : own.goal)
         } else if let part = parts[number], !part.bars.isEmpty {
             // A part of a passage begins later in it, in bars of the same length.
             let before = max(0, part.first - (Pieces.shared.find(own.group + ":heart")?.1.bars.lowerBound ?? 0)) * passage.piece.bar
@@ -4142,7 +4150,7 @@ final class SightReader {
         own.open(to: own.piece.ticks)
         (from, hidden, isGap, atVerdict) = (0, 0, false, own)
         current = row(at: 0)
-        guard own.isPlayed, !own.isBrokenOff else {
+        guard own.isPlayed, !isStopped(playing) else {
             own.isWithheld = false
             answer()
             reckon()

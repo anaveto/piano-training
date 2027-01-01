@@ -48,7 +48,7 @@ This page describes version 37 (January 2027). The results in the pictures are m
 
 - **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
 - **Playing with others.** The app sings or plays the other part; you follow or lead.
-- **Free play.** The iPad sounds what you play and shows its notes and chords.
+- **Free play.** The iPad sounds what you play and shows its notes and chords; the circle of fifths and four other charts open beside them.
 
 **Pieces**
 
@@ -129,15 +129,15 @@ The music for Sight reading and Lead sheets and the files of Repertoire are not 
 
 ### What holds here
 
-What the app is held to, with the last value (1 January 2027). A change that touches a line measures it again; "open" is being worked on.
+What the app is held to, with the last value (1 January 2027). A change that touches a line measures it again; a line that is not met names the work that has taken it.
 
-- **Rules are right:** every rule test passes; `tools/rules.sh OUTPUT_DIR`, 2,370 tests: open, the whole run after the last join is still to come; the one before it passed in under 3 minutes.
-- **The tests notice a fault:** each one put into a new line of a rule is found; `tools/faults.py OUTPUT_DIR`: open, 30 of 52 on a branch of version 36.9, tests for the rest are written.
-- **What is played as written is right:** every passage for Sight reading with a trill or a grace note, in free tempo and in time: open, 0 and 3 of 7,562 marked wrong.
-- **Every word is whole,** in windows from 375 points and with every text size; the page tests read each word as it is drawn, `tools/test.sh OUTPUT_DIR PageTests`: open in version 36.9 for the line over the music and the names of what is learned, mended since.
+- **Rules are right:** every rule test passes; `tools/rules.sh OUTPUT_DIR`, version 39: 2,776 passed, 83 failed, not met: taken by `mac queue`.
+- **The tests notice a fault:** each one put into a new line of a rule is found; `tools/faults.py OUTPUT_DIR`: 30 of 52 on a branch of version 36.9, tests for the rest are written, not met: taken by `unit tests`.
+- **What is played as written is right:** every passage for Sight reading with a trill or a grace note, in free tempo and in time: 0 and 3 of 7,562 marked wrong, not met: taken by `mac queue`.
+- **Every word is whole,** in windows from 375 points and with every text size; the page tests read each word as it is drawn, `tools/test.sh OUTPUT_DIR PageTests`: in version 36.9 cut in the line over the music and the names of what is learned, mended since and to be run on 39, not met: taken by `mac queue`.
 - **Nothing lies on anything else or over the edge:** the same page tests: met.
-- **It answers at once:** no touch keeps it busy for 0.4 seconds or more; `StillTests` among the page tests: open, 14 places in version 36.8, the longest 0.8 seconds.
-- **The same code gives the same result:** draws, clock and files of a test are its own ([docs/tests.md](docs/tests.md)); a test that passes only the second time is mended: open, one of the page tests of version 36.9.
+- **It answers at once:** no touch keeps it busy for 0.4 seconds or more; `StillTests` among the page tests: 14 places in version 36.8, the longest 0.8 seconds, not met: taken by `mac queue`.
+- **The same code gives the same result:** draws, clock and files of a test are its own ([docs/tests.md](docs/tests.md)); a test that passes only the second time is mended: one of the page tests of version 36.9, not met: taken by `unit tests`.
 - **Nothing of others in here:** no music under copyright, no practice records; what the app needs and this repository leaves out stands in [docs/music-files.md](docs/music-files.md): met.
 
 ### Releases

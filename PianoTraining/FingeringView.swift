@@ -262,7 +262,10 @@ struct FingerStage: View {
         case .stopped: return " "
         case .find: return line.stage.task + (trainer.divides ? " A tap on a note gives it to the other hand." : "") + " Nothing counts yet."
         case .tell(let hand): return "\(Self.hands[hand].capitalized) hand: which fingers were they? Play them on C D E F G, \(hand == 0 ? "the thumb" : "the little finger") on C."
-        case .reach(let hand, let low, let high): return "Can your \(Self.hands[hand]) hand hold \(Fingering.name(low, line.sharps)) and \(Fingering.name(high, line.sharps)) at once? Hold the two keys, in any octave."
+        case .reach(let hand, let low, let high):
+            let moment = line.moments[hand].first { $0.keys.contains(low) && $0.keys.contains(high) }
+            func name(_ key: Int) -> String { moment?.name(key, line.sharps) ?? Fingering.name(key, line.sharps) }
+            return "Can your \(Self.hands[hand]) hand hold \(name(low)) and \(name(high)) at once? Hold the two keys, in any octave."
         case .answer: return trainer.answer.map { showsLoose ? "Without stretching" : $0.title } ?? " "
         case .groups: return trainer.walk?.isJoined == true ? "Now all of it, with no gap between the groups." : "Group by group. The music waits for each note."
         case .compare: return trainer.isResting ? trainer.report ?? " " : trainer.trial?.next?.way == 1 ? trainer.takesLoose ? "Now without stretching" : "Now the other way" : "Now your fingers"

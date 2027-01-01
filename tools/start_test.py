@@ -101,6 +101,16 @@ class Start(unittest.TestCase):
                     done = subprocess.run(["zsh", HERE / "session/build.sh", *words], capture_output=True, text=True)
                     self.assertEqual((done.returncode, "check-forced.swift:3:" in done.stdout), (1, True), done.stdout[-300:] + done.stderr[-300:])
 
+    def test_what_is_kept_and_forced_open_is_not_built(self):
+        """Nothing is kept before the first exercise: the app ended there (1 January 2027)."""
+        tree = self.place / "tree"; (tree / "tools/session").mkdir(parents=True); (tree / "PianoTraining").mkdir()
+        shutil.copy(HERE / "session/build.sh", tree / "tools/session/build.sh"); program = tree / "tools/check-few.swift"; program.write_text("// session/build.sh\n")
+        for line, is_refused in (('saved.levels!["~tune"] = 1', True), ("let own = saved.read!", True), ("guard saved.read != nil else { return }", False)):
+            with self.subTest(line):
+                (tree / "PianoTraining/Course.swift").write_text(line + "\n")
+                done = subprocess.run(["zsh", tree / "tools/session/build.sh", "types", program], capture_output=True, text=True)
+                self.assertEqual("Course.swift:1:" in done.stdout, is_refused, done.stdout[-300:])
+
     def test_a_part_that_is_not_there_is_told(self):
         """Without a part nothing is checked, and that is no pass."""
         for name in [one for one in ("change", "session", "placing", "verdict") if one in self.names]:
