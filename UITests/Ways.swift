@@ -34,7 +34,8 @@ extension UITests {
         app.buttons["Sight reading"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
         step("pedal")
-        // The second line, of which the keyboard plays nothing, has begun.
+        // The first line is over, and the second one, of which the keyboard plays nothing, has begun.
+        said("judged ")
         said("missed ")
         step("pedal")
         said("paused")
