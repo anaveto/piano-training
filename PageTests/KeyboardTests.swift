@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 import Testing
 @testable import PianoTraining
@@ -437,5 +438,112 @@ import Testing
             for other in own[..<index] { #expect(frame.insetBy(dx: 1, dy: 1).intersects(other) == false, "\(frame) lies on \(other)") }
         }
         try await end(app)
+    }
+
+    /// What reaches the iPad's piano, from Core MIDI's own thread. None where the keys are not its own to play.
+    private func pianoHears() -> OSAllocatedUnfairLock<[[UInt8]]>? {
+        let heard = OSAllocatedUnfairLock<[[UInt8]]>(initialState: [])
+        return Drawn.midi.listener.withLock { own in
+            guard let piano = own else { return nil }
+            own = { status, key, force in
+                heard.withLock { $0.append([status, key, force]) }
+                piano(status, key, force)
+            }
+            return heard
+        }
+    }
+
+    /// The order of 1 January 2027: on a small keyboard without a speaker each key sounds from the iPad, as loud as it is struck, and the page shows the notes and the chord. The keyboard goes and comes back, and the page is left with keys held.
+    @Test func freePlay() async throws {
+        let app = try await bare()
+        Drawn.step("add S")
+        try await app.see("New keyboard: SMK25Mini", within: long)
+        try await app.tap("Pair")
+        try await app.see("SMK25Mini, Connected", within: long)
+        try await app.scroll(to: "Free play", .button)
+        try await app.tap("Free play")
+        try await app.see("Play anything")
+        #expect(!app.says("plays your keys"))
+        picture(app, "free play before the first key")
+        let heard = try #require(pianoHears(), "the iPad does not play the keys")
+        Drawn.step("keys 60+64+67")
+        try await app.see("C", within: long)
+        try await app.see("C  E  G")
+        try await app.wait(10, "three keys up") { Drawn.midi.keysDown.isEmpty }
+        let all = heard.withLock { $0 }
+        #expect(all.filter { $0[2] > 0 }.sorted { $0[1] < $1[1] } == [[0x90, 60, 80], [0x90, 64, 80], [0x90, 67, 80]] && Set(all.filter { $0[2] == 0 }.map { $0[1] }) == [60, 64, 67])
+        picture(app, "free play with a chord")
+        // It goes and comes back.
+        Drawn.step("remove S")
+        try await app.see("Keyboard disconnected", within: long)
+        Drawn.step("add S")
+        try await app.gone("Keyboard disconnected")
+        let again = try #require(pianoHears(), "the iPad does not play the keys any more")
+        Drawn.step("keys 62")
+        try await app.see("D", within: long)
+        #expect(again.withLock { $0.contains([0x90, 62, 80]) })
+        // Left with a key down: its sound ends when it goes up.
+        Drawn.step("keys 72")
+        try await app.wait(long, "no key") { Drawn.midi.keysDown.contains(72) }
+        try await app.back()
+        try await app.see("SMK25Mini, Connected")
+        try await app.wait(10, "the key does not end") { again.withLock { $0.contains([0x90, 72, 0]) } }
+        try await end(app)
+    }
+
+    /// A keyboard that plays its keys itself does not sound twice; where it has no sound after all, the gear leads to the one choice.
+    @Test func freePlayByItsOwnSound() async throws {
+        let app = try await bare()
+        Drawn.step("add A")
+        try await app.see("New keyboard: Piano-A", within: long)
+        try await app.tap("Pair")
+        try await app.see("Piano-A, Connected", within: long)
+        try await app.scroll(to: "Free play", .button)
+        try await app.tap("Free play")
+        try await app.see("Piano-A plays your keys", begins: true)
+        #expect(pianoHears() == nil)
+        picture(app, "free play by its own sound")
+        try await app.tap("Settings")
+        try await app.tap(Output.iPad.rawValue)
+        try await app.tap("Done")
+        try await app.wait(5, "the iPad does not play the keys") { !app.says("plays your keys") && pianoHears() != nil }
+        try await end(app)
+    }
+
+    /// One finger leaves a chord and the others stay: a moment later the page shows what still sounds. When the last ones go, too, that stays to be read.
+    @Test func freePlayFollowsTheHand() async throws {
+        let app = try await Visit(on: NavigationStack { CategoryPage(places: Category.music.places, courses: .shared, place: .freePlay) }, Drawn.upright)
+        try await app.wait(long, "no page hears the keys") { Drawn.midi.onKey != nil }
+        for key in [60, 64, 67, 70] { Drawn.midi.onKey?(key, true, 1, 80) }
+        try await app.see("C7")
+        try await app.see("C  E  G  B♭")
+        Drawn.midi.onKey?(70, false, 2, 0)
+        try await app.see("C  E  G")
+        #expect(app.one("C") != nil && app.one("C7") == nil)
+        for key in [60, 64, 67] { Drawn.midi.onKey?(key, false, 3, 0) }
+        try await app.drawn.settle()
+        #expect(app.one("C  E  G") != nil)
+        try await app.close()
+    }
+
+    /// As large as the iPads are, held both ways, and beside another app.
+    nonisolated private static let sizes = [Drawn.upright, Drawn.across, CGSize(width: 744, height: 1133), CGSize(width: 1133, height: 744), CGSize(width: 585, height: 820), CGSize(width: 400, height: 1180)]
+
+    /// The longest name of a chord, all names, the lowest and the highest key: everything stands whole on the page, one below the other.
+    @Test(arguments: sizes) func freePlayHasRoom(_ size: CGSize) async throws {
+        let app = try await Visit(on: NavigationStack { CategoryPage(places: Category.music.places, courses: .shared, place: .freePlay) }, size)
+        try await app.wait(long, "no page hears the keys") { Drawn.midi.onKey != nil }
+        let played: [([Int], String?)] = [([21, 37, 41, 44, 47, 54, 58, 108], nil), (Array(21...108), nil), ([49, 53, 56, 59, 62, 67, 70], "D♭13♭9♯11")]
+        for (keys, words) in played {
+            for key in keys { Drawn.midi.onKey?(key, true, 1, 80) }
+            try await app.drawn.settle()
+            if let words { try await app.see(words) }
+            let staff = try #require(app.one("Sheet music")).frame, texts = app.all.filter { $0.label!.contains("  ") || $0.label == words }
+            #expect(!texts.isEmpty && texts.allSatisfy { $0.frame.minX >= 0 && $0.frame.maxX <= size.width && $0.frame.maxY <= staff.minY + 1 })
+            #expect(staff.height > 200 && staff.maxY <= size.height && staff.minX >= 0 && staff.maxX <= size.width, "\(staff)")
+            picture(app, "free play \(Int(size.width)) \(keys.count) keys")
+            for key in keys { Drawn.midi.onKey?(key, false, 2, 0) }
+        }
+        try await app.close()
     }
 }

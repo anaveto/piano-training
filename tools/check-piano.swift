@@ -38,7 +38,7 @@ func cents(_ x: [Float], _ hertz: Double) -> Double {
     return best.1
 }
 
-for note in [40, 60, 61, 62, 63, 71, 84, 96] {
+for note in [40, 60, 61, 62, 63, 71, 84, 96, 109, 120, 127] {
     event(0x90, note, 80)
     let x = render(0.7)
     event(0x80, note, 0); _ = render(1)
