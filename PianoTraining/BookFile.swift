@@ -248,7 +248,10 @@ struct BookFile {
         if likely.count > 1 {
             // Numbers of something else stand on the pages, too: the titles say which are those of the pages.
             let hits = likely.map { shift in all.count { one in (one.number + shift < document.pageCount) && one.number + shift > last && Self.plain(print(one.number + shift)).contains(Self.plain(one.title)) } }
-            if let best = hits.indices.max(by: { hits[$0] < hits[$1] }), hits[best] > hits[0] { shift = likely[best] }
+            if let best = hits.indices.max(by: { hits[$0] < hits[$1] }),
+               hits[best] > hits[0] {   // no fault: of several with as many the first one is found, so any other one has more
+                shift = likely[best]
+            }
         }
         var out: [(title: String, page: Int)] = []
         for (place, row) in rows.enumerated() {

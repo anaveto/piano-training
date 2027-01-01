@@ -268,4 +268,14 @@ import Testing
         #expect(try numbers(.bars).count > 75)
         #expect(try numbers(.none).isEmpty)
     }
+
+    /// The second time through nobody is at the piano: the share stays that of what was played, also once the next ones are over.
+    @Test func whatWasLeftAloneCountsNothing() throws {
+        let own = Sitting(.passages, with: Settings(), .init(id: Scores.piece(Scores.twoBars).id, bars: 0..<2, tempo: 60, repeats: true)), reader = own.reader
+        own.hand.change = { number, _, _, hit in number == 1 ? [] : [hit] }
+        try own.until { $0.reader.answered > 3 }
+        #expect(!reader.passages[1].isPlayed && reader.passages[0].isPlayed && reader.passages[2].isPlayed)
+        #expect(reader.accuracy == 1)
+        reader.stop()
+    }
 }

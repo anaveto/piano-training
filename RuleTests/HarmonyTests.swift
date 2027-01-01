@@ -119,6 +119,24 @@ import Testing
         #expect((1..<25).contains(taps))
         #expect(!own.reader.isCheckUp)
     }
+
+    // MARK: The notes of a chord in the left hand
+
+    /// On C, from the bottom, while the app plays the root: the 9 in its place, an 11 or 13 in that of the fifth. A plain 11 is heard without the third, which rubs against it; a minor one keeps it.
+    @Test(arguments: [
+        ("m11", "D E♭ F B♭"), ("m11♭5", "D E♭ F B♭"), ("11", "D F G B♭"), ("maj11", "D F G B"), ("7♯11", "C E F♯ B♭"), ("9", "D E G B♭"), ("m9", "D E♭ G B♭"), ("7♭9", "D♭ E G B♭"), ("13", "D E A B♭"), ("9sus4", "D F G B♭"),
+        // Nothing above the seventh: as it is.
+        ("7", "C E G B♭"), ("", "C E G")
+    ]) func whatTheSymbolNamesAboveTheSeventhIsThere(_ kind: String, _ notes: String) throws {
+        let chord = Numeral(letter: 0, semitones: 0, type: try #require(ChordType(rawValue: kind))), hands = try #require(Voicing.left.voiced([chord], in: MusicKey(rawValue: 7)))
+        #expect(hands[0][1].map { Chord.name(Written(step: $0.step, alter: $0.alter)) }.joined(separator: " ") == notes)
+    }
+    /// Any of its notes can be the lowest. Under a tune of all kinds of chords it is the plain seventh chord.
+    @Test func eachNoteOfAChordCanBeTheLowest() throws {
+        let kind = try #require(ChordType(rawValue: "m11"))
+        #expect(Voicing.left.forms(kind) == ["9-3-11-7", "3-11-7-9", "11-7-9-3", "7-9-3-11"] && Voicing.close.forms(kind) == ["1 | 9-3-11-7", "1 | 3-11-7-9", "1 | 11-7-9-3", "1 | 7-9-3-11"])
+        #expect(Voicing.left.forms(kind, mixed: true) == ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"])
+    }
 }
 
 /// The first bar in which the left hand comes up to the lowest key of the right one or over it, at whatever moment of the bar.

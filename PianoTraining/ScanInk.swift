@@ -208,7 +208,8 @@ final class ScanInk {
         for y in 1..<height {
             var above = rows[y - 1]
             for i in rows[y]..<rows[y + 1] {
-                while above < rows[y], runs[above].to < runs[i].from { above += 1 }
+                // At the latest it stops at this one itself.
+                while runs[above].to < runs[i].from { above += 1 }
                 var j = above
                 while j < rows[y], runs[j].from <= runs[i].to {
                     let (a, b) = (root(i), root(j))

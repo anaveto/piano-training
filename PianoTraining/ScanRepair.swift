@@ -353,7 +353,7 @@ enum ScanRepair {
                 let keys = group.map { Sheet.Pitch(step: notes[$0].step + 7 * now, alter: notes[$0].alter).key }
                 if keys.allSatisfy({ 21...108 ~= $0 }) { changes.append(new) } else { doubts.append(new); for i in group { lines[i] = was } }
             }
-            for i in notes.indices { notes[i].line = lines[i] }
+            for i in notes.indices { notes[i].line = lines[i] }    // no fault: nothing after this asks for the line of a note
         }
 
         // MARK: Turns

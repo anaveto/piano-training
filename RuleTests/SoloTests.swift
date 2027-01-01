@@ -122,6 +122,42 @@ import Testing
         #expect(!own.solo.course.isPlacing)
         own.solo.stop()
     }
+
+    // MARK: The bass that the app plays
+
+    /// Half notes: the root on the first beat and the fifth on the third one, below the root where it would be too high; a bass note that the symbol names stays.
+    @Test(arguments: [("I-V-vi-IV", 7, [36, 43, 43, 50, 33, 40, 41, 48]), ("I-V-vi-IV", 3, [44, 39, 39, 46, 41, 48, 37, 44]), ("I-V/3-vi-IV", 7, [36, 43, 35, 35, 33, 40, 41, 48])])
+    func inASongTheRootComesBeforeTheFifth(_ progression: String, _ key: Int, _ keys: [Int]) throws {
+        let bass = SoloExercise(try #require(Progression.named[progression]), .tones, in: MusicKey(rawValue: key), chords: false).backing.prefix(8)
+        #expect(bass.map(\.key) == keys && bass.map(\.on) == [0, 2, 4, 6, 8, 10, 12, 14])
+    }
+    /// A note on each beat: those of the chord, and last the one a half step beside the next root.
+    @Test func inJazzTheBassWalks() throws {
+        let bass = SoloExercise(try #require(Progression.named["ii7-V7-Imaj7*2"]), .tones, in: MusicKey(rawValue: 7), chords: false).backing.prefix(16)
+        #expect(bass.map(\.key) == [38, 41, 45, 42, 43, 47, 50, 37, 36, 40, 43, 40, 36, 43, 48, 37] && bass.map(\.on) == (0..<16).map(Double.init))
+    }
+
+    // MARK: The settings change
+
+    /// By hand in C at 180: another tempo or another key asks for another exercise, and the page says where the open one went.
+    @Test(arguments: [(120, 7, "C"), (180, 8, "G"), (120, 8, "G")]) func anExerciseThatIsNoLongerAskedForIsGone(_ tempo: Int, _ key: Int, _ name: String) throws {
+        let own = try Soloing("tones", "I-V-vi-IV", #","keys":[7]"#)
+        try #require(own.solo.exercise?.key.name == "C" && own.solo.report == nil)
+        var settings = own.settings
+        (settings.solo.tempo, settings.solo.keys) = (tempo, [MusicKey(rawValue: key)])
+        own.solo.adopt(settings)
+        #expect(own.solo.report == "“Four chords in C” is gone: the new settings ask for another key or another tempo")
+        #expect(own.solo.exercise?.key.name == name && own.solo.tempo == tempo && own.solo.phase == .ready)
+        own.solo.stop()
+    }
+    @Test func oneThatIsStillAskedForStays() throws {
+        let own = try Soloing("tones", "I-V-vi-IV", #","keys":[7]"#)
+        var settings = own.settings
+        (settings.solo.bass, settings.solo.keys) = (false, [MusicKey(rawValue: 7), MusicKey(rawValue: 8)])
+        own.solo.adopt(settings)
+        #expect(own.solo.report == nil && own.solo.exercise?.key.name == "C" && own.solo.phase == .ready)
+        own.solo.stop()
+    }
 }
 
 /// Improvisation with a hand that plays over it: the line copied and the same once more as one's own, or the notes that fit; each fourth key is wrong unless `isExact`.
