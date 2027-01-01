@@ -56,13 +56,13 @@ struct FingerStart: Rowed {
 /// Where the player chooses: which hand plays, how fast a passage is done, and in which keys.
 private struct FingerRows: Rowed {
     @Stored var settings
-    /// The lowest value stands for the tempo of the app.
-    private static let least = 18
+    /// The stop before the first one stands for the tempo of the app.
+    private static let tempos = Stops(noneOr: 20...300)
 
     var rows: some Part {
         Section("How") {
             Choice("Hands", "Both: as the passage is written, for one hand or for two.", [2, 0, 1], $settings.fingering.hands) { ["Right", "Left", "Both"][$0] }
-            Number("Tempo", "At which a passage is done. It begins slower.", usual: nil, Binding { settings.fingering.beats == 0 ? Self.least : settings.fingering.beats } set: { settings.fingering.beats = $0 <= Self.least ? 0 : $0 }, Self.least...300, step: 2) { $0 <= Self.least ? "as fast as your scales go" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+            Number(Words("Tempo", "At which a passage is done. It begins slower."), Binding { max(10, settings.fingering.beats) } set: { settings.fingering.beats = $0 < 20 ? 0 : $0 }, Self.tempos) { $0 < 20 ? "as fast as your scales go" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
         }
         Section { SightKeyPicker(keys: $settings.fingering.keys) } header: { Text("Keys") } footer: {
             Text("A passage in another key is moved to one of these, major to major and minor to minor. Its printed fingers are left out then: they are meant for the key in which it is written. With none chosen it stays in its own key.")

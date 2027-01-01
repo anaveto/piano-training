@@ -480,8 +480,8 @@ struct PerformRows: Rowed {
         }
         Section("One take") {
             Factor("Easier than what you read by", nil, usual: first.below, $settings.performing.below, 0...8) { "\($0) levels" }
-            Number("Bars, at least", nil, usual: first.shortest, $settings.performing.shortest, 4...settings.performing.longest) { "\($0)" }
-            Number("Bars, at most", nil, usual: first.longest, $settings.performing.longest, settings.performing.shortest...32) { "\($0)" }
+            Number("Bars, at least", nil, usual: first.shortest, $settings.performing.shortest, 4...settings.performing.longest, spins: true) { "\($0)" }
+            Number("Bars, at most", nil, usual: first.longest, $settings.performing.longest, settings.performing.shortest...32, spins: true) { "\($0)" }
         }
         Section("Going on") {
             Number("Something happens", nil, usual: first.times, $settings.performing.times, 1...6) { counted($0, "time") }
