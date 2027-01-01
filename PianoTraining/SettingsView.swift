@@ -1057,6 +1057,8 @@ struct TimingBar: View {
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .padding(.horizontal, 20).frame(height: 56)
+            // In a break the lines that were played go up behind it.
+            .background(Color.paper)
             .onAppear { engine.onSetting = { $0(&Store.shared.settings) } }
         }
     }

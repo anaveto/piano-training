@@ -398,7 +398,6 @@ final class SightReader {
                     banks[grade] = try Bank(file)
                 }
             }
-            stack = nil
             if !settings.autoKeys,   // no fault: by itself nothing is taken from the pile
                settings.reading.hasBook { stack = Stack(banks[settings.grade]!, keys: settings.sightKeys, perKey: settings.perKey, lies: lies) }
             guard !shelf!.isEmpty else { throw CocoaError(.fileNoSuchFile) }
@@ -1488,10 +1487,7 @@ final class SightReader {
         }
         guard !isLast, !isWaiting else { return false }
         // Another keyboard may have been connected in the middle of it, or the last thing that was chosen taken out.
-        guard !isAutomatic || course.subject == .passages || !course.isEmpty else {
-            isLast = true
-            return false
-        }
+        guard !isAutomatic || !course.isEmpty else { return false }
         // The same comes again, or another one.
         if asksByEar || passages.last?.isSought == true, answered < passages.count {
             isWaiting = true
