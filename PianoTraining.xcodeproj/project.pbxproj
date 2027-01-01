@@ -23,6 +23,7 @@
 			FactoryView.swift,
 			FewBarsView.swift,
 			FifthsView.swift,
+			FreeChartsView.swift,
 			FreePlayView.swift,
 			IdentifyView.swift,
 			KeyboardsView.swift,
