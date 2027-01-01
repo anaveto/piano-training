@@ -53,10 +53,10 @@ import Testing
         (own.library, EarMusic.shared) = (nil, own)
         #expect(try await abs(waited(course(["p:third:2"])) - 2) < 0.06)
     }
-    /// Bars of a piece can only come from the extracts: they are looked for first.
+    /// Bars of a piece can only come from the extracts: they are looked for first. How many it has to look at is a matter of the draw, and after two seconds it begins all the same.
     @Test func barsOfAPieceAreLookedForFirst() async throws {
         let time = try await waited(course(["r:1"]))
-        #expect(time > 0 && time < 2 && !EarMusic.shared.isLooking)
+        #expect(time > 0 && time < 2.06 && (!EarMusic.shared.isLooking || time > 1.94), "\(time)")
     }
     @Test func thatTakesTwoSecondsAtMost() async throws {
         let time = try await waited(course(["r:1", "r:2", "r:4", "b:12:3", "p:third:2"]))
