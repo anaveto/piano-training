@@ -121,7 +121,7 @@ import Testing
         let before = try #require(day.courses[.notes]!.placement)
         try #require(before.questions == 3)
         if closed {
-            day.engine.stop()
+            day.engine.stop(); day.courses.flush()
             day = Rounds([.notes, .theory], small, in: home)
             day.practice.start()
             #expect(!(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp))
