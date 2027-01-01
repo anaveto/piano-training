@@ -394,8 +394,16 @@ final class Asker {
         strokes = []
         hush()
         kept = kept ?? open
+        // It stands in the record once, however often its page is left and opened again.
+        if let kept, asked != nil, left != kept.question.notes { leave(kept.question, "not answered"); left = kept.question.notes }
         (phase, question, attempt, done, incorrect) = (.stopped, kept?.question, nil, 0, false)
         (taken, given) = (nil, nil)
+    }
+
+    @ObservationIgnored private var left: [Int]?
+    /// What was asked and not answered stands in the record, too.
+    private func leave(_ question: Question, _ how: String) {
+        statistics.notes.add(NoteLog.Left(training: course.subject.rawValue, how: how, notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", source: question.origin, says: question.says, automatic: isAutomatic))
     }
 
     private func settle() {
@@ -884,6 +892,8 @@ final class Asker {
         }
         guard phase != .stopped, let question else { return }
         log.notice("quiz \(question.item, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        // Once it was answered it is not left.
+        if asked != nil { leave(question, level.how) }
         if let level {
             let undo = course.wayBack(), said = course.say(level, of: question.item)
             if !isAutomatic { deck = (deck + [course.swaps.put(said, course)].compactMap { $0 }) }
@@ -931,7 +941,7 @@ final class Asker {
             statistics.add(course.subject, [(question.item, false)])
             if course.isPlacing { course.pass(question.item) } else { credit(question, false, 0) }
             statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: [], velocities: [],
-                                                right: false, seconds: nil, automatic: isAutomatic))
+                                                right: false, seconds: nil, automatic: isAutomatic, source: question.origin, says: question.says))
         }
         (phase, incorrect, isTurned, isPassed, done, tried) = (.shown, false, false, true, isByEar ? 0 : question.answer.count, [])
         rest?.cancel()
@@ -958,7 +968,7 @@ final class Asker {
         if right, let tune = question.source { LeadBook.learn(tune) }
         // In place of a chord the item, and the key as its symbol.
         statistics.notes.add(NoteLog.Answer(kind: course.subject == .theory ? "theory" : "byear", notes: question.notes, chord: question.item, symbol: "\(question.key.rawValue)", played: played, velocities: statistics.notes.velocities(played),
-                                            right: right, seconds: seconds, automatic: isAutomatic))
+                                            right: right, seconds: seconds, automatic: isAutomatic, source: question.origin, says: question.says))
     }
 
     private func next(playing: Bool) {

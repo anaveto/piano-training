@@ -70,7 +70,9 @@ struct Drawing {
     var played: [[Int]] = []
     /// The keys of all that it played, in order.
     var sounded: [[Int]] = []
-    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { played.append(moments.flatMap { $0 }); sounded.append(moments.flatMap { $0 }) }
+    /// How long each note of a question was to sound.
+    @ObservationIgnored var lengths: [Double] = []
+    func play(_ moments: [[Int]], duration: Double, spacing: Double) throws { lengths.append(duration); played.append(moments.flatMap { $0 }); sounded.append(moments.flatMap { $0 }) }
     func times(_ count: Int, duration: Double, spacing: Double) -> (lastStart: Double, end: Double) { let s = Double(count - 1) * (duration + spacing); return (s, s + duration) }
     func stop() { stops += 1 }
     /// Applause and coughs.

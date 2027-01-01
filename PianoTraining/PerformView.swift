@@ -70,7 +70,7 @@ struct PerformView: View {
         .onPaper()
         .navigationTitle(Subject.performing.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { AboutButton(.performing, settings); SettingsButton(shows: $showsSettings) }
+        .toolbar { HistoryButton(player: player, statistics: statistics, subject: .performing); AboutButton(.performing, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsMenu(subject: .performing) }
         .navigationDestination(item: $opened) { Same(TakePage(step: $0.step, player: player, courses: courses)) }
         .onChange(of: settings) { course.adopt(settings) }

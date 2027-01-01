@@ -24,7 +24,7 @@ enum Effect: Int, Comparable {
         // What notes, chords and theory ask without a beat: they look at the question itself.
         (.none, "autoNotes autoByEar autoTheory autoChords duration spacing low high keys count repeatCorrect showAnswer roots chords chordSpacing chordRepeat chordShowAnswer byFrequency frequentCount noteRule chordRule byEarRule heardRule theoryRule autoLow autoHigh autoCount showNew askMistaken mistakenWithin noteOrder byEarOrder theoryOrder chordOrder asksNotes autoFrequent autoChosen chordSource inversions otherBass otherWritings omissions rootless rootLowest chordHelp chordHelpAfter chordDuration"),
         (.none, "theory.begins theory.heardKeys theory.far theory.goesBack theory.place theory.kinds theory.met theory.chosen theory.keys theory.first theory.isFree theory.exact theory.bassLevel theory.chordLevel theory.tempo theory.spacing theory.repeats theory.shows theory.help theory.showNew theory.limited"),
-        (.none, "rowKinds rowBars autoFinding findingRule findingOrder finding performRule performOrder performing"),
+        (.none, "rowKinds rowBars autoFinding findingRule findingOrder finding rapid rapidRule rapidOrder performRule performOrder performing"),
         (.none, "autoOthers othersRule othersOrder autoFingers fingerRule fingerOrder wall"),
         (.none, "autoTogether autoShift shiftRule shiftOrder autoSpare spareRule spareOrder spare.options handReach"),
     ])
@@ -38,8 +38,8 @@ enum Effect: Int, Comparable {
         .notes: words(byEar("heard") + [(.rules, "duration spacing")]),
         .byEar: words(byEar("byEar") + [(.made, "autoByEar"), (.next, "byEarOrder byEarRule")]),
         .shift: words(byEar("shifted") + [(.made, "autoShift"), (.next, "shiftOrder shiftRule")]),
-        .keys: words([(.made, "autoKeys readsFree tempo"), (.choice, "grade sightKeys levelLow levelHigh autoGrades autoKeysChosen firstSteps reading.chosen reading.kinds reading.metres reading.marks reading.others"),
-                      (.next, "perKey easyFirst fitsLevels weakHand gradeSigns keyOrder keyRule tempoStep slowest easySteps reading.byAmount handReach"), (.none, "strict")]),
+        .keys: words([(.made, "autoKeys readsFree readsWhole tempo"), (.choice, "wholeMost grade sightKeys levelLow levelHigh autoGrades autoKeysChosen firstSteps reading.chosen reading.kinds reading.metres reading.marks reading.others"),
+                      (.next, "perKey easyFirst fitsLevels weakHand gradeSigns keyOrder keyRule tempoStep slowest easySteps reading.byAmount handReach playing.asPrinted"), (.none, "strict")]),
         .technique: words([(.made, "autoTechnique technique.inPieces technique.isFree technique.pushes technique.changes technique.page technique.oneByOne technique.tempo technique.drill"),
                            (.choice, "technique.pieces technique.piecesFrom technique.materials technique.forms technique.patterns technique.leaps technique.reaches technique.keys technique.chosen"),
                            (.next, "technique.order technique.times technique.fingers technique.practice technique.first technique.most technique.slowest technique.varied technique.opens techniqueOrder techniqueRule"), (.rules, "technique.dynamics")]),

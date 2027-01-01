@@ -52,7 +52,7 @@ import Testing
     /// What the guides teach beside the tables, by training and head: the different texts of all items.
     static var guides: [Entry] {
         let items: [Subject: [String]] = [
-            .notes: [""], .chords: [""], .keys: [""], .passages: [""], .byEar: Quiz.Kind.allCases.compactMap { kind in Quiz.items.first { Quiz.kind($0) == kind } }, .theory: Quiz.Kind.allCases.compactMap { kind in Quiz.theory.first { Quiz.kind($0) == kind } },
+            .notes: [""], .rapid: [""], .chords: [""], .keys: [""], .passages: [""], .byEar: Quiz.Kind.allCases.compactMap { kind in Quiz.items.first { Quiz.kind($0) == kind } }, .theory: Quiz.Kind.allCases.compactMap { kind in Quiz.theory.first { Quiz.kind($0) == kind } },
             .harmony: Progression.all.map { "\($0.id):close" }, .leads: LeadWay.allCases.map(\.rawValue), .transposing: Transposing.steps.enumerated().map { "\($1.kind.rawValue):\($0 + 1)" },
             .rhythm: Skill.all.flatMap { ["\($0.id):1", "\($0.id):\(Rhythm.piece)"] } + Ratio.ready.map { "\($0.id):1" }, .technique: Material.all.flatMap { own in Drill.usual(own).flatMap { $0 == .reach ? Leap.ready.map { "\(own.id):\($0.id):7" } : $0 == .pattern ? [] : ["\(own.id):\($0.short):7"] } }, .solo: SoloWay.allCases.map { "\(Progression.all[0].id):\($0.rawValue)" },
             .fingers: Fingering.Stage.allCases.map { "\($0.rawValue):1" }, .mistakes: Finding.all, .others: OthersStep.allCases.flatMap { step in (1...3).map { "\(step.rawValue):\($0)" } }]
@@ -76,7 +76,7 @@ import Testing
     @Test func eachEntryAndTextHasItsSource() {
         let all = Self.all, lines = Dictionary(Sources.lines.map { ($0.place, $0) }) { first, _ in first }
         let missing = all.filter { lines[$0.place]?.mark != $0.mark }
-        #expect(missing.isEmpty, "Look these up, then write their lines into RuleTests/Sources.swift:\n\(missing.map { "\($0.place) | \($0.mark) | SOURCE      says: \($0.says)" }.joined(separator: "\n"))")
+        #expect(missing.isEmpty, "Look these up, then write their lines into PianoTraining/Sources.swift:\n\(missing.map { "\($0.place) | \($0.mark) | SOURCE      says: \($0.says)" }.joined(separator: "\n"))")
         let places = Set(all.map(\.place)), old = Sources.lines.map(\.place).filter { !places.contains($0) }
         #expect(places.count == all.count && Sources.lines.count == lines.count && old.isEmpty, "twice or no longer there: \(old)")
     }

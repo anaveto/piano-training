@@ -117,7 +117,7 @@ extension Fingering {
 
     /// Up to four bars of the user's own pieces: those that go wrong, and all others two by two.
     @MainActor private static var owns: [(work: Work, bars: Range<Int>, isWeak: Bool)] {
-        Pieces.shared.all.flatMap { work -> [(work: Work, bars: Range<Int>, isWeak: Bool)] in work.weak.map { (work: work, bars: $0, isWeak: true) } + bars(work).map { (work: work, bars: $0, isWeak: false) } }
+        Pieces.shared.all.filter { !$0.isAside }.flatMap { work -> [(work: Work, bars: Range<Int>, isWeak: Bool)] in work.weak.map { (work: work, bars: $0, isWeak: true) } + bars(work).map { (work: work, bars: $0, isWeak: false) } }
     }
     private static func bars(_ work: Work) -> [Range<Int>] { stride(from: 0, to: work.sheet.bars.count - 1, by: 2).map { $0..<min(work.sheet.bars.count, $0 + 2) } }
     /// One of them, first of those that go wrong.

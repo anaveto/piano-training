@@ -19,6 +19,7 @@ import Testing
         Own(.spare, "spareRule spareOrder spare.beats spare.wrong spare.easier"),
         Own(.theory, "theoryRule theoryOrder theory.first theory.exact theory.help theory.isFree theory.showNew theory.limited theory.bassLevel theory.chordLevel theory.goesBack"),
         Own(.mistakes, "findingRule findingOrder finding"),
+        Own(.rapid, "rapidRule rapidOrder rapid"),
         Own(.technique, "techniqueRule techniqueOrder technique.first technique.most technique.varied technique.opens technique.practice technique.slowest technique.pieces technique.piecesFrom"),
         Own(.harmony, "harmonyRule harmonyOrder harmony.isFree harmony.practice harmony.most harmony.step harmony.slowest harmony.varied harmony.oneKey harmony.timing harmony.drums harmony.drumming chordSource exact showsNew"),
         Own(.solo, "soloRule soloOrder solo.first solo.most solo.step solo.slowest solo.oneKey chordSource"),

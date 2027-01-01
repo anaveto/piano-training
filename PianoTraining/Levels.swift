@@ -321,12 +321,13 @@ extension Course {
 
     /// The levels by which music to read is chosen: a whole one up from what stands there or from the reader's own, whichever is higher, and down from the lower one. So nothing that comes next is
     /// as easy, or as hard, as this was. The keys go on as they are; an exercise of the book has a grade as well.
-    func say(_ level: Level, of item: String, reading given: Double, _ kind: Sight, style: String = "", isBook: Bool = false) -> Said {
+    /// `whole`: of whole pieces, which have a level beside that of extracts.
+    func say(_ level: Level, of item: String, reading given: Double, _ kind: Sight, style: String = "", isBook: Bool = false, whole: Bool = false) -> Said {
         guard !isPlacing else { return Said(level: level, item: item) }
-        let old = kind == .free ? freeLevel : kind == .shifted ? shiftedLevel : self.level(style), least = kind == .timed ? lowest : 1
+        let old = kind == .free ? freeLevel(whole: whole) : kind == .shifted ? shiftedLevel : self.level(style, whole: whole), least = kind == .timed ? lowest : 1
         let new = min(10, max(least, level == .easy ? max(old, given - 0.5) + 1 : min(old, given + 0.5) - 1))
         switch kind {
-        case .free: set(level: new, of: "~free")
+        case .free: set(level: min(10, max(1, freeLevel + new - old)), of: "~free")
         case .shifted: set(level: new, of: "~shifted")
         case .timed: move(to: (reader ?? old) + new - old)
         }
