@@ -36,6 +36,24 @@ import WebKit
         }
     }
 
+    /// The way from the first page with the app's own recordings: a piece is found, its pianists stand there, and one sounds from the notes.
+    @Test(.enabled(if: Performances.isThere, "this copy of the app has no recordings")) func fromTheFirstPage() async throws {
+        Made.begin()
+        let app = try await Visit()
+        try await app.scroll(to: "Great performances")
+        try await app.tap("Great performances")
+        try await app.search("Elise")
+        try await app.tap("Für Elise", begins: true)
+        try await app.see("Find on YouTube", within: 10)
+        try await app.see("All ", begins: true)
+        try await app.scroll(to: "Hear ", .button, begins: true)
+        try await app.tap("Hear ", begins: true)
+        try await app.see("Stop")
+        try await app.tap("Stop")
+        try await app.see("Hear ", begins: true)
+        try await app.close()
+    }
+
     /// The rest of the pianists is one tap away, and one that is chosen there stands on the page.
     @Test func everybodyIsReached() async throws {
         Made.begin()
