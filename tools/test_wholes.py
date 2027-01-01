@@ -158,6 +158,11 @@ class Damaged(unittest.TestCase):
     def test_a_movement_where_the_piano_is_silent_for_four_bars_is_none_for_the_piano_alone(self):
         self.assertEqual(self.why(*'CDEF----CDEC'), 'four bars or more without a note'); self.assertEqual(self.why(*'CDEFCDEC----'), 'four bars or more without a note'); self.assertIsNone(self.why(*'CDEF---CDE---C'))
 
+    def test_a_clef_in_bars_where_nobody_plays_does_not_stop_the_cutter(self):
+        clef = lambda sign, line: f'<attributes><clef number="2"><sign>{sign}</sign><line>{line}</line></clef></attributes>'; empty = '<forward><duration>4</duration></forward>'
+        bars = piano('C') + f'<measure number="2">{empty}</measure><measure number="3">{clef("G", 2)}{empty}</measure><measure number="4">{clef("F", 4)}{note("C", 5)}</measure>'
+        with tempfile.NamedTemporaryFile('w', suffix='.musicxml') as f: f.write(score(('Piano', bars))); f.flush(); whole = extracts.Score(f.name); self.assertEqual(len(whole.cut(whole.measures[1], whole.measures[3]).find('part').findall('measure')), 2)
+
     def test_a_few_bars_that_come_again_without_end_are_a_damaged_file(self):
         self.assertEqual(self.why(*'GAB' + 'CDEFC' * 40), 'the same bars without end'); self.assertEqual(self.why(*'C' * 40), 'the same bars without end')
 
