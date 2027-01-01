@@ -30,6 +30,11 @@ struct OwnChords: Equatable {
         down.insert(key)
     }
 
+    var isEmpty: Bool { chords.isEmpty }
+    /// One chord goes nowhere.
+    var isExercise: Bool { chords.count > 1 }
+    var told: String { isEmpty ? "Play two or more chords, one after the other, as fast as they should go." : names.joined(separator: "   ") }
+
     mutating func removeLast() { if !chords.isEmpty { chords.removeLast(); isLeft = true } }
 
     /// The left and the right hand: at the widest gap where one hand cannot reach all.

@@ -33,21 +33,6 @@ struct TurnSign: View {
 }
 
 extension Turn {
-    var words: String {
-        switch self {
-        case .listen: "Listen"
-        case .soon: "Your turn in"
-        case .play: "Play"
-        }
-    }
-    var spoken: String { if case .soon(let left) = self { "\(words) \(left)" } else { words } }
-    var picture: String {
-        switch self {
-        case .listen: "ear"
-        case .soon: "metronome"
-        case .play: "pianokeys"
-        }
-    }
     var color: Color {
         switch self {
         case .listen: .listen

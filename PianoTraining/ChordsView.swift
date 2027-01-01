@@ -16,8 +16,8 @@ struct ChordsView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 20) {
                 if midi.connected == nil { Label("Keyboard disconnected", systemImage: "pianokeys").foregroundStyle(.secondary) }
-                Text(own.chords.isEmpty ? "Play two or more chords, one after the other, as fast as they should go." : own.names.joined(separator: "   "))
-                    .font(own.chords.isEmpty ? .title3 : .title.bold()).foregroundStyle(own.chords.isEmpty ? Color.reading : .primary)
+                Text(own.told)
+                    .font(own.isEmpty ? .title3 : .title.bold()).foregroundStyle(own.isEmpty ? Color.reading : .primary)
                 ScrollView {
                     if let plate { ForEach(plate.drawings.indices, id: \.self) { SheetLine(plate: plate, number: $0) } }
                 }
@@ -25,8 +25,8 @@ struct ChordsView: View {
                 if let problem { Text(problem).foregroundStyle(.secondary) }
                 Toggle("In every position", "Each other note of the upper hand on top, as passages of their own.", isOn: $isEvery)
                 HStack(spacing: 16) {
-                    Button("Take back the last one", systemImage: "arrow.uturn.backward") { own.removeLast() }.buttonStyle(.tall).disabled(own.chords.isEmpty)
-                    Button("Listen", systemImage: "speaker.wave.2.fill") { listen() }.buttonStyle(.tall).disabled(own.chords.count < 2)
+                    Button("Take back the last one", systemImage: "arrow.uturn.backward") { own.removeLast() }.buttonStyle(.tall).disabled(own.isEmpty)
+                    Button("Listen", systemImage: "speaker.wave.2.fill") { listen() }.buttonStyle(.tall).disabled(!own.isExercise)
                     Spacer()
                     Text("\(own.tempo) quarter notes a minute").foregroundStyle(.secondary)
                 }
@@ -38,22 +38,22 @@ struct ChordsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { if own.chords.isEmpty { close() } else { leaves = true } }
+                    Button("Cancel") { if own.isEmpty { close() } else { leaves = true } }
                         .confirmationDialog("Leave without saving?", isPresented: $leaves, titleVisibility: .visible) { Button("Leave", role: .destructive) { close() } }
                 }
-                ToolbarItem(placement: .topBarTrailing) { Button("Practise in every key") { save() }.buttonStyle(.main).fixedSize().disabled(own.chords.count < 2) }
+                ToolbarItem(placement: .topBarTrailing) { Button("Practise in every key") { save() }.buttonStyle(.main).fixedSize().disabled(!own.isExercise) }
             }
         }
-        .interactiveDismissDisabled(!own.chords.isEmpty)
+        .interactiveDismissDisabled(!own.isEmpty)
         .task(id: Shown(chords: own.chords.map(\.keys), isEvery: isEvery)) { await engrave() }
-        .onPedal { if own.chords.count > 1 { save() } }
+        .onPedal { if own.isExercise { save() } }
         .onAppear { midi.onKey = { key, down, time, _ in own.key(key, down, time) } }
     }
 
     private struct Shown: Equatable { let chords: [[Int]], isEvery: Bool }
 
     private func engrave() async {
-        guard !own.chords.isEmpty else { return plate = nil }
+        guard !own.isEmpty else { return plate = nil }
         let sheet = own.sheet(every: isEvery).fitted
         let made = await Task.detached(priority: .userInitiated) { () -> Plate? in
                 do { return try Plate(sheet) } catch {

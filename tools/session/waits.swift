@@ -1,8 +1,8 @@
 import Foundation
 
 /// Who waits for which moment.
-@MainActor final class Waits {
-    static let shared = Waits()
+@MainActor final class Waiting {
+    static let shared = Waiting()
     private var all: [(id: UUID, at: Double, go: CheckedContinuation<Void, any Error>)] = []
     var next: Double? { all.map(\.at).min() }
 
@@ -28,7 +28,8 @@ import Foundation
     }
 
     /// The tasks that were woken or begun do what they have to do until they wait or are over.
-    func others() async { for _ in 0..<20 { await Task.yield() } }
+    /// Each turn goes through the queue of the main thread, in which they stand: `Task.yield` did not wait for them, and in an optimised build the time ran on before the next question was asked.
+    func others() async { for _ in 0..<20 { await withCheckedContinuation { next in DispatchQueue.main.async { next.resume() } } } }
 }
 
 /// Lets time go by in a program that has no turns of its own, up to `seconds` or until something is so, as `go` does in the rule tests: whoever waits goes on at its moment, and none of it takes any time.
@@ -38,10 +39,10 @@ import Foundation
     let end = Clock.now + seconds
     others()
     while isDone?() != true, Clock.now < end {
-        if let next = Waits.shared.next, next <= end {
+        if let next = Waiting.shared.next, next <= end {
             Clock.now = max(Clock.now, next)
-            Waits.shared.wake()
-        } else if Waits.shared.next != nil || isDone?() == true {
+            Waiting.shared.wake()
+        } else if Waiting.shared.next != nil || isDone?() == true {
             Clock.now = end
         } else {
             let turn = Date.now
@@ -55,5 +56,5 @@ import Foundation
 /// From here on the time stands still but for what `wait` and the program move it.
 @MainActor func hold() {
     Clock.now = Clock.now
-    Clock.wait = { try await Waits.shared.wait($0) }
+    Clock.wait = { try await Waiting.shared.wait($0) }
 }
