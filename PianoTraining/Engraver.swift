@@ -52,7 +52,8 @@ final class Node {
     /// How long a note lasts, in the file's own count: nothing where no number stands there that can be a length ("nan", "1e300", "-4"), as Sheet reads it.
     var duration: Double { decimal("duration", 0...1e9) ?? 0 }
     /// How many of these counts make a quarter note; nil where no number stands there that can be that: a good length would have no end, or none at all.
-    var divisions: Double? { decimal("divisions", 0.001...1e6) }
+    /// Programs write the least common multiple of all tuplets of a piece: 2,550,240 in Chopin's op. 2, and 232,792,560 for all up to nineteen in a beat.
+    var divisions: Double? { decimal("divisions", 0.001...2.5e8) }
     private func decimal(_ path: String, _ range: ClosedRange<Double>) -> Double? { text(path).flatMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }.flatMap { range.contains($0) ? $0 : nil } }
     /// This element and everything below with the name.
     func every(_ name: String) -> [Node] { (self.name == name ? [self] : []) + children.flatMap { $0.every(name) } }
