@@ -397,6 +397,17 @@ import Testing
         #expect(signs.map { $0.map(\.tick) } == place.ticks && signs.joined().map(\.name) == [isDown ? "pedal start" : "pedal stop"])
     }
 
+    /// A dot over a rest is that of the note in its place in the other voice, or none of this staff: the lower hand's notes have theirs between the staves.
+    @Test func aDotIsNoRests() {
+        var leaf = PrintedLines(time: "2/4")
+        leaf.sign(.rest(1), 120, 0, 2); leaf.note(120, 1, 4, kind: 2); leaf.sign(.mark("staccato"), 121, 0, 13)
+        #expect(events(leaf).map(\.marks) == [[]])
+        var two = PrintedLines(time: "2/4")
+        two.sign(.rest(4), 120, 0, -1); two.note(220, 0, 1); two.note(120, 0, 7, kind: 2, up: false); two.note(120, 1, 4, kind: 2); two.sign(.mark("staccato"), 121, 0, -5)
+        let marked = sheet(two).bars[0].voices.flatMap(\.events).filter { !$0.marks.isEmpty }
+        #expect(keys(marked) == [[65]] && marked.map(\.marks) == [["staccato"]])
+    }
+
     /// A fermata over the rest of a whole bar is kept, and it is that of its own staff.
     @Test(arguments: [0, 1]) func aFermataOverARestOfTheBar(staff: Int) {
         var leaf = PrintedLines()

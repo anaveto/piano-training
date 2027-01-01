@@ -1208,11 +1208,12 @@ struct EngravedPage {
                 guard let name else { continue }
                 let staff = staves.indices.min { abs(staves[$0].place(glyph.y) - 4) < abs(staves[$1].place(glyph.y) - 4) }!
                 let near = items.indices.filter { items[$0].staff == staff && !items[$0].isGrace }
+                let isOfNotes = !["fermata", "breath-mark", "caesura"].contains(name)
                 // Of two voices the one on the side where the sign stands.
-                func far(_ item: Int) -> Double { abs(items[item].x - glyph.x) + (items[item].isUp.map { $0 == (isAbove ?? (glyph.y < staves[staff].top + 2 * gap)) ? 0 : 0.5 * gap } ?? 0) + (items[item].rest == nil ? 0 : 0.3 * gap) }
+                func far(_ item: Int) -> Double { abs(items[item].x - glyph.x) + (items[item].isUp.map { $0 == (isAbove ?? (glyph.y < staves[staff].top + 2 * gap)) ? 0 : 0.5 * gap } ?? 0) + (items[item].rest == nil ? 0 : isOfNotes ? gap : 0.3 * gap) }
                 guard let own = near.min(by: { far($0) < far($1) }) else { continue }
                 // A fermata over the last bar line is that of the last notes.
-                if name != "fermata", abs(items[own].x - glyph.x) > 2.5 * gap { continue }
+                if name != "fermata", abs(items[own].x - glyph.x) > 2.5 * gap || isOfNotes && items[own].rest != nil { continue }
                 items[own].marks.insert(name)
             }
         }
