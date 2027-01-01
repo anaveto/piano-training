@@ -107,29 +107,22 @@ import Testing
 
     /// Pressed again and again: up to the end of the path each thing comes once at most, and never one that is known by now; down it ends at the first step.
     @Test(arguments: paths) func pressedAgainAndAgain(_ subject: Subject) {
-        let own = course(subject), area = own.part(of: own.path[0]), most = own.ladder.count
-        // Of kinds with hundreds of tunes all but thirty wait, as for another training: with every one of them it takes minutes.
-        own.later = Set(Dictionary(grouping: own.ladder) { String($0.prefix { $0 != ":" }) }.values.filter { $0.count > 60 }.flatMap { all in all.reversed().enumerated().filter { $0.offset % (all.count / 30) != 0 }.flatMap { own.things[$0.element]! } })
-        // One's own playing of the day is no harder or easier step.
-        let all = own.path.filter { $0 != Finding.own && !own.later.contains($0) }
+        let own = course(subject), area = own.part(of: own.path[0])
         var item = own.path[0], came: Set<String> = [own.thing(item)], times = 0
-        while let next = own.say(.easy, of: item).next, times < most {
+        while let next = own.say(.easy, of: item).next, times < 2000 {
             #expect(came.insert(own.thing(next)).inserted, "\(next) comes twice")
             (item, times) = (next, times + 1)
         }
-        #expect(times > 1 && times < most)
+        #expect(times > 1 && times < 2000)
         // Nothing was left out: neither of the first area nor, but where harder music comes, of the others.
-        let left = all.filter { !isKnown(own, $0) && (own.part(of: $0) == area || ![.leads, .transposing].contains(subject)) }
+        let left = own.path.filter { !isKnown(own, $0) && (own.part(of: $0) == area || ![.leads, .transposing].contains(subject)) }
         #expect(left.isEmpty, "\(left.prefix(5)) was left out")
         times = 0
-        item = all.last!
-        while let next = own.say(.hard, of: item).next, times < most { (item, times) = (next, times + 1) }
-        #expect(times > 0 && times < most)
+        item = own.path.last!
+        while let next = own.say(.hard, of: item).next, times < 2000 { (item, times) = (next, times + 1) }
+        #expect(times > 0 && times < 2000)
         #expect((0..<60).allSatisfy { _ in own.path.contains(own.next()) })
     }
-
-    /// The path of Playing with others mixes its steps: after the three stages in strict time comes the first stage of the next step, and before that stands not the last of the three, but the first covered bar.
-    nonisolated static let easier: [Subject: String] = [.others: "goesOn:1"]
 
     /// Up, up, up and down: the one before the last comes back. Up from there: the one that was too hard.
     @Test(arguments: paths) func upAndDown(_ subject: Subject) throws {
@@ -137,7 +130,7 @@ import Testing
         var row = [own.path[0]]
         for _ in 0..<3 { row.append(try #require(own.say(.easy, of: row.last!).next)) }
         let back = try #require(own.say(.hard, of: row[3]).next)
-        #expect(own.thing(back) == Self.easier[subject] ?? own.thing(row[2]), "\(row), then \(back)")
+        #expect(own.thing(back) == own.thing(row[2]), "\(row), then \(back)")
         #expect(own.next() == back)
         let again = try #require(own.say(.easy, of: back).next)
         #expect(own.thing(again) == own.thing(row[3]), "\(row), \(back), then \(again)")
@@ -204,7 +197,7 @@ import Testing
         (.notes, "progression:ii7-V7-Imaj7*2", .hard, "progression:vi-IV-V-I"), (.notes, "bass:I*2-V*2", .easy, "bass:I-IV-V-I"),
         (.byEar, "melody:3", .easy, "melody:4"), (.byEar, "melody:3", .hard, "melody:2"), (.transposing, "five:2", .hard, "five:1"), (.leads, "roots", .easy, "left"), (.leads, "roots", .hard, "position"),
         // Passages and stages get harder one by one; of finding mistakes a whole step is one thing.
-        (.fingers, "turn:1", .easy, "turn:2"), (.fingers, "turn:2", .hard, "turn:1"), (.others, "strict:1", .easy, "strict:2"), (.others, "goesOn:1", .hard, "strict:1"),
+        (.fingers, "turn:1", .easy, "turn:2"), (.fingers, "turn:2", .hard, "turn:1"), (.others, "strict:1", .easy, "strict:2"), (.others, "goesOn:1", .hard, "strict:3"),
         (.mistakes, "which", .easy, "place"), (.mistakes, "what", .hard, "place")]
     @Test(arguments: steps) func theNextStep(_ subject: Subject, _ thing: String, _ level: Level, _ next: String) throws {
         let own = course(subject), item = try #require(own.things[thing]?[0])
@@ -715,27 +708,15 @@ import Testing
     nonisolated static let music: [(saved: String, level: Level, next: Transposing.Kind)] = [
         // Between these two stand the player's own chords under a tune: there are none yet.
         (#""transposing":{"music":["tunes"]}"#, .easy, .leads), (#""transposing":{"music":["leads"]}"#, .hard, .tunes),
-        // Parts for wind instruments lie a whole step, a third, a fifth or a sixth away, never a fourth.
-        (#""transposing":{"music":["songs"],"far":[5]}"#, .easy, .all), (#""transposing":{"music":["all"],"far":[5]}"#, .hard, .songs),
-        // A hymn needs 29 keys.
+        // After lead sheets stand hymns, which need 29 keys.
         (#""keyCount":28,"transposing":{"music":["leads"]}"#, .easy, .songs)]
 
-    /// By hand the next kind of music to transpose is the next one that can come: what there is no music, no distance or no room for is passed over.
-    @Test(.enabled(if: LeadBook.isThere && Library.isThere, "this copy of the app has no music"), arguments: music) func theNextKindThatCanCome(_ own: (saved: String, level: Level, next: Transposing.Kind)) throws {
-        #expect(try kind(after: own.level, own.saved) == own.next)
-    }
-    /// Once chords of one's own were found for a tune, they come after the tunes over chords.
-    @Test(.enabled(if: LeadBook.isThere && Library.isThere, "this copy of the app has no music")) func onesOwnChordsOnceThereAreSome() throws {
-        let tune = try #require(Harmonising(1, in: MusicKey(rawValue: 7)))
-        Harmonised.keep(tune, tune.fits.map { tune.found($0[0], Set($0[0].classes.map { 48 + $0 })) })
-        try #require(Harmonised.there.count == 1)
-        #expect(try kind(after: .easy, #""transposing":{"music":["tunes"]}"#) == .own)
-    }
-    private func kind(after level: Level, _ saved: String) throws -> Transposing.Kind? {
-        let own = try Sitting(.transposing, #"{"autoTransposing":false,\#(saved)}"#), reader = own.reader
-        defer { reader.stop() }
-        reader.skip(level); own.hand.skipped()
-        return reader.phase == .playing ? reader.passages[reader.playing].item.flatMap(Transposing.kind) : nil
+    /// One kind of music to transpose is chosen: the next one that can come takes its place, harder or easier, as another rhythm does where one is chosen.
+    @Test(.enabled(if: LeadBook.isThere && Library.isThere, "this copy of the app has no music"), arguments: music) func anotherKindThanTheOneThatIsChosen(_ own: (saved: String, level: Level, next: Transposing.Kind)) throws {
+        let sitting = try Sitting(.transposing, #"{"autoTransposing":false,\#(own.saved)}"#), reader = sitting.reader
+        reader.skip(own.level); sitting.hand.skipped()
+        #expect(reader.phase == .playing && reader.passages[reader.playing].item.flatMap(Transposing.kind) == own.next, "\(reader.passages[reader.playing].item ?? "nothing")")
+        reader.stop()
     }
 
     nonisolated static let pages: [(step: String, listens: Bool, level: Level, then: String)] = [("stage", false, .hard, "choir"), ("stage", true, .hard, "choir"), ("tune", true, .easy, "chord")]

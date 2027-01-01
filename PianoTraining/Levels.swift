@@ -182,8 +182,7 @@ extension Course {
             look()
             // What waited for this one is its next step.
             next = step(.easy, from: item, waited + steps(.easy, from: item))
-            // Nothing harder is left: what is still open elsewhere, or harder music. Of Playing with others the music gets harder only once every stage is known, or where the stage is chosen by hand.
-            if next == nil, subject == .others, settings.autoOthers { next = step(.easy, from: item, ladder) }
+            // Nothing harder is left: harder music, or what is still open elsewhere.
             if next == nil { isAgain = raise(item, by: 1) }
             if next == nil, !isAgain, subject != .keys { next = step(.easy, from: item, ladder) }
         } else {
@@ -578,10 +577,7 @@ struct Swaps {
             // The way to play it, and the distance, are set for all: another rhythm comes, other music.
             func name(_ item: String) -> String { String(item.prefix { $0 != ":" }) }
             let isRhythm = course.subject == .rhythm, isRatio = Ratio(name(item)) != nil
-            // Only music that can come: some waits for the player's own chords, for a distance, a key or more keys on the piano.
-            var music = course.settings.transposing
-            music.music = Set(Transposing.Kind.allCases)
-            let all = isRhythm ? (isRatio ? Ratio.ready.map(\.id) : Skill.all.sorted { $0.level < $1.level }.map(\.id)) : music.list.filter { course.settings.room.takes($0, of: .transposing) }
+            let all = isRhythm ? (isRatio ? Ratio.ready.map(\.id) : Skill.all.sorted { $0.level < $1.level }.map(\.id)) : Transposing.Kind.there.map { "\($0.rawValue):0" }
             own = isRhythm ? name(item) : name(item) + ":0"
             next = all.firstIndex(of: own).flatMap { at in said.level == .easy ? all[(at + 1)...].first : all[..<at].last }
         // Steps are chosen, not single passages or kinds of mistakes.
