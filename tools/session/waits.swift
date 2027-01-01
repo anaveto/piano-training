@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Who waits for which moment.
 @MainActor final class Waiting {
@@ -73,8 +74,19 @@ import Foundation
 /// they would wait for the test (1 January 2027: every test that reads a photo stood).
 private func isOfTheSystem() -> Bool {
     if String(cString: __dispatch_queue_get_label(nil)).hasSuffix(".cooperative") { return true }
-    var calls = [UnsafeMutableRawPointer?](repeating: nil, count: 8), place = Dl_info()
-    let count = backtrace(&calls, 8)
-    return calls.prefix(Int(count)).contains { $0.map { dladdr($0, &place) != 0 && strstr(place.dli_fname, "/PrivateFrameworks/") != nil } == true }
+    var calls = [UnsafeMutableRawPointer?](repeating: nil, count: 8)
+    let count = backtrace(&calls, 8), own = calls.prefix(Int(count)).map { Int(bitPattern: $0) }
+    return places.withLock { places in
+        own.contains { call in
+            if let known = places[call] { return known }
+            var place = Dl_info()
+            let isOne = dladdr(UnsafeRawPointer(bitPattern: call), &place) != 0 && strstr(place.dli_fname, "/PrivateFrameworks/") != nil
+            places[call] = isOne
+            return isOne
+        }
+    }
 }
+/// Whether a place in the program lies in one of the system's own frameworks. Each is looked up once: `dladdr` goes through all names of the program, and for every step of every task that took nearly all of the time
+/// (five minutes of practice: 29 s in place of 1, 1 January 2027).
+private let places = OSAllocatedUnfairLock(initialState: [Int: Bool]())
 private typealias Enqueue = @convention(thin) (UnownedJob, @convention(thin) (UnownedJob) -> Void) -> Void
