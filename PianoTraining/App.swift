@@ -95,7 +95,7 @@ struct HomeView: View {
             }
             .onPaper()
             .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) { SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
+                ToolbarItemGroup(placement: .topBarTrailing) { HistoryButton(player: player, statistics: statistics); SettingsButton(shows: $showsSettings); AboutButton(nil, settings) }
             }
             .sheet(isPresented: $showsSettings) { SettingsMenu() }
             .onAppear {

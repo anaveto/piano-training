@@ -17,6 +17,8 @@ final class NoteLog {
         /// Seconds; nothing where it was not the first answer.
         let seconds: Double?
         let automatic: Bool
+        /// By ear: the tune that it was from, as LeadBook names its extracts, and what was said of it at the end (since version 40).
+        var source: String?, says: String?
     }
 
     /// An exercise of sight reading. `notes`: for each key that was due its beginning in ticks, its number, its staff, 2 for
@@ -46,6 +48,21 @@ final class NoteLog {
         let automatic: Bool
         /// The same music once more, no longer at sight.
         var again: Bool?
+        /// What stood above it, where each of its notes ends, and its metre: beats, unit, the ticks of an upbeat. With them it can be written again when its files are gone, or when it was made up (since version 40).
+        var title: String?, ends: [Int]?, metre: [Int]?
+    }
+
+    /// What was asked or stood there and was not played to its end (since version 40). `how`: "skipped", "too easy", "too hard", "could not play it" in a check-up, "broken off", "not played", "not answered".
+    struct Left: Encodable {
+        var at = Date.now.timeIntervalSince1970
+        var kind = "left"
+        let training: String, how: String
+        /// Of an exercise, as there.
+        var exercise: String?, key: Int?, tempo: Int?, hand: Int?
+        /// Of a question, as in its answer: the notes, the item, the key.
+        var notes: [Int]?, chord: String?, symbol: String?
+        var title: String?, source: String?, says: String?
+        let automatic: Bool
     }
 
     /// A step of automatic practice. `needs`: at a choice all that waited, by the training or its area, with the number it was chosen by.
@@ -108,4 +125,9 @@ final class NoteLog {
 
     /// Waits until all is on the disk.
     func flush() { queue.sync {} }
+}
+
+extension Level? {
+    /// How something was left, for the record.
+    var how: String { self?.rawValue.lowercased() ?? "skipped" }
 }

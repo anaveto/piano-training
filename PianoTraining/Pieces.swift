@@ -59,6 +59,9 @@ struct Work: Codable, Equatable, Identifiable {
     var corrected: Int?
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
     var isExercise: Bool?
+    /// Opened from the history (HistoryMusic.swift): it stands there, and in no list of pieces as long as no passage of it is practised.
+    var isPast: Bool?
+    var isAside: Bool { isPast == true && excerpts.isEmpty }
 
     var title: String { sheet.title.isEmpty ? "Without a name" : sheet.title }
 
@@ -210,7 +213,7 @@ final class Pieces {
     subscript(_ id: String) -> Work? { all.first { $0.id == id } }
 
     /// The pieces, and what was made in Technique.
-    var listed: [Work] { all.filter { $0.isExercise != true } }
+    var listed: [Work] { all.filter { $0.isExercise != true && !$0.isAside } }
     var exercises: [Work] { all.filter { $0.isExercise == true } }
     /// Of a piece, a passage or an item: "3f2a91bc", "3f2a91bc/1", "3f2a91bc/1:7".
     func isExercise(_ part: String) -> Bool { let id = part.prefix { $0 != "/" }; return all.contains { $0.isExercise == true && $0.id == id } }

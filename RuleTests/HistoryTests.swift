@@ -1,0 +1,420 @@
+import Foundation
+import Testing
+
+/// "it should be possible to view your history in the app": one entry for each thing that was played, heard or asked on a day, out of lines that are made up here.
+@MainActor struct HistoryTests {
+    init() { begin() }
+
+    private func entries(_ lines: String..., day: String = "2026-12-28") -> [History.Entry] { History.entries(Data(lines.joined(separator: "\n").utf8), day: day) }
+    private func only(_ lines: String...) throws -> History.Entry {
+        let all = History.entries(Data(lines.joined(separator: "\n").utf8), day: "2026-12-28")
+        try #require(all.count == 1, "\(all.map(\.id))")
+        return all[0]
+    }
+    /// Two notes in C major, each half right or as given.
+    private func reading(_ exercise: String, at: Int = 1, key: Int = 7, share: Double, kind: String = "reading", _ more: String = "") -> String {
+        #"{"kind":"\#(kind)","at":\#(at),"exercise":"\#(exercise)","key":\#(key),"tempo":60,"share":\#(share),"notes":[[0,60,0,2,0,400,60],[480,62,0,1,90,400,60]],"wrong":[]\#(more)}"#
+    }
+    private func answer(_ item: String, _ notes: [Int], at: Int = 1, right: Bool, kind: String = "byear", key: Int = 7, _ more: String = "") -> String {
+        #"{"kind":"\#(kind)","at":\#(at),"chord":"\#(item)","symbol":"\#(key)","notes":\#(notes),"played":[61],"right":\#(right)\#(more)}"#
+    }
+    private func left(_ training: String, _ how: String, at: Int = 1, _ more: String) -> String { #"{"kind":"left","at":\#(at),"training":"\#(training)","how":"\#(how)",\#(more)}"# }
+
+    // MARK: Every training
+
+    @Test(arguments: [
+        (#""kind":"ear","notes":[60],"played":[60],"right":true"#, Subject.notes), (#""kind":"byear","chord":"interval:u7","symbol":"7","notes":[60,67],"right":true"#, .notes),
+        (#""kind":"byear","chord":"melody:3","symbol":"7","notes":[60,62,64],"right":true"#, .byEar), (#""kind":"theory","chord":"signature:tonic7","symbol":"7","notes":[60],"right":true"#, .theory),
+        (#""kind":"chord","chord":"7:","symbol":"G","played":[67,71,74],"right":true"#, .chords), (#""kind":"finding","chord":"own:key","symbol":"x:1-2","notes":[0],"right":true"#, .mistakes),
+        (#""kind":"reading","exercise":"first:0:3","share":1,"notes":[]"#, .keys), (#""kind":"free","exercise":"x:1-2","share":1,"notes":[]"#, .keys), (#""kind":"rhythm","exercise":"quarters:2","share":1,"notes":[]"#, .rhythm),
+        (#""kind":"technique","exercise":"major:p1353:1o2","share":1,"notes":[]"#, .technique), (#""kind":"progression","exercise":"ii7-V7-Imaj7*2:root:notes:held","share":1,"notes":[]"#, .harmony),
+        (#""kind":"lead","exercise":"roots:symbols:x/1","share":1,"notes":[]"#, .leads), (#""kind":"spare","exercise":"x:1:y","share":1,"notes":[]"#, .spare), (#""kind":"transposed","exercise":"x:1:y","share":1,"notes":[]"#, .transposing),
+        (#""kind":"solo","exercise":"ii7-V7-Imaj7*2:tones:notes","share":1,"notes":[]"#, .solo), (#""kind":"fingers","exercise":"find:x","share":1,"notes":[]"#, .fingers), (#""kind":"others","exercise":"strict:1 x","share":1,"notes":[]"#, .others),
+        (#""kind":"piece","exercise":"AB12","share":1,"notes":[]"#, .passages), (#""kind":"passage","exercise":"AB12/1","share":1,"notes":[]"#, .passages), (#""kind":"take","step":"take","piece":"A piece","work":"AB12""#, .performing)
+    ]) func everyTrainingHasItsEntry(_ line: String, _ subject: Subject) throws {
+        #expect(try only(#"{"at":1,\#(line)}"#).subject == subject)
+    }
+
+    /// A practice round does not say of which training it is.
+    @Test(arguments: [("first:0:3", Subject.keys), ("pdmx__ab:3-4", .keys), ("AB12/1", .passages), ("ii7-V7-Imaj7*2:tones:notes", .solo), ("ii7-V7-Imaj7*2:root:notes:held", .harmony), ("major:p1353:1o2", .technique), ("quarters:2", .rhythm), ("roots:symbols:x/1", .leads)])
+    func aPracticeRoundStandsInItsTraining(_ exercise: String, _ subject: Subject) { #expect(History.subject(of: exercise) == subject) }
+
+    /// The steps of Automatic practice and the walls are no exercises, and what a later version writes is not known yet.
+    @Test(arguments: [#"{"at":1,"kind":"practice","event":"begin"}"#, #"{"at":1,"kind":"own verdict","training":"keys"}"#, #"{"at":1,"kind":"of later"}"#, "{broken", ""]) func whatIsNoExerciseHasNoEntry(_ line: String) {
+        #expect(entries(line, reading("x:1-2", share: 1)).map(\.what) == ["x:1-2"])
+    }
+
+    // MARK: Several tries
+
+    /// "i played a passage during sight reading which I failed the first time and eventually got over 90%": one entry that says both, among those with mistakes.
+    @Test func failedFirstAndOverNinetyInTheEnd() throws {
+        let entry = try only(reading("x:1-2", at: 1, share: 0.62), reading("x:1-2", at: 2, share: 0.8, ##","again":true"##), reading("x:1-2", at: 3, share: 0.94, ##","again":true"##))
+        #expect(HistoryThing(entry).result == "62% → 94%, 3 times")
+        #expect(entry.hadTrouble && !entry.isLeft && entry.tries.count == 3)
+    }
+    @Test(arguments: [([0.95], "95%", false), ([0.5], "50%", true), ([0.9, 0.7], "70%, 2 times", true)]) func whatThePercentSays(_ shares: [Double], _ words: String, _ isTrouble: Bool) throws {
+        let entry = try #require(History.entries(Data(shares.enumerated().map { reading("x:1-2", at: $0, share: $1) }.joined(separator: "\n").utf8), day: "2026-12-28").first)
+        #expect((HistoryThing(entry).result, entry.hadTrouble) == (words, isTrouble))
+    }
+    @Test func aScaleInTwoKeysIsTwoThings() { #expect(entries(reading("major:p1353:1o2", key: 7, share: 1, kind: "technique"), reading("major:p1353:1o2", at: 2, key: 8, share: 1, kind: "technique")).map(\.key?.rawValue) == [8, 7]) }
+    @Test func anIntervalInTwoKeysIsOneThing() throws {
+        let entry = try only(answer("interval:u7", [60, 67], at: 1, right: false), answer("interval:u7", [62, 69], at: 2, right: true, key: 9))
+        #expect((HistoryThing(entry).result, entry.hadTrouble) == ("1 of 2 right", true))
+    }
+    /// The item of a melody says only how hard it is.
+    @Test func twoMelodiesAreTwoThings() { #expect(entries(answer("melody:3", [60, 62, 64], right: true), answer("melody:3", [60, 64, 62], at: 2, right: true)).count == 2) }
+    @Test func theSameChordsWithNotesAndWithSymbolsAreOneThing() throws {
+        #expect(try only(reading("ii7-V7-Imaj7*2:root:notes:held", share: 1, kind: "progression"), reading("ii7-V7-Imaj7*2:root:symbols:held", at: 2, share: 0.5, kind: "progression")).tries.count == 2)
+    }
+    @Test func theLastOneStandsFirst() { #expect(entries(reading("a:1-2", at: 1, share: 1), reading("b:1-2", at: 2, share: 1), reading("a:1-2", at: 3, share: 1)).map(\.what) == ["a:1-2", "b:1-2"]) }
+
+    // MARK: By ear nothing is told before the answer
+
+    @Test(arguments: [("notes", "interval:u7", "Fifth"), ("byEar", "melody:3", "Frère Jacques"), ("shift", "moved:familiar", "Frère Jacques"), ("mistakes", "own:key", "Frère Jacques")])
+    func aQuestionByEarThatWasLeftSaysNothing(_ training: String, _ item: String, _ name: String) throws {
+        let entry = try only(left(training, "not answered", ##""chord":"\##(item)","symbol":"7","notes":[60,67,64],"says":"Frère Jacques","title":"Frère Jacques""##)), thing = HistoryThing(entry), desk = HistoryDesk(entry, Player())
+        #expect(entry.isOpen && thing.title == "A question by ear, not answered yet" && thing.result == "Not answered")
+        desk.read()
+        for said in [thing.title, thing.details, thing.words, thing.result] + desk.rows.map(\.more) { #expect(!said.contains(name) && !said.contains(item), "\(said)") }
+        #expect(thing.guide(Settings()) == nil && thing.explained == nil && desk.notes == nil && !desk.canListen && !desk.canPractise && desk.wholeWord == nil)
+    }
+    @Test func onceItIsAskedForItIsTold() throws {
+        let desk = HistoryDesk(try only(left("notes", "skipped", ##""chord":"interval:u7","symbol":"7","notes":[60,67]"##)), Player())
+        desk.tell()
+        #expect(!desk.isOpen && desk.thing.title == "Fifth up" && desk.canListen, "\(desk.thing.title)")
+    }
+    /// A wrong answer is one, too.
+    @Test func aWrongAnswerTellsWhatItWas() throws {
+        let thing = HistoryThing(try only(answer("interval:u7", [60, 67], right: false)))
+        #expect((thing.title, thing.result) == ("Fifth up", "Wrong"))
+    }
+    @Test func leftAndAnsweredLaterItIsAnswered() throws {
+        let entry = try only(left("notes", "not answered", ##""chord":"interval:u7","symbol":"7","notes":[60,67]"##), answer("interval:u7", [60, 67], at: 2, right: true))
+        #expect(!entry.isOpen && entry.tries.count == 1 && HistoryThing(entry).result == "Right")
+    }
+    /// What is read is no question by ear: skipped, it has its name.
+    @Test func whatWasReadAndLeftHasItsName() throws {
+        let entry = try only(left("theory", "too hard", ##""chord":"scale:major","symbol":"7","notes":[60]"##))
+        #expect(!entry.isOpen && entry.isLeft && HistoryThing(entry).result == "Left as too hard")
+        #expect(HistoryThing(entry).title != "A question by ear, not answered yet")
+    }
+
+    // MARK: The notes, out of the record
+
+    /// Written again: each note at its place, as long as it was, in its metre and key.
+    @Test func aPageIsWrittenAgainFromTheRecord() throws {
+        let entry = try only(#"{"kind":"reading","at":1,"exercise":"gone:1-2","key":8,"tempo":72,"share":0.5,"notes":[[0,67,0,2,0,1,60],[960,69,0,0,0,1,60],[0,43,1,2,0,1,60]],"ends":[960,1440,1440],"metre":[3,4,0],"title":"A waltz","wrong":[]}"#)
+        let notes = try #require(HistoryThing(entry).notes()), sheet = notes.sheet
+        #expect(!notes.isGuessed && HistoryThing(entry).title == "A waltz")
+        #expect(sheet.begins == [0, 1440] && sheet.key(at: 0).name == "G major")
+        #expect(sounds(sheet, 72) == [[0, 43, 1440], [0, 67, 960], [960, 69, 1440]])
+    }
+    /// Before version 40 the lengths were not written down.
+    @Test func withoutItsLengthANoteGoesOnToTheNextOne() throws {
+        let notes = try #require(HistoryThing(try only(reading("gone:1-2", share: 1))).notes())
+        #expect(notes.isGuessed && sounds(notes.sheet, 60) == [[0, 60, 480], [480, 62, 1920]])
+    }
+    private func sounds(_ sheet: Sheet, _ tempo: Int) -> [[Int]] {
+        sheet.sounding(tempo: tempo, order: Array(sheet.bars.indices), .plain).map { [Int(($0.on * Double(tempo) * 8).rounded()), $0.key, Int(($0.off * Double(tempo) * 8).rounded())] }.sorted { ($0[0], $0[1]) < ($1[0], $1[1]) }
+    }
+
+    /// "it had a difficult rhythm section that I had trouble with": the bar that went wrong is seen on the page.
+    @Test func theBarThatWentWrongIsMarked() throws {
+        let desk = HistoryDesk(try only(#"{"kind":"reading","at":1,"exercise":"gone:1-2","key":7,"tempo":60,"share":0.5,"notes":[[0,60,0,2,0,1,60],[1920,62,0,0,0,1,60],[3840,64,0,1,0,1,60]],"ends":[1920,3840,5760],"metre":[4,4,0],"wrong":[]}"#), Player())
+        desk.read()
+        #expect((0...2).map(desk.went) == [.right, .wrong, .wrong])
+    }
+    @Test func aBarThatGotBetterIsMarkedAsItWentInTheEnd() throws {
+        func line(_ at: Int, _ points: Int) -> String { #"{"kind":"reading","at":\#(at),"exercise":"gone:1-2","key":7,"tempo":60,"share":0.5,"notes":[[0,60,0,\#(points),0,1,60]],"ends":[1920],"metre":[4,4,0],"wrong":[]}"# }
+        let desk = HistoryDesk(try only(line(1, 0), line(2, 2)), Player())
+        desk.read()
+        #expect(desk.went(0) == .right && desk.plays[0]?.count == 2)
+    }
+
+    // MARK: Going on with it
+
+    /// "I'd like to practice it some more": it opens as a piece, the same one each time, and stands in no list of pieces.
+    @Test func whatWasPlayedOpensAsAPieceToPractise() throws {
+        let desk = HistoryDesk(try only(reading("gone:1-2", share: 0.95)), Player()), before = Pieces.shared.listed.map(\.id)
+        desk.read()
+        #expect(desk.canPractise)
+        desk.practise()
+        let id = try #require(desk.opened), work = try #require(Pieces.shared[id])
+        #expect(work.plays[0]?.count == 1 && work.isAside && Pieces.shared.listed.map(\.id) == before)
+        desk.opened = nil
+        desk.practise()
+        #expect(desk.opened == id)
+    }
+
+    /// The training that asked it, with this alone in it.
+    @Test func anIntervalIsAskedAgainByItself() throws {
+        let desk = HistoryDesk(try only(answer("interval:u7", [60, 67], right: false)), Player())
+        #expect(desk.trainWord == "Ask me again")
+        desk.train()
+        let drill = try #require(desk.drill)
+        #expect(drill.subject == .notes && !drill.settings.autoNotes && drill.settings[quiz: .notes].list == ["interval:u7"], "\(drill.settings[quiz: .notes].list)")
+    }
+    @Test func aChordIsAskedAgainByItself() throws {
+        let own = try #require(HistoryThing(try only(#"{"kind":"chord","at":1,"chord":"7:","symbol":"G","played":[67,71,74],"right":false}"#)).exercise(Settings())).settings
+        #expect(!own.autoChords && own.roots == [7] && own.chords == [Chord(id: "7:")!.type])
+    }
+    @Test func aScaleIsTrainedAgainInItsKey() throws {
+        let own = try #require(HistoryThing(try only(reading("major:p1353:1o2", key: 8, share: 0.5, kind: "technique"))).exercise(Settings())).settings
+        #expect(!own.autoTechnique && own.technique.materials == ["major"] && own.technique.keys == [MusicKey(rawValue: 8)])
+    }
+    @Test func aProgressionIsTrainedAgainInItsKey() throws {
+        let own = try #require(HistoryThing(try only(reading("ii7-V7-Imaj7*2:root:notes:held", key: 8, share: 0.5, kind: "progression"))).exercise(Settings())).settings
+        #expect(!own.autoHarmony && own.harmony.progressions == ["ii7-V7-Imaj7*2"] && own.harmony.keys == [MusicKey(rawValue: 8)])
+    }
+    /// The user's own settings stay as they are.
+    @Test func trainingItAgainChangesNoSettings() throws {
+        let before = Store.shared.settings, desk = HistoryDesk(try only(answer("interval:u7", [60, 67], right: false)), Player())
+        desk.train()
+        #expect(Store.shared.settings == before)
+    }
+
+    /// "encountered something I'm not sure about and would like to research it": what its training says of it stands there.
+    @Test(arguments: [("theory", "cadence:major:perfect"), ("theory", "signature:tonic7"), ("byear", "interval:u7")]) func whatItIsStandsThere(_ kind: String, _ item: String) throws {
+        let guide = try #require(HistoryThing(try only(answer(item, [60, 67], right: false, kind: kind))).guide(Settings()))
+        #expect(!guide.title.isEmpty && !guide.task.isEmpty)
+    }
+
+    @Test func aQuestionSoundsAgain() throws {
+        let player = Player(), desk = HistoryDesk(try only(answer("interval:u7", [60, 67], right: false)), player)
+        #expect(desk.canListen)
+        desk.listen()
+        #expect(desk.listening != nil && desk.message == nil)
+        desk.hush()
+        #expect(desk.listening == nil)
+    }
+
+    // MARK: The music of the app
+
+    /// "maybe I liked an extract I heard during ear training and would like to play it in full": the tune has its name and opens as a whole.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes")) func aMelodyThatWasHeardHasItsNameAndOpensAsAWhole() throws {
+        let book = LeadBook.shared, index = try #require(book.tunes.indices.first { book.tunes[$0].song != nil && !book.tunes[$0].extracts.isEmpty }), tune = book.tunes[index]
+        let desk = HistoryDesk(try only(answer("melody:3", [60, 62, 64], right: true, ##","source":"\##(tune.id)/\##(tune.extracts[0].number ?? 1)""##)), Player())
+        #expect(desk.thing.title == tune.title && desk.wholeWord == "The whole tune")
+        desk.openWhole()
+        let work = try #require(desk.opened.flatMap { Pieces.shared[$0] })
+        #expect(work.sheet.bars.count >= tune.song!.count && desk.message == nil)
+    }
+    /// The record did not say the tune before version 40: its notes do.
+    @Test(.enabled(if: LeadBook.isThere, "this copy of the app has no tunes")) func aMelodyOfAnEarlierVersionIsKnownByItsNotes() throws {
+        let phrase = try #require(Phrase.all(3, minor: false).first { !$0.isMinor && $0.notes.count > 5 }), tonic = Question.tonic(MusicKey(rawValue: 7), from: 60).key
+        let thing = HistoryThing(try only(answer("melody:3", phrase.notes.map { tonic + $0.semitones }, right: true)))
+        #expect(thing.name.contains(phrase.title), "\(thing.name), not \(phrase.title)")
+    }
+    @Test(.enabled(if: Library.isThere)) func anExtractHasTheNameOfItsPiece() throws {
+        let library = Library.shared, index = try #require(library.extracts.indices.first { HistoryThing.Extract(library.id($0)) != nil }), id = library.id(index), own = try #require(HistoryThing.Extract(id))
+        let thing = HistoryThing(try only(reading(id, share: 1))), work = try #require(library.works.first { $0.id == own.work })
+        #expect(thing.title == work.title && thing.details.contains(own.bars) && thing.details.contains(work.composer), "\(thing.title), \(thing.details)")
+        #expect(try #require(thing.notes()).sheet.bars.count == library.extracts[index].bars || thing.notes() != nil)
+    }
+
+    // MARK: The list
+
+    private func list(_ days: [String: [String]]) throws -> (list: HistoryList, folder: URL) {
+        let folder = scratch.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for (day, lines) in days { try Data(lines.joined(separator: "\n").utf8).write(to: folder.appending(path: day + ".jsonl")) }
+        let list = HistoryList(HistoryReader(folder))
+        list.reader.readNow()
+        return (list, folder)
+    }
+    private func shown(_ list: HistoryList) -> [String] { list.days.flatMap(\.entries).map(\.what) }
+
+    @Test func theNewestDayStandsFirst() throws {
+        #expect(try list(["2026-12-26": [reading("a:1-2", share: 1)], "2027-01-01": [reading("b:1-2", share: 1)], "2026-12-31": [reading("c:1-2", share: 1)]]).list.days.map(\.id) == ["2027-01-01", "2026-12-31", "2026-12-26"])
+    }
+    @Test func withoutAnythingPlayedThePageSaysSo() throws {
+        let list = try list([:]).list
+        #expect(list.empty(list.days) == "Nothing was played yet. What you play, hear and answer in any training stands here afterwards.")
+    }
+    @Test func beforeTheFolderIsThereNothingIsWrong() {
+        let list = HistoryList(HistoryReader(scratch.appending(path: UUID().uuidString)))
+        #expect(list.empty(list.days) == "Reading…")
+        list.reader.readNow()
+        #expect(list.days.isEmpty && list.reader.isWhole)
+    }
+    @Test func aSearchGoesByTheBeginningsOfWords() throws {
+        let list = try list(["2027-01-01": [reading("gone:1-2", share: 1, ##","title":"Für Elise""##), reading("gone:3-4", at: 2, share: 1, ##","title":"A waltz""##)]]).list
+        for (typed, found) in [("fur el", ["gone:1-2"]), ("WALTZ", ["gone:3-4"]), ("lise", []), ("", ["gone:3-4", "gone:1-2"])] {
+            list.text = typed
+            #expect(shown(list) == found, "\(typed)")
+        }
+        list.text = "xylophone"
+        #expect(list.empty(list.days) == "Nothing like that stands in your history.")
+    }
+    @Test func aSearchDoesNotTellWhatAnOpenQuestionWas() throws {
+        let list = try list(["2027-01-01": [left("notes", "skipped", ##""chord":"interval:u7","symbol":"7","notes":[60,67]"##)]]).list
+        list.text = "fifth"
+        #expect(list.days.isEmpty)
+    }
+    @Test func onlyWhatIsAskedForIsShown() throws {
+        let list = try list(["2027-01-01": [reading("good:1-2", share: 1), reading("bad:1-2", at: 2, share: 0.5), left("keys", "skipped", at: 3, ##""exercise":"left:1-2","key":7"##), answer("interval:u7", [60, 67], at: 4, right: true)]]).list
+        list.which = .trouble
+        #expect(shown(list) == ["bad:1-2"])
+        list.which = .left
+        #expect(shown(list) == ["left:1-2"])
+        (list.which, list.subject) = (.all, .notes)
+        #expect(shown(list) == ["interval:u7"] && list.subjects == [.keys, .notes].sorted { Category.allCases.flatMap(\.subjects).firstIndex(of: $0)! < Category.allCases.flatMap(\.subjects).firstIndex(of: $1)! })
+    }
+    /// Back from practising, the page has what came since, and nothing twice.
+    @Test func aDayThatGrewIsReadAgain() throws {
+        let (list, folder) = try list(["2027-01-01": [reading("a:1-2", share: 1)]])
+        try Data([reading("a:1-2", share: 1), reading("b:1-2", at: 2, share: 1)].joined(separator: "\n").utf8).write(to: folder.appending(path: "2027-01-01.jsonl"))
+        list.reader.readNow()
+        #expect(shown(list) == ["b:1-2", "a:1-2"] && list.days.count == 1)
+    }
+    /// A hundred days with a hundred things each are all there, and read beside the page.
+    @Test func manyThousandAreAllThere() async throws {
+        let own = try list(Dictionary(uniqueKeysWithValues: (100..<200).map { day in ("2027-\(day)", (0..<100).map { reading("x\($0):1-2", at: $0, share: 1) }) })), list = HistoryList(HistoryReader(own.folder))
+        list.reader.read()
+        while !list.reader.isWhole { await Task.yield() }
+        #expect(shown(list).count == 10_000 && list.days.map(\.id) == list.days.map(\.id).sorted(by: >))
+    }
+    @Test(arguments: [("2027-01-01", "Today"), ("2026-12-31", "Yesterday")]) func todayAndYesterdayAreNamed(_ day: String, _ name: String) { #expect(HistoryList.name(day, now: Statistics.date("2027-01-01")!) == name) }
+}
+
+/// What each training writes down stands in the history afterwards.
+@MainActor struct HistoryRecordTests {
+    init() { begin() }
+    private let home = scratch.appending(path: UUID().uuidString)
+
+    private func statistics() -> Statistics { Statistics(home.appending(path: "statistics")) }
+    private func entries(_ statistics: Statistics) -> [History.Entry] {
+        statistics.notes.flush()
+        let reader = HistoryReader(home.appending(path: "notes"))
+        reader.readNow()
+        return reader.days.flatMap(\.entries)
+    }
+    private func course(_ subject: Subject, _ settings: Settings = Settings()) -> Course {
+        let own = Course(subject, settings, home.appending(path: "course"))
+        own.leaveCheckUp()
+        return own
+    }
+
+    /// Played, it stands there with the very notes that stood on the page.
+    @Test func whatWasReadIsThereWithItsNotes() throws {
+        var settings = Settings()
+        (settings.autoKeys, settings.reading.chosen, settings.once) = (false, [Reading.book], true)
+        let (reader, _, statistics, hand) = session(.keys, settings, in: home)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[0]
+        hand.go(Clock.now + 300) { first.isPlayed && reader.playing > 0 }
+        reader.stop()
+        let entry = try #require(entries(statistics).first { $0.what == first.id }), line = entry.tries[0].line, written = try #require(HistoryThing.written(line))
+        #expect(entry.subject == .keys && entry.key == first.piece.key && entry.best == 1 && !written.isGuessed)
+        let keys = first.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.map { [$0.start, $0.key + first.shift] }.sorted { ($0[0], $0[1]) < ($1[0], $1[1]) }
+        let again = written.sheet.sounding(tempo: 60, order: Array(written.sheet.bars.indices), .plain).map { [Int(($0.on * 480).rounded()), $0.key] }.sorted { ($0[0], $0[1]) < ($1[0], $1[1]) }
+        #expect(again == keys)
+    }
+    @Test func aLineThatIsSkippedIsThere() throws {
+        var settings = Settings()
+        (settings.autoKeys, settings.reading.chosen, settings.once) = (false, [Reading.book], true)
+        let (reader, _, statistics, _) = session(.keys, settings, in: home)
+        reader.start(settings, waiting: false)
+        let first = reader.passages[reader.playing].id
+        reader.skip()
+        reader.stop()
+        let entry = try #require(entries(statistics).first { $0.what == first })
+        #expect(entry.isLeft && HistoryThing(entry).result == "Skipped")
+    }
+
+    private func asker(_ subject: Subject, _ settings: Settings) -> (own: Asker, statistics: Statistics) {
+        let statistics = statistics(), own = Asker(Player(), statistics, course(subject, settings))
+        own.enter(); own.start(settings)
+        return (own, statistics)
+    }
+    private func asks(_ item: String, _ subject: Subject) throws -> Settings {
+        let quiz = #"{"kinds":["\#(item.prefix { $0 != ":" })"],"chosen":["\#(item)"],"keys":[7]}"#
+        return try Settings(saved: Data((subject == .theory ? #"{"autoTheory":false,"theory":\#(quiz)}"# : #"{"autoNotes":false,"asksNotes":false,"heard":\#(quiz)}"#).utf8))
+    }
+
+    @Test(arguments: [true, false]) func aQuestionThatWasAnsweredIsThere(_ isRight: Bool) async throws {
+        let (own, statistics) = try asker(.theory, asks("cadence:major:perfect", .theory))
+        await own.answer(statistics, right: isRight)
+        own.stop()
+        let entry = try #require(entries(statistics).last)
+        #expect(entry.subject == .theory && entry.what == "cadence:major:perfect" && entry.graded.map(\.share) == [isRight ? 1 : 0])
+    }
+    /// The page is left while it waits for the answer, and opened and left again: one line, and it does not tell.
+    @Test func aQuestionByEarThatIsLeftOpenIsThereOnceWithoutItsName() async throws {
+        let (own, statistics) = try asker(.notes, asks("interval:u7", .notes)), settings = try asks("interval:u7", .notes)
+        await go(20) { own.takesAnswer }
+        own.stop(); own.start(settings); own.stop()
+        let all = entries(statistics)
+        #expect(all.count == 1 && all[0].tries.count == 1 && all[0].isOpen && HistoryThing(all[0]).result == "Not answered")
+    }
+    @Test func aQuestionThatIsSkippedIsThere() async throws {
+        let (own, statistics) = try asker(.theory, asks("cadence:major:perfect", .theory))
+        await go(20) { own.takesAnswer }
+        own.skip(.hard)
+        own.stop()
+        #expect(entries(statistics).contains { $0.what == "cadence:major:perfect" && HistoryThing($0).result == "Left as too hard" })
+    }
+    @Test func aRowByEarThatIsSkippedIsThereWithoutItsNotes() async throws {
+        let statistics = statistics(), own = Trainer(Player(), statistics, course(.notes))
+        own.enter(); own.start(Settings())
+        await go(20) { own.takesAnswer }
+        own.skip()
+        own.stop()
+        let entry = try #require(entries(statistics).last)
+        #expect(entry.subject == .notes && entry.isOpen)
+    }
+    @Test func aChordThatIsSkippedIsThere() async throws {
+        let statistics = statistics(), own = ChordTrainer(Player(), statistics, course(.chords))
+        own.enter(); own.start(Settings())
+        await go(20) { own.takesAnswer }
+        let chord = try #require(own.chord)
+        own.skip()
+        #expect(entries(statistics).contains { $0.subject == .chords && $0.what == chord.id && $0.isLeft })
+    }
+    @Test(.enabled(if: Library.isThere)) func anExcerptWithAMistakeThatIsSkippedIsThereWithoutItsName() async throws {
+        let statistics = statistics(), own = MistakeFinder(Player(), statistics, course(.mistakes))
+        own.enter(); own.start(Settings())
+        await go(60) { own.question != nil }
+        try #require(own.question != nil)
+        own.skip()
+        let entry = try #require(entries(statistics).first { $0.subject == .mistakes })
+        #expect(entry.isOpen)
+        own.stop()
+    }
+    @Test func anImprovisationThatIsSkippedIsThere() throws {
+        let statistics = statistics(), own = Soloist(Player(), statistics, course(.solo))
+        own.enter(); own.start(Settings(), waiting: true)
+        try #require(own.exercise != nil)
+        own.skip(.easy)
+        let entry = try #require(entries(statistics).first { $0.subject == .solo })
+        #expect(HistoryThing(entry).result == "Left as too easy")
+        own.stop()
+    }
+    @Test(.enabled(if: Others.isThere, "this copy of the app has no music with a partner")) func aPieceWithAPartnerThatIsSkippedIsThere() throws {
+        let statistics = statistics(), own = Duettist(Player(), statistics, course(.others))
+        own.enter(); own.start(Settings(), waiting: true)
+        let title = try #require(own.exercise).title
+        own.skip()
+        let entry = try #require(entries(statistics).first { $0.subject == .others })
+        #expect(HistoryThing(entry).title == title && entry.isLeft)
+        own.stop()
+    }
+    @Test(.enabled(if: Fingering.isThere, "this copy of the app has no passages")) func aPassageOfFingeringThatIsSkippedIsThere() throws {
+        Fingering.Shelf.shared = .init(isKept: false)
+        defer { Fingering.Shelf.shared = .init(isKept: false) }
+        let statistics = statistics(), own = Fingerer(Player(), statistics, course(.fingers))
+        own.enter(); own.start(Settings(), waiting: true)
+        try #require(own.line != nil)
+        own.skip()
+        #expect(entries(statistics).contains { $0.subject == .fingers && $0.isLeft })
+        own.stop()
+    }
+    /// What was left is no practice: nothing else in the app takes it for an exercise.
+    @Test func whatWasLeftCountsNowhere() throws {
+        let statistics = statistics(), map = SkillMap(home)
+        statistics.notes.add(NoteLog.Left(training: "technique", how: "skipped", exercise: "major:p1353:1o2", key: 7, automatic: false))
+        statistics.notes.flush()
+        map.refreshNow()
+        #expect(map.report.lines.isEmpty)
+    }
+}

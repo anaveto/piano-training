@@ -221,6 +221,7 @@ final class Fingerer {
     /// "Another passage", at any time: this one is not kept, and its item takes another one; one that was found before stays as it is. A round that waits for the player's verdict counts.
     func leaveOut() {
         log.notice("fingering: another passage instead of \(self.line?.source ?? "", privacy: .public)")
+        leave("skipped")
         settle()
         halt()
         choose()
@@ -235,6 +236,7 @@ final class Fingerer {
         if isPlacing, level != .easy { return pass() }
         guard let level else { return leaveOut() }
         log.notice("fingering \(line.source, privacy: .public) \(level.rawValue, privacy: .public)")
+        leave(level.rawValue.lowercased())
         verdict.drop()
         asked = nil
         halt()
@@ -242,6 +244,10 @@ final class Fingerer {
         if isOver?() == true { return stop() }
         choose()
         go()
+    }
+    private func leave(_ how: String) {
+        guard let line else { return }
+        statistics.notes.add(NoteLog.Left(training: Subject.fingers.rawValue, how: how, exercise: "\(line.stage.rawValue):\(line.source)", key: line.key.rawValue, hand: line.hand, title: line.title, automatic: settings.autoFingers))
     }
     private func say(_ level: Level, _ line: Fingering.Line) {
         // By hand steps are chosen: all of one is too easy, or too hard from its first passage on.
@@ -501,7 +507,8 @@ final class Fingerer {
         statistics.set(.fingers, tallies)
         let way = phase == .compare && trial?.next?.way == 1 ? other ?? told : told
         statistics.notes.add(NoteLog.Exercise(kind: "fingers", exercise: "\(line.stage.rawValue):\(line.source)", key: line.key.rawValue, tempo: passage.tempo, beat: Int((1 / passage.pace * 60 / Double(passage.tempo)).rounded()), hand: line.hand, share: share,
-                                              notes: passage.played, wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, fingers: Fingering.text(way), automatic: settings.autoFingers))
+                                              notes: passage.played, wrong: passage.extras.map { [Int($0.tick), $0.key, $0.staff] }, uneven: passage.evenly?.problems, even: passage.evenShare, fingers: Fingering.text(way), automatic: settings.autoFingers,
+                                              title: line.title, ends: passage.ends, metre: passage.metre))
         log.notice("fingering round right \(share) \(isClean ? "clean" : "not clean", privacy: .public) at \(passage.tempo)")
         if phase == .compare {
             trial!.count(isClean, share)

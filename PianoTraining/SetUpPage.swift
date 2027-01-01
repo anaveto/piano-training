@@ -55,7 +55,7 @@ struct SetUpPage<Rows: View, More: View>: View {
         .onPaper()
         .navigationTitle(subject.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { SettingsButton(shows: $opens.showsSettings); AboutButton(subject, settings) }
+        .toolbar { HistoryButton(player: player, statistics: statistics, subject: subject); SettingsButton(shows: $opens.showsSettings); AboutButton(subject, settings) }
         .sheet(isPresented: $opens.showsSettings) { SettingsMenu(subject: subject) }
         .sheet(isPresented: $opens.showsProgress) { ProgressSheet(subject: subject, color: settings.color(.wrong), course: page.levels) }
         .navigationDestination(isPresented: $opens.isBegun) {

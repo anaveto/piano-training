@@ -1785,6 +1785,12 @@ final class Passage {
         }
     }
 
+    /// Where each of them ends, in ticks, and the metre: beats, unit, upbeat.
+    var ends: [Int] { dues.map { due in due.notes.map { piece.notes[$0].end }.max() ?? begin(due) } }
+    var metre: [Int] { [piece.beats, piece.unit, piece.upbeat] }
+    /// What stands above it, without the key and the tempo.
+    var title: String? { caption?.components(separatedBy: "\n").first }
+
     /// How evenly it was played: milliseconds that a note stands off its neighbours, steps of loudness (of 127) between them, and
     /// milliseconds between the hands. Nothing where too few notes were right. Accents, on every so many notes, are left out.
     func evenness(accent: Int = 0) -> (time: Double?, loudness: Double?, hands: Double?) {

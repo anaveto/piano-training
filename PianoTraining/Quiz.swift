@@ -319,6 +319,8 @@ struct Question {
     var names: [String] = [], says = ""
     /// The extract that a phrase is from.
     var source: String?
+    /// The same for the record, also of bars of a real piece.
+    var origin: String? { source ?? example?.id }
     /// The phrase of a tune, with its metre.
     var phrase: Phrase?
     /// What has a beat: the notes of the upper and the lower staff in ticks, the staff that is played back, if it is one, and whether it is a row of single notes.
