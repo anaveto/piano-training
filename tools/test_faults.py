@@ -177,6 +177,42 @@ class Tried(unittest.TestCase):
         self.assertEqual(self.tried(self.TESTS, ends=self.TESTS[30]), ("found: it ends the program", [20, 30]))
 
 
+class First(unittest.TestCase):
+    """A suite of four tests without a fault, in a made-up runner."""
+    TEXT = "struct OneTests {\n" + "".join(f"    @Test func {n}() {{}}\n" for n in "abcd") + "}\n"
+
+    def first(self, **ends):
+        """`ends`: what becomes of the program at a test, its code or words. What came of it, and the tests that each run was asked for."""
+        folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup); asked = []
+        class Run:
+            out = folder.name
+            def run(self, name, wanted, REACHED):
+                asked.append(wanted); done = {}; self.left = os.path.exists(REACHED)
+                with open(f"{self.out}/{name}.log", "w") as log:
+                    print("◇ Suite OneTests started.", file=log)
+                    for t in [t for t in "abcd" if wanted == [".OneTests/"] or f".OneTests/{t}(" in wanted]:
+                        print(f"◇ Test {t}() started.", file=log)
+                        if t in ends: return done, ends[t]
+                        print(f"✔ Test {t}() passed after 0.001 seconds.", file=log); done[t] = (True, 0.001)
+                    print("✔ Test run with 4 tests in 1 suite passed after 0.004 seconds.", file=log)
+                Path(REACHED).write_text("1\ta\n"); return done, 0
+        Path(folder.name + "/OneTests.reached").write_text("9\td\n")   # of a run before, into the same folder
+        done, said = faults.first(Run(), "OneTests", self.TEXT); self.reached = Path(folder.name + "/OneTests.reached")
+        return sorted(done), [s.split(" (/")[0] for s in said], asked
+
+    def test_all_come_to_their_end(self): self.assertEqual(self.first(), (["a", "b", "c", "d"], [], [[".OneTests/"]]))
+    def test_after_one_that_ends_the_program_all_others_run(self):
+        """ReadingTests ended at its tenth test of 27; nothing was said, and what the nine before had reached was lost (1 January 2027)."""
+        self.assertEqual(self.first(b=-5), (["a", "c", "d"], ["OneTests: ✘ Test b() ended the program by signal 5"], [[".OneTests/"], [".OneTests/a(", ".OneTests/c(", ".OneTests/d("]])); self.assertEqual(self.reached.read_text(), "1\ta\n")
+    def test_the_first_and_the_last_end_the_program(self):
+        self.assertEqual(self.first(a=0, d=-11)[:2], (["b", "c"], ["OneTests: ✘ Test a() ended the program with 0", "OneTests: ✘ Test d() ended the program by signal 11"]))
+    def test_every_one_ends_the_program(self):
+        done, said, asked = self.first(a=-5, b=-5, c=-5, d=-5); self.assertEqual((done, len(said), len(asked)), ([], 4, 4))
+    def test_after_three_that_hang_the_others_wait_for_no_more(self):
+        done, said, asked = self.first(**{t: "it computed 300 s" for t in "abcd"})
+        self.assertEqual((said[-1], len(said), len(asked)), ("OneTests: the others did not run to their end", 4, 3)); self.assertFalse(self.reached.exists())
+
+
 class Push(unittest.TestCase):
     """A repository with a file of rules and one of pages, main in another one, and the hook as it lies in .git/hooks."""
     def setUp(self):
