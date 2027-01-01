@@ -537,7 +537,10 @@ extension Drill {
         guard !room.isWhole, let drill = Drill(group) else { return true }
         // A test is played over all of its octaves, and where its hands lie is not the same in every key.
         if drill.exam != nil {
-            let item = "\(group):\(key.rawValue)", keys = drill.hands(in: key).joined().joined().map(\.key), own = Self.ends[item] ?? [(keys.min()!, keys.max()!)]
+            let item = "\(group):\(key.rawValue)", own = Self.ends[item] ?? {
+                let keys = drill.hands(in: key).joined().joined().map(\.key)
+                return [(keys.min()!, keys.max()!)]
+            }()
             Self.ends[item] = own
             return room.fits(own[0].low, own[0].high)
         }
