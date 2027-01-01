@@ -196,11 +196,12 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
         question(trainer)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
                 practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
 }
@@ -218,11 +219,12 @@ private struct SoloBlock: View {
         SoloStage(trainer: trainer, settings: practice.settings)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
                 practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
 }
