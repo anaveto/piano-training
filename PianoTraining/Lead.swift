@@ -337,6 +337,8 @@ struct Leads: Codable, Equatable {
     var step = 5
     /// The styles that were chosen (Styles.swift).
     var rhythms: Set<String> = []
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
 
     func isWhole(_ way: LeadWay, automatic: Bool) -> Bool { way.isWhole || whole && (!automatic || chosen) }
 

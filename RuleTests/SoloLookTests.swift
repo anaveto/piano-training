@@ -156,7 +156,7 @@ import Testing
         #expect(try look(own).text == text)
         own.solo.stop()
     }
-    @Test(arguments: [("own", "Chord tones in C major", "Four chords: I V vi IV · 180 quarter notes a minute"), ("manner", "Chord tones in C major", "Play one like it · one note of each chord · Four chords: I V vi IV · 180 quarter notes a minute")])
+    @Test(arguments: [("own", "Chord tones in C major", "Four chords: I V vi IV"), ("manner", "Chord tones in C major", "Play one like it · one note of each chord · Four chords: I V vi IV")])
     func theHeadingSaysWhatItIs(_ goal: String, _ title: String, _ about: String) throws {
         let own = try piece("tones", "I-V-vi-IV", #","goal":"\#(goal)","notes":\#(goal == "own" ? 3 : 1)"#)
         #expect(try look(own).title == title && look(own).about == about)
@@ -239,7 +239,7 @@ import Testing
     func aTuneIsPlayedThenChanged(_ way: SoloWay, _ beat: Double, _ text: String) async throws {
         let (own, song) = try song(way)
         await own.until { $0.solo.phase == .ready }
-        #expect(try look(own).title == song.title && look(own).about == "\(way.name) · \(song.key.full) · 180 quarter notes a minute")
+        #expect(try look(own).title == song.title && look(own).about == "\(way.name) · \(song.key.full)")
         own.solo.toggle()
         await RuleTests.go(1)
         #expect(try look(own).text == (way == .chorus ? "Its first bars" : "The tune") && !look(own).isHidden)

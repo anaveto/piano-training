@@ -23,19 +23,19 @@ import Testing
     }
     private func desk(_ subject: Subject, _ settings: Settings) throws -> Bench { try Bench(subject, #require(String(data: JSONEncoder().encode(settings), encoding: .utf8))) }
 
-    /// It runs, and neither something to play or to answer is on the page nor why there is nothing.
-    private func standsStill(_ desk: Bench) -> Bool {
-        guard desk.run.running else { return false }
+    /// What is wrong: while a training runs something to play or to answer stands there; where it has ended the question is gone, and it says why.
+    private func fault(_ desk: Bench) -> String? {
+        func asks(_ runs: Bool, _ isOpen: Bool, _ gone: String?) -> String? { runs ? isOpen ? nil : "it runs, and nothing is asked" : isOpen ? "it has ended, and a question stands there" : gone == nothingToAsk ? nil : "it has ended without a word" }
         return switch desk.engine {
-        case let own as SightReader: !own.passages.indices.contains(own.playing) && own.report == nil
-        case let own as Asker: own.question == nil && own.gone == nil
-        case let own as ChordTrainer: own.chord == nil && own.gone == nil
-        case let own as EarTrainer: desk.sounds == 0 && own.gone == nil
-        case let own as Soloist: own.exercise == nil && own.report == nil
-        case let own as MistakeFinder: own.question == nil && !own.isOut
-        case let own as Fingerer: own.line == nil && !own.isOut
-        case let own as Duettist: own.exercise == nil && !own.isOut
-        default: true
+        case let own as SightReader: own.phase == .playing && !own.passages.indices.contains(own.playing) ? "it runs, and nothing is to be played" : nil
+        case let own as Asker: asks(own.phase != .stopped, own.question != nil, own.gone)
+        case let own as ChordTrainer: asks(own.chord != nil, own.chord != nil, own.gone)
+        case let own as EarTrainer: own.part == .notes ? asks(own.notes.phase != .stopped, !own.notes.question.isEmpty, own.gone) : own.part == .short ? asks(own.short.phase != .stopped, own.short.question != nil, own.gone) : nil
+        case let own as Soloist: own.phase == .stopped ? own.exercise != nil ? "it has ended, and an exercise stands there" : own.report == nil ? "it has ended without a word" : nil : own.exercise == nil ? "it runs, and nothing is to be played" : nil
+        case let own as MistakeFinder: asks(own.phase != .stopped, own.question != nil, own.isOut ? nothingToAsk : nil)
+        case let own as Fingerer: asks(own.phase != .stopped, own.line != nil, own.isOut ? nothingToAsk : nil)
+        case let own as Duettist: asks(own.phase != .stopped, own.exercise != nil, own.isOut ? nothingToAsk : nil)
+        default: "another training"
         }
     }
 
@@ -44,7 +44,8 @@ import Testing
             let desk = try desk(subject, settings(subject, isAutomatic, keys))
             desk.pedal()
             await desk.go(3)
-            #expect(!standsStill(desk), "on \(keys.count) keys")
+            let fault = fault(desk)
+            #expect(fault == nil, "\(fault ?? "") on \(keys.count) keys")
             desk.engine.stop()
         }
     }
@@ -57,7 +58,8 @@ import Testing
             desk.around.settings = try settings(subject, isAutomatic, keys)
             desk.look()
             await desk.go(3)
-            #expect(!standsStill(desk), "on \(keys.count) keys")
+            let fault = fault(desk)
+            #expect(fault == nil, "\(fault ?? "") on \(keys.count) keys")
             desk.engine.stop()
         }
     }
@@ -77,7 +79,7 @@ import Testing
         desk.around.settings = try settings(subject, true)
         desk.look()
         await desk.go(3)
-        #expect(!own.isOut && own.gone != nothingToAsk && !standsStill(desk))
+        #expect(!own.isOut && own.gone != nothingToAsk && fault(desk) == nil, "\(fault(desk) ?? "")")
         own.stop()
     }
 
@@ -100,12 +102,40 @@ import Testing
         desk.look()
         let reader = try #require(desk.reader)
         #expect(reader.passages.count <= reader.playing + 1, "another one stands ready")
+        await desk.go(120) { !desk.run.running }
+        #expect(!desk.run.running && reader.phase == .stopped)
+    }
+
+    // MARK: What is chosen by hand is asked, whatever the automatic mode would have
+
+    /// It would begin above the one key there is.
+    @Test func aNoteThatIsChosenByHandIsAsked() async throws {
+        var own = Settings()
+        (own.autoNotes, own.asksNotes, own.low, own.high, own.count, own.autoLow, own.autoHigh, own.keyCount, own.keyRange) = (false, true, 60, 60, 1, 70, 70, 1, 60...60)
+        (own.heard.limited, own.heard.kinds) = (true, [])
+        let desk = try desk(.notes, own), ear = try #require(desk.engine as? EarTrainer)
+        try #require(ear.course.isEmpty, "\(ear.course.path)")
+        desk.pedal()
+        await desk.go(3)
+        #expect(desk.run.running && ear.notes.question == [60])
+        desk.engine.stop()
+    }
+    /// It has C major alone, for which eight keys from D on have no room.
+    @Test func aChordThatIsChosenByHandIsAsked() async throws {
+        var own = Settings()
+        (own.autoChords, own.byFrequency, own.autoFrequent, own.roots, own.chords, own.keyCount, own.keyRange) = (false, false, 1, [2], [try #require(ChordType(rawValue: "m"))], 8, 62...69)
+        let desk = try desk(.chords, own), trainer = try #require(desk.engine as? ChordTrainer)
+        try #require(trainer.course.isEmpty)
+        desk.pedal()
+        await desk.go(3)
+        #expect(desk.run.running && trainer.chord?.id == "2:m", "\(trainer.chord?.id ?? "no chord")")
+        desk.engine.stop()
     }
 
     // MARK: The book of sight reading on few keys
 
     private func reading(_ grade: Int, _ keys: Int) throws -> Settings {
-        var own = try Settings(saved: Data(#"{"autoKeys":false,"grade":\#(grade),"perKey":1,"reading":{"chosen":["\#(Reading.book)"]}}"#.utf8))
+        var own = try Settings(saved: Data(#"{"autoKeys":false,"grade":\#(grade),"perKey":1,"gap":4,"gapSame":4,"reading":{"chosen":["\#(Reading.book)"]}}"#.utf8))
         own.keyCount = keys
         return own
     }
@@ -130,6 +160,34 @@ import Testing
         #expect(own.r.phase == .stopped)
         own.r.start(whole, waiting: false)
         #expect(!own.r.passages.isEmpty)
+        own.r.stop()
+    }
+
+    /// Six lines stand on the page; what stands there after the change is taken from what lies on the keys then, and no longer from what lay there before.
+    @Test(arguments: ["keys", "part", "hands", "moved", "distance", "rhythm"]) func theBookFollowsWhatIsStruck(_ change: String) throws {
+        guard Bank.isThere else { return }
+        var was = try reading(8, 32)
+        (was.once, was.options.hands) = (true, 2)
+        if change == "part" { (was.keyCount, was.keyRange) = (88, 48...79) }
+        if change == "distance" { (was.options.transposes, was.options.shift) = (true, 3) }
+        var now = was
+        switch change {
+        case "keys": now.keyCount = 88
+        case "part": now.keyRange = nil
+        case "hands": now.options.hands = 0
+        case "moved": now.options.transposes = true
+        case "distance": now.options.shift = -4
+        default: now.options.rhythmOnly = true
+        }
+        let own = session(.keys, was)
+        own.r.start(was, waiting: false)
+        try #require(!own.r.passages.isEmpty, "\(own.r.report ?? "")")
+        own.r.adopt(now)
+        own.r.pause()
+        own.r.room = 12
+        own.r.resume()
+        let bank = try Bank(#require(Bank.file(8))), new = own.r.passages.dropFirst().compactMap { own in bank.entries.first { $0.exercise == own.piece.exercise && $0.key == own.piece.key } }.map(bank.piece)
+        #expect(new.contains { !$0.lies(on: was.room, was.options) }, "only what lay there before")
         own.r.stop()
     }
 

@@ -271,6 +271,8 @@ struct Harmony: Codable, Equatable {
     var oneKey = true
     var practice = PracticeRound.free
     var most = 120
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     var step = 5
     var varied = 50
     /// 1 5 6- 4 in place of I V vi IV.
@@ -321,9 +323,9 @@ struct Harmony: Codable, Equatable {
         let id: String, progression: Progression, voicing: Voicing, style: Style?
         var keys: [Int]
         /// Where it stands on the way to the tempo that is set; nothing when it is put away. `anyway`: it comes all the same, without those that were played so already.
-        @MainActor func climb(_ tempo: Int, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
+        @MainActor func climb(_ tempo: Int, least: Int = 0, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
             let start = min(push.firstTempo, tempo)
-            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, had: $0, push) }
+            return Speeds.shared.climb(id, keys, start: start, upTo: tempo, least: least, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: tempo, limit: tempo, least: least, had: $0, push) }
         }
     }
     var works: [Work] {

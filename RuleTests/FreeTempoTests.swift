@@ -139,6 +139,17 @@ import Testing
         reader.stop()
     }
 
+    /// The chord of a lead sheet may lie in any octave. A note of the melody that has the same name keeps its own key, whichever hand comes first, and both are right.
+    @Test(arguments: [[75, 63], [63, 75]]) func aToneOfTheChordInTheMelody(_ struck: [Int]) {
+        // An E flat of the left hand's chord, in any octave, and the E flat above it in the melody.
+        var hands = Follower([[0, 1]], names: [Follower.anywhere + 3, 75], sides: [1, 0], starts: [0])
+        for (number, key) in struck.enumerated() {
+            hands.hear([key, Follower.anywhere + key % 12], at: 1 + 0.01 * Double(number), velocity: 80)
+            #expect(hands.isSure && hands.fits)
+        }
+        #expect(hands.path.mapValues(\.key) == [0: 63, 1: 75])
+    }
+
     /// Nobody switched it on, whatever is set for the count in time; and that stays as it was set.
     @Test func itIsOffAtFirst() throws {
         #expect(!Settings().countsFree)

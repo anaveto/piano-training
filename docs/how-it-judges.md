@@ -122,14 +122,17 @@ Each stroke is judged by its exact moment and against those around it. The app s
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster, by 8% and at least 5 beats, up to 120 beats a minute. There it is done, and the next one comes. Only a real piece whose own tempo is faster goes on, up to that tempo.
-2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the tempo before the mistake; clean there twice, it rests until the next day.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as nothing went wrong in it that day, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. Only a real piece whose own tempo is faster goes on, up to that tempo.
+2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the fastest tempo that was clean, and from there on by 10 beats a minute, after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day; how many clean rounds it takes there can be set, one at first.
 3. After three failed rounds in a row, or the first one after ten minutes, come four last rounds in free tempo. Then it rests until the next day.
+4. Below a slowest tempo the app does not go by itself: at first 60 in Rhythm, none in the other trainings. Each training has its own. At it an exercise that goes wrong is tried once more, and then rests.
+5. Each further day begins, after its round in free tempo, at 60% of the last limit, and again with the large steps. The next key has its turn when the one before rests, the slowest ones first.
 
 What is chosen by hand with a set tempo goes the same way, up to that tempo, also above 120: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with the metronome, with numerals alone or in another pattern, is an exercise of its own with its own notes.
-4. Each further day begins, after its round in free tempo, at 60% of the last limit. The next key has its turn when the one before rests, the slowest ones first.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
+
+Above the music stand the tempo with − and +, and beside it “Metronome” and “Free tempo”. A tempo set there holds at once: the round begins again with a count-off, what was played of it counts for nothing, and the app goes on from the new tempo. It may be slower than the slowest tempo and faster than 120. In free tempo the exercise is played without a beat until the player is done with it. With 80% of its notes, the lower end of the range that is aimed at, or after three times, the next exercise comes, and this one rests until the next day without a failure. “Metronome” brings the beat back at once, at the tempo that it had.
 
 The app keeps the fastest clean tempo.
 
