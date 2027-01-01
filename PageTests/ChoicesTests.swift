@@ -295,15 +295,13 @@ import Testing
         try await app.wait(20, "\(item) is not asked: \(app.all.compactMap(\.label))") { asks() }
         #expect(!app.says(words))
         Store.shared.settings.keyCount = 25
-        try await app.wait(10, "nothing is said: \(app.all.compactMap(\.label))") { app.says(words) }
-        #expect(!asks())
+        try await app.wait(10, "nothing is said: \(app.all.compactMap(\.label))") { app.says(words) && !asks() }
         app.isClear()
         try await strike(60, app)
         try await app.drawn.settle()
         #expect(app.says(words), "a key takes the words away")
         Store.shared.settings.keyCount = 88
-        try await app.wait(20, "it does not ask again: \(app.all.compactMap(\.label))") { asks() }
-        #expect(!app.says(words))
+        try await app.wait(20, "it does not ask again: \(app.all.compactMap(\.label))") { asks() && !app.says(words) }
         try await app.close()
     }
 
