@@ -8,8 +8,15 @@ struct ScanFixes: Equatable {
         /// It stands in the sheet now. A doubt is made only by the user.
         var isMade: Bool, isDoubt: Bool
         var id: Int
-        /// The octave lines that were in its place, by the bar, counted from its first one.
-        var lines: [Int: [Sheet.Octaves]] = [:]
+        /// Its octave line, by the bar, counted from its first one: where it was drawn, and what was in its place.
+        struct Line: Equatable { var from: Int, to: Int, was: [Sheet.Octaves] }
+        var lines: [Int: Line] = [:]
+        fileprivate func moved(_ bar: (Int) -> Int?) -> Item? {
+            guard let change = change.moved(down: 0, bar) else { return nil }
+            var own = self
+            (own.change, own.lines) = (change, Dictionary(lines.compactMap { place, line in bar(self.change.bars.lowerBound + place).map { ($0 - change.bars.lowerBound, line) } }) { $1 })
+            return own
+        }
         /// With the numbers that its bars have now, as printed editions count them.
         func words(in sheet: Sheet) -> String {
             guard change.bars.upperBound < sheet.bars.count, let place = change.words.range(of: #"bars? \d+( to \d+)?"#, options: .regularExpression) else { return change.words }
@@ -68,7 +75,7 @@ struct ScanFixes: Equatable {
     mutating func follow(from old: Sheet, to new: Sheet) {
         guard !items.isEmpty, old.bars.count != new.bars.count else { return }
         let places = Work.places(from: old.unslurred, to: new.unslurred)
-        items = items.compactMap { item in item.change.moved(down: 0) { places[$0] }.map { var own = item; own.change = $0; return own } }
+        items = items.compactMap { $0.moved { places[$0] } }
     }
 
     /// All that the app is sure of, in the sheet or out of it: the switch.
@@ -87,8 +94,9 @@ struct ScanFixes: Equatable {
         // Bars came or went with it.
         let first = items[index].change.bars.lowerBound, count = items[index].isMade ? swap.now.count : swap.was.count, more = count - items[index].change.bars.count
         items = items.enumerated().map { place, item in
+            guard place == index else { return item.moved { $0 > first ? $0 + more : $0 } ?? item }
             var item = item
-            item.change = place == index ? item.change.with(first...first + count - 1) : item.change.moved(down: 0) { $0 > first ? $0 + more : $0 } ?? item.change
+            item.change = item.change.with(first...first + count - 1)
             return item
         }
     }
@@ -107,11 +115,18 @@ extension ScanRepair.Change {
 extension Sheet {
     /// A change of the app, made or taken back. The line of an octave goes along with its notes: `lines` holds what it took the place of.
     /// The notes of a chord keep their order until the user confirms: a change knows them by it.
-    fileprivate mutating func apply(_ change: ScanRepair.Change, isMade: Bool, lines: inout [Int: [Octaves]]) {
+    fileprivate mutating func apply(_ change: ScanRepair.Change, isMade: Bool, lines: inout [Int: ScanFixes.Item.Line]) {
         var out = isMade ? change.made(in: self) : change.undone(in: self)
         if change.kind == .octaveLine, let steps = change.notes.first?.steps {
+            if isMade { lines = [:] }
             for bar in change.bars where bars.indices.contains(bar) {
                 let whole = ticks(of: bar), place = bar - change.bars.lowerBound
+                // Its notes may be gone.
+                if let line = lines[place] {
+                    out.draw(0, staff: change.staff, in: bar, from: line.from, to: line.to)
+                    for own in line.was { out.draw(own.up, staff: own.staff, in: bar, from: own.from, to: own.to ?? whole) }
+                    continue
+                }
                 let times = change.notes.filter { $0.bar == bar }.compactMap { note -> (Int, Int)? in
                     guard bars[bar].voices.indices.contains(note.voice), let event = bars[bar].voices[note.voice].events.firstIndex(where: { $0.spot == note.spot }) else { return nil }
                     let starts = Self.starts(bars[bar].voices[note.voice].events, bar: whole)
@@ -119,10 +134,8 @@ extension Sheet {
                 }
                 guard !times.isEmpty || bar > change.bars.lowerBound && bar < change.bars.upperBound else { continue }
                 let from = min(whole - 1, bar > change.bars.lowerBound ? 0 : times.map(\.0).min()!), to = max(from + 1, bar < change.bars.upperBound ? whole : min(whole, times.map(\.1).max()!))
-                if isMade { lines[place] = out.draw(up(bar, change.staff, from) + steps / 7, staff: change.staff, in: bar, from: from, to: to) } else {
-                    out.draw(0, staff: change.staff, in: bar, from: from, to: to)
-                    for own in lines[place] ?? [] { out.draw(own.up, staff: own.staff, in: bar, from: own.from, to: own.to ?? whole) }
-                }
+                let was = out.draw(isMade ? up(bar, change.staff, from) + steps / 7 : 0, staff: change.staff, in: bar, from: from, to: to)
+                if isMade { lines[place] = .init(from: from, to: to, was: was) }
             }
         }
         // Bars that were taken over whole stand as they were, to the order of their signs.

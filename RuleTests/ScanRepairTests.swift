@@ -68,4 +68,31 @@ import Testing
         let (sheet, changes, _) = ScanRepair.plain(page.sheet, file: file(page.sheet, seen: []), picture: page.picture()), first = try #require(changes.first { $0.kind == .octaveLine })
         #expect(first.undone(in: sheet).bars.map { $0.voices[0].events.flatMap { $0.pitches.map(\.key) } } == [Self.plain[0], Self.high[1]])
     }
+    /// Notes under an octave line that are deleted before the line is taken back: by bar and place.
+    struct Gone: Sendable, CustomTestStringConvertible { let testDescription: String, notes: [(bar: Int, event: Int)] }
+    nonisolated static let gone = [
+        Gone(testDescription: "none", notes: []), Gone(testDescription: "the only one of the last bar", notes: [(2, 0)]), Gone(testDescription: "the later one of the first bar", notes: [(0, 3)]),
+        Gone(testDescription: "both of the first bar", notes: [(0, 2), (0, 3)]), Gone(testDescription: "all", notes: [(0, 2), (0, 3), (1, 0), (2, 0)]),
+    ]
+
+    /// The line goes out of each of its bars, also where its notes are gone; another line in the last bar stays. So it is after the bar in the middle was deleted.
+    @Test(arguments: gone) func anOctaveLineTakenBackWithoutItsNotes(_ own: Gone) {
+        for isShorter in [false, true] {
+            var music = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:1 | G5:4 F5:4 E5:2"), (1, "C3:1 | C3:1 | C3:1")])
+            for bar in 0...2 { for event in music.bars[bar].voices[0].events.indices { music.bars[bar].voices[0].events[event].spot = CGPoint(x: 1000 * bar + 100 * event, y: 0) } }
+            let other = Sheet.Octaves(staff: 0, from: 960, to: nil, up: 1)
+            music.bars[2].octaves = [other]
+            let notes = [(0, 2), (0, 3), (1, 0), (2, 0)].map { bar, event in ScanRepair.Change.Note(bar: bar, voice: 0, spot: music.bars[bar].voices[0].events[event].spot!, rank: 0, steps: 7, was: 0, now: 0) }
+            var fixes = ScanFixes([.init(id: 0, kind: .octaveLine, bars: 0...2, staff: 0, text: "8va in @.", notes: notes)], [], in: &music)
+            #expect(music.bars.map { $0.octaves ?? [] } == [[.init(staff: 0, from: 960, to: nil, up: 1)], [.init(staff: 0, to: nil, up: 1)], [.init(staff: 0, to: 480, up: 1), other]])
+            for note in own.notes { music.delete(.init(bar: note.bar, voice: 0, event: note.event, pitch: nil)) }
+            if isShorter {
+                let before = music
+                music.deleteBar(1)
+                fixes.follow(from: before, to: music)
+            }
+            fixes.toggle(0, in: &music)
+            #expect(music.bars.map { $0.octaves ?? [] } == (isShorter ? [[], [other]] : [[], [], [other]]))
+        }
+    }
 }
