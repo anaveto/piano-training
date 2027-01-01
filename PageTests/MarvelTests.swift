@@ -109,6 +109,40 @@ import WebKit
         try await app.close()
     }
 
+    /// From the page of any site to that of any other by the names at the top, and back: each time the chosen one is on the screen and hears the piano, and the one that was left neither hears nor is pressed. It is as it was left.
+    /// "switching between sight reading factory and piano marvel using the top tab bar doesn't work" (the user, 1 January 2027).
+    @Test(arguments: Site.allCases.flatMap { from in Site.allCases.filter { $0 != from }.map { (from, $0) } }) func fromOneSiteToAnother(_ from: Site, _ to: Site) async throws {
+        func html(_ site: Site) -> (String, Data) {
+            ("text/html; charset=utf-8", Data((Self.head + #"""
+            <p>\#(site.name)</p><button onclick="tell('start')">Start</button><img class="stop-img" style="background:#ccc" onclick="tell('start')"><script>
+            navigator.requestMIDIAccess().then(access => { for (const input of access.inputs.values()) input.onmidimessage = event => tell([...event.data]); tell('ready'); });
+            </script>
+            """#).utf8))
+        }
+        Web.begin()
+        Self.served = try Served(Dictionary(uniqueKeysWithValues: Site.allCases.map { ("/" + $0.rawValue, html($0)) }))
+        SiteBrowser.close()
+        Web.page = try await Self.served!.address("/" + from.rawValue)
+        let app = try await Visit()
+        var told: [Site: [String]] = [:]
+        for (count, site) in [from, to, from, to].enumerated() {
+            Web.page = try await Self.served!.address("/" + site.rawValue)
+            try await app.tap(site.name)
+            guard try await app.wait(long, "\(site.name), change \(count)", until: { pages(app).count == 1 && pages(app)[0].url?.path() == "/" + site.rawValue && !pages(app)[0].isLoading }) else { return try await app.close() }
+            if count < 2 { told[site] = ["ready"] }
+            try await wait(app, "it is as it was left") { $0 == told[site] }
+            Drawn.step("keys 60")
+            told[site]! += ["144,60,80", "128,60,0"]
+            try await wait(app, "the piano, change \(count)") { $0 == told[site] }
+            Drawn.step("pedal")
+            told[site]! += ["start"]
+            try await wait(app, "the middle pedal, change \(count)") { $0 == told[site] }
+            for (other, said) in told { #expect(try await SiteBrowser.of(other).view.evaluateJavaScript("told") as? [String] == said, "\(other.name) after change \(count)") }
+        }
+        #expect(Web.asked.map { $0.host() } == [from, to].map { $0.page.host() })
+        try await app.close()
+    }
+
     // MARK: The stand-in
 
     private static func opens(_ script: String) -> String { head + "<script>addEventListener('message', event => tell(event.data))</script><button style=\"position:fixed;inset:0 0 100px 0\" onclick=\"tell('pressed'); \(script)\">Continue</button><script>show('played')</script>" }
