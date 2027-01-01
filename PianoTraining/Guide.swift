@@ -544,18 +544,26 @@ struct GuideButton: View {
     }
 }
 
-/// The line above an exercise.
+/// The line above an exercise. Its place stays at the end, when there is nothing to do any more: the music does not move.
 struct TaskLine: View {
     let guide: Guide?
+    @State private var high = 0.0
 
     var body: some View {
-        if let guide {
-            ViewThatFits(in: .horizontal) {
-                Text(guide.task).font(.title3.weight(.medium)).lineLimit(1)
-                Text(guide.task).font(.body.weight(.medium)).lineLimit(1)
-                Text(guide.task).font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.87)
+        ZStack {
+            if let guide {
+                ViewThatFits(in: .horizontal) {
+                    Text(guide.task).font(.title3.weight(.medium)).lineLimit(1)
+                    Text(guide.task).font(.body.weight(.medium)).lineLimit(1)
+                    // As many lines as it takes: this says what to do.
+                    Text(guide.task).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: Double.self) { $0.size.height } action: { high = $0 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // Larger it would take the room of the music in a small window.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: .infinity, minHeight: max(40, high))
     }
 }

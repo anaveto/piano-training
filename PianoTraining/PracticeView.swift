@@ -383,7 +383,7 @@ private struct Facts: View {
                         .frame(minWidth: widest, idealWidth: widest, maxWidth: .infinity, alignment: .leading)
                 }
             }
-            Flow(gap: 28, lines: 10) { ForEach(facts, id: \.name) { Fact(name: name($0.name), value: value($0.value)) } }
+            Flow(gap: 28, lines: 10) { ForEach(facts, id: \.name) { Fact(name: name($0.name), value: value($0.value), line: .firstTextBaseline) } }
         }
     }
 

@@ -170,12 +170,13 @@ struct Beside<Name: View, Content: View>: View {
 }
 
 /// What is known of something: its name and the value beside it. Wider than a whole row they stand under each other, and what is still too long goes on in the next line.
-struct Fact: View {
-    let name: Text, value: Text
+struct Fact<Value: View>: View {
+    let name: Text, value: Value
+    var line = VerticalAlignment.center
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) { name; value }
+            HStack(alignment: line, spacing: 10) { name; value }
             VStack(alignment: .leading, spacing: 2) { name; value }.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
         }
     }

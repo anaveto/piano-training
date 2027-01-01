@@ -66,7 +66,7 @@ struct SoloStage: View {
                     Text("\(exercise.way.name) in \(exercise.key.full)").font(.title.bold())
                     Text(exercise.progression.label).foregroundStyle(.secondary)
                 }
-                .lineLimit(1).minimumScaleFactor(0.77)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.77)
                 TimingBar(engine: trainer)
                 if let plate, settings.solo.writes {
                     // Four bars or so at a time; pale while the user plays a line of their own.
