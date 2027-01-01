@@ -231,7 +231,8 @@ final class Library {
         if let own = scores[number] { return own }
         let work = works[number], text: Data
         if let name = work.shelf {
-            guard let shelf = Pieces.Shelf(name, name), let entry = shelf.entries.first(where: { $0.id == work.entry }) else { throw Music.Unfit("not on the shelf \(name)") }
+            if shelves[name] == nil { shelves[name] = Pieces.Shelf(name, name) }
+            guard let shelf = shelves[name], let entry = shelf.entries.first(where: { $0.id == work.entry }) else { throw Music.Unfit("not on the shelf \(name)") }
             text = try shelf.text(entry)
         } else { text = try Self.unpacked(files[firsts.lastIndex { $0 <= number }!][work.offset..<work.offset + work.length]) }
         guard let root = Node.read(text) else { throw Music.Unfit("not read") }
@@ -242,7 +243,7 @@ final class Library {
         (scores[number], sung[number]) = (sheet, Music.sung(root))
         return sheet
     }
-    private var scores: [Int: Sheet] = [:]
+    private var scores: [Int: Sheet] = [:], shelves: [String: Pieces.Shelf] = [:]
     /// What the singer has in these.
     private(set) var sung: [Int: [(key: Int, start: Int, end: Int)]] = [:]
 

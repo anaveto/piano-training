@@ -3412,7 +3412,7 @@ final class SightReader {
             if let step, step.isLine, !shelf.library.isLine(index, hand.map { [$0] } ?? [0, 1], inPlace: step.kind == .five) { continue }
             do {
                 let page = isWhole ? try shelf.library.page(index, in: key, asPrinted: settings.playing.asPrinted) : nil
-                let (piece, shade) = shaded(try page.map(engraved) ?? (isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index, flows: true).piece : try shelf.library.piece(index, in: key)), hand), own = shelf.library.level(index, sharps: key.sharps)
+                let (piece, shade) = shaded(try page.map { try engraved($0) } ?? (isAlone ? try shelf.library.sheet(index, in: key, alone: hand).engraved(shelf.library.engraver!, exercise: index, flows: true).piece : try shelf.library.piece(index, in: key)), hand), own = shelf.library.level(index, sharps: key.sharps)
                 // Some extracts leave one hand hardly anything, or lead it over to the other staff.
                 if hand != nil, piece.notes.count(where: { $0.staff == hand && $0.key > 0 }) < 5 || isAlone && piece.notes.contains(where: { $0.staff != hand && $0.key > 0 }) { continue }
                 // Transposed, it is as hard to read as in the key that is played.
@@ -3875,7 +3875,7 @@ final class SightReader {
 
     /// How many exercises there are from the one that is played on: as many as the page shows, and the one after them. In the automatic mode what is
     /// played decides on the first that is not there yet.
-    private var ahead: Int { isWhole ? 1 : max(isAutomatic ? settings.autoAhead : settings.ahead, room) }
+    private var ahead: Int { isWhole ? 2 : max(isAutomatic ? settings.autoAhead : settings.ahead, room) }
 
     /// The seconds until what stands on the page is played.
     private var open: Double {
@@ -4080,7 +4080,7 @@ final class SightReader {
             record()
             // In reading the bars that went wrong come once more, after what stands on the page already and also when the time is over.
             if part == nil { answer() }
-            while passages.count < playing + 1 + ahead, part != nil || !again.isEmpty || isOver?(open) != true, append() {}
+            while passages.count < playing + 1 + (isWhole ? 1 : ahead), part != nil || !again.isEmpty || isOver?(open) != true, append() {}
             guard playing + 1 < passages.count else { return finish() }
             if part != nil { answer() }
             playing += 1

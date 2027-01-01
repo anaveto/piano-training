@@ -65,11 +65,11 @@ import Testing
         return Library([file], halves: nil)
     }
 
-    private static let byHand = #""autoKeys":false,"readsWhole":true,"levelLow":0,"levelHigh":100,"firstSteps":false,"sightKeys":[7],"gap":4,"gapSame":4"#
+    private static let byHand = #""autoKeys":false,"readsWhole":true,"sightKeys":[7],"gap":4,"gapSame":4"#
     /// Sight reading with these pieces alone, in C major.
-    private func sitting(_ all: [Made], _ more: String = "") throws -> Sitting {
+    private func sitting(_ all: [Made], _ more: String = "", levels: (Int, Int) = (10, 100)) throws -> Sitting {
         Library.given = try Self.library(all)
-        let own = try Sitting(.keys, "{\(Self.byHand)\(more.isEmpty ? "" : "," + more)}")
+        let own = try Sitting(.keys, "{\(Self.byHand),\"levelLow\":\(levels.0),\"levelHigh\":\(levels.1)\(more.isEmpty ? "" : "," + more)}")
         own.letsGo()
         return own
     }
@@ -146,7 +146,7 @@ import Testing
 
     /// A piece for each level, from the easiest to the hardest: the one comes that is as hard as is asked for.
     @Test(arguments: 1...10) func aPieceOfEachLevelComes(_ level: Int) throws {
-        let own = try sitting((1...10).map { Made(id: "level \($0)", level: Double($0)) }, "\"levelLow\":\(10 * level - 2),\"levelHigh\":\(10 * level)")
+        let own = try sitting((1...10).map { Made(id: "level \($0)", level: Double($0)) }, levels: (10 * level, 10 * level))
         #expect(own.reader.passages.first?.id == "level \(level):whole")
     }
     /// Who begins to read has whole little pieces of sixteen bars: a line, the same, another one, the first once more.
@@ -193,7 +193,7 @@ import Testing
     /// Below the target the same piece stays, whole: in free tempo, then once more in time.
     @Test func whatWasBelowTheTargetComesAgainWhole() throws {
         let own = try sitting([Made(id: "a", movements: [6]), Made(id: "b", movements: [6])]), first = try #require(own.reader.passages.first)
-        own.hand.change = { number, tick, _, hit in number == 0 && tick < 4 * 1920 ? [] : [hit] }
+        own.hand.change = { number, tick, _, hit in number == 0 && tick % 1920 >= 960 ? [] : [hit] }
         _ = try own.report("% right")
         #expect(own.reader.passages.map(\.id) == [first.id, first.id, first.id])
         #expect(own.reader.passages.map(\.isPractice) == [false, true, false])
