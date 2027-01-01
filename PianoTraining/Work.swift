@@ -434,26 +434,9 @@ private struct ActRow: Row {
     #if !RULES
     var body: some View {
         let own = settings[act: act]
-        VStack(alignment: .leading, spacing: 6) {
-            Labeled(words) {
-                if midi.learning == act { Button("Press it on the piano now") { listen(nil) } } else {
-                    Menu(own.isEmpty ? "None" : Act.title(own)) {
-                        ForEach(Act.pedals + own.filter { !Act.pedals.contains($0) }, id: \.self) { number in
-                            Toggle(Act.title([number]), nil, isOn: Binding { own.contains(number) } set: { _ in settings.turn(number, for: act) })
-                        }
-                        Button("A key of the piano…") { listen(act) }.disabled(midi.connected == nil)
-                        if own != act.usual { Button("As at first: \(Act.title(act.usual))") { settings[act: act] = act.usual } }
-                    }
-                    // The app's own switch would stand there as grey rows that cannot be chosen.
-                    .toggleStyle(.automatic)
-                }
-            }
-            if let (other, shared) = settings.rival(of: act) {
-                Label("“\(other.words.name)” has \(Act.names(shared)), too, and goes first.", systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 6)
-        .onDisappear { if midi.learning == act { listen(nil) } }
+        BoundRow(words: words, now: Act.title(own), waits: midi.learning == act ? "Press it on the piano now" : nil, another: "A key of the piano…", isAlone: midi.connected == nil,
+                 choices: (Act.pedals + own.filter { !Act.pedals.contains($0) }).map { number in (Act.title([number]), Binding { settings[act: act].contains(number) } set: { _ in settings.turn(number, for: act) }) },
+                 first: own == act.usual ? nil : Act.title(act.usual), rival: settings.rival(of: act).map { ($0.act.words.name, Act.names($0.shared)) }) { listen($0 ? act : nil) } reset: { settings[act: act] = act.usual }
     }
 
     private func listen(_ act: Act?) {
@@ -467,6 +450,41 @@ private struct ActRow: Row {
 }
 
 #if !RULES
+/// A line with what an act is bound to: a menu takes one away, adds one that is pressed, or brings the first ones back.
+struct BoundRow: View {
+    let words: Words, now: String
+    /// It waits for the one that is pressed now, in these words.
+    let waits: String?
+    let another: String
+    /// Nothing is there that could be pressed.
+    let isAlone: Bool
+    let choices: [(name: String, isOn: Binding<Bool>)]
+    /// What it had at first, where it has others now.
+    let first: String?
+    /// The act that goes before this one, and what they share.
+    let rival: (name: String, shared: String)?
+    let listen: (Bool) -> Void, reset: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Labeled(words) {
+                if let waits { Button(waits) { listen(false) } } else {
+                    Menu(now.isEmpty ? "None" : now) {
+                        ForEach(choices, id: \.name) { Toggle($0.name, nil, isOn: $0.isOn) }
+                        Button(another) { listen(true) }.disabled(isAlone)
+                        if let first { Button("As at first: \(first)", action: reset) }
+                    }
+                    // The app's own switch would stand there as grey rows that cannot be chosen.
+                    .toggleStyle(.automatic)
+                }
+            }
+            if let rival { Label("“\(rival.name)” has \(rival.shared), too, and goes first.", systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.secondary) }
+        }
+        .padding(.vertical, 6)
+        .onDisappear { if waits != nil { listen(false) } }
+    }
+}
+
 /// Below the settings of a training: begins it, by the pedal too.
 struct StartButton: View {
     @Environment(Midi.self) private var midi

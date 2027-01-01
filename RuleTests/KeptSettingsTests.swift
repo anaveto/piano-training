@@ -13,7 +13,7 @@ extension Settings {
         ]
         let metre: [String: Any] = ["groups": [5], "unit": 4]
         var lists: [String: Any] = [
-            "keyRange": [48, 72], "levels": [10, 20, 30, 40, 50, 60, 70, 80], "rightColor": [0.1, 0.2, 0.3], "offColor": [0.2, 0.3, 0.4], "wrongColor": [0.3, 0.4, 0.5], "bindings": ["start": [1021], "pause": [Int]()],
+            "keyRange": [48, 72], "levels": [10, 20, 30, 40, 50, 60, 70, 80], "rightColor": [0.1, 0.2, 0.3], "offColor": [0.2, 0.3, 0.4], "wrongColor": [0.3, 0.4, 0.5], "bindings": ["start": [1021], "pause": [Int]()], "typed": ["undo": [["key": "u", "held": 1 << 20] as [String: Any]], "redo": [Int]()],
             "rhythm.metres": [metre], "rhythm.own": [metre], "leads.swings": ["a tune": true], "reading.chosen": ["Jazz"], "harmony.chosenOwn": "a left hand", "options.into": -3, "playing.options.into": -3, "spare.options.into": -3, "reading.others": true, "spare.reading.others": true, "solo.always": "copy", "solo.songs": ["a tune"], "solo.songKeys": [2], "leads.accompaniment": "a left hand",
             "byEar.kinds": ["melody"], "shifted.kinds": ["phrase"], "heard.kinds": ["chord"], "theory.kinds": ["name"], "options.hands": 0, "playing.options.hands": 0, "technique.drill.hands": 0,
             "readings": ["evenings": ["kinds": [String](), "metres": [String](), "marks": [String](), "byAmount": true] as [String: Any]], "playing.shade": ["shape": "Fading", "low": 2, "high": 5, "beats": 0] as [String: Any],

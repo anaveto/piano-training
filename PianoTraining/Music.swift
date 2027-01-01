@@ -597,6 +597,8 @@ struct Settings: Codable, Equatable {
     var scoresBars = true
     /// The pedals and keys of each act for which others were chosen than the usual ones (`Act.usual`), by its name.
     var bindings: [String: [Int]] = [:]
+    /// The same for the keys of a keyboard with letters (Keystrokes.swift).
+    var typed: [String: [Keystroke]] = [:]
     /// The player says first how it went: in every training, also in those of a later version, or in these.
     var verdictEverywhere = false
     var verdictIn: Set<String> = []

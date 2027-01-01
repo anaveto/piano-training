@@ -18,7 +18,7 @@ enum Effect: Int, Comparable {
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal firstWait motion hidden homeOpen correctsScans"),
         (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare mostKeys plan.between plan.round plan.others plan.together plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
         (.none, "pieces.over pieces.days pieces.growth pieces.rest pieces.restGrowth pieces.slowest pieces.right pieces.section pieces.overlap pieces.start pieces.bars pieces.longer pieces.step pieces.above"),
-        (.none, "practiceBack errors readings bindings verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
+        (.none, "practiceBack errors readings bindings typed verdictNear otherBreak breakLength noticeSeconds noticeHolds"),
         // Without a part where nothing is played by chord symbols or heard first; the trainings that have it name it below.
         (.none, "exact playsBass listens showsNew"),
         // What notes, chords and theory ask without a beat: they look at the question itself.
