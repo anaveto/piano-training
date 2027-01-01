@@ -202,10 +202,12 @@ struct Options: Codable, Equatable {
     /// Whether something is said after each exercise.
     var tells: Bool { [dynamics, melody, pedal].contains { $0 != .no } }
 
+    /// By chance one of these.
+    static let drawn = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]
     /// How far a piece is moved, so that it stays on the keyboard.
     func moved(_ piece: Piece) -> Int {
         guard transposes else { return 0 }
-        let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
+        let by = shift != 0 ? shift : Self.drawn.randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
         return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
     }

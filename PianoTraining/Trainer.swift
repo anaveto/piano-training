@@ -340,7 +340,7 @@ final class Trainer {
             // A message holds the work: when it is gone the page starts it again.
             if Notices.shared.gap() { return }
         }
-        if again == nil, item == nil, settings.autoNotes, course.isEmpty {
+        if settings.autoNotes, course.isEmpty {
             question = []
             stop()
             return gone = nothingToAsk
@@ -494,7 +494,6 @@ final class ChordTrainer {
     /// Nothing of what is chosen can be asked, and the page says so.
     private func end() {
         chord = nil
-        stop()
         gone = nothingToAsk
     }
 
@@ -743,7 +742,7 @@ final class ChordTrainer {
             chord = nil
             return stop()
         }
-        if again == nil, settings.autoChords, course.isEmpty { return end() }
+        if settings.autoChords, course.isEmpty { return end() }
         // A message holds the work: when it is gone the page starts it again.
         if again == nil, Notices.shared.gap() { return }
         isNew = false

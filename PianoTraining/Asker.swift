@@ -738,7 +738,10 @@ final class Asker {
             question = next
             break
         }
-        guard let question else { return log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)") }
+        guard let question else {
+            log.error("quiz \(item, privacy: .public) cannot be asked in \(key.name, privacy: .public)")
+            return end()
+        }
         if kind.hasBeat, onRow?(question, isNew) == true {
             phase = .stopped
             return stop()

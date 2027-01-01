@@ -369,7 +369,9 @@ final class SightReader {
                     banks[grade] = try Bank(file)
                 }
             }
-            stack = settings.autoKeys || !settings.reading.hasBook ? nil : Stack(banks[settings.grade]!, keys: settings.sightKeys, perKey: settings.perKey, lies: lies)
+            stack = nil
+            if !settings.autoKeys,   // no fault: by itself nothing is taken from the pile
+               settings.reading.hasBook { stack = Stack(banks[settings.grade]!, keys: settings.sightKeys, perKey: settings.perKey, lies: lies) }
             guard !shelf!.isEmpty else { throw CocoaError(.fileNoSuchFile) }
             return true
         } catch {
@@ -378,12 +380,10 @@ final class SightReader {
         }
     }
 
-    /// What the player has to strike of an exercise of the book lies on the keyboard in use, moved as it is set: by chance, where one of the distances does.
+    /// An exercise of the book lies on the keyboard in use.
     private func lies(_ entry: Bank.Entry) -> Bool {
-        let room = settings.room, options = settings.options
-        guard !room.isWhole, !options.rhythmOnly else { return true }
-        let piece = banks[settings.grade]!.piece(entry), own = piece.notes.filter { $0.key > 0 && (options.hands > 1 || $0.staff == options.hands) }.map(\.key)
-        return (options.transposes && options.shift == 0 ? Array(-5...5) : [options.moved(piece)]).contains { by in room.fits(own.map { $0 + by }) }
+        settings.room.isWhole ||   // no fault: there all of them lie, and none is looked at
+            banks[settings.grade]!.piece(entry).lies(on: settings.room, settings.options)
     }
 
     /// The settings were changed while an exercise stands open. It goes on, or comes again whole where it is judged, heard or counted off by other rules, or
@@ -565,7 +565,10 @@ final class SightReader {
 
     /// The shelf anew where what stands on it is chosen otherwise.
     private func stock(keeping paths: [String]) -> Bool {
-        guard paths.contains(where: { ["autoKeys", "grade", "sightKeys", "perKey", "firstSteps", "keyCount", "keyRange"].contains($0) || $0.hasPrefix("reading.") || !settings.room.isWhole && ["options.hands", "options.transposes", "options.shift", "options.rhythmOnly"].contains($0) }) else { return true }
+        var all = ["autoKeys", "grade", "sightKeys", "perKey", "firstSteps", "keyCount", "keyRange"]
+        // What is struck of an exercise, and where: on few keys other ones lie on them then.
+        if !settings.room.isWhole { all += ["options.hands", "options.transposes", "options.shift", "options.rhythmOnly"] }   // no fault: with all keys the same pile would only begin anew
+        guard paths.contains(where: { all.contains($0) || $0.hasPrefix("reading.") }) else { return true }
         guard stock() else { return false }
         shelf?.favour(course.gaps)
         return true
