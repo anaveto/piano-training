@@ -912,6 +912,63 @@ import Testing
         try run.compare("plan order of what is new")
     }
 
+    // MARK: Files and settings with progress
+
+    private struct Own: Codable { var name: String, count: Int? }
+
+    /// What is written and read over some days, when a file is damaged, when that of the day before is, too, and when one entry of a list is.
+    @Test func whatIsKept() throws {
+        var run = WholeRun(), lost = Kept.lost.count
+        Log.on = true
+        let folder = scratch.appending(path: UUID().uuidString), file = folder.appending(path: "own.json"), old = file.appendingPathExtension("before")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        func say(_ text: String) {
+            Log.lines = Log.lines.map { $0.replacing(#/unread-\d+/#, with: "unread").replacing(folder.path, with: "the folder").replacing(#/Error Domain.*/#, with: "an error") }
+            run.say(text + " · told: " + Kept.lost.dropFirst(lost).joined(separator: " | "))
+            lost = Kept.lost.count
+        }
+        func there() throws -> String { try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted().map { try "\($0.replacing(#/unread-\d+/#, with: "unread")) “\(Self.sorted(Data(contentsOf: folder.appending(path: $0))))”" }.joined(separator: ", ") }
+        func read(_ name: String) throws { let own = Kept.read(Own.self, file, "my pieces"); try say("\(name): \(own.map { "\($0.name) \($0.count ?? -1)" } ?? "nothing"); there \(there())") }
+        func write(_ name: String, day: Int, made: Double? = nil) throws {
+            Today.held = Self.noon + Double(day) * 86400
+            if let made { try FileManager.default.setAttributes([.modificationDate: Date.now + made], ofItemAtPath: old.path) }
+            try Kept.write(JSONEncoder().encode(Own(name: name, count: day)), to: file)
+            try say("day \(day) “\(name)” is written: there \(there())")
+        }
+        try read("nothing there")
+        try write("first", day: 0); try write("second", day: 0, made: nil); try read("read")
+        try write("third", day: 0, made: 60); try write("a day later", day: 1, made: -86400); try write("the same day", day: 1, made: 0); try write("another year", day: 365, made: -365 * 86400)
+        for (name, text) in [("damaged", "{"), ("damaged again", #"{"count":3}"#), ("of another kind", "[1,2]"), ("with more in it", #"{"name":"x","more":[1],"count":null}"#)] { try Data(text.utf8).write(to: file); try read(name) }
+        try Data("{".utf8).write(to: file); try Data("no".utf8).write(to: old); try read("both are damaged")
+        try FileManager.default.removeItem(at: old); try Data("{".utf8).write(to: file); try read("nothing of the day before")
+
+        func settings() -> String { (UserDefaults.standard.persistentDomain(forName: UserDefaults.name) ?? [:]).filter { $0.key.hasPrefix("own") }.sorted { $0.key < $1.key }.map { "\($0.key.replacing(#/unread-\d+/#, with: "unread")) \(Self.sorted($0.value as? Data))" }.joined(separator: ", ") }
+        func set(_ key: String, _ text: String?) { if let text { UserDefaults.standard.set(Data(text.utf8), forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) } }
+        func clear() { for key in (UserDefaults.standard.persistentDomain(forName: UserDefaults.name) ?? [:]).keys where key.hasPrefix("own") { UserDefaults.standard.removeObject(forKey: key) } }
+        for text in [nil, #"{"name":"a"}"#, "{", #"{"count":1}"#] {
+            set("own", text)
+            let value = Kept.defaults(Own.self, "own", "the choice")
+            say("settings \(text ?? "none"): \(value?.name ?? "nothing"); there \(settings())"); clear()
+        }
+        for (now, aside) in [(nil, nil), (#"{"a":{"name":"A"},"b":{"name":"B","count":2}}"#, nil), (#"{"a":{"name":"A"},"b":{"count":2}}"#, nil), (#"{"a":{"name":3},"b":7,"old":"B 5"}"#, nil), ("{", nil), ("[1]", nil), (#"{"a":{"name":"A"}}"#, #"{"b":{"name":"B"},"c":{"count":1}}"#), (#"{"a":{"name":"new"}}"#, #"{"a":{"name":"aside"}}"#),
+                             (#"{"a":{"count":9}}"#, #"{"a":{"name":"aside"}}"#), (nil, #"{"b":{"name":"B"}}"#), (nil, #"{"b":{"count":1},"old":"C 6"}"#), (#"{"a":{"name":"A"}}"#, "x"), ("x", #"{"b":{"name":"B"}}"#), ("x", "x"), (#"{}"#, nil)] as [(String?, String?)] {
+            set("own", now); set("own.unread", aside)
+            var taken: [String] = []
+            for turn in ["", " once more"] {
+                let all: [String: Own] = Kept.list("own", "tempos", older: { id, data in if let text = try? JSONDecoder().decode(String.self, from: data) { taken.append("\(id) \(text)"); return true }; return false })
+                say("a list\(turn): \(now ?? "none"), aside \(aside ?? "none"): " + all.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value.name) \($0.value.count ?? -1)" }.joined(separator: ", ") + "; taken \(taken); there \(settings())")
+            }
+            clear()
+        }
+        Kept.set(["a": Own(name: "A", count: 1)], "own"); say("set: \(settings())")
+        Kept.set(["a": Double.nan], "own"); say("no number: \(settings())")
+        try run.compare("plan what is kept")
+    }
+    private static func sorted(_ data: Data?) -> String {
+        guard let data else { return "-" }
+        return (try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)).flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.sortedKeys, .fragmentsAllowed]) }.map { String(decoding: $0, as: UTF8.self) } ?? String(decoding: data, as: UTF8.self)
+    }
+
     // MARK: The work of a training
 
     enum Press: Sendable { case pedal, button, wait(Double), key(Int), covers(Bool), guides(Bool), keyboard(Bool), active(Bool), set(String), empty(Bool), act(Act), second, repeats, close, holds(Bool) }
