@@ -48,7 +48,7 @@ import Testing
         Player(name: "a player in the middle", saved: #"{"harmony":{"isFree":false},"practiceOpen":3}"#, subjects: [.byEar, .chords, .harmony, .solo, .technique], knows: 0.3, learns: 75, minutes: 12, away: [6, 13, 20, 27, 34, 41, 48, 55],
                changes: [10: { $0.practiceWithoutAreas = ["technique.Scales", "chords"] }, 16: { $0.practiceWithoutAreas = [] }, 30: { $0.practiceNew = 2 }], skips: 13, leaves: 17),
         Player(name: "an advanced player", saved: #"{"practiceBlock":3,"practiceShort":1,"practiceStall":1}"#, subjects: [.keys, .transposing, .theory, .rhythm, .harmony, .byEar], knows: 0.85, learns: 88, minutes: 15, away: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40],
-               changes: [8: { $0.practiceBack = 60 }, 20: { ($0.practiceBack, $0.practiceGap) = (0, 9) }], leaves: 11),
+               changes: [8: { $0.practiceBack = 60 }, 20: { $0.practiceBack = 0 }], leaves: 11),
         Player(name: "without check-ups and with few keys", saved: #"{"keyCount":49,"mostKeys":49}"#, subjects: [.technique, .rhythm, .notes, .solo, .chords], knows: 0, learns: 80, days: 30, minutes: 12, hasCheckUps: false,
                changes: [9: { ($0.keyCount, $0.mostKeys) = (25, 25) }, 15: { ($0.keyCount, $0.mostKeys) = (88, 88) }], skips: 5)]
 
@@ -275,14 +275,14 @@ import Testing
             for day in [0, 1, 2, 9, 40] {
                 Today.held = Self.noon + Double(day) * 86400
                 let needs = Practice.needs(courses)
-                run.say("\(name), day \(day): " + needs.map { "\($0.title) \(String(format: "%.3f/%.3f", $0.strength, $0.rank)) \($0.reason)" }.joined(separator: " | "))
+                run.say("\(name), day \(day): " + needs.map { "\($0.title) \(String(format: "%.3f", $0.strength)), turn \($0.last)\($0.isNew ? ", new" : "") \($0.reason)" }.joined(separator: " | "))
                 run.say("  first \(Practice.needed(courses)?.title ?? "nothing"); waits for chords: \(all.filter { Practice.waits($0, courses) }.map(\.rawValue)); weakest " + Practice.weakest(courses, 30).map { "\($0.id) \($0.reason)" }.joined(separator: " | "))
-                for need in needs.prefix(4) { courses[need.subject]?.train(need.part ?? "", seconds: 400 * Double(day + 1)) }
+                for need in needs.prefix(4) { courses[need.subject]?.train(need.part ?? "") }
             }
             for (subject, course) in courses.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
                 run.say("  \(subject.rawValue): \(course.standing); " + course.parts.map { part in
                     let area = Area(subject: subject, part: part)
-                    return "\(part) “\(area.name)”, \(area.about ?? "-"), \(String(format: "%.3f", course.strength(part))) \(course.isAtWork(part) ? "at work " : "")\(course.hasWork(part) ? "has work " : "")\(course.hasOnlyBack(part) ? "only back " : "")\(course.waited(part, since: 0)) days, each \(String(format: "%.2f", course.gap(course.strength(part)) * course.turns(part)))"
+                    return "\(part) “\(area.name)”, \(area.about ?? "-"), \(String(format: "%.3f", course.strength(part))) \(course.isAtWork(part) ? "at work " : "")\(course.hasWork(part) ? "has work " : "")\(course.hasOnlyBack(part) ? "only back " : "")waited \(course.waited(part)) days"
                 }.joined(separator: "; "))
             }
         }
@@ -366,7 +366,7 @@ import Testing
             for key in open {
                 guard let own = Question.theory(item, in: key, tempo: 90) else { run.say("  \(key.name): none"); continue }
                 let first = "  \(key.name): \(own.asks) → \(own.says) | \(notes(own.answer)) | given \(notes(own.given)) | names \(own.names.joined(separator: " "))"
-                let second = "lacks \(own.lacks.map { $0.sorted() }) may \(own.may.map { $0.sorted() }) others \(own.others.sorted { $0.key < $1.key }.map { "\($0.key): \(notes($0.value))" })"
+                let second = "lacks \(own.lacks.map { $0.sorted() }) may \(own.may.map { $0.sorted() }) others \(own.others.sorted { $0.key < $1.key }.map { "\($0.key): " + $0.value.map { "\($0.name) \(notes([$0.notes])) lacks \($0.lacks.sorted()) says \($0.says)" }.joined(separator: " / ") })"
                 let third = "signature \(own.signature) \(own.figures ?? "") \(own.clef.map { "\($0)" } ?? "")\(own.turned ? " turned" : "")\(own.isLine ? " line" : "")\(own.hidesCount ? " hides its count" : "")"
                 run.say("\(first) | \(second) | \(third)")
                 if let text = Quiz.explained(item, besides: key), text != Quiz.explained(item) { run.say("    besides it: \(text)") }
@@ -393,12 +393,15 @@ import Testing
 
     @Test func theFirstSteps() throws {
         var run = WholeRun()
+        func words(_ event: Sheet.Event) -> String { event.pitches.map { "\($0.step)" + ($0.alter == 0 ? "" : "(\($0.alter))") }.joined(separator: "+") + ":\(event.length.type)" + (event.length.dots > 0 ? "." : "") }
+        func words(_ bar: Sheet.Bar) -> String {
+            let time = bar.time.map { "\($0.beats)/\($0.unit) " } ?? "", signs = bar.sharps.map { "signs \($0) " } ?? ""
+            return time + signs + bar.voices.map { $0.events.map { words($0) }.joined(separator: " ") }.joined(separator: " // ")
+        }
         for (number, level) in [-0.1, 0, 0.19, 0.2, 0.39, 0.4, 0.59, 0.6, 0.79, 0.8, 0.99, 1, 1.4].enumerated() {
             for seed in 0..<4 {
                 let key = MusicKey(rawValue: [7, 8, 6, 9, 5, 22, 23, 21, 10, 4][(number + 3 * seed) % 10]), own = FirstSteps(level: level, key: key, seed: seed + 10 * number), sheet = own.sheet
-                run.say("\(level), \(own.id), \(own.stage.name), \(key.name)\(sheet.isMinor ? ", minor" : ""), “\(sheet.title)”: " + sheet.bars.map { bar in
-                    (bar.time.map { "\($0.beats)/\($0.unit) " } ?? "") + (bar.sharps.map { "signs \($0) " } ?? "") + bar.voices.map { voice in voice.events.map { event in event.pitches.map { "\($0.step)\($0.alter == 0 ? "" : "(\($0.alter))")" }.joined(separator: "+") + ":\(event.length.type)\(event.length.dots > 0 ? "." : "")" }.joined(separator: " ") }.joined(separator: " // ")
-                }.joined(separator: " | "))
+                run.say("\(level), \(own.id), \(own.stage.name), \(key.name)\(sheet.isMinor ? ", minor" : ""), “\(sheet.title)”: " + sheet.bars.map(words).joined(separator: " | "))
             }
         }
         run.say(["first:1:2", "made/1", "first"].map { "\($0) \(FirstSteps.isOne($0))" }.joined(separator: ", "))
@@ -527,7 +530,8 @@ import Testing
             run.say("\(subject.title): all " + subject.ranked(statistics.allTime(subject)).map { "\($0.name) \($0.tally.right ?? "-") \($0.tally.wrong)" }.joined(separator: ", ") + "; session " + subject.ranked(statistics.session(subject)).map(\.name).joined(separator: ", ") + "; \(statistics.noErrors(subject, told: nil))")
             for chosen in [nil, subject.ranked(statistics.allTime(subject)).first?.name] {
                 let sums = AnswerSums(statistics: statistics, subject: subject, chosen: chosen)
-                run.say("  \(sums.heading), \(sums.total), " + sums.parts.map { "\($0.name) \($0.tally.wrong)" }.joined(separator: ", ") + "; " + sums.points.suffix(8).map { String(format: "%.2f", $0.value) }.joined(separator: " ") + "; tapped \(sums.tapped("m") ?? "none")")
+                let parts = sums.parts.map { "\($0.name) \($0.tally.wrong)" }.joined(separator: ", "), points = sums.points.suffix(8).map { String(format: "%.2f", $0.value) }.joined(separator: " ")
+                run.say("  \(sums.heading), \(sums.total), \(parts); \(points); tapped \(sums.tapped("m") ?? "none")")
                 run.say("  numbered \(DayRange(points: sums.points).isNumbered), \(DayRange(points: sums.points).days.lowerBound == sums.points.first?.day)")
             }
         }
@@ -678,41 +682,63 @@ import Testing
         return own
     }
 
+    /// In cycles (PieceTurns.swift): freely, the sections, with the metronome, put away and back, as the page names each step; one day left in the middle, other sections, a week away.
     @Test(arguments: 0..<3) func aPieceIsLearned(_ kind: Int) throws {
-        var run = WholeRun(), texts = Texts()
+        var run = WholeRun(), texts = Texts(), learning = LearningTurn()
+        let settings = Settings()
         Log.on = true
-        var piece = Work(id: Pieces.newID(), sheet: Self.longPiece(kind), source: .hand), turn = LearningTurn()
+        PieceTurns.shared = PieceTurns(isKept: false); PieceTurns.shared.offers = { [] }
+        var piece = Work(id: Pieces.newID(), sheet: Self.longPiece(kind), source: .hand)
         run.hides = [piece.id: "the piece"]
-        run.say("about \(piece.stretch) bars at once, ends " + piece.sheet.bars.indices.map { String(format: "%.2f", piece.ends(after: $0)) }.joined(separator: " ") + "; sections \(piece.sections), joins \(piece.joins)")
         Pieces.shared.save(piece)
+        func rows(_ name: String, _ all: [LearningSteps.Row]) -> String { all.isEmpty ? "" : "\n  \(name): " + all.map { "\($0.title) — \($0.text) \($0.image)" }.joined(separator: " | ") }
+        func tempos(_ steps: LearningSteps) -> String { steps.tempos.map { own in "\(Int(own.usual)): " + own.points.map { "\($0.bar) \(Int($0.tempo))" }.joined(separator: ", ") } ?? "none" }
         for day in 0..<26 where day < 14 || day > 20 {
             Today.held = Self.noon + Double(day) * 86400
             let today = Date.days(since: 2026)
-            for turnNumber in 0..<5 {
+            for number in 0..<5 {
                 piece = Pieces.shared[piece.id]!
-                let steps = LearningSteps(piece: piece), stage = piece.next
-                func rows(_ name: String, _ all: [LearningSteps.Row]) -> String { all.isEmpty ? "" : "\n  \(name): " + all.map { "\($0.title) — \($0.text)\($0.isNext ? " ←" : "") \($0.image)\($0.isReached ? " reached" : "")" }.joined(separator: " | ") }
-                if turnNumber == 0 { run.say("day \(day), \(stage)" + texts(rows("back", steps.back) + rows("read", steps.readings) + rows("sections", steps.sections) + rows("hard", steps.hard) + rows("whole", steps.whole) + "\n  spots \(piece.spots)") + "\n  tempos \(steps.tempos.map { "\($0.usual): " + $0.points.map { "\($0.bar) \(Int($0.tempo))" }.joined(separator: ", ") } ?? "none")") }
-                turn.begin(stage, of: piece)
-                guard let part = turn.part else { break }
-                run.say("  plays \(stage): \(part)")
-                for bar in part.bars where !(day == 2 && bar > 9) {
-                    let hard = bar % 7 == 3 ? 5 : 1, isRight = (bar * 11 + day * 3 + turnNumber) % (day < 5 ? 4 : 9) >= hard - (day > 8 ? 4 : 0)
-                    piece.plays[bar, default: []].append(.init(share: isRight ? 1 : 0.6 + Double(bar % 3) / 10, isSlow: bar % 11 == 4 && day < 6, day: today))
+                let steps = LearningSteps(piece: piece)
+                if number == 0 { run.say("day \(day), \(steps.standing)" + texts(rows("whole", steps.whole) + rows("sections", steps.sections) + rows("hard", steps.hard)) + "\n  tempos " + tempos(steps)) }
+                // Put away it waits for its day.
+                guard steps.turn.isBegun || steps.turn.due ?? today <= today, let next = steps.turn.left.first else { break }
+                learning.begin(next, of: piece, settings)
+                guard let part = learning.part else { break }
+                run.say("  plays \(next): \(part)")
+                if next.bars != nil, let most = part.most {
+                    // A section gets faster from round to round, up to what the player manages on that day.
+                    guard var climb = Speeds.shared.climb(part.speed, [0], start: part.tempo, most: most, limit: Climb.unlimited, least: min(settings.playing.slowest, part.tempo), settings.push) else { run.say("    had its turn today"); break }
+                    let limit = most * min(100, 55 + 6 * day) / 100
+                    var rounds: [String] = []
+                    while !climb.isOver, rounds.count < 60 {
+                        var turn = Climb.Turn.free
+                        if case .graded(let tempo) = climb.round { turn = tempo <= limit ? .clean : .mistake; rounds.append("\(tempo)\(turn == .clean ? "" : " wrong")") } else { rounds.append("free") }
+                        _ = climb.count(turn, settings.push)
+                        _ = Speeds.shared.keep(climb, of: part.speed, clean: turn == .clean ? climb.clean.last : nil)
+                    }
+                    run.say("    " + rounds.joined(separator: ", "))
+                } else {
+                    for bar in part.bars where !(day == 2 && bar > 9) {
+                        let hard = bar % 7 == 3 ? 5 : 1, isRight = (bar * 11 + day * 3 + number) % (day < 5 ? 4 : 9) >= hard - (day > 8 ? 4 : 0)
+                        piece.plays[bar, default: []].append(.init(share: isRight ? 1 : 0.6 + Double(bar % 3) / 10, isSlow: bar % 11 == 4 && day < 6, day: today))
+                    }
+                    if next == .free { Pieces.shared.freely = (piece.id, 0, piece.sheet.bars.indices.map { $0 % 9 == 8 ? nil : 70 + Double(($0 * 13) % 90) }) }
+                    Pieces.shared.save(piece)
                 }
-                if case .free = stage { Pieces.shared.freely = (piece.id, 0, piece.sheet.bars.indices.map { $0 % 9 == 8 ? nil : 70 + Double(($0 * 13) % 90) }) }
-                Pieces.shared.save(piece)
-                turn.finish(piece.id)
-                turn.part = nil
-                turn.finish(piece.id)
+                // While its page is open nothing is counted.
+                learning.finish(settings)
+                #expect(Pieces.shared[piece.id]?.way == piece.way)
+                learning.part = nil
+                learning.finish(settings)
             }
-            if day == 9 { Pieces.shared.setSections([0, 5, 12], of: piece.id); run.say("other sections \(Pieces.shared[piece.id]!.sections), as suggested \(LearningSteps(piece: Pieces.shared[piece.id]!).isAsSuggested)") }
-            if day == 11 { Pieces.shared.setSections(nil, of: piece.id) }
+            if day == 9 { Pieces.shared.setSections([0, 5, 12], of: piece.id) } else if day == 11 { Pieces.shared.setSections(nil, of: piece.id) } else { continue }
+            let steps = LearningSteps(piece: Pieces.shared[piece.id]!)
+            run.say("other sections: " + steps.sections.map(\.title).joined(separator: ", ") + ", as suggested \(steps.isAsSuggested)")
         }
         let steps = LearningSteps(piece: Pieces.shared[piece.id]!)
         run.say("bars " + steps.bars.map { "\($0.name) \($0.spoken)\($0.begins ? " begins" : "")\($0.isFirst ? " first" : "")" }.joined(separator: " | ") + "; turned \(steps.begins(turning: 4)) \(steps.begins(turning: 8)) \(steps.begins(turning: 0))")
-        Pieces.shared.setSections([3], of: "none"); Pieces.shared.finish("none", .whole, [:])
-        run.say("holds " + steps.piece.sections.map { "\(steps.piece.hold($0))" }.joined(separator: " ") + "; way \(String(describing: steps.piece.way))")
+        Pieces.shared.setSections([3], of: "none")
+        run.say("way \(String(describing: steps.piece.way))")
         Pieces.shared.delete(piece.id)
         try run.compare("plan a piece is learned \(["as it is", "with long notes", "with many notes"][kind])")
     }
@@ -763,7 +789,11 @@ import Testing
         places.set(names[2], [7: CGRect(x: 20, y: 350, width: 80, height: 40), 8: CGRect(x: 100, y: 350, width: 100, height: 40)])
         run.say("bars \(places.bars), 7 from \(places.frame(7).map { "\($0)" } ?? "-") to \(places.frame(7, isEnd: true).map { "\($0)" } ?? "-"), 20 \(places.frame(20).map { "\($0)" } ?? "-")")
         for (x, y) in [(25, 60), (130, 95), (419, 52), (421, 140), (0, 0), (300, 290), (150, 420), (600, 200), (210, 371)] { run.say("at \(x) \(y): \(places.bar(at: CGPoint(x: x, y: y)) ?? -1), near \(places.bar(at: CGPoint(x: x, y: y), reach: 30) ?? -1)") }
-        for chosen in [nil, 3..<4, 2..<6] as [Range<Int>?] { run.say("\(chosen.map { "\($0)" } ?? "none"): tapped " + [nil, 3, 5].map { "\(Range<Int>.tapped($0, chosen).map { "\($0)" } ?? "none")" }.joined(separator: " ") + (chosen.map { own in " up to " + [0, 3, 9].map { "\(own.upTo($0))" }.joined(separator: " ") + " ends \(own.bar(atEnd: false)) \(own.bar(atEnd: true))" } ?? "")) }
+        for chosen in [nil, 3..<4, 2..<6] as [Range<Int>?] {
+            let taps = [nil, 3, 5].map { (bar: Int?) -> String in Range<Int>.tapped(bar, chosen).map { "\($0)" } ?? "none" }.joined(separator: " ")
+            let ends = chosen.map { own -> String in " up to " + [0, 3, 9].map { "\(own.upTo($0))" }.joined(separator: " ") + " ends \(own.bar(atEnd: false)) \(own.bar(atEnd: true))" } ?? ""
+            run.say("\(chosen.map { "\($0)" } ?? "none"): tapped \(taps)\(ends)")
+        }
         for isOther in [false, true] {
             var pull = BarPull(), chosen: Range<Int>? = 1..<3
             for (phase, x, y) in [(PullPhase.began, 30.0, 60.0), (.moved, 230, 60), (.moved, 232, 61), (.moved, 130, 210), (.ended, 130, 210), (.moved, 30, 60), (.began, 30, 900), (.moved, 130, 60), (.ended, 0, 0), (.began, 330, 260), (.moved, 30, 60), (.ended, 30, 60)] {
@@ -773,7 +803,7 @@ import Testing
         }
         var edge = EdgeScroll(), offset = 100.0
         for (number, finger) in [300.0, 660, 690, 699, 699, 699, 699, 650, 699, 699, 40, 10, 2, 2, 2, 300, 2].enumerated() {
-            let next = edge.step(finger, from: number > 9 ? 400 : 500, in: CGRect(x: 0, y: 0, width: 500, height: 700), offset, most: 0...130, at: Double(number) * 0.2)
+            let next = edge.step(finger, from: number > 9 ? 400 : 500, in: 0...700, offset, most: 0...130, at: Double(number) * 0.2)
             offset = next ?? offset
             run.say("edge \(finger): \(next.map { String(format: "%.2f", $0) } ?? "stays")")
         }

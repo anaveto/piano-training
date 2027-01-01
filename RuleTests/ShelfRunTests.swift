@@ -2040,13 +2040,17 @@ import Testing
         // The search, here and in the libraries.
         for text in ["", "piece", "study 12", "evening rain", "zzz qqq", "x", "12"] {
             desk.text = text; await over { await desk.search() }
-            run.say("“\(text)”: " + desk.found.works.prefix(5).map { "\($0.title) · \(desk.line($0)) · \(desk.state($0.id) ?? "not mine")" }.joined(separator: " | ") + " / " + desk.found.bare.prefix(5).map { "\($0.title) · \(desk.line($0))" }.joined(separator: " | ") + " / \(desk.found.isSure ? "sure" : "not sure") / " + (desk.online?.pieces.map { "\($0.title) · \(desk.line($0))" }.joined(separator: " | ") ?? "not asked") + " / " + (desk.nothing.map { "\($0.says ?? "no word") “\($0.text)”" } ?? "something"))
+            let works = desk.found.works.prefix(5).map { work in "\(work.title) · \(desk.line(work)) · \(desk.state(work.id) ?? "not mine")" }.joined(separator: " | ")
+            let bare = desk.found.bare.prefix(5).map { one in "\(one.title) · \(desk.line(one))" }.joined(separator: " | ")
+            let online = desk.online?.pieces.map { piece in "\(piece.title) · \(desk.line(piece))" }.joined(separator: " | ") ?? "not asked"
+            let nothing = desk.nothing.map { own in "\(own.says ?? "no word") “\(own.text)”" } ?? "something"
+            run.say("“\(text)”: \(works) / \(bare) / \(desk.found.isSure ? "sure" : "not sure") / \(online) / \(nothing)")
             if let first = desk.found.works.first { desk.add(first); run.say("  added: \(desk.state(first.id) ?? "no")") }
             if let first = desk.found.bare.first { desk.add(first); run.say("  added a title: \(mine.all.last?.title ?? "")") }
             if let first = desk.online?.pieces.first { desk.add(first); run.say("  added from a library: \(desk.told?.title ?? "nothing"), “\(desk.text)”") }
         }
         for (name, lookup) in [("no library answers", library(nil)), ("no library has it", library([]))] { let other = RepertoireDesk(hasList: true, lookup); other.text = "zzz qqq"; await over { await other.search() }; run.say("\(name): \(other.nothing.map { $0.says ?? "no word" } ?? "something")") }
-        desk.hand("By hand", "Nobody", 4.4); await say("by hand"); desk.open(); await say("its page"); desk.hand("By hand too", ""); desk.undo(); await say("undone")
+        desk.hand("By hand", "Nobody", Guess(level: 4.4, span: [3, 6])); await say("by hand"); desk.open(); await say("its page"); desk.hand("By hand too", ""); desk.undo(); await say("undone")
         if let own = mine.all.first { desk.remove(own); await say("one goes") }
         // Files go out and come in.
         for whole in [true, false] { desk.give(whole: whole); run.say("given out: \(desk.gives.map { "\($0.type.preferredFilenameExtension ?? "")\(whole ? "" : "\n" + String(decoding: $0.data, as: UTF8.self))" } ?? "nothing")") }
@@ -2273,7 +2277,7 @@ import Testing
                     var own = sheet([(0, "C4:1 | D4:1 | E4:1 | F4:1")])
                     let size = given.size
                     for bar in 0..<4 { own.bars[bar].voices[0].events[0].spot = CGPoint(x: size.width * (0.14 + 0.24 * Double(bar)), y: size.height / 2) }
-                    return (own, ScanFixes(), [])
+                    return (own, ScanFixes(), [], "")
                 }
                 let desk = PageDesk(picture, SeenPage(), hasWhole: hasWhole) { drafts.append($0) }
                 func say(_ what: String) {
@@ -2329,7 +2333,7 @@ import Testing
                 guard let text = bars[page - 1] else { throw Sheet.Unfit("no music") }
                 var own = sheet([(0, text)], title: "Page \(page)")
                 own.bars[0].voices[0].events[0].spot = CGPoint(x: 10, y: 20)
-                return (own, ScanFixes(), [Sheet.Place(bar: 0, voice: 0, event: 0)])
+                return (own, ScanFixes(), [Sheet.Place(bar: 0, voice: 0, event: 0)], "")
             }
         }
         for (name, bars) in [("one page", ["C4:1"]), ("three pages", ["C4:1 | D4:1", "E4:1", "F4:1"]), ("one of them is empty", ["C4:1", nil, "F4:1"]), ("all are empty", [nil, nil])] as [(String, [String?])] {
@@ -2494,11 +2498,11 @@ import Testing
             if time == "damaged" { for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) { try Data("x".utf8).write(to: file) } }
             let library = try Self.library(Self.held)
             run.say("\(time): known before \(library.isMeasured) \(library.knows(0))"); _ = library.reach(0); run.say("  one alone \(library.knows(0)) \(library.knows(1))")
-            var isDone = 0
-            library.measure(folder) { isDone += 1 }; library.measure(folder) { isDone += 10 }
-            await Scores.until { isDone > 0 }
-            library.measure(folder) { isDone += 100 }
-            run.say("  after it \(library.isMeasured) \(isDone): " + library.extracts.indices.map { let own = library.reach($0); return "\(own.right.low)–\(own.right.high) \(own.left.low)–\(own.left.high)" }.joined(separator: " | "))
+            // Asked for while it only looks whether they stand there: then it measures.
+            library.measure(folder, again: false); library.measure(folder)
+            await Scores.until { library.isMeasured }
+            library.measure(folder)
+            run.say("  after it: " + library.extracts.indices.map { let own = library.reach($0); return "\(own.right.low)–\(own.right.high) \(own.left.low)–\(own.left.high)" }.joined(separator: " | "))
             var shelf = Shelf(Reading(), library, hasBook: false, seen: []); shelf.room = Room(keys: 25)
             run.say("  on 25 keys: " + library.styles.keys.sorted().map { style in "\(style) \(Self.each { var own = shelf; return own.pop(style, key: MusicKey(rawValue: 7), level: 1...10, slack: 0, .new, hand: 0).map(library.id) })" }.joined(separator: " · "))
         }
@@ -2559,7 +2563,7 @@ import Testing
         for item in ["made:major:V7", "made:minor:V7", "made:major:I", "leads:major:V7", "leads:major:V7/V", "leads:minor:vii°7", "home:major", "home:minor", "home:major:away", "home:minor:away", "ending:perfect", "ending:imperfect", "ending:half", "ending:deceptive", "ending:plagal", "foreign:passing", "foreign:suspension", "moved:major:V", "moved:major:vi", "moved:minor:♭III", "moved:major:♯IV", "moved:major:♭II", "moved:minor:i", "none:1", ""] {
             write("\(item): \(book.count(item))")
             guard let kind = Quiz.kind(item) else { continue }
-            func say(_ row: (row: ExampleBook.Row, extract: Int, sharps: Int)) -> String { "\(row.row.id) level \(row.row.level)\(row.row.isMinor ? " minor" : "") \(row.row.from)–\(row.row.to), \(library.id(row.extract)) with \(row.sharps)" }
+            func say(_ row: (row: ExampleBook.Row, extract: Int?, sharps: Int)) -> String { "\(row.row.id) level \(row.row.level)\(row.row.isMinor ? " minor" : "") \(row.row.from)–\(row.row.to), \(row.extract.map(library.id) ?? "no extract") with \(row.sharps)" }
             for level in [1.0, 3.5, 9] { write("  at most \(level): " + Self.each { book.row(kind, Quiz.rest(item), most: level) { $0.isMinor ? -3 : 1 }.map(say) }) }
             write("  with few signs: " + Self.each { book.row(kind, Quiz.rest(item), most: 9) { Int($0.level) + 3 }.map(say) } + "; at the beginning: " + Self.each { book.row(kind, Quiz.rest(item), most: 9, sharps: { _ in 0 }) { $0.from == 0 }.map(say) })
         }

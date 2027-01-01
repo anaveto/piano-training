@@ -82,7 +82,7 @@ import Testing
                 }
                 let ticks = stride(from: line.line.start - 240, through: line.line.end + 240, by: 300).map(Double.init)
                 for kind in Cursor.allCases { run.say("cursor \(kind): " + ticks.map { line.cursor($0, kind).map(tenth) ?? "-" }.joined(separator: " ")) }
-                if let spot = plate.engraving.spots.first(where: { line.bars.contains($0.bar) }) { run.say("head \(line.head(spot).map { "\(tenth($0.x)),\(tenth($0.y))" } ?? "none"), notes \(plate.notes(spot).sorted()), of the chord \(plate.notes(spot.place.spot).sorted())") }
+                if let spot = plate.engraving.spots.first(where: { line.bars.contains($0.bar) }) { run.say("notes \(plate.notes(spot).sorted()), of the chord \(plate.notes(spot.place.spot).sorted())") }
             }
         }
         try run.compare("sheet \(own.name), plate")
@@ -102,7 +102,7 @@ import Testing
             if out.bars != Array(part) { run.say("written out\n" + out.sheet.inFull.joined(separator: "\n")) }
         }
         run.say("bends \(sheet.bends(sheet.order).map { "\($0.start)-\($0.end) \(thousandth($0.from)) to \(thousandth($0.to))" })")
-        func told(_ name: String, _ notes: [Sheet.Sounding]) { run.say(name + "\n" + notes.map { "  \($0.key) \(thousandth($0.on))-\(thousandth($0.off))\($0.velocity.map { " \($0)" } ?? "")\($0.isSung ? " sung" : "")" }.joined(separator: "\n")) }
+        func told(_ name: String, _ notes: [Sheet.Sounding]) { run.say(name + "\n" + notes.map { "  \($0.key) \(thousandth($0.on))-\(thousandth($0.off))\($0.velocity.map { " \($0)" } ?? "")\($0.by == .piano ? "" : " by \($0.by)")" }.joined(separator: "\n")) }
         told("played", sheet.sounding(tempo: sheet.tempo))
         told("as it is written", sheet.sounding(tempo: 60, .plain))
         for staff in 0...1 { run.say("hand \(staff): \(digest(sheet.sounding(tempo: 120, staff: staff).map { "\($0)" }))") }
@@ -143,9 +143,13 @@ import Testing
                     let bars = try sheet.whole().all("part/measure")
                     run.say("\(sheet.title) \(metre.2.map { "\($0)" } ?? "")\(pickup.map { " after \($0)" } ?? ""), counted \(sheet.metres.map(\.name)), beat \(sheet.bars[0].time!.beat)")
                     for bar in bars {
-                        run.say("  " + bar.all("note").filter { $0.text("voice") == "1" }.map { note in
-                            (note.text("type") ?? "rest") + String(repeating: ".", count: note.all("dot").count) + note.all("beam").map { ["begin": "<", "continue": "=", "end": ">", "forward hook": "-", "backward hook": "_"][$0.text]! }.joined() + note.all("notations/tuplet").map { ($0.attributes["type"] == "start" ? "[" : "]") + ($0.attributes["bracket"] == "yes" ? "b" : "") }.joined()
-                        }.joined(separator: " "))
+                        let signs = ["begin": "<", "continue": "=", "end": ">", "forward hook": "-", "backward hook": "_"]
+                        let notes = bar.all("note").filter { $0.text("voice") == "1" }.map { note -> String in
+                            let dots = String(repeating: ".", count: note.all("dot").count), beams = note.all("beam").map { signs[$0.text]! }.joined()
+                            let groups = note.all("notations/tuplet").map { ($0.attributes["type"] == "start" ? "[" : "]") + ($0.attributes["bracket"] == "yes" ? "b" : "") }.joined()
+                            return (note.text("type") ?? "rest") + dots + beams + groups
+                        }
+                        run.say("  " + notes.joined(separator: " "))
                     }
                     let own = try sheet.engraved(theEngraver, tolerant: true)
                     run.say("  lines \(own.lines), counted \(own.piece.counted.map { "\($0.start) \($0.metre.name)" }), missing \(own.reasons.sorted { $0.key < $1.key }), \(digest(own.piece.lines.flatMap(\.inFull)))")
@@ -158,13 +162,20 @@ import Testing
     // MARK: Edited
 
     typealias Spot = Engraving.Spot
+    /// The button for a group of three: made where there is none, taken away where there is one.
+    private static func three(_ sheet: inout Sheet, _ spot: Spot) -> String {
+        do { return try sheet.group(3, on: Pick([spot])) } catch {
+            let refusal = (error as? Pick.Refusal)?.text ?? "\(error)"
+            do { try sheet.ungroup(Pick([spot])); return "\(refusal) Taken away." } catch { return refusal }
+        }
+    }
     /// Each on the sheet as the one before left it.
     private static let edits: [(name: String, make: (inout Sheet) -> String)] = [
         ("a note up two steps", { $0.move(Spot(bar: 0, voice: 0, event: 0, pitch: nil), steps: 2); return "" }),
         ("an octave down", { $0.move(Spot(bar: 0, voice: 0, event: 1, pitch: 0), steps: -7); return "" }),
         ("below the piano", { $0.move(Spot(bar: 0, voice: 1, event: 0, pitch: nil), steps: -60); return "" }),
         ("above the piano", { $0.move(Spot(bar: 1, voice: 0, event: 0, pitch: nil), steps: 60); return "" }),
-        ("a note that is not there", { $0.move(Spot(bar: 99, voice: 0, event: 0, pitch: nil), steps: 1); $0.set(Spot(bar: 99, voice: 0, event: 0, pitch: nil), keys: [60]); $0.delete(Spot(bar: 0, voice: 9, event: 0, pitch: nil)); $0.triplet(Spot(bar: 0, voice: 0, event: 99, pitch: nil)); return "\($0.insert(after: Spot(bar: 0, voice: 0, event: 99, pitch: nil)))" }),
+        ("a note that is not there", { $0.move(Spot(bar: 99, voice: 0, event: 0, pitch: nil), steps: 1); $0.set(Spot(bar: 99, voice: 0, event: 0, pitch: nil), keys: [60]); $0.delete(Spot(bar: 0, voice: 9, event: 0, pitch: nil)); _ = three(&$0, Spot(bar: 0, voice: 0, event: 99, pitch: nil)); return "\($0.insert(after: Spot(bar: 0, voice: 0, event: 99, pitch: nil)))" }),
         ("a chord in its place", { $0.set(Spot(bar: 0, voice: 0, event: 0, pitch: nil), keys: [67, 60, 64]); return "" }),
         ("other notes in a chord", { $0.set(Spot(bar: 0, voice: 0, event: 0, pitch: nil), keys: [61, 66, 70]); return "" }),
         ("one of them up to the next", { $0.move(Spot(bar: 0, voice: 0, event: 0, pitch: 0), steps: 3); return "" }),
@@ -173,9 +184,9 @@ import Testing
         ("a note in silence", { $0.change(Spot(bar: 2, voice: 1, event: 0, pitch: nil)) { $0.gap = 240 }; $0.set(Spot(bar: 2, voice: 1, event: 0, pitch: nil), keys: [50]); return "" }),
         ("one more after it", { "\($0.insert(after: Spot(bar: 0, voice: 0, event: 1, pitch: nil)))" }),
         ("one more after a rest for the bar", { $0.bars[2].voices[1].events = MadeSheets.row("r:0"); return "\($0.insert(after: Spot(bar: 2, voice: 1, event: 0, pitch: nil)))" }),
-        ("three in the time of two", { $0.triplet(Spot(bar: 0, voice: 0, event: 1, pitch: nil)); return "" }),
-        ("plain again from the middle", { $0.triplet(Spot(bar: 0, voice: 0, event: 2, pitch: nil)); return "" }),
-        ("one alone", { $0.triplet(Spot(bar: 1, voice: 0, event: 0, pitch: nil)); return "" }),
+        ("three in the time of two", { three(&$0, Spot(bar: 0, voice: 0, event: 1, pitch: nil)) }),
+        ("plain again from the middle", { three(&$0, Spot(bar: 0, voice: 0, event: 2, pitch: nil)) }),
+        ("one alone", { three(&$0, Spot(bar: 1, voice: 0, event: 0, pitch: nil)) }),
         ("all notes of a voice away", { sheet in for _ in 0..<6 { sheet.delete(Spot(bar: 1, voice: 0, event: 0, pitch: nil)) }; return "" }),
         ("a bar after the first", { $0.insertBar(after: 0); return "" }), ("a bar after the last", { $0.insertBar(after: 99); return "" }),
         ("the first bar away", { $0.deleteBar(0); return "" }), ("a bar that is not there away", { $0.deleteBar(99); return "" }), ("the last bar away", { $0.deleteBar($0.bars.count - 1); return "" }),
@@ -279,7 +290,7 @@ import Testing
         new.move(spot, steps: 1)
         new.set(spot, keys: [60])
         new.delete(spot)
-        new.triplet(spot)
+        #expect(throws: Pick.Refusal.self) { try new.group(3, on: Pick([spot])) }
         #expect(new == old && new.insert(after: spot) == spot && new.write([Sheet.Pitch(key: 60, sharps: 0)], Sheet.Length(), at: spot) == spot && new == old)
     }
 
