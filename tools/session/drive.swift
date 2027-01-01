@@ -16,6 +16,8 @@ import Foundation
     /// In free tempo: seconds from one moment to the next, and when the next one is due; how far it is in which round. It plays each one through once, and says that it is done
     /// if it `ends`.
     var ease = 0.3, due = 0.0, free = (number: -1, next: 0), ends = true
+    /// The mistakes of `change` come in a round in free tempo, too; else it is played as it is written.
+    var slips = false
     /// What was heard, or stands there as chord symbols, is looked for in the same steps: the keys that are tried before a moment, by the numbers of the round and of the moment. Nobody says that it is found.
     var tries: (Int, Int) -> [Int] = { _, _ in [] }
     private var tried = (number: -1, moment: -1, keys: [Int]())
@@ -87,7 +89,8 @@ import Foundation
                 for k in keys ?? Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.tapping?.split == nil ? p.piece.notes[$0].key + p.shift + p.lift : tap(p.piece.notes[$0].key) }) {
                     for o in offs where o.k == k { r.key(k, false, Clock.now) }
                     offs.removeAll { $0.k == k }
-                    strike(Hit(key: k, on: Clock.now, off: Clock.now + ease * 0.9), at: Clock.now)
+                    let own = Hit(key: k, on: Clock.now, off: Clock.now + ease * 0.9)
+                    for h in slips ? change(r.playing, tick, k, own) : [own] { strike(h, at: Clock.now) }
                 }
             }
             for n in r.playing...min(r.playing + 1, r.passages.count - 1) {

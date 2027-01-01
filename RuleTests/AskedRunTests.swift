@@ -24,6 +24,7 @@ import Testing
         Plan(name: "a check-up of notes and chords by ear", subject: .notes, saved: "{}", steps: 60, checkUp: true),
         Plan(name: "intervals and degrees by ear", subject: .notes, saved: heard("side interval degree chord", #","spacing":2"#), steps: 60),
         Plan(name: "rows by ear", subject: .notes, saved: heard("mode bass voices progression"), steps: 24),
+        Plan(name: "rows by ear, with the beat", subject: .notes, saved: heard("mode bass voices progression", #","isFree":false,"exact":true,"shows":true"#), steps: 24),
         Plan(name: "intervals with the player's own verdict", subject: .notes, saved: #"{"verdictEverywhere":true,"autoNotes":false,"asksNotes":false,"heard":{"kinds":["interval","chord"],"keys":[7]}}"#),
         Plan(name: "chord symbols, automatic", subject: .chords, saved: "{}", steps: 60),
         Plan(name: "a check-up of chord symbols", subject: .chords, saved: "{}", steps: 60, checkUp: true),
@@ -37,19 +38,20 @@ import Testing
         let settings = try Settings(saved: Data(plan.saved.utf8)), folder = scratch.appending(path: UUID().uuidString), (reader, player, statistics, _) = session(plan.subject, settings, in: folder), course = reader.course
         let own: any Asking = switch plan.subject { case .chords: ChordTrainer(player, statistics, course); case .theory: Asker(player, statistics, course); default: EarTrainer(player, statistics, course) }
         var run = WholeRun(), last = ""
-        func look() { let now = Self.page(own, settings); if now != last { run.say(now); last = now } }
+        func look() { let now = Self.page(own); run.say(own.guide(settings)); if now != last { run.say(now); last = now } }
         own.enter()
         own.start(settings)
         look()
         for step in 0..<plan.steps {
-            await go(40) { look(); return own.takesAnswer || own.stands == nil }
-            guard own.stands != nil else { run.say("it has ended by itself"); break }
+            await go(40) { look(); return own.takesAnswer }
+            guard own.takesAnswer else { run.say("it has ended by itself"); break }
             run.say("the player, \(step): " + (await Self.does(step, own, settings, statistics, look)))
             look()
             await own.decides(look)
         }
         own.stop()
         look()
+        statistics.flush(); statistics.notes.flush(); course.flush()
         run.say("the app played \(player.performed.map { "\($0.notes.count)" }.joined(separator: " "))")
         run.files(folder)
         try run.compare(plan.name)
@@ -72,8 +74,8 @@ import Testing
     }
 
     /// What the page shows now.
-    private static func page(_ own: any Asking, _ settings: Settings) -> String {
-        func written(_ all: [[Written]]) -> String { all.map { $0.map { "\($0)" }.joined(separator: "+") }.joined(separator: " ") }
+    private static func page(_ own: any Asking) -> String {
+        func written(_ all: [[Written]]) -> String { all.map { $0.map { "\($0.key)/\($0.step)" }.joined(separator: "+") }.joined(separator: " ") }
         func marks(_ own: PlayedAnswer?) -> String { own.map { " · given \($0.moments.map { $0.map { "\($0.written.key)\($0.isRight.map { $0 ? "g" : "r" } ?? "?")" }.joined(separator: "+") }.joined(separator: " "))\($0.isIncomplete ? ", some missing" : "")" } ?? "" }
         func one(_ it: Trainer) -> String {
             "notes \(it.phase) \(it.question) played \(it.played) tried \(it.tried.map { "\($0.key)\($0.isRight ? "g" : "r")" })\(it.incorrect ? " wrong" : "")\(it.isShifted ? " shifted" : "")\(it.isNew ? " new" : "")\(it.isNamed ? " named" : "")\(it.isMissed ? " missed" : "") \(it.strays) strays\(it.isOpen ? " open" : "")" + marks(it.given)
@@ -91,8 +93,7 @@ import Testing
         case let it as ChordTrainer: "\(it.symbol.isEmpty ? "no symbol" : it.symbol) \(it.correct.map { $0 ? "right" : "wrong" } ?? "-")\(it.isTurned ? " turned" : "")\(it.isNew ? " new" : "") writing \(it.newWriting ?? "-") answer \(written([it.answer])) help \(written([it.help]))\(it.isOpen ? " open" : "")\(it.isCheckUp ? " check-up" : "")" + marks(it.given)
         default: "?"
         }
-        let turn = own.turn.map { "\($0)" } ?? "-", guide = own.guide(settings).map { "\($0.title) | \($0.task) | \($0.rows.map { "\($0.head): \($0.text)" }.joined(separator: " / "))" } ?? "-"
-        return "\(what) · \(own.score.right) of \(own.score.answers) · turn \(turn) · gone \(own.gone ?? "-")\(own.isTold ? " · told" : "") · guide \(guide.count > 60 ? String(guide.prefix(60)) + "… \(guide.utf8.reduce(5381) { ($0 &* 33) ^ Int($1) })" : guide)"
+        return "\(what) · \(own.score.right) of \(own.score.answers) · turn \(own.turn.map { "\($0)" } ?? "-") · gone \(own.gone ?? "-")\(own.isTold ? " · told" : "")"
     }
 }
 

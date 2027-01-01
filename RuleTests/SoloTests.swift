@@ -162,7 +162,7 @@ import Testing
 
 /// Improvisation with a hand that plays over it: the line copied and the same once more as one's own, or the notes that fit; each fourth key is wrong unless `isExact`.
 @MainActor final class Soloing {
-    let settings: Settings, solo: Soloist, player: Player
+    let settings: Settings, solo: Soloist, player: Player, statistics: Statistics
     var isExact = false
     /// Not one key goes with its chord.
     var isAstray = false
@@ -172,12 +172,12 @@ import Testing
     private(set) var struck: Set<Int> = []
     private var played = 0, keys: [(at: Double, key: Int, isDown: Bool)] = []
 
-    init(saved: String, keys: Int = 88) throws {
+    init(saved: String, keys: Int = 88, in folder: URL? = nil) throws {
         var settings = try Settings(saved: Data(saved.utf8))
         settings.keyCount = keys
         self.settings = settings
-        let (reader, player, statistics, _) = session(.solo, settings)
-        self.player = player
+        let (reader, player, statistics, _) = session(.solo, settings, in: folder)
+        (self.player, self.statistics) = (player, statistics)
         solo = Soloist(player, statistics, reader.course)
         solo.enter()
         solo.start(settings, waiting: true)

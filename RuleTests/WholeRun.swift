@@ -5,7 +5,7 @@ import Testing
 @MainActor struct WholeRun {
     /// Names that are drawn anew each time, and what stands in their place.
     var hides: [String: String]
-    private var lines: [String] = [], logged = 0
+    private var lines: [String] = [], logged = 0, guides: [Guide?] = [nil]
 
     init(hides: [String: String] = [:]) { self.hides = hides }
 
@@ -15,9 +15,19 @@ import Testing
         lines.append(String(format: "%.2f ", Clock.now - 1000) + text)
     }
 
-    /// What was kept: the files of a folder and the settings, each value on a line of its own.
+    /// What "What to do" says, where it is another one than before: in full the first time, and by its number when it comes back.
+    mutating func say(_ guide: Guide?) {
+        guard guide != shown else { return }
+        shown = guide
+        if let old = guides.firstIndex(of: guide) { return say("what to do: \(old == 0 ? "nothing" : "number \(old)")") }
+        guides.append(guide)
+        say("what to do, number \(guides.count - 1): \(guide!.title) | \(guide!.task)" + guide!.rows.map { "\n  \($0.head): \($0.text)" }.joined())
+    }
+    private var shown: Guide?
+
+    /// What was kept: the files of a folder, once all are written (`flush`), and the settings, each value on a line of its own.
     mutating func files(_ folder: URL) {
-        let all = (FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []).filter { !$0.hasDirectoryPath }.sorted { $0.path < $1.path }
+        let folder = folder.resolvingSymlinksInPath(), all = (FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []).map { $0.resolvingSymlinksInPath() }.filter { !$0.hasDirectoryPath }.sorted { $0.path < $1.path }
         for file in all { say("file \(file.path.dropFirst(folder.path.count))"); ((try? Data(contentsOf: file)).map(Self.text) ?? "?").split(separator: "\n").forEach { lines.append("  " + $0) } }
         for (key, value) in (UserDefaults.standard.persistentDomain(forName: UserDefaults.name) ?? [:]).sorted(by: { $0.key < $1.key }) {
             lines.append("kept \(key): " + ((value as? Data).map(Self.text) ?? "\(value)"))
@@ -32,12 +42,14 @@ import Testing
         return text.split(separator: "\n").map { own(Data($0.utf8)) ?? String($0) }.joined(separator: "\n")
     }
 
-    /// Names that are drawn, and the seconds that the Mac took.
+    /// Without what differs from run to run or from Mac to Mac: names that are drawn, the time that the Mac took, how much music the app has.
     private func plain() -> [String] {
-        lines.flatMap { $0.components(separatedBy: "\n") }.map { line in
+        lines.flatMap { $0.components(separatedBy: "\n") }.filter { !$0.contains(#/ log .* extracts of \d+ pieces in /#) }.map { line in
             var line = line
             for (name, own) in hides { line = line.replacingOccurrences(of: name, with: own) }
-            return line.replacing(#/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/#, with: "a drawn name").replacing(#/\/[^ ]*a drawn name/#, with: "the folder")
+            return line.replacing(#/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}/#, with: "a drawn name")
+                .replacing(#/ready in [0-9.]+ ms/#) { _ in "ready" }
+                .replacing(#/(\d+\.\d{3})\d+/#) { String($0.output.1) }
         }
     }
 
