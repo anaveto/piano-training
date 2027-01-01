@@ -79,6 +79,15 @@ The page stays in its key, and the player plays it in another one, whose name st
 - By hand, and in the automatic mode with "Only what is chosen", the distances from a half step to an octave, the most sharps or flats up to seven, and both keys by name: that of the page and that to play in. An exercise comes where all of them fit together.
 - "Listen first": the app plays each exercise in the key that is to be played. "Free tempo": the music waits for each note. In the automatic mode the tempo goes by what is right, or stays at one that is set.
 
+### Sight Reading Factory
+
+No training of the app's own: the [site](https://www.sightreadingfactory.com) of that name opens on the page, and whoever has an account there signs in once. Nothing of it is judged or counted here.
+
+- The pedal that starts and pauses in the trainings, the middle one at first, presses “Start” and “Next” there. Where both stand on the page all the time, they take turns; where neither does, it sends the site's own shortcut for the next exercise. A second press within half a second counts as one with the first.
+- A button that is grey, hidden or covered is not pressed. The other pedals and the keys press nothing.
+- The site hears the keys and the right pedal as from a keyboard that is connected to it (Web MIDI), which iPadOS does not offer by itself.
+- All of this holds on this page, not in the separate Sight Reading Factory app.
+
 ## Listening
 
 In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign. What the app plays begins at once, without a count-off: beats are counted only before the player plays in time.
@@ -207,6 +216,7 @@ How to accompany a song in the way of its style. Each one comes on a single chor
 Written questions, answered on the keys, in every key:
 
 - names of the keys, notes on the staff, key signatures;
+- the circle of fifths, blank: the major key, the minor key or both of a circled place, the relative key, and in every key the number of sharps or flats, the one that is new, the fifth above and below, the five nearest keys, the major key with the signature of the minor one on the same tonic, the second name, the place on the circle, and all twelve keys in both directions;
 - intervals above and below a note, by half steps and by name;
 - degrees, and Roman numerals with their inversions, secondary dominants and augmented sixths;
 - scales and modes, cadences;
@@ -329,7 +339,8 @@ No training: nothing is asked, judged or counted.
 
 The player's own music.
 
-- **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows each line of the picture above its reading, or beside it. A tap chooses a note or a bar; a finger that rests and is then drawn chooses more. One more tap puts in a sign or takes it away: slurs, ornaments, fingerings, repeats, words and others. An info button explains every button. (Photos need the photo reader; see [Build](../README.md#build).)
+- **Where it comes from:** a photo, a screenshot, a MusicXML file, or notes written by hand with the keys. The app reads a picture by itself, on the iPad. It shows each line of the picture above its reading, or beside it. A tap chooses a note or a bar; a finger that rests and is then drawn chooses more. Two fingers make the page larger, until the head of a note is as large as a button. One more tap puts in a sign or takes it away: slurs, ornaments, fingerings, repeats, words and others. An info button explains every button. (Photos need the photo reader; see [Build](../README.md#build).)
+- **A photo is read better later:** the app keeps what it read of a photo. When a later version corrects such readings better, it corrects the piece again, once. Bars that you changed stay as you made them, and what the app reads otherwise there is only offered. The page of the piece says which bars it corrected; you look at them beside the picture and take back what you like. Of a photo from before the app kept its reading, you can let it read the photo again, and you choose bar by bar.
 - **Playing:** with the metronome, as strictly judged as Scales and exercises and with its "Get faster when perfect", or in free tempo, until the player presses Done. The app can play the piece, too. The options of Sight reading are here as well.
 - **Repeats:** a repeated section is played twice, with its first and second endings, D.C., D.S., Fine and coda. While its end is played, the bars to which the music goes back stand right after it, on a sand-coloured ground and with their number above them ("Repeat from bar 9"). The second time the bars that follow on the page stand there. "Repeats as printed" switches this off, for all pieces: on the page of a piece or in the settings of Learn a piece.
 - **Several movements:** at the end of a movement the app waits. The pedal or the button starts the next one, with a count-off and at its own tempo.
@@ -358,12 +369,15 @@ A piece once, from beginning to end, as before listeners.
 
 Pianists play a piece, and the player plays after them. There is no mark and no score to reach.
 
-- **What there is:** pieces with a score, and jazz and pop recordings without one, each from easy to hard.
+- **What there is:** pieces with a score, and classical pieces, jazz and pop recordings without one, each from easy to hard. The best known pianists come first; the page opens eight and the rest on a tap.
 - **The way:** the player's own playing first, then one pianist after the other in the video, each with a playing after it, and the own way again at the end. Then comes the next harder piece.
-- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names at most eight places, those that differ most, and only where the difference is larger than what writing down a recording gets wrong. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **Side by side:** the app finds the passage that was played and shows time and loudness of both over the bars. It names every place where the difference is larger than what writing down a recording gets wrong, the largest first; the page opens eight and the rest on a tap. Each can be heard from both, one after the other, on the same piano sound, or in the video.
+- **One hand alone** is enough: it is laid beside the same notes of the pianist. On fewer than 88 keys any octave is right.
 - **Slower:** all that sounds on this page can be heard at 25 to 100% of its own tempo, the videos at the nearest speed that YouTube has.
-- **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it.
-- **A recording of your own choice:** a sound file or a film, or music in the room through the iPad's microphone. The app writes down its notes on the iPad and does not keep the sound. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
+- **Without a score** the recording takes its place: a passage is learned from it note for note, and places are named by the time in it. The names of pop and jazz tunes come from the titles of the videos; a wrong one is put right with Rename.
+- **Find on YouTube:** at every piece, with recordings in the app or without. YouTube's own page of results opens in the app, with composer and title filled in. Open a video and tap "Add to this piece", as many as you like; in a concert, go to where the piece begins and tap "The piece begins here". They stand before the app's own recordings, can be renamed and are taken out with Take out. If the app has the notes of a video, they are there at once. Any other video is watched, played after and compared by ear, until its notes are written down while it plays.
+- **A recording of your own choice:** a sound file or a film, a video on YouTube, or music in the room. Video and room are heard through the iPad's microphone; the video is shown while it plays. The app writes down its notes on the iPad, however long it is, and does not keep the sound. It may be a whole concert: beside a piece with a score only that piece is kept, and of a recording without a score you choose the part. The recording stands beside the pianists of its piece, or on its own under My recordings. One piano alone is what the app can write down; from far away or with noise more notes are missed.
+- **What was not heard:** bars in which half the notes or more were not found in one of the two are left out, and the page says how many.
 
 The recordings are not in this repository; see [music-files.md](music-files.md).
 

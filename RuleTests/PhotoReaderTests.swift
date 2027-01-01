@@ -23,7 +23,7 @@ import Testing
             guard let count = bars[page - 1] else { throw Sheet.Unfit("nothing on page \(page)") }
             var sheet = try Sheet(file: Scores.notes(count))
             sheet.bars[0].voices[0].events[0].spot = CGPoint(x: 5, y: 10)
-            return (sheet, ScanFixes(), [.init(bar: 0, voice: 0, event: 1)])
+            return (sheet, ScanFixes(), [.init(bar: 0, voice: 0, event: 1)], "as it was written")
         }
     }
     private func read(_ heights: [Int?], keepsEmpty: Bool = false, knows: Bool = false, blurred: ((Int) async -> Bool)? = nil, stops: (Int, Double) = (-1, 0)) async throws -> PhotoReader.Reading {
@@ -31,6 +31,151 @@ import Testing
             told.say("\(page) at \(share)")
             return page != stops.0 || share < stops.1
         }, page: { place in heights[place].map { Scores.picture(60, $0) } })
+    }
+
+    // MARK: What is kept of a reading
+
+    /// What the reader wrote of each page, and how high the page stands in the picture: by these a later version corrects it again.
+    @Test func whatTheReaderWroteIsKept() async throws {
+        finds([2, nil, 1])
+        #expect(try await read([80, 90, 100], keepsEmpty: true).kept.pages == [.init(text: "as it was written", height: 80, number: 0), .init(text: nil, height: 90, number: 1), .init(text: "as it was written", height: 100, number: 2)])
+        #expect(try await read([80, 90, 100]).kept.pages.map(\.number) == [0, 2])
+    }
+
+    private func again(_ texts: [String?], _ heights: [Int?]) async throws -> PhotoReader.Reading {
+        try await PhotoReader.read(heights.count, from: "a test", texts: texts, keepsEmpty: true, knows: false, progress: { _, _ in true }, page: { place in heights[place].map { Scores.picture(300, $0) } })
+    }
+    private func steps(_ sheet: Sheet) -> [[Int]] { sheet.bars.map { $0.voices[0].events.flatMap { $0.pitches.map(\.key) } } }
+
+    /// The reader takes some seconds a page: what it wrote is corrected without it.
+    @Test func aKeptPageIsNotReadAgain() async throws {
+        PhotoReader.reader = { _, _, _, _ in Issue.record("it was read again"); throw CancellationError() }
+        let out = try await again([Scores.written("C E G E | D F A F"), nil, Scores.written("E E E E")], [80, 90, 100])
+        #expect(steps(out.sheet) == [[60, 64, 67, 64], [62, 65, 69, 65], [64, 64, 64, 64]] && out.empty == [2] && out.pages.count == 3)
+        #expect(out.sheet.bars[2].voices[0].events[0].spot == CGPoint(x: 20, y: 210))
+        #expect(out.kept.pages.map(\.text) == [Scores.written("C E G E | D F A F"), nil, Scores.written("E E E E")])
+    }
+
+    /// Else its bars would be gone from the piece.
+    @Test(arguments: [("a page is gone", 1), ("its notes are damaged", 0)]) func ofAKeptReadingAllPagesComeOrNone(_ why: String, _ page: Int) async {
+        let texts = [page == 0 ? "no music" : Scores.written("C E G E"), Scores.written("E E E E")]
+        await #expect(throws: (any Error).self) { try await again(texts, [80, page == 1 ? nil : 90]) }
+    }
+
+    // MARK: Pieces that were read before
+
+    /// A piece that was read from a picture by the version before: its pages, what the reader wrote of each, and which notes that version made of them.
+    private func piece(_ texts: [String], before: String, picture: Bool = true, number: Int = 0, change: (inout Work) -> Void = { _ in }) async throws -> Work {
+        var old = try await again([Scores.written(before)], [100]).sheet.confirmed
+        old.title = "From a photo"
+        let own = Scores.piece("r:1", source: .picture) { $0.sheet = old; change(&$0) }
+        if picture { Pieces.shared.save(picture: try #require(Scores.picture(300, 100 * texts.count).jpegData(compressionQuality: 1)), of: own.id) }
+        var kept = ScanKept(pages: texts.map { .init(text: $0, height: 100) })
+        (kept.bars, kept.again, kept.number) = (old.alike, old.alike, number)
+        Pieces.shared.keep(kept, of: own.id)
+        Pieces.shared.flush()
+        return own
+    }
+    /// As after the start of the app.
+    private func correct() async {
+        let all = Task { await PhotoReader.correctAgain() }
+        await go(11) { false }
+        await all.value
+    }
+
+    /// The bars are read better, without the reader and without the user.
+    @Test func aPieceIsCorrectedByWhatIsKept() async throws {
+        let own = try await piece([Scores.written("C E G E | D F A F")], before: "C E G E | D F A B")
+        await correct()
+        let now = try #require(Pieces.shared[own.id])
+        #expect(steps(now.sheet) == [[60, 64, 67, 64], [62, 65, 69, 65]] && now.corrected == ScanKept.now)
+        #expect(await Pieces.shared.reading(own.id)?.changes?.map(\.isMade) == [true])
+    }
+
+    /// The user wants none of the app's corrections: what is read otherwise is only offered.
+    @Test func withoutCorrectionsItIsOnlyOffered() async throws {
+        Store.shared.settings.correctsScans = false
+        let own = try await piece([Scores.written("C E G E | D F A F")], before: "C E G E | D F A B")
+        await correct()
+        #expect(Pieces.shared[own.id]?.sheet == own.sheet)
+        #expect(await Pieces.shared.reading(own.id)?.changes?.map(\.isMade) == [false])
+    }
+
+    /// Of another picture, or of none, the kept notes say nothing.
+    @Test(arguments: [0, 2]) func withoutItsPictureAPieceStays(_ pages: Int) async throws {
+        let own = try await piece([Scores.written("C E G E | D F A F")], before: "C E G E | D F A B", picture: false)
+        if pages > 0 { Pieces.shared.save(picture: try #require(Scores.picture(300, 100 * pages).jpegData(compressionQuality: 1)), of: own.id) }
+        await correct()
+        #expect(Pieces.shared[own.id]?.sheet == own.sheet && Pieces.shared[own.id]?.corrected == nil)
+    }
+
+    /// A long book has no picture: its pages are drawn again out of its file, those that were read.
+    @Test func thePagesOfABookComeOutOfItsFile() async throws {
+        let own = try await piece([Scores.written("C E G E | D F A F")], before: "C E G E | D F A B", picture: false)
+        var kept = try #require(await Pieces.shared.reading(own.id))
+        kept.pages = [.init(text: kept.pages[0].text, height: 400, number: 1)]
+        Pieces.shared.keep(kept, of: own.id)
+        Originals.shared.read(own, from: try Originals.shared.take(pages: Scores.pages(3), "a.pdf", from: "Files", for: ScorePiece(title: "a", composer: "")))
+        await correct()
+        #expect((Pieces.shared[own.id]?.sheet).map(steps) == [[60, 64, 67, 64], [62, 65, 69, 65]])
+    }
+
+    // MARK: Pieces from before a reading was kept
+
+    private func old(_ bars: String, photo: Int? = nil) throws -> Work {
+        let own = Scores.piece("r:1", source: .picture) { ($0.sheet, $0.photo) = (try! Sheet(file: Data(Scores.written(bars).utf8)).confirmed, photo) }
+        Pieces.shared.save(picture: try #require(Scores.picture(300, 420).jpegData(compressionQuality: 1)), of: own.id)
+        Pieces.shared.flush()
+        return own
+    }
+
+    /// The log holds what the reader wrote for some weeks.
+    @Test func whatTheLogStillHasIsFound() throws {
+        (Log.on, Log.kept) = (true, [("photo7-page1.musicxml", Data(Scores.written("C E G E | D F A F").utf8)), ("photo17-page2.musicxml", Data(Scores.written("E E E E").utf8))])
+        defer { (Log.on, Log.kept) = (false, []) }
+        let kept = try [7, 8, nil].map { PhotoReader.logged(try old("C E G E | D F A B", photo: $0))?.pages }
+        #expect(kept == [[.init(text: Scores.written("C E G E | D F A F"), height: 420)], nil, nil])
+    }
+
+    /// Only where the app could read it anew and knows nothing of its first reading.
+    @Test(arguments: [("a photo", true), ("no reader", false), ("no picture", false), ("written by hand", false), ("its reading is kept", false), ("the log has it", false), ("it was corrected", false)])
+    func itIsAskedWhetherAnOldPieceIsReadAnew(_ what: String, _ isOld: Bool) async throws {
+        finds([1])
+        defer { (Log.on, Log.kept) = (false, []) }
+        var own = try old("C E G E | D F A B", photo: 7)
+        switch what {
+        case "no reader": PhotoReader.reader = nil
+        case "no picture": try FileManager.default.removeItem(at: Pieces.shared.picture(own.id))
+        case "written by hand": own.source = .hand
+        case "its reading is kept": Pieces.shared.keep(ScanKept(pages: [.init(text: "C", height: 420)]), of: own.id)
+        case "the log has it": (Log.on, Log.kept) = (true, [("photo7-page1.musicxml", Data(Scores.written("C E G E | D F A F").utf8))])
+        case "it was corrected": own.corrected = 1
+        default: break
+        }
+        #expect(await PhotoReader.isOld(own) == isOld)
+    }
+
+    /// Nobody knows which of its bars the user changed: all that is read otherwise is only offered.
+    @Test(arguments: [(true, nil), (false, true)] as [(Bool, Bool?)]) func anOldPieceIsReadAnew(_ corrects: Bool, _ isPlain: Bool?) async throws {
+        Store.shared.settings.correctsScans = corrects
+        PhotoReader.reader = { _, _, _, progress in
+            guard progress(0.5) else { throw CancellationError() }
+            return (try Sheet(file: Data(Scores.written("C E G E | D F A F").utf8)), ScanFixes(), [], "as it was written")
+        }
+        let own = try old("C E G E | D F A B"), told = told
+        try await PhotoReader.readAgain(own.id) { told.say("\($0)"); return true }
+        let kept = try #require(await Pieces.shared.reading(own.id))
+        #expect(Pieces.shared[own.id]?.sheet == own.sheet && kept.changes?.map(\.isMade) == [false] && kept.changes?.map(\.bar) == [1] && kept.isPlain == isPlain)
+        #expect(told.all == ["0.0", "0.5"] && kept.pages == [.init(text: "as it was written", height: 420, number: 0)])
+        let now = try #require(Pieces.shared[own.id])
+        #expect(await !PhotoReader.isOld(now))
+    }
+
+    @Test func anOldPieceWithoutItsPictureIsNotRead() async throws {
+        finds([1])
+        let own = Scores.piece(Scores.twoBars, source: .picture)
+        await #expect(throws: (any Error).self) { try await PhotoReader.readAgain(own.id) { _ in true } }
+        #expect(told.all.isEmpty)
     }
 
     // MARK: Several pages

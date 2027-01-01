@@ -24,7 +24,8 @@ struct Guide: Equatable {
     private static let doubled = " In a chord a note may be doubled in another octave."
     private static let steady = "The tempo stays as you set it."
     private static let unknown = " “I don’t know” shows the answer and brings the next question. It counts as a miss."
-    private static let skip = " “Skip” goes on without the answer, and nothing counts."
+    private static let skip = " “Skip” goes on without the answer, and nothing counts." + levels
+    private static let levels = " “Too easy” takes it as known, and the next harder thing comes. “Too hard” brings back the easier one before it."
     /// Of new music. `isHeard`: it is found by ear.
     private static func stays(_ settings: Settings, isHeard: Bool = false, isFree: Bool = false) -> String {
         let bars = settings.bars
@@ -346,6 +347,7 @@ struct Guide: Equatable {
                     : kind == .melody ? "Notes, lengths, tempo and rests, as strictly as in Sight reading, \(isExact ? "in the right octave" : "in any octave that you stay in"). Of the easiest phrases only the notes count, until one was right. The first try counts."
                     : kind == .side ? "Only the direction: any key above or below the first note, or the same key."
                     : kind.isWhole || kind.base == .hands ? Self.recalled(kind) + (subject == .shift ? " The first try counts." : " The first try counts. The speaker button plays the question again.")
+                    : kind == .circle ? "The right keys, each in any octave."
                     : "The right notes" + ([.staff, .far, .clef].contains(kind) ? ", in the written octave." : isExact ? ", in the right octave." : ", in any octave." + (kind.hasChords ? Self.doubled : "")) + (subject == .shift ? " The first try counts." : subject != .theory ? " The first try counts. The speaker button plays the question again." : ""),
                 "How it goes on": kind.hasBeat ? stays(settings, isHeard: true, isFree: isFree) : nil,
                 "How often it sounds": kind.isShift && !kind.isWhole ? "Twice until you got it right once, then once. You can answer before the second time." : nil,
@@ -594,6 +596,7 @@ extension Quiz.Kind {
         case .tune: "Play a chord that fits the notes of the tune, bar by bar."
         case .far: "Play the written note in its octave."
         case .clef: "Play the written note; the clef is not treble or bass."
+        case .circle: "Play the tonic of the key asked for, in any octave. Some questions are answered by a tap."
         case .made: "A chord that is new: play its coloured notes together, with the same note at the bottom. Then say which chord it is, and later find it where nothing is coloured. Tap the answer, or play its key."
         case .leads: "The music stops after the coloured notes. Play the chord that comes next, in any position."
         case .home: "Play the tonic of the key that the passage is in."
@@ -659,6 +662,7 @@ extension Quiz.Kind {
         case .tune: "Look for a chord with the long notes and those on the beat. I, IV and V fit most tunes."
         case .far: "Count from the nearest octave that you know: each ledger line is a third."
         case .clef: "The alto and tenor clefs mark middle C, on the third and the fourth line; the soprano clef on the first."
+        case .circle: "C is at the top. Each step clockwise is a fifth up and one sharp more, each step counterclockwise a fifth down and one flat more. Major keys stand outside, minor keys inside: both keys of a place have the same signature. The names show after your answer."
         case .made: "Find the lowest note first, then the others, each once. What does not fit into thirds over one root passes by and is left out."
         case .leads: "Look for the leading note, a half step under its goal: it goes up, and the seventh of the chord goes down. What they reach belongs to the next chord."
         case .home: "Look at the signature, at the signs in the bars, and at the last chord. A major key and a minor one share each signature."
@@ -714,11 +718,11 @@ extension Guide {
         let own = "Switch “Automatic” off to choose everything on this page."
         switch subject {
         case nil:
-            return Guide("Automatic practice", "It finds your weakest areas and works on each for a while every day.", [
+            return Guide("Automatic practice", "Many short sessions, each in another field than the two before it.", [
                 "The first days": "Each training begins with a short check-up, from the easiest things up, until the first mistakes show where to begin. What you already know is left out.",
-                "Every day": "Each training has one turn a day, on the area that needs it most. Then come the bars that you added yourself, all of them. All the time that is left goes to what never runs out: sight reading, transposing at sight, melodies by ear, improvisation, lead sheets. What a short day did not reach comes first the next day.",
+                "What comes": "Technique, pieces, reading and transposing, improvising, listening, theory and rhythm take turns, about five minutes each. A weak field comes more often. Of each the area comes that waited longest, and new ones come in from day to day. What a short day did not reach comes first the next day.",
                 "How long": "As long as you like. Stop at any time: tomorrow it goes on where it matters most.",
-                "Something else": "“Skip” leaves the exercise or the question that is open. “Next training” goes on to the next one. One that you leave in its first \(settings.practiceShort) minutes comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
+                "Something else": "“Skip” leaves the exercise or the question that is open. “Too easy” takes it as known, and the next harder thing comes; “Too hard” brings back the easier one before it, and this one waits until that is known. Both change what comes on the next days, too, and “Undo” in the message takes a press back. “Next training” goes on to the next one. What you leave before you have finished anything in it comes once more after all others. “Skip the check-up” leaves out only the check-up. “Not today” leaves out the whole training until tomorrow. In a break of sheet music, “Once more” begins the exercise anew.",
                 "What is off": "With the gear on this page you turn trainings off."])
         case .keys:
             return Guide("Sight reading", "New music, played straight away and in time.", [
@@ -885,18 +889,26 @@ struct GuideButton: View {
     }
 }
 
-/// The line above an exercise.
+/// The line above an exercise. Its place stays at the end, when there is nothing to do any more: the music does not move.
 struct TaskLine: View {
     let guide: Guide?
+    @State private var high = 0.0
 
     var body: some View {
-        if let guide {
-            ViewThatFits(in: .horizontal) {
-                Text(guide.task).font(.title3.weight(.medium)).lineLimit(1)
-                Text(guide.task).font(.body.weight(.medium)).lineLimit(1)
-                Text(guide.task).font(.subheadline.weight(.medium)).lineLimit(2).minimumScaleFactor(0.87)
+        ZStack {
+            if let guide {
+                ViewThatFits(in: .horizontal) {
+                    Text(guide.task).font(.title3.weight(.medium)).lineLimit(1)
+                    Text(guide.task).font(.body.weight(.medium)).lineLimit(1)
+                    // As many lines as it takes: this says what to do.
+                    Text(guide.task).font(.subheadline.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: Double.self) { $0.size.height } action: { high = $0 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // Larger it would take the room of the music in a small window.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: .infinity, minHeight: max(40, high))
     }
 }

@@ -62,11 +62,13 @@ final class Library {
     /// Those in 4/4 that their page counts in halves, made by tools/sight-reading/halves.py.
     private let halves: Set<Substring>
     private var texts: [Int: [ArraySlice<UInt8>]] = [:]
-    private(set) lazy var engraver = {
+    /// Made on the first use, once: pages that open and work beside them may ask for it at the same moment.
+    private static let made = {
         let fonts = Bundle.main.url(forResource: "data", withExtension: nil), engraver = fonts.flatMap(Engraver.init)
         if engraver == nil { log.error("no engraver: \(fonts == nil ? "its folder is not in the app" : "it does not begin", privacy: .public)") }
         return engraver
     }()
+    var engraver: Engraver? { Self.made }
 
     /// `folder`: the app's own files.
     init(_ files: [URL] = (Bundle.main.urls(forResourcesWithExtension: "scores", subdirectory: nil) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent },
@@ -286,16 +288,33 @@ final class Library {
         return own
     }
     var isMeasured: Bool { reaches != nil }
+    /// All notes of each of these hands lie within a fifth. Of a hundred drawn at random 16 fit, and the notes themselves tell it only once a whole work is unpacked.
+    func staysInPlace(_ index: Int, _ hands: [Int]) -> Bool {
+        let own = reach(index)
+        return hands.allSatisfy { let hand = $0 == 0 ? own.right : own.left; return hand.high >= hand.low && hand.high - hand.low <= 7 }
+    }
     func knows(_ index: Int) -> Bool { reaches != nil || some[index] != nil }
 
     /// Measures all of them beside everything else, for a keyboard with fewer keys: once for these files, then it stands in the caches.
-    func measure(_ folder: URL = .cachesDirectory, then done: @escaping @MainActor () -> Void = {}) {
-        guard reaches == nil, !isMeasuring, !extracts.isEmpty else { return }
+    /// `again: false`: only what stands there is read; to measure takes all cores about a minute.
+    func measure(_ folder: URL = .cachesDirectory, again: Bool = true) {
+        guard reaches == nil, !extracts.isEmpty else { return }
+        // Asked for while it only looks whether they stand there.
+        if isMeasuring { isWanted = isWanted || again; return }
         isMeasuring = true
         let (files, works, extracts) = (files, works, extracts), file = folder.appending(path: "reaches-\(extracts.count)-\(files.reduce(0) { $0 + $1.count }).bin"), began = ProcessInfo.processInfo.systemUptime
         DispatchQueue.global(qos: .utility).async {
             var out = (try? Data(contentsOf: file)).flatMap { data in data.count == 5 * extracts.count ? stride(from: 0, to: data.count, by: 5).map { Reach(kept: [UInt8](data[$0..<$0 + 5])[...]) } : nil }
             let isRead = out != nil
+            if !isRead, !again {
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        self.isMeasuring = false
+                        if self.isWanted { self.measure(folder) }
+                    }
+                }
+                return
+            }
             if out == nil {
                 let lines = Dictionary(grouping: extracts.indices) { extracts[$0].work }.sorted { $0.key < $1.key }
                 var all = [Reach](repeating: Reach([UInt8]()), count: extracts.count)
@@ -313,19 +332,20 @@ final class Library {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     (self.reaches, self.isMeasuring, self.some) = (out, false, [:])
-                    done()
                 }
             }
         }
     }
-    private var isMeasuring = false
+    private var isMeasuring = false, isWanted = false
 
+    /// How many were looked through so far: each time a whole work is unpacked, and the page stands still.
+    private(set) var looked = 0
     /// Each of these hands has one note at a time; `inPlace`: all of them within a fifth, so that the fingers stay where they are. The marks name only what is hard:
     /// two notes together now and then are not among them.
     func isLine(_ index: Int, _ hands: [Int], inPlace: Bool) -> Bool {
         let question = Line(index: index, hands: hands, inPlace: inPlace)
         if let known = lines[question] { return known }
-        let answer = isLine(question); lines[question] = answer
+        let answer = isLine(question); lines[question] = answer; looked += 1
         return answer
     }
     /// What was asked of an extract: its text is long to read, and of thirty hardly one is such a line.
@@ -413,6 +433,8 @@ struct Shelf {
     var signs: Int?
     /// The keys that there are, and how many half steps above the page it is played.
     var room = Room.whole, by = 0
+    /// Only extracts in which these hands keep their place, once all are measured.
+    var inPlace: [Int]?
 
     init(_ reading: Reading, _ library: Library, hasBook: Bool, seen: Set<String>) {
         self.library = library
@@ -487,7 +509,9 @@ struct Shelf {
     /// `hand`: only this one plays. Until all are measured, one that does not fit may come: `fits` tells.
     mutating func pop(_ style: String, key: MusicKey, level: ClosedRange<Double>, slack: Double, _ search: Search, hand: Int? = nil) -> Int? {
         let isCut = !room.isWhole && library.isMeasured
-        guard let all = extracts[style]?.filter({ library.extracts[$0].isMinor == key.isMinor && (isFree || !library.extracts[$0].isFree) && (metre == nil || library.extracts[$0].metre == metre) && (swing == nil || library.extracts[$0].swing == swing) }), !all.isEmpty else { return nil }
+        guard let all = extracts[style]?.filter({ index in
+            library.extracts[index].isMinor == key.isMinor && (isFree || !library.extracts[index].isFree) && (metre == nil || library.extracts[index].metre == metre) && (swing == nil || library.extracts[index].swing == swing) && inPlace.map { library.staysInPlace(index, $0) } != false
+        }), !all.isEmpty else { return nil }
         for wider in stride(from: 0, through: search == .new || search == .old ? slack : 10, by: 0.25) {
             let near = all.filter {
                 let own = self.level($0, sharps: signs ?? key.sharps)

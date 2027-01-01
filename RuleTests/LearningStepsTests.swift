@@ -123,12 +123,26 @@ import Testing
         #expect(after.map(\.text) == ["Played today", "The last time 96% of the notes right"] && after.map(\.isNext) == [false, true] && after[0].hold == .firm)
     }
 
+    /// It was too easy: reached, without a result of its own, and the next one comes.
+    @Test func whatWasTooEasyIsReached() {
+        var own = piece()
+        own.set(.firstReading, known: true, on: 0)
+        #expect(steps(own).readings.map(\.hold) == [.firm, .firm] && steps(own).readings.map(\.text) == steps(piece()).readings.map(\.text))
+        #expect(steps(own).sections.map(\.hold) == [.new, .new, .new] && steps(own).sections[0].isNext)
+        own.set(.section(0..<8), known: true, on: 0)
+        #expect(steps(own).sections.map(\.hold) == [.firm, .new, .new])
+        own.set(.whole, known: true, on: 0)
+        #expect(steps(own).whole.map(\.hold) == [.firm, nil])
+        own.set(.free, known: true, on: 0)
+        #expect(steps(own).whole.map(\.hold) == [.firm, .firm])
+    }
+
     // MARK: What is played
 
     @Test(arguments: [(Work.Stage.firstReading, true, false), (.secondReading, true, false), (.free, true, true), (.whole, false, true)])
     func aReadingIsTheWholePieceAtItsTempo(_ stage: Work.Stage, _ isFree: Bool, _ asPrinted: Bool) {
         let own = piece(), part = steps(own).part(stage)
-        #expect(part == .init(id: own.id, bars: 0..<16, tempo: 100, isFree: isFree, asPrinted: asPrinted))
+        #expect(part == .init(id: own.id, bars: 0..<16, tempo: 100, isFree: isFree, asPrinted: asPrinted, stage: stage))
     }
 
     /// `tempo`: of the piece. None is slower than ten beats a minute.
@@ -258,6 +272,21 @@ import Testing
         #expect(try readings() == 1)
         turn.finish(own.id)
         #expect(try readings() == 1, "once")
+    }
+
+    /// "Too easy" and "Too hard" went on to another step on the same page: what was played then is of that one, or, slower than the step or with one hand, of none.
+    @Test(arguments: [(Work.Stage.whole, 0, 1), (nil, 0, 0)] as [(Work.Stage?, Int, Int)]) func afterAnotherStepOnTheSamePage(_ stage: Work.Stage?, _ readings: Int, _ wholes: Int) throws {
+        var own = piece(), turn = LearningTurn()
+        Pieces.shared.stepped = (.free, [:])
+        turn.begin(.firstReading, of: own)
+        #expect(Pieces.shared.stepped == nil, "what an earlier page left")
+        own.plays = every(right(0))
+        Pieces.shared.save(own)
+        Pieces.shared.stepped = (stage, [:])
+        turn.part = nil
+        turn.finish(own.id)
+        let way = Pieces.shared[own.id]?.way
+        #expect(way?.readings.count == readings && way?.wholes.count == wholes && Pieces.shared.stepped == nil)
     }
 
     // MARK: Where the sections begin

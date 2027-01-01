@@ -127,6 +127,17 @@ import Testing
         #expect(read("2026-12-26.log") == ["09:05:07.250 kept \(name), 5 bytes"])
     }
 
+    /// A photo that was read twice: what was written last, also on another day.
+    @Test func theLastOneWithAnEndIsFound() {
+        let own = log()
+        _ = own.keep(Data("first".utf8), "photo7-page1.musicxml")
+        time.now = Self.date(27)
+        _ = own.keep(Data("second".utf8), "photo7-page1.musicxml")
+        _ = own.keep(Data("another".utf8), "photo17-page1.musicxml")
+        #expect(own.kept("-photo7-page1.musicxml") == Data("second".utf8))
+        #expect(own.kept("-photo8-page1.musicxml") == nil)
+    }
+
     /// The copies of all days lie in one folder: none has the name of another, kept at the same moment.
     @Test func thoseOfTheSameNameStandBesideEachOther() {
         let log = log(), all = Set((0..<5).map { _ in log.keep(Data([1]), "score.xml") })

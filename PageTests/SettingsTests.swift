@@ -3,12 +3,12 @@ import Testing
 
 /// The one menu of the settings: how each page leads to it, and what it does with what is changed there.
 @MainActor @Suite(.serialized) struct SettingsTests {
-    /// From each training, the pieces and the repertoire it opens at the page of that one, from Free play at the sound, and leads up to the whole menu.
+    /// From each training, the pieces and the repertoire it opens at the page of that one, from Free play at the sound, from Sight Reading Factory at the pedals, and leads up to the whole menu.
     @Test(arguments: Category.allCases.flatMap(\.places)) func opensAtItsTraining(_ place: Place) async throws {
         let app = try await Visit()
         try await app.tap(place.title)
         try await app.tap("Settings")
-        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place.title))
+        #expect(app.bar == (place == .freePlay ? "Sound and keyboard" : place == .factory ? "Pedals" : place.title))
         try await app.back()
         #expect(app.bar == "Settings")
         try await app.tap("Done")
@@ -98,8 +98,8 @@ import Testing
     // MARK: The search
 
     /// Types it and waits until this is found. The build of the tests takes 2 to 8 s to get the search ready on a full Mac, the player's 0.1 s.
-    private func search(_ text: String, finds name: String, in app: Visit, _ place: SourceLocation = #_sourceLocation) async throws {
-        try await app.search(text, place)
+    private func search(_ text: String, finds name: String, in app: Visit, isPasted: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
+        try await app.search(text, isPasted: isPasted, place)
         try await app.see(name, begins: true, within: 60, place)
     }
 
@@ -178,16 +178,19 @@ import Testing
         try await app.close()
     }
 
-    /// Behind a switch that is off it leads to the switch, and stands there once that is on.
+    /// Behind a switch that is off it leads to the switch, and stands there once that is on. The next search names the switch no longer, also where its words come all at once.
     @Test func behindASwitch() async throws {
         let app = try await Visit(#"{"divides":false}"#)
         try await app.tap("Settings")
         try await search("Ticks between beats below", finds: "Ticks between beats below", in: app)
+        #expect(app.says("with “Ticks between slow beats”"))
         try await app.tap("Ticks between beats below", begins: true)
         try await app.wait(5, "the page does not go to the switch") { app.one("Ticks between slow beats")?.isHittable == true }
         #expect(app.one("Ticks between beats below", begins: true) == nil)
         try await app.turn("Ticks between slow beats")
         try await app.see("Ticks between beats below", begins: true)
+        try await search("Ticks between beats below", finds: "Ticks between beats below, ", in: app, isPasted: true)
+        try await app.wait(5, "the switch is still asked for") { !app.says("with “Ticks between slow beats”") }
         try await app.close()
     }
 }

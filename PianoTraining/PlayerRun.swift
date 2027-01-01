@@ -20,7 +20,6 @@ class PlayerRun {
     /// How loud the clicks are beside each other: the first of a bar, the others, those between.
     @ObservationIgnored private var shares: [Float] = MetronomeClick.allCases.map { $0.share(weak: 0.6, between: 0.6) }
     @ObservationIgnored private var playsKeys = false
-    @ObservationIgnored private var restsFromKeys = false
     /// The last question on the sampler.
     @ObservationIgnored private(set) var striking: Task<Void, Never>?
     /// The last question sent to the keyboard, and when it ends.
@@ -236,7 +235,7 @@ class PlayerRun {
     private func beginListenSchedule() {
         listenTask?.cancel()
         let audition = MetronomeAudition(tempo: listenTempo, metre: listenMetre)
-        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds
+        let clicks = audition.clicks(listenSubdivision), barSeconds = audition.barSeconds * Double(audition.bars)
         let ahead = 0.08 + latency, start = Clock.now + 0.17 + ahead
         listenTask = Task { @MainActor [weak self] in
             var bar = 0
@@ -347,6 +346,7 @@ class PlayerRun {
         }
     }
 
+    @ObservationIgnored private var restsFromKeys = false
     /// While the microphone listens the iPad plays nothing: its engine would take the sound for itself and end the recording.
     func rest(_ on: Bool) {
         if on, playsKeys { restsFromKeys = true; playKeys(false) } else if !on, restsFromKeys { restsFromKeys = false; playKeys(true) }

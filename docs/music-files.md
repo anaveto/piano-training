@@ -21,7 +21,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Others.duets` | Playing with others | the home page has no Playing with others |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
-| `Performances.data` | Great performances | the home page has no Great performances; "Side by side" compares only the player's own playings |
+| `Performances.data`, `Performances-2.data` and so on | Great performances | the home page has no Great performances; "Side by side" has only the videos and recordings that the player adds |
 
 The author's copy of the app holds about 72,000 extracts from 10,000 pieces for Sight reading, 1,723 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
@@ -118,9 +118,9 @@ The tools that make these four files are not in this repository. `Repertoire.pie
 
 ## Recordings for Great performances: Performances.data
 
-- The notes of pianists' recordings, each with its player and most with their video.
-- `tools/performances/` makes the file from the collections named under [Credits](../README.md#credits-and-licenses); the first lines of each tool say what it takes. `candidates.py` finds the recordings of each score, `heard.py` and `fans.py` ask how well known recording and pianist are, `songs.py` which song a video plays, `long.py` which pieces are inside a long video, and `make.py` packs them.
-- `tools/lay-performances.swift` lays every recording on its score; what does not fit is left out.
+- The notes of pianists' recordings, each with its player and most with their video. What does not fit into 95 MB goes on in `Performances-2.data` and so on.
+- `tools/performances/` makes the file from the collections named under [Credits](../README.md#credits-and-licenses); the first lines of each tool say what it takes. `match.py` finds by the notes which score a piece of the collection is (`tools/all-notes.swift` writes out those of the scores), `candidates.py` the recordings of each, `heard.py` and `fans.py` ask how well known recording and pianist are, `songs.py` which song a video plays, `long.py` which pieces are inside a long video, and `make.py` packs them.
+- `tools/lay-performances.swift` lays every recording on its score, or on the best known recording where there is none; what does not fit is left out.
 - `tools/check-alike.swift` checks the places that differ: it changes a recording in known bars and looks whether these bars are found.
 - `tools/check-notes.swift` checks the notes that the app writes down from sound against those that were played.
 

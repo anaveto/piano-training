@@ -22,8 +22,9 @@ def learn(X, y, weight=3.0):
 def read(path):
     """(entry, notes) of a Performances.data"""
     data = open(path, "rb").read(); size = struct.unpack("<I", data[4:8])[0]; head = json.loads(data[8:8 + size])
+    files = {1: data} | {n: open(path.replace(".data", "-%d.data" % n), "rb").read() for n in {e["part"] for e in head["performances"] if "part" in e}}
     def notes(e):
-        raw = lzma.decompress(data[e["offset"]:e["offset"] + e["length"]]); n = len(raw) // 6; return np.c_[np.cumsum(np.frombuffer(raw, "<u2", n)) / 1000, np.frombuffer(raw, "u1", n, 4 * n), np.frombuffer(raw, "u1", n, 5 * n), np.frombuffer(raw, "<u2", n, 2 * n) / 250]
+        raw = lzma.decompress(files[e.get("part", 1)][e["offset"]:e["offset"] + e["length"]]); n = len(raw) // 6; return np.c_[np.cumsum(np.frombuffer(raw, "<u2", n)) / 1000, np.frombuffer(raw, "u1", n, 4 * n), np.frombuffer(raw, "u1", n, 5 * n), np.frombuffer(raw, "<u2", n, 2 * n) / 250]
     return head, notes
 
 def known(path, levels, shares, most=3):

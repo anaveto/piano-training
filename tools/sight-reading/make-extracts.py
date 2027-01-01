@@ -58,6 +58,17 @@ def sounding(root):
     return out, start, upbeat
 
 
+def metres(root):
+    """Those that are written, and those of the bars in which something is played."""
+    written, played, now = set(), set(), None
+    for bar in root.find('part').findall('measure'):
+        time = bar.find('attributes/time')
+        if time is not None: now = (time.findtext('beats'), time.findtext('beat-type'))
+        written.add(now)
+        if bar.find('note/pitch') is not None: played.add(now)
+    return written, played
+
+
 def is_minor(notes, sharps):
     """Of the two keys with this signature the one whose notes sound longer."""
     weight = [0] * 12
@@ -136,6 +147,8 @@ def one(job):
             if len(notes) < 4: raise extracts.Unfit('few notes')
             places.append(hands.meeting(root)); apart = hands.apart(root, score.written, piece['source'])
             if apart: raise extracts.Unfit(apart)
+            shown, played = metres(root)
+            if len(shown) > 1 and len(played) < 2: raise extracts.Unfit('the metre changes only where nothing is played')
             # The same bars again, in whichever key: not engraved a second time.
             same = alike(notes)
             if same in met: raise extracts.Unfit('the same again')
@@ -154,7 +167,7 @@ def one(job):
         if answer != 'ok': why[answer[:60]] += 1; continue
         sharps = int(root.findtext('.//key/fifths')); met.add(same)
         first = next(i for i, bar in enumerate(score.bars) if bar['start'] >= a); taken.append((a, b))
-        out.append(dict(text=text, written=score.written, features=written, minor=is_minor(notes, sharps), reach=extracts.reach(root, shared=is_shared(piece)), bar=score.number(first), bars=bars, flags=difficulties(root, notes) | THREE * ('hands' in root.attrib) | CHANGES * (len({(x.findtext('beats'), x.findtext('beat-type')) for x in root.iter('time')}) > 1),
+        out.append(dict(text=text, written=score.written, features=written, minor=is_minor(notes, sharps), reach=extracts.reach(root, shared=is_shared(piece)), bar=score.number(first), bars=bars, flags=difficulties(root, notes) | THREE * ('hands' in root.attrib) | CHANGES * (len(metres(root)[0]) > 1),
                         density=len(notes) * extracts.QUARTER / total, metre=(int(root.findtext('.//time/beats')), 0 if piece.get('free') else int(root.findtext('.//time/beat-type'))), home=sharps + 7,
                         covers=[i for i, (bars_, at) in enumerate(there) if bars_ < bars and at and a <= at[0] and at[1] <= b]))
         why['good'] += 1

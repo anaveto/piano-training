@@ -37,18 +37,18 @@ import Testing
         return Performances(file)
     }
 
-    /// The page with the notes of all pianists read: it would look for them in the app's own file.
-    private func open(_ page: SideBySide, _ store: Performances, _ size: CGSize) async throws -> Visit {
+    /// The page with the notes of all pianists read.
+    private func open(_ page: SideBySide, _ size: CGSize) async throws -> Visit {
         for one in page.performances.reversed() {
             page.second = .pianist(one.id)
-            await page.load(store)
+            await page.load()
         }
         #expect(page.performances.allSatisfy { page.takes[.pianist($0.id)] != nil })
         return try await Visit(on: NavigationStack { SideBySideView(page, player: Drawn.player) }, size)
     }
     private func piece(_ size: CGSize) async throws -> Visit {
         let store = try store([(first, playing()), (second, playing(loud: 10..<12))], piece: "made-up")
-        return try await open(SideBySide(Work(id: "made-up", sheet: sheet, source: .hand), store, folder: emptyFolder()), store, size)
+        return try await open(SideBySide(Work(id: "made-up", sheet: sheet, source: .hand), store, folder: emptyFolder()), size)
     }
 
     /// Keys of the player, the last one just now.
@@ -101,7 +101,7 @@ import Testing
         try await app.tap("Stop")
         try await app.gone("Stop")
         play(playing(loud: 4..<6))
-        try await app.see("These places differ most. Hear both, and play again if you like.", within: 15)
+        try await app.see("The largest differences stand first. Hear both, and play again if you like.", within: 15)
         try await app.scroll(to: "Next: \(second)", .button)
         try await app.tap("Next: \(second)")
         #expect(app.one("\(second), 1980, ", .selected, begins: true) != nil)
@@ -113,7 +113,7 @@ import Testing
     /// A recording without a score: its places are named by the time in it, and no score is drawn.
     @Test(arguments: [Drawn.upright, Drawn.across]) func aRecording(_ size: CGSize) async throws {
         let title = "Made-up blues", store = try store([(first, playing())], piece: title, style: "jazz"), solo = try #require(store.solos[Performances.tune("jazz", title)]?.first)
-        let app = try await open(try #require(SideBySide(solo, store, folder: emptyFolder())), store, size)
+        let app = try await open(try #require(SideBySide(solo, store, folder: emptyFolder())), size)
         try await app.see(begin)
         #expect(app.bar == title)
         app.isClear()

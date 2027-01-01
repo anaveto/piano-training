@@ -130,10 +130,11 @@ extension Sheet {
         let clefs = bars[bar].clefs, signs = bars[bar].signs ?? []
         out.bars[bar].clefs = (0...1).map { staff in var own = clefs.last { $0.staff == staff && $0.tick <= from } ?? clef(staff, at: bar); own.tick = 0; return own }
             + clefs.filter { from < $0.tick && $0.tick < to }.map { var own = $0; own.tick -= from; return own }
-        // A hairpin that is open goes on, one that has ended does not begin again.
+        // A hairpin or a pedal line that is open goes on, one that has ended does not begin again.
         let hairpins = Dictionary(signs.filter { $0.isHairpin && $0.tick < from }.map { ($0.number, $0) }) { $1 }.values.sorted { $0.number < $1.number }
         let here = (hairpins + signs.filter { $0.tick >= from && ($0.tick < to || isLast) }).map { var own = $0; own.tick = max(0, own.tick - from); return own }
         out.bars[bar].signs = from > 0 ? here.compactMap { $0.parted.after } : here
+        if from > 0, let own = pedalLine(at: bar, from), !here.contains(where: { $0.isPedal && $0.tick == 0 }) { out.bars[bar].signs = [own] + (out.bars[bar].signs ?? []) }
         out.bars[bar].octaves = bars[bar].octaves?.compactMap { own in
             let end = min(own.to ?? whole, to)
             return max(own.from, from) < end ? Octaves(staff: own.staff, from: max(own.from, from) - from, to: end < to ? end - from : nil, up: own.up) : nil
@@ -333,11 +334,11 @@ extension Sheet {
     /// Bars as MusicXML for one line, and what each of its notes is here. `isFile`: for other programs, and for this one to read again. `isPlain`: without octave lines, beside another one's part.
     private func music(_ range: Range<Int>, ties: [Engraving.Spot: Engraving.Spot], slurs all: [Slur]? = nil, empty: Bool = false, isFile: Bool = false, isPlain: Bool = false, continues: Bool = false) throws -> (Music, [Engraving.Spot]) {
         let part = Node("part", ["id": "P1"]), root = Node("score-partwise", ["version": "4.0"], [Node("part-list", [:], [Node("score-part", ["id": "P1"], [Node("part-name")])]), part])
-        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: Set<Int> = []
+        var spots: [Engraving.Spot] = [], octaves: [Int] = [], begun = 0, open: [Int: Int] = [:]
         let metres = metres
         // The slurs of each event by numbers, the same one again only where the slur before it has ended, also in the order of the file: in an earlier bar, or
-        // before it in its voice. Hairpins that the line before left open go on from its first note.
-        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: String] = [:], numbers: [Slur] = []
+        // before it in its voice. Hairpins that the line before left open go on from its first note, each at its own staff.
+        var curves: [Place: (stops: [Int], starts: [Int])] = [:], hairpins: [Int: Sign] = [:], numbers: [Slur] = []
         for own in slurs(in: range, of: all).sorted(by: { ($0.from, $0.to) < ($1.from, $1.to) }) {
             let bar = own.from.bar, voice = own.from.voice
             let index = numbers.firstIndex { $0.to.bar < bar || $0.to.bar == bar && $0.to.event < own.from.event && [$0.from, $0.to, own.to].allSatisfy { $0.bar != bar || $0.voice == voice } } ?? numbers.count
@@ -346,10 +347,10 @@ extension Sheet {
             curves[own.to, default: ([], [])].stops.append(index + 1)
         }
         for bar in bars[..<range.lowerBound] {
-            for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign.name }
+            for sign in bar.signs ?? [] where sign.isHairpin { hairpins[sign.number] = sign.name == "stop" ? nil : sign }
         }
         // The glissandos of each voice that go to its next note.
-        var glides: [Int: [String]] = [:]
+        var glides: [Int: [String]] = [:], crosses = false
         let drawn = isFile || isPlain ? [] : octaveLines(range)
         for own in drawn { octaves += [own.begin, own.end, own.staff, own.up] }
         let stops = Set(ties.filter { range.contains($0.key.bar) && range.contains($0.value.bar) }.map(\.value)), sharps = sharps(at: range.lowerBound)
@@ -389,9 +390,9 @@ extension Sheet {
             // Octave lines of its own; the engraver adds others.
             let shifts = (bar.octaves ?? []).filter { $0.from < whole }.map { (staff: $0.staff, from: $0.from, to: min(whole, $0.to ?? whole), up: $0.up) }
             if number == range.lowerBound {
-                for (own, name) in hairpins.sorted(by: { $0.key < $1.key }) where !(bar.signs ?? []).contains(where: { $0.tick == 0 && $0.number == own && $0.isHairpin }) {
-                    measure.children.append(Sign(name: name, number: own, staff: 0, tick: 0).node())
-                    open.insert(own)
+                for (own, sign) in hairpins.sorted(by: { $0.key < $1.key }) where !(bar.signs ?? []).contains(where: { $0.tick == 0 && $0.number == own && $0.isHairpin }) {
+                    measure.children.append(Sign(name: sign.name, number: own, staff: sign.staff, tick: 0).node())
+                    open[own] = sign.staff
                 }
             }
             // A hairpin that goes on in the next line ends with this one.
@@ -422,19 +423,19 @@ extension Sheet {
                 if begun <= own.begin, own.end <= begun + whole { room("stop", own.end) }
             }
             // One that stands behind the end, as in a bar that was read too long, comes at the end: none is lost.
-            for var sign in isFile ? bar.signs ?? [] : signs(number, on: range) {
+            for var sign in isFile ? bar.signs ?? [] : signs(number, on: range, continues: continues) {
                 sign.tick = min(sign.tick, whole)
                 let isStop = sign.name == "stop"
-                if isStop, open.remove(sign.number) == nil { continue }
+                if isStop, open.removeValue(forKey: sign.number) == nil { continue }
                 // Longer than a line: the rest would not be seen, and pushes the notes together.
                 if !isFile, let text = sign.text, text.count > 110 { sign.text = text.prefix(109) + "…" }
                 go(to: sign.tick)
-                if sign.isHairpin, !isStop { open.insert(sign.number) }
+                if sign.isHairpin, !isStop { open[sign.number] = sign.staff }
                 measure.children.append(sign.node())
             }
             if number == range.upperBound - 1, !isFile {
                 go(to: whole)
-                open.sorted().forEach { measure.children.append(Sign(name: "stop", number: $0, staff: 0, tick: whole).node()) }
+                open.sorted { $0.key < $1.key }.forEach { measure.children.append(Sign(name: "stop", number: $0.key, staff: $0.value, tick: whole).node()) }
             }
             // The clefs of a staff stand in one voice, in the order of their times, one that begins something at each of them: behind a longer note a clef would come too late.
             // Where there is none, or it begins on the other staff, they have a voice of their own that is not seen; so they do beside a rest that only fills the staff.
@@ -483,6 +484,10 @@ extension Sheet {
                 !isFile && homes[voice.staff] == nil && voice.events.allSatisfy(\.pitches.isEmpty) && bar.voices.contains { other in other.staff != voice.staff && other.events.contains { $0.pitches.contains(where: \.isAcross) } }
             }
             for (v, voice) in bar.voices.enumerated() {
+                // A group over a bar line has one beginning and one end, where the bars beside this one are here, too.
+                let comes = number > range.lowerBound && linked(number, v, after: false) != nil, goes = number + 1 < range.upperBound && linked(number, v, after: true) != nil
+                if goes { crosses = true }
+                func isEnd(_ mark: Tuplets.Mark, _ depth: Int, _ length: Length) -> Bool { length.groups[depth].over.map { mark.begins ? !(comes && $0 & 2 > 0) : !(goes && $0 & 1 > 0) } ?? true }
                 let events = isFile ? voice.events : Self.filled(voice.events)
                 let starts = Self.starts(events, bar: whole), tuplets = Tuplets(events), usual = beams(events, starts, number, tuplets, metres[number]), beams = isFile ? usual : Self.nested(usual, events, tuplets), pairs = Self.pairs(events)
                 if voice.events.allSatisfy({ $0.gap != nil }) || isFiller(voice) { continue }
@@ -501,7 +506,7 @@ extension Sheet {
                     if !later.isEmpty { shift(to: start, voice.staff) }
                     wait(to: start, name, voice.staff)
                     if event.marks.contains("hidden") {
-                        let marks = tuplets.marks[e].map { [Node("notations", [:], $0.map { Node("tuplet", ["type": $0, "bracket": "no"]) })] } ?? []
+                        let marks = tuplets.marks[e].map { [Node("notations", [:], $0.filter { isEnd($0, tuplets.depths[$0.group], event.length) }.map { let end = tuplets.node($0, event.length, beams, isTurned: false); end.attributes["bracket"] = "no"; return end })] } ?? []
                         measure.children.append(Node("note", ["print-object": "no"], [Node("rest"), Node("duration", text: "\(ticks)"), Node("voice", text: name), Node("type", text: Self.names[event.length.type]!)]
                                                          + (0..<event.length.dots).map { _ in Node("dot") } + [Node("time-modification", [:], [Node("actual-notes", text: "\(event.length.actual)"), Node("normal-notes", text: "\(event.length.normal)")]),
                                                                                                                 Node("staff", text: "\(voice.staff + 1)")] + beams[e].enumerated().map { Node("beam", ["number": "\($0.offset + 1)"], text: $0.element) } + marks))
@@ -516,10 +521,7 @@ extension Sheet {
                         marks += (glides[v] ?? []).map { Node($0, ["type": "stop", "number": "1"]) }
                         glides[v] = ahead ? ["glissando", "slide"].filter(event.marks.contains) : nil
                     }
-                    if let kind = tuplets.marks[e] { marks += kind.map { type in
-                        // Without the 2 of a tremolo.
-                        Node("tuplet", ["type": type, "bracket": tuplets.isOpen(e, beams) ? "yes" : "no"], type == "start" && pairs[e] != nil ? [("tuplet-actual", event.length.actual), ("tuplet-normal", event.length.normal)].map { Node($0, [:], [Node("tuplet-number", text: "\($1)")]) } : [])
-                    } }
+                    marks += (tuplets.marks[e] ?? []).filter { isEnd($0, tuplets.depths[$0.group], event.length) }.map { tuplets.node($0, event.length, beams, isTurned: pairs[e] != nil) }
                     for p in event.pitches.isEmpty ? [nil] : event.pitches.indices.map(Optional.some) {
                         let spot = Engraving.Spot(bar: number, voice: v, event: e, pitch: p), note = Node("note")
                         spots.append(spot)
@@ -590,6 +592,7 @@ extension Sheet {
             begun += whole
         }
         try Music.writeSigns(part, sharps)
+        if !isFile, crosses { Self.partGroups(part) }
         if !isFile { root.attributes["tempo"] = "shown" }
         if continues { root.attributes["continues"] = "yes" }
         if !octaves.isEmpty { root.attributes["octaves"] = octaves.map(String.init).joined(separator: " ") }
@@ -652,9 +655,25 @@ extension Sheet {
     }
 
     /// The signs of a bar where these bars are a line: the star of a pedal that goes up with the first note of a line stands at the end of the line before.
-    private func signs(_ bar: Int, on line: Range<Int>) -> [Sign] {
+    /// A pedal line that goes on from the line before, or into the next one, is open there. `continues`: these bars have the sign for it (`part`).
+    private func signs(_ bar: Int, on line: Range<Int>, continues: Bool = false) -> [Sign] {
         let own = bars[bar].signs ?? [], isFirst = bar > 0 && bar == line.lowerBound, isLast = bar + 1 == line.upperBound && bar + 1 < bars.count
-        return (isFirst ? own.compactMap { $0.parted.after } : own) + (isLast ? bars[bar + 1].signs ?? [] : []).compactMap { $0.parted.before }.map { var star = $0; star.tick = ticks(of: bar); return star }
+        var out = (isFirst ? own.compactMap { $0.parted.after } : own) + (isLast ? bars[bar + 1].signs ?? [] : []).compactMap { $0.parted.before }.map { var star = $0; star.tick = ticks(of: bar); return star }
+        let before = continues ? nil : pedalLine(at: bar)
+        if isFirst, let before, !own.contains(where: { $0.isPedal && $0.tick == 0 }) { out.insert(before, at: 0) }
+        if bar + 1 == line.upperBound, var last = out.last(where: \.isPedal) ?? before, !last.lifts, last.line != nil {
+            (last.name, last.tick, last.line) = ("pedal discontinue", ticks(of: bar), .whole)
+            out.append(last)
+        }
+        return out
+    }
+
+    /// The pedal line that is down right before this time, as it goes on from there.
+    func pedalLine(at bar: Int, _ tick: Int = 0) -> Sign? {
+        let last = bars[bar].signs?.last { $0.isPedal && $0.tick < tick } ?? bars[..<bar].reversed().lazy.compactMap { $0.signs?.last(where: \.isPedal) }.first
+        guard var own = last, !own.lifts, own.line != nil else { return nil }
+        (own.name, own.tick, own.line) = ("pedal resume", 0, .whole)
+        return own
     }
 
     /// The octave lines over these bars, from bar to bar in one, in ticks from the first of them.
@@ -708,35 +727,70 @@ extension Sheet {
         return staff == 0 ? .treble : .bass
     }
 
-    /// Where triplets, and other such groups, begin and end.
-    private struct Tuplets {
-        private(set) var marks: [Int: [String]] = [:], all: [ClosedRange<Int>] = [], loose: [Int] = []
+    /// Where triplets, and other such groups, begin and end: the outer ones first, then those inside of them.
+    struct Tuplets {
+        /// An end of one of them: which one of `all`.
+        struct Mark { let begins: Bool, group: Int }
+        private(set) var marks: [Int: [Mark]] = [:], all: [ClosedRange<Int>] = [], depths: [Int] = [], loose: [Int] = []
+        private let small: Set<Int>
 
-        /// Some of the group's notes have no beam: it needs a bracket.
-        func isOpen(_ event: Int, _ beams: [[String]]) -> Bool { all.first { $0.contains(event) }?.contains { beams[$0].isEmpty } ?? false }
+        /// Some of the group's notes have no beam, or not one for all: it needs a bracket; also one with another inside, or nobody sees which number is whose.
+        func isOpen(_ group: Int, _ beams: [[String]]) -> Bool {
+            let own = all[group].filter { !small.contains($0) }
+            return own.contains { beams[$0].isEmpty } || own.dropFirst().contains { beams[$0][0] == "begin" } || all.indices.contains { $0 != group && depths[$0] != depths[group] && all[$0].overlaps(all[group]) }
+        }
+
+        /// Says in a file that the user wanted its bracket so.
+        fileprivate static let chosen = ["line-shape": "straight"]
+
+        /// `isTurned`: in a tremolo of two notes, whose 2 is not said.
+        func node(_ mark: Mark, _ length: Length, _ beams: [[String]], isTurned: Bool) -> Node {
+            let depth = depths[mark.group], own = length.inside == nil ? isTurned ? Length.Group(actual: length.actual, normal: length.normal) : nil : length.groups[depth]
+            func number(_ name: String, _ count: Int, _ unit: Int) -> Node { Node(name, [:], [Node("tuplet-number", text: "\(count)")] + (Sheet.types.first { $0.value == unit && $0.key != "breve" }.map { [Node("tuplet-type", text: $0.key)] } ?? [])) }
+            return Node("tuplet", ["type": mark.begins ? "start" : "stop", "bracket": own?.bracket ?? (own?.over != nil || isOpen(mark.group, beams)) ? "yes" : "no"].merging(length.inside == nil ? [:] : ["number": "\(depth + 1)"]) { a, _ in a }.merging(own?.bracket == nil ? [:] : Self.chosen) { a, _ in a },
+                        mark.begins ? own.map { [number("tuplet-actual", $0.actual, $0.unit), number("tuplet-normal", $0.normal, $0.unit)] } ?? [] : [])
+        }
 
         init(_ events: [Event]) {
             let pairs = Sheet.pairs(events)
+            small = Set(events.indices.filter { events[$0].isGrace })
+            var outer = [events.indices.lowerBound..<events.indices.upperBound]
+            for depth in 0..<(events.map(\.length.groups.count).max() ?? 0) {
+                for range in outer { read(events, range, depth, pairs) }
+                outer = all.indices.filter { depths[$0] == depth }.map { all[$0].lowerBound..<all[$0].upperBound + 1 }
+            }
+        }
+
+        private mutating func read(_ events: [Event], _ range: Range<Int>, _ depth: Int, _ pairs: [Int: (type: String, strokes: String)]) {
             var first: Int?, last = 0, sum = 0.0, unit = 0.0
-            /// One that lacks a note has its number, too, or nobody sees why the bar does not add up.
+            func add(_ own: ClosedRange<Int>) {
+                // At one note the outer group begins first and ends last.
+                for (place, begins) in [(own.lowerBound, true), (own.upperBound, false)] {
+                    let marks = marks[place] ?? []
+                    self.marks[place, default: []].insert(Mark(begins: begins, group: all.count), at: marks.firstIndex { !$0.begins } ?? marks.count)
+                }
+                all.append(own)
+                depths.append(depth)
+            }
+            /// One that lacks a note has its number, too, or nobody sees why the bar does not add up. A part of one that goes over the bar line is as long as it is.
             func close() {
                 defer { first = nil }
-                guard let begin = first, events.count > 1 else { return }
-                loose += events.indices[begin...last].filter { !events[$0].isGrace }
-                marks[begin, default: []].append("start")
-                marks[last, default: []].append("stop")
-                all.append(begin...last)
+                guard let begin = first, events.count > 1 || events[begin].length.groups[depth].over != nil else { return }
+                if events[begin].length.groups[depth].over == nil { loose += events.indices[begin...last].filter { !events[$0].isGrace && !loose.contains($0) } }
+                add(begin...last)
             }
-            for (index, event) in events.enumerated() where !event.isGrace {
-                guard event.gap == nil, event.length.isTuplet else { close(); continue }
-                if first == nil || events[first!].length.actual != event.length.actual { close(); (first, sum, unit) = (index, 0, .infinity) }
+            for index in range where !events[index].isGrace {
+                let length = events[index].length
+                guard events[index].gap == nil, length.groups.count > depth else { close(); continue }
+                let own = length.groups[depth]
+                if let begun = first, events[begun].length.groups[depth] != own { close() }
+                if first == nil { (first, sum, unit) = (index, 0, .infinity) }
                 last = index
-                sum += event.length.plain
-                unit = min(unit, 1920 / Double(event.length.type))
-                if (sum / unit).truncatingRemainder(dividingBy: Double(event.length.actual)) == 0, first != index, pairs[index]?.type != "start" {
-                    marks[first!, default: []].append("start")
-                    marks[index, default: []].append("stop")
-                    all.append(first!...index)
+                sum += length.ticks(in: depth)
+                unit = own.unit > 0 ? 1920 / Double(own.unit) : min(unit, 1920 / Double(length.type))
+                let count = sum / unit / Double(own.actual)
+                if own.over == nil, abs(count - count.rounded()) < 0.001, count > 0.5, first != index, pairs[index]?.type != "start" {
+                    add(first!...index)
                     first = nil
                 }
             }
@@ -744,9 +798,108 @@ extension Sheet {
         }
     }
 
+    /// Groups inside one another, as a file has them: each end with its number, and the count of its own notes at its beginning.
+    struct TupletReader {
+        private var open: [String: [(number: Int, group: Length.Group?, over: Int?)]] = [:]
+
+        /// The time of a note is that of all its groups together. Of the app's own files also one that says which notes it counts.
+        mutating func read(_ note: Node, voice: String, isOwn: Bool, into length: inout Length) {
+            let ends = note.all("notations/tuplet"), number = { (e: Node) in Int(e.attributes["number"] ?? "") ?? 1 }
+            var own = open[voice] ?? []
+            for e in ends.filter({ $0.attributes["type"] == "start" }).sorted(by: { number($0) < number($1) }) {
+                let counts = ["tuplet-actual", "tuplet-normal"].map { e.number($0 + "/tuplet-number") }
+                let over = e.attributes["over"].flatMap { Int($0) }
+                own.append((number(e), counts[0].flatMap { actual in counts[1].map { Length.Group(actual: actual, normal: $0, unit: Sheet.types[e.text("tuplet-actual/tuplet-type") ?? ""] ?? 0, bracket: isOwn && e.attributes["line-shape"] != nil ? e.attributes["open"] ?? e.attributes["bracket"] == "yes" : nil, over: over) } }, over))
+            }
+            // One that does not say its count has what the others leave.
+            if own.count(where: { $0.group == nil }) == 1, own.count > 1 || own[0].over != nil {
+                let known = own.compactMap(\.group), actual = known.reduce(1) { $0 * $1.actual }, normal = known.reduce(1) { $0 * $1.normal }
+                if actual > 0, normal > 0, length.actual % actual == 0, length.normal % normal == 0 { let place = own.firstIndex { $0.group == nil }!; own[place].group = Length.Group(actual: length.actual / actual, normal: length.normal / normal, over: own[place].over) }
+            }
+            let groups = own.compactMap(\.group)
+            if groups.count == own.count, groups.count > 1 || groups.count == 1 && (isOwn || groups[0].over != nil), groups.reduce(1, { $0 * $1.actual }) == length.actual, groups.reduce(1, { $0 * $1.normal }) == length.normal { length.groups = groups }
+            for e in ends where e.attributes["type"] == "stop" { own.removeAll { $0.number == number(e) } }
+            open[voice] = own
+        }
+    }
+
+    /// A group that goes over a bar line begins in one bar of a file and ends in a later one. Verovio knows only groups within a bar: here each bar gets its part, which says in `over`
+    /// how it goes on, and one bracket goes from the first note to the last, with the number in its middle; without a bracket the longest part has the number.
+    static func partGroups(_ part: Node) {
+        struct Open { let mark: Node, voice: String; var parts: [(bar: Node, first: Node, last: Node, length: Int)] = [] }
+        var open: [Open] = []
+        func number(_ mark: Node) -> String { mark.attributes["number"] ?? "1" }
+        func add(_ mark: Node, to note: Node) { if let own = note.first("notations") { own.children.append(mark) } else { note.children.append(Node("notations", [:], [mark])) } }
+        /// `label`: Verovio draws it with tools/verovio/brackets.patch.
+        func bracket(_ type: String, _ note: Node, _ bar: Node, _ offset: Int, _ label: String? = nil) {
+            let own = Node("direction", ["placement": "above"], [Node("direction-type", [:], [Node("bracket", ["type": type, "number": "1", "line-end": "down", "line-type": "solid"].merging(label.map { ["label": $0] } ?? [:]) { $1 })])])
+            if offset > 0 { own.children.append(Node("offset", text: "\(offset)")) }
+            if let staff = note.text("staff") { own.children.append(Node("staff", text: staff)) }
+            bar.children.insert(own, at: bar.children.firstIndex { $0 === note }!)
+        }
+        for bar in part.all("measure") {
+            for note in bar.children where note.name == "note" && note.first("grace") == nil && note.first("chord") == nil {
+                let marks = note.all("notations/tuplet"), begins = marks.filter { $0.attributes["type"] == "start" }
+                if open.isEmpty, begins.isEmpty { continue }
+                let voice = note.text("voice") ?? "1", length = note.number("duration") ?? 0, isPlain = note.first("time-modification") == nil
+                // One that never ended.
+                open.removeAll { own in own.voice == voice && (isPlain || begins.contains { number($0) == number(own.mark) }) }
+                open += begins.map { Open(mark: $0, voice: voice) }
+                for index in open.indices where open[index].voice == voice {
+                    if let last = open[index].parts.last, last.bar === bar { open[index].parts[open[index].parts.count - 1] = (bar, last.first, note, last.length + length) } else { open[index].parts.append((bar, note, note, length)) }
+                }
+                for end in marks where end.attributes["type"] == "stop" {
+                    guard let index = open.firstIndex(where: { $0.voice == voice && number($0.mark) == number(end) }) else { continue }
+                    let own = open.remove(at: index), last = own.parts.count - 1, mark = own.mark
+                    if last == 0 { continue }
+                    let longest = own.parts.indices.max { own.parts[$0].length < own.parts[$1].length }
+                    mark.attributes["open"] = mark.attributes["bracket"] ?? "yes"
+                    let isOpen = mark.attributes["open"] == "yes", shows = mark.attributes["show-number"] ?? "actual"
+                    let actual = mark.text("tuplet-actual/tuplet-number") ?? own.parts[0].first.text("time-modification/actual-notes"), normal = mark.text("tuplet-normal/tuplet-number") ?? own.parts[0].first.text("time-modification/normal-notes")
+                    for (place, part) in own.parts.enumerated().reversed() {
+                        let start = place > 0 ? mark.copy() : mark, stop = place < last ? end.copy() : end
+                        if place > 0 { add(start, to: part.first) }
+                        if place < last { add(stop, to: part.last) }
+                        start.attributes["over"] = "\((place < last ? 1 : 0) + (place > 0 ? 2 : 0))"
+                        (start.attributes["bracket"], stop.attributes["bracket"]) = ("no", "no")
+                        if isOpen || place != longest { start.attributes["show-number"] = "none" }
+                    }
+                    if isOpen {
+                        bracket("start", own.parts[0].first, own.parts[0].bar, 0, shows == "none" ? nil : [actual, shows == "both" ? normal : nil].compactMap { $0 }.joined(separator: ":"))
+                        // As far as the head of the last note goes.
+                        bracket("stop", note, bar, length / 3)
+                    }
+                }
+            }
+            open.removeAll { $0.parts.last?.bar !== bar }
+        }
+    }
+
+    /// Whether the groups in which the chosen notes stand have a bracket on the page; nothing where no group stands.
+    func hasBracket(_ choice: Pick) -> Bool? {
+        let metres = metres, all = rows(choice).flatMap { row -> [Bool] in
+            var out: [Bool] = [], before = 0
+            let own = standing(row) ?? []
+            for part in row.parts {
+                let events = bars[part.bar].voices[part.voice].events, tuplets = Tuplets(events), beams = beams(events, Self.starts(events, bar: ticks(of: part.bar)), part.bar, tuplets, metres[part.bar])
+                for (group, range) in tuplets.all.enumerated() {
+                    guard let own = own.first(where: { $0.depth == tuplets.depths[group] && $0.events.contains(range.lowerBound + before) }) else { continue }
+                    out.append(own.group.bracket ?? (events[range.lowerBound].length.groups[own.depth].over != nil || tuplets.isOpen(group, beams)))
+                }
+                before += part.count
+            }
+            return out
+        }
+        return all.isEmpty ? nil : all.allSatisfy { $0 }
+    }
+
     /// Notes of a triplet, or of another such group, that lacks its other notes.
     func looseTuplets(_ bar: Int) -> [Engraving.Spot] {
-        !bars.indices.contains(bar) ? [] : bars[bar].voices.indices.flatMap { voice in Tuplets(bars[bar].voices[voice].events).loose.map { Engraving.Spot(bar: bar, voice: voice, event: $0, pitch: nil) } }
+        !bars.indices.contains(bar) ? [] : bars[bar].voices.indices.flatMap { voice -> [Engraving.Spot] in
+            guard !bars[bar].voices[voice].events.isEmpty else { return [] }
+            let row = row(bar, voice, 0...0), before = row.parts.prefix { $0.bar < bar }.reduce(0) { $0 + $1.count }, own = before..<before + bars[bar].voices[voice].events.count
+            return Tuplets(strand(row)).loose.filter(own.contains).map { Engraving.Spot(bar: bar, voice: voice, event: $0 - before, pitch: nil) }
+        }
     }
 
     /// After a file of the app itself was read: a beam that stands as usual is not kept as one that was asked for.

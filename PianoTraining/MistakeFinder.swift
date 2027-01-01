@@ -83,7 +83,7 @@ final class MistakeFinder {
     }
 
     private func stays(_ question: Slipped, _ settings: Settings) -> Bool {
-        settings.autoFinding == self.settings.autoFinding && (settings.autoFinding ? question.item == Finding.own || course.path.contains(question.item) : settings.finding.list.contains(question.item))
+        settings.autoFinding == self.settings.autoFinding && (settings.autoFinding ? question.item == Finding.own || course.path.contains(question.item) : course.swaps.of(settings.finding).contains(question.item))
     }
 
     private func take(_ settings: Settings) {
@@ -140,7 +140,7 @@ final class MistakeFinder {
                 course.skipped.formUnion(missing)
                 item = course.next()
             } else {
-                if deck.isEmpty { deck = own.list.filter { !missing.contains($0) && settings.room.takes($0, of: .mistakes) }.shuffled() }
+                if deck.isEmpty { deck = course.swaps.of(own).filter { !missing.contains($0) && settings.room.takes($0, of: .mistakes) }.shuffled() }
                 guard !deck.isEmpty else { return end() }
                 item = deck.removeLast()
             }
@@ -332,15 +332,38 @@ final class MistakeFinder {
     /// The lists beside the question would say what to look for.
     var isTold: Bool { !canPass }
 
-    /// The question is left, and the next one comes. Nothing of it counts.
-    func skip() {
-        if isCheckUp { return pass() }
+    /// The question is left, and the next one comes. Nothing of it counts. `level`: its step was too easy or too hard.
+    func skip(_ level: Level? = nil) {
         guard phase != .stopped, let question else { return }
-        log.notice("finding \(question.item, privacy: .public) skipped")
+        if isCheckUp {
+            guard level == .easy else { return pass() }
+            guard canPass else { return }
+            course.pass(question.item, isEasy: true)
+        } else if let level { say(level, question.item) }
+        log.notice("finding \(question.item, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
         quiet()
         clear()
         (self.question, asked, phase) = (nil, nil, .asking)
         run { try await self.ask() }
+    }
+
+    private func say(_ level: Level, _ item: String) {
+        // One's own playing is no step: another passage of it comes, or another question.
+        guard item != Finding.own, let own = course.things[course.thing(item)]?.first else { return }
+        let undo = course.wayBack(), said = course.say(level, of: course.path.contains(item) ? item : own)
+        if !settings.autoFinding {
+            let next = course.swaps.put(said, course), list = course.swaps.of(self.own).filter { settings.room.takes($0, of: .mistakes) && !missing.contains($0) }
+            deck = list.shuffled()
+            // The next one is of the step that was named.
+            if let next = next ?? (level == .hard ? course.part(of: item) : nil), let at = deck.firstIndex(where: { $0.hasPrefix(next + ":") }) { deck.append(deck.remove(at: at)) }
+        }
+        statistics.note(said, course)
+        course.tell(said) { [weak self] in
+            undo()
+            guard let self else { return }
+            if settings.autoFinding { course.wanted = item } else { deck.append(item) }
+            skip()
+        }
     }
 
     private func finish() {

@@ -413,7 +413,7 @@ final class Asker {
     /// It could be asked with these settings, too.
     private func stays(_ question: Question, _ settings: Settings) -> Bool {
         let old = own, new = settings[quiz: course.subject], automatic = settings[autoQuiz: course.subject]
-        return automatic == isAutomatic && settings.room == self.settings.room && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || !question.choices.isEmpty)
+        return automatic == isAutomatic && settings.room == self.settings.room && (new.first, new.bassLevel, new.chordLevel) == (old.first, old.bassLevel, old.chordLevel) && (!isTapped || question.isTapped)
             && (automatic ? course.asks(question.item) : new.list.contains(question.item) && new.begin(question.item) == old.begin(question.item)) && new.keys(for: question.item, all: automatic && !new.limited).contains(question.key)
             && (question.heardIn == nil || course.keeps(question.key, question.item, heard: question.heardIn))
     }
@@ -421,9 +421,8 @@ final class Asker {
     /// Not in a check-up, which asks all kinds.
     func hasTapped(_ settings: Settings) -> Bool {
         let automatic = settings[autoQuiz: course.subject]
-        return course.subject == .theory && !(automatic && course.awaitsPlacement) && (automatic ? course.path : settings[quiz: .theory].list).contains(where: Self.isTapped)
+        return course.subject == .theory && !(automatic && course.awaitsPlacement) && (automatic ? course.path : settings[quiz: .theory].list).contains(where: Quiz.isTapped)
     }
-    private static func isTapped(_ item: String) -> Bool { Quiz.kind(item)?.isTapped == true }
 
     /// Plays the question again; it is then answered from its beginning.
     func replay() {
@@ -436,11 +435,15 @@ final class Asker {
         sound()
     }
 
-    /// One of the answers in words is tapped: as its key.
+    /// One of the answers in words is tapped, or a place of the circle: as its key.
     func choose(_ number: Int) {
-        key(Question.keys[number], true)
-        key(Question.keys[number], false)
+        let note = question?.fifths?.ask == .find ? Fifths.key(number) : Question.keys[number]
+        taps = true
+        key(note, true)
+        key(note, false)
+        taps = false
     }
+    @ObservationIgnored private var taps = false
 
     func key(_ note: Int, _ down: Bool) {
         struck = now
@@ -461,6 +464,8 @@ final class Asker {
             }
             return
         }
+        // A key would tell the name, and not where it stands.
+        if question?.fifths?.ask == .find, !taps { return }
         if down, gone != nil { gone = nil }
         if taken != nil { return take(note, down) }
         // A key goes up: the chord was meant as it stood.
@@ -869,11 +874,25 @@ final class Asker {
         }
     }
 
-    /// The question is left, and the next one comes. Nothing of it counts.
-    func skip() {
-        if isCheckUp { return pass() }
+    /// The question is left, and the next one comes. Nothing of it counts. `level`: it was too easy or too hard, and what comes next goes by that (Levels.swift).
+    func skip(_ level: Level? = nil) {
+        if isCheckUp {
+            guard verdict.yields() else { return }
+            return level == .easy ? tooEasy() : pass()
+        }
         guard phase != .stopped, let question else { return }
-        log.notice("quiz \(question.item, privacy: .public) skipped")
+        log.notice("quiz \(question.item, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        if let level {
+            let undo = course.wayBack(), said = course.say(level, of: question.item)
+            if !isAutomatic { deck = (deck + [course.swaps.put(said, course)].compactMap { $0 }) }
+            statistics.note(said, course)
+            course.tell(said) { [weak self] in
+                undo()
+                self?.course.wanted = question.item
+                self?.deck.append(question.item)
+                self?.skip()
+            }
+        }
         verdict.drop()
         drop()
         hush()
@@ -884,6 +903,17 @@ final class Asker {
         run { try await self.ask() }
     }
     var isCheckUp: Bool { isAutomatic && course.isPlacing }
+
+    /// In a check-up it is as good as a right answer, and the next question comes.
+    private func tooEasy() {
+        guard isOpen, let question else { return }
+        drop()
+        hush()
+        course.pass(question.item, isEasy: true)
+        (self.question, asked, attempt, taken, judging, given) = (nil, nil, nil, nil, nil, nil)
+        (done, incorrect, isTurned, isPassed, isFound, tried, phase) = (0, false, false, false, false, [], .playing)
+        run { try await self.ask() }
+    }
 
     /// It sounds or waits for its answer.
     var isOpen: Bool { (phase == .answering || phase == .playing && question != nil && kept == nil) && !verdict.isOpen }
@@ -967,14 +997,14 @@ final class Asker {
         if given != nil {} else if let begun { item = begun } else if automatic {
             guard !course.isEmpty else { return end() }
             course.skipped.formUnion(missing)
-            item = isTapped ? course.next(not: question?.item, of: Self.isTapped) : course.next(not: question?.item)
+            item = isTapped ? course.next(not: question?.item, of: Quiz.isTapped) : course.next(not: question?.item)
             if isOther?(item) == true {
                 question = nil
                 return stop()
             }
         } else {
-            if isTapped { deck.removeAll { !Self.isTapped($0) } }
-            if deck.isEmpty { deck = own.list.filter { (!isTapped || Self.isTapped($0)) && settings.room.takes($0, of: course.subject) && !missing.contains($0) }.shuffled() }
+            if isTapped { deck.removeAll { !Quiz.isTapped($0) } }
+            if deck.isEmpty { deck = course.swaps.of(own.list).filter { (!isTapped || Quiz.isTapped($0)) && settings.room.takes($0, of: course.subject) && !missing.contains($0) }.shuffled() }
             guard !deck.isEmpty else { return end() }
             item = deck.removeLast()
         }
@@ -985,7 +1015,8 @@ final class Asker {
             let few = keys.filter { $0.place <= Double(course.signs(for: item)) }
             if !few.isEmpty { keys = few }
         }
-        let shifted = kind.isShift ? course.keys(shifted: item, among: keys, &self.keys, isAutomatic: automatic) : nil, key = shifted?.key ?? self.keys.next(kind.rawValue, from: keys)
+        // Of the circle each question goes through all keys by itself.
+        let shifted = kind.isShift ? course.keys(shifted: item, among: keys, &self.keys, isAutomatic: automatic) : nil, key = shifted?.key ?? self.keys.next(kind == .circle ? item : kind.rawValue, from: keys)
         isNew = automatic && own.showNew && ![.melody, .voices, .side, .tune, .hands].contains(kind == .familiar ? kind : kind.base) && !kind.isWhole && course.isNew(item)
         // A tune that is known by ear is no new one.
         if kind == .familiar, course.learned[Quiz.rest(item)] != nil { isNew = false }

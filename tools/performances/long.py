@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Songs and pieces inside the long videos of PIAST (recitals, an hour of pop), found by their notes among the recordings that have a name.
    long.py FOLDER   writes long.jsonl, and the notes of each find into piast/cut/      FOLDER as for make.py, with piast/long.json (short name: full address, numbers of the ten-minute parts) and piast/long/;
-   the single videos of piast/classic.json (address: title, channel) that the collection marks as classical are searched in the same way"""
+   the single videos of piast/classic.json (address: title, channel) that the collection marks as classical are searched in the same way, and those that YouTube shows no longer: nobody knows their title, but their notes are there"""
 import collections, json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import hard, make
 
-def whole(folder, short, parts, pedal=False):
+def whole(folder, short, parts, pedal=False, name=None):
     """all notes of a video, in its own seconds; without the pedal, which can hide the rest between two pieces"""
-    if not parts: a = make.strokes(open(folder + "piast/midi/" + short + ".mid", "rb").read(), pedal) if os.path.exists(folder + "piast/midi/" + short + ".mid") else None; return a if a is not None else np.zeros((0, 4))
+    if not parts: a = make.strokes(open(folder + "piast/midi/" + short + ".mid", "rb").read(), pedal, name) if os.path.exists(folder + "piast/midi/" + short + ".mid") else None; return a if a is not None else np.zeros((0, 4))
     out = []
     for number in parts:
         path = folder + f"piast/long/{short}_part_{number}.mid"
-        a = make.strokes(open(path, "rb").read(), pedal) if os.path.exists(path) else None
+        a = make.strokes(open(path, "rb").read(), pedal, name and (name, number)) if os.path.exists(path) else None
         if a is not None: a = a.copy(); a[:, 0] += 600 * (number - 1); out.append(a)
     a = np.concatenate(out) if out else np.zeros((0, 4)); return a[np.lexsort((a[:, 1], a[:, 0]))]
 
@@ -33,7 +33,8 @@ def main(folder):
     for i, own in enumerate(rows):
         for g in own: where[g].append(i)
     count = collections.Counter(); titles = json.load(open(folder + "piast/long-titles.json")); os.makedirs(folder + "piast/cut", exist_ok=True); taken = {}
-    single = json.load(open(folder + "piast/classic.json")) if os.path.exists(folder + "piast/classic.json") else {}; titles |= single
+    single = json.load(open(folder + "piast/classic.json")) if os.path.exists(folder + "piast/classic.json") else {}
+    single |= {v: ["no longer there", ""] for v, own in json.load(open(folder + "piast/titles.json")).items() if own is None}; titles |= single
     for short, (video, parts) in [*json.load(open(folder + "piast/long.json")).items(), *((v, (v, [])) for v in single)]:
         if not titles.get(video): continue
         a = whole(folder, short, parts)
@@ -55,10 +56,13 @@ def main(folder):
             # Below a third of the shorter one's rows, or few of them: a chance likeness, or another piece of the same maker.
             if n < 45 or n < 0.3 * min(of, size) or not 45 < a[j - 1, 0] - a[i, 0] < 900: continue
             player = re.sub(r" - Topic$|VEVO$", "", titles[video][1]).strip()
-            if (player, piece) in taken and taken[(player, piece)]["shared"] >= n: continue
-            taken[(player, piece)] = dict(id=f"LONG_{video}_{int(a[i, 0])}", video=video, player=player, start=round(float(a[i, 0]) - 0.5, 1), end=round(float(a[j - 1, 0]), 1), style=style, piece=piece, like=like, shared=n, of=of, size=size, rows=(short, parts, int(i), int(j)))
+            key = (player or video, piece)
+            if key in taken and taken[key]["shared"] >= n: continue
+            taken[key] = dict(id=f"LONG_{video}_{int(a[i, 0])}", video=video, player=player, start=round(float(a[i, 0]) - 0.5, 1), end=round(float(a[j - 1, 0]), 1), style=style, piece=piece, like=like, shared=n, of=of, size=size, rows=(short, parts, int(i), int(j)))
     with open(folder + "long.jsonl", "w") as out:
         for x in taken.values():
-            short, parts, i, j = x.pop("rows"); a = whole(folder, short, parts, True)[i:j].copy(); a[:, 0] -= x["start"]; np.save(folder + "piast/cut/" + x["id"] + ".npy", a); out.write(json.dumps(x, ensure_ascii=False) + "\n"); count[x["style"]] += 1
+            short, parts, i, j = x.pop("rows"); a = whole(folder, short, parts, True, x["id"])[i:j].copy(); a[:, 0] -= x["start"]
+            if x["id"] in make.unheard or any((x["id"], number) in make.unheard for number in range(int(x["start"] // 600) + 1, int(x["end"] // 600) + 2)): x["pedal"] = False
+            np.save(folder + "piast/cut/" + x["id"] + ".npy", a); out.write(json.dumps(x, ensure_ascii=False) + "\n"); count[x["style"]] += 1
     print(dict(count), file=sys.stderr)
 if __name__ == "__main__": main(sys.argv[1] + "/")

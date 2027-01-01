@@ -169,7 +169,8 @@ final class Duettist {
         } else {
             if exercise != nil, tried > 0, tried < own.tries, !isGood, own.step != .trouble { return }
             (item, tried) = (nil, 0)
-            exercise = made(own.step, own.stage, level: own.level, share: Double(own.share) / 100)
+            let (step, stage) = course.swaps.of(["\(own.step.rawValue):\(own.stage)"]).first.flatMap(OthersStep.split) ?? (own.step, own.stage)
+            exercise = made(step, stage, level: min(10, max(1, own.level + course.swaps.levels)), share: Double(own.share) / 100)
         }
     }
 
@@ -459,15 +460,34 @@ final class Duettist {
         if (own == nil) != (breath == nil) { breath = own }
     }
 
-    /// "I can't play this", in a check-up: the next one comes.
-    func pass() {
-        guard phase != .stopped, !verdict.isOpen, course.isPlacing, let item else { return }
+    /// The music is left, and the next one comes; nothing of it counts. In a check-up it is "I can't play this". `level`: it was too easy or too hard.
+    func skip(_ level: Level? = nil) {
+        guard phase != .stopped, !isCheckUp || verdict.yields() else { return }
+        let waits = phase == .ready
+        log.notice("playing with others \(self.exercise?.title ?? "", privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        verdict.drop()
+        open = nil
         halt()
-        course.pass(item)
+        if isCheckUp { if let item { course.pass(item, isEasy: level == .easy) } } else if let level { say(level) }
         if isOver?() == true { return stop() }
         (exercise, tried) = (nil, 0)
         choose()
-        play()
+        if !waits || exercise == nil { play() }
+    }
+    var isCheckUp: Bool { settings.autoOthers && course.isPlacing }
+
+    private func say(_ level: Level) {
+        guard let exercise else { return }
+        let item = item ?? "\(exercise.step.rawValue):\(exercise.stage)", undo = course.wayBack(), said = course.say(level, of: item)
+        // By hand one step is chosen. Where it has none after or before it, harder or easier music comes.
+        if !settings.autoOthers, course.swaps.put(said, course) == nil { course.swaps.move(level) }
+        statistics.note(said, course)
+        course.tell(said) { [weak self] in
+            undo()
+            guard let self else { return }
+            if settings.autoOthers { course.wanted = item }
+            skip()
+        }
     }
 
     private func finish(_ run: OthersRun, _ result: OthersRun.Result) {

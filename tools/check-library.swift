@@ -57,7 +57,9 @@ import Foundation
             }
             // The grace notes and each ornament with its own keys as well: no mistake.
             let more = play { keys in
-                var all = keys
+                // Those that are played below stroke by stroke come without the hand's own strokes.
+                let own = piece.notes.filter { note in note.ornament.map { note.end > note.start && isFree($0.above.union($0.below).union([note.key]), note, keys) } == true }.map { [$0.key, $0.start] }
+                var all = keys.isEmpty ? [] : score(passage) { key, start, isGrace in !isGrace && !own.contains([key, start]) }
                 for note in piece.notes {
                     let on = 1000 + Double(note.start) * passage.tick
                     if note.touch == .grace, !all.contains(where: { $0.key == note.key && $0.on == on - 0.06 }) { all.append(Press(key: note.key, on: on - 0.06, off: on - 0.03)) }
@@ -86,7 +88,7 @@ import Foundation
             for note in piece.notes where note.ornament != nil && note.end > note.start {
                 let own = note.ornament!, m = note.key, mine = own.above.union(own.below)
                 guard let odd = own.order == .ending ? own.below.max() : [1, -1, 2, -2].map({ m + $0 }).first(where: { !mine.contains($0) }), isFree(mine.union([m, odd]), note, score(passage)) else { continue }
-                let odds = play { keys in keys.filter { $0.key != m || abs($0.on - 1000 - passage.sounds(note.start) * passage.tick) > 0.001 } + strokes([m, odd, m], note) }
+                let odds = play { _ in score(passage) { key, start, isGrace in isGrace || key != m || start != note.start }.filter { $0.key != m || abs($0.on - 1000 - passage.sounds(note.start) * passage.tick) > 0.001 } + strokes([m, odd, m], note) }
                 let at = piece.notes.firstIndex { $0.ornament != nil && $0.key == m && $0.start == note.start && $0.staff == note.staff }!
                 spoiled += 1
                 expect("a wrong key in an ornament: the note is red, and it is one mistake", passage.marks[at] == .wrong && odds[4] == 1 && passage.wrong == 1 && passage.score.points == Double(passage.score.count) - 1, "\(name) \(m):\(note.start) with \(odd), \(own), \(odds)")

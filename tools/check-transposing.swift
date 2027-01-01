@@ -1,5 +1,5 @@
 // Transposition: that each step holds what it says (distance, signs, hands, compass), that none is empty, that by hand only what is chosen comes, at the levels that are set and in the keys that are named, that the chords which the player found come in another key, and that a check-up finds its place.
-//   tools/session/build.sh OUT tools/check-transposing.swift; HOMEDIR=(an empty folder) OUT [steps|exercises|chosen|keys|levels|own|checkups], beside it the .scores, the .leads and a folder `data`, see Engraver.swift
+//   tools/session/build.sh OUT tools/check-transposing.swift; HOMEDIR=(an empty folder) OUT [steps|search|exercises|chosen|keys|levels|own|checkups], beside it the .scores, the .leads and a folder `data`, see Engraver.swift
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
@@ -144,6 +144,35 @@ func forget() { UserDefaults.standard.removeObject(forKey: "harmonised") }
         expect("\(item) \(step.name): \(all.count) exercises, \(own) different, \(keys) keys, \(firsts) made by the app, to read \(levels.first ?? 0) to \(levels.last ?? 0), \(time) ms each, \(octaves) in another octave\(isFine ? "" : "; \(sums)")",
                all.count == count && own > count * 9 / 10 && isFine && octaves <= 3)
         if CommandLine.arguments.count > 3 { all.prefix(4).forEach { print("     ", $0.passage.caption ?? "", $0.passage.id) } }
+    }
+}
+
+/// How much music is looked through until an exercise is there, while the page stands still: none for five fingers before all of it was measured, few afterwards.
+@MainActor func search() {
+    let library = Library.shared, folder = ownFolder()
+    func looks(_ step: Transposing.Step, _ number: Int) -> (all: [Int], made: Int) {
+        var settings = Settings(); settings.autoTransposing = true
+        var before = library.looked, all: [Int] = [], own = 0
+        for passage in 0..<12 {
+            // One after the other, each in a new session, so that none leaves something to the next one.
+            let next = made(1, settings, "\(step.kind.rawValue):\(number + 1)")
+            if next.isEmpty { print("BAD  no exercise \(passage)") }
+            own += next.filter { $0.passage.style == FirstSteps.style }.count
+            all.append(library.looked - before); before = library.looked
+        }
+        return (all.sorted(), own)
+    }
+    let lines = Transposing.steps.enumerated().filter { $1.isLine && !$1.isMade }
+    for (number, step) in lines where step.kind == .five {
+        let (all, own) = looks(step, number)
+        expect("\(step.name), the music is not measured yet: \(own) of 12 made by the app, \(all.reduce(0, +)) extracts looked through", library.isMeasured || own == 12 && all.last == 0)
+    }
+    // The first question above began it already.
+    library.measure(folder)
+    while !library.isMeasured { RunLoop.main.run(until: Date() + 0.05) }
+    for (number, step) in lines {
+        let (all, own) = looks(step, number)
+        expect("\(step.name): for each of 12 exercises \(all) extracts looked through, \(own) made by the app", all.last! <= 20 && own <= 1)
     }
 }
 
@@ -359,6 +388,8 @@ let part = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ""
 MainActor.assumeIsolated {
     if ["", "steps"].contains(part) { steps() }
     if ["", "steps"].contains(part) { order(); known() }
+    // First, while nothing is measured.
+    if ["", "search"].contains(part) { search() }
     if ["", "exercises"].contains(part) { exercises() }
     if ["", "chosen"].contains(part) { chosen() }
     if ["", "keys"].contains(part) { keys() }

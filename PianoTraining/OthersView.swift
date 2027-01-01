@@ -216,15 +216,18 @@ struct OthersStage: View {
                 // Its room is there from the beginning on, so that the music stays where it is.
                 if trainer.asks || panel { Color.clear.frame(height: 72).overlay { if panel, let sign { sign.clipShape(.rect(cornerRadius: 16)) } } }
                 if trainer.phase != .stopped {
-                    if trainer.course.isPlacing { SkipButton(course: trainer.course, isCheckUp: true, action: trainer.pass).opacity(sign == nil ? 1 : 0).disabled(sign != nil) }
                     // Their room stays there while the player says how it went.
-                    if !trainer.course.isPlacing {
-                        HStack(spacing: 16) {
-                            Button("Once more", action: trainer.again)
-                            Button("Next", action: trainer.next)
+                    Buttons {
+                        LeaveButtons(trainer.isCheckUp ? "I can’t play this" : nil) { trainer.skip($0) }
+                        if !trainer.isCheckUp {
+                            Group {
+                                Button("Once more", action: trainer.again)
+                                Button("Next", action: trainer.next)
+                            }
+                            .buttonStyle(.tall).opacity(trainer.isOpen ? 1 : 0).disabled(!trainer.isOpen)
                         }
-                        .buttonStyle(.tall).opacity(sign == nil && trainer.isOpen ? 1 : 0).disabled(sign != nil || !trainer.isOpen)
                     }
+                    .opacity(sign == nil ? 1 : 0).disabled(sign != nil)
                 }
             }
             .font(.title3)

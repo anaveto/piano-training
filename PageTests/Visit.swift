@@ -20,7 +20,7 @@ private struct Acts: ViewModifier {
     private static var last: Drawn?
 
     /// `settings`: those that differ from the first ones. `kept`: everything is as the visit before left it. `size`: of a window beside another app; one across can be read, not touched, an upright one may be low. `type`: how large the text is.
-    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil) async throws {
+    init(_ settings: String = "{}", _ size: CGSize = Drawn.upright, kept: Bool = false, type: DynamicTypeSize = .large, statistics: Statistics? = nil, reads: Bool = true) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": false])
         if !kept {
             Store.shared.settings = try Settings(saved: Data(settings.utf8))
@@ -31,7 +31,7 @@ private struct Acts: ViewModifier {
         Notices.shared.dismiss()
         // The messages over every page and what the pedals do, as in App.swift.
         drawn = Drawn(HomeView(courses: .shared).environment(statistics ?? Drawn.statistics).environment(\.scenePhase, .active).overlay { NoticeView() }
-            .modifier(Acts()), size, kept: kept)
+            .modifier(Acts()), size, reads: reads, kept: kept)
         // Of the window, so that the sheets have it, too.
         drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
         // As iPadOS does with a window beside another app.
@@ -140,9 +140,10 @@ private struct Acts: ViewModifier {
     /// What the bar of the page on top says.
     var bar: String? { drawn.bar?.topItem?.title }
 
+    /// The button at the left end of the bar.
+    var wayBack: ElementSnapshot? { drawn.bar.flatMap { bar in all.filter { $0.traits.contains(.button) && $0.isHittable && bar.convert(bar.bounds, to: drawn.window).contains($0.frame) }.min { $0.frame.minX < $1.frame.minX } } }
     func back(_ place: SourceLocation = #_sourceLocation) async throws {
-        let button = drawn.bar.flatMap { bar in all.filter { $0.traits.contains(.button) && $0.isHittable && bar.convert(bar.bounds, to: drawn.window).contains($0.frame) }.min { $0.frame.minX < $1.frame.minX } }
-        guard let button else { return _ = Issue.record("no way back", sourceLocation: place) }
+        guard let button = wayBack else { return _ = Issue.record("no way back", sourceLocation: place) }
         // Twice the page that was to be left still stood there (36.5, 1 January 2027), and nothing told what had been touched.
         print("back from \(bar ?? "the first page") by \(button.label ?? "-") at \(Int(button.frame.midX)), \(Int(button.frame.midY))")
         try await hand.fingerTap(at: CGPoint(x: button.frame.midX, y: button.frame.midY))
@@ -229,14 +230,14 @@ private struct Acts: ViewModifier {
     }
 
     /// Writes this into the field of the search, in place of what stood there.
-    func search(_ text: String, _ place: SourceLocation = #_sourceLocation) async throws {
+    func search(_ text: String, isPasted: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
         guard try await wait(5, "the field of the search", place, until: { drawn.views(UISearchTextField.self).last != nil }), let field = drawn.views(UISearchTextField.self).last else { return }
         let frame = field.convert(field.bounds, to: drawn.window)
         try await hand.fingerTap(at: CGPoint(x: frame.midX, y: frame.midY))
         try await wait(5, "the field of the search does not listen", place) { field.isFirstResponder }
         field.selectAll(nil)
         // The keyboard has no key for a flat sign: it comes as from the clipboard.
-        if text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
+        if !isPasted, text.allSatisfy(\.isASCII) { try await type(text) } else { field.insertText(text) }
         try await drawn.settle()
     }
     /// A tap at a point, on what tells nothing of itself.
@@ -262,6 +263,15 @@ private struct Acts: ViewModifier {
         for point in points.dropFirst() { try await hand.fingerMove(to: point, duration: 0.4) }
         // Here the app goes on by itself, which the wait of the hand does not let it.
         if stays > 0 { try await Task.sleep(for: .seconds(stays)) }
+        try await hand.fingerUp()
+        try await drawn.settle()
+    }
+
+    /// The finger stays on a button until it is so.
+    func hold(_ name: String, _ seconds: Double, _ what: String, _ place: SourceLocation = #_sourceLocation, until isSo: () -> Bool) async throws {
+        let own = try #require(one(name), "\(name) is not there", sourceLocation: place).frame
+        try await hand.fingerDown(at: CGPoint(x: own.midX, y: own.midY))
+        try await wait(seconds, what, place, until: isSo)
         try await hand.fingerUp()
         try await drawn.settle()
     }

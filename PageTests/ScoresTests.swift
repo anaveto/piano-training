@@ -179,7 +179,7 @@ import WebKit
         try await app.scroll(to: "Original pages", begins: true)
         #expect(app.one("Work on it") == nil, "no notes yet")
         try await app.tap("Original pages", begins: true)
-        try await app.tap("Read the notes")
+        // They have just come in, and the piece has no notes: they are read without a tap.
         try await app.see("Title, key, metre", within: 60)
         try await app.tap("Done")
         try await app.wait(20, "a piece with the name") { Pieces.shared.all.first?.sheet.title == "Rondo in C major" }

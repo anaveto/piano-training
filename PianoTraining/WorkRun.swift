@@ -98,6 +98,12 @@ final class WorkRun {
         if running, !now.engine.verdict.isOpen { practised(now) }
     }
 
+    /// "Too easy" or "Too hard" in the panel for the player's verdict. Where the next movement of a piece stands ready then, it begins.
+    func leave(_ level: Level, _ now: Around) {
+        now.engine.skip(level)
+        if (now.engine as? SightReader)?.phase == .ready { now.start(false) }
+    }
+
     /// What the page goes by when it asks for `look`.
     struct Seen: Equatable { let runs, isAway, isEmpty, hasKeyboard, isOver, isBetween, isAbove, isVerdictOpen: Bool, settings: Settings }
     func seen(_ now: Around) -> Seen {

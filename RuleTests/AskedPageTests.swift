@@ -252,6 +252,21 @@ import Testing
         own.stop()
     }
 
+    // MARK: The room
+
+    /// A whole iPad, two thirds of one, a window hardly wider than high, a third; the height is what the bar leaves.
+    @Test(arguments: [(1180.0, 740.0, true), (1133, 664, true), (960, 740, true), (820, 1100, false), (794, 754, false), (800, 740, false), (585, 740, false)])
+    func theErrorsStandBesideTheQuestionWhereItKeepsItsWidth(_ width: Double, _ height: Double, _ isBeside: Bool) {
+        #expect(AskedPage.isAcross(CGSize(width: width, height: height)) == isBeside)
+    }
+
+    @Test(arguments: [("circle:find", false, 2), ("circle:find", true, 2), ("above:u7", false, 1), ("above:u7", true, 2)])
+    func onlyTheCircleGivesWayToASecondLine(_ item: String, _ isNarrow: Bool, _ count: Int) async throws {
+        let (page, own, _) = try await asked(item)
+        #expect(page.lines(isNarrow: isNarrow) == count)
+        own.stop()
+    }
+
     // MARK: The staves
 
     /// By steps, middle C is 28: both staves as far as their middle at least, a single one with two ledger lines on each side.

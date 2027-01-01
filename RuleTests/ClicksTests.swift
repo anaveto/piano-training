@@ -66,6 +66,17 @@ import Testing
         #expect(loudness == [0.35, 0.126, 0.126, 0.21, 0.126, 0.126])
     }
 
+    /// A bar that is over in less than 30 ms: its first beat is heard in every second one alone, and the clicks go on in time.
+    @Test func aBarShorterThanAClick() async throws {
+        player.listenTempo = 500
+        player.listenMetre = try #require(.named("3/64"))
+        player.startListening()
+        await go(2)
+        let gaps = zip(places, places.dropFirst()).map { $1 - $0 }
+        // A 64th is 7.5 ms long, the bar 22.5.
+        #expect(gaps.count > 30 && gaps.allSatisfy { abs($0 - 0.045) < 0.001 }, "\(gaps.prefix(8))")
+    }
+
     /// Slow beats are divided, below 60 a minute too, and the more the slower they are; where the clicks would run into each other they stand alone.
     @Test(arguments: [(10, 7), (30, 3), (45, 1), (59, 1), (60, 1), (120, 1), (300, 1), (301, 0), (500, 0)]) func betweenTheBeats(_ tempo: Int, _ between: Int) async {
         player.listenTempo = tempo

@@ -10,12 +10,14 @@ struct Draft: Identifiable {
     var names: [KnownPiece.Name] = []
     /// The number of its reading in the log.
     var photo: Int?
+    /// What is kept of its reading.
+    var kept: ScanKept?
     /// The bars that are chosen when it opens.
     var bars: Range<Int>?
     let isNew: Bool
     var id: String { work.id }
 
-    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), names: [KnownPiece.Name] = [], photo: Int? = nil, bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.names, self.photo, self.bars, self.isNew) = (work, picture, fixes, names, photo, bars, isNew) }
+    init(_ work: Work, picture: UIImage? = nil, fixes: ScanFixes = ScanFixes(), names: [KnownPiece.Name] = [], photo: Int? = nil, kept: ScanKept? = nil, bars: Range<Int>? = nil, isNew: Bool) { (self.work, self.picture, self.fixes, self.names, self.photo, self.kept, self.bars, self.isNew) = (work, picture, fixes, names, photo, kept, bars, isNew) }
 
     // The system may end the app while it is in the background: what was not confirmed yet comes back when Pieces opens.
     private struct Unsaved: Codable { let work: Work, isNew: Bool }

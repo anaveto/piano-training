@@ -229,7 +229,7 @@ struct WallStage: View {
             VStack(spacing: 10) {
                 if waller.asksDone { DoneButton(keys: settings[act: .confirm], action: waller.done) } else { Text(waller.beat.map { $0 < 0 ? "\(-$0)" : " " } ?? " ").font(.largeTitle.bold()).monospacedDigit() }
                 Text(counted).foregroundStyle(.secondary)
-                Button("Not now") { waller.later() }.buttonStyle(.tall)
+                LeaveButtons("Not now") { waller.skip($0) }
             }
         case .said:
             Buttons {

@@ -39,7 +39,7 @@ for progression in Progression.all {
             for start in 0..<voicing.forms(progression.chords[0].type).count {
                 guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, start: start) else { fail("\(progression.title) \(voicing) \(key.name): none"); continue }
                 count += 1
-                let voiced = voicing.voiced(progression.chords, in: key, start: start)!
+                let voiced = voicing.voiced(progression.chords, in: key, start: start, bars: HarmonyExercise.bars(progression.chords))!
                 for (chord, hands) in zip(progression.chords, voiced) {
                     let root = chord.root(in: key), base = Sheet.Pitch(step: root.letter, alter: root.alter).key
                     let tones = Set(chord.type.intervals.map { ($0.semitones + base) % 12 }), all = hands.flatMap { $0 }

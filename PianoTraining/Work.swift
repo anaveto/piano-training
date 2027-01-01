@@ -39,6 +39,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// The same of the question that waits in a pause; `nil`: none is there yet.
     var willAskAgain: Bool? { get }
     func replay()
+    /// What is at hand is left, and the next one comes. `level`: it was too easy or too hard (Levels.swift).
+    func skip(_ level: Level?)
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
@@ -238,8 +240,8 @@ struct WorkPage: ViewModifier {
     func body(content: Content) -> some View {
         content
             .safeAreaInset(edge: .top, spacing: 0) {
-                // Its place stays at the end, when there is nothing to do any more: the music does not move. A question says by itself what to do.
-                if settings.showsTask, !repeats, !(engine is any Asking) { ZStack { TaskLine(guide: engine.guide(settings)) }.padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40).background(Color.paper) }
+                // A question says by itself what to do.
+                if settings.showsTask, !repeats, !(engine is any Asking) { TaskLine(guide: engine.guide(settings)).padding(.horizontal, 20).background(Color.paper) }
             }
             .safeAreaInset(edge: .top, spacing: 0) { if hasTurns || engine.takesTurns { TurnPlace(engine: engine) } }
             .onChange(of: engine.takesTurns, initial: true) { if engine.takesTurns { hasTurns = true } }
@@ -264,6 +266,7 @@ struct WorkPage: ViewModifier {
                 before = before ?? statistics.today(home)
                 run.tell(now)
                 engine.verdict.note = { statistics.notes.add($0) }
+                engine.verdict.leave = { run.leave($0, now) }
                 midi.onKey = { run.key($0, $1, at: $2, velocity: $3, now) }
                 midi.onSustain = { engine.sustain($0, $1) }
                 practice?.settle = {
@@ -375,7 +378,7 @@ struct PedalRows: Rowed {
     var rows: some Part {
         Section {
             Toggle("Wait for the pedal to start", "Nothing begins before you press the play button or the pedal. Off: the music begins by itself.", isOn: $settings.waitForPedal)
-            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
+            ActRow("Starts, pauses and confirms", "One press starts, the next one pauses. In free tempo it says that you are done with the round; by ear it plays you the same once more. In Sight Reading Factory it presses “Start” and “Next”. It also takes a message away and goes on after a question. The right pedal only starts in trainings where it belongs to the music.", .confirm, $settings)
             ActRow("Left button", "Where two buttons stand on the page, as for your own verdict, it presses the left one.", .left, $settings)
             ActRow("Right button", "It presses the right one. While you play, the right pedal stays a pedal.", .right, $settings)
         } header: { Text("Pedals") } footer: { Text("The same in every training and in Automatic practice. Each can have more than one pedal, and any keys of the piano. A key that starts and pauses is no note any more; one for a button is no note only while the buttons stand there. If you choose the only one of another line, the two change places.") }

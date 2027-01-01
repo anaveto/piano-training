@@ -6,7 +6,7 @@ Its eighteen trainings go from key names to a recital. Repertoire helps you find
 
 ![The home page: a large button "Automatic practice", below it the eighteen trainings, Free play and Repertoire on six cards, Reading, Listening, Theory, Technique, Making music and Pieces, and at the bottom the weakest area and the practice time of each of the past seven days](docs/pictures/home.png)
 
-This page describes version 36.8 (January 2027). The results in the pictures are made up.
+This page describes version 37 (January 2027). The results in the pictures are made up.
 
 ## What you need
 
@@ -23,6 +23,7 @@ This page describes version 36.8 (January 2027). The results in the pictures are
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
 - **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
+- **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account: the middle pedal presses “Start” and “Next”.
 
 **Listening**
 
@@ -47,11 +48,12 @@ This page describes version 36.8 (January 2027). The results in the pictures are
 
 - **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
 - **Playing with others.** The app sings or plays the other part; you follow or lead.
-- **Free play.** You hear what you play from the iPad, and see its notes and chords.
+- **Free play.** The iPad sounds what you play and shows its notes and chords.
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it in steps, and bars that go wrong become exercises.
+- **Great performances** (needs music files). Play after pianists on YouTube or your own recordings; see and hear where you differ.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. Step by step, and bars that go wrong become exercises.
 - **Performing.** A piece once, to the end, as before listeners.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
@@ -64,10 +66,11 @@ This page describes version 36.8 (January 2027). The results in the pictures are
 
 One tap, and the app leads you through the trainings.
 
-- The first time, a training begins with a check-up of what you know.
-- Each training has a few minutes a day, on your weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
+- First, each training checks what you know.
+- Technique, pieces, reading, improvising, listening, theory and rhythm take turns, in sessions of about five minutes. A weak field comes more often, and new things come day by day.
 - Each exercise begins with an ungraded practice round.
-- Scales and exercises, rhythms and your pieces must be perfect before they get faster. Elsewhere the difficulty changes so you get 80 to 90% right.
+- "Too easy" and "Too hard" beside everything change what comes next.
+- Scales and exercises, rhythms and pieces must be perfect before they get faster. Elsewhere 80 to 90% should be right.
 
 | ![Notes and chords by ear: the staff with the keys that were struck, all green, and below it the four chords, D, A, Bm, G, and 100% right](docs/pictures/question.png) | ![Statistics: a bar chart of the practice time of seven days in the colors of the trainings, and below it the total time, the days with practice and the days in a row](docs/pictures/statistics.png) |
 | --- | --- |
@@ -82,8 +85,7 @@ Without [its files](#what-you-need) you can still learn and print your own piece
 - **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
 - **Learn and print.** 2,270 have a score in the app.
 - **My books.** A PDF of a book opens by the titles of its pieces, to read, print and play.
-- **What is this piece?** Play some of it or photograph a page, and the app looks for it.
-- **Great performances.** You play after pianists in videos or your own recordings, and see where you differ.
+- **What is this piece?** Play or photograph some of it.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
@@ -94,13 +96,13 @@ Without [its files](#what-you-need) you can still learn and print your own piece
 ## How it judges
 
 - Green is right, yellow not quite, red wrong or missing.
-- A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or the key played instead. A tap shows by how much.
+- A small sign beside a yellow or red note says why: early, late, short, long, missed, or the key played instead. A tap shows by how much.
 - Key, moment and length of a note count, in Scales and exercises also evenness, loudness only if you want.
 - You set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only to look up books, pieces and scores.
+What you play stays on the iPad. The app goes online only for books, pieces, scores and YouTube.
 
 ## For builders
 

@@ -29,8 +29,8 @@ struct Metre: Codable, Hashable, Identifiable, Sendable {
         let own = groups[0] * one, isBeat = groups[0] == 3 ? groups.count > 1 || unit > 4 : groups.count > 1 && own <= (groups[0] == 4 ? 480 : 960)
         return isBeat ? groups.map { _ in own } : Array(repeating: one, count: beats)
     }
-    /// The strong ones: the first of a bar, in 5/4 that of each group.
-    var strong: Set<Int> { unit < 8 && !isEven ? Set(groups.indices.map { groups[..<$0].reduce(0, +) * 1920 / unit }) : [0] }
+    /// The strong ones: the first of a bar, in 5/4 that of each group, as in 10/4 that is counted in fives.
+    var strong: Set<Int> { unit < 8 && (!isEven || lengths.count > groups.count) ? Set(groups.indices.map { groups[..<$0].reduce(0, +) * 1920 / unit }) : [0] }
 
     /// The note that a tempo names, in quarters: the beat, or where the beats differ what the metre counts.
     var quarters: Double { Double(Set(lengths).count == 1 ? lengths[0] : 1920 / unit) / 480 }

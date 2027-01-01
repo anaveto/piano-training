@@ -75,19 +75,20 @@ extension Settings {
 
 // MARK: The cards, and the pages behind them
 
-/// What a line on a card of the home screen opens: a training, or what is none, free play and the two lists of pieces.
+/// What a line on a card of the home screen opens: a training, or what is none, the site of Sight Reading Factory, free play and the two lists of pieces.
 enum Place: Hashable, Identifiable {
-    case training(Subject), freePlay, repertoire, performances
+    case training(Subject), factory, freePlay, repertoire, performances
 
-    var id: String { switch self { case .training(let subject): subject.rawValue; case .freePlay: "freePlay"; case .repertoire: "repertoire"; case .performances: "performances" } }
-    var title: String { switch self { case .training(let subject): subject.title; case .freePlay: "Free play"; case .repertoire: "Repertoire"; case .performances: "Great performances" } }
+    var id: String { switch self { case .training(let subject): subject.rawValue; case .factory: "factory"; case .freePlay: "freePlay"; case .repertoire: "repertoire"; case .performances: "performances" } }
+    var title: String { switch self { case .training(let subject): subject.title; case .factory: "Sight Reading Factory"; case .freePlay: "Free play"; case .repertoire: "Repertoire"; case .performances: "Great performances" } }
     var subject: Subject? { if case .training(let subject) = self { subject } else { nil } }
+    static let lists: [Place] = (PieceList.isThere ? [.repertoire] : [])   // no fault: the tests run where the list of pieces is; a copy of the app without it has no such page
+        + (Performances.isThere ? [.performances] : [])   // no fault: the same for the recordings
 }
 
 extension Category {
     var places: [Place] {
-        let lists = (PieceList.isThere ? [Place.repertoire] : []) + (Performances.isThere ? [.performances] : [])   // no fault: the tests run where both are; a copy of the app without them has no such pages
-        return among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces ? lists : [])
+        among(Subject.there).map(Place.training) + (self == .reading ? [.factory] : self == .music ? [.freePlay] : self == .pieces ? Place.lists : [])
     }
 
     /// Without those that were switched off.

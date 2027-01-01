@@ -24,6 +24,7 @@ struct Log: Sendable {
     }
     func detail(_ l: Line) {}
     nonisolated(unsafe) static var kept: [(name: String, data: Data)] = []
+    func kept(_ end: String) -> Data? { Self.kept.last { "-\($0.name)".hasSuffix(end) }?.data }
     func keep(_ data: Data, _ name: String) -> String {
         if Log.on { Log.kept.append((name, data)) }
         return name
@@ -92,7 +93,7 @@ extension PieceSearch {
 /// Which piece the pages are that a test reads: none, unless it says so.
 extension KnownPiece {
     @MainActor static var knows: (Sheet, ScanFixes, [Sheet.Place], [UIImage]) -> Found = { sheet, fixes, _, _ in Found(sheet: sheet, fixes: fixes, names: []) }
-    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place], _ pages: [UIImage]) async -> Found { knows(sheet, fixes, unclear, pages) }
+    @MainActor static func look(_ sheet: Sheet, _ fixes: ScanFixes, _ unclear: [Sheet.Place], _ pages: [UIImage], isQuiet: Bool = false) async -> Found { knows(sheet, fixes, unclear, pages) }
 }
 
 #if !canImport(UIKit)

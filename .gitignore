@@ -23,11 +23,11 @@ target/
 *.pieces
 *.list
 *.notes
-# Made by tools/note-writer/make.sh.
-*.mlpackage
-# Notes of pianists, for private use only (tools/performances).
-*.data
 # The drums, the bass and the strings (tools/cut-band.py), out of a file of its own.
 Band.sf2
 # Two clicks for the metronome that are not free (README.md).
 /PianoTraining/Click*.wav
+# Made by tools/note-writer/make.sh.
+*.mlpackage
+# Notes of pianists, for private use only (tools/performances).
+*.data

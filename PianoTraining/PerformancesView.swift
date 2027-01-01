@@ -1,6 +1,21 @@
 import SwiftUI
 
-/// All that can be laid beside one's own playing, from easy to hard, and the jazz recordings by their tunes.
+/// Names that the user gave to tunes: a program took them from the titles of the videos, now and then wrongly.
+@MainActor @Observable
+final class TuneNames {
+    static let shared = TuneNames()
+    private var own = UserDefaults.standard.dictionary(forKey: "tuneNames") as? [String: String] ?? [:]
+
+    func title(_ one: Performance) -> String { own[Performances.tune(one.style ?? "", one.piece)] ?? one.piece }
+    /// Without a name it has its first one again.
+    func rename(_ one: Performance, _ name: String) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        own[Performances.tune(one.style ?? "", one.piece)] = name.isEmpty || name == one.piece ? nil : name
+        UserDefaults.standard.set(own, forKey: "tuneNames")
+    }
+}
+
+/// All that can be laid beside one's own playing, from easy to hard, and the recordings without a score by their tunes.
 struct PerformancesView: OpenPage {
     let player: Player
     @State private var search = ""
@@ -21,11 +36,11 @@ struct PerformancesView: OpenPage {
                 if NoteWriter.isThere { Text("My recordings").tag(Optional(Recordings.style)) }
             }
             .pickerStyle(.segmented).labelsHidden()
-            if style != nil, style != Recordings.style { Text("The recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
+            if let style, style != Recordings.style { Text("\(style == "classical" ? "The app has no score of these pieces. A" : "The") recording takes the place of the score: learn a passage from it note for note and play it.").foregroundStyle(Color.reading) }
             if style == Recordings.style {
                 Section {
                     ForEach(recordings.all.reversed()) { one in
-                        row(one.title, one.player) { open(one) }.deletes(one.title, "The app keeps no other copy of its notes.", id: one.id, leaving: $leaving) { recordings.delete(one.id) }
+                        row(one.title, one.player) { open(one) }.deletes(one.title, one.hasNotes ? "The app keeps no other copy of its notes." : "It can be found on YouTube again.", id: one.id, leaving: $leaving) { recordings.delete(one.id) }
                     }
                     Button("Add a recording", systemImage: "plus") { adds = true }
                 }
@@ -49,8 +64,8 @@ struct PerformancesView: OpenPage {
         var rows: [Row] = []
         if let style {
             rows = (store.tunes[style] ?? []).compactMap { tune in
-                let id = Performances.tune(style, tune), all = store.solos[id] ?? []
-                return fits(tune, "", all) ? Row(id: id, title: tune, more: all.map(\.player).joined(separator: ", ")) : nil
+                let id = Performances.tune(style, tune), all = store.solos[id] ?? [], title = all.first.map(TuneNames.shared.title) ?? tune
+                return fits(title, title == tune ? "" : tune, all) ? Row(id: id, title: title, more: all.map(\.player).joined(separator: ", ")) : nil
             }
         } else {
             var titles: [String: Row] = [:]

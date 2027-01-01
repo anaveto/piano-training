@@ -7,18 +7,13 @@
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
+MainActor.assumeIsolated { hold() }
 nonisolated(unsafe) var failures = 0, checks = 0
 func expect(_ ok: Bool, _ what: @autoclosure () -> String) { checks += 1; if !ok { failures += 1; if failures < 60 { print("FAILED:", what().prefix(700)) } } }
 
 @MainActor func session(_ subject: Subject, _ settings: Settings) -> (player: Player, statistics: Statistics, course: Course, folder: URL) {
     let folder = ownFolder()
     return (Player(), Statistics(folder.appending(path: "statistics")), Course(subject, settings, folder.appending(path: "course")), folder)
-}
-
-/// In real time: the engines wait by the clock of the Mac.
-@MainActor func wait(_ seconds: Double, until isDone: () -> Bool = { false }) {
-    let end = Date.now + seconds
-    while Date.now < end, !isDone() { RunLoop.main.run(mode: .default, before: min(end, .now + 0.003)) }
 }
 
 /// The lines of the log of answers.

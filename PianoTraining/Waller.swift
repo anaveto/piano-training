@@ -321,6 +321,21 @@ final class Waller {
         }
         leave()
     }
+    /// Not now. `level`: too easy, and nothing stops there any more, until the tempo stops again; too hard, and it begins again at two thirds of the tempo. The trial has one tempo: it comes tomorrow.
+    func skip(_ level: Level? = nil) {
+        guard phase != .stopped else { return }
+        log.notice("wall \(self.own.id, privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        if level == .hard, let now = timing, !now.isFree, case let slower = max(course.least, now.tempo * 2 / 3), slower < now.tempo { return set(tempo: slower) }
+        guard level == .easy else { return later() }
+        let old = wall, id = own.id
+        (wall.step, wall.since) = (.past, course.today())
+        save(wall)
+        Notices.shared.tell(.init(id: "level", text: "This place counts as solved. It comes back if the tempo stops there again.", icon: Level.easy.icon, button: "Undo") {
+            log.notice("undone: \(Level.easy.rawValue, privacy: .public)")
+            Speeds.shared.stop(old, id)
+        })
+        leave()
+    }
     /// On to the exercises.
     func leave() {
         halt()

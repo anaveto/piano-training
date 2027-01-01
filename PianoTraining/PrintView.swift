@@ -11,6 +11,7 @@ struct PrintSheet: View, Identifiable {
     @AppStorage("printSize") private var size = PrintedScore.size
     @State private var desk: PrintDesk
     @State private var printer = Printer()
+    @State private var zoom = Zoom()
 
     init(_ piece: Work) { self.init(PrintJob(piece)) }
     init(_ job: PrintJob) { _desk = State(initialValue: PrintDesk(job)) }
@@ -73,10 +74,18 @@ struct PrintSheet: View, Identifiable {
     // MARK: Pages
 
     private func pages(_ score: PrintedScore) -> some View {
-        ScrollView {
-            // They go up with the first page: across there is little height for the pages.
-            VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }.padding([.horizontal, .top], 20)
-            LazyVStack(spacing: 20) { ForEach(score.pages.indices, id: \.self) { PageView(score: score, page: $0, chosen: desk.chosen, tap: desk.writes ? { desk.chosen = $0 } : nil) } }.padding(20)
+        // A staff is four heads of notes high.
+        ZoomPage(zoom: zoom, heads: score.paper.page.width / (size / 4)) {
+            VStack(alignment: .leading, spacing: 20) {
+                // They go up with the first page: across there is little height for the pages.
+                VStack(alignment: .leading, spacing: 4) { ForEach([staff, fingerings], id: \.name) { Explanation(about: "\($0.name): \($0.about!)") } }
+                ForEach(score.pages.indices, id: \.self) { page in
+                    Near(ratio: score.paper.page.width / score.paper.page.height) {
+                        PageView(score: score, page: page, chosen: desk.chosen, tap: desk.writes ? { desk.chosen = $0 } : nil)
+                    }.held(by: zoom, page)
+                }
+            }
+            .padding(20)
         }
         .clipped()
     }

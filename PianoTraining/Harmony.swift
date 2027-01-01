@@ -231,6 +231,8 @@ struct Progression: Identifiable {
         return out
     }()
     static let named = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
+    /// How hard each is to keep in mind: so many different chords, and two more for chords of four notes.
+    static let sizes = Dictionary(uniqueKeysWithValues: all.map { ($0.id, Set($0.chords.map(\.text)).count + ($0.isTriads ? 0 : 2)) })
     /// The most frequent ones first; those of one group that nothing counted as they are listed.
     static func order(_ source: ChordSource) -> [Progression] {
         all.enumerated().sorted { ($1.element.share(source), $0.offset) < ($0.element.share(source), $1.offset) }.map(\.element)
@@ -412,14 +414,14 @@ struct HarmonyExercise {
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to. `isFree`: without a beat a chord is struck once,
     /// however many bars it has, and one chord alone does not come again.
     init?(_ progression: Progression, _ voicing: Voicing, in key: MusicKey, tempo: Int, rounds: Int = 2, pattern: Harmony.Pattern = .held, own accompaniment: Accompaniment? = nil, start: Int = 0, isFree: Bool = false, on room: Room = .whole) {
-        let chords = Self.chords(progression, rounds, endsHome: false, isFree: isFree)
-        guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, on: room) else { return nil }
+        let chords = Self.chords(progression, rounds, endsHome: false, isFree: isFree), bars = Self.bars(chords)
+        guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, bars: Self.bars(progression.chords + [chords.last!]), on: room) else { return nil }
         // Each round has the same notes.
         let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
         (self.progression, self.voicing, self.key, style, drums) = (progression, voicing, key, nil, [])
         var sheet = Sheet(), symbols: [(Int, String, String, String)] = [], tensions: [(Int, Set<Int>)] = [], bass: [(Int, Int, Int)] = [], positions: [Positions] = [], tick = 0
         (sheet.tempo, sheet.isMinor) = (tempo, key.isMinor)
-        for (chord, hands) in zip(chords, voiced) {
+        for (index, (chord, hands)) in zip(chords, voiced).enumerated() {
             symbols.append((tick, chord.symbol(in: key), chord.text, voicing.shown(hands, chord, in: key)))
             tensions.append((tick, Voicing.tensions(chord, in: key)))
             if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key))) }
@@ -435,7 +437,7 @@ struct HarmonyExercise {
                     sheet.bars.append(bar)
                 }
                 for staff in 0...1 {
-                    let events = staff == 1 && accompaniment != nil ? accompaniment!.events(chord, in: key, ticks: ticks, under: hands[0].map(\.key).min() ?? 127) : hands[staff].isEmpty ? [Sheet.Event(length: Sheet.Length(type: ticks == 1920 ? 0 : 2))] : staff == own || voicing == .spread || voicing == .drop2
+                    let events = staff == 1 && accompaniment != nil ? accompaniment!.events(chord, in: key, ticks: ticks, under: chords.indices.filter { bars[$0].overlaps(bars[index]) }.flatMap { voiced[$0][0].map(\.key) }.min() ?? 127) : hands[staff].isEmpty ? [Sheet.Event(length: Sheet.Length(type: ticks == 1920 ? 0 : 2))] : staff == own || voicing == .spread || voicing == .drop2
                         ? Self.events(hands[staff], ticks, pattern, isTied: isFree && part + 1 < chord.beats / 4) : Self.events(hands[staff], ticks, .held, isTied: part + 1 < chord.beats / 4)
                     sheet.bars[sheet.bars.count - 1].voices[staff].events += events
                 }
@@ -488,6 +490,12 @@ struct HarmonyExercise {
     static func lying(_ progression: Progression, _ voicing: Voicing, _ style: Style?, in key: MusicKey, tempo: Int, rounds: Int, pattern: Harmony.Pattern = .held, own: Accompaniment? = nil, start: Int, isFree: Bool = false, on room: Room) -> HarmonyExercise? {
         guard let style else { return HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: rounds, pattern: pattern, own: own, start: start, isFree: isFree, on: room) }
         return HarmonyExercise(progression, style, in: key, tempo: tempo, rounds: rounds, start: start).flatMap { room.fits($0.sheet.ends($0.sheet.bars.indices)) ? $0 : nil }
+    }
+
+    /// The bars in which each chord stands.
+    static func bars(_ chords: [Numeral]) -> [ClosedRange<Int>] {
+        var beat = 0
+        return chords.map { chord in defer { beat += chord.beats }; return beat / 4...(beat + max(1, chord.beats) - 1) / 4 }
     }
 
     private static func events(_ pitches: [Sheet.Pitch], _ ticks: Int, _ pattern: Harmony.Pattern, isTied: Bool = false) -> [Sheet.Event] {

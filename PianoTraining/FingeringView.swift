@@ -321,9 +321,8 @@ struct FingerStage: View {
             VStack(spacing: 14) {
                 Buttons {
                     Button("Tell my fingers") { trainer.tell() }.buttonStyle(.main)
-                    another
-                    if trainer.isPlacing { SkipButton(course: trainer.course, isCheckUp: true, action: trainer.pass) }
                 }
+                leave
                 if let refusal = trainer.refusal { Text(refusal).font(.callout).foregroundStyle(.secondary) }
             }
         case .tell(let hand):
@@ -332,8 +331,8 @@ struct FingerStage: View {
                 Buttons {
                     Button("That’s it") { trainer.confirm() }.buttonStyle(.main).disabled(trainer.telling?.isDone != true)
                     Button("Once more") { trainer.tellAgain() }.buttonStyle(.tall).disabled(trainer.telling?.fingers.isEmpty != false)
-                    another
                 }
+                another
                 Text(trainer.telling?.isDone == true ? "Is it right? A tap on a note corrects its finger. A black key says yes, too." : "A tap on a note corrects its finger.").font(.callout).foregroundStyle(.secondary)
             }
         case .reach(let hand, let low, let high):
@@ -341,8 +340,8 @@ struct FingerStage: View {
                 KeysPicture(strong: [], light: [], pressed: Dictionary(uniqueKeysWithValues: Self.shown(low, high).map { ($0, Color.button) }), sounding: []).frame(maxWidth: 700, maxHeight: 130)
                 Buttons {
                     Button("Too wide for my \(Self.hands[hand]) hand") { trainer.measured(isHeld: false) }.buttonStyle(.main)
-                    another
                 }
+                another
                 Text("Nothing is wrong with that: the app then looks for ways round it. If it hurts, stop.").font(.callout).foregroundStyle(.secondary)
             }
         case .answer:
@@ -359,7 +358,7 @@ struct FingerStage: View {
                 }
             }
         case .groups:
-            Buttons {
+            VStack(spacing: 10) {
                 Button("Enough of that") { trainer.leaveGroups() }.buttonStyle(.tall)
                 another
             }
@@ -373,10 +372,9 @@ struct FingerStage: View {
                     Buttons {
                         if trainer.phase == .play, !trainer.isShown, !trainer.isPlacing { Button("Show my fingers") { trainer.show() }.buttonStyle(.tall) }
                         if trainer.phase == .play, !trainer.isPlacing { Button("Other fingers") { trainer.tell() }.buttonStyle(.tall) }
-                        another
                     }
+                    leave
                 }
-                if trainer.isPlacing { SkipButton(course: trainer.course, isCheckUp: true, action: trainer.pass) }
             }
         case .said:
             Buttons {
@@ -385,8 +383,9 @@ struct FingerStage: View {
             }
         }
     }
-    /// In a check-up it is “I can’t play this”.
-    @ViewBuilder private var another: some View { if !trainer.isPlacing { Button("Another passage") { trainer.leaveOut() }.buttonStyle(.tall) } }
+    private var leave: some View { LeaveButtons(trainer.isPlacing ? "I can’t play this" : "Another passage") { trainer.skip($0) } }
+    /// In a check-up what was begun is told to its end.
+    @ViewBuilder private var another: some View { if !trainer.isPlacing { leave } }
 
     /// Within the picture of the keyboard, which begins at C3.
     private static func shown(_ low: Int, _ high: Int) -> [Int] {

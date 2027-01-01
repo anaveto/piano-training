@@ -108,7 +108,7 @@ final class Fingerer {
         let old = handed.fingering, act = new.changes(since: handed).map { Effect.of($0, in: .fingers, isAutomatic: new.autoFingers && handed.autoFingers) }.max() ?? .none
         course.adopt(new)
         guard phase != .stopped, act >= .rules, let line else { return take(new) }
-        let own = new.fingering, stays = isPicked || (new.autoFingers ? item.map(course.asks) ?? true : own.stages.contains(line.stage) && own.hands == old.hands && (own.keys.contains(line.key) || !old.keys.contains(line.key)))
+        let own = new.fingering, stays = isPicked || (new.autoFingers ? item.map(course.asks) ?? true : stages(own).contains(line.stage) && own.hands == old.hands && (own.keys.contains(line.key) || !old.keys.contains(line.key)))
         settle()
         halt()
         take(new)
@@ -176,8 +176,8 @@ final class Fingerer {
             }
             item = next
         } else {
-            let all = Fingering.stagesThere.filter(own.stages.contains)
-            line = picked ?? all.randomElement().flatMap { own.line($0, Int.random(in: 1...max(1, own.count)), not: last, on: settings.room) }
+            let first = course.swaps.takeFirst().flatMap(Fingering.Stage.init)
+            line = picked ?? (first ?? stages(own).randomElement()).flatMap { own.line($0, Int.random(in: 1...max(1, own.count)), not: last, on: settings.room) }
             // Its fingers are kept under a name of its own, but for one that the automatic mode has.
             (item, picked) = (line.map { Fingering.Shelf.shared.item(of: $0) }, nil)
         }
@@ -225,6 +225,37 @@ final class Fingerer {
         halt()
         choose()
         go()
+    }
+    /// The steps that are chosen by hand, with what came in their place.
+    private func stages(_ own: Fingering) -> [Fingering.Stage] { course.swaps.of(Fingering.stagesThere.filter(own.stages.contains).map(\.rawValue)).compactMap(Fingering.Stage.init) }
+
+    /// Another passage comes; in a check-up it is "I can't play this". `level`: this one was too easy or too hard, and nothing of the round at hand counts.
+    func skip(_ level: Level? = nil) {
+        guard phase != .stopped, let line, !isPlacing || verdict.yields() else { return }
+        if isPlacing, level != .easy { return pass() }
+        guard let level else { return leaveOut() }
+        log.notice("fingering \(line.source, privacy: .public) \(level.rawValue, privacy: .public)")
+        verdict.drop()
+        asked = nil
+        halt()
+        if isPlacing { if let item { course.pass(item, isEasy: true) } } else { say(level, line) }
+        if isOver?() == true { return stop() }
+        choose()
+        go()
+    }
+    private func say(_ level: Level, _ line: Fingering.Line) {
+        // By hand steps are chosen: all of one is too easy, or too hard from its first passage on.
+        let item = settings.autoFingers ? item : nil, slots = course.path.filter { course.part(of: $0) == line.stage.rawValue }.sorted { (Fingering.split($0)?.slot ?? 0) < (Fingering.split($1)?.slot ?? 0) }
+        guard let own = item ?? (level == .easy ? slots.last : slots.first) else { return }
+        let undo = course.wayBack(), said = course.say(level, of: own)
+        if item == nil { _ = course.swaps.put(said, course) }
+        statistics.note(said, course)
+        course.tell(said) { [weak self] in
+            undo()
+            guard let self, phase != .stopped else { return }
+            if item == nil { picked = line } else { course.wanted = own }
+            leaveOut()
+        }
     }
     /// The same passage once more, where the app does not choose.
     var repeats: Bool { phase == .said && !settings.autoFingers }
