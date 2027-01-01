@@ -172,7 +172,7 @@ extension Course {
     /// There is something to do in it today: something being learned, due, or new.
     func hasWork(_ part: String) -> Bool {
         // A real piece that is still to come is some of it, too.
-        if part == Area.keys { return keyTurn != nil || owedPiece(in: part) != nil }
+        if part == Area.keys { return keyTurn != nil || keyWall != nil || owedPiece(in: part) != nil }
         if subject == .technique && part == Area.dynamics || Area(subject: subject, part: part).isReading { return true }
         if climbs { return exercises(in: part).contains { isOpen($0) || smaller($0).map(isOpen) ?? false } }
         return (members[part] ?? []).contains { !isPutAway($0) && !isLater($0) && isReached($0) && !waits($0) && !isTooSoon($0) && (self[$0].stage != .known || self[$0].due <= today()) }

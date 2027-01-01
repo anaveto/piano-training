@@ -36,16 +36,17 @@ import Testing
 
     // MARK: Progressions
 
+    /// "it must be communicated clearly": with close chords the page says that the first one stands on its root, or where it is told that it does not. A bass note alone has no such choice.
     @Test(arguments: [("close", Harmony.Shown.notes, "The notes, with the chord symbols above them."),
-                      ("close", .symbols, "Chord symbols over empty bars. Only the first chord is written out, to show where to begin. Each note appears when its time is over."),
+                      ("close", .symbols, "Chord symbols over empty bars. Only the first chord is written out, to show where to begin. The first chord of an exercise stands on its root, E G B for Em, whatever was played before. Where it is to begin on another of its notes, that stands under its symbol: “right hand from B up” is B E G. Each note appears when its time is over."),
                       ("root", .symbols, "Chord symbols over empty bars. The first note is written out, to show where to begin. Each note appears when its time is over."),
-                      ("close", .numerals, "The chords as Roman numerals over empty bars. Only the first chord is written out, to show where to begin. Each note appears when its time is over.")])
+                      ("close", .numerals, "The chords as Roman numerals over empty bars. Only the first chord is written out, to show where to begin. The first chord of an exercise stands on its root, E G B for Em, whatever was played before. Where it is to begin on another of its notes, that stands under its symbol: “right hand from B up” is B E G. Each note appears when its time is over.")])
     func thePageOfAProgression(_ voicing: String, _ shown: Harmony.Shown, _ text: String) { #expect(row("On the page", .harmony, "I-V-vi-IV:\(voicing)", settings(), .init(shown: shown)) == text) }
 
     @Test func theChordsAsNumbers() {
         var own = settings(comesLate: true)
         own.harmony.numbers = true
-        #expect(row("On the page", .harmony, "I-V-vi-IV:close", own, .init(shown: .numerals)) == "The chords as numbers over empty bars. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.")
+        #expect(row("On the page", .harmony, "I-V-vi-IV:close", own, .init(shown: .numerals)) == "The chords as numbers over empty bars. Only the first chord is written out, to show where to begin. The first chord of an exercise stands on its root, E G B for Em, whatever was played before. Where it is to begin on another of its notes, that stands under its symbol: “right hand from B up” is B E G. The right notes of a bar appear when the next one begins.")
     }
 
     // MARK: A practice round, and a check-up

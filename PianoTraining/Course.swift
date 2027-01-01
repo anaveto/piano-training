@@ -327,16 +327,15 @@ final class Course {
         case .passages: (Pieces.shared.items(on: settings.room).filter(settings.playing.takes), settings.passageOrder)
         case .performing: (Performing.items(hasExtracts: !Library.shared.extracts.isEmpty, hasPieces: !Pieces.shared.listed.isEmpty), settings.performOrder)
         }
-        if subject == .harmony {
-            Voiced.measure(all, on: settings.room) { [weak self] in
-                guard let self else { return }
-                made = nil
-                adopt(self.settings)
-            }
+        let lying = Lying.of(subject)
+        lying?.measure(all, on: settings.room) { [weak self] in
+            guard let self else { return }
+            made = nil
+            adopt(self.settings)
         }
         // What needs more keys than there are waits for a keyboard that has them.
-        let there = settings.room.isWhole ? all : all.filter { settings.room.takes($0, of: subject) }
-        waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
+        let there = settings.room.isWhole ? all : all.filter { lying?.lies($0, on: settings.room) ?? settings.room.takes($0, of: subject) }
+        waitsForKeys = settings.room.keys < settings.mostKeys && (subject == .keys || subject == .technique && lying?.knows(all, on: settings.room) == false ? settings.room.keys < 61 : subject == .harmony ? settings.room.keys < 37
             : subject == .notes ? !settings.room.range.contains(settings.autoLow) || !settings.room.range.contains(settings.autoHigh) : 10 * there.count < 9 * all.count)
         isCut = subject == .passages ? !settings.room.isWhole && there.isEmpty && Pieces.shared.items(on: .whole).contains(where: settings.playing.takes) : there.count < all.count
         // In automatic practice areas that are off do not come, not even in the check-up.
@@ -441,6 +440,15 @@ final class Course {
         saved.keyTurns = (saved.keyTurns ?? [:]).merging([key: today()]) { $1 }
         if saved.keyDays?.last != today() { saved.keyDays = ((saved.keyDays ?? []) + [today()]).suffix(200) }
         train(Area.keys)
+    }
+    /// A line that rests is not left any more in these of the keys that were begun.
+    func leave(_ line: Syllabus.Line, in isMeant: (_ key: Int) -> Bool) {
+        saved.visits = visits.map { visit in
+            var own = visit
+            if isMeant(own.key) { own.left.removeAll { $0 == line.rawValue } }
+            return own
+        }.filter { !$0.left.isEmpty || $0.day == today() }
+        save()
     }
     /// What a check-up found of the scale in all keys, notes a minute.
     var scale: Double { saved.levels?["major:run"] ?? 0 }
@@ -853,9 +861,11 @@ final class Course {
         let twin = subject != .theory || isTwin ? nil : last.flatMap { last in (ready + due + (Int.random(in: 0..<3) == 0 ? known + old : [])).first { Quiz.isAlike($0, last) } }
         // Progressions in free tempo are done so quickly that new ones would never end: every other one is one whose day has come, as long as there is time left for what comes back.
         let between = comesBack && subject == .harmony && settings.harmony.isFree && saved.asked % 2 == 1 ? due.min { self[$0].due < self[$1].due } : nil
-        let item = taken.first ?? twin ?? mixed ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? inTurn(learning) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
+        // With the metronome one at work comes in its turn alone, and is not drawn between the others.
+        let turn = inTurn(learning), drawn = turn != nil && mixed.map(learning.contains) == true ? nil : mixed
+        let item = taken.first ?? twin ?? drawn ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? turn ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()
             ?? longest(old) ?? self.any
-        let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == mixed ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
+        let why = item == taken.first ? "it comes back" : item == twin ? "much like the one before" : item == drawn ? "one that is known, between the others" : ready.contains(item) ? "its turn" : learning.contains { $0 == item && isNew($0) } ? "new" : due.contains(item) ? "due" : known.contains(item) ? "known, as nothing waits" : old.contains(item) ? "before its turn, as nothing waits" : "nothing else is left"
         log.notice("next \(self.name(item), privacy: .public): \(why, privacy: .public); \(ready.count) of \(learning.count) being learned have their turn, \(due.count) due, \(known.count) known, \(self.pending.count) on the page, pace \("\(self.pace)", privacy: .public), the last was \(self.last ?? "none", privacy: .public)")
         (back[item], isTwin, last) = (nil, item == twin, item)
         return item
@@ -1217,6 +1227,8 @@ extension Course {
     func answer(whole item: String, right: Bool, isAlone: Bool) {
         count(of: item, isClean: right)
         note(right)
+        // Chosen by hand before its turn in Automatic practice it has begun, too: else it was heard again each time, and never came from memory.
+        if right, self[item].stage == .waiting, place[item] != nil { bring(item) }
         // Its first time through is worth all the steps but the last one.
         answer(item, right: right, quick: isAlone || !isBuilt(item), steps: isBuilt(item) ? 1 : max(1, needed - 1))
     }
@@ -1676,7 +1688,7 @@ extension Course {
         // What lies in its being a whole piece is no mark of its style.
         let wholly = whole ? saved.levels?[Self.whole] ?? 0 : 0
         saved.levels = (saved.levels ?? [:]).merging([by: own + (seems - base - wholly - own) / Double((counts[by] ?? 0) + 5), "~reader": base]) { $1 }
-        saved.levels![style] = self.level(style)
+        set(level: self.level(style), of: style)
         saved.read = counts.merging([style: (counts[style] ?? 0) + 1, by: (counts[by] ?? 0) + 1, "~reader": (counts["~reader"] ?? 0) + 1]) { $1 }
         if whole { learn(Self.whole, seems - base - own) }
         move(to: base)
@@ -2025,7 +2037,7 @@ extension Course {
         }
         let old = tempo(rhythm: item), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
         saved.levels = (saved.levels ?? [:]).merging([item: new]) { $1 }
-        if way == Rhythm.piece, !alone { saved.levels!["~piece"] = min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+        if way == Rhythm.piece, !alone { set(level: min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))), of: "~piece") }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(rhythm: item)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }
