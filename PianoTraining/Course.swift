@@ -689,11 +689,11 @@ final class Course {
         return fits(item) ? item : path.filter(fits).randomElement() ?? item
     }
 
-    /// Nothing else is left: the one that is drilled, the last one again, any of the area.
+    /// Nothing else is left: the one that is drilled, the last one again, any of the area; where the player went past all of it the hardest.
     private var any: String {
         if let item = drilled.first { return item }
         if let last, isInTurn(last) { return last }
-        return path.first(where: isInTurn) ?? path[0]
+        return path.first(where: isInTurn) ?? path.last { skipped.contains($0) && self[$0].stage != .waiting && (focus == nil || part(of: $0) == focus) } ?? path[0]
     }
 
     /// A right answer after so many questions is a step: the item has been away for long enough.

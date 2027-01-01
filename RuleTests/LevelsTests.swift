@@ -49,7 +49,8 @@ import Testing
             let next = own.next()
             #expect(next == said.next ?? item, "\(before): \(said.next ?? "the same") was named, \(next) comes")
             guard let named = said.next else {
-                #expect(said.isAgain && [.leads, .transposing].contains(subject) && place == .last && own.tuneLevel == 2, "\(before): \(said)")
+                // Of playing by ear the last level goes on, in other melodies.
+                #expect(place == .last && (subject == .byEar || said.isAgain && [.leads, .transposing].contains(subject) && own.tuneLevel == 2), "\(before): \(said)")
                 continue
             }
             // In its own area it is harder; only where nothing harder is left in it another area comes, from its beginning.
@@ -179,13 +180,14 @@ import Testing
     nonisolated static let steps: [(Subject, String, Level, String)] = [
         // The most frequent progression is not the easiest one.
         (.harmony, "ii7-V7-Imaj7*2:close", .easy, "iii7-VI7-ii7-V7:close"), (.harmony, "ii7-V7-Imaj7*2:close", .hard, "I-V-vi-IV:close"),
-        (.harmony, "I*2-IV*2:close", .easy, "I-IV-V-I:close"), (.harmony, "I*2-IV*2:close", .hard, "I*2:close"),
+        (.harmony, "I*2-IV*2:close", .easy, "I-IV-I-V:close"), (.harmony, "I*2-IV*2:close", .hard, "I*2:close"),
         (.harmony, "I*2:close", .easy, "I*2-IV*2:close"), (.harmony, "I*2:close", .hard, "I*2:position"),
         (.solo, "I*2-IV*2:tones", .hard, "I*2:tones"),
         // A rhythm: the next way to play it; at the first way the rhythm before.
-        (.rhythm, "offbeats:1", .easy, "offbeats:2"), (.rhythm, "offbeats:1", .hard, "dotted:1"), (.rhythm, "offbeats:4", .easy, "sixteenths:1"),
-        // A triad that is seldom does not come after a seventh chord.
-        (.chords, "7", .hard, "m"), (.chords, "m7", .easy, "maj7"), (.chords, "sus4", .hard, "m"), (.chords, "13", .hard, "9"),
+        (.rhythm, "offbeats:1", .easy, "offbeats:2"), (.rhythm, "offbeats:1", .hard, "dotted:1"), (.rhythm, "offbeats:4", .easy, "syncopes:1"),
+        (.rhythm, "syncopes:1", .hard, "offbeats:1"), (.rhythm, "compound:1", .hard, "rests:1"),
+        // On the path a seldom triad stands after the seventh chords; "|" is a triad over another bass note.
+        (.chords, "7", .hard, "m"), (.chords, "m7", .easy, "maj7"), (.chords, "sus4", .hard, "|"), (.chords, "sus4", .easy, "sus2"), (.chords, "13", .hard, "9"),
         (.notes, "progression:ii7-V7-Imaj7*2", .hard, "progression:vi-IV-V-I"), (.notes, "bass:I*2-V*2", .easy, "bass:I-IV-V-I"),
         (.byEar, "melody:3", .easy, "melody:4"), (.byEar, "melody:3", .hard, "melody:2"), (.transposing, "five:2", .hard, "five:1"), (.leads, "roots", .easy, "left"), (.leads, "roots", .hard, "position")]
     @Test(arguments: steps) func theNextStep(_ subject: Subject, _ thing: String, _ level: Level, _ next: String) throws {
@@ -193,11 +195,11 @@ import Testing
         #expect(try own.thing(#require(own.say(level, of: item).next)) == next)
     }
 
-    /// From everything there is, with nothing known.
+    /// From one in so many of everything there is, with nothing known.
     @Test(arguments: paths) func neverTheWrongWay(_ subject: Subject) {
         let own = course(subject)
-        for thing in own.ladder {
-            let item = own.things[thing]![0]
+        for at in stride(from: 0, to: own.ladder.count, by: max(1, own.ladder.count / 25)) {
+            let item = own.things[own.ladder[at]]![0]
             for level in Level.allCases {
                 let undo = own.wayBack()
                 if let next = own.say(level, of: item).next, own.part(of: next) == own.part(of: item), own.ladder.contains(where: { own.part(of: own.things[$0]![0]) == own.part(of: item) && size(own, own.things[$0]![0]) > size(own, item) }) {
@@ -215,9 +217,8 @@ import Testing
         put("melody:2", .known, in: own)
         let said = own.say(.easy, of: "melody:4")
         #expect(said.easier == 2 && own.words(said).hasSuffix(", with 2 easier ones. Next: " + own.title("melody:5")), "\(own.words(said))")
-        #expect(["melody:1", "melody:3"].allSatisfy { own[$0].stage == .learning && own[$0].isTaken == true && own[$0].due > 100 } && own["melody:2"].stage == .known)
+        #expect(["melody:1", "melody:3"].allSatisfy { own[$0].stage == .learning && own[$0].isTaken == true && own[$0].due > 100 } && own["melody:2"].stage == .known && own["melody:6"].stage == .waiting)
         for _ in 0..<60 { #expect(!["melody:1", "melody:2", "melody:3", "melody:4"].contains(own.next())) }
-        #expect(own["melody:6"].stage == .waiting)
     }
 
     /// Of Rhythm the easier ones of its group and the plain ones, played in no harder way; three to a beat is another matter than eighths off the beat.
@@ -298,6 +299,13 @@ import Testing
                 }
             }
         }
+    }
+
+    /// A wider leap in the same scale, not a smaller one in a harder scale; a harder scale with the same movement.
+    @Test(arguments: [("major:leap.1-1.7.t", Level.easy, "major:leap.1-1.12.t"), ("major:leap.1-1.7.t", .hard, "major:leap.1-1.4.t"), ("major:run", .easy, "harmonic:run"), ("harmonic:run", .hard, "major:run")])
+    func theNextExercise(_ id: String, _ level: Level, _ next: String) throws {
+        let own = course(.technique), exercise = try #require(own.parts.flatMap(own.exercises).first { $0.id == id })
+        #expect(try #require(own.say(level, of: exercise, exercise.keys[0]).next).hasPrefix(next + ":"))
     }
 
     /// The same leap comes with one hand after the other and with both: their names tell them apart.

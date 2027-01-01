@@ -90,7 +90,8 @@ extension Course {
         let near = ladder.filter { home($0) == area && (up ? isAbove($0, own) : isAbove(own, $0)) }.map { (thing: $0, hard: hardness($0), isLike: subject != .notes || $0.hasPrefix("x") == own.hasPrefix("x")) }
             // Of those that are as easy as each other one that was begun goes before the others.
             .sorted { ($0.isLike ? 0 : 1, up ? $0.hard : -$0.hard, up || isBegun($0.thing) ? 0 : 1, rank($0.thing)) < ($1.isLike ? 0 : 1, up ? $1.hard : -$1.hard, up || isBegun($1.thing) ? 0 : 1, rank($1.thing)) }.map(\.thing)
-        var others = ladder.filter { home($0) != area && !isElsewhere(home($0)) }
+        // Back from a rhythm an easier one of its group comes, or a plain one: two against three is no step before syncopes.
+        var others = ladder.filter { home($0) != area && !isElsewhere(home($0)) && (up || subject != .rhythm || isHarder(own, than: $0)) }
         guard let height = areaLevel(own) else {
             others = up ? others.filter { rank($0) > at } : others.filter { rank($0) < at }.reversed()
             return near + (up ? whole(others.map(home)) : others)
@@ -144,14 +145,15 @@ extension Course {
         guard !climbs, !isPlacing, let all = things[own] else { return Said(level: level, item: item) }
         var next: String?, isAgain = false, easier = 0
         if level == .easy {
-            let below = ladder.filter { isHarder(own, than: $0) }
+            let below = ladder.filter { isHarder(own, than: $0) }, waited = held.filter { thing($0.value) == own }.keys.filter { things[$0] != nil }.sorted { rank($0) < rank($1) }
             held = held.filter { $0.key != own && !below.contains($0.key) }
             know(item, all)
             easier = take(easier: below)
             // It was called a waste of time: it is not asked between the others either, until the next session.
             skipped.formUnion(all)
             look()
-            next = step(.easy, from: item, steps(.easy, from: item))
+            // What waited for this one is its next step.
+            next = step(.easy, from: item, waited + steps(.easy, from: item))
             // Nothing harder is left: harder music, or what is still open elsewhere.
             if next == nil { isAgain = raise(item, by: 1) }
             if next == nil, !isAgain, subject != .keys { next = step(.easy, from: item, ladder) }
@@ -172,11 +174,12 @@ extension Course {
         return Said(level: level, item: item, next: next, isAgain: isAgain, easier: easier)
     }
 
-    /// What is easier than something that is too easy is taken as known, as a check-up does it: it is asked once more on a later day. How many of them were not known.
+    /// What is easier than something that is too easy is taken as known, as a check-up does it: it is asked once more on a later day, and nothing of it until the next session. How many of them were not
+    /// known.
     private func take(easier: [String]) -> Int {
         let open = easier.filter { things[$0]!.contains { !isThere($0) } }, all = open.flatMap { things[$0]! }.filter { !isThere($0) }
         take(all)
-        skipped.formUnion(all)
+        skipped.formUnion(easier.flatMap { things[$0]! })
         return open.count
     }
     private func take(_ all: [String]) {
@@ -324,20 +327,26 @@ extension Course {
         return rung.exercise.isOnce ? record != nil : record?.isDone == true || Speeds.shared.last[rung.name]?.goals ?? 0 >= settings.goalDays
     }
 
-    /// How hard an exercise of Technique is, in whatever key. In the path the frequent ones come first, whether they are harder or not.
-    private func hardness(of group: String) -> Double { Drill(group).map { $0.source.level + $0.level } ?? 0 }
+    /// How hard an exercise of Technique is, in whatever key: its scale, and what is done with it. In the path the frequent ones come first, whether they are harder or not.
+    private func hardness(of group: String) -> (scale: Double, form: Double) { Drill(group).map { ($0.source.level, $0.level) } ?? (0, 0) }
+    /// The first of them is harder: a smaller leap in a harder scale is not.
+    private func isAbove(_ one: (scale: Double, form: Double), _ other: (scale: Double, form: Double)) -> Bool { one.scale >= other.scale && one.form >= other.form && one != other }
 
-    /// The step after or before this place. A passage goes its way one by one. Of Technique the nearest one in the path that is harder, or easier, and by no more than a level, on the way back one that was begun before the others; else the one that
-    /// is so by the least; else what is open after it, or what is easier by next to nothing. What waits itself is no step.
+    /// The step after or before this place. A passage goes its way one by one. Of Technique the nearest one in the path that is harder, or easier, by more than next to nothing and by no more than a level,
+    /// on the way back one that was begun before the others; else the one that is so by the least. Where there is none, scale and form count together; at last what is open after it, or what is easier by
+    /// next to nothing. What waits itself is no step.
     private func step(_ level: Level, from at: Int, _ all: [Rung]) -> Rung? {
         let isUp = level == .easy, speeds = Speeds.shared
         func isOpen(_ rung: Rung) -> Bool { !isThere(rung) && !speeds.rests(rung.exercise.id, rung.key) && !isHeld(rung.exercise, rung.key) }
         guard subject == .technique else { return isUp ? all[(at + 1)...].first(where: isOpen) : at > 0 ? all[at - 1] : nil }
         let own = hardness(of: all[at].exercise.group)
-        let steps = all.enumerated().filter { $0.offset != at && (isUp ? isOpen($0.element) : !isHeld($0.element.exercise, $0.element.key)) }
-            .map { (rung: $0.element, isOn: isUp == ($0.offset > at), by: (hardness(of: $0.element.exercise.group) - own) * (isUp ? 1 : -1)) }
-        let near = steps.filter { $0.isOn && $0.by > 0.25 && $0.by < 1.01 }, far = steps.filter { $0.by > 0.25 }.min { $0.by < $1.by }
-        return ((isUp ? near.first : near.last { isBegun($0.rung.exercise) } ?? near.last) ?? far ?? (isUp ? steps.first(where: \.isOn) : steps.filter { $0.by > 0.01 }.max { $0.by < $1.by }))?.rung
+        let steps = all.enumerated().filter { $0.offset != at && (isUp ? isOpen($0.element) : !isHeld($0.element.exercise, $0.element.key)) }.map { place, rung in
+            let hard = hardness(of: rung.exercise.group), by = hard.scale + hard.form - own.scale - own.form
+            return (rung: rung, isOn: isUp == (place > at), isWhole: isUp ? isAbove(hard, own) : isAbove(own, hard), by: isUp ? by : -by)
+        }
+        let more = steps.filter { $0.by > 0.2 }, near = more.filter { $0.isOn && $0.isWhole && $0.by < 1.01 }
+        let first = (isUp ? near.first : near.last { isBegun($0.rung.exercise) } ?? near.last) ?? more.filter(\.isWhole).min { $0.by < $1.by } ?? more.min { $0.by < $1.by }
+        return (first ?? (isUp ? steps.first(where: \.isOn) : steps.filter { $0.by > 0.01 }.max { $0.by < $1.by }))?.rung
     }
 
     /// It waits until something easier is known: the exercise that was too hard, and the harder ones that were not begun; of a passage those after it.
@@ -349,7 +358,7 @@ extension Course {
             if subject == .technique {
                 if wall.exercise.id == own || wall.exercise.variation == nil && wall.exercise.group == exercise.group { return true }
                 guard wall.exercise.variation == nil, exercise.variation == nil, !isBegun(exercise), let family = Drill(exercise.group)?.family, Drill(wall.exercise.group)?.family == family,
-                      hardness(of: exercise.group) > hardness(of: wall.exercise.group) else { continue }
+                      isAbove(hardness(of: exercise.group), hardness(of: wall.exercise.group)) else { continue }
                 return true
             }
             let all = rungs(exercise, key)
@@ -377,7 +386,8 @@ extension Course {
             } else {
                 speeds.know(exercise.id, [key], of: exercise.keys, goal: exercise.goal, days: settings.goalDays, gap: rule.days, onAll: settings.room.isWhole, settings.push)
                 if exercise.isOnce { speeds.know(once: exercise.id) } else if !isForm { note(own) }
-                next = step(.easy, from: at, all)
+                let waited = held.filter { $0.value == own.name }.keys.sorted().compactMap(rung).first { !isThere($0) && !speeds.rests($0.exercise.id, $0.key) && !isHeld($0.exercise, $0.key) }
+                next = waited ?? step(.easy, from: at, all)
             }
         } else {
             next = isForm ? all[at] : step(.hard, from: at, all)
