@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """python3 -I tools/test_wholes.py: the rules of tools/sight-reading/make-wholes.py with made-up scores: which titles name a part, which tempo a piece gets and where it is written, what stops before its end, which of two editions
 comes, and what stands in the file, byte by byte. A second, without the app and without scikit-learn."""
-import base64, importlib.util, json, lzma, os, pathlib, pickle, re, struct, sys, tempfile, unittest
+import base64, collections, importlib.util, json, lzma, os, pathlib, pickle, re, struct, sys, tempfile, unittest
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE + '/sight-reading']
@@ -25,11 +25,11 @@ def score(*parts): return '<score-partwise version="4.0"><part-list>' + ''.join(
 class Titles(unittest.TestCase):
     def test_a_title_that_names_a_part_is_no_whole(self):
         for title in ('Symphony No. 5 (4th Movement Excerpt)', "Theme From Schindler's List", 'Für Elise, bars 1-16', 'Nocturne mm. 1–20', 'CHAUTAUQUA (Chorus only)', 'I am so glad (Chorus)', 'The Tom Bombadil Song (Part 3)', 'Suite, HWV 430: 4. Air: Variation 2',
-                      'A Hornepype (shortened)', 'Opening of the Moonlight Sonata', 'Variations on a Theme of Corelli, op. 42: 3. Variation 2'):
+                      'A Hornepype (shortened)', 'Opening of the Moonlight Sonata', 'A Faust Symphony (inachieved transcription for piano)', 'Chorus from Hey Jude', 'Variations on a Theme of Corelli, op. 42: 3. Variation 2'):
             with self.subTest(title): self.assertTrue(wholes.is_part(title, 'Romantic'))
 
     def test_the_name_of_a_whole_piece_is_none_of_a_part(self):
-        for title in ('Bridal Chorus', 'Hallelujah Chorus', 'Variations on a Theme of Corelli, Op. 42', "Fantasy on Themes from Mozart's Opera The Marriage of Figaro", 'Sonata no. 5: 1. Allegro', 'Introduction et Rondo', 'Partita No. 1', 'Waltz in A minor', 'Fragments in A-flat major'):
+        for title in ('Bridal Chorus', 'Hallelujah Chorus', 'Die Zauberflöte: Chorus of the Priests', 'The Balkan Princess: 8. Introduction to Act 2', 'Variations on a Theme of Corelli, Op. 42', "Fantasy on Themes from Mozart's Opera The Marriage of Figaro", 'Sonata no. 5: 1. Allegro', 'Introduction et Rondo', 'Partita No. 1', 'Waltz in A minor', 'Fragments in A-flat major'):
             with self.subTest(title): self.assertFalse(wholes.is_part(title, 'Romantic'))
 
     def test_the_theme_of_a_game_is_a_piece_and_that_of_a_ballet_a_part_of_it(self):
@@ -111,15 +111,9 @@ class Tempo(unittest.TestCase):
 
 
 class Ends(unittest.TestCase):
-    def stops(self, tune, empty=0, last='', low='CGFGCGFG', sung=False):
-        bars = piano(*tune, low=low) + f'<measure><note><rest measure="yes"/><duration>4</duration></note></measure>' * empty; root = ET.fromstring(score(('Piano', bars)))
-        if last: [n for n in root.iter('note') if n.find('pitch') is not None][-1].append(ET.fromstring(last))
-        if sung: root.set('sung', '60:0:1920')
-        gone = wholes.trim(root); self.assertEqual(gone, empty); return wholes.breaks_off(wholes.ending(root, 0, len(tune), gone))
-
-    def test_a_piece_that_comes_home_is_whole(self): self.assertFalse(self.stops('CDEFC')); self.assertFalse(self.stops('CDEFC', empty=5))
-    def test_empty_bars_behind_an_open_end_say_that_it_was_never_finished(self): self.assertTrue(self.stops('CDEF', empty=8))
-    def test_more_empty_bars_than_music_say_so_too_but_not_where_a_singer_has_further_verses(self): self.assertTrue(self.stops('CDEFC', empty=6)); self.assertFalse(self.stops('CDEFC', empty=40, sung=True))
+    def test_more_empty_bars_than_music_say_that_it_was_never_finished(self): self.assertTrue(wholes.breaks_off(6, 49, False)); self.assertTrue(wholes.breaks_off(15, 17, False))
+    def test_a_page_that_is_not_full_is_a_whole_piece(self): self.assertFalse(wholes.breaks_off(16, 16, False)); self.assertFalse(wholes.breaks_off(32, 0, False))
+    def test_further_verses_for_the_singer_are_no_break(self): self.assertFalse(wholes.breaks_off(50, 147, True))
 
     def test_empty_bars_at_the_end_go_and_rests_inside_the_piece_stay(self):
         rest = '<measure><note><rest measure="yes"/><duration>4</duration></note>{}</measure>'; line = '<barline location="right"><bar-style>light-heavy</bar-style></barline>'
@@ -127,7 +121,6 @@ class Ends(unittest.TestCase):
         self.assertEqual(wholes.trim(root, [1920 * i for i in range(13)]), 3); bars = root.find('part').findall('measure'); self.assertEqual([b.find('note/pitch') is not None for b in bars], [True] * 2 + [False] * 7 + [True]); self.assertEqual(bars[-1].findtext('barline/bar-style'), 'light-heavy')
         self.assertEqual(root.get('sung'), '60:0:19200 62:19100:19200'); self.assertEqual(wholes.trim(root), 0)
 
-    def test_a_tie_into_nothing_breaks_off(self): self.assertTrue(self.stops('CDEFC', last='<tie type="start"/>'))
 
 
 class Whole(unittest.TestCase):
@@ -159,12 +152,15 @@ class Whole(unittest.TestCase):
 
 class Damaged(unittest.TestCase):
     """Movements that a broken conversion wrote again and again."""
-    def why(self, *bars):
+    def why(self, *bars, unread=None):
         rest = '<note><rest/><duration>4</duration><voice>1</voice><staff>1</staff></note>'; whole = ''.join(f'<measure number="{i + 1}">{TWO if i == 0 else ""}{note(b, 5) if b != "-" else rest}</measure>' for i, b in enumerate(bars))
-        own = dict(two=False, bars=len(bars), notes=20, end=dict(bars=len(bars), empty=0, verses=False, closes=True, open=False), unread={}, windows=5, sharps=0, levels=[[3.]] * 15, again=wholes.again(ET.fromstring(score(('Piano', whole))), 0, len(bars)))
+        own = dict(two=False, bars=len(bars), notes=20, empty=0, sung=False, unread=unread or {}, windows=10, sharps=0, levels=[[3.]] * 15, again=wholes.again(ET.fromstring(score(('Piano', whole))), 0, len(bars)))
         return wholes.unfit(dict(title='Minuet', style='Classical'), dict(whole='', low=False), own)
 
     def test_rests_of_many_bars_inside_a_piece_keep_nothing_out(self): self.assertIsNone(self.why(*'CDEF' + '-' * 30 + 'CDEC'))
+
+    def test_a_few_bars_that_no_level_can_be_read_from_keep_a_movement_not_out(self):
+        self.assertIsNone(self.why(*'CDEF', unread=collections.Counter({'note over the end': 4}))); self.assertEqual(self.why(*'CDEF', unread=collections.Counter({'note over the end': 6})), 'bars that do not read: note over the end')
 
     def test_a_few_bars_that_come_again_without_end_are_a_damaged_file(self):
         self.assertEqual(self.why(*'GAB' + 'CDEFC' * 40), 'the same bars without end'); self.assertEqual(self.why(*'C' * 40), 'the same bars without end')

@@ -237,8 +237,8 @@ def inside(part, own, begin):
 # Which are whole
 
 # A title that names a part: in one word, by its bars, in brackets or alone. A theme "from" something is taken out of it; the theme of a film or a game without that word is a piece.
-PART = re.compile(r"\b(?:excerpts?|extracts?|snippets?|preview|teaser|unfinished|incomplete|abridged|shortened|wip|work in progress|draft|practice sheet)\b|\bshort ver(?:sion\b|\.)|\bvar(?:iation|\.) ?\d+\b|\b(?:bars?|measures?|mm?\.|takte?) ?\d+ ?(?:-|–|to|bis) ?\d+|"
-                  r"\b(?:intro(?:duction)?|opening|beginning|ending|chorus|verse|bridge|section|first page|first part) (?:from|of|to)\b|\((?:[^()]* )?intro\)|\((?:chorus|refrain|verse|opening|ending|beginning|first part|part (?:\d|i{1,3}))\)|"
+PART = re.compile(r"\b(?:excerpts?|extracts?|snippets?|preview|teaser|unfinished|inach\w+|incomplete|abridged|shortened|wip|work in progress|draft|practice sheet)\b|\bshort ver(?:sion\b|\.)|\bvar(?:iation|\.) ?\d+\b|\b(?:bars?|measures?|mm?\.|takte?) ?\d+ ?(?:-|–|to|bis) ?\d+|"
+                  r"\b(?:intro(?:duction)?|opening|beginning|ending|verse|bridge|section|first page|first part) (?:from|of|to)\b(?! act\b)|\bchorus from\b|\((?:[^()]* )?intro\)|\((?:chorus|refrain|verse|opening|ending|beginning|first part|part (?:\d|i{1,3}))\)|"
                   r"\b(?:intro|theme|opening|ending|chorus|refrain|verse|beginning|melody) only\b|\bpart (?:\d|i{1,3})$|\bthemes? from\b", re.I)
 THEME = re.compile(r"\bth(?:eme|ema)\)?$|\bthemes? and melody\b", re.I)
 SCREEN = {'Games', 'Film and TV', 'Pop and rock', 'Electronic', 'Musicals', 'New age', 'Jazz and blues', 'Soul and funk', 'Minimalist and new music', 'Folk'}
@@ -250,22 +250,10 @@ def is_part(title, style=''):
     return bool(PART.search(title) or style not in SCREEN and THEME.search(title))
 
 
-def breaks_off(end):
-    """Whether a movement plainly stops before its end, by what its last bars have (`ending`) and how many `empty` ones stood behind them: many, as in a page that was never filled, and no close, or more of them than of music
-    without a singer, whose further `verses` they can be."""
-    return end['empty'] >= 4 and not end['closes'] or end['empty'] > end['bars'] and not end['verses'] or end['open']
-
-
-def ending(root, first, last, empty=0):
-    """How the `bars` from `first` up to `last` stop: whether the music `closes`: a last note or chord of a beat or more, or on the beat before a rest, with the
-    first or the third note of its key in the bass or a fermata; whether it is left `open`, with a tie into nothing."""
-    bars = [p.findall('measure') for p in root.findall('part')]; count = len(bars[0]); sounding = [i for i in range(first, last) if any(b[i].find('note/pitch') is not None for b in bars if i < len(b))]
-    own = dict(bars=last - first, empty=empty, verses=bool(root.get('sung')))
-    if not sounding: return dict(own, closes=False, open=False)
-    final = [n for b in bars for n in b[sounding[-1]].findall('note') if n.find('pitch') is not None] if sounding else []
-    ties = collections.Counter((extracts.midi(n), t.get('type')) for n in final for t in n.findall('tie')); sharps = [int(f.text) for b in bars[:1] for m in b[:last] for f in m.iter('fifths')] or [0]
-    low = min(extracts.midi(n) for n in final) % 12; home = 7 * sharps[-1] % 12
-    return dict(own, closes=low in (home, (home + 9) % 12) or any(n.find('notations/fermata') is not None for n in final), open=sounding[-1] == count - 1 and any(k == 'start' and c > ties[key, 'stop'] for (key, k), c in ties.items()))
+def breaks_off(bars, empty, sung):
+    """Whether a movement plainly stops before its end: more `empty` bars stood behind it (`trim`) than it has, as in a page that was hardly begun, and no singer has verses there. Neither a few empty bars nor a last chord that
+    is tied into nothing says so: whole pieces have both."""
+    return empty > bars and not sung
 
 
 def again(root, first, last):
@@ -457,7 +445,7 @@ def one(job):
         part = root.find('part')
         for own in read['movements']:
             a, last = score.measures[own['first']], own['first'] + own['bars']; b = score.measures[last] if last < len(score.measures) else score.end
-            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'end': ending(root, own['first'], last, gone if last == read['bars'] else 0), 'again': again(root, own['first'], last), 'chain': chain(root, own['first'], last)})
+            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'empty': gone if last == read['bars'] else 0, 'sung': bool(root.get('sung')), 'again': again(root, own['first'], last), 'chain': chain(root, own['first'], last)})
         return index, out
     except extracts.Unfit as e: return index, dict(missing='left out: ' + str(e))
     except Exception as e: return index, dict(missing=f'not read: {type(e).__name__} {str(e)[:60]}')
@@ -564,7 +552,7 @@ def doubles(movements):
     return gone
 
 
-ALIKE_PART, UNREAD_PART, LEAST_BARS, AGAIN = .5, .1, 4, 32
+ALIKE_PART, UNREAD_PART, LEAST_BARS, AGAIN = .5, .5, 4, 32
 
 
 def unfit(piece, own, m):
@@ -575,7 +563,7 @@ def unfit(piece, own, m):
     if m['two']: return 'not for two hands: both hands in one place'
     if own['low'] and any(s in piece['source'] for s in hands.SENT): return 'not for two hands: a low left hand under a treble clef'
     if m['bars'] < LEAST_BARS or m['notes'] < 8: return 'fewer than four bars'
-    if breaks_off(m['end']): return 'breaks off'
+    if breaks_off(m['bars'], m['empty'], m['sung']): return 'breaks off'
     if m['again'] >= AGAIN: return 'the same bars without end'
     if sum(m['unread'].values()) > UNREAD_PART * m['windows']: return 'bars that do not read: ' + m['unread'].most_common(1)[0][0]
     return None if m['levels'][m['sharps'] + 7] else 'too few notes'
