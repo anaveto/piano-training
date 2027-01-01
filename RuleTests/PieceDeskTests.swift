@@ -383,11 +383,11 @@ import Testing
 
     /// Taken back or left: in both cases it is not told again.
     @Test(arguments: [true, false]) func correctionsAreTakenBackOrStay(_ takesBack: Bool) async throws {
-        let desk = try read(), bars = try now(desk).sheet.alike
+        let desk = try read(), bars = try now(desk).sheet.alike.map(\.voices)
         try await reads(desk, made: [1], offered: [])
         await desk.settle(takesBack: takesBack)
         #expect(desk.changes.isEmpty)
-        let second = try now(desk).sheet.alike[1]
+        let second = try now(desk).sheet.alike[1].voices
         #expect(second == bars[takesBack ? 0 : 1])
     }
 

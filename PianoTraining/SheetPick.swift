@@ -720,7 +720,7 @@ extension Sheet {
     /// Notes that are an ornament written out become one note with its sign; all others get the sign each.
     private mutating func mark(_ id: String, on choice: Pick, isOn: Bool) throws -> (choice: Pick, text: String?) {
         guard NoteSign.marks.contains(id) || id == "tremolo-3" else { throw Pick.Refusal("No such sign.") }
-        let rests = id == "fermata" && choice.bars == nil, own = chosen(choice, rests: rests)
+        let rests = id == "fermata" && choice.bars == nil, own = chosen(choice, rests: rests).filter { rests || !event($0.spot)!.pitches.isEmpty }
         guard !own.isEmpty else { throw Pick.Refusal("Choose a note: a rest has no such sign.") }
         if isOn {
             for note in own { change(note.spot) { event in event.marks.remove(id); if Self.turning.contains(id) { event.marks = event.marks.filter { !$0.hasPrefix("above ") && !$0.hasPrefix("below ") } } } }

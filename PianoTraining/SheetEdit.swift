@@ -164,7 +164,9 @@ extension Sheet {
         var spot = spot, left = Int(length.ticks.rounded())
         let all = left
         while left > 2 {
-            let start = Self.starts(bars[spot.bar].voices[spot.voice].events, bar: ticks(of: spot.bar))[spot.event], own = min(left, max(30, ticks(of: spot.bar) - start))
+            let whole = ticks(of: spot.bar), start = Self.starts(bars[spot.bar].voices[spot.voice].events, bar: whole)[spot.event]
+            // What stands behind a full bar is there because the user put it there: it makes the bar longer.
+            let own = start < whole ? min(left, max(30, whole - start)) : left
             let parts = own == all ? [length] : Self.lengths(own)
             for (index, part) in parts.enumerated() {
                 spot = put(pitches.map { var new = $0; new.isTied = index + 1 < parts.count || own < left; return new }, part, at: spot)

@@ -219,10 +219,10 @@ struct Music {
                 let isTwo = heads[Moment(begin: begin, main: main, place: place)]!.count > 1, isUnsure = isTwo || isOpen.contains(place)
                 if isTwo { isOpen.insert(place) } else { isOpen.remove(place) }
                 // A tie carries its sign over the bar line, for itself only; one that the page has there all the same is seen.
-                let asked = note.attributes.removeValue(forKey: "sign")
-                if note.all("tie").contains(where: { $0.attributes["type"] == "stop" }), asked != "yes" { continue }
+                let asked = note.attributes.removeValue(forKey: "sign"), isHeld = note.all("tie").contains { $0.attributes["type"] == "stop" }
+                if isHeld, asked != "yes" { continue }
                 let usual = now[place] ?? signature[step]!, reminder = now[place] == nil && before[place] ?? alter != alter
-                if alter == usual, !isUnsure, let asked {
+                if isHeld || alter == usual && !isUnsure, let asked {
                     if asked == "yes" { note.children.insert(Node("accidental", ["cautionary": "yes"], text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 } else if alter != usual || reminder || isUnsure { note.children.insert(Node("accidental", text: sign), at: note.children.lastIndex { head.contains($0.name) }! + 1) }
                 now[place] = alter

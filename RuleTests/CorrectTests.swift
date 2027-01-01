@@ -39,10 +39,36 @@ import Testing
         #expect(try empty.fitted.engraved(theEngraver).piece.notes.map(\.key).filter { $0 > 0 } == [72])
     }
 
+    /// Behind a full bar a key writes the whole note, and the one after it stands in the next bar.
+    @Test func whatIsWrittenBehindAFullBarStaysWhole() {
+        var own = sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:1"), (1, "C3:1 | C3:1")])
+        let behind = own.insert(after: Spot(bar: 0, voice: 0, event: 3, pitch: nil)), next = own.write([Sheet.Pitch(step: 35, alter: 0)], Sheet.Length(type: 2), at: behind)
+        let first = own.bars[0].voices[0].events.map { $0.pitches.map(\.key) }, last = own.bars[0].voices[0].events.last
+        #expect(first == [[72], [74], [76], [77], [72]] && last?.length == Sheet.Length(type: 2) && last?.pitches[0].isTied == false)
+        #expect(own.excess(0) == 960 && next == Spot(bar: 1, voice: 0, event: 0, pitch: nil) && own.bars[1].voices[0].events.count == 1)
+    }
+
+    /// A rest is silent: it has a fermata, and no other sign of a note.
+    @Test func aRestTakesNoSignOfANote() throws {
+        var own = sheet([(0, "r:4 D5:4 E5:4 F5:4")])
+        let rest = Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil)]), old = own
+        for id in ["tremolo-3", "accent", "trill-mark", "arpeggiate"] { #expect(throws: Pick.Refusal.self, "\(id)") { _ = try own.put(id, on: rest) } }
+        #expect(own == old)
+        _ = try own.put("fermata", on: rest)
+        #expect(own.has("fermata", rest))
+        // Together with a note the note alone has it.
+        _ = try own.put("accent", on: Pick([Spot(bar: 0, voice: 0, event: 0, pitch: nil), Spot(bar: 0, voice: 0, event: 1, pitch: nil)]))
+        #expect(own.bars[0].voices[0].events.map { $0.marks.contains("accent") } == [false, true, false, false])
+        // Of a whole bar its notes have the fermata.
+        var bar = old
+        _ = try bar.put("fermata", on: Pick(bars: 0..<1, hand: 2))
+        #expect(bar.bars[0].voices[0].events.map { $0.marks.contains("fermata") } == [false, true, true, true])
+    }
+
     /// Whatever is pressed on the rest of an empty bar, or on what was put after it: the page is drawn again and the piece can be written.
     @MainActor @Test(arguments: [(4, 4), (6, 8), (5, 4)]) func everyButtonOnAnEmptyBarLeavesAPage(beats: Int, unit: Int) throws {
         var empty = sheet([(0, "C5:1"), (1, "C3:1")])
-        empty.bars = [Sheet.Bar(), Sheet.Bar()]
+        empty.bars = [Sheet.Bar()] + empty.bars
         empty.bars[0].time = Sheet.Time(beats: beats, unit: unit)
         var added = empty
         let rest = Spot(bar: 0, voice: 0, event: 0, pitch: nil), next = added.insert(after: rest)
@@ -167,6 +193,16 @@ import Testing
     }
     @MainActor private func signs(on own: Sheet) throws -> Int { try own.engraved(theEngraver).piece.lines.flatMap(\.glyphs).count { (0xE260...0xE264).contains($0.code) } }
 
+    /// In the file of a piece a note has a sign where it needs one, whatever was asked for; a held one only if it was asked for, and then, as where nobody needs it, as a reminder.
+    @Test(arguments: [("F#5:1~ | F#5:1", nil, ["sharp", ""]), ("F#5:1~ | F#5:1", true, ["sharp", "sharp, a reminder"]), ("F#5:1 | F#5:1", true, ["sharp", "sharp"]), ("F#5:1 | F#5:1", false, ["sharp", "sharp"]),
+                      ("F5:1 | F5:1", true, ["", "natural, a reminder"]), ("F5:1 | F5:1", false, ["", ""]), ("G5:1 | F5+F#5:1", false, ["", "natural", "sharp"])] as [(String, Bool?, [String])])
+    func whichNotesHaveASignInTheFile(_ notes: String, _ asked: Bool?, _ signs: [String]) throws {
+        var own = sheet([(0, notes)])
+        own.bars[1].voices[0].events[0].pitches[0].sign = asked
+        let file = String(decoding: try own.file(), as: UTF8.self), all = file.components(separatedBy: "<note").dropFirst().filter { $0.contains("<pitch>") }
+        #expect(all.map { note in note.firstMatch(of: #/<accidental( cautionary="yes")?>([a-z-]+)</#).map { $0.2 + ($0.1 == nil ? "" : ", a reminder") } ?? "" } == signs)
+    }
+
     /// A held note needs no sign; one that is put there is seen all the same, and goes again.
     @MainActor @Test func aSharpOnAHeldNoteIsSeen() throws {
         var own = sheet([(0, "F#5:1~ | F#5:1")])
@@ -256,7 +292,9 @@ import Testing
         _ = try page.put("diminuendo", on: left)
         #expect(page == alone)
         _ = try page.put("diminuendo", on: left)
-        try take("Louder", of: right)
+        // By its name, which says the hand while each has one.
+        #expect(here(right).contains("Louder, right hand") && here(left).contains("Softer, left hand"))
+        try take("Louder, right hand", of: right)
         #expect(!page.has("crescendo", right) && page.has("diminuendo", left))
         // For both hands there is one, in place of those of each.
         page = old
