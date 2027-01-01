@@ -1854,7 +1854,7 @@ final class SightReader {
                     guard let next = chords.last, let first = next.keys.first else { return nil }
                     chords[chords.count - 1].keys.removeFirst()
                     if chords.last!.keys.isEmpty { chords.removeLast() }
-                    sought = Sought(item: "\(next.progression.id):\(next.voicing.rawValue):\(first)", variation: nil, start: .random(in: 0..<4))
+                    sought = Sought(item: "\(next.progression.id):\(next.voicing.rawValue):\(first)", variation: nil, start: 0)
                 }
                 guard let next = Harmony.split(sought!.item), let home = Harmony.key(sought!.item) else { return nil }
                 (progression, voicing, key, item, variation) = (next.progression, next.voicing, home, sought!.item, nil)
@@ -1889,7 +1889,7 @@ final class SightReader {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 // Without a beat, but for what has the left hand of a piece.
                 let waits = own.isFree && under == nil
-                let start = waits ? sought?.start ?? 0 : pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? Int.random(in: 0..<4)
+                let start = waits ? sought?.start ?? 0 : pace.map { Speeds.shared.number($0.id, key.rawValue) % 4 } ?? start(item)
                 let rounds = settings.autoHarmony && course.isPlacing ? 1 : own.rounds
                 // On few keys one of the places of its first chord may do where another one does not.
                 guard let exercise = (0..<(settings.room.isWhole ? 1 : 4)).lazy.compactMap({ [settings] in HarmonyExercise(progression, voicing, in: key, tempo: tempo, rounds: rounds, pattern: pattern, own: under, start: (start + $0) % 4, isFree: waits, on: settings.room) }).first else {
@@ -1902,7 +1902,8 @@ final class SightReader {
                 tapping = accompanied(tapping, exercise, shown != .notes)
                 tapping.symbols = exercise.symbols.map {
                     let numeral = own.numbers && !$0.numeral.isEmpty ? Numeral($0.numeral).number(isMinor: key.isMinor) : $0.numeral
-                    return shown == .numerals ? ($0.tick, numeral, $0.form) : ($0.tick, $0.name, [numeral, $0.form].filter { !$0.isEmpty }.joined(separator: " · "))
+                    let more = [shown == .numerals ? "" : numeral, $0.form, $0.tick == 0 ? exercise.begins ?? "" : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+                    return ($0.tick, shown == .numerals ? numeral : $0.name, more)
                 }
                 tapping.tensions = exercise.tensions
                 let judged = judged(settings)
@@ -1935,12 +1936,15 @@ final class SightReader {
         return nil
     }
 
+    /// From which of its notes up the first chord of an exercise stands: from its root, as nothing came before it. What goes well begins from the others, too, and that note stands under its symbol.
+    private func start(_ item: String) -> Int { !course.isPlacing && course.isFirm(item) ? .random(in: 0..<4) : 0 }
+
     /// The course names it, and its ladder the key. One that is worked goes on until it is put away in each key that has its turn; after it comes another one, if there is one.
     private func chooseProgression() -> (item: String, variation: String?)? {
         guard !course.isPlacing else {
             pace = nil
             let item = course.next()
-            sought = Sought(item: item, variation: nil, start: .random(in: 0..<4))
+            sought = Sought(item: item, variation: nil, start: 0)
             return (item, nil)
         }
         func own(_ climb: Climb) -> (item: String, variation: String?) {
@@ -1960,7 +1964,7 @@ final class SightReader {
             if let next = course.begun.flatMap(worked) { return next }
             let item = course.next(), form = course.form(harmony: item)
             if let form, form.hasPrefix("own."), let next = worked("\(Harmony.group(item))~\(form)") { return next }
-            sought = Sought(item: item, variation: form?.hasPrefix("own.") == true ? nil : form, start: .random(in: 0..<4))
+            sought = Sought(item: item, variation: form?.hasPrefix("own.") == true ? nil : form, start: start(item))
             return (item, sought!.variation)
         }
         let last = runs.last.map(\.beating)
@@ -2235,10 +2239,10 @@ final class SightReader {
                 guard let engraver = Library.shared.engraver else { throw Music.Unfit("no engraver") }
                 let bar = Sheet.Time(beats: tune.extracts[extract].time[0], unit: tune.extracts[extract].time[1]).ticks, fits = settings.harmony.own.filter { $0.ticks == bar }
                 let under = way != .left || move != nil ? nil : settings.autoLeads ? course.isFirm(item) && Int.random(in: 0..<100) < settings.harmony.varied ? fits.randomElement() : nil : fits.first { $0.id == own.accompaniment }
-                guard let exercise = LeadExercise(tune, extract, way, sharps: sharps, tempo: tempo, swings: own.swings[tune.id], own: under, start: Int.random(in: 0..<4), on: settings.room) else { throw Music.Unfit("no voicing in \(sharps) signs") }
+                guard let exercise = LeadExercise(tune, extract, way, sharps: sharps, tempo: tempo, swings: own.swings[tune.id], own: under, start: settings.autoLeads && move == nil ? start(item) : 0, on: settings.room) else { throw Music.Unfit("no voicing in \(sharps) signs") }
                 let piece = try exercise.sheet.engraved(engraver, flows: true).piece, first = exercise.symbols.dropFirst().first?.tick ?? 0
                 var tapping = Passage.Tapping(share: 100)
-                (tapping.symbols, tapping.tensions) = (exercise.symbols.map { ($0.tick, $0.name, $0.form) }, exercise.tensions)
+                (tapping.symbols, tapping.tensions) = (exercise.symbols.enumerated().map { ($1.tick, $1.name, [$1.form, $0 == 0 ? exercise.begins ?? "" : ""].filter { !$0.isEmpty }.joined(separator: " · ")) }, exercise.tensions)
                 tapping = accompanied(tapping, exercise, !showsNotes)
                 let chords = piece.notes.indices.filter { exercise.isChord(staff: piece.notes[$0].staff, start: piece.notes[$0].start, key: piece.notes[$0].key) }
                 if !showsNotes { (tapping.secret, tapping.shown) = (Set(chords), first) }

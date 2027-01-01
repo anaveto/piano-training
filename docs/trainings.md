@@ -104,7 +104,7 @@ Chords one after the other, in every key, in free tempo. With “Free tempo” o
 - Thirteen with a moving bass, such as V over its third, and nine that lead into another key and end there.
 - Twelve voicings: the root alone, the chord on its root, close, open, shell, guide tones, rootless, fourths, drop 2, upper structures and others. A 9, 11 or 13 that a symbol names is in the hand above the root.
 - The most frequent come first, each in the keys in which most songs have it. A progression opens once its chords can be read.
-- They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff once it was found, or after a wrong key. The first chord may lie in any octave; from then on only the position nearest to the chord before is right, as that was played. The bass note may lie in any octave.
+- They are read from notes, from chord symbols, from numerals, or from numbers (`1 5 6- 4`). Without notes, each chord appears on the staff once it was found, or after a wrong key. The first chord stands on its root, whatever the exercise before it ended with; one that goes well may begin on another of its notes, which then stands under its symbol and counts: “right hand from B up”. Otherwise it is right in any position; from then on only the position nearest to the chord before is right, as that was played, and where no note is shared the one against the bass ([how it judges](how-it-judges.md)). The bass note may lie in any octave.
 - The app can play each progression first, and with the metronome it can play the bass.
 
 ### Keys, intervals, analysis

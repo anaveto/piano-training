@@ -74,6 +74,48 @@ import Testing
         }
     }
 
+    /// From another note up it stands only where the page says so, with that note's name.
+    @Test(arguments: [(Voicing.close, 0, nil), (.close, 1, "right hand from G up"), (.close, 2, "right hand from B up"), (.close, 3, nil), (.left, 1, "left hand from G up")] as [(Voicing, Int, String?)])
+    func anotherBeginningIsNamed(_ voicing: Voicing, _ start: Int, _ line: String?) throws {
+        let own = try #require(HarmonyExercise(Progression.all.first { $0.id == "i*2" }!, voicing, in: MusicKey(rawValue: 23), tempo: 60, rounds: 1, start: start, isFree: true))
+        #expect(own.begins == line)
+    }
+
+    /// Nothing that is shown is left to chance without being told: whichever way of playing, where the first chord has its notes in another order than at first, the page names its lowest note, or under the symbol what
+    /// was taken.
+    @Test(arguments: Voicing.allCases) func noOtherBeginningIsUntold(_ voicing: Voicing) {
+        var odd: [String] = []
+        for progression in Progression.all where voicing.suits(progression) {
+            func begin(_ start: Int) -> (order: [Int], told: [String])? {
+                guard let own = HarmonyExercise(progression, voicing, in: progression.keys[0], tempo: 60, rounds: 1, start: start) else { return nil }
+                return (voicing.voiced(progression.chords, in: progression.keys[0], start: start)![0].flatMap { $0.map { $0.key % 12 } }, [own.begins ?? "", own.symbols[0].form])
+            }
+            guard let usual = begin(0) else { continue }
+            if usual.told[0] != "" { odd.append("\(progression.id): \(usual.told)") }
+            for start in 1...3 { if let other = begin(start), (other.order == usual.order) != (other.told == usual.told) { odd.append("\(progression.id) \(start): \(other), \(usual)") } }
+        }
+        #expect(odd.isEmpty, "\(odd.count): \(odd.prefix(3))")
+    }
+
+    /// What is known comes back from other notes up as well, and under the first symbol the page says it each time, and only then.
+    @Test func whatIsKnownBeginsElsewhereToo() throws {
+        var settings = Settings()
+        (settings.harmony.chosen, settings.harmony.progressions, settings.harmony.voicings, settings.harmony.varied) = (true, ["I-V-vi-IV"], [.close], 0)
+        let folder = scratch.appending(path: UUID().uuidString), before = session(.harmony, settings, in: folder).r.course
+        before.know(harmony: "I-V-vi-IV:close:7")
+        let (reader, _, _, hand) = session(.harmony, settings, in: folder)
+        reader.course.today = { 400 }
+        reader.start(settings, waiting: false)
+        hand.go(Clock.now + 300) { reader.answered >= 12 }
+        let begun = try reader.passages.prefix(12).map { passage in
+            let low = first(passage)[0], home = try #require(passage.tapping?.symbols.first).name, root = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11][String(home.prefix(1))]! + (home.contains("♭") ? -1 : home.contains("♯") ? 1 : 0)
+            return (isOnRoot: (low - root) % 12 == 0, isNamed: passage.symbols.first?.more.contains("right hand from") == true)
+        }
+        #expect(begun.count == 12 && begun.allSatisfy { $0.isOnRoot != $0.isNamed }, "\(begun)")
+        #expect(begun.contains { $0.isNamed } && begun.contains { $0.isOnRoot }, "\(begun)")
+        reader.stop()
+    }
+
     /// The first chord is right in each of its positions, whichever the page has: E G B, G B E and B E G over E are all Em.
     @Test(arguments: [[64, 67, 71], [67, 71, 76], [59, 64, 67], [52, 55, 59]]) func theFirstChordMayLieAnywhere(_ keys: [Int]) throws {
         let own = chosen(["i*2"], .close, [23]), reader = own.reader, passage = reader.passages[0]
@@ -209,6 +251,48 @@ import Testing
         #expect(passage.isDone && passage.score.points == Double(passage.score.count - 1), "\(passage.score), \(passage.reasons.map(\.info))")
         #expect(passage.reasons.flatMap(\.info).filter { $0.contains("position nearest") }.count == 1)
         reader.stop()
+    }
+
+    /// "in the Em C D progression, I played the wrong D inversion (I continued going up instead of going down […]) yet it was still marked green even though I didn't play the notes that were expected".
+    @Test(arguments: [([62, 66, 69], true), ([66, 69, 74], false)]) func theUsersD(_ d: [Int], _ isRight: Bool) throws {
+        let own = chosen(["i-♭VI-♭VII-i"], .close, [23]), reader = own.reader, passage = reader.passages[0]
+        func play(_ keys: [Int]) { for key in keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1) }; Clock.now += 0.5; reader.advance(to: Clock.now) }
+        own.hand.due = .infinity
+        own.hand.go(Clock.now + 1)
+        for keys in [[40, 64, 67, 71], [48, 64, 67, 72], [50] + d] { play(keys) }
+        let notes = passage.piece.notes.indices.filter { passage.piece.notes[$0].start == moments(passage)[2] && passage.piece.notes[$0].staff == 0 && passage.piece.notes[$0].key > 0 }
+        #expect(notes.count == 3 && notes.allSatisfy { passage.marks[$0] == (isRight ? .right : .wrong) })
+        #expect(notes.map { passage.piece.notes[$0].key }.sorted() == [62, 66, 69])
+        #expect(passage.reasons.flatMap(\.info).contains { $0.contains("Against the bass it is D F♯ A, not F♯ A D") } != isRight, "\(passage.reasons.map(\.info))")
+        reader.stop()
+    }
+
+    /// The position that the page names is the one that counts, in any octave; on its root the same chord is wrong then, and it is told.
+    @Test(arguments: [([59, 64, 67], true), ([71, 76, 79], true), ([64, 67, 71], false)]) func theNamedBeginningCounts(_ keys: [Int], _ isRight: Bool) throws {
+        let exercise = try #require(HarmonyExercise(Progression.all.first { $0.id == "i*2" }!, .close, in: MusicKey(rawValue: 23), tempo: 60, rounds: 1, start: 2, isFree: true))
+        let own = chosen(["i*2"], .close, [23]), reader = own.reader, passage = reader.passages[0]
+        try #require(exercise.begins == "right hand from B up")
+        passage.tapping?.positions = exercise.positions
+        own.hand.due = .infinity
+        own.hand.go(Clock.now + 1)
+        for key in [40] + keys { reader.key(key, true, Clock.now); reader.key(key, false, Clock.now + 0.1) }
+        Clock.now += 0.5; reader.advance(to: Clock.now)
+        let notes = passage.piece.notes.indices.filter { passage.piece.notes[$0].staff == 0 && passage.piece.notes[$0].key > 0 }
+        #expect(!notes.isEmpty && notes.allSatisfy { passage.marks[$0] == (isRight ? .right : .wrong) })
+        reader.stop()
+    }
+
+    /// "the info button could probably include C Major examples": the chord on I, its three positions, and I V vi IV, as the app itself has them; and one chord alone is not said to be written out.
+    @Test func theInfoButtonHasCMajor() throws {
+        let c = MusicKey(rawValue: 7), names = [0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B"]
+        func hand(_ id: String, _ start: Int = 0) -> [String] { Voicing.close.voiced(Progression.all.first { $0.id == id }!.chords, in: c, start: start)!.map { $0[0].map { names[$0.key % 12]! }.joined(separator: " ") } }
+        #expect((0..<3).map { hand("I*2", $0)[0] } == ["C E G", "E G C", "G C E"] && hand("I-V-vi-IV") == ["C E G", "B D G", "C E A", "C F A"])
+        func rows(_ id: String) throws -> [String: String] { Dictionary(try #require(Guide.of(.harmony, "\(id):close:7", Settings(), .init(shown: .symbols, waits: true, isCheckUp: false))).rows.map { ($0.head, $0.text) }) { $1 } }
+        let text = try #require(rows("I-V-vi-IV")["In C major"])
+        for part in ["I is the chord C: C E G", "as C E G, as E G C or as G C E", "not inverted", "C E G, B D G, C E A, C F A", "C/E", "I⁶", "I⁶₄"] { #expect(text.contains(part), "\(part): \(text)") }
+        #expect(try rows("I-V-vi-IV")["On the page"]?.contains("Only the first chord is written out") == true)
+        #expect(try rows("I*2")["On the page"]?.contains("written out") == false)
+        #expect(try rows("I-V-vi-IV")["From chord to chord"]?.contains("go against the bass") == true)
     }
 
     /// "maybe for advanced levels where it's real music": with the left hand of a piece it has a beat.

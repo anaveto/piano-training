@@ -1,4 +1,4 @@
-// Chords that come close to one another, in Progressions and Lead sheets: only the position with the least way from the chord before is right, as that was played. The user,
+// Chords that come close to one another, in Progressions and Lead sheets: only the position with the least way from the chord before is right, as that was played; what decides between two stands at `Positions.right`. The user,
 // 30 December 2026: "close chord left hand accepted G3B3D4 instead of B2D3G3". All progressions and many tunes; the single cases are in RuleTests/NearTests.swift.
 //   tools/session/build.sh OUT tools/check-near.swift; HOMEDIR=(an empty folder) OUT, beside it the .scores, .leads and a folder `data`, see Engraver.swift
 import Foundation
@@ -94,9 +94,9 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
             return []
         } }.sorted() }
         for index in page.indices.dropFirst() where own.positions[index].forms != own.positions[index - 1].forms && !page[index].isEmpty && !page[index - 1].isEmpty {
-            let least = own.positions[index].forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 }.map { steps(page[index - 1], $0) }.min()!, isFar = steps(page[index - 1], page[index]) > least
+            let right = Positions.right(own.positions[index].forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 }, after: page[index - 1], own.positions[index].way), isFar = !right.contains(page[index])
             all[voicing, default: (0, 0)].count += 1; all[voicing]!.far += isFar ? 1 : 0
-            if isFar { some[voicing] = "\(progression.id) in \(key.name), chord \(index + 1): \(names(page[index - 1])), then \(names(page[index])), \(steps(page[index - 1], page[index])) half steps, \(least) is the least" }
+            if isFar { some[voicing] = "\(progression.id) in \(key.name), chord \(index + 1): \(names(page[index - 1])), then \(names(page[index])), \(steps(page[index - 1], page[index])) half steps, not \(right.map(names).joined(separator: " or "))" }
         }
     } } }
     for (voicing, own) in all.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
@@ -134,7 +134,7 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
     expect("\(far) with one chord an octave away: wrong\(accepted.isEmpty ? "" : ", but \(accepted.count) were taken, as \(accepted.prefix(3))")", accepted.isEmpty)
 }
 
-/// Of close chords every position there is: right where no other one is nearer, else wrong.
+/// Of close chords every position there is: right where `Positions.right` has it, else wrong. What that is for single chords is written out in RuleTests/NearTests.swift, from the books.
 @MainActor func positions() {
     let bench = Bench()
     var count = 0, odd: [String] = []
@@ -142,11 +142,11 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
         guard progression.keys.contains(MusicKey(rawValue: key)), let first = bench.progression(progression.id, voicing, key) else { continue }
         let hands = near[voicing]!, written = chords(first, hands)
         guard let place = written.indices.dropFirst().first(where: { written[$0].keys.map { $0 % 12 }.sorted() != written[$0 - 1].keys.map { $0 % 12 }.sorted() }) else { continue }
-        let before = written[place - 1].keys, all = turned(written[place].keys), least = all.map { moved(before, $0) }.min()!
+        let before = written[place - 1].keys, all = turned(written[place].keys), right = Positions.right(all, after: before, first.tapping!.positions.first { $0.tick == written[place].tick }!.way)
         for keys in all where abs(keys[0] - before[0]) < 20 && (voicing == .left ? keys.last! < 72 : keys[0] > 55) {
-            let own = bench.progression(progression.id, voicing, key)!, isRight = play(own, hands, instead: [place: keys])[place], wanted = moved(before, keys) == least || keys == written[place].keys
+            let own = bench.progression(progression.id, voicing, key)!, isRight = play(own, hands, instead: [place: keys])[place], wanted = right.contains(keys) || keys == written[place].keys
             count += 1
-            if isRight != wanted { odd.append("\(progression.id):\(voicing.rawValue):\(key) \(names(before)), then \(names(keys)): \(moved(before, keys)) half steps, \(least) is the least; taken as \(isRight ? "right" : "wrong")") }
+            if isRight != wanted { odd.append("\(progression.id):\(voicing.rawValue):\(key) \(names(before)), then \(names(keys)): \(moved(before, keys)) half steps, not \(right.map(names)); taken as \(isRight ? "right" : "wrong")") }
         }
     } } }
     expect("\(count) positions\(odd.isEmpty ? "" : ": \(odd.count) \(odd.prefix(4))")", odd.isEmpty && count > 50)

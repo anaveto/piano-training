@@ -59,6 +59,19 @@ import Testing
         reader.stop()
     }
 
+    /// The first chord of a tune in C, a C, stands on its root each time: under the tune in the left hand, and in the right hand while the app plays the tune.
+    @Test(arguments: [(LeadWay.left, 1), (.block, 0)]) func theFirstChordStandsOnItsRoot(_ way: LeadWay, _ staff: Int) throws {
+        for _ in 0..<6 {
+            let (settings, _) = try chosen(way), reader = session(.leads, settings).r
+            reader.start(settings, waiting: false)
+            let own = reader.passages[0], notes = own.secret.map { own.piece.notes[$0] }.filter { $0.staff == staff && $0.key > 0 }, begin = try #require(notes.map(\.start).min())
+            let chord = Set(notes.filter { $0.start == begin }.map(\.key)).sorted()
+            #expect(chord.count == 3 && chord[0] % 12 == 0, "\(chord)")
+            #expect(own.symbols.first?.name == "C")
+            reader.stop()
+        }
+    }
+
     /// The app plays the tune, the chords are the user's.
     @Test func chosenTuneAccompanied() throws {
         let (settings, own) = try chosen(.block), (reader, player, _, hand) = session(.leads, settings)

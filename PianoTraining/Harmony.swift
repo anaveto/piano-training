@@ -367,6 +367,8 @@ struct HarmonyExercise {
     let bass: [(key: Int, start: Int, end: Int)]
     /// In which positions each chord can lie, where they come close to one another.
     let positions: [Positions]
+    /// Where the first chord does not begin on its root: "right hand from B up". It stands under its symbol, and that position is judged.
+    let begins: String?
 
     /// `start`: which form the first chord takes. A short one comes several times, and all ends on the tonic, or in the key it goes to. `isFree`: without a beat a chord is struck once,
     /// however many bars it has, and one chord alone does not come again.
@@ -378,15 +380,17 @@ struct HarmonyExercise {
             chords.append(Numeral(home))
         }
         guard let first = voicing.voiced(progression.chords + [chords.last!], in: key, start: start, on: room) else { return nil }
+        begins = voicing.begins(first[0], progression.chords[0], in: key)
         // Each round has the same notes.
         let voiced = chords.indices.map { index in index == chords.count - 1 && chords.last!.text != progression.chords.last!.text ? first.last! : first[index % progression.chords.count] }
         (self.progression, self.voicing, self.key) = (progression, voicing, key)
         var sheet = Sheet(), symbols: [(Int, String, String, String)] = [], tensions: [(Int, Set<Int>)] = [], bass: [(Int, Int, Int)] = [], positions: [Positions] = [], tick = 0
         (sheet.tempo, sheet.isMinor) = (tempo, key.isMinor)
-        for (chord, hands) in zip(chords, voiced) {
+        let ways = voicing.ways(chords, in: key)
+        for (index, (chord, hands)) in zip(chords, voiced).enumerated() {
             symbols.append((tick, chord.symbol(in: key), chord.text, voicing.shown(hands, chord, in: key)))
             tensions.append((tick, Voicing.tensions(chord, in: key)))
-            if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key))) }
+            if !voicing.near.isEmpty { positions.append(.init(tick: tick, staves: voicing.near, forms: voicing.positions(hands, chord, in: key), isNamed: index == 0 && begins != nil, way: ways[index])) }
             let root = chord.low(in: key), low = 36 + (Sheet.Pitch(step: root.letter, alter: root.alter).key + 8) % 12 - 8
             bass.append((low < 33 ? low + 12 : low, tick, tick + 480 * chord.beats))
             // The hand that has the chord; roots are held.
