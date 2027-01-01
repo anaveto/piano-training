@@ -282,7 +282,7 @@ struct SideBySideView: View {
         case .playFirst: return "Play the piece or a passage in your own way first, before you hear anybody.\(onFewKeys)"
         case .hear(let name): return "\(isSeen(page.performance(page.second)) ? "Watch" : "Hear") \(name) now. Listen for one thing at a time: first the loudness, then where the time goes."
         case .imitate(let name): return "Play the same passage as \(name) does. It is compared by itself when you stop.\(onFewKeys)"
-        case .look: return page.differences.isEmpty ? "No place differs clearly. The lines show the small differences." : "The largest differences stand first. Hear both, and play again if you like.\(page.heard.count > 1 ? " When you have heard enough, play it in your own way again." : "")"
+        case .look: return page.differences.isEmpty ? "No place differs clearly. The lines show the small differences." : "The largest differences stand first. Each playing is measured against the rest of itself: “louder here” is not louder in all. Hear both, and play again if you like.\(page.heard.count > 1 ? " When you have heard enough, play it in your own way again." : "")"
         case .ownWay: return "Now play it in your own way again, with nobody in the ear."
         }
     }

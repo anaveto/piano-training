@@ -356,9 +356,12 @@ struct Guide: Equatable {
                 "Getting back in": [.goesOn, .trouble].contains(step) ? "Do not repair what is gone. Keep counting, look at the next bar, and come in there with the bass or with one hand." : nil,
                 "Pushes and stops": step == .band && stage == 2 ? "A push is a chord half a beat before the bar: it is tied over, and the bass drum comes with it. At a stop all play one short chord and are silent until the next bar." : nil,
                 "Your own four bars": step == .band && stage == 3 ? "In the green bars only the bass and \(settings.harmony.drums ? "the drums go on. Two strokes, on the snare drum and on a low drum, come just before them, and just before you play chords again" : "the metronome go on"). Play what you like, and be back with the chords on the first beat after them." : nil,
-                "What counts": step == .trouble ? "A bar after the singer’s mistake you are together again. Then most notes come in time." : "The distance between two notes that belong together: here \(limit) thousandths of a second or less, on average. Enough of your notes come in time. After a slip you are back in the next bar."
-                    + (step == .balance ? " And your keys go down about as softly as the singer’s, or more softly, and softer still where the singer is soft." : step == .leads ? " And you do what the page asks: slow down by 8% or more, hold a note a third longer or more." : ""),
-                "What costs nothing": "A wrong note, or one left out, as long as you go on.",
+                "What counts": "The distance between two notes that belong together: here \(limit) thousandths of a second or less, on average"
+                    + (step == .entries ? ", at each entry and in the two bars after it" : step == .changes ? ", from each change of the tempo on, for two and a half bars" : "")
+                    + ". At least \(OthersRun.share(stage))% of your notes come in time: no more than 0.2 to 0.4 seconds early or late, less in fast music than in slow. After a slip you are back in the next bar."
+                    + (step == .trouble ? " From the bar after the singer’s mistake on you are together again: at least half of your next six notes or chords come in time." : step == .goesOn ? " After the grey bars one of your first four notes or chords comes in time." : "")
+                    + (step == .balance ? " And in three of four places your keys go down about as softly as the singer’s, or more softly, and softer still where the singer is soft." : step == .leads ? " And you do what the page asks: slow down by 8% or more, hold a note a third longer or more." : ""),
+                "What costs nothing": "A wrong note, or one left out, as long as you go on. Of a chord half the keys are enough.",
                 "How it goes on": "Two good ones in a row, and the next step comes. Each step comes back later with less help and a smaller distance."
                     + (settings.autoOthers && own.fixed > 0 ? " Your tempo of \(own.fixed) quarter notes a minute stays. Where that is slower than the step has it by itself, the step does not count as known." : "")])
         case .spare:
@@ -371,8 +374,8 @@ struct Guide: Equatable {
                 : "Above all that the beat goes on. Then the notes that must be there, on time. How long you hold them does not count. "
             return Guide("Leaving notes out: \(step.name.prefix(1).lowercased() + step.name.dropFirst())", step.task(isAlone: facts.waits, sings: own.sings) + (facts.waits ? " No beat: play it as you like, then press Done." : " Keep going."), [
                 "On the page": "Real piano music, harder than what you can read at sight. " + help,
-                "The strong beats": "1 and 3 in 4/4, both beats in 6/8, 1 in 2/4 and 3/4.",
-                "One note of each chord": [.first, .strong, .outer, .tune, .choir].contains(step) ? nil : "If bass and tune do not have it, play the third above the bass: it makes the chord major or minor. If there is none, play the seventh. Any octave is right. You may play a note of a broken chord early, on the beat.",
+                "The strong beats": "Here: 1 and 3 in 4/4, 1 in 2/4 and 3/4, and the first of each three eighths in 6/8, 9/8 and 12/8. Of these the first in the bar is the strongest.",
+                "One note of each chord": [.first, .strong, .outer, .tune, .choir].contains(step) ? nil : "If bass and tune do not have it, play the third above the bass. Over the root it makes the chord major or minor. If there is none, play the seventh. Any octave is right. You may play a note of a broken chord early, on the beat.",
                 "In another key": facts.key.map { "All notes move by the same distance: the piece sounds the same, only higher or lower. Think in \($0), and of the steps between the notes." },
                 "What the app plays": facts.waits ? nil : plays,
                 "What counts": counts + colours,

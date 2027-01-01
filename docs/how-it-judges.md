@@ -178,7 +178,7 @@ After two changes that did not help it is left out for 14 turns: 14 days for a p
 
 A page is good when all of this holds. The numbers can be changed in the settings of the training.
 
-- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are 1 and 3 in 4/4, both beats in 6/8, and 1 in 2/4 and 3/4.
+- **The beat goes on:** a note that counts comes on 9 of 10 strong beats, and never do two of them in a row pass without one. The strong beats are here 1 and 3 in 4/4, 1 in 2/4 and 3/4, and each dotted quarter in 6/8, 9/8 and 12/8. Books call the second one of 6/8 the weak one; it counts here, as it comes as seldom as a strong beat in 4/4.
 - **What counts is there:** 80% of the bass notes, the tune and the one more note of each chord together, and two of three bass notes.
 - **Few wrong keys:** at most 1 in 20, and one slip is always allowed. A key is wrong when it is neither on the page at that beat nor in its chord.
 
@@ -193,7 +193,7 @@ A try is good when all of this holds.
 - **Together:** two notes that belong together are not far apart. This is the average distance over the whole piece, early or late alike. In strict tempo it may be 80 thousandths of a second in the first stage, 50 in the second and 30 in the third. Where the tempo is free it may be 100, 70 and 50. The setting "Distance allowed" makes this wider or closer.
 - **Own notes in time:** 70% of the player's notes in the first stage, 80% in the second and 85% in the third.
 - **Back in the next bar:** after a bar in which less than half was played, the next bar is there again. Stopping, repeating a note or going back costs more than a wrong note.
-- **What the step asks for:** the entry on its beat, the softer sound under the singer, the slower bar where the player leads.
+- **What the step asks for:** the entry on its beat, the softer sound under the singer, the slower bar where the player leads. How loud both are is compared over two bars each, in the last stage, where loud and soft change faster, over one. Where the singer hardly got softer in what the player played, nothing is said of going along.
 
 Two players are usually [30 to 50 thousandths of a second](https://www.frontiersin.org/articles/10.3389/fnhum.2013.00253) apart. A single wrong note costs nothing.
 
