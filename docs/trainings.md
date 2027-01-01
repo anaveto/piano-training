@@ -89,6 +89,15 @@ No training of the app's own: the [site](https://www.sightreadingfactory.com) of
 - After a break, as when the app was in the background, the sound of the site comes back by itself; iPadOS leaves it dead, and "Start" would wait for it for ever. Should it stay away, the page says so. A button in the bar loads the page again at any time.
 - All of this holds on this page, not in the separate Sight Reading Factory app.
 
+### Piano Marvel
+
+The [site](https://pianomarvel.com/en/nextgen/dashboard) of that name on a page of the same kind: whoever has an account there signs in once, and its scores stay there.
+
+- At first the middle pedal plays and stops, the right one goes to the next piece, the left one plays again. "Play" is the one of practice and assessment that was played last. Each can be changed in the settings.
+- While a piece is played the right and the left pedal press nothing there: they belong to the music. In the sight reading test "Play" is there while the time to look runs, and "Next" after the score.
+- The site listens to a piano only in Chrome, Edge, Opera and Firefox, so the page calls itself Chrome. It has what the site asks for: Web MIDI, with the keyboard that is connected.
+- "Continue with Google" and "Apple" on its sign-in page open a second window, which the page does not have; e-mail and password need none.
+
 ## Listening
 
 In every training in which the app plays what is to be answered, a sign at the top of the page says whose turn it is: “Listen”, “Play”, and where there is a beat, “Your turn in 4, 3, 2, 1” between them. A key that comes too early moves the sign. What the app plays begins at once, without a count-off: beats are counted only before the player plays in time.

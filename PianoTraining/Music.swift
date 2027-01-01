@@ -250,14 +250,14 @@ enum Act: String, CaseIterable, Codable {
     /// A message of the app (Notices.swift).
     case away, accept
     /// The buttons of a site (Site.swift).
-    case factoryStart, factoryNext, factoryRetry
+    case factoryStart, factoryNext, factoryRetry, marvelPlay, marvelNext, marvelAgain
 
     /// The pedals that it has until others are chosen.
     var usual: [Int] {
         switch self {
-        case .take, .done, .again, .pause, .start, .factoryStart: [66]
-        case .no, .back, .earlier, .mine, .factoryRetry: [67]
-        case .yes, .later, .accept, .factoryNext: [64]
+        case .take, .done, .again, .pause, .start, .factoryStart, .marvelPlay: [66]
+        case .no, .back, .earlier, .mine, .factoryRetry, .marvelAgain: [67]
+        case .yes, .later, .accept, .factoryNext, .marvelNext: [64]
         case .confirm: [64, 66]
         case .goOn: [66, 64]
         case .away: [66, 67]
