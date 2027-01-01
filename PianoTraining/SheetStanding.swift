@@ -24,7 +24,7 @@ extension Sheet {
         return Pick(Set(all.map(\.spot)))
     }
 
-    private func letter(_ spot: Spot) -> String { event(spot).flatMap { $0.pitches.last }.map { Music.letters[$0.step % 7] + ($0.alter > 0 ? "♯" : $0.alter < 0 ? "♭" : "") } ?? "a rest" }
+    private func letter(_ spot: Spot) -> String { event(spot).flatMap { $0.pitches.last }.map { Chord.name(Written(step: $0.step, alter: max(-2, min(2, $0.alter)))) } ?? "a rest" }
 
     /// What the page has at the chosen notes, or in the chosen bars, that one tap can take away.
     func standing(_ choice: Pick) -> [Standing] {

@@ -1360,30 +1360,45 @@ final class Passage {
         var words: [String] { slips.map(\.words) }
     }
 
+    /// A key as the page writes it nearest to there; one that it does not have, as its key writes it.
+    func written(_ key: Int, near tick: Double) -> Written {
+        paper[key % 12]?.min { (abs($0.tick - tick), abs($0.note.key - key)) < (abs($1.tick - tick), abs($1.note.key - key)) }.flatMap { Written(key: key, letter: $0.note.letter) } ?? piece.key.written(key).note
+    }
+    @ObservationIgnored private lazy var paper: [Int: [(tick: Double, note: Written)]] = Dictionary(grouping: zip(piece.notes, piece.written).compactMap { note, own in own.map { (tick: Double(note.start), note: $0) } }) { $0.note.key % 12 }
+
     /// Why each note is yellow or red, each wrong key, and each rest that was not kept.
     var reasons: [Reason] {
         if isPractice { return [] }
         let (additional, _, spoiled) = mistakes
         // A key by the name of what is pressed, also where another key is played than written; a note by its name on the page.
         let played = target ?? piece.key
-        func name(_ key: Int, for wanted: Int? = nil) -> String { name(key + shift, wanted.map { $0 + shift }, in: played) }
-        func name(_ key: Int, _ wanted: Int? = nil, in tone: MusicKey) -> String {
-            let (note, sign) = tone.written(key), other = wanted.map { tone.written($0).note.step }
-            return Self.letters[note.step % 7] + (note.alter > 0 ? "♯" : note.alter < 0 ? "♭" : sign || note.step == other ? "♮" : "")
+        func name(_ note: Written, _ other: Written? = nil, in tone: MusicKey) -> String {
+            note.name + (note.alter == 0 && (OwnChords.sign(note.step, tone.sharps) != 0 || note.step == other?.step && note != other) ? "♮" : "")
+        }
+        /// As it is pressed: the page's note, moved along the line of fifths.
+        func pressed(_ note: Written) -> Written {
+            let (step, _) = Music.along(Music.letters[note.letter], note.alter, played.sharps - piece.key.sharps)
+            return shift == 0 ? note : Written(key: note.key + shift, letter: Music.letters.firstIndex(of: step)!) ?? played.written(note.key + shift).note
+        }
+        func name(_ key: Int, at tick: Double, for wanted: Int? = nil) -> String { name(pressed(written(key, near: tick)), wanted.map { pressed(written($0, near: tick)) }, in: played) }
+        /// One that an ornament goes to: on the letter beside its note, or two letters away.
+        func beside(_ key: Int, _ wanted: Int, at tick: Double) -> String {
+            let own = written(wanted, near: tick), way = (key - wanted).signum() * (abs(key - wanted) > 2 ? 2 : 1)
+            return name(pressed(Written(key: key, letter: (own.letter + way + 7) % 7) ?? written(key, near: tick)), pressed(own), in: played)
         }
         func ms(_ seconds: Double) -> String { "\(Int((abs(seconds) * 1000).rounded())) ms" }
         func percent(_ share: Double) -> String { "\(Int((100 * share).rounded()))%" }
         var all: [Reason] = [], told: Set<Double> = []
         for (index, due) in dues.enumerated() {
-            let note = due.notes[0], extra = spoiled[note], own = faults[note] ?? [], amounts = amounts[note] ?? [:], whole = due.length
+            let note = due.notes[0], at = Double(piece.notes[note].start), extra = spoiled[note], own = faults[note] ?? [], amounts = amounts[note] ?? [:], whole = due.length
             guard let mark = marks[note], mark != .right else { continue }
             // Where any key counts, its name says nothing.
-            var slips: [Slip] = [], info: [String] = [], page = name(due.key, in: piece.key), written = tapping?.split == nil ? page + " " : ""
-            func say(_ slip: Slip, _ words: String) { if !slips.contains(slip) { slips.append(slip); info.append(written.isEmpty ? words.prefix(1).uppercased() + words.dropFirst() : written + words) } }
+            var slips: [Slip] = [], info: [String] = [], page = name(written(due.key, near: at), in: piece.key), before = tapping?.split == nil ? page + " " : ""
+            func say(_ slip: Slip, _ words: String) { if !slips.contains(slip) { slips.append(slip); info.append(before.isEmpty ? words.prefix(1).uppercased() + words.dropFirst() : before + words) } }
             if let far = astray[index] {
                 slips = [.far(far.fault)]
                 // Of the whole chord once.
-                func names(_ keys: [Int]) -> String { keys.map { name($0) }.joined(separator: " ") }
+                func names(_ keys: [Int]) -> String { keys.map { name($0, at: at) }.joined(separator: " ") }
                 let own = names(far.keys), by = far.near.count == far.keys.count ? far.keys[0] - far.near[0] : 0, isShifted = by != 0 && zip(far.keys, far.near).allSatisfy { $0 - $1 == by }
                 if far.isFirst { info = ["The right notes, but " + {
                     switch far.fault {
@@ -1391,28 +1406,28 @@ final class Passage {
                     case .along: "the hand went with the bass, in octaves or fifths beside it. Against the bass it is \(names(far.near)), not \(own)"
                     case .seventh: "of two equally near positions the one in which the seventh goes down is right: \(names(far.near)), not \(own)"
                     case .shared: "a note that both chords have left its place: \(names(far.near)) keeps it, \(own) does not"
-                    case .start: "it begins from \(name(far.near[0])) up, as the page says: \(names(far.near)), not \(own)"
+                    case .start: "it begins from \(name(far.near[0], at: at)) up, as the page says: \(names(far.near)), not \(own)"
                     }
                 }()] }
             } else if mark == .wrong, let own = alone[note] {
                 // The key below only closes a trill.
-                let sign = ornaments.first { $0.due == index }?.sign, keys = own.keys.filter { own.isGrace || sign?.order != .ending || sign?.above.contains($0) == true }.sorted().map { name($0, for: due.key) }
+                let sign = ornaments.first { $0.due == index }?.sign, keys = own.keys.filter { own.isGrace || sign?.order != .ending || sign?.above.contains($0) == true }.sorted().map { own.isGrace ? name($0, at: at, for: due.key) : beside($0, due.key, at: at) }
                 say(.bare(own.name), "without its \(own.name)" + (own.needs > 1 ? ", which strikes it again and again" : own.isGrace ? " \(keys.joined(separator: " "))" : ", which goes to \(keys.joined(separator: " or "))"))
             } else if mark == .wrong, extra?.ornament != nil {
                 let own = extras.filter { $0.ornament == note }, sign = ornaments.first { dues[$0.due].notes[0] == note }!.sign
                 told.formUnion(own.map(\.after))
-                let all = [sign.above.sorted(), sign.below.sorted().reversed()].filter { !$0.isEmpty }.map { $0.map { name($0, for: due.key) }.joined(separator: " or ") }
+                let all = [sign.above.sorted(), sign.below.sorted().reversed()].filter { !$0.isEmpty }.map { $0.map { beside($0, due.key, at: at) }.joined(separator: " or ") }
                 for key in Set(own.map(\.key)).sorted() {
-                    let goal = sign.order == .ending ? all.first.map { "goes to \($0)" + (sign.below.contains(key) ? ", and to \(name(key)) only at its end" : "") } : all.isEmpty ? nil : "goes to \(all.joined(separator: " and "))"
-                    say(.key(name(key, for: due.key), isSign: false), "with \(name(key)) in its ornament, which \(goal ?? "has no other key")")
+                    let goal = sign.order == .ending ? all.first.map { "goes to \($0)" + (sign.below.contains(key) ? ", and to \(beside(key, due.key, at: at)) only at its end" : "") } : all.isEmpty ? nil : "goes to \(all.joined(separator: " and "))"
+                    say(.key(name(key, at: at, for: due.key), isSign: false), "with \(name(key, at: at)) in its ornament, which \(goal ?? "has no other key")")
                 }
                 if due.after == nil { say(.missed, "missed") }
             } else if mark == .wrong {
                 if let extra { told.insert(extra.after) }
                 if let extra, extra.key != due.key {
-                    let own = name(extra.key, for: due.key), octaves = (extra.key - due.key) / 12, isSign = played.written(extra.key + shift).note.step == played.written(due.key + shift).note.step
-                    let how = (extra.key - due.key) % 12 != 0 ? "instead of \(name(due.key))" : "\(abs(octaves) == 1 ? "an octave" : "\(abs(octaves)) octaves") too \(octaves > 0 ? "high" : "low")"
-                    written = own + " "
+                    let own = name(extra.key, at: at, for: due.key), octaves = (extra.key - due.key) / 12, isSign = pressed(written(extra.key, near: at)).step == pressed(written(due.key, near: at)).step
+                    let how = (extra.key - due.key) % 12 != 0 ? "instead of \(name(due.key, at: at))" : "\(abs(octaves) == 1 ? "an octave" : "\(abs(octaves)) octaves") too \(octaves > 0 ? "high" : "low")"
+                    before = own + " "
                     say(.key(own, isSign: isSign), "played \(how)\(shift == 0 ? "" : " (written \(page))")")
                 } else if extra != nil || due.state == .passed {
                     let came = extra.map { start + $0.after * tick - due.on } ?? due.came
@@ -1464,7 +1479,7 @@ final class Passage {
                               info: [isPedal ? "The pedal sounds on into the rest" : "A key is still down in the rest"]))
         }
         for extra in extras where !told.contains(extra.after) {
-            let isSpare = steps.isEmpty && (extra.rest != nil || additional.contains { $0.after == extra.after }), name = name(extra.key)
+            let isSpare = steps.isEmpty && (extra.rest != nil || additional.contains { $0.after == extra.after }), name = name(extra.key, at: extra.tick)
             // The head of a tied note stands there, and is not struck.
             let isTied = piece.notes.contains { $0.key == extra.key && $0.ties.contains { abs(sounds($0) - extra.after) * tick < reach } }
             all.append(Reason(note: nil, staff: extra.staff, tick: extra.tick, mark: .wrong, slips: [isSpare ? .extra : .wrong],
@@ -1485,7 +1500,6 @@ final class Passage {
             + all.map { "; \($0.mark == .off ? "yellow" : "red") at \(Int($0.tick)) staff \($0.staff): \($0.info.joined(separator: ", "))" }.joined()
     }
 
-    private static let letters = "CDEFGAB".map(String.init)
     private static func steps(_ count: Int, _ step: String = "half step") -> String { "\(count) \(step)\(count == 1 ? "" : "s")" }
     private static func seconds(_ seconds: Double) -> String { seconds.formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "en"))) }
     /// The next shorter value that stands in the exercise, and how many seconds it lasts here.

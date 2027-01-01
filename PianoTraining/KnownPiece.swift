@@ -134,19 +134,19 @@ enum KnownPiece {
                     let near = missing.min { abs($0 - tone.pitch.key) < abs($1 - tone.pitch.key) }
                     if let near, let rank = tone.spot.pitch {
                         missing.removeAll { $0 == near }
-                        out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches[rank] = spelled(near, like: tone.pitch, read.sharps(at: bar))
+                        out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches[rank] = spelled(near, like: tone.pitch, read.sharps(at: bar), read.isMinor)
                     } else if let rank = tone.spot.pitch { out.bars[bar].voices[tone.spot.voice].events[tone.spot.event].pitches.remove(at: rank) }
                 }
-                for key in missing { if let near = own.min(by: { abs($0.pitch.key - key) < abs($1.pitch.key - key) }) { out.bars[bar].voices[near.spot.voice].events[near.spot.event].pitches.append(spelled(key, like: nil, read.sharps(at: bar), isAcross: near.pitch.isAcross)) } }
+                for key in missing { if let near = own.min(by: { abs($0.pitch.key - key) < abs($1.pitch.key - key) }) { out.bars[bar].voices[near.spot.voice].events[near.spot.event].pitches.append(spelled(key, like: nil, read.sharps(at: bar), read.isMinor, isAcross: near.pitch.isAcross)) } }
             } else if abs(cost[i][j] - cost[i - 1][j] - Double(a[i - 1].count) - 0.05) < 1e-9 { i -= 1 } else { j -= 1 }
         }
         return (out, places)
     }
 
     /// On the line or space where the note was read, if a sign makes it that key.
-    private static func spelled(_ key: Int, like read: Sheet.Pitch?, _ sharps: Int, isAcross: Bool = false) -> Sheet.Pitch {
+    private static func spelled(_ key: Int, like read: Sheet.Pitch?, _ sharps: Int, _ isMinor: Bool, isAcross: Bool = false) -> Sheet.Pitch {
         if let read { let alter = read.alter + key - read.key; if abs(alter) <= 2, abs(key - read.key) <= 2, abs(alter) < 2 || abs(read.alter) == 1 { return .init(step: read.step, alter: alter, isAcross: read.isAcross) } }
-        var out = Sheet.Pitch(key: key, sharps: sharps)
+        var out = Sheet.Pitch(key: key, sharps: sharps, isMinor: isMinor)
         out.isAcross = read?.isAcross ?? isAcross
         return out
     }

@@ -151,14 +151,14 @@ extension SightReader.Row {
     @MainActor func extras(colored: Bool) -> [Passage.Extra] { colored ? passage.shownExtras.filter { $0.tick >= Double(line.start) && $0.tick < Double(line.end) && passage.isScored(at: $0.tick) } : [] }
 
     /// A key that was struck by ear stands in its octave, or in the nearest that the line has room for.
-    @MainActor func placed(_ key: Int, _ staff: Int) -> Int {
+    @MainActor func placed(_ key: Int, _ staff: Int, near tick: Double = 0) -> Int {
         var key = key
-        while height(of: key, staff) < 0.5 * Drawing.space { key -= 12 }
-        while height(of: key, staff) > Double(line.height) - 0.5 * Drawing.space { key += 12 }
+        while height(of: key, staff, near: tick) < 0.5 * Drawing.space { key -= 12 }
+        while height(of: key, staff, near: tick) > Double(line.height) - 0.5 * Drawing.space { key += 12 }
         return key
     }
-    @MainActor func height(of key: Int, _ staff: Int) -> Double {
-        Double(staff == 0 ? line.staves[0] : line.staves.last!) + Double((staff == 0 ? 38 : 26) - passage.piece.key.written(key).0.step) * Drawing.space / 2
+    @MainActor func height(of key: Int, _ staff: Int, near tick: Double = 0) -> Double {
+        Double(staff == 0 ? line.staves[0] : line.staves.last!) + Double((staff == 0 ? 38 : 26) - passage.written(key, near: tick).step) * Drawing.space / 2
     }
     /// For as long as it was down, where there is a beat, up to the end of its line.
     @MainActor func held(_ press: Passage.Press, at x: Double) -> ClosedRange<Double>? {

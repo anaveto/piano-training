@@ -339,7 +339,8 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
         return "\(letter)\(place < 0 ? "♭" : place > 6 ? "♯" : "")\(isMinor ? "m" : "")"
     }
 
-    /// A key of the keyboard as a note: with the sign of the signature where that fits, else a sharp (a flat in flat keys).
+    /// A key of the keyboard as a note: with the sign of the signature where that fits; in minor the raised seventh and sixth on their own letters, as the harmonic and the melodic
+    /// minor scale have them, C♯ in D minor and F𝄪 in G♯ minor; else a sharp (a flat in flat keys).
     func written(_ key: Int) -> (note: Written, sign: Bool) {
         let order = [3, 0, 4, 1, 5, 2, 6]    // F C G D A E B, as letters from C
         let changed = Set(sharps > 0 ? order.prefix(sharps) : order.suffix(-min(sharps, 0)))
@@ -347,6 +348,10 @@ struct MusicKey: Hashable, Codable, RawRepresentable {
         for step in (key / 12 - 1) * 7 - 1...(key / 12) * 7 {
             let note = Written(step: step, alter: changed.contains((step + 7) % 7) ? alter : 0)
             if step >= 0, note.key == key { return (note, false) }
+        }
+        for up in isMinor ? [6, 5] : [] {
+            let letter = (order[(sharps + 11) % 7] + up) % 7
+            if let note = Written(key: key, letter: letter), note.alter == (changed.contains(letter) ? alter : 0) + 1 { return (note, true) }
         }
         let natural = Written(key: key)
         if natural.alter == 0 { return (natural, true) }
@@ -397,6 +402,26 @@ extension Piece {
             for head in line.glyphs where notes.indices.contains(head.note) && out[head.note] == nil && (0xE0A0...0xE0A4).contains(head.code) {
                 let staff = notes[head.note].place, top = line.staves[staff]
                 out[head.note] = (staff, max(0, top - head.y) / 180 - max(0, head.y - top - 4 * 180) / 180)
+            }
+        }
+        return out
+    }
+
+    /// The line of each clef, as a step: G4, F3 and C4, and these an octave or two away.
+    static let clefSteps = [0xE050: 32, 0xE07A: 32, 0xE062: 24, 0xE07C: 24, 0xE05C: 28, 0xE07B: 28,
+                            0xE051: 18, 0xE052: 25, 0xE053: 39, 0xE054: 46, 0xE05D: 21, 0xE063: 10, 0xE064: 17, 0xE065: 31, 0xE066: 38]
+
+    /// Each note as the page writes it: on the letter of its place under the clef that holds there, whatever octave line stands over it.
+    var written: [Written?] {
+        var out = [Written?](repeating: nil, count: notes.count)
+        for line in lines {
+            let clefs = line.glyphs.filter { $0.note < 0 && Self.clefSteps[$0.code] != nil }.sorted { $0.x < $1.x }
+            func staff(_ y: Int) -> Int { line.staves.indices.min { abs(y - line.staves[$0] - 360) < abs(y - line.staves[$1] - 360) }! }
+            let held = Dictionary(grouping: clefs) { staff($0.y) }
+            for head in line.heads where notes.indices.contains(head.note) && notes[head.note].key > 0 && out[head.note] == nil {
+                guard let clef = held[notes[head.note].place]?.last(where: { $0.x < head.x }) else { continue }
+                let step = Self.clefSteps[clef.code]! + (clef.y - head.y) / 90
+                out[head.note] = Written(key: notes[head.note].key, letter: (step % 7 + 7) % 7)
             }
         }
         return out

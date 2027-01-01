@@ -462,7 +462,7 @@ struct SheetEditor: View {
             sheet.set(open.spot, keys: Array(open.keys), length: length)
         } else {
             var new = open.sheet
-            let sharps = new.sharps(at: open.spot.bar), next = new.write(open.keys.sorted().map { Sheet.Pitch(key: $0, sharps: sharps) }, length, at: open.spot)
+            let sharps = new.sharps(at: open.spot.bar), next = new.write(open.keys.sorted().map { Sheet.Pitch(key: $0, sharps: sharps, isMinor: new.isMinor) }, length, at: open.spot)
             (sheet, cursor, goal) = (new, next, next.bar)
         }
     }

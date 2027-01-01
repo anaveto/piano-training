@@ -230,7 +230,7 @@ struct Chord: Equatable {
 
     var id: String { "\(root):\(type.rawValue)" + (bass.map { "|\($0)" } ?? "") }
 
-    static func name(_ note: Written) -> String { "CDEFGAB".map(String.init)[note.letter] + ["𝄫", "♭", "", "♯", "𝄪"][note.alter + 2] }
+    static func name(_ note: Written) -> String { note.name }
 
     var symbol: String { written(as: type.rawValue) }
 
