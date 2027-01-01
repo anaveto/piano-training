@@ -13,7 +13,7 @@ enum Effect: Int, Comparable {
     private static let all = words([
         (.rules, "metronome earMetronome countdown divides divideBelow divideLeast divideMost judgeTiming timing judgeLength length judgeRests judgeWrongKeys levels leastPlayed reach shortest longest legato staccatoMost staccatoLeast nextShare leastShare aloneShare mostEarly repeatLift longShare yellow mistakeBeats strict fermatas verdictEverywhere verdictIn"),
         (.rules, "options.look options.clickBars options.silentBars options.accompanied options.sings options.rhythmOnly options.dynamics options.melody options.pedal options.melodyLeast"),
-        (.made, "options.hands options.transposes options.shift keyCount"),
+        (.made, "options.hands options.transposes options.shift keyCount keyRange"),
         (.next, "once replayDone replayMost gap gapSame countsFree push clean tries goalDays stuckTurns partTurns stuckDays options.shaded"),
         (.none, "options.hidesPlayed options.hideBeats countWait ahead autoAhead weakBeat betweenBeat showsBar cursor scroll showsTask scoresBars saysWhy rightColor offColor wrongColor noteColors lineSize staffSize waitForPedal pedal firstWait motion hidden homeOpen correctsScans"),
         (.none, "practiceLow practiceHigh practiceBlock practiceCheckUp practiceLength practiceWithout practiceWithoutAreas leavesAreas practiceNew practiceBreak practiceCard placeShare mostKeys plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm"),
