@@ -115,14 +115,24 @@ import Testing
         }
         try await app.wait(60, "line \(line) at the top") { app.one("Pause") != nil && top().line >= line && top().at < 206 }
         // The music waits from here on, and the lines come to rest where it stands. On a full Mac the page is behind the music: read before it waited, the line was often the one before.
-        Clock.now = Clock.now
-        var played = top(), since = Date.now, looks = 0
-        try await app.wait(3, "the lines rest") {
-            let now = top(); if now != played { (played, since, looks) = (now, .now, 0) }
-            looks += 1
-            return looks > 8 && since.timeIntervalSinceNow < -0.4
+        Clock.now = Clock.now; defer { Clock.release() }
+        func rest() async throws -> (line: Int, at: CGFloat) {
+            var stands = top(), since = Date.now, looks = 0
+            try await app.wait(3, "the lines rest") {
+                let now = top(); if now != stands { (stands, since, looks) = (now, .now, 0) }
+                looks += 1
+                return looks > 8 && since.timeIntervalSinceNow < -0.4
+            }
+            return stands
         }
-        defer { Clock.release() }
+        // Half a second into a line: before that the last notes of the line before can still be played, and the break goes back to them.
+        var played = try await rest(), before = 0
+        repeat {
+            var steps = 0
+            try await app.wait(5, "half a second of the music") { Clock.now += 0.1; steps += 1; return steps == 5 }
+            before = played.line
+            played = try await rest()
+        } while played.line != before
         /// Each picture of the screen, once the lines can be scrolled.
         final class Watch: NSObject {
             let draw: () -> UIImage?
@@ -145,7 +155,7 @@ import Testing
         Places.listen(); defer { Places.seen = nil }
         // What is drawn: the dark points of each strip of the page, the first one that of the bar with the tempo.
         func strips(_ picture: UIImage) -> [Int] { stride(from: page.minY, to: page.maxY, by: 50).map { picture.count(in: CGRect(x: 0, y: $0, width: page.width, height: 50)) { $0 + $1 + $2 < 300 } } }
-        let before = strips(app.drawn.picture)
+        let shown = strips(app.drawn.picture)
         try await app.tap("Pause")
         try await app.wait(5, "no break") { watch.drawn.count == 12 && !stood.isEmpty }
         ticks.invalidate()
@@ -161,8 +171,8 @@ import Testing
         print("BREAK line \(line) of \(bars): line \(played.line) at \(played.at), then line \(now.line) at \(now.at), seen \(stood.map { "\($0.line) at \(Int($0.at))" }); \(all.map { zip($0, last).map { abs($0 - $1) }.max()! }) of \(last.max()!)")
         func isLike(_ one: [Int], _ other: [Int]) -> Bool { zip(one, other).allSatisfy { abs($0 - $1) * 20 <= last.max()! } }
         // On a full Mac the first pictures are still those of the page before the break, without "As written".
-        #expect(all.drop { isLike($0, before) }.allSatisfy { isLike($0, last) }, "other music is drawn at first: \(all.prefix(4)), before \(before), at last \(last)")
-        #expect(isLike([before[0]], [last[0]]), "the music is seen through the bar: \(last[0]) dark points, before \(before[0])")
+        #expect(all.drop { isLike($0, shown) }.allSatisfy { isLike($0, last) }, "other music is drawn at first: \(all.prefix(4)), before \(shown), at last \(last)")
+        #expect(isLike([shown[0]], [last[0]]), "the music is seen through the bar: \(last[0]) dark points, before \(shown[0])")
         // They can be drawn down to the first one.
         try await app.drag(CGPoint(x: 410, y: 300), CGPoint(x: 410, y: 700), 0.3)
         if line > 1 { try await app.wait(5, "the lines do not move") { top().line < line || top().at > played.at + 100 } }
