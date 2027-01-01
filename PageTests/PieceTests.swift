@@ -76,7 +76,7 @@ import Testing
     @Test func playedByItself() async throws {
         Made.begin()
         Made.piece(2, hasLeft: false)
-        Drawn.step("perfect")
+        for step in ["perfect", "exact"] { Drawn.step(step) }
         let app = try await Visit()
         try await open(app, 2)
         try await app.tap("Listen"); try await app.see("Stop"); try await app.tap("Stop"); try await app.see("Listen")
