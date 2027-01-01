@@ -179,10 +179,10 @@ struct Progression: Identifiable {
         | i ♭VI iv V | 5 0
         Circle of fifths | i iv ♭VII ♭III ♭VI ii° V i | 0 0
         # blues
-        Twelve bars | I7:4 IV7:2 I7:2 V7 IV7 I7 V7 | 35 4
-        Quick change | I7 IV7 I7:2 IV7:2 I7:2 V7 IV7 I7 V7 | 10 3
-        Jazz blues | I7 IV7 I7:2 IV7:2 I7 VI7 ii7 V7 I7:½ VI7:½ ii7:½ V7:½ | 1 1
-        Minor blues | i7:4 iv7:2 i7:2 ♭VI7 V7 i7 V7 | 1 2
+        Twelve bars | I7:4 IV7:2 I7:2 V7 IV7 I7 V7 | 4 3
+        Quick change | I7 IV7 I7:2 IV7:2 I7:2 V7 IV7 I7 V7 | 1 3
+        Jazz blues | I7 IV7 I7:2 IV7:2 I7 VI7 ii7 V7 I7:½ VI7:½ ii7:½ V7:½ | 0 1
+        Minor blues | i7:4 iv7:2 i7:2 ♭VI7 V7 i7 V7 | 0 2
         # jazz
         | ii7 V7 Imaj7:2 | 41 743
         | ii7:½ V7:½ Imaj7 | 41 743

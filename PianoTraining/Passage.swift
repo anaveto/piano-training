@@ -540,7 +540,8 @@ final class Passage {
 
     /// Nothing where every key of it is down for another note at that time.
     private func asked() -> [Ask] {
-        guard tapping == nil, !settings.options.rhythmOnly else { return [] }
+        // Of a page to leave notes out of they may be left out, too.
+        guard tapping == nil, spare == nil, !settings.options.rhythmOnly else { return [] }
         func open(_ keys: Set<Int>, _ due: Due, until end: Double) -> Set<Int> { keys.filter { key in !dues.contains { $0.key == key && $0.on < end && $0.off > due.on + 0.001 && $0.on != due.on || $0.key == key && $0.on == due.on } } }
         let signs = ornaments.filter(\.sign.isKnown).compactMap { own -> Ask? in
             let due = dues[own.due], at = begin(due)
@@ -1910,6 +1911,8 @@ final class Passage {
     @ObservationIgnored private var struck: [(time: Double, run: Int)?] = []
     /// What was struck in its place at any time, however often it was begun again.
     @ObservationIgnored private var everStruck: Set<Int> = []
+    /// The last note that counted was struck with the key of one before it that may be left out: from this tick on those are still to come.
+    @ObservationIgnored private var ahead: Int?
     /// Every place takes the same key, so that no key says where the hands are.
     @ObservationIgnored private var isBlind = false
     /// There is no beat, and what is played is free: only the player ends it, and nothing of it is wrong.
@@ -1934,7 +1937,7 @@ final class Passage {
             bar = now
         }
         let names = dues.map { isAnywhere($0) || $0.notes.contains(where: isLow) || isAfloat && tapping?.isAnywhere == true ? Follower.anywhere + $0.key % 12 : $0.key }
-        early = []
+        (early, ahead) = ([], nil)
         hands = Follower(steps, names: names, sides: dues.map(\.staff), starts: starts)
         isBlind = steps.count > 1 && Set(steps.map { $0.map { names[$0] }.sorted() }).count == 1
         (struck, everStruck, over) = (Array(repeating: nil, count: steps.count), [], steps.isEmpty ? 0 : nil)
@@ -1978,6 +1981,26 @@ final class Passage {
         return steps[from..<max(from, step)].dropFirst().joined().allSatisfy { begin(dues[$0]) < end || dues[$0].staff != dues[own.due].staff || isNear(dues[$0].key, own) || early.contains($0) }
     }
 
+    /// What may be left out comes between the notes that counted last and those that count next: before the first of them, and after the last one, too.
+    private var here: ClosedRange<Int> {
+        let from = step > 0 ? begin(dues[steps[step - 1][0]]) : 0
+        return from...max(from, step < steps.count ? place : piece.ticks)
+    }
+    /// Of what may be left out the notes that are still to come there, in their order.
+    private func greys(_ range: ClosedRange<Int>, _ isIt: (Due) -> Bool) -> [Int] {
+        spares.indices.filter { spares[$0].state == .waiting && range.contains(begin(spares[$0])) && isIt(spares[$0]) }.sorted { begin(spares[$0]) < begin(spares[$1]) }
+    }
+    /// The note that may be left out which this key is for. Where the next note that counts has the same key it is that one, unless all shows that everything is played: something before
+    /// it was, by the same hand if that has anything there, and all that comes after it is still open. Taken for the next one too early, it leaves open what was before.
+    private func grey(_ key: Int, isNext: Bool) -> Int? {
+        func others(_ range: Range<Int>) -> [Due] { spares.filter { $0.key != key && range.contains(begin($0)) } }
+        let here = here, own = greys(here) { $0.key == key }.first
+        if let ahead, let old = greys(ahead...here.lowerBound, { $0.key == key }).first, !isNext && own == nil || others(ahead..<here.lowerBound).contains(where: { $0.state == .done }) { return old }
+        guard isNext, let own else { return own }
+        let at = begin(spares[own]), all = others(here.lowerBound..<here.upperBound), before = all.filter { begin($0) <= at }, after = all.filter { begin($0) > at }, hand = before.filter { $0.staff == spares[own].staff }
+        return (hand.isEmpty ? before : hand).contains { $0.state == .done } && !after.isEmpty && after.allSatisfy { $0.state == .waiting } ? own : nil
+    }
+
     /// A key in free tempo. What fits turns green, and what is begun again shows from there anew; the rest changes nothing. Whether it fits, where that is certain.
     @discardableResult func follow(_ key: Int, at time: Double, velocity: Int) -> Mark? {
         if seeking != nil { return seek(key, at: time, velocity: velocity) }
@@ -1997,14 +2020,14 @@ final class Passage {
             if !hands.expects(names, busy: [0, 1], playing: [0, 1]) { return pass(key, "the note that a stroke of the ornament was taken for") }
         }
         // What may be left out since the last notes that counted. A key that stands there is itself, also where the next bass note has the same name in another octave.
-        if hands.isSure, !hands.awaits({ dues[$0].key == key }),
-           let own = spares.indices.first(where: { spares[$0].key == key && spares[$0].state == .waiting && (before...max(before, now)).contains(Double(begin(spares[$0]))) }) {
+        let isNext = hands.awaits { dues[$0].key == key }
+        if hands.isSure, let own = grey(key, isNext: isNext) {
             (spares[own].state, besides) = (.done, besides + 1)
             spares[own].notes.forEach { marks[$0] = .right }
             return .right
         }
         if let spare, !hands.expects(names), hands.isSure {
-            if spares.contains(where: { isTurned(key, $0) && (before...max(before, now)).contains(Double(begin($0))) }) { return pass(key, "part of an ornament that may be left out") }
+            if spares.contains(where: { isTurned(key, $0) && here.contains(begin($0)) }) { return pass(key, "part of an ornament that may be left out") }
             // A note of a broken chord may come from its strong beat on.
             if let own = dues.indices.first(where: { Double(begin(dues[$0])) > now && dues[$0].key == key && dues[$0].notes.contains { spare.opens[$0].map { Double($0) <= now } ?? false } }) {
                 everStruck.insert(own)
@@ -2012,8 +2035,10 @@ final class Passage {
             }
             if [before, now].contains(where: { spare.isThere(key, at: $0) }) { return pass(key, "it is on the page and was to be left out") }
         }
+        let last = step, between = here, passed = isNext ? greys(between) { $0.key == key }.first : nil
         hands.hear(names, at: time, velocity: velocity)
         self.hands = hands
+        if step != last { ahead = passed == nil ? nil : between.lowerBound }
         guard hands.isSure else { log.notice("free \(key): no place in the music is certain"); return nil }
         // Now it is known what the keys were that were struck while no place was certain.
         if !isBlind, let first = presses.firstIndex(where: { $0.mark == nil }) {

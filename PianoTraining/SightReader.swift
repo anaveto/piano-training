@@ -3852,7 +3852,8 @@ final class SightReader {
     }
 
     private func pause(before passage: Passage, after last: Passage) -> Double {
-        if passage.tapping?.isHeard == true { return Self.rest }
+        // The lines of a page that is heard first follow as they do when it is played.
+        if passage.tapping?.isHeard == true { return passage.follows ? 0 : Self.rest }
         return Double(passage.beats.span(gap(before: passage, after: last) + silence(before: passage, after: last) + looks(passage))) * passage.pace
     }
 
