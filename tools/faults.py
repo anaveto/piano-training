@@ -74,7 +74,7 @@ def push():
         lines = {f: own for f, own in changed([old, *begun()], new).items() if f in rules}
         if not lines or os.path.exists(f"{HELD}/{key(lines, rules)}"): continue
         print(f"Not pushed to main: {sum(map(len, lines.values()))} new lines in {', '.join(lines)}, and no run has shown that a unit test finds a fault in them (docs/tests.md, \"Held by the tests\").\n"
-              f"  one-job python3 -I tools/faults.py OUTPUT_DIR\nIt runs all unit tests, too. What it names gets a test, or its line says why it needs none: // no fault: REASON", file=sys.stderr)
+              f"  one-job python3 -I tools/faults.py FOLDER/fpush-NAME\nBy a folder whose name begins with fpush the run stands early in the Mac's queue. It runs all unit tests, too. What it names gets a test, or its line says why it needs none: // no fault: REASON", file=sys.stderr)
         return 1
     return 0
 
