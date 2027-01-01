@@ -72,6 +72,8 @@ extension Engine {
 @MainActor protocol Asking: Engine {
     var score: Score { get }
     var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be asked. Only music can be missing: notes and chords are always there.
+    var onEmpty: (() -> Void)? { get set }
     /// Said where the page says what to do: of a question that went with a change of the settings.
     var gone: String? { get }
     /// The lists beside the question may say what went wrong and what is being learned: not while a question by ear is open, as they would tell the answer.
@@ -88,6 +90,10 @@ extension Asking {
     func key(_ note: Int, _ down: Bool, at time: Double, velocity: Int) { key(note, down) }
 }
 
+extension Asking {
+    var onEmpty: (() -> Void)? { get { nil } set {} }
+}
+
 extension Trainer: Asking {
     var takesTurns: Bool { true }
     func guide(_ settings: Settings) -> Guide? { .of(.notes, "", settings, .init(isCheckUp: settings.autoNotes && course.isPlacing)) }
@@ -102,6 +108,18 @@ extension Asker: Asking {
 }
 
 extension MistakeFinder: Asking {}
+
+/// Plays round after round, each with a share of its own.
+@MainActor protocol Graded: AnyObject {
+    var accuracy: Double? { get }
+    var isOver: (() -> Bool)? { get set }
+    /// Nothing that it trains can be played.
+    var onEmpty: (() -> Void)? { get set }
+}
+
+extension Soloist: Graded {}
+extension Duettist: Graded {}
+extension Fingerer: Graded {}
 
 extension Soloist: Engine {
     var usesRightPedal: Bool { true }

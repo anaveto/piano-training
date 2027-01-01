@@ -55,6 +55,11 @@ final class Duettist {
     let course: Course
     /// Asked before each piece: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Nothing that it trains can be played: automatic practice goes on to another training, too.
+    @ObservationIgnored var onEmpty: (() -> Void)?
+    /// What had no music since the start: it makes room for the others. And what is to be taken for such, by a test.
+    @ObservationIgnored private var missing: Set<String> = []
+    @ObservationIgnored var lacks: (String) -> Bool = { _ in false }
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -70,8 +75,10 @@ final class Duettist {
         self.settings = settings
         log.notice("playing with others starts\(waiting ? ", waits for the pedal" : "", privacy: .public)")
         close()
+        course.skipped.subtract(missing)
+        missing = []
         if exercise == nil || isPast { choose() }
-        waiting ? phase = .ready : play()
+        waiting && exercise != nil ? phase = .ready : play()
     }
 
     /// The settings were changed: the music begins anew where it is judged or heard by other rules, and gives its place to another one where they ask for that.
@@ -89,7 +96,7 @@ final class Duettist {
             (exercise, last, tried) = (nil, nil, 0)
             choose()
         }
-        runs ? play() : (phase = .ready)
+        runs || exercise == nil ? play() : (phase = .ready)
     }
 
     /// The pedal: begins, and stops; the piece then begins anew.
@@ -151,12 +158,23 @@ final class Duettist {
             if let exercise, next == last, tried > 0, tried < own.tries, !isGood, exercise.step != .trouble { return }
             (item, tried) = (next, 0)
             guard let (step, stage) = OthersStep.split(next) else { return exercise = nil }
-            exercise = made(step, stage, level: course.duetLevel(step), share: [0.8, 0.9, 1][stage - 1])
+            exercise = lacks(next) ? nil : made(step, stage, level: course.duetLevel(step), share: [0.8, 0.9, 1][stage - 1])
+            if exercise == nil, leavesOut(next) { return choose() }
         } else {
             if exercise != nil, tried > 0, tried < own.tries, !isGood, own.step != .trouble { return }
             (item, tried) = (nil, 0)
             exercise = made(own.step, own.stage, level: own.level, share: Double(own.share) / 100)
         }
+    }
+
+    /// What has no music makes room for another one, and in a check-up for what is easier; false when there was no other one.
+    private func leavesOut(_ next: String) -> Bool {
+        if course.isPlacing {
+            course.pass(next)
+            return true
+        }
+        course.skipped.insert(next)
+        return missing.insert(next).inserted
     }
 
     private func made(_ step: OthersStep, _ stage: Int, level: Double, share: Double) -> OthersExercise? {
@@ -195,7 +213,11 @@ final class Duettist {
     // MARK: Playing
 
     private func play() {
-        guard let exercise else { return stop() }
+        guard let exercise else {
+            stop()
+            onEmpty?()
+            return
+        }
         halt()
         // A message that waits comes before the count.
         if Notices.shared.gap() { return phase = .ready }

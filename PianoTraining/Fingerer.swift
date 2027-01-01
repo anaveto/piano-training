@@ -51,6 +51,11 @@ final class Fingerer {
     let course: Course
     /// Asked before each passage: automatic practice goes on to another training.
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Nothing that it trains can be played: automatic practice goes on to another training, too.
+    @ObservationIgnored var onEmpty: (() -> Void)?
+    /// What had no music since the start: it makes room for the others. And what is to be taken for such, by a test.
+    @ObservationIgnored private var missing: Set<String> = []
+    @ObservationIgnored var lacks: (String) -> Bool = { _ in false }
     /// The passage that comes next was chosen by hand, and whether one was when the page opened: then no other one comes by itself.
     @ObservationIgnored private var picked: Fingering.Line?
     private let isPicked: Bool
@@ -81,6 +86,8 @@ final class Fingerer {
         settle()
         take(settings)
         if phase == .stopped { log.notice("fingering starts\(waiting ? ", waits for the pedal" : "")") }
+        course.skipped.subtract(missing)
+        missing = []
         if line == nil { choose() }
         isOn = !waiting
         if isOn { go() }
@@ -159,7 +166,13 @@ final class Fingerer {
             let next = course.next(not: self.line?.item)
             guard let (stage, slot) = Fingering.split(next) else { return leave() }
             // A check-up asks with passages of its own.
-            line = own.line(stage, slot, item: course.isPlacing ? nil : next, not: last, on: settings.room)
+            line = lacks(next) ? nil : own.line(stage, slot, item: course.isPlacing ? nil : next, not: last, on: settings.room)
+            if line == nil {
+                // What has no passage makes room for another one, and in a check-up for what is easier.
+                let isPlacing = course.isPlacing
+                if isPlacing { course.pass(next) } else { course.skipped.insert(next) }
+                if isPlacing || missing.insert(next).inserted { return choose() }
+            }
             item = next
         } else {
             let all = Fingering.stagesThere.filter(own.stages.contains)
@@ -187,6 +200,7 @@ final class Fingerer {
     private func leave() {
         log.error("fingering: nothing to play")
         (line, plate, phase, isEmpty) = (nil, nil, .stopped, true)
+        onEmpty?()
     }
 
     /// On to the next passage, unless another training comes.

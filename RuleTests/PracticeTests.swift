@@ -328,6 +328,40 @@ import Testing
         let first = try #require(Practice.needed(courses))
         #expect((first.subject, first.kind, first.reason) == (.notes, .checkUp, "Check-up: finds where to begin"))
     }
+
+    /// "Automatic practice stands still in Theory passages when a key has no piece of the level": a training that finds nothing in any key is over at once, and does not come again in the session.
+    @Test(arguments: [Subject.theory, .shift, .solo, .mistakes]) func nothingCanBeAsked(_ subject: Subject) async {
+        let day = Rounds([subject])
+        day.lacks = [subject]
+        day.practice.start(); day.begin()
+        #expect(day.practice.block?.subject == subject)
+        await go(30) { day.practice.stage != .training }
+        #expect(day.practice.stage == .done && day.practice.blocks.count == 1, "\(day.practice.stage), \(day.open ?? "nothing stands there")")
+    }
+    /// The same with a partner and in Fingering.
+    @Test(.enabled(if: Others.isThere && Fingering.isThere, "this copy of the app has no music for them"), arguments: [Subject.others, .fingers]) func nothingCanBePlayed(_ subject: Subject) async {
+        let day = Rounds([subject])
+        day.lacks = [subject]
+        day.practice.start(); day.begin()
+        #expect(day.practice.block?.subject == subject)
+        await go(30) { day.practice.stage != .training }
+        #expect(day.practice.stage == .done && day.practice.blocks.count == 1, "\(day.practice.stage), \(day.open ?? "nothing stands there")")
+    }
+
+    /// A training says that it has nothing, and is skipped in the same moment: the one after it stays.
+    @Test func onlyItselfIsEnded() async throws {
+        let day = Rounds([.solo, .shift])
+        day.practice.start(); day.begin()
+        let first = try #require(day.practice.block?.id), engine = day.engine
+        let says = try #require((engine as? Soloist)?.onEmpty ?? (engine as? Asker)?.onEmpty)
+        says()
+        day.practice.finish(share: nil)
+        engine.stop()
+        day.begin()
+        let next = try #require(day.practice.block?.id)
+        await go(5)
+        #expect(next != first && day.practice.block?.id == next && day.practice.stage == .training)
+    }
 }
 
 extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flush() } } }
@@ -337,6 +371,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     let practice: Practice, statistics: Statistics, courses: [Subject: Course], player = Player()
     private(set) var engine: any Engine
     private(set) var hand: Hand?
+    /// For nothing of these there is any music.
+    var lacks: Set<Subject> = []
 
     init(_ subjects: [Subject], _ settings: Settings = Settings(), in home: URL = scratch.appending(path: UUID().uuidString)) {
         statistics = Statistics(home.appending(path: "statistics"))
@@ -355,17 +391,31 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
         case .chords: ask(ChordTrainer(player, statistics, course))
-        case .theory: ask(Asker(player, statistics, course))
+        case .theory, .shift:
+            let own = Asker(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _, _ in true } }
+            ask(own)
         case .solo:
             let own = Soloist(player, statistics, course)
             engine = own
             own.enter()
-            own.isOver = { [practice] in
-                guard practice.isOver() else { return false }
-                Task { practice.finish(share: own.accuracy) }
-                return true
-            }
+            practice.attend(own)
+            if lacks.contains(subject) { own.lacks = { _ in true } }
             own.start(practice.settings, waiting: practice.waits)
+        case .others:
+            let own = Duettist(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _ in true } }
+            own.enter()
+            round(own) { own.start(practice.settings, waiting: $0) }
+        case .fingers:
+            let own = Fingerer(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _ in true } }
+            own.enter()
+            round(own) { own.start(practice.settings, waiting: $0) }
+        case .mistakes:
+            let own = MistakeFinder(player, statistics, course)
+            if lacks.contains(subject) { own.lacks = { _ in true } }
+            ask(own)
         default:
             let own = SightReader(player, statistics, course)
             engine = own
@@ -376,13 +426,14 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         }
     }
 
+    private func round(_ own: some Engine & Graded, _ start: (Bool) -> Void) {
+        engine = own
+        practice.attend(own)
+        start(practice.waits)
+    }
     private func ask(_ own: any Asking) {
         engine = own
-        own.isOver = { [practice] in
-            guard practice.isOver() else { return false }
-            Task { practice.finish(share: own.score.answers == 0 ? nil : Double(own.score.right) / Double(own.score.answers)) }
-            return true
-        }
+        practice.attend(own)
         own.enter()
         if !practice.waits { own.start(practice.settings) }
     }

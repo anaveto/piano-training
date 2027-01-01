@@ -42,6 +42,11 @@ final class MistakeFinder {
     @ObservationIgnored private let statistics: Statistics
     let course: Course
     @ObservationIgnored var isOver: (() -> Bool)?
+    /// Nothing that it trains can be asked: automatic practice goes on to another training, too.
+    @ObservationIgnored var onEmpty: (() -> Void)?
+    /// What could not be made into a question since the start: it makes room for the others. And what is to be taken for such, by a test.
+    @ObservationIgnored private var missing: Set<String> = []
+    @ObservationIgnored var lacks: (String) -> Bool = { _ in false }
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) { (self.player, self.statistics, self.course) = (player, statistics, course) }
 
@@ -94,7 +99,8 @@ final class MistakeFinder {
         take(settings)
         log.notice("finding mistakes starts")
         clear()
-        isWithout = false
+        course.skipped.subtract(missing)
+        (isWithout, missing) = (false, [])
         (phase, question) = (.asking, kept?.question)
         run {
             try await self.wait(self.settings.firstWait)
@@ -126,19 +132,31 @@ final class MistakeFinder {
         // A message that waits holds the page, and the question comes after it.
         if Notices.shared.gap() { return question = nil }
         // A question that cannot be made gives way to another one.
-        for _ in 0..<8 {
+        while true {
             let item: String
-            if settings.autoFinding { item = course.next() } else {
-                if deck.isEmpty { deck = own.list.shuffled() }
-                guard !deck.isEmpty else { return question = nil }
+            if settings.autoFinding {
+                course.skipped.formUnion(missing)
+                item = course.next()
+            } else {
+                if deck.isEmpty { deck = own.list.filter { !missing.contains($0) }.shuffled() }
+                guard !deck.isEmpty else { return end() }
                 item = deck.removeLast()
             }
-            if let next = make(item) { return try await put(next, isNew: settings.autoFinding && own.showNew && item != Finding.own && course.isNew(item)) }
+            if let next = lacks(item) ? nil : make(item) { return try await put(next, isNew: settings.autoFinding && own.showNew && item != Finding.own && course.isNew(item)) }
             log.error("no question for \(item, privacy: .public)")
-            // Nothing else can come there.
-            if settings.autoFinding, course.isPlacing { course.pass(item) }
+            let isFirst = missing.insert(item).inserted
+            // Nothing else can come there, and a check-up ends by itself.
+            if settings.autoFinding, course.isPlacing { course.pass(item) } else if !isFirst { return end() }
         }
-        (question, phase, isWithout) = (nil, .stopped, true)
+    }
+
+    /// Without a question and without an end Automatic practice stood still.
+    private func end() {
+        log.notice("no mistakes can be asked for; left out: \(self.missing.sorted(), privacy: .public)")
+        question = nil
+        stop()
+        isWithout = true
+        onEmpty?()
     }
 
     private func make(_ item: String) -> Slipped? {

@@ -200,11 +200,12 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
         question(trainer)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
-                trainer.isOver = { end(practice, trainer.score) }
+                practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
 }
@@ -222,15 +223,12 @@ private struct SoloBlock: View {
         SoloStage(trainer: trainer, settings: practice.settings)
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
-                trainer.isOver = {
-                    guard practice.isOver() else { return false }
-                    Task { practice.finish(share: trainer.accuracy) }
-                    return true
-                }
+                practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
 }
@@ -249,15 +247,12 @@ private struct OthersBlock: View {
         ZStack { OthersStage(trainer: trainer, settings: practice.settings) }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
-                trainer.isOver = {
-                    guard practice.isOver() else { return false }
-                    Task { practice.finish(share: trainer.accuracy) }
-                    return true
-                }
+                practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
 }
@@ -276,22 +271,12 @@ private struct FingerBlock: View {
         ZStack { FingerStage(trainer: trainer, settings: practice.settings) }
             .padding(24)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .work(trainer, practice.settings, waiting: waiting, practice: practice) { trainer.start(practice.settings, waiting: $0) }
-            .toolbar { StopButton(stands: trainer.stands, ask: ask) }
+            // Before the work, which starts as the page appears: what has nothing to play says so at once.
             .onAppear {
                 trainer.enter()
-                trainer.isOver = {
-                    guard practice.isOver() else { return false }
-                    Task { practice.finish(share: trainer.accuracy) }
-                    return true
-                }
+                practice.attend(trainer)
             }
+            .work(trainer, practice.settings, waiting: waiting, practice: practice) { trainer.start(practice.settings, waiting: $0) }
+            .toolbar { StopButton(stands: trainer.stands, ask: ask) }
     }
-}
-
-@MainActor private func end(_ practice: Practice, _ score: Score) -> Bool {
-    guard practice.isOver() else { return false }
-    // The page changes when the question at hand is done with.
-    Task { practice.finish(share: score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
-    return true
 }

@@ -473,6 +473,28 @@ final class Practice {
         go()
     }
 
+    /// Asked before each question whether its time is over; and where the training has nothing that could be asked, the next one comes.
+    func attend(_ trainer: some Asking) {
+        (trainer.isOver, trainer.onEmpty) = ends { [weak trainer] in trainer.flatMap { $0.score.answers == 0 ? nil : Double($0.score.right) / Double($0.score.answers) } }
+    }
+    func attend(_ trainer: some Graded) { (trainer.isOver, trainer.onEmpty) = ends { [weak trainer] in trainer?.accuracy } }
+
+    private func ends(_ share: @escaping () -> Double?) -> (isOver: () -> Bool, onEmpty: () -> Void) {
+        let own = block?.id, over = { [weak self] (isEmpty: Bool) in
+            // The page changes when the question at hand is done with. What was ended meanwhile does not end the one after it.
+            _ = Task {
+                guard let self, self.block?.id == own else { return }
+                let share = share()
+                self.finish(share: share, isEmpty: isEmpty && share == nil)
+            }
+        }
+        return ({ [weak self] in
+            guard self?.isOver() == true else { return false }
+            over(false)
+            return true
+        }, { over(true) })
+    }
+
     func addMore() {
         more += Double(settings.practiceBlock) * 60
         ending = nil
