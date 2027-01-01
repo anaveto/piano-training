@@ -74,6 +74,18 @@ import Testing
         #expect(play.shown == [62])
     }
 
+    /// Struck key by key and held, then left: as whole as one that was struck at once.
+    @Test func aChordThatWasBuiltUpStaysAfterTheHands() {
+        var play = FreePlay()
+        for (key, time) in [(60, 10.0), (64, 10.5), (67, 11.0)] { play.key(key, true, at: time) }
+        for (key, time) in [(60, 13.0), (64, 13.03), (67, 13.1)] {
+            play.key(key, false, at: time)
+            #expect(play.shown == [60, 64, 67])
+        }
+        play.rest()
+        #expect(play.shown == [60, 64, 67])
+    }
+
     /// A finger that leaves a chord for good leaves the page, too, once nothing else moves.
     @Test func whatIsHeldOnStays() {
         var play = played([60, 64, 67])
