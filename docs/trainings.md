@@ -206,10 +206,11 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 
 ## Keyboards
 
-- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side: it is not offered again, stands beside the paired ones as "Not paired", and a tap pairs it.
+- A keyboard that is on for the first time is offered on the home page, with the number of keys that its name tells; the number can be changed before "Pair" is tapped, and later under Settings, Sound and keyboard. The cross at its side hides it.
 - A keyboard with several ports is one keyboard. A paired one that comes another way, on its cable instead of by Bluetooth, is the same one where both names tell the same model. Two of one model on two cables are two.
 - All paired keyboards stand on the home page. A tap on one of them takes it. While none is connected, a paired one that comes on is connected by itself, on every page; the one that was used last goes first where it comes within 3 seconds. One that is connected is never left. One that was tapped while it was off is waited for until another one comes on or the app is left.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
+- Every keyboard can be hidden and shown again under Settings, Sound and keyboard, paired or new. A hidden one is not on the home page, is not connected by itself, and nothing waits for its keys; what is set for it stays. The network port of the iPad is listed only while a computer is connected to it, under the name of the computer.
 - "Only a part of the keys", beside the number of keys, sets a lowest and a highest key by hand, for a piano, too. Every training then keeps between them, as on a keyboard with so few keys; what does not fit there waits, and its page says so. Off, nothing changes.
 - What is found by ear sounds on the keys on which it is to be played: a melody, a chord or a line to copy is moved by whole octaves, on the page and as the app plays it.
 - A key counts at the moment that the keyboard's own clock tells. The clock of some stands, as that of the SMK25Mini by Bluetooth: there a key counts when it arrives.

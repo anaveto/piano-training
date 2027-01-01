@@ -267,15 +267,31 @@ struct SoundRows: Rowed {
             Section("MIDI keyboard") {
               #if !RULES
               Aside {
-                ForEach(midi.keyboards) { keyboard in
-                    Button { midi.select(keyboard) } label: { KeyboardRow(keyboard: keyboard) }
+                ForEach(midi.listed) { keyboard in
+                    HStack(spacing: 16) {
+                        Button { midi.select(keyboard) } label: { KeyboardRow(keyboard: keyboard).contentShape(.rect) }
+                        Button("Hide") { midi.hide(keyboard) }.accessibilityLabel("Hide \(keyboard.name)")
+                    }
+                    .buttonStyle(.borderless)
                 }
                 if let problem = midi.problem {
                     Text(problem).foregroundStyle(.secondary)
-                } else if midi.keyboards.isEmpty {
+                } else if midi.listed.isEmpty {
                     HStack(spacing: 12) {
                         ProgressView()
                         Text("Looking for keyboards…").foregroundStyle(.secondary)
+                    }
+                }
+              }
+              #endif
+              Labeled("Hidden keyboards", "They are not on the home page and are not connected by themselves. Everything that is set for them stays.") { if midi.hidden.isEmpty { Text("None").foregroundStyle(.secondary) } }
+              #if !RULES
+              Aside {
+                ForEach(midi.hidden) { keyboard in
+                    HStack {
+                        Text(keyboard.name).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Show") { midi.show(keyboard) }.buttonStyle(.borderless).accessibilityLabel("Show \(keyboard.name)")
                     }
                 }
               }

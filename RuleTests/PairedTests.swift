@@ -50,8 +50,38 @@ import Testing
         first.pair("P", "CA701 MIDI")
         first.pair("S", "SMK25Mini")
         first.set(keys: 32)
-        first.refuse("X")
-        #expect(Keyboards(file).book == first.book && first.book[first.book.used]?.keys == 32)
+        first.hide("X", "LPK25")
+        #expect(Keyboards(file).book == first.book && first.book[first.book.used]?.keys == 32 && first.book.hidden == ["X": "LPK25"])
+    }
+
+    /// Until version 36.8 a new one that was not wanted was kept without its name, and still stood on the first page. It is hidden now, and has its name as soon as it is seen again; everything else is as it was.
+    @Test func whatWasNotWantedBefore() throws {
+        let file = FileManager.default.temporaryDirectory.appending(path: "keyboards-\(UUID().uuidString).json")
+        try Data(#"{"refused":["X"],"all":[{"turn":4,"output":"Everything on the keyboard","id":"P","name":"CA701 MIDI","withoutAreas":[],"keys":88,"without":["solo"]}],"used":"P"}"#.utf8).write(to: file)
+        let all = Keyboards(file)
+        all.begin(Settings())
+        #expect(all.book.shown.map(\.name) == ["CA701 MIDI"] && all.book.used == "P" && all.output == .keyboard && all.book.hidden == ["X": ""])
+        all.name("X", "LPK25")
+        #expect(Keyboards(file).book.hidden == ["X": "LPK25"])
+    }
+
+    /// Nothing waits for the keys of a hidden one; what is set for it stays, and comes back with it. Forgotten, it is no longer hidden.
+    @Test func aHiddenOneIsLeftOut() {
+        let all = book()
+        var most = 0
+        all.adopt = { most = $1 }
+        all.pair("P", "CA701 MIDI")
+        all.output = .keyboard
+        all.pair("S", "SMK25Mini")
+        #expect(most == 88)
+        all.hide("P", "CA701 MIDI")
+        #expect(most == 25 && all.book.used == "S")
+        all.show("P")
+        #expect(most == 88 && all.book.used == "S" && all.book["P"]?.output == .keyboard)
+        all.hide("S", "SMK25Mini")
+        #expect(all.book.used == "P" && all.output == .keyboard)
+        all.forget("S")
+        #expect(all.book.hidden.isEmpty && all.book.all.map(\.id) == ["P"])
     }
 
     /// Before, one was chosen, and the sound and the trainings were set for that one.

@@ -236,6 +236,22 @@ final class Midi {
         waitAnew()
     }
 
+    /// Neither on the first page nor connected from now on, until it is shown or chosen. What is set for it stays.
+    func hide(_ keyboard: Keyboard) {
+        let isUsed = keyboard.id == selectedID
+        if isUsed { leave(for: "") }
+        unlink(keyboard.id)
+        log.notice("keyboard hidden: \(keyboard.name)")
+        paired.hide(keyboard.id, keyboard.name)
+        isUsed ? waitAnew() : refresh()
+    }
+
+    func show(_ keyboard: Keyboard) {
+        log.notice("keyboard shown again: \(keyboard.name)")
+        paired.show(keyboard.id)
+        refresh()
+    }
+
     /// The one in use has its time to come before another one takes over.
     private func waitAnew() {
         takeover.begin(at: Self.now)
@@ -274,9 +290,9 @@ final class Midi {
             }
             let name = (end.uuid == nil ? nil : end.deviceName) ?? end.name ?? "MIDI keyboard"
             log.notice("source \(name, privacy: .public) driver=\(end.driver, privacy: .public) ble=\(end.uuid ?? "-", privacy: .public) offline=\(end.isOffline ? 1 : 0)")
-            // The network session and the USB link to a Mac are always listed: the first is a keyboard once one is connected to it.
-            let host = end.driver.contains("RTP") ? lines.host : nil
-            if end.isOffline || end.driver.contains("RTP") && host == nil || end.driver.contains("IDAM") { continue }
+            // The network session and the USB link to a Mac are no keyboards, and the iPad lists them all the same: the first is one once a computer is connected to it. Its driver is called AppleMIDINetworkDriver on an iPad and AppleMIDIRTPDriver on a Mac.
+            let isNetwork = ["Network", "RTP"].contains(where: end.driver.contains), host = isNetwork ? lines.host : nil
+            if end.isOffline || isNetwork && host == nil || end.driver.contains("IDAM") { continue }
             sources.append(MIDISource(ref: end.ref, number: end.number, name: name, device: end.device, deviceName: end.deviceName, uuid: end.uuid, host: host))
         }
         let online = paired.book.there(sources)
@@ -381,7 +397,7 @@ final class Midi {
         for own in paired.book.all {
             guard let uuid = UUID(uuidString: own.id) else { continue }
             // All of them, while none is connected: each is taken when it comes on.
-            let isWanted = listening.isEmpty && !there.contains(own.id)
+            let isWanted = listening.isEmpty && !there.contains(own.id) && paired.book.hidden[own.id] == nil
             if nearby[own.id] == nil,
                isWanted { nearby[own.id] = lines.known(uuid) }   // no fault: a link that this app has not asked for it cannot end either
             guard let peripheral = nearby[own.id] else {
@@ -437,14 +453,17 @@ final class Midi {
 
 /// The keyboards as the first page shows them.
 extension Midi {
-    /// All paired ones, the one in use among them, and those that are not to be offered: a tap takes one, and pairs it where it is not yet.
-    var shown: [Paired] {
-        let offered = offered
-        return paired.book.all + new.filter { !offered.contains($0) }.map { Paired(id: $0.id, name: $0.name) }
-    }
+    /// All paired ones that are not hidden, the one in use among them: a tap takes one.
+    var shown: [Paired] { paired.book.shown }
 
     /// The new ones that the first page asks about.
-    var offered: [Keyboard] { new.filter { !paired.book.refused.contains($0.id) } }
+    var offered: [Keyboard] { new.filter { paired.book.hidden[$0.id] == nil } }
+
+    /// For the settings: those that can be taken, and the hidden ones, also where they are not there.
+    var listed: [Keyboard] { keyboards.filter { paired.book.hidden[$0.id] == nil } }
+    var hidden: [Keyboard] {
+        paired.book.hidden.compactMap { id, name in keyboards.first { $0.id == id } ?? (name.isEmpty ? nil : Keyboard(id: id, name: name, online: false)) }.sorted { ($0.name, $0.id) < ($1.name, $1.id) }
+    }
 
     /// How a paired one stands among the others: the one that is waited for, or that is connected; and its name with what it does, as it is read out.
     func look(_ one: Paired) -> (isUsed: Bool, isConnected: Bool, state: String, spoken: String) {
@@ -453,7 +472,6 @@ extension Midi {
     }
 
     func state(of id: String) -> String {
-        if paired.book[id] == nil { return "Not paired" }
         if keyboards.contains(where: { $0.id == id && $0.online }) { return id == selectedID ? "Connected" : "On" }
         return linked == id ? "Connecting…" : "Disconnected"
     }
@@ -471,9 +489,9 @@ extension Midi {
         }
     }
     /// Why none is connected, below the keyboards.
-    var told: String? { connected == nil ? problem : nil }
+    var told: String? { connected == nil ? problem ?? (shown.isEmpty && !paired.book.all.isEmpty ? "Your keyboards are hidden: Settings › Sound and keyboard › Hidden keyboards." : nil) : nil }
     /// Nothing else stands there.
-    var isLooking: Bool { told == nil && paired.book.all.isEmpty && offered.isEmpty }
+    var isLooking: Bool { told == nil && shown.isEmpty && offered.isEmpty }
 }
 
 /// How many words a Universal MIDI Packet has, by its first four bits.

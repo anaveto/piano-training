@@ -70,15 +70,88 @@ import Testing
         #expect(cables.settings.keyCount == keys)
     }
 
-    /// One that is not wanted is not offered again. It still stands on the page, and a tap pairs it.
-    @Test func oneThatIsNotOffered() {
+    // MARK: Hidden ones
+
+    /// A new one that is not wanted is gone from the first page, also when it is switched on again. The settings keep it, and from there it is offered again.
+    @Test func aNewOneIsHidden() {
         cables.on(Cables.piano, Cables.small)
         pair(Cables.piano)
-        cables.book.refuse(Cables.smallID)
-        #expect(midi.offered.isEmpty && midi.shown.map(\.name) == ["CA701 MIDI", "SMK25Mini"] && midi.state(of: Cables.smallID) == "Not paired")
-        midi.tap(Paired(id: Cables.smallID, name: "SMK25Mini"))
-        #expect(midi.connected?.name == "SMK25Mini" && midi.state(of: Cables.pianoID) == "On")
+        midi.hide(midi.offered[0])
+        func isGone() -> Bool { midi.offered.isEmpty && midi.shown.map(\.name) == ["CA701 MIDI"] && midi.listed.map(\.name) == ["CA701 MIDI"] && midi.hidden.map(\.name) == ["SMK25Mini"] }
+        #expect(isGone())
+        cables.off(Cables.small)
+        #expect(isGone(), "it is off")
+        cables.on(Cables.small)
+        #expect(isGone() && midi.connected?.name == "CA701 MIDI")
+        midi.show(midi.hidden[0])
+        #expect(midi.offered.map(\.name) == ["SMK25Mini"] && midi.hidden.isEmpty && midi.shown.map(\.name) == ["CA701 MIDI"])
     }
+
+    /// The user, 1 January 2027: "it should be possible to hide and unhide keyboards". The one in use is let go of, the other one that is on takes over after its three seconds; the hidden one is not taken again, whatever comes and goes.
+    @Test func theOneInUseIsHidden() async {
+        cables.on(Cables.piano, Cables.small)
+        pair(Cables.piano, Cables.small)
+        cables.book.set(keys: 32)
+        cables.clear()
+        midi.hide(midi.connected!)
+        #expect(midi.connected == nil && cables.heard.isEmpty && cables.released == [Cables.smallID] && midi.shown.map(\.name) == ["CA701 MIDI"])
+        await cables.wait(3.2)
+        #expect(midi.connected?.name == "CA701 MIDI" && cables.settings.keyCount == 88)
+        cables.off(Cables.piano)
+        cables.off(Cables.small)
+        cables.on(Cables.small)
+        await cables.wait(60)
+        #expect(midi.connected == nil && cables.heard.isEmpty && midi.hidden.map(\.name) == ["SMK25Mini"])
+        // Shown again it is as it was, and is taken, as none is connected.
+        midi.show(midi.hidden[0])
+        #expect(midi.connected?.name == "SMK25Mini" && cables.settings.keyCount == 32 && midi.shown.map(\.name) == ["CA701 MIDI", "SMK25Mini"] && midi.hidden.isEmpty)
+    }
+
+    /// The one that is played is not disturbed when another one is hidden or shown.
+    @Test func anotherOneIsHidden() async {
+        cables.on(Cables.piano, Cables.small)
+        pair(Cables.small, Cables.piano)
+        cables.clear()
+        midi.hide(midi.listed.last!)
+        await cables.wait(60)
+        #expect(midi.connected?.name == "CA701 MIDI" && cables.heard == [11] && midi.hidden.map(\.name) == ["SMK25Mini"])
+        midi.show(midi.hidden[0])
+        await cables.wait(60)
+        #expect(midi.connected?.name == "CA701 MIDI" && cables.heard == [11] && midi.state(of: Cables.smallID) == "On")
+    }
+
+    /// Its cable is no way around it.
+    @Test func hiddenItStaysSoOnItsCable() async {
+        pair(Cables.small)
+        midi.hide(midi.listed[0])
+        cables.on(Cables.smallOnCable)
+        await cables.wait(60)
+        #expect(midi.connected == nil && midi.offered.isEmpty && midi.shown.isEmpty && midi.hidden.map(\.name) == ["SMK25Mini"])
+    }
+
+    /// No link by Bluetooth is asked for while it is hidden, and it is once it is shown.
+    @Test func aHiddenOneIsNotLinked() {
+        pair(Cables.small, Cables.piano)
+        midi.hide(midi.listed.last!)
+        cables.known = [Cables.Seen(Cables.piano), Cables.Seen(Cables.small)]
+        midi.turned(.poweredOn) { [] }
+        #expect(cables.linked == ["CA701 MIDI"])
+        midi.show(midi.hidden[0])
+        #expect(cables.linked == ["CA701 MIDI", "SMK25Mini"])
+    }
+
+    /// With all of them hidden the first page says where they are, and the app goes by 88 keys as without any.
+    @Test func allAreHidden() {
+        cables.on(Cables.small)
+        pair(Cables.small)
+        #expect(midi.told == nil && cables.settings.keyCount == 25)
+        midi.hide(midi.connected!)
+        #expect(midi.told == "Your keyboards are hidden: Settings › Sound and keyboard › Hidden keyboards." && !midi.isLooking && cables.settings.keyCount == 88)
+        midi.select(midi.hidden[0])
+        #expect(midi.connected?.name == "SMK25Mini" && midi.hidden.isEmpty && midi.told == nil)
+    }
+
+    // MARK: Seen for the first time
 
     /// Seen by Bluetooth, it is offered before Core MIDI has it, also without a name.
     @Test(arguments: [("SMK25Mini", "SMK25Mini"), (nil, "Bluetooth MIDI")] as [(String?, String)]) func seenByBluetooth(_ name: String?, _ shown: String) {
@@ -171,8 +244,9 @@ import Testing
         #expect(midi.offered.map(\.name) == ["SINCO SMK25Mini", "SMK25Mini"])
     }
 
-    /// What an iPad always lists is no keyboard: the network without a computer at its other end, the link to a Mac, and one that is offline.
+    /// What an iPad lists beside them is no keyboard: the network without a computer at its other end, by its name on an iPad and on a Mac, the link to a Mac, and one that is offline. The user, 1 January 2027: "i'm not sure why "network session 1" is in the list".
     @Test(arguments: [
+        Cables.Keys(name: "Network Session 1", ports: [(41, "Network Session 1")], device: 40, driver: "com.apple.AppleMIDINetworkDriver"),
         Cables.Keys(name: "Session 1", ports: [(41, "Session 1")], device: 40, driver: "com.apple.AppleMIDIRTPDriver"),
         Cables.Keys(name: "IDAM MIDI Host", ports: [(41, "IDAM MIDI Host")], device: 40, driver: "com.apple.AppleMIDIIDAMDriver"),
         Cables.Keys(name: "CA701 MIDI", uuid: Cables.pianoID, ports: [(41, "CA701 MIDI")], device: 40, isOffline: true),
@@ -182,9 +256,9 @@ import Testing
     }
 
     /// With a computer at its other end the network is a keyboard, which has the name of the computer.
-    @Test func throughTheNetwork() {
+    @Test(arguments: ["com.apple.AppleMIDINetworkDriver", "com.apple.AppleMIDIRTPDriver"]) func throughTheNetwork(_ driver: String) {
         cables.host = "Studio"
-        cables.on(Cables.Keys(name: "Session 1", ports: [(41, "Session 1")], device: 40, driver: "com.apple.AppleMIDIRTPDriver"))
+        cables.on(Cables.Keys(name: "Session 1", ports: [(41, "Session 1")], device: 40, driver: driver))
         #expect(midi.offered.map(\.name) == ["Studio"])
         midi.select(midi.offered[0])
         #expect(midi.connected?.name == "Studio" && cables.heard == [41])
