@@ -104,7 +104,7 @@ import Testing
         window.isHidden = true
     }
 
-    /// All that can be tapped, in window coordinates. What scrolls out of its list is cut off there.
+    /// All that can be tapped, in window coordinates. What scrolls out of its list is cut off there. What lies inside of one is not told by itself, as for VoiceOver: the picker in a wheel tells a place beside its own.
     var controls: [Control] {
         var all: [Control] = []
         let kinds: UIAccessibilityTraits = [.button, .link, .searchField, .adjustable, .toggleButton]
@@ -119,6 +119,7 @@ import Testing
             if one.isAccessibilityElement, !one.accessibilityTraits.isDisjoint(with: kinds) || one is UITextField {
                 let frame = window.convert(one.accessibilityFrame, from: nil).intersection(room)
                 if !frame.isNull, frame.width > 8, frame.height > 8 { all.append(Control(name: one.accessibilityLabel ?? "", frame: frame, path: path, isInBar: isInBar)) }
+                return
             }
             for (number, child) in Self.children(one).enumerated() { go(child, path + [number], room, isInBar) }
         }
