@@ -178,6 +178,11 @@ struct HistoryEntryPage: OpenPage {
                 }
                 .accessibilityElement(children: .combine)
             }
+            let sources = desk.thing.sources(settings)
+            if !sources.isEmpty {
+                Text("To read on").bold()
+                ForEach(sources, id: \.title) { source in if let page = source.page { Link(source.title, destination: page) } else { Text(source.title) } }
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)

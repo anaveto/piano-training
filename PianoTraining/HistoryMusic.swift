@@ -375,6 +375,28 @@ struct HistoryThing {
         }
         return Guide.of(subject, item ?? "", settings, .init(isOpen: true, asked: entry.key))
     }
+    /// Where to read on: the sources of what it is, then those of what its training explains; each once.
+    func sources(_ settings: Settings) -> [(title: String, page: URL?)] {
+        if entry.isOpen { return [] }
+        var places: [String] = []
+        if let item = line(\.chord), let kind = Quiz.kind(item) {
+            places = [kind == .chord ? "chord \(Quiz.rest(item).prefix { $0 != ":" })" : kind == .scale ? "material \(Quiz.rest(item))" : "", "answers \(kind.rawValue)", "question \(kind.rawValue)"]
+        } else {
+            let parts = entry.what.split(separator: ":").map(String.init)
+            switch subject {
+            case .chords: if let chord = line(\.chord).flatMap({ Chord(id: $0) }) { places = ["chord \(chord.type.rawValue)"] }
+            case .technique: if let drill = Drill(entry.what) { places = ["material \(drill.material)", drill.form == .pattern ? "pattern \(parts[1])" : "", "form \(drill.form.rawValue)"] }
+            case .rhythm: places = ["rhythm \(parts[0])"]
+            case .harmony: if let (progression, voicing) = Harmony.split(entry.what) { places = ["progression \(progression.id)", "voicing \(voicing.rawValue)"] }
+            case .leads: places = ["lead \(Leads.group(entry.what))"]
+            case .solo: places = ["progression \(parts[0])"] + (parts.count > 1 ? ["solo \(parts[1])"] : [])
+            default: break
+            }
+        }
+        places += guide(settings)?.rows.map { "guide \(subject.rawValue), \($0.head)" } ?? []
+        var met: Set<String> = []
+        return places.flatMap(Sources.of).filter { met.insert($0).inserted }.map { (Sources.title($0), Sources.named[$0].flatMap { $0.hasPrefix("http") ? URL(string: $0) : nil }) }
+    }
     /// What was asked, by itself: the interval in half steps, the notes of a chord.
     var explained: String? { entry.isOpen ? nil : line(\.chord).flatMap { Quiz.explained($0, besides: nil) } }
 }

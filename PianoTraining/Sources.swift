@@ -1,8 +1,17 @@
-/// Where each thing that the app teaches was looked up (SourcesTests.swift). A line: its place, the mark of what the app says, its sources by name, several with a semicolon between them.
+/// Where each thing that the app teaches was looked up (SourcesTests.swift), to read on from the history (HistoryDesk.swift). A line: its place, the mark of what the app says, its sources by name, several with a semicolon between them.
 enum Sources {
     static let lines: [(place: String, mark: String, sources: [String])] = table.split(separator: "\n").map { line in
         let parts = line.components(separatedBy: " | ")
         return (parts[0], parts.count > 1 ? parts[1] : "", parts.count > 2 ? parts[2].components(separatedBy: "; ") : [])
+    }
+
+    /// The sources of a place by name; nothing where none was needed.
+    static func of(_ place: String) -> [String] { byPlace[place] ?? [] }
+    private static let byPlace = Dictionary(lines.map { ($0.place, $0.sources.filter { named[$0] != nil }) }) { first, _ in first }
+    /// A name as a reader knows it.
+    static func title(_ name: String) -> String {
+        for (short, long) in [("OMT ", "Open Music Theory: "), ("Wikipedia ", "Wikipedia: "), ("Puget Sound ", "University of Puget Sound: ")] where name.hasPrefix(short) { return long + name.dropFirst(short.count) }
+        return named[name].flatMap { $0.hasPrefix("book: ") ? String($0.dropFirst(6)) : nil } ?? name
     }
 
     /// An address, or a book that has none.

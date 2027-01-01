@@ -179,6 +179,16 @@ import Testing
         #expect(!guide.title.isEmpty && !guide.task.isEmpty)
     }
 
+    /// The explanation has its sources, to read on.
+    @Test(arguments: [("cadence:major:perfect", "theory", "OMT cadences"), ("interval:u7", "byear", "OMT intervals"), ("chord:m:0", "byear", "OMT chord symbols")]) func whereToReadOnStandsThere(_ item: String, _ kind: String, _ name: String) throws {
+        let all = HistoryThing(try only(answer(item, [60, 67], right: false, kind: kind))).sources(Settings())
+        #expect(all.contains { $0.title == Sources.title(name) && $0.page?.absoluteString == Sources.named[name] }, "\(all)")
+        #expect(Set(all.map(\.title)).count == all.count)
+    }
+    @Test func anOpenQuestionHasNoSourceThatTells() throws {
+        #expect(HistoryThing(try only(left("notes", "skipped", ##""chord":"interval:u7","symbol":"7","notes":[60,67]"##))).sources(Settings()).isEmpty)
+    }
+
     @Test func aQuestionSoundsAgain() throws {
         let player = Player(), desk = HistoryDesk(try only(answer("interval:u7", [60, 67], right: false)), player)
         #expect(desk.canListen)
