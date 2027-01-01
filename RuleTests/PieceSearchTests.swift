@@ -370,6 +370,41 @@ struct Searched {
         #expect(search.phase == .empty && search.matches.isEmpty && search.identifier == nil)
     }
 
+    /// What was looked for before says nothing while a picture is read.
+    @Test func aPictureEndsTheSearchBeforeIt() async {
+        search.record(more: false)
+        search.strike(Searched.tune(2))
+        search.stop()
+        let old = search.work
+        search.look { .init(count: 1, words: { [] }, sheet: { _ in try await Clock.wait(1000); return Sheet() }) }
+        await old?.value
+        #expect(search.phase == .reading(0) && search.matches.isEmpty)
+        search.leave()
+    }
+
+    /// The page was left while it recorded: what comes later goes on a second after it, however long the pause was.
+    @Test func recordingGoesOnAfterAPause() {
+        search.record(more: false)
+        search.key(60, true, 100)
+        search.key(60, false, 100.5)
+        search.leave()
+        search.record(more: true)
+        search.key(62, true, 500)
+        #expect(search.heard.notes.map(\.time) == [0, 1.5])
+    }
+
+    /// A key that was held at "Stop" ended there: struck again later, it does not reach into what was added.
+    @Test func aKeyHeldAtStopEndsThere() {
+        search.record(more: false)
+        search.key(60, true, 100)
+        search.stop()
+        search.record(more: true)
+        search.key(62, true, 200)
+        search.key(60, true, 201)
+        #expect(search.heard.notes.map(\.key) == [60, 62, 60])
+        #expect(search.heard.notes[0].length == 0.1)
+    }
+
     @Test func withoutACollection() async {
         let search = PieceSearch(nil, Searched.list)
         await search.play(Searched.tune(2))
@@ -622,6 +657,15 @@ struct Searched {
     }
 
     /// Taken off the list on its own page, it is told no more, and there is nothing to undo.
+    /// Undone is undone: the line does not come back when the piece comes on the list another way.
+    @Test func afterUndoTheLineStaysAway() {
+        desk.name(nil, "My tune", "Myself")
+        desk.undo()
+        #expect(mine.all.isEmpty)
+        mine.put(OwnPiece(id: OwnPiece.id("My tune", "Myself"), title: "My tune", composer: "Myself"))
+        #expect(desk.told == nil)
+    }
+
     @Test func undoneElsewhere() async {
         desk.undo()
         await search.play(Searched.tune(2))

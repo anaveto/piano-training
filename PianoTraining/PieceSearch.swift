@@ -27,6 +27,7 @@ final class PieceSearch {
     /// Read while the user plays, and given back when the page is left.
     @ObservationIgnored private(set) var identifier: Identifier?
     @ObservationIgnored private var loading: Task<Identifier?, Never>?
+    // no fault: twice it would only be read again
     private func load() { if loading == nil { loading = Task.detached(priority: .userInitiated) { [collection] in Identifier(collection) } } }
     nonisolated static let file = Bundle.main.url(forResource: "Identify", withExtension: "notes")
     nonisolated static var isThere: Bool { file != nil }

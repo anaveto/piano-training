@@ -411,6 +411,14 @@ import Testing
         #expect(desk.opened == OwnPiece.id("My tune", "") && desk.told == nil && mine.all.count == 1)
     }
 
+    /// Undone is undone: the line does not come back when the piece comes on the list another way.
+    @Test func afterUndoTheLineStaysAway() {
+        desk.hand("My tune", "")
+        desk.undo()
+        own(OwnPiece.id("My tune", ""), .want, "My tune", "")
+        #expect(desk.told == nil && mine.all.count == 1)
+    }
+
     // MARK: Files
 
     private func file(_ text: String) throws -> URL {
