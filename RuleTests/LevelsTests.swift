@@ -22,12 +22,16 @@ import Testing
     private func size(_ course: Course, _ item: String) -> Int {
         switch course.subject {
         case .harmony, .solo:
-            return size(Progression.named[String(item.prefix { $0 != ":" })]!)
-        case .notes where item.hasPrefix("progression:") || item.hasPrefix("bass:"): return size(Progression.named[String(item.split(separator: ":")[1])]!)
-        case .chords: return Chord(id: item).map { $0.bass == nil ? $0.type.intervals.count : 3 }!
-        default: return course.ladder.firstIndex(of: course.thing(item))!
+            // A whole song is no progression: the songs stand in their path from the easiest on.
+            if course.subject == .solo, Songs.split(item) != nil { return course.ladder.firstIndex(of: course.thing(item)) ?? unknown(item) }
+            return Progression.named[String(item.prefix { $0 != ":" })].map(size) ?? unknown(item)
+        case .notes where item.hasPrefix("progression:") || item.hasPrefix("bass:"): return Progression.named[String(item.split(separator: ":")[1])].map(size) ?? unknown(item)
+        case .chords: return Chord(id: item).map { $0.bass == nil ? $0.type.intervals.count : 3 } ?? unknown(item)
+        default: return course.ladder.firstIndex(of: course.thing(item)) ?? unknown(item)
         }
     }
+    /// What has no size fails the test by its name and does not end the program.
+    private func unknown(_ item: String) -> Int { Issue.record("no size is known of \(item)"); return -1 }
     private func size(_ own: Progression) -> Int { Set(own.chords.map(\.text)).count + (own.chords.contains { $0.text.contains { "679".contains($0) } } ? 2 : 0) }
     private func put(_ item: String, _ before: Before, in course: Course) {
         guard before != .new else { return }
