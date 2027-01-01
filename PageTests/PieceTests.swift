@@ -117,6 +117,7 @@ import Testing
         try await app.tap("Bars 5 to 6", begins: true)
         try await app.wait(20, "it plays") { app.one("Pause", .button) != nil }
     }
+
     /// "Pause" keeps the music where it stands, at the first line, in the middle, past the first page and at the last line: from the first picture of the screen on, with lines of one height and of several.
     /// And with small music, where the second line stands so high that the bar of the page would cover it.
     @Test(arguments: [(1, 40, false, 100), (4, 40, true, 100), (3, 12, false, 100), (10, 80, false, 100), (10, 40, true, 100), (2, 24, false, 40)]) func aBreakKeepsThePlace(_ line: Int, _ bars: Int, _ isHigh: Bool, _ size: Int) async throws {
