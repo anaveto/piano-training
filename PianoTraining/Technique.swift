@@ -1138,16 +1138,17 @@ extension Drill {
     }
 
     /// The exercise of the automatic mode: rhythm and octaves by the notes a minute. No beat is faster than `Climb.fastest`: from there on there are more notes to it.
-    init(_ group: String, speed: Double, hand: Int?, variation: String?) {
+    /// `value`: in these note values, whatever the speed.
+    init(_ group: String, speed: Double, value: Int? = nil, hand: Int?, variation: String?) {
         self.init(group)!
         // A test is written in one way.
         if exam != nil { return }
         hands = hand ?? 2
-        figure = speed < 110 ? 1 : speed < 240 ? 2 : 4
+        figure = value ?? (speed < 110 ? 1 : speed < 240 ? 2 : 4)
         if form == .held { figure = 2 }
-        // Quarter notes: the hand travels, the fingers do not run. Of what is to be found each second beat is a rest.
-        if form == .reach { figure = 1 }
-        if form.isBass { figure = [.alberti: speed < 200 ? 2 : 4, .boogie: 2, .tenths: 2, .spread: 2][form] ?? 1 }
+        // The hand travels, the fingers do not run: no shorter than eighth notes. Of what is to be found each second beat is a rest.
+        if form == .reach { figure = leap.kind.isFind ? 1 : min(2, value ?? 1) }
+        if form.isBass { figure = [.alberti: value.map { $0 < 4 } ?? (speed < 200) ? 2 : 4, .boogie: 2, .tenths: 2, .spread: 2][form] ?? 1 }
         if form == .orders { four = source.isChord ? [1, 2, 3, 4] : [1, 2, 3, 5] }
         octaves = switch form {
         case .full, .heldOctaves, .open, .thirds, .fourths, .sixths, .leaps, .reach, .pattern, .orders, .tremolo, .trills, .doubleTrills, .turns, .held, .five, .repeated, .alberti, .waltz, .stride, .boogie, .walking, .tenths, .joined, .spread, .sunk: 1

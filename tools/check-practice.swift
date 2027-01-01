@@ -75,6 +75,8 @@ struct Report {
     /// Each exercise of Technique in each key: how fast it was clean after its first turn and after its last one, of what is wanted, and in how many turns it came. `reached`: how
     /// near to what the player can do each climb came.
     var keys: [String: (area: String, first: Double, last: Double, turns: Int)] = [:], reached: [Double] = [], finished = 0
+    /// By the notes to a beat each exercise of Technique that came in them, with its first day.
+    var values: [Int: [String: Int]] = [:]
     /// Each climb of Technique: what came, a new exercise, a new key of it or one that was met before, how many keys, tempos in all of them, times played there and by one key alone, seconds, and those of the count-offs.
     var turns: [(day: Int, group: String, kind: String, keys: Int, steps: Int, together: Int, alone: Int, seconds: Double, waits: Double)] = []
     /// Each exercise of Technique: the day on which it began, its first tempo, the day on which each key was clean there or faster, and those on which a further key came before the first
@@ -128,11 +130,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
     var hands: [String: Double] = [:]
     /// So many notes long an exercise of Technique is, with the four beats before it.
     var known: [String: Double] = [:]
-    func length(_ group: String, _ key: Int) -> Double {
-        if let own = known[group] { return own }
-        let drill = Syllabus.drills[group] ?? Drill(group, speed: 200, hand: nil, variation: nil), ticks = drill.lengths(in: MusicKey(rawValue: key)).map { $0.reduce(0) { $0 + $1.ticks } }.max() ?? 0
-        known[group] = (ticks / 480 + 4) * Double(drill.figure)
-        return known[group]!
+    func length(_ group: String, _ drill: Drill, _ key: Int) -> Double {
+        let name = "\(group) \(drill.figure)"
+        if let own = known[name] { return own }
+        let ticks = drill.lengths(in: MusicKey(rawValue: key)).map { $0.reduce(0) { $0 + $1.ticks } }.max() ?? 0
+        known[name] = (ticks / 480 + 4) * Double(drill.figure)
+        return known[name]!
     }
     /// How firm each area is.
     func firm() -> [String: Double] { Dictionary(uniqueKeysWithValues: courses.flatMap { subject, course in course.parts.map { (Area(subject: subject, part: $0).id, course.strength($0)) } }) }
@@ -282,20 +285,22 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         }
                         if !played.insert(exercise.id).inserted { report.often.append("day \(number) \(exercise.id) again") }
                         // Every pattern is somewhat harder than the scale, and one with many signs somewhat more; a passage begins at half its tempo.
-                        // In the key of the day an exercise has another goal on each level: there the hands are kept in notes a minute.
-                        let unit = exercise.drill == nil ? Double(exercise.goal) : 1
+                        // An exercise of Technique has another goal in other note values and on each level: there the hands are kept in notes a minute.
+                        let goal = Double(exercise.goal), unit = block.subject == .technique ? 1 : goal
+                        let most = exercise.drill == nil && block.subject == .technique ? Double(max(exercise.goal, course.peer(exercise.group)!.goal)) : goal
+                        let drill = block.subject != .technique ? nil : exercise.drill ?? Drill(exercise.group, speed: 200, value: exercise.value, hand: nil, variation: exercise.variation)
                         func able(_ key: Int) -> Double {
                             let isWide = block.subject == .technique && Drill(exercise.group)?.form == .reach && course.leaps.firstIndex(of: exercise.group)! >= player.leaps
-                            let ease = exercise.drill.map { player.speed * $0.pace * pow(0.97, $0.source.level - 1) / Double(exercise.goal) } ?? (isWide ? 0.35 : block.subject == .passages ? 0.55 * (exercise.hand == nil ? 1 : 1.3) : player.speed / Double(settings.technique.most) * (exercise.variation == nil ? 1 : 1.05))
+                            let ease = exercise.drill.map { player.speed * $0.pace * pow(0.97, $0.source.level - 1) / goal } ?? most / goal * (isWide ? 0.35 : block.subject == .passages ? 0.55 * (exercise.hand == nil ? 1 : 1.3) : player.speed / Double(settings.technique.most) * (exercise.variation == nil ? 1 : 1.05))
                             func begins(_ key: Int) -> Double { ease * (1 - 0.02 * Double(abs(MusicKey(rawValue: min(29, key)).sharps))) }
                             // What was gained in the key that went farthest helps the others: `TRANSFER=0.5`, half of it.
-                            let gain = transfer == 0 ? 1 : exercise.keys.compactMap { other in hands["\(exercise.id):\(other)"].map { $0 * unit / Double(exercise.goal) / begins(other) } }.max() ?? 1
-                            return Double(exercise.goal) * min(1.3, max((hands["\(exercise.id):\(key)"] ?? 0) * unit / Double(exercise.goal), begins(key) * (1 + transfer * (gain - 1))))
+                            let gain = transfer == 0 ? 1 : exercise.keys.compactMap { other in hands["\(exercise.id):\(other)"].map { $0 * unit / goal / begins(other) } }.max() ?? 1
+                            return goal * min(1.3 * most / goal, max((hands["\(exercise.id):\(key)"] ?? 0) * unit / goal, begins(key) * (1 + transfer * (gain - 1))))
                         }
                         let isKnown = Speeds.shared.knows(exercise.id), begins = climb.tempo
                         var plays: [(key: Int, tempo: Int, seconds: Double, isClean: Bool)] = []
                         var keys: Set<Int> = [], count = 0, steps: Set<Int> = [], alone = 0, waits = 0.0
-                        let started = clock, isFirst = !isKnown, isNew = climb.isNew, beat = block.subject == .technique ? Double((exercise.drill ?? Drill(exercise.group, speed: 200, hand: nil, variation: nil)).figure) : 1
+                        let started = clock, isFirst = !isKnown, isNew = climb.isNew, beat = drill.map { Double($0.figure) } ?? 1
                         while !climb.isOver, !isLate() {
                             let key = climb.key, tempo = Double(climb.tempo)
                             if climb.left != nil { alone += 1 } else { steps.insert(climb.tempo) }
@@ -303,7 +308,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             waits += 60 * 4 * beat / tempo + 1
                             let off = tempo / (able(key) * .random(in: 0.98...1.02)), at = clock
                             // Its own length, or four bars, and the time to the next one: four beats and a moment.
-                            let beats = block.subject == .passages ? 20 : length(exercise.group, key), lasts = 60 * beats / tempo
+                            let beats = drill.map { length(exercise.group, $0, key) } ?? 20, lasts = 60 * beats / tempo
                             clock += lasts + 1
                             practice.practise(); keys.insert(key); count += 1
                             let turn = round(of: climb, off <= 1 ? .random(in: 0..<1) >= 0.03 : off < 1.03 && Bool.random())
@@ -330,11 +335,12 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         if block.subject == .technique {
                             report.turns.append((number, own, isFirst ? "first" : isNew ? "new keys" : "all keys", 1, steps.count, count - alone, alone, clock.timeIntervalSince(started), waits))
                         }
+                        if let drill, exercise.variation == nil, report.values[drill.figure]?[exercise.id] == nil { report.values[drill.figure, default: [:]][exercise.id] = number }
                         if block.subject == .technique, climb.isOver {
                             report.finished += 1
                             for key in [climb.key] {
                                 guard let last = Speeds.shared.last["\(exercise.id):\(key)"] else { continue }
-                                let share = min(1, Double(last.tempo) / Double(exercise.goal)), id = "\(exercise.id):\(key)", old = report.keys[id]
+                                let share = min(1, Double(last.tempo) / most), id = "\(exercise.id):\(key)", old = report.keys[id]
                                 report.keys[id] = (own, old?.first ?? share, share, (old?.turns ?? 0) + 1)
                             }
                             if let top = climb.fastest { report.reached.append(Double(top) / min(Double(exercise.goal), able(climb.key))) }
@@ -695,6 +701,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                 print("TURN \(kind) | \(own.count) climbs | minutes \(middle { own[$0].seconds / 60 }), at most \(fixed((own.map(\.seconds).max() ?? 0) / 60)) | keys \(middle { Double(own[$0].keys) }) | tempos \(middle { Double(own[$0].steps) }) | times in all keys \(middle { Double(own[$0].together) }), one key alone \(middle { Double(own[$0].alone) }) | count-offs \(per(own.map(\.waits).reduce(0, +) / max(1, own.map(\.seconds).reduce(0, +)))) of the time")
             }
         }
+        print("   notes to a beat: \(it.values.sorted { $0.key < $1.key }.map { "\($0.key) in \($0.value.count) exercises, the first on day \($0.value.values.min()! + 1)" }.joined(separator: "; "))")
         let leaps = it.areas["technique.Leaps"] ?? []
         print("   leaps had a turn on \(leaps.count) of \(days) days, the first on day \(leaps.first.map { "\($0 + 1)" } ?? "-"); each group of Technique: \(([Area.keys] + Drill.Family.allCases.map(\.rawValue)).map { "\($0) \(it.areas["technique.\($0)"]?.count ?? 0)" }.joined(separator: ", "))")
         if environment["CHECKUPS"] != nil {

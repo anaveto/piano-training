@@ -349,7 +349,9 @@ extension Course {
 
     private func isThere(_ rung: Rung) -> Bool {
         let record = Speeds.shared.records[rung.exercise.id]
-        return rung.exercise.isOnce ? record != nil : record?.isDone == true || Speeds.shared.last[rung.name]?.goals ?? 0 >= settings.goalDays
+        if rung.exercise.isOnce { return record != nil }
+        // It went on to shorter notes: what it was known in before is not that.
+        return !rung.exercise.isFaster && (record?.isDone == true || Speeds.shared.last[rung.name]?.goals ?? 0 >= settings.goalDays)
     }
 
     /// How hard an exercise of Technique is, in whatever key: its scale, and what is done with it. In the path the frequent ones come first, whether they are harder or not.
@@ -362,7 +364,7 @@ extension Course {
     /// next to nothing. What waits itself is no step.
     private func step(_ level: Level, from at: Int, _ all: [Rung]) -> Rung? {
         let isUp = level == .easy, speeds = Speeds.shared
-        func isOpen(_ rung: Rung) -> Bool { !isThere(rung) && !speeds.rests(rung.exercise.id, rung.key) && !isHeld(rung.exercise, rung.key) }
+        func isOpen(_ rung: Rung) -> Bool { !isThere(rung) && !rung.exercise.waits && !speeds.rests(rung.exercise.id, rung.key) && !isHeld(rung.exercise, rung.key) }
         guard subject == .technique else { return isUp ? all[(at + 1)...].first(where: isOpen) : at > 0 ? all[at - 1] : nil }
         let own = hardness(of: all[at].exercise.group)
         let steps = all.enumerated().filter { $0.offset != at && (isUp ? isOpen($0.element) : !isHeld($0.element.exercise, $0.element.key)) }.map { place, rung in

@@ -16,6 +16,9 @@ extension Course {
         /// A technical test, in the note values of its level, and the name of that.
         var drill: Drill?
         var level: String?
+        /// Of Technique the notes to a beat in which it comes now; it waits for the others, or just went on to shorter notes (NoteValues.swift).
+        var value: Int?
+        var waits = false, isFaster = false
         var hand: Int? { variation == "right" ? 0 : variation == "left" ? 1 : nil }
         /// It comes for one day, before the passage goes through all keys: a hand by itself, and both in its own key.
         var isOnce: Bool { hand != nil || variation == "own" }
@@ -33,7 +36,12 @@ extension Course {
 
     /// All exercises of a group of Technique in their order, or those of a passage.
     func exercises(in part: String) -> [Exercise] {
-        subject == .technique ? (patterns[part] ?? []).map { group in Exercise(id: group, group: group, keys: keysOf[group] ?? [], goal: goal(group)) } : passage(part)
+        guard subject == .technique else { return passage(part) }
+        let called = Set(SkillMap.shared.called(.technique).keys)
+        return (patterns[part] ?? []).map { group in
+            let own = stand(group, peers[group]!, called: called)
+            return Exercise(id: group, group: group, keys: keysOf[group] ?? [], goal: own.goal, value: own.value, waits: own.waits, isFaster: own.isFaster)
+        }
     }
 
     /// Notes a minute at which an exercise of Technique is done: what is set for a scale, less for chords, octaves and the like.
@@ -41,9 +49,9 @@ extension Course {
         // Five fingers in one place are done at half the speed of the scale: the scale itself is what comes next.
         guard let own = Drill(group) else { return settings.technique.most }
         let most = Double(settings.technique.most) * Self.ease(group) * (own.form == .five ? 0.5 : 1) * (variation == nil ? 1 : 0.85)
-        // What never has more notes to a beat is done where its beat ends; and nothing below the slowest tempo that is set.
-        let figure = Drill(group, speed: most, hand: nil, variation: variation).figure
-        return max(settings.technique.slowest * figure, min(Int(most.rounded()), limit * figure))
+        // What never has more notes to a beat is done where its beat ends; and nothing below the slowest tempo that is set. 
+        let all = variation == nil ? values(own, group) : [], figure = all.last ?? Drill(group, speed: most, hand: nil, variation: variation).figure
+        return max(settings.technique.slowest * figure, min(max(Int(most.rounded()), least(all)), limit * figure))
     }
     /// Beats a minute at which all that is no real piece ends; more only where the user set a faster goal.
     var limit: Int {
@@ -74,7 +82,7 @@ extension Course {
 
     func isDone(_ exercise: Exercise) -> Bool {
         guard let record = Speeds.shared.records[exercise.id] else { return false }
-        return record.isDone || exercise.isOnce
+        return record.isDone && !exercise.isFaster || exercise.isOnce
     }
 
     /// It was begun.
@@ -85,7 +93,7 @@ extension Course {
         guard exercise.variation == nil, Speeds.shared.records[exercise.id + "~part"] != nil else { return nil }
         let met = exercise.keys.filter { Speeds.shared.last["\(exercise.id):\($0)"] != nil }, keys = met.isEmpty ? exercise.keys : met
         let clean = keys.compactMap { Speeds.shared.last["\(exercise.id):\($0)"]?.tempo }.filter { $0 > 0 }.max() ?? exercise.goal
-        return Exercise(id: exercise.id + "~part", group: exercise.group, variation: "part", keys: keys, goal: min(exercise.goal, Int(1.17 * Double(clean))))
+        return Exercise(id: exercise.id + "~part", group: exercise.group, variation: "part", keys: keys, goal: min(exercise.goal, Int(1.17 * Double(clean))), value: exercise.value)
     }
 
     /// In Automatic practice an exercise has its turn in one key a day, whatever was reached in it.
@@ -100,7 +108,9 @@ extension Course {
         let speeds = Speeds.shared
         if speeds.restsElsewhere(exercise.id) || nextKey(exercise) == nil || exercise.variation == nil && speeds.records[exercise.id + "~part"] != nil { return false }
         if exercise.isOnce { return speeds.records[exercise.id] == nil }
-        if let due = speeds.records[exercise.id]?.due, due > today() { return false }
+        let record = speeds.records[exercise.id], isOver = record?.isDone == true
+        if exercise.waits, !isOver { return false }
+        if let record, record.due > today(), !(isOver && exercise.isFaster) { return false }
         guard subject == .passages, exercise.variation != "part", let own = passage(exercise.group).first(where: { $0.variation == nil }) else { return true }
         // In every key once these have had their turn; the rest when it is done there.
         return exercise.variation == nil ? passage(exercise.group).allSatisfy { !$0.isOnce || isDone($0) } : isDone(own)
@@ -153,7 +163,10 @@ extension Course {
         if let own = (all + others).first(where: { isBegun($0) && !isDone($0) && isOpen($0) }) { return own }
         // Five fingers in one place are the way to the scale; whoever plays that has no need of it.
         let isBeyond = isBegun(Exercise(id: "major:run", group: "major:run", keys: keysOf["major:run"] ?? [], goal: 1)) || knowsSpeed && speed("major:run") >= 180
-        let new = all.first { !isBegun($0) && isOpen($0) && !(isBeyond && Drill($0.group)?.form == .five) }
+        let fresh = all.filter { !isBegun($0) && isOpen($0) && !(isBeyond && Drill($0.group)?.form == .five) }, begun = all.filter(isBegun).compactMap { peers[$0.group] }
+        // A kind of which there was nothing yet comes first, no more than a level harder than what there was.
+        let kinds = Set(begun.map(\.form)), hardest = (begun + fresh.prefix(1).compactMap { peers[$0.group] }).map(\.level).max() ?? 0
+        let new = fresh.first { own in peers[own.group].map { $0.level <= hardest + 1 && !kinds.contains($0.form) } == true } ?? fresh.first
         guard let due = all.filter({ isDone($0) && isOpen($0) }).min(by: { Speeds.shared.records[$0.id]!.due < Speeds.shared.records[$1.id]!.due }) else { return new }
         // What is done comes back when nothing new is left, or when it has waited as long again as it should.
         let record = Speeds.shared.records[due.id]!
@@ -431,12 +444,12 @@ extension Course {
     func drill(_ exercise: Exercise, _ climb: Climb? = nil) -> Drill {
         if let own = exercise.drill { return own }
         let speed = climb?.before.map(Double.init) ?? (climb == nil || climb!.isNew ? speed(exercise.group) : Double(climb!.tempo * 4 / 3))
-        return Drill(exercise.group, speed: speed, hand: nil, variation: exercise.variation)
+        return Drill(exercise.group, speed: speed, value: exercise.value.map { climb.map { Int($0.per) } ?? $0 }, hand: nil, variation: exercise.variation)
     }
 
     /// Notes, or of a passage quarter notes, to a beat of the metronome.
     func per(_ exercise: Exercise) -> Double {
-        if let own = exercise.drill { return own.perBeat }
+        if let own = exercise.drill?.perBeat ?? exercise.value.map(Double.init) { return own }
         guard subject == .passages else { return Double(Drill(exercise.group, speed: speed(exercise.group), hand: nil, variation: exercise.variation).figure) }
         return Pieces.shared.find(exercise.group + ":heart").map { $0.0.sheet.time(at: $0.1.bars.lowerBound) }.map { Piece.quarters($0.beats, $0.unit) } ?? 1
     }
