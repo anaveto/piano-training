@@ -79,7 +79,7 @@ How much louder the notes with an accent were than those beside them is told aft
 - The key above and the one below are the next notes of the scale, with the sharp or flat at the ornament. Where none stands there, the key that an earlier sign in the bar gives and that of the key signature are both right. Below, a half step is right as well.
 - An ornament at a chord is that of its highest note.
 - A grace note may be left out, and when it comes is not judged: up to 0.6 seconds from its place the key counts as the grace note. Another key in its place is a wrong key.
-- After a long grace note, one without a stroke that the file gives its time, the main note is right in two places: on its written beat, and where the small note puts it, after half of its length, or two thirds of a dotted one.
+- After a long grace note, a single one without a stroke to which the file gives its time, the main note is right in two places: on its written beat, and where the small note puts it, after half of its length, or two thirds of a dotted one.
 - The notes of a rolled chord may come one after the other, in any order. In Scales and exercises they have to come from the lowest to the highest: a key before a lower one is yellow, and so is a chord that is struck together.
 - An ornament that is written out in notes is judged note by note.
 - In free tempo no key is wrong, and none in an ornament.

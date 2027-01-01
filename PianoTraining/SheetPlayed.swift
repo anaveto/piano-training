@@ -233,11 +233,11 @@ extension Sheet {
                     guard !pitches.isEmpty else { continue }
                     let force = velocity(voice.staff, begins[bar] + starts[index], event, bars[bar], starts[index])
                     if event.isGrace {
-                        // Short ones come before the beat, one after the other; a long one takes its share of the note after it.
+                        // Short ones come before the beat, one after the other; a long one, always by itself, takes its share of the note after it.
                         let after = voice.events[index...].prefix { $0.isGrace }.count, main = index + after
-                        if event.marks.contains("long"), main < voice.events.count {
-                            let on = time(Double(starts[main])), half = (time(Double(starts[main + 1])) - on) * Self.leaning(voice.events[main].length.dots), before = voice.events[..<index].reversed().prefix { $0.isGrace }.count, count = Double(before + after)
-                            all += pitches.map { (on + half * Double(before) / count, on + half * Double(before + 1) / count, $0, force, false) }
+                        if event.marks.contains("long"), after == 1, index == 0 || !voice.events[index - 1].isGrace, main < voice.events.count {
+                            let on = time(Double(starts[main])), share = (time(Double(starts[main + 1])) - on) * Self.leaning(voice.events[main].length.dots)
+                            all += pitches.map { (on, on + share, $0, force, false) }
                         } else {
                             let on = time(Double(starts[index])) - Double(after) * manner.grace
                             all += pitches.map { (max(0, on), max(0, on) + manner.grace, $0, force, false) }
@@ -247,7 +247,7 @@ extension Sheet {
                     var on = time(Double(starts[index]))
                     let end = time(Double(min(whole, starts[index + 1]))), length = end - on
                     let small = voice.events[..<index].reversed().prefix { $0.isGrace }
-                    if small.contains(where: { $0.marks.contains("long") }) { on += length * Self.leaning(event.length.dots) }
+                    if small.count == 1, small.first!.marks.contains("long") { on += length * Self.leaning(event.length.dots) }
                     let isPortato = event.marks.contains("detached-legato") || event.marks.isSuperset(of: ["staccato", "tenuto"]) || portati.contains(Place(bar: bar, voice: number, event: index))
                     let isShort = !isPortato && !event.marks.isDisjoint(with: ["staccato", "staccatissimo", "spiccato"])
                     // "Staccatissimo means hold the note for one quarter of its time value", staccato "only half its written length", portato "three-quarters of their written duration" (Dolmetsch, "musictheory21").

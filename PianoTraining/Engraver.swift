@@ -650,7 +650,7 @@ private struct Timed {
                 }
             }
         }
-        var dots: Set<Spot> = [], lines: Set<Spot> = [], between: Set<Spot> = [], accents: Set<Spot> = [], rolled: Set<Key> = [], tied: [Key: [Int]] = [:], leaned: Set<[Int]> = []
+        var dots: Set<Spot> = [], lines: Set<Spot> = [], between: Set<Spot> = [], accents: Set<Spot> = [], rolled: Set<Key> = [], tied: [Key: [Int]] = [:], small: [[Int]: [Bool]] = [:]
         for (index, entry) in order.enumerated() {
             func bears(_ names: String...) -> Bool { names.contains { has(entry.note, "articulations/" + $0) } }
             let spot = Spot(place: places[index], start: entry.start)
@@ -658,7 +658,7 @@ private struct Timed {
             if bears("tenuto") { lines.insert(spot) }
             if bears("detached-legato") { between.insert(spot) }
             if bears("accent", "strong-accent") { accents.insert(spot) }
-            if entry.note.first("grace")?.attributes["steal-time-following"] != nil { leaned.insert([places[index].voice, entry.start, homes[index]]) }
+            if let grace = entry.note.first("grace"), entry.note.first("chord") == nil { small[[places[index].voice, entry.start, homes[index]], default: []].append(grace.attributes["steal-time-following"] != nil && grace.attributes["slash"] != "yes") }
             if has(entry.note, "arpeggiate") { rolled.insert(Key(key: places[index].staff, start: entry.start)) }
             if Self.tie(entry.note, "stop") { tied[Key(key: keys[index], start: entry.start), default: []].append(index) }
         }
@@ -694,7 +694,8 @@ private struct Timed {
             set(index, start, end, sign != nil ? .ornament : rolled.contains(Key(key: place.staff, start: start)) ? .rolled
                 : dotted && (slurred || last || lined) || between.contains(spot) ? .portato : slurred ? .legato : dotted ? .staccato : lined ? .tenuto : .plain)
             if accents.contains(spot) || forced.contains(start) { notes[index]!.marks.insert(.accent) }
-            if leaned.contains([place.voice, start, homes[index]]) { notes[index]!.leans = Int((Double(entry.length) * Sheet.leaning(entry.note.all("dot").count)).rounded()) }
+            // One small note by itself, to which the file gives its time; of two or more none is long.
+            if small[[place.voice, start, homes[index]]] == [true] { notes[index]!.leans = Int((Double(entry.length) * Sheet.leaning(entry.note.all("dot").count)).rounded()) }
             if !chain.isEmpty { notes[index]!.last = order[at].start }
             if chain.contains(where: { notes[$0]!.marks.contains(.fermata) }) { notes[index]!.marks.insert(.fermata) }
             notes[index]!.ornament = sign

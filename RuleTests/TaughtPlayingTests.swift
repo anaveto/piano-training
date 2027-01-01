@@ -45,6 +45,21 @@ import Testing
         #expect(own.extras.isEmpty && mark(own, 72, at: 0) == .right)
     }
 
+    /// A small note is long only by itself and where the file gives it its time ("steal-time-following": "for the grace note playback, as for appoggiaturas", MusicXML 4.0, "grace"). Without that, with a stroke, or
+    /// with a second small note beside it, it comes before the beat, and the main note is right on its beat alone. Written to a file and read again.
+    @Test(arguments: [("C5:4 A4:8g G4:4 C5:2", ["long"], true), ("C5:4 A4:8g G4:4 C5:2", [], false), ("C5:4 A4:8g G4:4 C5:2", ["slash"], false), ("C5:4 A4:16g B4:16g G4:4 C5:2", ["long"], false), ("C5:4 A4:16g B4:16g G4:4 C5:2", [], false)]
+        as [(String, Set<String>, Bool)]) func whichSmallNotesAreLong(_ notes: String, _ marks: Set<String>, _ isLong: Bool) throws {
+        let small = notes.split(separator: " ").indices.filter { notes.split(separator: " ")[$0].hasSuffix("g") }
+        let music = try Sheet(file: line(notes, marks: Dictionary(uniqueKeysWithValues: small.map { ($0, marks) })).file())
+        #expect(music.bars[0].voices[0].events.filter(\.isGrace).count == small.count)
+        #expect(abs(try #require(heard(music).first { $0.key == 67 }).on - (isLong ? 1.5 : 1)) < 0.001)
+        for (late, isRight) in [(0.0, true), (0.5, isLong)] {
+            let own = try passage(music), on = own.start + 480 * own.tick
+            play(own, exact(own).map { $0.key == 67 ? Hit(key: 67, on: on + late, off: $0.off) : $0 })
+            #expect((mark(own, 67, at: 480) == .right) == isRight, "\(late) s late")
+        }
+    }
+
     /// Wikipedia, "Accidental": a sign applies to the following notes on its line "for the remainder of the measure". Dolmetsch: the other note of an ornament comes from the key signature
     /// unless a sign stands at the ornament. Where the two differ both are right, and Listen plays one of them.
     @Test(arguments: [("F#5:4 E5:2 C5:4", 0, [77, 78]), ("F5:4 E5:2 C5:4", 1, [77, 78]), ("C5:4 E5:2 C5:4", 0, [77]), ("C5:4 E5:2 C5:4", 1, [78])]) func theKeyBesideAnOrnament(_ notes: String, _ sharps: Int, _ right: [Int]) throws {

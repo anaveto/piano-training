@@ -260,8 +260,7 @@ extension Sheet {
         }
         if e.first("cue") != nil { out.insert("cue") }
         if let grace = e.first("grace") {
-            if grace.attributes["slash"] == "yes" { out.insert("slash") }
-            if grace.attributes["steal-time-following"] != nil { out.insert("long") }
+            if grace.attributes["slash"] == "yes" { out.insert("slash") } else if grace.attributes["steal-time-following"] != nil { out.insert("long") }
         }
         return out
     }
