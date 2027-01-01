@@ -104,7 +104,7 @@ import SwiftUI
     func canPlay(_ piece: Work, _ isConnected: Bool) -> Bool { lacks(piece) == nil && isConnected }
 
     func isPractised(_ piece: Work, _ apart: Int? = nil) -> Bool { piece.excerpts.contains { $0.bars == bars && $0.isOn && $0.apart == apart } }
-    /// The theme in both hands, so many octaves apart.
+    /// The upper line in both hands, so many octaves apart.
     func canPractise(_ piece: Work, _ apart: Int) -> Bool { !isPractised(piece, apart) && piece.fits(bars, apart) }
 
     // MARK: What the app reads better by now
@@ -155,18 +155,19 @@ import SwiftUI
 
     // MARK: What is done with it
 
-    /// `apart`: its theme in both hands, so many octaves apart.
+    /// `apart`: its upper line in both hands, so many octaves apart.
     func practise(_ piece: Work, _ apart: Int? = nil) {
         guard !bars.isEmpty else { return }
         pieces.add(bars, of: id, apart: apart)
         course.adopt(settings)
-        message = "\(piece.sheet.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its theme in both hands"): in every key from now on, under “\(piece.isExercise == true ? "Scales and exercises" : "Learn a piece")” and in Automatic practice."
+        message = "\(piece.sheet.name(bars).capitalizedFirst)\(apart == nil ? "" : ", its upper line in both hands"): in every key from now on, under “\(piece.isExercise == true ? "Scales and exercises" : "Learn a piece")” and in Automatic practice."
     }
 
     /// Its left hand goes under progressions, and under tunes in the same metre.
     func use(_ own: Accompaniment) {
         settings.harmony.own.append(own)
-        message = own.ticks == 1920 ? "The left hand of bar \(chosen!.lowerBound + 1) now comes in Progressions and Lead sheets, with the notes of each chord." : "The left hand of bar \(chosen!.lowerBound + 1) now comes in Lead sheets in the same metre, with the notes of each chord."
+        let bar = piece?.sheet.name(chosen!) ?? "this bar"
+        message = "The left hand of the \(bar) now comes in \(own.ticks == 1920 ? "Progressions and Lead sheets" : "Lead sheets in the same metre"), with the notes of each chord.".replacingOccurrences(of: "the bar", with: "bar")
     }
 
     func turnSwing(_ piece: Work) {

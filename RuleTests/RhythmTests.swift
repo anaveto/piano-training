@@ -134,7 +134,7 @@ import Testing
                             #expect(all.min() == beat && all.max()! - beat == all.count - 1 && (!isShort || all.count == 1), "\(name), bar \(number + 1): \(all.sorted())")
                             if hands == .both { #expect(each[number % 2] == all, "\(name), bar \(number + 1): the hands take turns") }
                         case .two: #expect(!isShort || all.count == 2 && (hands != .both || each.allSatisfy { $0.count == 1 }), "\(name), bar \(number + 1): \(all.sorted())")
-                        default: #expect(!isShort || all.count == (0..<beats).filter { beat in skill.moving.contains { $0.fits(at: beat, of: metre.plain.parts) } }.count, "\(name), bar \(number + 1): \(all.sorted())")
+                        default: #expect(!isShort || all.count == (0..<beats).filter { beat in skill.moving.contains { $0.fits(at: beat, in: metre) } }.count, "\(name), bar \(number + 1): \(all.sorted())")
                         }
                     }
                 }

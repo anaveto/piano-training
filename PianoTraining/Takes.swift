@@ -291,9 +291,11 @@ extension Sheet {
         if let sharps = bars[bar].sharps, sharps != self.sharps(at: bar - 1) { out.append("new key signature") }
         if let time = bars[bar].time, time != self.time(at: bar - 1) { out.append("\(time.beats)/\(time.unit)") }
         if out.isEmpty, marks.doubles.contains(bar) { out.append("after the double bar") }
-        let levels = Piece.Sign.levels
-        if let sign = bars[bar].signs?.first(where: { levels[$0.name] != nil && $0.tick < 480 }), let level = levels[sign.name] {
-            let before = bars[..<bar].reversed().lazy.compactMap { $0.signs?.last { levels[$0.name] != nil } }.first.flatMap { levels[$0.name] }
+        /// The loudness at a sign and after it: fp begins loud and goes on soft.
+        func begins(_ name: String) -> Double? { Piece.Sign.letters(name)?.level }
+        func ends(_ name: String) -> Double? { Piece.Sign.letters(name).flatMap { $0.after ?? $0.level } }
+        if let sign = bars[bar].signs?.first(where: { begins($0.name) != nil && $0.tick < 480 }), let level = begins(sign.name) {
+            let before = bars[..<bar].reversed().lazy.compactMap { $0.signs?.last { ends($0.name) != nil } }.first.flatMap { ends($0.name) }
             out.append(before.map { $0 < level ? "louder" : $0 > level ? "softer" : sign.name } ?? sign.name)
         }
         if out.isEmpty, isSilent(before: bar) { out.append("after a rest") }

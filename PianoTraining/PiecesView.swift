@@ -329,6 +329,7 @@ struct PieceView: OpenPage {
                 Flow(gap: 12) { how; what(piece); often(piece); swing(piece) }
             }
             VStack(alignment: .leading, spacing: 4) {
+                if !settings.playing.isFree, !piece.sheet.givesTempo(at: desk.bars.isEmpty ? 0 : desk.bars.lowerBound) { Explanation(about: "Tempo: The score gives no number: \(piece.sheet.metres[0].tempo(Sheet().tempo)) is the app's.") }
                 ForEach([Words.free, .pushes] + (piece.canSwing ? [.swung] : []), id: \.name) { Explanation(about: "\($0.name): \($0.about!)") }
             }
         }
@@ -388,6 +389,7 @@ struct PieceView: OpenPage {
                             ForEach(piece.weak, id: \.self) { bars in Button(piece.sheet.name(bars).capitalizedFirst) { desk.chosen = bars }.buttonStyle(.tall) }
                         }
                     }
+                    Text("The colour of a bar stands for its last three plays: green 95% right or more, yellow 75% or more, red less. One that was too slow makes it yellow; two that were slow, or under 90%, make it red.").foregroundStyle(.secondary)
                 }
             } else {
                 HStack(spacing: 14) {
@@ -425,7 +427,7 @@ struct PieceView: OpenPage {
                     ForEach([1, 2], id: \.self) { octaves in
                         Button(octaves == 1 ? "One octave apart" : "Two octaves apart", systemImage: desk.isPractised(piece, octaves) ? "checkmark" : "plus") { desk.practise(piece, octaves) }.disabled(!desk.canPractise(piece, octaves))
                     }
-                } label: { Label("Theme in both hands", systemImage: "equal").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
+                } label: { Label("Upper line in both hands", systemImage: "equal").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).menuOrder(.fixed)
             }
             .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)

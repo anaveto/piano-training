@@ -590,7 +590,7 @@ struct SheetEditor: View {
             if isMore, pick.bars == nil, pick.notes.count == 1 { pick = Pick([Spot(bar: open.spot.bar, voice: open.spot.voice, event: open.spot.event, pitch: nil)]) }
         } else {
             var new = open.sheet
-            let sharps = new.sharps(at: open.spot.bar), next = new.write(open.keys.sorted().map { Sheet.Pitch(key: $0, sharps: sharps) }, length, at: open.spot)
+            let sharps = new.sharps(at: open.spot.bar), next = new.write(open.keys.sorted().map { Sheet.Pitch(key: $0, sharps: sharps, isMinor: new.isMinor) }, length, at: open.spot)
             (sheet, cursor, goal) = (new, next, next.bar)
         }
     }
@@ -933,8 +933,6 @@ struct SheetEditor: View {
         keys == .change && pick.bars != nil ? ["repeat", "repeat-begin", "repeat-end", "ending-1", "ending-2", "light-light", "light-heavy", "movement", "tempo", "words", "8va", "8vb"]
             : ["slur", "tie", "grace-short", "trill-mark", "arpeggiate", "8va", "8vb", "crescendo", "diminuendo", "flat", "natural", "sharp", "words"]
     }
-    /// The words that stand most often in the scores of the most listed pieces (work/repertoire, signs.json), the most frequent first.
-    private static let frequent = ["cresc.", "dim.", "rit.", "a tempo", "dolce", "legato", "simile", "m.d.", "m.s.", "sempre", "sotto voce", "con forza", "una corda", "tre corde", "stretto", "sempre legato", "espressivo", "legatissimo", "leggiero", "sostenuto"]
     private static let written = ["loudness": "mfp…", "ending": "⌈3.…", "words": "Words…", "tempo": "Tempo…", "metronome": "♩ =…", "harmony": "Chord…", "rehearsal": "Letter…", "movement": "Name…"]
     private var standing: [Standing] { keys == .change ? sheet.standing(pick) : [] }
 
@@ -992,8 +990,8 @@ struct SheetEditor: View {
             let own = finger(fingers.now), changes = (1...5).flatMap { from in (1...5).filter { $0 != from }.map { (from, $0, "\(from)-\($0)") } }
             ForEach(changes, id: \.2) { from, to, both in SignButton("Finger \(from), then \(to)", text: "\(from)–\(to)", isOn: own == both) { put(finger: both) } }
         case .words:
-            signs(rest)
-            ForEach(Self.frequent, id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
+            signs(rest.filter { id in !NoteSign.frequent.contains { $0.id == id } })
+            ForEach(NoteSign.frequent.compactMap(\.text), id: \.self) { word in SignButton(word, text: word) { let on = target; edit { try $0.write("words", word, on: on) } }.disabled(first == nil) }
         case .bars: bars
         case .keys, .groups: EmptyView()
         default: signs(rest)

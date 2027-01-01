@@ -311,7 +311,7 @@ func chosen(_ name: String, _ all: [String: Any], _ known: [String: [String]]) {
     beside.end(at: 9, on: .whole)
     let keyboards = Keyboards(root.appending(path: "keyboards.json"))
     keyboards.pair("ble:made-up-1", "Made-up piano"); keyboards.output = .keyboard
-    keyboards.pair("ble:made-up-2", "Made-up 25"); keyboards.refuse("usb:made-up-3")
+    keyboards.pair("ble:made-up-2", "Made-up 25"); keyboards.hide("usb:made-up-3", "Made-up 49")
     var files: [String: Any] = [:]
     for (path, data) in state(copy: root.deletingLastPathComponent().appending(path: root.lastPathComponent), at: root).files where !path.hasSuffix(".before") { files[path] = object(data) }
     let taken = Taken(id: "taken001", kind: .file, piece: "own-1", title: "Made up", composer: "Nobody", place: "Files", name: "made-up.musicxml", added: piece.added, work: "made0001")

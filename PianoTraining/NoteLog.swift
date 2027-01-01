@@ -48,6 +48,8 @@ final class NoteLog {
         let automatic: Bool
         /// The same music once more, no longer at sight.
         var again: Bool?
+        /// Where beats of another length begin: [[0, 720]] in 6/8 (Ticks.swift).
+        var beats: [[Int]]?
         /// What stood above it, where each of its notes ends, and its metre: beats, unit, the ticks of an upbeat. With them it can be written again when its files are gone, or when it was made up (since version 40).
         var title: String?, ends: [Int]?, metre: [Int]?
     }

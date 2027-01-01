@@ -4,7 +4,7 @@ import Foundation
 /// of its stage. It is found without numbers, told to the app on five keys, compared with another way at speed, and comes back on later days until it runs at its tempo.
 /// The app's own way comes from Fingers.swift; Fingerer.swift leads through an exercise.
 struct Fingering: Codable, Equatable {
-    /// What a choice of fingers has to deal with, in the order in which it comes: after the five keys on which all else rests, what easy music has most comes first.
+    /// What a choice of fingers has to deal with, in the order in which it comes: five neighbouring keys first, both hands last.
     enum Stage: String, Codable, CaseIterable, Identifiable {
         case five, near, same, place, turn, chords, held, octaves, both, page
 
