@@ -1196,7 +1196,7 @@ extension PdfRunTests {
             // What is missing or of another kind.
             "BT 100 700 Td (A) Tj ET", "BT /F9 20 Tf 100 700 Td (A) Tj ET", "BT /F1 20 Tf 100 700 Td Tj ET", "BT /F1 20 Tf 100 700 Td 5 Tj ET", "BT /F1 20 Tf 100 700 Td (A) TJ ET", "BT /F1 20 Tf 100 700 Td 5 \" (A) Tj ET", "BT 20 Tf 100 700 Td (A) Tj ET", "BT /F1 Tf 100 700 Td (A) Tj ET", "w 1 1 m 50 1 l S", "5 m 50 1 l S", "(x) 5 m 50 1 l S", "1 0 0 1 cm 1 1 m 50 1 l S", "Q Q 1 1 m 50 1 l S", "1 1 m 50 1 l S (never closed", "", "no command at all",
             // Forms and pictures.
-            "/Form Do 0 0 m 50 0 l S BT (A) Tj ET", "0 10 m /Plain Do 50 10 l S", "q 300 0 0 400 50 60 cm /Image Do Q", "q 1000000 0 0 1 0 0 cm /Image Do Q", "q 1 0 0 1000000 0 0 cm /Image Do Q", "/Self Do", "/Other Do", "/Torn Do", "/Strange Do", "/Bare Do", "/Word Do", "/Nothing Do", "Do"
+            "/Form Do 0 0 m 50 0 l S BT (A) Tj ET", "0 10 m /Plain Do 50 10 l S", "q 300 0 0 400 50 60 cm /Image Do Q", "q 1000000 0 0 1 0 0 cm /Image Do Q", "q 1 0 0 1000000 0 0 cm /Image Do Q", "/Self Do", String(repeating: "/Plain Do 1 0 0 1 0 10 cm ", count: 12), "/Other Do", "/Torn Do", "/Strange Do", "/Bare Do", "/Word Do", "/Nothing Do", "Do"
         ] { say(text) }
         // The page itself: turned, cut, not beginning at 0.
         for (page, box) in [("/Rotate 90", "0 0 600 800"), ("/Rotate 180", "0 0 600 800"), ("/Rotate 270", "0 0 600 800"), ("/CropBox[100 100 400 600]", "0 0 600 800"), ("", "50 60 650 860"), ("/Rotate 90/CropBox[100 100 400 600]", "0 0 600 800")] { run.say("\(page) \(box): " + told(PdfFile.data(["1 w 110 120 m 210 120 l S BT /F1 20 Tf 150 300 Td (A) Tj ET"], fonts: fonts, box: box, page: page))) }
