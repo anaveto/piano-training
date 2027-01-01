@@ -60,6 +60,47 @@ import Testing
         #expect(own.spared?.share == 1 && own.spared?.wrong == 0 && own.extras.isEmpty)
     }
 
+    /// A page of which the tune and the bass count, in free tempo.
+    private func tune(_ right: String, _ left: String) throws -> Passage {
+        let piece = try sheet([(0, right), (1, left)]).engraved(theEngraver, tolerant: true).piece
+        let own = Passage(piece, Settings(), tempo: 60, extract: ("tune:x", "", 1), spare: Spare(piece, .tune))
+        own.free()
+        return own
+    }
+    /// An inner note of the chord is the next note of the tune; and a note of the left hand is the next bass note, with one after it that the tune has later.
+    nonisolated private static let doubled = [("F4+A4+D5:1 | F4:1", "B2:1 | C3:1"), ("C5:2 D5:2 | C5:2 E4:2 | C5:1", "C3:4 E3:4 r:8 G3:8 E4:4 | G3:1 | C3:1")]
+
+    /// Whoever plays all of it has all that counts, and no note of it stays open.
+    @Test(arguments: doubled) func whoPlaysAllOfItHasTheTuneAndTheBass(_ right: String, _ left: String) throws {
+        let own = try tune(right, left), notes = own.piece.notes.filter { $0.key > 0 && $0.end > $0.start }.sorted { ($0.start, $0.key) < ($1.start, $1.key) }
+        for (time, note) in notes.enumerated() { own.follow(note.key, at: Double(time), velocity: 64) }
+        own.finish(at: 100)
+        #expect(own.spared?.share == 1 && own.extras.isEmpty && own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 }.allSatisfy { own.marks[$0] == .right })
+    }
+    /// So does whoever plays nothing else.
+    @Test(arguments: doubled) func whoPlaysOnlyTheTuneAndTheBassHasThem(_ right: String, _ left: String) throws {
+        let own = try tune(right, left), spare = try #require(own.spare)
+        let notes = own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 && spare.counts($0) }.map { own.piece.notes[$0] }.sorted { ($0.start, $0.key) < ($1.start, $1.key) }
+        for (time, note) in notes.enumerated() { own.follow(note.key, at: Double(time), velocity: 64) }
+        own.finish(at: 100)
+        #expect(own.spared?.share == 1 && own.spared?.more == 0 && own.extras.isEmpty)
+    }
+
+    /// F, C, and then F for the next bar, where F and C stand once more before it: in the end it is the bass note, as nothing was played between the two. With all four of them it was left out.
+    @Test(arguments: [([53, 72, 60, 53, 74, 48, 76], 6, 1), ([53, 72, 60, 53, 60, 74, 48, 76], 5, 3)]) func theLastOfTheSameKeyWasTheBassNote(_ keys: [Int], _ right: Int, _ more: Int) throws {
+        let own = try tune("C5:1 | D5:1 | E5:1", "F3:4 C4:4 F3:4 C4:4 | F3:1 | C3:1")
+        for (time, key) in keys.enumerated() { own.follow(key, at: Double(time), velocity: 64) }
+        own.finish(at: 100)
+        #expect(own.spared?.count == 6 && own.spared?.points == Double(right) && own.spared?.more == more && own.extras.isEmpty)
+    }
+
+    /// A wrong bass note is one wrong key: what comes after it in that bar, and may be left out, is right.
+    @Test func afterAWrongBassNoteTheRestOfTheBarIsRight() throws {
+        let own = try tune("C5:1 | D5:1 | E5:1", "F3:1 | G3:4 B3:4 D4:4 B3:4 | C3:1")
+        let marks = [53, 72, 74, 54, 59, 62, 59, 48, 76].enumerated().map { own.follow($1, at: Double($0), velocity: 64) }
+        #expect(marks == [.right, .right, .right, .wrong, .right, .right, .right, .right, .right] && own.extras.map(\.key) == [54])
+    }
+
     /// In time a note of the tune is right without the grace note before it: that may be left out like all that is grey.
     @Test func aGraceNoteMayBeLeftOut() throws {
         let piece = try sheet([(0, "D5:8g C5:2 E5:2 | C5:1"), (1, "C3:1 | C3:1")]).engraved(theEngraver, tolerant: true).piece

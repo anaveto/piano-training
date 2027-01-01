@@ -1899,6 +1899,7 @@ final class Passage {
         guard isScheduled, over == nil else { return }
         over = time
         guard !isPractice else { return }
+        if spare != nil { settle() }
         let played = everStruck.map { begin(dues[$0]) }.sorted()
         for index in dues.indices {
             let at = begin(dues[index]), isIn = played.contains { $0 >= at && $0 - at <= piece.bar } && (at < piece.bar || played.contains { $0 <= at && at - $0 <= piece.bar })
@@ -1934,15 +1935,36 @@ final class Passage {
     private func greys(_ range: ClosedRange<Int>, _ isIt: (Due) -> Bool) -> [Int] {
         spares.indices.filter { spares[$0].state == .waiting && range.contains(begin(spares[$0])) && isIt(spares[$0]) }.sorted { begin(spares[$0]) < begin(spares[$1]) }
     }
-    /// The note that may be left out which this key is for. Where the next note that counts has the same key it is that one, unless all shows that everything is played: something before
-    /// it was, by the same hand if that has anything there, and all that comes after it is still open. Taken for the next one too early, it leaves open what was before.
-    private func grey(_ key: Int, isNext: Bool) -> Int? {
+    /// The note that may be left out which this key is for. Where the next note that counts has the same key it is that one, unless all shows that everything is played: what stands before it
+    /// was, by the same hand if that has anything there, and all that comes after it is still open. Taken for the next one too early, it leaves open what was before.
+    private func grey(_ key: Int) -> Int? {
+        guard let hands else { return nil }
         func others(_ range: Range<Int>) -> [Due] { spares.filter { $0.key != key && range.contains(begin($0)) } }
-        let here = here, own = greys(here) { $0.key == key }.first
+        let here = here, own = greys(here) { $0.key == key }.first, isNext = hands.awaits { dues[$0].key == key }
         if let ahead, let old = greys(ahead...here.lowerBound, { $0.key == key }).first, !isNext && own == nil || others(ahead..<here.lowerBound).contains(where: { $0.state == .done }) { return old }
+        // Of what is struck together some is still to come, and this is none of it: what counts next has to wait, and what may be left out goes on.
+        if hands.lacks({ dues[$0].key == key }) {
+            let after = step + 1 < steps.count ? begin(dues[steps[step + 1][0]]) : piece.ticks
+            return own ?? (isNext ? nil : greys(here.upperBound...max(here.upperBound, after)) { $0.key == key }.first)
+        }
         guard isNext, let own else { return own }
-        let at = begin(spares[own]), all = others(here.lowerBound..<here.upperBound), before = all.filter { begin($0) <= at }, after = all.filter { begin($0) > at }, hand = before.filter { $0.staff == spares[own].staff }
-        return (hand.isEmpty ? before : hand).contains { $0.state == .done } && !after.isEmpty && after.allSatisfy { $0.state == .waiting } ? own : nil
+        let at = begin(spares[own]), before = spares.indices.filter { $0 != own && begin(spares[$0]) <= at }.map { spares[$0] }, hand = before.filter { $0.staff == spares[own].staff }
+        let near = hand.isEmpty ? before : hand, last = near.map(begin).filter { $0 < at }.max(), after = others(at + 1..<max(at + 1, here.upperBound))
+        return near.contains { $0.state == .done && [at, last].contains(begin($0)) } && !after.isEmpty && after.allSatisfy { $0.state == .waiting } ? own : nil
+    }
+    /// A note that counts never came, and one before it with the same key did, which may be left out: nothing was played between them, and it was the one that counts.
+    private func settle() {
+        for (number, step) in steps.enumerated() {
+            let from = number > 0 ? begin(dues[steps[number - 1][0]]) : 0
+            for index in step where !everStruck.contains(index) {
+                let to = begin(dues[index]), played = spares.indices.filter { spares[$0].state == .done && (from...max(from, to)).contains(begin(spares[$0])) }
+                guard let own = played.filter({ spares[$0].key == dues[index].key }).max(by: { begin(spares[$0]) < begin(spares[$1]) }),
+                      !played.contains(where: { begin(spares[$0]) > begin(spares[own]) && begin(spares[$0]) < to }) else { continue }
+                everStruck.insert(index)
+                (spares[own].state, besides) = (.waiting, besides - 1)
+                spares[own].notes.forEach { marks[$0] = nil }
+            }
+        }
     }
 
     /// A key in free tempo. What fits turns green, and what is begun again shows from there anew; the rest changes nothing. Whether it fits, where that is certain.
@@ -1965,7 +1987,7 @@ final class Passage {
         }
         // What may be left out since the last notes that counted. A key that stands there is itself, also where the next bass note has the same name in another octave.
         let isNext = hands.awaits { dues[$0].key == key }
-        if hands.isSure, let own = grey(key, isNext: isNext) {
+        if hands.isSure, let own = grey(key) {
             (spares[own].state, besides) = (.done, besides + 1)
             spares[own].notes.forEach { marks[$0] = .right }
             return .right
@@ -2499,6 +2521,8 @@ struct Follower {
         let left = open[now]?.left ?? [], waiting = left.contains { busy.contains(sides[$0]) || playing.contains(sides[$0]) } ? busy : []
         return (left + (now + 1 < steps.count ? steps[now + 1].filter { !waiting.contains(sides[$0]) } : [])).contains { keys.contains(names[$0]) }
     }
+    /// Some of what was struck last is still to come, and none of that is this one.
+    func lacks(_ isIt: (_ due: Int) -> Bool) -> Bool { open[now].map { !$0.left.isEmpty && !$0.left.contains(where: isIt) } ?? false }
     func awaits(_ isIt: (_ due: Int) -> Bool) -> Bool { [open[now]?.left ?? [], now + 1 < steps.count ? steps[now + 1] : []].joined().contains(where: isIt) }
 
     mutating func hear(_ keys: [Int], at time: Double, velocity: Int) {
