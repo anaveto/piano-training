@@ -77,8 +77,8 @@ struct Arrivals {
     private struct Key: Hashable { let port: UInt, note: UInt8 }
     /// Through which port each key went down, and what came through another one while it was down.
     private var down: [UInt8: UInt] = [:], again: Set<Key> = []
-    /// The stamp of the last keys, and when the first ones with it came, in seconds.
-    private var stamp = 0.0, first = 0.0
+    /// The stamp of the last keys, when the first ones with it came, in seconds, and how many stamps came on time.
+    private var stamp = 0.0, first = 0.0, onTime = 0
     private(set) var clockStands = false
 
     /// `false`: the same key came through another port of the keyboard.
@@ -102,8 +102,24 @@ struct Arrivals {
     /// Then the moment counts in which they come. The CA701 never sent one stamp for more than 23 ms, and nothing later than 72 ms, in 43,002 messages.
     mutating func time(_ sent: Double?, now: Double) -> Double {
         guard let sent, sent <= now else { return now }
-        if abs(sent - stamp) >= 0.001 { (stamp, first) = (sent, now) } else if now - first > 0.05 { clockStands = true }
+        if abs(sent - stamp) >= 0.001 {
+            (stamp, first) = (sent, now)
+            if now - sent < 0.05 { onTime += 1 }
+        } else if now - first > 0.05, onTime < 3 {
+            // One that goes has shown it by then, each key with its own time: there it is the iPad that was late with the second of two keys (1 January 2027: 240 ms on a busy one).
+            clockStands = true
+        }
         return clockStands || now - sent > 0.25 ? now : sent
+    }
+
+    /// What came together, each packet with its own time: a busy iPad hands over several at once, and a release without a stamp stood before two notes that were 149 ms old (1 January 2027). Keys of one moment stay together. `late`: how old their stamp is, whether it counts or not.
+    mutating func moments(_ packets: [(sent: Double?, messages: [[UInt8]])], now: Double) -> [(time: Double, late: Double, messages: [[UInt8]])] {
+        var moments: [(time: Double, late: Double, messages: [[UInt8]])] = []
+        for packet in packets where !packet.messages.isEmpty {
+            let time = time(packet.sent, now: now)
+            if moments.last?.time == time { moments[moments.count - 1].messages += packet.messages } else { moments.append((time, max(0, now - (packet.sent ?? now)), packet.messages)) }
+        }
+        return moments
     }
 }
 

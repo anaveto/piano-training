@@ -60,7 +60,12 @@ import Foundation
         await come([messages.map { 0x2000_0000 | UInt32($0[0]) << 16 | UInt32($0[1]) << 8 | UInt32($0[2]) }], port, stamp)
     }
     func come(_ packets: [[UInt32]], _ port: UInt32 = 11, _ stamp: Double? = nil) async {
-        midi.hear(packets, from: UInt(port), sent: stamp)
+        midi.hear(packets.map { ($0, stamp) }, from: UInt(port))
+        await Waiting.shared.others()
+    }
+    /// A busy iPad hands over at once what came one after the other, each packet with its own stamp.
+    func together(_ packets: (stamp: Double?, messages: [[UInt8]])..., port: UInt32 = 11) async {
+        midi.hear(packets.map { packet in (packet.messages.map { 0x2000_0000 | UInt32($0[0]) << 16 | UInt32($0[1]) << 8 | UInt32($0[2]) }, packet.stamp) }, from: UInt(port))
         await Waiting.shared.others()
     }
 
