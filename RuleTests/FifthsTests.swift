@@ -187,7 +187,9 @@ import Testing
         for key in Quiz(.theory).keys(for: item, all: true) {
             let question = try #require(Question.theory(item, in: key, tempo: 90), "\(item) in \(key.name)"), circle = try #require(question.fifths), asks = try #require(question.asks)
             let named = Fifths.Field.all.filter { !circle.names($0, 0, false).isEmpty }
-            #expect(named.allSatisfy { circle.names($0, 0, false).allSatisfy { asks.contains($0.replacingOccurrences(of: "m", with: " minor")) } }, "\(asks): \(circle.words(0, false))")
+            // "B♭m" by both its words, which need not stand side by side: "Play all minor tonics from B♭".
+            let words = asks.split { !$0.isLetter && !"♯♭".contains($0) }
+            #expect(named.allSatisfy { circle.names($0, 0, false).allSatisfy { $0.replacingOccurrences(of: "m", with: " minor").split(separator: " ").allSatisfy(words.contains) } }, "\(asks): \(circle.words(0, false))")
             // The whole circle begins with the key that is named.
             if ![.round, .back, .count, .find, .other].contains(circle.ask) { #expect(circle.asked.allSatisfy { field in field.keys.allSatisfy { !asks.contains($0.full) } }, "\(asks)") }
             #expect(circle.words(0, false).hasSuffix("No names") || named.count <= 2)
