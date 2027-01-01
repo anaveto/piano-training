@@ -103,7 +103,8 @@ extension Course {
         // Back from a rhythm an easier one of its group comes, or a plain one: two against three is no step before syncopes.
         var others = ladder.filter { home($0) != area && !isElsewhere(home($0)) && (up || subject != .rhythm || isHarder(own, than: $0)) }
         guard let height = areaLevel(own) else {
-            others = up ? others.filter { rank($0) > at } : others.filter { rank($0) < at }.reversed()
+            // The stages of Playing with others stand between one another: after the last one of a step the next step comes from its first stage on, and that stands further up. A stage that is chosen by hand stays.
+            others = up ? others.filter { rank($0) > at || subject == .others && settings.autoOthers } : others.filter { rank($0) < at }.reversed()
             return near + (up ? whole(others.map(home)) : others)
         }
         if subject == .rhythm, up { return near + whole(rhythms(after: own, others).map(home)) }
@@ -514,10 +515,18 @@ extension Course {
 
     /// At the upper edge for some seconds: what came of it, and "Undo".
     func tell(_ said: Said, _ undo: @escaping () -> Void) {
+        if said.next != nil || said.isAgain { call(.next) }
         Notices.shared.tell(.init(id: "level", text: words(said), icon: said.level.icon, button: "Undo") {
             log.notice("undone: \(said.level.rawValue, privacy: .public)")
             undo()
         })
+    }
+
+    /// At the slowest tempo there is nothing easier: it rests until the next day.
+    private func isAtRest(_ item: String) -> Bool {
+        if climbs, let (group, key) = Drill.split(item) { return Speeds.shared.rests(group, key.rawValue) }
+        guard let (id, _, _) = pushed(item) else { return false }
+        return Speeds.shared.rests(id, subject == .harmony ? Harmony.key(item)?.rawValue ?? 0 : 0)
     }
 
     func words(_ said: Said) -> String {
@@ -526,7 +535,7 @@ extension Course {
         let own = "“\(title(said.item))”"
         guard let next else {
             return said.isAgain ? isEasy ? "\(own): harder music comes" : subject.isPlayed && [.leads, .transposing, .spare, .others].contains(subject) ? "\(own): easier music comes" : "\(own) comes again, slower"
-                : isEasy ? "\(own) counts as known: it was the hardest here" : "\(own) begins anew: nothing is easier here"
+                : isEasy ? "\(own) counts as known: it was the hardest here" : "\(own) \(isAtRest(said.item) ? "comes again tomorrow" : "begins anew"): nothing is easier here"
         }
         return isEasy ? "\(own) counts as known\(said.easier == 0 ? "" : ", with \(said.easier) easier one\(said.easier == 1 ? "" : "s")"). \(next)" : "\(own) waits. \(next)"
     }
@@ -575,10 +584,13 @@ struct Swaps {
             guard let type = Chord(id: item)?.type else { return nil }
             (own, next) = (type.rawValue, next.flatMap { Chord(id: $0)?.type.rawValue })
         case .rhythm, .transposing:
-            // The way to play it, and the distance, are set for all: another rhythm comes, other music.
+            // The way to play it, and the distance, are set for all: another rhythm comes, other music, whatever kind was chosen.
             func name(_ item: String) -> String { String(item.prefix { $0 != ":" }) }
             let isRhythm = course.subject == .rhythm, isRatio = Ratio(name(item)) != nil
-            let all = isRhythm ? (isRatio ? Ratio.ready.map(\.id) : Skill.all.sorted { $0.level < $1.level }.map(\.id)) : Transposing.Kind.there.map { "\($0.rawValue):0" }
+            // Only music that can come: some waits for the player's own chords, for a distance, a key or more keys on the piano.
+            var music = course.settings.transposing
+            music.music = Set(Transposing.Kind.allCases)
+            let all = isRhythm ? (isRatio ? Ratio.ready.map(\.id) : Skill.all.sorted { $0.level < $1.level }.map(\.id)) : music.list.filter { course.settings.room.takes($0, of: .transposing) }
             own = isRhythm ? name(item) : name(item) + ":0"
             next = all.firstIndex(of: own).flatMap { at in said.level == .easy ? all[(at + 1)...].first : all[..<at].last }
         // Steps are chosen, not single passages or kinds of mistakes.

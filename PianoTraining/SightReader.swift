@@ -2269,7 +2269,8 @@ final class SightReader {
             } else {
                 // As in Technique: one is worked up to the tempo that is set, key after key.
                 while pace?.climb.isOver != false {
-                    guard let next = chords.last else { return nil }
+                    // The last style had its turn: all of them come once more.
+                    guard let next = chords.last else { if own.waits { continue search } else { return nil } }
                     if own.waits, next.style == nil { continue search }
                     guard let climb = next.climb(own.tempo, least: own.slowest, anyway: had, reads: reads, settings.push) else {
                         chords.removeLast()

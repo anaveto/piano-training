@@ -38,7 +38,7 @@ import Testing
     }
 
     /// "Eventually all time will be spent on old pieces coming back": of a day at most the share that is set goes to them, in all trainings together, and they do come. The first one of a day comes at once.
-    /// Of a smaller share than these Theory keeps no account: where nothing else has its turn, it asks what comes back all the same, 53 of 480 questions here.
+    /// Of a smaller share than these Theory keeps no account: where nothing else has its turn, it asks what comes back all the same, 55 of 480 questions here with a share of 0.
     @Test(arguments: [[Subject.chords], [.theory], [.chords, .theory]], [15, 30]) func whatComesBackKeepsToItsShare(_ subjects: [Subject], _ share: Int) throws {
         var settings = Settings(); settings.practiceBack = share
         let back = try back(subjects, settings), most = 480 * share / 100
@@ -62,8 +62,7 @@ import Testing
         let courses = [old: try course(old, Settings(), known: all, due: 390), new: fresh]
         Returning.shared.practised(600, day: "a day")
         Returning.shared.count(isBack: true)
-        let needs = Practice.needs(courses).map(\.subject)
-        #expect(needs.first == new && needs.last == old, "\(needs)")
+        #expect(Practice.needed(courses)?.subject == new)
     }
 
     /// After a month at most each thing came again, for ever, so that the days filled up with old ones. Each time that it is right the next time is further away.
@@ -79,6 +78,14 @@ import Testing
         #expect(zip(waits, waits.dropFirst()).allSatisfy { $0 < $1 } && waits.last! > 1000, "\(waits)")
     }
 
+    /// What is chosen by hand comes every day, and each time that it is right the next time is further away: after a thousand days the number still has room, and a day for it.
+    @Test func everyDayForYears() {
+        let rule = Settings().transposingRule
+        var days = 1
+        for _ in 0..<1000 { let next = rule.gap(after: days, late: 0); #expect(next >= days); days = next }
+        #expect(days == 3650 && rule.gap(after: days, late: 5000) == 3650 && rule.gap(after: .max, late: .max) == 3650)
+    }
+
     /// C, Am, G, F, D, E flat, B flat, Dm, Em, Gm, Cm, A: as often as the pieces of the app are written in them, major and minor in one row and not one row for each.
     nonisolated private static let keys = [7, 22, 8, 6, 9, 4, 5, 21, 23, 20, 19, 10]
 
@@ -92,7 +99,9 @@ import Testing
     }
 
     /// Music that is taken by its signature alone: no signs, one sharp, one flat, two flats, three flats, and only then two sharps.
-    @Test(arguments: LeadWay.allCases) func leadSheetsTakeTheSignaturesAsMusicUsesThem(_ way: LeadWay) {
+    @Test(arguments: LeadWay.allCases.filter { $0 != .chart }) func leadSheetsTakeTheSignaturesAsMusicUsesThem(_ way: LeadWay) {
         #expect(Leads().items.filter { $0.hasPrefix("\(way.rawValue):") }.prefix(8).map { Int($0.dropFirst(way.rawValue.count + 1)) } == [0, 1, -1, -2, -3, 2, 3, -4])
     }
+    /// Numbers stand for no key: a chart is one thing to learn, and has another key each time.
+    @Test func aNumberChartIsOneThing() { #expect(Leads().items.filter { $0.hasPrefix("chart:") } == ["chart:0"]) }
 }

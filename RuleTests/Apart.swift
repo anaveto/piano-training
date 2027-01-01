@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 private final class Here {}
 
@@ -54,7 +55,7 @@ extension Date {
     settle()
     // The app's own list would bring a new piece into every session; a test about pieces sets its own.
     PieceTurns.shared.offers = { [] }
-    takeTurns()
+    Gate.open()
     Waiting.shared.end()
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
@@ -78,5 +79,40 @@ extension Date {
         Clock.now = max(Clock.now, next)
         Waiting.shared.wake()
         await Waiting.shared.others()
+    }
+}
+
+/// What stands before the gate, and whether it is the test itself that goes on. No members of the gate: the hook takes a function that holds nothing.
+private let held = OSAllocatedUnfairLock<[UnownedJob]>(initialState: [])
+private nonisolated(unsafe) var isOwn = false
+
+/// A gate before the work that is handed to other threads, for a test that looks while it is not done yet. `hold` lets one piece of it after another through until something is so; the rest waits for `open`.
+/// All of it goes through the main thread here (`takeTurns`), and would be over before the test has looked. While the gate is closed the test waits with `turns` alone: what is woken goes where that work goes,
+/// and a test that waited otherwise would stand before its own gate.
+@MainActor enum Gate {
+    private typealias Enqueue = @convention(thin) (UnownedJob, @convention(thin) (UnownedJob) -> Void) -> Void
+
+    /// False: all of it is done, and it never was so.
+    static func hold(until isSo: () -> Bool) async -> Bool {
+        dlsym(dlopen(nil, 0), "swift_task_enqueueGlobal_hook")!.assumingMemoryBound(to: Enqueue?.self).pointee = { job, _ in
+            if Thread.isMainThread, isOwn { MainActor.shared.enqueue(job) } else { held.withLock { $0.append(job) } }
+        }
+        await turns()
+        while !isSo() {
+            guard let next = held.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) else { return false }
+            MainActor.shared.enqueue(next)
+            await turns()
+        }
+        return true
+    }
+
+    /// As `Waiting.others`, before a closed gate.
+    static func turns() async {
+        for _ in 0..<20 { await withCheckedContinuation { next in DispatchQueue.main.async { isOwn = true; next.resume(); isOwn = false } } }
+    }
+
+    static func open() {
+        takeTurns()
+        held.withLock { all in defer { all = [] }; return all }.forEach(MainActor.shared.enqueue)
     }
 }

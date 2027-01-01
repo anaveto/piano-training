@@ -30,6 +30,13 @@ import Testing
         #expect(sheet.bars.map { $0.voices[0].events.map(\.length.type) } == [[1], [2, 2]])
     }
 
+    /// Pieces with many kinds of tuplets count very finely: Ricordanza, Chopin's op. 2, and all tuplets up to nineteen. They open as written.
+    @Test(arguments: [1_441_440, 2_550_240, 232_792_560]) func aVeryFineCountIsRead(_ divisions: Int) throws {
+        let file = Self.file(divisions: "\(divisions)", Self.c5("\(4 * divisions)"), Self.c5("\(2 * divisions)") + Self.c5("\(2 * divisions)"))
+        #expect(try Sheet(file: file).bars.map { $0.voices[0].events.map(\.length.type) } == [[1], [2, 2]])
+        #expect(Printable.notes(try #require(Node.read(file)?.first("part"))).map(\.tick) == [0, 1920, 2880])
+    }
+
     /// A word whose tempo is no number stays a word.
     @Test(arguments: ["nan", "inf", "1e30"]) func aTempoThatCannotBeLeavesTheWord(_ tempo: String) throws {
         let sheet = try Sheet(file: Self.file("<direction placement=\"above\"><direction-type><words>dolce</words></direction-type><sound tempo=\"\(tempo)\"/></direction>" + Self.c5("4"), Self.c5("4")))

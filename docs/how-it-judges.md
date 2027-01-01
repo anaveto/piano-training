@@ -62,7 +62,7 @@ How much louder the notes with an accent were than those beside them is told aft
 - A crescendo or a diminuendo is heard between its first and its last third, with at least two notes in each; a shorter one is not judged.
 - A hairpin that leads to no sign is taken as one step, such as from p to mp. The words cresc. and dim. are not judged.
 - The pedal, where it counts, has to come down and up within 0.35 seconds of its sign. Without signs it changes with each new bass note.
-- An accent in Rhythm is right when it is louder than the four nearest notes without one in the same hand, by a third of what "Single notes too loud or too soft" in Scales and exercises allows: 5 of 127 steps. The switch is the one of Sight reading, "Dynamics".
+- An accent in Rhythm is right when it is louder than the four nearest notes without one in the same hand, by a third of what "Single notes too loud or too soft" in Scales and exercises allows: 5 of 127 steps. The switch is the one of Scales and exercises, "Dynamics".
 - In Learn a piece a single note that is louder or softer than its neighbors counts only with "Dynamics: Counts", or in a passage whose speed is pushed by hand.
 
 ## Ornaments

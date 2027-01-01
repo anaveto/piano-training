@@ -857,10 +857,12 @@ final class Course {
         let learning = free(Array(drilled.prefix(subject == .harmony && !settings.harmony.isFree ? .max : pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
         let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked, rule($0)) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
-        let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
-        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? (comesBack || !subject.isPlayed ? known.filter { comesBack || !isBack($0) }.randomElement() : nil) ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
+        // Once what comes back has had its share of the day, none of it comes between the others.
+        let fitting = known.filter { comesBack || !isBack($0) }
+        let weak = gaps.isEmpty || Bool.random() ? [] : (fitting + old).filter { item in gaps.contains { $0.trains(item) } }
+        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? (comesBack || !subject.isPlayed ? fitting.randomElement() : nil) ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
         // What is easily taken for the one before comes right after it, when its turn is near: side by side the difference shows.
-        let twin = subject != .theory || isTwin ? nil : last.flatMap { last in (ready + due + (Int.random(in: 0..<3) == 0 ? known + old : [])).first { Quiz.isAlike($0, last) } }
+        let twin = subject != .theory || isTwin ? nil : last.flatMap { last in (ready + (comesBack ? due : []) + (Int.random(in: 0..<3) == 0 ? fitting + old : [])).first { Quiz.isAlike($0, last) } }
         // Progressions in free tempo are done so quickly that new ones would never end: every other one is one whose day has come, as long as there is time left for what comes back.
         let between = comesBack && subject == .harmony && settings.harmony.isFree && saved.asked % 2 == 1 ? due.min { self[$0].due < self[$1].due } : nil
         // With the metronome one at work comes in its turn alone, and is not drawn between the others.
@@ -1101,11 +1103,19 @@ final class Course {
         (state.stage, state.since, state.when, state.due) = (.learning, saved.asked, saved.asked, today())
         saved.items[item] = state
     }
+    /// What a press on "Too easy" or "Too hard" brings has still to come: the next step, or, taken back, what stood there before.
+    enum Call { case next, back }
+    @ObservationIgnored private var call: Call?
+    func call(_ own: Call) { call = own }
+    /// Told once, to whoever asks whether the time is over.
+    func takeCall() -> Call? { defer { call = nil }; return call }
+
     /// The way back to how all of it stood.
     func remember() -> () -> Void {
         let old = saved, before = (skipped, turnsDone, loudness, swaps), area = focus
         return { [weak self] in
             guard let self else { return }
+            call = .back
             (saved, fitted, (skipped, turnsDone, loudness, swaps)) = (old, nil, before)
             if let area, focus != area { _ = turnTo?(area) }
             look()
@@ -1215,11 +1225,11 @@ extension Course {
             if kind == .chorded, place["bassed:\(id)"] != nil { return isBuilt("bassed:\(id)") }
             if kind == .song, let own = members[Quiz.Kind.chorded.rawValue], !own.contains(where: isBuilt) { return false }
             let levels = (1...Phrase.levels).filter { place["phrase:\($0)"] != nil }, tune = String(id.prefix { $0 != "/" })
-            return levels.isEmpty || kind == .memory && learned[tune] != nil || WholeTunes.phrases[tune] ?? Phrase.levels <= (levels.last { isFirm("phrase:\($0)") } ?? 0) + 4
+            return levels.isEmpty || kind == .memory && learned[tune] != nil || (levels.last { isFirm("phrase:\($0)") }).map { WholeTunes.phrases[tune] ?? Phrase.levels <= $0 + 4 } == true
         }
         for before in [Quiz.Kind.roots, .whole] where kind != .whole && before != kind && place["\(before.rawValue):\(id)"] != nil { return isBuilt("\(before.rawValue):\(id)") }
         let levels = (1...Phrase.levels).filter { place["melody:\($0)"] != nil }
-        return levels.isEmpty || WholeTunes.phrases[id] ?? Phrase.levels <= (levels.last { isFirm("melody:\($0)") } ?? 0) + 4
+        return levels.isEmpty || (levels.last { isFirm("melody:\($0)") }).map { WholeTunes.phrases[id] ?? Phrase.levels <= $0 + 4 } == true
     }
 
     /// The step of Performing that opens another one. The cold start holds nothing up where it is not wanted.
