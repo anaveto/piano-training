@@ -73,6 +73,20 @@ def whole(score):
     return lean.lean(clock(root))
 
 
+def trim(root, starts=()):
+    """Takes off the bars behind the last note of the piano, a page that was never filled or further verses for the singer alone, and says how many they were. The bar line at their end goes to the last bar. `starts`: where each bar begins, as `sung` counts."""
+    parts = [p.findall('measure') for p in root.findall('part')]; last = max((i for p in parts for i, bar in enumerate(p) if bar.find('note/pitch') is not None), default=None)
+    if last is None or last + 1 >= len(parts[0]): return 0
+    for part, bars in zip(root.findall('part'), parts):
+        line = next((e for e in bars[-1].findall('barline') if e.get('location', 'right') == 'right'), None)
+        if line is not None and not any(e.get('location', 'right') == 'right' for e in bars[last].findall('barline')):
+            for e in line.findall('ending'): line.remove(e)
+            bars[last].append(line)
+        for bar in bars[last + 1:]: part.remove(bar)
+    if root.get('sung') and starts: root.set('sung', ' '.join(f'{key}:{a}:{min(int(b), starts[last + 1])}' for key, a, b in (n.split(':') for n in root.get('sung').split()) if int(a) < starts[last + 1]))
+    return len(parts[0]) - 1 - last
+
+
 FINEST, FARTHEST, PARTS = 1_000_000, 200, 720_720
 
 
@@ -237,26 +251,27 @@ def is_part(title, style=''):
 
 
 def breaks_off(end):
-    """Whether a movement plainly stops before its end, by what its last bars have (`ending`): many empty bars behind the last note, as in a page that was never filled, and no close."""
-    return end['empty'] >= 4 and not end['closes'] or end['open']
+    """Whether a movement plainly stops before its end, by what its last bars have (`ending`) and how many `empty` ones stood behind them: many, as in a page that was never filled, and no close, or more of them than of music
+    without a singer, whose further `verses` they can be."""
+    return end['empty'] >= 4 and not end['closes'] or end['empty'] > end['bars'] and not end['verses'] or end['open']
 
 
-def ending(root, first, last):
-    """How the bars from `first` up to `last` stop: how many `empty` ones follow the last note to the end of the file; whether the music `closes`: a last note or chord of a beat or more, or on the beat before a rest, with the
+def ending(root, first, last, empty=0):
+    """How the `bars` from `first` up to `last` stop: whether the music `closes`: a last note or chord of a beat or more, or on the beat before a rest, with the
     first or the third note of its key in the bass or a fermata; whether it is left `open`, with a tie into nothing."""
     bars = [p.findall('measure') for p in root.findall('part')]; count = len(bars[0]); sounding = [i for i in range(first, last) if any(b[i].find('note/pitch') is not None for b in bars if i < len(b))]
-    if not sounding: return dict(empty=count, closes=False, open=False)
+    own = dict(bars=last - first, empty=empty, verses=bool(root.get('sung')))
+    if not sounding: return dict(own, closes=False, open=False)
     final = [n for b in bars for n in b[sounding[-1]].findall('note') if n.find('pitch') is not None] if sounding else []
     ties = collections.Counter((extracts.midi(n), t.get('type')) for n in final for t in n.findall('tie')); sharps = [int(f.text) for b in bars[:1] for m in b[:last] for f in m.iter('fifths')] or [0]
     low = min(extracts.midi(n) for n in final) % 12; home = 7 * sharps[-1] % 12
-    return dict(empty=count - 1 - sounding[-1] if last >= count else 0, closes=low in (home, (home + 9) % 12) or any(n.find('notations/fermata') is not None for n in final), open=sounding[-1] == count - 1 and any(k == 'start' and c > ties[key, 'stop'] for (key, k), c in ties.items()))
+    return dict(own, closes=low in (home, (home + 9) % 12) or any(n.find('notations/fermata') is not None for n in final), open=sounding[-1] == count - 1 and any(k == 'start' and c > ties[key, 'stop'] for (key, k), c in ties.items()))
 
 
-def fills(root, first, last):
-    """How the bars from `first` up to `last` are filled: `silent`, the most in a row without a note; `again`, how often the same few bars come one behind the other, by more than four in five of all bars."""
+def again(root, first, last):
+    """How often the same few bars come one behind the other from `first` up to `last`, by more than four in five of all bars: a broken conversion writes them without end."""
     parts = [p.findall('measure') for p in root.findall('part')]; bars = [tuple((extracts.midi(n), n.findtext('duration')) for p in parts if i < len(p) for n in p[i].findall('note') if n.find('pitch') is not None) for i in range(first, last)]
-    return dict(silent=max((len(list(own)) for sounds, own in itertools.groupby(bars, key=bool) if not sounds), default=0),
-                again=max((len(bars) / p for p in range(1, len(bars) // AGAIN + 1) if sum(a == b for a, b in zip(bars, bars[p:])) > .8 * (len(bars) - p)), default=1))
+    return max((len(bars) / p for p in range(1, len(bars) // AGAIN + 1) if sum(a == b for a, b in zip(bars, bars[p:])) > .8 * (len(bars) - p)), default=1)
 
 
 # A piece
@@ -433,8 +448,7 @@ def one(job):
             text = text_of(piece); open(path, 'wb').write(text); source = path
         else: source = piece['path']
         score = extracts.Score(source, piece.get('sings', False), piece.get('piano'), piece.get('original'), cutter.about(piece) if 'shelf' not in piece else None, piece.get('shared', False), {**piece, 'written': piece.get('written')})
-        if 'shelf' in piece: root = ET.fromstring(text)
-        else: root = whole(score); text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text)
+        root = ET.fromstring(text) if 'shelf' in piece else whole(score); gone = trim(root, score.measures); text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text)
         read = app(path)
         if 'unread' in read: return index, dict(missing='the app does not read it: ' + read['unread'][:60])
         out = dict(written=score.written, numbers=numbers(score), staves=score.staves, bars=read['bars'], movements=[], whole=hands.misplaced(root), clef=hands.clef(root), low=hands.low(root) if len(root.findall('part')) == 1 else False)
@@ -443,7 +457,7 @@ def one(job):
         part = root.find('part')
         for own in read['movements']:
             a, last = score.measures[own['first']], own['first'] + own['bars']; b = score.measures[last] if last < len(score.measures) else score.end
-            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'end': ending(root, own['first'], last), **fills(root, own['first'], last), 'chain': chain(root, own['first'], last)})
+            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'end': ending(root, own['first'], last, gone if last == read['bars'] else 0), 'again': again(root, own['first'], last), 'chain': chain(root, own['first'], last)})
         return index, out
     except extracts.Unfit as e: return index, dict(missing='left out: ' + str(e))
     except Exception as e: return index, dict(missing=f'not read: {type(e).__name__} {str(e)[:60]}')
@@ -519,15 +533,14 @@ def played_at(root, tempos):
 
 def finish(job):
     """A piece at its full tempo: its text, if it changed, the seconds of each movement, {first bar: (with repeats, without)}, the tempos that the app gets beside the text, how many it does not take, and `places`."""
-    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; text = text_of(piece) if 'shelf' in piece else lzma.decompress(own['text']); root = ET.fromstring(text); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut), 'shelf' not in piece) if cut else {}
+    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; root = ET.fromstring(text_of(piece) if 'shelf' in piece else lzma.decompress(own['text'])); trim(root); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut), 'shelf' not in piece) if cut else {}
     for m in own['movements']:
         begin = begins[m['first']]
         if abs(m['tempo'] - begin) > .5 + .01 * begin: tempos[m['first']] = round(begin)
         tempos.update(inside(part, m, begin))
     if not tempos: return index, None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0, other
     left = tempos if 'shelf' in piece else played_at(root, tempos)
-    if 'shelf' not in piece: text = ET.tostring(root, encoding='utf-8')
-    open(path, 'wb').write(text); read = {m['first']: m for m in app(path, left)['movements']}; os.remove(path)
+    text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text); read = {m['first']: m for m in app(path, left)['movements']}; os.remove(path)
     return index, None if 'shelf' in piece else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items()), other
 
 
@@ -551,7 +564,7 @@ def doubles(movements):
     return gone
 
 
-ALIKE_PART, UNREAD_PART, LEAST_BARS, SILENT, AGAIN = .5, .1, 4, 4, 32
+ALIKE_PART, UNREAD_PART, LEAST_BARS, AGAIN = .5, .1, 4, 32
 
 
 def unfit(piece, own, m):
@@ -563,7 +576,6 @@ def unfit(piece, own, m):
     if own['low'] and any(s in piece['source'] for s in hands.SENT): return 'not for two hands: a low left hand under a treble clef'
     if m['bars'] < LEAST_BARS or m['notes'] < 8: return 'fewer than four bars'
     if breaks_off(m['end']): return 'breaks off'
-    if m['silent'] >= SILENT: return 'four bars or more without a note'
     if m['again'] >= AGAIN: return 'the same bars without end'
     if sum(m['unread'].values()) > UNREAD_PART * m['windows']: return 'bars that do not read: ' + m['unread'].most_common(1)[0][0]
     return None if m['levels'][m['sharps'] + 7] else 'too few notes'
