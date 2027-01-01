@@ -444,9 +444,9 @@ import Testing
     @MainActor private final class Stage {
         let settings: Settings, takes = Takes(scratch.appending(path: UUID().uuidString)), course: Course, statistics = Statistics(scratch.appending(path: UUID().uuidString))
         let small, wide, high: Work
-        init(_ keys: Int) {
+        init(_ keys: Int, _ part: ClosedRange<Int>? = nil) {
             var own = Settings()
-            (own.keyCount, own.mostKeys) = (keys, 88)
+            (own.keyCount, own.keyRange, own.mostKeys) = (keys, part, 88)
             (settings, course) = (own, Course(.performing, own, scratch.appending(path: UUID().uuidString)))
             func piece(_ id: String, _ right: String, _ left: String) -> Work {
                 let four = { (bars: String) in Array(repeating: bars, count: 3).joined(separator: " | ") }
@@ -483,8 +483,9 @@ import Testing
     }
 
     /// On 25 keys only what lies there is performed: the wide piece comes in nothing that the app chooses, needs 37 keys, and waits in the user's own programme. With 37 keys and with 88 it is there.
-    @Test(arguments: [(25, false), (32, false), (37, true), (61, true), (88, true)]) func whatIsPerformed(_ keys: Int, _ isWide: Bool) {
-        let own = Stage(keys), limits = own.settings.performing, takes = own.takes
+    @Test(arguments: [(25, nil, false), (32, nil, false), (37, nil, true), (61, nil, true), (88, nil, true), (88, 48...72, false), (88, 48...84, true)] as [(Int, ClosedRange<Int>?, Bool)])
+    func whatIsPerformed(_ keys: Int, _ part: ClosedRange<Int>?, _ isWide: Bool) {
+        let own = Stage(keys, part), limits = own.settings.performing, takes = own.takes
         defer { own.end() }
         var good = Outcome()
         (good.isReached, good.share) = (true, 1)
@@ -552,9 +553,22 @@ import Testing
         #expect(lower.verdict.share < 0.7, "\(lower.verdict.share)")
     }
 
+    /// Two octaves are set on the piano: the piece is played there, and the page says so.
+    @Test func performedOnAPart() async throws {
+        let own = Stage(88, 48...72), (entry, told) = try await own.plays(own.small, by: -12)
+        defer { own.end() }
+        #expect(told == "Play it one octave lower than written" && entry.verdict.share == 1 && entry.isRight)
+    }
+
+    /// What is told where nothing lies there, and how many keys the bars need.
+    @Test func whatIsToldOfAPart() {
+        let part = Room(keys: 88, only: 48...72), small = Room(keys: 25)
+        #expect(part.none == "None of your pieces lies on the keys from C3 to C5, which are set for the keyboard in use." && small.none == "None of your pieces lies on the 25 keys of the keyboard in use.")
+        #expect(part.needs(37) == "These bars need 37 keys, and 25 are set for the keyboard in use." && small.needs(37) == "These bars need 37 keys, and the keyboard in use has 25.")
+    }
+
     /// Short pieces from the app's collection: all of each lies on the keys, whichever level is asked for.
-    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [25, 37], [1.0, 4]) func shortPieces(_ keys: Int, _ level: Double) throws {
-        let room = Room(keys: keys)
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [Room(keys: 25), Room(keys: 37), Room(keys: 88, only: 53...77)], [1.0, 4]) func shortPieces(_ room: Room, _ level: Double) throws {
         var seen: Set<String> = []
         for _ in 0..<2 {
             let own = try #require(Shorts.shared.next(level: level, bars: 8...16, not: seen, on: room)), sheet = try #require(Shorts.shared.sheet(own))
@@ -577,8 +591,9 @@ import Testing
     }
 
     /// Three questions of Finding mistakes by the pedals and the keys that are there: each is right, and so is the beat that is played after it.
-    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [25, 49]) func mistakesFound(_ keys: Int) async throws {
-        let own = settings(keys) { ($0.autoFinding, $0.finding.chosen, $0.finding.kinds, $0.finding.tempo) = (false, ["what"], ["missed", "extra", "wrong"], 160) }, room = own.room
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces"), arguments: [(25, nil), (49, nil), (88, 48...72), (88, 60...71)] as [(Int, ClosedRange<Int>?)])
+    func mistakesFound(_ keys: Int, _ part: ClosedRange<Int>?) async throws {
+        let own = settings(keys) { ($0.keyRange, $0.autoFinding, $0.finding.chosen, $0.finding.kinds, $0.finding.tempo) = (part, false, ["what"], ["missed", "extra", "wrong"], 160) }, room = own.room
         let course = Course(.mistakes, own, scratch.appending(path: UUID().uuidString)), finder = MistakeFinder(Player(), Statistics(scratch.appending(path: UUID().uuidString)), course)
         finder.enter(); finder.start(own)
         for number in 1...3 {
@@ -590,6 +605,7 @@ import Testing
             _ = finder.act(.confirm)
             #expect(finder.isCorrect == true, "\(number): \(mistake.words), \(finder.marks)")
             let wanted = try #require(finder.wanted)
+            #expect((wanted + [key]).allSatisfy { room.range.contains(room.near($0)) })
             for key in wanted { finder.key(room.near(key), true) }
             #expect(finder.isFixed, "\(number): \(wanted.sorted())")
             await go(60) { finder.question?.id != question.id }
@@ -597,9 +613,15 @@ import Testing
         finder.stop()
     }
 
+    /// The key of a mistake is one of the twelve: on fewer keys Finding mistakes waits for more.
+    @Test(arguments: [(60...64, false), (60...70, false), (60...71, true), (53...77, true)]) func mistakesNeedTheTwelve(_ part: ClosedRange<Int>, _ isThere: Bool) {
+        let own = settings(88) { $0.keyRange = part }, course = Course(.mistakes, own, scratch.appending(path: UUID().uuidString))
+        #expect(course.isEmpty == !isThere && course.lacksKeys == !isThere)
+    }
+
     /// The real pieces of Scales and exercises: each lies on the keys, and a pattern for which there is none is not taken from those that are to come.
-    @Test(.enabled(if: Bundle.main.urls(forResourcesWithExtension: "figures", subdirectory: nil)?.isEmpty == false, "this copy of the app has no pieces with the patterns"), arguments: [25, 37]) func realPieces(_ keys: Int) {
-        let room = Room(keys: keys), groups = Set(Settings().technique.items.compactMap { Drill.split($0)?.group }).filter { Figures.name($0) != nil }.sorted()
+    @Test(.enabled(if: Bundle.main.urls(forResourcesWithExtension: "figures", subdirectory: nil)?.isEmpty == false, "this copy of the app has no pieces with the patterns"), arguments: [Room(keys: 25), Room(keys: 37), Room(keys: 88, only: 53...77)]) func realPieces(_ room: Room) {
+        let groups = Set(Settings().technique.items.compactMap { Drill.split($0)?.group }).filter { Figures.name($0) != nil }.sorted()
         var there = 0
         for group in groups {
             let row = Figures.row(group, 3, on: room)

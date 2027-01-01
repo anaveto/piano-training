@@ -91,7 +91,9 @@ struct Room: Equatable, Hashable {
     }
     /// And where bars need so many keys.
     func needs(_ needed: Int) -> String { "These bars need \(needed) keys, and \(isPart ? "\(keys) are set for the keyboard in use" : "the keyboard in use has \(keys)")." }
-    var none: String { "None of your pieces lies on " + (isPart ? "\(name), which are set for the keyboard in use." : "the \(keys) keys of the keyboard in use.") }
+    /// The keys that there are.
+    var there: String { isPart ? "\(name), which are set for the keyboard in use" : "the \(keys) keys of the keyboard in use" }
+    var none: String { "None of your pieces lies on \(there)." }
     /// Where any key counts, and the right hand's keys begin at this one: with a place for both hands on the keys as they are now.
     @MainActor func split(_ key: Int) -> Int {
         let edge = min(5, (keys - 1) / 2), own = (range.lowerBound + edge...range.upperBound - edge).contains(key) ? key : range.lowerBound + keys / 2
