@@ -666,7 +666,7 @@ if files.first == "-gone" { gone() } else if files.first == "-page" { page(files
         let base = (name as NSString).deletingPathExtension
         guard let data = try? Data(contentsOf: URL(fileURLWithPath: files[2] + "/" + base + ".musicxml")), var sheet = try? Sheet(file: data),
               let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: files[1] + "/" + name) as CFURL, nil), let picture = CGImageSourceCreateImageAtIndex(source, 0, nil) else { continue }
-        sheet.repairRhythm()
+        sheet.repairRhythm(data)
         let first = sheet, own = ScanRepair.plain(sheet, file: data, picture: picture)
         var all = ScanFixes(own.changes, own.doubts, in: &sheet)
         (pages, made, doubts) = (pages + 1, made + own.changes.count, doubts + own.doubts.count)

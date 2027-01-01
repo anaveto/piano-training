@@ -66,8 +66,16 @@ enum PhotoReader {
                 }
                 do {
                     guard let reader else { throw Sheet.Unfit("no reader of pictures") }
-                    let (sheet, own, unclear) = try await reader(picture, number + 1, note) { progress(number, $0) }
-                    out.unclear += unclear.map { $0.moved(out.sheet.bars.count) }
+                    let read = try await reader(picture, number + 1, note) { progress(number, $0) }
+                    var (sheet, own) = (read.sheet, read.fixes)
+                    if !out.sheet.bars.isEmpty {
+                        let before = out.sheet.time(at: out.sheet.bars.count - 1), isTold = sheet.goOn(after: out.sheet)
+                        // What the page before says, too, needs no comparing.
+                        if sheet.bars.first?.time == before { own.items.removeAll { $0.change.kind == .metre && $0.change.bars.lowerBound == 0 } }
+                        if isTold { own.add(doubts: [ScanRepair.metre(before, at: 0, from: "page before")]) }
+                        for place in own.items.indices { own.items[place].id = place }
+                    }
+                    out.unclear += read.unclear.map { $0.moved(out.sheet.bars.count) }
                     out.fixes.add(own, bars: out.sheet.bars.count, down: top)
                     if out.sheet.bars.isEmpty { out.sheet = sheet.moved(down: top) } else { out.sheet.append(sheet.moved(down: top)) }
                 } catch {
@@ -89,6 +97,8 @@ enum PhotoReader {
             let found = await KnownPiece.look(out.sheet, out.fixes, out.unclear, out.pages)
             (out.sheet, out.fixes, out.names) = (found.sheet, found.fixes, found.names)
         }
+        // The end of the piece tells the key, and that is on its last page.
+        out.sheet.isMinor = out.sheet.looksMinor
         // A bar that does not add up, or was made to.
         let bars = out.sheet.bars, wrong = bars.indices.filter { bars[$0].isRepaired || out.sheet.excess($0) != 0 }
         note.say("done: \(bars.count) bars, \(wrong.count) that did not add up\(wrong.isEmpty ? "" : " (\(wrong.prefix(40).map { String($0 + 1) }.joined(separator: " ")))"), \(out.empty.count) pages without notes\(4 * wrong.count > bars.count ? ": a poor reading" : "")")
@@ -171,7 +181,7 @@ enum PhotoReader {
             note.say("page \(page): read in \(String(format: "%.1f", SystemClock.now() - began)) s\(failed == 0 ? "" : ", failed \(failed)"), \(words.components(separatedBy: "<measure").count - 1) bars, \(words.components(separatedBy: "<pitch>").count - 1) notes, \(words.components(separatedBy: "<rest").count - 1) rests; kept as \(kept)")
             guard failed == 0 else { throw Sheet.Unfit(words) }
             var sheet = try Sheet(file: Data(words.utf8))
-            sheet.repairRhythm()
+            sheet.repairRhythm(Data(words.utf8))
             note.say("page \(page): lengths changed in bars \(sheet.bars.indices.filter { sheet.bars[$0].isRepaired }.map { String($0 + 1) }.joined(separator: " "))")
             let ink = ScanInk(image), own = ScanRepair.plain(sheet, file: Data(words.utf8), picture: image, ink: ink)
             var fixes = ScanFixes(own.changes, own.doubts, in: &sheet)

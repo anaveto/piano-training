@@ -145,6 +145,68 @@ import Testing
         #expect(Sheet.Event(pitches: [Sheet.Pitch(step: step, alter: alter)]).name == name)
     }
 
+    // MARK: Several pages
+
+    /// What the reader finds on each page, and what it was not sure of.
+    private func read(_ pages: [(sheet: Sheet, doubts: [ScanRepair.Change])]) async throws -> PhotoReader.Reading {
+        Scores.none()
+        nonisolated(unsafe) let pages = pages
+        PhotoReader.reader = { _, page, _, _ in
+            var sheet = pages[page - 1].sheet
+            let fixes = ScanFixes([], pages[page - 1].doubts, in: &sheet)
+            return (sheet, fixes, [])
+        }
+        return try await PhotoReader.read(pages.count, from: "a test", knows: false, progress: { _, _ in true }) { _ in Scores.picture() }
+    }
+
+    /// Wikipedia, Relative key: "The last note/chord also tends to be the tonic", and the last one stands on the last page. Without sharps and flats that is C major or A minor.
+    @Test(arguments: [("A2:1", "C3:1", false), ("C3:1", "A2:1", true)]) func theKeyIsThatOfTheLastPage(_ first: String, _ last: String, _ isMinor: Bool) async throws {
+        var pages = [first, last].map { (sheet: sheet([(0, "E5:2 D5:2 | E5:1"), (1, "G2:1 | \($0)")]), doubts: [ScanRepair.Change]()) }
+        // So the reader gives the first page alone.
+        pages[0].sheet.isMinor = !isMinor
+        #expect(try await read(pages).sheet.isMinor == isMinor)
+    }
+
+    /// Open Music Theory, Compound Meter: 6/8 and 3/4 are as long and have other beats. A time signature stands at the beginning and holds until another one comes: a page without one goes on in the metre before it, where the reader writes quarters.
+    /// One that is not as long is another one.
+    @Test(arguments: [("6/8", "3/4", false, "6/8", ["The time signature of bar 2 is taken from the page before: 6/8. 3/4 is as long. Please compare."]), ("6/8", "6/8", true, "6/8", []), ("2/2", "4/4", false, "2/2", []),
+                      ("3/4", "4/4", false, "4/4", []), ("3/4", "6/8", true, "6/8", ["The time signature of bar 2 is taken from the notes: 6/8. 3/4 is as long. Please compare."])])
+    func aPageGoesOnInTheMetreBeforeIt(_ first: String, _ second: String, _ isByNotes: Bool, _ metre: String, _ words: [String]) async throws {
+        func page(_ name: String) -> Sheet {
+            let own = name.split(separator: "/").map { Int($0)! }
+            return sheet([(0, own == [3, 4] || own == [6, 8] ? "C5:2." : "C5:1")], time: (own[0], own[1]))
+        }
+        let next = page(second), out = try await read([(page(first), []), (next, isByNotes ? [ScanRepair.metre(next.time(at: 0), at: 0, from: "notes")] : [])])
+        #expect([0, 1].map { out.sheet.time(at: $0).name } == [first, metre])
+        #expect(out.fixes.items.map(\.change.words) == words)
+    }
+
+    // MARK: The metre
+
+    private static let threes = ("C5:8 D5:8 E5:8 F5:8 E5:8 D5:8 | E5:8 F5:8 G5:8 F5:8 E5:8 D5:8", "C3:4. G3:4. | C3:4. G3:4."), twos = (threes.0, "C3:2. | G3:2.")
+
+    /// Open Music Theory, Compound Meter: in a compound metre each beat divides into three, in a simple one into two. Two beams of three eighths are 6/8, three of two are 3/4, though both bars are as long. Where the metre is not the one that was read the page tells it, and names the other one.
+    @Test(arguments: [("4/4", ("C5:4 D5:4 E5:4 | F5:2.", "C3:2. | G3:2."), [], "3/4", ["The time signature of bar 1 is taken from the notes: 3/4. 6/8 is as long. Please compare."]),
+                      ("3/4", threes, [0...2, 3...5], "6/8", ["The time signature of bar 1 is taken from the notes: 6/8. 3/4 is as long. Please compare."]),
+                      ("4/4", threes, [0...2, 3...5], "6/8", ["The time signature of bar 1 is taken from the notes: 6/8. 3/4 is as long. Please compare."]),
+                      ("3/4", twos, [0...1, 2...3, 4...5], "3/4", []), ("6/8", threes, [0...2, 3...5], "6/8", []),
+                      ("4/4", ("C5:4 D5:4 | F5:2", "C3:2 | G3:2"), [], "2/4", ["The time signature of bar 1 is taken from the notes: 2/4. Please compare."])] as [(String, (String, String), [ClosedRange<Int>], String, [String])])
+    func theMetreByTheNotes(_ read: String, _ notes: (String, String), _ beams: [ClosedRange<Int>], _ metre: String, _ words: [String]) throws {
+        let data = file(sheet([(0, notes.0), (1, notes.1)]), time: read, beams: beams)
+        var own = try Sheet(file: data)
+        own.repairRhythm(data)
+        #expect([0, 1].map { own.time(at: $0).name } == [metre, metre] && own.bars[1].time == nil)
+        #expect(ScanRepair.plain(own, file: data, picture: PrintedPage().picture()).doubts.map(\.words) == words)
+    }
+
+    /// A file whose times go below the beginning of the bar says nothing of the beats, and the metre stays as it was read.
+    @Test func aFileWithTimesBelowZero() throws {
+        let own = sheet([(0, Self.threes.0), (1, Self.threes.1)], time: (3, 4)), text = String(decoding: file(own, time: "3/4"), as: UTF8.self)
+        var new = own
+        new.repairRhythm(Data(text.replacingOccurrences(of: "<backup><duration>1440", with: "<backup><duration>9999").utf8))
+        #expect(text.contains("<backup><duration>1440") && new.time(at: 0).name == "3/4")
+    }
+
     // MARK: Words
 
     /// Wikipedia, Glossary of music terminology, has marcato, tenuto, agitato, tranquillo; they are Italian words, which end in -a, -e or -i with other nouns: "melodia marcata", "note tenute". What is no such ending was misread.

@@ -7,7 +7,7 @@ import Foundation
 /// stands alone and can be taken back alone.
 enum ScanRepair {
     struct Change: Identifiable, Equatable {
-        enum Kind: String, CaseIterable { case octaveLine, clef, doubleSign, sign, turn, bar, known }
+        enum Kind: String, CaseIterable { case octaveLine, clef, doubleSign, sign, turn, bar, metre, known }
         /// One note: its chord by bar, voice and place in the picture, which one of the chord from below, and what changes in it.
         struct Note: Equatable { let bar: Int, voice: Int, spot: CGPoint, rank: Int, steps: Int, was: Int, now: Int }
         let id: Int, kind: Kind, bars: ClosedRange<Int>, staff: Int
@@ -15,7 +15,7 @@ enum ScanRepair {
         let text: String
         var words: String {
             let bars = bars.count == 1 ? "bar \(bars.lowerBound + 1)" : "bars \(bars.lowerBound + 1) to \(bars.upperBound + 1)", first = "bar \(self.bars.lowerBound + 1)", hand = staff == 0 ? ", right hand" : ", left hand"
-            return text.replacingOccurrences(of: "@first", with: first + " on" + hand).replacingOccurrences(of: "@", with: bars + hand)
+            return text.replacingOccurrences(of: "@bar", with: "bar \(self.bars.lowerBound + 1)").replacingOccurrences(of: "@first", with: first + " on" + hand).replacingOccurrences(of: "@", with: bars + hand)
         }
         let notes: [Note]
         /// The clef that comes in with it, in the first bar.
@@ -60,7 +60,9 @@ enum ScanRepair {
     /// `file`: what the reader wrote for this picture, which `sheet` was made from. `changes` are made in the sheet; `doubts` are not, and can be with
     /// `made(in:)`. A doubt about a whole bar has no notes: it is only a place to look at.
     static func plain(_ sheet: Sheet, file: Data, picture: CGImage, ink: ScanInk? = nil) -> (sheet: Sheet, changes: [Change], doubts: [Change]) {
-        guard let root = Node.read(file), let ink = ink ?? ScanInk(picture) else { return (sheet, [], []) }
+        guard let root = Node.read(file) else { return (sheet, [], []) }
+        let metres = (try? Sheet(root)).map { Self.metres(sheet, $0) } ?? []
+        guard let ink = ink ?? ScanInk(picture) else { return (sheet, [], metres) }
         var page = Page(sheet, root, ink)
         page.clefs()
         // In a blurred picture and in thin print noise stands in rows, too.
@@ -68,7 +70,21 @@ enum ScanRepair {
         page.signs()
         page.turns()
         page.bars()
-        return (page.changes.reduce(sheet) { $1.made(in: $0) }, page.changes, page.doubts)
+        return (page.changes.reduce(sheet) { $1.made(in: $0) }, page.changes, page.doubts + metres)
+    }
+
+    /// A time signature that the reader did not write: it comes from the notes (SheetRepair.swift). Each is told once.
+    private static func metres(_ sheet: Sheet, _ read: Sheet) -> [Change] {
+        var told: [Sheet.Time] = []
+        return sheet.bars.indices.compactMap { bar in
+            guard let time = sheet.bars[bar].time, bar < read.bars.count, time.ticks != read.time(at: bar).ticks || time.unit != read.time(at: bar).unit, !told.contains(time) else { return nil }
+            told.append(time)
+            return metre(time, at: bar, from: "notes")
+        }
+    }
+    /// `from`: what says so.
+    static func metre(_ time: Sheet.Time, at bar: Int, from: String) -> Change {
+        Change(id: 1000 + bar, kind: .metre, bars: bar...bar, staff: 0, text: "The time signature of @bar is taken from the \(from): \(time.name). \(time.twin.map { "\($0.name) is as long. " } ?? "")Please compare.", notes: [])
     }
     static func doubts(_ sheet: Sheet, file: Data, picture: CGImage) -> [Change] { plain(sheet, file: file, picture: picture).doubts }
 
