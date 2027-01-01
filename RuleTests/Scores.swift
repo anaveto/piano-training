@@ -14,17 +14,19 @@ import Testing
         Draft.forget()
         (Inbox.shared.file, Inbox.shared.isOpen) = (nil, false)
         PhotoReader.reader = nil
+        PagesDesk.height = 400
         KnownPiece.knows = { sheet, fixes, _, _ in .init(sheet: sheet, fixes: fixes, names: []) }
         for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }
     }
 
-    /// Each with its number on it. `size`: of the paper, in points. `marks`: what the file says is in it, by the number of the page; `title`: what it says it is.
-    static func pages(_ count: Int, size: CGSize = CGSize(width: 595, height: 842), marks: [(name: String, page: Int)] = [], title: String? = nil) -> Data {
+    /// Each with its number on it. `size`: of the paper, in points. `marks`: what the file says is in it, by the number of the page; `title`: what it says it is; `isYellow`: as old paper is scanned.
+    static func pages(_ count: Int, size: CGSize = CGSize(width: 595, height: 842), marks: [(name: String, page: Int)] = [], title: String? = nil, isYellow: Bool = false) -> Data {
         let data = NSMutableData()
         var page = CGRect(origin: .zero, size: size)
         let context = CGContext(consumer: CGDataConsumer(data: data)!, mediaBox: &page, title.map { [kCGPDFContextTitle: $0] as CFDictionary })!
         for number in 1...count {
             context.beginPDFPage(nil)
+            if isYellow { context.setFillColor(red: 1, green: 0.9, blue: 0.7, alpha: 1); context.fill(page); context.setFillColor(gray: 0, alpha: 1) }
             for line in 0..<5 { context.stroke(CGRect(x: 70, y: 600 + 6 * line, width: 20 * number, height: 1)) }
             // With print on it: a file without any is a scan, and the names in it are compared with those of all books.
             context.textPosition = CGPoint(x: 70, y: 40)
@@ -36,8 +38,49 @@ import Testing
         return data as Data
     }
 
+    /// A PDF as a program for notes makes it, its notes signs of a font: on each page a piece of its own, two bars for both hands. `pieces`: four places on the staff of the
+    /// right hand, 0 for its top line to 8. `marks`: what the file says is in it, by the number of the page.
+    static func engraved(_ pieces: [[Int]], marks: [(name: String, page: Int)] = []) throws -> Data {
+        let file = try #require(Bundle.main.url(forResource: "data/fonts/Leipzig", withExtension: "woff2")), own = try #require(CTFontManagerCreateFontDescriptorFromData(try Data(contentsOf: file) as CFData))
+        let gap = 6.0, face = CTFontCreateWithFontDescriptor(own, 4 * gap, nil), data = NSMutableData()
+        var page = CGRect(x: 0, y: 0, width: 595, height: 842)
+        let consumer = try #require(CGDataConsumer(data: data)), context = try #require(CGContext(consumer: consumer, mediaBox: &page, nil)), left = 70.0, right = page.width - 70, tops = [200.0, 260.0], bottom = tops[1] + 4 * gap, middle = (left + right) / 2 + 20
+        func line(_ x: Double, _ y: Double, _ toX: Double, _ toY: Double, _ width: Double = 0.8) {
+            context.setLineWidth(width)
+            context.strokeLineSegments(between: [CGPoint(x: x, y: page.height - y), CGPoint(x: toX, y: page.height - toY)])
+        }
+        func sign(_ code: UInt16, _ x: Double, _ y: Double) {
+            var code = code, glyph = CGGlyph(), place = CGPoint(x: x, y: page.height - y)
+            CTFontGetGlyphsForCharacters(face, &code, &glyph, 1)
+            CTFontDrawGlyphs(face, &glyph, &place, 1, context)
+        }
+        for places in pieces {
+            context.beginPDFPage(nil)
+            line(left, tops[0], left, bottom)
+            for (hand, top) in tops.enumerated() {
+                for step in 0..<5 { line(left, top + Double(step) * gap, right, top + Double(step) * gap, 0.7) }
+                // The clef, 4/4, a bar line and the thick one at the end.
+                sign(hand == 0 ? 0xE050 : 0xE062, left + 6, top + (hand == 0 ? 3 : 1) * gap)
+                for step in [1.0, 3] { sign(0xE084, left + 30, top + step * gap) }
+                for (x, width) in [(middle, 0.8), (right - 5, 0.8), (right - 1.5, 3)] { line(x, top, x, top + 4 * gap, width) }
+                for from in [left + 55, middle + 15] {
+                    for (beat, place) in places.enumerated() {
+                        let x = from + 42 * Double(beat), y = top + Double(place + hand) * gap / 2
+                        sign(0xE0A4, x, y)
+                        line(x + 1.18 * gap, y - 1, x + 1.18 * gap, y - 3.5 * gap, 0.7)
+                    }
+                }
+            }
+            context.endPDFPage()
+        }
+        // An outline that PDFKit sets is not written.
+        if !marks.isEmpty { CGPDFContextSetOutline(context, [kCGPDFOutlineChildren as String: marks.map { [kCGPDFOutlineTitle as String: $0.name, kCGPDFOutlineDestination as String: $0.page] as [String: Any] }] as CFDictionary) }
+        context.closePDF()
+        return data as Data
+    }
+
     /// A tune of quarter notes, four in a bar, as a file with notes.
-    static func notes(_ bars: Int = 3, title: String = "", composer: String = "") -> Data {
+    nonisolated static func notes(_ bars: Int = 3, title: String = "", composer: String = "") -> Data {
         Data("""
         <?xml version="1.0" encoding="UTF-8"?><score-partwise version="3.1"><work><work-title>\(title)</work-title></work><identification><creator type="composer">\(composer)</creator></identification><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">\((1...bars).map { number in """
         <measure number="\(number)">\(number == 1 ? "<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>" : "")\(["C", "E", "G", "E"].map { "<note><pitch><step>\($0)</step><octave>4</octave></pitch><duration>1</duration><type>quarter</type></note>" }.joined())</measure>
