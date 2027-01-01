@@ -96,10 +96,10 @@ import Testing
     }
 
     /// The last stroke may have the key of the note that follows, a moment before it, a slow or a quick one: the key struck again at its time is that note, green. By the rhythm alone any key is a stroke.
-    /// Without that it was the note, too early or let go at once, and it stays yellow.
-    @Test(arguments: [("A4:4 D5:2 E5:4 | A4:1", "trill-mark", "D E D E"), ("A4:4 D5:2 E5:32 F5:32 G5:16 A5:8 | A4:1", "trill-mark", "D E D E"), ("A4:4 D5:2 D5:4 | A4:1", "trill-mark", "D E D E D"),
-                      ("A4:4 D5:2 D5:4 | A4:1", "tremolo-3", "D D D D D D")], [(true, false), (true, true), (false, false)])
-    func aStrokeBeforeTheSameKey(_ own: (line: String, mark: String, strokes: String), _ way: (comes: Bool, isRhythm: Bool)) throws {
+    /// Without that it was the note, too early or let go at once, and it stays yellow. Before a thirty-second note that is so from half the way to the hand's next note on, 0.0625 s here: 0.06 s is on time.
+    @Test(arguments: [("A4:4 D5:2 E5:4 | A4:1", "trill-mark", "D E D E", [0.06, 0.09]), ("A4:4 D5:2 E5:32 F5:32 G5:16 A5:8 | A4:1", "trill-mark", "D E D E", [0.09]), ("A4:4 D5:2 D5:4 | A4:1", "trill-mark", "D E D E D", [0.06, 0.09]),
+                      ("A4:4 D5:2 D5:4 | A4:1", "tremolo-3", "D D D D D D", [0.06, 0.09])], [(true, false), (true, true), (false, false)])
+    func aStrokeBeforeTheSameKey(_ own: (line: String, mark: String, strokes: String, early: [Double]), _ way: (comes: Bool, isRhythm: Bool)) throws {
         for before in [0.06, 0.09] {
             var music = sheet([(0, own.line)]), settings = Settings()
             music.bars[0].voices[0].events[1].marks.insert(own.mark)
@@ -112,7 +112,7 @@ import Testing
             let hits = exact(passage, adorns: false).filter { abs($0.on - 101) > 0.001 && (way.comes || abs($0.on - next) > 0.001) }
             play(passage, (strokes + hits).sorted { $0.on < $1.on })
             let marks = passage.piece.notes.indices.filter { passage.piece.notes[$0].key > 0 }.map { passage.marks[$0] }
-            #expect(marks == marks.indices.map { $0 == 2 && !way.comes ? .off : .right }, "\(before) s before; \(row(passage))")
+            #expect(marks == marks.indices.map { $0 == 2 && !way.comes && own.early.contains(before) ? .off : .right }, "\(before) s before; \(row(passage))")
             #expect(passage.extras.isEmpty, "\(passage.extras.map(\.key))")
         }
     }

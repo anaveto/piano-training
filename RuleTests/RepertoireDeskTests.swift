@@ -323,17 +323,25 @@ import Testing
         #expect(desk.found.works.isEmpty)
     }
 
-    /// The next letter comes while the list is being looked through.
+    /// The next letter comes while the list is being looked through: once before each piece of that work, until the waltz was there before the letter.
     @Test func whatIsFoundForWordsThatAreGoneIsNotShown() async {
-        desk.text = "chopin waltz"
-        let task = Task { await desk.search() }
-        await Waiting.shared.others()
-        Clock.now += 0.12
-        Waiting.shared.wake()
-        await Task.yield()
-        task.cancel()
-        await task.value
-        #expect(desk.found.works.isEmpty)
+        var stood: [Bool] = []
+        while stood.last != true, stood.count < 20 {
+            let desk = RepertoireDesk(hasList: true, Self.library([]))
+            desk.text = "chopin waltz"
+            let task = Task { await desk.search() }
+            await Waiting.shared.others()
+            Clock.now += 0.12
+            Waiting.shared.wake()
+            var left = stood.count
+            _ = await Gate.hold { left -= 1; return left < 0 }
+            stood.append(!desk.found.works.isEmpty)
+            task.cancel()
+            Gate.open()
+            await task.value
+            #expect(desk.found.works.isEmpty == !stood.last!, "the letter came after \(stood.count - 1) pieces of the work")
+        }
+        #expect(stood.count > 1 && stood.last == true, "\(stood)")
     }
 
     /// Only where the list has no piece with all the words, and after a moment.

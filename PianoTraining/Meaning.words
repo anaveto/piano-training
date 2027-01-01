@@ -17,6 +17,9 @@ The hard spot alone after | When an exercise of “Scales and exercises” or a 
 Put aside after | When an exercise gets no faster for this many days, it is left out for a while. | give up on exercise | stuck for days | pause stalled exercise | frustrated with one exercise | skip after no progress | shelve it | take a break from | not improving | park difficult ones | same speed for weeks | drop it temporarily | when to set aside | put aside | remove stuck ones
 Put aside for | How long such an exercise is left out. “No day”: it goes on as always. | how long skipped | pause length | days of rest | when it returns | exercise disappeared | bring it back sooner | never skip exercises | break from stuck exercise | shelved for days | time off | hidden exercise duration | keep practising it anyway | put aside duration | rest period
 A session takes about | What is begun is finished with all its tries, also after this time. Something else of the same field follows only if the session then ends nearer to it, by how long such a thing takes you. | time per subject | one topic too long | switch sooner | minutes per section | change subject after | longer on one topic | shorter sessions | five minutes each | how long is a block | bored of same thing | sight reading too long | move on faster | longer focus | switches too fast | minutes per topic | session length | time before changing | stay longer on one
+Improvising | So many of a hundred minutes of Automatic practice go to improvising, lead sheets and playing with others. | more time for improvising | improvisation share | minutes of improvising | how much of my practice is improvising | less improvising in the plan | no improvising in automatic practice | more jazz in my plan
+Listening | So many of a hundred minutes of Automatic practice go to what is played and told by ear. | more ear training each day | ear training share | minutes of ear training | how much of my practice is listening | less listening in the plan | no ear training in automatic practice | share of playing by ear
+Theory | So many of a hundred minutes of Automatic practice go to chord symbols, keys, intervals and progressions. | more theory each day | theory share | minutes of theory | how much of my practice is theory | less theory in the plan | no theory in automatic practice | share of chord symbols
 Other fields between two sessions of one | So many come before technique, listening or any other field has its turn again. With fewer fields switched on it is as many as there are. | same subject too often | more variety | not technique again so soon | mix subjects | alternate topics | how often technique comes back | spread out the same thing | gap between same subject | every third session | scales come too often | interleave practice | rotate subjects | same training twice in a row | break before it comes back | do not repeat a subject
 Questions in a row | So many questions of one kind come in “Notes and chords by ear”, “Chord notation” and “Keys, intervals, analysis”, and so many melodies and progressions in free tempo in “Playing by ear” and “Progressions”. Then something else has its turn. | how many questions | fewer questions at once | too many intervals in a row | shorter quiz | longer quiz | number of questions per round | melodies in a row | change question type sooner | questions per turn | quiz length | round size | ten questions then stop | too many melodies one after another
 Octaves, leaps and the like come after | While the key of the day has something left, one of the other groups of “Scales and exercises” comes after so many days of practice: octaves, double notes, fingers, left hand, leaps, pedal, dynamics. One that goes wrong in music comes earlier. | octaves more often | only scales come | never any leaps | trills and finger exercises sooner | when do the other exercises come | hanon every week | more than scales and chords | double notes too rare | too many octaves | left hand patterns less often | pedal exercises how often | days between octave sessions
@@ -1568,11 +1571,13 @@ Boogie |  | boogie bass
 Swing eighths |  | no swing
 7 against 5 |  | no 7 against 5
 Five to a beat |  | no quintuplets
+Accents in fives | five equal notes to a beat, some of them louder | accented quintuplets | quintuplet accents | five notes to a beat with accents | quintuplets as two and three
 One key, other fingers |  | repeated notes changing fingers
 Charleston |  | no charleston
 Dotted eighths |  | no dotted rhythm
 Sixths |  | wide intervals one hand
 Triplets |  | no triplets
+Accents in triplets | three equal notes to a beat, some of them louder | accented triplets | triplet accents | one note of a triplet louder | move the accent through triplets
 Chords joined by the pedal |  | pedal changes
 Alberti bass |  | alberti bass
 Bossa nova clave |  | no bossa nova
@@ -1624,9 +1629,12 @@ Tritone |  | tritone augmented fourth transposing
 A tune with the main chords |  | chords under the tune
 Two and four against three eighths |  | two or four against three
 Sixteenths |  | four notes to a beat
+Accents in sixteenths | four even notes in the time of a quarter, some of them louder | accented sixteenths | accents in semiquavers | sixteenth note accents | one of four sixteenths louder | move the accent through sixteenths
 Five fingers in one place |  | first five scale notes
 Seven to a beat |  | seven equal notes per beat
+Accents in sevens | seven equal notes to a beat, some of them louder | accented septuplets | septuplet accents | seven notes to a beat with accents | accents in septuplets
 Eighths | two notes to a beat | quavers | two to a beat | 1 and 2 and
+Accents in eighths | even eighths, some of them louder | accented eighths | accents in quavers | eighth note accents | one of two eighths louder | stress the offbeat eighth
 Syncopated eighths | longer notes that begin between the beats | syncopation | offbeat rhythms | notes between the beats | syncopated quavers | tied eighths | off-beat quaver patterns
 Eighths off the beat | a rest on the beat, or a note on it and a rest after it | upbeats | play on the and | offbeat quavers | rest on the beat | ska rhythm
 Ritardando | the beat gets slower towards the end | rit | slowing down | slow down at the end | rallentando | getting slower
@@ -1636,13 +1644,16 @@ Syncopated sixteenths | longer notes that begin a quarter of a beat after the be
 Three to a beat | as in 6/8: beats of three eighths | 6/8 time | compound time | compound metre | dotted quarter beat | jig rhythm | 12/8 | compound time counting practice
 Triplets with long notes and rests | a beat in three parts, with a note of two parts or a silence | broken triplets | triplet with a rest | shuffle triplets | quarter and eighth triplet
 Three to a beat, with rests | as in 6/8, with silences in the beat | 6/8 with rests | compound time rests | rests in 6/8 | rests inside jig rhythm
+Three to a beat, with accents | as in 6/8: three even notes to a beat, some of them louder | accents in 6/8 | 6/8 with accents | accented eighths in 6/8 | compound time accents | one of three eighths louder in 6/8
 Changing metres | each bar can have another metre | mixed meter | time signature changes | changing time signatures | odd bars | switch between 3/4 and 4/4
 3 against 2 | 3 equal notes of the right hand in the time of 2 of the left | 3 over 2 | 3:2 polyrhythm | three on two | cross rhythm 3 2
 Thirty-seconds | up to eight notes to a beat | 32nd notes | demisemiquavers | very fast notes | thirty second notes | eight notes each beat
+Accents in thirty-seconds | eight even notes in the time of a quarter, some of them louder | accented 32nd notes | accents in demisemiquavers | thirty-second note accents | accents in 32nds
 Accelerando | the beat gets faster towards the end | speeding up | getting faster | accel | faster and faster
 Accelerando, then ritardando | the beat gets faster, then slower again | rubato | faster then slower | push and pull the tempo | speed up and slow down
 Slower and faster on your own | while the tempo changes, the metronome ticks only on the first beat of each bar | rubato without the metronome | change tempo by myself | metronome only on one | keep the tempo change alone
 Six to a beat | sextuplets: six equal notes in one beat | sextuplets | sixtuplets | 6 notes per beat | sextuplet rhythm
+Accents in sixes | six equal notes to a beat, with accents in twos or threes | accented sextuplets | sextuplet accents | six notes to a beat with accents | accents in sextuplets in twos or threes
 Tresillo, 3+3+2 | long, long, short: three notes over four beats | latin rhythm | 3 3 2 rhythm | reggaeton beat | tresillo bass | latin clave type rhythm
 Habanera | long, short and two equal notes: the bass of a tango | tango rhythm | carmen rhythm | tango bass | spanish dance rhythm
 3 against 4 | 3 equal notes of the right hand in the time of 4 of the left | 3 over 4 | 3:4 polyrhythm | three on four | cross rhythm 3 4
