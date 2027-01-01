@@ -159,8 +159,6 @@ import Vision
             return all()[count - 1]
         }
         func picture(_ name: String) { Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "rapid fire \(name).png") }
-        try await app.see("This is C4")
-        picture("begin")
         let first = try await heard(1)
         try await app.see("Play the note")
         #expect(app.one("Empty staff") != nil && app.one("I don’t know")?.isHittable == true)
@@ -171,7 +169,8 @@ import Vision
         #expect(app.says("100%"), "\(app.all.compactMap(\.label))")
         try await app.strike([[second[0] + 1]])
         try await app.see("Once more")
-        #expect(try await heard(3) == second && app.one("Empty staff") != nil)
+        #expect(try await heard(3) == second && app.one("Sheet music") != nil)
+        picture("once more")
         try await app.strike([[second[0] + 1]])
         try await app.see("Play this note")
         #expect(try await heard(4) == second && app.one("Sheet music") != nil)

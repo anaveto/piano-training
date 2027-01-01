@@ -321,7 +321,7 @@ struct Guide: Equatable {
         case .rapid:
             let own = settings.rapid, time = "\(own.answer.formatted()) seconds"
             return Guide(subject.title, "A note sounds for a moment. Play it at once.", [
-                "What to do": "Play what you hear, without thinking about it. As soon as you lift the right keys, the next question sounds. At the beginning a C sounds and stands on the staff, so that you have something to go by. After a mistake you hear the question once more and have another \(time). If that goes wrong, too, the answer stands on the staff and sounds, and you play it, with no time limit.",
+                "What to do": "Play what you hear, without thinking about it. As soon as you lift the right keys, the next question sounds. After a mistake you hear the question once more and have another \(time). If that goes wrong, too, the answer stands on the staff and sounds, and you play it, with no time limit.",
                 "What counts": "The very notes that sounded, all of a chord down together, within \(time) after the sound. Only the first answer counts for your score.",
                 "How it goes on": "First C4 to G4. What you know makes room for new notes: the other white keys, the black ones, more octaves, then two notes at once, three, and more. It is so hard that you get \(settings.practiceLow) to \(settings.practiceHigh)% right: easier after mistakes, harder when it goes well. After \(counted(own.minutes, "minute")) the round is over."])
         case .keys:
