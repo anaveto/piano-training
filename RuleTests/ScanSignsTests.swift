@@ -123,6 +123,15 @@ import Testing
         #expect(read.signsInWords == ["crescendo right 1.3", "stop right 2.2", "diminuendo left 2.2", "stop left 2.5"])
     }
 
+    /// The two lines of a long one are as close as one thick line for many spaces before they meet: it begins and ends where they meet.
+    @Test(arguments: [(0.0, 1.4, "crescendo"), (1.4, 0, "diminuendo")]) func aLongHairpin(_ open: Double, _ close: Double, _ name: String) throws {
+        let page = PrintedPage()
+        page.hairpin(PrintedPage.x(0, 0), PrintedPage.x(1, 960), PrintedPage.top(0, 0) + 7.5 * PrintedPage.u, open: open, close: close)
+        page.hairpin(PrintedPage.x(0, 480), PrintedPage.x(1, 480), PrintedPage.under(0, 3), open: open, close: close)
+        let read = try page.read().sheet
+        #expect(read.signsInWords == ["\(name) right 1.1", "\(name) left 1.2", "stop right 2.3", "stop left 2.2"])
+    }
+
     /// It begins anew in the next line with its lines apart.
     @Test func aHairpinOverTwoLines() throws {
         let page = PrintedPage(right: [[5, 6, 7, 6], [7, 6, 5, 6], [5, 6, 7, 6], [7, 6, 5, 6]], left: [[2, 3, 2, 1], [1, 2, 3, 2], [2, 3, 2, 1], [1, 2, 3, 2]])

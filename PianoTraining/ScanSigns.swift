@@ -378,7 +378,8 @@ struct ScanSigns {
 
     // MARK: Hairpins
 
-    private struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double }
+    /// `alone`: how far one of its lines goes on past the other towards the point where they meet.
+    private struct Pin { var from: Double, to: Double, y: Double, open: Double, close: Double, alone: Double }
 
     /// Two lines that meet at one end.
     private mutating func hairpins() {
@@ -397,7 +398,8 @@ struct ScanSigns {
                     // Both are straight: a slur beside one is none.
                     func isStraight(_ line: Stroke) -> Bool { let (from, to) = (line.y(at: x0), line.y(at: x1)); return (1...3).allSatisfy { abs(line.y(at: x0 + (x1 - x0) * Double($0) / 4) - from - (to - from) * Double($0) / 4) < 0.13 * u + 0.004 * (x1 - x0) } }
                     guard x1 - x0 >= u, isStraight(a), isStraight(b) else { return }
-                    pins.append(Pin(from: x0, to: x1, y: (a.y(at: x0) + b.y(at: x1)) / 2, open: first, close: last))
+                    let alone = last > first ? x0 - min(a.from.x, b.from.x) : max(a.to.x, b.to.x) - x1
+                    pins.append(Pin(from: x0, to: x1, y: (a.y(at: x0) + b.y(at: x1)) / 2, open: first, close: last, alone: alone))
                 }
                 let top = gaps.indices.max { gaps[$0] < gaps[$1] }!, low = gaps.indices.min { gaps[$0] < gaps[$1] }!
                 if gaps[top] - max(gaps[0], gaps[steps]) > 0.25 * u { add(0...top); add(top...steps) } else if min(gaps[0], gaps[steps]) - gaps[low] > 0.25 * u { add(0...low); add(low...steps) } else { add(0...steps) }
@@ -410,7 +412,7 @@ struct ScanSigns {
         for pin in pins {
             if let i = out.firstIndex(where: { old in
                 (-0.5 * u...3 * u).contains(pin.from - old.to) && abs(old.y - pin.y) < u && (old.close > old.open) == (pin.close > pin.open) && abs(old.close + (old.close - old.open) / (old.to - old.from) * (pin.from - old.to) - pin.open) < 0.35 * u
-            }) { (out[i].to, out[i].close) = (pin.to, pin.close) } else { out.append(pin) }
+            }) { (out[i].to, out[i].close, out[i].alone) = (pin.to, pin.close, pin.close > pin.open ? out[i].alone : pin.alone) } else { out.append(pin) }
         }
         // Of several that lie over each other the longest is one.
         out = out.sorted { $0.to - $0.from > $1.to - $1.from }.reduce(into: []) { kept, pin in
@@ -419,7 +421,7 @@ struct ScanSigns {
         // Up to the point where the two lines meet: there they are one, and thick.
         out = out.map { pin in
             var own = pin
-            let grows = (pin.close - pin.open) / (pin.to - pin.from), far = min(4 * u, min(pin.open, pin.close) / abs(grows))
+            let grows = (pin.close - pin.open) / (pin.to - pin.from), far = min(max(4 * u, pin.alone), min(pin.open, pin.close) / abs(grows))
             if grows > 0 { own.from -= far } else { own.to += far }
             return own
         }
