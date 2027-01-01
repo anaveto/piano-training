@@ -294,6 +294,26 @@ import Testing
         #expect(whole.contains { Set($0.map(\.subject)).isSuperset(of: [.chords, .theory]) }, "\(whole.map { $0.map(\.title) })")
     }
 
+    /// The bars of a real piece come right after the exercise that has their pattern, before anything else of the field; after the five minutes nothing new begins.
+    @Test(.enabled(if: !figuresInPieces.isEmpty && Fingering.isThere, "this copy of the app has no pieces for the exercises"), arguments: [(60.0, false), (400, true)]) func aRealPieceComesRightAfter(_ seconds: Double, _ isOver: Bool) throws {
+        let day = Rounds([.technique, .fingers]), practice = day.practice, course = try #require(day.courses[.technique])
+        practice.start()
+        try #require(practice.block?.part == Area.keys)
+        practice.begin()
+        #expect(!practice.isOver())
+        guard case .climb(let own, var climb)? = course.nextTurn(practice.settings.push) else { Issue.record("nothing comes"); return }
+        while !climb.isOver {
+            let tempo = climb.tempo, isGraded = if case .graded = climb.round { true } else { false }
+            _ = climb.count(isGraded ? .clean : .free, practice.settings.push)
+            _ = Speeds.shared.keep(climb, of: own.id, clean: isGraded ? tempo : nil)
+        }
+        course.climbed(own, climb)
+        for _ in 0..<Int(seconds / 5) { Clock.now += 5; practice.practise() }
+        #expect(course.owedPiece(in: Area.keys) == own.id && practice.isOver() == isOver)
+        #expect(course.takePiece() == own.id && course.owedPiece(in: Area.keys) == nil)
+        #expect(practice.isOver(), "Fingering is the next thing of the field")
+    }
+
     /// So many melodies in free tempo are one thing, as questions are, before something else of the field follows; in time each is one. In another key they never have a beat.
     @Test(arguments: [(Subject.byEar, true), (.byEar, false), (.shift, true)]) func melodiesComeInARow(_ subject: Subject, _ isFree: Bool) throws {
         var settings = Settings()

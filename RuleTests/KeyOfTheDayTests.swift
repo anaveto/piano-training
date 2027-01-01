@@ -88,6 +88,34 @@ import Testing
         reader.stop()
     }
 
+    // MARK: Real pieces
+
+    /// "The end goal is always real pieces": once an exercise was clean at the tempo of its level some bars with its pattern come right after it, in this key where there are such. Each pattern has them once a day, and none
+    /// comes while the exercise is slower.
+    @Test(.enabled(if: !figuresInPieces.isEmpty, "this copy of the app has no pieces for the exercises"), arguments: [30, 120]) func realPieces(_ able: Int) {
+        let learner = Learner()
+        for key in ["C", "G"] {
+            let before = learner.pieces.count, day = learner.practise(upTo: able), came = learner.pieces.dropFirst(before), patterns = came.compactMap { Figures.name($0) }
+            #expect(Set(patterns) == (able < 60 ? [] : Set(day.compactMap { Figures.name($0.id) })) && Set(patterns).count == patterns.count, "\(key): \(came)")
+            for id in came { #expect(learner.course.fast(id).map(\.name) == [key]) }
+            learner.nextDay()
+        }
+        #expect(able < 60 || learner.pieces.first == Self.first[0])
+    }
+
+    /// Where it was clean at that tempo when it was played last: in C on the first day, nowhere after a slower one in G, in D on the third.
+    @Test func whereItWasReached() {
+        let learner = Learner(), id = Self.first[0]
+        var all: [[String]] = []
+        for (able, count) in [(100, 1), (30, 50), (120, 50)] {
+            _ = learner.practise(upTo: able, most: count)
+            all.append(learner.course.fast(id).map(\.name))
+            learner.nextDay()
+        }
+        #expect(all == [["C"], [], ["D"]])
+        #expect(learner.course.reached(inKeys: id).speed == 100)
+    }
+
     // MARK: Where somebody stands
 
     private func learner(scale: Double, clean: [String: Int] = [:]) throws -> Learner {

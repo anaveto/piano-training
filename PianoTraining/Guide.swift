@@ -746,7 +746,7 @@ extension Guide {
                 "From your music": "A few bars of a page in a photo, of a piece, or written by hand become an exercise of their own: hands together, then in every key. No piece is added.",
                 "How it goes": climb + (settings.push.keys > 0 ? " Each day has one key, the one that waited longest." : " One key is worked at a time, then the next one."),
                 "When it gets no faster": stops(settings),
-                "In real pieces": settings.technique.pieces ? "Once an exercise is clean at \(settings.technique.piecesFrom)% of its goal, or at the end of its quarter notes, some bars of a real piece with the same pattern come after it, easy ones first." : nil,
+                "In real pieces": settings.technique.pieces ? "Once an exercise is clean at \(settings.technique.piecesFrom)% of its goal, or at the end of its quarter notes, some bars of a real piece with the same pattern come after it, easy ones first. In the key of the day they come once the tempo of its level was clean, for each pattern once a day." : nil,
                 "How fast": "The goal is even sixteenth notes at \(settings.technique.most / 4) beats a minute; slower for chords, octaves and leaps.",
                 "How it starts": start(.technique, settings),
                 "By hand": own])
