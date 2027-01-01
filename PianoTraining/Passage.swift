@@ -219,6 +219,8 @@ final class Passage {
     var isBefore: Bool { isPractice || tapping?.isHeard == true }
     /// Its time stands.
     var isScheduled: Bool { tick > 0 }
+    /// It is not known any more when it begins.
+    func loseTime() { tick = 0 }
 
     /// The caption without the words that a passage adds to it by itself.
     private var bare: String? { caption.map { $0.components(separatedBy: " · ").dropLast(words.count).joined(separator: " · ") }.flatMap { $0.isEmpty ? nil : $0 } }
@@ -269,7 +271,8 @@ final class Passage {
         let own = Passage(piece, settings, grade: grade, tempo: tempo, hand: hand, caption: head, item: item, extract: style.map { (id, $0, level ?? 0) }, strict: strict, accent: accent, shade: shade, tapping: tapping,
                           heart: heart, isStepwise: isStepwise, isByHand: isByHand, swing: tapping?.swing ?? share)
         (own.isRepeated, own.isAgain, own.keepsSecret, own.isPushed, own.bars, own.source, own.difficulties, own.bends, own.ways, own.goesOn) = (isRepeated, isAgain, keepsSecret, isPushed, bars, source, difficulties, bends, ways, goesOn)
-        (own.isFree, own.closes) = (isSought, closes)
+        if isSought { own.waitForNotes() }
+        own.closes = closes
         return own
     }
 
@@ -562,10 +565,18 @@ final class Passage {
         return near.map { 12 * Int((Double(key - $0.key) / 12).rounded()) } ?? 0
     }
 
-    /// The music waits in it for the notes, and they are graded: it is looked for on the keys.
-    func waitForNotes() { isFree = true }
-    /// What was heard is looked for without a beat: each note in its order, and it is over with the last one.
-    var isSought: Bool { isFree && !isPractice && tapping?.isByEar == true }
+    /// The music waits in it for the notes, and they are graded: it is looked for on the keys. The app plays nothing with it, as nobody keeps the time.
+    func waitForNotes() {
+        isFree = true
+        tapping?.bass = []
+        tapping?.plays = nil
+        tapping?.isAccompanied = false
+        tapping?.bends = []
+    }
+    /// What was heard, or stands there as chord symbols, is looked for without a beat: each note in its order, and it is over with the last one.
+    var isSought: Bool { isFree && !isPractice }
+    /// This note is looked for, and a wrong key was struck for it: now the page shows it.
+    private func isHelped(_ note: Int) -> Bool { seeking?.isMissed == true && step < steps.count && steps[step].contains { dues[$0].notes.contains(note) } }
 
     /// It may be played in another octave.
     private func isAnywhere(_ due: Due) -> Bool { tapping?.isAnywhere == true && (tapping!.secret.isEmpty || due.notes.allSatisfy(tapping!.secret.contains)) }
@@ -579,16 +590,16 @@ final class Passage {
         // By ear the struck keys tell in a row what they were (`presses`).
         if tapping?.isByEar == true, isOpenEnded || !isSeen(note) { return nil }
         // In free tempo nothing is wrong: green alone, and only where it is certain which note was meant.
-        if isOpenEnded { return isBlind || told(note) != .right ? nil : .right }
+        if isOpenEnded, !isSought { return isBlind || told(note) != .right ? nil : .right }
         return isPractice ? nil : told(note)
     }
     /// The wrong keys, as far as they are shown.
-    var shownExtras: [Extra] { isPractice || isOpenEnded || tapping?.isByEar == true ? [] : extras }
+    var shownExtras: [Extra] { isPractice || isOpenEnded && !isSought || tapping?.isByEar == true ? [] : extras }
     private func told(_ note: Int) -> Mark? { isScored(at: Double(piece.notes[note].start)) ? marks[note] : nil }
     /// The note is not hidden, or not any longer.
     func isSeen(_ note: Int) -> Bool {
         if let own = tapping, own.isByEar { return piece.notes[note].key > 0 && piece.notes[note].start < own.shown && own.shownHand ?? piece.notes[note].staff == piece.notes[note].staff }
-        return !secret.contains(note) || isOpenEnded && !keepsSecret && astray.keys.contains { dues[$0].notes.contains(note) } || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(keepsSecret ? 0 : scored, tapping.map { $0.shownHand ?? piece.notes[note].staff == piece.notes[note].staff ? $0.shown : 0 } ?? 0) || !keepsSecret && told(note) != nil
+        return !secret.contains(note) || isHelped(note) || isOpenEnded && !keepsSecret && astray.keys.contains { dues[$0].notes.contains(note) } || isStepwise && piece.notes[note].start <= shownTo || piece.notes[note].start < max(keepsSecret ? 0 : scored, tapping.map { $0.shownHand ?? piece.notes[note].staff == piece.notes[note].staff ? $0.shown : 0 } ?? 0) || !keepsSecret && told(note) != nil
     }
     /// How right a key was that was struck, as far as it is shown.
     func mark(_ press: Press) -> Mark? {
@@ -1384,7 +1395,7 @@ final class Passage {
     private func within(_ tick: Double) -> Int { min(piece.ticks - 1, max(0, Int(tick))) }
 
     /// Someone played, right or wrong: as many keys, at least, as the share that is set.
-    var isPlayed: Bool { 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
+    var isPlayed: Bool { seeking != nil ? isDone : 100 * (dues.filter { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off }.count + extras.count) >= settings.leastPlayed * dues.count }
 
     /// At least one key was struck, right or wrong.
     var isBegun: Bool { !extras.isEmpty || dues.contains { marks[$0.notes[0]] == .right || marks[$0.notes[0]] == .off } }
@@ -1421,7 +1432,7 @@ final class Passage {
 
     /// Milliseconds late on average, early if negative, and how much that changes.
     var lateness: (mean: Double, spread: Double)? {
-        let all = dues.filter { $0.after != nil && marks[$0.notes[0]] != .wrong }.map { Double($0.after!) }
+        let all = isOpenEnded ? [] : dues.filter { $0.after != nil && marks[$0.notes[0]] != .wrong }.map { Double($0.after!) }
         guard all.count > 3 else { return nil }
         let mean = all.reduce(0, +) / Double(all.count)
         return (mean, (all.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(all.count)).squareRoot())
@@ -1449,6 +1460,8 @@ final class Passage {
     @ObservationIgnored private var hands: Follower?
     /// The same of what is looked for by ear.
     @ObservationIgnored private(set) var seeking: Seeking?
+    /// The keys that were struck in it.
+    @ObservationIgnored private var sought: [Int] = []
     /// When each of the steps was struck the last time, and in which run through the music.
     @ObservationIgnored private var struck: [(time: Double, run: Int)?] = []
     /// What was struck in its place at any time, however often it was begun again.
@@ -1466,8 +1479,8 @@ final class Passage {
         steps = Dictionary(grouping: dues.indices) { begin(dues[$0]) }.sorted { $0.key < $1.key }.map(\.value)
         if isSought {
             seeking = Seeking(steps.map { Set($0.map { dues[$0].key }) }, free: steps.map { step in tapping?.tensions.last { $0.tick <= begin(dues[step[0]]) }?.keys ?? [] },
-                              octaves: tapping?.isAnywhere == true ? .any : tapping?.isMovable == true || isAfloat ? .one : .same)
-            (everStruck, over) = ([], steps.isEmpty ? 0 : nil)
+                              octaves: tapping?.isAnywhere == true ? tapping!.isByEar ? .any : .each : tapping?.isMovable == true || isAfloat ? .one : .same)
+            (everStruck, sought, over) = ([], [], steps.isEmpty ? 0 : nil)
             return
         }
         var bar = -1, starts: Set<Int> = []
@@ -1562,19 +1575,41 @@ final class Passage {
         let before = step, sort = seeking!.hear(key, at: time), sorts = seeking!.sorts
         // What a key was that may have begun the music again shows the next one.
         for index in presses.indices where sorts.indices.contains(index) && presses[index].mark != mark(sorts[index]) { presses[index].mark = mark(sorts[index]) }
-        let keys = presses.map { $0.pressed - shift } + [key]
+        sought.append(key)
+        let keys = sought
         extras = sorts.indices.filter { sorts[$0] == .wrong && keys.indices.contains($0) }.map { index in
             let at = Double(begin(dues[steps[min(seeking!.stood[index], steps.count - 1)][0]]))
             return Extra(key: keys[index], staff: Double(keys[index]) >= border ? 0 : 1, tick: at, after: at, rest: nil)
         }
-        for index in steps[before..<step].joined() {
-            (dues[index].state, dues[index].after, dues[index].velocity, dues[index].struck) = (.done, 0, velocity, dues[index].key)
-            dues[index].notes.forEach { marks[$0] = .right }
+        for number in before..<step {
+            // Each note has the nearest key of its tone; the others double it.
+            var open = keys.indices.filter { seeking!.stood[$0] == number && sorts[$0] == .right }.map { keys[$0] }
+            for index in steps[number] {
+                let own = open.indices.filter { (open[$0] - dues[index].key) % 12 == 0 }.min { abs(open[$0] - dues[index].key) < abs(open[$1] - dues[index].key) }.map { open.remove(at: $0) }
+                (dues[index].state, dues[index].after, dues[index].velocity, dues[index].struck) = (.done, 0, velocity, own ?? dues[index].key)
+                dues[index].notes.forEach { marks[$0] = .right }
+            }
+            open.forEach { double($0) }
+            // The right notes, but not in the position nearest to the chord before: it is found, but not with the first keys.
+            astray = far()
+            let isFar = steps[number].filter { astray[$0] != nil }
+            for index in isFar { dues[index].notes.forEach { marks[$0] = .wrong } }
+            if !isFar.isEmpty { seeking!.miss(number) }
         }
         everStruck.formUnion(steps[before..<step].joined())
         log.notice("sought \(key): \(sort == .right ? "right" : sort == .wrong ? "wrong" : "not known yet", privacy: .public), \(self.step) of \(self.steps.count) found")
-        if seeking!.isFound { over = time }
+        if seeking!.isFound {
+            over = time
+            // What by ear stays hidden is seen here to the last chord.
+            if tapping?.isByEar != true { open(to: piece.ticks) }
+        }
         return mark(sort)
+    }
+
+    /// The search is over, and this key came with its last chord: one of its tones once more, in another octave, too.
+    func isWithLast(_ key: Int, at time: Double) -> Bool {
+        guard isSought, let over, time - over < Seeking.together, let last = steps.last, last.count > 1 else { return false }
+        return last.contains { (dues[$0].key - key) % 12 == 0 }
     }
 
     /// It was played on to the last note, but one before it was wrong.
