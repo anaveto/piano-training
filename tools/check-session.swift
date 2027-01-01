@@ -1201,7 +1201,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         let first = reader.passages.first { !$0.isBefore }!
         hand.change = { _, _, _, _ in [] }
         hand.go(Clock.now + 600) { first.isScheduled }
-        // In free tempo it has no end while nobody plays.
+        // In free tempo nobody plays either, and then it has no end.
+        hand.due = .infinity
         hand.go(first.end < .infinity ? first.end + 0.3 : Clock.now + 20); reader.pass()
         expect("\(own.name): \"I can't play this\" just after the end of one that was left alone counts once, for that one: \(reader.course.placement?.questions ?? -1) asked, missed \(reader.course.placement?.missed.count ?? -1)", reader.course.placement?.questions == 1 && reader.course.placement?.missed.isEmpty != true || own.subject == .technique && reader.course.placement?.questions == 1)
         reader.stop()
