@@ -23,7 +23,7 @@ import Testing
         #expect(rows.lines(.keys).count == 6 && rows.button(.keys) == "Fewer")
     }
     @Test func fiveNeedNoButton() { #expect(SkillRows(report: report(Array(Self.six.prefix(5)))).button(.keys) == nil) }
-    @Test func onesOwnPiecesAndARecitalAreNoAbility() { #expect(Subject.there.filter { !SkillRows.subjects.contains($0) } == [.passages, .performing]) }
+    @Test func onesOwnPiecesARecitalAndRapidFireAreNoAbility() { #expect(Subject.there.filter { !SkillRows.subjects.contains($0) } == [.rapid, .passages, .performing]) }
 
     @Test func anEmptyPageSaysWhy() {
         let nothing = SkillRows(report: SkillReport())

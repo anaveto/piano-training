@@ -52,7 +52,7 @@ import Testing
     /// What the guides teach beside the tables, by training and head: the different texts of all items.
     static var guides: [Entry] {
         let items: [Subject: [String]] = [
-            .notes: [""], .chords: [""], .keys: [""], .passages: [""], .byEar: Quiz.Kind.allCases.compactMap { kind in Quiz.items.first { Quiz.kind($0) == kind } }, .theory: Quiz.Kind.allCases.compactMap { kind in Quiz.theory.first { Quiz.kind($0) == kind } },
+            .notes: [""], .rapid: [""], .chords: [""], .keys: [""], .passages: [""], .byEar: Quiz.Kind.allCases.compactMap { kind in Quiz.items.first { Quiz.kind($0) == kind } }, .theory: Quiz.Kind.allCases.compactMap { kind in Quiz.theory.first { Quiz.kind($0) == kind } },
             .harmony: Progression.all.map { "\($0.id):close" }, .leads: LeadWay.allCases.map(\.rawValue), .transposing: Transposing.steps.enumerated().map { "\($1.kind.rawValue):\($0 + 1)" },
             .rhythm: Skill.all.flatMap { ["\($0.id):1", "\($0.id):\(Rhythm.piece)"] } + Ratio.ready.map { "\($0.id):1" }, .technique: Material.all.flatMap { own in Drill.usual(own).flatMap { $0 == .reach ? Leap.ready.map { "\(own.id):\($0.id):7" } : $0 == .pattern ? [] : ["\(own.id):\($0.short):7"] } }, .solo: SoloWay.allCases.map { "\(Progression.all[0].id):\($0.rawValue)" },
             .fingers: Fingering.Stage.allCases.map { "\($0.rawValue):1" }, .mistakes: Finding.all, .others: OthersStep.allCases.flatMap { step in (1...3).map { "\(step.rawValue):\($0)" } }]

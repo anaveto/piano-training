@@ -286,7 +286,7 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                         if tries[item]! > settings.tries { report.often.append("day \(number) \(item) \(tries[item]!) times") }
                     }
                     var result = 0.0, new = false
-                    let asked = [.notes, .byEar, .shift, .theory, .mistakes].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
+                    let asked = [.notes, .byEar, .shift, .theory, .mistakes, .rapid].contains(block.subject) ? course.next(not: previous.last.map { "\($0)" }) : ""
                     switch block.subject {
                     case .notes where Quiz.kind(asked) == nil:
                         let row = course.question(asked, after: previous), question = row.notes, isNew = row.isNew; previous = question; new = isNew
@@ -297,9 +297,9 @@ func round(of climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = cli
                             let played = question.map { note in Double.random(in: 0..<1) < hold * meet("n\(note)", .notes) ? note : note + 1 }
                             course.answer(row, played, isRight: played == question, seconds: 1); result = played == question ? 1 : 0
                         }
-                    case .notes, .byEar, .shift, .theory, .mistakes:
+                    case .notes, .byEar, .shift, .theory, .mistakes, .rapid:
                         // Two versions of a passage take longer than a chord.
-                        let item = asked, subject = block.subject; clock += subject == .mistakes ? 30 : 7
+                        let item = asked, subject = block.subject; clock += subject == .mistakes ? 30 : subject == .rapid ? 2 : 7
                         if let part = block.part, block.kind == .area, course.part(of: item) != part { report.often.append("day \(number) \(item) in \(part)") }
                         if course.isNew(item) { _ = meet("b" + item, subject); course.shown(item); new = true; break }
                         // The later in the path, the harder: from an octave to chords in every inversion and phrases over two octaves.

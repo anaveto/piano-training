@@ -393,7 +393,8 @@ final class Practice {
         // Pages with sheet music bring the first one without this question.
         if asked == 0, time - begun >= 1 { asked = 1 }
         if ends(block, course, time) { return true }
-        if asked % step(block) == 0 {
+        // In rapid fire nothing may stand between two questions.
+        if asked % step(block) == 0, block.subject != .rapid {
             learn(block, until: time)
             look()
         }
@@ -408,6 +409,7 @@ final class Practice {
         if over(isLeft, "it was switched off") { return true }
         // Asked only when all of it was played.
         if block.subject == .performing { return over(true, "it was played") && follows(time) }
+        if block.subject == .rapid { return over(before + time >= end(block), "its minutes are over") && follows(time) }
         // Whatever it is, one of it comes.
         if block.kind == .checkUp { return over(course.waitsForKeys, "it waits for a keyboard with more keys") || over(!course.awaitsPlacement, "the check-up is done") && follows(time) || asked > 0 && over(time + length(block, until: time) / 2 >= longest(block), Self.late) }
         // What never runs out, as melodies by ear, would come again.
@@ -433,13 +435,15 @@ final class Practice {
         guard let block, let course = courses[block.subject], let session = turnsOfDay.sessions(day).last else { return nil }
         let own = need(block), spent = before + time
         // A rhythm that was put away does not come again in other bars.
-        let isDone = block.kind == .checkUp || block.piece != nil || [.rhythm, .performing].contains(block.subject) || course.isSpent || course.climbs && block.part != Area.dynamics && !course.hasWork(block.part ?? "")
+        let isDone = block.kind == .checkUp || block.piece != nil || [.rhythm, .performing, .rapid].contains(block.subject) || course.isSpent || course.climbs && block.part != Area.dynamics && !course.hasWork(block.part ?? "")
         if !isDone, more > 0 || [.solo, .leads, .others].contains(block.subject) { return spent + length(own) / 2 < most ? own : nil }
         return following.follow(session, spent, most: most, but: isDone && block.piece == nil ? own : nil, length: length)
     }
 
     /// The time of a session, in seconds.
     private var most: Double { Double(settings.practiceBlock) * 60 + more }
+    /// Rapid fire has minutes of its own, whatever came before it.
+    private func end(_ block: Block) -> Double { block.subject == .rapid ? before + Double(settings.rapid.minutes) * 60 + more : most }
     /// A check-up has a time of its own.
     private func longest(_ block: Block) -> Double { block.kind == .checkUp ? Double(settings.practiceCheckUp) * 60 + more : most }
 
@@ -452,7 +456,7 @@ final class Practice {
         if asked > 0, time - begun >= 1 { Self.lengths[kind(need(block))] = length(block, until: time) }
         begun = time
     }
-    private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : need.piece?.seconds ?? Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
+    private func length(_ need: Need) -> Double { need.kind == .checkUp ? 150 : need.subject == .rapid ? Double(settings.rapid.minutes) * 60 : need.piece?.seconds ?? Self.lengths[kind(need)] ?? Rota.usual[kind(need)] ?? 120 }
     /// What is of one kind takes about as long.
     private func kind(_ need: Need) -> String {
         (need.kind == .checkUp ? "check-up " : Rota.isBrief(need.subject, settings) ? "round " : "") + need.subject.rawValue + (need.area.isReading || [Area.dynamics, Area.keys].contains(need.part) ? " \(need.part!)" : "")
@@ -466,7 +470,7 @@ final class Practice {
     private func look() {
         shortest = nil
         guard let block, block.kind != .checkUp, let session = turnsOfDay.sessions(day).last else { return }
-        shortest = more > 0 || [.solo, .leads, .others].contains(block.subject) ? length(need(block)) : following.shortest(session.field, but: [.rhythm, .performing].contains(block.subject) ? need(block) : nil, length: length)
+        shortest = more > 0 || [.solo, .leads, .others].contains(block.subject) ? length(need(block)) : following.shortest(session.field, but: [.rhythm, .performing, .rapid].contains(block.subject) ? need(block) : nil, length: length)
     }
 
     /// How much of the block is left.
@@ -476,7 +480,7 @@ final class Practice {
         if course.climbs, block.part != Area.dynamics { return climb }
         if course.isPushing, before + block.seconds >= most { return climb ?? Left(share: 1, text: "until this one rests") }
         // The minutes stand at the top of the page.
-        return Left(share: min(1, (before + block.seconds) / most), text: "")
+        return Left(share: min(1, (before + block.seconds) / end(block)), text: "")
     }
 
     /// The time of the session; `today`: of its training.
@@ -487,6 +491,7 @@ final class Practice {
             if own >= begun, asked > 0, own + length(block, until: own) / 2 >= longest(block) { return WorkTime(spent: own, today: today, isEndless: true) }
             return .block(own, limit: longest(block), word: "about ", share: course.placingLeft?.share, today: today)
         }
+        if block.subject == .rapid { return .block(seconds, limit: end(block), word: "about ", today: today) }
         // What is begun is finished, however long it takes.
         guard let shortest, seconds + shortest / 2 < most else { return WorkTime(spent: seconds, today: today, isEndless: true) }
         return .block(seconds, limit: most, word: "about ", today: today)

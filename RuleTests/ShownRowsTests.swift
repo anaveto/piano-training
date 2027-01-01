@@ -265,7 +265,7 @@ import Testing
     @Test(arguments: Subject.allCases) func theSameInAllTrainings(_ subject: Subject) {
         let played = ["Strictness", "Count-off and metronome", "Tempo and practice round", "Loudness signs", "Sheet music and colors", "Pedals"]
         let expected: [Subject: [String]] = [.notes: ["Strictness", "Count-off and metronome", "Sheet music and colors", "Questions", "Pedals"], .byEar: ["Strictness", "Count-off and metronome", "Sheet music and colors", "Pedals"], .chords: ["Questions", "Pedals"], .theory: ["Questions", "Pedals"], .shift: ["Questions", "Pedals"],
-                                                .mistakes: ["Sheet music and colors", "Questions", "Pedals"], .performing: ["Sheet music and colors", "Pedals"],
+                                                .mistakes: ["Sheet music and colors", "Questions", "Pedals"], .rapid: ["Sheet music and colors", "Questions", "Pedals"], .performing: ["Sheet music and colors", "Pedals"],
                                                 .others: ["Count-off and metronome", "Loudness signs", "Sheet music and colors", "Pedals"]]
         #expect(OpenMenu().lines(subject.title).filter { $0.section == "The same in all trainings" }.map(\.name) == (expected[subject] ?? played) + ["Rows under “Most errors”"])
     }
