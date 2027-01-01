@@ -5,6 +5,7 @@
 import Foundation
 
 setvbuf(stdout, nil, _IOLBF, 0)
+MainActor.assumeIsolated { hold() }
 UserDefaults.standard.register(defaults: ["checkUp": false])
 nonisolated(unsafe) var failed = 0
 nonisolated(unsafe) var lookedAt = 0
@@ -1848,15 +1849,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("what is spent and what is left are 10 minutes together, at every second; not at \(odd.prefix(5))", odd.isEmpty)
 }
 
-/// So many seconds, and no longer. Until something is done: on a Mac with much else to do for as many looks as it has time for otherwise.
-@MainActor func wait(_ seconds: Double, until isDone: (() -> Bool)? = nil) {
-    let end = Date.now + seconds, ahead = Clock.now - ProcessInfo.processInfo.systemUptime
-    var looks = isDone == nil ? 0 : Int(1000 * seconds)
-    // The time stands still but for what a check moves it: here it goes on by itself.
-    while Date.now < end || looks > 0, isDone?() != true { looks -= 1; RunLoop.main.run(mode: .default, before: .now + 0.001); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
-}
-/// So many seconds, and no longer, with a look each time: 200 looks of a full Mac took a second, in which a question was heard again. One wait, as the time of a look between two of them is lost to the app's clock.
-@MainActor func watch(_ seconds: Double, _ look: @escaping () -> Void) { let end = Date.now + seconds; wait(seconds) { look(); return Date.now >= end } }
+/// So many seconds with a look at each thousandth of one.
+@MainActor func watch(_ seconds: Double, _ look: () -> Void) { let end = Clock.now + seconds; while Clock.now < end { wait(0.001); look() } }
 
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.
 @MainActor func questions() {

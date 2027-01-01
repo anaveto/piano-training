@@ -1257,7 +1257,7 @@ final class SightReader {
             try player.perform(notes)
             hearing = (passage, asWritten)
             ending = Task {
-                try? await Task.sleep(for: .seconds((notes.map(\.off).max() ?? 0) + 0.5))
+                try? await Clock.wait((notes.map(\.off).max() ?? 0) + 0.5)
                 if !Task.isCancelled { hearing = nil }
             }
         } catch { log.error("sound failed: \(error, privacy: .public)") }
@@ -3294,7 +3294,7 @@ final class SightReader {
                 await withCheckedContinuation { next in DispatchQueue.main.async { next.resume() } }
                 guard !Task.isCancelled else { return }
                 advance(to: time)
-                try? await Task.sleep(for: .milliseconds(8), tolerance: .zero)
+                try? await Clock.wait(0.008)
             }
         }
     }
