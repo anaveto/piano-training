@@ -237,7 +237,7 @@ import Testing
 
     /// In a check-up nobody has to guess: there it is an answer.
     @Test(arguments: [(.rhythm, false, "Skip"), (.rhythm, true, "I can’t play this"), (.theory, false, "Skip"), (.theory, true, "I don’t know")] as [(Subject, Bool, String)]) func leavingWhatIsAsked(_ subject: Subject, _ isCheckUp: Bool, _ title: String) {
-        #expect(SkipButton(course: Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), isCheckUp: isCheckUp) {}.title == title)
+        #expect(LeaveButtons(course: Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), isCheckUp: isCheckUp) { _ in }.middle == title)
     }
 
     // MARK: Sections

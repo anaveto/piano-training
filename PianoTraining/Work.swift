@@ -37,6 +37,8 @@ enum Turn: Equatable { case listen, soon(Int), play }
     /// The same of the question that waits in a pause; `nil`: none is there yet.
     var willAskAgain: Bool? { get }
     func replay()
+    /// What is at hand is left, and the next one comes. `level`: it was too easy or too hard (Levels.swift).
+    func skip(_ level: Level?)
     /// A part of it is over, and it waits until it is told to go on, as before the beginning.
     var isBetween: Bool { get }
     /// A pause: what stands open comes again when it goes on.
@@ -237,6 +239,7 @@ struct WorkPage: ViewModifier {
                 before = before ?? statistics.today(home)
                 run.tell(now)
                 engine.verdict.note = { statistics.notes.add($0) }
+                engine.verdict.leave = { run.leave($0, now) }
                 midi.onKey = { run.key($0, $1, at: $2, velocity: $3, now) }
                 midi.onSustain = { engine.sustain($0, $1) }
                 practice?.settle = {

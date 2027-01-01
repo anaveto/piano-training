@@ -431,26 +431,40 @@ private struct StoppedLines<Line: View, Open: View>: View {
     }
 }
 
-/// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet.
+/// Below the music: the count and what was said last, and under them the sign of the pedal, alone where nothing was said yet. Where the page is narrow "Too hard", "Skip" and "Too easy" have a row of their own.
 private struct Foot: View {
     @Environment(\.sign) private var sign
     @Environment(\.goOn) private var goOn
+    @Environment(\.dynamicTypeSize) private var type
     let reader: SightReader
     let settings: Settings
     private var page: MusicRows { .init(reader: reader) }
 
     var body: some View {
+        // By the width alone, so that it is as high from the first exercise to the last.
+        ViewThatFits(in: .horizontal) {
+            foot(isWide: true).frame(idealWidth: type.isAccessibilitySize ? 1300 : 1000, maxWidth: .infinity)
+            foot(isWide: false)
+        }
+    }
+
+    private func foot(isWide: Bool) -> some View {
         VStack(spacing: 0) {
-            if page.says(isSigned: sign != nil) { said }
+            if page.says(isSigned: sign != nil) {
+                said(isWide: isWide)
+                if !isWide, page.canSkip { leave.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 52, alignment: .top) }
+            }
             // As high as its words are: what stands above it moves up, nothing goes over the edge.
             if let sign { sign.padding(.vertical, reader.verdict.isOpen ? 0 : 6).frame(minHeight: 72).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity).background(Color.card)
         // The music has always as much room, so that it does not move: with the sign less of it is seen.
-        .frame(height: 72, alignment: .bottom)
+        .frame(height: isWide ? 72 : 124, alignment: .bottom)
     }
 
-    private var said: some View {
+    private var leave: some View { LeaveButtons(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip($0); if reader.phase == .ready { goOn() } } }
+
+    private func said(isWide: Bool) -> some View {
         HStack(spacing: 20) {
             ZStack { CountBadge(left: reader.count) }.frame(width: 64)
             VStack(alignment: .leading, spacing: 2) {
@@ -459,9 +473,13 @@ private struct Foot: View {
                 if let figures = page.figures { Text(figures).font(.callout).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.82) }
             }
             .monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
-            if page.canSkip { SkipButton(course: reader.course, isCheckUp: reader.isCheckUp) { reader.skip(); if reader.phase == .ready { goOn() } } }
-            if let keys = page.again(settings) { DoneButton("Hear it again", keys: keys, action: reader.replay) }
-            if let done = page.done(settings) { DoneButton(done.words, keys: done.keys, isPedal: done.isPedal, action: reader.done) }
+            if isWide, page.canSkip { leave.fixedSize() }
+            // Two lines of large text would lie on the row below.
+            Group {
+                if let keys = page.again(settings) { DoneButton("Hear it again", keys: keys, action: reader.replay) }
+                if let done = page.done(settings) { DoneButton(done.words, keys: done.keys, isPedal: done.isPedal, action: reader.done) }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         // Larger the buttons would be higher than their row.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)

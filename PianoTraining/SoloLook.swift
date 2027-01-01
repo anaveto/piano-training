@@ -91,7 +91,7 @@ import Foundation
     /// The keys and pedals that say that a round in free tempo is over.
     var done: (keys: [Int], isPedal: Bool)? { trainer.asksDone ? (settings[act: .confirm], !trainer.awaitsKey) : nil }
     /// In a pause the next one begins, unless the pedal is waited for (`goOn`).
-    func skip(_ goOn: () -> Void) { trainer.skip(); if trainer.phase == .ready { goOn() } }
+    func skip(_ level: Level? = nil, _ goOn: () -> Void) { trainer.skip(level); if trainer.phase == .ready { goOn() } }
     func onceMore(_ goOn: () -> Void) { trainer.onceMore(); goOn() }
 }
 

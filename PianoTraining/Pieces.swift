@@ -365,6 +365,8 @@ final class Pieces {
 
     /// The tempo of each bar, from the first one on, when a piece was last played freely.
     @ObservationIgnored var freely: (id: String, first: Int, tempos: [Double?])?
+    /// Where "Too easy" and "Too hard" led on the page of a step of "Learn it step by step", with each bar's results before that; no step: slower, or easier, than it asks.
+    @ObservationIgnored var stepped: (stage: Work.Stage?, before: [Int: [Work.Play]])?
 
     /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {
