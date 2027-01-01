@@ -1848,6 +1848,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("what is spent and what is left are 10 minutes together, at every second; not at \(odd.prefix(5))", odd.isEmpty)
 }
 
+/// So many seconds with a look at each thousandth of one.
+@MainActor func watch(_ seconds: Double, _ look: () -> Void) { let end = Clock.now + seconds; while Clock.now < end { wait(0.001); look() } }
+
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.
 @MainActor func questions() {
     RunLoop.main.add(Port(), forMode: .default)
@@ -2488,7 +2491,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         let (reader, player, statistics, _) = session(.notes, settings), trainer = EarTrainer(player, statistics, reader.course), sign = Turns(trainer) { now }, name = asksNotes ? "notes" : "intervals"
         func until(_ turn: String, _ most: Double = 8) { wait(most) { sign.look(); return sign.now == turn } }
         trainer.enter(); trainer.start(settings); sign.look()
-        wait(0.15) { sign.look(); return false }
+        watch(0.15) { sign.look() }
         trainer.key(30, true); trainer.key(30, false)
         until("play"); print("    \(name): \(sign.told())")
         // One note is all there is to hear: a key after its beginning is the answer.
@@ -2502,8 +2505,8 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
         for key in keys.joined() { trainer.key(key + off, true) }; keys.joined().forEach { trainer.key($0 + off, false) }
         if !asksNotes {
             // More keys, and the last one stays down.
-            for _ in 0..<7 { wait(0.2) { sign.look(); return false }; trainer.key(low, true); trainer.key(low, false) }
-            trainer.key(low, true); wait(1.3) { sign.look(); return false }
+            for _ in 0..<7 { watch(0.2) { sign.look() }; trainer.key(low, true); trainer.key(low, false) }
+            trainer.key(low, true); watch(1.3) { sign.look() }
             same("\(name), while keys come and one is down", sign.take(), "play")
             trainer.key(low, false)
         }
@@ -2523,7 +2526,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     var read = Settings(); (read.autoTheory, read.firstWait) = (false, 0.02); (read.theory.chosen, read.theory.kinds) = ([Quiz.theory.first { $0.hasPrefix("name") }!], [.name])
     do {
         let (reader, player, statistics, _) = session(.theory, read), trainer = Asker(player, statistics, reader.course), sign = Turns(trainer) { now }
-        trainer.enter(); trainer.start(read); wait(0.4) { sign.look(); return false }
+        trainer.enter(); trainer.start(read); watch(0.4) { sign.look() }
         same("Theory", "\(sign.take()) \(trainer.takesTurns)", "- false"); trainer.stop()
     }
     // With sheet music.
@@ -2581,7 +2584,7 @@ extension Solo { @MainActor static func items(of course: Course) -> [String] { c
     for (way, listens) in [(SoloWay.tones, true), (.tones, false), (.fours, true)] {
         var settings = Settings(); settings.autoSolo = false; (settings.solo.progressions, settings.solo.ways, settings.solo.tempo, settings.solo.listens, settings.solo.bars) = (["I-V-vi-IV"], [way], 240, listens, 16)
         let (reader, player, statistics, _) = session(.solo, settings), trainer = Soloist(player, statistics, reader.course), sign = Turns(trainer) { now }, name = "\(way)\(listens ? "" : ", without listening")"
-        trainer.enter(); trainer.start(settings, waiting: false); wait(0.8) { sign.look(); return false }
+        trainer.enter(); trainer.start(settings, waiting: false); watch(0.8) { sign.look() }
         trainer.toggle(); let first = sign.take(), ticks = player.clicks.count, plays = player.performed.count; trainer.toggle(); wait(2) { sign.look(); return player.performed.count > plays }
         let begin = player.performed[plays].at! + trainer.exercise!.lead * 0.25
         wait(20) { sign.look(); return trainer.beat >= -8 && way == .tones || trainer.beat >= 6 }
