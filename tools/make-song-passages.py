@@ -33,6 +33,9 @@ MAJOR = {'': {0: 'I', 2: 'V/V', 4: 'V/vi', 5: 'IV', 7: 'V', 9: 'V/ii', 11: 'V/ii
          'm7♭5': {2: 'iiø7', 11: 'viiø7', 6: '♯ivø7', 4: 'iiiø7'}, 'dim7': {3: '♭iii°7', 6: '♯iv°7', 11: 'vii°7', 1: 'vii°7/ii', 8: 'vii°7/vi'}, 'dim': {11: 'vii°'}}
 MINOR = {'': {0: 'I', 3: '♭III', 8: '♭VI', 10: '♭VII', 5: 'IV', 7: 'V', 1: '♭II', 2: 'V/V'}, 'maj7': {3: '♭IIImaj7', 8: '♭VImaj7', 1: '♭IImaj7'}, 'm': {0: 'i', 5: 'iv', 7: 'v', 2: 'ii'},
          'm7': {0: 'i7', 5: 'iv7', 7: 'v7', 2: 'ii7'}, '7': {7: 'V7', 0: 'V7/iv', 2: 'V7/V', 8: '♭VI7'}, 'm7♭5': {2: 'iiø7'}, 'dim7': {11: 'vii°7', 6: 'vii°7/V'}, 'dim': {2: 'ii°', 11: 'vii°'}}
+def reaches(name, type_):
+    """Whether a chord of this type is the one that is named: iii in C is E minor, and a tune that goes to E does not reach it."""
+    return (kind(type_) in ('m', 'm7')) == name.lstrip('♭♯')[0].islower()
 def kind(t):
     if t in ('', '6', '6/9', 'add9'): return ''
     if t in ('maj7', 'maj9', 'maj13', 'maj7♯11', 'maj9♯11'): return 'maj7'
@@ -257,7 +260,7 @@ def main(out_path, *paths):
                 put('onward', begin_, 4, tick, chords[i + 1][0], str(more), str(more), min(ends[last], far) - begin_ * whole, [[*at(chords[j][1]), kind(chords[j][1][2]), names[j]] for j in after])
             # The dominant of the next chord fits in between, over the tune of the second half of this one.
             to, half = GOALS[bool(minor)].get(chords[i + 1][1][1]), (tick + ends[i]) // 2; begin_ = passage(bar)
-            if to and kind(own[2]) in ('', 'maj7', 'm', 'm7') and kind(chords[i + 1][1][2]) in ('', 'maj7', 'm', 'm7') and names[i + 1] and not chords[i + 1][2] and 960 <= ends[i] - tick <= 2 * whole and ends[i] < (begin_ + 4) * whole and (chords[i + 1][1][1] - own[1]) % 12 not in (0, 5):
+            if to and reaches(to, chords[i + 1][1][2]) and kind(own[2]) in ('', 'maj7', 'm', 'm7') and kind(chords[i + 1][1][2]) in ('', 'maj7', 'm', 'm7') and names[i + 1] and not chords[i + 1][2] and 960 <= ends[i] - tick <= 2 * whole and ends[i] < (begin_ + 4) * whole and (chords[i + 1][1][1] - own[1]) % 12 not in (0, 5):
                 five = (chords[i + 1][1][1] + 7) % 12; tones, clash = 0, False
                 for number in range(half // whole, (ends[i] - 1) // whole + 1):
                     for beat, k, length in bars[number][0]:
@@ -271,7 +274,7 @@ def main(out_path, *paths):
                 if tick >= start * whole: put('lead', start, 4, tick, stop, name, *at(goal[1]), type_, name, 0, min(ends[i + 1], stop + whole, (start + 4) * whole) - start * whole, *home, minor)
                 # ii before it: where do both lead?
                 before = chords[i - 1] if i else None; to = GOALS[bool(minor)].get(goal[1][1])
-                if before and to and (own[1] - before[1][1]) % 12 == 5 and kind(before[1][2]) in ('m', 'm7', 'm7♭5') and before[0] >= start * whole:
+                if before and to and reaches(to, goal[1][2]) and (own[1] - before[1][1]) % 12 == 5 and kind(before[1][2]) in ('m', 'm7', 'm7♭5') and before[0] >= start * whole:
                     put('aims', start, 4, before[0], stop, to, *at(goal[1]), type_, to, 0, min(ends[i + 1], stop + whole, (start + 4) * whole) - start * whole, *home, minor)
         # Rows of chords that all move in one way.
         for a, b, name in chains([c[1][1] for c in chords]):

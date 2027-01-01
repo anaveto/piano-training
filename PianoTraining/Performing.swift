@@ -38,11 +38,11 @@ struct Performing: Codable, Equatable {
             switch self {
             case .take, .cold: "It goes well when you reach the end and play nothing twice."
             case .on: "It goes well when the next bar comes in time, and you do not go back."
-            case .start: "It goes well when you begin within a few seconds and then play on without a stop."
+            case .start: "It goes well when you begin there, one bar earlier or later at most, within a few seconds, and then play on without a stop."
             case .heart: "It goes well when you reach the end."
-            case .row: "It goes well when you begin no piece again."
+            case .row: "It goes well when you reach the end of each piece and begin none again."
             case .listeners: "It goes well when you reach the end of each piece."
-            case .recital: "It goes well when you pass every slip by going on."
+            case .recital: "It goes well when you reach the end of each piece and pass every slip by going on."
             }
         }
         /// Pieces one after the other.

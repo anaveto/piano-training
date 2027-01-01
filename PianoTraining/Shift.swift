@@ -115,10 +115,15 @@ enum Shift {
         return used((key.isMinor ? 15..<30 : 0..<15).map(MusicKey.init)).first { (pitch($0) - tonic) % 12 == 0 } ?? key
     }
 
-    /// The place of a chord in the key: I, V7, ii7, ♭VII.
+    /// The place of a chord in the key: I, V7, ii7, ♭VII; "I over 3" with the third note of the key in the bass. An added sixth is written out: I6 is a chord over its third.
+    static func number(_ chord: Numeral, over bass: (letter: Int, semitones: Int)?) -> String {
+        number(chord) + (bass.flatMap { ($0.semitones - chord.semitones) % 12 == 0 ? nil : " over \(Numeral.place($0.letter, $0.semitones, isMinor: false))" } ?? "")
+    }
     static func number(_ chord: Numeral) -> String {
         let name = ["I", "♭II", "II", "♭III", "III", "IV", "♯IV", "V", "♭VI", "VI", "♭VII", "VII"][(chord.semitones % 12 + 12) % 12], type = chord.type.rawValue
         if type.hasPrefix("maj") { return name + type }
+        if type == "aug" { return name + "+" }
+        if type == "6" || type == "m6" { return (type == "6" ? name : name.lowercased()) + "(add6)" }
         if type.hasPrefix("dim") { return name.lowercased() + "°" + type.dropFirst(3) }
         if type == "m7♭5" { return name.lowercased() + "ø7" }
         return type.hasPrefix("m") ? name.lowercased() + type.dropFirst() : name + type

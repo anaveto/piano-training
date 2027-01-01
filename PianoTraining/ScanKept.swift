@@ -4,7 +4,7 @@ import Foundation
 /// the same reading again and knows by it which bars are the user's, as a merge of three files does by the last state that two of them had in common.
 struct ScanKept: Codable {
     /// The number of the app's corrections, of what Sheet(file:), ScanRepair.corrected and KnownPiece.look make of a page: one more whenever they make something else of the same page.
-    static let now = 1
+    static let now = 2
     /// A page of the picture. `text`: what the reader wrote; nothing where it found no notes. `number`: which of the pages of its file, where it is from one.
     struct Page: Codable, Equatable { var text: String?; var height: Double; var number: Int? = nil }
     /// What a later version corrected, or only offers since the bars are the user's; `bar`: the first of them in the piece.

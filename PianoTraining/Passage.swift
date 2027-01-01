@@ -1752,11 +1752,11 @@ final class Passage {
         return [0, 1].filter { staff in all.contains { $0.staff == staff && ($0.tick == first || $0.tick == tick) } }.map { (tick, $0) }
     }
 
-    /// The end was not played, and up to there nothing was wrong: someone was called away.
+    /// The end was not played, more than one chord or note, and up to there nothing was wrong: someone was called away. One that is missing is a mistake, also where there are only two.
     var isBrokenOff: Bool {
         let order = dues.sorted { $0.on < $1.on }
         guard extras.isEmpty, !isOverruled, let last = order.lastIndex(where: { marks[$0.notes[0]] != .wrong }) else { return extras.isEmpty && !isOverruled }
-        return 5 * (order.count - 1 - last) > order.count && !order[...last].contains { marks[$0.notes[0]] == .wrong }
+        return 5 * (order.count - 1 - last) > order.count && Set(order[(last + 1)...].map(begin)).count > 1 && !order[...last].contains { marks[$0.notes[0]] == .wrong }
     }
 
     // MARK: Leaving notes out

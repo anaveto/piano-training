@@ -164,8 +164,10 @@ extension Question {
         let missed = part.map { own in heard.lost.map { "\($0 + own.phrases.lowerBound + 1)" } } ?? []
         if !missed.isEmpty { return "Not found: phrase\(missed.count == 1 ? "" : "s") \(missed.prefix(6).joined(separator: ", "))\(missed.count > 6 ? " and more" : "")" }
         // Which ones is not told: their names would be the answer.
-        if 4 * heard.off.count > want.chords.count { return "The tune is there. Chords without their bass note\(kind.base == .backed ? " or third" : ""): \(heard.off.count) of \(want.chords.count)" }
-        return heard.share < Recall.bound(want.bars) ? "\(SkillReport.percent(heard.share)) of the tune was there, \(SkillReport.percent(Recall.bound(want.bars))) is enough" : "The upper line is there, the bass is not"
+        if heard.off.count > want.spare { return "The tune is there. Chords without their bass note\(kind.base == .backed ? " or third" : ""): \(heard.off.count) of \(want.chords.count)" }
+        if heard.share < Recall.bound(want.bars) { return "\(SkillReport.percent(heard.share)) of the tune was there, \(SkillReport.percent(Recall.bound(want.bars))) is enough" }
+        if let few = heard.few { return "Too few notes of the upper line: \(few) of \(want.line.count)" }
+        return 2 * heard.bare > want.chords.count ? "The tune and its bass are there. Chords with their third or seventh only in the tune: \(heard.bare) of \(want.chords.count)" : "The upper line is there, the bass is not"
     }
 }
 
