@@ -207,7 +207,9 @@ Playing by ear, and the rows of notes, scales, bass lines, two voices and progre
 
 With “Free tempo” off they are played in time and judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
 
-A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake.
+A whole tune by ear counts as right when it can be recognised and no part of it is missing. A changed note, another rhythm, another tempo or another way to play the chords is no mistake. In one or two bars eight notes of ten are enough, in sixteen or more two of three. With a bass, three of four chords have their bass note, as the first or the lowest one; of two or three chords one may lack it. With chords, each of these has its third or seventh too, and in half of the chords it is played besides the tune. What was missing is said: the phrases, the chords, the bass, or that there were too few notes.
+
+In Theory the chord that something leads to is right with its seventh and without, never with both sevenths. Where several chords are asked for, a ninth may be added, on V also ♭9, to a major chord a sixth, and to a chord of three notes its seventh.
 
 ## Performing
 
