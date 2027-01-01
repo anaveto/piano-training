@@ -229,6 +229,14 @@ By imitation first. The app plays bass and chords, and a short idea over them.
 - Then whole songs. The app plays a tune over its chords; the player plays its first half as it is and changes the second, later all of it. Or the player copies the first bars of a song and improvises a chorus to its end. The first one is a short song like those that the player plays, or a blues of twelve bars. Any song can be chosen, in its own key or in others.
 - The app says how much of a copy was right, whether an idea is still there and what is new in it, whether the player kept going, and how many notes fit. It gives no marks for taste. A keyboard on the page shows the notes that fit, but not while an idea is copied.
 
+### Free play
+
+No training: nothing is asked, judged or counted.
+
+- Every key sounds at once from the iPad, as loud as it is struck, with the pedal, also those that the octave buttons of a small keyboard move beyond the 88 of a piano. A keyboard that plays its keys itself goes on doing so; where the keys sound is set for each keyboard, under "Sound and keyboard".
+- The page shows the notes that sound on two staves, their names, and the chord where they are one, over its lowest note: C/E. Where several names fit, it is the one that songs and jazz charts have most often. When the hands leave the keys, the last notes stay until the next key.
+- Notes without a chord are written with the fewest sharps or flats.
+
 ## Pieces
 
 ### Learn a piece

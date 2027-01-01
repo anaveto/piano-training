@@ -21,8 +21,8 @@ This page describes version 36.6 (January 2027). The results in the pictures are
 
 - **Sight reading.** Short extracts of real pieces and songs, new to you, in every key, with the metronome or at your own pace. What did not go well comes again until it is 95% right, four tries at most. For beginners it starts with one hand and three notes.
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
-- **Lead sheets.** You play a tune with chord symbols and your own accompaniment, from single bass notes to walking bass, at last whole songs from memory.
-- **Transposing at sight.** You read in one key and play in another, from five-finger tunes to songs and hymns.
+- **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
+- **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
 
 **Listening**
 
@@ -43,7 +43,8 @@ This page describes version 36.6 (January 2027). The results in the pictures are
 
 **Making music**
 
-- **Improvisation.** You copy short ideas over bass and chords, change them, then play your own, at last over whole songs.
+- **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
+- **Free play.** You hear whatever you play from the iPad, and see its notes and chords.
 
 **Pieces**
 

@@ -20,6 +20,7 @@
 			decoder.onnx,
 			encoder.onnx,
 			FewBarsView.swift,
+			FreePlayView.swift,
 			HarmonyView.swift,
 			IdentifyView.swift,
 			KeyboardsView.swift,
