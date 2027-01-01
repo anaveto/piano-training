@@ -10,7 +10,7 @@ Each part is built on a branch of its own, in a work tree of its own, by whoever
 2. **Stay close.** Merge `origin/main` into the branch before each new piece of work and at least once a day. A conflict is solved on the branch, by reading both sides: what each of them does stays.
 3. **Ready** means, on a state that holds the newest `origin/main`:
     - the app, the test keyboard and every `tools/check-*.swift` pass the type check;
-    - all rule tests pass, and they find a fault in every new line of a rule: `tools/faults.py OUTPUT_DIR` ([tests.md](tests.md), "Held by the tests"). git refuses the push without it;
+    - all rule tests pass, and they find a fault in every new line of a rule: `tools/faults.py FOLDER/fpush-NAME` ([tests.md](tests.md), "Held by the tests"). git refuses the push without it;
     - the check programs of the rules that the branch touches pass;
     - the page tests of the pages that it touches pass, once;
     - what the app does is described where [release.md](release.md) says, except the version and the pictures.

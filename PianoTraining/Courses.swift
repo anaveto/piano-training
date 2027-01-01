@@ -76,7 +76,11 @@ enum Place: Hashable, Identifiable {
 }
 
 extension Category {
-    var places: [Place] { among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces && PieceList.isThere ? [.repertoire] : []) }
+    var places: [Place] {
+        among(Subject.there).map(Place.training) + (self == .music ? [.freePlay] : self == .pieces &&
+            PieceList.isThere   // no fault: the tests run where the list of pieces is; a copy of the app without it has no such page
+            ? [.repertoire] : [])
+    }
 
     /// Without those that were switched off.
     func places(_ settings: Settings) -> [Place] { places.filter { !settings.hidden.contains($0.id) } }

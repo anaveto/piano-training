@@ -781,7 +781,11 @@ final class Asker {
     private func run(_ work: @escaping () async throws -> Void) {
         task?.cancel()
         if phase != .answering { searches = false }
-        task = Task { try? await work() }
+        task = Task {
+            // Broken off before its first step: nothing of it is heard.
+            guard !Task.isCancelled else { return }
+            try? await work()
+        }
     }
 }
 

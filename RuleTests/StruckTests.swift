@@ -243,6 +243,29 @@ import Testing
         #expect(got.acts == [.confirm])
     }
 
+    /// An act can have several pedals and keys, and always has one.
+    @Test func anActIsGivenAnotherKey() {
+        var settings = Settings()
+        #expect(Act.allCases.map { settings[act: $0] } == [.confirm, .left, .right].map { act in [Act.confirm: [66], .left: [67], .right: [64]][act]! })
+        settings.turn(1021, for: .confirm)
+        #expect(settings[act: .confirm] == [66, 1021] && settings.acts == [66: .confirm, 1021: .confirm, 67: .left, 64: .right])
+        settings.turn(66, for: .confirm)
+        #expect(settings[act: .confirm] == [1021] && settings.acts[66] == nil)
+        settings.turn(1021, for: .confirm)
+        #expect(settings[act: .confirm] == [1021], "the only one stays")
+    }
+    /// One that has another act moves over; the only one of that act changes places with the first one of this.
+    @Test func aPedalOfAnotherActMovesOver() {
+        var settings = Settings()
+        settings.turn(67, for: .confirm)
+        #expect(settings.acts == [67: .confirm, 66: .left, 64: .right])
+        settings.turn(1021, for: .confirm)
+        settings.turn(1021, for: .left)
+        #expect(settings.acts == [67: .confirm, 66: .left, 1021: .left, 64: .right])
+        settings.turn(66, for: .confirm)
+        #expect(settings.acts == [67: .confirm, 66: .confirm, 1021: .left, 64: .right])
+    }
+
     /// A message of the app stands above every page: the pedal takes it away first.
     @Test func aMessageComesFirst() async throws {
         // The next message of another test would have to wait for a place after this one.
