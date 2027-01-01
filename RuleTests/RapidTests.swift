@@ -47,13 +47,13 @@ import Testing
 
     /// "in the beginning, this is probably just C4D4E4F4G4 then as you master those you gradually add more white keys black keys more octaves eventually two note chords three note chords etc."
     @Test func theOrder() throws {
-        let items = Rapid.items(on: .whole), notes = items.prefix(35).compactMap { Int($0) }
+        let items = Rapid.items(on: .whole), notes = items.prefix(36).compactMap { Int($0) }
         #expect(Set(items.prefix(5)) == ["60", "62", "64", "65", "67"])
         #expect(Set(items[5..<8]) == ["69", "71", "72"])
         #expect(Set(items[8..<13]) == ["61", "63", "66", "68", "70"])
-        #expect(notes.count == 35 && Set(notes) == Set(48...83))
-        let chords = items.dropFirst(35).filter { Int($0) == nil }, counts = try chords.map { try #require(Rapid.notes($0, steps: 0, met: [], after: [], on: .whole)).count }
-        #expect(items[35] == "interval:t12" && counts == counts.sorted() && Set(counts).isSuperset(of: [2, 3, 4, 5]), "\(counts)")
+        #expect(notes.count == 36 && Set(notes) == Set(48...83))
+        let chords = items.dropFirst(36).filter { Int($0) == nil }, counts = try chords.map { try #require(Rapid.notes($0, steps: 0, met: [], after: [], on: .whole)).count }
+        #expect(items[36] == "interval:t12" && counts == counts.sorted() && Set(counts).isSuperset(of: [2, 3, 4, 5]), "\(counts)")
         // All 88 keys come once.
         #expect(Set(items.compactMap { Int($0) }) == Set(21...108) && Set(items).count == items.count)
     }
@@ -419,9 +419,11 @@ import Testing
     @Test(arguments: [(5, 5, 300.0), (10, 5, 300), (5, 2, 120), (3, 5, 300)]) func itsMinutesInAutomaticPractice(_ session: Int, _ minutes: Int, _ seconds: Double) async throws {
         var settings = Settings()
         (settings.practiceBlock, settings.rapid.minutes, settings.waitForPedal) = (session, minutes, false)
+        Turns.shared = Turns()
         let day = Rounds([.rapid, .notes], settings)
+        // Single notes had their turn yesterday.
+        Turns.shared.begin(.ear, "notes", "notes", isNew: true, day.courses[.notes]!.today() - 1)
         day.practice.start(); day.begin()
-        if day.practice.block?.subject != .rapid { day.practice.skip(day.statistics); day.begin() }
         #expect(day.practice.block?.subject == .rapid)
         let trainer = try #require(day.engine as? RapidTrainer)
         var count = 0
@@ -434,7 +436,7 @@ import Testing
             count += 1
         }
         let block = try #require(day.practice.blocks.first { $0.subject == .rapid })
-        #expect(abs(block.seconds - seconds) < 5 && !trainer.isAtEnd, "\(block.seconds) s, \(count) questions")
+        #expect(abs(block.seconds - seconds) < 5 && count < 2000 && !trainer.isAtEnd, "\(block.seconds) s, \(count) questions")
     }
 
     /// It has no check-up: it begins with five white keys.
