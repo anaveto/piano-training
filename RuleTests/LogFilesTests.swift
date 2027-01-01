@@ -4,6 +4,7 @@ import Testing
 /// The log on the disk: a file for each day, what was kept beside it, and how the oldest go.
 @MainActor struct LogFilesTests {
     init() { begin() }
+
     /// A clock that stands until it is set.
     private final class Time: @unchecked Sendable { var now: Date; init(_ now: Date) { self.now = now } }
     private static func date(_ day: Int, _ hour: Int = 12, _ minute: Int = 0, _ second: Double = 0) -> Date {
