@@ -85,6 +85,12 @@ import Testing
         #expect(all.count == 4 && all.allSatisfy { abs($0.off - $0.on - seconds) < 0.001 }, "\(all.map { $0.off - $0.on })")
     }
 
+    /// MusicXML: spiccato is "a stroke articulation, as opposed to a dot or a wedge"; SMuFL has the dot as E4A2 and E4A3, the wedge as E4A8 and E4A9, the stroke as E4AA and E4AB.
+    @Test(arguments: [("staccato", Set(0xE4A2...0xE4A3)), ("staccatissimo", Set(0xE4A8...0xE4A9)), ("spiccato", Set(0xE4AA...0xE4AB))]) func eachShortTouchHasItsSign(_ mark: String, _ signs: Set<Int>) throws {
+        let drawn = try line("C5:4 D5:4 E5:4 F5:4", marks: [0: [mark]]).engraved(theEngraver, tolerant: true).piece.lines.flatMap { $0.glyphs.map(\.code) }.filter { (0xE4A0...0xE4AF).contains($0) }
+        #expect(drawn.count == 1 && signs.isSuperset(of: drawn), "\(drawn.map { String($0, radix: 16) })")
+    }
+
     /// Wikipedia, "Staccato": "separated from the note that may follow by silence". Held up to the next note it is never right, however fast; shorter it is.
     @Test(arguments: [40, 60, 100, 120, 160, 208], [(0.5, Mark.right), (1, .off)]) func staccatoIsNeverJoined(_ tempo: Int, _ held: (share: Double, color: Mark)) throws {
         let own = try passage(line("C5:16' D5:16' E5:16' F5:16' G5:4' F5:4' r:4"), tempo: tempo)
