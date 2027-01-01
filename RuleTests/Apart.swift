@@ -27,6 +27,12 @@ extension URL {
     }
 }
 
+/// What of these lies on few keys is known: it is looked for beside everything else.
+@MainActor func known(_ subject: Subject, _ items: [String], on room: Room) async {
+    let own = Lying.of(subject)!
+    while !own.knows(items, on: room) { await withCheckedContinuation { told in own.measure(items, on: room) { told.resume() } } }
+}
+
 /// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes. The same draws come in each run.
 @MainActor func begin() {
     if let lacking { print("error: wrong start: \(lacking)"); exit(2) }

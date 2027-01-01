@@ -160,8 +160,8 @@ extension Room {
     @MainActor func takes(_ item: String, of subject: Subject) -> Bool {
         if isWhole { return true }
         switch subject {
-        case .technique: return Drill.split(item).map { Drill.lies($0.group, in: $0.key, on: self) } ?? true
-        case .harmony: return Voiced.lies(item, on: self)
+        case .technique: return Lying.technique.looked(item, on: self)
+        case .harmony: return Lying.harmony.lies(item, on: self)
         case .leads: return (Leads.style(item)?.least ?? LeadWay(rawValue: Leads.group(item))?.least).map { $0 <= keys } ?? true
         case .transposing: return Transposing.least(item) <= keys
         case .chords: return Chord.lies(item, on: self)
@@ -208,53 +208,97 @@ extension Room {
     }
 }
 
-/// Which progressions lie on few keys; on three octaves from C to C all do, and in a style, where some go up to a tenth over the bass, on five. Found once beside everything else, because there are thousands.
-@MainActor enum Voiced {
-    private static var found: [Room: [String: Bool]] = [:]
-    private static var isAtWork = false
+/// Which items of a training lie on few keys, where only the notes of each tell it. Found once beside everything else, because there are thousands.
+@MainActor final class Lying {
+    /// On three octaves from C to C all progressions do, and in a style, where some go up to a tenth over the bass, on five.
+    static let harmony = Lying("progressions", from: Harmony.isLying) { item, room in
+        let above = room.keys - 1 - (12 - room.low % 12) % 12   // the half steps above its lowest C
+        return above >= 60 || above >= 36 && Harmony.style(item) == nil
+    }
+    /// Leaps and patterns of the left hand do not lie in each key as they do in C: one key does not tell it for the others.
+    static let technique = Lying("exercises", from: Drill.isLying) { $1.isWhole }
+    static func of(_ subject: Subject) -> Lying? { subject == .harmony ? harmony : subject == .technique ? technique : nil }
+
+    private let name: String, look: @Sendable (String, Room) -> Bool, isSure: (String, Room) -> Bool
+    private var found: [Room: [String: Bool]] = [:]
+    private var isAtWork = false
     /// Those that asked while it was at work: they hear of it, too, and ask anew for another keyboard.
-    private static var waiting: [@MainActor () -> Void] = []
+    private var waiting: [@MainActor () -> Void] = []
+
+    private init(_ name: String, from look: @escaping @Sendable (String, Room) -> Bool, isSure: @escaping (String, Room) -> Bool) { (self.name, self.look, self.isSure) = (name, look, isSure) }
 
     /// Until it is known an item counts as one that does: the exercise itself is looked at when it comes.
-    static func lies(_ item: String, on room: Room) -> Bool { isSure(item, room) || found[room]?[item] != false }
-    private static func isSure(_ item: String, _ room: Room) -> Bool { holds(Harmony.style(item) == nil ? 3 : 5, room) }
-    /// So many octaves from C to C are among them.
-    private static func holds(_ octaves: Int, _ room: Room) -> Bool { room.keys >= 12 * octaves + 1 + (12 - room.low % 12) % 12 }
+    func lies(_ item: String, on room: Room) -> Bool { isSure(item, room) || found[room]?[item] != false }
+    /// Of one item, looked at now where it is not known.
+    func looked(_ item: String, on room: Room) -> Bool {
+        if isSure(item, room) { return true }
+        let own = found[room]?[item] ?? look(item, room)
+        found[room, default: [:]][item] = own
+        return own
+    }
 
     /// Nothing is left to be looked at.
-    static func knows(_ items: [String], on room: Room) -> Bool { holds(5, room) || items.allSatisfy { isSure($0, room) || found[room]?[$0] != nil } }
+    func knows(_ items: [String], on room: Room) -> Bool { items.allSatisfy { found[room]?[$0] != nil || isSure($0, room) } }
 
     /// `done`: not where all is known already.
-    static func measure(_ items: [String], on room: Room, then done: @escaping @MainActor () -> Void) {
+    func measure(_ items: [String], on room: Room, then done: @escaping @MainActor () -> Void) {
         guard !knows(items, on: room) else { return }
         waiting.append(done)
         guard !isAtWork else { return }
         isAtWork = true  // no fault: without it the same is found twice at the same time, and told as often
-        let known = found[room] ?? [:], left = items.filter { known[$0] == nil && !isSure($0, room) }
+        let known = found[room] ?? [:], left = items.filter { known[$0] == nil && !isSure($0, room) }, look = look, name = name
         DispatchQueue.global(qos: .utility).async {
             let began = ProcessInfo.processInfo.systemUptime, lock = NSLock(), size = 200
             var own: [String: Bool] = [:]
             DispatchQueue.concurrentPerform(iterations: (left.count + size - 1) / size) { part in
-                let some = left[part * size..<min(left.count, (part + 1) * size)].map { ($0, isLying($0, room)) }
+                let some = left[part * size..<min(left.count, (part + 1) * size)].map { ($0, look($0, room)) }
                 lock.withLock { for (item, lies) in some { own[item] = lies } }
             }
-            log.notice("\(own.count { $0.value }) of \(own.count) progressions lie on \(room.name, privacy: .public), found in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
+            log.notice("\(own.count { $0.value }) of \(own.count) \(name, privacy: .public) lie on \(room.name, privacy: .public), found in \(Int(1000 * (ProcessInfo.processInfo.systemUptime - began))) ms")
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    found[room, default: [:]].merge(own) { $1 }
-                    isAtWork = false
-                    let all = waiting
-                    waiting = []
+                    self.found[room, default: [:]].merge(own) { $1 }
+                    self.isAtWork = false
+                    let all = self.waiting
+                    self.waiting = []
                     all.forEach { $0() }
                 }
             }
         }
     }
+}
 
+extension Harmony {
     /// From one of the places in which its first chord can lie.
-    nonisolated static func isLying(_ item: String, _ room: Room) -> Bool {
-        guard let (progression, voicing) = Harmony.split(item), let key = Harmony.key(item) else { return true }
-        return (0..<4).contains { HarmonyExercise.lying(progression, voicing, Harmony.style(item), in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
+    static func isLying(_ item: String, _ room: Room) -> Bool {
+        guard let (progression, voicing) = split(item), let key = key(item) else { return true }
+        return (0..<4).contains { HarmonyExercise.lying(progression, voicing, style(item), in: key, tempo: 60, rounds: 1, start: $0, on: room) != nil }
+    }
+}
+
+extension Drill {
+    /// With both hands, if need be over one octave: what goes too far then does so over more of them. A test is played over all of its octaves. Of a leap one of its passages has to.
+    static func isLying(_ item: String, _ room: Room) -> Bool {
+        guard let (group, key) = split(item), var own = Drill(group) else { return true }
+        if own.exam == nil { own.octaves = 1 }
+        return own.form == .reach ? !own.passages(in: key, room).isEmpty : room.fits(own.hands(in: key).joined().joined().map(\.key))
+    }
+    /// The numbers of the passages of a leap that lie there.
+    private func passages(in key: MusicKey, _ room: Room) -> [Int] {
+        (0..<leap.passages).filter { number in
+            var own = self
+            own.seed = number
+            return room.fits(own.hands(in: key).joined().joined().map(\.key))
+        }
+    }
+    /// The exercise with this number. Of a leap only those passages are counted that lie on the keys that there are.
+    func numbered(_ number: Int, in key: MusicKey, _ room: Room) -> Drill {
+        var own = self
+        own.seed = number
+        guard form == .reach, !room.isWhole else { return own }
+        let there = passages(in: key, room)
+        if !there.isEmpty { own.seed = there[number % there.count] }
+        return own
     }
 }
 
