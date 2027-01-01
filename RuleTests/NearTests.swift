@@ -79,6 +79,13 @@ import Testing
         #expect(own.right[1] && own.right[2], "\(own.told)")
     }
 
+    /// C to Dm in a style: over D the bass goes a step and the hand against it, to A D F. Over A the bass leaps, and the nearest one is right, D F A.
+    @Test(arguments: [(1, [9, 2, 5]), (5, [2, 5, 9])]) func aStyleGoesByItsBassNote(_ low: Int, _ right: [Int]) throws {
+        let style = try #require(Style.named["country"]), changes: [Style.Change] = [(0, 1920, Numeral("I"), (0, 0)), (1920, 3840, Numeral("ii"), (low, 0))]
+        let hand = try #require(style.bars(changes, count: 2, in: MusicKey(rawValue: 7))).hands[0]
+        #expect(hand.map { bar in bar.first { !$0.pitches.isEmpty }.map { $0.pitches.map { $0.key % 12 } } } == [[0, 4, 7], right])
+    }
+
     /// Of two equally near positions the one that keeps the shared note: C E G B to Dm7 is C D F A, and not D F A C.
     @Test func aSharedNoteStays() {
         let all = turned([62, 65, 69, 72]), way = Positions.Way(bass: 1, hand: -1, rule: .nearest)
