@@ -47,9 +47,9 @@ It puts a fault into each new line of the branch, one after the other (a conditi
     tools/rules.sh OUTPUT_DIR
     tools/rules.sh OUTPUT_DIR SessionTests HarmonyTests/minor
 
-It builds with Swift's own compiler, without Xcode: the first time in a tree in some minutes, afterwards only what a change reaches, in 2 to 20 seconds. So after each small change the suites that it touches are run, by name; all of them before a merge. All run in four groups beside each other (`AT_ONCE`), each with kept settings of its own; the last line says how many passed. A test that ends the program is named, and the run has failed. What is built lies in `build/unit`. In Xcode the scheme `Rules` runs the same tests.
+It builds with Swift's own compiler, without Xcode: the first time in a tree in some minutes, afterwards only what a change reaches, in 2 to 20 seconds. So after each small change the suites that it touches are run, by name; all of them before a merge. All run in four groups beside each other (`AT_ONCE`), each with kept settings of its own; the last line says how many passed. A test that ends the program is named, and so is one that hangs, which is ended: it has computed for 300 s, or stood for as long. One that only waits for a core on a busy Mac goes on, and the suites after either run all the same. What is built lies in `build/unit`. In Xcode the scheme `Rules` runs the same tests.
 
-After a change to `tools/unit.py` or `tools/rules.sh`: `python3 -I tools/test_unit.py`, seconds, without the app.
+After a change to `tools/unit.py` or `tools/rules.sh`: `python3 -I tools/test_unit.py`, half a minute, without the app.
 
 The target `RuleTests` compiles the app's own files for the Mac, with the engraving library and the music that lies in `PianoTraining/`. A new file of rules needs nothing. A new file with a page in it, or with something that only an iPad has, is named in the list "not in RuleTests" of the project file. A file with rows of the settings is not named there: what it only draws stands in `#if !RULES` (`tools/session/NoPages.swift` has what stands in for it). Player, log and drawing are replaced by `tools/session/stubs.swift`, and both are used by the check programs, too, which are built from the same files (`tools/session/build.sh`).
 

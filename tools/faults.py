@@ -13,11 +13,11 @@ All faults stand in one build, asleep; a run wakes one of them (Planted.swift) a
 "found by none", or "no test comes here". Ends with 1 when a fault is not found, with 2 when the tests fail without one. A line that says why it needs none, "// no fault: REASON", has none.
 Before: Muter, whose faults leave out what stands between commas (plant.swift).
 """
-import argparse, collections, concurrent.futures, glob, hashlib, json, os, random, re, signal, subprocess, sys, tempfile, time
+import argparse, collections, concurrent.futures, glob, hashlib, json, os, random, re, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE); sys.path.insert(0, HERE)
 import unit
-CHAIN, PLATFORM, ENV = unit.CHAIN, unit.PLATFORM, unit.ENV
+CHAIN, ENV = unit.CHAIN, unit.ENV
 HELD = os.environ.get("HELD") or os.path.expanduser("~/Library/Caches/piano-training-tests/held")   # the variable only for test_faults.py
 
 
@@ -99,20 +99,15 @@ def copy(to, planted):
 
 class Runner:
     def __init__(self, bundle, out):
-        self.binary, self.out = bundle + "/Contents/MacOS/RuleTests", out
+        self.bundle, self.out = bundle, out
 
-    def run(self, name, wanted=(), limit=900, **more):
-        """Runs the tests whose names begin so, all of them without; {test: (passed, seconds)} and whether the program ended by itself."""
+    def run(self, name, wanted=(), limit=300, **more):
+        """Runs the tests whose names begin so, all of them without; {test: (passed, seconds)} and how it ended: in words where it computed longer than `limit` for one test, or stood."""
         with tempfile.TemporaryDirectory(prefix="faults-") as home:
-            events = home + "/events"
-            words = [CHAIN + "/libexec/swift/pm/swiftpm-testing-helper", "--test-bundle-path", self.binary, self.binary, "--testing-library", "swift-testing", "--no-parallel", "--event-stream-version", "0", "--event-stream-output-path", events]
-            for w in wanted: words += ["--filter", re.escape(w)]
-            env = dict(ENV, HOMEDIR=home, DYLD_FRAMEWORK_PATH=PLATFORM + "/Library/Frameworks", DYLD_LIBRARY_PATH=PLATFORM + "/usr/lib", SWIFT_DETERMINISTIC_HASHING="1", **more)
-            with open(f"{self.out}/{name}.log", "w") as log: p = subprocess.Popen(words, stdout=log, stderr=log, env=env, start_new_session=True)
-            try: code = p.wait(limit)
-            except subprocess.TimeoutExpired:
-                os.killpg(p.pid, signal.SIGKILL); p.wait(); code = "out of time"
-            return self.read(events), code
+            log = f"{self.out}/{name}.log" if name else home + "/log"   # several with a fault run at the same time
+            p = unit.begin(self.bundle, map(re.escape, wanted), log, home, "--event-stream-version", "0", "--event-stream-output-path", home + "/events", **more)
+            code = unit.watch(p, log, limit, 120)
+            return self.read(home + "/events"), code
 
     @staticmethod
     def read(path):
@@ -162,7 +157,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool:
         for suite, done, code in pool.map(first, suites):
             seconds.update({t: s for t, (ok, s) in done.items() if ok}); bad += [t for t, (ok, _) in done.items() if not ok]
-            if code == "out of time" or not done: bad.append(suite + (": out of time" if done else ": no test ran"))
+            if isinstance(code, str) or not done: bad.append(suite + (": " + code if done else ": no test ran"))
             if os.path.exists(f"{out}/{suite}.reached"):
                 for line in open(f"{out}/{suite}.reached").read().splitlines():
                     number, *tests = line.split("\t"); came[number] |= set(tests)
@@ -175,9 +170,9 @@ def main():
         tests = sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get)[:a.most]
         if not tests: return fault, "no test comes here"
         usual = sum(seconds[t] for t in tests)
-        done, code = run.run("fault", ["/".join(t.split(".", 1)[-1].split("/")[:2]) for t in tests], limit=20 + 5 * usual, FAULT=fault[0])
+        done, code = run.run("", ["/".join(t.split(".", 1)[-1].split("/")[:2]) for t in tests], limit=20 + 5 * usual, FAULT=fault[0])
         failed = [t for t, (ok, _) in done.items() if not ok]
-        return fault, "found by " + failed[0].split("/")[1] if failed else "found: it stands still" if code == "out of time" else f"found: it ends the program" if len(done) < len(tests) else "found by none"
+        return fault, "found by " + failed[0].split("/")[1] if failed else "found: it stands still" if isinstance(code, str) else f"found: it ends the program" if len(done) < len(tests) else "found by none"
     with concurrent.futures.ThreadPoolExecutor(a.at_once) as pool: results = list(pool.map(told, faults))
     with open(out + "/faults.tsv", "w") as f: f.writelines("\t".join([*fault, what]) + "\n" for fault, what in results)
     kinds = collections.Counter("found" if w.startswith("found") and w != "found by none" else w for _, w in results)

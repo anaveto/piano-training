@@ -4,8 +4,9 @@
 
 Swift's own compiler and test runner, without Xcode's build: the first time as long as that one, afterwards only the files that a change reaches, in seconds. It builds into build/unit, or UNIT.
 It ends with each failure once and with how many passed. DRAW=NUMBER: other draws (PianoTraining/Chance.swift); BUILT=1: nothing is built.
+HANG=SECONDS (300): what a test may compute between two lines of its log, or stand without computing, before it is ended and named. The suites after it run all the same, as after one that ends the program.
 """
-import atexit, fcntl, json, os, re, shutil, signal, subprocess, sys, tempfile, time
+import atexit, concurrent.futures, fcntl, json, os, re, shutil, signal, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); TREE = os.path.dirname(HERE)
 XCODE = "/Applications/Xcode-27.2.0.app/Contents/Developer"
@@ -67,6 +68,25 @@ def begin(bundle, filters, log, home, *more, **variables):
     with open(log, "w") as to: return subprocess.Popen(words, stdout=to, stderr=to, env=env, start_new_session=True)
 
 
+def computed(pid):
+    """The seconds that a process has computed."""
+    told = subprocess.run(["ps", "-o", "time=", "-p", str(pid)], capture_output=True, text=True).stdout.strip(); all_ = 0.0
+    for part in re.split("[-:]", told or "0"): all_ = 60 * all_ + float(part)
+    return all_
+
+
+def watch(p, log, computes, stands):
+    """Waits until it ends: its code, or why it was ended. Not by the clock: on a Mac with much else to do 15 s of computing took a test over 300 s, for it only waited for a core."""
+    size, begun, last, stood = -1, 0.0, 0.0, time.time()
+    while True:
+        try: return p.wait(2)
+        except subprocess.TimeoutExpired: own, now = computed(p.pid), os.path.getsize(log)
+        if now != size: size, begun = now, own
+        if own - last >= 0.01: last, stood = own, time.time()
+        if own - begun > computes or time.time() - stood > stands:
+            os.killpg(p.pid, signal.SIGKILL); p.wait(); return f"it computed {own - begun:.0f} s and stood {time.time() - stood:.0f} s"
+
+
 def suites(text):
     """Every suite that stands in the files of tests."""
     return sorted(set(re.findall(r"\bstruct (\w+Tests)\b", text)))
@@ -94,6 +114,7 @@ def read(text):
         if re.search(r"✘ Test .*(recorded an issue|Caught error)|Fatal error|error:", l):
             own = [l[max(0, l.find("✘")):][:330]] + ["    " + m[2:400].strip() for m in lines[n + 1:n + 4] if m.startswith("↳ ") and not m.startswith("↳  ") and "→ false" not in m and "///" not in m]
             if own not in told: told.append(own)
+        if m := re.search(r"✘ Test (.+?) recorded an issue", l): failed.add(m[1])
         # A case of one with arguments has a line of its own, and so has the whole run.
         if m := re.search(r"([◇✔✘]) Test (?!run with |run started|case )(.+?) (started|passed after|failed after|with \d+ test cases? (?:passed|failed) after)", l):
             if m[3] == "started": open_.append(m[2]); continue
@@ -114,20 +135,38 @@ def main():
     if not bundle: print(*errors(out + "/build.log"), "NOT BUILT", sep="\n"); return 1
     built = time.time()
     # A copy is run: the next build does not wait for it, and does not change it under its feet.
-    place = tempfile.mkdtemp(prefix="unit-"); atexit.register(shutil.rmtree, place, True); signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    place = tempfile.mkdtemp(prefix="unit-"); atexit.register(shutil.rmtree, place, True)
     subprocess.run(["cp", "-cR", bundle, place], check=True)
     kept = TREE + "/build/rules.seconds"; os.makedirs(os.path.dirname(kept), exist_ok=True)
     seconds = {l.split()[0]: float(l.split()[1]) for l in open(kept)} if os.path.exists(kept) else {}
-    runs = []
-    for n, own in enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4"))), 1):
-        os.makedirs(f"{place}/home{n}"); runs.append((begin(place + "/RuleTests.xctest", [pattern(name, text) for name in own], f"{out}/{n}.log", f"{place}/home{n}"), f"{out}/{n}.log"))
-    atexit.register(lambda: [os.killpg(p.pid, signal.SIGKILL) for p, _ in runs if p.poll() is None])
-    passed, failed, bad = 0, set(), False
-    for p, log in runs:
-        code = p.wait(); told, good, wrong, took, left = read(open(log, errors="replace").read())
-        for lines in told[:60]: print(*lines, sep="\n")
-        if code < 0 or left: print(f"ENDED BEFORE ITS END by signal {-code}, in: {', '.join(left) or 'nothing that had begun'} ({log})")
-        passed += good; failed |= wrong; seconds.update(took); bad |= code != 0
+    hang, runs = float(os.environ.get("HANG", "300")), []
+
+    def stopped(*_):
+        for p in runs:
+            if p.poll() is None: os.killpg(p.pid, signal.SIGKILL)
+        shutil.rmtree(place, True); os._exit(1)
+    signal.signal(signal.SIGTERM, stopped)
+
+    def follow(n, own):
+        """Runs these suites; after one that ended the program, or was ended, those that had not begun. What was said, and what ended."""
+        said, ended = "", []
+        while own:
+            turn = f"{n}-{len(ended) + 1}" if ended else f"{n}"; log = f"{out}/{turn}.log"; os.makedirs(f"{place}/home{turn}")
+            p = begin(place + "/RuleTests.xctest", [pattern(name, text) for name in own], log, f"{place}/home{turn}"); runs.append(p); code = watch(p, log, hang, hang)
+            now = open(log, errors="replace").read(); said += now; left = read(now)[4]
+            if code in (0, 1) and not left: return said, ended, code
+            case = (re.findall(r"◇ Test case passing (.*) to .* started", now[now.rfind("◇ Test " + left[-1]):]) or [""])[-1] if left else ""
+            ended.append((left, f"✘ Test {left[-1] if left else '(none had begun)'}{' passing ' + case if case else ''} {'hangs: ' + code if isinstance(code, str) else f'ended the program by signal {-code}' if code < 0 else f'ended the program with {code}'} ({log})"))
+            rest = [name for name in own if not re.search(rf"◇ Suite {name.split('/')[0]} started", now)]; own = rest if len(rest) < len(own) else []
+        return said, ended, 1
+
+    passed, failed, bad = 0, set(), False; ways = list(enumerate(groups(wanted, seconds, int(os.environ.get("AT_ONCE", "4"))), 1))
+    with concurrent.futures.ThreadPoolExecutor(len(ways)) as pool:
+        for said, ended, code in pool.map(lambda way: follow(*way), ways):
+            told, good, wrong, took, _ = read(said)
+            for lines in told[:60]: print(*lines, sep="\n")
+            for left, line in ended: print(line); failed |= set(left)
+            passed += good; failed |= wrong; seconds.update(took); bad |= code != 0 or bool(ended)
     open(kept + ".new", "w").writelines(f"{n} {t}\n" for n, t in sorted(seconds.items())); os.replace(kept + ".new", kept)
     print(f"{passed} passed, {len(failed)} failed; built in {built - began:.0f} s, run in {time.time() - built:.0f} s")
     if not passed + len(failed): print("NO TEST WAS RUN"); bad = True
