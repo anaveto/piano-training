@@ -350,6 +350,13 @@ import Testing
         #expect(SightReader.title(.keys, home: .keys, settings, isPractice: false) == Course.title(3))
     }
 
+    /// The book has no metre, no kind and no difficulty by which a part of it could be chosen: with one of them its exercises do not come, and the level is not its own.
+    @Test(arguments: [(["3/4"], [], []), ([], ["Dance"], []), ([], [], ["leaps"])] as [(Set<String>, Set<String>, Set<String>)]) func theBookWithAFilterIsNotAlone(_ metres: Set<String>, _ kinds: Set<String>, _ marks: Set<String>) throws {
+        var settings = try Settings(saved: Data(#"{"autoKeys":false,"grade":3}"#.utf8))
+        (settings.reading.chosen, settings.reading.metres, settings.reading.kinds, settings.reading.marks) = ([Reading.book], metres, kinds, marks)
+        #expect(SightReader.title(.keys, home: .keys, settings, isPractice: false) == "Sight reading")
+    }
+
     /// Bars that were made in Technique count there, and have its name.
     @Test func anExerciseOfOnesOwnHasTheNameOfItsTraining() {
         #expect(SightReader.title(.passages, home: .technique, Settings(), isPractice: false) == "Scales and exercises")

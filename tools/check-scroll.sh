@@ -13,8 +13,8 @@ root=${0:A:h:h}; app=$root/PianoTraining; build=$(mktemp -d); trap 'rm -r $build
 sed '/^struct Drawing/,/^}/d; /^extension Color/d' $root/tools/session/stubs.swift > $build/stubs.swift
 # The page around the work, without the trainings that are not built here.
 sed -E '/^struct .*: Rowed \{/,/^\}/d; /^private struct ActRow/,/^}/d; /^extension (ChordTrainer|Soloist)/,/^}/d; s/UIApplication.shared.isIdleTimerDisabled = (true|false)//' $app/Work.swift > $build/Work.swift
-# A Mac has no keyboard on its screen.
-sed -E '/toolbarBackground/d; s/\[\(UIResponder.*, false\)\]/[(Notification.Name, Bool)]()/' $app/Palette.swift > $build/Palette.swift
+# A Mac has no keyboard on its screen and no text size of its own.
+sed -E '/toolbarBackground/d; s/max\(1, UIFontMetrics.*\/ 100\)/1/; s/\[\(UIResponder.*, false\)\]/[(Notification.Name, Bool)]()/' $app/Palette.swift > $build/Palette.swift
 cp $root/tools/check-scroll.swift $build/main.swift
 parts=(${(f)"$(grep -LE '@main|Settings\.load\(\)|: (View|OpenPage) \{|: View, |^import (CoreMIDI|CoreBluetooth|UIKit|VisionKit|PhotosUI)|class (Player|PlayerRun|Midi|Soloist)\b' $app/*.swift | grep -vE '/(Palette|SoloLook|[A-Za-z]+Desk)[.]swift')"} $app/{Guide,Reasons,TurnSign,WayMarks,WorkTime}.swift)
 xcrun swiftc -Onone -swift-version 5 -target arm64-apple-macos15.0 -I $root/Verovio/include -L $root/Verovio/macosx -o $build/check-scroll $build/*.swift $root/tools/session/{sim,start}.swift $parts

@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import Testing
 
 /// The notes of a PDF that a program for notes made, read from what it drew: bars of two staves, drawn here sign by sign as MuseScore places them.
@@ -196,6 +197,75 @@ import Testing
         drawing.ink.glyphs += below.ink.glyphs; drawing.ink.strokes += below.ink.strokes; drawing.ink.shapes += below.ink.shapes
         let sheet = EngravedPage.sheet(EngravedPage(drawing.ink).systems)
         #expect(sheet.bars.map { $0.voices.map { $0.events.flatMap(\.pitches).map(\.isTied) } } == [[[true], [false]], [[false], [false]]])
+    }
+
+    /// A slur over the end of a line is one slur where both of its halves are on the page. A half without the other one is left out: no slur begins without an end. `out`, `comes`: the halves at the end of the first line and at the beginning of the second, true for one over the notes.
+    @Test(arguments: [([false], [false], 1), ([true], [true], 1), ([false], [], 0), ([], [false], 0), ([true], [false], 0), ([true, false], [false], 1), ([true, false], [true, false], 2)] as [([Bool], [Bool], Int)])
+    func aSlurOverTheEndOfALine(_ out: [Bool], _ comes: [Bool], _ whole: Int) {
+        func line(_ top: Double, _ time: Int?, _ halves: [Bool], _ from: Double, _ to: Double) -> Drawing {
+            var drawing = Drawing(top: top, time: time)
+            for x in [120.0, 300] { drawing.note(x, 0, 4, 2) }
+            drawing.note(120, 1, 4, 1, up: nil)
+            for isOver in halves {
+                let way = isOver ? -1.0 : 1, end = drawing.y(0, 4) + 4 * way
+                drawing.ink.shapes.append(EngravedInk.Shape(points: [CGPoint(x: from, y: end), CGPoint(x: from + 4, y: end + 3 * way), CGPoint(x: to - 4, y: end + 3 * way), CGPoint(x: to, y: end)], isCurved: true, isFilled: true))
+            }
+            return drawing
+        }
+        var page = line(100, 4, out, 123.5, 500).ink
+        let below = line(260, nil, comes, 108, 303.5).ink
+        page.glyphs += below.glyphs; page.strokes += below.strokes; page.shapes += below.shapes
+        let ends = EngravedPage.sheet(EngravedPage(page).systems).bars.flatMap(\.voices).flatMap(\.events).flatMap { $0.slurs ?? [] }
+        #expect(ends.filter(\.begins).count == whole)
+        #expect(Set(ends.filter(\.begins).map(\.id)) == Set(ends.filter { !$0.begins }.map(\.id)))
+    }
+
+    /// One head with a stem up and a stem down is a note of both voices, however short the stems are.
+    @Test(arguments: [7, 17.5]) func aHeadWithTwoStems(_ length: Double) {
+        var drawing = Drawing(time: 1)
+        drawing.note(120, 0, 4, up: nil); drawing.note(120, 1, 4)
+        let y = drawing.y(0, 4)
+        drawing.stroke(125.9, y - length, 125.9, y); drawing.stroke(120.25, y, 120.25, y + length)
+        let system = drawing.system
+        #expect(upper(system).map { $0.events.map { $0.pitches.map(\.key) } } == [[[71]], [[71]]])
+        #expect(system.doubts.isEmpty)
+    }
+
+    /// Two voices that cross, an octave apart: each stem ends at the head of the other voice, and that one is none of its notes.
+    @Test func stemsThatEndAtTheNotesOfTheOtherVoice() {
+        var drawing = Drawing(time: 1)
+        drawing.note(120, 0, 2, up: false); drawing.note(120, 0, 9); drawing.note(120, 1, 4)
+        #expect(Set(upper(drawing.system).map { $0.events.map { $0.pitches.map(\.key) } }) == [[[62]], [[74]]])
+    }
+
+    /// An eighth and a sixteenth under one beam, twice in the time of a quarter note: triplets without their number, a longer note and a shorter one in each.
+    @Test func tripletsOfALongAndAShortNote() {
+        var drawing = Drawing(time: 1)
+        for x in [120.0, 145, 210, 235] { drawing.note(x, 0, 5) }
+        for x in [125.9, 215.9] { drawing.beam(x, x + 25, 0, 5); drawing.beam(x + 20.6, x + 25, 0, 5, 1) }
+        drawing.note(120, 1, 4)
+        let system = drawing.system, events = upper(system).flatMap(\.events)
+        #expect(events.map(\.length.type) == [8, 16, 8, 16])
+        #expect(events.allSatisfy { $0.length.actual == 3 && $0.length.normal == 2 })
+        #expect(EngravedPage.ticks(system.bars[0]) == 480 && system.doubts.isEmpty)
+    }
+
+    /// Some printers' programs draw each letter twice, its area and its edge: the word is read once. `again`: how and where it is written a second time; 1 is the edge, 3 is not seen.
+    @Test(arguments: [("1 Tr 100 700", ["Menuet"]), ("0 Tr 100 670", ["Menuet", "Menuet"]), ("3 Tr 100 670", ["Menuet"])]) func wordsThatAreDrawnTwice(_ again: String, _ words: [String]) throws {
+        let commands = "BT /F1 20 Tf 0 Tr 100 700 Td (Menuet) Tj ET BT /F1 20 Tf \(again) Td (Menuet) Tj ET"
+        let file = """
+        %PDF-1.4
+        1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+        2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+        3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 600 800]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+        4 0 obj<</Length \(commands.utf8.count)>>stream
+        \(commands)
+        endstream endobj
+        5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+        trailer<</Root 1 0 R>>
+        """
+        let document = try #require(CGDataProvider(data: Data(file.utf8) as CFData).flatMap(CGPDFDocument.init))
+        #expect(EngravedPage(EngravedInk(try #require(document.page(at: 1)))).lines.map(\.text) == words)
     }
 }
 private extension EngravedInk { init(nothing: Void) {} }

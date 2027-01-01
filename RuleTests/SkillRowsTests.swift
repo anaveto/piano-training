@@ -58,6 +58,27 @@ import Testing
         #expect(SkillReport.Notice(id: "h.triplets", subject: .rhythm, text: "Triplets go wrong").line == "Triplets go wrong")
     }
 
+    // MARK: What trains an ability
+
+    /// What goes wrong in one training or in music is practised by these of its items.
+    @Test(arguments: [
+        ("e.note.0", "60", "61"), ("e.row.3", "x3", "x4"), ("c.root.7", "7:m7", "0:7"), ("c.kind.m7", "7:m7", "7:7"), ("c.bass", "0:|4", "0:"), ("f.c.m7", "2:m7", "2:"), ("h.ratio.3v2", "3v2:0", "3v2:1"), ("h.triplets", "triplets:2", "quarters:2"),
+        ("p.voicing.close", "I-V-vi-IV:close:7", "I-V-vi-IV:left:7"), ("i.way.tones", "I-V-vi-IV:tones:7", "I-V-vi-IV:scale:7"), ("l.way.left", "left:0", "roots:0"), ("m.kind.line", "line:1", "five:1"), ("t.form.run", "major:run:7", "major:octaves:7"),
+        ("t.group.scales", "major:run:7", "M:run:7"), ("r.signs.0", "2:7", "2:8"), ("r.sharps.1", "2:10", "2:11"), ("r.flats.4", "2:3", "2:4")
+    ]) func anAbilityIsTrainedByItsOwnItems(_ ability: String, _ item: String, _ other: String) {
+        #expect(Ability(id: ability).trains(item) && !Ability(id: ability).trains(other))
+    }
+    /// Keys with up to three signs, and those with four and more: the last number of an item is its key, of Lead sheets its signs.
+    @Test(arguments: [("p", "I-V-vi-IV:close:", 7), ("i", "I-V-vi-IV:tones:", 7), ("t", "major:run:", 7), ("l", "left:", 0)], [(0, true), (3, true), (-3, true), (4, false), (-4, false), (7, false), (-7, false)])
+    func keysWithFewSignsAndWithManyAreApart(_ training: (letter: String, item: String, c: Int), _ key: (signs: Int, isFew: Bool)) {
+        let item = training.item + "\(training.c + key.signs)"
+        #expect(Ability(id: training.letter + ".keys.few").trains(item) == key.isFew && Ability(id: training.letter + ".keys.many").trains(item) == !key.isFew)
+    }
+    /// Which hand went wrong, whether the notes stood there and how even it was says nothing about what comes next.
+    @Test(arguments: [("p.hand.0", "I-V-vi-IV:close:7"), ("p.shown.notes", "I-V-vi-IV:close:7"), ("i.hand.1", "I-V-vi-IV:tones:7"), ("i.shown.symbols", "I-V-vi-IV:tones:7"), ("l.hand.0", "left:0"), ("l.hand.1", "left:-3"), ("l.shown.notes", "left:3"),
+                      ("t.hand.0", "major:run:7"), ("t.even", "major:run:7"), ("r.right", "2:7"), ("l", "left:0")])
+    func whatIsNoMatterOfTheItemIsTrainedByNone(_ ability: String, _ item: String) { #expect(!Ability(id: ability).trains(item)) }
+
     // MARK: The check-up
 
     /// A training that was never played begins with one by itself; that is no choice here.

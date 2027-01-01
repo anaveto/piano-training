@@ -92,7 +92,7 @@ import Testing
         app.isClear()
         play(playing(loud: 4..<6))
         try await app.see("Hear \(first) now. ", begins: true, within: 15)
-        try await app.step("Tempo", up: false, 10)
+        try await app.jump("Tempo", up: false, 5)
         #expect(app.says("50%"))
         try await app.tap("Hear \(first) from the notes")
         try await app.see("Stop")

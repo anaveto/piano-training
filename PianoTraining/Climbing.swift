@@ -65,8 +65,9 @@ extension Course {
     func passage(_ excerpt: String) -> [Exercise] {
         guard let (piece, own, _) = Pieces.shared.find(excerpt + ":heart") else { return [] }
         let items = members[excerpt] ?? [], keys = items.compactMap { Int($0.split(separator: ":").last!) }, metre = piece.sheet.time(at: own.bars.lowerBound)
-        // An exercise that was made is no piece: its tempo ends where that of all others does.
-        let goal = piece.isExercise == true ? min(piece.sheet.tempo, Int((Double(limit) * Piece.quarters(metre.beats, metre.unit)).rounded())) : piece.sheet.tempo
+        // An exercise that was made is no piece: its tempo ends where that of all others does, at its fastest place.
+        let fastest = piece.sheet.bends(Array(own.bars)).map { max($0.from, $0.to) }.max() ?? 1
+        let goal = piece.isExercise == true ? min(piece.sheet.tempo, Int(Double(limit) * Piece.quarters(metre.beats, metre.unit) / max(1, fastest))) : piece.sheet.tempo
         func one(_ variation: String?, _ keys: [Int]) -> Exercise {
             Exercise(id: excerpt + (variation.map { "~" + $0 } ?? ""), group: excerpt, variation: variation, keys: keys, goal: goal)
         }
@@ -154,7 +155,8 @@ extension Course {
         // One that comes in another way is an exercise of its own. A way that is no longer given does not come again.
         let others = Speeds.shared.records.keys.filter { $0.contains("~") && !$0.hasSuffix("~part") && !Speeds.shared.records[$0]!.isDone }.sorted().compactMap { id -> Exercise? in
             let parts = id.split(separator: "~").map(String.init)
-            return parts.count == 2 && patterns[part]?.contains(parts[0]) == true && Drill.variations(parts[0]).contains(parts[1]) ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
+            guard parts.count == 2 else { return nil }   // no fault: no name has more than one ~, so there are always two
+            return patterns[part]?.contains(parts[0]) == true && Drill.variations(parts[0]).contains(parts[1]) ? Exercise(id: id, group: parts[0], variation: parts[1], keys: keysOf[parts[0]] ?? [], goal: goal(parts[0], parts[1])) : nil
         }
         // What goes wrong in music goes before what is at work.
         let called = SkillMap.shared.called(.technique)
@@ -282,7 +284,12 @@ extension Course {
         let (item, form) = Self.split(form: name)
         return max(Climb.slowest + 1, settings.rhythm.slowest, Int((goal(ofOneBeat: item) * Double(beats(rhythm: item)) * (form == nil ? 1 : 0.85)).rounded()))
     }
-    private func goal(ofOneBeat item: String) -> Double { Double(settings.rhythm.most) * Rhythm.ease(item) }
+    private func goal(ofOneBeat item: String) -> Double { most(rhythm: item) * Rhythm.ease(item) }
+    /// The fastest tempo at which a rhythm begins: what gets faster by itself ends at the one that is set. A real piece is as fast as it is.
+    func most(rhythm item: String) -> Double {
+        guard let own = Rhythm.split(item), own.way != Rhythm.piece, own.skill?.getsFaster == true else { return Double(settings.rhythm.most) }
+        return (Double(settings.rhythm.most) / settings.rhythm.bending.fastest).rounded(.down)
+    }
     /// So many beats have a round of one rhythm against another: where it would be done below the slowest tempo in one beat it is written over more of them. The notes are as fast, and the metronome is not as slow.
     func beats(rhythm item: String) -> Int {
         guard let own = Rhythm.split(item), own.ratio != nil, own.way != Rhythm.piece else { return 1 }

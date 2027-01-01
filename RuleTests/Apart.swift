@@ -37,6 +37,7 @@ extension URL {
     settle()
     // The app's own list would bring a new piece into every session; a test about pieces sets its own.
     PieceTurns.shared.offers = { [] }
+    takeTurns()
     Waiting.shared.end()
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }

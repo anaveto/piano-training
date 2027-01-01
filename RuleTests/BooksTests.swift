@@ -93,6 +93,38 @@ import Testing
         #expect(books.names(with: elise.id).isEmpty)
     }
 
+    // MARK: What a line means
+
+    /// The ids of the pieces in a book of this composer with these lines, and after them the lines that stand there as they are written.
+    private func there(_ lines: [String], by composer: String, in list: PieceList) throws -> [String] {
+        let books = Books(root, list, table([["n": ["9790201801858"], "p": 0, "c": composer, "t": "Evenings", "l": lines]]), silent), own = try #require(books.add(number: "9790201801858")), all = books.pieces(in: own)
+        #expect(all.count == all.works.count + all.others.count)
+        return all.works.map(\.id) + all.others
+    }
+
+    /// A number with a letter is another way to play the piece that stands there, too, before it or after it: the piece is there once. Only where the line calls it something else it is one of its own.
+    @Test(arguments: [(["Prelude in C, BWV 924", "Prelude in C (ornamented), BWV 924a"], ["bach-bwv924"]), (["Prelude in C (ornamented), BWV 924a", "Prelude in C, BWV 924"], ["bach-bwv924"]), (["Prelude in C, BWV 924", "BWV 924a"], ["bach-bwv924"]),
+                      (["Prelude in C, BWV 924", "Prelude in C, BWV 924a", "Prelude in C, BWV 924b"], ["bach-bwv924"]), (["Prelude in C, BWV 924a", "Prelude in C, BWV 924b"], ["bach-bwv924"]),
+                      (["Prelude in C, BWV 924", "Fughetta in C, BWV 924a"], ["bach-bwv924", "Fughetta in C, BWV 924a"]), (["Prelude in C, BWV 924", "Prelude in D, BWV 925a"], ["bach-bwv924", "bach-bwv925"])] as [([String], [String])])
+    func anotherWayToPlayAPiece(_ lines: [String], _ found: [String]) throws { #expect(try there(lines, by: "Bach", in: list) == found) }
+
+    /// A piece that the line names without its number is that piece alone: neither its movement nor the other one of the same opus comes along.
+    @Test func aPieceByItsNameIsItAlone() { #expect(BookReader(list).line("Sonata in G minor", 2).map(\.id) == ["beethoven-op49-1"]) }
+
+    private static let sets = made(composers: [["name": "Beethoven", "given": "Ludwig van"], ["name": "Schumann", "given": "Robert"]], works: [
+        ["id": "beethoven-op13", "c": 0, "t": "Sonata in C minor", "also": ["Pathétique"], "n": "Op. 13", "play": 8],
+        ["id": "beethoven-op13-m1", "c": 0, "t": "Grave – Allegro di molto e con brio", "n": "Op. 13, mvt 1", "play": 8],
+        ["id": "beethoven-op13-m2", "c": 0, "t": "Adagio cantabile", "n": "Op. 13, mvt 2", "play": 6],
+        ["id": "beethoven-op13-m3", "c": 0, "t": "Rondo: Allegro", "n": "Op. 13, mvt 3", "play": 8],
+        ["id": "schumann-op82", "c": 1, "t": "Waldszenen", "n": "Op. 82", "play": 8],
+        ["id": "schumann-op82-1", "c": 1, "t": "Eintritt", "n": "Op. 82 No. 1", "play": 6],
+        ["id": "schumann-op82-7", "c": 1, "t": "Vogel als Prophet", "n": "Op. 82 No. 7", "play": 7]
+    ])
+
+    /// By its title alone: a movement is not the sonata, a number not the set; the title of the whole means the sonata once, and of a set all numbers.
+    @Test(arguments: [("Adagio cantabile", "Beethoven", ["beethoven-op13-m2"]), ("Pathétique", "Beethoven", ["beethoven-op13"]), ("Vogel als Prophet", "Schumann", ["schumann-op82-7"]), ("Waldszenen", "Schumann", ["schumann-op82-1", "schumann-op82-7"]), ("An unknown evening", "Schumann", ["An unknown evening"])] as [(String, String, [String])])
+    func aTitleWithoutANumber(_ line: String, _ composer: String, _ found: [String]) throws { #expect(try there([line], by: composer, in: Self.sets) == found) }
+
     // MARK: A new table
 
     private let preludes: [String: Any] = ["n": ["9780739036877"], "p": 2, "c": "Bach", "t": "18 Short Preludes", "l": ["Prelude in C, BWV 924", "Prelude in D, BWV 925"]]
@@ -116,6 +148,26 @@ import Testing
         after.renew(third)
         #expect(after.all.map(\.id) == ["9780739036877"])
         #expect(after.add(number: "KPSZ-0500")?.id == "817388" && after.add(number: "817388")?.id == "817388" && after.all.count == 2)
+    }
+
+    /// A file with everything may be older than the table: the book that comes out of it gets its contents, though this table was compared before. What was put in by hand stays.
+    @Test func booksOutOfAnOlderFile() async throws {
+        let table = table([preludes, nocturnes]), books = Books(root, list, table, silent)
+        books.renew(table)
+        var old = Book(id: "9780739036877", title: "18 Short Preludes")
+        (old.composer, old.byHand) = ("Bach", ["beethoven-woo59"])
+        books.take([old])
+        await Scores.until { books["9780739036877"]?.lines.isEmpty == false }
+        #expect(books.all.map(\.id) == ["9780739036877"] && books.all[0].lines == ["Prelude in C, BWV 924", "Prelude in D, BWV 925"] && books.all[0].byHand == ["beethoven-woo59"])
+    }
+
+    /// What is here stays as it is; only what is not here comes out of the file.
+    @Test func aBookThatIsHereStays() throws {
+        let books = Books(root, list, table([preludes, nocturnes]), silent), here = try #require(books.add(number: "9780739036877"))
+        books.take([Book(id: "9780739036877", title: "From an old file"), Book(id: "own-1", title: "My songs")])
+        #expect(books["9780739036877"] == here && books.all.map(\.id) == ["own-1", "9780739036877"])
+        books.take([])
+        #expect(books.all.count == 2)
     }
 
     /// Which book it is, is not certain: another one takes its place, or "This is the book"; no later table undoes that.

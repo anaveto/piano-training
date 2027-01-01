@@ -120,7 +120,7 @@ struct TransposingBeat: Rowed {
 
     var rows: some Part {
         Section("Beat") {
-            When(!settings.autoTransposing, "Automatic", "off") { Number(.tempo, usual: nil, $settings.transposing.tempo, 20...240, step: 2) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
+            When(!settings.autoTransposing, "Automatic", "off") { Tempo(.tempo, usual: nil, $settings.transposing.tempo, 20...240) { "\($0) quarter notes a minute" }.padding(.vertical, 6) }
             When(settings.autoTransposing, "Automatic") { SetTempo(tempo: $settings.transposing.fixed) }
             Toggle(.free, isOn: $settings.transposing.isFree).padding(.vertical, 6)
             Toggle(.listen, isOn: $settings.transposing.listens).padding(.vertical, 6)

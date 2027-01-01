@@ -74,7 +74,7 @@ import Testing
         try await app.tap(Subject.rhythm.title)
         try await app.tap("Settings")
         for (name, value, up, times) in [("A ritardando within a bar", 70, false, 4), ("A ritardando over two bars or more", 60, false, 2), ("An accelerando within a bar", 140, true, 1), ("An accelerando over two bars or more", 160, true, 1)] {
-            try await app.step("to \(value)% of the tempo, \(name)", up: up, times)
+            try await app.step("to \(value)% of the tempo, \(name)", up: up, 5 * times)
             try await app.see("to \(value + (up ? 5 : -5) * times)% of the tempo, \(name)")
             app.isClear()
         }
@@ -236,7 +236,7 @@ import Testing
         try await app.tap(Subject.transposing.title)
         try await app.scroll(to: "as it goes, Tempo")
         try await app.step("as it goes, Tempo", up: true)
-        try await app.step("20 quarter notes a minute, Tempo", up: true, 2)
+        try await app.jump("20 quarter notes a minute, Tempo", up: true)
         try await app.see("30 quarter notes a minute, Tempo")
         #expect(Store.shared.settings.transposing.fixed == 30)
         try await app.close()

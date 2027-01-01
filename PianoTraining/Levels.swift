@@ -36,6 +36,9 @@ extension Course {
     /// Learned, or taken as learned.
     private func isThere(_ item: String) -> Bool { self[item].stage == .known || self[item].isTaken == true }
 
+    /// In this session the player went past all that there is, in every area.
+    var isPassed: Bool { !climbs && !skipped.isEmpty && path.allSatisfy(skipped.contains) }
+
     /// It waits until something easier is known.
     func isHeld(_ item: String) -> Bool {
         guard !walls.isEmpty, self[item].stage == .waiting, let all = things[thing(item)] else { return false }

@@ -183,7 +183,7 @@ struct Fact<Value: View>: View {
 }
 #endif
 
-/// The number beside a stepper. A tap on it opens a field, to type it.
+/// The number beside a stepper or above a spinner. A tap on it opens a field, to type it.
 struct TypedNumber: View {
     let name: String, text: String
     /// What it is, and from where to where it goes, as the page shows it.
@@ -223,6 +223,9 @@ struct TypedNumber: View {
         }
     }
 
+    /// Above a spinner, where no stepper says whose number it is.
+    var spoken: some View { accessibilityElement(children: .combine).accessibilityLabel("\(text), \(name)").accessibilityAddTraits(isThere ? .isButton : []) }
+
     private var field: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(name).font(.headline)
@@ -247,21 +250,32 @@ struct Number: Row {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
+    /// Out of a large range it has a spinner, otherwise a plus and minus.
+    let stops: Stops?
+    var spins: Bool { stops != nil }
     let text: (Int) -> String
 
-    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
+    /// `spins`: where the ends move with other settings, so that the row does not change with them.
+    init(_ words: Words, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool? = nil, text: @escaping (Int) -> String) {
         (self.words, _value, self.range, self.step, self.text) = (words.usual(usual.map(text)), value, range, step, text)
+        stops = spins ?? Stops.areMany(range, step) ? Stops(range, step: step) : nil
     }
-    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) {
-        self.init(Words(name, about), usual: usual, value, range, step: step, text: text)
+    /// On stops of its own.
+    init(_ words: Words, _ value: Binding<Int>, _ stops: Stops, text: @escaping (Int) -> String) { (self.words, _value, range, step, self.stops, self.text) = (words, value, stops.range, 1, stops, text) }
+    init(_ name: String, _ about: String?, usual: Int?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, spins: Bool? = nil, text: @escaping (Int) -> String) {
+        self.init(Words(name, about), usual: usual, value, range, step: step, spins: spins, text: text)
     }
 
     var typed: TypedNumber { TypedNumber(words.name, $value, range, text) }
 
+    #if !RULES
     var body: some View {
         // With two lines beside it the stepper would lose its name.
-        Labeled(words) { Stepper(value: $value, in: range, step: step) { typed }.fixedSize().accessibilityLabel(words.name) }
+        if let stops { Spun(words: words, typed: typed, spinner: Spinner(words.name, $value, stops, text: text)) } else {
+            Labeled(words) { Stepper(value: $value, in: range, step: step) { typed }.fixedSize().accessibilityLabel(words.name) }
+        }
     }
+    #endif
 }
 
 /// How loud the beat clicks of the metronome are: one number for every training and the listen button.
@@ -600,7 +614,7 @@ struct SetTempo: Rowed {
     var words = Words.setTempo
 
     var rows: some Part {
-        Number(words, usual: nil, Binding { max(15, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, 15...240, step: 5) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
+        Number(words, Binding { max(10, tempo) } set: { tempo = $0 < 20 ? 0 : $0 }, Stops(noneOr: 20...240)) { $0 < 20 ? "as it goes" : "\($0) quarter notes a minute" }.padding(.vertical, 6)
     }
 }
 
@@ -611,15 +625,24 @@ struct BareNumber<Value: Strideable>: Row {
     let range: ClosedRange<Value>
     let step: Value.Stride
     let number: TypedNumber
+    /// Out of a large range.
+    let spinner: Spinner?
 
     init(_ name: String, _ about: String?, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int = 1, text: @escaping (Int) -> String) where Value == Int {
         (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, value, range, text))
+        spinner = Stops.areMany(range, step) ? Spinner(name, value, range, step: step, text: text) : nil
     }
     init(_ name: String, _ about: String?, _ value: Binding<Double>, _ range: ClosedRange<Double>, step: Double = 1, text: @escaping (Double) -> String) where Value == Double {
-        (words, _value, self.range, self.step, number) = (Words(name, about), value, range, step, TypedNumber(name, text(value.wrappedValue), value, range))
+        (words, _value, self.range, self.step, number, spinner) = (Words(name, about), value, range, step, TypedNumber(name, text(value.wrappedValue), value, range), nil)
     }
 
-    var body: some View { Stepper(value: $value, in: range, step: step) { number }.fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "") }
+    #if !RULES
+    var body: some View {
+        if let spinner { HStack(spacing: 12) { number.spoken; spinner.frame(width: 250) } } else {
+            Stepper(value: $value, in: range, step: step) { number }.fixedSize().accessibilityLabel(words.name).accessibilityHint(words.about ?? "")
+        }
+    }
+    #endif
 }
 
 /// From one level to another, on the app's scale in steps of a half; kept in tenths of the own measure.
@@ -709,12 +732,20 @@ struct Seconds: Row {
     var stepped: Binding<Double> { Binding(get: { value }, set: { value = ($0 * 10).rounded() / 10 }) }
     var typed: TypedNumber { TypedNumber(words.name, Self.said(value), $value, least...most) }
 
+    /// The spinner goes by tenths of a second, its buttons by whole ones.
+    var tenths: ClosedRange<Int> { Int((10 * least).rounded())...Int((10 * most).rounded()) }
+    var inTenths: Binding<Int> { Binding { Int((10 * value).rounded()) } set: { value = Double($0) / 10 } }
+    var spins: Bool { Stops.areMany(tenths, 1) }
+
+    #if !RULES
     var body: some View {
-        Labeled(words) {
-            Stepper(value: stepped, in: least...most, step: 0.1) { typed }
-                .fixedSize().accessibilityLabel(words.name)
+        if spins {
+            Spun(words: words, typed: typed, spinner: Spinner(words.name, inTenths, Stops(tenths), by: "1", label: { (Double($0) / 10).formatted(.number.precision(.fractionLength(1))) }) { Self.said(Double($0) / 10) })
+        } else {
+            Labeled(words) { Stepper(value: stepped, in: least...most, step: 0.1) { typed }.fixedSize().accessibilityLabel(words.name) }
         }
     }
+    #endif
 }
 
 /// Something that is judged or not, and how far off is still green.
@@ -724,10 +755,11 @@ struct Limit: Row {
     @Binding var value: Int
     let range: ClosedRange<Int>
     let step: Int
+    let spins: Bool
     let text: (Int) -> String
 
-    init(_ words: Words, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, text: @escaping (Int) -> String) {
-        (self.words, _on, _value, self.range, self.step, self.text) = (words.usual(usual.map(text)), on, value, range, step, text)
+    init(_ words: Words, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, spins: Bool? = nil, text: @escaping (Int) -> String) {
+        (self.words, _on, _value, self.range, self.step, self.spins, self.text) = (words.usual(usual.map(text)), on, value, range, step, spins ?? Stops.areMany(range, step), text)
     }
     init(_ name: String, _ about: String?, usual: Int?, on: Binding<Bool>, _ value: Binding<Int>, _ range: ClosedRange<Int>, step: Int, text: @escaping (Int) -> String) {
         self.init(Words(name, about), usual: usual, on: on, value, range, step: step, text: text)
@@ -736,19 +768,28 @@ struct Limit: Row {
     #if !RULES
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            // In large letters the number goes below the name.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) {
-                    name
-                    if on { stepper.fixedSize() }
-                    toggle
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 16) { name; toggle }
-                    if on { stepper }
+            if spins { HStack(spacing: 16) { name; toggle } } else {
+                // In large letters the number goes below the name.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        name
+                        if on { stepper.fixedSize() }
+                        toggle
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 16) { name; toggle }
+                        if on { stepper }
+                    }
                 }
             }
             Explanation(about: words.about)
+            if on, spins {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { Spacer(minLength: 0); typed.spoken; spinner.frame(width: 310) }
+                    VStack(alignment: .leading, spacing: 4) { typed.spoken; spinner }
+                }
+                .padding(.top, 4)
+            }
         }
         .padding(.vertical, 6)
     }
@@ -756,11 +797,12 @@ struct Limit: Row {
 
     @ViewBuilder private var name: some View { Text(words.name); Spacer(minLength: 0) }
     var typed: TypedNumber { TypedNumber(words.name, $value, range, text) }
+    private var spinner: Spinner { Spinner(words.name, $value, range, step: step, text: text) }
     private var stepper: some View { Stepper(value: $value, in: range, step: step) { typed } }
     private var toggle: some View { Toggle(words.name, nil, isOn: $on).labelsHidden() }
 }
 
-/// How many of the most frequent chords, and how much of all written chords they are. The steps grow with the number.
+/// How many of the most frequent chords, and how much of all written chords they are.
 struct ChordCount: Row {
     let words: Words
     let settings: Settings
@@ -768,20 +810,22 @@ struct ChordCount: Row {
 
     init(_ words: Words, settings: Settings, count: Binding<Int>) { (self.words, self.settings, _count) = (words, settings, count) }
 
-    var body: some View {
-        Labeled(words) { Stepper { typed } onIncrement: { more() } onDecrement: { less() }.fixedSize() }
-    }
+    #if !RULES
+    var body: some View { Spun(words: words, typed: typed, spinner: spinner) }
+    #endif
 
     private var all: Int { settings.frequent.count }
     private var now: Int { min(count, all) }
+    private func shown(_ all: Int) -> Binding<Int> { Binding { now } set: { set($0, all) } }
+    private func text(_ number: Int, _ all: Int) -> String { "\(number)\(number == all ? ", all" : ""): \(settings.coverage(number).formatted(.percent.precision(.fractionLength(number == all ? 0 : 1)))) of all written ones" }
     var typed: TypedNumber {
         let all = all
-        return TypedNumber(words.name, Binding { now } set: { set($0, all) }, 1...max(1, all)) { "\($0)\($0 == all ? ", all" : ""): \(settings.coverage($0).formatted(.percent.precision(.fractionLength($0 == all ? 0 : 1)))) of all written ones" }
+        return TypedNumber(words.name, shown(all), 1...max(1, all)) { text($0, all) }
     }
-    func more() { set(now + step(now), all) }
-    func less() { set(now - step(now - 1), all) }
-
-    private func step(_ number: Int) -> Int { number < 20 ? 1 : number < 100 ? 5 : number < 400 ? 20 : 100 }
+    var spinner: Spinner {
+        let all = all
+        return Spinner(words.name, shown(all), Stops(upTo: all), by: "10", label: { "\($0)" }) { text($0, all) }
+    }
 
     /// All stays all, also when more chords are allowed later.
     private func set(_ number: Int, _ all: Int) { count = number >= all ? Settings.allChords : max(1, number) }
@@ -851,7 +895,7 @@ extension Words {
     static let change = Words("Tempo change", "How much faster or slower the next exercise is after too many or too few right notes. Far from the target it is up to three times as much. Until it was too fast for the second time it grows in the larger steps of “Get faster when perfect”.")
     static let slowest = Words("Slowest tempo", "The app goes no slower than this by itself, however often something goes wrong. You can still set a slower tempo on the page of an exercise. Off: it goes down to 20.")
     static let goalScales = Words("Goal tempo for scales", "A scale gets faster up to here and is done when it is perfect at this tempo. Chords, octaves and leaps are done at less.")
-    static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
+    static let goalRhythms = Words("Goal tempo for rhythms", "A rhythm gets faster up to here and is done when it is perfect at this tempo. Fast figures, and rhythms that get faster by themselves, are done at less. In 6/8, 9/8 and 12/8: dotted quarter notes.")
 
     static let tempo = Words("Tempo", "How fast it goes, in beats a minute.")
     static let partnersTempo = Words("Tempo", "As it goes: 80, 90 or 100% of the usual tempo, by the stage. A tempo that you set stays, with the band and with one player. The music still gets harder and the steps go on, but no step is known at a slower tempo than it has as it goes.")

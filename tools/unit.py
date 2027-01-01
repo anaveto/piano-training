@@ -189,18 +189,22 @@ def main():
     subprocess.run(["cp", "-cR", bundle, place], check=True)
     kept = TREE + "/build/rules.seconds"; os.makedirs(os.path.dirname(kept), exist_ok=True)
     seconds = {l.split()[0]: float(l.split()[1]) for l in open(kept)} if os.path.exists(kept) else {}
-    hang, runs = float(os.environ.get("HANG", "300")), []
+    hang, runs, over = float(os.environ.get("HANG", "300")), [], []
 
     def stopped(*_):
+        """Told to end: at once, with nothing begun any more, and the clean-up goes on by itself. Without `over` the end of a killed program was taken for that of a test, and the rest began (1 January 2027)."""
+        over.append(True)
         for p in runs:
-            if p.poll() is None: os.killpg(p.pid, signal.SIGKILL)
-        shutil.rmtree(place, True); os._exit(1)
-    signal.signal(signal.SIGTERM, stopped)
+            try:
+                if p.poll() is None: os.killpg(p.pid, signal.SIGKILL)
+            except OSError: pass   # it ended just then
+        subprocess.Popen(["/bin/rm", "-rf", place], start_new_session=True); os._exit(1)
+    for how in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(how, stopped)
 
     def follow(n, own):
         """Runs these; after a test that ended the program, or was ended, those that had not begun. What was said, and which ended it."""
         said, ends, hung = "", [], collections.Counter()
-        while own:
+        while own and not over:
             turn = f"{n}-{len(ends) + 1}" if ends else f"{n}"; log = f"{out}/{turn}.log"; os.makedirs(f"{place}/home{turn}")
             p = begin(place + "/RuleTests.xctest", [pattern(name, text) for name in own], log, f"{place}/home{turn}"); runs.append(p); code = watch(p, log, hang, hang)
             now = open(log, errors="replace").read(); said += now; end = ended(code, now)
