@@ -203,6 +203,8 @@ struct Chord: Equatable {
         let plain = spell(first)
         var low: Written?
         if let bass { low = plain.first { ($0.key - first.key) % 12 == bass } ?? write(first, (Self.letters[bass], bass)) }
+        // E♭/A, not E♭/B𝄫.
+        if let own = low, abs(own.alter) > 1, !plain.contains(own) { low = Written(step: own.step + own.alter.signum(), alter: own.key - Written(step: own.step + own.alter.signum(), alter: 0).key) }
         bassNote = low
         all = plain + type.entry.added.map { write(first, $0) } + (low.map { [$0] } ?? [])
         guard let low, bass != 0 else { notes = plain; return }
@@ -264,6 +266,35 @@ struct Chord: Equatable {
             return Written(step: note.step + (key - note.key) / 12 * 7, alter: note.alter)
         }
     }
+}
+
+extension Chord {
+    /// What these keys are called, over the lowest one; nothing where no chord has just these notes. Of several names that fit, as C6 and Am7/C, it is the one that is written
+    /// most often, in all keys together. One that lacks its fifth, or a ninth, is named where no chord has all of its notes there.
+    static func named(_ keys: some Collection<Int>) -> Chord? {
+        guard let low = keys.min(), let (type, bass) = names[Set(keys.map { ($0 - low) % 12 })] else { return nil }
+        return Chord(root: (low - bass + 12) % 12, type: type, bass: bass == 0 ? nil : bass)
+    }
+
+    /// By the notes, as half steps above the lowest one: the kind of chord, and how far that one lies above the root.
+    private static let names: [Set<Int>: (type: ChordType, bass: Int)] = {
+        struct Kind: Hashable { let type: ChordType, bass: Int }
+        let shares = FrequentChord.all.reduce(into: [Kind: Double]()) { $0[Kind(type: $1.type, bass: $1.bass ?? 0), default: 0] += $1.share(.both) }
+        var names: [Set<Int>: (type: ChordType, bass: Int)] = [:], ranks: [Set<Int>: (Int, Double, Int)] = [:]
+        for type in ChordType.allCases {
+            let all = Set(type.intervals.map { $0.semitones % 12 })
+            for left in type.entry.optional.reduce([Set<Int>()], { some, note in some + some.map { $0.union([note]) } }) where left.isEmpty || all.count - left.count > 2 {
+                for bass in 0..<12 {
+                    // Over a strange bass note, or with a note missing, only what is written somewhere: else C D E were an incomplete D7sus2/C. A bare fifth over one comes last: C E B is Cmaj7 and not E5/C.
+                    let share = shares[Kind(type: type, bass: bass)]
+                    guard !left.contains(bass), share != nil || left.isEmpty && all.contains(bass) else { continue }
+                    let notes = Set(all.subtracting(left).union([bass]).map { ($0 - bass + 12) % 12 }), rank = (all.count < 3 && !all.contains(bass) ? -9 : -left.count, share ?? 0, bass == 0 ? 1 : 0)
+                    if ranks[notes].map({ $0 < rank }) ?? true { (names[notes], ranks[notes]) = ((type, bass), rank) }
+                }
+            }
+        }
+        return names
+    }()
 }
 
 /// Where the frequencies come from (ChordOrder.swift).

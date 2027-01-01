@@ -53,13 +53,17 @@ struct OwnChords: Equatable {
 
     /// With the fewest signs before the notes, and then in the signature. In minor where the last chord is a minor one on that tonic.
     var key: MusicKey {
-        let all = chords.flatMap(\.keys)
-        let sharps = (-6...6).min { a, b in
-            func cost(_ sharps: Int) -> (Int, Int) { (all.filter { Sheet.Pitch(key: $0, sharps: sharps).alter != Self.sign(Sheet.Pitch(key: $0, sharps: sharps).step, sharps) }.count, abs(sharps)) }
-            return cost(a) < cost(b)
-        } ?? 0
+        let sharps = Self.sharps(chords.flatMap(\.keys))
         let last = chords.last.flatMap { Self.chord($0.keys) }, relative = ((sharps * 7 + 9) % 12 + 12) % 12
         return MusicKey(rawValue: sharps + 7 + (last?.root == relative && last?.type.intervals.contains { $0.semitones == 3 } == true ? 15 : 0))
+    }
+
+    /// The signature that leaves the fewest signs before these notes, and has the fewest itself.
+    static func sharps(_ keys: [Int]) -> Int {
+        (-6...6).min { a, b in
+            func cost(_ sharps: Int) -> (Int, Int) { (keys.filter { Sheet.Pitch(key: $0, sharps: sharps).alter != sign(Sheet.Pitch(key: $0, sharps: sharps).step, sharps) }.count, abs(sharps)) }
+            return cost(a) < cost(b)
+        } ?? 0
     }
 
     /// The sign that a note on this step has by the signature.

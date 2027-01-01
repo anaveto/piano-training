@@ -356,7 +356,7 @@ struct HomeRows: Rowed {
                         let isOn = !settings.hidden.contains(place.id)
                         Toggle(place.title, nil, isOn: Binding { isOn } set: { if $0 { settings.hidden.remove(place.id) } else { settings.hidden.insert(place.id) } })
                             // One is needed.
-                            .disabled(isOn && place != .repertoire && Subject.there.allSatisfy { $0 == place.subject || settings.hidden.contains($0.rawValue) })
+                            .disabled(isOn && place.subject != nil && Subject.there.allSatisfy { $0 == place.subject || settings.hidden.contains($0.rawValue) })
                     }
                 }
             } header: {
