@@ -115,7 +115,7 @@ import Testing
         let start = Task { await books.takeIncoming(folder); ends.append("start") }
         #expect(await Gate.hold { !books.asked.isEmpty })
         let page = Task { await books.takeIncoming(folder); ends.append("page") }
-        await Waiting.shared.others()
+        await Gate.turns()
         #expect(ends.isEmpty)
         Gate.open()
         await start.value
