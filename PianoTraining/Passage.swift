@@ -1571,6 +1571,8 @@ final class Passage {
     /// What is struck together, in order, and where the hands are in it.
     @ObservationIgnored private var steps: [[Int]] = []
     @ObservationIgnored private var hands: Follower?
+    /// Notes that the last stroke of an ornament may have been taken for, by their numbers: their own keys are still to come then.
+    @ObservationIgnored private var early: Set<Int> = []
     /// The same of what is looked for by ear.
     @ObservationIgnored private(set) var seeking: Seeking?
     /// The keys that were struck in it.
@@ -1603,6 +1605,7 @@ final class Passage {
             bar = now
         }
         let names = dues.map { isAnywhere($0) || isAfloat && tapping?.isAnywhere == true ? Follower.anywhere + $0.key % 12 : $0.key }
+        early = []
         hands = Follower(steps, names: names, sides: dues.map(\.staff), starts: starts)
         isBlind = steps.count > 1 && Set(steps.map { $0.map { names[$0] }.sorted() }).count == 1
         (struck, everStruck, over) = (Array(repeating: nil, count: steps.count), [], steps.isEmpty ? 0 : nil)
@@ -1637,10 +1640,12 @@ final class Passage {
 
     /// Whether what is written there is played now in free tempo, or was just before. A swung beat of the other hand may sound together with what is written after it.
     private func isNext(_ start: Int) -> Bool { sounds(start) <= sounds(place) + 1 && start >= (step > 0 ? begin(dues[steps[step - 1][0]]) : place) }
-    /// An ornament goes on in free tempo until its hand plays what cannot be a stroke of it: the key above a trill may be the next note, too, and was then taken for that one.
+    /// An ornament goes on in free tempo as long as its note is written, and then until its hand plays what cannot be a stroke of it: the key above a trill may be the next note, too, and was then
+    /// taken for that one.
     private func lasts(_ own: Carried) -> Bool {
         guard let from = steps.firstIndex(where: { $0.contains(own.due) }), from <= step else { return false }
-        return steps[from..<max(from, step)].dropFirst().joined().allSatisfy { dues[$0].staff != dues[own.due].staff || isNear(dues[$0].key, own) }
+        let end = dues[own.due].notes.map { piece.notes[$0].end }.max()!
+        return steps[from..<max(from, step)].dropFirst().joined().allSatisfy { begin(dues[$0]) < end || dues[$0].staff != dues[own.due].staff || isNear(dues[$0].key, own) || early.contains($0) }
     }
 
     /// A key in free tempo. What fits turns green, and what is begun again shows from there anew; the rest changes nothing. Whether it fits, where that is certain.
@@ -1649,10 +1654,17 @@ final class Passage {
         guard isScheduled, over == nil, var hands else { return nil }
         let now = Double(place), names = [key, Follower.anywhere + key % 12]
         // The keys of an ornament and those beside its note, and grace notes. Their hand does not go on with them while a note of its own is still to come: the next ones may have the same keys.
-        let busy = Set(ornaments.filter { isNear(key, $0) && lasts($0) }.map { dues[$0.due].staff } + graces.filter { $0.key == key && isNext($0.start) }.map(\.staff))
+        let strokes = ornaments.filter { isNear(key, $0) && lasts($0) }
+        let busy = Set(strokes.map { dues[$0.due].staff } + graces.filter { $0.key == key && isNext($0.start) }.map(\.staff))
         // So with the other hand's, if it plays: what it had before this was struck.
         let playing = Set(dues.map(\.staff)).filter { staff in steps[..<min(step, steps.count)].joined().last { dues[$0].staff == staff }.map { dues[$0].state == .done } ?? false }
         if !busy.isEmpty, !hands.expects(names, busy: busy, playing: playing) { return pass(key, "an ornament or a grace note") }
+        // The key of such a note itself: it may be the next one of that name only where nothing else is still to come before.
+        let again = early.first { dues[$0].key == key && steps[max(0, step - 2)..<min(step + 1, steps.count)].joined().contains($0) }, isBegun = step < steps.count && steps[step].contains { dues[$0].state == .done && !early.contains($0) }
+        if let again {
+            early.remove(again)
+            if !hands.expects(names, busy: [0, 1], playing: [0, 1]) { return pass(key, "the note that a stroke of the ornament was taken for") }
+        }
         hands.hear(names, at: time, velocity: velocity)
         self.hands = hands
         guard hands.isSure else { log.notice("free \(key): no place in the music is certain"); return nil }
@@ -1686,7 +1698,9 @@ final class Passage {
         for index in astray.keys { dues[index].notes.forEach { marks[$0] = nil } }
         if marks != self.marks { self.marks = marks }
         if let run = hands.begun { log.notice("free: from \(self.begin(self.dues[self.steps[run][0]])) on once more") }
-        for index in path.keys.filter({ !was.contains($0) }).sorted() { log.notice("hit \(self.dues[index].key) \(self.place(index), privacy: .public), no beat") }
+        let new = path.keys.filter { !was.contains($0) }.sorted()
+        if again != nil || !strokes.isEmpty && !isBegun { early.formUnion(new.filter { dues[$0].key == key && !strokes.map(\.due).contains($0) }) }
+        for index in new { log.notice("hit \(self.dues[index].key) \(self.place(index), privacy: .public), no beat") }
         return isBlind ? nil : .right
     }
 
@@ -1914,7 +1928,9 @@ final class Passage {
         let now = (time - start) / tick, isGrace = graces.contains { $0.key == key && abs(time - $0.on) < 2 * reach }, slack = Double(settings.timing) / 1000
         if piece.belongs(key, at: written(now), slack: reach / tick) { return pass(key, "a tremolo or a glissando") }
         let turning = ornaments.indices.filter { time > dues[ornaments[$0].due].on - reach && time < dues[ornaments[$0].due].off + slack }
-        if let own = turning.last(where: { isNear(key, ornaments[$0]) && (settings.options.rhythmOnly || isRight(key, ornaments[$0])) }) {
+        let right = turning.filter { isNear(key, ornaments[$0]) && (settings.options.rhythmOnly || isRight(key, ornaments[$0])) }
+        // Of two trills at once the one that has the key all along, before the one that would end with it.
+        if let own = right.last(where: { ornaments[$0].sign.order != .ending || key >= dues[ornaments[$0].due].key }) ?? right.last {
             strike(own, key, at: time, isGrace: isGrace)
             return pass(key, "part of an ornament")
         }

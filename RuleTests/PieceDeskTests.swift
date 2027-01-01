@@ -272,6 +272,14 @@ import Testing
         try #expect(desk.isPractised(now(desk)) && desk.course.own == [desk.id + "/1"])
     }
 
+    /// Two exercises with the same material are two where anything else of their settings differs: the page goes from one to the other.
+    @Test func exercisesWithOtherSettingsAreOthers() {
+        var slower = Settings()
+        slower.tempoStep += 1
+        let one = PieceDesk.Exercise(settings: Settings())
+        #expect(one == PieceDesk.Exercise(settings: Settings()) && one != PieceDesk.Exercise(settings: slower) && one != PieceDesk.Exercise(settings: Settings(), subject: .rhythm))
+    }
+
     @Test func anExerciseIsPractisedInScalesAndExercises() throws {
         let desk = try open(Scores.piece(Scores.fourBars).exercise(0..<2).kept())
         desk.choose(0..<1)
