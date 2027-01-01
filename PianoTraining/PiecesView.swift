@@ -405,6 +405,7 @@ struct PieceView: OpenPage {
             HStack(spacing: 16) {
                 Button { desk.listening == nil ? desk.listen(piece) : desk.hush() } label: { Label(desk.listening == nil ? "Listen" : "Stop", systemImage: desk.listening == nil ? "speaker.wave.2.fill" : "stop.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { desk.play(isConnected) } label: { Label(desk.playWord(isConnected), systemImage: "play.fill").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.main).disabled(!desk.canPlay(piece, isConnected))
+                NavigationLink { Same(BesidePage(piece: id, player: player)) } label: { Label("Side by side", systemImage: "person.2").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }.buttonStyle(.bordered)
                 Button { desk.practise(piece) } label: { Label(desk.isPractised(piece) ? "Practised in every key" : "Practise in every key", systemImage: desk.isPractised(piece) ? "checkmark" : "plus").frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 6) }
                     .buttonStyle(.bordered).disabled(desk.isPractised(piece))
                 Menu {

@@ -120,12 +120,12 @@ import Testing
     @Test func eachTrainingStandsUnderItsCategory() {
         #expect(Category.allCases.map { $0.places.map(\.title) } == [
             ["Sight reading", "Lead sheets", "Transposing at sight"], ["Notes and chords by ear", "Playing by ear"], ["Chord notation", "Progressions", "Keys, intervals, analysis"],
-            ["Scales and exercises", "Rhythm"], ["Improvisation", "Free play"], ["Learn a piece", "Repertoire"]])
+            ["Scales and exercises", "Rhythm"], ["Improvisation", "Free play"], ["Learn a piece", "Repertoire"] + (Performances.isThere ? ["Great performances"] : [])])
     }
 
     @Test func aSwitchedOffTrainingLeavesItsCard() {
         var settings = Settings()
-        settings.hidden = ["rhythm", "freePlay", "repertoire"]
+        settings.hidden = ["rhythm", "freePlay", "repertoire", "performances"]
         #expect(Category.technique.places(settings) == [.training(.technique)])
         #expect(Category.music.places(settings) == [.training(.solo)])
         #expect(Category.pieces.places(settings) == [.training(.passages)])

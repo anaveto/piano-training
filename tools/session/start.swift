@@ -73,6 +73,32 @@ enum CommandLine {
         let list = PieceList(file(place))
         return list.works.isEmpty ? stop("\(word(place)) is no list of pieces") : list
     }
+    /// Performances.data.
+    static func recordings(_ place: Int) -> Performances {
+        let all = Performances(file(place))
+        return all.all.isEmpty && all.solos.isEmpty ? stop("\(word(place)) has no recordings") : all
+    }
+    /// A shelf of scores, as Repertoire.pieces.
+    static func scores(_ place: Int) -> Scores {
+        let file = file(place)
+        return Scores(reading(file.path) { try Data(contentsOf: file, options: .mappedIfSafe) }) ?? stop("\(word(place)) is no shelf of scores")
+    }
+    struct Scores {
+        private struct Entry: Decodable { let id: String, offset: Int, length: Int }
+        private let file: Data, entries: [String: Entry]
+        let names: [String]
+
+        init?(_ file: Data) {
+            guard file.count > 8, file.prefix(4) == Data("PCS1".utf8) else { return nil }
+            let length = Int(UInt32(littleEndian: file.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+            guard 8 + length <= file.count, let all = try? JSONDecoder().decode([Entry].self, from: file[8..<8 + length]) else { return nil }
+            (self.file, names, entries) = (file, all.map(\.id), Dictionary(all.map { ($0.id, $0) }) { $1 })
+        }
+        subscript(_ name: String) -> Sheet? {
+            guard let entry = entries[name], entry.offset + entry.length <= file.count, let text = try? (Data(file[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data else { return nil }
+            return try? Sheet(file: text)
+        }
+    }
     static func text(_ place: Int) -> String {
         let file = file(place)
         return reading(file.path) { try String(contentsOf: file, encoding: .utf8) }

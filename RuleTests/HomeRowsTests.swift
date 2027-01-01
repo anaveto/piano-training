@@ -18,8 +18,8 @@ import Testing
         #expect(try !menu.line("Rhythm", Self.home, in: "On the home screen").isGrey)
         #expect(Store.shared.settings.hidden == without(.rhythm).subtracting(["keys"]))
     }
-    /// Free play and the repertoire are no trainings, and can always go.
-    @Test(arguments: [("Free play", "freePlay"), ("Repertoire", "repertoire")]) func whatIsNoTrainingOnTheHomeScreen(_ name: String, _ id: String) throws {
+    /// Free play and the lists of pieces are no trainings, and can always go.
+    @Test(arguments: [("Free play", "freePlay"), ("Repertoire", "repertoire")] + (Performances.isThere ? [("Great performances", "performances")] : [])) func whatIsNoTrainingOnTheHomeScreen(_ name: String, _ id: String) throws {
         let menu = OpenMenu { $0.hidden = without(nil) }
         try menu.set(name, "off", Self.home, in: "On the home screen")
         #expect(Store.shared.settings.hidden == without(nil).union([id]))

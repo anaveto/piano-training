@@ -1,16 +1,20 @@
 # Automatic practice
 
-One tap on the home page, and the app leads through all trainings. It finds the weakest areas and works on each of them for a while every day.
+One tap on the home page, and the app leads through all trainings in many short sessions, each in another field than the two before it.
 
 ## What comes next
 
 - **Areas.** Each training is made of areas, about 150 in all: a kind of question, a rhythm such as 3 against 2, a way of playing progressions, a group of Scales and exercises, a passage of the player's own.
-- **A bit of everything.** Each training has one turn a day, on the area that needs it most. After it that training does not come again on that day. The weakest areas come most often, firmer ones now and then, and what takes longer than one turn more rarely. Which new one begins first follows from the check-ups.
-- **Bars that the player added.** Exercises from a photo, a piece or written by hand, and passages marked in a piece, come after that: each of them, every day until it is learned.
-- **Without end.** All the time that is left goes to what never runs out: Sight reading, the melodies of Playing by ear, Improvisation, Lead sheets and Transposing at sight, in turn, longer and harder the better they go.
-- **About five minutes.** Then another training comes. What is begun is finished with all its tries, also after five minutes. After it something new of the same area begins only if that brings the end nearer to five minutes, by how long such a thing takes the player: an exercise, a melody, a piece of music at sight or a question. As soon as nothing new follows, the page says "ends with this exercise". The time can be set.
+- **Seven fields.** The areas belong to technique, pieces, reading, improvising, listening, theory and rhythm. A session belongs to one of them.
+- **Sessions of about five minutes.** What is begun is finished with all its tries, also after five minutes. What is short is followed by something else of the same field: another exercise, twelve questions of another kind, twelve melodies by ear or progressions in free tempo, a piece of music at sight or in another key. It begins only if that brings the end nearer to five minutes, by how long such a thing takes the player. As soon as nothing new follows, the page says "ends with this exercise".
+- **Never the same soon.** Two sessions in other fields come between two of one field. With one or two fields switched on there are as many between as can be. A break changes nothing of that: the app keeps what came when.
+- **Which field.** Technique opens the day. Then comes the field that waited longest, by days; of several the weakest one. Once each had its turn, the one that is farthest behind its share of the time of the last seven days comes. The shares follow the marks of the piano syllabuses, with improvising and theory where other schools examine them: reading 23, technique 22, pieces 22, improvising 11, listening 9, theory 9, rhythm 4 of a hundred minutes. A field that lies a level behind the others has twice its share, one that lies two behind four times.
+- **Which area of it.** The one that waited longest. No area comes twice on a day, unless it is other music or other questions each time, as in Sight reading. Nothing of yesterday comes while something else of its field waits.
+- **Something new.** The next new area of a training begins when all that were begun in it had their turn since the last new one, one a day at most.
+- **Bars that the player added.** Exercises from a photo, a piece or written by hand belong to technique, passages marked in a piece to pieces. They take turns with those of the app.
+- **Short days.** What a day did not reach comes first on the next one, and so does what the player left before anything of it was finished. On the same day that comes once more, after all others of its field.
 - **What is named is what begins,** on the first page and on the card. If the system closed the app in the middle of a training, that one goes on and is named there. If the settings or another keyboard take the named one away, the card names another one at once.
-- **Short days.** What a day did not reach comes first on the next one, and so do the keys that failed in an exercise.
+- All these numbers can be set.
 - **What goes wrong in music**, such as octaves, a rhythm of 3 against 2 or a kind of chord, comes on the next turn of the training that helps with it.
 - **Chord symbols.** Progressions and Lead sheets begin as soon as the chords of their first exercise can be read. For `V I` in C these are two chords. Until then Improvisation has only two notes, the same over all chords.
 - The settings show how firm each area is, and each can be left out.
@@ -25,14 +29,15 @@ One tap on the home page, and the app leads through all trainings. It finds the 
 - What is played by ear has no practice round: at first it is found in free tempo, with a count-off and a beat only where “Free tempo” is off. A check-up goes on in the same way.
 - At first the practice round is in free tempo. Nothing is counted off before a round in free tempo: it waits for the first key. “Count before free tempo” in the settings switches a count-off on. A round in free tempo ends when the player presses Done or the pedal, whatever was played in it.
 - The graded rounds of a new exercise begin at 60 beats a minute. After a mistake come four rounds in free tempo, then 40; after another one four more, then 20. If that fails too, it rests until the next day after four last rounds in free tempo. Rhythms go no slower than 60: there they are tried once more, and then rest.
-- The first tempo and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
+- A new progression begins slower than at 60 when those before it were perfect only below that: at 80% of their tempo. It is played once from its first chord to the last, not twice in a row.
+- The first tempo, that share and the number of rounds in free tempo can be changed. The practice round can be with the metronome, or left out.
 
 ## What has to be perfect
 
 An exercise of Scales and exercises, a rhythm and a passage have to be perfect.
 
-- A new exercise begins in one key. The next key comes once that one goes at the first tempo. One key is worked at a time, faster by 20 beats a minute until its first mistake. After four rounds in free tempo it goes on from the tempo that was clean before, by 10, and after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day. Then the next key has its turn. After ten minutes no further key begins, and the next mistake is the last. In Automatic practice an exercise has one key a day: first those that were never played, then the one that waited longest. "Play it anyway" begins it once more on the same day: it counts as practice of that day, and the next day begins as if it had not been.
-- It comes a little every day until it was perfect at its full tempo on three days. Leaps take turns, and wider ones come in before that.
+- One key is worked at a time, faster by 20 beats a minute until its first mistake. After four rounds in free tempo it goes on from the tempo that was clean before, by 10, and after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day. In Automatic practice an exercise has one key a day: first those that were never played, then the one that waited longest. On the page of the training itself the next key follows, as long as the exercise has not had ten minutes. A key takes as long as it takes, unless a longest time is set. "Play it anyway" begins it once more on the same day: it counts as practice of that day, and the next day begins as if it had not been.
+- It comes back until it was perfect at its full tempo on three days, in Automatic practice on the turns of its area. Leaps take turns, and wider ones come in before that.
 - If it brings no gain for some days, only the notes or bars where it goes wrong come, until they are faster than the whole was.
 
 In all other trainings 80 to 90% are to be right. Tempo and difficulty follow that.
@@ -40,7 +45,8 @@ In all other trainings 80 to 90% are to be right. Tempo and difficulty follow th
 ## The automatic mode of one training
 
 - New items come one by one, the most frequent or the easiest first. Each is asked again at growing distances until it is known.
-- **Keys** come in the order in which music uses them. In Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo, in Progressions once its chords were right.
+- Progressions with the metronome take turns, each on another day and in another key. Once each of them had its turn since the last new one, a further one comes, however slow they still are.
+- **Keys** come in the order in which music uses them. In Lead sheets and Improvisation a second key comes once the first one was clean at the first tempo, in Progressions once its chords were right. In Automatic practice a progression with the metronome has one key a day.
 - **What is known comes back** after longer and longer times, without a longest one. In all trainings together it takes at most 15% of the practice of a day; what does not fit waits for the next days. The share is a setting, up to no limit.
 - What a check-up finds known counts as such after a right answer on each of two later days.
 

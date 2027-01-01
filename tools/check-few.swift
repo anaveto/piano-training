@@ -122,7 +122,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
         settings.practiceWithout = off
         course.adopt(settings)
         let parts = course.parts.filter { !Area(subject: .passages, part: $0).isOff(settings) }
-        check(Set(parts) == Set(wanted) && Set(course.areas(new: 9, most: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
+        check(Set(parts) == Set(wanted) && Set(course.areas(new: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
     }
     settings.practiceWithout = ["passages"]
     // No block that an earlier run left open.

@@ -46,7 +46,8 @@ This page describes version 36.9 (January 2027). The results in the pictures are
 
 **Pieces**
 
-- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes that you enter. You learn it step by step, with its repeats, and the bars that go wrong become exercises.
+- **Great performances** (needs music files). Play after pianists on YouTube; see and hear where you differ.
+- **Learn a piece.** Your own music, from a MusicXML file, a photo ([one more step](#build)) or notes you enter. Step by step, and bars that go wrong become exercises.
 
 | ![Sight reading: the piano part of a song, green up to where it is played, the next songs below, and at the bottom the result of the one before, 100% right](docs/pictures/sight-reading.png) | ![Scales and exercises: a scale in D major with green and yellow notes and small arrows, the next scales below, and at the bottom the result, 82% right, with what was uneven](docs/pictures/technique.png) |
 | --- | --- |
@@ -59,7 +60,7 @@ This page describes version 36.9 (January 2027). The results in the pictures are
 One tap, and the app leads you through the trainings.
 
 - At first, each training checks what you know.
-- Each training has a few minutes a day, on your weakest area. Then come the bars you added, and sight reading, playing by ear and improvisation for as long as you like.
+- Technique, pieces, reading, improvising, listening, theory and rhythm take turns, in sessions of about five minutes. A weak field comes more often, and new things come in from day to day.
 - Each exercise begins with an ungraded practice round.
 - "Too easy" and "Too hard" beside everything change what comes next.
 - Scales and exercises, rhythms and pieces must be perfect before they get faster. Elsewhere 80 to 90% should be right.
@@ -77,7 +78,7 @@ Without [its files](#what-you-need) you can still learn and print your own piece
 - **Find.** 43,700 piano pieces with their level. The app suggests short ones for your weakest areas.
 - **Learn and print.** 2,270 of them have a score in the app.
 - **My books.** A PDF of a book opens by the titles of its pieces, to read, print and play.
-- **What is this piece?** Play some of it or photograph a page, and the app looks for it.
+- **What is this piece?** Play or photograph some of it.
 
 | ![The page of a piece, Chopin's Prelude in E minor: its level to play and to read, what it trains, its status "Learning", buttons to work on it and to print it, and easier pieces of the same kind](docs/pictures/repertoire.png) | ![The print page: buttons for paper and size, a switch for fingerings, and the first page of the prelude as it will be printed](docs/pictures/print.png) |
 | --- | --- |
@@ -94,7 +95,7 @@ Without [its files](#what-you-need) you can still learn and print your own piece
 
 [All signs and limits](docs/how-it-judges.md)
 
-What you play stays on the iPad. The app goes online only to look up books, pieces and scores.
+What you play stays on the iPad. The app goes online only for books, pieces, scores and YouTube.
 
 ## For builders
 
@@ -107,6 +108,8 @@ Needs Xcode 27 and an iPad with iPadOS 18 or later.
 3. Open `PianoTraining.xcodeproj`, choose your team and a bundle identifier of your own, and run.
 
 To let Learn a piece read photos of sheet music, run `tools/photo-reader/make.sh` before step 3. It needs Rust and takes some minutes the first time. It writes a library into `PhotoScore/` and its models (160 MB) into `PianoTraining/`. Without it the app runs, but Learn a piece has no camera and no photos.
+
+To let Great performances take in recordings of your own, run `tools/note-writer/make.sh` before step 3. It loads the network that writes down the notes of piano sound (75 MB) into `PianoTraining/`. Without it the app runs, but has no "Add a recording".
 
 ### Exercises
 
@@ -159,4 +162,6 @@ In the author's own copy of the app only; the files are not in this repository:
   - [PDMX](https://github.com/pnlong/PDMX), CC0 or public domain by its uploaders
 - Which of them are swing: the names of styles in [JazzStandards](https://github.com/mikeoliphant/JazzStandards).
 - Scores of Repertoire: [first editions of Chopin](https://github.com/pl-wnifc/humdrum-chopin-first-editions) of the Chopin Institute, CC BY 4.0; [DCML](https://github.com/DCMLab), Lausanne, CC BY-NC-SA 4.0 where stated; encodings by [Craig Sapp](https://github.com/craigsapp), Stanford, part of them CC BY-NC-SA 4.0; preludes of the Well-Tempered Clavier from [When in Rome](https://github.com/MarkGotham/When-in-Rome) and with the staves of [Knute Snortum's edition](https://github.com/ksnortum/bach-well-tempered-2), both CC BY-SA 4.0, and from [ASAP](https://github.com/fosfrancesco/asap-dataset), CC BY-NC-SA 4.0; the [Digital Interactive Mozart Edition](https://dme.mozarteum.at/movi/en), CC BY-NC-SA 4.0; [TROMPA](https://github.com/trompamusic-encodings), CC BY 4.0; and free files by users of MuseScore. The app names the source of each score.
+- Great performances (`Performances.data`): the notes of recordings, written down by programs, from [PianoCoRe](https://zenodo.org/records/19186016) by Ilya Borovik, CC BY-NC-SA 4.0, which joins [ATEPP](https://github.com/tangjjbetsy/ATEPP) (CC BY 4.0), [Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi) (CC BY-NC-SA 4.0) and others; [PiJAMA](https://github.com/almostimplemented/PiJAMA), CC BY-NC 3.0; [PIAST](https://github.com/Hayeonbang/PIAST), CC BY-NC 4.0; and [MAJEPPA](https://huggingface.co/datasets/kkwsts/MAJEPPA-Dataset), mixed terms. The videos play in YouTube's own player. Names and order of songs and pianists come from [Deezer](https://developers.deezer.com). To switch between two playings at the same place is the idea of [trackswitch.js](https://github.com/audiolabs/trackswitch.js); to lay a playing on its score note by note is that of [parangonar](https://github.com/sildater/parangonar). No code of theirs is in the app.
+- Notes of recordings that you add: the network of [Qiuqiang Kong and others](https://zenodo.org/records/4034264), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), in the CoreML form of [Harmonia](https://github.com/SimonChen026/Harmonia) by Simon Chen, MIT License; the steps before and after the network follow Harmonia.
 - "What is this piece?" (`Identify.notes`): the notes of typed scores (DCML, PDMX, Humdrum and MEI collections) and of recordings ([Aria-MIDI](https://huggingface.co/datasets/loubb/aria-midi)); parts of them are under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

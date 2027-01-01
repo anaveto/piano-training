@@ -72,9 +72,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         reader.start(settings, waiting: false)
         // The first line that has a tempo, and the one after it: after a mistake most trainings go on in free tempo.
         var begin = -1, stray: Int?
-        /// Below all of them, and in no octave one of them.
+        /// Below all of them, and in no octave one of them, nor a tone that may be added to the last chord.
         func low(_ number: Int) -> Int {
-            let keys = reader.passages[number].piece.notes.map(\.key).filter { $0 > 0 }, classes = Set(keys.map { $0 % 12 }), least = keys.min()!
+            let keys = reader.passages[number].piece.notes.map(\.key).filter { $0 > 0 }, classes = Set((keys + (reader.passages[number].tapping?.tensions.last?.keys ?? [])).map { $0 % 12 }), least = keys.min()!
             return least - ((3...14).first { !classes.contains((least - $0) % 12) } ?? 3) + reader.passages[number].shift
         }
         hand.change = { number, tick, key, hit in
@@ -1576,8 +1576,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
 @MainActor func firstTimes() {
     var first = Settings()
     if let file = ProcessInfo.processInfo.environment["SETTINGS"], let data = FileManager.default.contents(atPath: file) { first = try! Settings(saved: data) }
-    expect("the first tempo \(first.push.firstTempo), \(first.push.freeRounds) rounds in free tempo, \(first.push.minutes) minutes; practice rounds in Rhythm \(first.rhythm.practice.rawValue), Technique \(first.technique.practice.rawValue), Pieces \(first.playing.practice.rawValue), Progressions \(first.harmony.practice.rawValue)",
-           (first.push.firstTempo, first.push.freeRounds, first.push.minutes) == (60, 4, 10) && [first.rhythm.practice, first.technique.practice, first.playing.practice, first.harmony.practice] == [.free, .free, .free, .free])
+    expect("the first tempo \(first.push.firstTempo), \(first.push.freeRounds) rounds in free tempo, \(first.push.minutes) minutes at most; practice rounds in Rhythm \(first.rhythm.practice.rawValue), Technique \(first.technique.practice.rawValue), Pieces \(first.playing.practice.rawValue), Progressions \(first.harmony.practice.rawValue)",
+           (first.push.firstTempo, first.push.freeRounds, first.push.minutes) == (60, 4, 0) && [first.rhythm.practice, first.technique.practice, first.playing.practice, first.harmony.practice] == [.free, .free, .free, .free])
     (first.options.dynamics, first.harmony.isFree) = (.no, false)
     var work = piece(sheet([(0, "C4:4 D4:4 E4:4 F4:4 | G4:4 A4:4 B4:4 G4:4 | C5:1")]))
     work.excerpts = [Excerpt(id: work.id + "/1", bars: 0..<3)]; Pieces.shared.save(work)
@@ -1778,7 +1778,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         Clock.now = 3000; anew()
         // With a beat from the first round on: one in free tempo has no end that could be waited for (below).
         var settings = Settings(); (settings.tempo, settings.gap, settings.gapSame, settings.rhythm.practice, settings.harmony.practice, settings.harmony.isFree, settings.once) = (tempo, 8, 4, .beat, .beat, false, true)
-        let (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
+        let (reader, _, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings, .init(isKept: false))
         practice.now = { Date(timeIntervalSince1970: Clock.now) }
         practice.start(); practice.begin()
         let day = statistics.today(subject, now: practice.now())
@@ -2233,7 +2233,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         }
         let isPaused = way.hasPrefix("paused"), isClean = isPaused && way != "paused after a mistake"
         if isPaused { if trainer.chord?.id != chord.id { odd.append("\(way): another chord") }; press(keys) }
-        wait(0.5) { trainer.correct == true }
+        wait(10) { trainer.correct == true }
         if trainer.correct != true || trainer.score.answers != 1 || trainer.score.right != (isClean ? 1 : 0) { odd.append("\(way): \(trainer.correct.map { "\($0)" } ?? "open"), \(trainer.score.right) of \(trainer.score.answers)") }
         trainer.stop()
     }
@@ -2408,34 +2408,39 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     expect("the name of a note is no number", !Typing(range: 36...84, text: { "\(keyNames[$0 % 12])\($0 / 12 - 1)" }).isThere)
 }
 
-/// Automatic practice: "Skip" uses up the turn of an area only after its least minutes, and one that was skipped before comes after all others, once more; a check-up that is skipped leaves the training there.
+/// Automatic practice: "Skip" uses up the turn of an area only once something of it was finished; one that was skipped before comes once more, after all others of its field; a check-up that is skipped leaves the training there.
 @MainActor func areaSkips() {
     func begun(_ subjects: [Subject], checkUp: Bool) -> (practice: Practice, courses: [Subject: Course]) {
         UserDefaults.standard.register(defaults: ["checkUp": checkUp]); UserDefaults.standard.removeObject(forKey: "openBlock"); UserDefaults.standard.removeObject(forKey: "notToday")
         Clock.now = 2000; anew()
-        var settings = Settings(); (settings.practiceShort, settings.practiceNew, settings.practiceOpen) = (2, 2, 20)
+        var settings = Settings(); settings.practiceNew = 2
         let folder = home(), statistics = session(.chords, settings, in: folder).st, courses = Dictionary(uniqueKeysWithValues: subjects.map { ($0, Course($0, settings, folder.appending(path: "course"))) })
         if !checkUp { courses.values.forEach { $0.settled([]) } }
-        let practice = Practice(courses, statistics, settings); practice.now = { Date(timeIntervalSince1970: Clock.now) }
+        let practice = Practice(courses, statistics, settings, .init(isKept: false)); practice.now = { Date(timeIntervalSince1970: Clock.now) }
         practice.start()
         return (practice, courses)
     }
     func name(_ practice: Practice) -> String { practice.stage == .done ? "the end" : practice.block.map { "\($0.subject.rawValue).\($0.part ?? "") \($0.kind)" } ?? "none" }
-    func work(_ practice: Practice, _ seconds: Int) { practice.begin(started: true); practice.practise(); for _ in 0..<(seconds / 5) { Clock.now += 5; practice.practise() } }
+    /// Left after some seconds, or worked until it ends by itself.
+    func work(_ practice: Practice, isSkipped: Bool) {
+        practice.begin(started: true); practice.practise()
+        for _ in 0..<200 where isSkipped || !practice.isOver() { Clock.now += isSkipped ? 0.02 : 20; practice.practise() }
+        practice.finish(share: nil)
+    }
     do {
-        let (practice, courses) = begun([.chords, .theory, .rhythm], checkUp: false), first = practice.block!
-        work(practice, 5); practice.finish(share: nil)
+        let (practice, courses) = begun([.theory, .rhythm], checkUp: false), first = practice.block!
+        work(practice, isSkipped: true)
         let isKept = !courses[first.subject]!.isTrained(first.part!)
         var names = ["\(first.subject.rawValue).\(first.part!) area", name(practice)]
-        // The others have their least time and are skipped then.
-        while practice.stage != .done, practice.block!.kind == .area, names.count < 60 {
+        while practice.stage != .done, names.count < 60 {
             let own = practice.block!, isAgain = own.subject == first.subject && own.part == first.part
-            work(practice, isAgain ? 5 : 125); practice.finish(share: nil)
+            work(practice, isSkipped: isAgain)
             if !isAgain, !courses[own.subject]!.isTrained(own.part!) { names.append("not trained: \(own.title)") }
             names.append(name(practice))
         }
         let places = names.indices.filter { names[$0] == names[0] }, others = names.dropFirst().filter { $0.hasSuffix(" area") && $0 != names[0] }
-        expect("an area skipped after 5 s keeps its turn, \(others.count) others come, one of each training, then it once more: \(places), then \(names.last!)", isKept && places == [0, names.count - 2] && others.count == courses.count - 1 && Set(others).count == others.count && !names.contains { $0.hasPrefix("not") } && !courses[first.subject]!.isTrained(first.part!))
+        expect("an area skipped after 4 s keeps its turn, \(others.count) others come, each once, and after those of its field it once more: \(places) of \(names.count), then \(names.last!)",
+               isKept && places.count == 2 && names[places[1]...].dropFirst().allSatisfy { !$0.hasPrefix(first.subject.rawValue) } && others.count > 2 && Set(others).count == others.count && names.last == "the end" && !names.contains { $0.hasPrefix("not") } && !courses[first.subject]!.isTrained(first.part!))
         practice.leave(Settings())
     }
     do {

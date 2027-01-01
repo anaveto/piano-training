@@ -16,6 +16,7 @@ All files go to `PianoTraining/` before the app is built. The first lines of eac
 | `Repertoire.pieces` | scores in Repertoire | no piece of the list has a score in the app |
 | `Books.list` | My books | every book is looked up on the internet |
 | `Identify.notes` | "What is this piece?" | the button is not there |
+| `Performances.data`, `Performances-2.data` and so on | Great performances | the home page has no Great performances; "Side by side" has only the videos and recordings that the player adds |
 
 The author's copy of the app holds about 70,000 extracts from 10,000 pieces for Sight reading, 1,323 tunes for Lead sheets and 2,270 ready scores. Where they come from stands under [Credits](../README.md#credits-and-licenses).
 
@@ -80,6 +81,14 @@ Sight reading takes both kinds, each by itself or both together.
 ## Files of Repertoire
 
 The tools that make these four files are not in this repository. `Repertoire.pieces` has the format of `Own.pieces`, with the ids of the list. Its `<divisions>` stay below 2^27: Verovio counts in 32 bits, and beyond them a page may never end. The others are read by `Repertoire.swift`, `Books.swift` and `Identify.swift`.
+
+## Recordings for Great performances: Performances.data
+
+- The notes of pianists' recordings, each with its player and most with their video. What does not fit into 95 MB goes on in `Performances-2.data` and so on.
+- `tools/performances/` makes the file from the collections named under [Credits](../README.md#credits-and-licenses); the first lines of each tool say what it takes. `match.py` finds by the notes which score a piece of the collection is (`tools/all-notes.swift` writes out those of the scores), `candidates.py` the recordings of each, `heard.py` and `fans.py` ask how well known recording and pianist are, `songs.py` which song a video plays, `long.py` which pieces are inside a long video, and `make.py` packs them.
+- `tools/lay-performances.swift` lays every recording on its score, or on the best known recording where there is none; what does not fit is left out.
+- `tools/check-alike.swift` checks the places that differ: it changes a recording in known bars and looks whether these bars are found.
+- `tools/check-notes.swift` checks the notes that the app writes down from sound against those that were played.
 
 ## The same music twice
 

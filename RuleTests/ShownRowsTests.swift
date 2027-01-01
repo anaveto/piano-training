@@ -267,7 +267,7 @@ import Testing
 
     /// Two limits do not pass each other, and a tempo does not pass the one it grows to: what lies beyond is not taken, the last one is.
     @Test(arguments: [
-        ("Automatic practice", "Easier below", "89", "88"), ("Automatic practice", "Harder above", "81", "82"), ("Automatic practice", "An area has its turn for at least", "6", "5"), ("Automatic practice", "An area has its turn for at most", "2", "3"),
+        ("Automatic practice", "Easier below", "89", "88"), ("Automatic practice", "Harder above", "81", "82"), ("Automatic practice", "Other fields between two sessions of one", "7", "6"), ("Automatic practice", "Questions in a row", "2", "3"),
         ("Loudness signs", "ppp", "0", "1"), ("Loudness signs", "ppp", "32", "31"), ("Loudness signs", "p", "32", "33"), ("Loudness signs", "p", "56", "55"), ("Loudness signs", "fff", "96", "97"), ("Loudness signs", "fff", "128", "127"),
         ("Tempo and practice round", "First tempo", "121", "120"), ("Rhythm", "Goal tempo for rhythms", "59", "60"), ("Scales and exercises", "The check-up begins at", "481", "480"), ("Scales and exercises", "Goal tempo for scales", "119", "120"),
         ("Improvisation", "Tempo at the very start", "121", "120"), ("Improvisation", "Fastest", "69", "70"), ("Lead sheets", "Tempo at the very start", "121", "120"), ("Lead sheets", "Fastest", "59", "60"),

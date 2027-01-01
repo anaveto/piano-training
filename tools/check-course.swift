@@ -257,6 +257,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     anew()
     Speeds.shared.today = { day }; Shades.shared.today = { day }
     let drills = course(.technique), push = Push()
+    // As in Automatic practice.
+    drills.hasOneKey = true
     drills.reach("major:run", 300)
     /// Plays one until it is put away; `able`: notes a minute that are clean.
     var marks = false
@@ -269,13 +271,11 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
             while !climb.isOver {
                 let tempo = climb.tempo, now = turn(climb, tempo <= able(own, climb.key))
                 climb.seconds += 20
-                _ = climb.count(now, push, isLate: Speeds.shared.climbs(today: own.id).filter { $0.key != climb.key }.reduce(climb.seconds) { $0 + $1.seconds } >= 600)
+                _ = climb.count(now, push)
                 _ = Speeds.shared.keep(climb, of: own.id, clean: now == .clean ? tempo : nil)
                 if marks, now == .mistake, own.variation == nil { Speeds.shared.note([(7, 0), (8, 0), (8, 0)], of: own.id, climb.key) }
             }
             drills.climbed(own, climb)
-            // The next key of it first, while it has time.
-            if Speeds.shared.records[own.id].map({ $0.due <= day }) ?? (own.variation != "part") { continue }
             return own
         }
         return nil
@@ -306,23 +306,6 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     var stays: [String?] = []
     for _ in 0..<10 { day += 1; stays.append(climb({ own, _ in own.group == next!.group ? 60 : own.goal })?.group) }
     expect("an exercise that gets no faster comes every day all the same", stays.allSatisfy { $0 == next!.group })
-    // An area in which a key failed comes first on the next day, until that key was clean.
-    do {
-        let kept = (Speeds.shared, Shades.shared, day), own = course(.technique), area = Drill.Family.scales.rawValue
-        (Speeds.shared, Shades.shared, day) = (Speeds(isKept: false), Shades(isKept: false), 500)
-        Speeds.shared.today = { day }; Shades.shared.today = { day }
-        own.reach("major:run", 300); own.focus(on: area)
-        var ranks: [Double] = []
-        for isClean in [false, true] {
-            guard case .climb(let exercise, var climb)? = own.nextTurn(push) else { break }
-            while !climb.isOver { let tempo = climb.tempo, now = turn(climb, isClean); _ = climb.count(now, push); _ = Speeds.shared.keep(climb, of: exercise.id, clean: now == .clean ? tempo : nil) }
-            own.climbed(exercise, climb); own.train(area, seconds: 300)
-            day += 1
-            ranks.append(own.areas(new: 9, most: 99).first { $0.area.part == area }?.rank ?? -1)
-        }
-        expect("the day after a key failed its area goes before all, the day after it was clean no more: \(ranks)", ranks.count == 2 && ranks[0] == 0 && ranks[1] > 0)
-        (Speeds.shared, Shades.shared, day) = kept
-    }
     // Each leap weighs as much as it is frequent in music: whoever has those up to an octave is strong, the widest hardly count.
     for (name, reaches, wanted) in [("up to an octave", 1...12, 0.8...0.9), ("two octaves", 13...24, 0.08...0.16), ("three and four octaves", 25...48, 0.001...0.01)] {
         let kept = Speeds.shared
@@ -423,7 +406,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
            slow == [60, 80, 60, 70, 60, 65, 60] && secondTry.isEmpty && rests && fast == [60, 80, 60, 70])
     day = rhythmDay
     beats.train(beats.parts[0]); beats.focus(on: nil)
-    let now = beats.areas(new: 1, most: 2), later = { day += 1; return beats.areas(new: 1, most: 2) }()
+    let now = beats.areas(new: 1), later = { day += 1; return beats.areas(new: 1) }()
     expect("trained today: only new ones, and not a second one; tomorrow it comes again: \(later.map(\.area.name))", now.isEmpty && later.contains { $0.area.part == beats.parts[0] && !$0.isNew } && later.filter(\.isNew).count == 1)
     day = start
     let hands = course(.keys), left = hands.next()

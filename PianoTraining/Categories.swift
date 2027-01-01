@@ -191,6 +191,7 @@ struct CategoryPage: OpenPage {
         case .training(.solo): SoloView(player, statistics, courses.solo)
         case .freePlay: FreePlayView()
         case .repertoire: RepertoireView(player: player, statistics: statistics, courses: courses)
+        case .performances: PerformancesView(player: player)
         }
     }
 }
