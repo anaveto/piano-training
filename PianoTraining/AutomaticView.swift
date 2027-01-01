@@ -124,6 +124,7 @@ private struct SessionView: View {
             if let next = practice.needed {
                 Section("Next time") { LabeledContent(next.title) { Text(next.reason) } }
             }
+            Section { NavigationLink("What you played, heard and answered") { Same(HistoryPage(player, statistics)) } }
         }
         .font(.title3)
         .toolbar { SettingsButton(shows: $isSet) }

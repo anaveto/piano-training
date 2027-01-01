@@ -1,0 +1,308 @@
+0.00 day 0
+0.00   Notes and chords by ear · checkUp · Check-up: finds where to begin → 15 in 300 s, 87% right, 5 min, Learned: 0 of 342 taken as learned, each comes back on two days; next: A4
+0.00   Chord notation · checkUp · Check-up: finds where to begin → 15 in 300 s, 100% right, 5 min, Learned: 0 of 2508 taken as learned, each comes back on two days; next: Em
+0.00   Keys, intervals, analysis · checkUp · Check-up: finds where to begin → 15 in 300 s, 100% right, 5 min, Learned: 0 of 731 taken as learned, each comes back on two days; next: A4 on the treble staff
+0.00 day 1
+0.00   Rhythm · checkUp · Check-up: finds where to begin → 1 in 252 s, 100% right, 4 min, Learned: 1 of 260 taken as learned, each comes back on two days; next: Quarters and halves, in real pieces
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 13 in 260 s, 69% right, 4 min
+0.00   Rhythm: Eighths · area · New: not learned yet → 1 in 108 s, 100% right, 2 min, Learned: Eighths
+0.00   Chord notation · area · Among the weakest: 3% learned → 15 in 300 s, 100% right, 5 min, Learned: G, C, D, Am, G7
+0.00 day 2
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 3% learned, last worked on 2 days ago → 15 in 300 s, 87% right, 5 min
+0.00   Notes and chords by ear · area · Among the weakest: 3% learned, last worked on 2 days ago → 2 in 31 s, 100% right, 1 min
+0.00   Chord notation · area · Among the weakest: 5% learned → 15 in 300 s, 87% right, 5 min, Learned: F, A, Gm7
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Notes and chords by ear · area · Among the weakest: 4% learned, last worked on 2 days ago → 9 in 180 s, 89% right, 3 min, Learned: D4
+0.00 day 5
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 4 days ago → 12 in 243 s, 67% right, 4 min
+0.00   Chord notation · area · Among the weakest: 6% learned, last worked on 3 days ago → 15 in 300 s, 87% right, 5 min, Learned: Em, E
+0.00   Rhythm: Eighths · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Keys, intervals, analysis: Names of the keys · area · Among the weakest: 15% learned, last worked on 5 days ago → 15 in 300 s, 80% right, 5 min, Learned: The key D, The key A, The key G, The key E, The key C
+0.00 day 6
+0.00   Keys, intervals, analysis: Notes on the staff · area · New: not learned yet → 15 in 300 s, 87% right, 5 min, Learned: A4 on the treble staff
+0.00   Notes and chords by ear · area · Among the weakest: 5% learned, last worked on 4 days ago → 2 in 31 s, 100% right, 1 min, Learned: G4
+0.00   Chord notation · area · Among the weakest: 7% learned → 15 in 300 s, 87% right, 5 min, Learned: F6
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 13% learned, last worked on 4 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Notes and chords by ear · area · Among the weakest: 7% learned, last worked on 4 days ago → 9 in 180 s, 78% right, 3 min, Learned: C4, E4
+0.00 day 7
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 9 in 183 s, 44% right, 3 min
+0.00   Chord notation · area · Among the weakest: 7% learned → 15 in 300 s, 87% right, 5 min, Learned: Fmaj7, C9
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 10% learned, last worked on 5 days ago → 15 in 300 s, 87% right, 5 min, Learned: Whole step above, Half step below, Half step above, Fourth above
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00 day 8
+0.00   Chord notation · area · Among the weakest: 9% learned → 15 in 300 s, 87% right, 5 min, Learned: C7, D7♭9
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 14% learned, last worked on 2 days ago → 14 in 280 s, 79% right, 5 min, Learned: G4 on the treble staff, B4 on the treble staff
+0.00   Notes and chords by ear: Higher or lower · area · Among the weakest: 18% learned, last worked on 8 days ago → 15 in 300 s, 87% right, 5 min, Learned: Higher or lower, an octave apart, Higher or lower, a fifth apart, Higher or lower, a major third apart
+0.00 day 9
+0.00   Notes and chords by ear: Scale degrees · area · New: not learned yet → 9 in 183 s, 67% right, 3 min
+0.00   Chord notation · area · Among the weakest: 10% learned → 15 in 300 s, 100% right, 5 min, Learned: B♭, Dm7
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Keys, intervals, analysis: Names of the keys · area · 26% learned, last worked on 4 days ago → 15 in 300 s, 87% right, 5 min, Learned: The key B, The key F
+0.00   the weakest: Notes and chords by ear: Intervals (0% learned; Notes and chords by ear had its turn today) | Notes and chords by ear: Scale degrees (2% learned; it had its turn today) | Notes and chords by ear (10% learned; Notes and chords by ear had its turn today) | Chord notation (11% learned; it had its turn today) | Rhythm: Eighths (14% learned; it had its turn today) | Rhythm: Quarters and halves (14% learned; Rhythm had its turn today) | Keys, intervals, analysis: Intervals above and below a note (18% learned; Keys, intervals, analysis had its turn today) | Keys, intervals, analysis: Notes on the staff (20% learned; Keys, intervals, analysis had its turn today)
+0.00   next: nothing
+0.00   skills: 
+0.00   Chord notation: 0 of 2508, 0.109
+0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.079
+0.00   Rhythm: 0 of 260, 0.012
+0.00   Keys, intervals, analysis: 1 of 731, 0.064
+0.00   5 days in a row, 5 at the most, 8 days, today 3 min 5 min 2 min 5 min
+0.00 day 10
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 13 in 269 s, 77% right, 4 min
+0.00   Chord notation · area · Among the weakest: 11% learned → 15 in 300 s, 80% right, 5 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 18% learned, last worked on 3 days ago → 12 in 237 s, 75% right, 4 min, Learned: Whole step below
+0.00 day 12
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 2% learned, last worked on 3 days ago → 9 in 180 s, 67% right, 3 min
+0.00   Chord notation · area · Among the weakest: 11% learned, last worked on 2 days ago → 9 in 183 s, 78% right, 3 min, Learned: Am7♭5
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 19% learned, last worked on 4 days ago → 15 in 300 s, 73% right, 5 min
+0.00 day 13
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 3 days ago → 9 in 183 s, 44% right, 3 min
+0.00   Chord notation · area · Among the weakest: 11% learned → 15 in 300 s, 80% right, 5 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 3 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 21% learned, last worked on 3 days ago → 2 in 43 s, 100% right, 1 min
+0.00 day 14
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 22% learned, last worked on 4 days ago → 10 in 200 s, 70% right, 3 min
+0.00   Notes and chords by ear · area · Among the weakest: 9% learned, last worked on 8 days ago → 15 in 300 s, 80% right, 5 min, Learned: A4
+0.00   Chord notation · area · Among the weakest: 12% learned → 10 in 200 s, 80% right, 3 min, Learned: C9
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00 day 15
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 10 in 200 s, 50% right, 3 min
+0.00   Chord notation · area · Among the weakest: 12% learned → 15 in 300 s, 80% right, 5 min, Learned: C7, D7, D/F♯
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Keys, intervals, analysis: Names of the keys · area · 29% learned, last worked on 6 days ago → 15 in 300 s, 87% right, 5 min
+0.00 day 16
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 1% learned, last worked on 4 days ago → 2 in 37 s, 50% right, 1 min
+0.00   Chord notation · area · Among the weakest: 13% learned → 14 in 280 s, 86% right, 5 min, Learned: D7♭9
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 19% learned, last worked on 4 days ago → 15 in 300 s, 80% right, 5 min, Learned: D5 on the treble staff
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 3% learned, last worked on 4 days ago → 9 in 180 s, 67% right, 3 min
+0.00 day 17
+0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 9 in 183 s, 67% right, 3 min
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 12 in 237 s, 75% right, 4 min
+0.00   Chord notation · area · Among the weakest: 13% learned → 15 in 300 s, 80% right, 5 min, Learned: Cadd9, C/G
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00 day 18
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 1% learned → 2 in 40 s, 100% right, 1 min
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 2% learned, last worked on 2 days ago → 12 in 237 s, 67% right, 4 min
+0.00   Chord notation · area · Among the weakest: 14% learned → 15 in 300 s, 87% right, 5 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 3% learned → 11 in 226 s, 73% right, 4 min
+0.00 day 19
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 10 in 200 s, 50% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 14% learned → 9 in 186 s, 56% right, 3 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 19% learned, last worked on 5 days ago → 12 in 231 s, 67% right, 4 min
+0.00   the weakest: Notes and chords by ear: Scale degrees (0% learned; Notes and chords by ear had its turn today) | Notes and chords by ear: Intervals (0% learned; it had its turn today) | Keys, intervals, analysis: Scales and modes (3% learned; Keys, intervals, analysis had its turn today) | Notes and chords by ear (12% learned; Notes and chords by ear had its turn today) | Rhythm: Eighths (14% learned; Rhythm had its turn today) | Rhythm: Quarters and halves (14% learned; it had its turn today) | Chord notation (14% learned; it had its turn today) | Keys, intervals, analysis: Intervals above and below a note (23% learned; it had its turn today)
+0.00   next: nothing
+0.00   skills: Intervals: no better for two weeks, 59% of 63 answers | On C: 72%, otherwise 90%, 57 answers
+0.00   Chord notation: 1 of 2508, 3% of all written ones, 0.145
+0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.069
+0.00   Rhythm: 0 of 260, 0.012
+0.00   Keys, intervals, analysis: 9 of 731, 0.075
+0.00   8 days in a row, 8 at the most, 17 days, today 3 min 4 min 2 min 3 min
+0.00 day 29
+0.00   Notes and chords by ear: Scale degrees · area · New: not learned yet → 2 in 43 s, 100% right, 1 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 2% learned, last worked on 11 days ago → 10 in 200 s, 60% right, 3 min
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 14 in 277 s, 57% right, 5 min
+0.00   Chord notation · area · Among the weakest: 12% learned, last worked on 10 days ago → 15 in 300 s, 93% right, 5 min, Learned: B♭7, Am7
+0.00   Rhythm: Eighths · area · Among the weakest: 12% learned, last worked on 11 days ago → 1 in 180 s, 100% right, 3 min
+0.00   the weakest: Keys, intervals, analysis: Scales and modes (0% learned; it had its turn today) | Notes and chords by ear: Intervals (1% learned; it had its turn today) | Notes and chords by ear: Scale degrees (2% learned; Notes and chords by ear had its turn today) | Keys, intervals, analysis: Notes on the staff (9% learned; Keys, intervals, analysis had its turn today) | Notes and chords by ear (10% learned; Notes and chords by ear had its turn today) | Rhythm: Quarters and halves (12% learned; Rhythm had its turn today) | Rhythm: Eighths (14% learned; it had its turn today) | Chord notation (15% learned; it had its turn today)
+0.00   next: nothing
+0.00   skills: Octave up: no better for two weeks, 50% of 18 answers | On C: 71%, otherwise 89%, 56 answers
+0.00   Chord notation: 1 of 2508, 3% of all written ones, 0.151
+0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.061
+0.00   Rhythm: 0 of 260, 0.011
+0.00   Keys, intervals, analysis: 9 of 731, 0.042
+0.00   1 days in a row, 8 at the most, 18 days, today 5 min 3 min 3 min 5 min
+0.00 day 30
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 2% learned, last worked on 12 days ago → 10 in 200 s, 70% right, 3 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 9% learned, last worked on 14 days ago → 11 in 226 s, 73% right, 4 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 12% learned, last worked on 11 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Chord notation · area · Among the weakest: 15% learned → 15 in 300 s, 80% right, 5 min, Learned: Cm6
+0.00 day 31
+0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 2 in 37 s, 100% right, 1 min
+0.00   Notes and chords by ear · area · Among the weakest: 9% learned, last worked on 17 days ago → 15 in 300 s, 87% right, 5 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 15% learned → 10 in 200 s, 80% right, 3 min, Learned: Am7♭5
+0.00   Keys, intervals, analysis: Names of the keys · area · Among the weakest: 20% learned, last worked on 16 days ago → 11 in 226 s, 73% right, 4 min
+0.00 day 32
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 3 days ago → 10 in 200 s, 60% right, 3 min
+0.00   Chord notation · area · Among the weakest: 14% learned → 15 in 300 s, 73% right, 5 min, Learned: Cadd9
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 16% learned, last worked on 13 days ago → 14 in 286 s, 79% right, 5 min
+0.00 day 33
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 3% learned, last worked on 4 days ago → 2 in 31 s, 100% right, 1 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 14% learned → 9 in 180 s, 78% right, 3 min
+0.00   Notes and chords by ear: Higher or lower · area · 28% learned, last worked on 25 days ago → 13 in 269 s, 77% right, 4 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 5% learned, last worked on 4 days ago → 10 in 200 s, 70% right, 3 min
+0.00 day 34
+0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 10 in 200 s, 70% right, 3 min
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 1% learned, last worked on 4 days ago → 10 in 200 s, 60% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 252 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 14% learned → 15 in 300 s, 87% right, 5 min, Learned: F7
+0.00 day 35
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 3 days ago → 2 in 37 s, 50% right, 1 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 15% learned → 13 in 257 s, 77% right, 4 min, Learned: D7
+0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 19% learned, last worked on 5 days ago → 15 in 300 s, 73% right, 5 min
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 3 days ago → 15 in 300 s, 67% right, 5 min
+0.00 day 36
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 2% learned, last worked on 2 days ago → 11 in 220 s, 73% right, 4 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 3% learned, last worked on 2 days ago → 14 in 280 s, 50% right, 5 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 15% learned → 15 in 300 s, 93% right, 5 min, Learned: C9
+0.00 day 37
+0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 2 in 49 s, 100% right, 1 min
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 12 in 231 s, 75% right, 4 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 252 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 16% learned → 15 in 300 s, 87% right, 5 min, Learned: Am7, D7♭9
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 21% learned, last worked on 5 days ago → 10 in 200 s, 80% right, 3 min, Learned: Minor third above
+0.00 day 38
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 1% learned, last worked on 2 days ago → 9 in 180 s, 56% right, 3 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 3% learned, last worked on 2 days ago → 9 in 183 s, 33% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 252 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 17% learned → 15 in 300 s, 93% right, 5 min, Learned: G, C/G
+0.00 day 39
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 2 in 43 s, 0% right, 1 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 1% learned → 15 in 300 s, 80% right, 5 min, Learned: Harmonic minor scale
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Chord notation · area · Among the weakest: 17% learned → 15 in 300 s, 87% right, 5 min
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 14 in 274 s, 71% right, 5 min
+0.00   the weakest: Notes and chords by ear: Scale degrees (0% learned; Notes and chords by ear had its turn today) | Notes and chords by ear: Intervals (1% learned; it had its turn today) | Keys, intervals, analysis: Scales and modes (8% learned; it had its turn today) | Rhythm: Eighths (14% learned; it had its turn today) | Rhythm: Quarters and halves (14% learned; Rhythm had its turn today) | Notes and chords by ear (15% learned; Notes and chords by ear had its turn today) | Chord notation (18% learned; it had its turn today) | Keys, intervals, analysis: Notes on the staff (19% learned; Keys, intervals, analysis had its turn today)
+0.00   next: nothing
+0.00   skills: Keys with up to 3 signs: no better for two weeks, 63% of 101 answers | Cdim7 and the like: 39%, otherwise 86%, 18 answers | C7♭9 and the like: 56%, otherwise 88%, 16 answers
+0.00   Chord notation: 8 of 2508, 27% of all written ones, 0.176
+0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.093
+0.00   Rhythm: 0 of 260, 0.012
+0.00   Keys, intervals, analysis: 10 of 731, 0.077
+0.00   11 days in a row, 11 at the most, 28 days, today 5 min 5 min 3 min 5 min
+0.00 day 40
+0.00   Notes and chords by ear: Scale degrees · area · New: not learned yet → 10 in 200 s, 60% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 240 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 17% learned → 15 in 300 s, 80% right, 5 min
+0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 19% learned, last worked on 5 days ago → 15 in 300 s, 87% right, 5 min, Learned: E4 on the treble staff
+0.00 day 41
+0.00   Keys, intervals, analysis: Scale degrees · area · New: not learned yet → 2 in 31 s, 50% right, 1 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Notes and chords by ear · area · Among the weakest: 15% learned, last worked on 10 days ago → 12 in 249 s, 58% right, 4 min, Learned: G4
+0.00   Chord notation · area · Among the weakest: 18% learned → 10 in 200 s, 90% right, 3 min, Learned: G7♯5
+0.00   Keys, intervals, analysis: Scale degrees · area · New: not learned yet → 12 in 231 s, 75% right, 4 min
+0.00 day 42
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 3 days ago → 11 in 220 s, 64% right, 4 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 7% learned, last worked on 3 days ago → 9 in 180 s, 33% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 252 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 18% learned → 15 in 300 s, 80% right, 5 min
+0.00 day 43
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 2% learned, last worked on 3 days ago → 2 in 49 s, 50% right, 1 min
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 2% learned, last worked on 2 days ago → 10 in 200 s, 70% right, 3 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 240 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 19% learned → 14 in 286 s, 79% right, 5 min, Learned: F♯dim7
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 1% learned, last worked on 3 days ago → 10 in 200 s, 60% right, 3 min
+0.00 day 44
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 12 in 231 s, 58% right, 4 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 3% learned, last worked on 2 days ago → 13 in 269 s, 77% right, 4 min, Learned: Major scale, Harmonic minor scale
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Chord notation · area · Among the weakest: 19% learned → 15 in 300 s, 87% right, 5 min, Learned: Dm, Bm, B
+0.00 day 45
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 1% learned, last worked on 2 days ago → 2 in 37 s, 50% right, 1 min
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 1% learned, last worked on 2 days ago → 9 in 180 s, 78% right, 3 min
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 9 in 183 s, 44% right, 3 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 19% learned → 12 in 243 s, 83% right, 4 min
+0.00 day 46
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 3% learned, last worked on 3 days ago → 10 in 200 s, 70% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 19% learned → 10 in 200 s, 80% right, 3 min
+0.00   Keys, intervals, analysis: Names of the keys · area · 33% learned, last worked on 15 days ago → 15 in 300 s, 87% right, 5 min, Learned: The key E♭
+0.00 day 47
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 2 in 31 s, 50% right, 1 min
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 2% learned, last worked on 2 days ago → 9 in 183 s, 44% right, 3 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 19% learned → 15 in 300 s, 87% right, 5 min
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 12 in 243 s, 75% right, 4 min
+0.00 day 48
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 1% learned, last worked on 2 days ago → 10 in 200 s, 60% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 240 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 10 in 200 s, 80% right, 3 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 22% learned, last worked on 11 days ago → 10 in 200 s, 70% right, 3 min
+0.00 day 49
+0.00   Keys, intervals, analysis: Scale degrees · area · New: not learned yet → 2 in 31 s, 50% right, 1 min
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 9 in 183 s, 78% right, 3 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 15 in 300 s, 87% right, 5 min
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 1% learned, last worked on 2 days ago → 11 in 220 s, 55% right, 4 min
+0.00   the weakest: Notes and chords by ear: Intervals (1% learned; it had its turn today) | Keys, intervals, analysis: Scale degrees (1% learned; it had its turn today) | Notes and chords by ear: Scale degrees (2% learned; Notes and chords by ear had its turn today) | Keys, intervals, analysis: Scales and modes (8% learned; Keys, intervals, analysis had its turn today) | Rhythm: Eighths (14% learned; it had its turn today) | Rhythm: Quarters and halves (14% learned; Rhythm had its turn today) | Notes and chords by ear (16% learned; Notes and chords by ear had its turn today) | Chord notation (20% learned; it had its turn today)
+0.00   next: nothing
+0.00   skills: 1 in major: no better for two weeks, 55% of 33 answers | C7♭9 and the like: 53%, otherwise 86%, 19 answers | Cdim7 and the like: 56%, otherwise 89%, 18 answers
+0.00   Chord notation: 15 of 2508, 38% of all written ones, 0.200
+0.00   Notes and chords by ear: 0 of 12 notes, 0 of 299 others, 0.082
+0.00   Rhythm: 0 of 260, 0.012
+0.00   Keys, intervals, analysis: 12 of 731, 0.087
+0.00   21 days in a row, 21 at the most, 38 days, today 3 min 4 min 2 min 5 min
+0.00 day 50
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 8% learned, last worked on 6 days ago → 15 in 300 s, 87% right, 5 min, Learned: Major sixth-diminished scale
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Notes and chords by ear · area · Among the weakest: 15% learned, last worked on 9 days ago → 14 in 277 s, 79% right, 5 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 10 in 200 s, 80% right, 3 min, Learned: D7♭9
+0.00 day 51
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 1% learned, last worked on 2 days ago → 2 in 49 s, 50% right, 1 min
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 2% learned, last worked on 3 days ago → 14 in 274 s, 57% right, 5 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 240 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 10 in 200 s, 80% right, 3 min
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 2% learned, last worked on 2 days ago → 10 in 200 s, 50% right, 3 min
+0.00 day 52
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 3 days ago → 10 in 200 s, 50% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 13 in 260 s, 77% right, 4 min, Learned: C/G, G7♯5
+0.00   Keys, intervals, analysis: Notes on the staff · area · Among the weakest: 22% learned, last worked on 12 days ago → 14 in 277 s, 79% right, 5 min, Learned: A4 on the treble staff, C5 on the treble staff, E3 on the bass staff
+0.00 day 53
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 2% learned, last worked on 2 days ago → 2 in 49 s, 50% right, 1 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 15 in 300 s, 93% right, 5 min, Learned: Cm7
+0.00   Notes and chords by ear: Higher or lower · area · 38% learned, last worked on 20 days ago → 15 in 300 s, 80% right, 5 min
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 3% learned, last worked on 2 days ago → 9 in 186 s, 67% right, 3 min
+0.00 day 54
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 13 in 251 s, 69% right, 4 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 13% learned, last worked on 4 days ago → 12 in 249 s, 42% right, 4 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 15 in 300 s, 87% right, 5 min, Learned: Asus4, B♭13
+0.00 day 55
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 1% learned, last worked on 2 days ago → 2 in 37 s, 50% right, 1 min
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 3% learned, last worked on 4 days ago → 10 in 200 s, 60% right, 3 min, Learned: 3 in major
+0.00   Keys, intervals, analysis: Scales and modes · area · New: not learned yet → 12 in 249 s, 67% right, 4 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 9 in 186 s, 89% right, 3 min, Learned: D7, F♯dim7
+0.00 day 56
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 10 in 200 s, 70% right, 3 min
+0.00   Keys, intervals, analysis: Scale degrees · area · Among the weakest: 3% learned, last worked on 3 days ago → 10 in 200 s, 60% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 15 in 300 s, 73% right, 5 min, Learned: G7sus4
+0.00 day 57
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 2 in 37 s, 0% right, 1 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 180 s, 100% right, 3 min
+0.00   Chord notation · area · Among the weakest: 20% learned → 14 in 277 s, 79% right, 5 min
+0.00   Keys, intervals, analysis: Intervals above and below a note · area · Among the weakest: 22% learned, last worked on 9 days ago → 15 in 300 s, 87% right, 5 min, Learned: Major third below, Fifth below
+0.00   Notes and chords by ear: Intervals · area · New: not learned yet → 12 in 249 s, 67% right, 4 min
+0.00 day 58
+0.00   Keys, intervals, analysis: Scale degrees · area · New: not learned yet → 10 in 200 s, 60% right, 3 min
+0.00   Notes and chords by ear: Scale degrees · area · Among the weakest: 4% learned, last worked on 3 days ago → 10 in 200 s, 60% right, 3 min
+0.00   Rhythm: Quarters and halves · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 240 s, 100% right, 4 min
+0.00   Chord notation · area · Among the weakest: 21% learned → 14 in 286 s, 71% right, 5 min, Learned: Cadd9
+0.00 day 59
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 2 in 31 s, 50% right, 1 min
+0.00   Keys, intervals, analysis: Scales and modes · area · Among the weakest: 3% learned, last worked on 4 days ago → 15 in 300 s, 73% right, 5 min
+0.00   Rhythm: Eighths · area · Among the weakest: 14% learned, last worked on 2 days ago → 1 in 108 s, 100% right, 2 min
+0.00   Chord notation · area · Among the weakest: 21% learned → 10 in 200 s, 80% right, 3 min
+0.00   Notes and chords by ear: Intervals · area · Among the weakest: 1% learned, last worked on 2 days ago → 10 in 200 s, 80% right, 3 min
+0.00   the weakest: Keys, intervals, analysis: Scale degrees (0% learned; Keys, intervals, analysis had its turn today) | Notes and chords by ear: Intervals (1% learned; it had its turn today) | Notes and chords by ear: Scale degrees (2% learned; Notes and chords by ear had its turn today) | Keys, intervals, analysis: Scales and modes (8% learned; it had its turn today) | Rhythm: Eighths (14% learned; it had its turn today) | Rhythm: Quarters and halves (14% learned; Rhythm had its turn today) | Notes and chords by ear (18% learned; Notes and chords by ear had its turn today) | Chord notation (21% learned; it had its turn today)
+0.00   next: nothing
+0.00   skills: Keys with 4 signs and more: no better for two weeks, 46% of 28 answers | C5 and the like: 53%, otherwise 86%, 15 answers | C7♭9 and the like: 57%, otherwise 84%, 21 answers
+0.00   Chord notation: 15 of 2508, 40% of all written ones, 0.210
+0.00   Notes and chords by ear: 0 of 12 notes, 3 of 299 others, 0.074
+0.00   Rhythm: 0 of 260, 0.012
+0.00   Keys, intervals, analysis: 12 of 731, 0.074
+0.00   31 days in a row, 31 at the most, 48 days, today 4 min 5 min 2 min 3 min
+0.00 what it says at last: C5 and the like 53% of 15, 0 days ago | 1 in major 56% of 50, 1 days ago | Natural minor scale 57% of 37, 0 days ago | C7♭9 and the like 57% of 21, 0 days ago | Csus4 and the like 59% of 17, 0 days ago | 1 in major 60% of 48, 1 days ago | Octave up 60% of 86, 0 days ago | Scale degrees 61% of 100, 1 days ago | Scale degrees 61% of 108, 1 days ago | Keys with 4 signs and more 61% of 57, 0 days ago | 5 in major 62% of 52, 1 days ago | Cdim7 and the like 64% of 22, 2 days ago | On G♭ 64% of 22, 2 days ago | Intervals 64% of 169, 0 days ago | With a bass note 65% of 23, 1 days ago | Scales and modes 65% of 138, 0 days ago | Keys with up to 3 signs 65% of 248, 0 days ago | 5 in major 67% of 48, 1 days ago | Keys with 4 signs and more 67% of 72, 0 days ago | Fifth up 69% of 83, 0 days ago | Melodic minor scale 69% of 16, 0 days ago | Keys with up to 3 signs 69% of 274, 0 days ago | C7♯5 and the like 71% of 21, 0 days ago | Major scale 72% of 43, 0 days ago | Harmonic minor scale 73% of 26, 0 days ago | On A 75% of 71, 0 days ago | Higher or lower 79% of 28, 6 days ago | On C 79% of 67, 0 days ago | Notes on the staff 80% of 44, 7 days ago | Intervals above and below a note 80% of 49, 2 days ago | On D 80% of 69, 0 days ago | On G 87% of 52, 0 days ago | Names of the keys 87% of 15, 13 days ago | On B♭ 92% of 24, 1 days ago | C and the like 92% of 97, 1 days ago | Cm7 and the like 96% of 28, 0 days ago | C7 and the like 97% of 38, 0 days ago | Cm and the like 100% of 33, 0 days ago | On E 100% of 15, 10 days ago | On F 100% of 37, 1 days ago | D 0% of 0, 28 days ago | F♯ 0% of 3, 9 days ago | Minor sixth below 0% of 1, 2 days ago | Bebop dominant scale 0% of 1, 0 days ago | B 20% of 5, 9 days ago | Major third above 33% of 3, 2 days ago | Csus2 and the like 50% of 4, 1 days ago | Fifth above 50% of 2, 2 days ago | Major sixth-diminished scale 50% of 14, 0 days ago | 3 in major 60% of 10, 1 days ago | Fourth below 60% of 5, 2 days ago | Cadd9 and the like 62% of 13, 1 days ago | Cm6 and the like 67% of 6, 0 days ago | Cm9 and the like 67% of 3, 1 days ago | F 67% of 3, 9 days ago | Minor third below 67% of 3, 2 days ago | C13 and the like 75% of 8, 1 days ago | Major third below 75% of 4, 2 days ago | Whole step above 75% of 4, 2 days ago | Minor third above 75% of 4, 11 days ago | Cm7♭5 and the like 82% of 11, 1 days ago | C7sus4 and the like 86% of 7, 1 days ago | C9 and the like 86% of 7, 5 days ago | C6 and the like 100% of 7, 3 days ago | Cmaj7 and the like 100% of 10, 3 days ago | On B 100% of 11, 0 days ago | C 100% of 2, 9 days ago | A♯ 100% of 2, 9 days ago | E 100% of 2, 9 days ago | G 100% of 5, 9 days ago | A 100% of 4, 9 days ago | Half step below 100% of 7, 2 days ago | Octave below 100% of 1, 2 days ago | Whole step below 100% of 5, 2 days ago | Fifth below 100% of 1, 2 days ago | Half step above 100% of 4, 11 days ago | Octave above 100% of 1, 2 days ago | Fourth above 100% of 3, 11 days ago | Minor sixth above 100% of 1, 2 days ago | Chromatic scale 100% of 1, 0 days ago

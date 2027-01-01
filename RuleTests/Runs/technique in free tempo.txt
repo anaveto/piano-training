@@ -1,0 +1,410 @@
+    log 1000.000 technique starts
+    log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 line 3 ready, in time; 1 exercises stood there, 16 s to play
+    log 1000.000 line 4 ready, in time; 2 exercises stood there, 48 s to play
+    log 1000.000 line 6 ready, in time; 3 exercises stood there, 64 s to play
+    log 1000.000 exercise harmonic:run:2o2 in Am at 0.0 from 0: A harmonic minor scale
+2 octaves · in free tempo
+0.00 what to do, number 1: Scales and exercises: Scales | No beat: play it as often as you like, then press Done.
+  What to play: The written notes, with the written fingering.
+  What counts: What you played right turns green, and nothing is wrong. Notes that you leave out stay black.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
+    log 1000.004 hit 57 at 0 staff 0, no beat
+    log 1000.004 hit 45 at 0 staff 1, no beat
+    log 1000.304 hit 59 at 240 staff 0, no beat
+    log 1000.304 free 61: not what comes at 240
+    log 1000.304 hit 47 at 240 staff 1, no beat
+    log 1000.604 hit 60 at 480 staff 0, no beat
+    log 1000.604 hit 48 at 480 staff 1, no beat
+    log 1000.904 hit 62 at 720 staff 0, no beat
+    log 1001.204 free 61: not what comes at 720
+    log 1001.204 hit 64 at 960 staff 0, no beat
+    log 1001.504 hit 65 at 1200 staff 0, no beat
+    log 1001.504 hit 53 at 1200 staff 1, no beat
+    log 1001.804 hit 68 at 1440 staff 0, no beat
+    log 1001.804 hit 56 at 1440 staff 1, no beat
+    log 1002.104 hit 69 at 1680 staff 0, no beat
+    log 1002.104 hit 57 at 1680 staff 1, no beat
+    log 1002.404 hit 59 at 1920 staff 1, no beat
+    log 1002.404 hit 71 at 1920 staff 0, no beat
+    log 1002.704 hit 60 at 2160 staff 1, no beat
+    log 1002.704 hit 72 at 2160 staff 0, no beat
+    log 1003.004 hit 62 at 2400 staff 1, no beat
+    log 1003.004 hit 74 at 2400 staff 0, no beat
+    log 1003.304 hit 64 at 2640 staff 1, no beat
+    log 1003.604 hit 65 at 2880 staff 1, no beat
+    log 1003.604 hit 77 at 2880 staff 0, no beat
+    log 1003.904 hit 80 at 3120 staff 0, no beat
+    log 1003.904 hit 68 at 3120 staff 1, no beat
+    log 1004.204 hit 69 at 3360 staff 1, no beat
+    log 1004.204 hit 81 at 3360 staff 0, no beat
+    log 1004.504 hit 80 at 3600 staff 0, no beat
+    log 1004.504 hit 68 at 3600 staff 1, no beat
+    log 1004.804 hit 77 at 3840 staff 0, no beat
+    log 1005.104 hit 76 at 4080 staff 0, no beat
+    log 1005.104 hit 64 at 4080 staff 1, no beat
+    log 1005.404 hit 62 at 4320 staff 1, no beat
+    log 1005.404 hit 74 at 4320 staff 0, no beat
+    log 1005.404 free 61: not what comes at 4560
+    log 1005.704 hit 60 at 4560 staff 1, no beat
+    log 1005.704 free 61: not what comes at 4560
+    log 1005.704 free 61: not what comes at 4560
+    log 1006.004 hit 59 at 4800 staff 1, no beat
+    log 1006.004 hit 71 at 4800 staff 0, no beat
+    log 1006.004 free 71: not what comes at 5040
+    log 1006.304 hit 69 at 5040 staff 0, no beat
+    log 1006.304 hit 57 at 5040 staff 1, no beat
+    log 1006.304 free 57: no place in the music is certain
+    log 1006.604 hit 68 at 5280 staff 0, no beat
+    log 1006.604 hit 56 at 5280 staff 1, no beat
+    log 1006.904 hit 65 at 5520 staff 0, no beat
+    log 1006.904 hit 53 at 5520 staff 1, no beat
+    log 1007.204 hit 52 at 5760 staff 1, no beat
+    log 1007.204 hit 64 at 5760 staff 0, no beat
+    log 1007.504 hit 62 at 6000 staff 0, no beat
+    log 1007.504 hit 50 at 6000 staff 1, no beat
+    log 1007.804 hit 60 at 6240 staff 0, no beat
+    log 1007.804 hit 48 at 6240 staff 1, no beat
+    log 1008.104 hit 47 at 6480 staff 1, no beat
+    log 1008.404 hit 57 at 6720 staff 0, no beat
+    log 1008.704 done with harmonic:run:2o2
+    log 1008.704 judged harmonic:run:2o2: 48 green, 3 yellow, 7 red of 58, 6 other keys; no beat; 7 wrong, uneven: 3 notes too loud; red at 240 staff 1: C♯ is not asked for here; red at 720 staff 1: D missed; red at 720 staff 1: C♯ is not asked for here; red at 960 staff 1: E missed; yellow at 1200 staff 0: F loud, 56 of 127 steps above its neighbours; red at 2640 staff 0: E missed; yellow at 3120 staff 1: G♯ loud, 53 of 127 steps above its neighbours; red at 3840 staff 1: F missed; red at 4560 staff 0: C missed; red at 4560 staff 1: C♯ is not asked for here; red at 4560 staff 1: C♯ is not asked for here; red at 4560 staff 1: C♯ is not asked for here; red at 5040 staff 0: B is not asked for here; yellow at 5760 staff 1: E loud, 55 of 127 steps above its neighbours; red at 6480 staff 0: B missed; red at 6720 staff 1: A missed
+    log 1008.704 exercise harmonic:run:2o2 in Am right 0.853 staves [0.879, 0.827] tempo 60
+    log 1008.704 report A harmonic minor scale: 85% right · 7 wrong notes · 3 notes too loud
+    log 1008.704 line 7 ready, in time; 4 exercises stood there, 80 s to play
+    log 1008.704 exercise harmonic:turns:1o2 in Am at 0.0 from 0: A harmonic minor, turns
+1 octave · in free tempo
+8.70 what to do, number 2: Scales and exercises: Fingers | No beat: play it as often as you like, then press Done.
+  What to play: The written notes, with the written fingering.
+  What counts: What you played right turns green, and nothing is wrong. Notes that you leave out stay black.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+8.70 playing, exercise 1, row 1 · asks whether it is done · 0 of 0 · says A harmonic minor scale: 85% right · 7 wrong notes · 3 notes too loud · figures time ± 0 ms · loudness ± 14 · hands 0 ms apart
+    log 1009.004 hit 59 at 0 staff 0, no beat
+    log 1009.004 hit 47 at 0 staff 1, no beat
+    log 1009.304 hit 57 at 240 staff 0, no beat
+    log 1009.304 hit 45 at 240 staff 1, no beat
+    log 1009.604 hit 44 at 480 staff 1, no beat
+    log 1009.604 hit 56 at 480 staff 0, no beat
+    log 1009.904 hit 57 at 720 staff 0, no beat
+    log 1009.904 free 33: not what comes at 720
+    log 1010.204 hit 60 at 960 staff 0, no beat
+    log 1010.204 hit 48 at 960 staff 1, no beat
+    log 1010.504 hit 59 at 1200 staff 0, no beat
+    log 1010.504 hit 47 at 1200 staff 1, no beat
+    log 1010.804 hit 57 at 1440 staff 0, no beat
+    log 1010.804 hit 45 at 1440 staff 1, no beat
+    log 1011.104 hit 59 at 1680 staff 0, no beat
+    log 1011.104 hit 47 at 1680 staff 1, no beat
+    log 1011.404 hit 62 at 1920 staff 0, no beat
+    log 1011.404 hit 50 at 1920 staff 1, no beat
+    log 1011.704 hit 60 at 2160 staff 0, no beat
+    log 1011.704 hit 48 at 2160 staff 1, no beat
+    log 1012.004 hit 59 at 2400 staff 0, no beat
+    log 1012.004 hit 47 at 2400 staff 1, no beat
+    log 1012.304 hit 60 at 2640 staff 0, no beat
+    log 1012.304 free 36: not what comes at 2640
+    log 1012.604 hit 52 at 2880 staff 1, no beat
+    log 1012.604 hit 64 at 2880 staff 0, no beat
+    log 1012.904 hit 62 at 3120 staff 0, no beat
+    log 1012.904 hit 50 at 3120 staff 1, no beat
+    log 1013.204 hit 60 at 3360 staff 0, no beat
+    log 1013.204 hit 48 at 3360 staff 1, no beat
+    log 1013.504 hit 62 at 3600 staff 0, no beat
+    log 1013.504 hit 50 at 3600 staff 1, no beat
+    log 1013.804 hit 65 at 3840 staff 0, no beat
+    log 1013.804 hit 53 at 3840 staff 1, no beat
+    log 1014.104 hit 52 at 4080 staff 1, no beat
+    log 1014.104 hit 64 at 4080 staff 0, no beat
+    log 1014.404 hit 62 at 4320 staff 0, no beat
+    log 1014.404 hit 50 at 4320 staff 1, no beat
+    log 1014.704 hit 52 at 4560 staff 1, no beat
+    log 1014.704 hit 64 at 4560 staff 0, no beat
+    log 1015.004 hit 68 at 4800 staff 0, no beat
+    log 1015.004 hit 56 at 4800 staff 1, no beat
+    log 1015.304 hit 65 at 5040 staff 0, no beat
+    log 1015.304 hit 53 at 5040 staff 1, no beat
+    log 1015.604 hit 52 at 5280 staff 1, no beat
+    log 1015.604 hit 64 at 5280 staff 0, no beat
+    log 1015.904 hit 65 at 5520 staff 0, no beat
+    log 1015.904 hit 53 at 5520 staff 1, no beat
+    log 1016.204 hit 69 at 5760 staff 0, no beat
+    log 1016.204 hit 57 at 5760 staff 1, no beat
+    log 1016.504 hit 68 at 6000 staff 0, no beat
+    log 1016.504 hit 56 at 6000 staff 1, no beat
+    log 1016.804 hit 65 at 6240 staff 0, no beat
+    log 1016.804 hit 53 at 6240 staff 1, no beat
+    log 1017.104 hit 68 at 6480 staff 0, no beat
+    log 1017.104 free 61: not what comes at 6480
+    log 1017.104 hit 56 at 6480 staff 1, no beat
+    log 1017.404 hit 59 at 6720 staff 1, no beat
+    log 1017.404 hit 71 at 6720 staff 0, no beat
+    log 1017.704 hit 69 at 6960 staff 0, no beat
+    log 1017.704 hit 57 at 6960 staff 1, no beat
+    log 1018.004 hit 56 at 7200 staff 1, no beat
+    log 1018.304 hit 69 at 7440 staff 0, no beat
+    log 1018.304 hit 57 at 7440 staff 1, no beat
+18.30 playing, exercise 1, row 2 · asks whether it is done · 0 of 0 · says A harmonic minor scale: 85% right · 7 wrong notes · 3 notes too loud · figures time ± 0 ms · loudness ± 14 · hands 0 ms apart
+    log 1018.604 hit 69 at 7680 staff 0, no beat
+    log 1018.604 hit 57 at 7680 staff 1, no beat
+    log 1018.904 hit 68 at 7920 staff 0, no beat
+    log 1018.904 hit 56 at 7920 staff 1, no beat
+    log 1019.204 hit 65 at 8160 staff 0, no beat
+    log 1019.204 hit 53 at 8160 staff 1, no beat
+    log 1019.504 hit 68 at 8400 staff 0, no beat
+    log 1019.504 hit 56 at 8400 staff 1, no beat
+    log 1019.804 hit 68 at 8640 staff 0, no beat
+    log 1019.804 hit 56 at 8640 staff 1, no beat
+    log 1020.104 hit 65 at 8880 staff 0, no beat
+    log 1020.104 hit 53 at 8880 staff 1, no beat
+    log 1020.404 hit 52 at 9120 staff 1, no beat
+    log 1020.404 free 61: not what comes at 9120
+    log 1020.404 free 61: not what comes at 9120
+    log 1020.704 hit 65 at 9360 staff 0, no beat
+    log 1020.704 hit 53 at 9360 staff 1, no beat
+    log 1021.004 hit 65 at 9600 staff 0, no beat
+    log 1021.004 hit 53 at 9600 staff 1, no beat
+    log 1021.304 hit 64 at 9840 staff 0, no beat
+    log 1021.604 hit 62 at 10080 staff 0, no beat
+    log 1021.604 hit 50 at 10080 staff 1, no beat
+    log 1021.904 hit 52 at 10320 staff 1, no beat
+    log 1021.904 hit 64 at 10320 staff 0, no beat
+    log 1022.204 hit 52 at 10560 staff 1, no beat
+    log 1022.204 hit 64 at 10560 staff 0, no beat
+    log 1022.504 hit 62 at 10800 staff 0, no beat
+    log 1022.504 hit 50 at 10800 staff 1, no beat
+    log 1022.804 hit 60 at 11040 staff 0, no beat
+    log 1022.804 hit 48 at 11040 staff 1, no beat
+    log 1023.104 hit 62 at 11280 staff 0, no beat
+    log 1023.104 free 38: not what comes at 11280
+    log 1023.404 free 61: not what comes at 11280
+    log 1023.404 hit 50 at 11280 staff 1, no beat
+    log 1023.404 free 61: not what comes at 11520
+    log 1023.704 free 60: no place in the music is certain
+    log 1023.704 free 61: no place in the music is certain
+    log 1024.004 hit 50 at 11520 staff 1, no beat
+    log 1024.004 hit 60 at 11760 staff 0, no beat
+    log 1024.004 hit 59 at 12000 staff 0, no beat
+    log 1024.004 hit 47 at 12000 staff 1, no beat
+    log 1024.004 free 47: no place in the music is certain
+    log 1024.308 hit 60 at 12240 staff 0, no beat
+    log 1024.308 hit 48 at 12240 staff 1, no beat
+    log 1024.612 hit 60 at 12480 staff 0, no beat
+    log 1024.612 hit 48 at 12480 staff 1, no beat
+    log 1024.916 hit 59 at 12720 staff 0, no beat
+    log 1024.916 hit 47 at 12720 staff 1, no beat
+    log 1025.220 hit 57 at 12960 staff 0, no beat
+    log 1025.220 hit 45 at 12960 staff 1, no beat
+    log 1025.524 hit 59 at 13200 staff 0, no beat
+    log 1025.524 hit 47 at 13200 staff 1, no beat
+    log 1025.828 hit 59 at 13440 staff 0, no beat
+    log 1025.828 hit 47 at 13440 staff 1, no beat
+    log 1026.132 hit 57 at 13680 staff 0, no beat
+    log 1026.132 hit 45 at 13680 staff 1, no beat
+    log 1026.436 hit 56 at 13920 staff 0, no beat
+    log 1026.740 hit 57 at 14160 staff 0, no beat
+    log 1026.740 free 61: not what comes at 14160
+    log 1026.740 hit 45 at 14160 staff 1, no beat
+    log 1027.044 hit 57 at 14400 staff 0, no beat
+    log 1027.044 hit 45 at 14400 staff 1, no beat
+    log 1027.044 free 45: not what comes at 14400
+    log 1027.348 done with harmonic:turns:1o2
+    log 1027.348 judged harmonic:turns:1o2: 105 green, 9 yellow, 8 red of 122, 10 other keys; no beat; 8 wrong, uneven: 9 notes too loud; yellow at 240 staff 0: A loud, 54 of 127 steps above its neighbours; red at 720 staff 1: A missed; red at 720 staff 1: A is not asked for here; yellow at 1200 staff 1: B loud, 55 of 127 steps above its neighbours; yellow at 2160 staff 0: C loud, 53 of 127 steps above its neighbours; red at 2640 staff 1: C missed; red at 2640 staff 1: C is not asked for here; yellow at 2880 staff 0: E loud, 53 of 127 steps above its neighbours; yellow at 3120 staff 1: D loud, 55 of 127 steps above its neighbours; yellow at 5040 staff 1: F loud, 52 of 127 steps above its neighbours; yellow at 5760 staff 1: A loud, 52 of 127 steps above its neighbours; red at 6480 staff 0: C♯ is not asked for here; red at 7200 staff 0: G♯ missed; red at 9120 staff 0: E missed; red at 9120 staff 0: C♯ is not asked for here; red at 9120 staff 0: C♯ is not asked for here; red at 9840 staff 1: E missed; yellow at 10800 staff 0: D loud, 53 of 127 steps above its neighbours; yellow at 11040 staff 1: C loud, 55 of 127 steps above its neighbours; red at 11280 staff 1: D is not asked for here; red at 11280 staff 0: C♯ is not asked for here; red at 11520 staff 0: D missed; red at 11520 staff 0: C♯ is not asked for here; red at 11760 staff 1: C missed; red at 13920 staff 1: G♯ missed; red at 14160 staff 0: C♯ is not asked for here; red at 14400 staff 1: A is not asked for here
+    log 1027.348 exercise harmonic:turns:1o2 in Am right 0.897 staves [0.918, 0.877] tempo 60
+    log 1027.348 report A harmonic minor, turns: 90% right · 8 wrong notes · 9 notes too loud
+    log 1027.348 line 9 ready, in time; 4 exercises stood there, 64 s to play
+    log 1027.348 exercise harmonic:run:2o2 in Am at 0.0 from 0: A harmonic minor scale
+2 octaves · in free tempo
+27.35 what to do: number 1
+27.35 playing, exercise 2, row 3 · asks whether it is done · 0 of 0 · says A harmonic minor, turns: 90% right · 8 wrong notes · 9 notes too loud · figures time ± 0 ms · loudness ± 16 · hands 0 ms apart
+    log 1027.652 hit 57 at 0 staff 0, no beat
+    log 1027.652 hit 45 at 0 staff 1, no beat
+    log 1027.956 hit 59 at 240 staff 0, no beat
+    log 1027.956 hit 47 at 240 staff 1, no beat
+    log 1028.260 hit 60 at 480 staff 0, no beat
+    log 1028.260 hit 48 at 480 staff 1, no beat
+    log 1028.564 hit 62 at 720 staff 0, no beat
+    log 1028.564 free 38: not what comes at 720
+    log 1028.868 hit 52 at 960 staff 1, no beat
+    log 1028.868 hit 64 at 960 staff 0, no beat
+    log 1029.172 hit 65 at 1200 staff 0, no beat
+    log 1029.172 hit 53 at 1200 staff 1, no beat
+    log 1029.476 hit 68 at 1440 staff 0, no beat
+    log 1029.476 free 61: not what comes at 1440
+    log 1029.476 hit 56 at 1440 staff 1, no beat
+    log 1029.780 hit 69 at 1680 staff 0, no beat
+    log 1029.780 hit 57 at 1680 staff 1, no beat
+    log 1030.084 hit 71 at 1920 staff 0, no beat
+    log 1030.388 hit 60 at 2160 staff 1, no beat
+    log 1030.388 hit 72 at 2160 staff 0, no beat
+    log 1030.388 free 61: not what comes at 2400
+    log 1030.692 hit 62 at 2400 staff 1, no beat
+    log 1030.692 hit 74 at 2400 staff 0, no beat
+    log 1030.996 free 88: not what comes at 2640
+    log 1030.996 hit 64 at 2640 staff 1, no beat
+    log 1031.300 free 61: not what comes at 2640
+    log 1031.300 hit 77 at 2880 staff 0, no beat
+    log 1031.604 hit 80 at 3120 staff 0, no beat
+    log 1031.604 hit 68 at 3120 staff 1, no beat
+    log 1031.908 hit 69 at 3360 staff 1, no beat
+    log 1031.908 hit 81 at 3360 staff 0, no beat
+    log 1032.212 hit 80 at 3600 staff 0, no beat
+    log 1032.212 free 61: not what comes at 3600
+    log 1032.212 hit 68 at 3600 staff 1, no beat
+    log 1032.516 hit 65 at 3840 staff 1, no beat
+    log 1032.516 hit 77 at 3840 staff 0, no beat
+    log 1032.820 hit 76 at 4080 staff 0, no beat
+    log 1032.820 free 61: not what comes at 4080
+    log 1033.124 hit 62 at 4320 staff 1, no beat
+    log 1033.124 hit 74 at 4320 staff 0, no beat
+    log 1033.428 hit 60 at 4560 staff 1, no beat
+    log 1033.428 hit 72 at 4560 staff 0, no beat
+    log 1033.428 free 72: not what comes at 4800
+    log 1033.732 hit 59 at 4800 staff 1, no beat
+    log 1033.732 hit 71 at 4800 staff 0, no beat
+    log 1034.036 hit 69 at 5040 staff 0, no beat
+    log 1034.036 hit 57 at 5040 staff 1, no beat
+    log 1034.340 hit 68 at 5280 staff 0, no beat
+    log 1034.340 hit 56 at 5280 staff 1, no beat
+    log 1034.644 hit 65 at 5520 staff 0, no beat
+    log 1034.644 hit 53 at 5520 staff 1, no beat
+    log 1034.948 hit 52 at 5760 staff 1, no beat
+    log 1034.948 hit 64 at 5760 staff 0, no beat
+    log 1035.252 hit 62 at 6000 staff 0, no beat
+    log 1035.252 hit 50 at 6000 staff 1, no beat
+    log 1035.556 hit 48 at 6240 staff 1, no beat
+    log 1035.860 hit 47 at 6480 staff 1, no beat
+    log 1036.164 hit 57 at 6720 staff 0, no beat
+    log 1036.164 free 33: not what comes at 6720
+    log 1036.468 done with harmonic:run:2o2
+    log 1036.468 judged harmonic:run:2o2: 47 green, 3 yellow, 8 red of 58, 9 other keys; no beat; 8 wrong, uneven: 3 notes too loud; yellow at 480 staff 1: C loud, 53 of 127 steps above its neighbours; red at 720 staff 1: D missed; red at 720 staff 1: D is not asked for here; red at 1440 staff 1: C♯ is not asked for here; red at 1920 staff 1: B missed; yellow at 2400 staff 0: D loud, 55 of 127 steps above its neighbours; red at 2400 staff 1: C♯ is not asked for here; red at 2640 staff 0: E missed; red at 2640 staff 0: E is not asked for here; red at 2640 staff 1: C♯ is not asked for here; red at 2880 staff 1: F missed; red at 3600 staff 1: C♯ is not asked for here; red at 4080 staff 1: E missed; red at 4080 staff 1: C♯ is not asked for here; red at 4800 staff 0: C is not asked for here; yellow at 5520 staff 1: F loud, 55 of 127 steps above its neighbours; red at 6240 staff 0: C missed; red at 6480 staff 0: B missed; red at 6720 staff 1: A missed; red at 6720 staff 1: A is not asked for here
+    log 1036.468 exercise harmonic:run:2o2 in Am right 0.836 staves [0.879, 0.793] tempo 60
+    log 1036.468 report A harmonic minor scale: 84% right · 8 wrong notes · 3 notes too loud
+    log 1036.468 line 10 ready, in time; 4 exercises stood there, 80 s to play
+    log 1036.468 exercise harmonic:turns:1o2 in Am at 0.0 from 0: A harmonic minor, turns
+1 octave · in free tempo
+36.47 what to do: number 2
+36.47 playing, exercise 3, row 4 · asks whether it is done · 0 of 0 · says A harmonic minor scale: 84% right · 8 wrong notes · 3 notes too loud · figures time ± 0 ms · loudness ± 14 · hands 0 ms apart
+    log 1036.772 hit 59 at 0 staff 0, no beat
+    log 1036.772 hit 47 at 0 staff 1, no beat
+    log 1037.076 hit 57 at 240 staff 0, no beat
+    log 1037.076 hit 45 at 240 staff 1, no beat
+    log 1037.380 hit 44 at 480 staff 1, no beat
+    log 1037.684 hit 57 at 720 staff 0, no beat
+    log 1037.684 hit 45 at 720 staff 1, no beat
+    log 1037.988 hit 60 at 960 staff 0, no beat
+    log 1037.988 hit 48 at 960 staff 1, no beat
+    log 1038.292 hit 59 at 1200 staff 0, no beat
+    log 1038.292 hit 47 at 1200 staff 1, no beat
+    log 1038.596 hit 57 at 1440 staff 0, no beat
+    log 1038.596 hit 45 at 1440 staff 1, no beat
+    log 1038.900 hit 59 at 1680 staff 0, no beat
+    log 1038.900 free 61: not what comes at 1680
+    log 1038.900 hit 47 at 1680 staff 1, no beat
+    log 1039.204 hit 62 at 1920 staff 0, no beat
+    log 1039.204 hit 50 at 1920 staff 1, no beat
+    log 1039.508 hit 60 at 2160 staff 0, no beat
+    log 1039.508 hit 48 at 2160 staff 1, no beat
+    log 1039.812 hit 47 at 2400 staff 1, no beat
+    log 1040.004 technique stops after 3 exercises
+40.00 stopped, exercise 3, row 4 · 0 of 0 · says A harmonic minor scale: 84% right · 8 wrong notes · 3 notes too loud · figures time ± 0 ms · loudness ± 14 · hands 0 ms apart
+40.00 exercise 0: harmonic:run:2o2, Am, 60 a minute, 7680 long, A harmonic minor scale
+2 octaves · in free tempo, all by the player, hand both
+  notes 0+240:57 240+240:59 480+240:60 720+240:62 960+240:64 1200+240:65 1440+240:68 1680+240:69 0+240:45l 240+240:47l 480+240:48l 720+240:50l 960+240:52l 1200+240:53l 1440+240:56l 1680+240:57l 1920+240:71 2160+240:72 2400+240:74 2640+240:76 2880+240:77 3120+240:80 3360+240:81 3600+240:80 1920+240:59l 2160+240:60l 2400+240:62l 2640+240:64l 2880+240:65l 3120+240:68l 3360+240:69l 3600+240:68l 3840+240:77 4080+240:76 4320+240:74 4560+240:72 4800+240:71 5040+240:69 5280+240:68 5520+240:65 3840+240:65l 4080+240:64l 4320+240:62l 4560+240:60l 4800+240:59l 5040+240:57l 5280+240:56l 5520+240:53l 5760+240:64 6000+240:62 6240+240:60 6480+240:59 6720+960:57 5760+240:52l 6000+240:50l 6240+240:48l 6480+240:47l 6720+960:45l
+  marks ggggg-ggggg--gggggg-ggggggggg-ggggg-gggg-gggggggggg-g-ggg-, 49.5 of 58
+  signs 
+  wrong at 720: missed | D missed
+  wrong at 960: missed | E missed
+  off at 1200: loud | F loud, 56 of 127 steps above its neighbours
+  wrong at 2640: missed | E missed
+  off at 3120: loud | G♯ loud, 53 of 127 steps above its neighbours
+  wrong at 3840: missed | F missed
+  wrong at 4560: missed | C missed
+  off at 5760: loud | E loud, 55 of 127 steps above its neighbours
+  wrong at 6480: missed | B missed
+  wrong at 6720: missed | A missed
+  wrong at 240: wrong key | C♯ is not asked for here
+  wrong at 720: wrong key | C♯ is not asked for here
+  wrong at 4560: wrong key | C♯ is not asked for here
+  wrong at 4560: wrong key | C♯ is not asked for here
+  wrong at 4560: wrong key | C♯ is not asked for here
+  wrong at 5040: wrong key | B is not asked for here
+  wrong keys 
+  48 green, 3 yellow, 7 red of 58, 6 other keys; no beat; 7 wrong, uneven: 3 notes too loud; red at 240 staff 1: C♯ is not asked for here; red at 720 staff 1: D missed; red at 720 staff 1: C♯ is not asked for here; red at 960 staff 1: E missed; yellow at 1200 staff 0: F loud, 56 of 127 steps above its neighbours; red at 2640 staff 0: E missed; yellow at 3120 staff 1: G♯ loud, 53 of 127 steps above its neighbours; red at 3840 staff 1: F missed; red at 4560 staff 0: C missed; red at 4560 staff 1: C♯ is not asked for here; red at 4560 staff 1: C♯ is not asked for here; red at 4560 staff 1: C♯ is not asked for here; red at 5040 staff 0: B is not asked for here; yellow at 5760 staff 1: E loud, 55 of 127 steps above its neighbours; red at 6480 staff 0: B missed; red at 6720 staff 1: A missed
+40.00 exercise 1: harmonic:turns:1o2, Am, 60 a minute, 15360 long, A harmonic minor, turns
+1 octave · in free tempo, all by the player, hand both
+  notes 0+240:59 240+240:57 480+240:56 720+240:57 960+240:60 1200+240:59 1440+240:57 1680+240:59 0+240:47l 240+240:45l 480+240:44l 720+240:45l 960+240:48l 1200+240:47l 1440+240:45l 1680+240:47l 1920+240:62 2160+240:60 2400+240:59 2640+240:60 2880+240:64 3120+240:62 3360+240:60 3600+240:62 1920+240:50l 2160+240:48l 2400+240:47l 2640+240:48l 2880+240:52l 3120+240:50l 3360+240:48l 3600+240:50l 3840+240:65 4080+240:64 4320+240:62 4560+240:64 4800+240:68 5040+240:65 5280+240:64 5520+240:65 3840+240:53l 4080+240:52l 4320+240:50l 4560+240:52l 4800+240:56l 5040+240:53l 5280+240:52l 5520+240:53l 5760+240:69 6000+240:68 6240+240:65 6480+240:68 6720+240:71 6960+240:69 7200+240:68 7440+240:69 5760+240:57l 6000+240:56l 6240+240:53l 6480+240:56l 6720+240:59l 6960+240:57l 7200+240:56l 7440+240:57l 7680+240:69 7920+240:68 8160+240:65 8400+240:68 8640+240:68 8880+240:65 9120+240:64 9360+240:65 7680+240:57l 7920+240:56l 8160+240:53l 8400+240:56l 8640+240:56l 8880+240:53l 9120+240:52l 9360+240:53l 9600+240:65 9840+240:64 10080+240:62 10320+240:64 10560+240:64 10800+240:62 11040+240:60 11280+240:62 9600+240:53l 9840+240:52l 10080+240:50l 10320+240:52l 10560+240:52l 10800+240:50l 11040+240:48l 11280+240:50l 11520+240:62 11760+240:60 12000+240:59 12240+240:60 12480+240:60 12720+240:59 12960+240:57 13200+240:59 11520+240:50l 11760+240:48l 12000+240:47l 12240+240:48l 12480+240:48l 12720+240:47l 12960+240:45l 13200+240:47l 13440+240:59 13680+240:57 13920+240:56 14160+240:57 14400+960:57 13440+240:47l 13680+240:45l 13920+240:44l 14160+240:45l 14400+960:45l
+  marks g-ggggggggg-g-ggg-gg-gggggg-g-ggggggggggggggg-gggggggg-g-ggggggggggggg-gggggggggggggg-ggg-gggg-g-gggggggg-ggggggggggggg-gg, 109.5 of 122
+  signs 
+  off at 240: loud | A loud, 54 of 127 steps above its neighbours
+  wrong at 720: missed | A missed
+  off at 1200: loud | B loud, 55 of 127 steps above its neighbours
+  off at 2160: loud | C loud, 53 of 127 steps above its neighbours
+  wrong at 2640: missed | C missed
+  off at 2880: loud | E loud, 53 of 127 steps above its neighbours
+  off at 3120: loud | D loud, 55 of 127 steps above its neighbours
+  off at 5040: loud | F loud, 52 of 127 steps above its neighbours
+  off at 5760: loud | A loud, 52 of 127 steps above its neighbours
+  wrong at 7200: missed | G♯ missed
+  wrong at 9120: missed | E missed
+  wrong at 9840: missed | E missed
+  off at 10800: loud | D loud, 53 of 127 steps above its neighbours
+  off at 11040: loud | C loud, 55 of 127 steps above its neighbours
+  wrong at 11520: missed | D missed
+  wrong at 11760: missed | C missed
+  wrong at 13920: missed | G♯ missed
+  wrong at 720: wrong key | A is not asked for here
+  wrong at 2640: wrong key | C is not asked for here
+  wrong at 6480: wrong key | C♯ is not asked for here
+  wrong at 9120: wrong key | C♯ is not asked for here
+  wrong at 9120: wrong key | C♯ is not asked for here
+  wrong at 11280: wrong key | D is not asked for here
+  wrong at 11280: wrong key | C♯ is not asked for here
+  wrong at 11520: wrong key | C♯ is not asked for here
+  wrong at 14160: wrong key | C♯ is not asked for here
+  wrong at 14400: wrong key | A is not asked for here
+  wrong keys 
+  105 green, 9 yellow, 8 red of 122, 10 other keys; no beat; 8 wrong, uneven: 9 notes too loud; yellow at 240 staff 0: A loud, 54 of 127 steps above its neighbours; red at 720 staff 1: A missed; red at 720 staff 1: A is not asked for here; yellow at 1200 staff 1: B loud, 55 of 127 steps above its neighbours; yellow at 2160 staff 0: C loud, 53 of 127 steps above its neighbours; red at 2640 staff 1: C missed; red at 2640 staff 1: C is not asked for here; yellow at 2880 staff 0: E loud, 53 of 127 steps above its neighbours; yellow at 3120 staff 1: D loud, 55 of 127 steps above its neighbours; yellow at 5040 staff 1: F loud, 52 of 127 steps above its neighbours; yellow at 5760 staff 1: A loud, 52 of 127 steps above its neighbours; red at 6480 staff 0: C♯ is not asked for here; red at 7200 staff 0: G♯ missed; red at 9120 staff 0: E missed; red at 9120 staff 0: C♯ is not asked for here; red at 9120 staff 0: C♯ is not asked for here; red at 9840 staff 1: E missed; yellow at 10800 staff 0: D loud, 53 of 127 steps above its neighbours; yellow at 11040 staff 1: C loud, 55 of 127 steps above its neighbours; red at 11280 staff 1: D is not asked for here; red at 11280 staff 0: C♯ is not asked for here; red at 11520 staff 0: D missed; red at 11520 staff 0: C♯ is not asked for here; red at 11760 staff 1: C missed; red at 13920 staff 1: G♯ missed; red at 14160 staff 0: C♯ is not asked for here; red at 14400 staff 1: A is not asked for here
+40.00 exercise 2: harmonic:run:2o2, Am, 60 a minute, 7680 long, A harmonic minor scale
+2 octaves · in free tempo, all by the player, hand both
+  notes 0+240:57 240+240:59 480+240:60 720+240:62 960+240:64 1200+240:65 1440+240:68 1680+240:69 0+240:45l 240+240:47l 480+240:48l 720+240:50l 960+240:52l 1200+240:53l 1440+240:56l 1680+240:57l 1920+240:71 2160+240:72 2400+240:74 2640+240:76 2880+240:77 3120+240:80 3360+240:81 3600+240:80 1920+240:59l 2160+240:60l 2400+240:62l 2640+240:64l 2880+240:65l 3120+240:68l 3360+240:69l 3600+240:68l 3840+240:77 4080+240:76 4320+240:74 4560+240:72 4800+240:71 5040+240:69 5280+240:68 5520+240:65 3840+240:65l 4080+240:64l 4320+240:62l 4560+240:60l 4800+240:59l 5040+240:57l 5280+240:56l 5520+240:53l 5760+240:64 6000+240:62 6240+240:60 6480+240:59 6720+960:57 5760+240:52l 6000+240:50l 6240+240:48l 6480+240:47l 6720+960:45l
+  marks gggggggggg--gggggg--gggg-ggg-gggggggggggg-ggggg-gg--ggggg-, 48.5 of 58
+  signs 
+  off at 480: loud | C loud, 53 of 127 steps above its neighbours
+  wrong at 720: missed | D missed
+  wrong at 1920: missed | B missed
+  off at 2400: loud | D loud, 55 of 127 steps above its neighbours
+  wrong at 2640: missed | E missed
+  wrong at 2880: missed | F missed
+  wrong at 4080: missed | E missed
+  off at 5520: loud | F loud, 55 of 127 steps above its neighbours
+  wrong at 6240: missed | C missed
+  wrong at 6480: missed | B missed
+  wrong at 6720: missed | A missed
+  wrong at 720: wrong key | D is not asked for here
+  wrong at 1440: wrong key | C♯ is not asked for here
+  wrong at 2400: wrong key | C♯ is not asked for here
+  wrong at 2640: wrong key | E is not asked for here
+  wrong at 2640: wrong key | C♯ is not asked for here
+  wrong at 3600: wrong key | C♯ is not asked for here
+  wrong at 4080: wrong key | C♯ is not asked for here
+  wrong at 4800: wrong key | C is not asked for here
+  wrong at 6720: wrong key | A is not asked for here
+  wrong keys 
+  47 green, 3 yellow, 8 red of 58, 9 other keys; no beat; 8 wrong, uneven: 3 notes too loud; yellow at 480 staff 1: C loud, 53 of 127 steps above its neighbours; red at 720 staff 1: D missed; red at 720 staff 1: D is not asked for here; red at 1440 staff 1: C♯ is not asked for here; red at 1920 staff 1: B missed; yellow at 2400 staff 0: D loud, 55 of 127 steps above its neighbours; red at 2400 staff 1: C♯ is not asked for here; red at 2640 staff 0: E missed; red at 2640 staff 0: E is not asked for here; red at 2640 staff 1: C♯ is not asked for here; red at 2880 staff 1: F missed; red at 3600 staff 1: C♯ is not asked for here; red at 4080 staff 1: E missed; red at 4080 staff 1: C♯ is not asked for here; red at 4800 staff 0: C is not asked for here; yellow at 5520 staff 1: F loud, 55 of 127 steps above its neighbours; red at 6240 staff 0: C missed; red at 6480 staff 0: B missed; red at 6720 staff 1: A missed; red at 6720 staff 1: A is not asked for here
+40.00 exercise 3: harmonic:turns:1o2, Am, 60 a minute, 15360 long, A harmonic minor, turns
+1 octave · in free tempo, all by the player, hand both
+  notes 0+240:59 240+240:57 480+240:56 720+240:57 960+240:60 1200+240:59 1440+240:57 1680+240:59 0+240:47l 240+240:45l 480+240:44l 720+240:45l 960+240:48l 1200+240:47l 1440+240:45l 1680+240:47l 1920+240:62 2160+240:60 2400+240:59 2640+240:60 2880+240:64 3120+240:62 3360+240:60 3600+240:62 1920+240:50l 2160+240:48l 2400+240:47l 2640+240:48l 2880+240:52l 3120+240:50l 3360+240:48l 3600+240:50l 3840+240:65 4080+240:64 4320+240:62 4560+240:64 4800+240:68 5040+240:65 5280+240:64 5520+240:65 3840+240:53l 4080+240:52l 4320+240:50l 4560+240:52l 4800+240:56l 5040+240:53l 5280+240:52l 5520+240:53l 5760+240:69 6000+240:68 6240+240:65 6480+240:68 6720+240:71 6960+240:69 7200+240:68 7440+240:69 5760+240:57l 6000+240:56l 6240+240:53l 6480+240:56l 6720+240:59l 6960+240:57l 7200+240:56l 7440+240:57l 7680+240:69 7920+240:68 8160+240:65 8400+240:68 8640+240:68 8880+240:65 9120+240:64 9360+240:65 7680+240:57l 7920+240:56l 8160+240:53l 8400+240:56l 8640+240:56l 8880+240:53l 9120+240:52l 9360+240:53l 9600+240:65 9840+240:64 10080+240:62 10320+240:64 10560+240:64 10800+240:62 11040+240:60 11280+240:62 9600+240:53l 9840+240:52l 10080+240:50l 10320+240:52l 10560+240:52l 10800+240:50l 11040+240:48l 11280+240:50l 11520+240:62 11760+240:60 12000+240:59 12240+240:60 12480+240:60 12720+240:59 12960+240:57 13200+240:59 11520+240:50l 11760+240:48l 12000+240:47l 12240+240:48l 12480+240:48l 12720+240:47l 12960+240:45l 13200+240:47l 13440+240:59 13680+240:57 13920+240:56 14160+240:57 14400+960:57 13440+240:47l 13680+240:45l 13920+240:44l 14160+240:45l 14400+960:45l
+  marks gg-ggggggggggggggg------ggg-----------------------------------------------------------------------------------------------, 20.0 of 20
+  signs 
+  wrong at 1680: wrong key | C♯ is not asked for here
+  wrong keys 
+  20 green, 0 yellow, 0 red of 122, 1 other keys; no beat; not to its end; red at 1680 staff 0: C♯ is not asked for here
+40.00 the app played 
+40.00 beats 
+40.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.941,"exercise":"harmonic:run:2o2","key":22,"kind":"technique","notes":[[0,45,1,2,0,-1,62,1,0],[0,57,0,2,0,-1,61,0,-2],[240,47,1,2,0,-1,64,1,0],[240,59,0,2,0,-1,63,0,-1],[480,48,1,2,0,-1,63,1,0],[480,60,0,2,0,-1,62,0,-1],[720,50,1,0,-9999,-1,-1,1,0],[720,62,0,2,0,-1,64,0,0],[960,52,1,0,-9999,-1,-1,1,0],[960,64,0,2,0,-1,66,0,0],[1200,53,1,2,0,-1,61,1,0],[1200,65,0,1,0,-1,118,0,0],[1440,56,1,2,0,-1,66,1,0],[1440,68,0,2,0,-1,61,0,0],[1680,57,1,2,0,-1,65,1,0],[1680,69,0,2,0,-1,60,0,0],[1920,59,1,2,0,-1,67,1,0],[1920,71,0,2,0,-1,62,0,0],[2160,60,1,2,0,-1,66,1,1],[2160,72,0,2,0,-1,61,0,0],[2400,62,1,2,0,-1,68,1,1],[2400,74,0,2,0,-1,63,0,0],[2640,64,1,2,0,-1,61,1,2],[2640,76,0,0,-9999,-1,-1,0,0],[2880,65,1,2,0,-1,60,1,2],[2880,77,0,2,0,-1,64,0,0],[3120,68,1,1,0,-1,118,1,3],[3120,80,0,2,0,-1,64,0,0],[3360,69,1,2,0,-1,64,1,3],[3360,81,0,2,0,-1,63,0,1],[3600,68,1,2,0,-1,66,1,3],[3600,80,0,2,0,-1,61,0,0],[3840,65,1,0,-9999,-1,-1,1,2],[3840,77,0,2,0,-1,66,0,0],[4080,64,1,2,0,-1,60,1,2],[4080,76,0,2,0,-1,64,0,0],[4320,62,1,2,0,-1,64,1,1],[4320,74,0,2,0,-1,63,0,0],[4560,60,1,2,0,-1,63,1,1],[4560,72,0,0,-9999,-1,-1,0,0],[4800,59,1,2,0,-1,65,1,0],[4800,71,0,2,0,-1,60,0,0],[5040,57,1,2,0,-1,60,1,0],[5040,69,0,2,0,-1,68,0,0],[5280,56,1,2,0,-1,62,1,0],[5280,68,0,2,0,-1,61,0,0],[5520,53,1,2,0,-1,63,1,0],[5520,65,0,2,0,-1,62,0,0],[5760,52,1,1,0,-1,118,1,0],[5760,64,0,2,0,-1,64,0,0],[6000,50,1,2,0,-1,64,1,0],[6000,62,0,2,0,-1,68,0,0],[6240,48,1,2,0,-1,68,1,0],[6240,60,0,2,0,-1,67,0,-1],[6480,47,1,2,0,-1,61,1,0],[6480,59,0,0,-9999,-1,-1,0,-1],[6720,45,1,0,-9999,-1,-1,1,0],[6720,57,0,2,0,-1,64,0,-2]],"share":0.853,"tempo":60,"uneven":["3 notes too loud"],"wrong":[[240,61,1],[720,61,1],[4560,61,1],[4560,61,1],[4560,61,1],[5040,71,0]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.921,"exercise":"harmonic:turns:1o2","key":22,"kind":"technique","notes":[[0,47,1,2,0,-1,62,1,0],[0,59,0,2,0,-1,61,0,-1],[240,45,1,2,0,-1,61,1,0],[240,57,0,1,0,-1,118,0,-2],[480,44,1,2,0,-1,68,1,0],[480,56,0,2,0,-1,67,0,-2],[720,45,1,0,-9999,-1,-1,1,0],[720,57,0,2,0,-1,66,0,-2],[960,48,1,2,0,-1,63,1,0],[960,60,0,2,0,-1,62,0,-1],[1200,47,1,1,0,-1,118,1,0],[1200,59,0,2,0,-1,64,0,-1],[1440,45,1,2,0,-1,64,1,0],[1440,57,0,2,0,-1,68,0,-2],[1680,47,1,2,0,-1,66,1,0],[1680,59,0,2,0,-1,61,0,-1],[1920,50,1,2,0,-1,62,1,0],[1920,62,0,2,0,-1,61,0,0],[2160,48,1,2,0,-1,61,1,0],[2160,60,0,1,0,-1,118,0,-1],[2400,47,1,2,0,-1,68,1,0],[2400,59,0,2,0,-1,67,0,-1],[2640,48,1,0,-9999,-1,-1,1,0],[2640,60,0,2,0,-1,66,0,-1],[2880,52,1,2,0,-1,61,1,0],[2880,64,0,1,0,-1,118,0,0],[3120,50,1,1,0,-1,118,1,0],[3120,62,0,2,0,-1,64,0,0],[3360,48,1,2,0,-1,64,1,0],[3360,60,0,2,0,-1,68,0,-1],[3600,50,1,2,0,-1,66,1,0],[3600,62,0,2,0,-1,61,0,0],[3840,53,1,2,0,-1,62,1,0],[3840,65,0,2,0,-1,61,0,0],[4080,52,1,2,0,-1,64,1,0],[4080,64,0,2,0,-1,68,0,0],[4320,50,1,2,0,-1,68,1,0],[4320,62,0,2,0,-1,67,0,0],[4560,52,1,2,0,-1,61,1,0],[4560,64,0,2,0,-1,60,0,0],[4800,56,1,2,0,-1,64,1,0],[4800,68,0,2,0,-1,68,0,0],[5040,53,1,1,0,-1,118,1,0],[5040,65,0,2,0,-1,64,0,0],[5280,52,1,2,0,-1,67,1,0],[5280,64,0,2,0,-1,62,0,0],[5520,53,1,2,0,-1,66,1,0],[5520,65,0,2,0,-1,61,0,0],[5760,57,1,1,0,-1,118,1,0],[5760,69,0,2,0,-1,64,0,0],[6000,56,1,2,0,-1,67,1,0],[6000,68,0,2,0,-1,62,0,0],[6240,53,1,2,0,-1,68,1,0],[6240,65,0,2,0,-1,67,0,0],[6480,56,1,2,0,-1,64,1,0],[6480,68,0,2,0,-1,63,0,0],[6720,59,1,2,0,-1,64,1,0],[6720,71,0,2,0,-1,68,0,0],[6960,57,1,2,0,-1,68,1,0],[6960,69,0,2,0,-1,67,0,0],[7200,56,1,2,0,-1,61,1,0],[7200,68,0,0,-9999,-1,-1,0,0],[7440,57,1,2,0,-1,60,1,0],[7440,69,0,2,0,-1,64,0,0],[7680,57,1,2,0,-1,65,1,0],[7680,69,0,2,0,-1,60,0,0],[7920,56,1,2,0,-1,63,1,0],[7920,68,0,2,0,-1,62,0,0],[8160,53,1,2,0,-1,68,1,0],[8160,65,0,2,0,-1,63,0,0],[8400,56,1,2,0,-1,64,1,0],[8400,68,0,2,0,-1,63,0,0],[8640,56,1,2,0,-1,60,1,0],[8640,68,0,2,0,-1,64,0,0],[8880,53,1,2,0,-1,61,1,0],[8880,65,0,2,0,-1,60,0,0],[9120,52,1,2,0,-1,63,1,0],[9120,64,0,0,-9999,-1,-1,0,0],[9360,53,1,2,0,-1,62,1,0],[9360,65,0,2,0,-1,61,0,0],[9600,53,1,2,0,-1,67,1,0],[9600,65,0,2,0,-1,62,0,0],[9840,52,1,0,-9999,-1,-1,1,0],[9840,64,0,2,0,-1,64,0,0],[10080,50,1,2,0,-1,64,1,0],[10080,62,0,2,0,-1,63,0,0],[10320,52,1,2,0,-1,66,1,0],[10320,64,0,2,0,-1,65,0,0],[10560,52,1,2,0,-1,62,1,0],[10560,64,0,2,0,-1,61,0,0],[10800,50,1,2,0,-1,61,1,0],[10800,62,0,1,0,-1,118,0,0],[11040,48,1,1,0,-1,118,1,0],[11040,60,0,2,0,-1,64,0,-1],[11280,50,1,2,0,-1,63,1,0],[11280,62,0,2,0,-1,66,0,0],[11520,50,1,2,0,-1,63,1,0],[11520,62,0,0,-9999,-1,-1,0,0],[11760,48,1,0,-9999,-1,-1,1,0],[11760,60,0,2,0,-1,66,0,-1],[12000,47,1,2,0,-1,60,1,0],[12000,59,0,2,0,-1,68,0,-1],[12240,48,1,2,0,-1,68,1,0],[12240,60,0,2,0,-1,67,0,-1],[12480,48,1,2,0,-1,64,1,0],[12480,60,0,2,0,-1,63,0,-1],[12720,47,1,2,0,-1,66,1,0],[12720,59,0,2,0,-1,61,0,-1],[12960,45,1,2,0,-1,61,1,0],[12960,57,0,2,0,-1,60,0,-2],[13200,47,1,2,0,-1,63,1,0],[13200,59,0,2,0,-1,62,0,-1],[13440,47,1,2,0,-1,68,1,0],[13440,59,0,2,0,-1,67,0,-1],[13680,45,1,2,0,-1,67,1,0],[13680,57,0,2,0,-1,62,0,-2],[13920,44,1,0,-9999,-1,-1,1,0],[13920,56,0,2,0,-1,64,0,-2],[14160,45,1,2,0,-1,64,1,0],[14160,57,0,2,0,-1,63,0,-2],[14400,45,1,2,0,-1,60,1,0],[14400,57,0,2,0,-1,68,0,-2]],"share":0.897,"tempo":60,"uneven":["9 notes too loud"],"wrong":[[720,33,1],[2640,36,1],[6480,61,0],[9120,61,0],[9120,61,0],[11280,38,1],[11280,61,0],[11520,61,0],[14160,61,0],[14400,45,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.939,"exercise":"harmonic:run:2o2","key":22,"kind":"technique","notes":[[0,45,1,2,0,-1,64,1,0],[0,57,0,2,0,-1,63,0,-2],[240,47,1,2,0,-1,66,1,0],[240,59,0,2,0,-1,65,0,-1],[480,48,1,1,0,-1,118,1,0],[480,60,0,2,0,-1,64,0,-1],[720,50,1,0,-9999,-1,-1,1,0],[720,62,0,2,0,-1,66,0,0],[960,52,1,2,0,-1,60,1,0],[960,64,0,2,0,-1,68,0,0],[1200,53,1,2,0,-1,68,1,0],[1200,65,0,2,0,-1,67,0,0],[1440,56,1,2,0,-1,64,1,0],[1440,68,0,2,0,-1,63,0,0],[1680,57,1,2,0,-1,63,1,0],[1680,69,0,2,0,-1,62,0,0],[1920,59,1,0,-9999,-1,-1,1,0],[1920,71,0,2,0,-1,64,0,0],[2160,60,1,2,0,-1,64,1,1],[2160,72,0,2,0,-1,63,0,0],[2400,62,1,2,0,-1,61,1,1],[2400,74,0,1,0,-1,118,0,0],[2640,64,1,2,0,-1,63,1,2],[2640,76,0,0,-9999,-1,-1,0,0],[2880,65,1,0,-9999,-1,-1,1,2],[2880,77,0,2,0,-1,66,0,0],[3120,68,1,2,0,-1,67,1,3],[3120,80,0,2,0,-1,62,0,0],[3360,69,1,2,0,-1,66,1,3],[3360,81,0,2,0,-1,61,0,1],[3600,68,1,2,0,-1,64,1,3],[3600,80,0,2,0,-1,63,0,0],[3840,65,1,2,0,-1,60,1,2],[3840,77,0,2,0,-1,64,0,0],[4080,64,1,0,-9999,-1,-1,1,2],[4080,76,0,2,0,-1,66,0,0],[4320,62,1,2,0,-1,66,1,1],[4320,74,0,2,0,-1,65,0,0],[4560,60,1,2,0,-1,65,1,1],[4560,72,0,2,0,-1,60,0,0],[4800,59,1,2,0,-1,63,1,0],[4800,71,0,2,0,-1,62,0,0],[5040,57,1,2,0,-1,62,1,0],[5040,69,0,2,0,-1,61,0,0],[5280,56,1,2,0,-1,64,1,0],[5280,68,0,2,0,-1,68,0,0],[5520,53,1,1,0,-1,118,1,0],[5520,65,0,2,0,-1,64,0,0],[5760,52,1,2,0,-1,67,1,0],[5760,64,0,2,0,-1,62,0,0],[6000,50,1,2,0,-1,62,1,0],[6000,62,0,2,0,-1,61,0,0],[6240,48,1,2,0,-1,61,1,0],[6240,60,0,0,-9999,-1,-1,0,-1],[6480,47,1,2,0,-1,63,1,0],[6480,59,0,0,-9999,-1,-1,0,-1],[6720,45,1,0,-9999,-1,-1,1,0],[6720,57,0,2,0,-1,66,0,-2]],"share":0.836,"tempo":60,"uneven":["3 notes too loud"],"wrong":[[720,38,1],[1440,61,1],[2400,61,1],[2640,88,0],[2640,61,1],[3600,61,1],[4080,61,1],[4800,72,0],[6720,33,1]]}
+40.00 file /statistics/2026-11-06.json
+  {"technique harmonic:run":{"count":116,"points":98},"technique harmonic:turns":{"count":142,"points":129.5}}

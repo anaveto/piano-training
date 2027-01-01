@@ -1,0 +1,65 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0
+  0: C4^:4 E4^:4 G4:2
+  1: r:0
+bar 1
+clef G2 of 1 at 960
+  0: C4^:4 E4^:4 G4:2
+  1: r:0
+bar 2
+clef F4 of 1 at 0
+  0: C5:2 C4^:2
+  1: r:2 r:2
+  1: r:0
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note(pitch(step=C alter=0 octave=4) duration=480 voice=1 type=quarter staff=2)
+  note(pitch(step=E alter=0 octave=4) duration=480 voice=1 type=quarter staff=2)
+  note(pitch(step=G alter=0 octave=4) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=5 staff=2)
+measure[number:2]
+  note(pitch(step=C alter=0 octave=4) duration=480 voice=1 type=quarter staff=2)
+  note(pitch(step=E alter=0 octave=4) duration=480 voice=1 type=quarter staff=2)
+  note(pitch(step=G alter=0 octave=4) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=5 staff=2)
+  backup(duration=960)
+  attributes(clef[number:2](sign=G line=2))
+  forward(duration=960)
+measure[number:3]
+  attributes(clef[number:2](sign=F line=4))
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=4) duration=960 voice=1 type=half staff=2)
+  backup(duration=1920)
+  note(rest duration=960 voice=5 type=half staff=2)
+  note(rest duration=960 voice=5 type=half staff=2)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=6 staff=2)
+0.00 read back: bar 1 right: 1. of 3: C4^:4 E4^:4 G4:2 → r:bar; bar 1 left: 1. of 1: r:bar → C4:4 E4:4 G4^:2 | r:bar; bar 1: + clef G2 right at 0, + clef F4 left at 0; bar 2 right: 1. of 3: C4^:4 E4^:4 G4:2 → r:bar; bar 2 left: 1. of 1: r:bar → C4:4 E4:4 G4^:2 | r:bar
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: C4:4 E4:4 G4^:2
+  1: r:0
+bar 1
+clef G2 of 1 at 960
+  0: r:0
+  1: C4:4 E4:4 G4^:2
+  1: r:0
+bar 2
+clef F4 of 1 at 0
+  0: C5:2 C4^:2
+  1: r:2 r:2
+  1: r:0
+0.00 with a bar more: 1 bars put in, bars 1 to 4

@@ -1,0 +1,32 @@
+0.00 page: on the line
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 65 of 65 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   1 single small notes, 0 with the stroke, 1 without, 0 not clear
+0.00   bar 4: trill-mark in place of nothing
+0.00   bar 5: turn in place of nothing
+0.00   bar 7: mordent in place of nothing
+0.00   bar 1: trill-mark in place of mordent
+0.00   bar 2: inverted-mordent in place of mordent
+0.00   bar 2: inverted-mordent in place of mordent
+0.00   bar 3: turn in place of mordent
+0.00   bar 3: inverted-turn in place of mordent
+0.00   bar 6: trill-mark in place of nothing
+0.00   bar 1: right 0 F5:4 {trill-mark}, 480 D5:4, 960 F5:4 {mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 F5:4 {inverted-mordent}, 480 D5:4, 960 F5:4 {inverted-mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 3: right 0 F5:4 {turn}, 480 D5:4, 960 F5:4 {inverted-turn}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 4: right 0 F5:4, 480 D5:4 {trill-mark}, 960 F5:4 {staccato}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 5: right 0 F5:4, 480 D5:4 {turn}, 960 F5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 F5:4, 480 D5:4, 960 F5:4 {trill-mark}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 7: right 0 F5:4, 480 D5:4, 960 F5:4 {mordent}, 1440 D5:4 {mordent} | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 8: right 0 F5:4, 480 G5:8g {mordent}, 480 D5:4, 960 F5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00 page: on the line, in worn print
+0.00   2 staves, 2 with a clef, lines 12.0 points apart, pale, 16 of 16 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: trill-mark in place of mordent
+0.00   bar 2: turn in place of mordent
+0.00   bar 1: right 0 F5:4 {trill-mark}, 480 D5:4, 960 F5:4 {mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 F5:4 {turn}, 480 D5:4, 960 F5:4 {mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4

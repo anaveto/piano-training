@@ -1,0 +1,61 @@
+0.00 3 days, 2000 bytes, day 0: kept-x-11-07-130101.250-x-a_b_c.xml: 2026-01-01.log 2026-09-09.log 2026-11-07.log fault-x-10-11 fault-x-10-12 fault-x-10-13 kept kept/2026-11-07 kept/2026-11-07/kept-x-11-07-130101.250-x-a_b_c.xml notes.txt
+0.00 3 days, 2000 bytes, day 1: kept-x-11-08-140202.500-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json: 2026-09-09.log 2026-11-07.log 2026-11-08.log fault-x-10-11 fault-x-10-12 fault-x-10-13 kept kept/2026-11-07 kept/2026-11-07/kept-x-11-07-130101.250-x-a_b_c.xml kept/2026-11-08 kept/2026-11-08/kept-x-11-08-140202.500-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json notes.txt
+0.00 3 days, 2000 bytes, day 2: kept-x-11-09-150303.750-x-ü_-.pdf: 2026-11-07.log 2026-11-08.log 2026-11-09.log fault-x-10-11 fault-x-10-12 fault-x-10-13 kept kept/2026-11-07 kept/2026-11-07/kept-x-11-07-130101.250-x-a_b_c.xml kept/2026-11-08 kept/2026-11-08/kept-x-11-08-140202.500-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json kept/2026-11-09 kept/2026-11-09/kept-x-11-09-150303.750-x-ü_-.pdf notes.txt
+0.00 3 days, 2000 bytes, day 3: kept-x-11-10-160405.000-x-: 2026-11-08.log 2026-11-09.log 2026-11-10.log fault-x-10-11 fault-x-10-12 fault-x-10-13 kept kept/2026-11-08 kept/2026-11-08/kept-x-11-08-140202.500-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json kept/2026-11-09 kept/2026-11-09/kept-x-11-09-150303.750-x-ü_-.pdf kept/2026-11-10 kept/2026-11-10/kept-x-11-10-160405.000-x- notes.txt
+0.00 3 days, 2000 bytes, day 4: kept-x-11-11-170506.250-x-x: 2026-11-09.log 2026-11-10.log 2026-11-11.log fault-x-10-11 fault-x-10-12 fault-x-10-13 kept kept/2026-11-09 kept/2026-11-09/kept-x-11-09-150303.750-x-ü_-.pdf kept/2026-11-10 kept/2026-11-10/kept-x-11-10-160405.000-x- kept/2026-11-11 kept/2026-11-11/kept-x-11-11-170506.250-x-x notes.txt
+0.00   2026-11-09.log: 15:03:03.750 day 2 / and more / 15:03:03.750 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 15:03:03.750 kept kept-x-11-09-150303.750-x-ü_-.pdf, 100 bytes
+0.00   2026-11-10.log: 16:04:05.000 day 3 / and more / 16:04:05.000 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 16:04:05.000 kept kept-x-11-10-160405.000-x-, 130 bytes
+0.00   2026-11-11.log: 17:05:06.250 day 4 / and more / 17:05:06.250 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 17:05:06.250 kept kept-x-11-11-170506.250-x-x, 160 bytes
+0.00 2 days, 400 bytes, day 0: kept-x-11-12-180607.500-x-a_b_c.xml: 2026-11-12.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-12 kept/2026-11-12/kept-x-11-12-180607.500-x-a_b_c.xml notes.txt
+0.00 2 days, 400 bytes, day 1: kept-x-11-13-190708.750-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json: 2026-11-12.log 2026-11-13.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-13 kept/2026-11-13/kept-x-11-13-190708.750-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json notes.txt
+0.00 2 days, 400 bytes, day 2: kept-x-11-14-200810.000-x-ü_-.pdf: 2026-11-13.log 2026-11-14.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-13 kept/2026-11-13/kept-x-11-13-190708.750-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json notes.txt
+0.00 2 days, 400 bytes, day 3: kept-x-11-15-210911.250-x-: 2026-11-14.log 2026-11-15.log fault-x-10-12 fault-x-10-13 kept notes.txt
+0.00 2 days, 400 bytes, day 4: kept-x-11-16-221012.500-x-x: 2026-11-15.log 2026-11-16.log fault-x-10-12 fault-x-10-13 kept notes.txt
+0.00   2026-11-15.log: 21:09:11.250 day 3 / and more / 21:09:11.250 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 21:09:11.250 ERROR not kept: kept-x-11-15-210911.250-x-, 130 bytes, more than 90
+0.00   2026-11-16.log: 22:10:12.500 day 4 / and more / 22:10:12.500 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 22:10:12.500 ERROR not kept: kept-x-11-16-221012.500-x-x, 160 bytes, more than 90
+0.00 60 days, 100000 bytes, day 0: kept-x-11-17-231113.750-x-a_b_c.xml: 2026-11-15.log 2026-11-16.log 2026-11-17.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-17 kept/2026-11-17/kept-x-11-17-231113.750-x-a_b_c.xml notes.txt
+0.00 60 days, 100000 bytes, day 1: kept-x-11-19-001215.000-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json: 2026-11-15.log 2026-11-16.log 2026-11-17.log 2026-11-19.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-17 kept/2026-11-17/kept-x-11-17-231113.750-x-a_b_c.xml kept/2026-11-19 kept/2026-11-19/kept-x-11-19-001215.000-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json notes.txt
+0.00 60 days, 100000 bytes, day 2: kept-x-11-20-011316.250-x-ü_-.pdf: 2026-11-15.log 2026-11-16.log 2026-11-17.log 2026-11-19.log 2026-11-20.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-17 kept/2026-11-17/kept-x-11-17-231113.750-x-a_b_c.xml kept/2026-11-19 kept/2026-11-19/kept-x-11-19-001215.000-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json kept/2026-11-20 kept/2026-11-20/kept-x-11-20-011316.250-x-ü_-.pdf notes.txt
+0.00 60 days, 100000 bytes, day 3: kept-x-11-21-021417.500-x-: 2026-11-15.log 2026-11-16.log 2026-11-17.log 2026-11-19.log 2026-11-20.log 2026-11-21.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-17 kept/2026-11-17/kept-x-11-17-231113.750-x-a_b_c.xml kept/2026-11-19 kept/2026-11-19/kept-x-11-19-001215.000-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json kept/2026-11-20 kept/2026-11-20/kept-x-11-20-011316.250-x-ü_-.pdf kept/2026-11-21 kept/2026-11-21/kept-x-11-21-021417.500-x- notes.txt
+0.00 60 days, 100000 bytes, day 4: kept-x-11-22-031518.750-x-x: 2026-11-15.log 2026-11-16.log 2026-11-17.log 2026-11-19.log 2026-11-20.log 2026-11-21.log 2026-11-22.log fault-x-10-12 fault-x-10-13 kept kept/2026-11-17 kept/2026-11-17/kept-x-11-17-231113.750-x-a_b_c.xml kept/2026-11-19 kept/2026-11-19/kept-x-11-19-001215.000-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json kept/2026-11-20 kept/2026-11-20/kept-x-11-20-011316.250-x-ü_-.pdf kept/2026-11-21 kept/2026-11-21/kept-x-11-21-021417.500-x- kept/2026-11-22 kept/2026-11-22/kept-x-11-22-031518.750-x-x notes.txt
+0.00   2026-11-15.log: 21:09:11.250 day 3 / and more / 21:09:11.250 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 21:09:11.250 ERROR not kept: kept-x-11-15-210911.250-x-, 130 bytes, more than 90
+0.00   2026-11-16.log: 22:10:12.500 day 4 / and more / 22:10:12.500 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 22:10:12.500 ERROR not kept: kept-x-11-16-221012.500-x-x, 160 bytes, more than 90
+0.00   2026-11-17.log: 23:11:13.750 day 0 / and more / 23:11:13.750  / 23:11:13.750 kept kept-x-11-17-231113.750-x-a_b_c.xml, 40 bytes
+0.00   2026-11-19.log: 00:12:15.000 day 1 / and more / 00:12:15.000 éééééééééééééééééééééééééééééééééééééééé / 00:12:15.000 kept kept-x-11-19-001215.000-x-onglonglonglonglonglonglonglonglonglonglonglonglonglong.json, 70 bytes
+0.00   2026-11-20.log: 01:13:16.250 day 2 / and more / 01:13:16.250 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 01:13:16.250 kept kept-x-11-20-011316.250-x-ü_-.pdf, 100 bytes
+0.00   2026-11-21.log: 02:14:17.500 day 3 / and more / 02:14:17.500 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 02:14:17.500 kept kept-x-11-21-021417.500-x-, 130 bytes
+0.00   2026-11-22.log: 03:15:18.750 day 4 / and more / 03:15:18.750 éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé / 03:15:18.750 kept kept-x-11-22-031518.750-x-x, 160 bytes
+0.00 flat: a.b.c=true; a.list=3: 1 2 3; data.x.y=2; data.z=1: 1; long=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…; photo=2 bytes; volume=3
+0.00 start: settings, all 7: / setting a.b.c = true / setting a.list = 3: 1 2 3 / setting data.x.y = 2 / setting data.z = 1: 1 / setting long = mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm… / setting photo = 2 bytes / setting volume = 3 next ["a.b.c", "a.list", "data.x.y", "data.z", "day", "long", "photo", "volume"]
+0.00 start: settings, those that changed since the last start: / setting a.b.c = true / setting a.list = 3: 1 2 3 / setting data.x.y = 2 / setting data.z = 1: 1 / setting gone = none / setting long = mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm… / setting photo = 2 bytes next ["a.b.c", "a.list", "data.x.y", "data.z", "day", "long", "photo", "volume"]
+0.00 start: settings, all 7: / setting a.b.c = true / setting a.list = 3: 1 2 3 / setting data.x.y = 2 / setting data.z = 1: 1 / setting long = mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm… / setting photo = 2 bytes / setting volume = 3 next ["a.b.c", "a.list", "data.x.y", "data.z", "day", "long", "photo", "volume"]
+0.00 changes: setting b: 2 -> 5 / setting c: 3 -> none / setting d: none -> 4
+0.00 asked false
+0.00   ask: active false
+0.00   on: active true
+0.00 asked true
+0.00   ask: active true
+0.00 asked false
+0.00   ask: active true
+0.00 answer -
+0.00   quick: active true
+0.00 asked true
+0.00   ask: active true
+0.00 answer 1250
+0.00   slow: active true
+0.00 asked true
+0.00   ask: active true
+0.00   off: active false
+0.00 answer -
+0.00   slow: active false
+0.00   on: active true
+0.00 asked true
+0.00   ask: active true
+0.00   off: active false
+0.00 asked false
+0.00   ask: active false
+0.00 at 13.0 13.0: wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+0.00 at 11.0 11.0: button
+0.00 at 35.0 35.0: page
+0.00 at 90.0 90.0: page
+0.00 at 101.0 3.0: nothing

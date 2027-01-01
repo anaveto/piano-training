@@ -1,0 +1,69 @@
+0.00 in -7: 47...73 12 lines 8db316d8da685f00, -7 - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6
+  0: Gb4:1
+  1: Gb2:1
+bar 1
+repaired, repair a half note too many
+  0: Gb4:1 Ab4:2
+  1: Gb2:1
+bar 2
+  0: Gb4:1
+  1: Gb2:1 Gb2:4, fits true
+0.00 in -5: 49...75 12 lines 84a29a59e6bcf978, -5 - -, fits true
+0.00 in -4: 44...70 12 lines a35244fee78d9ec1, -4 - -, fits true
+0.00 in -3: 51...77 12 lines 7a1cc386e1c8e464, -3 - -, fits true
+0.00 in -2: 46...72 12 lines 853230b3670fe758, -2 - -, fits true
+0.00 in -1: 53...79 12 lines a5dd414f4fc6dfbe, -1 - -, fits true
+0.00 in 0: 48...74 12 lines 1658fbeec2fd8d34, 0 - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1
+  0: G4:1
+  1: G2:1
+bar 1
+repaired, repair a half note too many
+  0: G4:1 A4:2
+  1: G2:1
+bar 2
+  0: G4:1
+  1: G2:1 G2:4, fits true
+0.00 in 2: 50...76 12 lines a37cd2084dddf844, 2 - -, fits true
+0.00 in 3: 45...71 12 lines d3424731f4b2af29, 3 - -, fits true
+0.00 in 4: 52...78 12 lines 151b7a2ab8c9ac6b, 4 - -, fits true
+0.00 in 5: 47...73 12 lines a1a73b4fd76a4323, 5 - -, fits true
+0.00 in 6: 42...68 12 lines 351a0ca6dff45b7e, 6 - -, fits true
+0.00 in 7: 49...75 12 lines ede38836d4e204eb, 7 - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:1
+  1: C3:1
+bar 1
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 5 lines 3f9f0244c8e19078, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0, repaired, repair a half note too many
+  0: C5:1 D5:2
+  1: C3:1
+bar 1
+  0: C5:1
+  1: C3:1 C3:4
+0.00 without the beat after them 8 lines 27ced179cb6cb096, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0, repaired, repair a half note too many
+  0: C5:1 D5:2
+  1: C3:1
+bar 1
+  0: C5:1
+  1: C3:1 C3:4
+0.00 without the beat after them 8 lines 27ced179cb6cb096, slurs 0
+0.00 without what earlier versions did not keep: 12 lines 1658fbeec2fd8d34, fitted 13 lines 959fb224e312f66a, loose groups [0, 0, 0], in bar 99 0

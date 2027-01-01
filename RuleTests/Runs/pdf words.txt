@@ -1,0 +1,10 @@
+0.00 two letters apart by -9.50 to -5.50: “b” Edwin-Roman 10.00 from the second to its end at 50.00, “a” Edwin-Roman 10.00 from 100.00 to 105.00 at 50.00
+0.00 two letters apart by -5.00: “a” Edwin-Roman 10.00 from the second to its end at 50.00, “b” Edwin-Roman 10.00 from the second to its end at 50.00
+0.00 two letters apart by -4.50 to -3.00: “a” Edwin-Roman 10.00 from 100.00 to 105.00 at 50.00, “b” Edwin-Roman 10.00 from the second to its end at 50.00
+0.00 two letters apart by -2.50 to 2.00: “ab” Edwin-Roman 10.00 from 100.00 to its end at 50.00
+0.00 two letters apart by 2.50 to 5.50: “a b” Edwin-Roman 10.00 from 100.00 to its end at 50.00
+0.00 two letters apart by 6.00 to 9.00: “a” Edwin-Roman 10.00 from 100.00 to 105.00 at 50.00, “b” Edwin-Roman 10.00 from the second to its end at 50.00
+0.00 the second lower by -6.25 to -4.75: “b” Edwin-Roman 10.00 from 105.00 to 110.00 at its height, “a” Edwin-Roman 10.00 from 100.00 to 105.00 at 50.00
+0.00 the second lower by -4.25 to 4.25: “ab” Edwin-Roman 10.00 from 100.00 to 110.00 at 50.00
+0.00 the second lower by 4.75 to 6.25: “a” Edwin-Roman 10.00 from 100.00 to 105.00 at 50.00, “b” Edwin-Roman 10.00 from 105.00 to 110.00 at its height
+0.00 “left” Edwin-Roman 10.00 from 60.00 to 80.00 at 90.00, “Slowly now” Edwin-Roman 10.00 from 300.00 to 350.00 at 90.00, “and” Edwin-Roman 10.00 from 90.00 to 105.00 at 90.20, “a b c” Edwin-Roman 10.00 from 120.00 to 146.50 at 200.00, “at the foot” Edwin-Roman 10.00 from 60.00 to 115.00 at 700.00

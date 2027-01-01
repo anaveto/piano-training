@@ -1844,6 +1844,12 @@ final class Passage {
         }
     }
 
+    /// Where each of them ends, in ticks, and the metre: beats, unit, upbeat.
+    var dueEnds: [Int] { dues.map { due in due.notes.map { piece.notes[$0].end }.max() ?? begin(due) } }
+    var metre: [Int] { [piece.beats, piece.unit, piece.upbeat] }
+    /// What stands above it, without the key and the tempo.
+    var title: String? { caption?.components(separatedBy: "\n").first }
+
     /// How evenly it was played: milliseconds that a note stands off its neighbours, steps of loudness (of 127) between them, and
     /// milliseconds between the hands. Nothing where too few notes were right. Accents, on every so many notes, are left out.
     func evenness(accent: Int = 0) -> (time: Double?, loudness: Double?, hands: Double?) {
@@ -1938,7 +1944,10 @@ final class Passage {
         }
         let names = dues.map { isAnywhere($0) || $0.notes.contains(where: isLow) || isAfloat && tapping?.isAnywhere == true ? Follower.anywhere + $0.key % 12 : $0.key }
         (early, ahead) = ([], nil)
-        hands = Follower(steps, names: names, sides: dues.map(\.staff), starts: starts)
+        // A free left hand plays any tones of its chord, as many as it likes: not one of them leads on.
+        let free = dues.indices.filter { !dues[$0].tones.isEmpty }.map { ($0, Follower.Free(tones: dues[$0].tones, isLow: dues[$0].isLow, top: dues[$0].top)) }
+        let chords = (tapping?.unders ?? []).compactMap { under in steps.firstIndex { begin(dues[$0[0]]) >= under.from }.map { Follower.Chord(from: $0, fits: under.fits, top: under.top) } }
+        hands = Follower(steps, names: names, sides: dues.map(\.staff), starts: starts, free: Dictionary(uniqueKeysWithValues: free), chords: chords)
         isBlind = steps.count > 1 && Set(steps.map { $0.map { names[$0] }.sorted() }).count == 1
         (struck, everStruck, over) = (Array(repeating: nil, count: steps.count), [], steps.isEmpty ? 0 : nil)
     }
@@ -2068,6 +2077,9 @@ final class Passage {
             for index in first..<presses.count where presses[index].mark == nil { presses[index].mark = times.contains(presses[index].time) ? .right : .wrong }
         }
         guard hands.fits else {
+            // The last beat of a chord may lead to the next one, as in time.
+            let at = begin(dues[steps[max(0, hands.now)][0]])
+            if let under = tapping?.unders.last(where: { $0.from <= at }), key < under.top, tapping!.tensions.last(where: { $0.tick < under.to })?.keys.contains(key % 12) == true { return pass(key, "a step to the next chord") }
             double(key)
             extras.append(Extra(key: key, staff: Double(key) >= border ? 0 : 1, tick: now, after: now, rest: nil))
             log.notice("free \(key): not what comes at \(Int(now))")
@@ -2576,71 +2588,122 @@ struct Follower {
     /// costs 1: three in a row say that the music went on elsewhere, two that it was begun again.
     private static let start = 2.0, again = 1.0, bar = 3.0, back = 3.5, ahead = 4.0
     private struct Hit { let due: Int, step: Int, key: Int, time: Double, velocity: Int, before: Int?, leaps: Bool }
-    /// `left`: what was not struck yet of its step.
-    private struct Place { let worth: Double, left: [Int], last: Int? }
+    /// `left`: what was not struck yet of its step, and of a free left hand all through its chord.
+    private struct Place { let worth: Double, left: [Int], last: Int?, hand: Left }
+    /// A note of a free left hand: any key below `top` with one of these tones will do; `isLow`: as the lowest one of its chord.
+    struct Free { let tones: Set<Int>, isLow: Bool, top: Int }
+    /// From this step on all keys below `top` with one of the tones `fits` belong to one chord.
+    struct Chord { let from: Int, fits: Set<Int>, top: Int }
+    /// What a free left hand struck of a chord: the lowest and the highest key, and when it struck the last one. `bound`: it went on to this chord with a key that belongs to the one before, too,
+    /// whose highest key this was. `lost`: what it left out of the chords before.
+    private struct Left { var low = Int.max, high = Int.min, time = -Double.infinity, bound: Int?, lost = 0 }
+    /// Keys so many seconds apart are one chord.
+    private static let together = 0.05
 
-    private let steps: [[Int]], names: [Int], sides: [Int], starts: Set<Int>, places: [Int: [Int]]
+    private let steps: [[Int]], names: [Int], sides: [Int], starts: Set<Int>, places: [Int: [Int]], free: [Int: Free], chords: [Chord]
     private var hits: [Hit] = []
     /// By the step that was struck last; -1 before the first one.
-    private var open: [Int: Place] = [-1: Place(worth: 0, left: [], last: nil)]
-    private var now = -1, leap: Int?
+    private var open: [Int: Place] = [-1: Place(worth: 0, left: [], last: nil, hand: Left())]
+    private(set) var now = -1
+    private var leap: Int?
     /// One place is clearly worth more than any other; the last key fitted there; and with that key it became certain that the music was begun again from this step on.
     private(set) var isSure = true, fits = false, begun: Int?
     /// The step that comes next, by the last place that was certain.
     private(set) var next = 0
 
-    /// `steps`: what is struck together, by the number of the note; `names`: the key of each note; `sides`: its hand; `starts`: the steps with which a bar begins.
-    init(_ steps: [[Int]], names: [Int], sides: [Int], starts: Set<Int>) {
-        (self.steps, self.names, self.sides, self.starts) = (steps, names, sides, starts)
-        places = Dictionary(grouping: steps.indices.flatMap { step in Set(steps[step].map { names[$0] }).map { (name: $0, step: step) } }, by: \.name).mapValues { $0.map(\.step) }
+    /// `steps`: what is struck together, by the number of the note; `names`: the key of each note; `sides`: its hand; `starts`: the steps with which a bar begins; `free`: the notes of a free
+    /// left hand, and its `chords`.
+    init(_ steps: [[Int]], names: [Int], sides: [Int], starts: Set<Int>, free: [Int: Free] = [:], chords: [Chord] = []) {
+        (self.steps, self.names, self.sides, self.starts, self.free, self.chords) = (steps, names, sides, starts, free, chords)
+        places = Dictionary(grouping: steps.indices.flatMap { step in
+            Set(steps[step].flatMap { due in free[due].map { $0.tones.map { Self.anywhere + $0 } } ?? [names[due]] }).map { (name: $0, step: step) }
+        }, by: \.name).mapValues { $0.map(\.step) }
     }
+
+    /// The chord that a step belongs to. The first one may be there before its symbol.
+    private func chord(_ step: Int) -> Int? { chords.isEmpty ? nil : chords.lastIndex { $0.from <= step } ?? 0 }
+    /// What is to be struck there, and of a free left hand what its chord has asked for since it began.
+    private func all(_ step: Int) -> [Int] { steps[step] + (chord(step).map { chords[$0].from < step ? steps[chords[$0].from].filter { free[$0] != nil } : [] } ?? []) }
+    /// What has to be there before the music goes on: a free left hand has time until the next chord.
+    private func owed(_ left: [Int]) -> [Int] { left.filter { free[$0] == nil } }
+    /// Something that a free left hand has to play is still to come.
+    private func isOpen(_ left: [Int]) -> Bool { left.contains { free[$0] != nil } }
+    private func isIn(_ chord: Int?, _ key: Int) -> Bool { chord.map { key < chords[$0].top && chords[$0].fits.contains(key % 12) } ?? false }
+    private func isOne(_ due: Int, _ keys: [Int]) -> Bool { free[due].map { $0.tones.contains(keys[0] % 12) } ?? keys.contains(names[due]) }
 
     /// One of the notes that come next. `busy`: hands that do not go on while one of their notes, or of the hands `playing`, is still to come.
     func expects(_ keys: [Int], busy: Set<Int> = [], playing: Set<Int> = []) -> Bool {
         let left = open[now]?.left ?? [], waiting = left.contains { busy.contains(sides[$0]) || playing.contains(sides[$0]) } ? busy : []
-        return (left + (now + 1 < steps.count ? steps[now + 1].filter { !waiting.contains(sides[$0]) } : [])).contains { keys.contains(names[$0]) }
+        return (left + (now + 1 < steps.count ? steps[now + 1].filter { !waiting.contains(sides[$0]) } : [])).contains { isOne($0, keys) }
     }
     /// Some of what was struck last is still to come, and none of that is this one.
     func lacks(_ isIt: (_ due: Int) -> Bool) -> Bool { open[now].map { !$0.left.isEmpty && !$0.left.contains(where: isIt) } ?? false }
     func awaits(_ isIt: (_ due: Int) -> Bool) -> Bool { [open[now]?.left ?? [], now + 1 < steps.count ? steps[now + 1] : []].joined().contains(where: isIt) }
 
     mutating func hear(_ keys: [Int], at time: Double, velocity: Int) {
-        var new: [Int: (worth: Double, left: [Int], due: Int?, before: Int?, leaps: Bool)] = [:]
-        func offer(_ step: Int, _ worth: Double, _ left: [Int], _ due: Int?, _ before: Int?, leaps: Bool = false) {
-            if new[step].map({ $0.worth < worth }) ?? true { new[step] = (worth, left.filter { $0 != due }, due, before, leaps) }
+        var new: [Int: (worth: Double, left: [Int], due: Int?, before: Int?, leaps: Bool, hand: Left, isMore: Bool)] = [:]
+        /// `isMore`: one more tone of the chord that is there. Where the left hand is free, of two ways to one place that are worth the same the one that left out less.
+        func offer(_ step: Int, _ worth: Double, _ left: [Int], _ due: Int?, _ before: Int?, leaps: Bool = false, hand: Left = Left(), isMore: Bool = false) {
+            var worth = worth, hand = hand
+            let left = left.filter { $0 != due }
+            if isMore || due.map({ free[$0] != nil }) == true {
+                (hand.low, hand.high, hand.time) = (min(hand.low, keys[0]), max(hand.high, keys[0]), time)
+                // The bass and another tone are there, not above all that was struck before: a new chord began.
+                if let bound = hand.bound, hand.low <= bound, !isOpen(left) { (worth, hand.bound) = (worth + 1, nil) }
+            }
+            if let old = new[step], old.worth > worth || old.worth == worth && (chords.isEmpty || old.hand.lost + old.left.count <= hand.lost + left.count) { return }
+            new[step] = (worth, left, due, before, leaps, hand, isMore)
         }
         // The note on this very key before one of the same name that may lie in any octave: the melody has its own, and the chord gets the key that comes for it.
-        func due(_ notes: [Int]) -> Int? { keys.compactMap { key in notes.first { names[$0] == key } }.first }
+        func due(_ notes: [Int], over low: Int = .max) -> Int? {
+            keys.compactMap { key in notes.first { free[$0] == nil && names[$0] == key } }.first ?? notes.first {
+                guard let own = free[$0] else { return false }
+                return own.tones.contains(keys[0] % 12) && keys[0] < own.top && (!own.isLow || keys[0] < low)
+            }
+        }
         for (step, place) in open.sorted(by: { $0.key < $1.key }) {
-            offer(step, place.worth - 1, place.left, nil, place.last)
-            if let own = due(place.left) { offer(step, place.worth + 1, place.left, own, place.last) }
+            // The next key of the tune is that, and no tone of a chord.
+            let isTune = !chords.isEmpty && steps.dropFirst(step + 1).first { !owed($0).isEmpty }?.contains { free[$0] == nil && names[$0] == keys[0] } == true
+            func mine(_ left: [Int]) -> [Int] { isTune ? owed(left) : left }
+            let chord = chord(step), fits = !isTune && isIn(chord, keys[0]), owes = !owed(place.left).isEmpty, own = due(mine(place.left), over: place.hand.low)
+            if let own { offer(step, place.worth + 1, place.left, own, place.last, hand: place.hand) }
             // The next note of either hand: the other one may rest, or leave out what it has.
-            var seen: Set<Int> = [], next = step + 1
+            var seen: Set<Int> = [], next = step + 1, stays = fits && own == nil ? 1.0 : -1
             while next < steps.count, seen.count < 2 {
-                if let own = due(steps[next].filter { !seen.contains(sides[$0]) }) {
-                    offer(next, place.worth + (next == step + 1 && place.left.isEmpty ? 1 : 0), steps[next], own, place.last)
-                    break
+                let isSame = self.chord(next) == chord, found = due(mine(steps[next]).filter { !seen.contains(sides[$0]) }, over: isSame ? place.hand.low : .max)
+                // A chord begins with any of its tones.
+                if found != nil || next == step + 1 && !owes && !isSame && !isTune && isIn(self.chord(next), keys[0]) {
+                    var gain = next == step + 1 && !owes ? 1.0 : 0, hand = isSame ? place.hand : Left(lost: place.hand.lost + place.left.count - owed(place.left).count)
+                    if let found, free[found] == nil || isSame && next == step + 1 { stays = min(stays, gain - 1) } else if !isSame {
+                        // What is struck together is one chord. A tone that this one lacks does not lead on, and of those that belong to both only a bass note does before this one is complete.
+                        let lacks = isOpen(place.left)
+                        if time - place.hand.time <= Self.together || own != nil || fits && lacks && found.map({ free[$0]!.isLow }) != true { gain = 0 }
+                        if fits, gain > 0, !lacks { hand.bound = place.hand.high }
+                    }
+                    offer(next, place.worth + gain, isSame ? steps[next] + place.left.filter { free[$0] != nil } : all(next), found, place.last, hand: hand, isMore: found == nil)
+                    if found != nil { break }
                 }
                 seen.formUnion(steps[next].map { sides[$0] })
                 next += 1
             }
+            offer(step, place.worth + stays, place.left, nil, place.last, hand: place.hand, isMore: fits && own == nil)
         }
         // The hands went somewhere else.
         let from = open.max { ($0.value.worth, $0.key == now ? 1 : 0, $0.key) < ($1.value.worth, $1.key == now ? 1 : 0, $1.key) }!, most = new.values.map(\.worth).max()!
-        let isThrough = from.key == steps.count - 1 && from.value.left.isEmpty
+        let isThrough = from.key == steps.count - 1 && owed(from.value.left).isEmpty
         for step in Set(keys.flatMap { places[$0] ?? [] }) {
             let cost = step > from.key ? Self.ahead : step == 0 ? isThrough ? Self.again : Self.start : starts.contains(step) ? Self.bar : Self.back, worth = from.value.worth + 1 - cost
-            if worth > most - 3.1 { offer(step, worth, steps[step], due(steps[step]), from.value.last, leaps: true) }
+            if worth > most - 3.1, let own = due(steps[step]) { offer(step, worth, all(step), own, from.value.last, leaps: true) }
         }
         let best = new.max { ($0.value.worth, $0.key) < ($1.value.worth, $1.key) }!
         open = [:]
         for (step, own) in new where own.worth > best.value.worth - 6 {
             if let due = own.due { hits.append(Hit(due: due, step: step, key: keys[0], time: time, velocity: velocity, before: own.before, leaps: own.leaps)) }
-            open[step] = Place(worth: own.worth, left: own.left, last: own.due == nil ? own.before : hits.count - 1)
+            open[step] = Place(worth: own.worth, left: own.left, last: own.due == nil ? own.before : hits.count - 1, hand: own.hand)
         }
-        (isSure, fits, begun) = (new.allSatisfy { $0.key == best.key || $0.value.worth <= best.value.worth - 1 }, best.value.due != nil, nil)
+        (isSure, fits, begun) = (new.allSatisfy { $0.key == best.key || $0.value.worth <= best.value.worth - 1 }, best.value.due != nil || best.value.isMore, nil)
         guard isSure else { return }
-        (now, next) = (best.key, best.value.left.isEmpty ? best.key + 1 : best.key)
+        (now, next) = (best.key, owed(best.value.left).isEmpty ? best.key + 1 : best.key)
         var at = open[now]!.last
         while let hit = at, !hits[hit].leaps { at = hits[hit].before }
         if at != leap { (leap, begun) = (at, at.map { hits[$0].step }) }
@@ -2657,7 +2720,7 @@ struct Follower {
     var path: [Int: (step: Int, key: Int, time: Double, velocity: Int, run: Int)] {
         var out: [Int: (step: Int, key: Int, time: Double, velocity: Int, run: Int)] = [:], least = Int.max, run = 0, at = open[now]?.last
         while let hit = at.map({ hits[$0] }) {
-            if hit.step < least { out[hit.due] = (hit.step, hit.key, hit.time, hit.velocity, run) }
+            if hit.step < least, out[hit.due] == nil { out[hit.due] = (hit.step, hit.key, hit.time, hit.velocity, run) }
             if hit.leaps { (least, run) = (min(least, hit.step), run + 1) }
             at = hit.before
         }

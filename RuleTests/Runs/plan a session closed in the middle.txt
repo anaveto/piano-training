@@ -1,0 +1,224 @@
+    log 1000.000 practice start
+    log 1000.000 practice choice: Chord notation, New: not learned yet
+0.00 first card 1, Chord notation area after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Chord notation
+0.00 begin: training 1, Chord notation area after 0 of 0 s, This session: 0 min
+    left 0.000 , 0% , 0 min spent · about 5 min left · 0% done · 0 min today
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was none
+    log 1000.000 answer after inf s, any time is quick
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G right: learning 2; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next C: new; 0 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course C right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+0.00 played 6, 6 right
+0.00 play(6, true): training 1, Chord notation area after 114 of 114 s, This session: 2 min
+    left 0.380 , 38% , 2 min spent · about 3 min left · 38% done · 2 min today
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice start
+    log 1000.000 practice choice: Chord notation, stopped before
+0.00 closed: card 1, Chord notation area after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: Goes on where it stopped, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Chord notation
+0.00 begin: training 1, Chord notation area after 0 of 0 s, This session: 0 min
+    left 0.000 , 0% , 0 min spent · about 5 min left · 0% done · 2 min today
+    card First: Goes on where it stopped, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next G: a firm one, as it was too hard; 0 to choose from, the last was 0:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G right: learning 2; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next C: a firm one, as it was too hard; 0 to choose from, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course C right: learning 1; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G: a firm one, as it was too hard; 0 to choose from, the last was 0:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G right: learning 2; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+0.00 played 3, 3 right
+0.00 play(3, true): training 1, Chord notation area after 60 of 60 s, This session: 1 min
+    left 0.200 , 20% , 1 min spent · about 4 min left · 20% done · 3 min today
+    card First: Goes on where it stopped, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+0.00 rest: training 1, Chord notation area after 60 of 60 s, This session: 1 min
+    left 0.200 , 20% , 1 min spent · about 4 min left · 20% done · 3 min today
+    card First: Goes on where it stopped, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice start
+    log 1000.000 practice choice: Chord notation, stopped before
+0.00 closed: card 1, Chord notation area after 60 of 60 s, This session: 1 min
+    left -,  , no time
+    card First: Goes on where it stopped, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Chord notation
+0.00 begin: training 1, Chord notation area after 60 of 60 s, This session: 1 min
+    left 0.200 , 20% , 1 min spent · about 4 min left · 20% done · 3 min today
+    card First: Goes on where it stopped, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next C: its turn; 1 of 1 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was 7:
+    log 1000.000 answer after 3.0 s, any time is quick
+    log 1000.000 course C right: learning 2; learning ["G", "C"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G: a firm one, as it was too hard; 0 to choose from, the last was 0:
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G right: learning 3; learning ["C", "D", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next C: a firm one, as it was too hard; 0 to choose from, the last was 7:
+    log 1000.000 answer after inf s, quick up to 6.0 s
+    log 1000.000 course C slow: learning 2; learning ["C", "D", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G: a firm one, as it was too hard; 1 to choose from, the last was 0:
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 course G right: learning 3; learning ["C", "D", "G"] known 0
+    log 1000.000 next C: a firm one, as it was too hard; 0 to choose from, the last was 7:
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 course C right: learning 2; learning ["C", "D", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next D: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was 0:
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course D right: learning 1; learning ["C", "D", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next Am: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 2:
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course Am right: learning 1; learning ["C", "D", "Am", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next F: new; 1 of 4 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 9:m
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course F right: learning 1; learning ["C", "D", "Am", "F", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next A: new; 2 of 5 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 5:
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course A right: learning 1; learning ["C", "D", "Am", "F", "A", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next G7: new; 3 of 6 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 9:
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course G7 right: learning 1; learning ["C", "D", "Am", "F", "A", "G7", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next Gm7: new; 4 of 7 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 7:7
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course Gm7 right: learning 1; learning ["C", "D", "Am", "F", "A", "G7", "Gm7", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 next Em: new; 5 of 8 being learned have their turn, 0 due, 0 known, 0 on the page, pace harder, the last was 7:m7
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 answer after 3.0 s, quick up to 6.0 s
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 course Em right: learning 1; learning ["C", "D", "Am", "F", "A", "G7", "Gm7", "Em", "G"] known 0
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+0.00 played 12, 12 right
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+0.00 over: training 1, Chord notation area after 300 of 300 s, This session: 5 min
+    left 1.000 , 100% , 5 min spent · ends with this exercise · 7 min today, endless
+    card First: Goes on where it stopped, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 ERROR course not written: EncodingError.invalidValue: inf (Double). Path: times. Debug description: Unable to encode Double.inf directly in JSON.
+    log 1000.000 practice end: Chord notation, its time is over, 300 s, right 1.0
+    log 1000.000 practice learned: G
+    log 1000.000 practice choice: Keys, intervals, analysis: Names of the keys, New: not learned yet
+0.00 play(20, true): card 2, Keys, intervals, analysis: Names of the keys area after 0 of 300 s, This session: 5 min
+    left -,  , no time
+    card Next: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice start
+    log 1000.000 practice choice: Keys, intervals, analysis: Names of the keys, New: not learned yet
+0.00 closed: card 1, Keys, intervals, analysis: Names of the keys area after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+0.00 set: card 1, Keys, intervals, analysis: Names of the keys area after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice start
+    log 1000.000 practice choice: Keys, intervals, analysis: Names of the keys, New: not learned yet
+0.00 closed: card 1, Keys, intervals, analysis: Names of the keys area after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice begin: Keys, intervals, analysis: Names of the keys
+0.00 begin: training 1, Keys, intervals, analysis: Names of the keys area after 0 of 0 s, This session: 0 min
+    left 0.000 , 0% , 0 min spent · about 5 min left · 0% done · 0 min today
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 next The key D: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was none
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key D right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+    log 1000.000 next The key D: nothing else is left; 0 of 0 being learned have their turn, 0 due, 0 known, 0 on the page, pace easier, the last was name:D
+    log 1000.000 answer after 4.0 s, any time is quick
+    log 1000.000 course The key D right: learning 1; learning ["The key D", "The key A", "The key G"] known 0
+0.00 played 2, 2 right
+0.00 play(2, false): training 1, Keys, intervals, analysis: Names of the keys area after 37 of 37 s, This session: 1 min
+    left 0.123 , 12% , 1 min spent · about 4 min left · 12% done · 1 min today
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice end: Keys, intervals, analysis: Names of the keys, the session was ended, 37 s
+    log 1000.000 practice over, 37 s
+0.00 end: done 1, Keys, intervals, analysis: Names of the keys area after 37 of 37 s, This session: 1 min
+    left -,  , no time
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice start
+    log 1000.000 practice choice: Keys, intervals, analysis: Intervals above and below a note, New: not learned yet
+0.00 closed: card 1, Keys, intervals, analysis: Intervals above and below a note area after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card First: New: not learned yet, sign start(sparesRight: false, hearsAgain: false), runs true, waits false, Next training, More of this, without []
+    log 1000.000 practice over, 0 s
+0.00 in the end done 0, none  after 0 of 0 s, This session: 0 min
+    left -,  , no time
+    card -: -, sign none, runs false, waits false, Next training, More of this, without []
+
+Nothing left for today: every training was left out.

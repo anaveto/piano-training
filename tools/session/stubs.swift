@@ -16,7 +16,9 @@ struct Log: Sendable {
     nonisolated(unsafe) static var lines: [String] = []
     /// What a program does at an error (start.swift).
     nonisolated(unsafe) static var heard: (String) -> Void = { _ in }
-    func put(_ l: Line) { if Log.on { Log.lines.append(String(format: "%.3f ", Clock.now) + l.text) } }
+    /// Libraries answer side by side, each in a thread of its own.
+    private static let own = NSLock()
+    func put(_ l: Line) { if Log.on { Self.own.withLock { Log.lines.append(String(format: "%.3f ", Clock.now) + l.text) } } }
     func notice(_ l: Line) { put(l) }
     func debug(_ l: Line) {}
     func error(_ l: Line) { put(Line(stringLiteral: "ERROR " + l.text)); print("LOG ERROR", l.text)
@@ -26,7 +28,7 @@ struct Log: Sendable {
     nonisolated(unsafe) static var kept: [(name: String, data: Data)] = []
     func kept(_ end: String) -> Data? { Self.kept.last { "-\($0.name)".hasSuffix(end) }?.data }
     func keep(_ data: Data, _ name: String) -> String {
-        if Log.on { Log.kept.append((name, data)) }
+        if Log.on { Self.own.withLock { Log.kept.append((name, data)) } }
         return name
     }
 }

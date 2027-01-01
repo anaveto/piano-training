@@ -1,0 +1,82 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Veldmann: Nocturne op. 9,2”: v9-2
+0.00 “Veldmann, Nocturne in E-flat major”: v9-3
+0.00 “Nocturne op. 9 no. 2 (Veldmann)”: v9-2
+0.00 “Nocturne op. 9 no. 2 / Veldmann”: v9-2
+0.00 “F. Veldmann: Prelude op. 28/4”: v28-4
+0.00 “Friedrich Veldmann: Prelude in E minor”: v28-22
+0.00 “Veldmann: Prelude in E minor, op. 28”: v28-22
+0.00 “Veldmann: Waltz in A minor”: vwa
+0.00 “Veldman: Waltz in D flat”: 
+0.00 “Morning Prayer (Album for the Garden, op. 39)”: gard1
+0.00 “Corvin: Morning Prayer (Album for the Garden, op. 39)”: gard1
+0.00 “Anna Corvin: Morning Prayer”: gard1
+0.00 “Peter Corvin: Morning Prayer”: gard1
+0.00 “P. Corvin: Lantern Song”: ptune
+0.00 “A. Corvin: Lantern Song”: lant
+0.00 “Corvin: Lantern Song”: lant
+0.00 “Corvin: Lullaby”: plull
+0.00 “Lantern Song”: 
+0.00 “Evening Bells”: 
+0.00 “The Wooden Rider”: gard2
+0.00 “Arabesque, op. 100 no. 2”: stud2
+0.00 “Arabesque, op. 39 no. 2”: 
+0.00 “Something, op. 39 no. 15”: 
+0.00 “Waltz, op. 39 no. 15”: brw
+0.00 “A giddy walk”: rwalk
+0.00 “A giddy walk, Op. 3”: rwalk
+0.00 “The Toy Box”: rtoy
+0.00 “Clara Rose: The Toy Box”: rtoy
+0.00 “Rose: The Toy Box”: 
+0.00 “The last Rose: The Toy Box”: 
+0.00 “Winter Morning”: tal1
+0.00 “E. Tal: Winter Morning”: tal1
+0.00 “Tal: Winter Morning”: tal1
+0.00 “Luis Vega de la Torre: Tango in D”: vega
+0.00 “de la Torre: Tango”: vega
+0.00 “Torre: Tango in D major, op. 165 no. 2”: vega
+0.00 “Saint Amand: The Heron”: swan
+0.00 “Amand: The Heron”: 
+0.00 “Paul Saint-Amand, Le Héron”: swan
+0.00 “Folk song: Over the Hills”: 
+0.00 “Over the Hills”: folk
+0.00 “Miles Marlow: Grey in Amber”: blue
+0.00 “Charles Marlow: Grey in Amber”: blue
+0.00 “C. Marlow: Grey in Amber”: blue
+0.00 “Marlow: Grey in Amber”: blue
+0.00 “Charlie Marlow: Grey and Amber Day”: 
+0.00 “Miles Marlow: Freddie Farmhand”: milt
+0.00 “Milton Marlow: Freddie Farmhand”: milt
+0.00 “attrib. Marlow: Freddie Farmhand”: milt
+0.00 “Miles Marlow & Bill Stone: Freddie Farmhand”: milt
+0.00 “Miles Marlow: All Greys”: 
+0.00 “Marlow: Sweet Nora Bright”: 
+0.00 “Marlow: Sweet Nora Brown / Over the Harbour”: 
+0.00 “Skrâbin: Etude op. 8 no. 12”: sc8
+0.00 “Skrjabin, Alexander: Prelude op. 11 no. 11”: sc11
+0.00 “Händel: Sarabande in d-Moll”: hsar
+0.00 “Haendel: Sarabande HWV 437”: hsar
+0.00 “Sean O'Neil: The Harbour Light”: sean
+0.00 “O'Neil: Harbour Light”: sean
+0.00 “Bach: Minuet in G”: men114
+0.00 “C.P.E. Bach: Solfeggietto”: solf
+0.00 “J.S. Bach: Invention no. 8”: 
+0.00 “Carl Philipp Emanuel Bach: Sonata in F minor”: cson
+0.00 “BWV 846”: wtc1
+0.00 “Prelude, BWV 846”: wtc1
+0.00 “BWV Anh. 114”: men114
+0.00 “Minuet, BWV Anh. 114”: men114
+0.00 “Hob. XVI:34”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00 “HWV 437”: hsar
+0.00 “BuxWV 226”: bux
+0.00 “K. 330”: 
+0.00 “Rondo alla Turca, K. 331”: mo331 mo331-m1 mo331-m3
+0.00 “Hungarian Dance no. 5”: 
+0.00 “Hungarian Dance no. 5, Brandt”: brh
+0.00 “Brandtner: Rhapsody op. 79 no. 2”: brr
+0.00 “An unknown tune”: 
+0.00 “Sonata”: 
+0.00 “Sonata in G”: 
+0.00 “March”: 
+0.00 “12”: 
+0.00 “”: 

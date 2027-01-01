@@ -1,0 +1,301 @@
+    log 1000.000 list of pieces: 187 works, 6 bare titles, 93 with a score
+    log 1000.000 list of pieces: 0 works, 0 bare titles, 0 with a score
+0.00 nothing: around 3.00
+0.00   as it is (Your weakest areas): g152 “Leaps 2”, g164 “Dynamic control 0; also octaves”, g84 “Voicing 1; also dynamic control”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -3 (Your weakest areas): g128 “Leaps 2”, g125 “Octaves 3”
+0.00   shifted by -1 (Your weakest areas): g152 “Leaps 2”, g164 “Dynamic control 0; also octaves”, g84 “Voicing 1; also dynamic control”
+0.00   shifted by 1 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g16 “Leaps 2”, g164 “Octaves 3; also dynamic control”, g179 “Voicing 1”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 4 (Your weakest areas): g94 “Octaves 3; also dynamic control”, g70 “Voicing 1; also dynamic control”, g19 “Leaps 2”, g93 “Dynamic control 0”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Days (Your weakest areas): g108 “Dynamic control 0; also octaves”, g125 “Octaves 3”, g12 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Weeks (Your weakest areas): g152 “Leaps 2”, g164 “Dynamic control 0; also octaves”, g84 “Voicing 1; also dynamic control”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Months (Your weakest areas): g128 “Leaps 2”, g150 “Octaves 3; also dynamic control”, g140 “Voicing 1”, g10 “Dynamic control 0; also octaves”, g12 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for dynamics (Dynamic control): g164 “Dynamic control”, g84 “Dynamic control”
+0.00   for voicing (Voicing): g84 “Voicing”, g137 “Voicing”, g179 “Voicing”
+0.00   for leaps (Leaps): g152 “Leaps”, g75 “Leaps”, g173 “Leaps”, g114 “Leaps”
+0.00   for octaves (Octaves): g164 “Octaves”, g66 “Octaves”, g125 “Octaves”
+0.00   for chords (Chords): g155 “Chords”, g4 “Chords”, g57 “Chords”
+0.00   for double (Double notes): g48 “Double notes”, g146 “Double notes”
+0.00   for runs (Runs): g179 “Runs”, g114 “Runs”, g48 “Runs”, g137 “Runs”
+0.00   for arpeggios (Arpeggios): g7 “Arpeggios”, g161 “Arpeggios”, g30 “Arpeggios”, g114 “Arpeggios”
+0.00   for repeated (Repeated notes): g4 “Repeated notes”, g7 “Repeated notes”, g161 “Repeated notes”, g120 “Repeated notes”
+0.00   for syncopation (Syncopation): g152 “Syncopation”, g75 “Syncopation”, g173 “Syncopation”
+0.00   for cross (Cross rhythms): g146 “Cross rhythms”, g66 “Cross rhythms”
+0.00   for counterpoint (Counterpoint): g120 “Counterpoint”, g179 “Counterpoint”, g137 “Counterpoint”
+0.00   for ornaments (Ornaments): g120 “Ornaments”, g152 “Ornaments”, g110 “Ornaments”
+0.00   for pedal (Pedal): g116 “Pedal”, g111 “Pedal”, g4 “Pedal”
+0.00   for sight (Sight reading): g12 at sight “Sight reading: read it once or twice, then comes another one”, g134 at sight “Sight reading: read it once or twice, then comes another one”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for rubato (Rubato): g116 “Rubato”, g66 “Rubato”, g146 “Rubato”
+0.00   for cantabile (Cantabile): g164 “Cantabile”, g84 “Cantabile”, g170 “Cantabile”
+0.00   for kind:jazz (Jazz): g116 “Jazz”, g48 “Jazz”, g128 “Jazz”
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): g75 “Leaps 2”, g125 “Octaves 3”, g155 “Voicing 1”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 1 (Your weakest areas): g152 “Leaps 2”, g57 “Voicing 1”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 2 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g164 “Octaves 3; also dynamic control”, g114 “Leaps 2”, g179 “Voicing 1”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 3 (Your weakest areas): g66 “Octaves 3; also dynamic control”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 4 (Your weakest areas): g128 “Leaps 2”, g93 “Dynamic control 0”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): g75 “Leaps”, g179 “Runs”, g173 “Leaps”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and jazz for months (Leaps, Jazz): g82 “Leaps”, g96 “Jazz; also leaps”, g173 “Leaps”, g176 “Jazz”
+0.00   short romantic rubato (Cantabile, Rubato): g116 “Rubato”, g54 “Cantabile”
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): g152 “Leaps”, g155 “Chords; also voicing”, g84 “Voicing; also chords”, g114 “Runs”
+0.00 reads at 3: around 4.00
+0.00   as it is (Your weakest areas): g84 “Dynamic control 0; also voicing”, g16 “Leaps 2”, g31 “Octaves 3”, g179 “Voicing 1”, g36 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -3 (Your weakest areas): g128 “Leaps 2”, g66 “Octaves 3; also dynamic control”, g179 “Voicing 1”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -1 (Your weakest areas): g152 “Leaps 2”, g164 “Dynamic control 0; also octaves”, g84 “Voicing 1; also dynamic control”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 1 (Your weakest areas): g16 “Leaps 2”, g84 “Dynamic control 0; also voicing”, g171 “Octaves 3”, g67 “Voicing 1”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 4 (Your weakest areas): g94 “Octaves 3; also dynamic control”, g38 “Dynamic control 0; also octaves”, g70 “Voicing 1; also dynamic control”, g19 “Leaps 2”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Days (Your weakest areas): g108 “Dynamic control 0; also octaves”, g125 “Octaves 3”, g102 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Weeks (Your weakest areas): g84 “Dynamic control 0; also voicing”, g16 “Leaps 2”, g31 “Octaves 3”, g179 “Voicing 1”, g36 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Months (Your weakest areas): g150 “Octaves 3; also dynamic control”, g128 “Leaps 2”, g140 “Voicing 1”, g10 “Dynamic control 0; also octaves”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for dynamics (Dynamic control): g164 “Dynamic control”, g84 “Dynamic control”
+0.00   for voicing (Voicing): g25 “Voicing”, g84 “Voicing”, g179 “Voicing”
+0.00   for leaps (Leaps): g16 “Leaps”, g75 “Leaps”, g19 “Leaps”
+0.00   for octaves (Octaves): g164 “Octaves”, g66 “Octaves”, g31 “Octaves”, g125 “Octaves”
+0.00   for chords (Chords): g43 “Chords”, g4 “Chords”, g57 “Chords”
+0.00   for double (Double notes): g75 “Double notes”, g43 “Double notes”, g19 “Double notes”, g173 “Double notes”
+0.00   for runs (Runs): g25 “Runs”, g179 “Runs”, g114 “Runs”
+0.00   for arpeggios (Arpeggios): g16 “Arpeggios”, g31 “Arpeggios”, g114 “Arpeggios”, g129 “Arpeggios”
+0.00   for repeated (Repeated notes): g4 “Repeated notes”, g7 “Repeated notes”, g147 “Repeated notes”
+0.00   for syncopation (Syncopation): g19 “Syncopation”, g93 “Syncopation”, g173 “Syncopation”
+0.00   for cross (Cross rhythms): g129 “Cross rhythms”, g146 “Cross rhythms”, g31 “Cross rhythms”
+0.00   for counterpoint (Counterpoint): g120 “Counterpoint”, g22 “Counterpoint”, g25 “Counterpoint”
+0.00   for ornaments (Ornaments): g120 “Ornaments”, g152 “Ornaments”, g22 “Ornaments”
+0.00   for pedal (Pedal): g111 “Pedal”, g4 “Pedal”, g125 “Pedal”
+0.00   for sight (Sight reading): g126 at sight “Sight reading: read it once or twice, then comes another one”, g134 at sight “Sight reading: read it once or twice, then comes another one”, g102 at sight “Sight reading: read it once or twice, then comes another one”, g4 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for rubato (Rubato): g16 “Rubato”, g66 “Rubato”, g146 “Rubato”
+0.00   for cantabile (Cantabile): g120 “Cantabile”, g4 “Cantabile”, g114 “Cantabile”, g25 “Cantabile”
+0.00   for kind:jazz (Jazz): g16 “Jazz”, g48 “Jazz”, g128 “Jazz”
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): g75 “Leaps 2”, g25 “Voicing 1”, g125 “Octaves 3”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 1 (Your weakest areas): g152 “Leaps 2”, g57 “Voicing 1”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 2 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g164 “Octaves 3; also dynamic control”, g19 “Leaps 2”, g179 “Voicing 1”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 3 (Your weakest areas): g16 “Leaps 2”, g66 “Octaves 3; also dynamic control”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 4 (Your weakest areas): g128 “Leaps 2”, g93 “Dynamic control 0”, g43 “Voicing 1”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): g16 “Leaps; also runs”, g114 “Runs”, g75 “Leaps”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and jazz for months (Leaps, Jazz): g82 “Leaps”, g168 “Jazz”, g5 “Leaps”
+0.00   short romantic rubato (Cantabile, Rubato): g4 “Cantabile”, g36 “Rubato”, g116 “Rubato”
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): g16 “Leaps; also runs”, g179 “Runs; also voicing”, g84 “Voicing; also chords”, g155 “Chords; also voicing”, g31 “Octaves”
+0.00 reads at 12: around 8.00
+0.00   as it is (Your weakest areas): g38 “Dynamic control 0; also octaves”, g94 “Octaves 3; also dynamic control”, g70 “Voicing 1; also dynamic control”, g44 “Leaps 2”, g48 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -3 (Your weakest areas): g16 “Leaps 2”, g84 “Dynamic control 0; also voicing”, g164 “Octaves 3; also dynamic control”, g67 “Voicing 1”, g26 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -1 (Your weakest areas): g94 “Octaves 3; also dynamic control”, g152 “Leaps 2”, g164 “Dynamic control 0; also octaves”, g70 “Voicing 1; also dynamic control”, g48 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 1 (Your weakest areas): g38 “Dynamic control 0; also octaves”, g178 “Octaves 3; also dynamic control”, g112 “Voicing 1; also dynamic control”, g44 “Leaps 2”, g48 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 4 (Your weakest areas): g98 “Voicing 1; also dynamic control”, g38 “Dynamic control 0; also octaves”, g178 “Octaves 3; also dynamic control”, g166 “Leaps 2”, g48 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Days (Your weakest areas): g108 “Dynamic control 0; also octaves”, g94 “Octaves 3; also dynamic control”, g179 “Voicing 1”, g84 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Weeks (Your weakest areas): g38 “Dynamic control 0; also octaves”, g94 “Octaves 3; also dynamic control”, g70 “Voicing 1; also dynamic control”, g44 “Leaps 2”, g48 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Months (Your weakest areas): g150 “Octaves 3; also dynamic control”, g128 “Leaps 2”, g154 “Voicing 1; also dynamic control”, g149 “Dynamic control 0”, g58 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for dynamics (Dynamic control): g38 “Dynamic control”, g94 “Dynamic control”, g79 “Dynamic control”
+0.00   for voicing (Voicing): g112 “Voicing”, g70 “Voicing”, g56 “Voicing”
+0.00   for leaps (Leaps): g103 “Leaps”, g142 “Leaps”, g2 “Leaps”
+0.00   for octaves (Octaves): g94 “Octaves”, g38 “Octaves”, g115 “Octaves”
+0.00   for chords (Chords): g112 “Chords”, g29 “Chords”, g88 “Chords”
+0.00   for double (Double notes): g76 “Double notes”, g20 “Double notes”, g160 “Double notes”
+0.00   for runs (Runs): g76 “Runs”, g44 “Runs”, g151 “Runs”, g11 “Runs”
+0.00   for arpeggios (Arpeggios): g142 “Arpeggios”, g2 “Arpeggios”, g35 “Arpeggios”
+0.00   for repeated (Repeated notes): g8 “Repeated notes”, g88 “Repeated notes”, g148 “Repeated notes”
+0.00   for syncopation (Syncopation): g124 “Syncopation”, g166 “Syncopation”, g47 “Syncopation”
+0.00   for cross (Cross rhythms): g94 “Cross rhythms”, g115 “Cross rhythms”, g20 “Cross rhythms”
+0.00   for counterpoint (Counterpoint): g148 “Counterpoint”, g8 “Counterpoint”, g133 “Counterpoint”
+0.00   for ornaments (Ornaments): g97 “Ornaments”, g139 “Ornaments”, g8 “Ornaments”
+0.00   for pedal (Pedal): g116 “Pedal”, g88 “Pedal”, g111 “Pedal”, g4 “Pedal”
+0.00   for sight (Sight reading): g58 at sight “Sight reading: read it once or twice, then comes another one”, g26 at sight “Sight reading: read it once or twice, then comes another one”, g48 at sight “Sight reading: read it once or twice, then comes another one”, g72 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for rubato (Rubato): g76 “Rubato”, g106 “Rubato”, g56 “Rubato”
+0.00   for cantabile (Cantabile): g8 “Cantabile”, g20 “Cantabile”, g124 “Cantabile”, g94 “Cantabile”
+0.00   for kind:jazz (Jazz): g8 “Jazz”, g76 “Jazz”, g106 “Jazz”, g38 “Jazz”
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): g70 “Voicing 1; also dynamic control”, g75 “Leaps 2”, g125 “Octaves 3”, g58 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 1 (Your weakest areas): g152 “Leaps 2”, g112 “Voicing 1; also dynamic control”, g97 “Octaves 3”, g48 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 2 (Your weakest areas): g94 “Octaves 3; also dynamic control”, g164 “Dynamic control 0; also octaves”, g84 “Voicing 1; also dynamic control”, g19 “Leaps 2”, g26 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 3 (Your weakest areas): g171 “Octaves 3”, g121 “Dynamic control 0”, g56 “Voicing 1; also dynamic control”, g61 “Leaps 2”, g26 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 4 (Your weakest areas): g38 “Dynamic control 0; also octaves”, g103 “Leaps 2”, g53 “Voicing 1”, g3 “Octaves 3”, g72 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): g103 “Leaps”, g11 “Runs”, g142 “Leaps; also runs”, g26 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and jazz for months (Leaps, Jazz): g47 “Leaps”, g86 “Jazz; also leaps”, g145 “Leaps”
+0.00   short romantic rubato (Cantabile, Rubato): g4 “Cantabile”, g116 “Rubato”, g36 “Rubato”
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): g76 “Runs”, g70 “Voicing; also chords”, g56 “Chords; also voicing”, g171 “Octaves”, g138 “Leaps”
+0.00 plays a little, learns fast: around 5.80
+0.00   as it is (Your weakest areas): g94 “Octaves 3; also dynamic control”, g84 “Dynamic control 0; also voicing”, g16 “Leaps 2”, g179 “Voicing 1”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -3 (Your weakest areas): g128 “Leaps 2”, g84 “Dynamic control 0; also voicing”, g125 “Octaves 3”, g18 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -1 (Your weakest areas): g16 “Leaps 2”, g84 “Dynamic control 0; also voicing”, g171 “Octaves 3”, g67 “Voicing 1”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 1 (Your weakest areas): g94 “Octaves 3; also dynamic control”, g128 “Leaps 2”, g84 “Dynamic control 0; also voicing”, g70 “Voicing 1; also dynamic control”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 4 (Your weakest areas): g38 “Dynamic control 0; also octaves”, g178 “Octaves 3; also dynamic control”, g112 “Voicing 1; also dynamic control”, g89 “Leaps 2”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Days (Your weakest areas): g108 “Dynamic control 0; also octaves”, g58 “Leaps 2”, g125 “Octaves 3”, g102 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Weeks (Your weakest areas): g94 “Octaves 3; also dynamic control”, g84 “Dynamic control 0; also voicing”, g16 “Leaps 2”, g179 “Voicing 1”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Months (Your weakest areas): g128 “Leaps 2”, g24 “Octaves 3; also dynamic control”, g14 “Voicing 1; also dynamic control”, g10 “Dynamic control 0; also octaves”, g4 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for dynamics (Dynamic control): g84 “Dynamic control”, g94 “Dynamic control”, g79 “Dynamic control”
+0.00   for voicing (Voicing): g70 “Voicing”, g165 “Voicing”, g67 “Voicing”
+0.00   for leaps (Leaps): g58 “Leaps”, g19 “Leaps”, g61 “Leaps”, g138 “Leaps”
+0.00   for octaves (Octaves): g171 “Octaves”, g31 “Octaves”, g129 “Octaves”
+0.00   for chords (Chords): g43 “Chords”, g4 “Chords”, g84 “Chords”
+0.00   for double (Double notes): g76 “Double notes”, g174 “Double notes”, g43 “Double notes”, g19 “Double notes”
+0.00   for runs (Runs): g76 “Runs”, g25 “Runs”, g165 “Runs”
+0.00   for arpeggios (Arpeggios): g16 “Arpeggios”, g31 “Arpeggios”, g171 “Arpeggios”, g114 “Arpeggios”
+0.00   for repeated (Repeated notes): g49 “Repeated notes”, g88 “Repeated notes”, g147 “Repeated notes”
+0.00   for syncopation (Syncopation): g40 “Syncopation”, g19 “Syncopation”, g138 “Syncopation”, g61 “Syncopation”
+0.00   for cross (Cross rhythms): g76 “Cross rhythms”, g129 “Cross rhythms”, g171 “Cross rhythms”
+0.00   for counterpoint (Counterpoint): g120 “Counterpoint”, g22 “Counterpoint”, g25 “Counterpoint”
+0.00   for ornaments (Ornaments): g120 “Ornaments”, g40 “Ornaments”, g97 “Ornaments”
+0.00   for pedal (Pedal): g4 “Pedal”, g88 “Pedal”, g111 “Pedal”
+0.00   for sight (Sight reading): g4 at sight “Sight reading: read it once or twice, then comes another one”, g134 at sight “Sight reading: read it once or twice, then comes another one”, g102 at sight “Sight reading: read it once or twice, then comes another one”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for rubato (Rubato): g76 “Rubato”, g116 “Rubato”, g16 “Rubato”, g66 “Rubato”
+0.00   for cantabile (Cantabile): g40 “Cantabile”, g174 “Cantabile”, g34 “Cantabile”
+0.00   for kind:jazz (Jazz): g76 “Jazz”, g16 “Jazz”, g138 “Jazz”
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): g70 “Voicing 1; also dynamic control”, g75 “Leaps 2”, g125 “Octaves 3”, g4 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 1 (Your weakest areas): g152 “Leaps 2”, g57 “Voicing 1”, g97 “Octaves 3”, g4 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 2 (Your weakest areas): g94 “Octaves 3; also dynamic control”, g84 “Dynamic control 0; also voicing”, g19 “Leaps 2”, g179 “Voicing 1”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 3 (Your weakest areas): g16 “Leaps 2”, g171 “Octaves 3”, g66 “Dynamic control 0; also octaves”, g4 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 4 (Your weakest areas): g128 “Leaps 2”, g93 “Dynamic control 0”, g43 “Voicing 1”, g4 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): g76 “Runs”, g19 “Leaps”, g25 “Runs”, g138 “Leaps”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and jazz for months (Leaps, Jazz): g82 “Leaps”, g168 “Jazz”, g47 “Leaps”
+0.00   short romantic rubato (Cantabile, Rubato): g4 “Cantabile”, g116 “Rubato”, g36 “Rubato”
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): g76 “Runs”, g43 “Chords”, g165 “Voicing; also runs”, g171 “Octaves”, g19 “Leaps”
+0.00 plays much, learns slowly: around 5.28
+0.00   as it is (Your weakest areas): g171 “Octaves 3”, g43 “Double notes 5; also voicing”, g93 “Dynamic control 0”, g67 “Voicing 1”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -3 (Your weakest areas): g57 “Double notes 5; also voicing”, g164 “Dynamic control 0; also octaves”, g4 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -1 (Your weakest areas): g57 “Double notes 5; also voicing”, g164 “Dynamic control 0; also octaves”, g31 “Octaves 3”, g144 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 1 (Your weakest areas): g171 “Octaves 3”, g43 “Double notes 5; also voicing”, g165 “Voicing 1”, g94 “Dynamic control 0; also octaves”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 4 (Your weakest areas): g112 “Voicing 1; also dynamic control”, g171 “Octaves 3”, g62 “Double notes 5”, g79 “Dynamic control 0”, g174 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Days (Your weakest areas): g81 “Voicing 1”, g31 “Octaves 3”, g102 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Weeks (Your weakest areas): g171 “Octaves 3”, g43 “Double notes 5; also voicing”, g93 “Dynamic control 0”, g67 “Voicing 1”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Months (Your weakest areas): g127 “Double notes 5; also voicing”, g177 “Dynamic control 0”, g164 “Octaves 3; also dynamic control”, g14 “Voicing 1; also dynamic control”, g22 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for dynamics (Dynamic control): g93 “Dynamic control”, g164 “Dynamic control”, g79 “Dynamic control”
+0.00   for voicing (Voicing): g165 “Voicing”, g67 “Voicing”, g43 “Voicing”
+0.00   for leaps (Leaps): g114 “Leaps”
+0.00   for octaves (Octaves): g171 “Octaves”, g31 “Octaves”, g129 “Octaves”
+0.00   for chords (Chords): g43 “Chords”, g57 “Chords”, g4 “Chords”
+0.00   for double (Double notes): g57 “Double notes”, g43 “Double notes”, g155 “Double notes”
+0.00   for runs (Runs): g67 “Runs”, g114 “Runs”, g165 “Runs”
+0.00   for arpeggios (Arpeggios): g7 “Arpeggios”, g31 “Arpeggios”, g171 “Arpeggios”, g114 “Arpeggios”
+0.00   for repeated (Repeated notes): g147 “Repeated notes”, g7 “Repeated notes”, g49 “Repeated notes”
+0.00   for syncopation (Syncopation): g93 “Syncopation”, g79 “Syncopation”
+0.00   for cross (Cross rhythms): g171 “Cross rhythms”, g129 “Cross rhythms”, g31 “Cross rhythms”
+0.00   for counterpoint (Counterpoint): g137 “Counterpoint”, g67 “Counterpoint”, g179 “Counterpoint”
+0.00   for ornaments (Ornaments): g111 “Ornaments”, g22 “Ornaments”, g134 “Ornaments”
+0.00   for pedal (Pedal): g111 “Pedal”, g4 “Pedal”, g79 “Pedal”
+0.00   for sight (Sight reading): g22 at sight “Sight reading: read it once or twice, then comes another one”, g102 at sight “Sight reading: read it once or twice, then comes another one”, g144 at sight “Sight reading: read it once or twice, then comes another one”, g134 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for rubato (Rubato): 
+0.00   for cantabile (Cantabile): g4 “Cantabile”, g165 “Cantabile”, g34 “Cantabile”, g114 “Cantabile”
+0.00   for kind:jazz (Jazz): 
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): g165 “Voicing 1”, g155 “Double notes 5”, g94 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 1 (Your weakest areas): g57 “Double notes 5; also voicing”, g137 “Voicing 1”, g94 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 2 (Your weakest areas): g164 “Dynamic control 0; also octaves”, g84 “Voicing 1; also dynamic control”, g94 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 3 (Your weakest areas): g171 “Octaves 3”, g94 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 4 (Your weakest areas): g43 “Double notes 5; also voicing”, g93 “Dynamic control 0”, g94 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): g67 “Runs”, g114 “Leaps; also runs”, g165 “Runs”, g144 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and jazz for months (Leaps, Jazz): g2 “Leaps”
+0.00   short romantic rubato (Cantabile, Rubato): g4 “Cantabile”
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): g67 “Runs; also voicing”, g43 “Chords; also voicing”, g171 “Octaves”, g165 “Voicing; also runs”, g114 “Leaps; also runs”
+0.00 one book: around 5.00
+0.00   as it is (Your weakest areas): g84 “Dynamic control 0; also voicing”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -3 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g9 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by -1 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 1 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g117 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   shifted by 4 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g126 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Days (Your weakest areas): g108 “Dynamic control 0”, g111 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Weeks (Your weakest areas): g84 “Dynamic control 0; also voicing”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for Months (Your weakest areas): g168 “Voicing 1; also dynamic control”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for dynamics (Dynamic control): g84 “Dynamic control”
+0.00   for voicing (Voicing): g84 “Voicing”
+0.00   for leaps (Leaps): g75 “Leaps”
+0.00   for octaves (Octaves): g171 “Octaves”, g66 “Octaves”
+0.00   for chords (Chords): g57 “Chords”
+0.00   for double (Double notes): g48 “Double notes”
+0.00   for runs (Runs): g114 “Runs”, g30 “Runs”
+0.00   for arpeggios (Arpeggios): g171 “Arpeggios”, g114 “Arpeggios”, g129 “Arpeggios”
+0.00   for repeated (Repeated notes): g21 “Repeated notes”
+0.00   for syncopation (Syncopation): g93 “Syncopation”
+0.00   for cross (Cross rhythms): g129 “Cross rhythms”, g171 “Cross rhythms”
+0.00   for counterpoint (Counterpoint): g120 “Counterpoint”
+0.00   for ornaments (Ornaments): g120 “Ornaments”
+0.00   for pedal (Pedal): g111 “Pedal”
+0.00   for sight (Sight reading): g108 at sight “Sight reading: read it once or twice, then comes another one”, g111 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   for rubato (Rubato): g66 “Rubato”
+0.00   for cantabile (Cantabile): g120 “Cantabile”, g114 “Cantabile”
+0.00   for kind:jazz (Jazz): g48 “Jazz”
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): g165 “Voicing 1”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 1 (Your weakest areas): g57 “Voicing 1”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 2 (Your weakest areas): g84 “Dynamic control 0; also voicing”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 3 (Your weakest areas): g66 “Dynamic control 0”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   of period 4 (Your weakest areas): g93 “Dynamic control 0”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): g75 “Leaps”, g114 “Runs”, g108 at sight “Sight reading: read it once or twice, then comes another one”
+0.00   leaps and jazz for months (Leaps, Jazz): g96 “Jazz; also leaps”
+0.00   short romantic rubato (Cantabile, Rubato): g36 “Rubato”
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): g75 “Leaps”, g171 “Octaves”, g114 “Runs”
+0.00 an empty book: around 5.00
+0.00   as it is (Your weakest areas): 
+0.00   shifted by -3 (Your weakest areas): 
+0.00   shifted by -1 (Your weakest areas): 
+0.00   shifted by 1 (Your weakest areas): 
+0.00   shifted by 4 (Your weakest areas): 
+0.00   for Days (Your weakest areas): 
+0.00   for Weeks (Your weakest areas): 
+0.00   for Months (Your weakest areas): 
+0.00   for dynamics (Dynamic control): 
+0.00   for voicing (Voicing): 
+0.00   for leaps (Leaps): 
+0.00   for octaves (Octaves): 
+0.00   for chords (Chords): 
+0.00   for double (Double notes): 
+0.00   for runs (Runs): 
+0.00   for arpeggios (Arpeggios): 
+0.00   for repeated (Repeated notes): 
+0.00   for syncopation (Syncopation): 
+0.00   for cross (Cross rhythms): 
+0.00   for counterpoint (Counterpoint): 
+0.00   for ornaments (Ornaments): 
+0.00   for pedal (Pedal): 
+0.00   for sight (Sight reading): 
+0.00   for rubato (Rubato): 
+0.00   for cantabile (Cantabile): 
+0.00   for kind:jazz (Jazz): 
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): 
+0.00   of period 1 (Your weakest areas): 
+0.00   of period 2 (Your weakest areas): 
+0.00   of period 3 (Your weakest areas): 
+0.00   of period 4 (Your weakest areas): 
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): 
+0.00   leaps and jazz for months (Leaps, Jazz): 
+0.00   short romantic rubato (Cantabile, Rubato): 
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): 
+0.00 no list: around 5.00
+0.00   as it is (Your weakest areas): 
+0.00   shifted by -3 (Your weakest areas): 
+0.00   shifted by -1 (Your weakest areas): 
+0.00   shifted by 1 (Your weakest areas): 
+0.00   shifted by 4 (Your weakest areas): 
+0.00   for Days (Your weakest areas): 
+0.00   for Weeks (Your weakest areas): 
+0.00   for Months (Your weakest areas): 
+0.00   for dynamics (Dynamic control): 
+0.00   for voicing (Voicing): 
+0.00   for leaps (Leaps): 
+0.00   for octaves (Octaves): 
+0.00   for chords (Chords): 
+0.00   for double (Double notes): 
+0.00   for runs (Runs): 
+0.00   for arpeggios (Arpeggios): 
+0.00   for repeated (Repeated notes): 
+0.00   for syncopation (Syncopation): 
+0.00   for cross (Cross rhythms): 
+0.00   for counterpoint (Counterpoint): 
+0.00   for ornaments (Ornaments): 
+0.00   for pedal (Pedal): 
+0.00   for sight (Sight reading): 
+0.00   for rubato (Rubato): 
+0.00   for cantabile (Cantabile): 
+0.00   for kind:jazz (Jazz): 
+0.00   for kind:nothing (Nothing): 
+0.00   of period 0 (Your weakest areas): 
+0.00   of period 1 (Your weakest areas): 
+0.00   of period 2 (Your weakest areas): 
+0.00   of period 3 (Your weakest areas): 
+0.00   of period 4 (Your weakest areas): 
+0.00   leaps and runs, at sight too (Leaps, Runs, Sight reading): 
+0.00   leaps and jazz for months (Leaps, Jazz): 
+0.00   short romantic rubato (Cantabile, Rubato): 
+0.00   five areas (Voicing, Leaps, Octaves, Chords, Runs): 
+0.00 Days: 4...36, -0.6
+0.00 Weeks: 8...100, 0.0
+0.00 Months: 60...2000, 1.5

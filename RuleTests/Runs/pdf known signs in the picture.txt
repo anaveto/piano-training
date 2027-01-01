@@ -1,0 +1,299 @@
+0.00 nothing before 34: -1 0.2, 0 0.3, 1 0.4, 2 0.3
+0.00 nothing before 35: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 nothing before 36: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 nothing before 37: -1 0.1, 0 0.3, 1 0.3, 2 0.1
+0.00 nothing before 38: -1 0.0, 0 0.1, 1 0.2, 2 0.0
+0.00 nothing drawn, -2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 nothing drawn, -2 read, 0 in the piece: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 nothing drawn, -2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 nothing drawn, -2 read, 2 in the piece: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 nothing drawn, -1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 nothing drawn, -1 read, 0 in the piece: ["D for D♭ in bar 1, as the piece is known."]
+0.00 nothing drawn, -1 read, 1 in the piece: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 nothing drawn, -1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 nothing drawn, 0 read, -2 in the piece: []
+0.00 nothing drawn, 0 read, -1 in the piece: []
+0.00 nothing drawn, 0 read, 1 in the piece: []
+0.00 nothing drawn, 0 read, 2 in the piece: []
+0.00 nothing drawn, 1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 nothing drawn, 1 read, -1 in the piece: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 nothing drawn, 1 read, 0 in the piece: ["D for D♯ in bar 1, as the piece is known."]
+0.00 nothing drawn, 1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 nothing drawn, 2 read, -2 in the piece: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 nothing drawn, 2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 nothing drawn, 2 read, 0 in the piece: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 nothing drawn, 2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 nothing drawn, -2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 nothing drawn, -2 read, 0 in the piece, the bar mended: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 nothing drawn, -2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 nothing drawn, -2 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 nothing drawn, -1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 nothing drawn, -1 read, 0 in the piece, the bar mended: ["D for D♭ in bar 1, as the piece is known."]
+0.00 nothing drawn, -1 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 nothing drawn, -1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 nothing drawn, 0 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D in bar 1."]
+0.00 nothing drawn, 0 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D in bar 1."]
+0.00 nothing drawn, 0 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D in bar 1."]
+0.00 nothing drawn, 0 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D in bar 1."]
+0.00 nothing drawn, 1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 nothing drawn, 1 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 nothing drawn, 1 read, 0 in the piece, the bar mended: ["D for D♯ in bar 1, as the piece is known."]
+0.00 nothing drawn, 1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 nothing drawn, 2 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 nothing drawn, 2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 nothing drawn, 2 read, 0 in the piece, the bar mended: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 nothing drawn, 2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 nothing drawn, -1 in both: -1: -1 0.5, 0 0.4, 1 0.4, 2 0.2; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 nothing drawn, 0 in both: 
+0.00 nothing drawn, 1 in both: 1: -1 0.5, 0 0.4, 1 0.4, 2 0.2; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 nothing drawn, 2 in both: 2: -1 0.5, 0 0.4, 1 0.4, 2 0.2; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a flat before 34: -1 0.4, 0 0.4, 1 0.4, 2 0.3
+0.00 a flat before 35: -1 0.9, 0 0.7, 1 0.4, 2 0.4
+0.00 a flat before 36: -1 0.9, 0 0.7, 1 0.5, 2 0.4
+0.00 a flat before 37: -1 0.4, 0 0.5, 1 0.4, 2 0.4
+0.00 a flat before 38: -1 0.3, 0 0.3, 1 0.4, 2 0.3
+0.00 a flat drawn, -2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a flat drawn, -2 read, 0 in the piece: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a flat drawn, -2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a flat drawn, -2 read, 2 in the piece: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a flat drawn, -1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a flat drawn, -1 read, 0 in the piece: ["The score of the piece has D for D♭ in bar 1."]
+0.00 a flat drawn, -1 read, 1 in the piece: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a flat drawn, -1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a flat drawn, 0 read, -2 in the piece: []
+0.00 a flat drawn, 0 read, -1 in the piece: ["The score of the piece has D♭ for D in bar 1."]
+0.00 a flat drawn, 0 read, 1 in the piece: []
+0.00 a flat drawn, 0 read, 2 in the piece: []
+0.00 a flat drawn, 1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a flat drawn, 1 read, -1 in the piece: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a flat drawn, 1 read, 0 in the piece: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a flat drawn, 1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a flat drawn, 2 read, -2 in the piece: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a flat drawn, 2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a flat drawn, 2 read, 0 in the piece: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a flat drawn, 2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a flat drawn, -2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a flat drawn, -2 read, 0 in the piece, the bar mended: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a flat drawn, -2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a flat drawn, -2 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a flat drawn, -1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a flat drawn, -1 read, 0 in the piece, the bar mended: ["The score of the piece has D for D♭ in bar 1."]
+0.00 a flat drawn, -1 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a flat drawn, -1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a flat drawn, 0 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D in bar 1."]
+0.00 a flat drawn, 0 read, -1 in the piece, the bar mended: ["D♭ for D in bar 1, as the piece is known."]
+0.00 a flat drawn, 0 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D in bar 1."]
+0.00 a flat drawn, 0 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D in bar 1."]
+0.00 a flat drawn, 1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a flat drawn, 1 read, -1 in the piece, the bar mended: ["D♭ for D♯ in bar 1, as the piece is known."]
+0.00 a flat drawn, 1 read, 0 in the piece, the bar mended: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a flat drawn, 1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a flat drawn, 2 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a flat drawn, 2 read, -1 in the piece, the bar mended: ["D♭ for D𝄪 in bar 1, as the piece is known."]
+0.00 a flat drawn, 2 read, 0 in the piece, the bar mended: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a flat drawn, 2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a flat drawn, -1 in both: -1: -1 0.9, 0 0.7, 1 0.5, 2 0.4; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a flat drawn, 0 in both: 
+0.00 a flat drawn, 1 in both: 1: -1 0.9, 0 0.7, 1 0.5, 2 0.4; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a flat drawn, 2 in both: 2: -1 0.9, 0 0.7, 1 0.5, 2 0.4; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a natural before 34: -1 0.5, 0 0.5, 1 0.4, 2 0.4
+0.00 a natural before 35: -1 0.6, 0 0.9, 1 0.7, 2 0.5
+0.00 a natural before 36: -1 0.6, 0 0.9, 1 0.7, 2 0.4
+0.00 a natural before 37: -1 0.3, 0 0.4, 1 0.4, 2 0.5
+0.00 a natural before 38: -1 0.3, 0 0.3, 1 0.3, 2 0.2
+0.00 a natural drawn, -2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a natural drawn, -2 read, 0 in the piece: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a natural drawn, -2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a natural drawn, -2 read, 2 in the piece: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a natural drawn, -1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a natural drawn, -1 read, 0 in the piece: ["D for D♭ in bar 1, as the piece is known."]
+0.00 a natural drawn, -1 read, 1 in the piece: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a natural drawn, -1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a natural drawn, 0 read, -2 in the piece: []
+0.00 a natural drawn, 0 read, -1 in the piece: []
+0.00 a natural drawn, 0 read, 1 in the piece: []
+0.00 a natural drawn, 0 read, 2 in the piece: []
+0.00 a natural drawn, 1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a natural drawn, 1 read, -1 in the piece: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a natural drawn, 1 read, 0 in the piece: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a natural drawn, 1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a natural drawn, 2 read, -2 in the piece: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a natural drawn, 2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a natural drawn, 2 read, 0 in the piece: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a natural drawn, 2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a natural drawn, -2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a natural drawn, -2 read, 0 in the piece, the bar mended: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a natural drawn, -2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a natural drawn, -2 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a natural drawn, -1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a natural drawn, -1 read, 0 in the piece, the bar mended: ["D for D♭ in bar 1, as the piece is known."]
+0.00 a natural drawn, -1 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a natural drawn, -1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a natural drawn, 0 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D in bar 1."]
+0.00 a natural drawn, 0 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D in bar 1."]
+0.00 a natural drawn, 0 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D in bar 1."]
+0.00 a natural drawn, 0 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D in bar 1."]
+0.00 a natural drawn, 1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a natural drawn, 1 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a natural drawn, 1 read, 0 in the piece, the bar mended: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a natural drawn, 1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a natural drawn, 2 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a natural drawn, 2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a natural drawn, 2 read, 0 in the piece, the bar mended: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a natural drawn, 2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a natural drawn, -1 in both: -1: -1 0.6, 0 0.9, 1 0.7, 2 0.4; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a natural drawn, 0 in both: 
+0.00 a natural drawn, 1 in both: 1: -1 0.6, 0 0.9, 1 0.7, 2 0.4; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a natural drawn, 2 in both: 2: -1 0.6, 0 0.9, 1 0.7, 2 0.4; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a sharp before 34: -1 0.6, 0 0.5, 1 0.4, 2 0.5
+0.00 a sharp before 35: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 a sharp before 36: -1 0.6, 0 0.7, 1 0.9, 2 0.5
+0.00 a sharp before 37: -1 0.4, 0 0.5, 1 0.6, 2 0.5
+0.00 a sharp before 38: -1 0.4, 0 0.3, 1 0.3, 2 0.2
+0.00 a sharp drawn, -2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a sharp drawn, -2 read, 0 in the piece: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a sharp drawn, -2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a sharp drawn, -2 read, 2 in the piece: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a sharp drawn, -1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a sharp drawn, -1 read, 0 in the piece: ["D for D♭ in bar 1, as the piece is known."]
+0.00 a sharp drawn, -1 read, 1 in the piece: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a sharp drawn, -1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a sharp drawn, 0 read, -2 in the piece: []
+0.00 a sharp drawn, 0 read, -1 in the piece: []
+0.00 a sharp drawn, 0 read, 1 in the piece: ["The score of the piece has D♯ for D in bar 1."]
+0.00 a sharp drawn, 0 read, 2 in the piece: []
+0.00 a sharp drawn, 1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a sharp drawn, 1 read, -1 in the piece: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a sharp drawn, 1 read, 0 in the piece: ["The score of the piece has D for D♯ in bar 1."]
+0.00 a sharp drawn, 1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a sharp drawn, 2 read, -2 in the piece: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a sharp drawn, 2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a sharp drawn, 2 read, 0 in the piece: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a sharp drawn, 2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a sharp drawn, -2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a sharp drawn, -2 read, 0 in the piece, the bar mended: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a sharp drawn, -2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a sharp drawn, -2 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a sharp drawn, -1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a sharp drawn, -1 read, 0 in the piece, the bar mended: ["D for D♭ in bar 1, as the piece is known."]
+0.00 a sharp drawn, -1 read, 1 in the piece, the bar mended: ["D♯ for D♭ in bar 1, as the piece is known."]
+0.00 a sharp drawn, -1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a sharp drawn, 0 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D in bar 1."]
+0.00 a sharp drawn, 0 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D in bar 1."]
+0.00 a sharp drawn, 0 read, 1 in the piece, the bar mended: ["D♯ for D in bar 1, as the piece is known."]
+0.00 a sharp drawn, 0 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D in bar 1."]
+0.00 a sharp drawn, 1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a sharp drawn, 1 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a sharp drawn, 1 read, 0 in the piece, the bar mended: ["The score of the piece has D for D♯ in bar 1."]
+0.00 a sharp drawn, 1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a sharp drawn, 2 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a sharp drawn, 2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a sharp drawn, 2 read, 0 in the piece, the bar mended: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a sharp drawn, 2 read, 1 in the piece, the bar mended: ["D♯ for D𝄪 in bar 1, as the piece is known."]
+0.00 a sharp drawn, -1 in both: -1: -1 0.6, 0 0.7, 1 0.9, 2 0.5; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a sharp drawn, 0 in both: 
+0.00 a sharp drawn, 1 in both: 1: -1 0.6, 0 0.7, 1 0.9, 2 0.5; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a sharp drawn, 2 in both: 2: -1 0.6, 0 0.7, 1 0.9, 2 0.5; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a double sharp before 34: -1 0.4, 0 0.4, 1 0.4, 2 0.3
+0.00 a double sharp before 35: -1 0.5, 0 0.5, 1 0.4, 2 0.7
+0.00 a double sharp before 36: -1 0.5, 0 0.5, 1 0.4, 2 0.7
+0.00 a double sharp before 37: -1 0.2, 0 0.4, 1 0.4, 2 0.2
+0.00 a double sharp before 38: -1 0.0, 0 0.2, 1 0.2, 2 0.2
+0.00 a double sharp drawn, -2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -2 read, 0 in the piece: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -2 read, 2 in the piece: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a double sharp drawn, -1 read, 0 in the piece: ["D for D♭ in bar 1, as the piece is known."]
+0.00 a double sharp drawn, -1 read, 1 in the piece: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a double sharp drawn, -1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a double sharp drawn, 0 read, -2 in the piece: []
+0.00 a double sharp drawn, 0 read, -1 in the piece: []
+0.00 a double sharp drawn, 0 read, 1 in the piece: []
+0.00 a double sharp drawn, 0 read, 2 in the piece: ["The score of the piece has D𝄪 for D in bar 1."]
+0.00 a double sharp drawn, 1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a double sharp drawn, 1 read, -1 in the piece: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a double sharp drawn, 1 read, 0 in the piece: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a double sharp drawn, 1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a double sharp drawn, 2 read, -2 in the piece: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a double sharp drawn, 2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a double sharp drawn, 2 read, 0 in the piece: ["The score of the piece has D for D𝄪 in bar 1."]
+0.00 a double sharp drawn, 2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a double sharp drawn, -2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -2 read, 0 in the piece, the bar mended: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -2 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a double sharp drawn, -1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a double sharp drawn, -1 read, 0 in the piece, the bar mended: ["D for D♭ in bar 1, as the piece is known."]
+0.00 a double sharp drawn, -1 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a double sharp drawn, -1 read, 2 in the piece, the bar mended: ["D𝄪 for D♭ in bar 1, as the piece is known."]
+0.00 a double sharp drawn, 0 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D in bar 1."]
+0.00 a double sharp drawn, 0 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D in bar 1."]
+0.00 a double sharp drawn, 0 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D in bar 1."]
+0.00 a double sharp drawn, 0 read, 2 in the piece, the bar mended: ["D𝄪 for D in bar 1, as the piece is known."]
+0.00 a double sharp drawn, 1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a double sharp drawn, 1 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a double sharp drawn, 1 read, 0 in the piece, the bar mended: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a double sharp drawn, 1 read, 2 in the piece, the bar mended: ["D𝄪 for D♯ in bar 1, as the piece is known."]
+0.00 a double sharp drawn, 2 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a double sharp drawn, 2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a double sharp drawn, 2 read, 0 in the piece, the bar mended: ["The score of the piece has D for D𝄪 in bar 1."]
+0.00 a double sharp drawn, 2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a double sharp drawn, -1 in both: -1: -1 0.5, 0 0.5, 1 0.4, 2 0.7; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a double sharp drawn, 0 in both: 
+0.00 a double sharp drawn, 1 in both: 1: -1 0.5, 0 0.5, 1 0.4, 2 0.7; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a double sharp drawn, 2 in both: 2: -1 0.5, 0 0.5, 1 0.4, 2 0.7; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a double flat before 34: -1 0.4, 0 0.2, 1 0.3, 2 0.3
+0.00 a double flat before 35: -1 0.8, 0 0.7, 1 0.4, 2 0.5
+0.00 a double flat before 36: -1 0.8, 0 0.7, 1 0.4, 2 0.5
+0.00 a double flat before 37: -1 0.3, 0 0.4, 1 0.4, 2 0.4
+0.00 a double flat before 38: -1 0.3, 0 0.3, 1 0.4, 2 0.3
+0.00 a double flat drawn, -2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a double flat drawn, -2 read, 0 in the piece: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a double flat drawn, -2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a double flat drawn, -2 read, 2 in the piece: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a double flat drawn, -1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a double flat drawn, -1 read, 0 in the piece: ["The score of the piece has D for D♭ in bar 1."]
+0.00 a double flat drawn, -1 read, 1 in the piece: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a double flat drawn, -1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a double flat drawn, 0 read, -2 in the piece: []
+0.00 a double flat drawn, 0 read, -1 in the piece: ["The score of the piece has D♭ for D in bar 1."]
+0.00 a double flat drawn, 0 read, 1 in the piece: []
+0.00 a double flat drawn, 0 read, 2 in the piece: []
+0.00 a double flat drawn, 1 read, -2 in the piece: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a double flat drawn, 1 read, -1 in the piece: ["The score of the piece has D♭ for D♯ in bar 1."]
+0.00 a double flat drawn, 1 read, 0 in the piece: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a double flat drawn, 1 read, 2 in the piece: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a double flat drawn, 2 read, -2 in the piece: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a double flat drawn, 2 read, -1 in the piece: ["The score of the piece has D♭ for D𝄪 in bar 1."]
+0.00 a double flat drawn, 2 read, 0 in the piece: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a double flat drawn, 2 read, 1 in the piece: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a double flat drawn, -2 read, -1 in the piece, the bar mended: ["The score of the piece has D♭ for D𝄫 in bar 1."]
+0.00 a double flat drawn, -2 read, 0 in the piece, the bar mended: ["The score of the piece has D for D𝄫 in bar 1."]
+0.00 a double flat drawn, -2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄫 in bar 1."]
+0.00 a double flat drawn, -2 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D𝄫 in bar 1."]
+0.00 a double flat drawn, -1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♭ in bar 1."]
+0.00 a double flat drawn, -1 read, 0 in the piece, the bar mended: ["The score of the piece has D for D♭ in bar 1."]
+0.00 a double flat drawn, -1 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D♭ in bar 1."]
+0.00 a double flat drawn, -1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♭ in bar 1."]
+0.00 a double flat drawn, 0 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D in bar 1."]
+0.00 a double flat drawn, 0 read, -1 in the piece, the bar mended: ["D♭ for D in bar 1, as the piece is known."]
+0.00 a double flat drawn, 0 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D in bar 1."]
+0.00 a double flat drawn, 0 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D in bar 1."]
+0.00 a double flat drawn, 1 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D♯ in bar 1."]
+0.00 a double flat drawn, 1 read, -1 in the piece, the bar mended: ["D♭ for D♯ in bar 1, as the piece is known."]
+0.00 a double flat drawn, 1 read, 0 in the piece, the bar mended: ["D for D♯ in bar 1, as the piece is known."]
+0.00 a double flat drawn, 1 read, 2 in the piece, the bar mended: ["The score of the piece has D𝄪 for D♯ in bar 1."]
+0.00 a double flat drawn, 2 read, -2 in the piece, the bar mended: ["The score of the piece has D𝄫 for D𝄪 in bar 1."]
+0.00 a double flat drawn, 2 read, -1 in the piece, the bar mended: ["D♭ for D𝄪 in bar 1, as the piece is known."]
+0.00 a double flat drawn, 2 read, 0 in the piece, the bar mended: ["D for D𝄪 in bar 1, as the piece is known."]
+0.00 a double flat drawn, 2 read, 1 in the piece, the bar mended: ["The score of the piece has D♯ for D𝄪 in bar 1."]
+0.00 a double flat drawn, -1 in both: -1: -1 0.8, 0 0.7, 1 0.4, 2 0.5; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a double flat drawn, 0 in both: 
+0.00 a double flat drawn, 1 in both: 1: -1 0.8, 0 0.7, 1 0.4, 2 0.5; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a double flat drawn, 2 in both: 2: -1 0.8, 0 0.7, 1 0.4, 2 0.5; 0: -1 0.5, 0 0.4, 1 0.4, 2 0.2
+0.00 a sharp before the head by 0.20: 0.5
+0.00 a sharp before the head by 0.70 to 1.20: 0.8
+0.00 a sharp before the head by 1.70 to 4.70: 0.9
+0.00 a sharp before the head by 5.20: 0.5
+0.00 a sharp before the head by 5.70 to 6.20: 0.4

@@ -121,7 +121,7 @@ extension Sheet {
         guard all.count > 1, let number = all.firstIndex(of: movement) else { return nil }
         let signs = (bars[movement.lowerBound].signs ?? []).filter { $0.tick == 0 }
         let text = (signs.first { $0.name == "movement" } ?? signs.first { Sign.isNumbered($0.text ?? "") } ?? signs.first { $0.name == "tempo" })?.text?.trimmingCharacters(in: CharacterSet(charactersIn: " .,:;")) ?? ""
-        return text.isEmpty ? "movement \(number + 1)" : text == text.uppercased() ? text.capitalized : text
+        return text.isEmpty ? "movement \(number + 1)" : text == text.uppercased() ? text.capitalized.replacing(#/\b[IVX][ivx]+\b/#) { $0.output.uppercased() } : text
     }
 }
 
@@ -162,8 +162,7 @@ extension Sheet.Sign {
     }
     /// "D.C. al Fine", "To Coda", "Fine": words that say where to go on.
     static func isJump(_ text: String) -> Bool {
-        let own = text.lowercased().replacingOccurrences(of: " ", with: "")
-        return isFine(text) || ["d.c", "dacapo", "d.s", "dalsegno", "tocoda", "alcoda"].contains { own.contains($0) }
+        isFine(text) || text.range(of: #"(?i)\bd *\. *[cs]\b|\bda *capo|\bdal *segno|\b(to|al) *coda"#, options: .regularExpression) != nil
     }
     static func isTempo(_ text: String) -> Bool { let own = text.lowercased(); return tempi.contains { own.hasPrefix($0) } }
 
@@ -214,7 +213,10 @@ extension Sheet.Sign {
         // Swing is kept by the bar (Swing.swift).
         if Sheet.swing(e) != nil { words = "" }
         let jump = ["dacapo": "D.C.", "dalsegno": "D.S.", "tocoda": "To Coda", "fine": "Fine"].first { sound[$0.key] != nil && sound[$0.key] != "no" }?.value
-        if isJump(words) || jump != nil { add("jump", 1, words.isEmpty ? jump : words) } else if !words.isEmpty {
+        if isJump(words) || jump != nil {
+            add("jump", 1, words.isEmpty ? jump : words)
+            if !words.isEmpty, !isJump(words) { out[out.count - 1].goes = jump }
+        } else if !words.isEmpty {
             let speed = sound["tempo"].flatMap(Double.init).flatMap { Int(exactly: $0.rounded()) }.flatMap { (10..<1000).contains($0) ? $0 : nil }
             let isAlone = !out.contains { $0.name == "metronome" }
             // The name of a movement stands in larger letters than its tempo.
@@ -252,8 +254,8 @@ extension Sheet.Sign {
         case "movement": kind = Node("words", ["font-weight": "bold", "font-size": "16"], text: text ?? "")
         case "jump":
             kind = Node("words", ["font-weight": "bold"], text: text ?? "")
-            let own = (text ?? "").lowercased().replacingOccurrences(of: " ", with: "")
-            sound = Node("sound", Self.isFine(text ?? "") && !own.contains("dacapo") ? ["fine": "yes"] : own.contains("tocoda") ? ["tocoda": "coda"] : own.contains("d.s") || own.contains("dalsegno") ? ["dalsegno": "segno"] : ["dacapo": "yes"])
+            let says = goes ?? text ?? "", own = says.lowercased().replacingOccurrences(of: " ", with: "")
+            sound = Node("sound", Self.isFine(says) && !own.contains("dacapo") ? ["fine": "yes"] : own.contains("tocoda") ? ["tocoda": "coda"] : own.contains("d.s") || own.contains("dalsegno") ? ["dalsegno": "segno"] : ["dacapo": "yes"])
         case "rehearsal": kind = Node("rehearsal", text: text ?? "")
         case "segno", "coda": kind = Node(name)
         case "metronome":
@@ -489,9 +491,9 @@ extension Sheet {
     /// As the app writes chords: ♭ and ♯ in place of b and #.
     static func tidy(harmony text: String) -> String {
         guard let own = parts(harmony: text) else { return text.trimmingCharacters(in: .whitespaces) }
-        let kind = own.kind.replacingOccurrences(of: "#", with: "♯").replacingOccurrences(of: #"b(?=\d)"#, with: "♭", options: .regularExpression)
-        return own.root.step + signs[own.root.alter]! + kind + (own.bass.map { "/" + $0.step + signs[$0.alter]! } ?? "")
+        return own.root.step + signs[own.root.alter]! + tidy(kind: own.kind) + (own.bass.map { "/" + $0.step + signs[$0.alter]! } ?? "")
     }
+    private static func tidy(kind: String) -> String { kind.replacingOccurrences(of: "#", with: "♯").replacingOccurrences(of: #"b(?=\d)"#, with: "♭", options: .regularExpression) }
 
     static func moved(harmony text: String, by steps: Int) -> String {
         guard let own = parts(harmony: text) else { return text }
@@ -503,7 +505,8 @@ extension Sheet {
         var out: [Node]
         if let own = parts(harmony: text) {
             func note(_ name: String, _ note: (step: String, alter: Int)) -> Node { Node(name, [:], [Node(name + "-step", text: note.step)] + (note.alter == 0 ? [] : [Node(name + "-alter", text: "\(note.alter)")])) }
-            let kind = kinds.first { $0.0 == own.kind }?.1 ?? kinds.filter { !$0.0.isEmpty && own.kind.hasPrefix($0.0) }.max { $0.0.count < $1.0.count }?.1 ?? "other"
+            let plain = tidy(kind: own.kind).replacing(#/\(([♭♯]\d+)\)/#) { $0.output.1 }
+            let kind = kinds.first { $0.0 == plain }?.1 ?? kinds.filter { !$0.0.isEmpty && plain.hasPrefix($0.0) }.max { $0.0.count < $1.0.count }?.1 ?? "other"
             out = [note("root", own.root), Node("kind", ["text": own.kind], text: kind)] + (own.bass.map { [note("bass", $0)] } ?? [])
         } else { out = [Node("root", [:], [Node("root-step", ["text": ""], text: "C")]), Node("kind", ["text": text], text: "none")] }
         return Node("harmony", [:], out + [Node("staff", text: "\(staff + 1)")])
@@ -519,6 +522,8 @@ extension Sheet {
             let type = degree.text("degree-type") ?? "add"
             return (type == "subtract" ? "no" : type == "add" && (degree.number("degree-alter") ?? 0) == 0 ? "add" : "") + (signs[degree.number("degree-alter") ?? 0] ?? "") + value
         }
-        return tidy(harmony: root + (kind.attributes["text"] ?? kinds.first { $0.1 == kind.text }?.0 ?? "") + (more.isEmpty ? "" : more.count == 1 && !more[0].hasPrefix("add") && !more[0].hasPrefix("no") ? more[0] : "(" + more.joined(separator: ",") + ")") + (name("bass").map { "/" + $0 } ?? ""))
+        let own = kind.attributes["text"] ?? kinds.first { $0.1 == kind.text }?.0 ?? ""
+        // Right after the root a ♯ or ♭ would be the root's own.
+        return tidy(harmony: root + own + (more.isEmpty ? "" : more.count == 1 && !own.isEmpty && !more[0].hasPrefix("add") && !more[0].hasPrefix("no") ? more[0] : "(" + more.joined(separator: ",") + ")") + (name("bass").map { "/" + $0 } ?? ""))
     }
 }

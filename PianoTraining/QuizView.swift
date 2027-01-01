@@ -52,7 +52,7 @@ struct ByEarView: View {
         .navigationTitle(Subject.byEar.title)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: settings) { course.adopt(settings) }
-        .toolbar { AboutButton(.byEar, settings); SettingsButton(shows: $showsSettings) }
+        .toolbar { HistoryButton(player: player, statistics: statistics, subject: .byEar); AboutButton(.byEar, settings); SettingsButton(shows: $showsSettings) }
         .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
         .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .byEar, color: settings.color(.wrong)) }
         .sheet(isPresented: $chooses) { QuizChoice(settings: $settings, subject: .byEar, chooses: $chooses) }

@@ -1,0 +1,116 @@
+    log 1000.000 passages starts: the piece
+    log 1000.000 piece the piece: 8 bars of 8, 0 times to another place of the page, 0 places in another tempo
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 no exercise after the 1 on the page: nothing was found; the last one stands there
+    log 1000.000 exercise the piece in C at 0.0 from 0: Made for the tests
+C · in free tempo
+0.00 what to do, number 1: Learn a piece | No beat: play it as often as you like, then press Done.
+  What counts: What you played right turns green, and nothing is wrong. Notes that you leave out stay black. The result names the bars in which you left out notes.
+0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
+    log 1000.004 hit 48 at 0 staff 1, no beat
+    log 1000.004 hit 72 at 0 staff 0, no beat
+    log 1000.304 hit 74 at 480 staff 0, no beat
+    log 1000.604 hit 76 at 720 staff 0, no beat
+    log 1000.904 hit 55 at 960 staff 1, no beat
+    log 1000.904 hit 77 at 960 staff 0, no beat
+    log 1001.204 free 61: not what comes at 1680
+    log 1001.504 free 81: not what comes at 1680
+    log 1001.504 hit 53 at 1920 staff 1, no beat
+    log 1001.504 free 61: not what comes at 1920
+    log 1001.804 free 45: not what comes at 1920
+    log 1002.104 free 60: not what comes at 1920
+    log 1002.104 free 79: no place in the music is certain
+    log 1002.404 hit 79 at 2880 staff 0, no beat
+    log 1002.404 hit 55 at 3840 staff 1, no beat
+    log 1002.404 hit 76 at 3840 staff 0, no beat
+    log 1002.404 hit 48 at 3840 staff 1, no beat
+    log 1002.404 hit 72 at 3840 staff 0, no beat
+    log 1002.704 hit 77 at 4320 staff 0, no beat
+    log 1002.704 hit 74 at 4320 staff 0, no beat
+    log 1002.704 free 61: not what comes at 4800
+    log 1003.004 hit 43 at 4800 staff 1, no beat
+    log 1003.004 hit 76 at 4800 staff 0, no beat
+    log 1003.004 free 43: not what comes at 4800
+    log 1003.004 hit 79 at 4800 staff 0, no beat
+    log 1003.304 hit 53 at 5760 staff 1, no beat
+    log 1003.304 hit 77 at 5760 staff 0, no beat
+    log 1003.604 hit 79 at 5920 staff 0, no beat
+    log 1003.904 hit 81 at 6080 staff 0, no beat
+    log 1004.204 hit 55 at 6240 staff 1, no beat
+    log 1004.204 hit 79 at 6240 staff 0, no beat
+    log 1004.204 free 79: not what comes at 6720
+    log 1004.504 hit 57 at 6720 staff 1, no beat
+    log 1004.504 hit 77 at 6720 staff 0, no beat
+    log 1004.804 hit 76 at 6960 staff 0, no beat
+    log 1005.104 hit 74 at 7200 staff 0, no beat
+5.10 playing, exercise 0, row 1 · asks whether it is done · 0 of 0
+    log 1005.404 hit 76 at 7680 staff 0, no beat
+    log 1005.404 free 36: not what comes at 7680
+    log 1005.704 hit 52 at 8160 staff 1, no beat
+    log 1006.004 hit 55 at 8640 staff 1, no beat
+    log 1006.304 hit 52 at 9120 staff 1, no beat
+    log 1006.604 hit 55 at 9600 staff 1, no beat
+    log 1006.604 hit 79 at 9600 staff 0, no beat
+    log 1007.204 free 76: not what comes at 9720
+    log 1007.204 free 76: not what comes at 9720
+    log 1007.504 free 74: no place in the music is certain
+    log 1007.804 free 61: no place in the music is certain
+    log 1008.104 free 53: no place in the music is certain
+    log 1008.104 hit 53 at 10560 staff 1, no beat
+    log 1008.104 hit 71 at 10560 staff 0, no beat
+    log 1008.404 hit 67 at 11040 staff 0, no beat
+    log 1008.404 hit 50 at 11040 staff 1, no beat
+    log 1008.404 free 61: not what comes at 11520
+    log 1008.704 hit 52 at 11520 staff 1, no beat
+    log 1008.704 hit 72 at 11520 staff 0, no beat
+    log 1009.004 hit 55 at 12000 staff 1, no beat
+    log 1009.304 hit 60 at 12480 staff 1, no beat
+    log 1009.604 hit 55 at 13440 staff 1, no beat
+    log 1009.604 hit 48 at 13440 staff 1, no beat
+    log 1009.604 free 61: not what comes at 13440
+    log 1009.604 hit 72 at 13440 staff 0, no beat
+    log 1009.904 done with the piece
+    log 1009.904 judged the piece: 44 green, 0 yellow, 10 red of 54, 13 other keys; no beat; 10 wrong; red at 1680 staff 0: G missed; red at 1680 staff 1: C♯ is not asked for here; red at 1680 staff 0: A is not asked for here; red at 1920 staff 0: A missed; red at 1920 staff 1: C♯ is not asked for here; red at 1920 staff 1: A is not asked for here; red at 1920 staff 1: C is not asked for here; red at 2400 staff 1: A missed; red at 2880 staff 1: C missed; red at 4800 staff 1: G missed; red at 4800 staff 1: C♯ is not asked for here; red at 4800 staff 1: G is not asked for here; red at 6720 staff 0: G is not asked for here; red at 7680 staff 1: C missed; red at 7680 staff 1: C is not asked for here; red at 9720 staff 0: F missed; red at 9720 staff 0: E is not asked for here; red at 9720 staff 0: E is not asked for here; red at 9840 staff 0: E missed; red at 9960 staff 0: D missed; red at 10080 staff 0: C missed; red at 11520 staff 1: C♯ is not asked for here; red at 13440 staff 1: C♯ is not asked for here
+    log 1009.904 exercise the piece in C right 0.814 staves [0.8, 0.833] tempo 90
+    log 1009.904 whole piece the piece: 814 of 1000 right, tempo 175 of 80: none, 950 and four fifths of the tempo are asked for
+    log 1009.904 report Free tempo · 175 quarter notes a minute · bars 1, 2, 5, 6 again
+    log 1009.904 passages stops after 1 exercises: the last one is over
+9.90 what to do: nothing
+9.90 stopped, exercise 0, row 1 · 0 of 0 · says Free tempo · 175 quarter notes a minute · bars 1, 2, 5, 6 again
+9.90 stopped, exercise 0, row 1 · 0 of 0 · says Free tempo · 175 quarter notes a minute · bars 1, 2, 5, 6 again
+9.90 exercise 0: the piece, C, 90 a minute, 15360 long, Made for the tests
+C · in free tempo, all by the player, hand both
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l 7680+1440:76 7680+0:76 9120+480:0 7680+480:48l 8160+480:52l 8640+480:55l 9120+480:52l 9600+120:79 9720+120:77 9840+120:76 9960+120:74 10080+480:72 10560+480:71 11040+480:67 9600+960:55l 10560+480:53l 11040+480:50l 11520+1440:72 12960+480:0 11520+480:52l 12000+480:55l 12480+960:60l 13440+1920:72 13440+1920:48l 13440+1920:55l
+  marks gggg-gg-g-g--ggggggggg-gggggggggggg--gggg----gggggg-gggggg, 44.0 of 54
+  signs 
+  wrong at 1680: missed | G missed
+  wrong at 1920: missed | A missed
+  wrong at 2400: missed | A missed
+  wrong at 2880: missed | C missed
+  wrong at 4800: missed | G missed
+  wrong at 7680: missed | C missed
+  wrong at 9720: missed | F missed
+  wrong at 9840: missed | E missed
+  wrong at 9960: missed | D missed
+  wrong at 10080: missed | C missed
+  wrong at 1680: wrong key | C♯ is not asked for here
+  wrong at 1680: wrong key | A is not asked for here
+  wrong at 1920: wrong key | C♯ is not asked for here
+  wrong at 1920: wrong key | A is not asked for here
+  wrong at 1920: wrong key | C is not asked for here
+  wrong at 4800: wrong key | C♯ is not asked for here
+  wrong at 4800: wrong key | G is not asked for here
+  wrong at 6720: wrong key | G is not asked for here
+  wrong at 7680: wrong key | C is not asked for here
+  wrong at 9720: wrong key | E is not asked for here
+  wrong at 9720: wrong key | E is not asked for here
+  wrong at 11520: wrong key | C♯ is not asked for here
+  wrong at 13440: wrong key | C♯ is not asked for here
+  wrong keys 
+  44 green, 0 yellow, 10 red of 54, 13 other keys; no beat; 10 wrong; red at 1680 staff 0: G missed; red at 1680 staff 1: C♯ is not asked for here; red at 1680 staff 0: A is not asked for here; red at 1920 staff 0: A missed; red at 1920 staff 1: C♯ is not asked for here; red at 1920 staff 1: A is not asked for here; red at 1920 staff 1: C is not asked for here; red at 2400 staff 1: A missed; red at 2880 staff 1: C missed; red at 4800 staff 1: G missed; red at 4800 staff 1: C♯ is not asked for here; red at 4800 staff 1: G is not asked for here; red at 6720 staff 0: G is not asked for here; red at 7680 staff 1: C missed; red at 7680 staff 1: C is not asked for here; red at 9720 staff 0: F missed; red at 9720 staff 0: E is not asked for here; red at 9720 staff 0: E is not asked for here; red at 9840 staff 0: E missed; red at 9960 staff 0: D missed; red at 10080 staff 0: C missed; red at 11520 staff 1: C♯ is not asked for here; red at 13440 staff 1: C♯ is not asked for here
+9.90 the app played 
+9.90 beats 
+9.90 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"the piece","key":7,"kind":"piece","notes":[[0,48,1,2,0,-1,66,1,0],[0,72,0,2,0,-1,60,0,0],[480,74,0,2,0,-1,67,0,0],[720,76,0,2,0,-1,60,0,0],[960,55,1,2,0,-1,62,1,0],[960,77,0,2,0,-1,68,0,0],[1680,79,0,0,-9999,-1,-1,0,0],[1920,53,1,2,0,-1,63,1,0],[1920,81,0,0,-9999,-1,-1,0,1],[2400,57,1,0,-9999,-1,-1,1,0],[2880,60,1,0,-9999,-1,-1,1,1],[2880,79,0,2,0,-1,65,0,0],[3840,48,1,2,0,-1,62,1,0],[3840,55,1,2,0,-1,60,1,0],[3840,72,0,2,0,-1,118,0,0],[3840,76,0,2,0,-1,63,0,0],[4320,74,0,2,0,-1,63,0,0],[4320,77,0,2,0,-1,63,0,0],[4800,43,1,2,0,-1,67,1,0],[4800,55,1,0,-9999,-1,-1,1,0],[4800,76,0,2,0,-1,61,0,0],[4800,79,0,2,0,-1,61,0,0],[5760,53,1,2,0,-1,68,1,0],[5760,77,0,2,0,-1,62,0,0],[5920,79,0,2,0,-1,68,0,0],[6080,81,0,2,0,-1,61,0,1],[6240,55,1,2,0,-1,66,1,0],[6240,79,0,2,0,-1,60,0,0],[6720,57,1,2,0,-1,64,1,0],[6720,77,0,2,0,-1,64,0,0],[6960,76,0,2,0,-1,62,0,0],[7200,74,0,2,0,-1,61,0,0],[7680,48,1,0,-9999,-1,-1,1,0],[7680,76,0,2,0,-1,68,0,0],[8160,52,1,2,0,-1,62,1,0],[8640,55,1,2,0,-1,63,1,0],[9120,52,1,2,0,-1,64,1,0],[9600,55,1,2,0,-1,65,1,0],[9600,79,0,2,0,-1,68,0,0],[9720,77,0,0,-9999,-1,-1,0,0],[9840,76,0,0,-9999,-1,-1,0,0],[9960,74,0,0,-9999,-1,-1,0,0],[10080,72,0,0,-9999,-1,-1,0,0],[10560,53,1,2,0,-1,66,1,0],[10560,71,0,2,0,-1,118,0,0],[11040,50,1,2,0,-1,63,1,0],[11040,67,0,2,0,-1,68,0,0],[11520,52,1,2,0,-1,61,1,0],[11520,72,0,2,0,-1,61,0,0],[12000,55,1,2,0,-1,62,1,0],[12480,60,1,2,0,-1,60,1,1],[13440,48,1,2,0,-1,63,1,0],[13440,55,1,2,0,-1,61,1,0],[13440,72,0,2,0,-1,66,0,0]],"share":0.814,"tempo":90,"wrong":[[1680,61,1],[1680,81,0],[1920,61,1],[1920,45,1],[1920,60,1],[4800,61,1],[4800,43,1],[6720,79,0],[7680,36,1],[9720,76,0],[9720,76,0],[11520,61,1],[13440,61,1]]}
+9.90 file /statistics/2026-11-06.json
+  {"passages Made for the tests":{"count":54,"points":44}}

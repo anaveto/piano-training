@@ -1,0 +1,159 @@
+0.00 bar 0: Made up, bar 1, 1920 long, ["[0]:4", "[4]:4", "[2]:4", "[4]:4"]
+0.00   0 in C for 1920 under 127: C3:4 G3:4 E3:4 G3:4
+0.00   0 in G♭ for 960 under 55: Gb2:4 Db3:4
+0.00   0 in C♯m for 1440 under 40: C#2:4 G#2:4 E#2:4
+0.00   1 in C for 1920 under 127: D3:4 A3:4 F3:4 A3:4
+0.00   1 in G♭ for 960 under 55: Ab2:4 Eb3:4
+0.00   1 in C♯m for 1440 under 40: D#2:4 A#2:4 F#2:4
+0.00   2 in C for 1920 under 127: G2:4 D3:4 B2:4 D3:4
+0.00   2 in G♭ for 960 under 55: Db2:4 Ab2:4
+0.00   2 in C♯m for 1440 under 40: G#2:4 D#3:4 B#2:4
+0.00   3 in C for 1920 under 127: F3:4 C4:4 A3:4 C4:4
+0.00   3 in G♭ for 960 under 55: Cb3:4 Gb3:4
+0.00   3 in C♯m for 1440 under 40: F#2:4 C#3:4 A#2:4
+0.00   4 in C for 1920 under 127: B2:4 F3:4 D3:4 F3:4
+0.00   4 in G♭ for 960 under 55: F2:4 Cb3:4
+0.00   4 in C♯m for 1440 under 40: B#2:4 F#3:4 D#3:4
+0.00   5 in C for 1920 under 127: B2:4 G3:4 D3:4 G3:4
+0.00   5 in G♭ for 960 under 55: F2:4 Db3:4
+0.00   5 in C♯m for 1440 under 40: B#2:4 G#3:4 D#3:4
+0.00 bar 1: Own, bar 2, 1920 long, ["[0]:4", "[2, 4]:4", "[2, 4]:4", "[2, 4]:4"]
+0.00   0 in C for 1920 under 127: C3:4 E3+G3:4 E3+G3:4 E3+G3:4
+0.00   0 in G♭ for 960 under 55: Gb2:4 Bb2+Db3:4
+0.00   0 in C♯m for 1440 under 40: C#2:4 E#2+G#2:4 E#2+G#2:4
+0.00   1 in C for 1920 under 127: D3:4 F3+A3:4 F3+A3:4 F3+A3:4
+0.00   1 in G♭ for 960 under 55: Ab2:4 Cb3+Eb3:4
+0.00   1 in C♯m for 1440 under 40: D#2:4 F#2+A#2:4 F#2+A#2:4
+0.00   2 in C for 1920 under 127: G2:4 B2+D3:4 B2+D3:4 B2+D3:4
+0.00   2 in G♭ for 960 under 55: Db2:4 F2+Ab2:4
+0.00   2 in C♯m for 1440 under 40: G#2:4 B#2+D#3:4 B#2+D#3:4
+0.00   3 in C for 1920 under 127: F3:4 A3+C4:4 A3+C4:4 A3+C4:4
+0.00   3 in G♭ for 960 under 55: Cb3:4 Eb3+Gb3:4
+0.00   3 in C♯m for 1440 under 40: F#2:4 A#2+C#3:4 A#2+C#3:4
+0.00   4 in C for 1920 under 127: B2:4 D3+F3:4 D3+F3:4 D3+F3:4
+0.00   4 in G♭ for 960 under 55: F2:4 Ab2+Cb3:4
+0.00   4 in C♯m for 1440 under 40: B#2:4 D#3+F#3:4 D#3+F#3:4
+0.00   5 in C for 1920 under 127: B2:4 D3+G3:4 D3+G3:4 D3+G3:4
+0.00   5 in G♭ for 960 under 55: F2:4 Ab2+Db3:4
+0.00   5 in C♯m for 1440 under 40: B#2:4 D#3+G#3:4 D#3+G#3:4
+0.00 bar 2: none
+0.00 bar 3: none
+0.00 bar 4: none
+0.00 bar 5: Own, bar 6, 1920 long, ["[7]:4", "[]:4", "[4]:4", "[]:4"]
+0.00   0 in C for 1920 under 127: C4:4 r:4 G3:4 r:4
+0.00   0 in G♭ for 960 under 55: Gb3:4 r:4
+0.00   0 in C♯m for 1440 under 40: C#3:4 r:4 G#2:4
+0.00   1 in C for 1920 under 127: D4:4 r:4 A3:4 r:4
+0.00   1 in G♭ for 960 under 55: Ab3:4 r:4
+0.00   1 in C♯m for 1440 under 40: D#3:4 r:4 A#2:4
+0.00   2 in C for 1920 under 127: G3:4 r:4 D3:4 r:4
+0.00   2 in G♭ for 960 under 55: Db3:4 r:4
+0.00   2 in C♯m for 1440 under 40: G#3:4 r:4 D#3:4
+0.00   3 in C for 1920 under 127: F3:4 r:4 C3:4 r:4
+0.00   3 in G♭ for 960 under 55: Cb3:4 r:4
+0.00   3 in C♯m for 1440 under 40: F#3:4 r:4 C#3:4
+0.00   4 in C for 1920 under 127: B3:4 r:4 F3:4 r:4
+0.00   4 in G♭ for 960 under 55: F3:4 r:4
+0.00   4 in C♯m for 1440 under 40: B#3:4 r:4 F#3:4
+0.00   5 in C for 1920 under 127: B3:4 r:4 G3:4 r:4
+0.00   5 in G♭ for 960 under 55: F3:4 r:4
+0.00   5 in C♯m for 1440 under 40: B#3:4 r:4 G#3:4
+0.00 bar 6: Made up, bar 7, 1920 long, ["[0]:4", "[2]:4", "[4]:4", "[2]:4"]
+0.00   0 in C for 1920 under 127: C3:4 E3:4 G3:4 E3:4
+0.00   0 in G♭ for 960 under 55: Gb2:4 Bb2:4
+0.00   0 in C♯m for 1440 under 40: C#2:4 E#2:4 G#2:4
+0.00   1 in C for 1920 under 127: D3:4 F3:4 A3:4 F3:4
+0.00   1 in G♭ for 960 under 55: Ab2:4 Cb3:4
+0.00   1 in C♯m for 1440 under 40: D#2:4 F#2:4 A#2:4
+0.00   2 in C for 1920 under 127: G2:4 B2:4 D3:4 B2:4
+0.00   2 in G♭ for 960 under 55: Db2:4 F2:4
+0.00   2 in C♯m for 1440 under 40: G#2:4 B#2:4 D#3:4
+0.00   3 in C for 1920 under 127: F3:4 A3:4 C4:4 A3:4
+0.00   3 in G♭ for 960 under 55: Cb3:4 Eb3:4
+0.00   3 in C♯m for 1440 under 40: F#2:4 A#2:4 C#3:4
+0.00   4 in C for 1920 under 127: B2:4 D3:4 F3:4 D3:4
+0.00   4 in G♭ for 960 under 55: F2:4 Ab2:4
+0.00   4 in C♯m for 1440 under 40: B#2:4 D#3:4 F#3:4
+0.00   5 in C for 1920 under 127: B2:4 D3:4 G3:4 D3:4
+0.00   5 in G♭ for 960 under 55: F2:4 Ab2:4
+0.00   5 in C♯m for 1440 under 40: B#2:4 D#3:4 G#3:4
+0.00 bar 7: none
+0.00 bar 8: Made up, bar 9, 1920 long, ["[0]:8", "[4]:8", "[2]:8", "[0]:2"]
+0.00   0 in C for 1920 under 127: C3:8*3/2 G3:8*3/2 E3:8*3/2 C3:2.
+0.00   0 in G♭ for 960 under 55: Gb2:8*3/2 Db3:8*3/2 Bb2:8*3/2 Gb2:4
+0.00   0 in C♯m for 1440 under 40: C#2:8*3/2 G#2:8*3/2 E#2:8*3/2 C#2:2
+0.00   1 in C for 1920 under 127: D3:8*3/2 A3:8*3/2 F3:8*3/2 D3:2.
+0.00   1 in G♭ for 960 under 55: Ab2:8*3/2 Eb3:8*3/2 Cb3:8*3/2 Ab2:4
+0.00   1 in C♯m for 1440 under 40: D#2:8*3/2 A#2:8*3/2 F#2:8*3/2 D#2:2
+0.00   2 in C for 1920 under 127: G2:8*3/2 D3:8*3/2 B2:8*3/2 G2:2.
+0.00   2 in G♭ for 960 under 55: Db2:8*3/2 Ab2:8*3/2 F2:8*3/2 Db2:4
+0.00   2 in C♯m for 1440 under 40: G#2:8*3/2 D#3:8*3/2 B#2:8*3/2 G#2:2
+0.00   3 in C for 1920 under 127: F3:8*3/2 C4:8*3/2 A3:8*3/2 F3:2.
+0.00   3 in G♭ for 960 under 55: Cb3:8*3/2 Gb3:8*3/2 Eb3:8*3/2 Cb3:4
+0.00   3 in C♯m for 1440 under 40: F#2:8*3/2 C#3:8*3/2 A#2:8*3/2 F#2:2
+0.00   4 in C for 1920 under 127: B2:8*3/2 F3:8*3/2 D3:8*3/2 B2:2.
+0.00   4 in G♭ for 960 under 55: F2:8*3/2 Cb3:8*3/2 Ab2:8*3/2 F2:4
+0.00   4 in C♯m for 1440 under 40: B#2:8*3/2 F#3:8*3/2 D#3:8*3/2 B#2:2
+0.00   5 in C for 1920 under 127: B2:8*3/2 G3:8*3/2 D3:8*3/2 B2:2.
+0.00   5 in G♭ for 960 under 55: F2:8*3/2 Db3:8*3/2 Ab2:8*3/2 F2:4
+0.00   5 in C♯m for 1440 under 40: B#2:8*3/2 G#3:8*3/2 D#3:8*3/2 B#2:2
+0.00 bar 9: Own, bar 10, 1920 long, ["[2]:4", "[4]:4", "[7]:4", "[4]:4"]
+0.00   0 in C for 1920 under 127: E3:4 G3:4 C4:4 G3:4
+0.00   0 in G♭ for 960 under 55: Bb2:4 Db3:4
+0.00   0 in C♯m for 1440 under 40: E#2:4 G#2:4 C#3:4
+0.00   1 in C for 1920 under 127: F3:4 A3:4 D4:4 A3:4
+0.00   1 in G♭ for 960 under 55: Cb3:4 Eb3:4
+0.00   1 in C♯m for 1440 under 40: F#2:4 A#2:4 D#3:4
+0.00   2 in C for 1920 under 127: B2:4 D3:4 G3:4 D3:4
+0.00   2 in G♭ for 960 under 55: F2:4 Ab2:4
+0.00   2 in C♯m for 1440 under 40: B#2:4 D#3:4 G#3:4
+0.00   3 in C for 1920 under 127: A2:4 C3:4 F3:4 C3:4
+0.00   3 in G♭ for 960 under 55: Eb2:4 Gb2:4
+0.00   3 in C♯m for 1440 under 40: A#2:4 C#3:4 F#3:4
+0.00   4 in C for 1920 under 127: D3:4 F3:4 B3:4 F3:4
+0.00   4 in G♭ for 960 under 55: Ab2:4 Cb3:4
+0.00   4 in C♯m for 1440 under 40: D#3:4 F#3:4 B#3:4
+0.00   5 in C for 1920 under 127: D3:4 G3:4 B3:4 G3:4
+0.00   5 in G♭ for 960 under 55: Ab2:4 Db3:4
+0.00   5 in C♯m for 1440 under 40: D#3:4 G#3:4 B#3:4
+0.00 bar 10: none
+0.00 bar 11: none
+0.00 bar 12: Made up, bar 13, 1920 long, ["[0]:4", "[4]:8", "[9]:2"]
+0.00   0 in C for 1920 under 127: C3:4. G3:8 E4:2
+0.00   0 in G♭ for 960 under 55: Gb2:4. Db3:8
+0.00   0 in C♯m for 1440 under 40: C#2:4. G#2:8 E#3:4
+0.00   1 in C for 1920 under 127: D3:4. A3:8 F4:2
+0.00   1 in G♭ for 960 under 55: Ab2:4. Eb3:8
+0.00   1 in C♯m for 1440 under 40: D#2:4. A#2:8 F#3:4
+0.00   2 in C for 1920 under 127: G2:4. D3:8 B3:2
+0.00   2 in G♭ for 960 under 55: Db2:4. Ab2:8
+0.00   2 in C♯m for 1440 under 40: G#2:4. D#3:8 B#3:4
+0.00   3 in C for 1920 under 127: F2:4. C3:8 A3:2
+0.00   3 in G♭ for 960 under 55: Cb2:4. Gb2:8
+0.00   3 in C♯m for 1440 under 40: F#2:4. C#3:8 A#3:4
+0.00   4 in C for 1920 under 127: B2:4. F3:8 D4:2
+0.00   4 in G♭ for 960 under 55: F2:4. Cb3:8
+0.00   4 in C♯m for 1440 under 40: B#2:4. F#3:8 D#4:4
+0.00   5 in C for 1920 under 127: B2:4. G3:8 D4:2
+0.00   5 in G♭ for 960 under 55: F2:4. Db3:8
+0.00   5 in C♯m for 1440 under 40: B#2:4. G#3:8 D#4:4
+0.00 bar 13: none
+0.00 bar 14: Made up, bar 15, 1920 long, ["[0]:4", "[2]:4", "[4]:4", "[2]:4"]
+0.00   0 in C for 1920 under 127: C3:4 E3:4 G3:4 E3:4
+0.00   0 in G♭ for 960 under 55: Gb2:4 Bb2:4
+0.00   0 in C♯m for 1440 under 40: C#2:4 E#2:4 G#2:4
+0.00   1 in C for 1920 under 127: D3:4 F3:4 A3:4 F3:4
+0.00   1 in G♭ for 960 under 55: Ab2:4 Cb3:4
+0.00   1 in C♯m for 1440 under 40: D#2:4 F#2:4 A#2:4
+0.00   2 in C for 1920 under 127: G2:4 B2:4 D3:4 B2:4
+0.00   2 in G♭ for 960 under 55: Db2:4 F2:4
+0.00   2 in C♯m for 1440 under 40: G#2:4 B#2:4 D#3:4
+0.00   3 in C for 1920 under 127: F3:4 A3:4 C4:4 A3:4
+0.00   3 in G♭ for 960 under 55: Cb3:4 Eb3:4
+0.00   3 in C♯m for 1440 under 40: F#2:4 A#2:4 C#3:4
+0.00   4 in C for 1920 under 127: B2:4 D3:4 F3:4 D3:4
+0.00   4 in G♭ for 960 under 55: F2:4 Ab2:4
+0.00   4 in C♯m for 1440 under 40: B#2:4 D#3:4 F#3:4
+0.00   5 in C for 1920 under 127: B2:4 D3:4 G3:4 D3:4
+0.00   5 in G♭ for 960 under 55: F2:4 Ab2:4
+0.00   5 in C♯m for 1440 under 40: B#2:4 D#3:4 G#3:4

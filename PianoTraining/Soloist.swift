@@ -510,6 +510,10 @@ final class Soloist {
         guard phase != .stopped, level != nil || !verdict.isOpen, !isCheckUp || verdict.yields() else { return }
         let waits = phase == .ready
         log.notice("improvisation \(self.exercise?.progression.id ?? "", privacy: .public) \(level?.rawValue ?? "skipped", privacy: .public)")
+        if let exercise {
+            statistics.notes.add(NoteLog.Left(training: Subject.solo.rawValue, how: isCheckUp && level != .easy ? "could not play it" : level.how, exercise: "\(exercise.progression.id):\(exercise.way.rawValue):\(shows ? "notes" : "symbols")", key: exercise.key.rawValue, tempo: tempo,
+                                              title: exercise.tune?.title, automatic: settings.autoSolo))
+        }
         verdict.drop()
         open = nil
         halt()
@@ -609,7 +613,7 @@ final class Soloist {
         log.notice("report \(self.report!, privacy: .public)")
         let early = exercise.early, own = hits.enumerated().filter { $0.element.beat > -early && $0.element.beat < exercise.beats && exercise.isUsers(max(0, $0.element.beat)) }
         let notes = zip(own, result.fits).map { hit, fit in [Int(hit.element.beat * 480), hit.element.key, 0, Int(2 * fit), 0, Int(struck[hit.offset].lasted * Double(tempo) * 8), struck[hit.offset].velocity] }
-        statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(exercise.step == .own ? shows ? "notes" : "symbols" : exercise.step.rawValue)", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo, again: isFirst ? nil : true))
+        statistics.notes.add(NoteLog.Exercise(kind: "solo", exercise: "\(group):\(exercise.step == .own ? shows ? "notes" : "symbols" : exercise.step.rawValue)", key: exercise.key.rawValue, tempo: tempo, beat: 480, hand: nil, share: share, notes: notes, wrong: [], automatic: settings.autoSolo, again: isFirst ? nil : true, title: exercise.tune?.title))
         if let item, isFirst { course.played(harmony: item, share: share) }
     }
 }

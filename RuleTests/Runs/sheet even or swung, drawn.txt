@@ -1,0 +1,37 @@
+0.00 lines [Range(0..<2)], missing [], reasons [], unread []
+spots 0.0.0.0 0.0.1.0 0.0.2.0 0.0.3.0 0.0.4.0 0.1.0.0 1.0.0.0 1.1.0.0
+C 4/4, exercise 0, upbeat 0, 3840 long, even or swung, swings [], counted ["0 4/4", "1920 4/4"], signs [], extras []
+note 0: 0+240:72 0.1 plain
+note 1: 240+240:74 0.1 plain
+note 2: 480+240:76 0.1 plain
+note 3: 720+240:77 0.1 plain
+note 4: 960+960:79 0.1 plain
+note 5: 0+1920:48 1.5 plain
+note 6: 1920+1920:72 0.1 plain
+note 7: 1920+1920:48 1.5 plain
+line 0
+from 0 to 3840, 20 high, staves 3 13, edges 84.4 129.9
+columns 0:11.2 240:22.8 480:34.4 720:45.9 960:57.5 1920:89.1 3840:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 |0.1,3-,17*27 |84.4,3-,7*27 |84.4,13-,17*27 |84.4,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10 area 4 11.2,6.5 to 46,8
+0: e0a4@11.2,4.5 |11.3,4.7-,7.9*18
+1: e0a4@22.8,4 |22.9,4.2-,7.6*18
+2: e0a4@34.4,3.5 |34.4,3.7-,7.2*18
+3: e0a4@45.9,3 |46,3.2-,6.9*18
+4: e0a3@57.5,2.5 |57.5,2.7-,6*18
+5: e0a2@11.2,15.5
+6: e0a2@89.1,4.5
+7: e0a2@89.1,15.5
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1), Range(1..<2)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 12 signs, 19 strokes, 3 curves, 0 words, 9 lines cff653d53150cc2c
+line 1: 1920 to 3840, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines 8f56c5fd7301134a
+notes 8 lines 2f7202e4f5e0f128, spots 8 lines cb5a47af4e2677b
+0.00 2 bars at the most: lines [Range(0..<2)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 14 signs, 22 strokes, 3 curves, 0 words, 11 lines 318f7b39958e977e
+notes 8 lines 2f7202e4f5e0f128, spots 8 lines cb5a47af4e2677b
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<2)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 12 signs, 19 strokes, 3 curves, 0 words, 9 lines e4d5d8d0275aa4e9
+line 1: 1920 to 3840, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines 8f56c5fd7301134a
+notes 8 lines 2f7202e4f5e0f128, spots 8 lines cb5a47af4e2677b
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<2)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 14 signs, 22 strokes, 3 curves, 0 words, 11 lines 318f7b39958e977e
+notes 8 lines 2f7202e4f5e0f128, spots 8 lines cb5a47af4e2677b

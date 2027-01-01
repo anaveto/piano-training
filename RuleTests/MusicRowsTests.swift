@@ -122,6 +122,25 @@ import Testing
         own.reader.stop()
     }
 
+    /// When the last note of a row was played the page moves: the row at the top goes up and the others with it, each right under the one before.
+    @Test(arguments: [(2, [0, 120, 320, 410]), (2.25, [-30, 90, 290, 380]), (3, [nil, 0, 200, 290]), (3.5, [nil, -100, 100, 190])] as [(Double, [Double?])])
+    func whileThePageMovesNoRowCoversAnother(_ top: Double, _ tops: [Double?]) {
+        #expect(MusicRows.tops([(2, 120), (3, 200), (4, 90), (5, 160)], at: top) == tops)
+    }
+
+    /// Notes and chords by ear shows a row over its settings, where the page is low: with the lower staff, and as large as the room lets it.
+    @Test func besideTheSettingsBothStavesAreSeen() throws {
+        let own = try sixLines(), small = MusicRows(reader: own.reader, isBesideSettings: true), rest = 40.0
+        func high(_ width: Double) -> Double { own.reader.rows.map { Double($0.line.height) * width / (Drawing.margin + own.reader.width) + rest }.max()! }
+        func width(_ page: MusicRows, _ height: Double) -> Double { page.width(CGSize(width: 1040, height: height), size: 100) { _ in rest } }
+        let whole = high(1000)
+        #expect(width(small, whole + 1) == 1000)
+        #expect(abs(high(width(small, 0.8 * whole)) - 0.8 * whole) < 0.01, "the lower staff is cut, or there was room for more")
+        #expect(width(small, 0.1 * whole) == 500, "too small to be read")
+        #expect(width(page(own.reader), 0.8 * whole) == 1000, "the page of its own scrolls")
+        own.reader.stop()
+    }
+
     // MARK: The heading
 
     @Test func onlyTheFirstLineHasTheHeading() throws {

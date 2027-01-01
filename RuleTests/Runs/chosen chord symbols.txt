@@ -1,0 +1,364 @@
+    log 1000.000 chords starts
+    log 1000.000 chord D asked 2:
+0.00 what to do, number 1: Chord notation | Play the chord that the symbol names, in any octave.
+  What to do: All notes of the chord, in one hand or both, in any position. A note may be doubled in another octave: C E G C is C, as C E G is, and the symbol stays the same. Only a letter after a slash, as in C/E, asks for that bass note. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  From easy to hard: Major and minor chords first, then sevenths, then all others, the most frequent in music first.
+  Level: Of the tunes whose symbols you can read: in four of five of them you know at least nine symbols of ten.
+0.00 D - writing - answer  help  open · 0 of 0 · turn - · gone - · told
+    log 1000.060 chord D correct
+    log 1000.060 answer after 0.059 s, any time is quick
+    log 1000.060 course D right: waiting 0; learning ["G", "C"] known 0
+0.40 the player, 0: right
+0.40 D right writing - answer 62/29+66/31+69/33 help  · 1 of 1 · turn - · gone - · told
+    log 1001.060 chord C asked 0:
+1.06 C - writing - answer  help  open · 1 of 1 · turn - · gone - · told
+    log 1001.120 chord C correct
+    log 1001.120 answer after 0.059 s, any time is quick
+    log 1001.120 course C right: learning 1; learning ["G", "C"] known 0
+1.46 the player, 1: right
+1.46 C right writing - answer 60/28+64/30+67/32 help  · 2 of 2 · turn - · gone - · told
+    log 1002.120 chord F asked 5:
+2.12 F - writing - answer  help  open · 2 of 2 · turn - · gone - · told
+    log 1002.180 chord F correct
+    log 1002.180 answer after 0.059 s, any time is quick
+    log 1002.180 course F right: waiting 0; learning ["G", "C"] known 0
+2.52 the player, 2: right
+2.52 F right writing - answer 65/31+69/33+72/35 help  · 3 of 3 · turn - · gone - · told
+    log 1003.180 chord C asked 0:
+3.18 C - writing - answer  help  open · 3 of 3 · turn - · gone - · told
+    log 1003.180 chord C incorrect [60, 64, 68]
+    log 1003.180 answer after 0.0 s, any time is quick
+    log 1003.180 course C wrong: learning 0; learning ["G", "C"] known 0
+3.58 C wrong writing - answer  help  open · 3 of 4 · turn - · gone - · told
+    log 1003.640 chord C correct
+3.98 the player, 3: wrong, then right
+3.98 C right writing - answer 60/28+64/30+67/32 help  · 3 of 4 · turn - · gone - · told
+    log 1004.640 chord D asked 2:
+4.64 D - writing - answer  help  open · 3 of 4 · turn - · gone - · told
+    log 1004.700 chord D correct
+    log 1004.700 answer after 0.059 s, any time is quick
+    log 1004.700 course D right: waiting 0; learning ["G", "C"] known 0
+5.04 the player, 4: right
+5.04 D right writing - answer 62/29+66/31+69/33 help  · 4 of 5 · turn - · gone - · told
+    log 1005.700 chord A asked 9:
+5.70 A - writing - answer  help  open · 4 of 5 · turn - · gone - · told
+    log 1006.260 chord A correct
+    log 1006.260 answer after 0.559 s, any time is quick
+    log 1006.260 course A right: waiting 0; learning ["G", "C"] known 0
+6.60 the player, 5: once more, then right
+6.60 A right writing - answer 69/33+73/35+76/37 help  · 5 of 6 · turn - · gone - · told
+    log 1007.260 chord G asked 7:
+7.26 G - writing - answer  help  open · 5 of 6 · turn - · gone - · told
+    log 1007.260 chord 7: skipped
+    log 1007.260 chord CM asked 0:
+7.26 the player, 6: skip
+7.26 CM - writing - answer  help  open · 5 of 6 · turn - · gone - · told
+    log 1007.260 answer after inf s, any time is quick
+    log 1007.260 course C wrong: learning 0; learning ["G", "C"] known 0
+7.26 the player, 7: I don't know
+7.26 CM - writing - answer 60/28+64/30+67/32 help  · 5 of 7 · turn - · gone - · told
+    log 1008.260 chord sound [60, 64, 67]
+    log 1009.760 chord G asked 7:
+9.76 G - writing - answer  help  open · 5 of 7 · turn - · gone - · told
+    log 1016.020 chord G correct
+    log 1016.020 answer after 6.259 s, any time is quick
+    log 1016.020 course G right: learning 1; learning ["G", "C"] known 0
+16.36 the player, 8: one key and a rest, then right
+16.36 G right writing - answer 67/32+71/34+74/36 help  · 6 of 8 · turn - · gone - · told
+    log 1017.020 chord DM asked 2:
+17.02 DM - writing - answer  help  open · 6 of 8 · turn - · gone - · told
+    log 1017.020 chord DM incorrect [62, 66, 70]
+    log 1017.020 answer after 0.0 s, any time is quick
+    log 1017.020 course D wrong: waiting 0; learning ["G", "C"] known 0
+17.42 DM wrong writing - answer  help  open · 6 of 9 · turn - · gone - · told
+    log 1020.420 chord DM incorrect [62, 66, 70]
+    log 1023.820 chord DM incorrect [62, 66, 70]
+27.22 the player, 9: wrong three times
+    log 1027.220 chords stops
+27.22 DM - writing - answer  help  · 6 of 9 · turn - · gone - · told
+    log 1027.220 chords starts
+    log 1027.220 chord DM asked 2:
+27.22 the player, 10: stopped and begun again
+27.22 DM - writing - answer  help  open · 6 of 9 · turn - · gone - · told
+    log 1027.280 chord DM correct
+27.62 the player, 11: right
+27.62 DM right writing - answer 62/29+66/31+69/33 help  · 6 of 9 · turn - · gone - · told
+    log 1028.280 chord F asked 5:
+28.28 F - writing - answer  help  open · 6 of 9 · turn - · gone - · told
+    log 1028.340 chord F correct
+    log 1028.340 answer after 0.059 s, any time is quick
+    log 1028.340 course F right: waiting 0; learning ["G", "C"] known 0
+28.68 the player, 12: right
+28.68 F right writing - answer 65/31+69/33+72/35 help  · 7 of 10 · turn - · gone - · told
+    log 1029.340 chord D asked 2:
+29.34 D - writing - answer  help  open · 7 of 10 · turn - · gone - · told
+    log 1029.400 chord D correct
+    log 1029.400 answer after 0.059 s, any time is quick
+    log 1029.400 course D right: waiting 0; learning ["G", "C"] known 0
+29.74 the player, 13: right
+29.74 D right writing - answer 62/29+66/31+69/33 help  · 8 of 11 · turn - · gone - · told
+    log 1030.400 chord G asked 7:
+30.40 G - writing - answer  help  open · 8 of 11 · turn - · gone - · told
+    log 1030.400 chord G incorrect [67, 71, 75]
+    log 1030.400 answer after 0.0 s, any time is quick
+    log 1030.400 course G wrong: learning 0; learning ["G", "C"] known 0
+30.80 G wrong writing - answer  help  open · 8 of 12 · turn - · gone - · told
+    log 1030.860 chord G correct
+31.20 the player, 14: wrong, then right
+31.20 G right writing - answer 67/32+71/34+74/36 help  · 8 of 12 · turn - · gone - · told
+    log 1031.860 chord D asked 2:
+31.86 D - writing - answer  help  open · 8 of 12 · turn - · gone - · told
+    log 1031.920 chord D correct
+    log 1031.920 answer after 0.059 s, any time is quick
+    log 1031.920 course D right: waiting 0; learning ["G", "C"] known 0
+32.26 the player, 15: right
+32.26 D right writing - answer 62/29+66/31+69/33 help  · 9 of 13 · turn - · gone - · told
+    log 1032.920 chord Amaj asked 9:
+32.92 Amaj - writing - answer  help  open · 9 of 13 · turn - · gone - · told
+    log 1033.480 chord Amaj correct
+    log 1033.480 answer after 0.559 s, any time is quick
+    log 1033.480 course A right: waiting 0; learning ["G", "C"] known 0
+33.82 the player, 16: once more, then right
+33.82 Amaj right writing - answer 69/33+73/35+76/37 help  · 10 of 14 · turn - · gone - · told
+    log 1034.480 chord FM asked 5:
+34.48 FM - writing - answer  help  open · 10 of 14 · turn - · gone - · told
+    log 1034.480 chord 5: skipped
+    log 1034.480 chord G asked 7:
+34.48 the player, 17: skip
+34.48 G - writing - answer  help  open · 10 of 14 · turn - · gone - · told
+    log 1034.480 answer after inf s, quick up to 1.0 s
+    log 1034.480 course G wrong: learning 0; learning ["G", "C"] known 0
+34.48 the player, 18: I don't know
+34.48 G - writing - answer 67/32+71/34+74/36 help  · 10 of 15 · turn - · gone - · told
+    log 1035.480 chord sound [67, 71, 74]
+    log 1036.980 chord C asked 0:
+36.98 C - writing - answer  help  open · 10 of 15 · turn - · gone - · told
+    log 1043.240 chord C correct
+    log 1043.240 answer after 6.259 s, quick up to 1.0 s
+    log 1043.240 course C slow: learning 0; learning ["G", "C"] known 0
+43.58 the player, 19: one key and a rest, then right
+43.58 C right writing - answer 60/28+64/30+67/32 help  · 11 of 16 · turn - · gone - · told
+    log 1044.240 chord DM asked 2:
+44.24 DM - writing - answer  help  open · 11 of 16 · turn - · gone - · told
+    log 1044.240 chord DM incorrect [62, 66, 70]
+    log 1044.240 answer after 0.0 s, quick up to 1.0 s
+    log 1044.240 course D wrong: waiting 0; learning ["G", "C"] known 0
+44.64 DM wrong writing - answer  help  open · 11 of 17 · turn - · gone - · told
+    log 1047.640 chord DM incorrect [62, 66, 70]
+    log 1051.040 chord DM incorrect [62, 66, 70]
+54.44 the player, 20: wrong three times
+    log 1054.440 chords stops
+54.44 DM - writing - answer  help  · 11 of 17 · turn - · gone - · told
+    log 1054.440 chords starts
+    log 1054.440 chord DM asked 2:
+54.44 the player, 21: stopped and begun again
+54.44 DM - writing - answer  help  open · 11 of 17 · turn - · gone - · told
+    log 1054.500 chord DM correct
+54.84 the player, 22: right
+54.84 DM right writing - answer 62/29+66/31+69/33 help  · 11 of 17 · turn - · gone - · told
+    log 1055.500 chord G asked 7:
+55.50 G - writing - answer  help  open · 11 of 17 · turn - · gone - · told
+    log 1055.560 chord G correct
+    log 1055.560 answer after 0.059 s, quick up to 1.0 s
+    log 1055.560 course G right: learning 0; learning ["G", "C"] known 0
+55.90 the player, 23: right
+55.90 G right writing - answer 67/32+71/34+74/36 help  · 12 of 18 · turn - · gone - · told
+    log 1056.560 chord A asked 9:
+56.56 A - writing - answer  help  open · 12 of 18 · turn - · gone - · told
+    log 1056.620 chord A correct
+    log 1056.620 answer after 0.059 s, quick up to 1.0 s
+    log 1056.620 course A right: waiting 0; learning ["G", "C"] known 0
+56.96 the player, 24: right
+56.96 A right writing - answer 69/33+73/35+76/37 help  · 13 of 19 · turn - · gone - · told
+    log 1057.620 chord C asked 0:
+57.62 C - writing - answer  help  open · 13 of 19 · turn - · gone - · told
+    log 1057.620 chord C incorrect [60, 64, 68]
+    log 1057.620 answer after 0.0 s, quick up to 1.0 s
+    log 1057.620 course C wrong: learning 0; learning ["G", "C"] known 0
+58.02 C wrong writing - answer  help  open · 13 of 20 · turn - · gone - · told
+    log 1058.080 chord C correct
+58.42 the player, 25: wrong, then right
+58.42 C right writing - answer 60/28+64/30+67/32 help  · 13 of 20 · turn - · gone - · told
+    log 1059.080 chord Gmaj asked 7:
+59.08 Gmaj - writing - answer  help  open · 13 of 20 · turn - · gone - · told
+    log 1059.140 chord Gmaj correct
+    log 1059.140 answer after 0.059 s, quick up to 1.0 s
+    log 1059.140 course G right: learning 1; learning ["G", "C"] known 0
+59.48 the player, 26: right
+59.48 Gmaj right writing - answer 67/32+71/34+74/36 help  · 14 of 21 · turn - · gone - · told
+    log 1060.140 chord F asked 5:
+60.14 F - writing - answer  help  open · 14 of 21 · turn - · gone - · told
+    log 1060.700 chord F correct
+    log 1060.700 answer after 0.559 s, quick up to 1.0 s
+    log 1060.700 course F right: waiting 0; learning ["G", "C"] known 0
+61.04 the player, 27: once more, then right
+61.04 F right writing - answer 65/31+69/33+72/35 help  · 15 of 22 · turn - · gone - · told
+    log 1061.700 chord G asked 7:
+61.70 G - writing - answer  help  open · 15 of 22 · turn - · gone - · told
+    log 1061.700 chord 7: skipped
+    log 1061.700 chord AM asked 9:
+61.70 the player, 28: skip
+61.70 AM - writing - answer  help  open · 15 of 22 · turn - · gone - · told
+    log 1061.700 answer after inf s, quick up to 1.0 s
+    log 1061.700 course A wrong: waiting 0; learning ["G", "C"] known 0
+61.70 the player, 29: I don't know
+61.70 AM - writing - answer 69/33+73/35+76/37 help  · 15 of 23 · turn - · gone - · told
+    log 1062.700 chord sound [69, 73, 76]
+    log 1064.200 chord D asked 2:
+64.20 D - writing - answer  help  open · 15 of 23 · turn - · gone - · told
+    log 1070.460 chord D correct
+    log 1070.460 answer after 6.259 s, quick up to 1.0 s
+    log 1070.460 course D slow: waiting 0; learning ["G", "C"] known 0
+70.80 the player, 30: one key and a rest, then right
+70.80 D right writing - answer 62/29+66/31+69/33 help  · 16 of 24 · turn - · gone - · told
+    log 1071.460 chord AM asked 9:
+71.46 AM - writing - answer  help  open · 16 of 24 · turn - · gone - · told
+    log 1071.460 chord AM incorrect [69, 73, 77]
+    log 1071.460 answer after 0.0 s, quick up to 1.0 s
+    log 1071.460 course A wrong: waiting 0; learning ["G", "C"] known 0
+71.86 AM wrong writing - answer  help  open · 16 of 25 · turn - · gone - · told
+    log 1074.860 chord AM incorrect [69, 73, 77]
+    log 1078.260 chord AM incorrect [69, 73, 77]
+81.66 the player, 31: wrong three times
+    log 1081.660 chords stops
+81.66 AM - writing - answer  help  · 16 of 25 · turn - · gone - · told
+    log 1081.660 chords starts
+    log 1081.660 chord AM asked 9:
+81.66 the player, 32: stopped and begun again
+81.66 AM - writing - answer  help  open · 16 of 25 · turn - · gone - · told
+    log 1081.720 chord AM correct
+82.06 the player, 33: right
+82.06 AM right writing - answer 69/33+73/35+76/37 help  · 16 of 25 · turn - · gone - · told
+    log 1082.720 chord D asked 2:
+82.72 D - writing - answer  help  open · 16 of 25 · turn - · gone - · told
+    log 1082.780 chord D correct
+    log 1082.780 answer after 0.059 s, quick up to 1.0 s
+    log 1082.780 course D right: waiting 0; learning ["G", "C"] known 0
+83.12 the player, 34: right
+83.12 D right writing - answer 62/29+66/31+69/33 help  · 17 of 26 · turn - · gone - · told
+    log 1083.780 chord C asked 0:
+83.78 C - writing - answer  help  open · 17 of 26 · turn - · gone - · told
+    log 1083.840 chord C correct
+    log 1083.840 answer after 0.059 s, quick up to 1.0 s
+    log 1083.840 course C right: learning 1; learning ["G", "C"] known 0
+84.18 the player, 35: right
+84.18 C right writing - answer 60/28+64/30+67/32 help  · 18 of 27 · turn - · gone - · told
+    log 1084.840 chord A asked 9:
+84.84 A - writing - answer  help  open · 18 of 27 · turn - · gone - · told
+    log 1084.840 chord A incorrect [69, 73, 77]
+    log 1084.840 answer after 0.0 s, quick up to 1.0 s
+    log 1084.840 course A wrong: waiting 0; learning ["G", "C"] known 0
+85.24 A wrong writing - answer  help  open · 18 of 28 · turn - · gone - · told
+    log 1085.300 chord A correct
+85.64 the player, 36: wrong, then right
+85.64 A right writing - answer 69/33+73/35+76/37 help  · 18 of 28 · turn - · gone - · told
+    log 1086.300 chord G asked 7:
+86.30 G - writing - answer  help  open · 18 of 28 · turn - · gone - · told
+    log 1086.360 chord G correct
+    log 1086.360 answer after 0.059 s, quick up to 1.0 s
+    log 1086.360 course G right: learning 2; learning ["G", "C"] known 0
+86.70 the player, 37: right
+86.70 G right writing - answer 67/32+71/34+74/36 help  · 19 of 29 · turn - · gone - · told
+    log 1087.360 chord C asked 0:
+87.36 C - writing - answer  help  open · 19 of 29 · turn - · gone - · told
+    log 1087.920 chord C correct
+    log 1087.920 answer after 0.559 s, quick up to 1.0 s
+    log 1087.920 course C right: learning 2; learning ["G", "C"] known 0
+88.26 the player, 38: once more, then right
+88.26 C right writing - answer 60/28+64/30+67/32 help  · 20 of 30 · turn - · gone - · told
+    log 1088.920 chord F asked 5:
+88.92 F - writing - answer  help  open · 20 of 30 · turn - · gone - · told
+    log 1088.920 chord 5: skipped
+    log 1088.920 chord Amaj asked 9:
+88.92 the player, 39: skip
+88.92 Amaj - writing - answer  help  open · 20 of 30 · turn - · gone - · told
+    log 1088.920 answer after inf s, quick up to 1.0 s
+    log 1088.920 course A wrong: waiting 0; learning ["G", "C"] known 0
+88.92 the player, 40: I don't know
+88.92 Amaj - writing - answer 69/33+73/35+76/37 help  · 20 of 31 · turn - · gone - · told
+    log 1089.920 chord sound [69, 73, 76]
+    log 1091.420 chord Gmaj asked 7:
+91.42 Gmaj - writing - answer  help  open · 20 of 31 · turn - · gone - · told
+    log 1097.680 chord Gmaj correct
+    log 1097.680 answer after 6.259 s, quick up to 1.0 s
+    log 1097.680 course G slow: learning 2; learning ["G", "C"] known 0
+98.02 the player, 41: one key and a rest, then right
+98.02 Gmaj right writing - answer 67/32+71/34+74/36 help  · 21 of 32 · turn - · gone - · told
+    log 1098.680 chord Fmaj asked 5:
+98.68 Fmaj - writing - answer  help  open · 21 of 32 · turn - · gone - · told
+    log 1098.680 chord Fmaj incorrect [65, 69, 73]
+    log 1098.680 answer after 0.0 s, quick up to 1.0 s
+    log 1098.680 course F wrong: waiting 0; learning ["G", "C"] known 0
+99.08 Fmaj wrong writing - answer  help  open · 21 of 33 · turn - · gone - · told
+    log 1102.080 chord Fmaj incorrect [65, 69, 73]
+    log 1105.480 chord Fmaj incorrect [65, 69, 73]
+108.88 the player, 42: wrong three times
+    log 1108.880 chords stops
+108.88 Fmaj - writing - answer  help  · 21 of 33 · turn - · gone - · told
+    log 1108.880 chords starts
+    log 1108.880 chord Fmaj asked 5:
+108.88 the player, 43: stopped and begun again
+108.88 Fmaj - writing - answer  help  open · 21 of 33 · turn - · gone - · told
+    log 1108.940 chord Fmaj correct
+109.28 the player, 44: right
+109.28 Fmaj right writing - answer 65/31+69/33+72/35 help  · 21 of 33 · turn - · gone - · told
+    log 1109.280 chords stops
+109.28 Fmaj - writing - answer  help  · 21 of 33 · turn - · gone - · told
+109.28 the app played 
+109.28 file /course/chords.json
+  {"ahead":{"":0},"asked":33,"began":{"":309},"day":{"day":309,"done":[],"parts":{"":33},"tries":{}},"items":{"0:":{"due":309,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":2,"when":35},"2:":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"5:":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"7:":{"due":309,"gap":0,"misses":0,"shown":true,"since":0,"stage":"learning","steps":2,"when":34},"9:":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0}},"seen":[],"times":[0.059,0.059,0.059,0.059,0.559,6.259,0.059,0.059,0.059,0.559,6.259,0.059,0.059,0.059,0.559,6.259,0.059,0.059,0.059,0.559,6.259],"trained":{"":309},"version":3}
+109.28 file /course/chords.json.before
+  {"asked":1,"day":{"day":309,"done":[],"parts":{"":1},"tries":{}},"items":{"0:":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"7:":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+109.28 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"seconds":0.059,"symbol":"D","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,67],"right":true,"seconds":0.059,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"5:","kind":"chord","played":[65,69,72],"right":true,"seconds":0.059,"symbol":"F","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,68],"right":false,"seconds":0,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,67],"right":true,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"seconds":0.059,"symbol":"D","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,76],"right":true,"seconds":0.559,"symbol":"A","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[],"right":false,"symbol":"CM","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[67,71,74],"right":true,"seconds":6.259,"symbol":"G","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,70],"right":false,"seconds":0,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,70],"right":false,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,70],"right":false,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"5:","kind":"chord","played":[65,69,72],"right":true,"seconds":0.059,"symbol":"F","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"seconds":0.059,"symbol":"D","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[67,71,75],"right":false,"seconds":0,"symbol":"G","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[67,71,74],"right":true,"symbol":"G","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"seconds":0.059,"symbol":"D","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,76],"right":true,"seconds":0.559,"symbol":"Amaj","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[],"right":false,"symbol":"G","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,67],"right":true,"seconds":6.259,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,70],"right":false,"seconds":0,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,70],"right":false,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,70],"right":false,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"symbol":"DM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[67,71,74],"right":true,"seconds":0.059,"symbol":"G","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,76],"right":true,"seconds":0.059,"symbol":"A","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,68],"right":false,"seconds":0,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,67],"right":true,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[67,71,74],"right":true,"seconds":0.059,"symbol":"Gmaj","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"5:","kind":"chord","played":[65,69,72],"right":true,"seconds":0.559,"symbol":"F","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[],"right":false,"symbol":"AM","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"seconds":6.259,"symbol":"D","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,77],"right":false,"seconds":0,"symbol":"AM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,77],"right":false,"symbol":"AM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,77],"right":false,"symbol":"AM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,76],"right":true,"symbol":"AM","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"2:","kind":"chord","played":[62,66,69],"right":true,"seconds":0.059,"symbol":"D","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,67],"right":true,"seconds":0.059,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,77],"right":false,"seconds":0,"symbol":"A","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[69,73,76],"right":true,"symbol":"A","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[67,71,74],"right":true,"seconds":0.059,"symbol":"G","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"0:","kind":"chord","played":[60,64,67],"right":true,"seconds":0.559,"symbol":"C","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"9:","kind":"chord","played":[],"right":false,"symbol":"Amaj","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"7:","kind":"chord","played":[67,71,74],"right":true,"seconds":6.259,"symbol":"Gmaj","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"5:","kind":"chord","played":[65,69,73],"right":false,"seconds":0,"symbol":"Fmaj","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"5:","kind":"chord","played":[65,69,73],"right":false,"symbol":"Fmaj","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"5:","kind":"chord","played":[65,69,73],"right":false,"symbol":"Fmaj","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"5:","kind":"chord","played":[65,69,72],"right":true,"symbol":"Fmaj","velocities":[-1,-1,-1]}
+109.28 file /statistics/2026-11-06.json
+  {"chords 0:":{"count":7,"points":4},"chords 2:":{"count":8,"points":6},"chords 5:":{"count":4,"points":3},"chords 7:":{"count":7,"points":5},"chords 9:":{"count":7,"points":3}}

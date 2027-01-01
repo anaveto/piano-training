@@ -27,7 +27,7 @@ import Testing
         try await app.wait(20, "no numbers") { app.says("number chart") }
         try await app.drawn.settle()
         app.isClear()
-        #expect(app.one("In E♭ major") != nil)
+        #expect(app.one("In E♭ major, ", begins: true) != nil)
         #expect(!app.all.contains { $0.label!.contains("Aloha") && $0.label!.contains("major") }, "the key stays on the page")
         if size == Drawn.upright {
             try await app.tap("What to do")

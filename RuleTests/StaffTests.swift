@@ -82,7 +82,7 @@ struct StaffTests {
         (.bass, [6, 3, 7, 4, 1, 5, 2], [2, 5, 1, 4, 0, 3, -1]),
         (.alto, [7, 4, 8, 5, 2, 6, 3], [3, 6, 2, 5, 1, 4, 0]),
         (.tenor, [2, 6, 3, 7, 4, 8, 5], [5, 8, 4, 7, 3, 6, 2]),
-        (.soprano, [3, 7, 4, 8, 5, 9, 6], [6, 9, 5, 8, 4, 7, 3])
+        (.soprano, [3, 7, 4, 8, 5, 9, 6], [6, 2, 5, 1, 4, 0, 3])
     ] as [(Clef, [Int], [Int])]) func theSignsOfAKeyHaveTheirPlaces(_ clef: Clef, _ sharps: [Int], _ flats: [Int]) {
         #expect(clef.signs(7) == sharps && clef.signs(-7) == flats)
         #expect(clef.signs(1) == [sharps[0]] && clef.signs(-1) == [flats[0]] && clef.signs(3) == Array(sharps[..<3]) && clef.signs(-3) == Array(flats[..<3]))

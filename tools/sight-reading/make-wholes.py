@@ -17,7 +17,7 @@ has any text whose tempo changes inside without a sign that the app reads (`insi
 The file, little-endian: "SRW1", UInt32 number of movements, UInt32 offset of the names, UInt32 their length; 36 bytes for each movement (`record`); the texts, each LZMA (xz); the names as JSON, xz: a list of
 {id, title, composer, style, collection, kind, source, licence, tune?, offset, length}, with `shelf` and `entry` where the text stands in another file, and both numbers 0. What does not fit into LARGEST goes into OUT-2, OUT-3.
 """
-import base64, bisect, collections, copy, glob, importlib.util, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
+import base64, bisect, collections, copy, glob, importlib.util, itertools, json, lzma, os, pickle, re, statistics, struct, subprocess, sys, tempfile, time
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 import xml.etree.ElementTree as ET
 from multiprocessing import Pool
@@ -70,7 +70,50 @@ def whole(score):
     for note in root.iter('note'): note.attrib.pop('small', None)
     if score.staves > 2: fold(score.parts[0])
     if score.sung: root.set('sung', ' '.join(f'{key}:{a}:{b}' for key, a, b in sorted(score.sung, key=lambda n: n[1:])))
-    return lean.lean(root)
+    return lean.lean(clock(root))
+
+
+def trim(root, starts=()):
+    """Takes off the bars behind the last note of the piano, a page that was never filled or further verses for the singer alone, and says how many they were. The bar line at their end goes to the last bar. `starts`: where each bar begins, as `sung` counts."""
+    parts = [p.findall('measure') for p in root.findall('part')]; last = max((i for p in parts for i, bar in enumerate(p) if bar.find('note/pitch') is not None), default=None)
+    if last is None or last + 1 >= len(parts[0]): return 0
+    for part, bars in zip(root.findall('part'), parts):
+        line = next((e for e in bars[-1].findall('barline') if e.get('location', 'right') == 'right'), None)
+        if line is not None and not any(e.get('location', 'right') == 'right' for e in bars[last].findall('barline')):
+            for e in line.findall('ending'): line.remove(e)
+            bars[last].append(line)
+        for bar in bars[last + 1:]: part.remove(bar)
+    if root.get('sung') and starts: root.set('sung', ' '.join(f'{key}:{a}:{min(int(b), starts[last + 1])}' for key, a, b in (n.split(':') for n in root.get('sung').split()) if int(a) < starts[last + 1]))
+    return len(parts[0]) - 1 - last
+
+
+FINEST, FARTHEST, PARTS = 1_000_000, 200, 720_720
+
+
+def clock(root):
+    """Lengths that the app takes: it reads at most FINEST parts of a quarter, and no move of more than some FARTHEST quarters. Some programs write finer parts, and moves to and fro between two notes that undo each other."""
+    for part in root.findall('part'):
+        unit, fine = 1, False
+        for bar in part.findall('measure'):
+            for e in bar.iter('divisions'):
+                unit = int(e.text); fine = unit > FINEST
+                if fine: e.text = str(PARTS)
+            if any(int(e.findtext('duration')) > FARTHEST * unit for e in bar if e.tag in WAYS):
+                first = None
+                for e in list(bar):
+                    if e.tag == 'note': first = None
+                    elif e.tag in WAYS and first is None: first, way = e, WAYS[e.tag] * int(e.findtext('duration'))
+                    elif e.tag in WAYS: way += WAYS[e.tag] * int(e.findtext('duration')); bar.remove(e); first.tag = 'forward' if way > 0 else 'backup'; first.find('duration').text = str(abs(way))
+            if not fine: continue
+            at, begin = 0, 0; near = lambda t: round(t * PARTS / unit)
+            for e in bar:
+                long = e.find('duration')
+                if long is None: continue
+                length = int(long.text); begin = begin if e.find('chord') is not None else at; end = begin + length * WAYS.get(e.tag, 1); long.text = str(abs(near(end) - near(begin))); at = at if e.find('chord') is not None else end
+    return root
+
+
+WAYS = {'forward': 1, 'backup': -1}
 
 
 def move(tag, length): e = ET.Element(tag); ET.SubElement(e, 'duration').text = str(length); return e
@@ -114,21 +157,35 @@ def word(text):
 UNITS = {'breve': 8, 'whole': 4, 'half': 2, 'quarter': 1, 'eighth': .5, '16th': .25}
 
 
+def signs(bar, late):
+    """The signs of a bar that stand before its first sounding note or beside it, or with `late` those behind it: a tempo is often printed behind the rests of an upbeat."""
+    at, out, first = 0, [], None
+    for e in bar:
+        if e.tag in ('direction', 'sound'): out.append((at, e))
+        elif e.tag == 'note' and e.find('rest') is None and e.find('chord') is None: first = at if first is None else min(first, at)
+        if e.tag in ('note', 'forward') and e.find('chord') is None and e.find('grace') is None: at += int(e.findtext('duration') or 0)
+        elif e.tag == 'backup': at -= int(e.findtext('duration'))
+    return [e for at, e in out if (first is not None and at > first) == late]
+
+
 def marks(part, index):
-    """What a movement's first bar says of its tempo, before the first note or beside it: `printed`, a number of quarters that the page shows; `behind`, one that stands behind a word; `hidden`, one that no page shows; `words`."""
-    out = dict(printed=None, behind=None, hidden=None, words=''); now = 0
-    for e in part.findall('measure')[index]:
-        if e.tag in ('note', 'forward') and e.find('chord') is None and e.find('grace') is None: now += int(e.findtext('duration') or 0)
-        elif e.tag == 'backup': now -= int(e.findtext('duration'))
-        if e.tag not in ('direction', 'sound') or now > 0: continue
-        sound = e if e.tag == 'sound' else e.find('sound'); tempo = float(sound.get('tempo')) if sound is not None and re.fullmatch(r'[\d.]+', sound.get('tempo') or '') else None
-        seen = [x for x in e.findall('direction-type/*') if x.get('print-object') != 'no' and e.get('print-object') != 'no']; words = ' '.join((x.text or '').strip() for x in seen if x.tag == 'words').strip()
-        metronome = next((x for x in seen if x.tag == 'metronome' and len(x.findall('beat-unit')) == 1), None); number = re.search(r'\d+(?:\.\d+)?', metronome.findtext('per-minute') or '') if metronome is not None else None
-        if number and float(number[0]) > 1: out['printed'] = out['printed'] or float(number[0]) * UNITS.get(metronome.findtext('beat-unit'), 1) * (2 - .5 ** len(metronome.findall('beat-unit-dot')))
-        elif tempo and words: out['behind'] = out['behind'] or tempo
-        elif tempo: out['hidden'] = out['hidden'] or tempo
-        if words: out['words'] = (out['words'] + ' ' + words).strip()
-    return out
+    """What a movement says of its tempo at its beginning: `printed`, a number of quarters that the page shows; `behind`, one that stands behind a word; `hidden`, one that no page shows; `words`.
+    Where nothing stands before the first note, the first bar behind it counts and then the beginning of the second, as after an upbeat; a word there counts if it is a tempo, which "rit." is not."""
+    bars, start = part.findall('measure')[index:index + 2], None
+    for bar, late in ((0, False), (0, True), (1, False)):
+        out = dict(printed=None, behind=None, hidden=None, words='')
+        for e in signs(bars[bar], late) if bar < len(bars) else ():
+            sound = e if e.tag == 'sound' else e.find('sound'); tempo = float(sound.get('tempo')) if sound is not None and re.fullmatch(r'[\d.]+', sound.get('tempo') or '') else None
+            seen = [x for x in e.findall('direction-type/*') if x.get('print-object') != 'no' and e.get('print-object') != 'no']; words = ' '.join((x.text or '').strip() for x in seen if x.tag == 'words').strip()
+            if start and words and not word(words): continue
+            metronome = next((x for x in seen if x.tag == 'metronome' and len(x.findall('beat-unit')) == 1), None); number = re.search(r'\d+(?:\.\d+)?', metronome.findtext('per-minute') or '') if metronome is not None else None
+            if number and float(number[0]) > 1: out['printed'] = out['printed'] or float(number[0]) * UNITS.get(metronome.findtext('beat-unit'), 1) * (2 - .5 ** len(metronome.findall('beat-unit-dot')))
+            elif tempo and words: out['behind'] = out['behind'] or tempo
+            elif tempo: out['hidden'] = out['hidden'] or tempo
+            if words: out['words'] = (out['words'] + ' ' + words).strip()
+        if marked(out) or word(out['words']): return out
+        start = start or out
+    return start
 
 
 BY_PROGRAM = {120, 80}
@@ -179,34 +236,28 @@ def inside(part, own, begin):
 
 # Which are whole
 
-# A title that names a part: in one word, by its bars, in brackets or alone. A theme "from" something is taken out of it; the theme of a film or a game without that word is a piece.
-PART = re.compile(r"\b(?:excerpts?|extracts?|snippets?|preview|teaser|unfinished|incomplete|abridged|shortened|wip|work in progress|draft|practice sheet)\b|\bshort ver(?:sion\b|\.)|\bvar(?:iation|\.) ?\d+\b|\b(?:bars?|measures?|mm?\.|takte?) ?\d+ ?(?:-|–|to|bis) ?\d+|"
-                  r"\b(?:intro(?:duction)?|opening|beginning|ending|chorus|verse|bridge|section|first page|first part) (?:from|of|to)\b|\((?:[^()]* )?intro\)|\((?:chorus|refrain|verse|opening|ending|beginning|first part|part (?:\d|i{1,3}))\)|"
-                  r"\b(?:intro|theme|opening|ending|chorus|refrain|verse|beginning|melody) only\b|\bpart (?:\d|i{1,3})$|\bthemes? from\b", re.I)
-THEME = re.compile(r"\bth(?:eme|ema)\)?$|\bthemes? and melody\b", re.I)
-SCREEN = {'Games', 'Film and TV', 'Pop and rock', 'Electronic', 'Musicals', 'New age', 'Jazz and blues', 'Soul and funk', 'Minimalist and new music', 'Folk'}
+# A title that says that the score is a part: in one word, by its bars, in brackets or alone. A "theme from" something is mostly the whole arrangement.
+PART = re.compile(r"\b(?:excerpts?|extracts?|snippets?|preview|teaser|unfinished|inach\w+|incomplete|abridged|shortened|wip|work in progress|draft|practice sheet)\b|\bshort ver(?:sion\b|\.)|\bvar(?:iation|\.) ?\d+\b|\b(?:bars?|measures?|mm?\.|takte?) ?\d+ ?(?:-|–|to|bis) ?\d+|"
+                  r"\b(?:intro(?:duction)?|opening|beginning|ending|verse|bridge|section|first page|first part) (?:from|of|to)\b(?! act\b)|\bchorus from\b|\((?:[^()]* )?intro\)|\((?:chorus|refrain|verse|opening|ending|beginning|first part|part (?:\d|i{1,3}))\)|"
+                  r"\b(?:intro|theme|opening|ending|chorus|refrain|verse|beginning|melody) only\b|\bpart (?:\d|i{1,3})$", re.I)
 
 
-def is_part(title, style=''):
+def is_part(title):
     """Whether its title says that it is a part of a piece and no whole: also one variation of a set, which is no movement."""
     if re.search(r'\b(?:variations|fantas\w+|paraphrase|rondo|capriccio) (?:\w+ )?(?:on|sur|über) ', title, re.I): return bool(re.search(r'\bvar(?:iation|\.) ?\d+\b', title, re.I))
-    return bool(PART.search(title) or style not in SCREEN and THEME.search(title))
+    return bool(PART.search(title))
 
 
-def breaks_off(end):
-    """Whether a movement plainly stops before its end, by what its last bars have (`ending`): many empty bars behind the last note, as in a page that was never filled, and no close."""
-    return end['empty'] >= 4 and not end['closes'] or end['open']
+def breaks_off(bars, empty, sung):
+    """Whether a movement plainly stops before its end: more `empty` bars stood behind it (`trim`) than it has, as in a page that was hardly begun, and no singer has verses there. Neither a few empty bars nor a last chord that
+    is tied into nothing says so: whole pieces have both."""
+    return empty > bars and not sung
 
 
-def ending(root, first, last):
-    """How the bars from `first` up to `last` stop: how many `empty` ones follow the last note to the end of the file; whether the music `closes`: a last note or chord of a beat or more, or on the beat before a rest, with the
-    first or the third note of its key in the bass or a fermata; whether it is left `open`, with a tie into nothing."""
-    bars = [p.findall('measure') for p in root.findall('part')]; count = len(bars[0]); sounding = [i for i in range(first, last) if any(b[i].find('note/pitch') is not None for b in bars if i < len(b))]
-    if not sounding: return dict(empty=count, closes=False, open=False)
-    final = [n for b in bars for n in b[sounding[-1]].findall('note') if n.find('pitch') is not None] if sounding else []
-    ties = collections.Counter((extracts.midi(n), t.get('type')) for n in final for t in n.findall('tie')); sharps = [int(f.text) for b in bars[:1] for m in b[:last] for f in m.iter('fifths')] or [0]
-    low = min(extracts.midi(n) for n in final) % 12; home = 7 * sharps[-1] % 12
-    return dict(empty=count - 1 - sounding[-1] if last >= count else 0, closes=low in (home, (home + 9) % 12) or any(n.find('notations/fermata') is not None for n in final), open=sounding[-1] == count - 1 and any(k == 'start' and c > ties[key, 'stop'] for (key, k), c in ties.items()))
+def again(root, first, last):
+    """How often the same few bars come one behind the other from `first` up to `last`, by more than four in five of all bars: a broken conversion writes them without end."""
+    parts = [p.findall('measure') for p in root.findall('part')]; bars = [tuple((extracts.midi(n), n.findtext('duration')) for p in parts if i < len(p) for n in p[i].findall('note') if n.find('pitch') is not None) for i in range(first, last)]
+    return max((len(bars) / p for p in range(1, len(bars) // AGAIN + 1) if sum(a == b for a, b in zip(bars, bars[p:])) > .8 * (len(bars) - p)), default=1)
 
 
 # A piece
@@ -375,16 +426,56 @@ def text_of(piece, shelves={}):
     data, entries = shelves[name]; e = entries[piece['entry']]; return lzma.decompress(data[e['offset']:e['offset'] + e['length']])
 
 
+def mend(root, mends):
+    """Puts right what is known to be wrong in a score, as the list of pieces has it in `mends`: {bar, key, to: [[step, alter, octave], ...]} gives the notes of this key other ones, or makes a rest of them where `to` is empty;
+    {bar, staff, from, until, octaves} moves what begins between two quarters of a bar, as where a line of octaves was counted twice; {plain: true} takes the word that a part sounds in another octave away. Bars from 0."""
+    for own in mends:
+        for part in root.findall('part'):
+            if own.get('plain'):
+                for about in part.iter('attributes'):
+                    for e in about.findall('transpose'): about.remove(e)
+                continue
+            bars, unit = part.findall('measure')[:own['bar'] + 1], 1
+            for bar in bars: unit = int(bar.findtext('attributes/divisions') or unit)
+            at = begin = 0
+            for e in list(bars[-1]):
+                long = 0 if e.find('grace') is not None or e.find('duration') is None else int(e.findtext('duration'))
+                if e.tag == 'note': begin = begin if e.find('chord') is not None else at
+                if e.tag == 'note' and e.find('pitch') is not None:
+                    pitch = e.find('pitch')
+                    if 'octaves' in own:
+                        if (e.findtext('staff') or '1') == str(own['staff']) and own['from'] <= begin / unit < own['until']: pitch.find('octave').text = str(int(pitch.findtext('octave')) + own['octaves'])
+                    elif extracts.midi(e) == own['key']:
+                        for k, (step, alter, octave) in enumerate(own['to']):
+                            note = copy.deepcopy(e) if k else e; new = note.find('pitch')
+                            for x in list(new): new.remove(x)
+                            for tag, value in (('step', step), ('alter', alter), ('octave', octave)):
+                                if value != 0 or tag == 'octave': ET.SubElement(new, tag).text = str(value)
+                            for x in note.findall('accidental'): note.remove(x)
+                            if k: note.insert(0, ET.Element('chord')); bars[-1].insert(list(bars[-1]).index(e) + k, note)
+                        if not own['to']: e.insert(list(e).index(pitch), ET.Element('rest')); e.remove(pitch)
+                if e.find('chord') is None: at += long * WAYS.get(e.tag, 1)
+    return root
+
+
+def file_of(piece, path):
+    """Where the score of a piece lies; one of a shelf, or one with mends, is written to PATH."""
+    if 'shelf' not in piece and not piece.get('mends'): return piece['path']
+    root = ET.fromstring(text_of(piece)) if 'shelf' in piece else clefs.load(piece['path'])
+    open(path, 'wb').write(ET.tostring(mend(root, piece.get('mends', ())), encoding='utf-8')); return path
+
+
+def ready(piece):
+    """A score of a shelf as the app gets it here: with lengths that it reads, and without empty bars at the end; how many those were."""
+    root = clock(mend(ET.fromstring(text_of(piece)), piece.get('mends', ()))); return root, trim(root)
+
+
 def one(job):
     """All about one piece: {text?, movements} or {missing: why}."""
     index, piece = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'
     try:
-        if 'shelf' in piece:
-            text = text_of(piece); open(path, 'wb').write(text); source = path
-        else: source = piece['path']
-        score = extracts.Score(source, piece.get('sings', False), piece.get('piano'), piece.get('original'), cutter.about(piece) if 'shelf' not in piece else None, piece.get('shared', False), {**piece, 'written': piece.get('written')})
-        if 'shelf' in piece: root = ET.fromstring(text)
-        else: root = whole(score); text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text)
+        score = extracts.Score(file_of(piece, path), piece.get('sings', False), piece.get('piano'), piece.get('original'), cutter.about(piece) if 'shelf' not in piece else None, piece.get('shared', False), {**piece, 'written': piece.get('written')})
+        root, gone = ready(piece) if 'shelf' in piece else (whole(score), None); gone = trim(root, score.measures) if gone is None else gone; text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text)
         read = app(path)
         if 'unread' in read: return index, dict(missing='the app does not read it: ' + read['unread'][:60])
         out = dict(written=score.written, numbers=numbers(score), staves=score.staves, bars=read['bars'], movements=[], whole=hands.misplaced(root), clef=hands.clef(root), low=hands.low(root) if len(root.findall('part')) == 1 else False)
@@ -393,7 +484,7 @@ def one(job):
         part = root.find('part')
         for own in read['movements']:
             a, last = score.measures[own['first']], own['first'] + own['bars']; b = score.measures[last] if last < len(score.measures) else score.end
-            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'end': ending(root, own['first'], last), 'chain': chain(root, own['first'], last)})
+            out['movements'].append({**own, 'mode': own['minor'], **measure(score, a, b, own['sharps'], piece['source'], piece.get('shared', False)), 'marks': marks(part, own['first']), 'empty': gone if last == read['bars'] else 0, 'sung': bool(root.get('sung')), 'again': again(root, own['first'], last), 'chain': chain(root, own['first'], last)})
         return index, out
     except extracts.Unfit as e: return index, dict(missing='left out: ' + str(e))
     except Exception as e: return index, dict(missing=f'not read: {type(e).__name__} {str(e)[:60]}')
@@ -469,16 +560,15 @@ def played_at(root, tempos):
 
 def finish(job):
     """A piece at its full tempo: its text, if it changed, the seconds of each movement, {first bar: (with repeats, without)}, the tempos that the app gets beside the text, how many it does not take, and `places`."""
-    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; text = text_of(piece) if 'shelf' in piece else lzma.decompress(own['text']); root = ET.fromstring(text); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut), 'shelf' not in piece) if cut else {}
+    index, piece, own, begins, cut = job; path = f'{tempfile.gettempdir()}/whole-{os.getpid()}.musicxml'; root = ready(piece)[0] if 'shelf' in piece else ET.fromstring(lzma.decompress(own['text'])); part = root.find('part'); tempos = {}; other = places(root, own['numbers'], extracts_of(cut), 'shelf' not in piece) if cut else {}
     for m in own['movements']:
         begin = begins[m['first']]
         if abs(m['tempo'] - begin) > .5 + .01 * begin: tempos[m['first']] = round(begin)
         tempos.update(inside(part, m, begin))
-    if not tempos: return index, None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0, other
+    if not tempos: return index, lzma.compress(ET.tostring(root, encoding='utf-8'), preset=6) if 'shelf' in piece and piece.get('mends') else None, {m['first']: (m['played'], m['once']) for m in own['movements']}, {}, 0, other
     left = tempos if 'shelf' in piece else played_at(root, tempos)
-    if 'shelf' not in piece: text = ET.tostring(root, encoding='utf-8')
-    open(path, 'wb').write(text); read = {m['first']: m for m in app(path, left)['movements']}; os.remove(path)
-    return index, None if 'shelf' in piece else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items()), other
+    text = ET.tostring(root, encoding='utf-8'); open(path, 'wb').write(text); read = {m['first']: m for m in app(path, left)['movements']}; os.remove(path)
+    return index, None if 'shelf' in piece and not piece.get('mends') else lzma.compress(text, preset=6), {first: (m['played'], m['once']) for first, m in read.items()}, left, sum(abs(m['tempo'] - begins[first]) > .5 + .01 * begins[first] for first, m in read.items()), other
 
 
 # Which of them come
@@ -501,18 +591,18 @@ def doubles(movements):
     return gone
 
 
-ALIKE_PART, UNREAD_PART, LEAST_BARS = .5, .1, 4
+ALIKE_PART, UNREAD_PART, AGAIN = .5, .5, 32
 
 
 def unfit(piece, own, m):
     """Why a movement does not come in Sight reading; nothing where it does."""
     if piece.get('exercise'): return 'an exercise'
-    if is_part(piece['title'], piece['style']): return 'a part by its title'
+    if is_part(piece['title']): return 'a part by its title'
     if own['whole']: return 'not for two hands: ' + own['whole']
     if m['two']: return 'not for two hands: both hands in one place'
     if own['low'] and any(s in piece['source'] for s in hands.SENT): return 'not for two hands: a low left hand under a treble clef'
-    if m['bars'] < LEAST_BARS or m['notes'] < 8: return 'fewer than four bars'
-    if breaks_off(m['end']): return 'breaks off'
+    if breaks_off(m['bars'], m['empty'], m['sung']): return 'breaks off'
+    if m['again'] >= AGAIN: return 'the same bars without end'
     if sum(m['unread'].values()) > UNREAD_PART * m['windows']: return 'bars that do not read: ' + m['unread'].most_common(1)[0][0]
     return None if m['levels'][m['sharps'] + 7] else 'too few notes'
 
@@ -520,9 +610,15 @@ def unfit(piece, own, m):
 def byte(level): return round(25 * min(10, max(.5, level)))
 
 
+def beyond(m):
+    """Whether a movement has notes that no piano has: then it is not asked for in its own key, and another edition of the piece comes before it."""
+    return any(low < 21 or high > 108 for low, high in (m['right'], m['left']))
+
+
 def record(work, piece, m, seconds):
     """The 36 bytes of a movement (docs/music-files.md)."""
     home, mean = sorted(m['levels'][m['sharps'] + 7]), [OFF if not own else byte(statistics.fmean(own)) for own in m['levels']]; tenths = lambda s: min(65535, max(1, round(10 * s)))
+    if beyond(m): mean[m['sharps'] + 7] = OFF
     high = home[max(0, -(-9 * len(home) // 10) - 1)]; flags = m['flags'] & 0x3FF | m['swing'] << 13 | (m['changes'] or m['metres']) << 15
     return struct.pack('<HHHHHHBBBBBBBBB15B', work, m['first'], m['bars'], flags, *map(tenths, seconds), min(255, m['beats']), 0 if piece.get('free') else m['unit'], m['minor'] | min(127, m['reach']) << 1, m['sharps'] + 7, *m['right'], *m['left'],
                        min(255, max(0, round(25 * (high - statistics.fmean(home))))), *mean)
@@ -547,7 +643,7 @@ def pack(pieces, records, texts, target):
         place = {pieces[i]['id']: k for k, i in enumerate(own)}; table = b''.join(struct.pack('<H', k) + r[2:] for k, i in enumerate(own) for r in records.get(i, ())); offset, names, blocks, at = 16 + len(table), [], [], {}
         for i in own:
             text, tempos = texts[i]; piece = pieces[i]; name = {**{k: piece[k] for k in NAMED if k in piece}, 'offset': 0, 'length': 0, **({'tempos': tempos} if tempos else {}), **({'numbers': piece['numbers']} if piece.get('numbers', USUAL) != USUAL else {}), **({'places': piece['places']} if piece.get('places') else {})}
-            if text: name.update(offset=offset, length=len(text)); blocks.append(text); offset += len(text)
+            if text: name.update(offset=offset, length=len(text)); name.pop('shelf', None); name.pop('entry', None); blocks.append(text); offset += len(text)
             names.append(name); at[piece['id']] = name
         for i, name in zip(own, names):
             if pieces[i].get('text') in at: name.update({k: at[pieces[i]['text']][k] for k in ('offset', 'length', 'shelf', 'entry', 'tempos', 'numbers') if k in at[pieces[i]['text']]})
@@ -577,7 +673,7 @@ if __name__ == '__main__':
         if place.get(piece.get('text')) in good: texts[i] = None, {}
     why = {(i, m['first']): unfit(pieces[i], good[i], m) for i, m in rows}; able = [(i, m) for i, m in rows if not why[i, m['first']]]
     # Of two in equal editions the first of the list stays.
-    gone = doubles([((edition(pieces[i]['source']), i), m['chain']) for i, m in able])
+    gone = doubles([((beyond(m), edition(pieces[i]['source']), i), m['chain']) for i, m in able])
     for number, twin in gone.items(): i, m = able[number]; why[i, m['first']] = 'the same piece in a better edition'; m['twin'] = pieces[able[twin][0]]['id'], able[twin][1]['first']
     records = collections.defaultdict(list)
     for i, m in rows:

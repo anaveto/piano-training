@@ -1,0 +1,126 @@
+0.00 at first
+0.00   7 days, 7 days, 7 bars, first “Sat, Oct 31”, up to 5.0, a line each 1 day: In all 0 min · Days with practice 0 of 7 · On average, on a day with practice 0 min · The most in one day 0 min · Days in a row 0 now, 0 at most
+0.00     shown 0: 
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 731
+0.00     Scales and exercises: Time 0 min · Target reached – · Notes 0 · Right – · Known now 0 of 8040
+0.00   30 days, 30 days, 30 bars, first “Thu, Oct 8”, up to 5.0, a line each 5 day: In all 0 min · Days with practice 0 of 30 · On average, on a day with practice 0 min · The most in one day 0 min · Days in a row 0 now, 0 at most
+0.00     shown 0: 
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 731
+0.00     Scales and exercises: Time 0 min · Target reached – · Notes 0 · Right – · Known now 0 of 8040
+0.00   12 months, 341 days, 12 bars by month, first “December 2025”, up to 5.0, a line each 1 month: In all 0 min · Days with practice 0 of 341 · On average, on a day with practice 0 min · The most in one day 0 min · Days in a row 0 now, 0 at most
+0.00     shown 0: 
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 731
+0.00     Scales and exercises: Time 0 min · Target reached – · Notes 0 · Right – · Known now 0 of 8040
+0.00   All time, 1 days, 1 bars by month, first “November 2026”, up to 5.0, a line each 1 month: In all 0 min · Days with practice 0 of 1 · On average, on a day with practice 0 min · The most in one day 0 min · Days in a row 0 now, 0 at most
+0.00     shown 0: 
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 0 min · Target reached 0 days · Answers 0 · Right – · Known now 0 of 731
+0.00     Scales and exercises: Time 0 min · Target reached – · Notes 0 · Right – · Known now 0 of 8040
+0.00 day 0
+0.00   7 days, 7 days, 7 bars, first “Sat, Oct 31”, up to 24.2, a line each 1 day: In all 24 min · Days with practice 1 of 7 · On average, on a day with practice 24 min · The most in one day 24 min · Days in a row 1 now, 1 at most
+0.00     shown 1: Fri, Nov 6: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 4 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 8 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 731
+0.00     Scales and exercises: Time 12 min · Target reached – · Notes 10 · Right 5% · Known now 0 of 8040
+0.00   30 days, 30 days, 30 bars, first “Thu, Oct 8”, up to 24.2, a line each 5 day: In all 24 min · Days with practice 1 of 30 · On average, on a day with practice 24 min · The most in one day 24 min · Days in a row 1 now, 1 at most
+0.00     shown 1: Fri, Nov 6: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 4 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 8 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 731
+0.00     Scales and exercises: Time 12 min · Target reached – · Notes 10 · Right 5% · Known now 0 of 8040
+0.00   12 months, 341 days, 12 bars by month, first “December 2025”, up to 24.2, a line each 1 month: In all 24 min · Days with practice 1 of 341 · On average, on a day with practice 24 min · The most in one day 24 min · Days in a row 1 now, 1 at most
+0.00     shown 1: November 2026: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 4 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 8 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 731
+0.00     Scales and exercises: Time 12 min · Target reached – · Notes 10 · Right 5% · Known now 0 of 8040
+0.00   All time, 1 days, 1 bars by month, first “November 2026”, up to 24.2, a line each 1 month: In all 24 min · Days with practice 1 of 1 · On average, on a day with practice 24 min · The most in one day 24 min · Days in a row 1 now, 1 at most
+0.00     shown 1: November 2026: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min
+0.00     Sight reading: Time 0 min · Target reached 0 days · Notes 0 · Right – · Known now 0 of 150
+0.00     Chord notation: Time 4 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 8 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 731
+0.00     Scales and exercises: Time 12 min · Target reached – · Notes 10 · Right 5% · Known now 0 of 8040
+0.00 day 2
+0.00   7 days, 7 days, 7 bars, first “Mon, Nov 2”, up to 24.2, a line each 1 day: In all 56 min · Days with practice 3 of 7 · On average, on a day with practice 19 min · The most in one day 24 min · Days in a row 3 now, 3 at most
+0.00     shown 3: Sun, Nov 8: Sight reading 4 min, Chord notation 8 min, Scales and exercises 2 min | Sat, Nov 7: Sight reading 2 min, Chord notation 6 min, Keys, intervals, analysis 10 min | Fri, Nov 6: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min
+0.00     Sight reading: Time 7 min · Target reached 0 days · Notes 20 · Right 20% · Known now 0 of 150
+0.00     Chord notation: Time 18 min · Target reached 3 days · Answers 6 · Right 83% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 18 min · Target reached 2 days · Answers 4 · Right 75% · Known now 0 of 731
+0.00     Scales and exercises: Time 14 min · Target reached – · Notes 20 · Right 15% · Known now 0 of 8040
+0.00   30 days, 30 days, 30 bars, first “Sat, Oct 10”, up to 24.2, a line each 5 day: In all 56 min · Days with practice 3 of 30 · On average, on a day with practice 19 min · The most in one day 24 min · Days in a row 3 now, 3 at most
+0.00     shown 3: Sun, Nov 8: Sight reading 4 min, Chord notation 8 min, Scales and exercises 2 min | Sat, Nov 7: Sight reading 2 min, Chord notation 6 min, Keys, intervals, analysis 10 min | Fri, Nov 6: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min
+0.00     Sight reading: Time 7 min · Target reached 0 days · Notes 20 · Right 20% · Known now 0 of 150
+0.00     Chord notation: Time 18 min · Target reached 3 days · Answers 6 · Right 83% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 18 min · Target reached 2 days · Answers 4 · Right 75% · Known now 0 of 731
+0.00     Scales and exercises: Time 14 min · Target reached – · Notes 20 · Right 15% · Known now 0 of 8040
+0.00   12 months, 343 days, 12 bars by month, first “December 2025”, up to 56.1, a line each 1 month: In all 56 min · Days with practice 3 of 343 · On average, on a day with practice 19 min · The most in one day 24 min · Days in a row 3 now, 3 at most
+0.00     shown 1: November 2026: Sight reading 7 min, Chord notation 18 min, Keys, intervals, analysis 18 min, Scales and exercises 14 min
+0.00     Sight reading: Time 7 min · Target reached 0 days · Notes 20 · Right 20% · Known now 0 of 150
+0.00     Chord notation: Time 18 min · Target reached 3 days · Answers 6 · Right 83% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 18 min · Target reached 2 days · Answers 4 · Right 75% · Known now 0 of 731
+0.00     Scales and exercises: Time 14 min · Target reached – · Notes 20 · Right 15% · Known now 0 of 8040
+0.00   All time, 3 days, 1 bars by month, first “November 2026”, up to 56.1, a line each 1 month: In all 56 min · Days with practice 3 of 3 · On average, on a day with practice 19 min · The most in one day 24 min · Days in a row 3 now, 3 at most
+0.00     shown 1: November 2026: Sight reading 7 min, Chord notation 18 min, Keys, intervals, analysis 18 min, Scales and exercises 14 min
+0.00     Sight reading: Time 7 min · Target reached 0 days · Notes 20 · Right 20% · Known now 0 of 150
+0.00     Chord notation: Time 18 min · Target reached 3 days · Answers 6 · Right 83% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 18 min · Target reached 2 days · Answers 4 · Right 75% · Known now 0 of 731
+0.00     Scales and exercises: Time 14 min · Target reached – · Notes 20 · Right 15% · Known now 0 of 8040
+0.00 day 36
+0.00   7 days, 7 days, 7 bars, first “Sun, Dec 6”, up to 28.9, a line each 1 day: In all 1 h 41 min · Days with practice 5 of 7 · On average, on a day with practice 20 min · The most in one day 29 min · Days in a row 4 now, 4 at most
+0.00     shown 5: Sat, Dec 12: Chord notation 11 min, Keys, intervals, analysis 1 min, Scales and exercises 5 min | Fri, Dec 11: Sight reading 6 min, Keys, intervals, analysis 13 min, Scales and exercises 3 min | Thu, Dec 10: Sight reading 4 min, Chord notation 8 min, Scales and exercises 2 min | Wed, Dec 9: Sight reading 2 min, Chord notation 6 min, Keys, intervals, analysis 10 min | Mon, Dec 7: Sight reading 12 min, Keys, intervals, analysis 6 min, Scales and exercises 10 min
+0.00     Sight reading: Time 25 min · Target reached 1 day · Notes 40 · Right 68% · Known now 0 of 150
+0.00     Chord notation: Time 25 min · Target reached 3 days · Answers 6 · Right 83% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 31 min · Target reached 3 days · Answers 8 · Right 88% · Known now 0 of 731
+0.00     Scales and exercises: Time 20 min · Target reached – · Notes 40 · Right 52% · Known now 0 of 8040
+0.00   30 days, 30 days, 30 bars, first “Fri, Nov 13”, up to 28.9, a line each 5 day: In all 1 h 59 min · Days with practice 6 of 30 · On average, on a day with practice 20 min · The most in one day 29 min · Days in a row 4 now, 4 at most
+0.00     shown 6: Sat, Dec 12: Chord notation 11 min, Keys, intervals, analysis 1 min, Scales and exercises 5 min | Fri, Dec 11: Sight reading 6 min, Keys, intervals, analysis 13 min, Scales and exercises 3 min | Thu, Dec 10: Sight reading 4 min, Chord notation 8 min, Scales and exercises 2 min | Wed, Dec 9: Sight reading 2 min, Chord notation 6 min, Keys, intervals, analysis 10 min | Mon, Dec 7: Sight reading 12 min, Keys, intervals, analysis 6 min, Scales and exercises 10 min
+0.00     Sight reading: Time 27 min · Target reached 1 day · Notes 50 · Right 55% · Known now 0 of 150
+0.00     Chord notation: Time 31 min · Target reached 4 days · Answers 8 · Right 88% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 40 min · Target reached 4 days · Answers 10 · Right 90% · Known now 0 of 731
+0.00     Scales and exercises: Time 20 min · Target reached – · Notes 40 · Right 52% · Known now 0 of 8040
+0.00   12 months, 346 days, 12 bars by month, first “January 2026”, up to 100.6, a line each 1 month: In all 2 h 55 min · Days with practice 9 of 346 · On average, on a day with practice 19 min · The most in one day 29 min · Days in a row 4 now, 4 at most
+0.00     shown 2: December 2026: Sight reading 25 min, Chord notation 25 min, Keys, intervals, analysis 31 min, Scales and exercises 20 min | November 2026: Sight reading 9 min, Chord notation 24 min, Keys, intervals, analysis 28 min, Scales and exercises 14 min
+0.00     Sight reading: Time 34 min · Target reached 1 day · Notes 70 · Right 45% · Known now 0 of 150
+0.00     Chord notation: Time 49 min · Target reached 7 days · Answers 14 · Right 86% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 58 min · Target reached 6 days · Answers 14 · Right 86% · Known now 0 of 731
+0.00     Scales and exercises: Time 34 min · Target reached – · Notes 60 · Right 40% · Known now 0 of 8040
+0.00   All time, 37 days, 2 bars by month, first “November 2026”, up to 100.6, a line each 1 month: In all 2 h 55 min · Days with practice 9 of 37 · On average, on a day with practice 19 min · The most in one day 29 min · Days in a row 4 now, 4 at most
+0.00     shown 2: December 2026: Sight reading 25 min, Chord notation 25 min, Keys, intervals, analysis 31 min, Scales and exercises 20 min | November 2026: Sight reading 9 min, Chord notation 24 min, Keys, intervals, analysis 28 min, Scales and exercises 14 min
+0.00     Sight reading: Time 34 min · Target reached 1 day · Notes 70 · Right 45% · Known now 0 of 150
+0.00     Chord notation: Time 49 min · Target reached 7 days · Answers 14 · Right 86% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 58 min · Target reached 6 days · Answers 14 · Right 86% · Known now 0 of 731
+0.00     Scales and exercises: Time 34 min · Target reached – · Notes 60 · Right 40% · Known now 0 of 8040
+0.00 day 400
+0.00   7 days, 7 days, 7 bars, first “Sun, Dec 5”, up to 28.9, a line each 1 day: In all 53 min · Days with practice 2 of 7 · On average, on a day with practice 27 min · The most in one day 29 min · Days in a row 2 now, 4 at most
+0.00     shown 2: Sat, Dec 11: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min | Fri, Dec 10: Sight reading 12 min, Keys, intervals, analysis 6 min, Scales and exercises 10 min
+0.00     Sight reading: Time 12 min · Target reached 1 day · Notes 10 · Right 35% · Known now 0 of 150
+0.00     Chord notation: Time 4 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 15 min · Target reached 2 days · Answers 4 · Right 75% · Known now 0 of 731
+0.00     Scales and exercises: Time 22 min · Target reached – · Notes 20 · Right 40% · Known now 0 of 8040
+0.00   30 days, 30 days, 30 bars, first “Fri, Nov 12”, up to 28.9, a line each 5 day: In all 53 min · Days with practice 2 of 30 · On average, on a day with practice 27 min · The most in one day 29 min · Days in a row 2 now, 4 at most
+0.00     shown 2: Sat, Dec 11: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min | Fri, Dec 10: Sight reading 12 min, Keys, intervals, analysis 6 min, Scales and exercises 10 min
+0.00     Sight reading: Time 12 min · Target reached 1 day · Notes 10 · Right 35% · Known now 0 of 150
+0.00     Chord notation: Time 4 min · Target reached 1 day · Answers 2 · Right 50% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 15 min · Target reached 2 days · Answers 4 · Right 75% · Known now 0 of 731
+0.00     Scales and exercises: Time 22 min · Target reached – · Notes 20 · Right 40% · Known now 0 of 8040
+0.00   12 months, 345 days, 12 bars by month, first “January 2027”, up to 53.2, a line each 1 month: In all 1 h 42 min · Days with practice 4 of 345 · On average, on a day with practice 25 min · The most in one day 29 min · Days in a row 2 now, 4 at most
+0.00     shown 3: December 2027: Sight reading 12 min, Chord notation 4 min, Keys, intervals, analysis 15 min, Scales and exercises 22 min | May 2027: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min | January 2027: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min
+0.00     Sight reading: Time 12 min · Target reached 1 day · Notes 10 · Right 35% · Known now 0 of 150
+0.00     Chord notation: Time 13 min · Target reached 3 days · Answers 6 · Right 50% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 31 min · Target reached 4 days · Answers 8 · Right 62% · Known now 0 of 731
+0.00     Scales and exercises: Time 45 min · Target reached – · Notes 40 · Right 48% · Known now 0 of 8040
+0.00   All time, 401 days, 14 bars by month, first “November 2026”, up to 100.6, a line each 1 month: In all 4 h 37 min · Days with practice 13 of 401 · On average, on a day with practice 21 min · The most in one day 29 min · Days in a row 2 now, 4 at most
+0.00     shown 5: December 2027: Sight reading 12 min, Chord notation 4 min, Keys, intervals, analysis 15 min, Scales and exercises 22 min | May 2027: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min | January 2027: Chord notation 4 min, Keys, intervals, analysis 8 min, Scales and exercises 12 min | December 2026: Sight reading 25 min, Chord notation 25 min, Keys, intervals, analysis 31 min, Scales and exercises 20 min | November 2026: Sight reading 9 min, Chord notation 24 min, Keys, intervals, analysis 28 min, Scales and exercises 14 min
+0.00     Sight reading: Time 46 min · Target reached 2 days · Notes 80 · Right 44% · Known now 0 of 150
+0.00     Chord notation: Time 1 h 3 min · Target reached 10 days · Answers 20 · Right 75% · Known now 0 of 2508
+0.00     Keys, intervals, analysis: Time 1 h 29 min · Target reached 10 days · Answers 22 · Right 77% · Known now 0 of 731
+0.00     Scales and exercises: Time 1 h 19 min · Target reached – · Notes 100 · Right 43% · Known now 0 of 8040
+0.00 a line each 0.0: 1.0, 4.0: 1.0, 5.0: 1.0, 5.1: 5.0, 26.0: 10.0, 74.0: 15.0, 76.0: 30.0, 200.0: 60.0, 1400.0: 300.0, 1600.0: 600.0, 2900.0: 600.0, 3100.0: 1200.0, 5900.0: 1200.0, 6100.0: 3000.0, 90000.0: 3000.0

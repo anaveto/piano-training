@@ -1,0 +1,69 @@
+0.00 name:D: The key D, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play D") → D | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:A: The key A, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play A") → A | A4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:G: The key G, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play G") → G | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:E: The key E, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play E") → E | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:C: The key C, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play C") → C | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:B: The key B, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play B") → B | B4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:F: The key F, 1 keys from C to C
+  not explained
+0.00   C: Optional("Play F") → F | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:F♯: The key F♯, 1 keys from C to C
+  ♯ makes a note a half step higher: the black key just right of F.
+0.00   C: Optional("Play F♯") → F♯ | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:B♭: The key B♭, 1 keys from C to C
+  ♭ makes a note a half step lower: the black key just left of B.
+0.00   C: Optional("Play B♭") → B♭ | B♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:C♯: The key C♯, 1 keys from C to C
+  ♯ makes a note a half step higher: the black key just right of C.
+0.00   C: Optional("Play C♯") → C♯ | C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:E♭: The key E♭, 1 keys from C to C
+  ♭ makes a note a half step lower: the black key just left of E.
+0.00   C: Optional("Play E♭") → E♭ | E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:G♯: The key G♯, 1 keys from C to C
+  ♯ makes a note a half step higher: the black key just right of G.
+0.00   C: Optional("Play G♯") → G♯ | G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:A♭: The key A♭, 1 keys from C to C
+  ♭ makes a note a half step lower: the black key just left of A.
+0.00   C: Optional("Play A♭") → A♭ | A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:D♯: The key D♯, 1 keys from C to C
+  ♯ makes a note a half step higher: the black key just right of D.
+0.00   C: Optional("Play D♯") → D♯ | D♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:D♭: The key D♭, 1 keys from C to C
+  ♭ makes a note a half step lower: the black key just left of D.
+0.00   C: Optional("Play D♭") → D♭ | D♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:A♯: The key A♯, 1 keys from C to C
+  ♯ makes a note a half step higher: the black key just right of A.
+0.00   C: Optional("Play A♯") → A♯ | A♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:G♭: The key G♭, 1 keys from C to C
+  ♭ makes a note a half step lower: the black key just left of G.
+0.00   C: Optional("Play G♭") → G♭ | G♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:E♯: The key E♯, 1 keys from C to C
+  ♯ makes a note a half step higher: there is no black key, so E♯ is the white key F.
+0.00   C: Optional("Play E♯") → E♯ | E♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:C♭: The key C♭, 1 keys from C to C
+  ♭ makes a note a half step lower: there is no black key, so C♭ is the white key B.
+0.00   C: Optional("Play C♭") → C♭ | C♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:B♯: The key B♯, 1 keys from C to C
+  ♯ makes a note a half step higher: there is no black key, so B♯ is the white key C.
+0.00   C: Optional("Play B♯") → B♯ | B♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:F♭: The key F♭, 1 keys from C to C
+  ♭ makes a note a half step lower: there is no black key, so F♭ is the white key E.
+0.00   C: Optional("Play F♭") → F♭ | F♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 name:none: The key none, 1 keys from C to C
+  ♭ makes a note a half step lower: the black key just left of n.
+0.00   C: none
+0.00 name:: The key , 1 keys from C to C
+  not explained
+0.00   C: none

@@ -1,0 +1,2128 @@
+    log 1000.000 technique starts
+    log 1000.000 climb major:octaves:1o2:staccato:dotted key 10, graded(60) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 1 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 1004.5 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · 60 quarter notes a minute · try at 60
+0.00 what to do, number 1: Scales and exercises: Octaves | Play it perfectly: every note right, even, on the beat, from pp to ff and back.
+  What to play: The written notes, with the written fingering.
+  How loud: As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.
+  What counts: Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 33 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 45 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 57 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1004.500 hit 69 0 ms at 0 staff 0, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1005.064 held too long 33 at 0 staff 1, 562 ms allowed
+    log 1005.064 held too long 45 at 0 staff 1, 562 ms allowed
+    log 1005.064 held too long 57 at 0 staff 0, 562 ms allowed
+    log 1005.064 held too long 69 at 0 staff 0, 562 ms allowed
+    log 1005.252 released 33 after 745 of 750 ms, 0 asked at 0
+    log 1005.252 released 45 after 745 of 750 ms, 0 asked at 0
+    log 1005.252 released 57 after 745 of 750 ms, 0 asked at 0
+    log 1005.252 released 69 after 745 of 750 ms, 0 asked at 0
+    log 1005.252 hit 35 0 ms at 360 staff 1, green, 100 ms allowed
+    log 1005.252 hit 47 0 ms at 360 staff 1, green, 100 ms allowed
+    log 1005.252 hit 59 0 ms at 360 staff 0, green, 100 ms allowed
+    log 1005.252 hit 71 0 ms at 360 staff 0, green, 100 ms allowed
+    log 1005.440 held too long 35 at 360 staff 1, 187 ms allowed
+    log 1005.440 held too long 47 at 360 staff 1, 187 ms allowed
+    log 1005.440 held too long 59 at 360 staff 0, 187 ms allowed
+    log 1005.440 held too long 71 at 360 staff 0, 187 ms allowed
+    log 1005.500 released 35 after 245 of 250 ms, 0 asked at 360
+    log 1005.500 released 47 after 245 of 250 ms, 0 asked at 360
+    log 1005.500 released 59 after 245 of 250 ms, 0 asked at 360
+    log 1005.500 released 71 after 245 of 250 ms, 0 asked at 360
+    log 1005.500 hit 37 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1005.500 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1005.500 hit 61 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1005.500 hit 73 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1006.064 held too long 37 at 480 staff 1, 562 ms allowed
+    log 1006.064 held too long 49 at 480 staff 1, 562 ms allowed
+    log 1006.064 held too long 61 at 480 staff 0, 562 ms allowed
+    log 1006.064 held too long 73 at 480 staff 0, 562 ms allowed
+    log 1006.252 released 37 after 745 of 750 ms, 0 asked at 480
+    log 1006.252 released 49 after 745 of 750 ms, 0 asked at 480
+    log 1006.252 released 61 after 745 of 750 ms, 0 asked at 480
+    log 1006.252 released 73 after 745 of 750 ms, 0 asked at 480
+    log 1006.252 hit 38 0 ms at 840 staff 1, green, 100 ms allowed
+    log 1006.252 hit 50 0 ms at 840 staff 1, green, 100 ms allowed
+    log 1006.252 hit 62 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1006.252 hit 74 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1006.440 held too long 38 at 840 staff 1, 187 ms allowed
+    log 1006.440 held too long 50 at 840 staff 1, 187 ms allowed
+    log 1006.440 held too long 62 at 840 staff 0, 187 ms allowed
+    log 1006.440 held too long 74 at 840 staff 0, 187 ms allowed
+    log 1006.500 released 38 after 245 of 250 ms, 0 asked at 840
+    log 1006.500 released 50 after 245 of 250 ms, 0 asked at 840
+    log 1006.500 released 62 after 245 of 250 ms, 0 asked at 840
+    log 1006.500 released 74 after 245 of 250 ms, 0 asked at 840
+    log 1006.500 hit 40 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1006.500 hit 52 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1006.500 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1006.500 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1007.064 held too long 40 at 960 staff 1, 562 ms allowed
+    log 1007.064 held too long 52 at 960 staff 1, 562 ms allowed
+    log 1007.064 held too long 64 at 960 staff 0, 562 ms allowed
+    log 1007.064 held too long 76 at 960 staff 0, 562 ms allowed
+    log 1007.252 released 40 after 745 of 750 ms, 0 asked at 960
+    log 1007.252 released 52 after 745 of 750 ms, 0 asked at 960
+    log 1007.252 released 64 after 745 of 750 ms, 0 asked at 960
+    log 1007.252 released 76 after 745 of 750 ms, 0 asked at 960
+    log 1007.252 hit 42 0 ms at 1320 staff 1, green, 100 ms allowed
+    log 1007.252 hit 54 0 ms at 1320 staff 1, green, 100 ms allowed
+    log 1007.252 hit 66 0 ms at 1320 staff 0, green, 100 ms allowed
+    log 1007.252 hit 78 0 ms at 1320 staff 0, green, 100 ms allowed
+    log 1007.440 held too long 42 at 1320 staff 1, 187 ms allowed
+    log 1007.440 held too long 54 at 1320 staff 1, 187 ms allowed
+    log 1007.440 held too long 66 at 1320 staff 0, 187 ms allowed
+    log 1007.440 held too long 78 at 1320 staff 0, 187 ms allowed
+    log 1007.500 released 42 after 245 of 250 ms, 0 asked at 1320
+    log 1007.500 released 54 after 245 of 250 ms, 0 asked at 1320
+    log 1007.500 released 66 after 245 of 250 ms, 0 asked at 1320
+    log 1007.500 released 78 after 245 of 250 ms, 0 asked at 1320
+    log 1007.500 hit 44 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1007.500 hit 56 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1007.500 hit 68 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1007.500 hit 80 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1008.064 held too long 44 at 1440 staff 1, 562 ms allowed
+    log 1008.064 held too long 56 at 1440 staff 1, 562 ms allowed
+    log 1008.064 held too long 68 at 1440 staff 0, 562 ms allowed
+    log 1008.064 held too long 80 at 1440 staff 0, 562 ms allowed
+    log 1008.252 released 44 after 745 of 750 ms, 0 asked at 1440
+    log 1008.252 released 56 after 745 of 750 ms, 0 asked at 1440
+    log 1008.252 released 68 after 745 of 750 ms, 0 asked at 1440
+    log 1008.252 released 80 after 745 of 750 ms, 0 asked at 1440
+    log 1008.252 hit 45 0 ms at 1800 staff 1, green, 100 ms allowed
+    log 1008.252 hit 57 0 ms at 1800 staff 1, green, 100 ms allowed
+    log 1008.252 hit 69 0 ms at 1800 staff 0, green, 100 ms allowed
+    log 1008.252 hit 81 0 ms at 1800 staff 0, green, 100 ms allowed
+    log 1008.440 held too long 45 at 1800 staff 1, 187 ms allowed
+    log 1008.440 held too long 57 at 1800 staff 1, 187 ms allowed
+    log 1008.440 held too long 69 at 1800 staff 0, 187 ms allowed
+    log 1008.440 held too long 81 at 1800 staff 0, 187 ms allowed
+    log 1008.500 released 45 after 245 of 250 ms, 0 asked at 1800
+    log 1008.500 released 57 after 245 of 250 ms, 0 asked at 1800
+    log 1008.500 released 69 after 245 of 250 ms, 0 asked at 1800
+    log 1008.500 released 81 after 245 of 250 ms, 0 asked at 1800
+    log 1008.500 hit 44 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1008.500 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1008.500 hit 68 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1008.500 hit 80 0 ms at 1920 staff 0, green, 100 ms allowed
+8.50 playing, exercise 0, row 0 · share 500 · 0 of 0
+    log 1009.064 held too long 44 at 1920 staff 1, 562 ms allowed
+    log 1009.064 held too long 56 at 1920 staff 1, 562 ms allowed
+    log 1009.064 held too long 68 at 1920 staff 0, 562 ms allowed
+    log 1009.064 held too long 80 at 1920 staff 0, 562 ms allowed
+    log 1009.252 released 44 after 745 of 750 ms, 0 asked at 1920
+    log 1009.252 released 56 after 745 of 750 ms, 0 asked at 1920
+    log 1009.252 released 68 after 745 of 750 ms, 0 asked at 1920
+    log 1009.252 released 80 after 745 of 750 ms, 0 asked at 1920
+    log 1009.252 hit 42 0 ms at 2280 staff 1, green, 100 ms allowed
+    log 1009.252 hit 54 0 ms at 2280 staff 1, green, 100 ms allowed
+    log 1009.252 hit 66 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1009.252 hit 78 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1009.440 held too long 42 at 2280 staff 1, 187 ms allowed
+    log 1009.440 held too long 54 at 2280 staff 1, 187 ms allowed
+    log 1009.440 held too long 66 at 2280 staff 0, 187 ms allowed
+    log 1009.440 held too long 78 at 2280 staff 0, 187 ms allowed
+    log 1009.500 released 42 after 245 of 250 ms, 0 asked at 2280
+    log 1009.500 released 54 after 245 of 250 ms, 0 asked at 2280
+    log 1009.500 released 66 after 245 of 250 ms, 0 asked at 2280
+    log 1009.500 released 78 after 245 of 250 ms, 0 asked at 2280
+    log 1009.500 hit 40 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1009.500 hit 52 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1009.500 hit 64 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1009.500 hit 76 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1010.064 held too long 40 at 2400 staff 1, 562 ms allowed
+    log 1010.064 held too long 52 at 2400 staff 1, 562 ms allowed
+    log 1010.064 held too long 64 at 2400 staff 0, 562 ms allowed
+    log 1010.064 held too long 76 at 2400 staff 0, 562 ms allowed
+    log 1010.252 released 40 after 745 of 750 ms, 0 asked at 2400
+    log 1010.252 released 52 after 745 of 750 ms, 0 asked at 2400
+    log 1010.252 released 64 after 745 of 750 ms, 0 asked at 2400
+    log 1010.252 released 76 after 745 of 750 ms, 0 asked at 2400
+    log 1010.252 hit 38 0 ms at 2760 staff 1, green, 100 ms allowed
+    log 1010.252 hit 50 0 ms at 2760 staff 1, green, 100 ms allowed
+    log 1010.252 hit 62 0 ms at 2760 staff 0, green, 100 ms allowed
+    log 1010.252 hit 74 0 ms at 2760 staff 0, green, 100 ms allowed
+    log 1010.440 held too long 38 at 2760 staff 1, 187 ms allowed
+    log 1010.440 held too long 50 at 2760 staff 1, 187 ms allowed
+    log 1010.440 held too long 62 at 2760 staff 0, 187 ms allowed
+    log 1010.440 held too long 74 at 2760 staff 0, 187 ms allowed
+    log 1010.500 released 38 after 245 of 250 ms, 0 asked at 2760
+    log 1010.500 released 50 after 245 of 250 ms, 0 asked at 2760
+    log 1010.500 released 62 after 245 of 250 ms, 0 asked at 2760
+    log 1010.500 released 74 after 245 of 250 ms, 0 asked at 2760
+    log 1010.500 hit 37 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1010.500 hit 49 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1010.500 hit 61 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1010.500 hit 73 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1011.064 held too long 37 at 2880 staff 1, 562 ms allowed
+    log 1011.064 held too long 49 at 2880 staff 1, 562 ms allowed
+    log 1011.064 held too long 61 at 2880 staff 0, 562 ms allowed
+    log 1011.064 held too long 73 at 2880 staff 0, 562 ms allowed
+    log 1011.252 released 37 after 745 of 750 ms, 0 asked at 2880
+    log 1011.252 released 49 after 745 of 750 ms, 0 asked at 2880
+    log 1011.252 released 61 after 745 of 750 ms, 0 asked at 2880
+    log 1011.252 released 73 after 745 of 750 ms, 0 asked at 2880
+    log 1011.252 hit 35 0 ms at 3240 staff 1, green, 100 ms allowed
+    log 1011.252 hit 47 0 ms at 3240 staff 1, green, 100 ms allowed
+    log 1011.252 hit 59 0 ms at 3240 staff 0, green, 100 ms allowed
+    log 1011.252 hit 71 0 ms at 3240 staff 0, green, 100 ms allowed
+    log 1011.440 held too long 35 at 3240 staff 1, 187 ms allowed
+    log 1011.440 held too long 47 at 3240 staff 1, 187 ms allowed
+    log 1011.440 held too long 59 at 3240 staff 0, 187 ms allowed
+    log 1011.440 held too long 71 at 3240 staff 0, 187 ms allowed
+    log 1011.500 released 35 after 245 of 250 ms, 0 asked at 3240
+    log 1011.500 released 47 after 245 of 250 ms, 0 asked at 3240
+    log 1011.500 released 59 after 245 of 250 ms, 0 asked at 3240
+    log 1011.500 released 71 after 245 of 250 ms, 0 asked at 3240
+    log 1011.500 hit 33 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1011.500 hit 45 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1011.500 hit 57 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1011.500 hit 69 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1012.500 judged major:octaves:1o2:staccato:dotted:archLouder16b0: 4 green, 56 yellow, 0 red of 60, 0 other keys; timing within 100 ms; 46 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2, uneven: 2 notes too soft; yellow at 0 staff 1: A long for staccato, held 745 ms where up to 563 ms is green, not louder at the crescendo; yellow at 0 staff 1: A long for staccato, held 745 ms where up to 563 ms is green; yellow at 0 staff 0: A long for staccato, held 745 ms where up to 563 ms is green; yellow at 0 staff 0: A long for staccato, held 745 ms where up to 563 ms is green; yellow at 360 staff 1: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 360 staff 1: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 360 staff 0: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 360 staff 0: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 480 staff 1: C♯ long for staccato, held 745 … 5581 signs, all of them: 9ee803828651beb2
+    log 1012.500 report dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1012.500 exercise major:octaves:1o2:staccato:dotted:archLouder16b0 in A right 0.516 staves [0.533, 0.533] tempo 60
+    log 1012.500 push major:octaves:1o2:staccato:dotted mistake: not clean at 60: 4 in free tempo, then 40
+    log 1012.500 report 52% right · not clean at 60: bar 1 of 2: A long for staccato, held 745 ms where up to 563 ms is green; in all 2 notes too soft · 4 in free tempo, then 40 · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1012.500 line 6 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1012.500 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1012.500 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4
+    log 1012.500 released 33 after 1000 of 1000 ms, 600 asked at 3360
+    log 1012.500 hit 33 at 0 staff 1, no beat
+    log 1012.500 released 69 after 1000 of 1000 ms, 600 asked at 3360
+    log 1012.500 hit 69 at 0 staff 0, no beat
+    log 1012.500 released 57 after 1000 of 1000 ms, 600 asked at 3360
+    log 1012.500 hit 57 at 0 staff 0, no beat
+    log 1012.500 released 45 after 1000 of 1000 ms, 600 asked at 3360
+    log 1012.500 hit 45 at 0 staff 1, no beat
+12.50 what to do, number 2: Scales and exercises: Octaves | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What to play: The written notes, with the written fingering.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+12.50 playing, exercise 1, row 1 · asks whether it is done · share 516 · 0 of 0 · says 52% right · not clean at 60: bar 1 of 2: A long for staccato, held 745 ms where up to 563 ms is green; in all 2 notes too soft · 4 in free tempo, then 40 · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1012.800 hit 59 at 360 staff 0, no beat
+    log 1012.800 hit 71 at 360 staff 0, no beat
+    log 1012.800 hit 35 at 360 staff 1, no beat
+    log 1012.800 hit 47 at 360 staff 1, no beat
+    log 1013.100 hit 61 at 480 staff 0, no beat
+    log 1013.100 hit 73 at 480 staff 0, no beat
+    log 1013.100 hit 49 at 480 staff 1, no beat
+    log 1013.100 hit 37 at 480 staff 1, no beat
+    log 1013.400 hit 62 at 840 staff 0, no beat
+    log 1013.400 hit 74 at 840 staff 0, no beat
+    log 1013.400 hit 50 at 840 staff 1, no beat
+    log 1013.400 hit 38 at 840 staff 1, no beat
+    log 1013.700 hit 64 at 960 staff 0, no beat
+    log 1013.700 hit 76 at 960 staff 0, no beat
+    log 1013.700 hit 52 at 960 staff 1, no beat
+    log 1013.700 hit 40 at 960 staff 1, no beat
+    log 1014.000 hit 66 at 1320 staff 0, no beat
+    log 1014.000 hit 54 at 1320 staff 1, no beat
+    log 1014.000 free 90: not what comes at 1320
+    log 1014.000 hit 42 at 1320 staff 1, no beat
+    log 1014.300 hit 68 at 1440 staff 0, no beat
+    log 1014.300 hit 44 at 1440 staff 1, no beat
+    log 1014.300 hit 80 at 1440 staff 0, no beat
+    log 1014.300 hit 56 at 1440 staff 1, no beat
+    log 1014.600 hit 69 at 1800 staff 0, no beat
+    log 1014.600 hit 45 at 1800 staff 1, no beat
+    log 1014.600 hit 57 at 1800 staff 1, no beat
+    log 1014.600 hit 81 at 1800 staff 0, no beat
+    log 1014.900 hit 68 at 1920 staff 0, no beat
+    log 1014.900 hit 44 at 1920 staff 1, no beat
+    log 1014.900 hit 80 at 1920 staff 0, no beat
+    log 1014.900 hit 56 at 1920 staff 1, no beat
+    log 1015.200 hit 66 at 2280 staff 0, no beat
+    log 1015.200 hit 54 at 2280 staff 1, no beat
+    log 1015.200 hit 78 at 2280 staff 0, no beat
+    log 1015.200 free 30: not what comes at 2280
+    log 1015.500 hit 64 at 2400 staff 0, no beat
+    log 1015.500 hit 76 at 2400 staff 0, no beat
+    log 1015.500 hit 52 at 2400 staff 1, no beat
+    log 1015.500 hit 40 at 2400 staff 1, no beat
+    log 1015.800 hit 62 at 2760 staff 0, no beat
+    log 1015.800 free 86: not what comes at 2760
+    log 1015.800 hit 50 at 2760 staff 1, no beat
+    log 1015.800 hit 38 at 2760 staff 1, no beat
+    log 1016.100 hit 61 at 2880 staff 0, no beat
+    log 1016.100 hit 73 at 2880 staff 0, no beat
+    log 1016.100 hit 49 at 2880 staff 1, no beat
+    log 1016.100 hit 37 at 2880 staff 1, no beat
+    log 1016.400 hit 59 at 3240 staff 0, no beat
+    log 1016.400 hit 71 at 3240 staff 0, no beat
+    log 1016.400 hit 35 at 3240 staff 1, no beat
+    log 1016.400 hit 47 at 3240 staff 1, no beat
+    log 1016.700 hit 33 at 3360 staff 1, no beat
+    log 1016.700 hit 69 at 3360 staff 0, no beat
+    log 1016.700 hit 57 at 3360 staff 0, no beat
+    log 1016.700 hit 45 at 3360 staff 1, no beat
+    log 1017.000 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1017.000 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1017.000 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1017.000 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4
+17.00 playing, exercise 2, row 2 · asks whether it is done · share 516 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1017.300 hit 33 at 0 staff 1, no beat
+    log 1017.300 hit 69 at 0 staff 0, no beat
+    log 1017.300 hit 57 at 0 staff 0, no beat
+    log 1017.300 hit 45 at 0 staff 1, no beat
+    log 1017.600 hit 59 at 360 staff 0, no beat
+    log 1017.600 hit 71 at 360 staff 0, no beat
+    log 1017.600 hit 35 at 360 staff 1, no beat
+    log 1017.600 hit 47 at 360 staff 1, no beat
+    log 1017.900 hit 61 at 480 staff 0, no beat
+    log 1017.900 hit 73 at 480 staff 0, no beat
+    log 1017.900 hit 49 at 480 staff 1, no beat
+    log 1017.900 hit 37 at 480 staff 1, no beat
+    log 1018.200 hit 62 at 840 staff 0, no beat
+    log 1018.200 hit 74 at 840 staff 0, no beat
+    log 1018.200 hit 50 at 840 staff 1, no beat
+    log 1018.200 hit 38 at 840 staff 1, no beat
+    log 1018.500 hit 64 at 960 staff 0, no beat
+    log 1018.500 hit 76 at 960 staff 0, no beat
+    log 1018.500 hit 52 at 960 staff 1, no beat
+    log 1018.500 hit 40 at 960 staff 1, no beat
+    log 1018.800 hit 66 at 1320 staff 0, no beat
+    log 1018.800 hit 54 at 1320 staff 1, no beat
+    log 1018.800 hit 78 at 1320 staff 0, no beat
+    log 1018.800 hit 42 at 1320 staff 1, no beat
+    log 1019.100 hit 68 at 1440 staff 0, no beat
+    log 1019.100 hit 44 at 1440 staff 1, no beat
+    log 1019.100 hit 80 at 1440 staff 0, no beat
+    log 1019.100 hit 56 at 1440 staff 1, no beat
+    log 1019.400 hit 69 at 1800 staff 0, no beat
+    log 1019.400 hit 45 at 1800 staff 1, no beat
+    log 1019.400 hit 57 at 1800 staff 1, no beat
+    log 1019.400 hit 81 at 1800 staff 0, no beat
+    log 1019.700 hit 68 at 1920 staff 0, no beat
+    log 1019.700 hit 44 at 1920 staff 1, no beat
+    log 1019.700 hit 80 at 1920 staff 0, no beat
+    log 1019.700 hit 56 at 1920 staff 1, no beat
+    log 1020.000 hit 66 at 2280 staff 0, no beat
+    log 1020.000 hit 54 at 2280 staff 1, no beat
+    log 1020.000 hit 78 at 2280 staff 0, no beat
+    log 1020.000 hit 42 at 2280 staff 1, no beat
+    log 1020.300 hit 64 at 2400 staff 0, no beat
+    log 1020.300 hit 76 at 2400 staff 0, no beat
+    log 1020.300 hit 52 at 2400 staff 1, no beat
+    log 1020.300 hit 40 at 2400 staff 1, no beat
+    log 1020.600 hit 62 at 2760 staff 0, no beat
+    log 1020.600 hit 74 at 2760 staff 0, no beat
+    log 1020.600 hit 50 at 2760 staff 1, no beat
+    log 1020.600 hit 38 at 2760 staff 1, no beat
+    log 1020.900 hit 61 at 2880 staff 0, no beat
+    log 1020.900 hit 73 at 2880 staff 0, no beat
+    log 1020.900 hit 49 at 2880 staff 1, no beat
+    log 1020.900 hit 37 at 2880 staff 1, no beat
+    log 1021.200 hit 59 at 3240 staff 0, no beat
+    log 1021.200 hit 71 at 3240 staff 0, no beat
+    log 1021.200 hit 35 at 3240 staff 1, no beat
+    log 1021.200 hit 47 at 3240 staff 1, no beat
+    log 1021.500 hit 33 at 3360 staff 1, no beat
+    log 1021.500 hit 69 at 3360 staff 0, no beat
+    log 1021.500 hit 57 at 3360 staff 0, no beat
+    log 1021.500 hit 45 at 3360 staff 1, no beat
+    log 1021.800 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1021.800 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1021.800 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1021.800 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4
+21.80 playing, exercise 3, row 3 · asks whether it is done · share 516 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1022.100 hit 33 at 0 staff 1, no beat
+    log 1022.100 hit 69 at 0 staff 0, no beat
+    log 1022.100 hit 57 at 0 staff 0, no beat
+    log 1022.100 hit 45 at 0 staff 1, no beat
+    log 1022.400 hit 59 at 360 staff 0, no beat
+    log 1022.400 hit 71 at 360 staff 0, no beat
+    log 1022.400 hit 35 at 360 staff 1, no beat
+    log 1022.400 hit 47 at 360 staff 1, no beat
+    log 1022.700 hit 61 at 480 staff 0, no beat
+    log 1022.700 hit 73 at 480 staff 0, no beat
+    log 1022.700 hit 49 at 480 staff 1, no beat
+    log 1022.700 hit 37 at 480 staff 1, no beat
+    log 1023.000 hit 62 at 840 staff 0, no beat
+    log 1023.000 hit 74 at 840 staff 0, no beat
+    log 1023.000 hit 50 at 840 staff 1, no beat
+    log 1023.000 hit 38 at 840 staff 1, no beat
+    log 1023.300 hit 64 at 960 staff 0, no beat
+    log 1023.300 hit 76 at 960 staff 0, no beat
+    log 1023.300 hit 52 at 960 staff 1, no beat
+    log 1023.300 hit 40 at 960 staff 1, no beat
+    log 1023.600 hit 66 at 1320 staff 0, no beat
+    log 1023.600 hit 54 at 1320 staff 1, no beat
+    log 1023.600 hit 78 at 1320 staff 0, no beat
+    log 1023.600 hit 42 at 1320 staff 1, no beat
+    log 1023.900 hit 68 at 1440 staff 0, no beat
+    log 1023.900 hit 44 at 1440 staff 1, no beat
+    log 1023.900 hit 80 at 1440 staff 0, no beat
+    log 1023.900 hit 56 at 1440 staff 1, no beat
+    log 1024.204 hit 69 at 1800 staff 0, no beat
+    log 1024.204 hit 45 at 1800 staff 1, no beat
+    log 1024.204 hit 57 at 1800 staff 1, no beat
+    log 1024.204 hit 81 at 1800 staff 0, no beat
+    log 1024.508 hit 68 at 1920 staff 0, no beat
+    log 1024.508 hit 44 at 1920 staff 1, no beat
+    log 1024.508 hit 80 at 1920 staff 0, no beat
+    log 1024.508 hit 56 at 1920 staff 1, no beat
+    log 1024.812 hit 66 at 2280 staff 0, no beat
+    log 1024.812 hit 54 at 2280 staff 1, no beat
+    log 1024.812 hit 78 at 2280 staff 0, no beat
+    log 1024.812 hit 42 at 2280 staff 1, no beat
+    log 1025.116 hit 64 at 2400 staff 0, no beat
+    log 1025.116 hit 76 at 2400 staff 0, no beat
+    log 1025.116 hit 52 at 2400 staff 1, no beat
+    log 1025.116 hit 40 at 2400 staff 1, no beat
+    log 1025.420 hit 62 at 2760 staff 0, no beat
+    log 1025.420 hit 74 at 2760 staff 0, no beat
+    log 1025.420 hit 50 at 2760 staff 1, no beat
+    log 1025.420 hit 38 at 2760 staff 1, no beat
+    log 1025.724 hit 61 at 2880 staff 0, no beat
+    log 1025.724 hit 73 at 2880 staff 0, no beat
+    log 1025.724 hit 49 at 2880 staff 1, no beat
+    log 1025.724 hit 37 at 2880 staff 1, no beat
+    log 1026.028 hit 59 at 3240 staff 0, no beat
+    log 1026.028 hit 71 at 3240 staff 0, no beat
+    log 1026.028 hit 35 at 3240 staff 1, no beat
+    log 1026.028 hit 47 at 3240 staff 1, no beat
+    log 1026.332 hit 33 at 3360 staff 1, no beat
+    log 1026.332 hit 69 at 3360 staff 0, no beat
+    log 1026.332 hit 57 at 3360 staff 0, no beat
+    log 1026.332 hit 45 at 3360 staff 1, no beat
+    log 1026.636 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1026.636 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1026.636 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1026.636 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 4 of 4
+26.64 playing, exercise 4, row 4 · asks whether it is done · share 516 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1026.940 hit 33 at 0 staff 1, no beat
+    log 1026.940 hit 69 at 0 staff 0, no beat
+    log 1026.940 hit 57 at 0 staff 0, no beat
+    log 1026.940 hit 45 at 0 staff 1, no beat
+    log 1027.244 hit 59 at 360 staff 0, no beat
+    log 1027.244 hit 71 at 360 staff 0, no beat
+    log 1027.244 hit 35 at 360 staff 1, no beat
+    log 1027.244 hit 47 at 360 staff 1, no beat
+    log 1027.548 hit 61 at 480 staff 0, no beat
+    log 1027.548 hit 73 at 480 staff 0, no beat
+    log 1027.548 hit 49 at 480 staff 1, no beat
+    log 1027.548 hit 37 at 480 staff 1, no beat
+    log 1027.852 hit 62 at 840 staff 0, no beat
+    log 1027.852 hit 74 at 840 staff 0, no beat
+    log 1027.852 hit 50 at 840 staff 1, no beat
+    log 1027.852 hit 38 at 840 staff 1, no beat
+    log 1028.156 hit 64 at 960 staff 0, no beat
+    log 1028.156 hit 76 at 960 staff 0, no beat
+    log 1028.156 hit 52 at 960 staff 1, no beat
+    log 1028.156 hit 40 at 960 staff 1, no beat
+    log 1028.460 hit 66 at 1320 staff 0, no beat
+    log 1028.460 hit 54 at 1320 staff 1, no beat
+    log 1028.460 hit 78 at 1320 staff 0, no beat
+    log 1028.460 hit 42 at 1320 staff 1, no beat
+    log 1028.764 hit 68 at 1440 staff 0, no beat
+    log 1028.764 hit 44 at 1440 staff 1, no beat
+    log 1028.764 free 92: not what comes at 1440
+    log 1028.764 hit 56 at 1440 staff 1, no beat
+    log 1029.068 hit 69 at 1800 staff 0, no beat
+    log 1029.068 hit 45 at 1800 staff 1, no beat
+    log 1029.068 hit 57 at 1800 staff 1, no beat
+    log 1029.068 hit 81 at 1800 staff 0, no beat
+    log 1029.372 hit 68 at 1920 staff 0, no beat
+    log 1029.372 hit 44 at 1920 staff 1, no beat
+    log 1029.372 hit 80 at 1920 staff 0, no beat
+    log 1029.372 hit 56 at 1920 staff 1, no beat
+    log 1029.676 hit 66 at 2280 staff 0, no beat
+    log 1029.676 hit 54 at 2280 staff 1, no beat
+    log 1029.676 hit 78 at 2280 staff 0, no beat
+    log 1029.676 hit 42 at 2280 staff 1, no beat
+    log 1029.980 hit 76 at 2400 staff 0, no beat
+    log 1029.980 hit 52 at 2400 staff 1, no beat
+    log 1029.980 hit 40 at 2400 staff 1, no beat
+    log 1030.284 hit 62 at 2760 staff 0, no beat
+    log 1030.284 hit 74 at 2760 staff 0, no beat
+    log 1030.284 hit 50 at 2760 staff 1, no beat
+    log 1030.284 hit 38 at 2760 staff 1, no beat
+    log 1030.588 hit 61 at 2880 staff 0, no beat
+    log 1030.588 hit 73 at 2880 staff 0, no beat
+    log 1030.588 hit 49 at 2880 staff 1, no beat
+    log 1030.588 hit 37 at 2880 staff 1, no beat
+    log 1030.892 hit 59 at 3240 staff 0, no beat
+    log 1030.892 hit 71 at 3240 staff 0, no beat
+    log 1030.892 free 23: not what comes at 3240
+    log 1030.892 hit 47 at 3240 staff 1, no beat
+    log 1031.196 hit 33 at 3360 staff 1, no beat
+    log 1031.196 hit 69 at 3360 staff 0, no beat
+    log 1031.196 hit 57 at 3360 staff 0, no beat
+    log 1031.196 hit 45 at 3360 staff 1, no beat
+    log 1031.500 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1031.500 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1031.500 exercise major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 1033.299 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · 40 quarter notes a minute · try at 40
+31.50 playing, exercise 4, row 4 · share 516 · 0 of 0 · says Free tempo: now at 40
+    log 1031.804 1 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+31.80 what to do: number 1
+31.80 playing, exercise 5, row 5 · count 1 · share 516 · 0 of 0 · says Free tempo: now at 40
+    log 1033.304 hit 33 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1033.304 hit 45 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1033.304 hit 57 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1033.304 hit 69 0 ms at 0 staff 0, green, 100 ms allowed
+33.30 playing, exercise 5, row 5 · share 516 · 0 of 0 · says Free tempo: now at 40
+    log 1034.144 held too long 33 at 0 staff 1, 843 ms allowed
+    log 1034.144 held too long 45 at 0 staff 1, 843 ms allowed
+    log 1034.144 held too long 57 at 0 staff 0, 843 ms allowed
+    log 1034.144 held too long 69 at 0 staff 0, 843 ms allowed
+    log 1034.428 released 33 after 1119 of 1125 ms, 0 asked at 0
+    log 1034.428 released 45 after 1119 of 1125 ms, 0 asked at 0
+    log 1034.428 released 57 after 1119 of 1125 ms, 0 asked at 0
+    log 1034.428 released 69 after 1119 of 1125 ms, 0 asked at 0
+    log 1034.428 hit 35 0 ms at 360 staff 1, green, 100 ms allowed
+    log 1034.428 hit 47 0 ms at 360 staff 1, green, 100 ms allowed
+    log 1034.428 hit 59 0 ms at 360 staff 0, green, 100 ms allowed
+    log 1034.428 hit 71 0 ms at 360 staff 0, green, 100 ms allowed
+    log 1034.708 held too long 35 at 360 staff 1, 281 ms allowed
+    log 1034.708 held too long 47 at 360 staff 1, 281 ms allowed
+    log 1034.708 held too long 59 at 360 staff 0, 281 ms allowed
+    log 1034.708 held too long 71 at 360 staff 0, 281 ms allowed
+    log 1034.804 released 35 after 369 of 375 ms, 0 asked at 360
+    log 1034.804 released 47 after 369 of 375 ms, 0 asked at 360
+    log 1034.804 released 59 after 369 of 375 ms, 0 asked at 360
+    log 1034.804 released 71 after 369 of 375 ms, 0 asked at 360
+    log 1034.804 hit 37 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1034.804 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1034.804 hit 61 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1034.804 hit 73 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1035.644 held too long 37 at 480 staff 1, 843 ms allowed
+    log 1035.644 held too long 49 at 480 staff 1, 843 ms allowed
+    log 1035.644 held too long 61 at 480 staff 0, 843 ms allowed
+    log 1035.644 held too long 73 at 480 staff 0, 843 ms allowed
+    log 1035.928 released 37 after 1119 of 1125 ms, 0 asked at 480
+    log 1035.928 released 49 after 1119 of 1125 ms, 0 asked at 480
+    log 1035.928 released 61 after 1119 of 1125 ms, 0 asked at 480
+    log 1035.928 released 73 after 1119 of 1125 ms, 0 asked at 480
+    log 1035.928 hit 38 0 ms at 840 staff 1, green, 100 ms allowed
+    log 1035.928 hit 50 0 ms at 840 staff 1, green, 100 ms allowed
+    log 1035.928 hit 62 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1035.928 hit 74 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1036.208 held too long 38 at 840 staff 1, 281 ms allowed
+    log 1036.208 held too long 50 at 840 staff 1, 281 ms allowed
+    log 1036.208 held too long 62 at 840 staff 0, 281 ms allowed
+    log 1036.208 held too long 74 at 840 staff 0, 281 ms allowed
+    log 1036.304 released 38 after 369 of 375 ms, 0 asked at 840
+    log 1036.304 released 50 after 369 of 375 ms, 0 asked at 840
+    log 1036.304 released 62 after 369 of 375 ms, 0 asked at 840
+    log 1036.304 released 74 after 369 of 375 ms, 0 asked at 840
+    log 1036.304 hit 40 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1036.304 hit 52 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1036.304 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1036.304 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1037.144 held too long 40 at 960 staff 1, 843 ms allowed
+    log 1037.144 held too long 52 at 960 staff 1, 843 ms allowed
+    log 1037.144 held too long 64 at 960 staff 0, 843 ms allowed
+    log 1037.144 held too long 76 at 960 staff 0, 843 ms allowed
+    log 1037.428 released 40 after 1119 of 1125 ms, 0 asked at 960
+    log 1037.428 released 52 after 1119 of 1125 ms, 0 asked at 960
+    log 1037.428 released 64 after 1119 of 1125 ms, 0 asked at 960
+    log 1037.428 released 76 after 1119 of 1125 ms, 0 asked at 960
+    log 1037.428 hit 42 0 ms at 1320 staff 1, green, 100 ms allowed
+    log 1037.428 hit 54 0 ms at 1320 staff 1, green, 100 ms allowed
+    log 1037.428 hit 66 0 ms at 1320 staff 0, green, 100 ms allowed
+    log 1037.428 hit 78 0 ms at 1320 staff 0, green, 100 ms allowed
+    log 1037.708 held too long 42 at 1320 staff 1, 281 ms allowed
+    log 1037.708 held too long 54 at 1320 staff 1, 281 ms allowed
+    log 1037.708 held too long 66 at 1320 staff 0, 281 ms allowed
+    log 1037.708 held too long 78 at 1320 staff 0, 281 ms allowed
+    log 1037.804 released 42 after 369 of 375 ms, 0 asked at 1320
+    log 1037.804 released 54 after 369 of 375 ms, 0 asked at 1320
+    log 1037.804 released 66 after 369 of 375 ms, 0 asked at 1320
+    log 1037.804 released 78 after 369 of 375 ms, 0 asked at 1320
+    log 1037.804 hit 44 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1037.804 hit 56 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1037.804 hit 68 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1037.804 hit 80 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1038.644 held too long 44 at 1440 staff 1, 843 ms allowed
+    log 1038.644 held too long 56 at 1440 staff 1, 843 ms allowed
+    log 1038.644 held too long 68 at 1440 staff 0, 843 ms allowed
+    log 1038.644 held too long 80 at 1440 staff 0, 843 ms allowed
+    log 1038.928 released 44 after 1119 of 1125 ms, 0 asked at 1440
+    log 1038.928 released 56 after 1119 of 1125 ms, 0 asked at 1440
+    log 1038.928 released 68 after 1119 of 1125 ms, 0 asked at 1440
+    log 1038.928 released 80 after 1119 of 1125 ms, 0 asked at 1440
+    log 1038.928 hit 45 0 ms at 1800 staff 1, green, 100 ms allowed
+    log 1038.928 hit 57 0 ms at 1800 staff 1, green, 100 ms allowed
+    log 1038.928 hit 69 0 ms at 1800 staff 0, green, 100 ms allowed
+    log 1038.928 hit 81 0 ms at 1800 staff 0, green, 100 ms allowed
+    log 1039.208 held too long 45 at 1800 staff 1, 281 ms allowed
+    log 1039.208 held too long 57 at 1800 staff 1, 281 ms allowed
+    log 1039.208 held too long 69 at 1800 staff 0, 281 ms allowed
+    log 1039.208 held too long 81 at 1800 staff 0, 281 ms allowed
+    log 1039.304 released 45 after 369 of 375 ms, 0 asked at 1800
+    log 1039.304 released 57 after 369 of 375 ms, 0 asked at 1800
+    log 1039.304 released 69 after 369 of 375 ms, 0 asked at 1800
+    log 1039.304 released 81 after 369 of 375 ms, 0 asked at 1800
+    log 1039.304 hit 44 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1039.304 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1039.304 hit 68 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1039.304 hit 80 0 ms at 1920 staff 0, green, 100 ms allowed
+39.30 playing, exercise 5, row 5 · share 511 · 0 of 0 · says Free tempo: now at 40
+    log 1040.144 held too long 44 at 1920 staff 1, 843 ms allowed
+    log 1040.144 held too long 56 at 1920 staff 1, 843 ms allowed
+    log 1040.144 held too long 68 at 1920 staff 0, 843 ms allowed
+    log 1040.144 held too long 80 at 1920 staff 0, 843 ms allowed
+    log 1040.428 released 44 after 1119 of 1125 ms, 0 asked at 1920
+    log 1040.428 released 56 after 1119 of 1125 ms, 0 asked at 1920
+    log 1040.428 released 68 after 1119 of 1125 ms, 0 asked at 1920
+    log 1040.428 released 80 after 1119 of 1125 ms, 0 asked at 1920
+    log 1040.428 hit 42 0 ms at 2280 staff 1, green, 100 ms allowed
+    log 1040.428 hit 54 0 ms at 2280 staff 1, green, 100 ms allowed
+    log 1040.428 hit 66 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1040.428 hit 78 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1040.708 held too long 42 at 2280 staff 1, 281 ms allowed
+    log 1040.708 held too long 54 at 2280 staff 1, 281 ms allowed
+    log 1040.708 held too long 66 at 2280 staff 0, 281 ms allowed
+    log 1040.708 held too long 78 at 2280 staff 0, 281 ms allowed
+    log 1040.804 released 42 after 369 of 375 ms, 0 asked at 2280
+    log 1040.804 released 54 after 369 of 375 ms, 0 asked at 2280
+    log 1040.804 released 66 after 369 of 375 ms, 0 asked at 2280
+    log 1040.804 released 78 after 369 of 375 ms, 0 asked at 2280
+    log 1040.804 hit 40 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1040.804 hit 52 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1040.804 hit 64 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1040.804 hit 76 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1041.644 held too long 40 at 2400 staff 1, 843 ms allowed
+    log 1041.644 held too long 52 at 2400 staff 1, 843 ms allowed
+    log 1041.644 held too long 64 at 2400 staff 0, 843 ms allowed
+    log 1041.644 held too long 76 at 2400 staff 0, 843 ms allowed
+    log 1041.928 released 40 after 1119 of 1125 ms, 0 asked at 2400
+    log 1041.928 released 52 after 1119 of 1125 ms, 0 asked at 2400
+    log 1041.928 released 64 after 1119 of 1125 ms, 0 asked at 2400
+    log 1041.928 released 76 after 1119 of 1125 ms, 0 asked at 2400
+    log 1041.928 hit 38 0 ms at 2760 staff 1, green, 100 ms allowed
+    log 1041.928 hit 50 0 ms at 2760 staff 1, green, 100 ms allowed
+    log 1041.928 hit 62 0 ms at 2760 staff 0, green, 100 ms allowed
+    log 1041.928 hit 74 0 ms at 2760 staff 0, green, 100 ms allowed
+    log 1042.208 held too long 38 at 2760 staff 1, 281 ms allowed
+    log 1042.208 held too long 50 at 2760 staff 1, 281 ms allowed
+    log 1042.208 held too long 62 at 2760 staff 0, 281 ms allowed
+    log 1042.208 held too long 74 at 2760 staff 0, 281 ms allowed
+    log 1042.304 released 38 after 369 of 375 ms, 0 asked at 2760
+    log 1042.304 released 50 after 369 of 375 ms, 0 asked at 2760
+    log 1042.304 released 62 after 369 of 375 ms, 0 asked at 2760
+    log 1042.304 released 74 after 369 of 375 ms, 0 asked at 2760
+    log 1042.304 hit 37 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1042.304 hit 49 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1042.304 hit 61 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1042.304 hit 73 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1043.144 held too long 37 at 2880 staff 1, 843 ms allowed
+    log 1043.144 held too long 49 at 2880 staff 1, 843 ms allowed
+    log 1043.144 held too long 61 at 2880 staff 0, 843 ms allowed
+    log 1043.144 held too long 73 at 2880 staff 0, 843 ms allowed
+    log 1043.428 released 37 after 1119 of 1125 ms, 0 asked at 2880
+    log 1043.428 released 49 after 1119 of 1125 ms, 0 asked at 2880
+    log 1043.428 released 61 after 1119 of 1125 ms, 0 asked at 2880
+    log 1043.428 released 73 after 1119 of 1125 ms, 0 asked at 2880
+    log 1043.428 hit 35 0 ms at 3240 staff 1, green, 100 ms allowed
+    log 1043.428 hit 47 0 ms at 3240 staff 1, green, 100 ms allowed
+    log 1043.428 hit 59 0 ms at 3240 staff 0, green, 100 ms allowed
+    log 1043.428 hit 71 0 ms at 3240 staff 0, green, 100 ms allowed
+    log 1043.708 held too long 35 at 3240 staff 1, 281 ms allowed
+    log 1043.708 held too long 47 at 3240 staff 1, 281 ms allowed
+    log 1043.708 held too long 59 at 3240 staff 0, 281 ms allowed
+    log 1043.708 held too long 71 at 3240 staff 0, 281 ms allowed
+    log 1043.804 released 35 after 369 of 375 ms, 0 asked at 3240
+    log 1043.804 released 47 after 369 of 375 ms, 0 asked at 3240
+    log 1043.804 released 59 after 369 of 375 ms, 0 asked at 3240
+    log 1043.804 released 71 after 369 of 375 ms, 0 asked at 3240
+    log 1043.804 hit 33 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1043.804 hit 45 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1043.804 hit 57 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1043.804 hit 69 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1045.304 judged major:octaves:1o2:staccato:dotted:archLouder16b0: 4 green, 56 yellow, 0 red of 60, 0 other keys; timing within 100 ms; 46 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2, uneven: 1 note too soft; yellow at 0 staff 1: A long for staccato, held 1.12 s where up to 0.84 s is green, not louder at the crescendo; yellow at 0 staff 1: A long for staccato, held 1.12 s where up to 0.84 s is green; yellow at 0 staff 0: A long for staccato, held 1.12 s where up to 0.84 s is green; yellow at 0 staff 0: A long for staccato, held 1.12 s where up to 0.84 s is green; yellow at 360 staff 1: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 360 staff 1: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 360 staff 0: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 360 staff 0: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 480 staff 1: C♯ long for staccato, held 1.12 … 5580 signs, all of them: 61c547e9f865f2b7
+    log 1045.304 report dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1045.304 exercise major:octaves:1o2:staccato:dotted:archLouder16b0 in A right 0.516 staves [0.533, 0.533] tempo 40
+    log 1045.304 push major:octaves:1o2:staccato:dotted mistake: not clean at 40: 4 in free tempo, then 20
+    log 1045.304 report 52% right · not clean at 40: bar 1 of 2: A long for staccato, held 1.12 s where up to 0.84 s is green; in all 1 note too soft · 4 in free tempo, then 20 · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1045.304 line 11 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1045.304 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1045.304 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4
+    log 1045.304 released 33 after 1503 of 1500 ms, 899 asked at 3360
+    log 1045.304 hit 33 at 0 staff 1, no beat
+    log 1045.304 released 69 after 1503 of 1500 ms, 899 asked at 3360
+    log 1045.304 hit 69 at 0 staff 0, no beat
+    log 1045.304 released 57 after 1503 of 1500 ms, 899 asked at 3360
+    log 1045.304 hit 57 at 0 staff 0, no beat
+    log 1045.304 released 45 after 1503 of 1500 ms, 899 asked at 3360
+    log 1045.304 hit 45 at 0 staff 1, no beat
+45.30 what to do: number 2
+45.30 playing, exercise 6, row 6 · asks whether it is done · share 516 · 0 of 0 · says 52% right · not clean at 40: bar 1 of 2: A long for staccato, held 1.12 s where up to 0.84 s is green; in all 1 note too soft · 4 in free tempo, then 20 · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1045.608 hit 59 at 360 staff 0, no beat
+    log 1045.608 hit 71 at 360 staff 0, no beat
+    log 1045.608 hit 35 at 360 staff 1, no beat
+    log 1045.608 hit 47 at 360 staff 1, no beat
+    log 1045.912 hit 61 at 480 staff 0, no beat
+    log 1045.912 hit 73 at 480 staff 0, no beat
+    log 1045.912 hit 49 at 480 staff 1, no beat
+    log 1045.912 hit 37 at 480 staff 1, no beat
+    log 1046.216 hit 62 at 840 staff 0, no beat
+    log 1046.216 hit 74 at 840 staff 0, no beat
+    log 1046.216 hit 50 at 840 staff 1, no beat
+    log 1046.216 hit 38 at 840 staff 1, no beat
+    log 1046.520 hit 64 at 960 staff 0, no beat
+    log 1046.520 hit 76 at 960 staff 0, no beat
+    log 1046.520 hit 52 at 960 staff 1, no beat
+    log 1046.520 hit 40 at 960 staff 1, no beat
+    log 1046.824 hit 66 at 1320 staff 0, no beat
+    log 1046.824 hit 54 at 1320 staff 1, no beat
+    log 1046.824 hit 78 at 1320 staff 0, no beat
+    log 1046.824 hit 42 at 1320 staff 1, no beat
+    log 1047.128 hit 68 at 1440 staff 0, no beat
+    log 1047.128 hit 44 at 1440 staff 1, no beat
+    log 1047.128 hit 80 at 1440 staff 0, no beat
+    log 1047.128 hit 56 at 1440 staff 1, no beat
+    log 1047.432 hit 69 at 1800 staff 0, no beat
+    log 1047.432 hit 45 at 1800 staff 1, no beat
+    log 1047.432 hit 57 at 1800 staff 1, no beat
+    log 1047.432 hit 81 at 1800 staff 0, no beat
+    log 1047.736 hit 68 at 1920 staff 0, no beat
+    log 1047.736 hit 44 at 1920 staff 1, no beat
+    log 1047.736 hit 80 at 1920 staff 0, no beat
+    log 1047.736 hit 56 at 1920 staff 1, no beat
+    log 1048.040 hit 66 at 2280 staff 0, no beat
+    log 1048.040 hit 54 at 2280 staff 1, no beat
+    log 1048.040 hit 78 at 2280 staff 0, no beat
+    log 1048.040 hit 42 at 2280 staff 1, no beat
+    log 1048.344 hit 64 at 2400 staff 0, no beat
+    log 1048.344 hit 76 at 2400 staff 0, no beat
+    log 1048.344 hit 52 at 2400 staff 1, no beat
+    log 1048.344 hit 40 at 2400 staff 1, no beat
+    log 1048.648 hit 62 at 2760 staff 0, no beat
+    log 1048.648 hit 74 at 2760 staff 0, no beat
+    log 1048.648 hit 50 at 2760 staff 1, no beat
+    log 1048.648 hit 38 at 2760 staff 1, no beat
+    log 1048.952 hit 61 at 2880 staff 0, no beat
+    log 1048.952 hit 73 at 2880 staff 0, no beat
+    log 1048.952 hit 49 at 2880 staff 1, no beat
+    log 1048.952 hit 37 at 2880 staff 1, no beat
+    log 1049.256 hit 59 at 3240 staff 0, no beat
+    log 1049.256 hit 71 at 3240 staff 0, no beat
+    log 1049.256 hit 35 at 3240 staff 1, no beat
+    log 1049.256 hit 47 at 3240 staff 1, no beat
+    log 1049.560 hit 33 at 3360 staff 1, no beat
+    log 1049.560 hit 69 at 3360 staff 0, no beat
+    log 1049.560 hit 57 at 3360 staff 0, no beat
+    log 1049.560 hit 45 at 3360 staff 1, no beat
+    log 1049.864 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1049.864 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1049.864 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1049.864 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4
+49.86 playing, exercise 7, row 7 · asks whether it is done · share 516 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1050.168 free 21: not what comes at 0
+    log 1050.168 hit 69 at 0 staff 0, no beat
+    log 1050.168 hit 57 at 0 staff 0, no beat
+    log 1050.168 hit 45 at 0 staff 1, no beat
+    log 1050.472 hit 59 at 360 staff 0, no beat
+    log 1050.472 hit 71 at 360 staff 0, no beat
+    log 1050.472 hit 35 at 360 staff 1, no beat
+    log 1050.472 hit 47 at 360 staff 1, no beat
+    log 1050.776 hit 61 at 480 staff 0, no beat
+    log 1050.776 hit 73 at 480 staff 0, no beat
+    log 1050.776 hit 49 at 480 staff 1, no beat
+    log 1050.776 hit 37 at 480 staff 1, no beat
+    log 1051.080 hit 62 at 840 staff 0, no beat
+    log 1051.080 hit 74 at 840 staff 0, no beat
+    log 1051.080 hit 50 at 840 staff 1, no beat
+    log 1051.080 hit 38 at 840 staff 1, no beat
+    log 1051.384 hit 64 at 960 staff 0, no beat
+    log 1051.384 hit 76 at 960 staff 0, no beat
+    log 1051.384 hit 52 at 960 staff 1, no beat
+    log 1051.384 hit 40 at 960 staff 1, no beat
+    log 1051.688 hit 66 at 1320 staff 0, no beat
+    log 1051.688 hit 54 at 1320 staff 1, no beat
+    log 1051.688 hit 78 at 1320 staff 0, no beat
+    log 1051.688 hit 42 at 1320 staff 1, no beat
+    log 1051.992 hit 68 at 1440 staff 0, no beat
+    log 1051.992 hit 44 at 1440 staff 1, no beat
+    log 1051.992 hit 80 at 1440 staff 0, no beat
+    log 1051.992 hit 56 at 1440 staff 1, no beat
+    log 1052.296 hit 69 at 1800 staff 0, no beat
+    log 1052.296 hit 45 at 1800 staff 1, no beat
+    log 1052.296 hit 57 at 1800 staff 1, no beat
+    log 1052.296 hit 81 at 1800 staff 0, no beat
+    log 1052.600 hit 68 at 1920 staff 0, no beat
+    log 1052.600 hit 44 at 1920 staff 1, no beat
+    log 1052.600 hit 80 at 1920 staff 0, no beat
+    log 1052.600 hit 56 at 1920 staff 1, no beat
+    log 1052.904 hit 66 at 2280 staff 0, no beat
+    log 1052.904 hit 54 at 2280 staff 1, no beat
+    log 1052.904 hit 78 at 2280 staff 0, no beat
+    log 1052.904 hit 42 at 2280 staff 1, no beat
+    log 1053.208 hit 64 at 2400 staff 0, no beat
+    log 1053.208 hit 76 at 2400 staff 0, no beat
+    log 1053.208 hit 52 at 2400 staff 1, no beat
+    log 1053.208 hit 40 at 2400 staff 1, no beat
+    log 1053.512 hit 62 at 2760 staff 0, no beat
+    log 1053.512 hit 74 at 2760 staff 0, no beat
+    log 1053.512 hit 50 at 2760 staff 1, no beat
+    log 1053.512 hit 38 at 2760 staff 1, no beat
+    log 1053.816 hit 61 at 2880 staff 0, no beat
+    log 1053.816 hit 73 at 2880 staff 0, no beat
+    log 1053.816 hit 49 at 2880 staff 1, no beat
+    log 1053.816 hit 37 at 2880 staff 1, no beat
+    log 1054.120 hit 59 at 3240 staff 0, no beat
+    log 1054.120 hit 71 at 3240 staff 0, no beat
+    log 1054.120 hit 35 at 3240 staff 1, no beat
+    log 1054.120 hit 47 at 3240 staff 1, no beat
+    log 1054.424 hit 33 at 3360 staff 1, no beat
+    log 1054.424 hit 69 at 3360 staff 0, no beat
+    log 1054.424 hit 45 at 3360 staff 1, no beat
+    log 1054.424 free 45: no place in the music is certain
+    log 1054.728 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1054.728 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1054.728 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1054.728 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4
+54.73 playing, exercise 8, row 8 · asks whether it is done · share 516 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1055.032 hit 33 at 0 staff 1, no beat
+    log 1055.032 hit 69 at 0 staff 0, no beat
+    log 1055.032 hit 57 at 0 staff 0, no beat
+    log 1055.032 hit 45 at 0 staff 1, no beat
+    log 1055.336 hit 59 at 360 staff 0, no beat
+    log 1055.336 hit 71 at 360 staff 0, no beat
+    log 1055.336 hit 35 at 360 staff 1, no beat
+    log 1055.336 hit 47 at 360 staff 1, no beat
+    log 1055.640 hit 61 at 480 staff 0, no beat
+    log 1055.640 hit 73 at 480 staff 0, no beat
+    log 1055.640 hit 49 at 480 staff 1, no beat
+    log 1055.640 hit 37 at 480 staff 1, no beat
+    log 1055.944 hit 62 at 840 staff 0, no beat
+    log 1055.944 hit 74 at 840 staff 0, no beat
+    log 1055.944 hit 50 at 840 staff 1, no beat
+    log 1055.944 hit 38 at 840 staff 1, no beat
+    log 1056.248 hit 64 at 960 staff 0, no beat
+    log 1056.248 hit 76 at 960 staff 0, no beat
+    log 1056.248 hit 52 at 960 staff 1, no beat
+    log 1056.248 hit 40 at 960 staff 1, no beat
+    log 1056.552 hit 66 at 1320 staff 0, no beat
+    log 1056.552 hit 54 at 1320 staff 1, no beat
+    log 1056.552 hit 78 at 1320 staff 0, no beat
+    log 1056.552 hit 42 at 1320 staff 1, no beat
+    log 1056.856 hit 68 at 1440 staff 0, no beat
+    log 1056.856 hit 44 at 1440 staff 1, no beat
+    log 1056.856 hit 80 at 1440 staff 0, no beat
+    log 1056.856 hit 56 at 1440 staff 1, no beat
+    log 1057.160 hit 69 at 1800 staff 0, no beat
+    log 1057.160 hit 45 at 1800 staff 1, no beat
+    log 1057.160 hit 57 at 1800 staff 1, no beat
+    log 1057.160 hit 81 at 1800 staff 0, no beat
+    log 1057.464 hit 68 at 1920 staff 0, no beat
+    log 1057.464 hit 44 at 1920 staff 1, no beat
+    log 1057.464 hit 80 at 1920 staff 0, no beat
+    log 1057.464 hit 56 at 1920 staff 1, no beat
+    log 1057.768 hit 66 at 2280 staff 0, no beat
+    log 1057.768 hit 54 at 2280 staff 1, no beat
+    log 1057.768 hit 78 at 2280 staff 0, no beat
+    log 1057.768 hit 42 at 2280 staff 1, no beat
+    log 1058.072 hit 64 at 2400 staff 0, no beat
+    log 1058.072 hit 76 at 2400 staff 0, no beat
+    log 1058.072 hit 52 at 2400 staff 1, no beat
+    log 1058.072 hit 40 at 2400 staff 1, no beat
+    log 1058.376 hit 62 at 2760 staff 0, no beat
+    log 1058.376 hit 74 at 2760 staff 0, no beat
+    log 1058.376 hit 50 at 2760 staff 1, no beat
+    log 1058.376 hit 38 at 2760 staff 1, no beat
+    log 1058.680 hit 61 at 2880 staff 0, no beat
+    log 1058.680 hit 73 at 2880 staff 0, no beat
+    log 1058.680 hit 49 at 2880 staff 1, no beat
+    log 1058.680 hit 37 at 2880 staff 1, no beat
+    log 1058.984 hit 59 at 3240 staff 0, no beat
+    log 1058.984 hit 71 at 3240 staff 0, no beat
+    log 1058.984 hit 35 at 3240 staff 1, no beat
+    log 1058.984 hit 47 at 3240 staff 1, no beat
+    log 1059.288 hit 33 at 3360 staff 1, no beat
+    log 1059.288 hit 69 at 3360 staff 0, no beat
+    log 1059.288 hit 57 at 3360 staff 0, no beat
+    log 1059.288 hit 45 at 3360 staff 1, no beat
+    log 1059.592 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1059.592 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1059.592 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1059.592 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 4 of 4
+59.59 playing, exercise 9, row 9 · asks whether it is done · share 516 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1059.896 hit 33 at 0 staff 1, no beat
+    log 1059.896 hit 69 at 0 staff 0, no beat
+    log 1059.896 hit 57 at 0 staff 0, no beat
+    log 1059.896 hit 45 at 0 staff 1, no beat
+    log 1060.200 hit 59 at 360 staff 0, no beat
+    log 1060.200 hit 71 at 360 staff 0, no beat
+    log 1060.200 hit 35 at 360 staff 1, no beat
+    log 1060.200 hit 47 at 360 staff 1, no beat
+    log 1060.504 hit 61 at 480 staff 0, no beat
+    log 1060.504 hit 73 at 480 staff 0, no beat
+    log 1060.504 hit 49 at 480 staff 1, no beat
+    log 1060.504 hit 37 at 480 staff 1, no beat
+    log 1060.808 hit 62 at 840 staff 0, no beat
+    log 1060.808 hit 74 at 840 staff 0, no beat
+    log 1060.808 hit 50 at 840 staff 1, no beat
+    log 1060.808 hit 38 at 840 staff 1, no beat
+    log 1061.112 hit 64 at 960 staff 0, no beat
+    log 1061.112 hit 76 at 960 staff 0, no beat
+    log 1061.112 hit 52 at 960 staff 1, no beat
+    log 1061.112 hit 40 at 960 staff 1, no beat
+    log 1061.416 hit 66 at 1320 staff 0, no beat
+    log 1061.416 hit 54 at 1320 staff 1, no beat
+    log 1061.416 hit 78 at 1320 staff 0, no beat
+    log 1061.416 hit 42 at 1320 staff 1, no beat
+    log 1061.720 hit 68 at 1440 staff 0, no beat
+    log 1061.720 hit 44 at 1440 staff 1, no beat
+    log 1061.720 hit 80 at 1440 staff 0, no beat
+    log 1061.720 hit 56 at 1440 staff 1, no beat
+    log 1062.024 hit 69 at 1800 staff 0, no beat
+    log 1062.024 hit 45 at 1800 staff 1, no beat
+    log 1062.024 hit 57 at 1800 staff 1, no beat
+    log 1062.024 hit 81 at 1800 staff 0, no beat
+    log 1062.328 hit 68 at 1920 staff 0, no beat
+    log 1062.328 hit 44 at 1920 staff 1, no beat
+    log 1062.328 hit 80 at 1920 staff 0, no beat
+    log 1062.328 hit 56 at 1920 staff 1, no beat
+    log 1062.632 hit 66 at 2280 staff 0, no beat
+    log 1062.632 hit 54 at 2280 staff 1, no beat
+    log 1062.632 hit 78 at 2280 staff 0, no beat
+    log 1062.632 hit 42 at 2280 staff 1, no beat
+    log 1062.936 hit 64 at 2400 staff 0, no beat
+    log 1062.936 hit 76 at 2400 staff 0, no beat
+    log 1062.936 hit 52 at 2400 staff 1, no beat
+    log 1062.936 hit 40 at 2400 staff 1, no beat
+    log 1063.240 hit 62 at 2760 staff 0, no beat
+    log 1063.240 hit 74 at 2760 staff 0, no beat
+    log 1063.240 hit 50 at 2760 staff 1, no beat
+    log 1063.240 hit 38 at 2760 staff 1, no beat
+    log 1063.544 hit 61 at 2880 staff 0, no beat
+    log 1063.544 hit 73 at 2880 staff 0, no beat
+    log 1063.544 hit 49 at 2880 staff 1, no beat
+    log 1063.544 hit 37 at 2880 staff 1, no beat
+    log 1063.848 hit 59 at 3240 staff 0, no beat
+    log 1063.848 hit 71 at 3240 staff 0, no beat
+    log 1063.848 hit 35 at 3240 staff 1, no beat
+    log 1063.848 hit 47 at 3240 staff 1, no beat
+    log 1064.152 hit 33 at 3360 staff 1, no beat
+    log 1064.152 hit 69 at 3360 staff 0, no beat
+    log 1064.152 hit 57 at 3360 staff 0, no beat
+    log 1064.152 hit 45 at 3360 staff 1, no beat
+    log 1064.456 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1064.456 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1064.456 exercise major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 1067.755 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · 20 quarter notes a minute · try at 20
+64.46 playing, exercise 9, row 9 · share 516 · 0 of 0 · says Free tempo: now at 20
+    log 1064.760 1 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+64.76 what to do: number 1
+64.76 playing, exercise 10, row 10 · count 1 · share 516 · 0 of 0 · says Free tempo: now at 20
+    log 1067.760 hit 33 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1067.760 hit 45 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1067.760 hit 57 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1067.760 hit 69 0 ms at 0 staff 0, green, 100 ms allowed
+67.76 playing, exercise 10, row 10 · share 516 · 0 of 0 · says Free tempo: now at 20
+    log 1069.444 held too long 33 at 0 staff 1, 1687 ms allowed
+    log 1069.444 held too long 45 at 0 staff 1, 1687 ms allowed
+    log 1069.444 held too long 57 at 0 staff 0, 1687 ms allowed
+    log 1069.444 held too long 69 at 0 staff 0, 1687 ms allowed
+    log 1070.008 released 33 after 2244 of 2250 ms, 0 asked at 0
+    log 1070.008 released 45 after 2244 of 2250 ms, 0 asked at 0
+    log 1070.008 released 57 after 2244 of 2250 ms, 0 asked at 0
+    log 1070.008 released 69 after 2244 of 2250 ms, 0 asked at 0
+    log 1070.008 hit 35 0 ms at 360 staff 1, green, 100 ms allowed
+    log 1070.008 hit 47 0 ms at 360 staff 1, green, 100 ms allowed
+    log 1070.008 hit 59 0 ms at 360 staff 0, green, 100 ms allowed
+    log 1070.008 hit 71 0 ms at 360 staff 0, green, 100 ms allowed
+    log 1070.572 held too long 35 at 360 staff 1, 562 ms allowed
+    log 1070.572 held too long 47 at 360 staff 1, 562 ms allowed
+    log 1070.572 held too long 59 at 360 staff 0, 562 ms allowed
+    log 1070.572 held too long 71 at 360 staff 0, 562 ms allowed
+    log 1070.760 released 35 after 744 of 750 ms, 0 asked at 360
+    log 1070.760 released 47 after 744 of 750 ms, 0 asked at 360
+    log 1070.760 released 71 after 744 of 750 ms, 0 asked at 360
+    log 1070.760 hit 37 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1070.760 hit 49 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1070.760 hit 61 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1070.760 hit 73 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1071.432 released 59 after 1424 of 750 ms, 0 asked at 360
+    log 1072.444 held too long 37 at 480 staff 1, 1687 ms allowed
+    log 1072.444 held too long 49 at 480 staff 1, 1687 ms allowed
+    log 1072.444 held too long 61 at 480 staff 0, 1687 ms allowed
+    log 1072.444 held too long 73 at 480 staff 0, 1687 ms allowed
+    log 1073.008 released 37 after 2244 of 2250 ms, 0 asked at 480
+    log 1073.008 released 49 after 2244 of 2250 ms, 0 asked at 480
+    log 1073.008 released 61 after 2244 of 2250 ms, 0 asked at 480
+    log 1073.008 released 73 after 2244 of 2250 ms, 0 asked at 480
+    log 1073.008 hit 38 0 ms at 840 staff 1, green, 100 ms allowed
+    log 1073.008 hit 50 0 ms at 840 staff 1, green, 100 ms allowed
+    log 1073.008 hit 62 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1073.008 hit 74 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1073.572 held too long 38 at 840 staff 1, 562 ms allowed
+    log 1073.572 held too long 50 at 840 staff 1, 562 ms allowed
+    log 1073.572 held too long 62 at 840 staff 0, 562 ms allowed
+    log 1073.572 held too long 74 at 840 staff 0, 562 ms allowed
+    log 1073.760 released 38 after 744 of 750 ms, 0 asked at 840
+    log 1073.760 released 50 after 744 of 750 ms, 0 asked at 840
+    log 1073.760 released 62 after 744 of 750 ms, 0 asked at 840
+    log 1073.760 released 74 after 744 of 750 ms, 0 asked at 840
+    log 1073.760 hit 40 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1073.760 hit 52 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1073.760 hit 64 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1073.760 hit 76 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1075.444 held too long 40 at 960 staff 1, 1687 ms allowed
+    log 1075.444 held too long 52 at 960 staff 1, 1687 ms allowed
+    log 1075.444 held too long 64 at 960 staff 0, 1687 ms allowed
+    log 1075.444 held too long 76 at 960 staff 0, 1687 ms allowed
+    log 1076.008 released 40 after 2244 of 2250 ms, 0 asked at 960
+    log 1076.008 released 52 after 2244 of 2250 ms, 0 asked at 960
+    log 1076.008 released 76 after 2244 of 2250 ms, 0 asked at 960
+    log 1076.008 hit 42 0 ms at 1320 staff 1, green, 100 ms allowed
+    log 1076.008 hit 54 0 ms at 1320 staff 1, green, 100 ms allowed
+    log 1076.008 hit 66 0 ms at 1320 staff 0, green, 100 ms allowed
+    log 1076.008 hit 78 0 ms at 1320 staff 0, green, 100 ms allowed
+    log 1076.572 held too long 42 at 1320 staff 1, 562 ms allowed
+    log 1076.572 held too long 54 at 1320 staff 1, 562 ms allowed
+    log 1076.572 held too long 66 at 1320 staff 0, 562 ms allowed
+    log 1076.572 held too long 78 at 1320 staff 0, 562 ms allowed
+    log 1076.760 released 42 after 744 of 750 ms, 0 asked at 1320
+    log 1076.760 released 54 after 744 of 750 ms, 0 asked at 1320
+    log 1076.760 released 66 after 744 of 750 ms, 0 asked at 1320
+    log 1076.760 released 78 after 744 of 750 ms, 0 asked at 1320
+    log 1076.760 hit 44 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1076.760 hit 56 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1076.760 hit 68 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1076.760 hit 80 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1078.032 released 64 after 4275 of 2250 ms, 0 asked at 960
+    log 1078.444 held too long 44 at 1440 staff 1, 1687 ms allowed
+    log 1078.444 held too long 56 at 1440 staff 1, 1687 ms allowed
+    log 1078.444 held too long 68 at 1440 staff 0, 1687 ms allowed
+    log 1078.444 held too long 80 at 1440 staff 0, 1687 ms allowed
+    log 1079.008 released 44 after 2244 of 2250 ms, 0 asked at 1440
+    log 1079.008 released 68 after 2244 of 2250 ms, 0 asked at 1440
+    log 1079.008 released 80 after 2244 of 2250 ms, 0 asked at 1440
+    log 1079.008 hit 45 0 ms at 1800 staff 1, green, 100 ms allowed
+    log 1079.008 released 45 after -5 of 750 ms, 0 asked at 1800
+    log 1079.008 too short 45 at 1800 staff 1: the key came up after -5 ms, 0 asked
+    log 1079.008 wrong 45 at 1800; the nearest open note is 57 at 1800 staff 1, 0 ms
+    log 1079.008 hit 69 0 ms at 1800 staff 0, green, 100 ms allowed
+    log 1079.008 hit 81 0 ms at 1800 staff 0, green, 100 ms allowed
+    log 1079.308 missed 57 at 1800 staff 1, waited 300 ms
+    log 1079.572 held too long 69 at 1800 staff 0, 562 ms allowed
+    log 1079.572 held too long 81 at 1800 staff 0, 562 ms allowed
+    log 1079.760 released 69 after 744 of 750 ms, 0 asked at 1800
+    log 1079.760 released 81 after 744 of 750 ms, 0 asked at 1800
+    log 1079.760 hit 44 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1079.760 released 56 after 2994 of 2250 ms, 0 asked at 1440
+    log 1079.760 hit 56 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1079.760 hit 68 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1079.760 hit 80 0 ms at 1920 staff 0, green, 100 ms allowed
+79.76 playing, exercise 10, row 10 · share 510 · 0 of 0 · says Free tempo: now at 20
+    log 1081.444 held too long 44 at 1920 staff 1, 1687 ms allowed
+    log 1081.444 held too long 56 at 1920 staff 1, 1687 ms allowed
+    log 1081.444 held too long 68 at 1920 staff 0, 1687 ms allowed
+    log 1081.444 held too long 80 at 1920 staff 0, 1687 ms allowed
+    log 1082.008 released 44 after 2244 of 2250 ms, 0 asked at 1920
+    log 1082.008 released 56 after 2244 of 2250 ms, 0 asked at 1920
+    log 1082.008 released 80 after 2244 of 2250 ms, 0 asked at 1920
+    log 1082.008 hit 42 0 ms at 2280 staff 1, green, 100 ms allowed
+    log 1082.008 hit 54 0 ms at 2280 staff 1, green, 100 ms allowed
+    log 1082.008 hit 66 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1082.008 hit 78 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1082.572 held too long 42 at 2280 staff 1, 562 ms allowed
+    log 1082.572 held too long 54 at 2280 staff 1, 562 ms allowed
+    log 1082.572 held too long 66 at 2280 staff 0, 562 ms allowed
+    log 1082.572 held too long 78 at 2280 staff 0, 562 ms allowed
+    log 1082.760 released 42 after 744 of 750 ms, 0 asked at 2280
+    log 1082.760 released 54 after 744 of 750 ms, 0 asked at 2280
+    log 1082.760 released 66 after 744 of 750 ms, 0 asked at 2280
+    log 1082.760 released 78 after 744 of 750 ms, 0 asked at 2280
+    log 1082.760 hit 40 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1082.760 hit 52 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1082.760 hit 64 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1082.760 hit 76 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1084.032 released 68 after 4275 of 2250 ms, 0 asked at 1920
+    log 1084.444 held too long 40 at 2400 staff 1, 1687 ms allowed
+    log 1084.444 held too long 52 at 2400 staff 1, 1687 ms allowed
+    log 1084.444 held too long 64 at 2400 staff 0, 1687 ms allowed
+    log 1084.444 held too long 76 at 2400 staff 0, 1687 ms allowed
+    log 1085.008 released 52 after 2244 of 2250 ms, 0 asked at 2400
+    log 1085.008 released 64 after 2244 of 2250 ms, 0 asked at 2400
+    log 1085.008 released 76 after 2244 of 2250 ms, 0 asked at 2400
+    log 1085.008 hit 38 0 ms at 2760 staff 1, green, 100 ms allowed
+    log 1085.008 hit 50 0 ms at 2760 staff 1, green, 100 ms allowed
+    log 1085.008 hit 62 0 ms at 2760 staff 0, green, 100 ms allowed
+    log 1085.008 hit 74 0 ms at 2760 staff 0, green, 100 ms allowed
+    log 1085.572 held too long 38 at 2760 staff 1, 562 ms allowed
+    log 1085.572 held too long 50 at 2760 staff 1, 562 ms allowed
+    log 1085.572 held too long 62 at 2760 staff 0, 562 ms allowed
+    log 1085.572 held too long 74 at 2760 staff 0, 562 ms allowed
+    log 1085.760 released 38 after 744 of 750 ms, 0 asked at 2760
+    log 1085.760 released 50 after 744 of 750 ms, 0 asked at 2760
+    log 1085.760 released 62 after 744 of 750 ms, 0 asked at 2760
+    log 1085.760 released 74 after 744 of 750 ms, 0 asked at 2760
+    log 1085.760 hit 37 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1085.760 hit 49 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1085.760 hit 61 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1085.760 hit 73 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1087.032 released 40 after 4275 of 2250 ms, 0 asked at 2400
+    log 1087.444 held too long 37 at 2880 staff 1, 1687 ms allowed
+    log 1087.444 held too long 49 at 2880 staff 1, 1687 ms allowed
+    log 1087.444 held too long 61 at 2880 staff 0, 1687 ms allowed
+    log 1087.444 held too long 73 at 2880 staff 0, 1687 ms allowed
+    log 1088.008 released 37 after 2244 of 2250 ms, 0 asked at 2880
+    log 1088.008 released 49 after 2244 of 2250 ms, 0 asked at 2880
+    log 1088.008 released 61 after 2244 of 2250 ms, 0 asked at 2880
+    log 1088.008 released 73 after 2244 of 2250 ms, 0 asked at 2880
+    log 1088.008 hit 35 0 ms at 3240 staff 1, green, 100 ms allowed
+    log 1088.008 hit 47 0 ms at 3240 staff 1, green, 100 ms allowed
+    log 1088.008 hit 59 0 ms at 3240 staff 0, green, 100 ms allowed
+    log 1088.008 hit 71 0 ms at 3240 staff 0, green, 100 ms allowed
+    log 1088.572 held too long 35 at 3240 staff 1, 562 ms allowed
+    log 1088.572 held too long 47 at 3240 staff 1, 562 ms allowed
+    log 1088.572 held too long 59 at 3240 staff 0, 562 ms allowed
+    log 1088.572 held too long 71 at 3240 staff 0, 562 ms allowed
+    log 1088.760 released 35 after 744 of 750 ms, 0 asked at 3240
+    log 1088.760 released 47 after 744 of 750 ms, 0 asked at 3240
+    log 1088.760 released 59 after 744 of 750 ms, 0 asked at 3240
+    log 1088.760 hit 33 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1088.760 hit 45 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1088.760 hit 57 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1088.760 hit 69 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1089.432 released 71 after 1424 of 750 ms, 0 asked at 3240
+    log 1091.760 judged major:octaves:1o2:staccato:dotted:archLouder16b0: 4 green, 55 yellow, 1 red of 60, 1 other keys; timing within 100 ms; 1 wrong, 48 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2, uneven: 2 notes too soft; yellow at 0 staff 1: A long for staccato, held 2.24 s where up to 1.69 s is green, not louder at the crescendo; yellow at 0 staff 1: A long for staccato, held 2.24 s where up to 1.69 s is green; yellow at 0 staff 0: A long for staccato, held 2.24 s where up to 1.69 s is green; yellow at 0 staff 0: A long for staccato, held 2.24 s where up to 1.69 s is green; yellow at 360 staff 1: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 360 staff 1: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 360 staff 0: B long for staccato, held 1424 ms where up to 563 ms is green; yellow at 360 staff 0: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 480 staff 1: C♯ long for staccato … 5398 signs, all of them: 972087555507e434
+    log 1091.760 report dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1091.760 exercise major:octaves:1o2:staccato:dotted:archLouder16b0 in A right 0.508 staves [0.533, 0.516] tempo 20
+    log 1091.760 push major:octaves:1o2:staccato:dotted mistake: not clean at 20: 4 in free tempo, then it rests until tomorrow
+    log 1091.760 report 51% right · not clean at 20: bar 1 of 2: A played an octave too low; in all 2 notes too soft · 4 in free tempo, then it rests until tomorrow · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1091.760 line 15 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1091.760 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1091.760 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4
+    log 1091.760 released 33 after 3003 of 3000 ms, 1800 asked at 3360
+    log 1091.760 hit 33 at 0 staff 1, no beat
+    log 1091.760 released 69 after 3003 of 3000 ms, 1800 asked at 3360
+    log 1091.760 hit 69 at 0 staff 0, no beat
+    log 1091.760 released 57 after 3003 of 3000 ms, 1800 asked at 3360
+    log 1091.760 hit 57 at 0 staff 0, no beat
+    log 1091.760 released 45 after 3003 of 3000 ms, 1800 asked at 3360
+    log 1091.760 hit 45 at 0 staff 1, no beat
+91.76 what to do: number 2
+91.76 playing, exercise 11, row 11 · asks whether it is done · share 513 · 0 of 0 · says 51% right · not clean at 20: bar 1 of 2: A played an octave too low; in all 2 notes too soft · 4 in free tempo, then it rests until tomorrow · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo) · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1092.064 hit 59 at 360 staff 0, no beat
+    log 1092.064 hit 71 at 360 staff 0, no beat
+    log 1092.064 hit 35 at 360 staff 1, no beat
+    log 1092.064 hit 47 at 360 staff 1, no beat
+    log 1092.368 hit 61 at 480 staff 0, no beat
+    log 1092.368 hit 73 at 480 staff 0, no beat
+    log 1092.368 hit 49 at 480 staff 1, no beat
+    log 1092.368 hit 37 at 480 staff 1, no beat
+    log 1092.672 hit 62 at 840 staff 0, no beat
+    log 1092.672 hit 74 at 840 staff 0, no beat
+    log 1092.672 hit 50 at 840 staff 1, no beat
+    log 1092.672 hit 38 at 840 staff 1, no beat
+    log 1092.976 hit 64 at 960 staff 0, no beat
+    log 1092.976 hit 76 at 960 staff 0, no beat
+    log 1092.976 hit 52 at 960 staff 1, no beat
+    log 1092.976 hit 40 at 960 staff 1, no beat
+    log 1093.280 hit 66 at 1320 staff 0, no beat
+    log 1093.280 hit 54 at 1320 staff 1, no beat
+    log 1093.280 hit 78 at 1320 staff 0, no beat
+    log 1093.280 hit 42 at 1320 staff 1, no beat
+    log 1093.584 hit 68 at 1440 staff 0, no beat
+    log 1093.584 hit 44 at 1440 staff 1, no beat
+    log 1093.584 hit 80 at 1440 staff 0, no beat
+    log 1093.584 hit 56 at 1440 staff 1, no beat
+    log 1093.888 hit 69 at 1800 staff 0, no beat
+    log 1093.888 hit 45 at 1800 staff 1, no beat
+    log 1093.888 hit 57 at 1800 staff 1, no beat
+    log 1093.888 hit 81 at 1800 staff 0, no beat
+    log 1094.192 hit 68 at 1920 staff 0, no beat
+    log 1094.192 hit 44 at 1920 staff 1, no beat
+    log 1094.192 hit 80 at 1920 staff 0, no beat
+    log 1094.192 hit 56 at 1920 staff 1, no beat
+    log 1094.496 hit 66 at 2280 staff 0, no beat
+    log 1094.496 hit 54 at 2280 staff 1, no beat
+    log 1094.496 hit 78 at 2280 staff 0, no beat
+    log 1094.496 hit 42 at 2280 staff 1, no beat
+    log 1094.800 hit 64 at 2400 staff 0, no beat
+    log 1094.800 hit 76 at 2400 staff 0, no beat
+    log 1094.800 hit 52 at 2400 staff 1, no beat
+    log 1094.800 hit 40 at 2400 staff 1, no beat
+    log 1095.104 hit 62 at 2760 staff 0, no beat
+    log 1095.104 hit 74 at 2760 staff 0, no beat
+    log 1095.104 hit 50 at 2760 staff 1, no beat
+    log 1095.104 hit 38 at 2760 staff 1, no beat
+    log 1095.408 hit 61 at 2880 staff 0, no beat
+    log 1095.408 hit 73 at 2880 staff 0, no beat
+    log 1095.408 hit 49 at 2880 staff 1, no beat
+    log 1095.408 hit 37 at 2880 staff 1, no beat
+    log 1095.712 hit 59 at 3240 staff 0, no beat
+    log 1095.712 hit 71 at 3240 staff 0, no beat
+    log 1095.712 hit 35 at 3240 staff 1, no beat
+    log 1095.712 hit 47 at 3240 staff 1, no beat
+    log 1096.016 hit 33 at 3360 staff 1, no beat
+    log 1096.016 hit 69 at 3360 staff 0, no beat
+    log 1096.016 hit 57 at 3360 staff 0, no beat
+    log 1096.016 hit 45 at 3360 staff 1, no beat
+    log 1096.320 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1096.320 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1096.320 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1096.320 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4
+96.32 playing, exercise 12, row 12 · asks whether it is done · share 513 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1096.624 hit 33 at 0 staff 1, no beat
+    log 1096.624 hit 69 at 0 staff 0, no beat
+    log 1096.624 hit 57 at 0 staff 0, no beat
+    log 1096.624 hit 45 at 0 staff 1, no beat
+    log 1096.928 hit 59 at 360 staff 0, no beat
+    log 1096.928 hit 71 at 360 staff 0, no beat
+    log 1096.928 hit 35 at 360 staff 1, no beat
+    log 1096.928 hit 47 at 360 staff 1, no beat
+    log 1097.232 hit 61 at 480 staff 0, no beat
+    log 1097.232 hit 73 at 480 staff 0, no beat
+    log 1097.232 hit 49 at 480 staff 1, no beat
+    log 1097.232 hit 37 at 480 staff 1, no beat
+    log 1097.536 hit 62 at 840 staff 0, no beat
+    log 1097.536 hit 74 at 840 staff 0, no beat
+    log 1097.536 hit 50 at 840 staff 1, no beat
+    log 1097.536 hit 38 at 840 staff 1, no beat
+    log 1097.840 hit 64 at 960 staff 0, no beat
+    log 1097.840 hit 76 at 960 staff 0, no beat
+    log 1097.840 hit 52 at 960 staff 1, no beat
+    log 1097.840 hit 40 at 960 staff 1, no beat
+    log 1098.144 hit 66 at 1320 staff 0, no beat
+    log 1098.144 hit 54 at 1320 staff 1, no beat
+    log 1098.144 hit 78 at 1320 staff 0, no beat
+    log 1098.144 hit 42 at 1320 staff 1, no beat
+    log 1098.448 hit 68 at 1440 staff 0, no beat
+    log 1098.448 hit 44 at 1440 staff 1, no beat
+    log 1098.448 hit 80 at 1440 staff 0, no beat
+    log 1098.448 hit 56 at 1440 staff 1, no beat
+    log 1098.752 hit 69 at 1800 staff 0, no beat
+    log 1098.752 hit 45 at 1800 staff 1, no beat
+    log 1098.752 hit 57 at 1800 staff 1, no beat
+    log 1098.752 hit 81 at 1800 staff 0, no beat
+    log 1099.056 hit 68 at 1920 staff 0, no beat
+    log 1099.056 hit 44 at 1920 staff 1, no beat
+    log 1099.056 hit 80 at 1920 staff 0, no beat
+    log 1099.056 hit 56 at 1920 staff 1, no beat
+    log 1099.360 hit 66 at 2280 staff 0, no beat
+    log 1099.360 hit 54 at 2280 staff 1, no beat
+    log 1099.360 hit 78 at 2280 staff 0, no beat
+    log 1099.360 hit 42 at 2280 staff 1, no beat
+    log 1099.664 hit 64 at 2400 staff 0, no beat
+    log 1099.664 hit 76 at 2400 staff 0, no beat
+    log 1099.664 hit 52 at 2400 staff 1, no beat
+    log 1099.664 hit 40 at 2400 staff 1, no beat
+    log 1099.968 hit 62 at 2760 staff 0, no beat
+    log 1099.968 hit 74 at 2760 staff 0, no beat
+    log 1099.968 hit 50 at 2760 staff 1, no beat
+    log 1099.968 hit 38 at 2760 staff 1, no beat
+    log 1100.272 hit 61 at 2880 staff 0, no beat
+    log 1100.272 hit 73 at 2880 staff 0, no beat
+    log 1100.272 hit 49 at 2880 staff 1, no beat
+    log 1100.272 hit 37 at 2880 staff 1, no beat
+    log 1100.576 hit 59 at 3240 staff 0, no beat
+    log 1100.576 hit 71 at 3240 staff 0, no beat
+    log 1100.576 hit 35 at 3240 staff 1, no beat
+    log 1100.576 hit 47 at 3240 staff 1, no beat
+    log 1100.880 hit 33 at 3360 staff 1, no beat
+    log 1100.880 hit 69 at 3360 staff 0, no beat
+    log 1100.880 hit 57 at 3360 staff 0, no beat
+    log 1100.880 hit 45 at 3360 staff 1, no beat
+    log 1101.184 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1101.184 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1101.184 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1101.184 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4
+101.18 playing, exercise 13, row 13 · asks whether it is done · share 513 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1101.488 hit 33 at 0 staff 1, no beat
+    log 1101.488 hit 69 at 0 staff 0, no beat
+    log 1101.488 hit 57 at 0 staff 0, no beat
+    log 1101.488 hit 45 at 0 staff 1, no beat
+    log 1101.792 hit 59 at 360 staff 0, no beat
+    log 1101.792 hit 71 at 360 staff 0, no beat
+    log 1101.792 hit 35 at 360 staff 1, no beat
+    log 1101.792 hit 47 at 360 staff 1, no beat
+    log 1102.096 hit 61 at 480 staff 0, no beat
+    log 1102.096 hit 73 at 480 staff 0, no beat
+    log 1102.096 hit 49 at 480 staff 1, no beat
+    log 1102.096 hit 37 at 480 staff 1, no beat
+    log 1102.400 hit 74 at 840 staff 0, no beat
+    log 1102.400 hit 50 at 840 staff 1, no beat
+    log 1102.400 hit 38 at 840 staff 1, no beat
+    log 1102.704 hit 64 at 960 staff 0, no beat
+    log 1102.704 hit 76 at 960 staff 0, no beat
+    log 1102.704 hit 52 at 960 staff 1, no beat
+    log 1102.704 hit 40 at 960 staff 1, no beat
+    log 1103.008 hit 66 at 1320 staff 0, no beat
+    log 1103.008 hit 42 at 1320 staff 1, no beat
+    log 1103.008 hit 78 at 1320 staff 0, no beat
+    log 1103.008 free 42: not what comes at 1320
+    log 1103.312 hit 68 at 1440 staff 0, no beat
+    log 1103.312 hit 44 at 1440 staff 1, no beat
+    log 1103.312 hit 80 at 1440 staff 0, no beat
+    log 1103.312 hit 56 at 1440 staff 1, no beat
+    log 1103.616 hit 69 at 1800 staff 0, no beat
+    log 1103.616 hit 45 at 1800 staff 1, no beat
+    log 1103.616 hit 57 at 1800 staff 1, no beat
+    log 1103.616 hit 81 at 1800 staff 0, no beat
+    log 1103.920 hit 68 at 1920 staff 0, no beat
+    log 1103.920 hit 44 at 1920 staff 1, no beat
+    log 1103.920 hit 80 at 1920 staff 0, no beat
+    log 1103.920 hit 56 at 1920 staff 1, no beat
+    log 1104.224 hit 66 at 2280 staff 0, no beat
+    log 1104.224 hit 54 at 2280 staff 1, no beat
+    log 1104.224 free 90: not what comes at 2280
+    log 1104.224 hit 42 at 2280 staff 1, no beat
+    log 1104.528 hit 64 at 2400 staff 0, no beat
+    log 1104.528 hit 76 at 2400 staff 0, no beat
+    log 1104.528 hit 52 at 2400 staff 1, no beat
+    log 1104.528 hit 40 at 2400 staff 1, no beat
+    log 1104.832 hit 62 at 2760 staff 0, no beat
+    log 1104.832 hit 74 at 2760 staff 0, no beat
+    log 1104.832 hit 38 at 2760 staff 1, no beat
+    log 1104.832 free 38: not what comes at 2760
+    log 1105.136 hit 61 at 2880 staff 0, no beat
+    log 1105.136 hit 73 at 2880 staff 0, no beat
+    log 1105.136 hit 49 at 2880 staff 1, no beat
+    log 1105.136 hit 37 at 2880 staff 1, no beat
+    log 1105.440 hit 59 at 3240 staff 0, no beat
+    log 1105.440 hit 71 at 3240 staff 0, no beat
+    log 1105.440 hit 35 at 3240 staff 1, no beat
+    log 1105.440 hit 47 at 3240 staff 1, no beat
+    log 1105.744 hit 33 at 3360 staff 1, no beat
+    log 1105.744 hit 69 at 3360 staff 0, no beat
+    log 1105.744 hit 57 at 3360 staff 0, no beat
+    log 1105.744 hit 45 at 3360 staff 1, no beat
+    log 1106.048 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1106.048 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1106.048 0 beats counted before major:octaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1106.048 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 4 of 4
+106.05 playing, exercise 14, row 14 · asks whether it is done · share 513 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1106.352 hit 33 at 0 staff 1, no beat
+    log 1106.352 hit 69 at 0 staff 0, no beat
+    log 1106.352 hit 57 at 0 staff 0, no beat
+    log 1106.352 hit 45 at 0 staff 1, no beat
+    log 1106.656 hit 59 at 360 staff 0, no beat
+    log 1106.656 hit 71 at 360 staff 0, no beat
+    log 1106.656 hit 35 at 360 staff 1, no beat
+    log 1106.656 hit 47 at 360 staff 1, no beat
+    log 1106.960 hit 61 at 480 staff 0, no beat
+    log 1106.960 hit 73 at 480 staff 0, no beat
+    log 1106.960 hit 49 at 480 staff 1, no beat
+    log 1106.960 hit 37 at 480 staff 1, no beat
+    log 1107.264 hit 62 at 840 staff 0, no beat
+    log 1107.264 hit 74 at 840 staff 0, no beat
+    log 1107.264 hit 50 at 840 staff 1, no beat
+    log 1107.264 hit 38 at 840 staff 1, no beat
+    log 1107.568 hit 64 at 960 staff 0, no beat
+    log 1107.568 hit 76 at 960 staff 0, no beat
+    log 1107.568 hit 52 at 960 staff 1, no beat
+    log 1107.568 hit 40 at 960 staff 1, no beat
+    log 1107.872 hit 66 at 1320 staff 0, no beat
+    log 1107.872 hit 54 at 1320 staff 1, no beat
+    log 1107.872 hit 78 at 1320 staff 0, no beat
+    log 1107.872 hit 42 at 1320 staff 1, no beat
+    log 1108.176 hit 68 at 1440 staff 0, no beat
+    log 1108.176 hit 44 at 1440 staff 1, no beat
+    log 1108.176 hit 80 at 1440 staff 0, no beat
+    log 1108.176 hit 56 at 1440 staff 1, no beat
+    log 1108.480 hit 69 at 1800 staff 0, no beat
+    log 1108.480 hit 45 at 1800 staff 1, no beat
+    log 1108.480 hit 57 at 1800 staff 1, no beat
+    log 1108.480 hit 81 at 1800 staff 0, no beat
+    log 1108.784 hit 68 at 1920 staff 0, no beat
+    log 1108.784 hit 44 at 1920 staff 1, no beat
+    log 1108.784 hit 80 at 1920 staff 0, no beat
+    log 1108.784 hit 56 at 1920 staff 1, no beat
+    log 1109.088 hit 66 at 2280 staff 0, no beat
+    log 1109.088 hit 54 at 2280 staff 1, no beat
+    log 1109.088 hit 78 at 2280 staff 0, no beat
+    log 1109.088 hit 42 at 2280 staff 1, no beat
+    log 1109.392 hit 64 at 2400 staff 0, no beat
+    log 1109.392 hit 76 at 2400 staff 0, no beat
+    log 1109.392 hit 52 at 2400 staff 1, no beat
+    log 1109.392 hit 40 at 2400 staff 1, no beat
+    log 1109.696 hit 62 at 2760 staff 0, no beat
+    log 1109.696 hit 74 at 2760 staff 0, no beat
+    log 1109.696 hit 50 at 2760 staff 1, no beat
+    log 1109.696 hit 38 at 2760 staff 1, no beat
+    log 1110.000 hit 61 at 2880 staff 0, no beat
+    log 1110.000 hit 73 at 2880 staff 0, no beat
+    log 1110.000 hit 49 at 2880 staff 1, no beat
+    log 1110.000 hit 37 at 2880 staff 1, no beat
+    log 1110.304 hit 59 at 3240 staff 0, no beat
+    log 1110.304 hit 71 at 3240 staff 0, no beat
+    log 1110.304 hit 35 at 3240 staff 1, no beat
+    log 1110.304 hit 47 at 3240 staff 1, no beat
+    log 1110.608 hit 33 at 3360 staff 1, no beat
+    log 1110.608 hit 69 at 3360 staff 0, no beat
+    log 1110.608 hit 57 at 3360 staff 0, no beat
+    log 1110.608 hit 45 at 3360 staff 1, no beat
+    log 1110.912 done with major:octaves:1o2:staccato:dotted:archLouder16b0
+    log 1110.912 practice round major:octaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1110.912 major:octaves:1o2:staccato:dotted had its turn today
+    log 1110.912 climb major:brokenOctaves:1o2:staccato:dotted key 10, graded(60) of 120; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1110.912 exercise major:brokenOctaves:1o2:staccato:dotted:archLouder16b0 in A at 1112.211 from 0: A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · 60 quarter notes a minute · try at 60
+    log 1110.912 line 16 ready, in time; 1 exercises stood there, 0 s to play
+110.91 playing, exercise 14, row 14 · share 513 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1111.216 1 beats counted before major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+111.22 what to do: number 1
+111.22 playing, exercise 15, row 15 · count 1 · share 513 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1112.216 hit 33 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1112.216 hit 57 0 ms at 0 staff 0, green, 100 ms allowed
+112.22 playing, exercise 15, row 15 · share 513 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1112.776 held too long 33 at 0 staff 1, 562 ms allowed
+    log 1112.776 held too long 57 at 0 staff 0, 562 ms allowed
+    log 1112.964 released 33 after 744 of 750 ms, 0 asked at 0
+    log 1112.964 released 57 after 744 of 750 ms, 0 asked at 0
+    log 1112.964 hit 45 0 ms at 360 staff 1, green, 100 ms allowed
+    log 1112.964 hit 69 0 ms at 360 staff 0, green, 100 ms allowed
+    log 1113.152 held too long 45 at 360 staff 1, 187 ms allowed
+    log 1113.152 held too long 69 at 360 staff 0, 187 ms allowed
+    log 1113.216 released 45 after 244 of 250 ms, 0 asked at 360
+    log 1113.216 released 69 after 244 of 250 ms, 0 asked at 360
+    log 1113.216 hit 35 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1113.216 hit 59 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1113.776 held too long 35 at 480 staff 1, 562 ms allowed
+    log 1113.776 held too long 59 at 480 staff 0, 562 ms allowed
+    log 1113.964 released 35 after 744 of 750 ms, 0 asked at 480
+    log 1113.964 released 59 after 744 of 750 ms, 0 asked at 480
+    log 1113.964 hit 47 0 ms at 840 staff 1, green, 100 ms allowed
+    log 1113.964 hit 71 0 ms at 840 staff 0, green, 100 ms allowed
+    log 1114.152 held too long 47 at 840 staff 1, 187 ms allowed
+    log 1114.152 held too long 71 at 840 staff 0, 187 ms allowed
+    log 1114.216 released 47 after 244 of 250 ms, 0 asked at 840
+    log 1114.216 released 71 after 244 of 250 ms, 0 asked at 840
+    log 1114.216 hit 37 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1114.216 hit 61 0 ms at 960 staff 0, green, 100 ms allowed
+    log 1114.776 held too long 37 at 960 staff 1, 562 ms allowed
+    log 1114.776 held too long 61 at 960 staff 0, 562 ms allowed
+    log 1114.964 released 37 after 744 of 750 ms, 0 asked at 960
+    log 1114.964 released 61 after 744 of 750 ms, 0 asked at 960
+    log 1114.964 hit 49 0 ms at 1320 staff 1, green, 100 ms allowed
+    log 1114.964 hit 73 0 ms at 1320 staff 0, green, 100 ms allowed
+    log 1115.152 held too long 49 at 1320 staff 1, 187 ms allowed
+    log 1115.152 held too long 73 at 1320 staff 0, 187 ms allowed
+    log 1115.216 released 49 after 244 of 250 ms, 0 asked at 1320
+    log 1115.216 released 73 after 244 of 250 ms, 0 asked at 1320
+    log 1115.216 hit 38 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1115.216 hit 62 0 ms at 1440 staff 0, green, 100 ms allowed
+    log 1115.776 held too long 38 at 1440 staff 1, 562 ms allowed
+    log 1115.776 held too long 62 at 1440 staff 0, 562 ms allowed
+    log 1115.964 released 38 after 744 of 750 ms, 0 asked at 1440
+    log 1115.964 released 62 after 744 of 750 ms, 0 asked at 1440
+    log 1115.964 hit 50 0 ms at 1800 staff 1, green, 100 ms allowed
+    log 1115.964 hit 74 0 ms at 1800 staff 0, green, 100 ms allowed
+    log 1116.152 held too long 50 at 1800 staff 1, 187 ms allowed
+    log 1116.152 held too long 74 at 1800 staff 0, 187 ms allowed
+    log 1116.216 released 50 after 244 of 250 ms, 0 asked at 1800
+    log 1116.216 released 74 after 244 of 250 ms, 0 asked at 1800
+    log 1116.216 hit 40 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1116.216 hit 64 0 ms at 1920 staff 0, green, 100 ms allowed
+116.22 playing, exercise 15, row 15 · share 512 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1116.776 held too long 40 at 1920 staff 1, 562 ms allowed
+    log 1116.776 held too long 64 at 1920 staff 0, 562 ms allowed
+    log 1116.964 released 40 after 744 of 750 ms, 0 asked at 1920
+    log 1116.964 released 64 after 744 of 750 ms, 0 asked at 1920
+    log 1116.964 hit 52 0 ms at 2280 staff 1, green, 100 ms allowed
+    log 1116.964 hit 76 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1117.152 held too long 52 at 2280 staff 1, 187 ms allowed
+    log 1117.152 held too long 76 at 2280 staff 0, 187 ms allowed
+    log 1117.216 released 52 after 244 of 250 ms, 0 asked at 2280
+    log 1117.216 released 76 after 244 of 250 ms, 0 asked at 2280
+    log 1117.216 hit 42 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1117.216 hit 66 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1117.776 held too long 42 at 2400 staff 1, 562 ms allowed
+    log 1117.776 held too long 66 at 2400 staff 0, 562 ms allowed
+    log 1117.964 released 42 after 744 of 750 ms, 0 asked at 2400
+    log 1117.964 released 66 after 744 of 750 ms, 0 asked at 2400
+    log 1117.964 hit 54 0 ms at 2760 staff 1, green, 100 ms allowed
+    log 1117.964 hit 78 0 ms at 2760 staff 0, green, 100 ms allowed
+    log 1118.152 held too long 54 at 2760 staff 1, 187 ms allowed
+    log 1118.152 held too long 78 at 2760 staff 0, 187 ms allowed
+    log 1118.216 released 54 after 244 of 250 ms, 0 asked at 2760
+    log 1118.216 released 78 after 244 of 250 ms, 0 asked at 2760
+    log 1118.216 hit 44 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1118.216 hit 68 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1118.776 held too long 44 at 2880 staff 1, 562 ms allowed
+    log 1118.776 held too long 68 at 2880 staff 0, 562 ms allowed
+    log 1118.964 released 44 after 744 of 750 ms, 0 asked at 2880
+    log 1118.964 released 68 after 744 of 750 ms, 0 asked at 2880
+    log 1118.964 hit 56 0 ms at 3240 staff 1, green, 100 ms allowed
+    log 1118.964 hit 80 0 ms at 3240 staff 0, green, 100 ms allowed
+    log 1119.152 held too long 56 at 3240 staff 1, 187 ms allowed
+    log 1119.152 held too long 80 at 3240 staff 0, 187 ms allowed
+    log 1119.216 released 56 after 244 of 250 ms, 0 asked at 3240
+    log 1119.216 released 80 after 244 of 250 ms, 0 asked at 3240
+    log 1119.216 hit 45 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1119.216 hit 69 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1119.776 held too long 45 at 3360 staff 1, 562 ms allowed
+    log 1119.776 held too long 69 at 3360 staff 0, 562 ms allowed
+    log 1119.964 released 45 after 744 of 750 ms, 0 asked at 3360
+    log 1119.964 released 69 after 744 of 750 ms, 0 asked at 3360
+    log 1119.964 hit 57 0 ms at 3720 staff 1, green, 100 ms allowed
+    log 1119.964 hit 81 0 ms at 3720 staff 0, green, 100 ms allowed
+    log 1120.152 held too long 57 at 3720 staff 1, 187 ms allowed
+    log 1120.152 held too long 81 at 3720 staff 0, 187 ms allowed
+    log 1120.216 released 57 after 244 of 250 ms, 0 asked at 3720
+    log 1120.216 released 81 after 244 of 250 ms, 0 asked at 3720
+    log 1120.216 hit 44 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1120.216 hit 68 0 ms at 3840 staff 0, green, 100 ms allowed
+120.22 playing, exercise 15, row 15 · share 511 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1120.776 held too long 44 at 3840 staff 1, 562 ms allowed
+    log 1120.776 held too long 68 at 3840 staff 0, 562 ms allowed
+    log 1120.964 released 44 after 744 of 750 ms, 0 asked at 3840
+    log 1120.964 released 68 after 744 of 750 ms, 0 asked at 3840
+    log 1120.964 hit 56 0 ms at 4200 staff 1, green, 100 ms allowed
+    log 1120.964 hit 80 0 ms at 4200 staff 0, green, 100 ms allowed
+    log 1121.152 held too long 56 at 4200 staff 1, 187 ms allowed
+    log 1121.152 held too long 80 at 4200 staff 0, 187 ms allowed
+    log 1121.216 released 56 after 244 of 250 ms, 0 asked at 4200
+    log 1121.216 released 80 after 244 of 250 ms, 0 asked at 4200
+    log 1121.216 hit 42 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1121.216 hit 66 0 ms at 4320 staff 0, green, 100 ms allowed
+    log 1121.776 held too long 42 at 4320 staff 1, 562 ms allowed
+    log 1121.776 held too long 66 at 4320 staff 0, 562 ms allowed
+    log 1121.964 released 42 after 744 of 750 ms, 0 asked at 4320
+    log 1121.964 released 66 after 744 of 750 ms, 0 asked at 4320
+    log 1121.964 hit 54 0 ms at 4680 staff 1, green, 100 ms allowed
+    log 1121.964 hit 78 0 ms at 4680 staff 0, green, 100 ms allowed
+    log 1122.152 held too long 54 at 4680 staff 1, 187 ms allowed
+    log 1122.152 held too long 78 at 4680 staff 0, 187 ms allowed
+    log 1122.216 released 54 after 244 of 250 ms, 0 asked at 4680
+    log 1122.216 released 78 after 244 of 250 ms, 0 asked at 4680
+    log 1122.216 hit 40 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1122.216 hit 64 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1122.776 held too long 40 at 4800 staff 1, 562 ms allowed
+    log 1122.776 held too long 64 at 4800 staff 0, 562 ms allowed
+    log 1122.964 released 40 after 744 of 750 ms, 0 asked at 4800
+    log 1122.964 released 64 after 744 of 750 ms, 0 asked at 4800
+    log 1122.964 hit 52 0 ms at 5160 staff 1, green, 100 ms allowed
+    log 1122.964 hit 76 0 ms at 5160 staff 0, green, 100 ms allowed
+    log 1123.152 held too long 52 at 5160 staff 1, 187 ms allowed
+    log 1123.152 held too long 76 at 5160 staff 0, 187 ms allowed
+    log 1123.216 released 52 after 244 of 250 ms, 0 asked at 5160
+    log 1123.216 released 76 after 244 of 250 ms, 0 asked at 5160
+    log 1123.216 hit 38 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1123.216 hit 62 0 ms at 5280 staff 0, green, 100 ms allowed
+    log 1123.776 held too long 38 at 5280 staff 1, 562 ms allowed
+    log 1123.776 held too long 62 at 5280 staff 0, 562 ms allowed
+    log 1123.964 released 38 after 744 of 750 ms, 0 asked at 5280
+    log 1123.964 released 62 after 744 of 750 ms, 0 asked at 5280
+    log 1123.964 hit 50 0 ms at 5640 staff 1, green, 100 ms allowed
+    log 1123.964 hit 74 0 ms at 5640 staff 0, green, 100 ms allowed
+    log 1124.152 held too long 50 at 5640 staff 1, 187 ms allowed
+    log 1124.152 held too long 74 at 5640 staff 0, 187 ms allowed
+    log 1124.216 released 50 after 244 of 250 ms, 0 asked at 5640
+    log 1124.216 released 74 after 244 of 250 ms, 0 asked at 5640
+    log 1124.216 hit 37 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1124.216 hit 61 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1124.776 held too long 37 at 5760 staff 1, 562 ms allowed
+    log 1124.776 held too long 61 at 5760 staff 0, 562 ms allowed
+    log 1124.964 released 37 after 744 of 750 ms, 0 asked at 5760
+    log 1124.964 released 61 after 744 of 750 ms, 0 asked at 5760
+    log 1124.964 hit 49 0 ms at 6120 staff 1, green, 100 ms allowed
+    log 1124.964 hit 73 0 ms at 6120 staff 0, green, 100 ms allowed
+    log 1125.152 held too long 49 at 6120 staff 1, 187 ms allowed
+    log 1125.152 held too long 73 at 6120 staff 0, 187 ms allowed
+    log 1125.216 released 49 after 244 of 250 ms, 0 asked at 6120
+    log 1125.216 released 73 after 244 of 250 ms, 0 asked at 6120
+    log 1125.216 hit 35 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1125.216 hit 59 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1125.776 held too long 35 at 6240 staff 1, 562 ms allowed
+    log 1125.776 held too long 59 at 6240 staff 0, 562 ms allowed
+    log 1125.964 released 35 after 744 of 750 ms, 0 asked at 6240
+    log 1125.964 released 59 after 744 of 750 ms, 0 asked at 6240
+    log 1125.964 hit 47 0 ms at 6600 staff 1, green, 100 ms allowed
+    log 1125.964 hit 71 0 ms at 6600 staff 0, green, 100 ms allowed
+    log 1126.152 held too long 47 at 6600 staff 1, 187 ms allowed
+    log 1126.152 held too long 71 at 6600 staff 0, 187 ms allowed
+    log 1126.216 released 47 after 244 of 250 ms, 0 asked at 6600
+    log 1126.216 released 71 after 244 of 250 ms, 0 asked at 6600
+    log 1126.216 hit 33 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1126.216 hit 57 0 ms at 6720 staff 0, green, 100 ms allowed
+    log 1126.776 held too long 33 at 6720 staff 1, 562 ms allowed
+    log 1126.776 held too long 57 at 6720 staff 0, 562 ms allowed
+    log 1126.964 released 33 after 744 of 750 ms, 0 asked at 6720
+    log 1126.964 released 57 after 744 of 750 ms, 0 asked at 6720
+    log 1126.964 hit 45 0 ms at 7080 staff 1, green, 100 ms allowed
+    log 1126.964 hit 69 0 ms at 7080 staff 0, green, 100 ms allowed
+    log 1127.216 released 45 after 250 of 250 ms, 50 asked at 7080
+    log 1127.216 released 69 after 250 of 250 ms, 50 asked at 7080
+    log 1128.216 judged major:brokenOctaves:1o2:staccato:dotted:archLouder16b0: 2 green, 58 yellow, 0 red of 60, 0 other keys; timing within 100 ms; 58 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2; yellow at 0 staff 1: A long for staccato, held 744 ms where up to 563 ms is green, not louder at the crescendo; yellow at 0 staff 0: A long for staccato, held 744 ms where up to 563 ms is green; yellow at 360 staff 1: A long for staccato, held 244 ms where up to 188 ms is green; yellow at 360 staff 0: A long for staccato, held 244 ms where up to 188 ms is green; yellow at 480 staff 1: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 480 staff 0: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 840 staff 1: B long for staccato, held 244 ms where up to 188 ms is green; yellow at 840 staff 0: B long for staccato, held 244 ms where up to 188 ms is green; yellow at 960 staff 1: C♯ long for staccato, held 744 ms where up to  … 5281 signs, all of them: eb96d3245f43f1ec
+    log 1128.216 report dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1128.216 exercise major:brokenOctaves:1o2:staccato:dotted:archLouder16b0 in A right 0.5 staves [0.516, 0.516] tempo 60
+    log 1128.216 push major:brokenOctaves:1o2:staccato:dotted mistake: not clean at 60: 4 in free tempo, then 40
+    log 1128.216 report 50% right · not clean at 60: bar 1 of 4: A long for staccato, held 744 ms where up to 563 ms is green; bar 1 of 4: A long for staccato, held 244 ms where up to 188 ms is green; 27 more · 4 in free tempo, then 40 · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo)
+    log 1128.216 line 21 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1128.216 0 beats counted before major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1128.216 practice round major:brokenOctaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4
+    log 1128.216 hit 57 at 0 staff 0, no beat
+    log 1128.216 hit 33 at 0 staff 1, no beat
+128.22 what to do: number 2
+128.22 playing, exercise 16, row 16 · asks whether it is done · share 510 · 0 of 0 · says 50% right · not clean at 60: bar 1 of 4: A long for staccato, held 744 ms where up to 563 ms is green; bar 1 of 4: A long for staccato, held 244 ms where up to 188 ms is green; 27 more · 4 in free tempo, then 40 · dynamics 0 of 2 (not louder at the crescendo, not softer at the diminuendo) · figures time ± 0 ms · loudness ± 3 · hands 0 ms apart
+    log 1128.520 hit 69 at 360 staff 0, no beat
+    log 1128.520 hit 45 at 360 staff 1, no beat
+    log 1128.824 hit 35 at 480 staff 1, no beat
+    log 1128.824 hit 59 at 480 staff 0, no beat
+    log 1129.128 hit 47 at 840 staff 1, no beat
+    log 1129.128 free 83: not what comes at 840
+    log 1129.432 hit 37 at 960 staff 1, no beat
+    log 1129.432 hit 61 at 960 staff 0, no beat
+    log 1129.736 hit 73 at 1320 staff 0, no beat
+    log 1129.736 hit 49 at 1320 staff 1, no beat
+    log 1130.040 hit 62 at 1440 staff 0, no beat
+    log 1130.040 hit 38 at 1440 staff 1, no beat
+    log 1130.344 hit 50 at 1800 staff 1, no beat
+    log 1130.344 hit 74 at 1800 staff 0, no beat
+    log 1130.648 hit 40 at 1920 staff 1, no beat
+    log 1130.648 hit 64 at 1920 staff 0, no beat
+    log 1130.952 hit 76 at 2280 staff 0, no beat
+    log 1130.952 hit 52 at 2280 staff 1, no beat
+    log 1131.256 hit 66 at 2400 staff 0, no beat
+    log 1131.256 hit 42 at 2400 staff 1, no beat
+    log 1131.560 hit 54 at 2760 staff 1, no beat
+    log 1131.560 hit 78 at 2760 staff 0, no beat
+    log 1131.864 hit 68 at 2880 staff 0, no beat
+    log 1131.864 hit 44 at 2880 staff 1, no beat
+    log 1132.168 hit 80 at 3240 staff 0, no beat
+    log 1132.168 hit 56 at 3240 staff 1, no beat
+    log 1132.472 hit 69 at 3360 staff 0, no beat
+    log 1132.472 hit 45 at 3360 staff 1, no beat
+    log 1132.776 hit 57 at 3720 staff 1, no beat
+    log 1132.776 hit 81 at 3720 staff 0, no beat
+    log 1133.080 hit 68 at 3840 staff 0, no beat
+    log 1133.080 hit 44 at 3840 staff 1, no beat
+    log 1133.384 hit 80 at 4200 staff 0, no beat
+    log 1133.384 hit 56 at 4200 staff 1, no beat
+    log 1133.688 hit 66 at 4320 staff 0, no beat
+    log 1133.688 hit 42 at 4320 staff 1, no beat
+    log 1133.992 hit 54 at 4680 staff 1, no beat
+    log 1133.992 hit 78 at 4680 staff 0, no beat
+    log 1134.296 free 28: not what comes at 4800
+    log 1134.296 hit 64 at 4800 staff 0, no beat
+    log 1134.600 hit 76 at 5160 staff 0, no beat
+    log 1134.600 hit 52 at 5160 staff 1, no beat
+    log 1134.904 hit 62 at 5280 staff 0, no beat
+    log 1134.904 hit 38 at 5280 staff 1, no beat
+    log 1135.208 hit 50 at 5640 staff 1, no beat
+    log 1135.208 hit 74 at 5640 staff 0, no beat
+    log 1135.512 hit 37 at 5760 staff 1, no beat
+    log 1135.512 hit 61 at 5760 staff 0, no beat
+    log 1135.816 hit 73 at 6120 staff 0, no beat
+    log 1135.816 hit 49 at 6120 staff 1, no beat
+    log 1136.120 hit 35 at 6240 staff 1, no beat
+    log 1136.120 hit 59 at 6240 staff 0, no beat
+    log 1136.424 hit 47 at 6600 staff 1, no beat
+    log 1136.424 hit 71 at 6600 staff 0, no beat
+    log 1136.728 hit 57 at 6720 staff 0, no beat
+    log 1136.728 hit 33 at 6720 staff 1, no beat
+    log 1137.032 hit 69 at 7080 staff 0, no beat
+    log 1137.032 hit 45 at 7080 staff 1, no beat
+    log 1137.336 done with major:brokenOctaves:1o2:staccato:dotted:archLouder16b0
+    log 1137.336 practice round major:brokenOctaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1137.336 0 beats counted before major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1137.336 practice round major:brokenOctaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4
+137.34 playing, exercise 17, row 17 · asks whether it is done · share 510 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1137.640 hit 57 at 0 staff 0, no beat
+    log 1137.640 hit 33 at 0 staff 1, no beat
+    log 1137.944 hit 69 at 360 staff 0, no beat
+    log 1137.944 hit 45 at 360 staff 1, no beat
+    log 1138.248 hit 35 at 480 staff 1, no beat
+    log 1138.248 hit 59 at 480 staff 0, no beat
+    log 1138.552 hit 47 at 840 staff 1, no beat
+    log 1138.552 hit 71 at 840 staff 0, no beat
+    log 1138.856 hit 37 at 960 staff 1, no beat
+    log 1138.856 hit 61 at 960 staff 0, no beat
+    log 1139.160 hit 73 at 1320 staff 0, no beat
+    log 1139.160 hit 49 at 1320 staff 1, no beat
+    log 1139.464 hit 62 at 1440 staff 0, no beat
+    log 1139.464 hit 38 at 1440 staff 1, no beat
+    log 1139.768 hit 50 at 1800 staff 1, no beat
+    log 1139.768 hit 74 at 1800 staff 0, no beat
+    log 1140.072 hit 40 at 1920 staff 1, no beat
+    log 1140.072 hit 64 at 1920 staff 0, no beat
+    log 1140.376 hit 76 at 2280 staff 0, no beat
+    log 1140.376 hit 52 at 2280 staff 1, no beat
+    log 1140.680 hit 66 at 2400 staff 0, no beat
+    log 1140.680 hit 42 at 2400 staff 1, no beat
+    log 1140.984 hit 54 at 2760 staff 1, no beat
+    log 1140.984 hit 78 at 2760 staff 0, no beat
+    log 1141.288 hit 68 at 2880 staff 0, no beat
+    log 1141.288 hit 44 at 2880 staff 1, no beat
+    log 1141.592 hit 80 at 3240 staff 0, no beat
+    log 1141.592 hit 56 at 3240 staff 1, no beat
+    log 1141.896 hit 69 at 3360 staff 0, no beat
+    log 1141.896 hit 45 at 3360 staff 1, no beat
+    log 1142.200 hit 57 at 3720 staff 1, no beat
+    log 1142.200 hit 81 at 3720 staff 0, no beat
+    log 1142.504 hit 68 at 3840 staff 0, no beat
+    log 1142.504 hit 44 at 3840 staff 1, no beat
+    log 1142.808 hit 80 at 4200 staff 0, no beat
+    log 1142.808 hit 56 at 4200 staff 1, no beat
+    log 1143.112 hit 66 at 4320 staff 0, no beat
+    log 1143.112 hit 42 at 4320 staff 1, no beat
+    log 1143.416 hit 54 at 4680 staff 1, no beat
+    log 1143.416 hit 78 at 4680 staff 0, no beat
+    log 1143.720 hit 40 at 4800 staff 1, no beat
+    log 1143.720 hit 64 at 4800 staff 0, no beat
+    log 1144.024 hit 76 at 5160 staff 0, no beat
+    log 1144.024 hit 52 at 5160 staff 1, no beat
+    log 1144.328 hit 62 at 5280 staff 0, no beat
+    log 1144.328 hit 38 at 5280 staff 1, no beat
+    log 1144.632 hit 50 at 5640 staff 1, no beat
+    log 1144.632 hit 74 at 5640 staff 0, no beat
+    log 1144.936 hit 37 at 5760 staff 1, no beat
+    log 1144.936 hit 61 at 5760 staff 0, no beat
+    log 1145.240 hit 73 at 6120 staff 0, no beat
+    log 1145.240 hit 49 at 6120 staff 1, no beat
+    log 1145.544 hit 35 at 6240 staff 1, no beat
+    log 1145.544 hit 59 at 6240 staff 0, no beat
+    log 1145.848 hit 47 at 6600 staff 1, no beat
+    log 1145.848 hit 71 at 6600 staff 0, no beat
+    log 1146.152 hit 57 at 6720 staff 0, no beat
+    log 1146.152 hit 33 at 6720 staff 1, no beat
+    log 1146.456 hit 69 at 7080 staff 0, no beat
+    log 1146.456 hit 45 at 7080 staff 1, no beat
+    log 1146.760 done with major:brokenOctaves:1o2:staccato:dotted:archLouder16b0
+    log 1146.760 practice round major:brokenOctaves:1o2:staccato:dotted:archLouder16b0 in A in free tempo
+    log 1146.760 0 beats counted before major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1146.760 practice round major:brokenOctaves:1o2:staccato:dotted:archLouder16b0 in A at 0.0 from 0: A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4
+146.76 playing, exercise 18, row 18 · asks whether it is done · share 510 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1147.064 hit 57 at 0 staff 0, no beat
+    log 1147.064 hit 33 at 0 staff 1, no beat
+    log 1147.368 hit 69 at 360 staff 0, no beat
+    log 1147.368 hit 45 at 360 staff 1, no beat
+    log 1147.672 hit 35 at 480 staff 1, no beat
+    log 1147.672 hit 59 at 480 staff 0, no beat
+    log 1147.976 hit 47 at 840 staff 1, no beat
+    log 1147.976 hit 71 at 840 staff 0, no beat
+    log 1148.280 hit 37 at 960 staff 1, no beat
+    log 1148.280 hit 61 at 960 staff 0, no beat
+    log 1148.584 hit 73 at 1320 staff 0, no beat
+    log 1148.584 hit 49 at 1320 staff 1, no beat
+    log 1148.888 hit 62 at 1440 staff 0, no beat
+    log 1148.888 hit 38 at 1440 staff 1, no beat
+    log 1149.192 hit 50 at 1800 staff 1, no beat
+    log 1149.192 hit 74 at 1800 staff 0, no beat
+    log 1149.496 hit 40 at 1920 staff 1, no beat
+    log 1149.496 hit 64 at 1920 staff 0, no beat
+    log 1149.800 hit 76 at 2280 staff 0, no beat
+    log 1149.800 hit 52 at 2280 staff 1, no beat
+    log 1150.004 technique stops after 18 exercises
+150.00 stopped, exercise 18, row 18 · share 510 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+150.00 exercise 0: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 60 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyggyyyyyyyyyyyygg, 32.0 of 62
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+  off at 0: long, soft | A long for staccato, held 745 ms where up to 563 ms is green | not louder at the crescendo
+  off at 0: long | A long for staccato, held 745 ms where up to 563 ms is green
+  off at 0: long | A long for staccato, held 745 ms where up to 563 ms is green
+  off at 0: long | A long for staccato, held 745 ms where up to 563 ms is green
+  off at 360: long | B long for staccato, held 245 ms where up to 188 ms is green
+  off at 360: long | B long for staccato, held 245 ms where up to 188 ms is green
+  off at 360: long | B long for staccato, held 245 ms where up to 188 ms is green
+  off at 360: long | B long for staccato, held 245 ms where up to 188 ms is green
+  off at 480: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 480: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 480: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 480: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 840: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 840: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 840: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 840: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 960: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 960: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 960: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 960: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 1320: long | F♯ long for staccato, held 245 ms where up to 188 ms is green
+  off at 1320: long | F♯ long for staccato, held 245 ms where up to 188 ms is green
+  off at 1320: long | F♯ long for staccato, held 245 ms where up to 188 ms is green
+  off at 1320: long | F♯ long for staccato, held 245 ms where up to 188 ms is green
+  off at 1440: long | G♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 1440: long | G♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 1440: long | G♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 1440: long | G♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 1800: long, soft | A long for staccato, held 245 ms where up to 188 ms is green | A soft, 16 of 127 steps below its neighbours
+  off at 1800: long, soft | A long for staccato, held 245 ms where up to 188 ms is green | A soft, 16 of 127 steps below its neighbours
+  off at 1800: long, soft | A long for staccato, held 245 ms where up to 188 ms is green | A soft, 17 of 127 steps below its neighbours
+  off at 1800: long, soft | A long for staccato, held 245 ms where up to 188 ms is green | A soft, 17 of 127 steps below its neighbours
+  off at 1920: long, soft, loud | G♯ long for staccato, held 745 ms where up to 563 ms is green | G♯ soft, 24 of 127 steps below its neighbours | not softer at the diminuendo
+  off at 1920: long, soft | G♯ long for staccato, held 745 ms where up to 563 ms is green | G♯ soft, 24 of 127 steps below its neighbours
+  off at 1920: long, soft | G♯ long for staccato, held 745 ms where up to 563 ms is green | G♯ soft, 26 of 127 steps below its neighbours
+  off at 1920: long, soft | G♯ long for staccato, held 745 ms where up to 563 ms is green | G♯ soft, 26 of 127 steps below its neighbours
+  off at 2280: long, soft | F♯ long for staccato, held 245 ms where up to 188 ms is green | F♯ soft, 15 of 127 steps below its neighbours
+  off at 2280: long, soft | F♯ long for staccato, held 245 ms where up to 188 ms is green | F♯ soft, 15 of 127 steps below its neighbours
+  off at 2280: long | F♯ long for staccato, held 245 ms where up to 188 ms is green
+  off at 2280: long | F♯ long for staccato, held 245 ms where up to 188 ms is green
+  off at 2400: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 2400: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 2400: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 2400: long | E long for staccato, held 745 ms where up to 563 ms is green
+  off at 2760: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 2760: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 2760: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 2760: long | D long for staccato, held 245 ms where up to 188 ms is green
+  off at 2880: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 2880: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 2880: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 2880: long | C♯ long for staccato, held 745 ms where up to 563 ms is green
+  off at 3240: long | B long for staccato, held 245 ms where up to 188 ms is green
+  off at 3240: long | B long for staccato, held 245 ms where up to 188 ms is green
+  off at 3240: long | B long for staccato, held 245 ms where up to 188 ms is green
+  off at 3240: long | B long for staccato, held 245 ms where up to 188 ms is green
+  wrong keys 
+  4 green, 56 yellow, 0 red of 60, 0 other keys; timing within 100 ms; 46 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2, uneven: 2 notes too soft; yellow at 0 staff 1: A long for staccato, held 745 ms where up to 563 ms is green, not louder at the crescendo; yellow at 0 staff 1: A long for staccato, held 745 ms where up to 563 ms is green; yellow at 0 staff 0: A long for staccato, held 745 ms where up to 563 ms is green; yellow at 0 staff 0: A long for staccato, held 745 ms where up to 563 ms is green; yellow at 360 staff 1: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 360 staff 1: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 360 staff 0: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 360 staff 0: B long for staccato, held 245 ms where up to 188 ms is green; yellow at 480 staff 1: C♯ long for staccato, held 745 ms where up to 563 ms is green; yellow at 480 staff 1: C♯ long for stac … 5509 signs, all of them: 4cf54fab027025d1
+150.00 exercise 1: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks ggggggggggg-ggggggggggggggggggggggggggg-gggggggg-ggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  57 green, 0 yellow, 0 red of 60, 3 other keys; no beat; not to its end
+150.00 exercise 2: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 3: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 4: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks ggggggggggggg-gggggggggggggggggggggg-ggggggggggggggggggg-ggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  57 green, 0 yellow, 0 red of 60, 2 other keys; no beat; not to its end
+150.00 exercise 5: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · 40 quarter notes a minute · try at 40, all by the player, hand both
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyggyyyyyyyyyyyygg, 32.0 of 62
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+  off at 0: long, soft | A long for staccato, held 1.12 s where up to 0.84 s is green | not louder at the crescendo
+  off at 0: long | A long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 0: long | A long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 0: long | A long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 360: long | B long for staccato, held 369 ms where up to 281 ms is green
+  off at 360: long | B long for staccato, held 369 ms where up to 281 ms is green
+  off at 360: long | B long for staccato, held 369 ms where up to 281 ms is green
+  off at 360: long | B long for staccato, held 369 ms where up to 281 ms is green
+  off at 480: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 480: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 480: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 480: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 840: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 840: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 840: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 840: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 960: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 960: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 960: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 960: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 1320: long | F♯ long for staccato, held 369 ms where up to 281 ms is green
+  off at 1320: long | F♯ long for staccato, held 369 ms where up to 281 ms is green
+  off at 1320: long | F♯ long for staccato, held 369 ms where up to 281 ms is green
+  off at 1320: long | F♯ long for staccato, held 369 ms where up to 281 ms is green
+  off at 1440: long | G♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 1440: long | G♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 1440: long | G♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 1440: long | G♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 1800: long, soft | A long for staccato, held 369 ms where up to 281 ms is green | A soft, 20 of 127 steps below its neighbours
+  off at 1800: long, soft | A long for staccato, held 369 ms where up to 281 ms is green | A soft, 20 of 127 steps below its neighbours
+  off at 1800: long, soft | A long for staccato, held 369 ms where up to 281 ms is green | A soft, 18 of 127 steps below its neighbours
+  off at 1800: long, soft | A long for staccato, held 369 ms where up to 281 ms is green | A soft, 18 of 127 steps below its neighbours
+  off at 1920: long, soft, loud | G♯ long for staccato, held 1.12 s where up to 0.84 s is green | G♯ soft, 28 of 127 steps below its neighbours | not softer at the diminuendo
+  off at 1920: long, soft | G♯ long for staccato, held 1.12 s where up to 0.84 s is green | G♯ soft, 28 of 127 steps below its neighbours
+  off at 1920: long, soft | G♯ long for staccato, held 1.12 s where up to 0.84 s is green | G♯ soft, 22 of 127 steps below its neighbours
+  off at 1920: long, soft | G♯ long for staccato, held 1.12 s where up to 0.84 s is green | G♯ soft, 22 of 127 steps below its neighbours
+  off at 2280: long, soft | F♯ long for staccato, held 369 ms where up to 281 ms is green | F♯ soft, 15 of 127 steps below its neighbours
+  off at 2280: long, soft | F♯ long for staccato, held 369 ms where up to 281 ms is green | F♯ soft, 15 of 127 steps below its neighbours
+  off at 2280: long | F♯ long for staccato, held 369 ms where up to 281 ms is green
+  off at 2280: long | F♯ long for staccato, held 369 ms where up to 281 ms is green
+  off at 2400: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 2400: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 2400: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 2400: long | E long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 2760: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 2760: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 2760: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 2760: long | D long for staccato, held 369 ms where up to 281 ms is green
+  off at 2880: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 2880: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 2880: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 2880: long | C♯ long for staccato, held 1.12 s where up to 0.84 s is green
+  off at 3240: long | B long for staccato, held 369 ms where up to 281 ms is green
+  off at 3240: long | B long for staccato, held 369 ms where up to 281 ms is green
+  off at 3240: long | B long for staccato, held 369 ms where up to 281 ms is green
+  off at 3240: long | B long for staccato, held 369 ms where up to 281 ms is green
+  wrong keys 
+  4 green, 56 yellow, 0 red of 60, 0 other keys; timing within 100 ms; 46 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2, uneven: 1 note too soft; yellow at 0 staff 1: A long for staccato, held 1.12 s where up to 0.84 s is green, not louder at the crescendo; yellow at 0 staff 1: A long for staccato, held 1.12 s where up to 0.84 s is green; yellow at 0 staff 0: A long for staccato, held 1.12 s where up to 0.84 s is green; yellow at 0 staff 0: A long for staccato, held 1.12 s where up to 0.84 s is green; yellow at 360 staff 1: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 360 staff 1: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 360 staff 0: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 360 staff 0: B long for staccato, held 369 ms where up to 281 ms is green; yellow at 480 staff 1: C♯ long for staccato, held 1.12 s where up to 0.84 s is green; yellow at 480 staff 1: C♯ long for stacc … 5508 signs, all of them: e6a22e0dcaf46950
+150.00 exercise 6: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 7: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggg-ggggggggggggggggggggggggggg-ggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  58 green, 0 yellow, 0 red of 60, 1 other keys; no beat; not to its end
+150.00 exercise 8: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 9: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 10: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · 20 quarter notes a minute · try at 20, all by the player, hand both
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyryyyyyyyyyyyyggyyyyyyyyyyyygg, 31.5 of 62
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+  off at 0: long, soft | A long for staccato, held 2.24 s where up to 1.69 s is green | not louder at the crescendo
+  off at 0: long | A long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 0: long | A long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 0: long | A long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 360: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 360: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 360: long | B long for staccato, held 1424 ms where up to 563 ms is green
+  off at 360: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 480: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 480: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 480: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 480: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 840: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 840: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 840: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 840: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 960: long | E long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 960: long | E long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 960: long | E long for staccato, held 4.28 s where up to 1.69 s is green
+  off at 960: long | E long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 1320: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 1320: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 1320: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 1320: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 1440: long | G♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 1440: long | G♯ long for staccato, held 2.99 s where up to 1.69 s is green
+  off at 1440: long | G♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 1440: long | G♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 1800: short, soft | A short, held -5 of 750 ms, green from 0 ms | A soft, 20 of 127 steps below its neighbours
+  wrong at 1800: played A | A played an octave too low
+  off at 1800: long, soft | A long for staccato, held 744 ms where up to 563 ms is green | A soft, 17 of 127 steps below its neighbours
+  off at 1800: long, soft | A long for staccato, held 744 ms where up to 563 ms is green | A soft, 17 of 127 steps below its neighbours
+  off at 1920: long, soft, loud | G♯ long for staccato, held 2.24 s where up to 1.69 s is green | G♯ soft, 24 of 127 steps below its neighbours | not softer at the diminuendo
+  off at 1920: long, soft | G♯ long for staccato, held 2.24 s where up to 1.69 s is green | G♯ soft, 24 of 127 steps below its neighbours
+  off at 1920: long, soft | G♯ long for staccato, held 4.28 s where up to 1.69 s is green | G♯ soft, 26 of 127 steps below its neighbours
+  off at 1920: long, soft | G♯ long for staccato, held 2.24 s where up to 1.69 s is green | G♯ soft, 26 of 127 steps below its neighbours
+  off at 2280: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 2280: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 2280: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 2280: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 2400: long | E long for staccato, held 4.28 s where up to 1.69 s is green
+  off at 2400: long | E long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 2400: long | E long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 2400: long | E long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 2760: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 2760: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 2760: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 2760: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 2880: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 2880: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 2880: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 2880: long | C♯ long for staccato, held 2.24 s where up to 1.69 s is green
+  off at 3240: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 3240: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 3240: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 3240: long | B long for staccato, held 1424 ms where up to 563 ms is green
+  wrong keys 45@1800
+  4 green, 55 yellow, 1 red of 60, 1 other keys; timing within 100 ms; 1 wrong, 48 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2, uneven: 2 notes too soft; yellow at 0 staff 1: A long for staccato, held 2.24 s where up to 1.69 s is green, not louder at the crescendo; yellow at 0 staff 1: A long for staccato, held 2.24 s where up to 1.69 s is green; yellow at 0 staff 0: A long for staccato, held 2.24 s where up to 1.69 s is green; yellow at 0 staff 0: A long for staccato, held 2.24 s where up to 1.69 s is green; yellow at 360 staff 1: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 360 staff 1: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 360 staff 0: B long for staccato, held 1424 ms where up to 563 ms is green; yellow at 360 staff 0: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 480 staff 1: C♯ long for staccato, held 2.24 s where up to 1.69 s is green; yellow at 480 staff 1: C♯ lon … 5326 signs, all of them: 8dacf23ce8d7bba6
+150.00 exercise 11: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 12: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 13: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggg-gggggggggggggggggggg-ggggggg-ggggggggggggggggg-gggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  56 green, 0 yellow, 0 red of 60, 3 other keys; no beat; not to its end
+150.00 exercise 14: major:octaves:1o2:staccato:dotted:archLouder16b0, A, 20 a minute, 3840 long, A major in octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 0+360:69 360+120:59 360+120:71 480+360:61 480+360:73 840+120:62 840+120:74 960+360:64 960+360:76 1320+120:66 1320+120:78 1440+360:68 1440+360:80 1800+120:69 1800+120:81 0+360:33l 0+360:45l 360+120:35l 360+120:47l 480+360:37l 480+360:49l 840+120:38l 840+120:50l 960+360:40l 960+360:52l 1320+120:42l 1320+120:54l 1440+360:44l 1440+360:56l 1800+120:45l 1800+120:57l 1920+360:68 1920+360:80 2280+120:66 2280+120:78 2400+360:64 2400+360:76 2760+120:62 2760+120:74 2880+360:61 2880+360:73 3240+120:59 3240+120:71 3360+480:57 3360+480:69 1920+360:44l 1920+360:56l 2280+120:42l 2280+120:54l 2400+360:40l 2400+360:52l 2760+120:38l 2760+120:50l 2880+360:37l 2880+360:49l 3240+120:35l 3240+120:47l 3360+480:33l 3360+480:45l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@1920 softer@1920 level(1.0)@3360
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 15: major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, A, 60 a minute, 7680 long, A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+360:57 360+120:69 480+360:59 840+120:71 960+360:61 1320+120:73 1440+360:62 1800+120:74 0+360:33l 360+120:45l 480+360:35l 840+120:47l 960+360:37l 1320+120:49l 1440+360:38l 1800+120:50l 1920+360:64 2280+120:76 2400+360:66 2760+120:78 2880+360:68 3240+120:80 3360+360:69 3720+120:81 1920+360:40l 2280+120:52l 2400+360:42l 2760+120:54l 2880+360:44l 3240+120:56l 3360+360:45l 3720+120:57l 3840+360:68 4200+120:80 4320+360:66 4680+120:78 4800+360:64 5160+120:76 5280+360:62 5640+120:74 3840+360:44l 4200+120:56l 4320+360:42l 4680+120:54l 4800+360:40l 5160+120:52l 5280+360:38l 5640+120:50l 5760+360:61 6120+120:73 6240+360:59 6600+120:71 6720+360:57 7080+120:69 7200+480:0 5760+360:37l 6120+120:49l 6240+360:35l 6600+120:47l 6720+360:33l 7080+120:45l 7200+480:0l
+  marks yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyggyyyyygg, 31.0 of 62
+  signs level(1.0)@0 louder@0 level(6.0)@3840 softer@3840 level(1.0)@6720
+  off at 0: long, soft | A long for staccato, held 744 ms where up to 563 ms is green | not louder at the crescendo
+  off at 0: long | A long for staccato, held 744 ms where up to 563 ms is green
+  off at 360: long | A long for staccato, held 244 ms where up to 188 ms is green
+  off at 360: long | A long for staccato, held 244 ms where up to 188 ms is green
+  off at 480: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 480: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 840: long | B long for staccato, held 244 ms where up to 188 ms is green
+  off at 840: long | B long for staccato, held 244 ms where up to 188 ms is green
+  off at 960: long | C♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 960: long | C♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 1320: long | C♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 1320: long | C♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 1440: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 1440: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 1800: long | D long for staccato, held 244 ms where up to 188 ms is green
+  off at 1800: long | D long for staccato, held 244 ms where up to 188 ms is green
+  off at 1920: long | E long for staccato, held 744 ms where up to 563 ms is green
+  off at 1920: long | E long for staccato, held 744 ms where up to 563 ms is green
+  off at 2280: long | E long for staccato, held 244 ms where up to 188 ms is green
+  off at 2280: long | E long for staccato, held 244 ms where up to 188 ms is green
+  off at 2400: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 2400: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 2760: long | F♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 2760: long | F♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 2880: long | G♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 2880: long | G♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 3240: long | G♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 3240: long | G♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 3360: long | A long for staccato, held 744 ms where up to 563 ms is green
+  off at 3360: long | A long for staccato, held 744 ms where up to 563 ms is green
+  off at 3720: long | A long for staccato, held 244 ms where up to 188 ms is green
+  off at 3720: long | A long for staccato, held 244 ms where up to 188 ms is green
+  off at 3840: long, loud | G♯ long for staccato, held 744 ms where up to 563 ms is green | not softer at the diminuendo
+  off at 3840: long | G♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 4200: long | G♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 4200: long | G♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 4320: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 4320: long | F♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 4680: long | F♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 4680: long | F♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 4800: long | E long for staccato, held 744 ms where up to 563 ms is green
+  off at 4800: long | E long for staccato, held 744 ms where up to 563 ms is green
+  off at 5160: long | E long for staccato, held 244 ms where up to 188 ms is green
+  off at 5160: long | E long for staccato, held 244 ms where up to 188 ms is green
+  off at 5280: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 5280: long | D long for staccato, held 744 ms where up to 563 ms is green
+  off at 5640: long | D long for staccato, held 244 ms where up to 188 ms is green
+  off at 5640: long | D long for staccato, held 244 ms where up to 188 ms is green
+  off at 5760: long | C♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 5760: long | C♯ long for staccato, held 744 ms where up to 563 ms is green
+  off at 6120: long | C♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 6120: long | C♯ long for staccato, held 244 ms where up to 188 ms is green
+  off at 6240: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 6240: long | B long for staccato, held 744 ms where up to 563 ms is green
+  off at 6600: long | B long for staccato, held 244 ms where up to 188 ms is green
+  off at 6600: long | B long for staccato, held 244 ms where up to 188 ms is green
+  off at 6720: long | A long for staccato, held 744 ms where up to 563 ms is green
+  off at 6720: long | A long for staccato, held 744 ms where up to 563 ms is green
+  wrong keys 
+  2 green, 58 yellow, 0 red of 60, 0 other keys; timing within 100 ms; 58 of 60 yellow for time or length, 10 % allowed, loudness and pedal 0 of 2; yellow at 0 staff 1: A long for staccato, held 744 ms where up to 563 ms is green, not louder at the crescendo; yellow at 0 staff 0: A long for staccato, held 744 ms where up to 563 ms is green; yellow at 360 staff 1: A long for staccato, held 244 ms where up to 188 ms is green; yellow at 360 staff 0: A long for staccato, held 244 ms where up to 188 ms is green; yellow at 480 staff 1: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 480 staff 0: B long for staccato, held 744 ms where up to 563 ms is green; yellow at 840 staff 1: B long for staccato, held 244 ms where up to 188 ms is green; yellow at 840 staff 0: B long for staccato, held 244 ms where up to 188 ms is green; yellow at 960 staff 1: C♯ long for staccato, held 744 ms where up to 563 ms is green; yellow at 960 staff 0: C♯ long for staccato, held 744 ms wher … 5203 signs, all of them: d535b4921a00a998
+150.00 exercise 16: major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 7680 long, A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 360+120:69 480+360:59 840+120:71 960+360:61 1320+120:73 1440+360:62 1800+120:74 0+360:33l 360+120:45l 480+360:35l 840+120:47l 960+360:37l 1320+120:49l 1440+360:38l 1800+120:50l 1920+360:64 2280+120:76 2400+360:66 2760+120:78 2880+360:68 3240+120:80 3360+360:69 3720+120:81 1920+360:40l 2280+120:52l 2400+360:42l 2760+120:54l 2880+360:44l 3240+120:56l 3360+360:45l 3720+120:57l 3840+360:68 4200+120:80 4320+360:66 4680+120:78 4800+360:64 5160+120:76 5280+360:62 5640+120:74 3840+360:44l 4200+120:56l 4320+360:42l 4680+120:54l 4800+360:40l 5160+120:52l 5280+360:38l 5640+120:50l 5760+360:61 6120+120:73 6240+360:59 6600+120:71 6720+360:57 7080+120:69 7200+480:0 5760+360:37l 6120+120:49l 6240+360:35l 6600+120:47l 6720+360:33l 7080+120:45l 7200+480:0l
+  marks ggg-gggggggggggggggggggggggggggggggggggggggg-ggggggggg-gggggg-, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@3840 softer@3840 level(1.0)@6720
+
+  wrong keys 
+  58 green, 0 yellow, 0 red of 60, 2 other keys; no beat; not to its end
+150.00 exercise 17: major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 7680 long, A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 360+120:69 480+360:59 840+120:71 960+360:61 1320+120:73 1440+360:62 1800+120:74 0+360:33l 360+120:45l 480+360:35l 840+120:47l 960+360:37l 1320+120:49l 1440+360:38l 1800+120:50l 1920+360:64 2280+120:76 2400+360:66 2760+120:78 2880+360:68 3240+120:80 3360+360:69 3720+120:81 1920+360:40l 2280+120:52l 2400+360:42l 2760+120:54l 2880+360:44l 3240+120:56l 3360+360:45l 3720+120:57l 3840+360:68 4200+120:80 4320+360:66 4680+120:78 4800+360:64 5160+120:76 5280+360:62 5640+120:74 3840+360:44l 4200+120:56l 4320+360:42l 4680+120:54l 4800+360:40l 5160+120:52l 5280+360:38l 5640+120:50l 5760+360:61 6120+120:73 6240+360:59 6600+120:71 6720+360:57 7080+120:69 7200+480:0 5760+360:37l 6120+120:49l 6240+360:35l 6600+120:47l 6720+360:33l 7080+120:45l 7200+480:0l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggggggggg-gggggg-, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@3840 softer@3840 level(1.0)@6720
+
+  wrong keys 
+  60 green, 0 yellow, 0 red of 60, 0 other keys; no beat; clean
+150.00 exercise 18: major:brokenOctaves:1o2:staccato:dotted:archLouder16b0, A, 40 a minute, 7680 long, A major in broken octaves
+1 octave · staccato · long, short · from pp to ff and back · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+360:57 360+120:69 480+360:59 840+120:71 960+360:61 1320+120:73 1440+360:62 1800+120:74 0+360:33l 360+120:45l 480+360:35l 840+120:47l 960+360:37l 1320+120:49l 1440+360:38l 1800+120:50l 1920+360:64 2280+120:76 2400+360:66 2760+120:78 2880+360:68 3240+120:80 3360+360:69 3720+120:81 1920+360:40l 2280+120:52l 2400+360:42l 2760+120:54l 2880+360:44l 3240+120:56l 3360+360:45l 3720+120:57l 3840+360:68 4200+120:80 4320+360:66 4680+120:78 4800+360:64 5160+120:76 5280+360:62 5640+120:74 3840+360:44l 4200+120:56l 4320+360:42l 4680+120:54l 4800+360:40l 5160+120:52l 5280+360:38l 5640+120:50l 5760+360:61 6120+120:73 6240+360:59 6600+120:71 6720+360:57 7080+120:69 7200+480:0 5760+360:37l 6120+120:49l 6240+360:35l 6600+120:47l 6720+360:33l 7080+120:45l 7200+480:0l
+  marks gggggggggggggggggg------gg------------------------------------, 0.0 of 0
+  signs level(1.0)@0 louder@0 level(6.0)@3840 softer@3840 level(1.0)@6720
+
+  wrong keys 
+  20 green, 0 yellow, 0 red of 60, 0 other keys; no beat; not to its end
+150.00 the app played 
+150.00 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 31.80 33.30! 34.80 36.30 37.80 39.30! 40.80 42.30 43.80 64.76 67.76! 70.76 73.76 76.76 79.76! 82.76 85.76 88.76 111.21 112.21! 113.21 114.21 115.21 116.21! 117.21 118.21 119.21 120.21! 121.21 122.21 123.21 124.21! 125.21 126.21 127.21
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.833,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"technique","notes":[[0,33,1,1,0,745,63,1,-3],[0,45,1,1,0,745,66,1,0],[0,57,0,1,0,745,66,0,-2],[0,69,0,1,0,745,60,0,0],[360,35,1,1,0,245,63,1,-2],[360,47,1,1,0,245,66,1,0],[360,59,0,1,0,245,60,0,-1],[360,71,0,1,0,245,60,0,0],[480,37,1,1,0,745,66,1,-2],[480,49,1,1,0,745,66,1,0],[480,61,0,1,0,745,60,0,-1],[480,73,0,1,0,745,63,0,0],[840,38,1,1,0,245,63,1,-1],[840,50,1,1,0,245,63,1,0],[840,62,0,1,0,245,66,0,0],[840,74,0,1,0,245,60,0,0],[960,40,1,1,0,745,63,1,-1],[960,52,1,1,0,745,66,1,0],[960,64,0,1,0,745,60,0,0],[960,76,0,1,0,745,60,0,0],[1320,42,1,1,0,245,63,1,0],[1320,54,1,1,0,245,66,1,0],[1320,66,0,1,0,245,60,0,0],[1320,78,0,1,0,245,60,0,0],[1440,44,1,1,0,745,66,1,0],[1440,56,1,1,0,745,60,1,0],[1440,68,0,1,0,745,60,0,0],[1440,80,0,1,0,745,63,0,0],[1800,45,1,1,0,245,63,1,0],[1800,57,1,1,0,245,66,1,0],[1800,69,0,1,0,245,66,0,0],[1800,81,0,1,0,245,60,0,1],[1920,44,1,1,0,745,63,1,0],[1920,56,1,1,0,745,66,1,0],[1920,68,0,1,0,745,60,0,0],[1920,80,0,1,0,745,60,0,0],[2280,42,1,1,0,245,60,1,0],[2280,54,1,1,0,245,63,1,0],[2280,66,0,1,0,245,63,0,0],[2280,78,0,1,0,245,66,0,0],[2400,40,1,1,0,745,60,1,-1],[2400,52,1,1,0,745,60,1,0],[2400,64,0,1,0,745,63,0,0],[2400,76,0,1,0,745,63,0,0],[2760,38,1,1,0,245,63,1,-1],[2760,50,1,1,0,245,66,1,0],[2760,62,0,1,0,245,60,0,0],[2760,74,0,1,0,245,60,0,0],[2880,37,1,1,0,745,66,1,-2],[2880,49,1,1,0,745,66,1,0],[2880,61,0,1,0,745,60,0,-1],[2880,73,0,1,0,745,63,0,0],[3240,35,1,1,0,245,63,1,-2],[3240,47,1,1,0,245,63,1,0],[3240,59,0,1,0,245,66,0,-1],[3240,71,0,1,0,245,60,0,0],[3360,33,1,2,0,-1,60,1,-3],[3360,45,1,2,0,-1,63,1,0],[3360,57,0,2,0,-1,63,0,-2],[3360,69,0,2,0,-1,66,0,0]],"shade":"arch:1-6:0","shaded":0,"share":0.516,"tempo":60,"uneven":["2 notes too soft"],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,61,1,-3],[0,45,1,2,0,-1,61,1,0],[0,57,0,2,0,-1,64,0,-2],[0,69,0,2,0,-1,64,0,0],[360,35,1,2,0,-1,61,1,-2],[360,47,1,2,0,-1,61,1,0],[360,59,0,2,0,-1,64,0,-1],[360,71,0,2,0,-1,67,0,0],[480,37,1,2,0,-1,61,1,-2],[480,49,1,2,0,-1,64,1,0],[480,61,0,2,0,-1,64,0,-1],[480,73,0,2,0,-1,67,0,0],[840,38,1,2,0,-1,67,1,-1],[840,50,1,2,0,-1,61,1,0],[840,62,0,2,0,-1,64,0,0],[840,74,0,2,0,-1,64,0,0],[960,40,1,2,0,-1,61,1,-1],[960,52,1,2,0,-1,61,1,0],[960,64,0,2,0,-1,64,0,0],[960,76,0,2,0,-1,67,0,0],[1320,42,1,2,0,-1,61,1,0],[1320,54,1,2,0,-1,64,1,0],[1320,66,0,2,0,-1,64,0,0],[1320,78,0,-1,-9999,-1,-1,0,0],[1440,44,1,2,0,-1,61,1,0],[1440,56,1,2,0,-1,64,1,0],[1440,68,0,2,0,-1,67,0,0],[1440,80,0,2,0,-1,67,0,0],[1800,45,1,2,0,-1,61,1,0],[1800,57,1,2,0,-1,61,1,0],[1800,69,0,2,0,-1,64,0,0],[1800,81,0,2,0,-1,64,0,1],[1920,44,1,2,0,-1,61,1,0],[1920,56,1,2,0,-1,61,1,0],[1920,68,0,2,0,-1,64,0,0],[1920,80,0,2,0,-1,67,0,0],[2280,42,1,-1,-9999,-1,-1,1,0],[2280,54,1,2,0,-1,67,1,0],[2280,66,0,2,0,-1,61,0,0],[2280,78,0,2,0,-1,64,0,0],[2400,40,1,2,0,-1,64,1,-1],[2400,52,1,2,0,-1,67,1,0],[2400,64,0,2,0,-1,67,0,0],[2400,76,0,2,0,-1,61,0,0],[2760,38,1,2,0,-1,61,1,-1],[2760,50,1,2,0,-1,64,1,0],[2760,62,0,2,0,-1,64,0,0],[2760,74,0,-1,-9999,-1,-1,0,0],[2880,37,1,2,0,-1,61,1,-2],[2880,49,1,2,0,-1,64,1,0],[2880,61,0,2,0,-1,64,0,-1],[2880,73,0,2,0,-1,67,0,0],[3240,35,1,2,0,-1,67,1,-2],[3240,47,1,2,0,-1,61,1,0],[3240,59,0,2,0,-1,61,0,-1],[3240,71,0,2,0,-1,64,0,0],[3360,33,1,2,0,-1,64,1,-3],[3360,45,1,2,0,-1,67,1,0],[3360,57,0,2,0,-1,61,0,-2],[3360,69,0,2,0,-1,61,0,0]],"tempo":40,"wrong":[[1320,90,0],[2280,30,1],[2760,86,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,65,1,-3],[0,45,1,2,0,-1,68,1,0],[0,57,0,2,0,-1,68,0,-2],[0,69,0,2,0,-1,62,0,0],[360,35,1,2,0,-1,65,1,-2],[360,47,1,2,0,-1,68,1,0],[360,59,0,2,0,-1,62,0,-1],[360,71,0,2,0,-1,62,0,0],[480,37,1,2,0,-1,68,1,-2],[480,49,1,2,0,-1,68,1,0],[480,61,0,2,0,-1,62,0,-1],[480,73,0,2,0,-1,65,0,0],[840,38,1,2,0,-1,65,1,-1],[840,50,1,2,0,-1,65,1,0],[840,62,0,2,0,-1,68,0,0],[840,74,0,2,0,-1,62,0,0],[960,40,1,2,0,-1,65,1,-1],[960,52,1,2,0,-1,68,1,0],[960,64,0,2,0,-1,62,0,0],[960,76,0,2,0,-1,62,0,0],[1320,42,1,2,0,-1,65,1,0],[1320,54,1,2,0,-1,68,1,0],[1320,66,0,2,0,-1,62,0,0],[1320,78,0,2,0,-1,62,0,0],[1440,44,1,2,0,-1,68,1,0],[1440,56,1,2,0,-1,62,1,0],[1440,68,0,2,0,-1,62,0,0],[1440,80,0,2,0,-1,65,0,0],[1800,45,1,2,0,-1,65,1,0],[1800,57,1,2,0,-1,68,1,0],[1800,69,0,2,0,-1,68,0,0],[1800,81,0,2,0,-1,62,0,1],[1920,44,1,2,0,-1,65,1,0],[1920,56,1,2,0,-1,68,1,0],[1920,68,0,2,0,-1,62,0,0],[1920,80,0,2,0,-1,62,0,0],[2280,42,1,2,0,-1,62,1,0],[2280,54,1,2,0,-1,65,1,0],[2280,66,0,2,0,-1,65,0,0],[2280,78,0,2,0,-1,68,0,0],[2400,40,1,2,0,-1,62,1,-1],[2400,52,1,2,0,-1,62,1,0],[2400,64,0,2,0,-1,65,0,0],[2400,76,0,2,0,-1,65,0,0],[2760,38,1,2,0,-1,65,1,-1],[2760,50,1,2,0,-1,68,1,0],[2760,62,0,2,0,-1,62,0,0],[2760,74,0,2,0,-1,62,0,0],[2880,37,1,2,0,-1,68,1,-2],[2880,49,1,2,0,-1,68,1,0],[2880,61,0,2,0,-1,62,0,-1],[2880,73,0,2,0,-1,65,0,0],[3240,35,1,2,0,-1,65,1,-2],[3240,47,1,2,0,-1,65,1,0],[3240,59,0,2,0,-1,68,0,-1],[3240,71,0,2,0,-1,62,0,0],[3360,33,1,2,0,-1,62,1,-3],[3360,45,1,2,0,-1,65,1,0],[3360,57,0,2,0,-1,65,0,-2],[3360,69,0,2,0,-1,68,0,0]],"tempo":40,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,63,1,-3],[0,45,1,2,0,-1,63,1,0],[0,57,0,2,0,-1,66,0,-2],[0,69,0,2,0,-1,60,0,0],[360,35,1,2,0,-1,63,1,-2],[360,47,1,2,0,-1,63,1,0],[360,59,0,2,0,-1,66,0,-1],[360,71,0,2,0,-1,60,0,0],[480,37,1,2,0,-1,63,1,-2],[480,49,1,2,0,-1,66,1,0],[480,61,0,2,0,-1,60,0,-1],[480,73,0,2,0,-1,60,0,0],[840,38,1,2,0,-1,60,1,-1],[840,50,1,2,0,-1,63,1,0],[840,62,0,2,0,-1,66,0,0],[840,74,0,2,0,-1,66,0,0],[960,40,1,2,0,-1,63,1,-1],[960,52,1,2,0,-1,63,1,0],[960,64,0,2,0,-1,66,0,0],[960,76,0,2,0,-1,60,0,0],[1320,42,1,2,0,-1,63,1,0],[1320,54,1,2,0,-1,66,1,0],[1320,66,0,2,0,-1,66,0,0],[1320,78,0,2,0,-1,60,0,0],[1440,44,1,2,0,-1,63,1,0],[1440,56,1,2,0,-1,66,1,0],[1440,68,0,2,0,-1,60,0,0],[1440,80,0,2,0,-1,60,0,0],[1800,45,1,2,0,-1,63,1,0],[1800,57,1,2,0,-1,63,1,0],[1800,69,0,2,0,-1,66,0,0],[1800,81,0,2,0,-1,66,0,1],[1920,44,1,2,0,-1,63,1,0],[1920,56,1,2,0,-1,63,1,0],[1920,68,0,2,0,-1,66,0,0],[1920,80,0,2,0,-1,60,0,0],[2280,42,1,2,0,-1,60,1,0],[2280,54,1,2,0,-1,60,1,0],[2280,66,0,2,0,-1,63,0,0],[2280,78,0,2,0,-1,66,0,0],[2400,40,1,2,0,-1,66,1,-1],[2400,52,1,2,0,-1,60,1,0],[2400,64,0,2,0,-1,60,0,0],[2400,76,0,2,0,-1,63,0,0],[2760,38,1,2,0,-1,63,1,-1],[2760,50,1,2,0,-1,66,1,0],[2760,62,0,2,0,-1,66,0,0],[2760,74,0,2,0,-1,60,0,0],[2880,37,1,2,0,-1,63,1,-2],[2880,49,1,2,0,-1,66,1,0],[2880,61,0,2,0,-1,60,0,-1],[2880,73,0,2,0,-1,60,0,0],[3240,35,1,2,0,-1,60,1,-2],[3240,47,1,2,0,-1,63,1,0],[3240,59,0,2,0,-1,63,0,-1],[3240,71,0,2,0,-1,66,0,0],[3360,33,1,2,0,-1,60,1,-3],[3360,45,1,2,0,-1,60,1,0],[3360,57,0,2,0,-1,63,0,-2],[3360,69,0,2,0,-1,63,0,0]],"tempo":40,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,67,1,-3],[0,45,1,2,0,-1,61,1,0],[0,57,0,2,0,-1,61,0,-2],[0,69,0,2,0,-1,64,0,0],[360,35,1,2,0,-1,67,1,-2],[360,47,1,2,0,-1,61,1,0],[360,59,0,2,0,-1,64,0,-1],[360,71,0,2,0,-1,64,0,0],[480,37,1,2,0,-1,61,1,-2],[480,49,1,2,0,-1,61,1,0],[480,61,0,2,0,-1,64,0,-1],[480,73,0,2,0,-1,67,0,0],[840,38,1,2,0,-1,67,1,-1],[840,50,1,2,0,-1,61,1,0],[840,62,0,2,0,-1,61,0,0],[840,74,0,2,0,-1,64,0,0],[960,40,1,2,0,-1,67,1,-1],[960,52,1,2,0,-1,61,1,0],[960,64,0,2,0,-1,64,0,0],[960,76,0,2,0,-1,64,0,0],[1320,42,1,2,0,-1,61,1,0],[1320,54,1,2,0,-1,61,1,0],[1320,66,0,2,0,-1,64,0,0],[1320,78,0,2,0,-1,64,0,0],[1440,44,1,2,0,-1,61,1,0],[1440,56,1,2,0,-1,64,1,0],[1440,68,0,2,0,-1,64,0,0],[1440,80,0,-1,-9999,-1,-1,0,0],[1800,45,1,2,0,-1,67,1,0],[1800,57,1,2,0,-1,61,1,0],[1800,69,0,2,0,-1,61,0,0],[1800,81,0,2,0,-1,64,0,1],[1920,44,1,2,0,-1,67,1,0],[1920,56,1,2,0,-1,61,1,0],[1920,68,0,2,0,-1,64,0,0],[1920,80,0,2,0,-1,64,0,0],[2280,42,1,2,0,-1,64,1,0],[2280,54,1,2,0,-1,67,1,0],[2280,66,0,2,0,-1,61,0,0],[2280,78,0,2,0,-1,61,0,0],[2400,40,1,2,0,-1,64,1,-1],[2400,52,1,2,0,-1,64,1,0],[2400,64,0,-1,-9999,-1,-1,0,0],[2400,76,0,2,0,-1,67,0,0],[2760,38,1,2,0,-1,61,1,-1],[2760,50,1,2,0,-1,61,1,0],[2760,62,0,2,0,-1,64,0,0],[2760,74,0,2,0,-1,64,0,0],[2880,37,1,2,0,-1,61,1,-2],[2880,49,1,2,0,-1,61,1,0],[2880,61,0,2,0,-1,64,0,-1],[2880,73,0,2,0,-1,67,0,0],[3240,35,1,-1,-9999,-1,-1,1,-2],[3240,47,1,2,0,-1,67,1,0],[3240,59,0,2,0,-1,61,0,-1],[3240,71,0,2,0,-1,64,0,0],[3360,33,1,2,0,-1,64,1,-3],[3360,45,1,2,0,-1,67,1,0],[3360,57,0,2,0,-1,67,0,-2],[3360,69,0,2,0,-1,61,0,0]],"tempo":40,"wrong":[[1440,92,0],[3240,23,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.833,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"technique","notes":[[0,33,1,1,0,1119,65,1,-3],[0,45,1,1,0,1119,65,1,0],[0,57,0,1,0,1119,68,0,-2],[0,69,0,1,0,1119,62,0,0],[360,35,1,1,0,369,65,1,-2],[360,47,1,1,0,369,65,1,0],[360,59,0,1,0,369,68,0,-1],[360,71,0,1,0,369,62,0,0],[480,37,1,1,0,1119,65,1,-2],[480,49,1,1,0,1119,68,1,0],[480,61,0,1,0,1119,62,0,-1],[480,73,0,1,0,1119,62,0,0],[840,38,1,1,0,369,62,1,-1],[840,50,1,1,0,369,65,1,0],[840,62,0,1,0,369,68,0,0],[840,74,0,1,0,369,68,0,0],[960,40,1,1,0,1119,65,1,-1],[960,52,1,1,0,1119,65,1,0],[960,64,0,1,0,1119,68,0,0],[960,76,0,1,0,1119,62,0,0],[1320,42,1,1,0,369,65,1,0],[1320,54,1,1,0,369,68,1,0],[1320,66,0,1,0,369,68,0,0],[1320,78,0,1,0,369,62,0,0],[1440,44,1,1,0,1119,65,1,0],[1440,56,1,1,0,1119,68,1,0],[1440,68,0,1,0,1119,62,0,0],[1440,80,0,1,0,1119,62,0,0],[1800,45,1,1,0,369,65,1,0],[1800,57,1,1,0,369,65,1,0],[1800,69,0,1,0,369,68,0,0],[1800,81,0,1,0,369,68,0,1],[1920,44,1,1,0,1119,65,1,0],[1920,56,1,1,0,1119,65,1,0],[1920,68,0,1,0,1119,68,0,0],[1920,80,0,1,0,1119,62,0,0],[2280,42,1,1,0,369,62,1,0],[2280,54,1,1,0,369,62,1,0],[2280,66,0,1,0,369,65,0,0],[2280,78,0,1,0,369,68,0,0],[2400,40,1,1,0,1119,68,1,-1],[2400,52,1,1,0,1119,62,1,0],[2400,64,0,1,0,1119,62,0,0],[2400,76,0,1,0,1119,65,0,0],[2760,38,1,1,0,369,65,1,-1],[2760,50,1,1,0,369,68,1,0],[2760,62,0,1,0,369,68,0,0],[2760,74,0,1,0,369,62,0,0],[2880,37,1,1,0,1119,65,1,-2],[2880,49,1,1,0,1119,68,1,0],[2880,61,0,1,0,1119,62,0,-1],[2880,73,0,1,0,1119,62,0,0],[3240,35,1,1,0,369,62,1,-2],[3240,47,1,1,0,369,65,1,0],[3240,59,0,1,0,369,65,0,-1],[3240,71,0,1,0,369,68,0,0],[3360,33,1,2,0,-1,62,1,-3],[3360,45,1,2,0,-1,62,1,0],[3360,57,0,2,0,-1,65,0,-2],[3360,69,0,2,0,-1,65,0,0]],"shade":"arch:1-6:0","shaded":0,"share":0.516,"tempo":40,"uneven":["1 note too soft"],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,60,1,-3],[0,45,1,2,0,-1,63,1,0],[0,57,0,2,0,-1,63,0,-2],[0,69,0,2,0,-1,66,0,0],[360,35,1,2,0,-1,60,1,-2],[360,47,1,2,0,-1,63,1,0],[360,59,0,2,0,-1,66,0,-1],[360,71,0,2,0,-1,66,0,0],[480,37,1,2,0,-1,63,1,-2],[480,49,1,2,0,-1,63,1,0],[480,61,0,2,0,-1,66,0,-1],[480,73,0,2,0,-1,60,0,0],[840,38,1,2,0,-1,60,1,-1],[840,50,1,2,0,-1,63,1,0],[840,62,0,2,0,-1,63,0,0],[840,74,0,2,0,-1,66,0,0],[960,40,1,2,0,-1,60,1,-1],[960,52,1,2,0,-1,63,1,0],[960,64,0,2,0,-1,66,0,0],[960,76,0,2,0,-1,66,0,0],[1320,42,1,2,0,-1,63,1,0],[1320,54,1,2,0,-1,63,1,0],[1320,66,0,2,0,-1,66,0,0],[1320,78,0,2,0,-1,66,0,0],[1440,44,1,2,0,-1,63,1,0],[1440,56,1,2,0,-1,66,1,0],[1440,68,0,2,0,-1,66,0,0],[1440,80,0,2,0,-1,60,0,0],[1800,45,1,2,0,-1,60,1,0],[1800,57,1,2,0,-1,63,1,0],[1800,69,0,2,0,-1,63,0,0],[1800,81,0,2,0,-1,66,0,1],[1920,44,1,2,0,-1,60,1,0],[1920,56,1,2,0,-1,63,1,0],[1920,68,0,2,0,-1,66,0,0],[1920,80,0,2,0,-1,66,0,0],[2280,42,1,2,0,-1,66,1,0],[2280,54,1,2,0,-1,60,1,0],[2280,66,0,2,0,-1,63,0,0],[2280,78,0,2,0,-1,63,0,0],[2400,40,1,2,0,-1,66,1,-1],[2400,52,1,2,0,-1,66,1,0],[2400,64,0,2,0,-1,60,0,0],[2400,76,0,2,0,-1,60,0,0],[2760,38,1,2,0,-1,63,1,-1],[2760,50,1,2,0,-1,63,1,0],[2760,62,0,2,0,-1,66,0,0],[2760,74,0,2,0,-1,66,0,0],[2880,37,1,2,0,-1,63,1,-2],[2880,49,1,2,0,-1,63,1,0],[2880,61,0,2,0,-1,66,0,-1],[2880,73,0,2,0,-1,60,0,0],[3240,35,1,2,0,-1,60,1,-2],[3240,47,1,2,0,-1,60,1,0],[3240,59,0,2,0,-1,63,0,-1],[3240,71,0,2,0,-1,66,0,0],[3360,33,1,2,0,-1,66,1,-3],[3360,45,1,2,0,-1,60,1,0],[3360,57,0,2,0,-1,60,0,-2],[3360,69,0,2,0,-1,63,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,-1,-9999,-1,-1,1,-3],[0,45,1,2,0,-1,67,1,0],[0,57,0,2,0,-1,61,0,-2],[0,69,0,2,0,-1,64,0,0],[360,35,1,2,0,-1,67,1,-2],[360,47,1,2,0,-1,61,1,0],[360,59,0,2,0,-1,61,0,-1],[360,71,0,2,0,-1,64,0,0],[480,37,1,2,0,-1,67,1,-2],[480,49,1,2,0,-1,61,1,0],[480,61,0,2,0,-1,64,0,-1],[480,73,0,2,0,-1,64,0,0],[840,38,1,2,0,-1,64,1,-1],[840,50,1,2,0,-1,67,1,0],[840,62,0,2,0,-1,61,0,0],[840,74,0,2,0,-1,61,0,0],[960,40,1,2,0,-1,67,1,-1],[960,52,1,2,0,-1,61,1,0],[960,64,0,2,0,-1,61,0,0],[960,76,0,2,0,-1,64,0,0],[1320,42,1,2,0,-1,67,1,0],[1320,54,1,2,0,-1,61,1,0],[1320,66,0,2,0,-1,61,0,0],[1320,78,0,2,0,-1,64,0,0],[1440,44,1,2,0,-1,61,1,0],[1440,56,1,2,0,-1,61,1,0],[1440,68,0,2,0,-1,64,0,0],[1440,80,0,2,0,-1,64,0,0],[1800,45,1,2,0,-1,67,1,0],[1800,57,1,2,0,-1,67,1,0],[1800,69,0,2,0,-1,61,0,0],[1800,81,0,2,0,-1,61,0,1],[1920,44,1,2,0,-1,67,1,0],[1920,56,1,2,0,-1,61,1,0],[1920,68,0,2,0,-1,61,0,0],[1920,80,0,2,0,-1,64,0,0],[2280,42,1,2,0,-1,64,1,0],[2280,54,1,2,0,-1,64,1,0],[2280,66,0,2,0,-1,67,0,0],[2280,78,0,2,0,-1,61,0,0],[2400,40,1,2,0,-1,61,1,-1],[2400,52,1,2,0,-1,64,1,0],[2400,64,0,2,0,-1,64,0,0],[2400,76,0,2,0,-1,67,0,0],[2760,38,1,2,0,-1,67,1,-1],[2760,50,1,2,0,-1,61,1,0],[2760,62,0,2,0,-1,61,0,0],[2760,74,0,2,0,-1,64,0,0],[2880,37,1,2,0,-1,67,1,-2],[2880,49,1,2,0,-1,61,1,0],[2880,61,0,2,0,-1,64,0,-1],[2880,73,0,2,0,-1,64,0,0],[3240,35,1,2,0,-1,64,1,-2],[3240,47,1,2,0,-1,67,1,0],[3240,59,0,2,0,-1,61,0,-1],[3240,71,0,2,0,-1,61,0,0],[3360,33,1,2,0,-1,64,1,-3],[3360,45,1,2,0,-1,67,1,0],[3360,57,0,-1,-9999,-1,-1,0,-2],[3360,69,0,2,0,-1,67,0,0]],"tempo":20,"wrong":[[0,21,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,62,1,-3],[0,45,1,2,0,-1,65,1,0],[0,57,0,2,0,-1,65,0,-2],[0,69,0,2,0,-1,68,0,0],[360,35,1,2,0,-1,62,1,-2],[360,47,1,2,0,-1,65,1,0],[360,59,0,2,0,-1,68,0,-1],[360,71,0,2,0,-1,68,0,0],[480,37,1,2,0,-1,65,1,-2],[480,49,1,2,0,-1,65,1,0],[480,61,0,2,0,-1,68,0,-1],[480,73,0,2,0,-1,62,0,0],[840,38,1,2,0,-1,62,1,-1],[840,50,1,2,0,-1,65,1,0],[840,62,0,2,0,-1,65,0,0],[840,74,0,2,0,-1,68,0,0],[960,40,1,2,0,-1,62,1,-1],[960,52,1,2,0,-1,65,1,0],[960,64,0,2,0,-1,68,0,0],[960,76,0,2,0,-1,68,0,0],[1320,42,1,2,0,-1,65,1,0],[1320,54,1,2,0,-1,65,1,0],[1320,66,0,2,0,-1,68,0,0],[1320,78,0,2,0,-1,68,0,0],[1440,44,1,2,0,-1,65,1,0],[1440,56,1,2,0,-1,68,1,0],[1440,68,0,2,0,-1,68,0,0],[1440,80,0,2,0,-1,62,0,0],[1800,45,1,2,0,-1,62,1,0],[1800,57,1,2,0,-1,65,1,0],[1800,69,0,2,0,-1,65,0,0],[1800,81,0,2,0,-1,68,0,1],[1920,44,1,2,0,-1,62,1,0],[1920,56,1,2,0,-1,65,1,0],[1920,68,0,2,0,-1,68,0,0],[1920,80,0,2,0,-1,68,0,0],[2280,42,1,2,0,-1,68,1,0],[2280,54,1,2,0,-1,62,1,0],[2280,66,0,2,0,-1,65,0,0],[2280,78,0,2,0,-1,65,0,0],[2400,40,1,2,0,-1,68,1,-1],[2400,52,1,2,0,-1,68,1,0],[2400,64,0,2,0,-1,62,0,0],[2400,76,0,2,0,-1,62,0,0],[2760,38,1,2,0,-1,65,1,-1],[2760,50,1,2,0,-1,65,1,0],[2760,62,0,2,0,-1,68,0,0],[2760,74,0,2,0,-1,68,0,0],[2880,37,1,2,0,-1,65,1,-2],[2880,49,1,2,0,-1,65,1,0],[2880,61,0,2,0,-1,68,0,-1],[2880,73,0,2,0,-1,62,0,0],[3240,35,1,2,0,-1,62,1,-2],[3240,47,1,2,0,-1,62,1,0],[3240,59,0,2,0,-1,65,0,-1],[3240,71,0,2,0,-1,68,0,0],[3360,33,1,2,0,-1,68,1,-3],[3360,45,1,2,0,-1,62,1,0],[3360,57,0,2,0,-1,62,0,-2],[3360,69,0,2,0,-1,65,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,60,1,-3],[0,45,1,2,0,-1,60,1,0],[0,57,0,2,0,-1,63,0,-2],[0,69,0,2,0,-1,66,0,0],[360,35,1,2,0,-1,60,1,-2],[360,47,1,2,0,-1,63,1,0],[360,59,0,2,0,-1,63,0,-1],[360,71,0,2,0,-1,66,0,0],[480,37,1,2,0,-1,60,1,-2],[480,49,1,2,0,-1,63,1,0],[480,61,0,2,0,-1,66,0,-1],[480,73,0,2,0,-1,66,0,0],[840,38,1,2,0,-1,60,1,-1],[840,50,1,2,0,-1,60,1,0],[840,62,0,2,0,-1,63,0,0],[840,74,0,2,0,-1,63,0,0],[960,40,1,2,0,-1,60,1,-1],[960,52,1,2,0,-1,63,1,0],[960,64,0,2,0,-1,63,0,0],[960,76,0,2,0,-1,66,0,0],[1320,42,1,2,0,-1,60,1,0],[1320,54,1,2,0,-1,63,1,0],[1320,66,0,2,0,-1,63,0,0],[1320,78,0,2,0,-1,66,0,0],[1440,44,1,2,0,-1,63,1,0],[1440,56,1,2,0,-1,63,1,0],[1440,68,0,2,0,-1,66,0,0],[1440,80,0,2,0,-1,66,0,0],[1800,45,1,2,0,-1,60,1,0],[1800,57,1,2,0,-1,60,1,0],[1800,69,0,2,0,-1,63,0,0],[1800,81,0,2,0,-1,63,0,1],[1920,44,1,2,0,-1,60,1,0],[1920,56,1,2,0,-1,63,1,0],[1920,68,0,2,0,-1,63,0,0],[1920,80,0,2,0,-1,66,0,0],[2280,42,1,2,0,-1,66,1,0],[2280,54,1,2,0,-1,60,1,0],[2280,66,0,2,0,-1,60,0,0],[2280,78,0,2,0,-1,63,0,0],[2400,40,1,2,0,-1,63,1,-1],[2400,52,1,2,0,-1,66,1,0],[2400,64,0,2,0,-1,66,0,0],[2400,76,0,2,0,-1,60,0,0],[2760,38,1,2,0,-1,60,1,-1],[2760,50,1,2,0,-1,63,1,0],[2760,62,0,2,0,-1,63,0,0],[2760,74,0,2,0,-1,66,0,0],[2880,37,1,2,0,-1,60,1,-2],[2880,49,1,2,0,-1,63,1,0],[2880,61,0,2,0,-1,66,0,-1],[2880,73,0,2,0,-1,66,0,0],[3240,35,1,2,0,-1,66,1,-2],[3240,47,1,2,0,-1,60,1,0],[3240,59,0,2,0,-1,63,0,-1],[3240,71,0,2,0,-1,63,0,0],[3360,33,1,2,0,-1,66,1,-3],[3360,45,1,2,0,-1,66,1,0],[3360,57,0,2,0,-1,60,0,-2],[3360,69,0,2,0,-1,60,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.881,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"technique","notes":[[0,33,1,1,0,2244,64,1,-3],[0,45,1,1,0,2244,67,1,0],[0,57,0,1,0,2244,61,0,-2],[0,69,0,1,0,2244,61,0,0],[360,35,1,1,0,744,64,1,-2],[360,47,1,1,0,744,67,1,0],[360,59,0,1,0,1424,61,0,-1],[360,71,0,1,0,744,61,0,0],[480,37,1,1,0,2244,67,1,-2],[480,49,1,1,0,2244,61,1,0],[480,61,0,1,0,2244,61,0,-1],[480,73,0,1,0,2244,64,0,0],[840,38,1,1,0,744,64,1,-1],[840,50,1,1,0,744,67,1,0],[840,62,0,1,0,744,67,0,0],[840,74,0,1,0,744,61,0,0],[960,40,1,1,0,2244,64,1,-1],[960,52,1,1,0,2244,67,1,0],[960,64,0,1,0,4275,61,0,0],[960,76,0,1,0,2244,61,0,0],[1320,42,1,1,0,744,67,1,0],[1320,54,1,1,0,744,67,1,0],[1320,66,0,1,0,744,61,0,0],[1320,78,0,1,0,744,61,0,0],[1440,44,1,1,0,2244,67,1,0],[1440,56,1,1,0,2994,61,1,0],[1440,68,0,1,0,2244,61,0,0],[1440,80,0,1,0,2244,64,0,0],[1800,45,1,1,0,-5,64,1,0],[1800,57,1,0,-9999,-1,-1,1,0],[1800,69,0,1,0,744,67,0,0],[1800,81,0,1,0,744,61,0,1],[1920,44,1,1,0,2244,64,1,0],[1920,56,1,1,0,2244,67,1,0],[1920,68,0,1,0,4275,61,0,0],[1920,80,0,1,0,2244,61,0,0],[2280,42,1,1,0,744,61,1,0],[2280,54,1,1,0,744,64,1,0],[2280,66,0,1,0,744,67,0,0],[2280,78,0,1,0,744,67,0,0],[2400,40,1,1,0,4275,61,1,-1],[2400,52,1,1,0,2244,61,1,0],[2400,64,0,1,0,2244,64,0,0],[2400,76,0,1,0,2244,64,0,0],[2760,38,1,1,0,744,67,1,-1],[2760,50,1,1,0,744,67,1,0],[2760,62,0,1,0,744,61,0,0],[2760,74,0,1,0,744,61,0,0],[2880,37,1,1,0,2244,67,1,-2],[2880,49,1,1,0,2244,61,1,0],[2880,61,0,1,0,2244,61,0,-1],[2880,73,0,1,0,2244,64,0,0],[3240,35,1,1,0,744,64,1,-2],[3240,47,1,1,0,744,64,1,0],[3240,59,0,1,0,744,67,0,-1],[3240,71,0,1,0,1424,61,0,0],[3360,33,1,2,0,-1,61,1,-3],[3360,45,1,2,0,-1,64,1,0],[3360,57,0,2,0,-1,64,0,-2],[3360,69,0,2,0,-1,67,0,0]],"shade":"arch:1-6:0","shaded":0,"share":0.508,"tempo":20,"uneven":["2 notes too soft"],"wrong":[[1800,45,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,62,1,-3],[0,45,1,2,0,-1,62,1,0],[0,57,0,2,0,-1,65,0,-2],[0,69,0,2,0,-1,68,0,0],[360,35,1,2,0,-1,62,1,-2],[360,47,1,2,0,-1,65,1,0],[360,59,0,2,0,-1,65,0,-1],[360,71,0,2,0,-1,68,0,0],[480,37,1,2,0,-1,62,1,-2],[480,49,1,2,0,-1,65,1,0],[480,61,0,2,0,-1,68,0,-1],[480,73,0,2,0,-1,68,0,0],[840,38,1,2,0,-1,62,1,-1],[840,50,1,2,0,-1,62,1,0],[840,62,0,2,0,-1,65,0,0],[840,74,0,2,0,-1,65,0,0],[960,40,1,2,0,-1,62,1,-1],[960,52,1,2,0,-1,65,1,0],[960,64,0,2,0,-1,65,0,0],[960,76,0,2,0,-1,68,0,0],[1320,42,1,2,0,-1,62,1,0],[1320,54,1,2,0,-1,65,1,0],[1320,66,0,2,0,-1,65,0,0],[1320,78,0,2,0,-1,68,0,0],[1440,44,1,2,0,-1,65,1,0],[1440,56,1,2,0,-1,65,1,0],[1440,68,0,2,0,-1,68,0,0],[1440,80,0,2,0,-1,68,0,0],[1800,45,1,2,0,-1,62,1,0],[1800,57,1,2,0,-1,62,1,0],[1800,69,0,2,0,-1,65,0,0],[1800,81,0,2,0,-1,65,0,1],[1920,44,1,2,0,-1,62,1,0],[1920,56,1,2,0,-1,65,1,0],[1920,68,0,2,0,-1,65,0,0],[1920,80,0,2,0,-1,68,0,0],[2280,42,1,2,0,-1,68,1,0],[2280,54,1,2,0,-1,62,1,0],[2280,66,0,2,0,-1,62,0,0],[2280,78,0,2,0,-1,65,0,0],[2400,40,1,2,0,-1,65,1,-1],[2400,52,1,2,0,-1,68,1,0],[2400,64,0,2,0,-1,68,0,0],[2400,76,0,2,0,-1,62,0,0],[2760,38,1,2,0,-1,62,1,-1],[2760,50,1,2,0,-1,65,1,0],[2760,62,0,2,0,-1,65,0,0],[2760,74,0,2,0,-1,68,0,0],[2880,37,1,2,0,-1,62,1,-2],[2880,49,1,2,0,-1,65,1,0],[2880,61,0,2,0,-1,68,0,-1],[2880,73,0,2,0,-1,68,0,0],[3240,35,1,2,0,-1,68,1,-2],[3240,47,1,2,0,-1,62,1,0],[3240,59,0,2,0,-1,65,0,-1],[3240,71,0,2,0,-1,65,0,0],[3360,33,1,2,0,-1,68,1,-3],[3360,45,1,2,0,-1,68,1,0],[3360,57,0,2,0,-1,62,0,-2],[3360,69,0,2,0,-1,62,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,66,1,-3],[0,45,1,2,0,-1,60,1,0],[0,57,0,2,0,-1,63,0,-2],[0,69,0,2,0,-1,63,0,0],[360,35,1,2,0,-1,60,1,-2],[360,47,1,2,0,-1,60,1,0],[360,59,0,2,0,-1,63,0,-1],[360,71,0,2,0,-1,63,0,0],[480,37,1,2,0,-1,60,1,-2],[480,49,1,2,0,-1,63,1,0],[480,61,0,2,0,-1,63,0,-1],[480,73,0,2,0,-1,66,0,0],[840,38,1,2,0,-1,66,1,-1],[840,50,1,2,0,-1,60,1,0],[840,62,0,2,0,-1,60,0,0],[840,74,0,2,0,-1,63,0,0],[960,40,1,2,0,-1,60,1,-1],[960,52,1,2,0,-1,60,1,0],[960,64,0,2,0,-1,63,0,0],[960,76,0,2,0,-1,63,0,0],[1320,42,1,2,0,-1,60,1,0],[1320,54,1,2,0,-1,60,1,0],[1320,66,0,2,0,-1,63,0,0],[1320,78,0,2,0,-1,63,0,0],[1440,44,1,2,0,-1,60,1,0],[1440,56,1,2,0,-1,63,1,0],[1440,68,0,2,0,-1,63,0,0],[1440,80,0,2,0,-1,66,0,0],[1800,45,1,2,0,-1,66,1,0],[1800,57,1,2,0,-1,60,1,0],[1800,69,0,2,0,-1,60,0,0],[1800,81,0,2,0,-1,63,0,1],[1920,44,1,2,0,-1,60,1,0],[1920,56,1,2,0,-1,60,1,0],[1920,68,0,2,0,-1,63,0,0],[1920,80,0,2,0,-1,63,0,0],[2280,42,1,2,0,-1,63,1,0],[2280,54,1,2,0,-1,66,1,0],[2280,66,0,2,0,-1,60,0,0],[2280,78,0,2,0,-1,60,0,0],[2400,40,1,2,0,-1,63,1,-1],[2400,52,1,2,0,-1,63,1,0],[2400,64,0,2,0,-1,66,0,0],[2400,76,0,2,0,-1,60,0,0],[2760,38,1,2,0,-1,60,1,-1],[2760,50,1,2,0,-1,60,1,0],[2760,62,0,2,0,-1,63,0,0],[2760,74,0,2,0,-1,63,0,0],[2880,37,1,2,0,-1,60,1,-2],[2880,49,1,2,0,-1,63,1,0],[2880,61,0,2,0,-1,63,0,-1],[2880,73,0,2,0,-1,66,0,0],[3240,35,1,2,0,-1,66,1,-2],[3240,47,1,2,0,-1,60,1,0],[3240,59,0,2,0,-1,60,0,-1],[3240,71,0,2,0,-1,63,0,0],[3360,33,1,2,0,-1,63,1,-3],[3360,45,1,2,0,-1,66,1,0],[3360,57,0,2,0,-1,66,0,-2],[3360,69,0,2,0,-1,60,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,64,1,-3],[0,45,1,2,0,-1,64,1,0],[0,57,0,2,0,-1,67,0,-2],[0,69,0,2,0,-1,61,0,0],[360,35,1,2,0,-1,64,1,-2],[360,47,1,2,0,-1,67,1,0],[360,59,0,2,0,-1,67,0,-1],[360,71,0,2,0,-1,61,0,0],[480,37,1,2,0,-1,64,1,-2],[480,49,1,2,0,-1,67,1,0],[480,61,0,2,0,-1,61,0,-1],[480,73,0,2,0,-1,61,0,0],[840,38,1,2,0,-1,64,1,-1],[840,50,1,2,0,-1,64,1,0],[840,62,0,-1,-9999,-1,-1,0,0],[840,74,0,2,0,-1,67,0,0],[960,40,1,2,0,-1,64,1,-1],[960,52,1,2,0,-1,67,1,0],[960,64,0,2,0,-1,67,0,0],[960,76,0,2,0,-1,61,0,0],[1320,42,1,2,0,-1,67,1,0],[1320,54,1,-1,-9999,-1,-1,1,0],[1320,66,0,2,0,-1,67,0,0],[1320,78,0,2,0,-1,61,0,0],[1440,44,1,2,0,-1,67,1,0],[1440,56,1,2,0,-1,67,1,0],[1440,68,0,2,0,-1,61,0,0],[1440,80,0,2,0,-1,61,0,0],[1800,45,1,2,0,-1,64,1,0],[1800,57,1,2,0,-1,64,1,0],[1800,69,0,2,0,-1,67,0,0],[1800,81,0,2,0,-1,61,0,1],[1920,44,1,2,0,-1,64,1,0],[1920,56,1,2,0,-1,67,1,0],[1920,68,0,2,0,-1,67,0,0],[1920,80,0,2,0,-1,61,0,0],[2280,42,1,2,0,-1,61,1,0],[2280,54,1,2,0,-1,64,1,0],[2280,66,0,2,0,-1,64,0,0],[2280,78,0,-1,-9999,-1,-1,0,0],[2400,40,1,2,0,-1,67,1,-1],[2400,52,1,2,0,-1,61,1,0],[2400,64,0,2,0,-1,61,0,0],[2400,76,0,2,0,-1,64,0,0],[2760,38,1,2,0,-1,67,1,-1],[2760,50,1,-1,-9999,-1,-1,1,0],[2760,62,0,2,0,-1,67,0,0],[2760,74,0,2,0,-1,61,0,0],[2880,37,1,2,0,-1,64,1,-2],[2880,49,1,2,0,-1,67,1,0],[2880,61,0,2,0,-1,61,0,-1],[2880,73,0,2,0,-1,61,0,0],[3240,35,1,2,0,-1,61,1,-2],[3240,47,1,2,0,-1,64,1,0],[3240,59,0,2,0,-1,67,0,-1],[3240,71,0,2,0,-1,67,0,0],[3360,33,1,2,0,-1,61,1,-3],[3360,45,1,2,0,-1,61,1,0],[3360,57,0,2,0,-1,64,0,-2],[3360,69,0,2,0,-1,64,0,0]],"tempo":20,"wrong":[[1320,42,1],[2280,90,0],[2760,38,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:octaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,68,1,-3],[0,45,1,2,0,-1,62,1,0],[0,57,0,2,0,-1,65,0,-2],[0,69,0,2,0,-1,65,0,0],[360,35,1,2,0,-1,62,1,-2],[360,47,1,2,0,-1,62,1,0],[360,59,0,2,0,-1,65,0,-1],[360,71,0,2,0,-1,65,0,0],[480,37,1,2,0,-1,62,1,-2],[480,49,1,2,0,-1,65,1,0],[480,61,0,2,0,-1,65,0,-1],[480,73,0,2,0,-1,68,0,0],[840,38,1,2,0,-1,68,1,-1],[840,50,1,2,0,-1,62,1,0],[840,62,0,2,0,-1,62,0,0],[840,74,0,2,0,-1,65,0,0],[960,40,1,2,0,-1,62,1,-1],[960,52,1,2,0,-1,62,1,0],[960,64,0,2,0,-1,65,0,0],[960,76,0,2,0,-1,65,0,0],[1320,42,1,2,0,-1,62,1,0],[1320,54,1,2,0,-1,62,1,0],[1320,66,0,2,0,-1,65,0,0],[1320,78,0,2,0,-1,65,0,0],[1440,44,1,2,0,-1,62,1,0],[1440,56,1,2,0,-1,65,1,0],[1440,68,0,2,0,-1,65,0,0],[1440,80,0,2,0,-1,68,0,0],[1800,45,1,2,0,-1,68,1,0],[1800,57,1,2,0,-1,62,1,0],[1800,69,0,2,0,-1,62,0,0],[1800,81,0,2,0,-1,65,0,1],[1920,44,1,2,0,-1,62,1,0],[1920,56,1,2,0,-1,62,1,0],[1920,68,0,2,0,-1,65,0,0],[1920,80,0,2,0,-1,65,0,0],[2280,42,1,2,0,-1,65,1,0],[2280,54,1,2,0,-1,68,1,0],[2280,66,0,2,0,-1,62,0,0],[2280,78,0,2,0,-1,62,0,0],[2400,40,1,2,0,-1,65,1,-1],[2400,52,1,2,0,-1,65,1,0],[2400,64,0,2,0,-1,68,0,0],[2400,76,0,2,0,-1,62,0,0],[2760,38,1,2,0,-1,62,1,-1],[2760,50,1,2,0,-1,62,1,0],[2760,62,0,2,0,-1,65,0,0],[2760,74,0,2,0,-1,65,0,0],[2880,37,1,2,0,-1,62,1,-2],[2880,49,1,2,0,-1,65,1,0],[2880,61,0,2,0,-1,65,0,-1],[2880,73,0,2,0,-1,68,0,0],[3240,35,1,2,0,-1,68,1,-2],[3240,47,1,2,0,-1,62,1,0],[3240,59,0,2,0,-1,62,0,-1],[3240,71,0,2,0,-1,65,0,0],[3360,33,1,2,0,-1,65,1,-3],[3360,45,1,2,0,-1,68,1,0],[3360,57,0,2,0,-1,68,0,-2],[3360,69,0,2,0,-1,62,0,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"major:brokenOctaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"technique","notes":[[0,33,1,1,0,744,66,1,-3],[0,57,0,1,0,744,60,0,-2],[360,45,1,1,0,244,63,1,0],[360,69,0,1,0,244,66,0,0],[480,35,1,1,0,744,60,1,-2],[480,59,0,1,0,744,66,0,-1],[840,47,1,1,0,244,66,1,0],[840,71,0,1,0,244,60,0,0],[960,37,1,1,0,744,66,1,-2],[960,61,0,1,0,744,60,0,-1],[1320,49,1,1,0,244,63,1,0],[1320,73,0,1,0,244,66,0,0],[1440,38,1,1,0,744,66,1,-1],[1440,62,0,1,0,744,63,0,0],[1800,50,1,1,0,244,63,1,0],[1800,74,0,1,0,244,66,0,0],[1920,40,1,1,0,744,63,1,-1],[1920,64,0,1,0,744,66,0,0],[2280,52,1,1,0,244,60,1,0],[2280,76,0,1,0,244,63,0,0],[2400,42,1,1,0,744,66,1,0],[2400,66,0,1,0,744,63,0,0],[2760,54,1,1,0,244,63,1,0],[2760,78,0,1,0,244,66,0,0],[2880,44,1,1,0,744,63,1,0],[2880,68,0,1,0,744,66,0,0],[3240,56,1,1,0,244,60,1,0],[3240,80,0,1,0,244,63,0,0],[3360,45,1,1,0,744,63,1,0],[3360,69,0,1,0,744,60,0,0],[3720,57,1,1,0,244,60,1,0],[3720,81,0,1,0,244,63,0,1],[3840,44,1,1,0,744,60,1,0],[3840,68,0,1,0,744,63,0,0],[4200,56,1,1,0,244,63,1,0],[4200,80,0,1,0,244,60,0,0],[4320,42,1,1,0,744,60,1,0],[4320,66,0,1,0,744,63,0,0],[4680,54,1,1,0,244,66,1,0],[4680,78,0,1,0,244,60,0,0],[4800,40,1,1,0,744,60,1,-1],[4800,64,0,1,0,744,63,0,0],[5160,52,1,1,0,244,66,1,0],[5160,76,0,1,0,244,60,0,0],[5280,38,1,1,0,744,63,1,-1],[5280,62,0,1,0,744,66,0,0],[5640,50,1,1,0,244,66,1,0],[5640,74,0,1,0,244,60,0,0],[5760,37,1,1,0,744,66,1,-2],[5760,61,0,1,0,744,60,0,-1],[6120,49,1,1,0,244,63,1,0],[6120,73,0,1,0,244,66,0,0],[6240,35,1,1,0,744,66,1,-2],[6240,59,0,1,0,744,60,0,-1],[6600,47,1,1,0,244,63,1,0],[6600,71,0,1,0,244,66,0,0],[6720,33,1,1,0,744,60,1,-3],[6720,57,0,1,0,744,63,0,-2],[7080,45,1,2,0,250,63,1,0],[7080,69,0,2,0,250,66,0,0]],"shade":"arch:1-6:0","shaded":0,"share":0.5,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:brokenOctaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,61,1,-3],[0,57,0,2,0,-1,67,0,-2],[360,45,1,2,0,-1,67,1,0],[360,69,0,2,0,-1,61,0,0],[480,35,1,2,0,-1,67,1,-2],[480,59,0,2,0,-1,61,0,-1],[840,47,1,2,0,-1,64,1,0],[840,71,0,-1,-9999,-1,-1,0,0],[960,37,1,2,0,-1,61,1,-2],[960,61,0,2,0,-1,67,0,-1],[1320,49,1,2,0,-1,67,1,0],[1320,73,0,2,0,-1,61,0,0],[1440,38,1,2,0,-1,64,1,-1],[1440,62,0,2,0,-1,67,0,0],[1800,50,1,2,0,-1,61,1,0],[1800,74,0,2,0,-1,64,0,0],[1920,40,1,2,0,-1,67,1,-1],[1920,64,0,2,0,-1,64,0,0],[2280,52,1,2,0,-1,64,1,0],[2280,76,0,2,0,-1,67,0,0],[2400,42,1,2,0,-1,64,1,0],[2400,66,0,2,0,-1,67,0,0],[2760,54,1,2,0,-1,61,1,0],[2760,78,0,2,0,-1,64,0,0],[2880,44,1,2,0,-1,67,1,0],[2880,68,0,2,0,-1,64,0,0],[3240,56,1,2,0,-1,64,1,0],[3240,80,0,2,0,-1,67,0,0],[3360,45,1,2,0,-1,61,1,0],[3360,69,0,2,0,-1,64,0,0],[3720,57,1,2,0,-1,64,1,0],[3720,81,0,2,0,-1,61,0,1],[3840,44,1,2,0,-1,64,1,0],[3840,68,0,2,0,-1,67,0,0],[4200,56,1,2,0,-1,61,1,0],[4200,80,0,2,0,-1,64,0,0],[4320,42,1,2,0,-1,64,1,0],[4320,66,0,2,0,-1,61,0,0],[4680,54,1,2,0,-1,61,1,0],[4680,78,0,2,0,-1,64,0,0],[4800,40,1,-1,-9999,-1,-1,1,-1],[4800,64,0,2,0,-1,61,0,0],[5160,52,1,2,0,-1,61,1,0],[5160,76,0,2,0,-1,67,0,0],[5280,38,1,2,0,-1,67,1,-1],[5280,62,0,2,0,-1,61,0,0],[5640,50,1,2,0,-1,64,1,0],[5640,74,0,2,0,-1,67,0,0],[5760,37,1,2,0,-1,61,1,-2],[5760,61,0,2,0,-1,67,0,-1],[6120,49,1,2,0,-1,67,1,0],[6120,73,0,2,0,-1,61,0,0],[6240,35,1,2,0,-1,64,1,-2],[6240,59,0,2,0,-1,67,0,-1],[6600,47,1,2,0,-1,67,1,0],[6600,71,0,2,0,-1,64,0,0],[6720,33,1,2,0,-1,64,1,-3],[6720,57,0,2,0,-1,67,0,-2],[7080,45,1,2,0,-1,61,1,0],[7080,69,0,2,0,-1,64,0,0]],"tempo":40,"wrong":[[840,83,0],[4800,28,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"major:brokenOctaves:1o2:staccato:dotted:archLouder16b0","key":10,"kind":"practice round","notes":[[0,33,1,2,0,-1,68,1,-3],[0,57,0,2,0,-1,62,0,-2],[360,45,1,2,0,-1,65,1,0],[360,69,0,2,0,-1,68,0,0],[480,35,1,2,0,-1,62,1,-2],[480,59,0,2,0,-1,68,0,-1],[840,47,1,2,0,-1,68,1,0],[840,71,0,2,0,-1,62,0,0],[960,37,1,2,0,-1,68,1,-2],[960,61,0,2,0,-1,62,0,-1],[1320,49,1,2,0,-1,65,1,0],[1320,73,0,2,0,-1,68,0,0],[1440,38,1,2,0,-1,68,1,-1],[1440,62,0,2,0,-1,65,0,0],[1800,50,1,2,0,-1,65,1,0],[1800,74,0,2,0,-1,68,0,0],[1920,40,1,2,0,-1,65,1,-1],[1920,64,0,2,0,-1,68,0,0],[2280,52,1,2,0,-1,62,1,0],[2280,76,0,2,0,-1,65,0,0],[2400,42,1,2,0,-1,68,1,0],[2400,66,0,2,0,-1,65,0,0],[2760,54,1,2,0,-1,65,1,0],[2760,78,0,2,0,-1,68,0,0],[2880,44,1,2,0,-1,65,1,0],[2880,68,0,2,0,-1,68,0,0],[3240,56,1,2,0,-1,62,1,0],[3240,80,0,2,0,-1,65,0,0],[3360,45,1,2,0,-1,65,1,0],[3360,69,0,2,0,-1,62,0,0],[3720,57,1,2,0,-1,62,1,0],[3720,81,0,2,0,-1,65,0,1],[3840,44,1,2,0,-1,62,1,0],[3840,68,0,2,0,-1,65,0,0],[4200,56,1,2,0,-1,65,1,0],[4200,80,0,2,0,-1,62,0,0],[4320,42,1,2,0,-1,62,1,0],[4320,66,0,2,0,-1,65,0,0],[4680,54,1,2,0,-1,68,1,0],[4680,78,0,2,0,-1,62,0,0],[4800,40,1,2,0,-1,62,1,-1],[4800,64,0,2,0,-1,65,0,0],[5160,52,1,2,0,-1,68,1,0],[5160,76,0,2,0,-1,62,0,0],[5280,38,1,2,0,-1,65,1,-1],[5280,62,0,2,0,-1,68,0,0],[5640,50,1,2,0,-1,68,1,0],[5640,74,0,2,0,-1,62,0,0],[5760,37,1,2,0,-1,68,1,-2],[5760,61,0,2,0,-1,62,0,-1],[6120,49,1,2,0,-1,65,1,0],[6120,73,0,2,0,-1,68,0,0],[6240,35,1,2,0,-1,68,1,-2],[6240,59,0,2,0,-1,62,0,-1],[6600,47,1,2,0,-1,65,1,0],[6600,71,0,2,0,-1,68,0,0],[6720,33,1,2,0,-1,62,1,-3],[6720,57,0,2,0,-1,65,0,-2],[7080,45,1,2,0,-1,65,1,0],[7080,69,0,2,0,-1,68,0,0]],"tempo":40,"wrong":[]}
+150.00 file /statistics/2026-11-06.json
+  {"technique major:brokenOctaves":{"count":62,"points":31},"technique major:octaves":{"count":186,"points":95.5}}
+kept touch: 5.820

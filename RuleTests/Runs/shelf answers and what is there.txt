@@ -1,0 +1,201 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “”, 0 lines
+0.00 its number alone, the answer has nothing: 9780739036877 “ISBN 978-0739036877” ·  · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 0 lines
+0.00 its number alone, the answer has a title: 9780739036877 “Nocturnes” ·  · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Friedrich Veldmann”, 0 lines"]; taken “Friedrich Veldmann”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Friedrich Veldmann”, 0 lines
+0.00 its number alone, the answer has only the name: 9780739036877 “Friedrich Veldmann” · Friedrich Veldmann · North Press · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 1 lines
+0.00 its number alone, the answer has a title and the composer: 9780739036877 “Nocturnes” · Friedrich Veldmann · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes”, 0 lines", "North Press “Nocturnes”, 2 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 1 lines
+0.00 its number alone, the answer has what the table has, too: 9780739036877 “Nocturnes” · Friedrich Veldmann · North Press · NP 9 · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines", "Verlag Ost “Nocturnes and more”, 3 lines"]; taken “Nocturnes and more”, 2 pieces
+    log 1000.000 book 9780739036877: 3 answers in a moment; “Nocturnes and more”, 3 lines
+0.00 its number alone, the answer has several: 9780739036877 “Nocturnes and more” · Verlag Ost · XY 2 · asked
+    “Nocturne op. 9 no. 1”: v9-1
+    “Nocturne op. 9 no. 2”: v9-2
+    “Another”: 
+    shown: v9-1 v9-2 | Another | 3 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “My nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “My nocturnes”, 0 lines
+0.00 a typed title, the answer has nothing: 9780739036877 “My nocturnes” ·  · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “My nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “My nocturnes”, 0 lines
+0.00 a typed title, the answer has a title: 9780739036877 “My nocturnes” ·  · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Friedrich Veldmann”, 0 lines"]; taken “My nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “My nocturnes”, 0 lines
+0.00 a typed title, the answer has only the name: 9780739036877 “My nocturnes” · Friedrich Veldmann · North Press · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 1 lines
+0.00 a typed title, the answer has a title and the composer: 9780739036877 “Nocturnes” · Friedrich Veldmann · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes”, 0 lines", "North Press “Nocturnes”, 2 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 1 lines
+0.00 a typed title, the answer has what the table has, too: 9780739036877 “Nocturnes” · Friedrich Veldmann · North Press · NP 9 · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines", "Verlag Ost “Nocturnes and more”, 3 lines"]; taken “Nocturnes and more”, 2 pieces
+    log 1000.000 book 9780739036877: 3 answers in a moment; “Nocturnes and more”, 3 lines
+0.00 a typed title, the answer has several: 9780739036877 “Nocturnes and more” · Verlag Ost · XY 2 · asked
+    “Nocturne op. 9 no. 1”: v9-1
+    “Nocturne op. 9 no. 2”: v9-2
+    “Another”: 
+    shown: v9-1 v9-2 | Another | 3 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “Veldmann”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “Veldmann”, 0 lines
+0.00 the composer's name as title, the answer has nothing: 9780739036877 “Veldmann” · Friedrich Veldmann · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 0 lines
+0.00 the composer's name as title, the answer has a title: 9780739036877 “Nocturnes” ·  · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Friedrich Veldmann”, 0 lines"]; taken “Veldmann”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Veldmann”, 0 lines
+0.00 the composer's name as title, the answer has only the name: 9780739036877 “Veldmann” · Friedrich Veldmann · North Press · asked · open
+    shown:  |  | 0 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 1 lines
+0.00 the composer's name as title, the answer has a title and the composer: 9780739036877 “Nocturnes” · Friedrich Veldmann · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes”, 0 lines", "North Press “Nocturnes”, 2 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 1 lines
+0.00 the composer's name as title, the answer has what the table has, too: 9780739036877 “Nocturnes” · Friedrich Veldmann · North Press · NP 9 · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines", "Verlag Ost “Nocturnes and more”, 3 lines"]; taken “Nocturnes and more”, 2 pieces
+    log 1000.000 book 9780739036877: 3 answers in a moment; “Nocturnes and more”, 3 lines
+0.00 the composer's name as title, the answer has several: 9780739036877 “Nocturnes and more” · Verlag Ost · XY 2 · asked
+    “Nocturne op. 9 no. 1”: v9-1
+    “Nocturne op. 9 no. 2”: v9-2
+    “Another”: 
+    shown: v9-1 v9-2 | Another | 3 · []
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “My nocturnes”, 2 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “My nocturnes”, 2 lines
+0.00 a title and lines, the answer has nothing: 9780739036877 “My nocturnes” · Friedrich Veldmann · asked
+    “op. 9 no. 1”: v9-1
+    “”: lant
+    shown: v9-1 lant |  | 2 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “My nocturnes”, 2 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “My nocturnes”, 2 lines
+0.00 a title and lines, the answer has a title: 9780739036877 “My nocturnes” · Friedrich Veldmann · asked
+    “op. 9 no. 1”: v9-1
+    “”: lant
+    shown: v9-1 lant |  | 2 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Friedrich Veldmann”, 0 lines"]; taken “My nocturnes”, 2 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “My nocturnes”, 2 lines
+0.00 a title and lines, the answer has only the name: 9780739036877 “My nocturnes” · Friedrich Veldmann · North Press · asked
+    “op. 9 no. 1”: v9-1
+    “”: lant
+    shown: v9-1 lant |  | 2 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 2 lines
+0.00 a title and lines, the answer has a title and the composer: 9780739036877 “Nocturnes” · Friedrich Veldmann · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    “”: lant
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 lant |  | 6 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes”, 0 lines", "North Press “Nocturnes”, 2 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 2 lines
+0.00 a title and lines, the answer has what the table has, too: 9780739036877 “Nocturnes” · Friedrich Veldmann · North Press · NP 9 · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    “”: lant
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 lant |  | 6 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines", "Verlag Ost “Nocturnes and more”, 3 lines"]; taken “Nocturnes and more”, 2 pieces
+    log 1000.000 book 9780739036877: 3 answers in a moment; “Nocturnes and more”, 4 lines
+0.00 a title and lines, the answer has several: 9780739036877 “Nocturnes and more” · Verlag Ost · XY 2 · asked
+    “Nocturne op. 9 no. 1”: v9-1
+    “Nocturne op. 9 no. 2”: v9-2
+    “Another”: 
+    “”: lant
+    shown: v9-1 v9-2 lant | Another | 4 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “My nocturnes”, 1 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “My nocturnes”, 1 lines
+0.00 a chosen one, the answer has nothing: 9780739036877 “My nocturnes” ·  · not certain: x · chosen · asked · open
+    “”: lant
+    shown: lant |  | 1 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “My nocturnes”, 1 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “My nocturnes”, 1 lines
+0.00 a chosen one, the answer has a title: 9780739036877 “My nocturnes” ·  · not certain: x · chosen · asked · open
+    “”: lant
+    shown: lant |  | 1 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Friedrich Veldmann”, 0 lines"]; taken “My nocturnes”, 1 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “My nocturnes”, 1 lines
+0.00 a chosen one, the answer has only the name: 9780739036877 “My nocturnes” · Friedrich Veldmann · North Press · not certain: x · chosen · asked · open
+    “”: lant
+    shown: lant |  | 1 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 2 lines
+0.00 a chosen one, the answer has a title and the composer: 9780739036877 “Nocturnes” · Friedrich Veldmann · chosen · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    “”: lant
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 lant |  | 6 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes”, 0 lines", "North Press “Nocturnes”, 2 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 2 lines
+0.00 a chosen one, the answer has what the table has, too: 9780739036877 “Nocturnes” · Friedrich Veldmann · North Press · NP 9 · chosen · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    “”: lant
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 lant |  | 6 · ["lant"]
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines", "Verlag Ost “Nocturnes and more”, 3 lines"]; taken “Nocturnes and more”, 2 pieces
+    log 1000.000 book 9780739036877: 3 answers in a moment; “Nocturnes and more”, 4 lines
+0.00 a chosen one, the answer has several: 9780739036877 “Nocturnes and more” · Verlag Ost · XY 2 · chosen · asked
+    “Nocturne op. 9 no. 1”: v9-1
+    “Nocturne op. 9 no. 2”: v9-2
+    “Another”: 
+    “”: lant
+    shown: v9-1 v9-2 lant | Another | 4 · ["lant"]
+0.00 searched “nocturnes”: K-1001 “Nocturnes”
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+0.00 searched “nocturnes”, further: 9780739036877 “Nocturnes, for piano, op. 9”, 9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15”
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 searched “ballades”: 9780739036877 “Nocturnes, for piano, op. 9”, 9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15”
+0.00 searched “abc”: 
+0.00 searched “abc”, further: 
+0.00 searched “9780739036877”, further: 
+0.00 searched “”, further: 

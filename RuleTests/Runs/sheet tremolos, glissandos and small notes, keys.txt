@@ -1,0 +1,148 @@
+0.00 in -7: 47...83 35 lines dd242383444912b0, -7 - - - - - - - - - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6
+  0: Gb4:2/tremolo-1 Ab4:4/tremolo-2 Bb4:4/tremolo-3
+  1: Gb2:1/tremolo-2
+bar 1
+  0: Gb4+Bb4:2/tremolo-to-3 Db5:2
+  1: Gb2+Gb3:1/tremolo-3
+bar 2
+  0: Gb4:4/tremolo-to-2 Bb4:4 Db5:8*3/2/tremolo-to-1 Bb4:8*3/2 Gb4:8*3/2 r:4
+  1: Db3:2/tremolo-to-3 F3:2
+bar 3
+  0: Gb4:2/glissando Gb5:2
+  1: Gb2:2/slide Gb3:2
+bar 4
+  0: Gb5:4/glissando Eb5:4 Db5:4/slide Gb5:4
+  1: Gb3:4/glissando r:4 Gb2:2/glissando
+bar 5
+  0: Gb4:2/glissando Ab4:2/glissando
+  1: Db3:8g/slash Db3:1
+bar 6
+  0: Gb4:8g/slash Ab4:4 Bb4:8g/long Cb5:4 Db5:16g Eb5:16g F5:2
+  1: Gb2:2 Ab2:8g/(1 Bb2:8g Cb3:2/)1
+bar 7
+  0: Gb4:16g/long Ab4:16g/long Bb4:4/accent Ab4+Cb5:8g Bb4+Db5:4 Gb4:2 Bb4:8g Ab4:8g
+  1: Gb2:1
+bar 8
+  0: Gb4:1/tremolo-4
+  1: Gb2:2/tremolo-to-2 r:2
+bar 9
+  0: Gb5:1/tremolo-to-4
+  1: Gb2:2 Gb2:2
+bar 10
+  0: Gb4:2 Gb4:2
+  1: r:0, fits true
+0.00 in -5: 49...85 35 lines 8896def2464d1ea9, -5 - - - - - - - - - -, fits true
+0.00 in -4: 44...80 35 lines 71af1a59e82efea2, -4 - - - - - - - - - -, fits true
+0.00 in -3: 51...87 35 lines 672be6898bcd3d0b, -3 - - - - - - - - - -, fits true
+0.00 in -2: 46...82 35 lines 178b35a97ca858d0, -2 - - - - - - - - - -, fits true
+0.00 in -1: 41...77 35 lines 49731e549e9cbb10, -1 - - - - - - - - - -, fits true
+0.00 in 0: 48...84 35 lines a880e9ed9506ebd2, 0 - - - - - - - - - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1
+  0: G4:2/tremolo-1 A4:4/tremolo-2 B4:4/tremolo-3
+  1: G2:1/tremolo-2
+bar 1
+  0: G4+B4:2/tremolo-to-3 D5:2
+  1: G2+G3:1/tremolo-3
+bar 2
+  0: G4:4/tremolo-to-2 B4:4 D5:8*3/2/tremolo-to-1 B4:8*3/2 G4:8*3/2 r:4
+  1: D3:2/tremolo-to-3 F#3:2
+bar 3
+  0: G4:2/glissando G5:2
+  1: G2:2/slide G3:2
+bar 4
+  0: G5:4/glissando E5:4 D5:4/slide G5:4
+  1: G3:4/glissando r:4 G2:2/glissando
+bar 5
+  0: G4:2/glissando A4:2/glissando
+  1: D3:8g/slash D3:1
+bar 6
+  0: G4:8g/slash A4:4 B4:8g/long C5:4 D5:16g E5:16g F#5:2
+  1: G2:2 A2:8g/(1 B2:8g C3:2/)1
+bar 7
+  0: G4:16g/long A4:16g/long B4:4/accent A4+C5:8g B4+D5:4 G4:2 B4:8g A4:8g
+  1: G2:1
+bar 8
+  0: G4:1/tremolo-4
+  1: G2:2/tremolo-to-2 r:2
+bar 9
+  0: G5:1/tremolo-to-4
+  1: G2:2 G2:2
+bar 10
+  0: G4:2 G4:2
+  1: r:0, fits true
+0.00 in 2: 50...86 35 lines b00d852e6319e964, 2 - - - - - - - - - -, fits true
+0.00 in 3: 45...81 35 lines 7a91c64d7d03cf63, 3 - - - - - - - - - -, fits true
+0.00 in 4: 52...88 35 lines a2bbc337eec2def5, 4 - - - - - - - - - -, fits true
+0.00 in 5: 47...83 35 lines 721bb1142836ddb8, 5 - - - - - - - - - -, fits true
+0.00 in 6: 42...78 35 lines 6e3e75b5c081d7f2, 6 - - - - - - - - - -, fits true
+0.00 in 7: 49...85 35 lines 270be3a71f15482c, 7 - - - - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:2/tremolo-1 D5:4/tremolo-2 E5:4/tremolo-3
+  1: C3:1/tremolo-2
+bar 1
+480 long
+  0: C5+E5:4
+  1: C3+C4:4
+0.00 without the beat after them 5 lines 7fd68874bf45b100, slurs 0
+0.00 bars 5..<11 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:2/glissando D5:2/glissando
+  1: G3:8g/slash G3:1
+bar 1
+  0: C5:8g/slash D5:4 E5:8g/long F5:4 G5:16g A5:16g B5:2
+  1: C3:2 D3:8g/(1 E3:8g F3:2/)1
+bar 2
+  0: C5:16g/long D5:16g/long E5:4/accent D5+F5:8g E5+G5:4 C5:2 E5:8g D5:8g
+  1: C3:1
+bar 3
+  0: C5:1/tremolo-4
+  1: C3:2/tremolo-to-2 r:2
+bar 4
+  0: C6:1/tremolo-to-4
+  1: C3:2 C3:2
+bar 5
+  0: C5:2 C5:2
+  1: r:0
+0.00 without the beat after them 20 lines 9172a8582af254cf, slurs 1
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5+E5:2/tremolo-to-3 G5:2
+  1: C3+C4:1/tremolo-3
+bar 1
+  0: C5:4/tremolo-to-2 E5:4 G5:8*3/2/tremolo-to-1 E5:8*3/2 C5:8*3/2 r:4
+  1: G3:2/tremolo-to-3 B3:2
+bar 2
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 8 lines 78f497deabbc5bc6, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:4/tremolo-to-2 E5:4 G5:8*3/2/tremolo-to-1 E5:8*3/2 C5:8*3/2 r:4
+  1: G3:2/tremolo-to-3 B3:2
+bar 1
+  0: C5:2/glissando C6:2
+  1: C3:2/slide C4:2
+bar 2
+  0: C6:4/glissando A5:4 G5:4/slide C6:4
+  1: C4:4/glissando r:4 C3:2/glissando
+bar 3
+480 long
+  0: C5:4
+  1: G3:4
+0.00 without the beat after them 11 lines 4c37d87c98448e83, slurs 0
+0.00 without what earlier versions did not keep: 35 lines e2b56bf3aee87ad, fitted 35 lines a880e9ed9506ebd2, loose groups [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

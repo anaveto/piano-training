@@ -120,12 +120,18 @@ import Testing
 
     /// The easiest first, one exercise in one key, and faster while it is clean, by 20 to its end at 120; then the next one.
     @Test func easiestFirstThenFaster() throws {
-        let own = try Sitting(.technique, "{}")
+        let own = Sitting(.technique, with: .byGroups)
         #expect(own.names == ["C major, five fingers in one place"])
         func isFirst(_ passage: Passage) -> Bool { passage.caption?.hasPrefix("C major, five fingers in one place") == true }
         try own.until { !isFirst($0.reader.passages[$0.reader.playing]) }
         #expect(own.reader.accuracy == 1)
         #expect(own.reader.passages.filter { !$0.isPractice && isFirst($0) }.map(\.tempo) == [60, 80, 100, 120])
+    }
+
+    /// Five fingers in one place lead to the scale: in every kind of key they stand before it, however often the scale is found in music.
+    @Test(arguments: ["major", "harmonic"]) func fiveFingersBeforeTheScale(_ material: String) throws {
+        let order = Course(.technique, .byGroups, scratch.appending(path: UUID().uuidString)).exercises(in: "Scales").map(\.group)
+        #expect(try #require(order.firstIndex(of: "\(material):five")) < #require(order.firstIndex(of: "\(material):run")), "\(order.prefix(6))")
     }
 
     /// A round in free tempo stays until it is said to be done, whatever is played or not; an exercise that is skipped gives its place to another one.
@@ -167,6 +173,8 @@ import Testing
             let (reader, _, _, hand) = session(subject, settings, in: folder)
             Speeds.shared.today = { day }; reader.course.today = { day }
             reader.start(settings, waiting: false)
+            // In the key of the day staccato follows legato: short as a hand plays it.
+            hand.change = { number, tick, _, hit in isShort(reader.passages[number], hit.key, tick) ? [Hit(key: hit.key, on: hit.on, off: (hit.on + hit.off) / 2)] : [hit] }
             let first = try #require(reader.passages.first), next = reader.passages[1]
             #expect(first.isPractice && first.isFree && !next.isPractice && !next.isFree, "day \(day)")
             #expect(next.piece.notes.map(\.key) == first.piece.notes.map(\.key) && next.piece.notes.map(\.start) == first.piece.notes.map(\.start))
@@ -301,15 +309,29 @@ import Testing
         #expect(asked(Self.loud, nil)[1] != nil && asked([], nil) == [nil, nil, nil])
     }
 
-    /// How loud new music is to be played is chosen by what it has: nothing for two hands where one plays, and in reading no change within two beats. What went wrong last comes first, if it suits.
-    @Test(arguments: [(Shade(low: 2), true), (Shade(shape: .growing, beats: 4), true), (Shade(shape: .right), false)]) func aLoudnessThatSuitsTheMusic(_ shade: Shade, _ comes: Bool) throws {
+    /// How loud new music is to be played is chosen by what it has: what went wrong last comes with the first music that it suits. A player who does what is asked lets nothing else go wrong before that.
+    @Test(arguments: [Shade(low: 2), Shade(shape: .growing, beats: 4)]) func whatWentWrongLastComesWithTheFirstMusicItSuits(_ shade: Shade) throws {
+        let own = try reading(afterFailing: shade)
+        defer { own.reader.stop() }
+        func suits(_ own: Passage) -> Bool { own.shade != nil && shade.fits(own.piece.ticks, notesPerBeat: own.piece.density, hands: 1, chords: own.piece.hasChords) }
+        try own.until(2000) { $0.reader.passages.contains(where: suits) }
+        #expect(own.reader.passages.first(where: suits)?.shade == shade, "\(own.reader.passages.map { ($0.caption, $0.shade?.name, suits($0)) })")
+    }
+    /// The right hand louder than the left one is nothing for music with one hand, whenever it went wrong.
+    @Test func nothingForTwoHandsWhereOnePlays() throws {
+        let shade = Shade(shape: .right), own = try reading(afterFailing: shade)
+        defer { own.reader.stop() }
+        try own.until { $0.reader.playing == 6 }
+        let found = own.reader.passages.compactMap(\.shade)
+        #expect(!found.isEmpty && !found.contains(shade), "\(found.map(\.name))")
+    }
+    /// Sight reading for the right hand alone, where each piece without signs gets a loudness and this one went wrong last.
+    private func reading(afterFailing shade: Shade) throws -> Sitting {
         Kept.set([shade.id: Shades.Mark()], "shades")
         Shades.shared = Shades()
         let own = try Sitting(.keys, shaded: #""autoKeys":false,"once":true,"options":{"dynamics":"Counts","shaded":100,"hands":0}"#)
-        try own.until { $0.reader.playing == 6 }
-        let found = own.reader.passages.compactMap(\.shade)
-        #expect(!found.isEmpty && found.contains(shade) == comes, "\(found.map(\.name))")
-        own.reader.stop()
+        own.shades()
+        return own
     }
     /// Forte and piano every two beats: while reading it would come too quickly, however much is played in that time.
     @Test func noQuickChangeWhileReading() throws {

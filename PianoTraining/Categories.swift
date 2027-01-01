@@ -38,7 +38,8 @@ struct CategoryCards: View {
                     HStack {
                         Text(place.title).font(.title3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary)
+                        // With the largest text "performances" needs the whole width of a card, or breaks.
+                        if !type.isAccessibilitySize { Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(.tertiary) }
                     }
                     .padding(.horizontal, 16).padding(.vertical, 4).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
                 }

@@ -59,8 +59,13 @@ import Testing
         let time = try await waited(course(["r:1"]))
         #expect(time > 0 && time < 2.06 && (!EarMusic.shared.isLooking || time > 1.94), "\(time)")
     }
+    /// The extracts come after half a second, and none of them fits: it looks at one after the other, and both together take no longer than that.
     @Test func thatTakesTwoSecondsAtMost() async throws {
+        let own = EarMusic()
+        own.prepare(pieces: true)
+        (own.library, EarMusic.shared) = (nil, own)
+        Task { try await pause(0.5); own.take(.shared, []) }
         let time = try await waited(course(["r:1", "r:2", "r:4", "b:12:3", "p:third:2"]))
-        #expect(abs(time - 2) < 0.06 && EarMusic.shared.isLooking)
+        #expect(abs(time - 2) < 0.06 && own.library != nil && own.isLooking, "\(time)")
     }
 }

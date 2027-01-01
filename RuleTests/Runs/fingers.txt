@@ -1,0 +1,691 @@
+    log 1000.000 technique starts
+    log 1000.000 climb harmonic:trills:1o3:h1:s2:a3:snap key 20, graded(60) of 100; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 4 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise harmonic:trills:1o3:h1:s2:a3:snap:echoLouder in Gm at 1004.5 from 0: G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · 60 quarter notes a minute · try at 60
+0.00 what to do, number 1: Scales and exercises: Fingers | Play it perfectly: every note right, even, on the beat, f and p in turn.
+  What to play: The written notes, with the written fingering.
+  How loud: As the signs between the staves say: pp very soft, p soft, mp and mf in between, f loud, ff very loud. crescendo: gradually louder. diminuendo: gradually softer.
+  What counts: Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 46 0 ms at 0 staff 1, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1004.836 released 46 after 328 of 333 ms, 66 asked at 0
+    log 1004.836 hit 48 0 ms at 160 staff 1, green, 100 ms allowed
+    log 1005.500 released 48 after 661 of 666 ms, 383 asked at 160
+    log 1005.500 hit 46 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1005.836 released 46 after 328 of 333 ms, 66 asked at 480
+    log 1005.836 hit 48 0 ms at 640 staff 1, green, 100 ms allowed
+    log 1006.500 released 48 after 661 of 666 ms, 383 asked at 640
+    log 1006.500 hit 46 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1006.836 released 46 after 328 of 333 ms, 66 asked at 960
+    log 1006.836 hit 48 0 ms at 1120 staff 1, green, 100 ms allowed
+    log 1007.500 released 48 after 661 of 666 ms, 383 asked at 1120
+    log 1007.500 hit 46 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1007.836 released 46 after 328 of 333 ms, 66 asked at 1440
+    log 1007.836 hit 48 0 ms at 1600 staff 1, green, 100 ms allowed
+    log 1008.452 released 48 after 616 of 666 ms, 266 asked at 1600
+    log 1008.500 hit 48 0 ms at 1920 staff 1, green, 100 ms allowed
+8.50 playing, exercise 0, row 0 · share 938 · 0 of 0
+    log 1008.836 released 48 after 328 of 333 ms, 66 asked at 1920
+    log 1008.836 hit 50 0 ms at 2080 staff 1, green, 100 ms allowed
+    log 1009.500 released 50 after 661 of 666 ms, 383 asked at 2080
+    log 1009.500 hit 48 0 ms at 2400 staff 1, green, 100 ms allowed
+9.50 playing, exercise 0, row 0 · share 875 · 0 of 0
+    log 1009.836 released 48 after 328 of 333 ms, 66 asked at 2400
+    log 1009.836 hit 50 0 ms at 2560 staff 1, green, 100 ms allowed
+    log 1010.500 released 50 after 661 of 666 ms, 383 asked at 2560
+    log 1010.500 hit 48 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1010.836 released 48 after 328 of 333 ms, 66 asked at 2880
+    log 1010.836 hit 50 0 ms at 3040 staff 1, green, 100 ms allowed
+    log 1011.500 released 50 after 661 of 666 ms, 383 asked at 3040
+    log 1011.500 hit 48 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1011.836 released 48 after 328 of 333 ms, 66 asked at 3360
+    log 1011.836 hit 50 0 ms at 3520 staff 1, green, 100 ms allowed
+    log 1012.452 released 50 after 616 of 666 ms, 266 asked at 3520
+    log 1012.500 hit 50 0 ms at 3840 staff 1, green, 100 ms allowed
+12.50 playing, exercise 0, row 0 · share 906 · 0 of 0
+12.50 playing, exercise 0, row 0 · share 875 · 0 of 0
+    log 1012.836 released 50 after 328 of 333 ms, 66 asked at 3840
+    log 1012.836 hit 51 0 ms at 4000 staff 1, green, 100 ms allowed
+    log 1013.500 released 51 after 661 of 666 ms, 383 asked at 4000
+    log 1013.500 hit 50 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1013.836 released 50 after 328 of 333 ms, 66 asked at 4320
+    log 1013.836 hit 51 0 ms at 4480 staff 1, green, 100 ms allowed
+13.84 playing, exercise 0, row 0 · share 844 · 0 of 0
+    log 1014.500 released 51 after 661 of 666 ms, 383 asked at 4480
+    log 1014.500 hit 50 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1014.836 released 50 after 328 of 333 ms, 66 asked at 4800
+    log 1014.836 hit 51 0 ms at 4960 staff 1, green, 100 ms allowed
+    log 1015.500 released 51 after 661 of 666 ms, 383 asked at 4960
+    log 1015.500 hit 50 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1015.836 released 50 after 328 of 333 ms, 66 asked at 5280
+    log 1015.836 hit 51 0 ms at 5440 staff 1, green, 100 ms allowed
+    log 1016.452 released 51 after 616 of 666 ms, 266 asked at 5440
+    log 1016.500 hit 51 0 ms at 5760 staff 1, green, 100 ms allowed
+16.50 playing, exercise 0, row 0 · share 875 · 0 of 0
+    log 1016.836 released 51 after 328 of 333 ms, 66 asked at 5760
+    log 1016.836 hit 54 0 ms at 5920 staff 1, green, 100 ms allowed
+16.84 playing, exercise 0, row 0 · share 854 · 0 of 0
+    log 1017.500 released 54 after 661 of 666 ms, 383 asked at 5920
+    log 1017.500 hit 51 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1017.836 released 51 after 328 of 333 ms, 66 asked at 6240
+    log 1017.836 hit 54 0 ms at 6400 staff 1, green, 100 ms allowed
+    log 1018.500 released 54 after 661 of 666 ms, 383 asked at 6400
+    log 1018.500 hit 51 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1018.836 released 51 after 328 of 333 ms, 66 asked at 6720
+    log 1018.836 hit 54 0 ms at 6880 staff 1, green, 100 ms allowed
+    log 1019.500 released 54 after 661 of 666 ms, 383 asked at 6880
+    log 1019.500 hit 51 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1019.836 released 51 after 328 of 333 ms, 66 asked at 7200
+    log 1019.836 hit 54 0 ms at 7360 staff 1, green, 100 ms allowed
+    log 1020.452 released 54 after 616 of 666 ms, 266 asked at 7360
+    log 1020.500 hit 54 0 ms at 7680 staff 1, green, 100 ms allowed
+20.50 playing, exercise 0, row 1 · share 859 · 0 of 0
+    log 1020.836 released 54 after 328 of 333 ms, 66 asked at 7680
+    log 1020.836 hit 55 0 ms at 7840 staff 1, green, 100 ms allowed
+    log 1021.500 released 55 after 661 of 666 ms, 383 asked at 7840
+    log 1021.500 hit 54 0 ms at 8160 staff 1, green, 100 ms allowed
+21.50 playing, exercise 0, row 1 · share 844 · 0 of 0
+    log 1021.836 released 54 after 328 of 333 ms, 66 asked at 8160
+    log 1021.836 hit 55 0 ms at 8320 staff 1, green, 100 ms allowed
+    log 1022.500 released 55 after 661 of 666 ms, 383 asked at 8320
+    log 1022.500 hit 54 0 ms at 8640 staff 1, green, 100 ms allowed
+    log 1022.836 released 54 after 328 of 333 ms, 66 asked at 8640
+    log 1022.836 hit 55 0 ms at 8800 staff 1, green, 100 ms allowed
+    log 1023.500 released 55 after 661 of 666 ms, 383 asked at 8800
+    log 1023.500 hit 54 0 ms at 9120 staff 1, green, 100 ms allowed
+    log 1023.836 released 54 after 328 of 333 ms, 66 asked at 9120
+    log 1023.836 hit 55 0 ms at 9280 staff 1, green, 100 ms allowed
+    log 1024.452 released 55 after 616 of 666 ms, 266 asked at 9280
+    log 1024.500 hit 55 0 ms at 9600 staff 1, green, 100 ms allowed
+24.50 playing, exercise 0, row 1 · share 863 · 0 of 0
+24.50 playing, exercise 0, row 1 · share 850 · 0 of 0
+    log 1024.836 released 55 after 328 of 333 ms, 66 asked at 9600
+    log 1024.836 hit 57 0 ms at 9760 staff 1, green, 100 ms allowed
+    log 1025.500 released 57 after 661 of 666 ms, 383 asked at 9760
+    log 1025.500 hit 55 0 ms at 10080 staff 1, green, 100 ms allowed
+    log 1025.836 released 55 after 328 of 333 ms, 66 asked at 10080
+    log 1025.836 hit 57 0 ms at 10240 staff 1, green, 100 ms allowed
+25.84 playing, exercise 0, row 1 · share 838 · 0 of 0
+    log 1026.500 released 57 after 661 of 666 ms, 383 asked at 10240
+    log 1026.500 hit 55 0 ms at 10560 staff 1, green, 100 ms allowed
+    log 1026.836 released 55 after 328 of 333 ms, 66 asked at 10560
+    log 1026.836 hit 57 0 ms at 10720 staff 1, green, 100 ms allowed
+    log 1027.500 released 57 after 661 of 666 ms, 383 asked at 10720
+    log 1027.500 hit 55 0 ms at 11040 staff 1, green, 100 ms allowed
+    log 1027.836 released 55 after 328 of 333 ms, 66 asked at 11040
+    log 1027.836 hit 57 0 ms at 11200 staff 1, green, 100 ms allowed
+    log 1028.452 released 57 after 616 of 666 ms, 266 asked at 11200
+    log 1028.500 hit 57 0 ms at 11520 staff 1, green, 100 ms allowed
+28.50 playing, exercise 0, row 1 · share 854 · 0 of 0
+    log 1028.836 released 57 after 328 of 333 ms, 66 asked at 11520
+    log 1028.836 hit 58 0 ms at 11680 staff 1, green, 100 ms allowed
+28.84 playing, exercise 0, row 1 · share 844 · 0 of 0
+    log 1029.504 released 58 after 661 of 666 ms, 383 asked at 11680
+    log 1029.504 hit 57 0 ms at 12000 staff 1, green, 100 ms allowed
+    log 1029.836 released 57 after 328 of 333 ms, 66 asked at 12000
+    log 1029.836 hit 58 0 ms at 12160 staff 1, green, 100 ms allowed
+    log 1030.504 released 58 after 661 of 666 ms, 383 asked at 12160
+    log 1030.504 hit 57 0 ms at 12480 staff 1, green, 100 ms allowed
+    log 1030.836 released 57 after 328 of 333 ms, 66 asked at 12480
+    log 1030.836 hit 58 0 ms at 12640 staff 1, green, 100 ms allowed
+    log 1031.504 released 58 after 661 of 666 ms, 383 asked at 12640
+    log 1031.504 hit 57 0 ms at 12960 staff 1, green, 100 ms allowed
+    log 1031.836 released 57 after 328 of 333 ms, 66 asked at 12960
+    log 1031.836 hit 58 0 ms at 13120 staff 1, green, 100 ms allowed
+    log 1032.452 released 58 after 616 of 666 ms, 266 asked at 13120
+    log 1032.504 hit 58 0 ms at 13440 staff 1, green, 100 ms allowed
+32.50 playing, exercise 0, row 1 · share 848 · 0 of 0
+    log 1032.836 released 58 after 328 of 333 ms, 66 asked at 13440
+    log 1032.836 hit 60 0 ms at 13600 staff 1, green, 100 ms allowed
+    log 1033.504 released 60 after 661 of 666 ms, 383 asked at 13600
+    log 1033.504 hit 58 0 ms at 13920 staff 1, green, 100 ms allowed
+33.51 playing, exercise 0, row 1 · share 839 · 0 of 0
+    log 1033.836 released 58 after 328 of 333 ms, 66 asked at 13920
+    log 1033.836 hit 60 0 ms at 14080 staff 1, green, 100 ms allowed
+    log 1034.504 released 60 after 661 of 666 ms, 383 asked at 14080
+    log 1034.504 hit 58 0 ms at 14400 staff 1, green, 100 ms allowed
+    log 1034.836 released 58 after 328 of 333 ms, 66 asked at 14400
+    log 1034.836 hit 60 0 ms at 14560 staff 1, green, 100 ms allowed
+    log 1035.504 released 60 after 661 of 666 ms, 383 asked at 14560
+    log 1035.504 hit 58 0 ms at 14880 staff 1, green, 100 ms allowed
+    log 1035.836 released 58 after 328 of 333 ms, 66 asked at 14880
+    log 1035.836 hit 60 0 ms at 15040 staff 1, green, 100 ms allowed
+    log 1036.504 released 60 after 661 of 666 ms, 383 asked at 15040
+    log 1036.504 hit 57 0 ms at 15360 staff 1, green, 100 ms allowed
+36.50 playing, exercise 0, row 2 · share 852 · 0 of 0
+36.51 playing, exercise 0, row 2 · share 844 · 0 of 0
+    log 1036.836 released 57 after 328 of 333 ms, 66 asked at 15360
+    log 1036.836 hit 58 0 ms at 15520 staff 1, green, 100 ms allowed
+    log 1037.504 released 58 after 661 of 666 ms, 383 asked at 15520
+    log 1037.504 hit 57 0 ms at 15840 staff 1, green, 100 ms allowed
+    log 1037.836 released 57 after 328 of 333 ms, 66 asked at 15840
+    log 1037.836 hit 58 0 ms at 16000 staff 1, green, 100 ms allowed
+37.84 playing, exercise 0, row 2 · share 836 · 0 of 0
+    log 1038.504 released 58 after 661 of 666 ms, 383 asked at 16000
+    log 1038.504 hit 57 0 ms at 16320 staff 1, green, 100 ms allowed
+    log 1038.836 released 57 after 328 of 333 ms, 66 asked at 16320
+    log 1038.836 hit 58 0 ms at 16480 staff 1, green, 100 ms allowed
+    log 1039.504 released 58 after 661 of 666 ms, 383 asked at 16480
+    log 1039.504 hit 57 0 ms at 16800 staff 1, green, 100 ms allowed
+    log 1039.836 released 57 after 328 of 333 ms, 66 asked at 16800
+    log 1039.836 hit 58 0 ms at 16960 staff 1, green, 100 ms allowed
+    log 1040.504 released 58 after 661 of 666 ms, 383 asked at 16960
+    log 1040.504 hit 55 0 ms at 17280 staff 1, green, 100 ms allowed
+40.50 playing, exercise 0, row 2 · share 847 · 0 of 0
+    log 1040.836 released 55 after 328 of 333 ms, 66 asked at 17280
+    log 1040.836 hit 57 0 ms at 17440 staff 1, green, 100 ms allowed
+40.84 playing, exercise 0, row 2 · share 840 · 0 of 0
+    log 1041.504 released 57 after 661 of 666 ms, 383 asked at 17440
+    log 1041.504 hit 55 0 ms at 17760 staff 1, green, 100 ms allowed
+    log 1041.836 released 55 after 328 of 333 ms, 66 asked at 17760
+    log 1041.836 hit 57 0 ms at 17920 staff 1, green, 100 ms allowed
+    log 1042.504 released 57 after 661 of 666 ms, 383 asked at 17920
+    log 1042.504 hit 55 0 ms at 18240 staff 1, green, 100 ms allowed
+    log 1042.836 released 55 after 328 of 333 ms, 66 asked at 18240
+    log 1042.836 hit 57 0 ms at 18400 staff 1, green, 100 ms allowed
+    log 1043.504 released 57 after 661 of 666 ms, 383 asked at 18400
+    log 1043.504 hit 55 0 ms at 18720 staff 1, green, 100 ms allowed
+    log 1043.836 released 55 after 328 of 333 ms, 66 asked at 18720
+    log 1043.836 hit 57 0 ms at 18880 staff 1, green, 100 ms allowed
+    log 1044.504 released 57 after 661 of 666 ms, 383 asked at 18880
+    log 1044.504 hit 54 0 ms at 19200 staff 1, green, 100 ms allowed
+44.50 playing, exercise 0, row 2 · share 844 · 0 of 0
+    log 1044.836 released 54 after 328 of 333 ms, 66 asked at 19200
+    log 1044.836 hit 55 0 ms at 19360 staff 1, green, 100 ms allowed
+    log 1045.504 released 55 after 661 of 666 ms, 383 asked at 19360
+    log 1045.504 hit 54 0 ms at 19680 staff 1, green, 100 ms allowed
+45.51 playing, exercise 0, row 2 · share 838 · 0 of 0
+    log 1045.836 released 54 after 328 of 333 ms, 66 asked at 19680
+    log 1045.836 hit 55 0 ms at 19840 staff 1, green, 100 ms allowed
+    log 1046.504 released 55 after 661 of 666 ms, 383 asked at 19840
+    log 1046.504 hit 54 0 ms at 20160 staff 1, green, 100 ms allowed
+    log 1046.836 released 54 after 328 of 333 ms, 66 asked at 20160
+    log 1046.836 hit 55 0 ms at 20320 staff 1, green, 100 ms allowed
+    log 1047.504 released 55 after 661 of 666 ms, 383 asked at 20320
+    log 1047.504 hit 54 0 ms at 20640 staff 1, green, 100 ms allowed
+    log 1047.836 released 54 after 328 of 333 ms, 66 asked at 20640
+    log 1047.836 hit 55 0 ms at 20800 staff 1, green, 100 ms allowed
+    log 1048.504 released 55 after 661 of 666 ms, 383 asked at 20800
+    log 1048.504 hit 51 0 ms at 21120 staff 1, green, 100 ms allowed
+48.50 playing, exercise 0, row 2 · share 847 · 0 of 0
+48.51 playing, exercise 0, row 2 · share 841 · 0 of 0
+    log 1048.836 released 51 after 328 of 333 ms, 66 asked at 21120
+    log 1048.836 hit 54 0 ms at 21280 staff 1, green, 100 ms allowed
+    log 1049.504 released 54 after 661 of 666 ms, 383 asked at 21280
+    log 1049.504 hit 51 0 ms at 21600 staff 1, green, 100 ms allowed
+    log 1049.836 released 51 after 328 of 333 ms, 66 asked at 21600
+    log 1049.836 hit 54 0 ms at 21760 staff 1, green, 100 ms allowed
+    log 1050.504 released 54 after 661 of 666 ms, 383 asked at 21760
+    log 1050.504 hit 51 0 ms at 22080 staff 1, green, 100 ms allowed
+    log 1050.836 released 51 after 328 of 333 ms, 66 asked at 22080
+    log 1050.836 hit 54 0 ms at 22240 staff 1, green, 100 ms allowed
+    log 1051.504 released 54 after 661 of 666 ms, 383 asked at 22240
+    log 1051.504 hit 51 0 ms at 22560 staff 1, green, 100 ms allowed
+    log 1051.836 released 51 after 328 of 333 ms, 66 asked at 22560
+    log 1051.836 hit 54 0 ms at 22720 staff 1, green, 100 ms allowed
+    log 1052.504 released 54 after 661 of 666 ms, 383 asked at 22720
+    log 1052.504 hit 50 0 ms at 23040 staff 1, green, 100 ms allowed
+52.50 playing, exercise 0, row 3 · share 849 · 0 of 0
+    log 1052.836 released 50 after 328 of 333 ms, 66 asked at 23040
+    log 1052.836 hit 51 0 ms at 23200 staff 1, green, 100 ms allowed
+52.84 playing, exercise 0, row 3 · share 844 · 0 of 0
+    log 1053.504 released 51 after 661 of 666 ms, 383 asked at 23200
+    log 1053.504 hit 50 0 ms at 23520 staff 1, green, 100 ms allowed
+    log 1053.836 released 50 after 328 of 333 ms, 66 asked at 23520
+    log 1053.836 hit 51 0 ms at 23680 staff 1, green, 100 ms allowed
+    log 1054.504 released 51 after 661 of 666 ms, 383 asked at 23680
+    log 1054.504 hit 50 0 ms at 24000 staff 1, green, 100 ms allowed
+    log 1054.836 released 50 after 328 of 333 ms, 66 asked at 24000
+    log 1054.836 hit 51 0 ms at 24160 staff 1, green, 100 ms allowed
+    log 1055.504 released 51 after 661 of 666 ms, 383 asked at 24160
+    log 1055.504 hit 50 0 ms at 24480 staff 1, green, 100 ms allowed
+    log 1055.836 released 50 after 328 of 333 ms, 66 asked at 24480
+    log 1055.836 hit 51 0 ms at 24640 staff 1, green, 100 ms allowed
+    log 1056.504 released 51 after 661 of 666 ms, 383 asked at 24640
+    log 1056.504 hit 48 0 ms at 24960 staff 1, green, 100 ms allowed
+56.50 playing, exercise 0, row 3 · share 846 · 0 of 0
+    log 1056.836 released 48 after 328 of 333 ms, 66 asked at 24960
+    log 1056.836 hit 50 0 ms at 25120 staff 1, green, 100 ms allowed
+    log 1057.504 released 50 after 661 of 666 ms, 383 asked at 25120
+    log 1057.504 hit 48 0 ms at 25440 staff 1, green, 100 ms allowed
+57.51 playing, exercise 0, row 3 · share 841 · 0 of 0
+    log 1057.836 released 48 after 328 of 333 ms, 66 asked at 25440
+    log 1057.836 hit 50 0 ms at 25600 staff 1, green, 100 ms allowed
+    log 1058.504 released 50 after 661 of 666 ms, 383 asked at 25600
+    log 1058.504 hit 48 0 ms at 25920 staff 1, green, 100 ms allowed
+    log 1058.836 released 48 after 328 of 333 ms, 66 asked at 25920
+    log 1058.836 hit 50 0 ms at 26080 staff 1, green, 100 ms allowed
+    log 1059.504 released 50 after 661 of 666 ms, 383 asked at 26080
+    log 1059.504 hit 48 0 ms at 26400 staff 1, green, 100 ms allowed
+    log 1059.836 released 48 after 328 of 333 ms, 66 asked at 26400
+    log 1059.836 hit 50 0 ms at 26560 staff 1, green, 100 ms allowed
+    log 1060.504 released 50 after 661 of 666 ms, 383 asked at 26560
+    log 1060.504 hit 46 0 ms at 26880 staff 1, green, 100 ms allowed
+60.50 playing, exercise 0, row 3 · share 848 · 0 of 0
+60.51 playing, exercise 0, row 3 · share 844 · 0 of 0
+    log 1060.836 released 46 after 328 of 333 ms, 66 asked at 26880
+    log 1060.836 hit 48 0 ms at 27040 staff 1, green, 100 ms allowed
+    log 1061.504 released 48 after 661 of 666 ms, 383 asked at 27040
+    log 1061.504 hit 46 0 ms at 27360 staff 1, green, 100 ms allowed
+    log 1061.836 released 46 after 328 of 333 ms, 66 asked at 27360
+    log 1061.836 hit 48 0 ms at 27520 staff 1, green, 100 ms allowed
+61.84 playing, exercise 0, row 3 · share 839 · 0 of 0
+    log 1062.504 released 48 after 661 of 666 ms, 383 asked at 27520
+    log 1062.504 hit 46 0 ms at 27840 staff 1, green, 100 ms allowed
+    log 1062.836 released 46 after 328 of 333 ms, 66 asked at 27840
+    log 1062.836 hit 48 0 ms at 28000 staff 1, green, 100 ms allowed
+    log 1063.504 released 48 after 661 of 666 ms, 383 asked at 28000
+    log 1063.504 hit 46 0 ms at 28320 staff 1, green, 100 ms allowed
+    log 1063.836 released 46 after 328 of 333 ms, 66 asked at 28320
+    log 1063.836 hit 48 0 ms at 28480 staff 1, green, 100 ms allowed
+    log 1064.504 released 48 after 661 of 666 ms, 383 asked at 28480
+    log 1064.504 hit 46 0 ms at 28800 staff 1, green, 100 ms allowed
+64.50 playing, exercise 0, row 3 · share 846 · 0 of 0
+    log 1068.504 judged harmonic:trills:1o3:h1:s2:a3:snap:echoLouder: 81 green, 40 yellow, 0 red of 121, 0 other keys; timing within 100 ms; uneven: 40 accents too weak; yellow at 0 staff 1: B♭ soft, there is an accent; yellow at 640 staff 1: C soft, there is an accent; yellow at 1440 staff 1: B♭ soft, there is an accent; yellow at 2080 staff 1: D soft, there is an accent; yellow at 2880 staff 1: C soft, there is an accent; yellow at 3520 staff 1: D soft, there is an accent; yellow at 4320 staff 1: D soft, there is an accent; yellow at 4960 staff 1: E♭ soft, there is an accent; yellow at 5760 staff 1: E♭ soft, there is an accent; yellow at 6400 staff 1: G♭ soft, there is an accent; yellow at 7200 staff 1: E♭ soft, there is an accent; yellow at 7840 staff 1: G soft, there is an accent; yellow at 8640 staff 1: G♭ soft, there is an accent; yellow at 9280 staff 1: G soft, there is an accent; yellow at 10080 staff 1: G soft, there is an accent; yellow at 10720 staff 1: A soft, there is an accent; yellow at 11520 staff 1: A soft, there is an accent; yellow at 12160 staff 1: B♭ soft, there is an accent; yellow at 12960 staff 1: A soft, there is an accent; yellow at 13600 staff 1: C soft, there is an accent; yellow at 14400 staff 1: B♭ soft, there is an accent; yellow at 15040 staff 1: C soft, there is an accent; yellow at 15840 staff 1: A soft, there is an accent; yellow at 16480 staff 1: B♭ soft, there is an accent; yellow at 17280 staff 1: G soft, there is an accent; yellow at 17920 staff 1: A soft, there is an accent; yellow at 18720 staff 1: G soft, there is an accent; yellow at 19360 staff 1: G soft, there is an accent; yellow at 20160 staff 1: G♭ soft, there is an accent; yellow at 21600 staff 1: E♭ soft, there is an accent; yellow at 22240 staff 1: G♭ soft, there is an accent; yellow at 23040 staff 1: D soft, there is an accent; yellow at 23680 staff 1: E♭ soft, there is an accent; yellow at 24480 staff 1: D soft, there is an accent; yellow at 25120 staff 1: D soft, there is an accent; yellow at 25920 staff 1: C soft, there is an accent; yellow at 26560 staff 1: D soft, there is an accent; yellow at 27360 staff 1: B♭ soft, there is an accent; yellow at 28000 staff 1: C soft, there is an accent; yellow at 28800 staff 1: B♭ soft, there is an accent
+    log 1068.504 report dynamics 0 of 15 (f too soft, p no softer than before)
+    log 1068.504 exercise harmonic:trills:1o3:h1:s2:a3:snap:echoLouder in Gm right 0.834 staves [1.0, 0.834] tempo 60
+    log 1068.504 push harmonic:trills:1o3:h1:s2:a3:snap mistake: not clean at 60: 4 in free tempo, then 40
+    log 1068.504 report 83% right · not clean at 60: bar 1 of 16: B♭ soft, there is an accent; in all 40 accents too weak · 4 in free tempo, then 40 · dynamics 0 of 15 (f too soft, p no softer than before)
+    log 1068.504 line 24 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1068.504 0 beats counted before harmonic:trills:1o3:h1:s2:a3:snap:echoLouder, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1068.504 practice round harmonic:trills:1o3:h1:s2:a3:snap:echoLouder in Gm at 0.0 from 0: G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · Free tempo, round 1 of 4
+    log 1068.504 released 46 after 4003 of 4000 ms, 3000 asked at 28800
+    log 1068.504 hit 46 at 0 staff 1, no beat
+68.50 what to do, number 2: Scales and exercises: Fingers | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What to play: The written notes, with the written fingering.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+68.50 playing, exercise 1, row 4 · asks whether it is done · share 835 · 0 of 0 · says 83% right · not clean at 60: bar 1 of 16: B♭ soft, there is an accent; in all 40 accents too weak · 4 in free tempo, then 40 · dynamics 0 of 15 (f too soft, p no softer than before) · figures time ± 0 ms · loudness ± 2
+    log 1068.808 hit 48 at 160 staff 1, no beat
+    log 1069.112 hit 46 at 480 staff 1, no beat
+    log 1069.416 hit 48 at 640 staff 1, no beat
+    log 1069.720 hit 46 at 960 staff 1, no beat
+    log 1070.024 hit 48 at 1120 staff 1, no beat
+    log 1070.328 hit 46 at 1440 staff 1, no beat
+    log 1070.632 hit 48 at 1600 staff 1, no beat
+    log 1070.936 hit 48 at 1920 staff 1, no beat
+    log 1071.240 hit 50 at 2080 staff 1, no beat
+    log 1071.544 hit 48 at 2400 staff 1, no beat
+    log 1071.848 hit 50 at 2560 staff 1, no beat
+    log 1072.152 hit 48 at 2880 staff 1, no beat
+    log 1072.456 hit 50 at 3040 staff 1, no beat
+    log 1072.760 hit 48 at 3360 staff 1, no beat
+    log 1073.064 hit 50 at 3520 staff 1, no beat
+    log 1073.368 hit 50 at 3840 staff 1, no beat
+    log 1073.672 hit 51 at 4000 staff 1, no beat
+    log 1073.976 hit 50 at 4320 staff 1, no beat
+    log 1074.280 hit 51 at 4480 staff 1, no beat
+    log 1074.584 hit 50 at 4800 staff 1, no beat
+    log 1074.888 hit 51 at 4960 staff 1, no beat
+    log 1075.192 hit 50 at 5280 staff 1, no beat
+    log 1075.496 hit 51 at 5440 staff 1, no beat
+    log 1075.800 hit 51 at 5760 staff 1, no beat
+    log 1076.104 hit 54 at 5920 staff 1, no beat
+    log 1076.408 free 39: not what comes at 6240
+    log 1077.016 hit 51 at 6240 staff 1, no beat
+    log 1077.320 hit 54 at 6400 staff 1, no beat
+    log 1077.624 hit 51 at 6720 staff 1, no beat
+    log 1077.928 hit 54 at 6880 staff 1, no beat
+    log 1078.232 free 54: no place in the music is certain
+    log 1078.536 free: from 6400 on once more
+    log 1078.536 hit 51 at 7200 staff 1, no beat
+    log 1078.536 hit 54 at 7360 staff 1, no beat
+    log 1078.536 hit 54 at 7680 staff 1, no beat
+    log 1078.536 hit 55 at 7840 staff 1, no beat
+78.54 playing, exercise 1, row 5 · asks whether it is done · share 835 · 0 of 0 · says 83% right · not clean at 60: bar 1 of 16: B♭ soft, there is an accent; in all 40 accents too weak · 4 in free tempo, then 40 · dynamics 0 of 15 (f too soft, p no softer than before) · figures time ± 0 ms · loudness ± 2
+    log 1078.840 hit 54 at 8160 staff 1, no beat
+    log 1079.144 hit 55 at 8320 staff 1, no beat
+    log 1079.448 hit 54 at 8640 staff 1, no beat
+    log 1079.752 hit 55 at 8800 staff 1, no beat
+    log 1080.056 hit 54 at 9120 staff 1, no beat
+    log 1080.360 hit 55 at 9280 staff 1, no beat
+    log 1080.664 free 43: not what comes at 9600
+    log 1080.968 free 57: not what comes at 9600
+    log 1081.272 hit 55 at 9600 staff 1, no beat
+    log 1081.576 hit 57 at 9760 staff 1, no beat
+    log 1081.880 hit 55 at 10080 staff 1, no beat
+    log 1082.184 hit 57 at 10240 staff 1, no beat
+    log 1082.488 hit 55 at 10560 staff 1, no beat
+    log 1082.792 free 61: not what comes at 10720
+    log 1083.096 hit 57 at 10720 staff 1, no beat
+    log 1083.400 free 58: not what comes at 11040
+    log 1083.704 free 57: no place in the music is certain
+    log 1084.008 free 58: no place in the music is certain
+    log 1084.312 free 57: no place in the music is certain
+    log 1084.616 free 58: no place in the music is certain
+    log 1084.920 free 57: no place in the music is certain
+    log 1085.224 free 58: no place in the music is certain
+    log 1085.528 free: from 10240 on once more
+    log 1085.528 hit 55 at 11040 staff 1, no beat
+    log 1085.528 hit 57 at 11200 staff 1, no beat
+    log 1085.528 hit 57 at 11520 staff 1, no beat
+    log 1085.528 hit 58 at 11680 staff 1, no beat
+    log 1085.528 hit 57 at 12000 staff 1, no beat
+    log 1085.528 hit 58 at 12160 staff 1, no beat
+    log 1085.528 hit 57 at 12480 staff 1, no beat
+    log 1085.528 hit 58 at 12640 staff 1, no beat
+    log 1085.528 hit 57 at 12960 staff 1, no beat
+    log 1085.528 hit 58 at 13120 staff 1, no beat
+    log 1085.528 hit 58 at 13440 staff 1, no beat
+    log 1085.832 hit 60 at 13600 staff 1, no beat
+    log 1086.136 hit 58 at 13920 staff 1, no beat
+    log 1086.440 hit 60 at 14080 staff 1, no beat
+    log 1086.744 hit 58 at 14400 staff 1, no beat
+    log 1087.048 hit 60 at 14560 staff 1, no beat
+    log 1087.352 hit 58 at 14880 staff 1, no beat
+    log 1087.656 hit 60 at 15040 staff 1, no beat
+87.66 playing, exercise 1, row 6 · asks whether it is done · share 835 · 0 of 0 · says 83% right · not clean at 60: bar 1 of 16: B♭ soft, there is an accent; in all 40 accents too weak · 4 in free tempo, then 40 · dynamics 0 of 15 (f too soft, p no softer than before) · figures time ± 0 ms · loudness ± 2
+    log 1087.960 hit 57 at 15360 staff 1, no beat
+    log 1088.264 hit 58 at 15520 staff 1, no beat
+    log 1088.568 hit 57 at 15840 staff 1, no beat
+    log 1088.872 hit 58 at 16000 staff 1, no beat
+    log 1089.176 hit 57 at 16320 staff 1, no beat
+    log 1089.480 hit 58 at 16480 staff 1, no beat
+    log 1089.784 hit 57 at 16800 staff 1, no beat
+    log 1090.088 hit 58 at 16960 staff 1, no beat
+    log 1090.392 hit 55 at 17280 staff 1, no beat
+    log 1090.696 hit 57 at 17440 staff 1, no beat
+    log 1091.000 hit 55 at 17760 staff 1, no beat
+    log 1091.304 hit 57 at 17920 staff 1, no beat
+    log 1091.608 hit 55 at 18240 staff 1, no beat
+    log 1091.912 free 61: not what comes at 18400
+    log 1092.520 hit 57 at 18400 staff 1, no beat
+    log 1092.824 free 54: no place in the music is certain
+    log 1093.128 free 55: no place in the music is certain
+    log 1093.432 free: from 18720 on once more
+    log 1093.432 hit 55 at 18720 staff 1, no beat
+    log 1093.432 hit 57 at 18880 staff 1, no beat
+    log 1093.432 hit 54 at 19200 staff 1, no beat
+    log 1093.432 hit 55 at 19360 staff 1, no beat
+    log 1093.432 hit 54 at 19680 staff 1, no beat
+    log 1093.736 hit 55 at 19840 staff 1, no beat
+    log 1094.040 hit 54 at 20160 staff 1, no beat
+    log 1094.344 hit 55 at 20320 staff 1, no beat
+    log 1094.648 hit 54 at 20640 staff 1, no beat
+    log 1094.952 hit 55 at 20800 staff 1, no beat
+    log 1095.256 hit 51 at 21120 staff 1, no beat
+    log 1095.560 hit 54 at 21280 staff 1, no beat
+    log 1095.864 hit 51 at 21600 staff 1, no beat
+    log 1096.168 hit 54 at 21760 staff 1, no beat
+    log 1096.472 hit 51 at 22080 staff 1, no beat
+    log 1096.776 hit 54 at 22240 staff 1, no beat
+    log 1097.080 hit 51 at 22560 staff 1, no beat
+    log 1097.384 hit 54 at 22720 staff 1, no beat
+97.39 playing, exercise 1, row 7 · asks whether it is done · share 835 · 0 of 0 · says 83% right · not clean at 60: bar 1 of 16: B♭ soft, there is an accent; in all 40 accents too weak · 4 in free tempo, then 40 · dynamics 0 of 15 (f too soft, p no softer than before) · figures time ± 0 ms · loudness ± 2
+    log 1097.688 hit 50 at 23040 staff 1, no beat
+    log 1097.992 hit 51 at 23200 staff 1, no beat
+    log 1098.296 hit 50 at 23520 staff 1, no beat
+    log 1098.600 hit 51 at 23680 staff 1, no beat
+    log 1098.904 hit 50 at 24000 staff 1, no beat
+    log 1099.208 hit 51 at 24160 staff 1, no beat
+    log 1099.512 hit 50 at 24480 staff 1, no beat
+    log 1099.816 hit 51 at 24640 staff 1, no beat
+    log 1100.120 hit 48 at 24960 staff 1, no beat
+    log 1100.424 hit 50 at 25120 staff 1, no beat
+    log 1100.728 hit 48 at 25440 staff 1, no beat
+    log 1101.032 hit 50 at 25600 staff 1, no beat
+    log 1101.336 hit 48 at 25920 staff 1, no beat
+    log 1101.640 hit 50 at 26080 staff 1, no beat
+    log 1101.944 hit 48 at 26400 staff 1, no beat
+    log 1102.248 hit 50 at 26560 staff 1, no beat
+    log 1102.552 hit 46 at 26880 staff 1, no beat
+    log 1102.856 hit 48 at 27040 staff 1, no beat
+    log 1103.160 hit 46 at 27360 staff 1, no beat
+    log 1103.464 hit 48 at 27520 staff 1, no beat
+    log 1103.768 hit 46 at 27840 staff 1, no beat
+    log 1104.072 hit 48 at 28000 staff 1, no beat
+    log 1104.376 hit 46 at 28320 staff 1, no beat
+    log 1104.680 hit 48 at 28480 staff 1, no beat
+    log 1104.984 hit 46 at 28800 staff 1, no beat
+    log 1105.288 done with harmonic:trills:1o3:h1:s2:a3:snap:echoLouder
+    log 1105.288 practice round harmonic:trills:1o3:h1:s2:a3:snap:echoLouder in Gm in free tempo
+    log 1105.288 0 beats counted before harmonic:trills:1o3:h1:s2:a3:snap:echoLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1105.288 practice round harmonic:trills:1o3:h1:s2:a3:snap:echoLouder in Gm at 0.0 from 0: G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · Free tempo, round 2 of 4
+105.29 playing, exercise 2, row 8 · asks whether it is done · share 835 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1105.592 hit 46 at 0 staff 1, no beat
+    log 1105.896 hit 48 at 160 staff 1, no beat
+    log 1106.200 hit 46 at 480 staff 1, no beat
+    log 1106.504 hit 48 at 640 staff 1, no beat
+    log 1106.808 hit 46 at 960 staff 1, no beat
+    log 1107.112 hit 48 at 1120 staff 1, no beat
+    log 1107.416 hit 46 at 1440 staff 1, no beat
+    log 1107.720 hit 48 at 1600 staff 1, no beat
+    log 1108.024 hit 48 at 1920 staff 1, no beat
+    log 1108.328 hit 50 at 2080 staff 1, no beat
+    log 1108.632 hit 48 at 2400 staff 1, no beat
+    log 1108.936 hit 50 at 2560 staff 1, no beat
+    log 1109.240 hit 48 at 2880 staff 1, no beat
+    log 1109.544 hit 50 at 3040 staff 1, no beat
+    log 1109.848 hit 48 at 3360 staff 1, no beat
+    log 1110.152 hit 50 at 3520 staff 1, no beat
+    log 1110.456 hit 50 at 3840 staff 1, no beat
+    log 1110.760 hit 51 at 4000 staff 1, no beat
+    log 1111.064 hit 50 at 4320 staff 1, no beat
+    log 1111.368 hit 51 at 4480 staff 1, no beat
+    log 1111.672 hit 50 at 4800 staff 1, no beat
+    log 1111.976 hit 51 at 4960 staff 1, no beat
+    log 1112.280 hit 50 at 5280 staff 1, no beat
+    log 1112.584 hit 51 at 5440 staff 1, no beat
+    log 1112.888 hit 51 at 5760 staff 1, no beat
+    log 1113.192 hit 54 at 5920 staff 1, no beat
+    log 1113.496 hit 51 at 6240 staff 1, no beat
+    log 1113.800 hit 54 at 6400 staff 1, no beat
+    log 1114.104 hit 51 at 6720 staff 1, no beat
+    log 1114.408 hit 54 at 6880 staff 1, no beat
+    log 1114.712 hit 51 at 7200 staff 1, no beat
+    log 1115.016 hit 54 at 7360 staff 1, no beat
+115.02 playing, exercise 2, row 9 · asks whether it is done · share 835 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1115.320 hit 54 at 7680 staff 1, no beat
+    log 1115.624 hit 55 at 7840 staff 1, no beat
+    log 1115.928 hit 54 at 8160 staff 1, no beat
+    log 1116.232 hit 55 at 8320 staff 1, no beat
+    log 1116.536 hit 54 at 8640 staff 1, no beat
+    log 1116.840 hit 55 at 8800 staff 1, no beat
+    log 1117.144 hit 54 at 9120 staff 1, no beat
+    log 1117.448 hit 55 at 9280 staff 1, no beat
+    log 1117.752 hit 55 at 9600 staff 1, no beat
+    log 1118.056 hit 57 at 9760 staff 1, no beat
+    log 1118.360 hit 55 at 10080 staff 1, no beat
+    log 1118.664 hit 57 at 10240 staff 1, no beat
+    log 1118.968 hit 55 at 10560 staff 1, no beat
+    log 1119.272 hit 57 at 10720 staff 1, no beat
+    log 1119.576 hit 55 at 11040 staff 1, no beat
+    log 1119.880 hit 57 at 11200 staff 1, no beat
+    log 1120.184 hit 57 at 11520 staff 1, no beat
+    log 1120.488 hit 58 at 11680 staff 1, no beat
+    log 1120.792 hit 57 at 12000 staff 1, no beat
+    log 1121.096 hit 58 at 12160 staff 1, no beat
+    log 1121.400 hit 57 at 12480 staff 1, no beat
+    log 1121.704 hit 58 at 12640 staff 1, no beat
+    log 1122.008 hit 57 at 12960 staff 1, no beat
+    log 1122.312 hit 58 at 13120 staff 1, no beat
+    log 1122.616 hit 58 at 13440 staff 1, no beat
+    log 1122.920 hit 60 at 13600 staff 1, no beat
+    log 1123.224 hit 58 at 13920 staff 1, no beat
+    log 1123.528 hit 60 at 14080 staff 1, no beat
+    log 1123.832 hit 58 at 14400 staff 1, no beat
+    log 1124.136 hit 60 at 14560 staff 1, no beat
+    log 1124.440 hit 58 at 14880 staff 1, no beat
+    log 1124.744 hit 60 at 15040 staff 1, no beat
+124.75 playing, exercise 2, row 10 · asks whether it is done · share 835 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1125.048 hit 57 at 15360 staff 1, no beat
+    log 1125.352 hit 58 at 15520 staff 1, no beat
+    log 1125.656 hit 57 at 15840 staff 1, no beat
+    log 1125.960 hit 58 at 16000 staff 1, no beat
+    log 1126.264 hit 57 at 16320 staff 1, no beat
+    log 1126.568 hit 58 at 16480 staff 1, no beat
+    log 1126.872 hit 57 at 16800 staff 1, no beat
+    log 1127.176 hit 58 at 16960 staff 1, no beat
+    log 1127.480 hit 55 at 17280 staff 1, no beat
+    log 1127.784 hit 57 at 17440 staff 1, no beat
+    log 1128.088 hit 55 at 17760 staff 1, no beat
+    log 1128.392 hit 57 at 17920 staff 1, no beat
+    log 1128.696 hit 55 at 18240 staff 1, no beat
+    log 1129.000 hit 57 at 18400 staff 1, no beat
+    log 1129.304 hit 55 at 18720 staff 1, no beat
+    log 1129.608 hit 57 at 18880 staff 1, no beat
+    log 1129.912 hit 54 at 19200 staff 1, no beat
+    log 1130.216 hit 55 at 19360 staff 1, no beat
+    log 1130.520 hit 54 at 19680 staff 1, no beat
+    log 1130.824 hit 55 at 19840 staff 1, no beat
+    log 1131.128 hit 54 at 20160 staff 1, no beat
+    log 1131.432 hit 55 at 20320 staff 1, no beat
+    log 1131.736 hit 54 at 20640 staff 1, no beat
+    log 1132.040 hit 55 at 20800 staff 1, no beat
+    log 1132.344 hit 51 at 21120 staff 1, no beat
+    log 1132.648 hit 54 at 21280 staff 1, no beat
+    log 1132.952 hit 51 at 21600 staff 1, no beat
+    log 1133.256 hit 54 at 21760 staff 1, no beat
+    log 1133.560 hit 51 at 22080 staff 1, no beat
+    log 1133.864 hit 54 at 22240 staff 1, no beat
+    log 1134.168 hit 51 at 22560 staff 1, no beat
+    log 1134.472 hit 54 at 22720 staff 1, no beat
+134.48 playing, exercise 2, row 11 · asks whether it is done · share 835 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1134.776 hit 50 at 23040 staff 1, no beat
+    log 1135.080 hit 51 at 23200 staff 1, no beat
+    log 1135.384 hit 50 at 23520 staff 1, no beat
+    log 1135.688 hit 51 at 23680 staff 1, no beat
+    log 1135.992 hit 50 at 24000 staff 1, no beat
+    log 1136.296 hit 51 at 24160 staff 1, no beat
+    log 1136.600 hit 50 at 24480 staff 1, no beat
+    log 1136.904 hit 51 at 24640 staff 1, no beat
+    log 1137.208 hit 48 at 24960 staff 1, no beat
+    log 1137.512 hit 50 at 25120 staff 1, no beat
+    log 1137.816 hit 48 at 25440 staff 1, no beat
+    log 1138.120 hit 50 at 25600 staff 1, no beat
+    log 1138.424 hit 48 at 25920 staff 1, no beat
+    log 1138.728 hit 50 at 26080 staff 1, no beat
+    log 1139.032 hit 48 at 26400 staff 1, no beat
+    log 1139.336 hit 50 at 26560 staff 1, no beat
+    log 1139.640 hit 46 at 26880 staff 1, no beat
+    log 1139.944 hit 48 at 27040 staff 1, no beat
+    log 1140.248 hit 46 at 27360 staff 1, no beat
+    log 1140.552 hit 48 at 27520 staff 1, no beat
+    log 1140.856 hit 46 at 27840 staff 1, no beat
+    log 1141.160 hit 48 at 28000 staff 1, no beat
+    log 1141.464 hit 46 at 28320 staff 1, no beat
+    log 1141.768 hit 48 at 28480 staff 1, no beat
+    log 1142.072 hit 46 at 28800 staff 1, no beat
+    log 1142.376 done with harmonic:trills:1o3:h1:s2:a3:snap:echoLouder
+    log 1142.376 practice round harmonic:trills:1o3:h1:s2:a3:snap:echoLouder in Gm in free tempo
+    log 1142.376 0 beats counted before harmonic:trills:1o3:h1:s2:a3:snap:echoLouder, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1142.376 practice round harmonic:trills:1o3:h1:s2:a3:snap:echoLouder in Gm at 0.0 from 0: G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · Free tempo, round 3 of 4
+142.38 playing, exercise 3, row 12 · asks whether it is done · share 835 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1142.680 hit 46 at 0 staff 1, no beat
+    log 1142.984 hit 48 at 160 staff 1, no beat
+    log 1143.288 hit 46 at 480 staff 1, no beat
+    log 1143.592 hit 48 at 640 staff 1, no beat
+    log 1143.896 hit 46 at 960 staff 1, no beat
+    log 1144.200 hit 48 at 1120 staff 1, no beat
+    log 1144.504 hit 46 at 1440 staff 1, no beat
+    log 1144.808 hit 48 at 1600 staff 1, no beat
+    log 1145.112 hit 48 at 1920 staff 1, no beat
+    log 1145.416 hit 50 at 2080 staff 1, no beat
+    log 1145.720 hit 48 at 2400 staff 1, no beat
+    log 1146.024 hit 50 at 2560 staff 1, no beat
+    log 1146.328 hit 48 at 2880 staff 1, no beat
+    log 1146.632 hit 50 at 3040 staff 1, no beat
+    log 1146.936 hit 48 at 3360 staff 1, no beat
+    log 1147.240 hit 50 at 3520 staff 1, no beat
+    log 1147.544 hit 50 at 3840 staff 1, no beat
+    log 1147.848 hit 51 at 4000 staff 1, no beat
+    log 1148.152 hit 50 at 4320 staff 1, no beat
+    log 1148.456 hit 51 at 4480 staff 1, no beat
+    log 1148.760 hit 50 at 4800 staff 1, no beat
+    log 1149.064 hit 51 at 4960 staff 1, no beat
+    log 1149.368 hit 50 at 5280 staff 1, no beat
+    log 1149.672 hit 51 at 5440 staff 1, no beat
+    log 1149.976 hit 51 at 5760 staff 1, no beat
+    log 1150.004 technique stops after 3 exercises
+150.00 stopped, exercise 3, row 12 · share 835 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+150.00 exercise 0: harmonic:trills:1o3:h1:s2:a3:snap:echoLouder, Gm, 60 a minute, 30720 long, G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · 60 quarter notes a minute · try at 60, all by the player, hand 1
+  notes 0+1920:0 0+160:46l 160+320:48l 480+160:46l 640+320:48l 960+160:46l 1120+320:48l 1440+160:46l 1600+320:48l 1920+1920:0 1920+160:48l 2080+320:50l 2400+160:48l 2560+320:50l 2880+160:48l 3040+320:50l 3360+160:48l 3520+320:50l 3840+1920:0 3840+160:50l 4000+320:51l 4320+160:50l 4480+320:51l 4800+160:50l 4960+320:51l 5280+160:50l 5440+320:51l 5760+1920:0 5760+160:51l 5920+320:54l 6240+160:51l 6400+320:54l 6720+160:51l 6880+320:54l 7200+160:51l 7360+320:54l 7680+1920:0 7680+160:54l 7840+320:55l 8160+160:54l 8320+320:55l 8640+160:54l 8800+320:55l 9120+160:54l 9280+320:55l 9600+1920:0 9600+160:55l 9760+320:57l 10080+160:55l 10240+320:57l 10560+160:55l 10720+320:57l 11040+160:55l 11200+320:57l 11520+1920:0 11520+160:57l 11680+320:58l 12000+160:57l 12160+320:58l 12480+160:57l 12640+320:58l 12960+160:57l 13120+320:58l 13440+1920:0 13440+160:58l 13600+320:60l 13920+160:58l 14080+320:60l 14400+160:58l 14560+320:60l 14880+160:58l 15040+320:60l 15360+1920:0 15360+160:57l 15520+320:58l 15840+160:57l 16000+320:58l 16320+160:57l 16480+320:58l 16800+160:57l 16960+320:58l 17280+1920:0 17280+160:55l 17440+320:57l 17760+160:55l 17920+320:57l 18240+160:55l 18400+320:57l 18720+160:55l 18880+320:57l 19200+1920:0 19200+160:54l 19360+320:55l 19680+160:54l 19840+320:55l 20160+160:54l 20320+320:55l 20640+160:54l 20800+320:55l 21120+1920:0 21120+160:51l 21280+320:54l 21600+160:51l 21760+320:54l 22080+160:51l 22240+320:54l 22560+160:51l 22720+320:54l 23040+1920:0 23040+160:50l 23200+320:51l 23520+160:50l 23680+320:51l 24000+160:50l 24160+320:51l 24480+160:50l 24640+320:51l 24960+1920:0 24960+160:48l 25120+320:50l 25440+160:48l 25600+320:50l 25920+160:48l 26080+320:50l 26400+160:48l 26560+320:50l 26880+1920:0 26880+160:46l 27040+320:48l 27360+160:46l 27520+320:48l 27840+160:46l 28000+320:48l 28320+160:46l 28480+320:48l 28800+1920:0 28800+1920:46l
+  marks -yggyggyg-gyggyggy-ggyggygg-yggyggyg-gyggyggy-ggyggygg-yggyggyg-gyggyggy-ggyggygg-yggyggyg-gyggyggg-ggyggygg-yggyggyg-gyggyggy-ggyggygg-y, 101.0 of 121
+  signs level(5.0)@0 level(2.0)@1920 level(5.0)@3840 level(2.0)@5760 level(5.0)@7680 level(2.0)@9600 level(5.0)@11520 level(2.0)@13440 level(5.0)@15360 level(2.0)@17280 level(5.0)@19200 level(2.0)@21120 level(5.0)@23040 level(2.0)@24960 level(5.0)@26880 level(2.0)@28800
+  off at 0: soft | B♭ soft, there is an accent
+  off at 640: soft | C soft, there is an accent
+  off at 1440: soft | B♭ soft, there is an accent
+  off at 2080: soft | D soft, there is an accent
+  off at 2880: soft | C soft, there is an accent
+  off at 3520: soft | D soft, there is an accent
+  off at 4320: soft | D soft, there is an accent
+  off at 4960: soft | E♭ soft, there is an accent
+  off at 5760: soft | E♭ soft, there is an accent
+  off at 6400: soft | G♭ soft, there is an accent
+  off at 7200: soft | E♭ soft, there is an accent
+  off at 7840: soft | G soft, there is an accent
+  off at 8640: soft | G♭ soft, there is an accent
+  off at 9280: soft | G soft, there is an accent
+  off at 10080: soft | G soft, there is an accent
+  off at 10720: soft | A soft, there is an accent
+  off at 11520: soft | A soft, there is an accent
+  off at 12160: soft | B♭ soft, there is an accent
+  off at 12960: soft | A soft, there is an accent
+  off at 13600: soft | C soft, there is an accent
+  off at 14400: soft | B♭ soft, there is an accent
+  off at 15040: soft | C soft, there is an accent
+  off at 15840: soft | A soft, there is an accent
+  off at 16480: soft | B♭ soft, there is an accent
+  off at 17280: soft | G soft, there is an accent
+  off at 17920: soft | A soft, there is an accent
+  off at 18720: soft | G soft, there is an accent
+  off at 19360: soft | G soft, there is an accent
+  off at 20160: soft | G♭ soft, there is an accent
+  off at 21600: soft | E♭ soft, there is an accent
+  off at 22240: soft | G♭ soft, there is an accent
+  off at 23040: soft | D soft, there is an accent
+  off at 23680: soft | E♭ soft, there is an accent
+  off at 24480: soft | D soft, there is an accent
+  off at 25120: soft | D soft, there is an accent
+  off at 25920: soft | C soft, there is an accent
+  off at 26560: soft | D soft, there is an accent
+  off at 27360: soft | B♭ soft, there is an accent
+  off at 28000: soft | C soft, there is an accent
+  off at 28800: soft | B♭ soft, there is an accent
+  wrong keys 
+  81 green, 40 yellow, 0 red of 121, 0 other keys; timing within 100 ms; uneven: 40 accents too weak; yellow at 0 staff 1: B♭ soft, there is an accent; yellow at 640 staff 1: C soft, there is an accent; yellow at 1440 staff 1: B♭ soft, there is an accent; yellow at 2080 staff 1: D soft, there is an accent; yellow at 2880 staff 1: C soft, there is an accent; yellow at 3520 staff 1: D soft, there is an accent; yellow at 4320 staff 1: D soft, there is an accent; yellow at 4960 staff 1: E♭ soft, there is an accent; yellow at 5760 staff 1: E♭ soft, there is an accent; yellow at 6400 staff 1: G♭ soft, there is an accent; yellow at 7200 staff 1: E♭ soft, there is an accent; yellow at 7840 staff 1: G soft, there is an accent; yellow at 8640 staff 1: G♭ soft, there is an accent; yellow at 9280 staff 1: G soft, there is an accent; yellow at 10080 staff 1: G soft, there is an accent; yellow at 10720 staff 1: A soft, there is an accent; yellow at 11520 staff 1: A soft, there is an accent; yellow at 12160 staff 1: B♭ soft, there is an accent; yellow at 12960 staff 1: A soft, there is an accent; yellow at 13600 staff 1: C soft, there is an accent; yellow at 14400 staff 1: B♭ soft, there is an accent; yellow at 15040 staff 1: C soft, there is an accent; yellow at 15840 staff 1: A soft, there is an accent; yellow at 16480 staff 1: B♭ soft, there is an accent; yellow at 17280 staff 1: G soft, there is an accent; yellow at 17920 staff 1: A soft, there is an accent; yellow at 18720 staff 1: G soft, there is an accent; yellow at 19360 staff 1: G soft, there is an accent; yellow at 20160 staff 1: G♭ soft, there is an accent; yellow at 21600 staff 1: E♭ soft, there is an accent; yellow at 22240 staff 1: G♭ soft, there is an accent; yellow at 23040 staff 1: D soft, there is an accent; yellow at 23680 staff 1: E♭ soft, there is an accent; yellow at 24480 staff 1: D soft, there is an accent; yellow at 25120 staff 1: D soft, there is an accent; yellow at 25920 staff 1: C soft, there is an accent; yellow at 26560 staff 1: D soft, there is an accent; yellow at 27360 staff 1: B♭ soft, there is an accent; yellow at 28000 staff 1: C soft, there is an accent; yellow at 28800 staff 1: B♭ soft, there is an accent
+150.00 exercise 1: harmonic:trills:1o3:h1:s2:a3:snap:echoLouder, Gm, 40 a minute, 30720 long, G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · Free tempo, round 1 of 4, all by the player, hand 1, in free tempo
+  notes 0+1920:0 0+160:46l 160+320:48l 480+160:46l 640+320:48l 960+160:46l 1120+320:48l 1440+160:46l 1600+320:48l 1920+1920:0 1920+160:48l 2080+320:50l 2400+160:48l 2560+320:50l 2880+160:48l 3040+320:50l 3360+160:48l 3520+320:50l 3840+1920:0 3840+160:50l 4000+320:51l 4320+160:50l 4480+320:51l 4800+160:50l 4960+320:51l 5280+160:50l 5440+320:51l 5760+1920:0 5760+160:51l 5920+320:54l 6240+160:51l 6400+320:54l 6720+160:51l 6880+320:54l 7200+160:51l 7360+320:54l 7680+1920:0 7680+160:54l 7840+320:55l 8160+160:54l 8320+320:55l 8640+160:54l 8800+320:55l 9120+160:54l 9280+320:55l 9600+1920:0 9600+160:55l 9760+320:57l 10080+160:55l 10240+320:57l 10560+160:55l 10720+320:57l 11040+160:55l 11200+320:57l 11520+1920:0 11520+160:57l 11680+320:58l 12000+160:57l 12160+320:58l 12480+160:57l 12640+320:58l 12960+160:57l 13120+320:58l 13440+1920:0 13440+160:58l 13600+320:60l 13920+160:58l 14080+320:60l 14400+160:58l 14560+320:60l 14880+160:58l 15040+320:60l 15360+1920:0 15360+160:57l 15520+320:58l 15840+160:57l 16000+320:58l 16320+160:57l 16480+320:58l 16800+160:57l 16960+320:58l 17280+1920:0 17280+160:55l 17440+320:57l 17760+160:55l 17920+320:57l 18240+160:55l 18400+320:57l 18720+160:55l 18880+320:57l 19200+1920:0 19200+160:54l 19360+320:55l 19680+160:54l 19840+320:55l 20160+160:54l 20320+320:55l 20640+160:54l 20800+320:55l 21120+1920:0 21120+160:51l 21280+320:54l 21600+160:51l 21760+320:54l 22080+160:51l 22240+320:54l 22560+160:51l 22720+320:54l 23040+1920:0 23040+160:50l 23200+320:51l 23520+160:50l 23680+320:51l 24000+160:50l 24160+320:51l 24480+160:50l 24640+320:51l 24960+1920:0 24960+160:48l 25120+320:50l 25440+160:48l 25600+320:50l 25920+160:48l 26080+320:50l 26400+160:48l 26560+320:50l 26880+1920:0 26880+160:46l 27040+320:48l 27360+160:46l 27520+320:48l 27840+160:46l 28000+320:48l 28320+160:46l 28480+320:48l 28800+1920:0 28800+1920:46l
+  marks -gggggggg-gggggggg-gggggggg-gg-ggggg-gggggggg----ggggg-gggggggg-gggggggg-gggggggg-ggggg-gg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-g, 0.0 of 0
+  signs level(5.0)@0 level(2.0)@1920 level(5.0)@3840 level(2.0)@5760 level(5.0)@7680 level(2.0)@9600 level(5.0)@11520 level(2.0)@13440 level(5.0)@15360 level(2.0)@17280 level(5.0)@19200 level(2.0)@21120 level(5.0)@23040 level(2.0)@24960 level(5.0)@26880 level(2.0)@28800
+
+  wrong keys 
+  116 green, 0 yellow, 0 red of 121, 6 other keys; no beat; not to its end
+150.00 exercise 2: harmonic:trills:1o3:h1:s2:a3:snap:echoLouder, Gm, 40 a minute, 30720 long, G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · Free tempo, round 2 of 4, all by the player, hand 1, in free tempo
+  notes 0+1920:0 0+160:46l 160+320:48l 480+160:46l 640+320:48l 960+160:46l 1120+320:48l 1440+160:46l 1600+320:48l 1920+1920:0 1920+160:48l 2080+320:50l 2400+160:48l 2560+320:50l 2880+160:48l 3040+320:50l 3360+160:48l 3520+320:50l 3840+1920:0 3840+160:50l 4000+320:51l 4320+160:50l 4480+320:51l 4800+160:50l 4960+320:51l 5280+160:50l 5440+320:51l 5760+1920:0 5760+160:51l 5920+320:54l 6240+160:51l 6400+320:54l 6720+160:51l 6880+320:54l 7200+160:51l 7360+320:54l 7680+1920:0 7680+160:54l 7840+320:55l 8160+160:54l 8320+320:55l 8640+160:54l 8800+320:55l 9120+160:54l 9280+320:55l 9600+1920:0 9600+160:55l 9760+320:57l 10080+160:55l 10240+320:57l 10560+160:55l 10720+320:57l 11040+160:55l 11200+320:57l 11520+1920:0 11520+160:57l 11680+320:58l 12000+160:57l 12160+320:58l 12480+160:57l 12640+320:58l 12960+160:57l 13120+320:58l 13440+1920:0 13440+160:58l 13600+320:60l 13920+160:58l 14080+320:60l 14400+160:58l 14560+320:60l 14880+160:58l 15040+320:60l 15360+1920:0 15360+160:57l 15520+320:58l 15840+160:57l 16000+320:58l 16320+160:57l 16480+320:58l 16800+160:57l 16960+320:58l 17280+1920:0 17280+160:55l 17440+320:57l 17760+160:55l 17920+320:57l 18240+160:55l 18400+320:57l 18720+160:55l 18880+320:57l 19200+1920:0 19200+160:54l 19360+320:55l 19680+160:54l 19840+320:55l 20160+160:54l 20320+320:55l 20640+160:54l 20800+320:55l 21120+1920:0 21120+160:51l 21280+320:54l 21600+160:51l 21760+320:54l 22080+160:51l 22240+320:54l 22560+160:51l 22720+320:54l 23040+1920:0 23040+160:50l 23200+320:51l 23520+160:50l 23680+320:51l 24000+160:50l 24160+320:51l 24480+160:50l 24640+320:51l 24960+1920:0 24960+160:48l 25120+320:50l 25440+160:48l 25600+320:50l 25920+160:48l 26080+320:50l 26400+160:48l 26560+320:50l 26880+1920:0 26880+160:46l 27040+320:48l 27360+160:46l 27520+320:48l 27840+160:46l 28000+320:48l 28320+160:46l 28480+320:48l 28800+1920:0 28800+1920:46l
+  marks -gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-gggggggg-g, 0.0 of 0
+  signs level(5.0)@0 level(2.0)@1920 level(5.0)@3840 level(2.0)@5760 level(5.0)@7680 level(2.0)@9600 level(5.0)@11520 level(2.0)@13440 level(5.0)@15360 level(2.0)@17280 level(5.0)@19200 level(2.0)@21120 level(5.0)@23040 level(2.0)@24960 level(5.0)@26880 level(2.0)@28800
+
+  wrong keys 
+  121 green, 0 yellow, 0 red of 121, 0 other keys; no beat; clean
+150.00 exercise 3: harmonic:trills:1o3:h1:s2:a3:snap:echoLouder, Gm, 40 a minute, 30720 long, G harmonic minor, trills
+left hand · 1 octave · from note 3 · accent on every 3rd note · short, long · f and p in turn · Free tempo, round 3 of 4, all by the player, hand 1, in free tempo
+  notes 0+1920:0 0+160:46l 160+320:48l 480+160:46l 640+320:48l 960+160:46l 1120+320:48l 1440+160:46l 1600+320:48l 1920+1920:0 1920+160:48l 2080+320:50l 2400+160:48l 2560+320:50l 2880+160:48l 3040+320:50l 3360+160:48l 3520+320:50l 3840+1920:0 3840+160:50l 4000+320:51l 4320+160:50l 4480+320:51l 4800+160:50l 4960+320:51l 5280+160:50l 5440+320:51l 5760+1920:0 5760+160:51l 5920+320:54l 6240+160:51l 6400+320:54l 6720+160:51l 6880+320:54l 7200+160:51l 7360+320:54l 7680+1920:0 7680+160:54l 7840+320:55l 8160+160:54l 8320+320:55l 8640+160:54l 8800+320:55l 9120+160:54l 9280+320:55l 9600+1920:0 9600+160:55l 9760+320:57l 10080+160:55l 10240+320:57l 10560+160:55l 10720+320:57l 11040+160:55l 11200+320:57l 11520+1920:0 11520+160:57l 11680+320:58l 12000+160:57l 12160+320:58l 12480+160:57l 12640+320:58l 12960+160:57l 13120+320:58l 13440+1920:0 13440+160:58l 13600+320:60l 13920+160:58l 14080+320:60l 14400+160:58l 14560+320:60l 14880+160:58l 15040+320:60l 15360+1920:0 15360+160:57l 15520+320:58l 15840+160:57l 16000+320:58l 16320+160:57l 16480+320:58l 16800+160:57l 16960+320:58l 17280+1920:0 17280+160:55l 17440+320:57l 17760+160:55l 17920+320:57l 18240+160:55l 18400+320:57l 18720+160:55l 18880+320:57l 19200+1920:0 19200+160:54l 19360+320:55l 19680+160:54l 19840+320:55l 20160+160:54l 20320+320:55l 20640+160:54l 20800+320:55l 21120+1920:0 21120+160:51l 21280+320:54l 21600+160:51l 21760+320:54l 22080+160:51l 22240+320:54l 22560+160:51l 22720+320:54l 23040+1920:0 23040+160:50l 23200+320:51l 23520+160:50l 23680+320:51l 24000+160:50l 24160+320:51l 24480+160:50l 24640+320:51l 24960+1920:0 24960+160:48l 25120+320:50l 25440+160:48l 25600+320:50l 25920+160:48l 26080+320:50l 26400+160:48l 26560+320:50l 26880+1920:0 26880+160:46l 27040+320:48l 27360+160:46l 27520+320:48l 27840+160:46l 28000+320:48l 28320+160:46l 28480+320:48l 28800+1920:0 28800+1920:46l
+  marks -gggggggg-gggggggg-gggggggg-g------------------------------------------------------------------------------------------------------------, 0.0 of 0
+  signs level(5.0)@0 level(2.0)@1920 level(5.0)@3840 level(2.0)@5760 level(5.0)@7680 level(2.0)@9600 level(5.0)@11520 level(2.0)@13440 level(5.0)@15360 level(2.0)@17280 level(5.0)@19200 level(2.0)@21120 level(5.0)@23040 level(2.0)@24960 level(5.0)@26880 level(2.0)@28800
+
+  wrong keys 
+  25 green, 0 yellow, 0 red of 121, 0 other keys; no beat; not to its end
+150.00 the app played 
+150.00 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 12.50! 13.50 14.50 15.50 16.50! 17.50 18.50 19.50 20.50! 21.50 22.50 23.50 24.50! 25.50 26.50 27.50 28.50! 29.50 30.50 31.50 32.50! 33.50 34.50 35.50 36.50! 37.50 38.50 39.50 40.50! 41.50 42.50 43.50 44.50! 45.50 46.50 47.50 48.50! 49.50 50.50 51.50 52.50! 53.50 54.50 55.50 56.50! 57.50 58.50 59.50 60.50! 61.50 62.50 63.50 64.50! 65.50 66.50 67.50
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.669,"exercise":"harmonic:trills:1o3:h1:s2:a3:snap:echoLouder","hand":1,"key":20,"kind":"technique","notes":[[0,46,1,1,0,328,60,1,0],[160,48,1,2,0,661,67,1,0],[480,46,1,2,0,328,66,1,0],[640,48,1,1,0,661,67,1,0],[960,46,1,2,0,328,66,1,0],[1120,48,1,2,0,661,64,1,0],[1440,46,1,1,0,328,63,1,0],[1600,48,1,2,0,616,64,1,0],[1920,48,1,2,0,328,60,1,0],[2080,50,1,1,0,661,67,1,0],[2400,48,1,2,0,328,66,1,0],[2560,50,1,2,0,661,64,1,0],[2880,48,1,1,0,328,63,1,0],[3040,50,1,2,0,661,64,1,0],[3360,48,1,2,0,328,63,1,0],[3520,50,1,1,0,616,61,1,0],[3840,50,1,2,0,328,66,1,0],[4000,51,1,2,0,661,64,1,0],[4320,50,1,1,0,328,66,1,0],[4480,51,1,2,0,661,61,1,0],[4800,50,1,2,0,328,63,1,0],[4960,51,1,1,0,661,61,1,0],[5280,50,1,2,0,328,60,1,0],[5440,51,1,2,0,616,67,1,0],[5760,51,1,1,0,328,63,1,0],[5920,54,1,2,0,661,64,1,0],[6240,51,1,2,0,328,60,1,0],[6400,54,1,1,0,661,64,1,0],[6720,51,1,2,0,328,60,1,0],[6880,54,1,2,0,661,61,1,0],[7200,51,1,1,0,328,66,1,0],[7360,54,1,2,0,616,61,1,0],[7680,54,1,2,0,328,66,1,0],[7840,55,1,1,0,661,61,1,0],[8160,54,1,2,0,328,63,1,0],[8320,55,1,2,0,661,61,1,0],[8640,54,1,1,0,328,60,1,0],[8800,55,1,2,0,661,67,1,0],[9120,54,1,2,0,328,60,1,0],[9280,55,1,1,0,616,64,1,0],[9600,55,1,2,0,328,60,1,0],[9760,57,1,2,0,661,61,1,0],[10080,55,1,1,0,328,60,1,0],[10240,57,1,2,0,661,67,1,0],[10560,55,1,2,0,328,66,1,0],[10720,57,1,1,0,661,67,1,0],[11040,55,1,2,0,328,63,1,0],[11200,57,1,2,0,616,64,1,0],[11520,57,1,1,0,328,60,1,0],[11680,58,1,2,0,661,64,1,0],[12000,57,1,2,0,328,66,1,0],[12160,58,1,1,0,661,64,1,0],[12480,57,1,2,0,328,66,1,0],[12640,58,1,2,0,661,61,1,0],[12960,57,1,1,0,328,63,1,0],[13120,58,1,2,0,616,61,1,0],[13440,58,1,2,0,328,66,1,0],[13600,60,1,1,0,661,64,1,1],[13920,58,1,2,0,328,63,1,0],[14080,60,1,2,0,661,64,1,1],[14400,58,1,1,0,328,60,1,0],[14560,60,1,2,0,661,61,1,1],[14880,58,1,2,0,328,60,1,0],[15040,60,1,1,0,661,67,1,1],[15360,57,1,2,0,328,63,1,0],[15520,58,1,2,0,661,61,1,0],[15840,57,1,1,0,328,63,1,0],[16000,58,1,2,0,661,67,1,0],[16320,57,1,2,0,328,60,1,0],[16480,58,1,1,0,661,64,1,0],[16800,57,1,2,0,328,66,1,0],[16960,58,1,2,0,661,64,1,0],[17280,55,1,1,0,328,60,1,0],[17440,57,1,2,0,661,67,1,0],[17760,55,1,2,0,328,66,1,0],[17920,57,1,1,0,661,67,1,0],[18240,55,1,2,0,328,63,1,0],[18400,57,1,2,0,661,64,1,0],[18720,55,1,1,0,328,63,1,0],[18880,57,1,2,0,661,61,1,0],[19200,54,1,2,0,328,66,1,0],[19360,55,1,1,0,661,64,1,0],[19680,54,1,2,0,328,66,1,0],[19840,55,1,2,0,661,61,1,0],[20160,54,1,1,0,328,63,1,0],[20320,55,1,2,0,661,61,1,0],[20640,54,1,2,0,328,60,1,0],[20800,55,1,2,0,661,67,1,0],[21120,51,1,2,0,328,60,1,0],[21280,54,1,2,0,661,61,1,0],[21600,51,1,1,0,328,66,1,0],[21760,54,1,2,0,661,61,1,0],[22080,51,1,2,0,328,63,1,0],[22240,54,1,1,0,661,67,1,0],[22560,51,1,2,0,328,63,1,0],[22720,54,1,2,0,661,64,1,0],[23040,50,1,1,0,328,66,1,0],[23200,51,1,2,0,661,64,1,0],[23520,50,1,2,0,328,66,1,0],[23680,51,1,1,0,661,61,1,0],[24000,50,1,2,0,328,63,1,0],[24160,51,1,2,0,661,61,1,0],[24480,50,1,1,0,328,60,1,0],[24640,51,1,2,0,661,67,1,0],[24960,48,1,2,0,328,63,1,0],[25120,50,1,1,0,661,61,1,0],[25440,48,1,2,0,328,60,1,0],[25600,50,1,2,0,661,61,1,0],[25920,48,1,1,0,328,60,1,0],[26080,50,1,2,0,661,67,1,0],[26400,48,1,2,0,328,66,1,0],[26560,50,1,1,0,661,64,1,0],[26880,46,1,2,0,328,66,1,0],[27040,48,1,2,0,661,67,1,0],[27360,46,1,1,0,328,66,1,0],[27520,48,1,2,0,661,64,1,0],[27840,46,1,2,0,328,63,1,0],[28000,48,1,1,0,661,64,1,0],[28320,46,1,2,0,328,60,1,0],[28480,48,1,2,0,661,61,1,0],[28800,46,1,1,0,-1,60,1,0]],"shade":"echo:2-5:0","shaded":0,"share":0.834,"tempo":60,"uneven":["40 accents too weak"],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"harmonic:trills:1o3:h1:s2:a3:snap:echoLouder","hand":1,"key":20,"kind":"practice round","notes":[[0,46,1,2,0,-1,64,1,0],[160,48,1,2,0,-1,65,1,0],[480,46,1,2,0,-1,64,1,0],[640,48,1,2,0,-1,62,1,0],[960,46,1,2,0,-1,61,1,0],[1120,48,1,2,0,-1,62,1,0],[1440,46,1,2,0,-1,61,1,0],[1600,48,1,2,0,-1,68,1,0],[1920,48,1,2,0,-1,64,1,0],[2080,50,1,2,0,-1,65,1,0],[2400,48,1,2,0,-1,61,1,0],[2560,50,1,2,0,-1,62,1,0],[2880,48,1,2,0,-1,61,1,0],[3040,50,1,2,0,-1,68,1,0],[3360,48,1,2,0,-1,67,1,0],[3520,50,1,2,0,-1,68,1,0],[3840,50,1,2,0,-1,64,1,0],[4000,51,1,2,0,-1,68,1,0],[4320,50,1,2,0,-1,61,1,0],[4480,51,1,2,0,-1,68,1,0],[4800,50,1,2,0,-1,61,1,0],[4960,51,1,2,0,-1,65,1,0],[5280,50,1,2,0,-1,67,1,0],[5440,51,1,2,0,-1,62,1,0],[5760,51,1,2,0,-1,67,1,0],[5920,54,1,2,0,-1,62,1,0],[6240,51,1,-1,0,-1,64,1,0],[6400,54,1,2,0,-1,68,1,0],[6720,51,1,2,0,-1,64,1,0],[6880,54,1,2,0,-1,68,1,0],[7200,51,1,2,0,-1,64,1,0],[7360,54,1,2,0,-1,65,1,0],[7680,54,1,2,0,-1,61,1,0],[7840,55,1,2,0,-1,68,1,0],[8160,54,1,2,0,-1,61,1,0],[8320,55,1,2,0,-1,65,1,0],[8640,54,1,2,0,-1,67,1,0],[8800,55,1,2,0,-1,62,1,0],[9120,54,1,2,0,-1,64,1,0],[9280,55,1,2,0,-1,62,1,0],[9600,55,1,-1,0,-1,64,1,0],[9760,57,1,-1,0,-1,118,1,0],[10080,55,1,-1,0,-1,64,1,0],[10240,57,1,2,0,-1,65,1,0],[10560,55,1,2,0,-1,64,1,0],[10720,57,1,2,0,-1,118,1,0],[11040,55,1,2,0,-1,64,1,0],[11200,57,1,2,0,-1,62,1,0],[11520,57,1,2,0,-1,64,1,0],[11680,58,1,2,0,-1,62,1,0],[12000,57,1,2,0,-1,64,1,0],[12160,58,1,2,0,-1,68,1,0],[12480,57,1,2,0,-1,61,1,0],[12640,58,1,2,0,-1,68,1,0],[12960,57,1,2,0,-1,61,1,0],[13120,58,1,2,0,-1,65,1,0],[13440,58,1,2,0,-1,61,1,0],[13600,60,1,2,0,-1,62,1,1],[13920,58,1,2,0,-1,61,1,0],[14080,60,1,2,0,-1,68,1,1],[14400,58,1,2,0,-1,67,1,0],[14560,60,1,2,0,-1,65,1,1],[14880,58,1,2,0,-1,64,1,0],[15040,60,1,2,0,-1,65,1,1],[15360,57,1,2,0,-1,61,1,0],[15520,58,1,2,0,-1,65,1,0],[15840,57,1,2,0,-1,67,1,0],[16000,58,1,2,0,-1,65,1,0],[16320,57,1,2,0,-1,64,1,0],[16480,58,1,2,0,-1,62,1,0],[16800,57,1,2,0,-1,64,1,0],[16960,58,1,2,0,-1,68,1,0],[17280,55,1,2,0,-1,64,1,0],[17440,57,1,2,0,-1,118,1,0],[17760,55,1,2,0,-1,64,1,0],[17920,57,1,2,0,-1,62,1,0],[18240,55,1,2,0,-1,61,1,0],[18400,57,1,-1,0,-1,68,1,0],[18720,55,1,2,0,-1,67,1,0],[18880,57,1,2,0,-1,68,1,0],[19200,54,1,2,0,-1,64,1,0],[19360,55,1,2,0,-1,68,1,0],[19680,54,1,2,0,-1,61,1,0],[19840,55,1,2,0,-1,68,1,0],[20160,54,1,2,0,-1,61,1,0],[20320,55,1,2,0,-1,65,1,0],[20640,54,1,2,0,-1,67,1,0],[20800,55,1,2,0,-1,62,1,0],[21120,51,1,2,0,-1,64,1,0],[21280,54,1,2,0,-1,68,1,0],[21600,51,1,2,0,-1,64,1,0],[21760,54,1,2,0,-1,65,1,0],[22080,51,1,2,0,-1,61,1,0],[22240,54,1,2,0,-1,65,1,0],[22560,51,1,2,0,-1,67,1,0],[22720,54,1,2,0,-1,62,1,0],[23040,50,1,2,0,-1,64,1,0],[23200,51,1,2,0,-1,68,1,0],[23520,50,1,2,0,-1,61,1,0],[23680,51,1,2,0,-1,68,1,0],[24000,50,1,2,0,-1,61,1,0],[24160,51,1,2,0,-1,65,1,0],[24480,50,1,2,0,-1,67,1,0],[24640,51,1,2,0,-1,62,1,0],[24960,48,1,2,0,-1,67,1,0],[25120,50,1,2,0,-1,68,1,0],[25440,48,1,2,0,-1,67,1,0],[25600,50,1,2,0,-1,65,1,0],[25920,48,1,2,0,-1,64,1,0],[26080,50,1,2,0,-1,65,1,0],[26400,48,1,2,0,-1,61,1,0],[26560,50,1,2,0,-1,62,1,0],[26880,46,1,2,0,-1,64,1,0],[27040,48,1,2,0,-1,62,1,0],[27360,46,1,2,0,-1,61,1,0],[27520,48,1,2,0,-1,62,1,0],[27840,46,1,2,0,-1,61,1,0],[28000,48,1,2,0,-1,68,1,0],[28320,46,1,2,0,-1,67,1,0],[28480,48,1,2,0,-1,65,1,0],[28800,46,1,2,0,-1,64,1,0]],"tempo":40,"wrong":[[6240,39,1],[9600,43,1],[9600,57,1],[10720,61,1],[11040,58,1],[18400,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"harmonic:trills:1o3:h1:s2:a3:snap:echoLouder","hand":1,"key":20,"kind":"practice round","notes":[[0,46,1,2,0,-1,62,1,0],[160,48,1,2,0,-1,60,1,0],[480,46,1,2,0,-1,68,1,0],[640,48,1,2,0,-1,60,1,0],[960,46,1,2,0,-1,68,1,0],[1120,48,1,2,0,-1,66,1,0],[1440,46,1,2,0,-1,65,1,0],[1600,48,1,2,0,-1,66,1,0],[1920,48,1,2,0,-1,62,1,0],[2080,50,1,2,0,-1,60,1,0],[2400,48,1,2,0,-1,68,1,0],[2560,50,1,2,0,-1,60,1,0],[2880,48,1,2,0,-1,65,1,0],[3040,50,1,2,0,-1,66,1,0],[3360,48,1,2,0,-1,65,1,0],[3520,50,1,2,0,-1,63,1,0],[3840,50,1,2,0,-1,68,1,0],[4000,51,1,2,0,-1,66,1,0],[4320,50,1,2,0,-1,68,1,0],[4480,51,1,2,0,-1,63,1,0],[4800,50,1,2,0,-1,65,1,0],[4960,51,1,2,0,-1,63,1,0],[5280,50,1,2,0,-1,62,1,0],[5440,51,1,2,0,-1,60,1,0],[5760,51,1,2,0,-1,65,1,0],[5920,54,1,2,0,-1,60,1,0],[6240,51,1,2,0,-1,62,1,0],[6400,54,1,2,0,-1,66,1,0],[6720,51,1,2,0,-1,62,1,0],[6880,54,1,2,0,-1,63,1,0],[7200,51,1,2,0,-1,68,1,0],[7360,54,1,2,0,-1,63,1,0],[7680,54,1,2,0,-1,68,1,0],[7840,55,1,2,0,-1,63,1,0],[8160,54,1,2,0,-1,65,1,0],[8320,55,1,2,0,-1,63,1,0],[8640,54,1,2,0,-1,62,1,0],[8800,55,1,2,0,-1,60,1,0],[9120,54,1,2,0,-1,62,1,0],[9280,55,1,2,0,-1,66,1,0],[9600,55,1,2,0,-1,62,1,0],[9760,57,1,2,0,-1,63,1,0],[10080,55,1,2,0,-1,62,1,0],[10240,57,1,2,0,-1,60,1,0],[10560,55,1,2,0,-1,68,1,0],[10720,57,1,2,0,-1,60,1,0],[11040,55,1,2,0,-1,65,1,0],[11200,57,1,2,0,-1,66,1,0],[11520,57,1,2,0,-1,62,1,0],[11680,58,1,2,0,-1,60,1,0],[12000,57,1,2,0,-1,68,1,0],[12160,58,1,2,0,-1,66,1,0],[12480,57,1,2,0,-1,68,1,0],[12640,58,1,2,0,-1,63,1,0],[12960,57,1,2,0,-1,65,1,0],[13120,58,1,2,0,-1,63,1,0],[13440,58,1,2,0,-1,68,1,0],[13600,60,1,2,0,-1,66,1,1],[13920,58,1,2,0,-1,65,1,0],[14080,60,1,2,0,-1,66,1,1],[14400,58,1,2,0,-1,62,1,0],[14560,60,1,2,0,-1,63,1,1],[14880,58,1,2,0,-1,62,1,0],[15040,60,1,2,0,-1,60,1,1],[15360,57,1,2,0,-1,65,1,0],[15520,58,1,2,0,-1,63,1,0],[15840,57,1,2,0,-1,65,1,0],[16000,58,1,2,0,-1,60,1,0],[16320,57,1,2,0,-1,62,1,0],[16480,58,1,2,0,-1,60,1,0],[16800,57,1,2,0,-1,68,1,0],[16960,58,1,2,0,-1,66,1,0],[17280,55,1,2,0,-1,62,1,0],[17440,57,1,2,0,-1,60,1,0],[17760,55,1,2,0,-1,68,1,0],[17920,57,1,2,0,-1,60,1,0],[18240,55,1,2,0,-1,65,1,0],[18400,57,1,2,0,-1,66,1,0],[18720,55,1,2,0,-1,65,1,0],[18880,57,1,2,0,-1,63,1,0],[19200,54,1,2,0,-1,68,1,0],[19360,55,1,2,0,-1,66,1,0],[19680,54,1,2,0,-1,68,1,0],[19840,55,1,2,0,-1,63,1,0],[20160,54,1,2,0,-1,65,1,0],[20320,55,1,2,0,-1,63,1,0],[20640,54,1,2,0,-1,62,1,0],[20800,55,1,2,0,-1,60,1,0],[21120,51,1,2,0,-1,62,1,0],[21280,54,1,2,0,-1,63,1,0],[21600,51,1,2,0,-1,68,1,0],[21760,54,1,2,0,-1,63,1,0],[22080,51,1,2,0,-1,65,1,0],[22240,54,1,2,0,-1,60,1,0],[22560,51,1,2,0,-1,65,1,0],[22720,54,1,2,0,-1,60,1,0],[23040,50,1,2,0,-1,68,1,0],[23200,51,1,2,0,-1,66,1,0],[23520,50,1,2,0,-1,68,1,0],[23680,51,1,2,0,-1,63,1,0],[24000,50,1,2,0,-1,65,1,0],[24160,51,1,2,0,-1,63,1,0],[24480,50,1,2,0,-1,62,1,0],[24640,51,1,2,0,-1,60,1,0],[24960,48,1,2,0,-1,65,1,0],[25120,50,1,2,0,-1,63,1,0],[25440,48,1,2,0,-1,62,1,0],[25600,50,1,2,0,-1,63,1,0],[25920,48,1,2,0,-1,62,1,0],[26080,50,1,2,0,-1,60,1,0],[26400,48,1,2,0,-1,68,1,0],[26560,50,1,2,0,-1,60,1,0],[26880,46,1,2,0,-1,68,1,0],[27040,48,1,2,0,-1,60,1,0],[27360,46,1,2,0,-1,68,1,0],[27520,48,1,2,0,-1,66,1,0],[27840,46,1,2,0,-1,65,1,0],[28000,48,1,2,0,-1,66,1,0],[28320,46,1,2,0,-1,62,1,0],[28480,48,1,2,0,-1,63,1,0],[28800,46,1,2,0,-1,62,1,0]],"tempo":40,"wrong":[]}
+150.00 file /statistics/2026-11-06.json
+  {"technique harmonic:trills":{"count":121,"points":101}}
+kept touch: -0.037

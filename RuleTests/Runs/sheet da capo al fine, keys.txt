@@ -1,0 +1,117 @@
+0.00 in -7: 47...80 23 lines 32a7913b0ea8efa6, -7 - - - - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6, opens true
+  0: Gb4:2 Gb4:2
+  1: Gb2:1
+bar 1
+closes 2
+  0: Ab4:2 Gb4:2
+  1: Gb2:1
+bar 2
+jump "Fine" of 0 at 1920, edge light-heavy
+  0: Bb4:2 Gb4:2
+  1: Gb2:1
+bar 3
+  0: Cb5:2 Gb4:2
+  1: Gb2:1
+bar 4
+  0: Db5:2 Gb4:2
+  1: Gb2:1
+bar 5
+jump "D.C. al Fine" of 0 at 1920
+  0: Eb5:2 Gb4:2
+  1: Gb2:1, fits true
+0.00 in -5: 49...82 23 lines e39461a4033c82e5, -5 - - - - -, fits true
+0.00 in -4: 44...77 23 lines c495e8f2b54c5224, -4 - - - - -, fits true
+0.00 in -3: 51...84 23 lines b9263b39cde269ab, -3 - - - - -, fits true
+0.00 in -2: 46...79 23 lines 88dd45b1259e59e9, -2 - - - - -, fits true
+0.00 in -1: 41...74 23 lines 79799beee4479c9, -1 - - - - -, fits true
+0.00 in 0: 48...81 23 lines 7a413f72e6731616, 0 - - - - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1, opens true
+  0: G4:2 G4:2
+  1: G2:1
+bar 1
+closes 2
+  0: A4:2 G4:2
+  1: G2:1
+bar 2
+jump "Fine" of 0 at 1920, edge light-heavy
+  0: B4:2 G4:2
+  1: G2:1
+bar 3
+  0: C5:2 G4:2
+  1: G2:1
+bar 4
+  0: D5:2 G4:2
+  1: G2:1
+bar 5
+jump "D.C. al Fine" of 0 at 1920
+  0: E5:2 G4:2
+  1: G2:1, fits true
+0.00 in 2: 50...83 23 lines 62264a5e3a948480, 2 - - - - -, fits true
+0.00 in 3: 45...78 23 lines 8679e578a06d0fde, 3 - - - - -, fits true
+0.00 in 4: 52...85 23 lines 1319add2b07646d0, 4 - - - - -, fits true
+0.00 in 5: 47...80 23 lines f11e93a3305a1f2b, 5 - - - - -, fits true
+0.00 in 6: 42...75 23 lines a61e911e212b91e2, 6 - - - - -, fits true
+0.00 in 7: 49...82 23 lines 2844cd5bf97b90a3, 7 - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, opens true, swing 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+480 long
+  0: D5:4
+  1: C3:4
+0.00 without the beat after them 5 lines 78bbef5102437e3c, slurs 0
+0.00 bars 3..<6 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: F5:2 C5:2
+  1: C3:1
+bar 1
+  0: G5:2 C5:2
+  1: C3:1
+bar 2
+jump "D.C. al Fine" of 0 at 1920
+  0: A5:2 C5:2
+  1: C3:1
+0.00 without the beat after them 12 lines 604fa48175ab9f3b, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, closes 2, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 1
+jump "Fine" of 0 at 1920, edge light-heavy
+  0: E5:2 C5:2
+  1: C3:1
+bar 2
+480 long
+  0: F5:4
+  1: C3:4
+0.00 without the beat after them 9 lines 897cbd182bb2cdaa, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, jump "Fine" of 0 at 1920, edge light-heavy, swing 0
+  0: E5:2 C5:2
+  1: C3:1
+bar 1
+  0: F5:2 C5:2
+  1: C3:1
+bar 2
+  0: G5:2 C5:2
+  1: C3:1
+bar 3
+480 long
+  0: A5:4
+  1: C3:4
+0.00 without the beat after them 11 lines 62fc5f24b31ebf72, slurs 0
+0.00 without what earlier versions did not keep: 20 lines 7b862576df9fce7b, fitted 23 lines 7a413f72e6731616, loose groups [0, 0, 0, 0, 0, 0], in bar 99 0

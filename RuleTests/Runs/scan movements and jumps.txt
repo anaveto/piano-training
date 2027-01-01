@@ -1,0 +1,54 @@
+0.00 one: 1 to 8 "no name"; no movement
+0.00 named: 1 to 3 "movement 1", 4 to 6 "Romanze", 7 to 8 "II. Rondo"; no movement
+0.00 numbered anew: 1 to 4 "movement 1", 5 to 8 "movement 2"; no movement
+0.00 variations numbered anew: 1 to 8 "no name"; no movement
+0.00 a trio: 1 to 8 "no name"; no movement
+0.00 a number after a double bar: 1 to 4 "movement 1", 5 to 8 "2. Gavotte"; no movement
+0.00 a number in the middle: 1 to 8 "no name"; no movement
+0.00 a number after a repeat: 1 to 4 "movement 1", 5 to 8 "3. Allegro assai"; no movement
+0.00 a tempo names it: 1 to 4 "movement 1", 5 to 8 "Presto"; no movement
+0.00 words of no weight: 1 to 4 "movement 1", 5 to 8 "movement 2"; no movement
+0.00 a name within a bar: 1 to 6 "movement 1", 7 to 8 "Rondo"; no movement
+0.00 a name within the first bar of a part: 1 to 4 "movement 1", 5 to 8 "movement 2"; no movement
+0.00 D.C. al Fine in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. al Fine in bar 8, with a Fine and a segno before: 1 to 8 "no name"; no movement
+0.00 D.C. al Fine in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Menuetto D.C. in bar 8: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 Menuetto D.C. in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 Menuetto D.C. in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 Menuett da capo in bar 8: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 Menuett da capo in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 Menuett da capo in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 Aria D.C. in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Aria D.C. in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Aria D.C. in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Gigue D.C. in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Gigue D.C. in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Gigue D.C. in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.S. al Coda in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.S. al Coda in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 D.S. al Coda in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Dal Segno in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Dal Segno in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 8 "Menuetto"; no movement
+0.00 Dal Segno in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. al Fine in bar 5: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. al Fine in bar 5, with a Fine and a segno before: 1 to 5 "movement 1", 6 to 8 "Aria"; no movement
+0.00 D.C. al Fine in bar 5, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. al Fine in bar 3: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. al Fine in bar 3, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 D.C. al Fine in bar 3, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 To Coda in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 To Coda in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 To Coda in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Fine in bar 8: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Fine in bar 8, with a Fine and a segno before: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Fine in bar 8, with both in its own part: 1 to 3 "movement 1", 4 to 5 "Menuetto", 6 to 8 "Aria"; no movement
+0.00 Suite D.C. in bar 8: 1 to 8 "no name"; no movement
+0.00 Suite D.C. in bar 8, with a Fine and a segno before: 1 to 8 "no name"; no movement
+0.00 Suite D.C. in bar 8, with both in its own part: 1 to 8 "no name"; no movement
+0.00 two menuets: 1 to 8 "no name"; no movement
+0.00 nothing: 1 to 5 "movement 1", 6 to 8 "1"; no movement
+0.00 no bars: []

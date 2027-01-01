@@ -12,6 +12,8 @@ struct EarRow {
     var isGiven = false, isTwice = false
     /// Bars of a piece in their own time, in seconds; where it is from.
     var sounds: [Sheet.Sounding] = [], title: String?
+    /// The extract of the library, for the record.
+    var source: String?
 
     init(_ moments: [[Written]], item: String = "", title: String? = nil) { (self.moments, self.item, self.title) = (moments, item, title) }
     init(_ keys: [Int], item: String = "", title: String? = nil, isNew: Bool = false) {
@@ -373,6 +375,7 @@ struct EarRow {
         while sharps < -6 { sharps += 12 }
         let key = MusicKey(rawValue: sharps + 7)
         var own = EarRow(keys.map { $0.sorted().map { key.written($0 + shift).note } }, item: item, title: piece.title)
+        own.source = library?.id(piece.id)
         if item.hasPrefix("r:"), let first = piece.bars.firstIndex(where: { $0.contains(piece.moments.firstIndex { $0.at == moments[0].at }!) }) {
             let begin = moments[0].at, count = Int(item.dropFirst(2))!, end = first + count < piece.starts.count ? piece.starts[first + count] : .infinity
             own.sounds = piece.sounds.filter { $0.on > begin - 0.01 && $0.on < end - 0.01 }.map { .init(key: $0.key + shift, on: $0.on - begin, off: min($0.off, end) - begin) }

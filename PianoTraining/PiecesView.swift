@@ -31,22 +31,9 @@ struct PiecesView: View {
                 Section("Practised in every key") { ForEach(pieces.listed) { piece in ForEach(piece.excerpts) { row($0, of: piece) } } }
             }
             if !pieces.listed.isEmpty {
-                Section("Pieces") {
-                    ForEach(pieces.listed) { piece in
-                        NavigationLink { Same(PieceView(player: player, statistics: statistics, course: course, id: piece.id)) } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(piece.title)
-                                    Text(desk.about(piece)).font(.body).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                if let weak = desk.weak(piece) { Text(weak).foregroundStyle(.fairText) }
-                            }
-                        }
-                        .deletes(piece.title, "Its passages and their progress go with it.", id: piece.id, leaving: $desk.leaving) { desk.delete(piece) }
-                    }
-                }
+                Section("Pieces") { ForEach(pieces.listed) { row($0) } }
             }
+            if !pieces.aside.isEmpty { Section("From the history") { ForEach(pieces.aside) { row($0) } } }
             if !originals.loose.isEmpty {
                 Section {
                     ForEach(originals.loose) { one in
@@ -113,6 +100,20 @@ struct PiecesView: View {
             .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
                 .background(Color.track.opacity(0.5), in: .rect(cornerRadius: 10)).foregroundStyle(Color.accentColor)
         }
+    }
+
+    private func row(_ piece: Work) -> some View {
+        NavigationLink { Same(PieceView(player: player, statistics: statistics, course: course, id: piece.id)) } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(piece.title)
+                    Text(desk.about(piece)).font(.body).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if let weak = desk.weak(piece) { Text(weak).foregroundStyle(.fairText) }
+            }
+        }
+        .deletes(piece.title, "Its passages and their progress go with it.", id: piece.id, leaving: $desk.leaving) { desk.delete(piece) }
     }
 
     private func row(_ excerpt: Excerpt, of piece: Work) -> some View {

@@ -1,0 +1,138 @@
+0.00 staff:treble:3: A4 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → A♭4 | A♭4 | given A♭4 | names A♭4 | lacks [] may [] others [] | signature -7  treble
+0.00   C: Optional("Play the note, treble clef") → A4 | A4 | given A4 | names A4 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → A♯4 | A♯4 | given A♯4 | names A♯4 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:treble:2: G4 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → G♭4 | G♭4 | given G♭4 | names G♭4 | lacks [] may [] others [] | signature -7  treble
+0.00   C: Optional("Play the note, treble clef") → G4 | G4 | given G4 | names G4 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → G♯4 | G♯4 | given G♯4 | names G♯4 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:treble:4: B4 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → B♭4 | B♭4 | given B♭4 | names B♭4 | lacks [] may [] others [] | signature -7  treble
+0.00   C: Optional("Play the note, treble clef") → B4 | B4 | given B4 | names B4 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → B♯4 | B♯4 | given B♯4 | names B♯4 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:treble:5: C5 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → C♭5 | C♭5 | given C♭5 | names C♭5 | lacks [] may [] others [] | signature -7  treble
+0.00   F: Optional("Play the note, treble clef") → C5 | C5 | given C5 | names C5 | lacks [] may [] others [] | signature -1  treble
+0.00   C: Optional("Play the note, treble clef") → C5 | C5 | given C5 | names C5 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → C♯5 | C♯5 | given C♯5 | names C♯5 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:treble:1: F4 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → F♭4 | F♭4 | given F♭4 | names F♭4 | lacks [] may [] others [] | signature -7  treble
+0.00   C: Optional("Play the note, treble clef") → F4 | F4 | given F4 | names F4 | lacks [] may [] others [] | signature 0  treble
+0.00   F♯: Optional("Play the note, treble clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 6  treble
+0.00   C♯: Optional("Play the note, treble clef") → F♯4 | F♯4 | given F♯4 | names F♯4 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:treble:0: E4 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → E♭4 | E♭4 | given E♭4 | names E♭4 | lacks [] may [] others [] | signature -7  treble
+0.00   B♭: Optional("Play the note, treble clef") → E♭4 | E♭4 | given E♭4 | names E♭4 | lacks [] may [] others [] | signature -2  treble
+0.00   C: Optional("Play the note, treble clef") → E4 | E4 | given E4 | names E4 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → E♯4 | E♯4 | given E♯4 | names E♯4 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:bass:6: F3 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → F♭3 | F♭3 | given F♭3 | names F♭3 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → F3 | F3 | given F3 | names F3 | lacks [] may [] others [] | signature 0  bass
+0.00   B: Optional("Play the note, bass clef") → F♯3 | F♯3 | given F♯3 | names F♯3 | lacks [] may [] others [] | signature 5  bass
+0.00   C♯: Optional("Play the note, bass clef") → F♯3 | F♯3 | given F♯3 | names F♯3 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:treble:6: D5 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → D♭5 | D♭5 | given D♭5 | names D♭5 | lacks [] may [] others [] | signature -7  treble
+0.00   E♭: Optional("Play the note, treble clef") → D5 | D5 | given D5 | names D5 | lacks [] may [] others [] | signature -3  treble
+0.00   C: Optional("Play the note, treble clef") → D5 | D5 | given D5 | names D5 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → D♯5 | D♯5 | given D♯5 | names D♯5 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:bass:5: E3 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → E♭3 | E♭3 | given E♭3 | names E♭3 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → E3 | E3 | given E3 | names E3 | lacks [] may [] others [] | signature 0  bass
+0.00   E: Optional("Play the note, bass clef") → E3 | E3 | given E3 | names E3 | lacks [] may [] others [] | signature 4  bass
+0.00   C♯: Optional("Play the note, bass clef") → E♯3 | E♯3 | given E♯3 | names E♯3 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:treble:7: E5 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → E♭5 | E♭5 | given E♭5 | names E♭5 | lacks [] may [] others [] | signature -7  treble
+0.00   A♭: Optional("Play the note, treble clef") → E♭5 | E♭5 | given E♭5 | names E♭5 | lacks [] may [] others [] | signature -4  treble
+0.00   C: Optional("Play the note, treble clef") → E5 | E5 | given E5 | names E5 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → E♯5 | E♯5 | given E♯5 | names E♯5 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:bass:7: G3 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → G♭3 | G♭3 | given G♭3 | names G♭3 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → G3 | G3 | given G3 | names G3 | lacks [] may [] others [] | signature 0  bass
+0.00   A: Optional("Play the note, bass clef") → G♯3 | G♯3 | given G♯3 | names G♯3 | lacks [] may [] others [] | signature 3  bass
+0.00   C♯: Optional("Play the note, bass clef") → G♯3 | G♯3 | given G♯3 | names G♯3 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:treble:8: F5 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → F♭5 | F♭5 | given F♭5 | names F♭5 | lacks [] may [] others [] | signature -7  treble
+0.00   D♭: Optional("Play the note, treble clef") → F5 | F5 | given F5 | names F5 | lacks [] may [] others [] | signature -5  treble
+0.00   C: Optional("Play the note, treble clef") → F5 | F5 | given F5 | names F5 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → F♯5 | F♯5 | given F♯5 | names F♯5 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:bass:4: D3 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → D♭3 | D♭3 | given D♭3 | names D♭3 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → D3 | D3 | given D3 | names D3 | lacks [] may [] others [] | signature 0  bass
+0.00   D: Optional("Play the note, bass clef") → D3 | D3 | given D3 | names D3 | lacks [] may [] others [] | signature 2  bass
+0.00   C♯: Optional("Play the note, bass clef") → D♯3 | D♯3 | given D♯3 | names D♯3 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:bass:8: A3 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → A♭3 | A♭3 | given A♭3 | names A♭3 | lacks [] may [] others [] | signature -7  bass
+0.00   G♭: Optional("Play the note, bass clef") → A♭3 | A♭3 | given A♭3 | names A♭3 | lacks [] may [] others [] | signature -6  bass
+0.00   C: Optional("Play the note, bass clef") → A3 | A3 | given A3 | names A3 | lacks [] may [] others [] | signature 0  bass
+0.00   C♯: Optional("Play the note, bass clef") → A♯3 | A♯3 | given A♯3 | names A♯3 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:bass:3: C3 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → C♭3 | C♭3 | given C♭3 | names C♭3 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → C3 | C3 | given C3 | names C3 | lacks [] may [] others [] | signature 0  bass
+0.00   G: Optional("Play the note, bass clef") → C3 | C3 | given C3 | names C3 | lacks [] may [] others [] | signature 1  bass
+0.00   C♯: Optional("Play the note, bass clef") → C♯3 | C♯3 | given C♯3 | names C♯3 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:bass:2: B2 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → B♭2 | B♭2 | given B♭2 | names B♭2 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → B2 | B2 | given B2 | names B2 | lacks [] may [] others [] | signature 0  bass
+0.00   C♯: Optional("Play the note, bass clef") → B♯2 | B♯2 | given B♯2 | names B♯2 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:bass:1: A2 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → A♭2 | A♭2 | given A♭2 | names A♭2 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → A2 | A2 | given A2 | names A2 | lacks [] may [] others [] | signature 0  bass
+0.00   C♯: Optional("Play the note, bass clef") → A♯2 | A♯2 | given A♯2 | names A♯2 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:bass:0: G2 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → G♭2 | G♭2 | given G♭2 | names G♭2 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → G2 | G2 | given G2 | names G2 | lacks [] may [] others [] | signature 0  bass
+0.00   C♯: Optional("Play the note, bass clef") → G♯2 | G♯2 | given G♯2 | names G♯2 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:treble:-1: D4 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → D♭4 | D♭4 | given D♭4 | names D♭4 | lacks [] may [] others [] | signature -7  treble
+0.00   F: Optional("Play the note, treble clef") → D4 | D4 | given D4 | names D4 | lacks [] may [] others [] | signature -1  treble
+0.00   C: Optional("Play the note, treble clef") → D4 | D4 | given D4 | names D4 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → D♯4 | D♯4 | given D♯4 | names D♯4 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:bass:9: B3 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → B♭3 | B♭3 | given B♭3 | names B♭3 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → B3 | B3 | given B3 | names B3 | lacks [] may [] others [] | signature 0  bass
+0.00   F♯: Optional("Play the note, bass clef") → B3 | B3 | given B3 | names B3 | lacks [] may [] others [] | signature 6  bass
+0.00   C♯: Optional("Play the note, bass clef") → B♯3 | B♯3 | given B♯3 | names B♯3 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:treble:9: G5 on the treble staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, treble clef") → G♭5 | G♭5 | given G♭5 | names G♭5 | lacks [] may [] others [] | signature -7  treble
+0.00   B♭: Optional("Play the note, treble clef") → G5 | G5 | given G5 | names G5 | lacks [] may [] others [] | signature -2  treble
+0.00   C: Optional("Play the note, treble clef") → G5 | G5 | given G5 | names G5 | lacks [] may [] others [] | signature 0  treble
+0.00   C♯: Optional("Play the note, treble clef") → G♯5 | G♯5 | given G♯5 | names G♯5 | lacks [] may [] others [] | signature 7  treble
+0.00 staff:bass:-1: F2 on the bass staff, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: Optional("Play the note, bass clef") → F♭2 | F♭2 | given F♭2 | names F♭2 | lacks [] may [] others [] | signature -7  bass
+0.00   C: Optional("Play the note, bass clef") → F2 | F2 | given F2 | names F2 | lacks [] may [] others [] | signature 0  bass
+0.00   B: Optional("Play the note, bass clef") → F♯2 | F♯2 | given F♯2 | names F♯2 | lacks [] may [] others [] | signature 5  bass
+0.00   C♯: Optional("Play the note, bass clef") → F♯2 | F♯2 | given F♯2 | names F♯2 | lacks [] may [] others [] | signature 7  bass
+0.00 staff:none: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: none
+0.00   E♭: none
+0.00   C: none
+0.00   C♯: none
+0.00 staff:: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: none
+0.00   C: none
+0.00   E: none
+0.00   C♯: none

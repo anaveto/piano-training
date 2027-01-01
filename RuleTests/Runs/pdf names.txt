@@ -1,0 +1,104 @@
+    log 1000.000 list of pieces: 11 works, 0 bare titles, 0 with a score
+0.00 nothing found, no heading: 
+0.00 nothing found, a title: Lantern over the Harbour by nobody
+0.00 nothing found, a title and its composer: Evening Bells by Ottokar Emil Weidenbruck
+0.00 nothing found, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 nothing found, the uploader's words: My own songs by nobody
+0.00 a work, no heading: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck
+0.00 a work, a title: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Lantern over the Harbour by nobody
+0.00 a work, a title and its composer: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Evening Bells by Ottokar Emil Weidenbruck
+0.00 a work, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 a work, the uploader's words: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, My own songs by nobody
+0.00 a movement, no heading: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck
+0.00 a movement, a title: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, Lantern over the Harbour by nobody
+0.00 a movement, a title and its composer: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, Evening Bells by Ottokar Emil Weidenbruck
+0.00 a movement, a number of the list: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 a movement, the uploader's words: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, My own songs by nobody
+0.00 two movements, no heading: Three Harbour Pieces, Op. 12 by Ottokar Emil Weidenbruck
+0.00 two movements, a title: Three Harbour Pieces, Op. 12 by Ottokar Emil Weidenbruck, Lantern over the Harbour by nobody
+0.00 two movements, a title and its composer: Three Harbour Pieces, Op. 12 by Ottokar Emil Weidenbruck, Evening Bells by Ottokar Emil Weidenbruck
+0.00 two movements, a number of the list: Three Harbour Pieces, Op. 12 by Ottokar Emil Weidenbruck, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 two movements, the uploader's words: Three Harbour Pieces, Op. 12 by Ottokar Emil Weidenbruck, My own songs by nobody
+0.00 a prelude and its fugue, no heading: Prelude and Fugue of the Mill by Klara Lindenqvist
+0.00 a prelude and its fugue, a title: Prelude and Fugue of the Mill by Klara Lindenqvist, Lantern over the Harbour by nobody
+0.00 a prelude and its fugue, a title and its composer: Prelude and Fugue of the Mill by Klara Lindenqvist, Evening Bells by Ottokar Emil Weidenbruck
+0.00 a prelude and its fugue, a number of the list: Prelude and Fugue of the Mill by Klara Lindenqvist, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 a prelude and its fugue, the uploader's words: Prelude and Fugue of the Mill by Klara Lindenqvist, My own songs by nobody
+0.00 the fugue alone, no heading: Prelude and Fugue of the Mill: Fugue by Klara Lindenqvist
+0.00 the fugue alone, a title: Prelude and Fugue of the Mill: Fugue by Klara Lindenqvist, Lantern over the Harbour by nobody
+0.00 the fugue alone, a title and its composer: Prelude and Fugue of the Mill: Fugue by Klara Lindenqvist, Evening Bells by Ottokar Emil Weidenbruck
+0.00 the fugue alone, a number of the list: Prelude and Fugue of the Mill: Fugue by Klara Lindenqvist, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 the fugue alone, the uploader's words: Prelude and Fugue of the Mill: Fugue by Klara Lindenqvist, My own songs by nobody
+0.00 one movement twice, no heading: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck
+0.00 one movement twice, a title: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, Lantern over the Harbour by nobody
+0.00 one movement twice, a title and its composer: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, Evening Bells by Ottokar Emil Weidenbruck
+0.00 one movement twice, a number of the list: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 one movement twice, the uploader's words: Three Harbour Pieces, Op. 12: Lantern Song by Ottokar Emil Weidenbruck, My own songs by nobody
+0.00 two works, no heading: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Old Mill by Amselhof
+0.00 two works, a title: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Old Mill by Amselhof, Lantern over the Harbour by nobody
+0.00 two works, a title and its composer: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Old Mill by Amselhof, Evening Bells by Ottokar Emil Weidenbruck
+0.00 two works, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Old Mill by Amselhof, Bells by Ottokar Emil Weidenbruck
+0.00 two works, the uploader's words: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Old Mill by Amselhof, My own songs by nobody
+0.00 two alike, no heading: Old Mill by Amselhof, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck
+0.00 two alike, a title: Old Mill by Amselhof, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Lantern over the Harbour by nobody
+0.00 two alike, a title and its composer: Old Mill by Amselhof, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Evening Bells by Ottokar Emil Weidenbruck
+0.00 two alike, a number of the list: Old Mill by Amselhof, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 two alike, the uploader's words: Old Mill by Amselhof, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, My own songs by nobody
+0.00 a number that the list does not have, no heading: Unlisted by Somebody
+0.00 a number that the list does not have, a title: Lantern over the Harbour by nobody, Unlisted by Somebody
+0.00 a number that the list does not have, a title and its composer: Evening Bells by Ottokar Emil Weidenbruck, Unlisted by Somebody
+0.00 a number that the list does not have, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck, Unlisted by Somebody
+0.00 a number that the list does not have, the uploader's words: My own songs by nobody, Unlisted by Somebody
+0.00 an uploader's name, no heading: My Own Song by Somebody
+0.00 an uploader's name, a title: Lantern over the Harbour by nobody, My Own Song by Somebody
+0.00 an uploader's name, a title and its composer: Evening Bells by Ottokar Emil Weidenbruck, My Own Song by Somebody
+0.00 an uploader's name, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck, My Own Song by Somebody
+0.00 an uploader's name, the uploader's words: My own songs by nobody, My Own Song by Somebody
+0.00 an uploader's file name, no heading: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck
+0.00 an uploader's file name, a title: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Lantern over the Harbour by nobody
+0.00 an uploader's file name, a title and its composer: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Evening Bells by Ottokar Emil Weidenbruck
+0.00 an uploader's file name, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 an uploader's file name, the uploader's words: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, My own songs by nobody
+0.00 composer and title, no heading: Water Wheel Turning by Klara Lindenqvist
+0.00 composer and title, a title: Water Wheel Turning by Klara Lindenqvist, Lantern over the Harbour by nobody
+0.00 composer and title, a title and its composer: Water Wheel Turning by Klara Lindenqvist, Evening Bells by Ottokar Emil Weidenbruck
+0.00 composer and title, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Water Wheel Turning by Klara Lindenqvist, Bells by Ottokar Emil Weidenbruck
+0.00 composer and title, the uploader's words: Water Wheel Turning by Klara Lindenqvist, My own songs by nobody
+0.00 the longer one of two titles, no heading: Old Mill Wheel by Amselhof
+0.00 the longer one of two titles, a title: Old Mill Wheel by Amselhof, Lantern over the Harbour by nobody
+0.00 the longer one of two titles, a title and its composer: Old Mill Wheel by Amselhof, Evening Bells by Ottokar Emil Weidenbruck
+0.00 the longer one of two titles, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Old Mill Wheel by Amselhof, Bells by Ottokar Emil Weidenbruck
+0.00 the longer one of two titles, the uploader's words: Old Mill Wheel by Amselhof, My own songs by nobody
+0.00 a title of one word, no heading: Ruh Night by nobody
+0.00 a title of one word, a title: Lantern over the Harbour by nobody, Ruh Night by nobody
+0.00 a title of one word, a title and its composer: Evening Bells by Ottokar Emil Weidenbruck, Ruh Night by nobody
+0.00 a title of one word, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck, Ruh Night by nobody
+0.00 a title of one word, the uploader's words: My own songs by nobody, Ruh Night by nobody
+0.00 its composer alone, no heading: Tann something by nobody
+0.00 its composer alone, a title: Lantern over the Harbour by nobody, Tann something by nobody
+0.00 its composer alone, a title and its composer: Evening Bells by Ottokar Emil Weidenbruck, Tann something by nobody
+0.00 its composer alone, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck, Tann something by nobody
+0.00 its composer alone, the uploader's words: My own songs by nobody, Tann something by nobody
+0.00 not checked, but in the list, no heading: Night Ferry by Jan Ruh
+0.00 not checked, but in the list, a title: Night Ferry by Jan Ruh, Lantern over the Harbour by nobody
+0.00 not checked, but in the list, a title and its composer: Night Ferry by Jan Ruh, Evening Bells by Ottokar Emil Weidenbruck
+0.00 not checked, but in the list, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Night Ferry by Jan Ruh, Bells by Ottokar Emil Weidenbruck
+0.00 not checked, but in the list, the uploader's words: Night Ferry by Jan Ruh, My own songs by nobody
+0.00 two that are not checked, no heading: Second by B, First by A
+0.00 two that are not checked, a title: Lantern over the Harbour by nobody, Second by B, First by A
+0.00 two that are not checked, a title and its composer: Evening Bells by Ottokar Emil Weidenbruck, Second by B, First by A
+0.00 two that are not checked, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck, Second by B, First by A
+0.00 two that are not checked, the uploader's words: My own songs by nobody, Second by B, First by A
+0.00 no title, no heading: 
+0.00 no title, a title: Lantern over the Harbour by nobody
+0.00 no title, a title and its composer: Evening Bells by Ottokar Emil Weidenbruck
+0.00 no title, a number of the list: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck
+0.00 no title, the uploader's words: My own songs by nobody
+0.00 one checked, one not, no heading: Old Mill by Amselhof, Extra by A
+0.00 one checked, one not, a title: Old Mill by Amselhof, Lantern over the Harbour by nobody, Extra by A
+0.00 one checked, one not, a title and its composer: Old Mill by Amselhof, Evening Bells by Ottokar Emil Weidenbruck, Extra by A
+0.00 one checked, one not, a number of the list: Old Mill by Amselhof, Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Bells by Ottokar Emil Weidenbruck, Extra by A
+0.00 one checked, one not, the uploader's words: Old Mill by Amselhof, My own songs by nobody, Extra by A
+0.00 a title lower by 0.05 to 0.35: Lantern over the Harbour by nobody
+0.00 a title lower by 0.45 to 0.85: 
+0.00 lines in another order: Evening Bells, Op. 9 No. 2 by Ottokar Emil Weidenbruck, Evening Bells by Ottokar Emil Weidenbruck

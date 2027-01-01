@@ -56,6 +56,22 @@ extension Drawing {
         return rows[first..<min(last + 1, rows.count)]
     }
 
+    /// How wide the rows are drawn: over the page, at their size in hundredths; beside the settings no wider than lets each be seen whole, with both staves, but never under half of that. `rest`: what a row takes besides its staves.
+    func width(_ page: CGSize, size: Int, rest: (SightReader.Row) -> Double) -> Double {
+        let wide = max(1, (page.width - 40) * Double(size) / 100)
+        guard isBesideSettings, let whole = reader.rows.map({ (page.height - rest($0)) * (Drawing.margin + reader.width) / Double($0.line.height) }).min() else { return wide }
+        return max(wide / 2, min(wide, whole))
+    }
+
+    /// Where the rows begin under the top of the page, each below the one before, so that all move as one; nothing for one that has left the page. `top`: the number of the row that stands there, with a part while the page moves.
+    nonisolated static func tops(_ rows: [(number: Int, height: Double)], at top: Double) -> [Double?] {
+        var y = -rows.reduce(0) { $0 + $1.height * min(1, max(0, top - Double($1.number))) }
+        return rows.map { row in
+            defer { y += row.height }
+            return y + row.height < 0.5 ? nil : y
+        }
+    }
+
     /// In a break, under the last line of one that was played by ear or in another key: the same, as it was to be played. While it is played, nothing comes between what stands there.
     func showsMoved(under row: SightReader.Row) -> Bool { !isPlaying && row.line.end >= row.passage.piece.ticks }
 
@@ -128,7 +144,7 @@ extension SightReader {
 extension Practice {
     /// An area that is played from music goes by the session: it ends with it, and says how far it is.
     func lead(_ reader: SightReader) {
-        reader.isOver = { self.isOver(after: $0) }
+        reader.isOver = { self.isOver(after: $0, isFollowing: true) }
         reader.onClimb = { self.climb = $0 }
         reader.onEnd = { [unowned reader] in self.finish(share: reader.accuracy) }
     }

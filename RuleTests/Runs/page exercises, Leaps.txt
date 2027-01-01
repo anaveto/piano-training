@@ -1,0 +1,120 @@
+0.00 Leaps, without a look at the keys, major, C, 1 octaves, touch Two-note slurs, Even, Free
+"leaps, note to note, up to an octave" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1
+  1: C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1
+bar 1
+  0: C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1
+  1: C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1
+bar 2
+  0: C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1
+  1: C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1
+bar 3
+  0: C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8/begins 1 C5:8/ends 1 C4:8 C5:8
+  1: C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8/begins 1 C2:8/ends 1 C3:8 C2:8
+0.00 None: 0-7680 3620 [540, 2340] , notes 64 lines 6f0428555c3bd885
+0.00 Where the hand turns: 0-7680 3620 [540, 2340] , notes 64 lines 6f0428555c3bd885
+0.00 Every note: 0-7680 3620 [540, 2340] , notes 64 lines 6f0428555c3bd885
+0.00 Leaps, without a look at the keys, major, G♭, 2 octaves, touch Rolled chords, Long, short, Fading
+"leaps, note to note, up to an octave" by "", 80 a minute
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0, diminuendo of 0 at 0
+  0: Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent
+  1: Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1
+bar 1
+  0: Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32
+  1: Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1
+bar 2
+  0: Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32
+  1: Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1
+bar 3
+stop of 0 at 1440, p of 0 at 1440
+  0: Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent Ab4:16. Ab5:32 Ab4:16./accent Ab5:32 Ab4:16. Ab5:32/accent
+  1: Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16./begins 1 Ab2:32/accent/ends 1 Ab3:16./begins 1 Ab2:32/ends 1 Ab3:16./accent/begins 1 Ab2:32/ends 1 Ab3:16. Ab2:32/accent
+0.00 None: 0-5760 3900 [540, 2552]  | 5760-7680 3810 [540, 2460] , notes 128 lines b89a8ca337421885
+0.00 Where the hand turns: 0-5760 3900 [540, 2552]  | 5760-7680 3810 [540, 2460] , notes 128 lines b89a8ca337421885
+0.00 Every note: 0-5760 3900 [540, 2552]  | 5760-7680 3810 [540, 2460] , notes 128 lines b89a8ca337421885
+0.00 Leaps, without a look at the keys, major, B, 3 octaves, touch As written, Even, Loud and soft in turn
+"leaps, note to note, up to an octave" by "", 80 a minute
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0, f of 0 at 0
+  0: D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2
+  1: r:0
+bar 1
+p of 0 at 0
+  0: D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2
+  1: r:0
+bar 2
+f of 0 at 0
+  0: D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2
+  1: r:0
+bar 3
+p of 0 at 0
+  0: D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2 D#4:8*3/2/accent D#5:8*3/2 D#4:8*3/2 D#5:8*3/2
+  1: r:0
+0.00 None: 0-7680 3740 [682, 2482] , notes 52 lines ac82eb56e16cfc24
+0.00 Where the hand turns: 0-7680 3740 [682, 2482] , notes 52 lines ac82eb56e16cfc24
+0.00 Every note: 0-7680 3740 [682, 2482] , notes 52 lines ac82eb56e16cfc24
+0.00 Leaps, without a look at the keys, harmonic, Am, 1 octaves, touch Rolled chords, Even, One level
+"leaps, note to note, up to an octave" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, p of 0 at 0
+  0: A4:8 A5:8 A4:8 A5:8 A4:8 A5:8 A4:8 A5:8
+  1: A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8
+bar 1
+  0: A4:8 A5:8 A4:8 A5:8 A4:8 A5:8 A4:8 A5:8
+  1: A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8
+bar 2
+  0: A4:8 A5:8 A4:8 A5:8 A4:8 A5:8 A4:8 A5:8
+  1: A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8
+bar 3
+  0: A4:8 A5:8 A4:8 A5:8 A4:8 A5:8 A4:8 A5:8
+  1: A3:8 A2:8 A3:8 A2:8 A3:8 A2:8 A3:8 A2:8
+0.00 None: 0-7680 3600 [540, 2340] , notes 64 lines 4cc373c1fa41fc13
+0.00 Where the hand turns: 0-7680 3600 [540, 2340] , notes 64 lines 4cc373c1fa41fc13
+0.00 Every note: 0-7680 3600 [540, 2340] , notes 64 lines 4cc373c1fa41fc13
+0.00 Leaps, without a look at the keys, harmonic, E♭m, 2 octaves, touch As written, Two short, one long, Growing, then fading
+"leaps, note to note, up to an octave" by "", 80 a minute, minor
+bar 0
+metre 4/4, key -6, clef G2 of 0 at 0, clef F4 of 1 at 0, p of 0 at 0, crescendo of 0 at 0
+  0: F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8 F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8
+  1: F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1 F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1
+bar 1
+  0: F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8 F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8
+  1: F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1 F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1
+bar 2
+  0: F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8 F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8
+  1: F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1 F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1
+bar 3
+stop of 0 at 0, f of 0 at 0, diminuendo of 0 at 0
+  0: F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8 F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8
+  1: F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1 F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1
+bar 4
+  0: F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8 F4:16/accent F5:16 F4:8 F5:16/accent F4:16 F5:8
+  1: F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1 F3:16/accent/begins 1 F2:16/ends 1 F3:8/begins 1 F2:16/accent/ends 1 F3:16/begins 1 F2:8/ends 1
+bar 5
+stop of 0 at 480, p of 0 at 480
+  0: F4:16/accent F5:16 F4:8 F5:2./accent
+  1: F3:16/accent/begins 1 F2:16/ends 1 F3:8 F2:2./accent
+0.00 None: 0-7680 3940 [540, 2679]  | 7680-11520 3790 [540, 2538] , notes 128 lines bf50f81eadedbf1b
+0.00 Where the hand turns: 0-7680 3940 [540, 2679]  | 7680-11520 3790 [540, 2538] , notes 128 lines bf50f81eadedbf1b
+0.00 Every note: 0-7680 3940 [540, 2679]  | 7680-11520 3790 [540, 2538] , notes 128 lines bf50f81eadedbf1b
+0.00 Leaps, without a look at the keys, harmonic, G♯m, 3 octaves, touch Legato, Even, Right hand louder
+"leaps, note to note, up to an octave" by "", 80 a minute, minor
+bar 0
+metre 4/4, key 5, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: r:0
+  1: B3:8*3/2/accent/begins 1 B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2
+bar 1
+  0: r:0
+  1: B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2
+bar 2
+  0: r:0
+  1: B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2
+bar 3
+  0: r:0
+  1: B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2 B3:8*3/2/accent B2:8*3/2 B3:8*3/2 B2:8*3/2/ends 1
+0.00 None: 0-7680 3750 [540, 2340] , notes 52 lines 52c7aa60116037ea
+0.00 Where the hand turns: 0-7680 3750 [540, 2340] , notes 52 lines 52c7aa60116037ea
+0.00 Every note: 0-7680 3750 [540, 2340] , notes 52 lines 52c7aa60116037ea

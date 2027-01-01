@@ -1,0 +1,63 @@
+0.00 page: nothing was read
+0.00   6 staves, 6 with a clef, lines 12.0 points apart, 49 of 49 heads found again
+0.00   1 places read for words, taken for none: nothing read at 684, 793 of the picture
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   1 single small notes, 0 with the stroke, 1 without, 0 not clear
+0.00   bar 1: trill-mark in place of nothing
+0.00   bar 1: mordent in place of nothing
+0.00   bar 2: inverted-mordent in place of nothing
+0.00   bar 2: inverted-mordent in place of nothing
+0.00   bar 4: turn in place of nothing
+0.00   bar 3: turn in place of nothing
+0.00   bar 3: inverted-turn in place of nothing
+0.00   bar 4: trill-mark in place of nothing
+0.00   bar 5: delayed-inverted-turn in place of nothing
+0.00   bar 5: delayed-turn in place of nothing
+0.00   bar 1: right 0 C5:4 {trill-mark}, 480 D5:4, 960 E5:4 {mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4 {inverted-mordent}, 480 D5:4, 960 C5:4 {inverted-mordent}, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4 {turn}, 480 C5:4, 960 D5:4 {inverted-turn}, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4 {turn}, 1440 C5:4 | left 0 B2:4, 480 A2:4 {trill-mark}, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4 {delayed-inverted-turn}, 480 D5:4 {delayed-turn}, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4, 480 G5:8g, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 page: read as a mordent
+0.00   6 staves, 6 with a clef, lines 12.0 points apart, 49 of 49 heads found again
+0.00   1 places read for words, taken for none: nothing read at 684, 793 of the picture
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   1 single small notes, 0 with the stroke, 1 without, 0 not clear
+0.00   bar 1: trill-mark in place of mordent
+0.00   bar 2: inverted-mordent in place of mordent
+0.00   bar 2: inverted-mordent in place of mordent
+0.00   bar 4: turn in place of mordent
+0.00   bar 3: turn in place of mordent
+0.00   bar 3: inverted-turn in place of mordent
+0.00   bar 4: trill-mark in place of nothing
+0.00   bar 5: delayed-inverted-turn in place of nothing
+0.00   bar 5: delayed-turn in place of nothing
+0.00   bar 1: right 0 C5:4 {trill-mark}, 480 D5:4, 960 E5:4 {mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4 {inverted-mordent}, 480 D5:4, 960 C5:4 {inverted-mordent}, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4 {turn}, 480 C5:4, 960 D5:4 {inverted-turn}, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4 {turn}, 1440 C5:4 | left 0 B2:4, 480 A2:4 {trill-mark}, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4 {delayed-inverted-turn}, 480 D5:4 {delayed-turn}, 960 E5:4 {mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4, 480 G5:8g, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 page: read as a turn
+0.00   6 staves, 6 with a clef, lines 12.0 points apart, 49 of 49 heads found again
+0.00   1 places read for words, taken for none: nothing read at 684, 793 of the picture
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   1 single small notes, 0 with the stroke, 1 without, 0 not clear
+0.00   bar 1: trill-mark in place of turn
+0.00   bar 1: mordent in place of turn
+0.00   bar 2: inverted-mordent in place of turn
+0.00   bar 2: inverted-mordent in place of turn
+0.00   bar 3: inverted-turn in place of turn
+0.00   bar 4: trill-mark in place of nothing
+0.00   bar 5: delayed-inverted-turn in place of nothing
+0.00   bar 5: delayed-turn in place of nothing
+0.00   bar 1: right 0 C5:4 {accent, trill-mark}, 480 D5:4, 960 E5:4 {accent, mordent}, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4 {accent, inverted-mordent}, 480 D5:4, 960 C5:4 {accent, inverted-mordent}, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4 {accent, turn}, 480 C5:4, 960 D5:4 {accent, inverted-turn}, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4 {accent, turn}, 1440 C5:4 | left 0 B2:4, 480 A2:4 {trill-mark}, 960 C3:4 {accent}, 1440 D3:4
+0.00   bar 5: right 0 C5:4 {delayed-inverted-turn}, 480 D5:4 {delayed-turn}, 960 E5:4 {accent, turn}, 1440 D5:4 | left 0 B2:4, 480 C3:4 {accent}, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4, 480 G5:8g, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4

@@ -1,0 +1,40 @@
+    log 1000.000 known piece: strokes of small notes: bar 1 with by what is usual, bar 2 with by what is usual, bar 3 with by what is usual, bar 4 with by what is usual
+0.00 read [], all unclear: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 2 without by the others of the page, bar 3 without by the others of the page, bar 4 without by the others of the page
+0.00 read [], the first one clear: 1.0.0 without, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 with by what is usual, bar 2 with by what is usual, bar 3 with by what is usual, bar 4 with by what is usual
+0.00 read [0, 1, 2, 3], all unclear: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 2 with by the others of the page, bar 3 with by the others of the page, bar 4 with by the others of the page
+0.00 read [0, 1, 2, 3], the first one clear: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 2 without by the others of the page, bar 3 with by what is usual, bar 4 with by what is usual
+0.00 the clear one on another page: 1.0.0 with, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 1 without by the score, bar 2 without by the score, bar 3 without by the score, bar 4 without by the score
+0.00 the piece has []: 1.0.0 without, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 with by the score, bar 2 without by the score, bar 3 without by the score, bar 4 without by the score
+0.00 the piece has [0]: 1.0.0 with, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 with by the score, bar 2 with by the score, bar 3 with by the score, bar 4 with by the score
+0.00 the piece has [0, 1, 2, 3]: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 1 without by what is usual, bar 2 without by what is usual, bar 3 without by what is usual, bar 4 without by what is usual
+0.00 read [], all unclear, Baroque: 1.0.0 without, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 2 without by the others of the page, bar 3 without by the others of the page, bar 4 without by the others of the page
+0.00 read [], the first one clear, Baroque: 1.0.0 without, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 without by what is usual, bar 2 without by what is usual, bar 3 without by what is usual, bar 4 without by what is usual
+0.00 read [0, 1, 2, 3], all unclear, Baroque: 1.0.0 without, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 2 with by the others of the page, bar 3 with by the others of the page, bar 4 with by the others of the page
+0.00 read [0, 1, 2, 3], the first one clear, Baroque: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 2 without by the others of the page, bar 3 without by what is usual, bar 4 without by what is usual
+0.00 the clear one on another page, Baroque: 1.0.0 with, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 without by the score, bar 2 without by the score, bar 3 without by the score, bar 4 without by the score
+0.00 the piece has [], Baroque: 1.0.0 without, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 with by the score, bar 2 without by the score, bar 3 without by the score, bar 4 without by the score
+0.00 the piece has [0], Baroque: 1.0.0 with, 2.0.1 without, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 with by the score, bar 2 with by the score, bar 3 with by the score, bar 4 with by the score
+0.00 the piece has [0, 1, 2, 3], Baroque: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 1 with by the score, bar 2 with by what is usual, bar 3 with by what is usual, bar 4 with by the score
+0.00 the piece has other small notes: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+    log 1000.000 known piece: strokes of small notes: bar 1 with by what is usual, bar 2 with by what is usual, bar 3 with by what is usual, bar 4 with by what is usual
+0.00 another piece: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
+0.00 nothing unclear: 1.0.0 without, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+0.00 places that are not there: 1.0.0 without, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 without, 4.0.2 without
+    log 1000.000 known piece: strokes of small notes: bar 1 with by what is usual, bar 2 with by what is usual, bar 3 with by what is usual, bar 4 with by what is usual
+0.00 no pages: 1.0.0 with, 2.0.1 with, 3.0.0 without, 3.0.1 without, 3.1.0 with, 4.0.2 with
