@@ -272,10 +272,13 @@ extension Course {
         rest(things[thing(item)]!, false)
         if let (id, _, _) = pushed(item) {
             let key = subject == .harmony ? Harmony.key(item)?.rawValue ?? 0 : 0
-            return Speeds.shared.slow(id, key, from: Speeds.shared.climbs["\(id):\(key)"]?.tempo ?? settings.push.firstTempo, slowest: settings.push.firstTempo / 3)
+            return Speeds.shared.slow(id, key, from: Speeds.shared.climbs["\(id):\(key)"]?.tempo ?? settings.push.firstTempo, slowest: max(settings.push.firstTempo / 3, least))
         }
         if [.solo, .leads, .transposing].contains(subject) {
-            set(level: max(20, tempo(harmony: group(item)) * 2 / 3), of: group(item))
+            let name = group(item), old = tempo(harmony: name), new = max(Double(least), old * 2 / 3)
+            guard new < old else { return false }
+            wasTooFast(name)
+            set(level: new, of: name)
             return true
         }
         var state = self[item]
@@ -287,7 +290,7 @@ extension Course {
     /// The climb of the progression that comes first, in its own key.
     func climb(wanted item: String) -> (name: String, climb: Climb)? {
         guard wanted == item, let (id, _, goal) = pushed(item), subject == .harmony, let key = Harmony.key(item)?.rawValue else { return nil }
-        let name = group(item), climb = Speeds.shared.climb(id, [key], start: Int(tempo(harmony: name).rounded()), most: goal, limit: limit, reads: settings.harmony.practice != .off, settings.push.once)
+        let name = group(item), climb = Speeds.shared.climb(id, [key], start: Int(tempo(harmony: name).rounded()), most: goal, limit: limit, least: least, reads: settings.harmony.practice != .off, settings.push.once)
         log.notice("climb \(name, privacy: .public) \(climb?.account ?? "had its turn today", privacy: .public): the player asked for it")
         return climb.map { (name, $0) }
     }
@@ -417,7 +420,7 @@ extension Course {
                 speeds.rework(next.exercise.id, [next.key], isOnce: next.exercise.isOnce)
                 if !next.exercise.isOnce { work(on: next.exercise.item(next.key)) }
             } else {
-                let first = max(Climb.slowest, Int((Double(settings.push.firstTempo) * per(exercise) / 3).rounded(.up)))
+                let first = Int((max(Double(settings.push.firstTempo) / 3, Double(least)) * per(exercise)).rounded(.up))
                 isAgain = speeds.slow(exercise.id, key, from: speeds.climbs[own.name]?.tempo ?? Int(start(exercise).rounded()), slowest: first)
             }
         }
@@ -436,7 +439,7 @@ extension Course {
     /// What the player asked for by a press goes before all else of the area.
     func turn(wanted push: Push) -> Turn? {
         guard !isBrought, let name = wanted, let own = rung(name), focus == nil || focus == part(of: "\(own.exercise.group):\(own.key)") else { return nil }
-        guard let climb = Speeds.shared.climb(own.exercise.id, [own.key], start: Int(start(own.exercise).rounded()), most: own.exercise.goal, limit: limit(own.exercise), per: per(own.exercise), reads: settings[practice: subject] != .off, push.once) else {
+        guard let climb = Speeds.shared.climb(own.exercise.id, [own.key], start: Int(start(own.exercise).rounded()), most: own.exercise.goal, limit: limit(own.exercise), least: least, per: per(own.exercise), reads: settings[practice: subject] != .off, push.once) else {
             wanted = nil
             return nil
         }
@@ -613,7 +616,10 @@ struct Swaps {
     /// The book has its grades two by two.
     @MainActor func grade(_ chosen: Int) -> Int { levels == 0 ? chosen : min(Course.grades.last!, max(Course.grades[0], chosen + 2 * Int(levels))) }
     func count(_ chosen: Int) -> Int { max(1, chosen + more) }
-    func tempo(_ chosen: Int) -> Int { max(20, Int((Double(chosen) * part).rounded())) }
+    /// `least`: no slower than that by itself, but where a slower one is chosen.
+    func tempo(_ chosen: Int, _ least: Int) -> Int { max(min(chosen, least), Int((Double(chosen) * part).rounded())) }
+    /// The player set the tempo: it is played as it is set.
+    mutating func setTempo() { part = 1 }
 }
 
 extension Harmony {

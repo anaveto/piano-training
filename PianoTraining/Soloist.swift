@@ -149,6 +149,7 @@ final class Soloist {
         tempo = beats
         if let item { course.set(tempo: Double(beats), for: item) } else if waiting == nil {
             settings.solo.tempo = beats
+            course.swaps.setTempo()
             onSetting? { $0.solo.tempo = beats }
         }
         again(own, runs, "at \(beats)")
@@ -289,7 +290,7 @@ final class Soloist {
         } else {
             if deck.isEmpty { deck = course.swaps.of(own).filter { _ in !settings.room.isPart || SoloExercise.lies(on: settings.room) }.reversed() }
             chosen = deck.popLast()
-            (item, tempo, shows) = (nil, course.swaps.tempo(own.tempo), own.shows)
+            (item, tempo, shows) = (nil, course.swaps.tempo(own.tempo, course.least), own.shows)
         }
         exercise = chosen.map { made($0.progression, $0.way, $0.key, turn: number, tempo: tempo) }
         from = exercise?.first ?? 0

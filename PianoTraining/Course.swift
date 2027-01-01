@@ -1328,7 +1328,7 @@ extension Course {
         }
         let group = group(item), isFree = subject == .harmony && settings.harmony.isFree, old = tempo(harmony: group)
         // What had a tempo before this was counted is not tried for the first time.
-        let fails = saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2), steps = settings.push.steps, most = Double(fails == 0 ? steps.first : fails == 1 ? steps.second : steps.third) * beat.pace(group)
+        let fails = fails(group), steps = settings.push.steps, most = Double(fails == 0 ? steps.first : fails == 1 ? steps.second : steps.third) * beat.pace(group)
         let gradual = old * pow(1 + Double(beat.step) / 100, (isPlacing ? 2 : 1) * off(share))
         // Up in the steps of a climb, in the small ones by how much of it was right; down by that alone.
         let new = isFree ? old : isPlacing || share <= middle ? gradual : fails < 2 ? old + most : min(old + most, gradual)
@@ -1345,6 +1345,11 @@ extension Course {
         let gained = self.steps(share)
         answer(item, right: share >= hard, quick: isFree || old >= 0.95 * beat.pace(group) * Double(beat.first) || self[item].steps + gained < needed - 1, steps: gained)
     }
+
+    /// How often this tempo was too fast.
+    private func fails(_ group: String) -> Int { saved.fails?[group] ?? (saved.levels?[group] == nil ? 0 : 2) }
+    /// The player says so: from now on it grows in smaller steps.
+    func wasTooFast(_ group: String) { saved.fails = (saved.fails ?? [:]).merging([group: fails(group) + 1]) { $1 } }
 
     /// How far a share is off the middle of the band: 1 at its ends, 3 at the most.
     private func off(_ share: Double) -> Double {

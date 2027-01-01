@@ -92,13 +92,16 @@ import Testing
         #expect(own.thing(then) == own.thing(item))
     }
 
-    /// Nothing is easier than the first step: it comes again, anew, slower or in easier music, and nothing waits for good.
+    /// Nothing is easier than the first step: it comes again, anew, slower or in easier music, and nothing waits for good. A rhythm is at the slowest tempo that is set, and comes on the next day.
     @Test(arguments: paths) func tooHardAtTheFirstStep(_ subject: Subject) {
         let own = course(subject), item = own.path[0]
         put(item, .almost, in: own)
         let said = own.say(.hard, of: item)
         #expect(said.next == nil && own[item].stage == .learning && own[item].steps == 0, "\(said), \(own[item])")
         #expect(own.held.isEmpty && !own.isHeld(item))
+        let day = subject == .rhythm ? 101 : 100
+        (own.today, Speeds.shared.today) = ({ day }, { day })
+        own.begin()
         #expect((0..<60).contains { _ in own.thing(own.next()) == own.thing(item) })
     }
 
