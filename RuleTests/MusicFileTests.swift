@@ -96,6 +96,13 @@ import Testing
         #expect(try String(decoding: music.file(), as: UTF8.self).contains("<kind text=\"\(text)\">\(kind)</kind>"))
     }
 
+    /// A ♯ or ♭ right after the root is the root's own: one that belongs to the fifth stands in brackets there. After a 7 or an m it needs none.
+    @Test(arguments: [("G", "major", 5, 1, "G(♯5)"), ("G", "major", 5, -1, "G(♭5)"), ("G", "major", 11, 1, "G(♯11)"), ("G", "dominant", 9, -1, "G7♭9"), ("G", "minor", 5, 1, "Gm♯5"), ("G", "major", 9, 0, "G(add9)")])
+    func aFifthThatIsRaised(_ root: String, _ kind: String, _ degree: Int, _ alter: Int, _ symbol: String) throws {
+        let own = "<harmony><root><root-step>\(root)</root-step></root><kind>\(kind)</kind><degree><degree-value>\(degree)</degree-value><degree-alter>\(alter)</degree-alter><degree-type>\(alter == 0 ? "add" : "alter")</degree-type></degree></harmony>"
+        #expect(try read([own + note("C", 16)]).bars[0].signs?.map(\.text) == [symbol])
+    }
+
     /// Lines of an octave, by their bars.
     struct Lines: Sendable, CustomTestStringConvertible { let testDescription: String, bars: [[Sheet.Octaves]] }
     nonisolated static let lines = [

@@ -515,6 +515,8 @@ extension Sheet {
             let type = degree.text("degree-type") ?? "add"
             return (type == "subtract" ? "no" : type == "add" && (degree.number("degree-alter") ?? 0) == 0 ? "add" : "") + (signs[degree.number("degree-alter") ?? 0] ?? "") + value
         }
-        return tidy(harmony: root + (kind.attributes["text"] ?? kinds.first { $0.1 == kind.text }?.0 ?? "") + (more.isEmpty ? "" : more.count == 1 && !more[0].hasPrefix("add") && !more[0].hasPrefix("no") ? more[0] : "(" + more.joined(separator: ",") + ")") + (name("bass").map { "/" + $0 } ?? ""))
+        let own = kind.attributes["text"] ?? kinds.first { $0.1 == kind.text }?.0 ?? ""
+        // Right after the root a ♯ or ♭ would be the root's own.
+        return tidy(harmony: root + own + (more.isEmpty ? "" : more.count == 1 && !own.isEmpty && !more[0].hasPrefix("add") && !more[0].hasPrefix("no") ? more[0] : "(" + more.joined(separator: ",") + ")") + (name("bass").map { "/" + $0 } ?? ""))
     }
 }
