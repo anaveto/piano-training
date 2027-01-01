@@ -1,0 +1,407 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 34, line 1 at 32.2
+line 0: 5 bars ["58.2", "93.1", "128", "155", "182"], scale 1, staves ["15.4", "38.1"], from 0 to 49.4, right 182.1, 30 notes, touching []
+  words label "  "
+  system 12.6 15.3 0.2 22.9 drawn 24
+  grpSym 10.2 26.7 1.8 11.3 filled 16 round
+  grpSym 10.2 15.5 1.8 11.3 filled 16 round
+  label 6.7 27.5 2.2 0 "2"
+  clef 13.6 13.1 4.4 11.4 sign 74 0.65
+  meterSig 19.7 15.4 2.8 3.3 sign 126 0.65
+  meterSig 19.7 18.6 2.8 3.3 sign 126 0.65
+  ledgerLines 24.7 13.7 3 0.2 drawn 20
+  ledgerLines 32.9 13.7 3 0.2 drawn 20
+  ledgerLines 41.1 13.7 3 0.2 drawn 20
+  ledgerLines 49.3 13.7 3 0.2 drawn 20
+  ledgerLines 24.7 12.1 3 0.2 drawn 20
+  ledgerLines 32.9 12.1 3 0.2 drawn 20
+  ledgerLines 41.1 12.1 3 0.2 drawn 20
+  ledgerLines 49.3 12.1 3 0.2 drawn 20
+  ledgerLines 24.7 10.4 3 0.2 drawn 20
+  ledgerLines 32.9 10.4 3 0.2 drawn 20
+  ledgerLines 41.1 10.4 3 0.2 drawn 20
+  ledgerLines 49.3 10.4 3 0.2 drawn 20
+  ledgerLines 24.7 8.8 3 0.2 drawn 20
+  ledgerLines 32.9 8.8 3 0.2 drawn 20
+  ledgerLines 41.1 8.8 3 0.2 drawn 20
+  ledgerLines 49.3 8.8 3 0.2 drawn 20
+  ledgerLines 24.7 7.2 3 0.2 drawn 20
+  ledgerLines 32.9 7.2 3 0.2 drawn 20
+  ledgerLines 41.1 7.2 3 0.2 drawn 20
+  ledgerLines 49.3 7.2 3 0.2 drawn 20
+  ledgerLines 32.9 5.6 3 0.2 drawn 20
+  ledgerLines 41.1 5.6 3 0.2 drawn 20
+  ledgerLines 49.3 5.6 3 0.2 drawn 20
+  ledgerLines 49.3 4 3 0.2 drawn 20
+  notehead 25.2 5.7 1.9 1.6 sign 158 0.65
+  stem 25.2 6.7 0.2 12 drawn 16
+  notehead 33.4 4.9 1.9 1.6 sign 158 0.65
+  stem 33.4 5.9 0.2 12.9 drawn 16
+  notehead 41.7 4 1.9 1.6 sign 158 0.65
+  stem 41.7 5.1 0.2 13.7 drawn 16
+  notehead 49.9 3.2 1.9 1.6 sign 158 0.65
+  stem 49.9 4.2 0.2 14.5 drawn 16
+  clef 13.6 31.5 4.5 5.8 sign 92 0.65
+  meterSig 19.7 31.6 2.8 3.3 sign 126 0.65
+  meterSig 19.7 34.8 2.8 3.3 sign 126 0.65
+  ledgerLines 24.7 39.6 3 0.2 drawn 20
+  ledgerLines 32.9 39.6 3 0.2 drawn 20
+  ledgerLines 41.1 39.6 3 0.2 drawn 20
+  ledgerLines 49.3 39.6 3 0.2 drawn 20
+  ledgerLines 24.7 41.2 3 0.2 drawn 20
+  ledgerLines 32.9 41.2 3 0.2 drawn 20
+  ledgerLines 41.1 41.2 3 0.2 drawn 20
+  ledgerLines 49.3 41.2 3 0.2 drawn 20
+  ledgerLines 41.1 42.8 3 0.2 drawn 20
+  ledgerLines 49.3 42.8 3 0.2 drawn 20
+  notehead 25.2 40.5 1.9 1.6 sign 158 0.65
+  stem 27 34.8 0.2 6.4 drawn 16
+  notehead 33.4 41.3 1.9 1.6 sign 158 0.65
+  stem 35.2 34.8 0.2 7.2 drawn 16
+  notehead 41.7 42.1 1.9 1.6 sign 158 0.65
+  stem 43.4 34.8 0.2 8 drawn 16
+  notehead 49.9 42.9 1.9 1.6 sign 158 0.65
+  stem 51.6 34.8 0.2 8.8 drawn 16
+  barLine 58 15.3 0.2 6.7 drawn 24
+  barLine 58 31.5 0.2 6.7 drawn 24
+  barLine 58 21.8 0.2 10 drawn 24
+  ledgerLines 59.6 13.7 3 0.2 drawn 20
+  ledgerLines 67.8 13.7 3 0.2 drawn 20
+  ledgerLines 76 13.7 3 0.2 drawn 20
+  ledgerLines 84.2 13.7 3 0.2 drawn 20
+  ledgerLines 59.6 12.1 3 0.2 drawn 20
+  ledgerLines 67.8 12.1 3 0.2 drawn 20
+  ledgerLines 76 12.1 3 0.2 drawn 20
+  ledgerLines 84.2 12.1 3 0.2 drawn 20
+  ledgerLines 59.6 10.4 3 0.2 drawn 20
+  ledgerLines 67.8 10.4 3 0.2 drawn 20
+  ledgerLines 76 10.4 3 0.2 drawn 20
+  ledgerLines 84.2 10.4 3 0.2 drawn 20
+  ledgerLines 59.6 8.8 3 0.2 drawn 20
+  ledgerLines 67.8 8.8 3 0.2 drawn 20
+  ledgerLines 76 8.8 3 0.2 drawn 20
+  ledgerLines 84.2 8.8 3 0.2 drawn 20
+  ledgerLines 59.6 7.2 3 0.2 drawn 20
+  ledgerLines 67.8 7.2 3 0.2 drawn 20
+  ledgerLines 76 7.2 3 0.2 drawn 20
+  ledgerLines 84.2 7.2 3 0.2 drawn 20
+  ledgerLines 59.6 5.6 3 0.2 drawn 20
+  ledgerLines 67.8 5.6 3 0.2 drawn 20
+  ledgerLines 76 5.6 3 0.2 drawn 20
+  ledgerLines 84.2 5.6 3 0.2 drawn 20
+  ledgerLines 59.6 4 3 0.2 drawn 20
+  ledgerLines 67.8 4 3 0.2 drawn 20
+  ledgerLines 76 4 3 0.2 drawn 20
+  ledgerLines 84.2 4 3 0.2 drawn 20
+  ledgerLines 67.8 2.3 3 0.2 drawn 20
+  ledgerLines 76 2.3 3 0.2 drawn 20
+  ledgerLines 84.2 2.3 3 0.2 drawn 20
+  ledgerLines 84.2 0.7 3 0.2 drawn 20
+  notehead 60.1 2.4 1.9 1.6 sign 158 0.65
+  stem 60.1 3.4 0.2 15.3 drawn 16
+  notehead 68.3 1.6 1.9 1.6 sign 158 0.65
+  stem 68.3 2.6 0.2 16.1 drawn 16
+  notehead 76.5 0.8 1.9 1.6 sign 158 0.65
+  stem 76.5 1.8 0.2 16.9 drawn 16
+  notehead 84.8 0 1.9 1.6 sign 158 0.65
+  stem 84.8 1 0.2 17.7 drawn 16
+  ledgerLines 59.6 39.6 3 0.2 drawn 20
+  ledgerLines 67.8 39.6 3 0.2 drawn 20
+  ledgerLines 76 39.6 3 0.2 drawn 20
+  ledgerLines 84.2 39.6 3 0.2 drawn 20
+  ledgerLines 59.6 41.2 3 0.2 drawn 20
+  ledgerLines 67.8 41.2 3 0.2 drawn 20
+  ledgerLines 76 41.2 3 0.2 drawn 20
+  ledgerLines 84.2 41.2 3 0.2 drawn 20
+  ledgerLines 59.6 42.8 3 0.2 drawn 20
+  ledgerLines 67.8 42.8 3 0.2 drawn 20
+  ledgerLines 76 42.8 3 0.2 drawn 20
+  ledgerLines 84.2 42.8 3 0.2 drawn 20
+  ledgerLines 59.6 44.5 3 0.2 drawn 20
+  ledgerLines 67.8 44.5 3 0.2 drawn 20
+  ledgerLines 76 44.5 3 0.2 drawn 20
+  ledgerLines 84.2 44.5 3 0.2 drawn 20
+  ledgerLines 76 46.1 3 0.2 drawn 20
+  ledgerLines 84.2 46.1 3 0.2 drawn 20
+  ledgerLines 84.2 47.7 3 0.2 drawn 20
+  notehead 60.1 43.7 1.9 1.6 sign 158 0.65
+  stem 61.9 34.8 0.2 9.6 drawn 16
+  notehead 68.3 44.5 1.9 1.6 sign 158 0.65
+  stem 70.1 34.8 0.2 10.4 drawn 16
+  notehead 76.5 46.2 1.9 1.6 sign 158 0.65
+  stem 78.3 34.8 0.2 12 drawn 16
+  notehead 84.8 47.8 1.9 1.6 sign 158 0.65
+  stem 86.5 34.8 0.2 13.7 drawn 16
+  barLine 92.8 15.3 0.2 6.7 drawn 24
+  barLine 92.8 31.5 0.2 6.7 drawn 24
+  barLine 92.8 21.8 0.2 10 drawn 24
+  ledgerLines 102.7 13.7 3 0.2 drawn 20
+  ledgerLines 119.1 13.7 3 0.2 drawn 20
+  ledgerLines 102.7 12.1 3 0.2 drawn 20
+  ledgerLines 119.1 12.1 3 0.2 drawn 20
+  ledgerLines 102.7 10.4 3 0.2 drawn 20
+  ledgerLines 119.1 10.4 3 0.2 drawn 20
+  ledgerLines 102.7 8.8 3 0.2 drawn 20
+  ledgerLines 119.1 8.8 3 0.2 drawn 20
+  ledgerLines 102.7 7.2 3 0.2 drawn 20
+  ledgerLines 119.1 7.2 3 0.2 drawn 20
+  notehead 95 17 1.9 1.6 sign 158 0.65
+  stem 95 18 0.2 5.6 drawn 16
+  notehead 103.2 5.7 1.9 1.6 sign 158 0.65
+  stem 103.2 6.7 0.2 12 drawn 16
+  notehead 111.4 17 1.9 1.6 sign 158 0.65
+  stem 111.4 18 0.2 5.6 drawn 16
+  notehead 119.6 5.7 1.9 1.6 sign 158 0.65
+  stem 119.6 6.7 0.2 12 drawn 16
+  ledgerLines 110.9 39.6 3 0.2 drawn 20
+  ledgerLines 110.9 41.2 3 0.2 drawn 20
+  ledgerLines 110.9 42.8 3 0.2 drawn 20
+  ledgerLines 110.9 44.5 3 0.2 drawn 20
+  ledgerLines 110.9 46.1 3 0.2 drawn 20
+  ledgerLines 110.9 47.7 3 0.2 drawn 20
+  notehead 95 34.8 1.9 1.6 sign 157 0.65
+  stem 96.8 29.9 0.2 5.6 drawn 16
+  notehead 111.4 47.8 1.9 1.6 sign 157 0.65
+  stem 113.2 34.8 0.2 13.7 drawn 16
+  barLine 127.7 15.3 0.2 6.7 drawn 24
+  barLine 127.7 31.5 0.2 6.7 drawn 24
+  barLine 127.7 21.8 0.2 10 drawn 24
+  ledgerLines 129.4 13.7 3 0.2 drawn 20
+  ledgerLines 141.9 13.7 3 0.2 drawn 20
+  ledgerLines 129.4 12.1 3 0.2 drawn 20
+  ledgerLines 141.9 12.1 3 0.2 drawn 20
+  ledgerLines 129.4 10.4 3 0.2 drawn 20
+  ledgerLines 141.9 10.4 3 0.2 drawn 20
+  ledgerLines 129.4 8.8 3 0.2 drawn 20
+  ledgerLines 141.9 8.8 3 0.2 drawn 20
+  ledgerLines 129.4 7.2 3 0.2 drawn 20
+  ledgerLines 141.9 7.2 3 0.2 drawn 20
+  stem 129.9 6.7 0.2 16.9 drawn 16
+  notehead 129.9 17 1.9 1.6 sign 157 0.65
+  notehead 129.9 5.7 1.9 1.6 sign 157 0.65
+  notehead 142.4 5.7 1.9 1.6 sign 157 0.65
+  stem 142.4 6.7 0.2 12 drawn 16
+  ledgerLines 129.4 39.6 3.8 0.2 drawn 20
+  ledgerLines 129.4 41.2 3.8 0.2 drawn 20
+  ledgerLines 129.4 42.8 3.8 0.2 drawn 20
+  ledgerLines 129.4 44.5 3.8 0.2 drawn 20
+  ledgerLines 129.4 46.1 3.8 0.2 drawn 20
+  notehead 129.9 46.2 2.7 1.6 sign 156 0.65
+  notehead 129.9 40.5 2.7 1.6 sign 156 0.65
+  barLine 154.8 15.3 0.2 6.7 drawn 24
+  barLine 154.8 31.5 0.2 6.7 drawn 24
+  barLine 154.8 21.8 0.2 10 drawn 24
+  ledgerLines 156.4 13.7 3 0.2 drawn 20
+  ledgerLines 168.9 13.7 3 0.2 drawn 20
+  ledgerLines 156.4 12.1 3 0.2 drawn 20
+  ledgerLines 168.9 12.1 3 0.2 drawn 20
+  ledgerLines 156.4 10.4 3 0.2 drawn 20
+  ledgerLines 168.9 10.4 3 0.2 drawn 20
+  ledgerLines 156.4 8.8 3 0.2 drawn 20
+  ledgerLines 168.9 8.8 3 0.2 drawn 20
+  ledgerLines 156.4 7.2 3 0.2 drawn 20
+  ledgerLines 168.9 7.2 3 0.2 drawn 20
+  notehead 156.9 5.7 1.9 1.6 sign 157 0.65
+  stem 156.9 6.7 0.2 12 drawn 16
+  notehead 169.4 5.7 1.9 1.6 sign 157 0.65
+  stem 169.4 6.7 0.2 12 drawn 16
+  notehead 156.9 34.8 2.7 1.6 sign 156 0.65
+  tie 159.2 5 9.9 1.1 filled 8 round
+  barLine 181.8 15.3 0.2 6.7 drawn 24
+  barLine 181.8 31.5 0.2 6.7 drawn 24
+  barLine 181.8 21.8 0.2 10 drawn 24
+line 1: 7 bars ["25.3", "56.9", "85", "113", "144", "163", "182"], scale 1, staves ["68", "96.8"], from 52.6 to 108.1, right 182.1, 27 notes, touching []
+  words mNum "6"
+  system 0 67.9 0.2 29 drawn 24
+  grpSym -2.4 82.3 1.8 14.4 filled 16 round
+  grpSym -2.4 68.1 1.8 14.4 filled 16 round
+  mNum -0.7 63.7 1.5 2.2 "1"
+  clef 1.1 65.8 4.4 11.4 sign 74 0.65
+  ledgerLines 7.6 66.3 3.8 0.2 drawn 20
+  ledgerLines 7.6 64.7 3.8 0.2 drawn 20
+  ledgerLines 7.6 63.1 3.8 0.2 drawn 20
+  ledgerLines 7.6 61.5 3.8 0.2 drawn 20
+  ledgerLines 7.6 59.8 3.8 0.2 drawn 20
+  ledgerLines 7.6 58.2 3.8 0.2 drawn 20
+  ledgerLines 7.6 56.6 3.8 0.2 drawn 20
+  ledgerLines 7.6 55 3.8 0.2 drawn 20
+  ledgerLines 7.6 53.4 3.8 0.2 drawn 20
+  notehead 8.1 52.6 2.7 1.6 sign 156 0.65
+  clef 1 90.2 4.5 5.8 sign 92 0.65
+  ledgerLines 7.6 98.3 3.8 0.2 drawn 20
+  ledgerLines 7.6 99.9 3.8 0.2 drawn 20
+  ledgerLines 7.6 101.6 3.8 0.2 drawn 20
+  ledgerLines 7.6 103.2 3.8 0.2 drawn 20
+  ledgerLines 7.6 104.8 3.8 0.2 drawn 20
+  ledgerLines 7.6 106.4 3.8 0.2 drawn 20
+  notehead 8.1 106.5 2.7 1.6 sign 156 0.65
+  notehead 8.1 100.8 2.7 1.6 sign 156 0.65
+  barLine 25.1 67.9 0.2 6.7 drawn 24
+  barLine 25.1 90.2 0.2 6.7 drawn 24
+  barLine 25.1 74.4 0.2 16 drawn 24
+  ledgerLines 41.4 66.3 3 0.2 drawn 20
+  ledgerLines 48.8 66.3 3 0.2 drawn 20
+  ledgerLines 41.4 64.7 3 0.2 drawn 20
+  ledgerLines 48.8 64.7 3 0.2 drawn 20
+  ledgerLines 41.4 63.1 3 0.2 drawn 20
+  ledgerLines 48.8 63.1 3 0.2 drawn 20
+  ledgerLines 41.4 61.5 3 0.2 drawn 20
+  ledgerLines 48.8 61.5 3 0.2 drawn 20
+  ledgerLines 41.4 59.8 3 0.2 drawn 20
+  ledgerLines 48.8 59.8 3 0.2 drawn 20
+  ledgerLines 41.4 58.2 3 0.2 drawn 20
+  ledgerLines 48.8 58.2 3 0.2 drawn 20
+  ledgerLines 41.4 56.6 3 0.2 drawn 20
+  ledgerLines 48.8 56.6 3 0.2 drawn 20
+  ledgerLines 48.8 55 3 0.2 drawn 20
+  notehead 27.1 69.7 1.9 1.6 sign 157 0.65
+  stem 27.1 70.7 0.2 5.6 drawn 16
+  notehead 41.9 55.1 1.9 1.6 sign 158 0.65
+  stem 41.9 56.1 0.2 15.3 drawn 16
+  notehead 49.4 54.3 1.9 1.6 sign 158 0.65
+  stem 49.4 55.3 0.2 16.1 drawn 16
+  ledgerLines 26.5 98.3 3 0.2 drawn 20
+  ledgerLines 26.5 99.9 3 0.2 drawn 20
+  ledgerLines 26.5 101.6 3 0.2 drawn 20
+  ledgerLines 26.5 103.2 3 0.2 drawn 20
+  ledgerLines 26.5 104.8 3 0.2 drawn 20
+  notehead 27.1 104.9 1.9 1.6 sign 158 0.65
+  stem 28.8 93.5 0.2 12 drawn 16
+  notehead 34.5 93.5 1.9 1.6 sign 157 0.65
+  dots 36.9 94 0.6 0.6 filled 0
+  stem 36.3 88.6 0.2 5.6 drawn 16
+  barLine 56.7 67.9 0.2 6.7 drawn 24
+  barLine 56.7 90.2 0.2 6.7 drawn 24
+  barLine 56.7 74.4 0.2 16 drawn 24
+  ledgerLines 58.1 66.3 3 0.2 drawn 20
+  ledgerLines 65.6 66.3 3 0.2 drawn 20
+  ledgerLines 58.1 64.7 3 0.2 drawn 20
+  ledgerLines 65.6 64.7 3 0.2 drawn 20
+  ledgerLines 58.1 63.1 3 0.2 drawn 20
+  ledgerLines 65.6 63.1 3 0.2 drawn 20
+  ledgerLines 58.1 61.5 3 0.2 drawn 20
+  ledgerLines 65.6 61.5 3 0.2 drawn 20
+  ledgerLines 58.1 59.8 3 0.2 drawn 20
+  ledgerLines 65.6 59.8 3 0.2 drawn 20
+  ledgerLines 58.1 58.2 3 0.2 drawn 20
+  ledgerLines 65.6 58.2 3 0.2 drawn 20
+  ledgerLines 58.1 56.6 3 0.2 drawn 20
+  ledgerLines 65.6 56.6 3 0.2 drawn 20
+  ledgerLines 58.1 55 3 0.2 drawn 20
+  ledgerLines 65.6 55 3 0.2 drawn 20
+  notehead 58.7 53.5 1.9 1.6 sign 158 0.65
+  stem 58.7 54.5 0.2 16.9 drawn 16
+  notehead 66.1 54.3 1.9 1.6 sign 158 0.65
+  stem 66.1 55.3 0.2 16.1 drawn 16
+  notehead 73.5 69.7 1.9 1.6 sign 157 0.65
+  stem 73.5 70.7 0.2 5.6 drawn 16
+  notehead 58.7 93.5 2.7 1.6 sign 156 0.65
+  barLine 84.7 67.9 0.2 6.7 drawn 24
+  barLine 84.7 90.2 0.2 6.7 drawn 24
+  barLine 84.7 74.4 0.2 16 drawn 24
+  ledgerLines 86.2 76 3 0.2 drawn 20
+  ledgerLines 93.6 76 3 0.2 drawn 20
+  ledgerLines 101 76 3 0.2 drawn 20
+  ledgerLines 86.2 77.7 3 0.2 drawn 20
+  ledgerLines 93.6 77.7 3 0.2 drawn 20
+  ledgerLines 86.2 79.3 3 0.2 drawn 20
+  ledgerLines 93.6 79.3 3 0.2 drawn 20
+  ledgerLines 86.2 80.9 3 0.2 drawn 20
+  ledgerLines 93.6 80.9 3 0.2 drawn 20
+  notehead 86.7 81 1.9 1.6 sign 158 0.65
+  stem 88.5 71.2 0.2 10.4 drawn 16
+  notehead 94.1 80.2 1.9 1.6 sign 158 0.65
+  stem 95.9 71.2 0.2 9.6 drawn 16
+  notehead 101.6 75.3 1.9 1.6 sign 157 0.65
+  stem 103.3 70.4 0.2 5.6 drawn 16
+  ledgerLines 86.2 88.6 3 0.2 drawn 20
+  ledgerLines 93.6 88.6 3 0.2 drawn 20
+  ledgerLines 101 88.6 3 0.2 drawn 20
+  ledgerLines 86.2 87 3 0.2 drawn 20
+  ledgerLines 93.6 87 3 0.2 drawn 20
+  ledgerLines 101 87 3 0.2 drawn 20
+  ledgerLines 86.2 85.4 3 0.2 drawn 20
+  ledgerLines 93.6 85.4 3 0.2 drawn 20
+  ledgerLines 101 85.4 3 0.2 drawn 20
+  ledgerLines 101 83.7 3 0.2 drawn 20
+  ledgerLines 101 82.1 3 0.2 drawn 20
+  ledgerLines 101 80.5 3 0.2 drawn 20
+  ledgerLines 101 78.9 3 0.2 drawn 20
+  notehead 86.7 84.6 1.9 1.6 sign 158 0.65
+  stem 86.7 85.6 0.2 8 drawn 16
+  notehead 94.1 83.8 1.9 1.6 sign 158 0.65
+  stem 94.1 84.8 0.2 8.8 drawn 16
+  notehead 101.6 77.3 1.9 1.6 sign 157 0.65
+  stem 101.6 78.4 0.2 15.3 drawn 16
+  barLine 112.8 67.9 0.2 6.7 drawn 24
+  barLine 112.8 90.2 0.2 6.7 drawn 24
+  barLine 112.8 74.4 0.2 16 drawn 24
+  ledgerLines 114.2 66.3 3 0.2 drawn 20
+  ledgerLines 123.7 66.3 3 0.2 drawn 20
+  ledgerLines 128.5 66.3 3 0.2 drawn 20
+  ledgerLines 136 66.3 3 0.2 drawn 20
+  ledgerLines 114.2 64.7 3 0.2 drawn 20
+  ledgerLines 123.7 64.7 3 0.2 drawn 20
+  ledgerLines 128.5 64.7 3 0.2 drawn 20
+  ledgerLines 136 64.7 3 0.2 drawn 20
+  ledgerLines 114.2 63.1 3 0.2 drawn 20
+  ledgerLines 123.7 63.1 3 0.2 drawn 20
+  ledgerLines 128.5 63.1 3 0.2 drawn 20
+  ledgerLines 136 63.1 3 0.2 drawn 20
+  ledgerLines 114.2 61.5 3 0.2 drawn 20
+  ledgerLines 123.7 61.5 3 0.2 drawn 20
+  ledgerLines 128.5 61.5 3 0.2 drawn 20
+  ledgerLines 136 61.5 3 0.2 drawn 20
+  ledgerLines 114.2 59.8 3 0.2 drawn 20
+  ledgerLines 123.7 59.8 3 0.2 drawn 20
+  ledgerLines 128.5 59.8 3 0.2 drawn 20
+  ledgerLines 136 59.8 3 0.2 drawn 20
+  ledgerLines 114.2 58.2 3 0.2 drawn 20
+  ledgerLines 123.7 58.2 3 0.2 drawn 20
+  ledgerLines 128.5 58.2 3 0.2 drawn 20
+  ledgerLines 136 58.2 3 0.2 drawn 20
+  ledgerLines 114.2 56.6 3 0.2 drawn 20
+  ledgerLines 123.7 56.6 3 0.2 drawn 20
+  ledgerLines 128.5 56.6 3 0.2 drawn 20
+  ledgerLines 136 56.6 3 0.2 drawn 20
+  ledgerLines 114.2 55 3 0.2 drawn 20
+  ledgerLines 123.7 55 3 0.2 drawn 20
+  notehead 114.7 53.5 1.9 1.6 sign 158 0.65
+  dots 117.1 54 0.6 0.6 filled 0
+  stem 114.7 54.5 0.2 16.9 drawn 16
+  notehead 124.2 54.3 1.9 1.6 sign 158 0.65
+  stem 124.2 55.3 0.2 16.9 drawn 16
+  flag 124.2 66.8 2 5.3 sign 518 0.65
+  notehead 129.1 55.1 1.9 1.6 sign 158 0.65
+  stem 129.1 56.1 0.2 15.3 drawn 16
+  notehead 136.5 55.9 1.9 1.6 sign 158 0.65
+  stem 136.5 56.9 0.2 14.5 drawn 16
+  notehead 114.7 93.5 2.7 1.6 sign 156 0.65
+  barLine 143.8 67.9 0.2 6.7 drawn 24
+  barLine 143.8 90.2 0.2 6.7 drawn 24
+  barLine 143.8 74.4 0.2 16 drawn 24
+  notehead 145.8 69.7 2.7 1.6 sign 156 0.65
+  ledgerLines 145.3 98.3 3.8 0.2 drawn 20
+  ledgerLines 145.3 99.9 3.8 0.2 drawn 20
+  ledgerLines 145.3 101.6 3.8 0.2 drawn 20
+  ledgerLines 145.3 103.2 3.8 0.2 drawn 20
+  ledgerLines 145.3 104.8 3.8 0.2 drawn 20
+  ledgerLines 145.3 106.4 3.8 0.2 drawn 20
+  notehead 145.8 106.5 2.7 1.6 sign 156 0.65
+  barLine 162.8 67.9 0.2 6.7 drawn 24
+  barLine 162.8 90.2 0.2 6.7 drawn 24
+  barLine 162.8 74.4 0.2 16 drawn 24
+  ledgerLines 164.3 66.3 3.8 0.2 drawn 20
+  ledgerLines 164.3 64.7 3.8 0.2 drawn 20
+  ledgerLines 164.3 63.1 3.8 0.2 drawn 20
+  ledgerLines 164.3 61.5 3.8 0.2 drawn 20
+  ledgerLines 164.3 59.8 3.8 0.2 drawn 20
+  ledgerLines 164.3 58.2 3.8 0.2 drawn 20
+  ledgerLines 164.3 56.6 3.8 0.2 drawn 20
+  notehead 164.8 55.9 2.7 1.6 sign 156 0.65
+  ledgerLines 164.3 98.3 3.8 0.2 drawn 20
+  ledgerLines 164.3 99.9 3.8 0.2 drawn 20
+  notehead 164.8 99.2 2.7 1.6 sign 156 0.65
+  barLine 181.8 67.9 0.2 6.7 drawn 24
+  barLine 181.8 90.2 0.2 6.7 drawn 24
+  barLine 181.8 74.4 0.2 16 drawn 24

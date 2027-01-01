@@ -1,0 +1,15 @@
+0.00 all, line 0: areas - - 6; strokes - - - - - - - - - - 6 - - - - - - - - - - - 18 21 - - - - - - 27 - - - - - - - - - - - - - - - - - - - - - - -
+0.00 all, line 1: areas - - 45 48 of 53 53; strokes - - - - - - - - - - - - - - - - - - - - - - - - 52 - - - - - - - - - - - - - - - -
+0.00 all, line 2: areas - - of 56 56; strokes - - - - - - - - - - - - - -
+0.00 the right hand, line 0: areas - - 6; strokes - - - - - - - - - - 6 - - - - - - - - - - - 18 21 - - - - - - 27 - - - - - - - - - - - - - - - - - - - - - - -
+0.00 the right hand, line 1: areas - - 45 48 of 53 53; strokes - - - - - - - - - - - - - - - - - - - - - - - - 52 - - - - - - - - - - - - - - - -
+0.00 the right hand, line 2: areas - - of 56 56; strokes - - - - - - - - - - - - - -
+0.00 every second one, line 0: areas - - -; strokes - - - - - - - - - - - - - - - - - - - - - - - 21 - - - - - - 27 - - - - - - - - - - - - - - - - - - - - - - -
+0.00 every second one, line 1: areas - - 45 - of 53 53; strokes - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+0.00 every second one, line 2: areas - - of 56 -; strokes - - - - - - - - - - - - - -
+0.00 every third one, line 0: areas - - -; strokes - - - - - - - - - - 6 - - - - - - - - - - - 18 21 - - - - - - 27 - - - - - - - - - - - - - - - - - - - - - - -
+0.00 every third one, line 1: areas - - - 48 of 53 -; strokes - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+0.00 every third one, line 2: areas - - of 56 -; strokes - - - - - - - - - - - - - -
+0.00 all but the first, line 0: areas - - 6; strokes - - - - - - - - - - 6 - - - - - - - - - - - 18 21 - - - - - - 27 - - - - - - - - - - - - - - - - - - - - - - -
+0.00 all but the first, line 1: areas - - 45 48 of 53 53; strokes - - - - - - - - - - - - - - - - - - - - - - - - 52 - - - - - - - - - - - - - - - -
+0.00 all but the first, line 2: areas - - of 56 56; strokes - - - - - - - - - - - - - -

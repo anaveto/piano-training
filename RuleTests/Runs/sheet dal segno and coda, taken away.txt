@@ -1,0 +1,49 @@
+0.00 all bars: 0 notes, ["Segno", "Repeat ends, bar 3", "Ending 1, bar 3", "“To Coda”", "Ending 2, bar 4", "“D.S. al Coda”", "Coda"]
+0.00   without Segno: bar 2: - segno at 0
+0.00   without Repeat ends, bar 3: bar 3: - repeat ends
+0.00   without Ending 1, bar 3: bar 3: - ending 1
+0.00   without “To Coda”: bar 4: - jump “To Coda” at 1920
+0.00   without Ending 2, bar 4: bar 4: - ending 2
+0.00   without “D.S. al Coda”: bar 6: - jump “D.S. al Coda” at 1920
+0.00   without Coda: bar 7: - coda at 0
+0.00 the right hand: 0 notes, ["Segno", "Repeat ends, bar 3", "Ending 1, bar 3", "“To Coda”", "Ending 2, bar 4", "“D.S. al Coda”", "Coda"]
+0.00   without Segno: bar 2: - segno at 0
+0.00   without Repeat ends, bar 3: bar 3: - repeat ends
+0.00 the left hand of a bar: 0 notes, []
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, []
+0.00 to the left hand: 2 notes, []
+0.00 to the left hand, from there: 2 notes, []
+0.00 over the bar line: 3 notes, ["Segno"]
+0.00   without Segno: bar 2: - segno at 0
+0.00 over the bar line, from there: 3 notes, ["Segno"]
+0.00   without Segno: bar 2: - segno at 0
+0.00 to the last bar: 17 notes, ["Segno", "“To Coda”", "“D.S. al Coda”", "Coda"]
+0.00   without Segno: bar 2: - segno at 0
+0.00   without “To Coda”: bar 4: - jump “To Coda” at 1920
+0.00 to the last bar, from there: 17 notes, ["Segno", "“To Coda”", "“D.S. al Coda”", "Coda"]
+0.00   without Segno: bar 2: - segno at 0
+0.00   without “To Coda”: bar 4: - jump “To Coda” at 1920
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, []
+0.00 0.0: 1 notes, []
+0.00 0.1: 1 notes, []
+0.00 1.0: 1 notes, ["Segno"]
+0.00   without Segno: bar 2: - segno at 0
+0.00 1.1: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 3.0: 1 notes, []
+0.00 3.1: 1 notes, []
+0.00 4.0: 1 notes, []
+0.00 4.1: 1 notes, []
+0.00 5.0: 1 notes, []
+0.00 5.1: 1 notes, []
+0.00 6.0: 1 notes, ["Coda"]
+0.00   without Coda: bar 7: - coda at 0
+0.00 6.1: 1 notes, []
+0.00 7.0: 1 notes, []
+0.00 7.1: 1 notes, []
+0.00 8.0: 1 notes, []
+0.00 8.1: 1 notes, []

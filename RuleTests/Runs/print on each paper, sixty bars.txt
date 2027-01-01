@@ -1,0 +1,401 @@
+0.00 A4, 5.0 high, numbers Every bar
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "Made up", missing [], starts left false, sides [[0], [1]], free ["2", "2"]
+page 0: line 0 at 39.6, line 1 at 43.8, line 2 at 48, line 3 at 52.3, line 4 at 56.5, line 5 at 60.8, line 6 at 65, line 7 at 69.2
+page 1: line 8 at -201.7, line 9 at -201.8, line 10 at -201.9
+line 0: 4 bars ["65.4", "107", "141.5", "182"], scale 1, staves ["3.7", "21.2"], from 0.4 to 21.3, right 182.1, 21 notes, touching []
+  135 lines 14b866f163220a47
+line 1: 5 bars ["48.6", "79.1", "114.8", "151.6", "182"], scale 1, staves ["31.1", "48.5"], from 27.1 to 48.6, right 182.1, 24 notes, touching []
+  154 lines 92486128d52ff76b
+line 2: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["58.4", "75.9"], from 54.6 to 76, right 182.1, 30 notes, touching []
+  185 lines 7baf1f5b82157a67
+line 3: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["85.8", "103.2"], from 81.3 to 103.3, right 182.1, 30 notes, touching []
+  185 lines 77db5e8eaf28126b
+line 4: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["113.2", "130.6"], from 108.6 to 130.7, right 182.1, 30 notes, touching []
+  185 lines 229959d8e5b928bc
+line 5: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["140.5", "158"], from 136 to 158.1, right 182.1, 30 notes, touching []
+  185 lines 5768a22544d5038f
+line 6: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["167.9", "185.3"], from 163.3 to 185.4, right 182.1, 30 notes, touching []
+  185 lines 9a9a765dbf0da408
+line 7: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["195.2", "212.7"], from 190.7 to 212.8, right 182.1, 30 notes, touching []
+  185 lines 869f364a09de5fe6
+line 8: 5 bars ["46.5", "82.2", "111.7", "146.3", "182"], scale 1, staves ["222.6", "240"], from 218.7 to 240.1, right 182.1, 27 notes, touching []
+  161 lines db040c2c5368d783
+line 9: 5 bars ["42.5", "78.4", "115.4", "146.1", "182"], scale 1, staves ["250", "267.4"], from 246 to 267.5, right 182.1, 24 notes, touching []
+  154 lines 629104f63a60d8fb
+line 10: 5 bars ["48.6", "79.1", "114.8", "151.6", "182"], scale 1, staves ["277.3", "294.8"], from 273.3 to 294.9, right 182.1, 24 notes, touching []
+  154 lines a617c37bd6e93527
+0.00 PDF "Nocturne in C", 2 pages
+0.00   595 x 842, ink [3, 2, 56, 80], J 0 8, J 1 8, areas 31, back 1392, j 0 8, j 1 8, kept 1392, letters 571, lines 819, w 12 83, w 18 46, w 9 90
+0.00   595 x 842, ink [3, 58, 56, 82], J 0 3, J 1 3, areas 11, back 467, j 0 3, j 1 3, kept 467, letters 191, lines 274, w 12 28, w 18 16, w 9 30
+0.00 touched on page 0: 0:960:76 60 43 3 2, 1:0:79 82 42 3 2 there true true
+0.00 touched on page 1: 47:480:48 105 35 3 3, 48:0:48 128 35 2 3 there true true
+0.00 A4, 6.5 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0], [1]], free ["1", "2"]
+page 0: line 0 at 38.2, line 1 at 38.6, line 2 at 39, line 3 at 39.4, line 4 at 39.7, line 5 at 40.1, line 6 at 40.5
+page 1: line 7 at -232.3, line 8 at -224.4, line 9 at -216.6, line 10 at -208.7, line 11 at -200.9, line 12 at -193.1
+line 0: 4 bars ["71", "110.8", "143.4", "182"], scale 1, staves ["4.9", "27.5"], from 1.8 to 27.7, right 182.1, 21 notes, touching []
+  131 lines 3984685b7e6bea52
+line 1: 5 bars ["51.5", "81.2", "116.3", "152.4", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 63.3, right 182.1, 24 notes, touching []
+  150 lines 5f57ebc61854db0f
+line 2: 5 bars ["49.4", "84.4", "113.1", "147.1", "182"], scale 1, staves ["76.1", "98.8"], from 71.1 to 98.9, right 182.1, 27 notes, touching []
+  157 lines db8348c75bbf6ce2
+line 3: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["111.8", "134.5"], from 106.6 to 134.6, right 182.1, 24 notes, touching []
+  150 lines a6413ec065a78ca9
+line 4: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["147.4", "170.1"], from 142.4 to 170.2, right 182.1, 21 notes, touching []
+  127 lines f9a87f93de2d237e
+line 5: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["183.1", "205.7"], from 178 to 205.9, right 182.1, 24 notes, touching []
+  150 lines 39087e2255d73402
+line 6: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["218.7", "241.4"], from 213.6 to 241.5, right 182.1, 21 notes, touching []
+  127 lines a95de44f3cfbfe0c
+line 7: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["254.3", "277"], from 249.3 to 277.1, right 182.1, 24 notes, touching []
+  150 lines afdef7b0ca44ada5
+line 8: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["290", "312.7"], from 284.9 to 312.8, right 182.1, 21 notes, touching []
+  127 lines 41dfaf86ee4c65a
+line 9: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["325.6", "348.3"], from 320.6 to 348.4, right 182.1, 24 notes, touching []
+  150 lines d8d372471cca2993
+line 10: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["361.3", "383.9"], from 356.2 to 384.1, right 182.1, 21 notes, touching []
+  127 lines 4f94487a32438bb8
+line 11: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["396.9", "419.6"], from 391.7 to 419.7, right 182.1, 24 notes, touching []
+  150 lines 69b9915170774fae
+line 12: 5 bars ["51.5", "81.2", "116.3", "152.4", "182"], scale 1, staves ["432.5", "455.2"], from 427.3 to 455.3, right 182.1, 24 notes, touching []
+  150 lines a3a1b3e654622d68
+0.00 PDF "Nocturne in C", 2 pages
+0.00   595 x 842, ink [3, 4, 56, 80], J 0 7, J 1 7, areas 25, back 988, j 0 7, j 1 7, kept 988, letters 398, lines 588, w 12 64, w 16 60, w 24 33
+0.00   595 x 842, ink [3, 10, 56, 82], J 0 6, J 1 6, areas 21, back 848, j 0 6, j 1 6, kept 848, letters 335, lines 511, w 12 56, w 16 53, w 24 29
+0.00 touched on page 0: 28:0:79 33 257 3 3, 24:0:72 62 224 3 3, 11:480:48 107 134 3 3, 25:480:76 108 223 3 2, 12:0:48 130 134 3 3, 8:480:48 176 98 3 3, 27:480:74 172 223 3 3, 31:720:74 175 260 3 2 there true true
+0.00 touched on page 1: 32:480:48 39 41 3 3, 33:0:48 62 41 3 3, 37:960:72 58 67 3 2, 51:1440:77 86 195 3 2, 56:960:55 83 255 2 3, 52:240:77 103 195 3 2, 35:960:55 148 38 3 2, 40:720:74 175 66 3 2, 54:480:74 172 196 3 3, 59:480:48 176 258 3 3 there true true
+0.00 A4, 8.0 high, numbers None
+"Nocturne" "", right ["Op. 99 No. 3"], foot "", missing [], starts left false, sides [[0], [1]], free ["0", "2"]
+page 0: line 0 at 31.8, line 1 at 31, line 2 at 30.2, line 3 at 29.4, line 4 at 28.6, line 5 at 27.8
+page 1: line 6 at -249.2, line 7 at -254.4, line 8 at -259.5, line 9 at -264.7, line 10 at -269.8, line 11 at -275, line 12 at -280.2
+line 0: 4 bars ["76.1", "115.6", "145.9", "182"], scale 1, staves ["6", "34"], from 2.2 to 34.2, right 182.1, 21 notes, touching []
+  131 lines a1874f8cb2326962
+line 1: 5 bars ["55.7", "83.8", "117.3", "154", "182"], scale 1, staves ["50", "78"], from 46.2 to 78.2, right 182.1, 24 notes, touching []
+  149 lines 62335f562cc7c727
+line 2: 5 bars ["51.4", "86.9", "114.1", "146.5", "182"], scale 1, staves ["94", "122"], from 90.2 to 122.2, right 182.1, 27 notes, touching []
+  156 lines e182c0cb58f9792e
+line 3: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["138", "166"], from 134.2 to 166.2, right 182.1, 24 notes, touching []
+  149 lines 9ee4367379bc5b2e
+line 4: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["182", "210"], from 178.2 to 210.2, right 182.1, 21 notes, touching []
+  126 lines 9d2353162f2eb142
+line 5: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["226", "254"], from 222.2 to 254.2, right 182.1, 24 notes, touching []
+  149 lines 3339a55867f84e8
+line 6: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["270", "298"], from 266.2 to 298.2, right 182.1, 21 notes, touching []
+  126 lines a4bda845f8de6e13
+line 7: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["314", "342"], from 310.2 to 342.2, right 182.1, 24 notes, touching []
+  149 lines 106a0c389796b81c
+line 8: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["358", "386"], from 354.2 to 386.2, right 182.1, 21 notes, touching []
+  126 lines 1628c5514410efc8
+line 9: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["402", "430"], from 398.2 to 430.2, right 182.1, 24 notes, touching []
+  149 lines 2ef5bc09e89169d5
+line 10: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["446", "474"], from 442.2 to 474.2, right 182.1, 21 notes, touching []
+  126 lines 84cf30c1699cc33e
+line 11: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["490", "518"], from 486.2 to 518.2, right 182.1, 24 notes, touching []
+  149 lines 4e46a79eee8f62ca
+line 12: 5 bars ["55.7", "83.8", "117.3", "154", "182"], scale 1, staves ["534", "562"], from 530.2 to 562.2, right 182.1, 24 notes, touching []
+  149 lines dc62e5b13a210116
+0.00 PDF "Nocturne", 2 pages
+0.00   595 x 842, ink [3, 4, 56, 80], J 0 6, J 1 6, areas 21, back 856, j 0 6, j 1 6, kept 856, letters 340, lines 514, w 15 56, w 20 53, w 30 29
+0.00   595 x 842, ink [3, 4, 56, 82], J 0 7, J 1 7, areas 25, back 966, j 0 7, j 1 7, kept 966, letters 379, lines 585, w 15 64, w 20 60, w 30 33
+0.00 touched on page 0: 23:0:76 35 253 3 3, 0:0:72 58 39 3 3, 0:1440:77 82 36 3 3, 5:960:55 86 101 3 3, 24:960:76 80 253 4 3, 1:480:76 105 37 3 3, 16:240:77 105 166 3 3, 25:240:77 105 252 3 3, 2:0:76 131 37 4 3, 3:480:74 172 38 3 3, 27:480:74 173 254 3 3 there true true
+0.00 touched on page 1: 37:720:74 57 99 3 3, 55:960:72 58 255 3 3, 38:0:76 79 98 4 3, 57:480:74 109 254 3 3, 58:720:74 151 254 3 3, 40:720:74 175 99 4 3 there true true
+0.00 A4, 10.0 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0], [1], [2]], free ["1", "0", "2"]
+page 0: line 0 at 37.3, line 1 at 32.8, line 2 at 28.3, line 3 at 23.8, line 4 at 19.3
+page 1: line 5 at -257.7, line 6 at -257.2, line 7 at -256.7, line 8 at -256.2, line 9 at -255.7
+page 2: line 10 at -532.7, line 11 at -520.7, line 12 at -508.7, line 13 at -496.7
+line 0: 3 bars ["93.7", "145.7", "182"], scale 1.042, staves ["7.5", "42.5"], from 2.8 to 42.7, right 182.1, 15 notes, touching []
+  101 lines 71c841e206196555
+line 1: 4 bars ["63.1", "109.9", "142.6", "182"], scale 1.042, staves ["62.5", "97.5"], from 55.9 to 97.7, right 182.1, 21 notes, touching []
+  127 lines e1a99fa867b8b6cd
+line 2: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["117.5", "152.5"], from 110.9 to 152.7, right 182.1, 21 notes, touching []
+  127 lines 3e7c64dd79c15840
+line 3: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["172.5", "207.5"], from 164.7 to 207.7, right 182.1, 24 notes, touching []
+  150 lines 998c5955092f2fbc
+line 4: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["227.5", "262.5"], from 219.7 to 262.7, right 182.1, 21 notes, touching []
+  127 lines f115be10419399fe
+line 5: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["282.5", "317.5"], from 274.7 to 317.7, right 182.1, 24 notes, touching []
+  150 lines 485261757883cce0
+line 6: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["337.5", "372.5"], from 329.6 to 372.7, right 182.1, 21 notes, touching []
+  127 lines f7afa7e6642b44e1
+line 7: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["392.5", "427.5"], from 384.7 to 427.7, right 182.1, 24 notes, touching []
+  150 lines 10264a5c6c865bb1
+line 8: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["447.5", "482.5"], from 439.5 to 482.7, right 182.1, 21 notes, touching []
+  127 lines 82ffd0eecfd7f143
+line 9: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["502.5", "537.5"], from 494.6 to 537.7, right 182.1, 24 notes, touching []
+  150 lines 80105780a9aad0da
+line 10: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["557.5", "592.5"], from 549.7 to 592.7, right 182.1, 21 notes, touching []
+  127 lines df908623d0cc925e
+line 11: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["612.5", "647.5"], from 604.7 to 647.7, right 182.1, 24 notes, touching []
+  150 lines 7dc36c71b4b8a725
+line 12: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["667.5", "702.5"], from 659.5 to 702.7, right 182.1, 21 notes, touching []
+  127 lines 3a8bab45f2a3a855
+line 13: 4 bars ["57.9", "99", "147.9", "182"], scale 1.042, staves ["722.5", "757.5"], from 714.5 to 757.7, right 182.1, 18 notes, touching []
+  120 lines 4042b75585aa7d6
+0.00 PDF "Nocturne in C", 3 pages
+0.00   595 x 842, ink [3, 4, 56, 80], J 0 5, J 1 5, areas 17, back 631, j 0 5, j 1 5, kept 631, letters 259, lines 370, w 18 40, w 24 38, w 36 21
+0.00   595 x 842, ink [3, 4, 56, 82], J 0 5, J 1 5, areas 17, back 700, j 0 5, j 1 5, kept 700, letters 277, lines 421, w 18 46, w 24 44, w 36 24
+0.00   595 x 842, ink [3, 10, 56, 82], J 0 4, J 1 4, areas 14, back 521, j 0 4, j 1 4, kept 521, letters 208, lines 311, w 18 34, w 24 32, w 36 18
+0.00 touched on page 0: 12:960:76 83 196 4 3, 12:960:55 83 221 4 3, 13:240:77 108 195 4 3, 13:0:48 102 226 5 3, 14:960:55 152 221 4 3, 15:480:74 174 197 4 4 there true true
+0.00 touched on page 1: 34:720:74 62 192 4 4, 30:960:55 83 160 4 4, 35:0:76 85 191 4 3, 31:0:79 102 133 4 3, 36:480:74 127 192 4 4, 32:960:55 152 160 4 4, 37:720:74 176 192 4 4 there true true
+0.00 A3 booklet, 5.0 high, numbers Every bar
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "Made up", missing [], starts left true, sides [[0, 1]], free ["2", "2"]
+page 0: line 0 at 39.6, line 1 at 43.8, line 2 at 48, line 3 at 52.3, line 4 at 56.5, line 5 at 60.8, line 6 at 65, line 7 at 69.2
+page 1: line 8 at -201.7, line 9 at -201.8, line 10 at -201.9
+line 0: 4 bars ["65.4", "107", "141.5", "182"], scale 1, staves ["3.7", "21.2"], from 0.4 to 21.3, right 182.1, 21 notes, touching []
+  135 lines 14b866f163220a47
+line 1: 5 bars ["48.6", "79.1", "114.8", "151.6", "182"], scale 1, staves ["31.1", "48.5"], from 27.1 to 48.6, right 182.1, 24 notes, touching []
+  154 lines 92486128d52ff76b
+line 2: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["58.4", "75.9"], from 54.6 to 76, right 182.1, 30 notes, touching []
+  185 lines 7baf1f5b82157a67
+line 3: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["85.8", "103.2"], from 81.3 to 103.3, right 182.1, 30 notes, touching []
+  185 lines 77db5e8eaf28126b
+line 4: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["113.2", "130.6"], from 108.6 to 130.7, right 182.1, 30 notes, touching []
+  185 lines 229959d8e5b928bc
+line 5: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["140.5", "158"], from 136 to 158.1, right 182.1, 30 notes, touching []
+  185 lines 5768a22544d5038f
+line 6: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["167.9", "185.3"], from 163.3 to 185.4, right 182.1, 30 notes, touching []
+  185 lines 9a9a765dbf0da408
+line 7: 6 bars ["41.3", "71.8", "96.9", "126.4", "156.9", "182"], scale 1, staves ["195.2", "212.7"], from 190.7 to 212.8, right 182.1, 30 notes, touching []
+  185 lines 869f364a09de5fe6
+line 8: 5 bars ["46.5", "82.2", "111.7", "146.3", "182"], scale 1, staves ["222.6", "240"], from 218.7 to 240.1, right 182.1, 27 notes, touching []
+  161 lines db040c2c5368d783
+line 9: 5 bars ["42.5", "78.4", "115.4", "146.1", "182"], scale 1, staves ["250", "267.4"], from 246 to 267.5, right 182.1, 24 notes, touching []
+  154 lines 629104f63a60d8fb
+line 10: 5 bars ["48.6", "79.1", "114.8", "151.6", "182"], scale 1, staves ["277.3", "294.8"], from 273.3 to 294.9, right 182.1, 24 notes, touching []
+  154 lines a617c37bd6e93527
+0.00 PDF "Nocturne in C", 1 pages
+0.00   1191 x 842, ink [3, 2, 115, 82], J 0 11, J 1 11, areas 42, back 1857, j 0 11, j 1 11, kept 1857, letters 762, lines 1093, w 12 111, w 18 61, w 9 120
+0.00 touched on page 0: 0:960:76 60 43 3 2, 1:0:79 82 42 3 2 there true true
+0.00 touched on page 1: 47:480:48 105 35 3 3, 48:0:48 128 35 2 3 there true true
+0.00 A3 booklet, 6.5 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "", missing [], starts left true, sides [[0, 1]], free ["1", "2"]
+page 0: line 0 at 38.2, line 1 at 38.6, line 2 at 39, line 3 at 39.4, line 4 at 39.7, line 5 at 40.1, line 6 at 40.5
+page 1: line 7 at -232.3, line 8 at -224.4, line 9 at -216.6, line 10 at -208.7, line 11 at -200.9, line 12 at -193.1
+line 0: 4 bars ["71", "110.8", "143.4", "182"], scale 1, staves ["4.9", "27.5"], from 1.8 to 27.7, right 182.1, 21 notes, touching []
+  131 lines 3984685b7e6bea52
+line 1: 5 bars ["51.5", "81.2", "116.3", "152.4", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 63.3, right 182.1, 24 notes, touching []
+  150 lines 5f57ebc61854db0f
+line 2: 5 bars ["49.4", "84.4", "113.1", "147.1", "182"], scale 1, staves ["76.1", "98.8"], from 71.1 to 98.9, right 182.1, 27 notes, touching []
+  157 lines db8348c75bbf6ce2
+line 3: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["111.8", "134.5"], from 106.6 to 134.6, right 182.1, 24 notes, touching []
+  150 lines a6413ec065a78ca9
+line 4: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["147.4", "170.1"], from 142.4 to 170.2, right 182.1, 21 notes, touching []
+  127 lines f9a87f93de2d237e
+line 5: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["183.1", "205.7"], from 178 to 205.9, right 182.1, 24 notes, touching []
+  150 lines 39087e2255d73402
+line 6: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["218.7", "241.4"], from 213.6 to 241.5, right 182.1, 21 notes, touching []
+  127 lines a95de44f3cfbfe0c
+line 7: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["254.3", "277"], from 249.3 to 277.1, right 182.1, 24 notes, touching []
+  150 lines afdef7b0ca44ada5
+line 8: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["290", "312.7"], from 284.9 to 312.8, right 182.1, 21 notes, touching []
+  127 lines 41dfaf86ee4c65a
+line 9: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["325.6", "348.3"], from 320.6 to 348.4, right 182.1, 24 notes, touching []
+  150 lines d8d372471cca2993
+line 10: 4 bars ["59.3", "95.4", "138.1", "182"], scale 1, staves ["361.3", "383.9"], from 356.2 to 384.1, right 182.1, 21 notes, touching []
+  127 lines 4f94487a32438bb8
+line 11: 5 bars ["45.2", "80.5", "116.9", "146.7", "182"], scale 1, staves ["396.9", "419.6"], from 391.7 to 419.7, right 182.1, 24 notes, touching []
+  150 lines 69b9915170774fae
+line 12: 5 bars ["51.5", "81.2", "116.3", "152.4", "182"], scale 1, staves ["432.5", "455.2"], from 427.3 to 455.3, right 182.1, 24 notes, touching []
+  150 lines a3a1b3e654622d68
+0.00 PDF "Nocturne in C", 1 pages
+0.00   1191 x 842, ink [3, 4, 115, 82], J 0 13, J 1 13, areas 46, back 1834, j 0 13, j 1 13, kept 1834, letters 733, lines 1099, w 12 120, w 16 113, w 24 61
+0.00 touched on page 0: 28:0:79 33 257 3 3, 24:0:72 62 224 3 3, 11:480:48 107 134 3 3, 25:480:76 108 223 3 2, 12:0:48 130 134 3 3, 8:480:48 176 98 3 3, 27:480:74 172 223 3 3, 31:720:74 175 260 3 2 there true true
+0.00 touched on page 1: 32:480:48 39 41 3 3, 33:0:48 62 41 3 3, 37:960:72 58 67 3 2, 51:1440:77 86 195 3 2, 56:960:55 83 255 2 3, 52:240:77 103 195 3 2, 35:960:55 148 38 3 2, 40:720:74 175 66 3 2, 54:480:74 172 196 3 3, 59:480:48 176 258 3 3 there true true
+0.00 A3 booklet, 8.0 high, numbers None
+"Nocturne" "", right ["Op. 99 No. 3"], foot "", missing [], starts left true, sides [[0, 1]], free ["0", "2"]
+page 0: line 0 at 31.8, line 1 at 31, line 2 at 30.2, line 3 at 29.4, line 4 at 28.6, line 5 at 27.8
+page 1: line 6 at -249.2, line 7 at -254.4, line 8 at -259.5, line 9 at -264.7, line 10 at -269.8, line 11 at -275, line 12 at -280.2
+line 0: 4 bars ["76.1", "115.6", "145.9", "182"], scale 1, staves ["6", "34"], from 2.2 to 34.2, right 182.1, 21 notes, touching []
+  131 lines a1874f8cb2326962
+line 1: 5 bars ["55.7", "83.8", "117.3", "154", "182"], scale 1, staves ["50", "78"], from 46.2 to 78.2, right 182.1, 24 notes, touching []
+  149 lines 62335f562cc7c727
+line 2: 5 bars ["51.4", "86.9", "114.1", "146.5", "182"], scale 1, staves ["94", "122"], from 90.2 to 122.2, right 182.1, 27 notes, touching []
+  156 lines e182c0cb58f9792e
+line 3: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["138", "166"], from 134.2 to 166.2, right 182.1, 24 notes, touching []
+  149 lines 9ee4367379bc5b2e
+line 4: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["182", "210"], from 178.2 to 210.2, right 182.1, 21 notes, touching []
+  126 lines 9d2353162f2eb142
+line 5: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["226", "254"], from 222.2 to 254.2, right 182.1, 24 notes, touching []
+  149 lines 3339a55867f84e8
+line 6: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["270", "298"], from 266.2 to 298.2, right 182.1, 21 notes, touching []
+  126 lines a4bda845f8de6e13
+line 7: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["314", "342"], from 310.2 to 342.2, right 182.1, 24 notes, touching []
+  149 lines 106a0c389796b81c
+line 8: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["358", "386"], from 354.2 to 386.2, right 182.1, 21 notes, touching []
+  126 lines 1628c5514410efc8
+line 9: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["402", "430"], from 398.2 to 430.2, right 182.1, 24 notes, touching []
+  149 lines 2ef5bc09e89169d5
+line 10: 4 bars ["63.3", "97.2", "137.7", "182"], scale 1, staves ["446", "474"], from 442.2 to 474.2, right 182.1, 21 notes, touching []
+  126 lines 84cf30c1699cc33e
+line 11: 5 bars ["47.6", "81.8", "119.2", "147.9", "182"], scale 1, staves ["490", "518"], from 486.2 to 518.2, right 182.1, 24 notes, touching []
+  149 lines 4e46a79eee8f62ca
+line 12: 5 bars ["55.7", "83.8", "117.3", "154", "182"], scale 1, staves ["534", "562"], from 530.2 to 562.2, right 182.1, 24 notes, touching []
+  149 lines dc62e5b13a210116
+0.00 PDF "Nocturne", 1 pages
+0.00   1191 x 842, ink [3, 4, 115, 82], J 0 13, J 1 13, areas 46, back 1820, j 0 13, j 1 13, kept 1820, letters 719, lines 1099, w 15 120, w 20 113, w 30 61
+0.00 touched on page 0: 23:0:76 35 253 3 3, 0:0:72 58 39 3 3, 0:1440:77 82 36 3 3, 5:960:55 86 101 3 3, 24:960:76 80 253 4 3, 1:480:76 105 37 3 3, 16:240:77 105 166 3 3, 25:240:77 105 252 3 3, 2:0:76 131 37 4 3, 3:480:74 172 38 3 3, 27:480:74 173 254 3 3 there true true
+0.00 touched on page 1: 37:720:74 57 99 3 3, 55:960:72 58 255 3 3, 38:0:76 79 98 4 3, 57:480:74 109 254 3 3, 58:720:74 151 254 3 3, 40:720:74 175 99 4 3 there true true
+0.00 A3 booklet, 10.0 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[-1, 0], [1, 2]], free ["1", "0", "2"]
+page 0: line 0 at 37.3, line 1 at 32.8, line 2 at 28.3, line 3 at 23.8, line 4 at 19.3
+page 1: line 5 at -257.7, line 6 at -257.2, line 7 at -256.7, line 8 at -256.2, line 9 at -255.7
+page 2: line 10 at -532.7, line 11 at -520.7, line 12 at -508.7, line 13 at -496.7
+line 0: 3 bars ["93.7", "145.7", "182"], scale 1.042, staves ["7.5", "42.5"], from 2.8 to 42.7, right 182.1, 15 notes, touching []
+  101 lines 71c841e206196555
+line 1: 4 bars ["63.1", "109.9", "142.6", "182"], scale 1.042, staves ["62.5", "97.5"], from 55.9 to 97.7, right 182.1, 21 notes, touching []
+  127 lines e1a99fa867b8b6cd
+line 2: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["117.5", "152.5"], from 110.9 to 152.7, right 182.1, 21 notes, touching []
+  127 lines 3e7c64dd79c15840
+line 3: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["172.5", "207.5"], from 164.7 to 207.7, right 182.1, 24 notes, touching []
+  150 lines 998c5955092f2fbc
+line 4: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["227.5", "262.5"], from 219.7 to 262.7, right 182.1, 21 notes, touching []
+  127 lines f115be10419399fe
+line 5: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["282.5", "317.5"], from 274.7 to 317.7, right 182.1, 24 notes, touching []
+  150 lines 485261757883cce0
+line 6: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["337.5", "372.5"], from 329.6 to 372.7, right 182.1, 21 notes, touching []
+  127 lines f7afa7e6642b44e1
+line 7: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["392.5", "427.5"], from 384.7 to 427.7, right 182.1, 24 notes, touching []
+  150 lines 10264a5c6c865bb1
+line 8: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["447.5", "482.5"], from 439.5 to 482.7, right 182.1, 21 notes, touching []
+  127 lines 82ffd0eecfd7f143
+line 9: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["502.5", "537.5"], from 494.6 to 537.7, right 182.1, 24 notes, touching []
+  150 lines 80105780a9aad0da
+line 10: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["557.5", "592.5"], from 549.7 to 592.7, right 182.1, 21 notes, touching []
+  127 lines df908623d0cc925e
+line 11: 5 bars ["50.8", "83.5", "122.3", "149.4", "182"], scale 1.042, staves ["612.5", "647.5"], from 604.7 to 647.7, right 182.1, 24 notes, touching []
+  150 lines 7dc36c71b4b8a725
+line 12: 4 bars ["68.5", "99.7", "137.3", "182"], scale 1.042, staves ["667.5", "702.5"], from 659.5 to 702.7, right 182.1, 21 notes, touching []
+  127 lines 3a8bab45f2a3a855
+line 13: 4 bars ["57.9", "99", "147.9", "182"], scale 1.042, staves ["722.5", "757.5"], from 714.5 to 757.7, right 182.1, 18 notes, touching []
+  120 lines 4042b75585aa7d6
+0.00 PDF "Nocturne in C", 2 pages
+0.00   1191 x 842, ink [62, 4, 115, 80], J 0 5, J 1 5, areas 17, back 631, j 0 5, j 1 5, kept 631, letters 259, lines 370, w 18 40, w 24 38, w 36 21
+0.00   1191 x 842, ink [3, 4, 115, 82], J 0 9, J 1 9, areas 31, back 1219, j 0 9, j 1 9, kept 1219, letters 485, lines 732, w 18 80, w 24 76, w 36 41
+0.00 touched on page 0: 12:960:76 83 196 4 3, 12:960:55 83 221 4 3, 13:240:77 108 195 4 3, 13:0:48 102 226 5 3, 14:960:55 152 221 4 3, 15:480:74 174 197 4 4 there true true
+0.00 touched on page 1: 34:720:74 62 192 4 4, 30:960:55 83 160 4 4, 35:0:76 85 191 4 3, 31:0:79 102 133 4 3, 36:480:74 127 192 4 4, 32:960:55 152 160 4 4, 37:720:74 176 192 4 4 there true true
+0.00 Henle's size, 5.0 high, numbers Every bar
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "Made up", missing [], starts left false, sides [[0]], free ["2"]
+page 0: line 0 at 39.6, line 1 at 38.3, line 2 at 37, line 3 at 35.6, line 4 at 34.3, line 5 at 32.9, line 6 at 31.6, line 7 at 30.2, line 8 at 28.9, line 9 at 27.5
+line 0: 6 bars ["56.5", "89", "116", "147.6", "180.1", "207"], scale 1, staves ["3.7", "21.2"], from 0.4 to 21.3, right 207.1, 30 notes, touching []
+  190 lines 94818a9084f83139
+line 1: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["31.1", "48.5"], from 27.2 to 48.6, right 207.1, 30 notes, touching []
+  185 lines e1c4e0e92374dd9d
+line 2: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["58.4", "75.9"], from 54.5 to 76, right 207.1, 30 notes, touching []
+  185 lines 955ccdebf2adf369
+line 3: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["85.8", "103.2"], from 81.9 to 103.3, right 207.1, 30 notes, touching []
+  185 lines 7522df6936d9698b
+line 4: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["113.2", "130.6"], from 109.2 to 130.7, right 207.1, 30 notes, touching []
+  185 lines 521a160b341c6903
+line 5: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["140.5", "158"], from 136.6 to 158.1, right 207.1, 30 notes, touching []
+  185 lines e1f79e2243743e15
+line 6: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["167.9", "185.3"], from 164 to 185.4, right 207.1, 30 notes, touching []
+  185 lines 635a33aed0fc84a8
+line 7: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["195.2", "212.7"], from 191.3 to 212.8, right 207.1, 30 notes, touching []
+  185 lines d716da875515dc95
+line 8: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["222.6", "240"], from 218.7 to 240.1, right 207.1, 30 notes, touching []
+  185 lines 54f0492159ec558b
+line 9: 6 bars ["45.7", "80.6", "109.4", "143.3", "178.2", "207"], scale 1, staves ["250", "267.4"], from 246 to 267.5, right 207.1, 30 notes, touching []
+  185 lines c76e23a54bd960cb
+0.00 PDF "Nocturne in C", 1 pages
+0.00   666 x 879, ink [3, 2, 63, 84], J 0 10, J 1 10, areas 40, back 1842, j 0 10, j 1 10, kept 1842, letters 750, lines 1090, w 12 110, w 18 61, w 9 120
+0.00 touched on page 0: 6:480:74 36 69 2 3, 42:480:74 36 226 2 2, 7:0:79 62 68 2 2, 25:0:48 62 162 3 2, 43:0:79 62 224 2 2, 7:960:72 82 70 3 2, 43:960:72 82 226 3 2, 49:960:72 82 252 3 2, 26:480:48 103 162 3 2, 9:0:72 126 70 2 2, 27:0:48 126 162 2 2, 45:0:72 126 226 2 2, 3:1440:77 154 42 2 2, 9:1440:77 149 68 2 3, 45:1440:77 149 224 2 3, 10:720:74 175 69 2 3, 46:720:74 175 226 2 2, 29:480:48 201 162 2 2 there true true
+0.00 Henle's size, 6.5 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Nobody", "Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0], [1]], free ["2", "2"]
+page 0: line 0 at 38.2, line 1 at 40.8, line 2 at 43.3, line 3 at 45.9, line 4 at 48.4, line 5 at 51, line 6 at 53.5
+page 1: line 7 at -232.3, line 8 at -232.5, line 9 at -232.8, line 10 at -233
+line 0: 4 bars ["77.4", "123.9", "161.9", "207"], scale 1, staves ["4.9", "27.5"], from 1.8 to 27.7, right 207.1, 21 notes, touching []
+  131 lines 83523ae89d99e360
+line 1: 5 bars ["56.9", "91", "131.4", "172.9", "207"], scale 1, staves ["40.5", "63.2"], from 36.1 to 63.3, right 207.1, 24 notes, touching []
+  150 lines b7c1d1b8c3cd5ea9
+line 2: 6 bars ["48.7", "83", "111.2", "144.5", "178.9", "207"], scale 1, staves ["76.1", "98.8"], from 71.1 to 98.9, right 207.1, 30 notes, touching []
+  180 lines 6c1861a15d09a26d
+line 3: 6 bars ["48.7", "83", "111.2", "144.5", "178.9", "207"], scale 1, staves ["111.8", "134.5"], from 106.6 to 134.6, right 207.1, 30 notes, touching []
+  180 lines eacb8f0f3a45fd76
+line 4: 6 bars ["48.7", "83", "111.2", "144.5", "178.9", "207"], scale 1, staves ["147.4", "170.1"], from 142.4 to 170.2, right 207.1, 30 notes, touching []
+  180 lines 86cfaac638f160d0
+line 5: 6 bars ["48.7", "83", "111.2", "144.5", "178.9", "207"], scale 1, staves ["183.1", "205.7"], from 178 to 205.9, right 207.1, 30 notes, touching []
+  180 lines d5d307b8fd158624
+line 6: 6 bars ["48.7", "83", "111.2", "144.5", "178.9", "207"], scale 1, staves ["218.7", "241.4"], from 213.6 to 241.5, right 207.1, 30 notes, touching []
+  180 lines 5b0854ded58ec1e7
+line 7: 6 bars ["48.7", "83", "111.2", "144.5", "178.9", "207"], scale 1, staves ["254.3", "277"], from 249.3 to 277.1, right 207.1, 30 notes, touching []
+  180 lines 57f817779babc785
+line 8: 5 bars ["54.5", "94.7", "127.7", "166.8", "207"], scale 1, staves ["290", "312.7"], from 284.8 to 312.8, right 207.1, 27 notes, touching []
+  157 lines b525dbca0fb06b3f
+line 9: 5 bars ["49.7", "90.3", "132.1", "166.4", "207"], scale 1, staves ["325.6", "348.3"], from 320.4 to 348.4, right 207.1, 24 notes, touching []
+  150 lines 48f6420f6afa3a8b
+line 10: 5 bars ["56.9", "91", "131.4", "172.9", "207"], scale 1, staves ["361.3", "383.9"], from 356.1 to 384.1, right 207.1, 24 notes, touching []
+  150 lines ebfbe71cff0644de
+0.00 PDF "Nocturne in C", 2 pages
+0.00   666 x 879, ink [3, 4, 63, 84], J 0 7, J 1 7, areas 27, back 1175, j 0 7, j 1 7, kept 1175, letters 463, lines 710, w 12 78, w 16 72, w 24 40
+0.00   666 x 879, ink [3, 45, 63, 85], J 0 4, J 1 4, areas 15, back 633, j 0 4, j 1 4, kept 633, letters 248, lines 383, w 12 42, w 16 39, w 24 22
+0.00 touched on page 0: 4:0:48 33 100 4 3, 0:1440:77 81 42 3 2, 5:480:48 82 100 3 3, 22:720:74 80 196 3 3, 6:0:48 109 100 3 3, 29:480:48 106 253 3 3, 18:0:72 128 159 3 2, 24:0:72 128 197 3 3, 30:0:48 128 253 3 3, 7:0:48 149 100 4 3, 24:1440:77 150 195 3 2, 25:720:74 176 196 3 3, 8:480:48 198 100 3 3, 26:0:76 194 195 3 3 there true true
+0.00 touched on page 1: 55:960:72 57 129 2 3, 41:480:48 106 41 3 3, 57:0:72 109 129 3 3, 42:0:48 128 41 3 3, 47:960:55 128 73 3 3, 58:960:72 173 129 2 3 there true true
+0.00 Henle's size, 8.0 high, numbers None
+"Nocturne" "", right ["Op. 99 No. 3"], foot "", missing [], starts left false, sides [[0], [1]], free ["2", "2"]
+page 0: line 0 at 31.8, line 1 at 33.6, line 2 at 35.4, line 3 at 37.2, line 4 at 39, line 5 at 40.8
+page 1: line 6 at -249.2, line 7 at -249.6, line 8 at -249.9, line 9 at -250.3, line 10 at -250.6
+line 0: 4 bars ["82.4", "129", "164.5", "207"], scale 1, staves ["6", "34"], from 2.2 to 34.2, right 207.1, 21 notes, touching []
+  131 lines ecfb9925bd4e8239
+line 1: 5 bars ["61.3", "93.7", "132.3", "174.7", "207"], scale 1, staves ["50", "78"], from 46.2 to 78.2, right 207.1, 24 notes, touching []
+  149 lines 2b3392fa8092d3f0
+line 2: 6 bars ["51.1", "86.2", "113", "145.1", "180.2", "207"], scale 1, staves ["94", "122"], from 90.2 to 122.2, right 207.1, 30 notes, touching []
+  179 lines 1b2bc03e79cd1f22
+line 3: 6 bars ["51.1", "86.2", "113", "145.1", "180.2", "207"], scale 1, staves ["138", "166"], from 134.2 to 166.2, right 207.1, 30 notes, touching []
+  179 lines e760a85a12e6e0f3
+line 4: 6 bars ["51.1", "86.2", "113", "145.1", "180.2", "207"], scale 1, staves ["182", "210"], from 178.2 to 210.2, right 207.1, 30 notes, touching []
+  179 lines 6a92e29d5a38f1ba
+line 5: 6 bars ["51.1", "86.2", "113", "145.1", "180.2", "207"], scale 1, staves ["226", "254"], from 222.2 to 254.2, right 207.1, 30 notes, touching []
+  179 lines c2e784c4041b10c1
+line 6: 6 bars ["51.1", "86.2", "113", "145.1", "180.2", "207"], scale 1, staves ["270", "298"], from 266.2 to 298.2, right 207.1, 30 notes, touching []
+  179 lines 66efb35f1a9ead66
+line 7: 6 bars ["51.1", "86.2", "113", "145.1", "180.2", "207"], scale 1, staves ["314", "342"], from 310.2 to 342.2, right 207.1, 30 notes, touching []
+  179 lines 7af82a20616b88d1
+line 8: 5 bars ["56.4", "97.4", "128.7", "166.1", "207"], scale 1, staves ["358", "386"], from 354.2 to 386.2, right 207.1, 27 notes, touching []
+  156 lines abacb5b5833755a1
+line 9: 5 bars ["52", "91.4", "134.6", "167.6", "207"], scale 1, staves ["402", "430"], from 398.2 to 430.2, right 207.1, 24 notes, touching []
+  149 lines ed8a01fe85b5c7b5
+line 10: 5 bars ["61.3", "93.7", "132.3", "174.7", "207"], scale 1, staves ["446", "474"], from 442.2 to 474.2, right 207.1, 24 notes, touching []
+  149 lines a46b157d230fdae0
+0.00 PDF "Nocturne", 2 pages
+0.00   666 x 879, ink [3, 4, 63, 84], J 0 6, J 1 6, areas 23, back 990, j 0 6, j 1 6, kept 990, letters 387, lines 601, w 15 66, w 20 61, w 30 34
+0.00   666 x 879, ink [3, 24, 63, 85], J 0 5, J 1 5, areas 19, back 806, j 0 5, j 1 5, kept 806, letters 312, lines 492, w 15 54, w 20 50, w 30 28
+0.00 touched on page 0: 9:0:72 36 131 4 3, 21:0:72 36 223 4 3, 0:0:72 59 39 3 3, 10:720:74 84 130 3 3, 22:720:74 84 222 3 3, 1:240:77 108 36 3 3, 1:960:72 128 39 4 3, 6:960:55 129 103 3 3, 12:0:72 130 131 4 3, 24:0:72 130 223 4 3, 12:1440:77 151 128 4 3, 13:480:76 172 129 4 3, 14:0:76 196 129 3 3 there true true
+0.00 touched on page 1: 39:0:72 36 66 4 3, 45:0:48 37 132 3 3, 55:0:79 37 193 4 3, 57:960:76 129 195 3 3, 58:0:79 151 193 3 3, 58:960:72 175 197 4 3 there true true
+0.00 Henle's size, 10.0 high, numbers Each line
+"Nocturne in C" "for the tests of this app, a name that is longer than the page is wide", right ["Op. 99 No. 3, KV 9"], foot "", missing [], starts left false, sides [[0], [1], [2]], free ["1", "0", "2"]
+page 0: line 0 at 37.3, line 1 at 36, line 2 at 34.8, line 3 at 33.5, line 4 at 32.3
+page 1: line 5 at -257.7, line 6 at -253.9, line 7 at -250.2, line 8 at -246.4, line 9 at -242.7
+page 2: line 10 at -532.7, line 11 at -533.1, line 12 at -533.6
+line 0: 4 bars ["89", "135.5", "167.9", "207"], scale 1.042, staves ["7.5", "42.5"], from 2.8 to 42.7, right 207.1, 21 notes, touching []
+  131 lines 42fe68dbc81b52c6
+line 1: 5 bars ["67", "97.2", "133.6", "176.8", "207"], scale 1.042, staves ["62.5", "97.5"], from 55.7 to 97.7, right 207.1, 24 notes, touching []
+  150 lines 7a2335b51ba019f4
+line 2: 5 bars ["58.9", "100.8", "130", "165.2", "207"], scale 1.042, staves ["117.5", "152.5"], from 109.7 to 152.7, right 207.1, 27 notes, touching []
+  157 lines 7bbf8abea8c65359
+line 3: 5 bars ["55.1", "92.9", "137.8", "169.2", "207"], scale 1.042, staves ["172.5", "207.5"], from 164.5 to 207.7, right 207.1, 24 notes, touching []
+  150 lines 570bd81fb8b40c0e
+line 4: 4 bars ["75.5", "111.7", "155.2", "207"], scale 1.042, staves ["227.5", "262.5"], from 219.7 to 262.7, right 207.1, 21 notes, touching []
+  127 lines b61a4de336dfa10b
+line 5: 5 bars ["55.1", "92.9", "137.8", "169.2", "207"], scale 1.042, staves ["282.5", "317.5"], from 274.7 to 317.7, right 207.1, 24 notes, touching []
+  150 lines d874c91838d8f6de
+line 6: 4 bars ["75.5", "111.7", "155.2", "207"], scale 1.042, staves ["337.5", "372.5"], from 329.6 to 372.7, right 207.1, 21 notes, touching []
+  127 lines dfd9d3a9d8aa69ff
+line 7: 5 bars ["55.1", "92.9", "137.8", "169.2", "207"], scale 1.042, staves ["392.5", "427.5"], from 384.7 to 427.7, right 207.1, 24 notes, touching []
+  150 lines 82e1948420404f14
+line 8: 4 bars ["75.5", "111.7", "155.2", "207"], scale 1.042, staves ["447.5", "482.5"], from 439.7 to 482.7, right 207.1, 21 notes, touching []
+  127 lines cfcf7574ab108369
+line 9: 5 bars ["55.1", "92.9", "137.8", "169.2", "207"], scale 1.042, staves ["502.5", "537.5"], from 494.7 to 537.7, right 207.1, 24 notes, touching []
+  150 lines 53f4d75e53d2a79f
+line 10: 4 bars ["75.5", "111.7", "155.2", "207"], scale 1.042, staves ["557.5", "592.5"], from 549.7 to 592.7, right 207.1, 21 notes, touching []
+  127 lines 5d54496ded371ad
+line 11: 5 bars ["55.1", "92.9", "137.8", "169.2", "207"], scale 1.042, staves ["612.5", "647.5"], from 604.5 to 647.7, right 207.1, 24 notes, touching []
+  150 lines f8c0d701a55320d
+line 12: 5 bars ["67", "97.2", "133.6", "176.8", "207"], scale 1.042, staves ["667.5", "702.5"], from 659.5 to 702.7, right 207.1, 24 notes, touching []
+  150 lines 31146435bd19eccd
+0.00 PDF "Nocturne in C", 3 pages
+0.00   666 x 879, ink [3, 4, 63, 84], J 0 5, J 1 5, areas 18, back 713, j 0 5, j 1 5, kept 713, letters 288, lines 423, w 18 46, w 24 43, w 36 24
+0.00   666 x 879, ink [3, 4, 63, 85], J 0 5, J 1 5, areas 17, back 700, j 0 5, j 1 5, kept 700, letters 277, lines 421, w 18 46, w 24 44, w 36 24
+0.00   666 x 879, ink [3, 40, 63, 85], J 0 3, J 1 3, areas 11, back 425, j 0 3, j 1 3, kept 425, letters 168, lines 255, w 18 28, w 24 26, w 36 15
+0.00 touched on page 0: 4:720:74 62 99 3 4, 0:960:55 86 69 4 4, 5:0:76 83 98 4 4, 7:0:48 152 128 5 4, 7:720:74 171 99 4 4, 22:0:79 175 257 4 3 there true true
+0.00 touched on page 1: 39:960:55 150 226 4 3 there true true

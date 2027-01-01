@@ -1,0 +1,1001 @@
+    log 1000.000 passages starts
+    log 1000.000 turn of the piece/1, the weakest with 0.0: climb the piece/1~right key 7, free(1, of: 1) of 80; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · right hand alone · Free tempo, round 1 of 1
+0.00 what to do, number 1: Learn a piece | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What it is: Bars that went wrong, or that you chose: from Sight reading, from a score, from a photo.
+0.00 playing, exercise 0, row 0 · asks whether it is done · 0 of 0
+    log 1000.004 hit 72 at 0 staff 0, no beat
+    log 1000.304 hit 74 at 480 staff 0, no beat
+    log 1000.604 hit 76 at 720 staff 0, no beat
+    log 1000.904 hit 77 at 960 staff 0, no beat
+    log 1001.204 free 61: not what comes at 1680
+    log 1001.504 free 81: not what comes at 1680
+    log 1001.804 hit 79 at 1680 staff 0, no beat
+    log 1002.104 free 76: no place in the music is certain
+    log 1002.104 free: from 1920 on once more
+    log 1002.104 hit 81 at 1920 staff 0, no beat
+    log 1002.104 hit 79 at 2880 staff 0, no beat
+    log 1002.104 hit 72 at 3840 staff 0, no beat
+    log 1002.104 hit 76 at 3840 staff 0, no beat
+    log 1002.404 hit 77 at 4320 staff 0, no beat
+    log 1002.404 hit 74 at 4320 staff 0, no beat
+    log 1002.404 free 61: not what comes at 4800
+    log 1002.704 hit 76 at 4800 staff 0, no beat
+    log 1002.704 hit 79 at 4800 staff 0, no beat
+    log 1003.004 hit 77 at 5760 staff 0, no beat
+    log 1003.304 hit 79 at 5920 staff 0, no beat
+    log 1003.604 hit 81 at 6080 staff 0, no beat
+    log 1003.904 hit 79 at 6240 staff 0, no beat
+    log 1004.204 hit 77 at 6720 staff 0, no beat
+    log 1004.504 hit 76 at 6960 staff 0, no beat
+    log 1004.804 hit 74 at 7200 staff 0, no beat
+    log 1005.104 done with the piece/1
+    log 1005.104 practice round the piece/1 in C in free tempo
+    log 1005.104 exercise the piece/1 in C at 1006.404 from 0: Made for the tests, bars 1 to 4
+C · right hand alone · 60 quarter notes a minute, 75% of the piece's · try at 60
+5.10 playing, exercise 0, row 0 · 0 of 0 · says Free tempo: now at 60
+    log 1005.404 1 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+5.40 what to do, number 2: Learn a piece | Play the passage perfectly.
+  What it is: Bars that went wrong, or that you chose: from Sight reading, from a score, from a photo.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. First each hand alone, then both, then one key after the other until it goes in all of them, finally by heart.
+5.40 playing, exercise 1, row 1 · count 1 · 0 of 0 · says Free tempo: now at 60
+    log 1006.404 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+6.40 playing, exercise 1, row 1 · 0 of 0 · says Free tempo: now at 60
+    log 1007.404 released 72 after 995 of 1000 ms, 575 asked at 0
+    log 1007.404 hit 74 0 ms at 480 staff 0, green, 100 ms allowed
+    log 1007.904 released 74 after 495 of 500 ms, 300 asked at 480
+    log 1007.904 hit 76 0 ms at 720 staff 0, green, 100 ms allowed
+    log 1008.404 released 76 after 495 of 500 ms, 300 asked at 720
+    log 1008.404 wrong 89 at 960; the nearest open note is 77 at 960 staff 0, 0 ms
+    log 1008.704 missed 77 at 960 staff 0, waited 300 ms
+    log 1009.904 hit 79 0 ms at 1680 staff 0, green, 100 ms allowed
+    log 1010.404 hit 81 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1010.424 wrong 61 at 1929; the nearest open note is 79 at 2880 staff 0, -1980 ms
+    log 1010.556 held too long 79 at 1680 staff 0, 650 ms allowed
+    log 1010.856 released 79 after 950 of 500 ms, 300 asked at 1680
+10.86 playing, exercise 1, row 1 · share 700 · 0 of 0 · says Free tempo: now at 60
+    log 1012.404 released 81 after 1995 of 2000 ms, 1200 asked at 1920
+    log 1012.404 hit 79 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1013.404 released 79 after 1000 of 1000 ms, 575 asked at 2880
+    log 1014.404 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1014.404 hit 76 0 ms at 3840 staff 0, green, 100 ms allowed
+14.40 playing, exercise 1, row 1 · share 688 · 0 of 0 · says Free tempo: now at 60
+    log 1015.336 hit 77 -70 ms at 4320 staff 0, green, 100 ms allowed
+    log 1015.404 released 72 after 1000 of 1000 ms, 575 asked at 3840
+    log 1015.404 released 76 after 1000 of 1000 ms, 575 asked at 3840
+    log 1015.704 missed 74 at 4320 staff 0, waited 300 ms
+    log 1015.704 far too late 74 299 ms at 4320 staff 0
+    log 1016.404 released 77 after 1065 of 1000 ms, 575 asked at 4320
+    log 1016.404 hit 76 0 ms at 4800 staff 0, green, 100 ms allowed
+    log 1016.496 hit 79 90 ms at 4800 staff 0, green, 100 ms allowed
+    log 1017.204 released 76 after 799 of 2000 ms, 1200 asked at 4800
+    log 1017.204 too short 76 at 4800 staff 0: the key came up after 799 ms, 1200 asked
+    log 1017.404 wrong 76 at 5280; the nearest open note is 77 at 5760 staff 0, -1000 ms
+    log 1018.404 released 79 after 1904 of 2000 ms, 1200 asked at 4800
+    log 1018.404 hit 77 0 ms at 5760 staff 0, green, 100 ms allowed
+18.40 playing, exercise 1, row 1 · share 667 · 0 of 0 · says Free tempo: now at 60
+    log 1018.740 released 77 after 328 of 333 ms, 66 asked at 5760
+    log 1018.740 wrong 91 at 5920; the nearest open note is 79 at 5920 staff 0, 0 ms
+    log 1019.040 missed 79 at 5920 staff 0, waited 300 ms
+    log 1019.164 hit 81 90 ms at 6080 staff 0, green, 100 ms allowed
+    log 1019.404 released 81 after 238 of 333 ms, 66 asked at 6080
+    log 1019.404 hit 79 0 ms at 6240 staff 0, green, 100 ms allowed
+    log 1020.404 released 79 after 995 of 1000 ms, 575 asked at 6240
+    log 1020.404 hit 77 0 ms at 6720 staff 0, green, 100 ms allowed
+20.41 playing, exercise 1, row 1 · share 633 · 0 of 0 · says Free tempo: now at 60
+    log 1020.424 wrong 61 at 6729; the nearest open note is 76 at 6960 staff 0, -480 ms
+    log 1020.904 released 77 after 495 of 500 ms, 300 asked at 6720
+    log 1020.904 hit 76 0 ms at 6960 staff 0, green, 100 ms allowed
+    log 1021.404 released 76 after 495 of 500 ms, 300 asked at 6960
+    log 1021.404 hit 74 0 ms at 7200 staff 0, green, 100 ms allowed
+    log 1021.804 released 74 after 399 of 1000 ms, 575 asked at 7200
+    log 1021.804 too short 74 at 7200 staff 0: the key came up after 399 ms, 575 asked
+    log 1021.904 wrong 74 at 7440; the nearest open note is 79 at 5920 staff 0, 3166 ms
+    log 1022.404 judged the piece/1: 12 green, 5 yellow, 3 red of 20, 6 other keys; timing within 100 ms; 7 wrong, 5 of 20 yellow for time or length, 10 % allowed, uneven: 1 note out of time; red at 960 staff 0: F played an octave too high; yellow at 1680 staff 0: G long, held 950 instead of 500 ms, green up to 650 ms; red at 1929 staff 1: C♯ extra: there is no note there; red at 4320 staff 0: D late by 300 ms: too far off to count; yellow at 4800 staff 0: E short, held 0.8 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s; yellow at 4800 staff 0: G not together with its chord, 90 ms after it; red at 5280 staff 0: E extra: there is no note there; red at 5920 staff 0: G played an octave too high; yellow at 6080 staff 0: A late by 90 ms beside its neighbours; red at 6729 staff 1: C♯ extra: there is no note there; yellow at 7200 staff 0: D short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 7440 staff 0: D extra: there is no note there
+    log 1022.404 exercise the piece/1 in C right 0.604 staves [0.659, 0.0] tempo 60
+    log 1022.404 push the piece/1~right mistake: not clean at 60: 4 in free tempo, then 40
+    log 1022.404 report 60% right · not clean at 60: bar 1: F played an octave too high; in all 1 note out of time · 4 in free tempo, then 40
+    log 1022.404 line 7 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1022.404 0 beats counted before the piece/1, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1022.404 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · right hand alone · Free tempo, round 1 of 4
+    log 1022.404 free 61: not what comes at 0
+22.40 what to do: number 1
+22.40 playing, exercise 2, row 2 · asks whether it is done · share 604 · 0 of 0 · says 60% right · not clean at 60: bar 1: F played an octave too high; in all 1 note out of time · 4 in free tempo, then 40 · figures 6 ms late on average · ± 35 ms
+    log 1023.004 free 61: not what comes at 0
+    log 1023.304 free 77: not what comes at 0
+    log 1023.604 free 79: no place in the music is certain
+    log 1023.604 free 79: no place in the music is certain
+    log 1023.904 free 81: no place in the music is certain
+    log 1024.208 free 79: no place in the music is certain
+    log 1024.512 free: from 960 on once more
+    log 1024.512 hit 77 at 960 staff 0, no beat
+    log 1024.512 hit 79 at 1680 staff 0, no beat
+    log 1024.512 hit 81 at 1920 staff 0, no beat
+    log 1024.512 hit 79 at 2880 staff 0, no beat
+    log 1024.512 hit 76 at 3840 staff 0, no beat
+    log 1024.512 hit 72 at 3840 staff 0, no beat
+    log 1024.816 hit 77 at 4320 staff 0, no beat
+    log 1024.816 hit 74 at 4320 staff 0, no beat
+    log 1025.120 hit 76 at 4800 staff 0, no beat
+    log 1025.120 hit 79 at 4800 staff 0, no beat
+    log 1025.120 free 61: not what comes at 5760
+    log 1025.424 hit 77 at 5760 staff 0, no beat
+    log 1025.728 hit 79 at 5920 staff 0, no beat
+    log 1026.032 hit 81 at 6080 staff 0, no beat
+    log 1026.032 free 61: not what comes at 6240
+    log 1026.336 hit 79 at 6240 staff 0, no beat
+    log 1026.640 hit 77 at 6720 staff 0, no beat
+    log 1026.944 hit 76 at 6960 staff 0, no beat
+    log 1027.248 hit 74 at 7200 staff 0, no beat
+    log 1027.552 done with the piece/1
+    log 1027.552 practice round the piece/1 in C in free tempo
+    log 1027.552 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1027.552 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · right hand alone · Free tempo, round 2 of 4
+27.55 playing, exercise 3, row 3 · asks whether it is done · share 604 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1027.856 hit 72 at 0 staff 0, no beat
+    log 1028.160 hit 74 at 480 staff 0, no beat
+    log 1028.464 hit 76 at 720 staff 0, no beat
+    log 1028.768 hit 77 at 960 staff 0, no beat
+    log 1029.072 hit 79 at 1680 staff 0, no beat
+    log 1029.376 hit 81 at 1920 staff 0, no beat
+    log 1029.680 hit 79 at 2880 staff 0, no beat
+    log 1029.984 hit 76 at 3840 staff 0, no beat
+    log 1029.984 hit 72 at 3840 staff 0, no beat
+30.00 the player: free
+    log 1030.004 paused in the piece/1
+    log 1030.004 off the page: ["the piece/1", "the piece/1", "the piece/1"]; it stays: ["the piece/1"]
+    log 1030.004 by hand: the piece/1 in free tempo
+    log 1030.004 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · right hand alone · in free tempo
+    log 1030.288 free 77: not what comes at 0
+    log 1030.288 free 74: no place in the music is certain
+    log 1030.592 free: from 4320 on once more
+    log 1030.592 hit 74 at 4320 staff 0, no beat
+    log 1030.592 hit 77 at 4320 staff 0, no beat
+    log 1030.592 hit 76 at 4800 staff 0, no beat
+    log 1030.592 hit 79 at 4800 staff 0, no beat
+    log 1030.896 hit 77 at 5760 staff 0, no beat
+    log 1031.200 hit 79 at 5920 staff 0, no beat
+    log 1031.504 hit 81 at 6080 staff 0, no beat
+    log 1031.808 hit 79 at 6240 staff 0, no beat
+    log 1032.112 hit 77 at 6720 staff 0, no beat
+    log 1032.416 hit 76 at 6960 staff 0, no beat
+    log 1032.720 hit 74 at 7200 staff 0, no beat
+    log 1033.024 done with the piece/1
+    log 1033.024 practice round the piece/1 in C in free tempo
+    log 1033.024 in free tempo by hand: the piece/1, 0.55 of its notes, time 1
+33.02 playing, exercise 3, row 3 · share 604 · 0 of 0 · says Free tempo: 55% of the notes, once more
+    log 1033.328 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1033.328 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · right hand alone · in free tempo
+    log 1033.328 hit 72 at 0 staff 0, no beat
+33.33 playing, exercise 4, row 4 · asks whether it is done · share 604 · 0 of 0 · says Free tempo: 55% of the notes, once more
+    log 1033.632 free 86: not what comes at 480
+    log 1033.936 free 76: no place in the music is certain
+    log 1033.936 free 76: no place in the music is certain
+    log 1034.240 free: from 3840 on once more
+    log 1034.240 hit 72 at 3840 staff 0, no beat
+    log 1034.240 hit 76 at 3840 staff 0, no beat
+    log 1034.240 hit 77 at 4320 staff 0, no beat
+    log 1034.544 hit 79 at 4800 staff 0, no beat
+    log 1034.848 free: from 720 on once more
+    log 1034.848 hit 76 at 720 staff 0, no beat
+    log 1034.848 hit 77 at 960 staff 0, no beat
+    log 1034.848 hit 79 at 1680 staff 0, no beat
+    log 1034.848 hit 81 at 1920 staff 0, no beat
+    log 1035.152 hit 79 at 2880 staff 0, no beat
+    log 1035.456 hit 76 at 3840 staff 0, no beat
+    log 1035.456 free 61: not what comes at 3840
+    log 1035.760 hit 77 at 4320 staff 0, no beat
+    log 1035.760 hit 74 at 4320 staff 0, no beat
+    log 1036.064 hit 76 at 4800 staff 0, no beat
+    log 1036.064 hit 79 at 4800 staff 0, no beat
+    log 1036.368 hit 77 at 5760 staff 0, no beat
+    log 1036.672 hit 79 at 5920 staff 0, no beat
+    log 1036.976 hit 81 at 6080 staff 0, no beat
+    log 1037.280 hit 79 at 6240 staff 0, no beat
+    log 1037.584 hit 77 at 6720 staff 0, no beat
+    log 1037.888 hit 76 at 6960 staff 0, no beat
+    log 1038.192 hit 74 at 7200 staff 0, no beat
+    log 1038.496 done with the piece/1
+    log 1038.496 practice round the piece/1 in C in free tempo
+    log 1038.496 in free tempo by hand: the piece/1, 0.95 of its notes, time 2
+    log 1038.496 turn of the piece/1, the weakest with 0.0: climb the piece/1~left key 7, free(1, of: 1) of 80; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1038.496 line 7 ready, in time; 1 exercises stood there, 0 s to play
+38.50 playing, exercise 4, row 4 · share 604 · 0 of 0 · says Free tempo: 95% of the notes
+    log 1038.800 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1038.800 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 1
+38.80 playing, exercise 5, row 5 · asks whether it is done · share 604 · 0 of 0 · says Free tempo: 95% of the notes
+    log 1039.104 free 55: not what comes at 0
+    log 1039.408 free 53: no place in the music is certain
+    log 1039.712 free: from 960 on once more
+    log 1039.712 hit 55 at 960 staff 1, no beat
+    log 1039.712 hit 53 at 1920 staff 1, no beat
+    log 1039.712 hit 57 at 2400 staff 1, no beat
+    log 1040.016 hit 60 at 2880 staff 1, no beat
+    log 1040.320 hit 55 at 3840 staff 1, no beat
+    log 1040.320 hit 48 at 3840 staff 1, no beat
+    log 1040.624 hit 55 at 4800 staff 1, no beat
+    log 1040.624 hit 43 at 4800 staff 1, no beat
+    log 1040.928 hit 53 at 5760 staff 1, no beat
+    log 1041.232 hit 55 at 6240 staff 1, no beat
+    log 1041.536 hit 57 at 6720 staff 1, no beat
+    log 1041.840 done with the piece/1
+    log 1041.840 practice round the piece/1 in C in free tempo
+    log 1041.840 exercise the piece/1 in C at 1043.139 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · 60 quarter notes a minute, 75% of the piece's · try at 60
+41.84 playing, exercise 5, row 5 · share 604 · 0 of 0 · says Free tempo: now at 60
+    log 1042.144 1 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+42.14 what to do: number 2
+42.14 playing, exercise 6, row 6 · count 1 · share 604 · 0 of 0 · says Free tempo: now at 60
+    log 1043.144 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+43.14 playing, exercise 6, row 6 · share 604 · 0 of 0 · says Free tempo: now at 60
+    log 1043.544 released 48 after 400 of 2000 ms, 1200 asked at 0
+    log 1043.544 too short 48 at 0 staff 1: the key came up after 400 ms, 1200 asked
+    log 1045.144 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1047.144 released 55 after 1994 of 2000 ms, 1200 asked at 960
+    log 1047.144 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+47.14 playing, exercise 6, row 6 · share 615 · 0 of 0 · says Free tempo: now at 60
+    log 1048.144 released 53 after 994 of 1000 ms, 575 asked at 1920
+    log 1048.144 hit 57 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1048.544 released 57 after 400 of 1000 ms, 575 asked at 2400
+    log 1048.544 too short 57 at 2400 staff 1: the key came up after 400 ms, 575 asked
+    log 1048.644 wrong 57 at 2640; the nearest open note is 60 at 2880 staff 1, -500 ms
+    log 1049.144 hit 60 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1051.144 released 60 after 1994 of 2000 ms, 1200 asked at 2880
+    log 1051.144 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1051.144 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+51.14 playing, exercise 6, row 6 · share 617 · 0 of 0 · says Free tempo: now at 60
+    log 1053.092 released 55 after 1950 of 2000 ms, 1200 asked at 3840
+    log 1053.144 released 48 after 1994 of 2000 ms, 1200 asked at 3840
+    log 1053.144 hit 43 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1053.144 hit 55 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1053.944 released 55 after 799 of 2000 ms, 1200 asked at 4800
+    log 1053.944 too short 55 at 4800 staff 1: the key came up after 799 ms, 1200 asked
+    log 1054.144 wrong 55 at 5280; the nearest open note is 53 at 5760 staff 1, -1000 ms
+    log 1055.144 released 43 after 1994 of 2000 ms, 1200 asked at 4800
+    log 1055.144 hit 53 0 ms at 5760 staff 1, green, 100 ms allowed
+55.14 playing, exercise 6, row 6 · share 629 · 0 of 0 · says Free tempo: now at 60
+    log 1056.144 released 53 after 994 of 1000 ms, 575 asked at 5760
+    log 1056.144 hit 55 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1057.144 released 55 after 994 of 1000 ms, 575 asked at 6240
+    log 1057.144 hit 57 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1059.144 judged the piece/1: 9 green, 3 yellow, 0 red of 12, 2 other keys; timing within 100 ms; 2 wrong, 3 of 12 yellow for time or length, 10 % allowed; yellow at 0 staff 1: C short, held 0.4 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s; yellow at 2400 staff 1: A short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 2640 staff 1: A extra: there is no note there; yellow at 4800 staff 1: G short, held 0.8 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s; red at 5280 staff 1: G extra: there is no note there
+    log 1059.144 exercise the piece/1 in C right 0.75 staves [1.0, 0.75] tempo 60
+    log 1059.144 push the piece/1~left mistake: not clean at 60: 4 in free tempo, then 40
+    log 1059.144 report 75% right · not clean at 60: bar 2: A extra: there is no note there; bar 3: G extra: there is no note there; 3 more · 4 in free tempo, then 40
+    log 1059.144 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1059.144 0 beats counted before the piece/1, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1059.144 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 4
+    log 1059.144 free 36: not what comes at 0
+    log 1059.144 released 57 after 2000 of 2000 ms, 1200 asked at 6720
+59.14 what to do: number 1
+59.14 playing, exercise 7, row 7 · asks whether it is done · share 629 · 0 of 0 · says 75% right · not clean at 60: bar 2: A extra: there is no note there; bar 3: G extra: there is no note there; 3 more · 4 in free tempo, then 40 · figures on the beat on average · ± 0 ms
+59.15 playing, exercise 7, row 7 · asks whether it is done · share 658 · 0 of 0 · says 75% right · not clean at 60: bar 2: A extra: there is no note there; bar 3: G extra: there is no note there; 3 more · 4 in free tempo, then 40 · figures on the beat on average · ± 0 ms
+    log 1059.448 free 55: not what comes at 0
+    log 1059.752 free 53: no place in the music is certain
+60.00 the player: timed
+    log 1060.056 free: from 960 on once more
+    log 1060.056 hit 55 at 960 staff 1, no beat
+    log 1060.056 hit 53 at 1920 staff 1, no beat
+    log 1060.056 hit 57 at 2400 staff 1, no beat
+    log 1060.360 hit 60 at 2880 staff 1, no beat
+    log 1060.664 hit 55 at 3840 staff 1, no beat
+    log 1060.664 hit 48 at 3840 staff 1, no beat
+    log 1060.968 hit 55 at 4800 staff 1, no beat
+    log 1060.968 hit 43 at 4800 staff 1, no beat
+    log 1061.272 hit 53 at 5760 staff 1, no beat
+    log 1061.576 free 61: not what comes at 6240
+    log 1062.184 done with the piece/1
+    log 1062.184 practice round the piece/1 in C in free tempo
+    log 1062.184 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1062.184 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 2 of 4
+62.18 playing, exercise 8, row 8 · asks whether it is done · share 658 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1062.488 hit 48 at 0 staff 1, no beat
+    log 1062.792 hit 55 at 960 staff 1, no beat
+    log 1063.096 hit 53 at 1920 staff 1, no beat
+    log 1063.400 hit 57 at 2400 staff 1, no beat
+    log 1063.704 hit 60 at 2880 staff 1, no beat
+    log 1063.704 free 61: not what comes at 3840
+    log 1064.008 hit 55 at 3840 staff 1, no beat
+    log 1064.008 hit 48 at 3840 staff 1, no beat
+    log 1064.312 hit 55 at 4800 staff 1, no beat
+    log 1064.312 hit 43 at 4800 staff 1, no beat
+    log 1064.616 hit 53 at 5760 staff 1, no beat
+    log 1064.616 free 61: not what comes at 6240
+    log 1064.920 hit 55 at 6240 staff 1, no beat
+    log 1065.224 hit 57 at 6720 staff 1, no beat
+    log 1065.528 done with the piece/1
+    log 1065.528 practice round the piece/1 in C in free tempo
+    log 1065.528 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1065.528 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 3 of 4
+65.53 playing, exercise 9, row 9 · asks whether it is done · share 658 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1065.832 hit 48 at 0 staff 1, no beat
+    log 1066.136 hit 55 at 960 staff 1, no beat
+    log 1066.440 hit 53 at 1920 staff 1, no beat
+    log 1066.744 hit 57 at 2400 staff 1, no beat
+    log 1067.048 hit 60 at 2880 staff 1, no beat
+    log 1067.352 hit 55 at 3840 staff 1, no beat
+    log 1067.352 free 61: not what comes at 3840
+    log 1067.352 hit 48 at 3840 staff 1, no beat
+    log 1067.656 hit 55 at 4800 staff 1, no beat
+    log 1067.656 hit 43 at 4800 staff 1, no beat
+    log 1067.960 hit 53 at 5760 staff 1, no beat
+    log 1068.264 hit 55 at 6240 staff 1, no beat
+    log 1068.568 free 45: not what comes at 6720
+    log 1068.872 done with the piece/1
+    log 1068.872 practice round the piece/1 in C in free tempo
+    log 1068.872 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1068.872 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 4 of 4
+68.87 playing, exercise 10, row 10 · asks whether it is done · share 658 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1069.176 hit 48 at 0 staff 1, no beat
+    log 1069.480 hit 55 at 960 staff 1, no beat
+    log 1070.088 free 57: not what comes at 1920
+    log 1070.392 free 60: no place in the music is certain
+    log 1070.696 free: from 2400 on once more
+    log 1070.696 hit 57 at 2400 staff 1, no beat
+    log 1070.696 hit 60 at 2880 staff 1, no beat
+    log 1070.696 hit 55 at 3840 staff 1, no beat
+    log 1070.696 hit 48 at 3840 staff 1, no beat
+    log 1071.000 hit 55 at 4800 staff 1, no beat
+    log 1071.000 hit 43 at 4800 staff 1, no beat
+    log 1071.304 hit 53 at 5760 staff 1, no beat
+    log 1071.608 hit 55 at 6240 staff 1, no beat
+    log 1071.912 hit 57 at 6720 staff 1, no beat
+    log 1072.216 done with the piece/1
+    log 1072.216 practice round the piece/1 in C in free tempo
+    log 1072.216 exercise the piece/1 in C at 1074.015 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · 40 quarter notes a minute, 50% of the piece's · try at 40
+72.22 playing, exercise 10, row 10 · share 658 · 0 of 0 · says Free tempo: now at 40
+    log 1072.520 1 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+72.52 what to do: number 2
+72.52 playing, exercise 11, row 11 · count 1 · share 658 · 0 of 0 · says Free tempo: now at 40
+    log 1074.020 wrong 61 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+74.02 playing, exercise 11, row 11 · share 658 · 0 of 0 · says Free tempo: now at 40
+    log 1074.320 missed 48 at 0 staff 1, waited 300 ms
+    log 1077.020 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1080.020 released 55 after 2994 of 3000 ms, 1800 asked at 960
+    log 1080.020 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+80.02 playing, exercise 11, row 11 · share 650 · 0 of 0 · says Free tempo: now at 40
+    log 1080.320 released 53 after 299 of 1500 ms, 862 asked at 1920
+    log 1080.320 too short 53 at 1920 staff 1: the key came up after 299 ms, 862 asked
+    log 1081.520 hit 57 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1081.540 wrong 61 at 2406; the nearest open note is 60 at 2880 staff 1, -1480 ms
+    log 1083.020 released 57 after 1494 of 1500 ms, 862 asked at 2400
+    log 1083.020 hit 60 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1086.020 released 60 after 2994 of 3000 ms, 1800 asked at 2880
+    log 1086.020 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1086.020 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+86.02 playing, exercise 11, row 11 · share 648 · 0 of 0 · says Free tempo: now at 40
+    log 1088.968 released 55 after 2950 of 3000 ms, 1800 asked at 3840
+    log 1089.020 released 48 after 2994 of 3000 ms, 1800 asked at 3840
+    log 1089.020 hit 43 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1089.020 hit 55 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1089.040 wrong 61 at 4806; the nearest open note is 53 at 5760 staff 1, -2980 ms
+90.00 the player: slower
+    log 1090.004 paused; next the piece/1 at 5760, from 5760
+    log 1090.004 by hand: the piece/1 at 28
+    log 1090.004 exercise the piece/1 in C at 1094.789 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · 28 quarter notes a minute, 35% of the piece's · try at 28
+90.00 playing, exercise 11, row 11 · share 658 · 0 of 0 · says Free tempo: now at 40
+90.51 playing, exercise 11, row 11 · count 2 · share 658 · 0 of 0 · says Free tempo: now at 40
+92.65 playing, exercise 11, row 11 · count 1 · share 658 · 0 of 0 · says Free tempo: now at 40
+    log 1094.792 wrong 61 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+94.79 playing, exercise 11, row 11 · share 658 · 0 of 0 · says Free tempo: now at 40
+    log 1095.092 missed 48 at 0 staff 1, waited 300 ms
+    log 1099.076 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1103.364 released 55 after 4280 of 4285 ms, 3085 asked at 960
+    log 1103.364 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+103.36 playing, exercise 11, row 11 · share 650 · 0 of 0 · says Free tempo: now at 40
+    log 1103.792 released 53 after 428 of 2142 ms, 1232 asked at 1920
+    log 1103.792 too short 53 at 1920 staff 1: the key came up after 428 ms, 1232 asked
+    log 1105.508 hit 57 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1105.528 wrong 61 at 2404; the nearest open note is 60 at 2880 staff 1, -2122 ms
+    log 1107.648 released 57 after 2137 of 2142 ms, 1232 asked at 2400
+    log 1107.648 hit 60 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1111.936 released 60 after 4280 of 4285 ms, 3085 asked at 2880
+    log 1111.936 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1111.936 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+111.94 playing, exercise 11, row 11 · share 648 · 0 of 0 · says Free tempo: now at 40
+    log 1116.172 released 55 after 4235 of 4285 ms, 3085 asked at 3840
+    log 1116.220 released 48 after 4280 of 4285 ms, 3085 asked at 3840
+    log 1116.220 hit 43 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1116.220 hit 55 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1116.240 wrong 61 at 4804; the nearest open note is 53 at 5760 staff 1, -4265 ms
+120.00 the player: pause
+    log 1120.004 paused; next the piece/1 at 5760, from 5760
+120.00 paused, exercise 11, row 11 · share 648 · 0 of 0 · says Free tempo: now at 40
+121.00 the player: goOn
+    log 1121.004 goes on
+    log 1121.004 exercise the piece/1 in C at 1100.075 from 5760: Made for the tests, bars 1 to 4
+C · left hand alone · 28 quarter notes a minute, 35% of the piece's · try at 28
+121.00 playing, exercise 11, row 11 · share 663 · 0 of 0 · says Free tempo: now at 40
+121.51 playing, exercise 11, row 11 · count 2 · share 663 · 0 of 0 · says Free tempo: now at 40
+123.65 playing, exercise 11, row 11 · count 1 · share 663 · 0 of 0 · says Free tempo: now at 40
+    log 1125.792 hit 53 0 ms at 5760 staff 1, green, 100 ms allowed
+125.79 playing, exercise 11, row 11 · share 663 · 0 of 0 · says Free tempo: now at 40
+    log 1127.936 released 53 after 2137 of 2142 ms, 1232 asked at 5760
+    log 1127.936 hit 55 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1130.076 released 55 after 2137 of 2142 ms, 1232 asked at 6240
+    log 1130.076 hit 57 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1134.364 judged the piece/1: 10 green, 1 yellow, 1 red of 12, 3 other keys; timing within 100 ms; 3 wrong; red at 0 staff 1: C♯ played instead of C; yellow at 1920 staff 1: F short, held 0.43 of 2.14 s, an eighth is 1.07 s, green from 1.23 s; red at 2404 staff 1: C♯ extra: there is no note there; red at 4804 staff 1: C♯ extra: there is no note there
+    log 1134.364 exercise the piece/1 in C right 0.75 staves [1.0, 0.75] tempo 28
+    log 1134.364 push the piece/1~left mistake: not clean at 28: 4 in free tempo, then 20
+    log 1134.364 report 75% right · not clean at 28: bar 1: C♯ played instead of C; bar 2: C♯ extra: there is no note there; 1 more · 4 in free tempo, then 20
+    log 1134.364 line 17 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1134.364 0 beats counted before the piece/1, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1134.364 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 4
+    log 1134.364 hit 48 at 0 staff 1, no beat
+    log 1134.364 released 57 after 4285 of 4285 ms, 3085 asked at 6720
+134.36 what to do: number 1
+134.36 playing, exercise 12, row 12 · asks whether it is done · share 663 · 0 of 0 · says 75% right · not clean at 28: bar 1: C♯ played instead of C; bar 2: C♯ extra: there is no note there; 1 more · 4 in free tempo, then 20 · figures on the beat on average · ± 0 ms
+134.37 playing, exercise 12, row 12 · asks whether it is done · share 683 · 0 of 0 · says 75% right · not clean at 28: bar 1: C♯ played instead of C; bar 2: C♯ extra: there is no note there; 1 more · 4 in free tempo, then 20 · figures on the beat on average · ± 0 ms
+    log 1134.668 hit 55 at 960 staff 1, no beat
+    log 1134.972 free 41: not what comes at 1920
+    log 1135.276 free 57: not what comes at 1920
+    log 1135.580 free 60: no place in the music is certain
+    log 1135.884 free: from 2400 on once more
+    log 1135.884 hit 57 at 2400 staff 1, no beat
+    log 1135.884 hit 60 at 2880 staff 1, no beat
+    log 1135.884 hit 55 at 3840 staff 1, no beat
+    log 1135.884 hit 48 at 3840 staff 1, no beat
+    log 1136.188 hit 55 at 4800 staff 1, no beat
+    log 1136.188 hit 43 at 4800 staff 1, no beat
+    log 1136.492 hit 53 at 5760 staff 1, no beat
+    log 1136.796 hit 55 at 6240 staff 1, no beat
+    log 1137.100 hit 57 at 6720 staff 1, no beat
+    log 1137.404 done with the piece/1
+    log 1137.404 practice round the piece/1 in C in free tempo
+    log 1137.404 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1137.404 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 2 of 4
+137.40 playing, exercise 13, row 13 · asks whether it is done · share 683 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1137.708 hit 48 at 0 staff 1, no beat
+    log 1138.316 free 53: not what comes at 960
+    log 1138.620 free 57: no place in the music is certain
+    log 1138.924 free: from 1920 on once more
+    log 1138.924 hit 53 at 1920 staff 1, no beat
+    log 1138.924 hit 57 at 2400 staff 1, no beat
+    log 1138.924 hit 60 at 2880 staff 1, no beat
+    log 1139.228 hit 55 at 3840 staff 1, no beat
+    log 1139.532 hit 55 at 4800 staff 1, no beat
+    log 1139.532 hit 43 at 4800 staff 1, no beat
+    log 1139.836 hit 53 at 5760 staff 1, no beat
+    log 1140.140 hit 55 at 6240 staff 1, no beat
+    log 1140.444 free 61: not what comes at 6720
+    log 1140.748 done with the piece/1
+    log 1140.748 practice round the piece/1 in C in free tempo
+    log 1140.748 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1140.748 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 3 of 4
+140.75 playing, exercise 14, row 14 · asks whether it is done · share 683 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1141.052 hit 48 at 0 staff 1, no beat
+    log 1141.356 hit 55 at 960 staff 1, no beat
+    log 1141.660 hit 53 at 1920 staff 1, no beat
+    log 1141.964 hit 57 at 2400 staff 1, no beat
+    log 1142.268 hit 60 at 2880 staff 1, no beat
+    log 1142.572 hit 55 at 3840 staff 1, no beat
+    log 1142.572 hit 48 at 3840 staff 1, no beat
+    log 1142.876 hit 55 at 4800 staff 1, no beat
+    log 1143.180 hit 53 at 5760 staff 1, no beat
+    log 1143.484 hit 55 at 6240 staff 1, no beat
+    log 1143.484 free 61: not what comes at 6720
+    log 1143.788 hit 57 at 6720 staff 1, no beat
+    log 1144.092 done with the piece/1
+    log 1144.092 practice round the piece/1 in C in free tempo
+    log 1144.092 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1144.092 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 4 of 4
+144.09 playing, exercise 15, row 15 · asks whether it is done · share 683 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1144.396 hit 48 at 0 staff 1, no beat
+    log 1144.700 free 43: not what comes at 960
+    log 1145.004 free 53: not what comes at 960
+    log 1145.308 free 57: no place in the music is certain
+    log 1145.612 free: from 1920 on once more
+    log 1145.612 hit 53 at 1920 staff 1, no beat
+    log 1145.612 hit 57 at 2400 staff 1, no beat
+    log 1145.612 hit 60 at 2880 staff 1, no beat
+    log 1145.916 hit 55 at 3840 staff 1, no beat
+    log 1145.916 free 36: not what comes at 3840
+    log 1146.220 hit 55 at 4800 staff 1, no beat
+    log 1146.220 hit 43 at 4800 staff 1, no beat
+    log 1146.524 hit 53 at 5760 staff 1, no beat
+    log 1146.828 hit 55 at 6240 staff 1, no beat
+    log 1147.132 hit 57 at 6720 staff 1, no beat
+    log 1147.436 done with the piece/1
+    log 1147.436 practice round the piece/1 in C in free tempo
+    log 1147.436 exercise the piece/1 in C at 1150.735 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · 20 quarter notes a minute, 25% of the piece's · try at 20
+147.44 playing, exercise 15, row 15 · share 683 · 0 of 0 · says Free tempo: now at 20
+    log 1147.740 1 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+147.74 what to do: number 2
+147.74 playing, exercise 16, row 16 · count 1 · share 683 · 0 of 0 · says Free tempo: now at 20
+150.00 the player: again
+    log 1150.740 hit 48 0 ms at 0 staff 1, green, 100 ms allowed
+150.74 playing, exercise 16, row 16 · share 683 · 0 of 0 · says Free tempo: now at 20
+    log 1156.740 released 48 after 5994 of 6000 ms, 4800 asked at 0
+    log 1156.740 hit 55 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1162.740 released 55 after 5994 of 6000 ms, 4800 asked at 960
+    log 1162.740 wrong 61 at 1920; the nearest open note is 53 at 1920 staff 1, 0 ms
+162.74 playing, exercise 16, row 16 · share 694 · 0 of 0 · says Free tempo: now at 20
+    log 1163.040 missed 53 at 1920 staff 1, waited 300 ms
+    log 1165.668 hit 57 -69 ms at 2400 staff 1, green, 100 ms allowed
+    log 1168.740 released 57 after 3064 of 3000 ms, 1800 asked at 2400
+    log 1168.740 hit 60 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1174.740 released 60 after 5994 of 6000 ms, 4800 asked at 2880
+    log 1174.740 hit 48 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1174.740 hit 55 0 ms at 3840 staff 1, green, 100 ms allowed
+174.74 playing, exercise 16, row 16 · share 693 · 0 of 0 · says Free tempo: now at 20
+    log 1180.668 released 55 after 5924 of 6000 ms, 4800 asked at 3840
+    log 1180.668 hit 55 -69 ms at 4800 staff 1, green, 100 ms allowed
+    log 1180.740 released 48 after 5994 of 6000 ms, 4800 asked at 3840
+    log 1180.740 wrong 31 at 4800; the nearest open note is 43 at 4800 staff 1, 0 ms
+    log 1181.040 missed 43 at 4800 staff 1, waited 300 ms
+    log 1186.740 released 55 after 6064 of 6000 ms, 4800 asked at 4800
+    log 1186.740 hit 53 0 ms at 5760 staff 1, green, 100 ms allowed
+186.74 playing, exercise 16, row 16 · share 697 · 0 of 0 · says Free tempo: now at 20
+    log 1189.740 released 53 after 2994 of 3000 ms, 1800 asked at 5760
+    log 1189.740 hit 55 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1192.740 released 55 after 2994 of 3000 ms, 1800 asked at 6240
+    log 1192.740 hit 57 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1198.740 judged the piece/1: 10 green, 0 yellow, 2 red of 12, 2 other keys; timing within 100 ms; 2 wrong; red at 1920 staff 1: C♯ played instead of F; red at 4800 staff 1: G played an octave too low
+    log 1198.740 exercise the piece/1 in C right 0.833 staves [1.0, 0.833] tempo 20
+    log 1198.740 push the piece/1~left mistake: not clean at 20: 4 in free tempo, then it rests until tomorrow
+    log 1198.740 report 83% right · not clean at 20: bar 2: C♯ played instead of F; bar 3: G played an octave too low · 4 in free tempo, then it rests until tomorrow
+    log 1198.740 line 21 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1198.740 0 beats counted before the piece/1, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1198.740 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 4
+    log 1198.740 hit 48 at 0 staff 1, no beat
+    log 1198.740 released 57 after 6000 of 6000 ms, 4800 asked at 6720
+198.74 what to do: number 1
+198.74 playing, exercise 17, row 17 · asks whether it is done · share 697 · 0 of 0 · says 83% right · not clean at 20: bar 2: C♯ played instead of F; bar 3: G played an octave too low · 4 in free tempo, then it rests until tomorrow · figures 14 ms early on average · ± 28 ms
+198.74 playing, exercise 17, row 17 · asks whether it is done · share 711 · 0 of 0 · says 83% right · not clean at 20: bar 2: C♯ played instead of F; bar 3: G played an octave too low · 4 in free tempo, then it rests until tomorrow · figures 14 ms early on average · ± 28 ms
+    log 1199.044 hit 55 at 960 staff 1, no beat
+    log 1199.348 hit 53 at 1920 staff 1, no beat
+    log 1199.652 hit 57 at 2400 staff 1, no beat
+    log 1199.956 hit 60 at 2880 staff 1, no beat
+    log 1200.260 hit 55 at 3840 staff 1, no beat
+    log 1200.260 hit 48 at 3840 staff 1, no beat
+    log 1200.564 hit 55 at 4800 staff 1, no beat
+    log 1200.564 hit 43 at 4800 staff 1, no beat
+    log 1200.868 hit 53 at 5760 staff 1, no beat
+    log 1201.172 hit 55 at 6240 staff 1, no beat
+    log 1201.476 hit 57 at 6720 staff 1, no beat
+    log 1201.780 done with the piece/1
+    log 1201.780 practice round the piece/1 in C in free tempo
+    log 1201.780 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1201.780 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 2 of 4
+201.78 playing, exercise 18, row 18 · asks whether it is done · share 711 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1202.084 hit 48 at 0 staff 1, no beat
+    log 1202.084 free 61: not what comes at 960
+    log 1202.388 hit 55 at 960 staff 1, no beat
+    log 1202.692 hit 53 at 1920 staff 1, no beat
+    log 1202.996 hit 57 at 2400 staff 1, no beat
+    log 1203.604 free 55: not what comes at 2880
+    log 1203.604 free 48: no place in the music is certain
+    log 1203.908 free 55: no place in the music is certain
+    log 1203.908 free: from 3840 on once more
+    log 1203.908 hit 48 at 3840 staff 1, no beat
+    log 1203.908 hit 55 at 3840 staff 1, no beat
+    log 1203.908 hit 43 at 4800 staff 1, no beat
+    log 1203.908 hit 55 at 4800 staff 1, no beat
+    log 1204.516 free 55: not what comes at 5760
+    log 1204.820 free 57: no place in the music is certain
+    log 1205.124 done with the piece/1
+    log 1205.124 practice round the piece/1 in C in free tempo
+    log 1205.124 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1205.124 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 3 of 4
+205.12 playing, exercise 19, row 19 · asks whether it is done · share 711 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1205.428 hit 48 at 0 staff 1, no beat
+    log 1205.732 free 61: not what comes at 960
+    log 1206.036 free 53: not what comes at 960
+    log 1206.340 free 57: no place in the music is certain
+    log 1206.644 free: from 1920 on once more
+    log 1206.644 hit 53 at 1920 staff 1, no beat
+    log 1206.644 hit 57 at 2400 staff 1, no beat
+    log 1206.644 hit 60 at 2880 staff 1, no beat
+    log 1206.948 free 61: not what comes at 3840
+    log 1207.252 hit 55 at 3840 staff 1, no beat
+    log 1207.252 hit 43 at 4800 staff 1, no beat
+    log 1207.556 hit 53 at 5760 staff 1, no beat
+    log 1207.860 hit 55 at 6240 staff 1, no beat
+    log 1208.164 hit 57 at 6720 staff 1, no beat
+    log 1208.468 done with the piece/1
+    log 1208.468 practice round the piece/1 in C in free tempo
+    log 1208.468 0 beats counted before the piece/1, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1208.468 practice round the piece/1 in C at 0.0 from 0: Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 4 of 4
+208.47 playing, exercise 20, row 20 · asks whether it is done · share 711 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1208.772 hit 48 at 0 staff 1, no beat
+    log 1209.076 hit 55 at 960 staff 1, no beat
+    log 1209.380 hit 53 at 1920 staff 1, no beat
+    log 1209.684 hit 57 at 2400 staff 1, no beat
+    log 1209.988 free 72: not what comes at 2880
+    log 1210.292 free 55: not what comes at 2880
+    log 1210.292 free 48: no place in the music is certain
+    log 1210.596 free 55: no place in the music is certain
+    log 1210.596 free 61: no place in the music is certain
+    log 1210.900 free 41: no place in the music is certain
+    log 1211.204 free 55: no place in the music is certain
+    log 1211.508 free 57: no place in the music is certain
+    log 1211.508 free 61: no place in the music is certain
+    log 1211.812 done with the piece/1
+    log 1211.812 practice round the piece/1 in C in free tempo
+    log 1211.812 put away the piece/1~left: 0 of 80; on its way, 1 turns, 0 days at its goal, the last tempos [0], again in 1 days
+    log 1211.812 turn of the piece/2, the weakest with 0.0: climb the piece/2~right key 8, free(1, of: 1) of 80; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1211.812 line 23 ready, in time; 1 exercises stood there, 0 s to play
+211.81 playing, exercise 20, row 20 · share 711 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1212.116 0 beats counted before the piece/2, 0 silent, 0 to look: as set; set are 1 at 60 for another key
+    log 1212.116 practice round the piece/2 in G at 0.0 from 0: Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 1 of 1
+    log 1212.116 hit 76 at 0 staff 0, no beat
+212.12 playing, exercise 21, row 21 · asks whether it is done · share 711 · 0 of 0 · says Free tempo: rests until tomorrow
+    log 1212.420 hit 79 at 1920 staff 0, no beat
+    log 1212.724 hit 77 at 2040 staff 0, no beat
+    log 1213.028 hit 76 at 2160 staff 0, no beat
+    log 1213.332 hit 74 at 2280 staff 0, no beat
+    log 1213.636 hit 72 at 2400 staff 0, no beat
+    log 1213.940 hit 71 at 2880 staff 0, no beat
+    log 1214.244 hit 67 at 3360 staff 0, no beat
+    log 1214.548 hit 72 at 3840 staff 0, no beat
+    log 1214.852 hit 72 at 5760 staff 0, no beat
+    log 1214.852 free 61: not what comes at 5760
+    log 1215.156 done with the piece/2
+    log 1215.156 practice round the piece/2 in G in free tempo
+    log 1215.156 exercise the piece/2 in G at 1216.455 from 0: Made for the tests, bars 5 to 8
+G · right hand alone · 60 quarter notes a minute, 75% of the piece's · try at 60
+215.16 playing, exercise 21, row 21 · share 711 · 0 of 0 · says Free tempo: now at 60
+    log 1215.460 1 beats counted before the piece/2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+215.46 what to do: number 2
+215.46 playing, exercise 22, row 22 · count 1 · share 711 · 0 of 0 · says Free tempo: now at 60
+    log 1216.460 hit 76 0 ms at 0 staff 0, green, 100 ms allowed
+216.46 playing, exercise 22, row 22 · share 711 · 0 of 0 · says Free tempo: now at 60
+    log 1219.460 released 76 after 3000 of 3000 ms, 2150 asked at 0
+    log 1220.460 hit 79 0 ms at 1920 staff 0, green, 100 ms allowed
+220.46 playing, exercise 22, row 22 · share 715 · 0 of 0 · says Free tempo: now at 60
+    log 1220.708 released 79 after 244 of 250 ms, 50 asked at 1920
+    log 1220.708 hit 77 0 ms at 2040 staff 0, green, 100 ms allowed
+    log 1220.960 released 77 after 250 of 250 ms, 50 asked at 2040
+    log 1221.208 hit 74 0 ms at 2280 staff 0, green, 100 ms allowed
+    log 1221.260 missed 76 at 2160 staff 0, waited 300 ms
+    log 1221.460 released 74 after 244 of 250 ms, 50 asked at 2280
+    log 1221.460 hit 72 0 ms at 2400 staff 0, green, 100 ms allowed
+    log 1222.460 released 72 after 994 of 1000 ms, 362 asked at 2400
+    log 1222.460 hit 71 0 ms at 2880 staff 0, green, 100 ms allowed
+    log 1223.460 released 71 after 994 of 1000 ms, 362 asked at 2880
+    log 1223.460 hit 67 0 ms at 3360 staff 0, green, 100 ms allowed
+    log 1224.388 hit 72 -69 ms at 3840 staff 0, green, 100 ms allowed
+    log 1224.460 released 67 after 1000 of 1000 ms, 362 asked at 3360
+224.46 playing, exercise 22, row 22 · share 729 · 0 of 0 · says Free tempo: now at 60
+    log 1227.460 released 72 after 3069 of 3000 ms, 2150 asked at 3840
+228.46 playing, exercise 22, row 22 · share 733 · 0 of 0 · says Free tempo: now at 60
+    log 1228.760 missed 72 at 5760 staff 0, waited 300 ms
+    log 1228.760 far too late 72 299 ms at 5760 staff 0
+    log 1232.460 judged the piece/2: 8 green, 0 yellow, 2 red of 10, 0 other keys; timing within 100 ms; 2 wrong; red at 2160 staff 0: E missed; red at 5760 staff 0: C late by 300 ms: too far off to count
+    log 1232.460 exercise the piece/2 in G right 0.8 staves [0.8, 1.0] tempo 60
+    log 1232.460 push the piece/2~right mistake: not clean at 60: 4 in free tempo, then 40
+    log 1232.460 report 80% right · not clean at 60: bar 6: E missed; bar 8: C late by 300 ms: too far off to count · 4 in free tempo, then 40
+    log 1232.460 line 28 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1232.460 0 beats counted before the piece/2, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1232.460 practice round the piece/2 in G at 0.0 from 0: Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 1 of 4
+    log 1232.460 hit 76 at 0 staff 0, no beat
+232.46 what to do: number 1
+232.46 playing, exercise 23, row 23 · asks whether it is done · share 723 · 0 of 0 · says 80% right · not clean at 60: bar 6: E missed; bar 8: C late by 300 ms: too far off to count · 4 in free tempo, then 40 · figures 9 ms early on average · ± 23 ms
+    log 1232.764 hit 79 at 1920 staff 0, no beat
+    log 1233.068 hit 77 at 2040 staff 0, no beat
+    log 1233.372 hit 76 at 2160 staff 0, no beat
+    log 1233.980 free 72: not what comes at 2280
+    log 1234.284 free 71: no place in the music is certain
+    log 1234.588 free: from 2400 on once more
+    log 1234.588 hit 72 at 2400 staff 0, no beat
+    log 1234.588 hit 71 at 2880 staff 0, no beat
+    log 1234.588 hit 67 at 3360 staff 0, no beat
+    log 1234.892 hit 72 at 3840 staff 0, no beat
+    log 1235.196 hit 72 at 5760 staff 0, no beat
+    log 1235.500 done with the piece/2
+    log 1235.500 practice round the piece/2 in G in free tempo
+    log 1235.500 0 beats counted before the piece/2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1235.500 practice round the piece/2 in G at 0.0 from 0: Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 2 of 4
+235.50 playing, exercise 24, row 24 · asks whether it is done · share 723 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1235.804 hit 76 at 0 staff 0, no beat
+    log 1236.108 hit 79 at 1920 staff 0, no beat
+    log 1236.412 hit 77 at 2040 staff 0, no beat
+    log 1236.716 free 88: not what comes at 2160
+    log 1237.020 free 74: not what comes at 2160
+    log 1237.628 free 71: not what comes at 2160
+    log 1237.628 free 61: not what comes at 2160
+    log 1237.932 free 67: no place in the music is certain
+    log 1238.236 free: from 2880 on once more
+    log 1238.236 hit 71 at 2880 staff 0, no beat
+    log 1238.236 hit 67 at 3360 staff 0, no beat
+    log 1238.236 hit 72 at 3840 staff 0, no beat
+    log 1238.540 hit 72 at 5760 staff 0, no beat
+    log 1238.844 done with the piece/2
+    log 1238.844 practice round the piece/2 in G in free tempo
+    log 1238.844 0 beats counted before the piece/2, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1238.844 practice round the piece/2 in G at 0.0 from 0: Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 3 of 4
+238.84 playing, exercise 25, row 25 · asks whether it is done · share 723 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1239.148 hit 76 at 0 staff 0, no beat
+    log 1239.452 hit 79 at 1920 staff 0, no beat
+    log 1239.756 hit 77 at 2040 staff 0, no beat
+    log 1240.004 passages stops after 25 exercises
+240.00 stopped, exercise 25, row 25 · share 723 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+240.00 exercise 0: the piece/1, C, 60 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · right hand alone · Free tempo, round 1 of 1, all by the player, hand 0, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks gggg---gg----gggggg----ggggggg---, 0.0 of 0
+  signs 
+
+  wrong keys 
+  19 green, 0 yellow, 0 red of 20, 3 other keys; no beat; not to its end
+240.00 exercise 1: the piece/1, C, 60 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · right hand alone · 60 quarter notes a minute, 75% of the piece's · try at 60, all by the player, hand 0
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks gggry--ggg---ggrgyy----grygggy---, 14.5 of 24
+  signs 
+  wrong at 960: played F | F played an octave too high
+  off at 1680: long | G long, held 950 instead of 500 ms, green up to 650 ms
+  wrong at 4320: late | D late by 300 ms: too far off to count
+  off at 4800: short | E short, held 0.8 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s
+  off at 4800: not together | G not together with its chord, 90 ms after it
+  wrong at 5920: played G | G played an octave too high
+  off at 6080: late | A late by 90 ms beside its neighbours
+  off at 7200: short | D short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s
+  wrong at 1930: extra | C♯ extra: there is no note there
+  wrong at 5280: extra | E extra: there is no note there
+  wrong at 6730: extra | C♯ extra: there is no note there
+  wrong at 7440: extra | D extra: there is no note there
+  wrong keys 89@960 61@1930 76@5280 91@5920 61@6730 74@7440
+  12 green, 5 yellow, 3 red of 20, 6 other keys; timing within 100 ms; 7 wrong, 5 of 20 yellow for time or length, 10 % allowed, uneven: 1 note out of time; red at 960 staff 0: F played an octave too high; yellow at 1680 staff 0: G long, held 950 instead of 500 ms, green up to 650 ms; red at 1929 staff 1: C♯ extra: there is no note there; red at 4320 staff 0: D late by 300 ms: too far off to count; yellow at 4800 staff 0: E short, held 0.8 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s; yellow at 4800 staff 0: G not together with its chord, 90 ms after it; red at 5280 staff 0: E extra: there is no note there; red at 5920 staff 0: G played an octave too high; yellow at 6080 staff 0: A late by 90 ms beside its neighbours; red at 6729 staff 1: C♯ extra: there is no note there; yellow at 7200 staff 0: D short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 7440 staff 0: D extra: there is no note there
+240.00 exercise 2: the piece/1, C, 40 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · right hand alone · Free tempo, round 1 of 4, all by the player, hand 0, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks ---gg--gg----gggggg----ggggggg---, 0.0 of 0
+  signs 
+
+  wrong keys 
+  17 green, 0 yellow, 0 red of 20, 5 other keys; no beat; not to its end
+240.00 exercise 3: the piece/1, C, 40 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · right hand alone · in free tempo, all by the player, hand 0, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks ---------------gggg----ggggggg---, 0.0 of 0
+  signs 
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 20, 1 other keys; no beat; not to its end
+240.00 exercise 4: the piece/1, C, 40 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · right hand alone · in free tempo, all by the player, hand 0, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks g-ggg--gg-----ggggg----ggggggg---, 0.0 of 0
+  signs 
+
+  wrong keys 
+  18 green, 0 yellow, 0 red of 20, 2 other keys; no beat; not to its end
+240.00 exercise 5: the piece/1, C, 60 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 1, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks ------g---ggg------gggg-------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 12, 1 other keys; no beat; not to its end
+240.00 exercise 6: the piece/1, C, 60 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · 60 quarter notes a minute, 75% of the piece's · try at 60, all by the player, hand 1
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----yg---gyg------gggy-------ggg, 10.5 of 14
+  signs 
+  off at 0: short | C short, held 0.4 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s
+  off at 2400: short | A short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s
+  off at 4800: short | G short, held 0.8 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s
+  wrong at 2640: extra | A extra: there is no note there
+  wrong at 5280: extra | G extra: there is no note there
+  wrong keys 57@2640 55@5280
+  9 green, 3 yellow, 0 red of 12, 2 other keys; timing within 100 ms; 2 wrong, 3 of 12 yellow for time or length, 10 % allowed; yellow at 0 staff 1: C short, held 0.4 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s; yellow at 2400 staff 1: A short, held 0.4 of 1 s, an eighth is 0.5 s, green from 0.58 s; red at 2640 staff 1: A extra: there is no note there; yellow at 4800 staff 1: G short, held 0.8 of 2 s, a dotted quarter is 1.5 s, green from 1.2 s; red at 5280 staff 1: G extra: there is no note there
+240.00 exercise 7: the piece/1, C, 40 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks ------g---ggg------gggg-------g--, 0.0 of 0
+  signs 
+
+  wrong keys 
+  9 green, 0 yellow, 0 red of 12, 3 other keys; no beat; not to its end
+240.00 exercise 8: the piece/1, C, 40 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 2 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg---ggg------gggg-------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  12 green, 0 yellow, 0 red of 12, 2 other keys; no beat; clean
+240.00 exercise 9: the piece/1, C, 40 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 3 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg---ggg------gggg-------gg-, 0.0 of 0
+  signs 
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 12, 2 other keys; no beat; not to its end
+240.00 exercise 10: the piece/1, C, 40 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 4 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg----gg------gggg-------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 12, 1 other keys; no beat; not to its end
+240.00 exercise 11: the piece/1, C, 28 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · 28 quarter notes a minute, 35% of the piece's · try at 28, all by the player, hand 1
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----rg---ygg------gggg-------ggg, 10.5 of 14
+  signs 
+  wrong at 0: played C♯ | C♯ played instead of C
+  off at 1920: short | F short, held 0.43 of 2.14 s, an eighth is 1.07 s, green from 1.23 s
+  wrong at 2404: extra | C♯ extra: there is no note there
+  wrong at 4804: extra | C♯ extra: there is no note there
+  wrong keys 61@0 61@2404 61@4804
+  10 green, 1 yellow, 1 red of 12, 3 other keys; timing within 100 ms; 3 wrong; red at 0 staff 1: C♯ played instead of C; yellow at 1920 staff 1: F short, held 0.43 of 2.14 s, an eighth is 1.07 s, green from 1.23 s; red at 2404 staff 1: C♯ extra: there is no note there; red at 4804 staff 1: C♯ extra: there is no note there
+240.00 exercise 12: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg----gg------gggg-------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 12, 2 other keys; no beat; not to its end
+240.00 exercise 13: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 2 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----g----ggg-------ggg-------gg-, 0.0 of 0
+  signs 
+
+  wrong keys 
+  9 green, 0 yellow, 0 red of 12, 2 other keys; no beat; not to its end
+240.00 exercise 14: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 3 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg---ggg------gg-g-------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 12, 1 other keys; no beat; not to its end
+240.00 exercise 15: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 4 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----g----ggg-------ggg-------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  10 green, 0 yellow, 0 red of 12, 3 other keys; no beat; not to its end
+240.00 exercise 16: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · 20 quarter notes a minute, 25% of the piece's · try at 20, all by the player, hand 1
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg---rgg------ggrg-------ggg, 10.0 of 12
+  signs 
+  wrong at 1920: played C♯ | C♯ played instead of F
+  wrong at 4800: played G | G played an octave too low
+  wrong keys 61@1920 31@4800
+  10 green, 0 yellow, 2 red of 12, 2 other keys; timing within 100 ms; 2 wrong; red at 1920 staff 1: C♯ played instead of F; red at 4800 staff 1: G played an octave too low
+240.00 exercise 17: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 1 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg---ggg------gggg-------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  12 green, 0 yellow, 0 red of 12, 0 other keys; no beat; clean
+240.00 exercise 18: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 2 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg---gg-------gggg----------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  8 green, 0 yellow, 0 red of 12, 3 other keys; no beat; not to its end
+240.00 exercise 19: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 3 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----g----ggg-------gg--------ggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  9 green, 0 yellow, 0 red of 12, 3 other keys; no beat; not to its end
+240.00 exercise 20: the piece/1, C, 20 a minute, 7680 long, Made for the tests, bars 1 to 4
+C · left hand alone · Free tempo, round 4 of 4, all by the player, hand 1, in free tempo
+  notes 0+480:72 480+240:74 720+240:76 960+720:77 1680+240:79 0+960:48l 960+960:55l 1920+960:81 2880+480:79 3360+480:0 1920+480:53l 2400+480:57l 2880+960:60l 3840+480:72 3840+480:76 4320+480:74 4320+480:77 4800+960:76 4800+960:79 3840+960:48l 3840+960:55l 4800+960:43l 4800+960:55l 5760+160:77 5920+160:79 6080+160:81 6240+480:79 6720+240:77 6960+240:76 7200+480:74 5760+480:53l 6240+480:55l 6720+960:57l
+  marks -----gg---gg---------------------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  4 green, 0 yellow, 0 red of 12, 2 other keys; no beat; not to its end
+240.00 exercise 21: the piece/2, G, 60 a minute, 7680 long, Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 1 of 1, all by the player, hand 0, in free tempo
+  notes 0+1440:76 0+0:76 1440+480:0 0+480:48l 480+480:52l 960+480:55l 1440+480:52l 1920+120:79 2040+120:77 2160+120:76 2280+120:74 2400+480:72 2880+480:71 3360+480:67 1920+960:55l 2880+480:53l 3360+480:50l 3840+1440:72 5280+480:0 3840+480:52l 4320+480:55l 4800+960:60l 5760+1920:72 5760+1920:48l 5760+1920:55l
+  marks gg-----ggggggg---g----g--, 0.0 of 0
+  signs 
+
+  wrong keys 
+  10 green, 0 yellow, 0 red of 10, 1 other keys; no beat; clean
+240.00 exercise 22: the piece/2, G, 60 a minute, 7680 long, Made for the tests, bars 5 to 8
+G · right hand alone · 60 quarter notes a minute, 75% of the piece's · try at 60, all by the player, hand 0
+  notes 0+1440:76 0+0:76 1440+480:0 0+480:48l 480+480:52l 960+480:55l 1440+480:52l 1920+120:79 2040+120:77 2160+120:76 2280+120:74 2400+480:72 2880+480:71 3360+480:67 1920+960:55l 2880+480:53l 3360+480:50l 3840+1440:72 5280+480:0 3840+480:52l 4320+480:55l 4800+960:60l 5760+1920:72 5760+1920:48l 5760+1920:55l
+  marks ggg----ggrgggg---gg---r--, 8.0 of 10
+  signs 
+  wrong at 2160: missed | E missed
+  wrong at 5760: late | C late by 300 ms: too far off to count
+  wrong keys 
+  8 green, 0 yellow, 2 red of 10, 0 other keys; timing within 100 ms; 2 wrong; red at 2160 staff 0: E missed; red at 5760 staff 0: C late by 300 ms: too far off to count
+240.00 exercise 23: the piece/2, G, 40 a minute, 7680 long, Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 1 of 4, all by the player, hand 0, in free tempo
+  notes 0+1440:76 0+0:76 1440+480:0 0+480:48l 480+480:52l 960+480:55l 1440+480:52l 1920+120:79 2040+120:77 2160+120:76 2280+120:74 2400+480:72 2880+480:71 3360+480:67 1920+960:55l 2880+480:53l 3360+480:50l 3840+1440:72 5280+480:0 3840+480:52l 4320+480:55l 4800+960:60l 5760+1920:72 5760+1920:48l 5760+1920:55l
+  marks gg-----ggg-ggg---g----g--, 0.0 of 0
+  signs 
+
+  wrong keys 
+  9 green, 0 yellow, 0 red of 10, 1 other keys; no beat; not to its end
+240.00 exercise 24: the piece/2, G, 40 a minute, 7680 long, Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 2 of 4, all by the player, hand 0, in free tempo
+  notes 0+1440:76 0+0:76 1440+480:0 0+480:48l 480+480:52l 960+480:55l 1440+480:52l 1920+120:79 2040+120:77 2160+120:76 2280+120:74 2400+480:72 2880+480:71 3360+480:67 1920+960:55l 2880+480:53l 3360+480:50l 3840+1440:72 5280+480:0 3840+480:52l 4320+480:55l 4800+960:60l 5760+1920:72 5760+1920:48l 5760+1920:55l
+  marks gg-----gg---gg---g----g--, 0.0 of 0
+  signs 
+
+  wrong keys 
+  7 green, 0 yellow, 0 red of 10, 4 other keys; no beat; not to its end
+240.00 exercise 25: the piece/2, G, 40 a minute, 7680 long, Made for the tests, bars 5 to 8
+G · right hand alone · Free tempo, round 3 of 4, all by the player, hand 0, in free tempo
+  notes 0+1440:76 0+0:76 1440+480:0 0+480:48l 480+480:52l 960+480:55l 1440+480:52l 1920+120:79 2040+120:77 2160+120:76 2280+120:74 2400+480:72 2880+480:71 3360+480:67 1920+960:55l 2880+480:53l 3360+480:50l 3840+1440:72 5280+480:0 3840+480:52l 4320+480:55l 4800+960:60l 5760+1920:72 5760+1920:48l 5760+1920:55l
+  marks gg-----gg----------------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  3 green, 0 yellow, 0 red of 10, 0 other keys; no beat; not to its end
+240.00 the app played 
+240.00 beats 5.40 6.40! 7.40 8.40 9.40 10.40! 11.40 12.40 13.40 14.40! 15.40 16.40 17.40 18.40! 19.40 20.40 21.40 42.14 43.14! 44.14 45.14 46.14 47.14! 48.14 49.14 50.14 51.14! 52.14 53.14 54.14 55.14! 56.14 57.14 58.14 72.52 74.02! 75.52 77.02 78.52 80.02! 81.52 83.02 84.52 86.02! 87.52 89.02 90.50 92.65 94.79! 96.93 99.08 101.22 103.36! 105.50 107.65 109.79 111.93! 114.08 116.22 118.36 121.50 123.65 125.79! 127.93 130.08 132.22 147.74 150.74! 153.74 156.74 159.74 162.74! 165.74 168.74 171.74 174.74! 177.74 180.74 183.74 186.74! 189.74 192.74 195.74 215.46 216.46! 217.46 218.46 219.46 220.46! 221.46 222.46 223.46 224.46! 225.46 226.46 227.46 228.46! 229.46 230.46 231.46
+240.00 file /course/passages.json
+  {"ahead":{"the piece\/1":0},"asked":0,"began":{"the piece\/1":309},"items":{},"seen":[],"times":[],"trained":{"the piece\/1":309},"version":3}
+240.00 file /course/passages.json.before
+  {"ahead":{"the piece\/1":0},"asked":0,"began":{"the piece\/1":309},"items":{},"seen":[],"times":[],"trained":{"the piece\/1":309},"version":3}
+240.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":0,"key":7,"kind":"practice round","notes":[[0,72,0,2,0,-1,60,0,0],[480,74,0,2,0,-1,67,0,0],[720,76,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,68,0,0],[1680,79,0,-1,0,-1,65,0,0],[1920,81,0,2,0,-1,64,0,1],[2880,79,0,2,0,-1,65,0,0],[3840,72,0,2,0,-1,118,0,0],[3840,76,0,2,0,-1,63,0,0],[4320,74,0,2,0,-1,63,0,0],[4320,77,0,2,0,-1,63,0,0],[4800,76,0,2,0,-1,61,0,0],[4800,79,0,2,0,-1,61,0,0],[5760,77,0,2,0,-1,62,0,0],[5920,79,0,2,0,-1,68,0,0],[6080,81,0,2,0,-1,61,0,1],[6240,79,0,2,0,-1,60,0,0],[6720,77,0,2,0,-1,64,0,0],[6960,76,0,2,0,-1,62,0,0],[7200,74,0,2,0,-1,61,0,0]],"tempo":60,"wrong":[[1680,61,1],[1680,81,0],[4800,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":0.882,"exercise":"the piece\/1","hand":0,"key":7,"kind":"passage","notes":[[0,72,0,2,0,995,68,0,0],[480,74,0,2,0,495,66,0,0],[720,76,0,2,0,495,68,0,0],[960,77,0,0,-9999,-1,-1,0,0],[1680,79,0,1,0,950,61,0,0],[1920,81,0,2,0,1995,63,0,1],[2880,79,0,2,0,1000,64,0,0],[3840,72,0,2,0,1000,64,0,0],[3840,76,0,2,0,1000,62,0,0],[4320,74,0,0,-9999,-1,-1,0,0],[4320,77,0,2,-70,1065,66,0,0],[4800,76,0,1,0,799,60,0,0],[4800,79,0,1,90,1904,64,0,0],[5760,77,0,2,0,328,65,0,0],[5920,79,0,0,-9999,-1,-1,0,0],[6080,81,0,1,90,238,64,0,1],[6240,79,0,2,0,995,63,0,0],[6720,77,0,2,0,495,63,0,0],[6960,76,0,2,0,495,65,0,0],[7200,74,0,1,0,399,60,0,0]],"share":0.604,"tempo":60,"uneven":["1 note out of time"],"wrong":[[960,89,0],[1929,61,1],[5280,76,0],[5920,91,0],[6729,61,1],[7440,74,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":0,"key":7,"kind":"practice round","notes":[[0,72,0,-1,-9999,-1,-1,0,0],[480,74,0,-1,-9999,-1,-1,0,0],[720,76,0,-1,-9999,-1,-1,0,0],[960,77,0,2,0,-1,61,0,0],[1680,79,0,2,0,-1,60,0,0],[1920,81,0,2,0,-1,62,0,1],[2880,79,0,2,0,-1,63,0,0],[3840,72,0,2,0,-1,67,0,0],[3840,76,0,2,0,-1,61,0,0],[4320,74,0,2,0,-1,65,0,0],[4320,77,0,2,0,-1,118,0,0],[4800,76,0,2,0,-1,63,0,0],[4800,79,0,2,0,-1,63,0,0],[5760,77,0,2,0,-1,64,0,0],[5920,79,0,2,0,-1,61,0,0],[6080,81,0,2,0,-1,63,0,1],[6240,79,0,2,0,-1,62,0,0],[6720,77,0,2,0,-1,62,0,0],[6960,76,0,2,0,-1,64,0,0],[7200,74,0,2,0,-1,63,0,0]],"tempo":40,"wrong":[[0,61,1],[0,61,1],[0,77,0],[5760,61,1],[6240,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":0,"key":7,"kind":"practice round","notes":[[0,72,0,-1,-9999,-1,-1,0,0],[480,74,0,-1,-9999,-1,-1,0,0],[720,76,0,-1,-9999,-1,-1,0,0],[960,77,0,-1,-9999,-1,-1,0,0],[1680,79,0,-1,-9999,-1,-1,0,0],[1920,81,0,-1,-9999,-1,-1,0,1],[2880,79,0,-1,-9999,-1,-1,0,0],[3840,72,0,-1,-9999,-1,-1,0,0],[3840,76,0,-1,-9999,-1,-1,0,0],[4320,74,0,2,0,-1,64,0,0],[4320,77,0,2,0,-1,64,0,0],[4800,76,0,2,0,-1,62,0,0],[4800,79,0,2,0,-1,62,0,0],[5760,77,0,2,0,-1,63,0,0],[5920,79,0,2,0,-1,60,0,0],[6080,81,0,2,0,-1,62,0,1],[6240,79,0,2,0,-1,61,0,0],[6720,77,0,2,0,-1,65,0,0],[6960,76,0,2,0,-1,63,0,0],[7200,74,0,2,0,-1,62,0,0]],"tempo":40,"wrong":[[0,77,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":0,"key":7,"kind":"practice round","notes":[[0,72,0,2,0,-1,60,0,0],[480,74,0,-1,-9999,-1,-1,0,0],[720,76,0,2,0,-1,60,0,0],[960,77,0,2,0,-1,68,0,0],[1680,79,0,2,0,-1,62,0,0],[1920,81,0,2,0,-1,64,0,1],[2880,79,0,2,0,-1,118,0,0],[3840,72,0,-1,0,-1,60,0,0],[3840,76,0,2,0,-1,63,0,0],[4320,74,0,2,0,-1,63,0,0],[4320,77,0,2,0,-1,67,0,0],[4800,76,0,2,0,-1,61,0,0],[4800,79,0,2,0,-1,65,0,0],[5760,77,0,2,0,-1,66,0,0],[5920,79,0,2,0,-1,68,0,0],[6080,81,0,2,0,-1,65,0,1],[6240,79,0,2,0,-1,64,0,0],[6720,77,0,2,0,-1,64,0,0],[6960,76,0,2,0,-1,66,0,0],[7200,74,0,2,0,-1,61,0,0]],"tempo":40,"wrong":[[480,86,0],[3840,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,-1,-9999,-1,-1,1,0],[960,55,1,2,0,-1,65,1,0],[1920,53,1,2,0,-1,66,1,0],[2400,57,1,2,0,-1,61,1,0],[2880,60,1,2,0,-1,62,1,1],[3840,48,1,2,0,-1,65,1,0],[3840,55,1,2,0,-1,63,1,0],[4800,43,1,2,0,-1,62,1,0],[4800,55,1,2,0,-1,61,1,0],[5760,53,1,2,0,-1,62,1,0],[6240,55,1,2,0,-1,60,1,0],[6720,57,1,2,0,-1,67,1,0]],"tempo":60,"wrong":[[0,55,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"the piece\/1","hand":1,"key":7,"kind":"passage","notes":[[0,48,1,1,0,400,68,1,0],[960,55,1,2,0,1994,64,1,0],[1920,53,1,2,0,994,118,1,0],[2400,57,1,1,0,400,60,1,0],[2880,60,1,2,0,1994,61,1,1],[3840,48,1,2,0,1994,64,1,0],[3840,55,1,2,0,1950,62,1,0],[4800,43,1,2,0,1994,65,1,0],[4800,55,1,1,0,799,60,1,0],[5760,53,1,2,0,994,61,1,0],[6240,55,1,2,0,994,68,1,0],[6720,57,1,2,0,-1,66,1,0]],"share":0.75,"tempo":60,"uneven":[],"wrong":[[2640,57,1],[5280,55,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,-1,-9999,-1,-1,1,0],[960,55,1,2,0,-1,63,1,0],[1920,53,1,2,0,-1,64,1,0],[2400,57,1,2,0,-1,63,1,0],[2880,60,1,2,0,-1,64,1,1],[3840,48,1,2,0,-1,63,1,0],[3840,55,1,2,0,-1,61,1,0],[4800,43,1,2,0,-1,64,1,0],[4800,55,1,2,0,-1,63,1,0],[5760,53,1,2,0,-1,64,1,0],[6240,55,1,-1,-9999,-1,-1,1,0],[6720,57,1,-1,-9999,-1,-1,1,0]],"tempo":40,"wrong":[[0,36,1],[0,55,1],[6240,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[960,55,1,2,0,-1,66,1,0],[1920,53,1,2,0,-1,67,1,0],[2400,57,1,2,0,-1,62,1,0],[2880,60,1,2,0,-1,63,1,1],[3840,48,1,2,0,-1,66,1,0],[3840,55,1,2,0,-1,64,1,0],[4800,43,1,2,0,-1,63,1,0],[4800,55,1,2,0,-1,62,1,0],[5760,53,1,2,0,-1,63,1,0],[6240,55,1,2,0,-1,61,1,0],[6720,57,1,2,0,-1,68,1,0]],"tempo":40,"wrong":[[3840,61,1],[6240,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[960,55,1,2,0,-1,118,1,0],[1920,53,1,2,0,-1,66,1,0],[2400,57,1,2,0,-1,61,1,0],[2880,60,1,2,0,-1,62,1,1],[3840,48,1,2,0,-1,118,1,0],[3840,55,1,2,0,-1,63,1,0],[4800,43,1,2,0,-1,66,1,0],[4800,55,1,2,0,-1,61,1,0],[5760,53,1,2,0,-1,62,1,0],[6240,55,1,2,0,-1,60,1,0],[6720,57,1,-1,-9999,-1,-1,1,0]],"tempo":40,"wrong":[[3840,61,1],[6720,45,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,68,1,0],[960,55,1,2,0,-1,64,1,0],[1920,53,1,-1,-9999,-1,-1,1,0],[2400,57,1,2,0,-1,64,1,0],[2880,60,1,2,0,-1,65,1,1],[3840,48,1,2,0,-1,64,1,0],[3840,55,1,2,0,-1,62,1,0],[4800,43,1,2,0,-1,118,1,0],[4800,55,1,2,0,-1,64,1,0],[5760,53,1,2,0,-1,65,1,0],[6240,55,1,2,0,-1,63,1,0],[6720,57,1,2,0,-1,61,1,0]],"tempo":40,"wrong":[[1920,57,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"the piece\/1","hand":1,"key":7,"kind":"passage","notes":[[0,48,1,0,-9999,-1,-1,1,0],[960,55,1,2,0,4280,67,1,0],[1920,53,1,1,0,428,68,1,0],[2400,57,1,2,0,2137,63,1,0],[2880,60,1,2,0,4280,64,1,1],[3840,48,1,2,0,4280,67,1,0],[3840,55,1,2,0,4235,65,1,0],[4800,43,1,2,0,-1,64,1,0],[4800,55,1,2,0,-1,63,1,0],[5760,53,1,2,0,2137,64,1,0],[6240,55,1,2,0,2137,62,1,0],[6720,57,1,2,0,-1,60,1,0]],"share":0.75,"tempo":28,"uneven":[],"wrong":[[0,61,1],[2404,61,1],[4804,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[960,55,1,2,0,-1,66,1,0],[1920,53,1,-1,-9999,-1,-1,1,0],[2400,57,1,2,0,-1,62,1,0],[2880,60,1,2,0,-1,63,1,1],[3840,48,1,2,0,-1,66,1,0],[3840,55,1,2,0,-1,64,1,0],[4800,43,1,2,0,-1,67,1,0],[4800,55,1,2,0,-1,62,1,0],[5760,53,1,2,0,-1,63,1,0],[6240,55,1,2,0,-1,61,1,0],[6720,57,1,2,0,-1,68,1,0]],"tempo":20,"wrong":[[1920,41,1],[1920,57,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[960,55,1,-1,-9999,-1,-1,1,0],[1920,53,1,2,0,-1,61,1,0],[2400,57,1,2,0,-1,65,1,0],[2880,60,1,2,0,-1,66,1,1],[3840,48,1,-1,-9999,-1,-1,1,0],[3840,55,1,2,0,-1,63,1,0],[4800,43,1,2,0,-1,66,1,0],[4800,55,1,2,0,-1,65,1,0],[5760,53,1,2,0,-1,66,1,0],[6240,55,1,2,0,-1,64,1,0],[6720,57,1,-1,-9999,-1,-1,1,0]],"tempo":20,"wrong":[[960,53,1],[6720,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,63,1,0],[960,55,1,2,0,-1,68,1,0],[1920,53,1,2,0,-1,60,1,0],[2400,57,1,2,0,-1,64,1,0],[2880,60,1,2,0,-1,118,1,1],[3840,48,1,2,0,-1,68,1,0],[3840,55,1,2,0,-1,66,1,0],[4800,43,1,-1,-9999,-1,-1,1,0],[4800,55,1,2,0,-1,64,1,0],[5760,53,1,2,0,-1,118,1,0],[6240,55,1,2,0,-1,63,1,0],[6720,57,1,2,0,-1,61,1,0]],"tempo":20,"wrong":[[6720,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,62,1,0],[960,55,1,-1,-9999,-1,-1,1,0],[1920,53,1,2,0,-1,68,1,0],[2400,57,1,2,0,-1,63,1,0],[2880,60,1,2,0,-1,64,1,1],[3840,48,1,-1,-9999,-1,-1,1,0],[3840,55,1,2,0,-1,118,1,0],[4800,43,1,2,0,-1,68,1,0],[4800,55,1,2,0,-1,63,1,0],[5760,53,1,2,0,-1,64,1,0],[6240,55,1,2,0,-1,62,1,0],[6720,57,1,2,0,-1,60,1,0]],"tempo":20,"wrong":[[960,43,1],[960,53,1],[3840,36,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"the piece\/1","hand":1,"key":7,"kind":"passage","notes":[[0,48,1,2,0,5994,61,1,0],[960,55,1,2,0,5994,61,1,0],[1920,53,1,0,-9999,-1,-1,1,0],[2400,57,1,2,-69,3064,66,1,0],[2880,60,1,2,0,5994,67,1,1],[3840,48,1,2,0,5994,61,1,0],[3840,55,1,2,0,5924,64,1,0],[4800,43,1,0,-9999,-1,-1,1,0],[4800,55,1,2,-69,6064,66,1,0],[5760,53,1,2,0,2994,67,1,0],[6240,55,1,2,0,2994,65,1,0],[6720,57,1,2,0,-1,63,1,0]],"share":0.833,"tempo":20,"uneven":[],"wrong":[[1920,61,1],[4800,31,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,64,1,0],[960,55,1,2,0,-1,60,1,0],[1920,53,1,2,0,-1,61,1,0],[2400,57,1,2,0,-1,118,1,0],[2880,60,1,2,0,-1,66,1,1],[3840,48,1,2,0,-1,60,1,0],[3840,55,1,2,0,-1,67,1,0],[4800,43,1,2,0,-1,61,1,0],[4800,55,1,2,0,-1,118,1,0],[5760,53,1,2,0,-1,66,1,0],[6240,55,1,2,0,-1,64,1,0],[6720,57,1,2,0,-1,62,1,0]],"tempo":20,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,63,1,0],[960,55,1,2,0,-1,68,1,0],[1920,53,1,2,0,-1,60,1,0],[2400,57,1,2,0,-1,64,1,0],[2880,60,1,-1,-9999,-1,-1,1,1],[3840,48,1,2,0,-1,68,1,0],[3840,55,1,2,0,-1,66,1,0],[4800,43,1,2,0,-1,60,1,0],[4800,55,1,2,0,-1,64,1,0],[5760,53,1,-1,-9999,-1,-1,1,0],[6240,55,1,-1,-9999,-1,-1,1,0],[6720,57,1,-1,-9999,-1,-1,1,0]],"tempo":20,"wrong":[[960,61,1],[2880,55,1],[5760,55,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,62,1,0],[960,55,1,-1,-9999,-1,-1,1,0],[1920,53,1,2,0,-1,63,1,0],[2400,57,1,2,0,-1,67,1,0],[2880,60,1,2,0,-1,68,1,1],[3840,48,1,-1,-9999,-1,-1,1,0],[3840,55,1,2,0,-1,67,1,0],[4800,43,1,2,0,-1,68,1,0],[4800,55,1,-1,-9999,-1,-1,1,0],[5760,53,1,2,0,-1,68,1,0],[6240,55,1,2,0,-1,66,1,0],[6720,57,1,2,0,-1,64,1,0]],"tempo":20,"wrong":[[960,61,1],[960,53,1],[3840,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/1","hand":1,"key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,65,1,0],[960,55,1,2,0,-1,61,1,0],[1920,53,1,2,0,-1,62,1,0],[2400,57,1,2,0,-1,66,1,0],[2880,60,1,-1,-9999,-1,-1,1,1],[3840,48,1,-1,-9999,-1,-1,1,0],[3840,55,1,-1,-9999,-1,-1,1,0],[4800,43,1,-1,-9999,-1,-1,1,0],[4800,55,1,-1,-9999,-1,-1,1,0],[5760,53,1,-1,-9999,-1,-1,1,0],[6240,55,1,-1,-9999,-1,-1,1,0],[6720,57,1,-1,-9999,-1,-1,1,0]],"tempo":20,"wrong":[[2880,72,0],[2880,55,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/2","hand":0,"key":8,"kind":"practice round","notes":[[0,76,0,2,0,-1,65,0,0],[1920,79,0,2,0,-1,65,0,0],[2040,77,0,2,0,-1,62,0,0],[2160,76,0,2,0,-1,66,0,0],[2280,74,0,2,0,-1,67,0,0],[2400,72,0,2,0,-1,64,0,0],[2880,71,0,2,0,-1,62,0,0],[3360,67,0,2,0,-1,118,0,0],[3840,72,0,2,0,-1,63,0,0],[5760,72,0,2,0,-1,63,0,0]],"tempo":60,"wrong":[[5760,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"even":1,"exercise":"the piece\/2","hand":0,"key":8,"kind":"passage","notes":[[0,76,0,2,0,3000,64,0,0],[1920,79,0,2,0,244,64,0,0],[2040,77,0,2,0,250,65,0,0],[2160,76,0,0,-9999,-1,-1,0,0],[2280,74,0,2,0,244,66,0,0],[2400,72,0,2,0,994,67,0,0],[2880,71,0,2,0,994,61,0,0],[3360,67,0,2,0,1000,64,0,0],[3840,72,0,2,-69,3069,66,0,0],[5760,72,0,0,-9999,-1,-1,0,0]],"share":0.800,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/2","hand":0,"key":8,"kind":"practice round","notes":[[0,76,0,2,0,-1,63,0,0],[1920,79,0,2,0,-1,63,0,0],[2040,77,0,2,0,-1,64,0,0],[2160,76,0,2,0,-1,68,0,0],[2280,74,0,-1,-9999,-1,-1,0,0],[2400,72,0,2,0,-1,66,0,0],[2880,71,0,2,0,-1,64,0,0],[3360,67,0,2,0,-1,67,0,0],[3840,72,0,2,0,-1,118,0,0],[5760,72,0,2,0,-1,65,0,0]],"tempo":40,"wrong":[[2280,72,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"the piece\/2","hand":0,"key":8,"kind":"practice round","notes":[[0,76,0,2,0,-1,66,0,0],[1920,79,0,2,0,-1,66,0,0],[2040,77,0,2,0,-1,63,0,0],[2160,76,0,-1,-9999,-1,-1,0,0],[2280,74,0,-1,-9999,-1,-1,0,0],[2400,72,0,-1,-9999,-1,-1,0,0],[2880,71,0,2,0,-1,63,0,0],[3360,67,0,2,0,-1,66,0,0],[3840,72,0,2,0,-1,64,0,0],[5760,72,0,2,0,-1,64,0,0]],"tempo":40,"wrong":[[2160,88,0],[2160,74,0],[2160,71,0],[2160,61,1]]}
+240.00 file /statistics/2026-11-06.json
+  {"passages Made for the tests, bars 1 to 4":{"count":64,"points":45.5},"passages Made for the tests, bars 5 to 8":{"count":10,"points":8}}

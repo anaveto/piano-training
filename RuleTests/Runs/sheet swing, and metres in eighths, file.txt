@@ -1,0 +1,97 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, swing 8
+  0: C5:8 D5:8 E5:8 F5:8 G5:2
+  1: C3:1
+bar 1
+metre 6/8
+  0: C5:8 D5:8 E5:8 F5:4.
+  1: C3:2.
+bar 2
+metre 4/8
+  0: C5:8 D5:8 E5:8 F5:8
+  1: C3:2
+bar 3
+metre 5/8
+  0: r:8 C5:8 r:4 r:8
+  1: r:4 C3:8 r:4
+bar 4
+metre 4/4
+  0: C5:8 D5:8 E5:8 F5:8 G5:2
+  1: C3:1
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  direction[placement:above](direction-type(words[font-weight:bold]=Swing) staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=continue)
+  note(pitch(step=F alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(pitch(step=G alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:2]
+  attributes(time(beats=6 beat-type=8))
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(pitch(step=F alter=0 octave=5) duration=720 voice=1 type=quarter dot staff=1)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+measure[number:3]
+  attributes(time(beats=4 beat-type=8))
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(pitch(step=F alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  backup(duration=960)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:4]
+  attributes(time(beats=5 beat-type=8))
+  note(rest duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  note(rest duration=480 voice=1 type=quarter staff=1)
+  note(rest duration=240 voice=1 type=eighth staff=1)
+  backup(duration=1200)
+  note(rest duration=480 voice=5 type=quarter staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=240 voice=5 type=eighth staff=2)
+  note(rest duration=480 voice=5 type=quarter staff=2)
+measure[number:5]
+  attributes(time(beats=4 beat-type=4))
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=continue)
+  note(pitch(step=F alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(pitch(step=G alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, swing 8
+  0: C5:8 D5:8 E5:8 F5:8 G5:2
+  1: C3:1
+bar 1
+metre 6/8
+  0: C5:8 D5:8 E5:8 F5:4.
+  1: C3:2.
+bar 2
+metre 4/8
+  0: C5:8 D5:8 E5:8 F5:8
+  1: C3:2
+bar 3
+metre 5/8
+  0: r:8 C5:8 r:4 r:8
+  1: r:4 C3:8 r:4
+bar 4
+metre 4/4
+  0: C5:8 D5:8 E5:8 F5:8 G5:2
+  1: C3:1
+0.00 with a bar more: 1 bars put in, bars 1 to 6

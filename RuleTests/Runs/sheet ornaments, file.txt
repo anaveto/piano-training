@@ -1,0 +1,129 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -1
+  0: C5:4/trill-mark D5:4/mordent E5:4/inverted-mordent F5:4/turn
+  1: C4:2/mordent B3:2/trill-mark
+bar 1
+  0: G5:4/inverted-turn A5:4/delayed-turn B5:4/delayed-inverted-turn C6:4/schleifer
+  1: C3:4/trill-mark G3:4/delayed-turn C4:2/mordent
+bar 2
+  0: B4:4/above sharp/trill-mark C5:4/below natural/mordent D5:4/above flat/below sharp/turn E5:4/above double-sharp/turn
+  1: G3:1/wavy-line
+bar 3
+  0: F#5:4 G5~:4/trill-mark G5:4 A5:4/mordent/trill-mark
+  1: G3:1/wavy-line-end
+bar 4
+  0: C5:4/wavy-line D5:4 E5:4 F5:4/wavy-line-end
+  1: C3:2/below flat/turn F3:2/above natural/inverted-turn
+bar 5
+  0: C5+E5+G5:4/trill-mark C5'1+E5'3:4/mordent G5:4/wavy-line/wavy-line-end Bb5:4/trill-mark
+  1: C3:1/fermata/trill-mark
+bar 6
+  0: A5:4/trill-mark Bb5:4 B5:4 A5:4/mordent
+  1: F3:1
+bar 7
+  0: C5:8/inverted-mordent/staccato D5:16/trill-mark E5:16 F5:4/inverted-turn/trill-mark E5:4/inverted-turn/turn r:4
+  1: C3:2/accent/schleifer C3:2
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=-1 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(trill-mark)))
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(mordent)))
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(inverted-mordent)))
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(turn)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=4) duration=960 voice=5 type=half staff=2 notations(ornaments(mordent)))
+  note(pitch(step=B alter=0 octave=3) duration=960 voice=5 type=half accidental=natural staff=2 notations(ornaments(trill-mark)))
+measure[number:2]
+  note(pitch(step=G alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(inverted-turn)))
+  note(pitch(step=A alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(delayed-turn)))
+  note(pitch(step=B alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1 notations(ornaments(delayed-inverted-turn)))
+  note(pitch(step=C alter=0 octave=6) duration=480 voice=1 type=quarter staff=1 notations(ornaments(schleifer)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=480 voice=5 type=quarter staff=2 notations(ornaments(trill-mark)))
+  note(pitch(step=G alter=0 octave=3) duration=480 voice=5 type=quarter staff=2 notations(ornaments(delayed-turn)))
+  note(pitch(step=C alter=0 octave=4) duration=960 voice=5 type=half staff=2 notations(ornaments(mordent)))
+measure[number:3]
+  note(pitch(step=B alter=0 octave=4) duration=480 voice=1 type=quarter accidental=natural staff=1 notations(ornaments(trill-mark accidental-mark[placement:above]=sharp)))
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(mordent accidental-mark[placement:below]=natural)))
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(turn accidental-mark[placement:above]=flat accidental-mark[placement:below]=sharp)))
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(turn accidental-mark[placement:above]=double-sharp)))
+  backup(duration=1920)
+  note(pitch(step=G alter=0 octave=3) duration=1920 voice=5 type=whole staff=2 notations(ornaments(wavy-line[number:1 type:start])))
+measure[number:4]
+  note(pitch(step=F alter=1 octave=5) duration=480 voice=1 type=quarter accidental=sharp staff=1)
+  note(pitch(step=G alter=0 octave=5) duration=480 tie[type:start] voice=1 type=quarter staff=1 notations(tied[type:start] ornaments(trill-mark)))
+  note(pitch(step=G alter=0 octave=5) duration=480 tie[type:stop] voice=1 type=quarter staff=1 notations(tied[type:stop]))
+  note(pitch(step=A alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(mordent trill-mark)))
+  backup(duration=1920)
+  note(pitch(step=G alter=0 octave=3) duration=1920 voice=5 type=whole staff=2 notations(ornaments(wavy-line[number:1 type:stop])))
+measure[number:5]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(wavy-line[number:1 type:start])))
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1 notations(ornaments(wavy-line[number:1 type:stop])))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2 notations(ornaments(turn accidental-mark[placement:below]=flat)))
+  note(pitch(step=F alter=0 octave=3) duration=960 voice=5 type=half staff=2 notations(ornaments(inverted-turn accidental-mark[placement:above]=natural)))
+measure[number:6]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(trill-mark)))
+  note(chord pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=G alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(mordent) technical(fingering[placement:above]=1)))
+  note(chord pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=3)))
+  note(pitch(step=G alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(wavy-line[number:1 type:start] wavy-line[number:1 type:stop])))
+  note(pitch(step=B alter=-1 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(trill-mark)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2 notations(ornaments(trill-mark) fermata))
+measure[number:7]
+  note(pitch(step=A alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(trill-mark)))
+  note(pitch(step=B alter=-1 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=B alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(pitch(step=A alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(mordent)))
+  backup(duration=1920)
+  note(pitch(step=F alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:8]
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin notations(articulations(staccato) ornaments(inverted-mordent)))
+  note(pitch(step=D alter=0 octave=5) duration=120 voice=1 type=16th staff=1 beam[number:1]=continue beam[number:2]=begin notations(ornaments(trill-mark)))
+  note(pitch(step=E alter=0 octave=5) duration=120 voice=1 type=16th staff=1 beam[number:1]=end beam[number:2]=end)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(inverted-turn trill-mark)))
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(inverted-turn turn)))
+  note(rest duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2 notations(articulations(accent) ornaments(schleifer)))
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -1, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:4/trill-mark D5:4/mordent E5:4/inverted-mordent F5:4/turn
+  1: C4:2/mordent B3:2/trill-mark
+bar 1
+  0: G5:4/inverted-turn A5:4/delayed-turn B5:4/delayed-inverted-turn C6:4/schleifer
+  1: C3:4/trill-mark G3:4/delayed-turn C4:2/mordent
+bar 2
+  0: B4:4/above sharp/trill-mark C5:4/below natural/mordent D5:4/above flat/below sharp/turn E5:4/above double-sharp/turn
+  1: G3:1/wavy-line
+bar 3
+  0: F#5:4 G5~:4/trill-mark G5:4 A5:4/mordent/trill-mark
+  1: G3:1/wavy-line-end
+bar 4
+  0: C5:4/wavy-line D5:4 E5:4 F5:4/wavy-line-end
+  1: C3:2/below flat/turn F3:2/above natural/inverted-turn
+bar 5
+  0: C5+E5+G5:4/trill-mark C5'1+E5'3:4/mordent G5:4/wavy-line/wavy-line-end Bb5:4/trill-mark
+  1: C3:1/fermata/trill-mark
+bar 6
+  0: A5:4/trill-mark Bb5:4 B5:4 A5:4/mordent
+  1: F3:1
+bar 7
+  0: C5:8/inverted-mordent/staccato D5:16/trill-mark E5:16 F5:4/inverted-turn/trill-mark E5:4/inverted-turn/turn r:4
+  1: C3:2/accent/schleifer C3:2
+0.00 with a bar more: 1 bars put in, bars 1 to 9

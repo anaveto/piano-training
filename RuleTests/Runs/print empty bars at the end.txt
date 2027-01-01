@@ -1,0 +1,46 @@
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:1
+  1: C3:1
+bar 1
+  0: r:0
+  1: r:0
+bar 2
+  0: r:0
+  1: r:0
+bar 3
+f of 0 at 0
+  0: r:0
+  1: r:0
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<4)], missing [], 23 lines f503c544a8e1dbf1
+0.00 as it is, over its file: the file itself, changed: 28 lines 5f292f137ba818dc
+0.00 "Made up" "" by "" "" from "" "", 5 bars, free 0 4 4 0 0
+0.00 notes n0 0 0:0:72, n1 0 0:0:48, n2 -1 
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n1](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:2]
+measure[number:3]
+  note[id:n2](rest[measure:yes] duration=4 voice=1 staff=1)
+measure[number:4]
+  direction(direction-type(dynamics(f)) staff=1)
+measure[number:5]
+0.00 lines at [1, 2, 5]
+17 lines 97d396843cb4e539
+0.00 lines at [0, 3, 99]
+16 lines a981b990054fd24b
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n1](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2 notations(technical(fingering[placement:below]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 31.4
+line 0: 5 bars ["62.4", "89.8", "127.1", "154.6", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 2 notes, touching []
+  80 lines b0ba246e15f74cc1

@@ -1,0 +1,94 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 33.4, line 1 at 32.1
+line 0: 4 bars ["62.6", "101.9", "141.3", "182"], scale 1, staves ["4.9", "27.5"], from 0.6 to 27.9, right 182.1, 12 notes, touching []
+  words label "  ", dir "Bourrée I"
+  system 12.6 4.7 0.2 22.9 drawn 24
+  grpSym 10.2 16.1 1.8 11.3 filled 16 round
+  grpSym 10.2 4.9 1.8 11.3 filled 16 round
+  label 6.7 17 2.2 0 "2"
+  clef 13.6 2.6 4.4 11.4 sign 74 0.65
+  meterSig 19.7 4.8 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.1 2.8 3.3 sign 126 0.65
+  notehead 26.1 6.5 1.9 1.6 sign 157 0.65
+  stem 26.1 7.5 0.2 5.6 drawn 16
+  notehead 44.3 6.5 1.9 1.6 sign 157 0.65
+  stem 44.3 7.5 0.2 5.6 drawn 16
+  clef 13.6 21 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21 2.8 3.3 sign 126 0.65
+  meterSig 19.7 24.3 2.8 3.3 sign 126 0.65
+  notehead 26.1 24.3 2.7 1.6 sign 156 0.65
+  dir 26.2 0.6 17.2 2.8 "9"
+  barLine 62.4 4.7 0.2 6.7 drawn 24
+  barLine 62.4 20.9 0.2 6.7 drawn 24
+  barLine 62.4 11.2 0.2 10 drawn 24
+  notehead 65.4 5.7 1.9 1.6 sign 157 0.65
+  stem 65.4 6.7 0.2 5.6 drawn 16
+  notehead 83.6 6.5 1.9 1.6 sign 157 0.65
+  stem 83.6 7.5 0.2 5.6 drawn 16
+  notehead 65.4 24.3 2.7 1.6 sign 156 0.65
+  barLine 101.7 4.7 0.2 6.7 drawn 24
+  barLine 101.7 20.9 0.2 6.7 drawn 24
+  barLine 101.7 11.2 0.2 10 drawn 24
+  notehead 104.8 4.9 1.9 1.6 sign 157 0.65
+  stem 104.8 5.9 0.2 5.6 drawn 16
+  notehead 123 6.5 1.9 1.6 sign 157 0.65
+  stem 123 7.5 0.2 5.6 drawn 16
+  notehead 104.8 24.3 2.7 1.6 sign 156 0.65
+  barLine 141 4.7 0.2 6.7 drawn 24
+  barLine 141 20.9 0.2 6.7 drawn 24
+  barLine 141 11.2 0.2 10 drawn 24
+  notehead 144.1 4 1.9 1.6 sign 157 0.65
+  stem 144.1 5.1 0.2 5.6 drawn 16
+  notehead 162.3 6.5 1.9 1.6 sign 157 0.65
+  stem 162.3 7.5 0.2 5.6 drawn 16
+  notehead 144.1 24.3 2.7 1.6 sign 156 0.65
+  barLine 180.3 4.7 0.2 6.7 drawn 24
+  barLine 181.2 4.5 0.8 7.3 drawn 81
+  barLine 180.3 20.9 0.2 6.7 drawn 24
+  barLine 181.2 20.7 0.8 7.3 drawn 81
+  barLine 180.3 11.2 0.2 10 drawn 24
+  barLine 181.2 10.9 0.8 10.5 drawn 81
+line 1: 4 bars ["42.4", "78.4", "114.5", "182"], scale 1, staves ["41.6", "64.3"], from 35.6 to 64.4, right 182.1, 12 notes, touching []
+  words mNum "5", dir "Bourrée II", dir "Bourrée I da capo"
+  system 0 41.5 0.2 22.9 drawn 24
+  grpSym -2.4 52.8 1.8 11.3 filled 16 round
+  grpSym -2.4 41.7 1.8 11.3 filled 16 round
+  mNum -0.7 37.2 1.6 2.2 "1"
+  clef 1.1 39.3 4.4 11.4 sign 74 0.65
+  notehead 8.9 39.9 1.9 1.6 sign 157 0.65
+  stem 8.9 41 0.2 5.6 drawn 16
+  notehead 25.6 43.2 1.9 1.6 sign 157 0.65
+  stem 25.6 44.2 0.2 5.6 drawn 16
+  clef 1 57.7 4.5 5.8 sign 92 0.65
+  notehead 8.9 61 2.7 1.6 sign 156 0.65
+  dir 9 35.6 18.7 2.8 "10"
+  barLine 42.1 41.5 0.2 6.7 drawn 24
+  barLine 42.1 57.7 0.2 6.7 drawn 24
+  barLine 42.1 47.9 0.2 10 drawn 24
+  ledgerLines 44.4 39.9 3 0.2 drawn 20
+  notehead 45 39.1 1.9 1.6 sign 157 0.65
+  stem 45 40.1 0.2 5.6 drawn 16
+  notehead 61.6 43.2 1.9 1.6 sign 157 0.65
+  stem 61.6 44.2 0.2 5.6 drawn 16
+  notehead 45 61 2.7 1.6 sign 156 0.65
+  barLine 78.2 41.5 0.2 6.7 drawn 24
+  barLine 78.2 57.7 0.2 6.7 drawn 24
+  barLine 78.2 47.9 0.2 10 drawn 24
+  ledgerLines 80.5 39.9 3 0.2 drawn 20
+  notehead 81 38.3 1.9 1.6 sign 157 0.65
+  stem 81 39.3 0.2 5.6 drawn 16
+  notehead 97.7 43.2 1.9 1.6 sign 157 0.65
+  stem 97.7 44.2 0.2 5.6 drawn 16
+  notehead 81 61 2.7 1.6 sign 156 0.65
+  barLine 114.2 41.5 0.2 6.7 drawn 24
+  barLine 114.2 57.7 0.2 6.7 drawn 24
+  barLine 114.2 47.9 0.2 10 drawn 24
+  notehead 117.1 43.2 1.9 1.6 sign 157 0.65
+  stem 117.1 44.2 0.2 5.6 drawn 16
+  notehead 133.7 43.2 1.9 1.6 sign 157 0.65
+  stem 133.7 44.2 0.2 5.6 drawn 16
+  notehead 117.1 61 2.7 1.6 sign 156 0.65
+  dir 150.5 37.3 31.5 3.9 "17"
+  barLine 150.3 41.5 0.2 6.7 drawn 24
+  barLine 150.3 57.7 0.2 6.7 drawn 24
+  barLine 150.3 47.9 0.2 10 drawn 24

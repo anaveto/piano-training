@@ -349,6 +349,12 @@ enum ScanRepair {
                     changes.append(change(.clef, moves, "\(clef.sign == "F" ? "Bass" : "Treble") clef from @first.",
                                           clef: Sheet.Clef(staff: staff, tick: max(0, Int(chords[from].key[1].rounded())), sign: clef.sign, line: clef.sign == "F" ? 4 : 2)))
                     for (i, new) in zip(moved, moves) { notes[i].step += steps; notes[i].alter = new.now }
+                    // Nor did the reader see the clef that comes back after them.
+                    func isBefore(_ a: Int, _ b: Int) -> Bool { (notes[a].bar, notes[a].time) < (notes[b].bar, notes[b].time) }
+                    let last = moved.max(by: isBefore)!
+                    guard let next = notes.indices.filter({ notes[$0].staff == staff && isBefore(last, $0) }).min(by: isBefore), notes[next].clefs == notes[last].clefs, staves[notes[next].bar]?[staff].clef(at: notes[next].spot.x)?.sign != clef.sign else { continue }
+                    changes.append(change(.clef, [(notes[next], 0, notes[next].alter)], "\(other == "F" ? "Bass" : "Treble") clef from @first.",
+                                          clef: Sheet.Clef(staff: staff, tick: max(0, Int(notes[next].time.rounded())), sign: other, line: other == "F" ? 4 : 2)))
                 }
             }
         }

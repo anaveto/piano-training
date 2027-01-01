@@ -1,0 +1,82 @@
+    log 1000.000 not taken from the score Made up, 8 bars: 3 metres
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 7/8 [3, 2, 2], key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:2..
+  1: r:0
+bar 1
+metre 2/2
+  0: C5:1
+  1: r:0
+bar 2
+metre 4/4 counted 4/4
+  0: C5:1
+  1: r:0
+bar 3
+1440 long
+  0: C5:2.
+  1: r:0
+bar 4
+  0: C5:1
+  1: r:0
+bar 5
+  0: C5:1
+  1: r:0
+bar 6
+metre 6/8
+  0: C5:2.
+  1: r:0
+bar 7
+  0: C5:2.
+  1: r:0
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<4), Range(4..<8)], missing [], 43 lines 78afe783c8325b69
+    log 1000.000 not taken from the score Made up, 8 bars: 3 metres
+    log 1000.000 not taken from the score Made up, 8 bars: 3 metres
+0.00 as it is, over its file: the file itself, changed: 46 lines bb5b03a2b211322d
+    log 1000.000 not taken from the score Made up, 8 bars: 3 metres
+0.00 "Made up" "" by "" "" from "" "", 8 bars, free 7.5 8 7 7 8 7 6 3
+0.00 notes n0 0 0:0:72, n1 1 1:0:72, n2 2 2:0:72, n3 3 3:0:72, n4 4 4:0:72, n5 5 5:0:72, n6 6 6:0:72, n7 7 7:0:72
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=2 key(fifths=0) time(beats=3+2+2 beat-type=8) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=7 voice=1 type=half dot dot staff=1)
+measure[number:2]
+  attributes(time[symbol:cut](beats=2 beat-type=2))
+  note[id:n1](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1)
+measure[number:3]
+  attributes(time[symbol:cut](beats=4 beat-type=4))
+  note[id:n2](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1)
+measure[number:4]
+  attributes(time(beats=0 beat-type=4))
+  note[id:n3](pitch(step=C octave=5) duration=6 voice=1 type=half dot staff=1)
+measure[number:5]
+  attributes(time(beats=4 beat-type=3))
+  note[id:n4](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1)
+measure[number:6]
+  attributes(time(beats=2000 beat-type=4))
+  note[id:n5](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1)
+measure[number:7]
+  attributes(time(beats=5+1 beat-type=8))
+  note[id:n6](pitch(step=C octave=5) duration=6 voice=1 type=half dot staff=1)
+measure[number:8]
+  attributes(time(senza-misura))
+  note[id:n7](pitch(step=C octave=5) duration=6 voice=1 type=half dot staff=1)
+0.00 lines at [1, 2, 5]
+31 lines cbf4dc924e7c2646
+0.00 lines at [0, 3, 99]
+29 lines 76a4d73d39bde432
+    log 1000.000 not taken from the score Made up, 8 bars: 3 metres
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=7 voice=1 type=half dot dot staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n4](pitch(step=C octave=5) duration=8 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=1-2)))
+    log 1000.000 not taken from the score Made up, 8 bars: 3 metres
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["3"]
+page 0: line 0 at 31.4, line 1 at 31.2
+line 0: 4 bars ["64.6", "103.9", "143.2", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 4 notes, touching []
+  91 lines e2cb6bdc3194b5e9
+line 1: 4 bars ["51.1", "104.9", "147.4", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 63.3, right 182.1, 4 notes, touching []
+  88 lines dcae60df2b7cd017

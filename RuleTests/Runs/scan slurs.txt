@@ -1,0 +1,26 @@
+0.00 page: over and under
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 64 of 64 heads found again
+0.00   15 places read for words, taken for none: nothing read at 239, 467 of the picture, nothing read at 332, 128 of the picture, nothing read at 278, 1043 of the picture, nothing read at 332, 922 of the picture, nothing read at 332, 358 of the picture, nothing read at 348, 1417 of the picture, nothing read at 387, 1043 of the picture, nothing read at 423, 567 of the picture, nothing read at 431, 777 of the picture, nothing read at 576, 1417 of the picture, nothing read at 588, 777 of the picture, nothing read at 596, 567 of the picture, nothing read at 735, 265 of the picture, nothing read at 798, 108 of the picture, nothing read at 837, 1088 of the picture
+0.00   0 hairpins
+0.00   15 slurs seen, 0 by the reader, 15 kept
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   slurs 1/0/0 to 1/0/3, 1/1/1 to 1/1/2, 2/0/0 to 2/0/3, 2/1/0 to 2/1/2, 3/0/0 to 3/0/1, 3/0/0 to 3/0/3, 3/0/1 to 4/0/1, 4/0/0 to 4/0/1, 4/0/1 to 4/0/2, 4/0/2 to 4/0/3, 5/1/0 to 5/1/3, 5/0/1 to 6/0/1, 6/0/2 to 6/0/3, 7/1/0 to 8/1/1, 8/0/0 to 8/0/3
+0.00 page: two voices and broken lines
+0.00   6 staves, 6 with a clef, lines 12.0 points apart, 48 of 48 heads found again
+0.00   5 places read for words, taken for none: nothing read at 237, 1017 of the picture, nothing read at 285, 228 of the picture, nothing read at 332, 115 of the picture, nothing read at 315, 560 of the picture, nothing read at 499, 561 of the picture
+0.00   0 hairpins
+0.00   7 slurs seen, 0 by the reader, 7 kept
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | right 0 F4:2, 960 E4:2
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4 | right 0 F4:2, 960 E4:2
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   slurs 1/0/0 to 1/0/2, 1/0/0 to 1/0/3, 2/0/0 to 2/0/3, 3/0/0 to 4/0/0, 4/0/0 to 4/0/3, 5/1/0 to 5/1/1, 6/0/0 to 6/0/3

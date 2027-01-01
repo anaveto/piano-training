@@ -1,0 +1,417 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 34, line 1 at 30.8, line 2 at 27.6, line 3 at 27.4
+line 0: 3 bars ["80", "127.8", "182"], scale 1, staves ["5.6", "28.3"], from 0 to 30.2, right 182.1, 12 notes, touching []
+  words label "  ", harm "Cm7/G", harm "Bmaj7", harm "F𝄪dim/E𝄫"
+  system 12.6 5.5 0.2 22.9 drawn 24
+  grpSym 10.2 16.8 1.8 11.3 filled 16 round
+  grpSym 10.2 5.7 1.8 11.3 filled 16 round
+  label 6.7 17.7 2.2 0 "2"
+  clef 13.6 3.3 4.4 11.4 sign 74 0.65
+  meterSig 19.7 5.6 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.8 2.8 3.3 sign 126 0.65
+  notehead 25.2 7.2 1.9 1.6 sign 158 0.65
+  stem 25.2 8.2 0.2 5.6 drawn 16
+  notehead 43.2 6.4 1.9 1.6 sign 158 0.65
+  stem 43.2 7.4 0.2 5.6 drawn 16
+  notehead 63.4 5.6 1.9 1.6 sign 158 0.65
+  stem 63.4 6.6 0.2 5.6 drawn 16
+  notehead 71.6 4.8 1.9 1.6 sign 158 0.65
+  stem 71.6 5.8 0.2 5.6 drawn 16
+  clef 13.6 21.7 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21.8 2.8 3.3 sign 126 0.65
+  meterSig 19.7 25 2.8 3.3 sign 126 0.65
+  notehead 25.2 25 2.7 1.6 sign 156 0.65
+  harm 25.4 0 13.5 3.2 "7"
+  harm 43.2 0 12.1 3.9 "6"
+  harm 59.3 0 14.9 3.4 "10"
+  barLine 79.7 5.5 0.2 6.7 drawn 24
+  barLine 79.7 21.7 0.2 6.7 drawn 24
+  barLine 79.7 11.9 0.2 10 drawn 24
+  keyAccid 80.8 3.3 1.6 4.5 sign 537 0.65
+  keyAccid 82.7 5.7 1.6 4.5 sign 537 0.65
+  keyAccid 84.7 2.5 1.6 4.5 sign 537 0.65
+  keyAccid 86.6 4.9 1.6 4.5 sign 537 0.65
+  keyAccid 88.5 7.3 1.6 4.5 sign 537 0.65
+  keyAccid 90.5 4.1 1.6 4.5 sign 537 0.65
+  keyAccid 92.4 6.5 1.6 4.5 sign 537 0.65
+  meterSig 95.8 5.6 2.5 3.3 sign 125 0.65
+  meterSig 95.7 8.8 2.8 3.3 sign 126 0.65
+  notehead 103 7.2 1.9 1.6 sign 158 0.65
+  stem 103 8.2 0.2 5.6 drawn 16
+  accid 101.5 5.8 1.1 4.4 sign 536 0.65
+  notehead 111.2 6.4 1.9 1.6 sign 158 0.65
+  stem 111.2 7.4 0.2 5.6 drawn 16
+  accid 109.7 5 1.1 4.4 sign 536 0.65
+  notehead 119.5 5.6 1.9 1.6 sign 158 0.65
+  stem 119.5 6.6 0.2 5.6 drawn 16
+  accid 118 4.2 1.1 4.4 sign 536 0.65
+  keyAccid 80.8 21.1 1.6 4.5 sign 537 0.65
+  keyAccid 82.7 23.5 1.6 4.5 sign 537 0.65
+  keyAccid 84.7 20.3 1.6 4.5 sign 537 0.65
+  keyAccid 86.6 22.7 1.6 4.5 sign 537 0.65
+  keyAccid 88.5 25.2 1.6 4.5 sign 537 0.65
+  keyAccid 90.5 21.9 1.6 4.5 sign 537 0.65
+  keyAccid 92.4 24.4 1.6 4.5 sign 537 0.65
+  meterSig 95.8 21.8 2.5 3.3 sign 125 0.65
+  meterSig 95.7 25 2.8 3.3 sign 126 0.65
+  notehead 103 25 1.9 1.6 sign 157 0.65
+  dots 105.4 25.5 0.6 0.6 filled 0
+  stem 104.7 20.1 0.2 5.6 drawn 16
+  accid 101.5 23.6 1.1 4.4 sign 536 0.65
+  barLine 127.6 5.5 0.2 6.7 drawn 24
+  barLine 127.6 21.7 0.2 6.7 drawn 24
+  barLine 127.6 11.9 0.2 10 drawn 24
+  keyAccid 128.6 6 1.5 4 sign 535 0.65
+  keyAccid 130.4 3.5 1.5 4 sign 535 0.65
+  keyAccid 132.2 6.8 1.5 4 sign 535 0.65
+  keyAccid 134 4.3 1.5 4 sign 535 0.65
+  keyAccid 135.8 7.6 1.5 4 sign 535 0.65
+  keyAccid 137.6 5.1 1.5 4 sign 535 0.65
+  keyAccid 139.4 8.4 1.5 4 sign 535 0.65
+  meterSig 142.5 5.6 2.6 3.3 sign 128 0.65
+  meterSig 142.4 8.7 2.6 3.4 sign 130 0.65
+  notehead 149.5 7.2 1.9 1.6 sign 158 0.65
+  dots 151.9 7.7 0.6 0.6 filled 0
+  stem 149.5 8.2 0.2 5.6 drawn 16
+  accid 148.1 5.8 1.1 4.4 sign 536 0.65
+  notehead 160.1 6.4 1.9 1.6 sign 158 0.65
+  dots 162.4 6.1 0.6 0.6 filled 0
+  stem 160.1 7.4 0.2 5.6 drawn 16
+  accid 158.6 5 1.1 4.4 sign 536 0.65
+  keyAccid 171.5 3.3 1.6 4.5 sign 537 0.65
+  keyAccid 173.4 5.7 1.6 4.5 sign 537 0.65
+  keyAccid 175.4 2.5 1.6 4.5 sign 537 0.65
+  meterSig 178.6 5.6 2.6 3.2 sign 129 0.65
+  meterSig 178.6 8.7 2.6 3.4 sign 130 0.65
+  keyAccid 128.6 23.8 1.5 4 sign 535 0.65
+  keyAccid 130.4 21.3 1.5 4 sign 535 0.65
+  keyAccid 132.2 24.6 1.5 4 sign 535 0.65
+  keyAccid 134 22.2 1.5 4 sign 535 0.65
+  keyAccid 135.8 25.4 1.5 4 sign 535 0.65
+  keyAccid 137.6 23 1.5 4 sign 535 0.65
+  keyAccid 139.4 26.2 1.5 4 sign 535 0.65
+  meterSig 142.5 21.8 2.6 3.3 sign 128 0.65
+  meterSig 142.4 24.9 2.6 3.4 sign 130 0.65
+  notehead 149.5 25 1.9 1.6 sign 157 0.65
+  dots 151.9 25.5 0.6 0.6 filled 0
+  stem 151.3 20.1 0.2 5.6 drawn 16
+  accid 148.1 23.6 1.1 4.4 sign 536 0.65
+  keyAccid 171.5 21.1 1.6 4.5 sign 537 0.65
+  keyAccid 173.4 23.5 1.6 4.5 sign 537 0.65
+  keyAccid 175.4 20.3 1.6 4.5 sign 537 0.65
+  meterSig 178.6 21.8 2.6 3.2 sign 129 0.65
+  meterSig 178.6 24.9 2.6 3.4 sign 130 0.65
+  barLine 170.4 5.5 0.2 6.7 drawn 24
+  barLine 170.4 21.7 0.2 6.7 drawn 24
+  barLine 170.4 11.9 0.2 10 drawn 24
+line 1: 3 bars ["77.4", "111.4", "182"], scale 1, staves ["44.1", "66.8"], from 36.4 to 68.3, right 182.1, 15 notes, touching []
+  words mNum "4", harm "Cm7/G", harm "Bmaj7", harm "F𝄪dim/E𝄫"
+  system 0 44 0.2 22.9 drawn 24
+  grpSym -2.4 55.4 1.8 11.3 filled 16 round
+  grpSym -2.4 44.2 1.8 11.3 filled 16 round
+  mNum -0.8 39.9 1.6 2.1 "1"
+  clef 1.1 41.9 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 41.9 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 44.3 1.6 4.5 sign 537 0.65
+  keyAccid 11 41.1 1.6 4.5 sign 537 0.65
+  meterSig 14.3 44.1 2.6 3.2 sign 129 0.65
+  meterSig 14.3 47.3 2.6 3.4 sign 130 0.65
+  ledgerLines 71.2 42.4 3 0.2 drawn 20
+  beam 21.5 50.6 9.4 1.6 filled 0
+  notehead 21.5 45.8 1.9 1.6 sign 158 0.65
+  stem 21.5 46.8 0.2 5.4 drawn 16
+  accid 20 44.4 1.1 4.4 sign 536 0.65
+  notehead 30.7 44.9 1.9 1.6 sign 158 0.65
+  stem 30.7 46 0.2 5.4 drawn 16
+  notehead 40 44.1 1.9 1.6 sign 158 0.65
+  stem 40 45.1 0.2 5.6 drawn 16
+  beam 60.7 47.4 11.2 2.4 filled 0
+  notehead 60.7 43.3 1.9 1.6 sign 158 0.65
+  stem 60.7 44.3 0.2 5.4 drawn 16
+  accid 59.2 41.9 1.1 4.4 sign 536 0.65
+  notehead 66.2 42.5 1.9 1.6 sign 158 0.65
+  stem 66.2 43.5 0.2 5.4 drawn 16
+  accid 64.7 41.1 1.1 4.4 sign 536 0.65
+  notehead 71.8 41.7 1.9 1.6 sign 158 0.65
+  stem 71.8 42.7 0.2 5.4 drawn 16
+  clef 1 60.3 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 59.7 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 62.1 1.6 4.5 sign 537 0.65
+  keyAccid 11 58.9 1.6 4.5 sign 537 0.65
+  meterSig 14.3 60.3 2.6 3.2 sign 129 0.65
+  meterSig 14.3 63.5 2.6 3.4 sign 130 0.65
+  notehead 21.5 63.6 1.9 1.6 sign 157 0.65
+  stem 23.2 58.6 0.2 5.6 drawn 16
+  accid 20 62.2 1.1 4.4 sign 536 0.65
+  notehead 60.7 63.6 1.9 1.6 sign 158 0.65
+  dots 63.1 64.1 0.6 0.6 filled 0
+  stem 62.4 58.6 0.2 5.6 drawn 16
+  harm 21.7 36.4 13.5 3.2 "7"
+  harm 40 36.4 12.1 3.9 "6"
+  harm 56.5 36.4 14.9 3.4 "10"
+  barLine 77.2 44 0.2 6.7 drawn 24
+  barLine 77.2 60.2 0.2 6.7 drawn 24
+  barLine 77.2 50.5 0.2 10 drawn 24
+  meterSig 78.2 44.1 2.6 3.3 sign 124 0.65
+  meterSig 78.2 47.3 2.6 3.3 sign 124 0.65
+  notehead 85.5 45.8 1.9 1.6 sign 157 0.65
+  stem 85.5 46.8 0.2 5.6 drawn 16
+  accid 84 44.4 1.1 4.4 sign 536 0.65
+  notehead 98.4 44.9 1.9 1.6 sign 157 0.65
+  stem 98.4 46 0.2 5.6 drawn 16
+  meterSig 78.2 60.3 2.6 3.3 sign 124 0.65
+  meterSig 78.2 63.5 2.6 3.3 sign 124 0.65
+  notehead 85.5 63.6 2.7 1.6 sign 156 0.65
+  accid 84 62.2 1.1 4.4 sign 536 0.65
+  barLine 111.2 44 0.2 6.7 drawn 24
+  barLine 111.2 60.2 0.2 6.7 drawn 24
+  barLine 111.2 50.5 0.2 10 drawn 24
+  keyAccid 112.2 44.5 1.5 4 sign 535 0.65
+  keyAccid 114 42.1 1.5 4 sign 535 0.65
+  keyAccid 115.8 45.3 1.5 4 sign 535 0.65
+  keyAccid 117.6 42.9 1.5 4 sign 535 0.65
+  meterSig 120.7 44.1 2.5 3.3 sign 125 0.65
+  meterSig 120.7 47.3 2.6 3.3 sign 124 0.65
+  notehead 126.1 45.8 1.9 1.6 sign 157 0.65
+  stem 126.1 46.8 0.2 5.6 drawn 16
+  notehead 139 44.9 1.9 1.6 sign 157 0.65
+  stem 139 46 0.2 5.6 drawn 16
+  accid 137.5 43.5 1.1 4.4 sign 536 0.65
+  notehead 151.9 44.1 1.9 1.6 sign 157 0.65
+  stem 151.9 45.1 0.2 5.6 drawn 16
+  accid 150.4 42.7 1.1 4.4 sign 536 0.65
+  keyAccid 165.7 41.9 1.6 4.5 sign 537 0.65
+  keyAccid 167.7 44.3 1.6 4.5 sign 537 0.65
+  keyAccid 169.6 41.1 1.6 4.5 sign 537 0.65
+  keyAccid 171.5 43.5 1.6 4.5 sign 537 0.65
+  keyAccid 173.5 45.9 1.6 4.5 sign 537 0.65
+  keyAccid 175.4 42.7 1.6 4.5 sign 537 0.65
+  meterSig 178.8 44.2 2.4 3.2 sign 127 0.65
+  meterSig 178.6 47.3 2.6 3.4 sign 130 0.65
+  keyAccid 112.2 62.3 1.5 4 sign 535 0.65
+  keyAccid 114 59.9 1.5 4 sign 535 0.65
+  keyAccid 115.8 63.2 1.5 4 sign 535 0.65
+  keyAccid 117.6 60.7 1.5 4 sign 535 0.65
+  meterSig 120.7 60.3 2.5 3.3 sign 125 0.65
+  meterSig 120.7 63.5 2.6 3.3 sign 124 0.65
+  notehead 126.1 63.6 2.7 1.6 sign 156 0.65
+  dots 129.3 64.1 0.6 0.6 filled 0
+  keyAccid 165.7 59.7 1.6 4.5 sign 537 0.65
+  keyAccid 167.7 62.1 1.6 4.5 sign 537 0.65
+  keyAccid 169.6 58.9 1.6 4.5 sign 537 0.65
+  keyAccid 171.5 61.3 1.6 4.5 sign 537 0.65
+  keyAccid 173.5 63.7 1.6 4.5 sign 537 0.65
+  keyAccid 175.4 60.5 1.6 4.5 sign 537 0.65
+  meterSig 178.8 60.4 2.4 3.2 sign 127 0.65
+  meterSig 178.6 63.5 2.6 3.4 sign 130 0.65
+  barLine 164.7 44 0.2 6.7 drawn 24
+  barLine 164.7 60.2 0.2 6.7 drawn 24
+  barLine 164.7 50.5 0.2 10 drawn 24
+line 2: 3 bars ["74.6", "111.4", "182"], scale 1, staves ["82.7", "105.4"], from 74.9 to 106.8, right 182.1, 18 notes, touching []
+  words mNum "7" moved 0 -0.8, harm "Cm7/G", harm "Bmaj7", harm "F𝄪dim/E𝄫"
+  system 0 82.6 0.2 22.9 drawn 24
+  grpSym -2.4 94 1.8 11.3 filled 16 round
+  grpSym -2.4 82.8 1.8 11.3 filled 16 round
+  mNum -0.5 77.6 1.5 2.1 "1"
+  clef 1.1 80.4 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 80.4 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 82.9 1.6 4.5 sign 537 0.65
+  keyAccid 11 79.6 1.6 4.5 sign 537 0.65
+  keyAccid 13 82.1 1.6 4.5 sign 537 0.65
+  keyAccid 14.9 84.5 1.6 4.5 sign 537 0.65
+  keyAccid 16.8 81.2 1.6 4.5 sign 537 0.65
+  meterSig 20.2 82.7 2.4 3.2 sign 127 0.65
+  meterSig 20.1 85.9 2.6 3.4 sign 130 0.65
+  beam 27.4 88.4 19.1 2.4 filled 0
+  notehead 27.4 84.3 1.9 1.6 sign 158 0.65
+  stem 27.4 85.3 0.2 5.4 drawn 16
+  accid 25.9 82.9 1.1 4.4 sign 536 0.65
+  notehead 36.8 83.5 1.9 1.6 sign 158 0.65
+  stem 36.8 84.5 0.2 5.4 drawn 16
+  accid 35.4 82.1 1.1 4.4 sign 536 0.65
+  notehead 46.3 82.7 1.9 1.6 sign 158 0.65
+  stem 46.3 83.7 0.2 5.4 drawn 16
+  accid 44.8 81.3 1.1 4.4 sign 536 0.65
+  beam 63.2 86.8 5.8 1.6 filled 0
+  notehead 63.2 81.9 1.9 1.6 sign 158 0.65
+  stem 63.2 82.9 0.2 5.4 drawn 16
+  accid 61.7 80.5 1.1 4.4 sign 536 0.65
+  notehead 68.8 81.1 1.9 1.6 sign 158 0.65
+  stem 68.8 82.1 0.2 5.4 drawn 16
+  accid 67.4 79.7 1.1 4.4 sign 536 0.65
+  clef 1 98.8 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 98.3 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 100.7 1.6 4.5 sign 537 0.65
+  keyAccid 11 97.4 1.6 4.5 sign 537 0.65
+  keyAccid 13 99.9 1.6 4.5 sign 537 0.65
+  keyAccid 14.9 102.3 1.6 4.5 sign 537 0.65
+  keyAccid 16.8 99.1 1.6 4.5 sign 537 0.65
+  meterSig 20.2 98.9 2.4 3.2 sign 127 0.65
+  meterSig 20.1 102.1 2.6 3.4 sign 130 0.65
+  notehead 27.4 102.1 1.9 1.6 sign 158 0.65
+  dots 29.8 102.6 0.6 0.6 filled 0
+  stem 29.1 97.2 0.2 5.6 drawn 16
+  accid 25.9 100.7 1.1 4.4 sign 536 0.65
+  notehead 63.2 102.1 1.9 1.6 sign 158 0.65
+  stem 64.9 97.2 0.2 5.6 drawn 16
+  harm 27.5 74.9 13.5 3.2 "7"
+  harm 46.3 75 12.1 3.9 "6"
+  harm 63.2 75 14.9 3.4 "10"
+  barLine 74.4 82.6 0.2 6.7 drawn 24
+  barLine 74.4 98.8 0.2 6.7 drawn 24
+  barLine 74.4 89.1 0.2 10 drawn 24
+  keyAccid 75.4 83.1 1.5 4 sign 535 0.65
+  keyAccid 77.2 80.7 1.5 4 sign 535 0.65
+  keyAccid 79 83.9 1.5 4 sign 535 0.65
+  keyAccid 80.8 81.5 1.5 4 sign 535 0.65
+  keyAccid 82.6 84.7 1.5 4 sign 535 0.65
+  keyAccid 84.4 82.3 1.5 4 sign 535 0.65
+  meterSig 88.6 82.7 2.5 3.3 sign 125 0.65
+  meterSig 87.5 85.9 1.9 3.3 sign 123 0.65
+  meterSig 89.6 85.9 2.6 3.3 sign 128 0.65
+  beam 96.9 88.4 10.8 2.4 filled 0
+  beam 96.9 88 5.4 1.6 filled 0
+  beam 102.3 87.2 5.4 1.6 filled 0
+  notehead 96.9 84.3 1.9 1.6 sign 158 0.65
+  stem 96.9 85.3 0.2 5.4 drawn 16
+  accid 95.4 82.9 1.1 4.4 sign 536 0.65
+  notehead 102.2 83.5 1.9 1.6 sign 158 0.65
+  stem 102.2 84.5 0.2 5.4 drawn 16
+  accid 100.7 82.1 1.1 4.4 sign 536 0.65
+  notehead 107.5 82.7 1.9 1.6 sign 158 0.65
+  stem 107.5 83.7 0.2 5.4 drawn 16
+  accid 106 81.3 1.1 4.4 sign 536 0.65
+  keyAccid 75.4 100.9 1.5 4 sign 535 0.65
+  keyAccid 77.2 98.5 1.5 4 sign 535 0.65
+  keyAccid 79 101.7 1.5 4 sign 535 0.65
+  keyAccid 80.8 99.3 1.5 4 sign 535 0.65
+  keyAccid 82.6 102.5 1.5 4 sign 535 0.65
+  keyAccid 84.4 100.1 1.5 4 sign 535 0.65
+  meterSig 88.6 98.9 2.5 3.3 sign 125 0.65
+  meterSig 87.5 102.1 1.9 3.3 sign 123 0.65
+  meterSig 89.6 102.1 2.6 3.3 sign 128 0.65
+  notehead 96.9 102.1 1.9 1.6 sign 158 0.65
+  dots 100.7 102.6 0.6 0.6 filled 0
+  stem 98.7 97.2 0.2 5.6 drawn 16
+  flag 98.7 97.2 1.7 5.3 sign 517 0.65
+  accid 95.4 100.7 1.1 4.4 sign 536 0.65
+  barLine 111.2 82.6 0.2 6.7 drawn 24
+  barLine 111.2 98.8 0.2 6.7 drawn 24
+  barLine 111.2 89.1 0.2 10 drawn 24
+  keyAccid 112.2 80.4 1.6 4.5 sign 537 0.65
+  meterSig 115.7 82.7 2.4 3.2 sign 127 0.65
+  meterSig 115.4 85.9 2.8 3.3 sign 126 0.65
+  notehead 121.1 84.3 1.9 1.6 sign 158 0.65
+  stem 121.1 85.3 0.2 5.6 drawn 16
+  notehead 129.8 83.5 1.9 1.6 sign 158 0.65
+  stem 129.8 84.5 0.2 5.6 drawn 16
+  notehead 138.4 82.7 1.9 1.6 sign 158 0.65
+  stem 138.4 83.7 0.2 5.6 drawn 16
+  notehead 147.1 81.9 1.9 1.6 sign 158 0.65
+  stem 147.1 82.9 0.2 5.6 drawn 16
+  accid 145.6 80.5 1.1 4.4 sign 536 0.65
+  notehead 155.8 81.1 1.9 1.6 sign 158 0.65
+  stem 155.8 82.1 0.2 5.6 drawn 16
+  keyAccid 165.4 80.4 1.6 4.5 sign 537 0.65
+  keyAccid 167.4 82.9 1.6 4.5 sign 537 0.65
+  keyAccid 169.3 79.6 1.6 4.5 sign 537 0.65
+  keyAccid 171.2 82.1 1.6 4.5 sign 537 0.65
+  keyAccid 173.2 84.5 1.6 4.5 sign 537 0.65
+  meterSig 176.4 82.7 1.9 3.3 sign 123 0.65
+  meterSig 178.6 82.7 2.6 3.3 sign 124 0.65
+  meterSig 177.5 85.9 2.6 3.4 sign 130 0.65
+  keyAccid 112.2 98.3 1.6 4.5 sign 537 0.65
+  meterSig 115.7 98.9 2.4 3.2 sign 127 0.65
+  meterSig 115.4 102.1 2.8 3.3 sign 126 0.65
+  notehead 121.1 102.1 1.9 1.6 sign 157 0.65
+  dots 123.5 102.6 0.6 0.6 filled 0
+  stem 122.8 97.2 0.2 5.6 drawn 16
+  notehead 147.1 102.1 1.9 1.6 sign 157 0.65
+  stem 148.9 97.2 0.2 5.6 drawn 16
+  keyAccid 165.4 98.3 1.6 4.5 sign 537 0.65
+  keyAccid 167.4 100.7 1.6 4.5 sign 537 0.65
+  keyAccid 169.3 97.4 1.6 4.5 sign 537 0.65
+  keyAccid 171.2 99.9 1.6 4.5 sign 537 0.65
+  keyAccid 173.2 102.3 1.6 4.5 sign 537 0.65
+  meterSig 176.4 98.9 1.9 3.3 sign 123 0.65
+  meterSig 178.6 98.9 2.6 3.3 sign 124 0.65
+  meterSig 177.5 102.1 2.6 3.4 sign 130 0.65
+  barLine 164.4 82.6 0.2 6.7 drawn 24
+  barLine 164.4 98.8 0.2 6.7 drawn 24
+  barLine 164.4 89.1 0.2 10 drawn 24
+line 3: 3 bars ["122.8", "144.9", "182"], scale 1, staves ["118.4", "141"], from 113.3 to 142.5, right 182.1, 10 notes, touching []
+  words mNum "10" moved 0 -0.8, harm "Cm7/G", harm "Bmaj7", harm "F𝄪dim/E𝄫"
+  system 0 118.2 0.2 22.9 drawn 24
+  grpSym -2.4 129.6 1.8 11.3 filled 16 round
+  grpSym -2.4 118.4 1.8 11.3 filled 16 round
+  mNum -1.4 113.3 2.8 2.1 "2"
+  clef 1.1 116.1 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 116.1 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 118.5 1.6 4.5 sign 537 0.65
+  keyAccid 11 115.3 1.6 4.5 sign 537 0.65
+  keyAccid 13 117.7 1.6 4.5 sign 537 0.65
+  keyAccid 14.9 120.1 1.6 4.5 sign 537 0.65
+  meterSig 18.1 118.3 1.9 3.3 sign 123 0.65
+  meterSig 20.3 118.3 2.6 3.3 sign 124 0.65
+  meterSig 19.3 121.5 2.6 3.4 sign 130 0.65
+  notehead 29.1 120 1.9 1.6 sign 158 0.65
+  dots 31.4 120.5 0.6 0.6 filled 0
+  stem 29.1 121 0.2 5.6 drawn 16
+  accid 27.6 118.6 1.1 4.4 sign 536 0.65
+  notehead 77.6 119.2 1.9 1.6 sign 158 0.65
+  dots 80 118.8 0.6 0.6 filled 0
+  stem 77.6 120.2 0.2 5.6 drawn 16
+  accid 76.1 117.8 1.1 4.4 sign 536 0.65
+  notehead 92.6 118.3 1.9 1.6 sign 158 0.65
+  dots 95 118.8 0.6 0.6 filled 0
+  stem 92.6 119.4 0.2 5.6 drawn 16
+  notehead 107.6 117.5 1.9 1.6 sign 158 0.65
+  dots 110 117.2 0.6 0.6 filled 0
+  stem 107.6 118.5 0.2 5.6 drawn 16
+  accid 106.1 116.1 1.1 4.4 sign 536 0.65
+  clef 1 134.5 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 133.9 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 136.3 1.6 4.5 sign 537 0.65
+  keyAccid 11 133.1 1.6 4.5 sign 537 0.65
+  keyAccid 13 135.5 1.6 4.5 sign 537 0.65
+  keyAccid 14.9 137.9 1.6 4.5 sign 537 0.65
+  meterSig 18.1 134.5 1.9 3.3 sign 123 0.65
+  meterSig 20.3 134.5 2.6 3.3 sign 124 0.65
+  meterSig 19.3 137.7 2.6 3.4 sign 130 0.65
+  notehead 29.1 137.8 1.9 1.6 sign 157 0.65
+  dots 31.4 138.3 0.6 0.6 filled 0
+  stem 30.8 132.9 0.2 5.6 drawn 16
+  accid 27.6 136.4 1.1 4.4 sign 536 0.65
+  notehead 92.6 137.8 1.9 1.6 sign 157 0.65
+  dots 95 138.3 0.6 0.6 filled 0
+  stem 94.4 132.9 0.2 5.6 drawn 16
+  harm 29.2 113.6 13.5 3.2 "7"
+  harm 54.7 113.6 12.1 3.9 "6"
+  harm 77.6 113.6 14.9 3.4 "10"
+  barLine 122.5 118.2 0.2 6.7 drawn 24
+  barLine 122.5 134.4 0.2 6.7 drawn 24
+  barLine 122.5 124.7 0.2 10 drawn 24
+  keyAccid 123.6 118.7 1.5 4 sign 535 0.65
+  meterSig 127.1 118.3 1.9 3.3 sign 123 0.65
+  meterSig 126.6 121.6 2.8 3.3 sign 126 0.65
+  notehead 133 120 1.9 1.6 sign 158 0.65
+  stem 133 121 0.2 5.6 drawn 16
+  keyAccid 123.6 136.6 1.5 4 sign 535 0.65
+  meterSig 127.1 134.5 1.9 3.3 sign 123 0.65
+  meterSig 126.6 137.8 2.8 3.3 sign 126 0.65
+  notehead 133 137.8 1.9 1.6 sign 158 0.65
+  stem 134.8 132.9 0.2 5.6 drawn 16
+  barLine 144.7 118.2 0.2 6.7 drawn 24
+  barLine 144.7 134.4 0.2 6.7 drawn 24
+  barLine 144.7 124.7 0.2 10 drawn 24
+  keyAccid 145.7 119.4 1.1 4.4 sign 536 0.65
+  meterSig 148.4 118.3 2.8 3.3 sign 126 0.65
+  meterSig 148.4 121.6 2.8 3.3 sign 126 0.65
+  notehead 154.8 120 2.7 1.6 sign 156 0.65
+  keyAccid 145.7 137.2 1.1 4.4 sign 536 0.65
+  meterSig 148.4 134.5 2.8 3.3 sign 126 0.65
+  meterSig 148.4 137.8 2.8 3.3 sign 126 0.65
+  notehead 154.8 137.8 2.7 1.6 sign 156 0.65
+  barLine 181.8 118.2 0.2 6.7 drawn 24
+  barLine 181.8 134.4 0.2 6.7 drawn 24
+  barLine 181.8 124.7 0.2 10 drawn 24

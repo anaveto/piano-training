@@ -1,0 +1,171 @@
+0.00 in -7: 47...82 44 lines 5484cdb79c53c7d, -7 - - - -5 - - - - - - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6, movement "First dance" of 0 at 0
+  0: Gb4:2 Gb4:2
+  1: Gb2:1
+bar 1
+  0: Ab4:2 Gb4:2
+  1: Gb2:1
+bar 2
+  0: Bb4:2 Gb4:2
+  1: Gb2:1
+bar 3
+edge light-heavy
+  0: Cb5:2 Gb4:2
+  1: Gb2:1
+bar 4
+metre 2/2, key -4, movement "SECOND DANCE" of 0 at 0, tempo 160 "Presto" of 0 at 0
+  0: Db5:2 Gb4:2
+  1: Gb2:1
+bar 5
+  0: Eb5:2 Gb4:2
+  1: Gb2:1
+bar 6
+closes 2
+  0: F5:2 Gb4:2
+  1: Gb2:1
+bar 7
+words "3. Romance" of 0 at 0
+  0: Gb4:2 Gb4:2
+  1: Gb2:1
+bar 8
+  0: Ab4:2 Gb4:2
+  1: Gb2:1
+bar 9
+tempo "Adagio." of 0 at 0, first true
+  0: Bb4:2 Gb4:2
+  1: Gb2:1
+bar 10
+  0: Cb5:2 Gb4:2
+  1: Gb2:1
+bar 11
+jump "D.C." of 0 at 1920, first true
+  0: Db5:2 Gb4:2
+  1: Gb2:1, fits true
+0.00 in -5: 49...84 44 lines b2498d2f1267bd78, -5 - - - -3 - - - - - - -, fits true
+0.00 in -4: 44...79 44 lines 5ffb37bda38fe8eb, -4 - - - -2 - - - - - - -, fits true
+0.00 in -3: 51...86 44 lines 7f1d98faed0b7b67, -3 - - - -1 - - - - - - -, fits true
+0.00 in -2: 46...81 44 lines 3655eee994e2ef9, -2 - - - 0 - - - - - - -, fits true
+0.00 in -1: 41...76 44 lines 4030ba3000388b20, -1 - - - 1 - - - - - - -, fits true
+0.00 in 0: 48...83 44 lines 345fd91e4ab0370d, 0 - - - 2 - - - - - - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1, movement "First dance" of 0 at 0
+  0: G4:2 G4:2
+  1: G2:1
+bar 1
+  0: A4:2 G4:2
+  1: G2:1
+bar 2
+  0: B4:2 G4:2
+  1: G2:1
+bar 3
+edge light-heavy
+  0: C5:2 G4:2
+  1: G2:1
+bar 4
+metre 2/2, key 3, movement "SECOND DANCE" of 0 at 0, tempo 160 "Presto" of 0 at 0
+  0: D5:2 G4:2
+  1: G2:1
+bar 5
+  0: E5:2 G4:2
+  1: G2:1
+bar 6
+closes 2
+  0: F#5:2 G4:2
+  1: G2:1
+bar 7
+words "3. Romance" of 0 at 0
+  0: G4:2 G4:2
+  1: G2:1
+bar 8
+  0: A4:2 G4:2
+  1: G2:1
+bar 9
+tempo "Adagio." of 0 at 0, first true
+  0: B4:2 G4:2
+  1: G2:1
+bar 10
+  0: C5:2 G4:2
+  1: G2:1
+bar 11
+jump "D.C." of 0 at 1920, first true
+  0: D5:2 G4:2
+  1: G2:1, fits true
+0.00 in 2: 50...85 44 lines fd2581d1e0359087, 2 - - - 4 - - - - - - -, fits true
+0.00 in 3: 45...80 44 lines 3ca1621b48bf5bb3, 3 - - - 5 - - - - - - -, fits true
+0.00 in 4: 52...87 44 lines d4b85c24e05c2725, 4 - - - 6 - - - - - - -, fits true
+0.00 in 5: 47...82 44 lines b2daf30d883801ee, 5 - - - 7 - - - - - - -, fits true
+0.00 in 6: 42...77 44 lines 2103371220a75763, 6 - - - -4 - - - - - - -, fits true
+0.00 in 7: 49...84 44 lines 80119f19d7bcd413, 7 - - - -3 - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, movement "First dance" of 0 at 0, swing 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+480 long
+  0: D5:4
+  1: C3:4
+0.00 without the beat after them 5 lines 227bb7fa0e10d63b, slurs 0
+0.00 bars 6..<12 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, closes 2, swing 0
+  0: B5:2 C5:2
+  1: C3:1
+bar 1
+words "3. Romance" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 2
+  0: D5:2 C5:2
+  1: C3:1
+bar 3
+tempo "Adagio." of 0 at 0, first true
+  0: E5:2 C5:2
+  1: C3:1
+bar 4
+  0: F5:2 C5:2
+  1: C3:1
+bar 5
+jump "D.C." of 0 at 1920, first true
+  0: G5:2 C5:2
+  1: C3:1
+0.00 without the beat after them 23 lines c8bfdc5ff9276cad, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 1
+  0: E5:2 C5:2
+  1: C3:1
+bar 2
+480 long
+  0: F5:4
+  1: C3:4
+0.00 without the beat after them 8 lines d23c156c272665b4, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: E5:2 C5:2
+  1: C3:1
+bar 1
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+bar 2
+metre 2/2, key 2, movement "SECOND DANCE" of 0 at 0, tempo 160 "Presto" of 0 at 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 3
+960 long
+  0: A5:2
+  1: C3:2
+0.00 without the beat after them 13 lines bf37c3885def63b8, slurs 0
+0.00 without what earlier versions did not keep: 41 lines 3dd0d1a571a37d10, fitted 44 lines 345fd91e4ab0370d, loose groups [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

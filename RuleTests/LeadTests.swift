@@ -100,6 +100,78 @@ import Testing
         reader.stop()
     }
 
+    /// What a free left hand plays of each chord: all of its notes, and the bass note lowest; struck together from below or from above, or one after another.
+    enum Touch: CaseIterable { case upward, downward, broken }
+    /// Every way with a free left hand, for a round in free tempo: what the page names, and of each symbol when it comes and all notes of its chord, the bass note an octave below them.
+    private func round(_ way: LeadWay) throws -> (passage: Passage, chords: [(tick: Int, keys: [Int])], tune: [(tick: Int, key: Int)]) {
+        let (settings, _) = try chosen(way), (reader, _, _, _) = session(.leads, settings)
+        reader.start(settings, waiting: false)
+        reader.stop()
+        let own = try #require(reader.passages.first).practice(isFree: true, keepsSecret: true), unders = try #require(own.tapping?.unders), types = try #require(own.music?.chords.flatMap { $0 })
+        own.free()
+        try #require(!unders.isEmpty && types.count == unders.count, "\(types.count) chords, \(unders.count) symbols")
+        let chords: [(tick: Int, keys: [Int])] = try zip(unders, types).map { under, type in
+            let name = try #require(own.tapping?.symbols.first { $0.tick == under.from && "CDEFGAB".contains($0.name.prefix(1)) }?.name), sign = name.dropFirst().prefix(1)
+            let naturals: [Character: Int] = ["C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11], natural = try #require(naturals[name.first!])
+            let root = sign == "♯" || sign == "#" ? natural + 1 : sign == "♭" || sign == "b" ? natural + 11 : natural
+            let tones: [Int] = type.intervals.map { (root + $0.semitones) % 12 + 36 }
+            return (under.from, [24 + under.bass] + tones.sorted())
+        }
+        let tune = own.hand == 1 ? [] : own.piece.notes.filter { $0.staff == 0 && $0.key > 0 && $0.end > $0.start }.map { ($0.start, $0.key) }
+        return (own, chords, tune)
+    }
+
+    /// Any notes that tell the chord are right, and in free tempo no key is wrong: a whole chord is one chord, whatever its keys come in, and the place in the music goes on with what is played, no further.
+    @Test(arguments: LeadWay.allCases.filter(\.isFree), Touch.allCases) func wholeChordsInFreeTempo(_ way: LeadWay, _ touch: Touch) throws {
+        let (own, chords, tune) = try round(way), ticks = Set(chords.map(\.tick) + tune.map(\.tick)).sorted()
+        var time = 1.0
+        for (number, tick) in ticks.enumerated() {
+            let chord = chords.first { $0.tick == tick }?.keys ?? []
+            for key in (touch == .downward ? chord.reversed() : chord) + tune.filter({ $0.tick == tick }).map(\.key) {
+                own.follow(key, at: time, velocity: 80)
+                time += touch == .broken ? 0.2 : 0.005
+            }
+            #expect(own.place <= (number + 1 < ticks.count ? ticks[number + 1] : tick), "after what stands at \(tick) the place is \(own.place)")
+            time += 0.5
+        }
+        #expect(own.extras.isEmpty, "\(own.extras.map { ($0.key, $0.tick) })")
+        let missing = own.piece.notes.indices.filter { own.isPlayed($0) && own.piece.notes[$0].key > 0 && own.piece.notes[$0].end > own.piece.notes[$0].start && own.marks[$0] != .right }
+        #expect(missing.isEmpty, "not green: \(missing.map { (own.piece.notes[$0].start, own.piece.notes[$0].key) })")
+    }
+
+    /// All orders of four keys.
+    private static let orders: [[Int]] = (0..<64).map { [$0 / 16, $0 / 4 % 4, $0 % 4] }.filter { Set($0).count == 3 }.map { $0 + [6 - $0.reduce(0, +)] }
+
+    /// What is struck together is one chord, in whichever order its keys arrive, also where it has most of its tones in common with the one before and the tune rests on its note. Its bass note and its third or
+    /// seventh are found, no key is a wrong one, and the next chord does not begin before it is struck.
+    @Test(arguments: orders) func aChordInAnyOrder(_ order: [Int]) {
+        // C, Em, Am, F, C7, C: the bass note, the keys above it, which of them tell the chord; and the tune.
+        let round: [(keys: [Int], telling: Set<Int>, tune: Int?)] = [
+            ([36, 52, 55, 60], [4], 76), ([40, 55, 59, 64], [7], nil), ([45, 52, 57, 60], [0], nil), ([41, 53, 57, 60], [9], 77), ([36, 52, 55, 58], [4, 10], nil), ([36, 52, 55, 60], [4], 76),
+        ]
+        var steps: [[Int]] = [], names: [Int] = [], sides: [Int] = [], free: [Int: Follower.Free] = [:]
+        for own in round {
+            let first = names.count
+            (free[first], free[first + 1]) = (.init(tones: [own.keys[0] % 12], isLow: true, top: 76), .init(tones: own.telling, isLow: false, top: 76))
+            names += [Follower.anywhere + own.keys[0] % 12, Follower.anywhere + own.telling.min()!]
+            if let tune = own.tune { names.append(tune) }
+            sides += [1, 1] + (own.tune == nil ? [] : [0])
+            steps.append(Array(first..<names.count))
+        }
+        let chords = round.enumerated().map { number, own in Follower.Chord(from: number, fits: Set(own.keys.map { $0 % 12 }), top: 76) }
+        var hands = Follower(steps, names: names, sides: sides, starts: [0], free: free, chords: chords), time = 1.0
+        for (number, own) in round.enumerated() {
+            let played: [Int] = order.map { own.keys[$0] } + [own.tune].compactMap { $0 }
+            for key in played {
+                hands.hear([key, Follower.anywhere + key % 12], at: time, velocity: 80)
+                time += 0.005
+                #expect(!hands.isSure || hands.fits && hands.now <= number, "key \(key) of chord \(number + 1): at \(hands.now + 1)")
+            }
+            time += 0.6
+        }
+        #expect(hands.isSure && hands.path.keys.sorted() == Array(names.indices), "\(hands.path.keys.sorted())")
+    }
+
     // MARK: The same of other trainings
 
     private static let common = #""once":true,"push":{"firstTempo":140},"gap":2,"gapSame":2,"waitForPedal":true"#

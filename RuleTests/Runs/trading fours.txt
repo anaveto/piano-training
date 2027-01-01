@@ -1,0 +1,872 @@
+    log 1000.000 improvisation starts, waits for the pedal
+    log 1000.000 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+0.00 exercise I-V-vi-IV fours in D, 16 bars, even, 0.0 copied, 0.0 a round, 0.0 before, 10 counted
+  0.00 to 4.00 D I tones 2+6+9 guide 6 scale 1+2+4+6+7+9+11 altered 
+  4.00 to 8.00 A V tones 1+4+9 guide 1 scale 1+2+4+6+7+9+11 altered 
+  8.00 to 12.00 Bm vi tones 2+6+11 guide 2 scale 1+2+4+6+7+9+11 altered 
+  12.00 to 16.00 G IV tones 2+7+11 guide 11 scale 1+2+4+6+7+9+11 altered 
+  16.00 to 20.00 D I tones 2+6+9 guide 6 scale 1+2+4+6+7+9+11 altered 
+  20.00 to 24.00 A V tones 1+4+9 guide 1 scale 1+2+4+6+7+9+11 altered 
+  24.00 to 28.00 Bm vi tones 2+6+11 guide 2 scale 1+2+4+6+7+9+11 altered 
+  28.00 to 32.00 G IV tones 2+7+11 guide 11 scale 1+2+4+6+7+9+11 altered 
+  32.00 to 36.00 D I tones 2+6+9 guide 6 scale 1+2+4+6+7+9+11 altered 
+  36.00 to 40.00 A V tones 1+4+9 guide 1 scale 1+2+4+6+7+9+11 altered 
+  40.00 to 44.00 Bm vi tones 2+6+11 guide 2 scale 1+2+4+6+7+9+11 altered 
+  44.00 to 48.00 G IV tones 2+7+11 guide 11 scale 1+2+4+6+7+9+11 altered 
+  48.00 to 52.00 D I tones 2+6+9 guide 6 scale 1+2+4+6+7+9+11 altered 
+  52.00 to 56.00 A V tones 1+4+9 guide 1 scale 1+2+4+6+7+9+11 altered 
+  56.00 to 60.00 Bm vi tones 2+6+11 guide 2 scale 1+2+4+6+7+9+11 altered 
+  60.00 to 64.00 G IV tones 2+7+11 guide 11 scale 1+2+4+6+7+9+11 altered 
+  the app: 50@0.00-3.90 0.80 54@0.00-3.90 0.80 57@0.00-3.90 0.80 49@4.00-7.90 0.80 52@4.00-7.90 0.80 57@4.00-7.90 0.80 50@8.00-11.90 0.80 54@8.00-11.90 0.80 59@8.00-11.90 0.80 50@12.00-15.90 0.80 55@12.00-15.90 0.80 59@12.00-15.90 0.80 50@16.00-19.90 0.80 54@16.00-19.90 0.80 57@16.00-19.90 0.80 49@20.00-23.90 0.80 52@20.00-23.90 0.80 57@20.00-23.90 0.80 50@24.00-27.90 0.80 54@24.00-27.90 0.80 59@24.00-27.90 0.80 50@28.00-31.90 0.80 55@28.00-31.90 0.80 59@28.00-31.90 0.80 50@32.00-35.90 0.80 54@32.00-35.90 0.80 57@32.00-35.90 0.80 49@36.00-39.90 0.80 52@36.00-39.90 0.80 57@36.00-39.90 0.80 50@40.00-43.90 0.80 54@40.00-43.90 0.80 59@40.00-43.90 0.80 50@44.00-47.90 0.80 55@44.00-47.90 0.80 59@44.00-47.90 0.80 50@48.00-51.90 0.80 54@48.00-51.90 0.80 57@48.00-51.90 0.80 49@52.00-55.90 0.80 52@52.00-55.90 0.80 57@52.00-55.90 0.80 50@56.00-59.90 0.80 54@56.00-59.90 0.80 59@56.00-59.90 0.80 50@60.00-63.90 0.80 55@60.00-63.90 0.80 59@60.00-63.90 0.80 38@0.00-1.90 1.00 45@2.00-3.90 1.00 33@4.00-5.90 1.00 40@6.00-7.90 1.00 35@8.00-9.90 1.00 42@10.00-11.90 1.00 43@12.00-13.90 1.00 50@14.00-15.90 1.00 38@16.00-17.90 1.00 45@18.00-19.90 1.00 33@20.00-21.90 1.00 40@22.00-23.90 1.00 35@24.00-25.90 1.00 42@26.00-27.90 1.00 43@28.00-29.90 1.00 50@30.00-31.90 1.00 38@32.00-33.90 1.00 45@34.00-35.90 1.00 33@36.00-37.90 1.00 40@38.00-39.90 1.00 35@40.00-41.90 1.00 42@42.00-43.90 1.00 43@44.00-45.90 1.00 50@46.00-47.90 1.00 38@48.00-49.90 1.00 45@50.00-51.90 1.00 33@52.00-53.90 1.00 40@54.00-55.90 1.00 35@56.00-57.90 1.00 42@58.00-59.90 1.00 43@60.00-61.90 1.00 50@62.00-63.90 1.00
+  the line: 
+0.00 what to do, number 1: Improvisation: trading fours | The app plays four bars; answer with four of your own.
+  What it is: Making up a line while the chords go by. You learn it like a language: first copy, then speak.
+  Trading fours: The app plays four bars, and the sign at the top counts you in. Then you answer with four, and so on.
+  How it goes on: If it was 80% right or more the first time, the next one comes. Otherwise the same stays, in free tempo and in time in turn, until it is 95% right in time, for 4 rounds in time at most. Skip leaves it.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note. m is also written −, mi or min, maj7 Δ, M7 or ma7, 7 dom7, dim °, ø m7♭5. In m(maj7) the m is for the third, the maj7 for the seventh. 5 or (no3): root and fifth alone. 6: add the sixth. sus4 or sus2: the fourth or the second instead of the third; sus alone is sus4. aug or +: a high fifth. 9, 11 and 13: with the seventh, and with the notes above the octave: 9 is the second, 11 the fourth, 13 the sixth. ♭ or ♯ before a number, or − or +: that note a half step lower or higher. add9, add2 or 2: the ninth without a seventh; add11 or add4: the eleventh. 6/9 or 69: sixth and ninth. alt: fifth and ninth each lowered or raised.
+  Which notes: The app plays four bars, then you do. They are marked in blue on the keyboard on the page; the dark ones belong to the current chord. Orange is what the app plays, green a key you play that fits, red one that does not.
+  What counts: How many notes fit.
+  From easy to hard: One chord, two chords, whole progressions; first two notes and a rhythm, then the notes of the chord, its scale, thirds and sevenths that lead from chord to chord, trading fours, a motif, altered scales.
+0.00 playing, beat -1, count · tempo 150 · turn listen · 0.0 of 0, 0 stray
+0.50 playing, beat 0, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+0.90 playing, beat 1, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+1.30 playing, beat 2, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+1.70 playing, beat 3, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+2.10 playing, beat 4, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+2.50 playing, beat 5, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+2.90 playing, beat 6, app · tempo 150 · turn soon(10) · 0.0 of 0, 0 stray
+3.30 playing, beat 7, app · tempo 150 · turn soon(9) · 0.0 of 0, 0 stray
+3.70 playing, beat 8, app · tempo 150 · turn soon(8) · 0.0 of 0, 0 stray
+4.10 playing, beat 9, app · tempo 150 · turn soon(7) · 0.0 of 0, 0 stray
+4.50 playing, beat 10, app · tempo 150 · turn soon(6) · 0.0 of 0, 0 stray
+4.90 playing, beat 11, app · tempo 150 · turn soon(5) · 0.0 of 0, 0 stray
+5.30 playing, beat 12, app · tempo 150 · turn soon(4) · 0.0 of 0, 0 stray
+5.70 playing, beat 13, app · tempo 150 · turn soon(3) · 0.0 of 0, 0 stray
+6.10 playing, beat 14, app · tempo 150 · turn soon(2) · 0.0 of 0, 0 stray
+6.50 playing, beat 15, app · tempo 150 · turn soon(1) · 0.0 of 0, 0 stray
+6.90 playing, beat 16, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+6.90 playing, beat 16, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+7.01 playing, beat 16, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+7.10 playing, beat 16, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+7.21 playing, beat 16, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+7.30 playing, beat 17, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+7.30 playing, beat 17, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+7.41 playing, beat 17, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+7.50 playing, beat 17, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+7.61 playing, beat 17, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+7.70 playing, beat 18, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+7.70 playing, beat 18, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+7.81 playing, beat 18, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+7.90 playing, beat 18, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+8.01 playing, beat 18, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.10 playing, beat 19, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.10 playing, beat 19, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+8.21 playing, beat 19, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.30 playing, beat 19, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+8.41 playing, beat 19, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.50 playing, beat 20, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.50 playing, beat 20, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+8.61 playing, beat 20, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.70 playing, beat 20, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+8.81 playing, beat 20, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.90 playing, beat 21, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+8.90 playing, beat 21, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+9.01 playing, beat 21, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+9.10 playing, beat 21, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+9.21 playing, beat 21, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+9.30 playing, beat 22, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+9.30 playing, beat 22, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+9.41 playing, beat 22, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+9.50 playing, beat 22, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+9.61 playing, beat 22, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+9.70 playing, beat 23, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+9.70 playing, beat 23, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+9.81 playing, beat 23, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+9.90 playing, beat 23, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+10.01 playing, beat 23, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.10 playing, beat 24, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.10 playing, beat 24, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+10.21 playing, beat 24, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.30 playing, beat 24, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+10.41 playing, beat 24, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.50 playing, beat 25, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.50 playing, beat 25, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+10.61 playing, beat 25, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.70 playing, beat 25, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+10.81 playing, beat 25, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.90 playing, beat 26, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+10.90 playing, beat 26, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+11.01 playing, beat 26, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+11.10 playing, beat 26, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+11.21 playing, beat 26, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+11.30 playing, beat 27, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+11.30 playing, beat 27, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+11.41 playing, beat 27, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+11.50 playing, beat 27, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+11.61 playing, beat 27, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+11.70 playing, beat 28, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+11.70 playing, beat 28, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+11.81 playing, beat 28, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+11.90 playing, beat 28, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+12.01 playing, beat 28, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.10 playing, beat 29, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.10 playing, beat 29, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+12.21 playing, beat 29, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.30 playing, beat 29, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+12.41 playing, beat 29, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.50 playing, beat 30, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.50 playing, beat 30, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+12.61 playing, beat 30, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.70 playing, beat 30, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+12.81 playing, beat 30, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.90 playing, beat 31, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+12.90 playing, beat 31, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+13.01 playing, beat 31, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+13.10 playing, beat 31, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+13.21 playing, beat 31, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+13.30 playing, beat 32, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+13.70 playing, beat 33, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+14.10 playing, beat 34, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+14.50 playing, beat 35, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+14.90 playing, beat 36, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+15.30 playing, beat 37, app · tempo 150 · turn listen · 0.0 of 0, 0 stray
+15.70 playing, beat 38, app · tempo 150 · turn soon(10) · 0.0 of 0, 0 stray
+16.10 playing, beat 39, app · tempo 150 · turn soon(9) · 0.0 of 0, 0 stray
+16.50 playing, beat 40, app · tempo 150 · turn soon(8) · 0.0 of 0, 0 stray
+16.90 playing, beat 41, app · tempo 150 · turn soon(7) · 0.0 of 0, 0 stray
+17.30 playing, beat 42, app · tempo 150 · turn soon(6) · 0.0 of 0, 0 stray
+17.70 playing, beat 43, app · tempo 150 · turn soon(5) · 0.0 of 0, 0 stray
+18.10 playing, beat 44, app · tempo 150 · turn soon(4) · 0.0 of 0, 0 stray
+18.50 playing, beat 45, app · tempo 150 · turn soon(3) · 0.0 of 0, 0 stray
+18.90 playing, beat 46, app · tempo 150 · turn soon(2) · 0.0 of 0, 0 stray
+19.30 playing, beat 47, app · tempo 150 · turn soon(1) · 0.0 of 0, 0 stray
+19.70 playing, beat 48, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+19.70 playing, beat 48, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+19.81 playing, beat 48, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+19.90 playing, beat 48, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+20.01 playing, beat 48, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.10 playing, beat 49, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.10 playing, beat 49, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+20.21 playing, beat 49, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.30 playing, beat 49, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+20.41 playing, beat 49, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.50 playing, beat 50, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.50 playing, beat 50, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+20.61 playing, beat 50, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.70 playing, beat 50, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+20.81 playing, beat 50, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.90 playing, beat 51, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+20.90 playing, beat 51, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+21.01 playing, beat 51, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+21.10 playing, beat 51, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+21.21 playing, beat 51, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+21.30 playing, beat 52, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+21.30 playing, beat 52, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+21.41 playing, beat 52, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+21.50 playing, beat 52, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+21.61 playing, beat 52, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+21.70 playing, beat 53, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+21.70 playing, beat 53, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+21.81 playing, beat 53, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+21.90 playing, beat 53, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+22.01 playing, beat 53, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.10 playing, beat 54, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.10 playing, beat 54, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+22.21 playing, beat 54, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.30 playing, beat 54, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+22.41 playing, beat 54, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.50 playing, beat 55, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.50 playing, beat 55, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+22.61 playing, beat 55, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.70 playing, beat 55, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+22.81 playing, beat 55, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.90 playing, beat 56, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+22.90 playing, beat 56, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+23.01 playing, beat 56, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+23.10 playing, beat 56, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+23.21 playing, beat 56, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+23.30 playing, beat 57, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+23.30 playing, beat 57, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+23.41 playing, beat 57, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+23.50 playing, beat 57, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+23.61 playing, beat 57, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+23.70 playing, beat 58, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+23.70 playing, beat 58, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+23.81 playing, beat 58, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+23.90 playing, beat 58, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+24.01 playing, beat 58, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.10 playing, beat 59, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.10 playing, beat 59, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+24.21 playing, beat 59, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.30 playing, beat 59, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+24.41 playing, beat 59, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.50 playing, beat 60, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.50 playing, beat 60, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+24.61 playing, beat 60, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.70 playing, beat 60, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+24.81 playing, beat 60, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.90 playing, beat 61, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+24.90 playing, beat 61, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+25.01 playing, beat 61, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+25.10 playing, beat 61, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 76 right
+25.21 playing, beat 61, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+25.30 playing, beat 62, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+25.30 playing, beat 62, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 71 right
+25.41 playing, beat 62, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+25.50 playing, beat 62, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 73 right
+25.61 playing, beat 62, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+25.70 playing, beat 63, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+25.70 playing, beat 63, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+25.81 playing, beat 63, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+25.90 playing, beat 63, own · tempo 150 · turn play · 0.0 of 0, 0 stray · down 74 right
+26.01 playing, beat 63, own · tempo 150 · turn play · 0.0 of 0, 0 stray
+    log 1026.100 report D: 100% right · 63 of 63 notes fit
+    log 1026.100 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+26.10 said, beat -1, count · tempo 150 · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+28.10 playing, beat 0, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+28.50 playing, beat 1, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+28.90 playing, beat 2, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+29.30 playing, beat 3, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+29.70 playing, beat 4, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+30.10 playing, beat 5, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+30.50 playing, beat 6, app · tempo 150 · turn soon(10) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+30.90 playing, beat 7, app · tempo 150 · turn soon(9) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+31.30 playing, beat 8, app · tempo 150 · turn soon(8) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+31.70 playing, beat 9, app · tempo 150 · turn soon(7) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+32.10 playing, beat 10, app · tempo 150 · turn soon(6) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+32.50 playing, beat 11, app · tempo 150 · turn soon(5) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+32.90 playing, beat 12, app · tempo 150 · turn soon(4) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+33.30 playing, beat 13, app · tempo 150 · turn soon(3) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+33.70 playing, beat 14, app · tempo 150 · turn soon(2) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+34.10 playing, beat 15, app · tempo 150 · turn soon(1) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+34.50 playing, beat 16, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+34.50 playing, beat 16, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+34.61 playing, beat 16, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+34.70 playing, beat 16, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+34.81 playing, beat 16, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+34.90 playing, beat 17, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+34.90 playing, beat 17, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+35.01 playing, beat 17, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+35.10 playing, beat 17, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+35.21 playing, beat 17, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+35.30 playing, beat 18, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+35.30 playing, beat 18, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+35.41 playing, beat 18, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+35.50 playing, beat 18, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+35.61 playing, beat 18, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+35.70 playing, beat 19, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+35.70 playing, beat 19, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+35.81 playing, beat 19, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+35.90 playing, beat 19, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+36.01 playing, beat 19, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.10 playing, beat 20, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.10 playing, beat 20, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+36.21 playing, beat 20, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.30 playing, beat 20, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+36.41 playing, beat 20, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.50 playing, beat 21, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.50 playing, beat 21, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+36.61 playing, beat 21, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.70 playing, beat 21, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+36.81 playing, beat 21, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.90 playing, beat 22, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+36.90 playing, beat 22, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+37.01 playing, beat 22, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+37.10 playing, beat 22, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+37.21 playing, beat 22, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+37.30 playing, beat 23, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+37.30 playing, beat 23, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+37.41 playing, beat 23, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+37.50 playing, beat 23, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+37.61 playing, beat 23, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+37.70 playing, beat 24, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+37.70 playing, beat 24, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+37.81 playing, beat 24, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+37.90 playing, beat 24, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+38.01 playing, beat 24, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.10 playing, beat 25, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.10 playing, beat 25, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+38.21 playing, beat 25, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.30 playing, beat 25, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+38.41 playing, beat 25, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.50 playing, beat 26, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.50 playing, beat 26, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+38.61 playing, beat 26, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.70 playing, beat 26, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+38.81 playing, beat 26, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.90 playing, beat 27, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+38.90 playing, beat 27, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+39.01 playing, beat 27, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+39.10 playing, beat 27, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+39.21 playing, beat 27, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+39.30 playing, beat 28, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+39.30 playing, beat 28, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+39.41 playing, beat 28, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+39.50 playing, beat 28, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+39.61 playing, beat 28, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+39.70 playing, beat 29, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+39.70 playing, beat 29, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+39.81 playing, beat 29, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+39.90 playing, beat 29, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+40.01 playing, beat 29, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+40.10 playing, beat 30, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+40.10 playing, beat 30, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+40.21 playing, beat 30, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+40.30 playing, beat 30, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+40.41 playing, beat 30, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+40.50 playing, beat 31, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+40.50 playing, beat 31, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+40.61 playing, beat 31, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+40.70 playing, beat 31, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+40.81 playing, beat 31, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+40.90 playing, beat 32, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+41.30 playing, beat 33, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+41.70 playing, beat 34, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+42.10 playing, beat 35, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+42.50 playing, beat 36, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+42.90 playing, beat 37, app · tempo 150 · turn listen · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+43.30 playing, beat 38, app · tempo 150 · turn soon(10) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+43.70 playing, beat 39, app · tempo 150 · turn soon(9) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+44.10 playing, beat 40, app · tempo 150 · turn soon(8) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+44.50 playing, beat 41, app · tempo 150 · turn soon(7) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+44.90 playing, beat 42, app · tempo 150 · turn soon(6) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+45.30 playing, beat 43, app · tempo 150 · turn soon(5) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+45.70 playing, beat 44, app · tempo 150 · turn soon(4) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+46.10 playing, beat 45, app · tempo 150 · turn soon(3) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+46.50 playing, beat 46, app · tempo 150 · turn soon(2) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+46.90 playing, beat 47, app · tempo 150 · turn soon(1) · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+47.30 playing, beat 48, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+47.30 playing, beat 48, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+47.41 playing, beat 48, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+47.50 playing, beat 48, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+47.61 playing, beat 48, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+47.70 playing, beat 49, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+47.70 playing, beat 49, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+47.81 playing, beat 49, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+47.90 playing, beat 49, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+48.01 playing, beat 49, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.10 playing, beat 50, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.10 playing, beat 50, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+48.21 playing, beat 50, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.30 playing, beat 50, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+48.41 playing, beat 50, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.50 playing, beat 51, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.50 playing, beat 51, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+48.61 playing, beat 51, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.70 playing, beat 51, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+48.81 playing, beat 51, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.90 playing, beat 52, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+48.90 playing, beat 52, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+49.01 playing, beat 52, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+49.10 playing, beat 52, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+49.21 playing, beat 52, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+49.30 playing, beat 53, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+49.30 playing, beat 53, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+49.41 playing, beat 53, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+49.50 playing, beat 53, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+49.61 playing, beat 53, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+49.70 playing, beat 54, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+49.70 playing, beat 54, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+49.81 playing, beat 54, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+49.90 playing, beat 54, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+50.01 playing, beat 54, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.10 playing, beat 55, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.10 playing, beat 55, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+50.21 playing, beat 55, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.30 playing, beat 55, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+50.41 playing, beat 55, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.50 playing, beat 56, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.50 playing, beat 56, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+50.61 playing, beat 56, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.70 playing, beat 56, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+50.81 playing, beat 56, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.90 playing, beat 57, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+50.90 playing, beat 57, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+51.01 playing, beat 57, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+51.10 playing, beat 57, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+51.21 playing, beat 57, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+51.30 playing, beat 58, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+51.30 playing, beat 58, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+51.41 playing, beat 58, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+51.50 playing, beat 58, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+51.61 playing, beat 58, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+51.70 playing, beat 59, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+51.70 playing, beat 59, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+51.81 playing, beat 59, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+51.90 playing, beat 59, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+52.01 playing, beat 59, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.10 playing, beat 60, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.10 playing, beat 60, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+52.21 playing, beat 60, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.30 playing, beat 60, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+52.41 playing, beat 60, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.50 playing, beat 61, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.50 playing, beat 61, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+52.61 playing, beat 61, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.70 playing, beat 61, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 76 right
+52.81 playing, beat 61, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.90 playing, beat 62, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+52.90 playing, beat 62, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 71 right
+53.01 playing, beat 62, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+53.10 playing, beat 62, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 73 right
+53.21 playing, beat 62, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+53.30 playing, beat 63, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+53.30 playing, beat 63, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+53.41 playing, beat 63, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+53.50 playing, beat 63, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit · down 74 right
+53.61 playing, beat 63, own · tempo 150 · turn play · 63.0 of 63, 0 stray · says D: 100% right · 63 of 63 notes fit
+    log 1053.700 report D: 100% right · 64 of 64 notes fit
+    log 1053.700 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+53.70 said, beat -1, count · tempo 150 · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+55.70 playing, beat 0, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+56.10 playing, beat 1, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+56.50 playing, beat 2, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+56.90 playing, beat 3, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+57.30 playing, beat 4, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+57.70 playing, beat 5, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+58.10 playing, beat 6, app · tempo 150 · turn soon(10) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+58.50 playing, beat 7, app · tempo 150 · turn soon(9) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+58.90 playing, beat 8, app · tempo 150 · turn soon(8) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+59.30 playing, beat 9, app · tempo 150 · turn soon(7) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+59.70 playing, beat 10, app · tempo 150 · turn soon(6) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+60.10 playing, beat 11, app · tempo 150 · turn soon(5) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+60.50 playing, beat 12, app · tempo 150 · turn soon(4) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+60.90 playing, beat 13, app · tempo 150 · turn soon(3) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+61.30 playing, beat 14, app · tempo 150 · turn soon(2) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+61.70 playing, beat 15, app · tempo 150 · turn soon(1) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.10 playing, beat 16, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.10 playing, beat 16, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+62.21 playing, beat 16, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.30 playing, beat 16, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+62.41 playing, beat 16, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.50 playing, beat 17, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.50 playing, beat 17, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+62.61 playing, beat 17, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.70 playing, beat 17, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+62.81 playing, beat 17, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.90 playing, beat 18, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+62.90 playing, beat 18, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+63.01 playing, beat 18, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+63.10 playing, beat 18, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+63.21 playing, beat 18, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+63.30 playing, beat 19, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+63.30 playing, beat 19, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+63.41 playing, beat 19, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+63.50 playing, beat 19, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+63.61 playing, beat 19, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+63.70 playing, beat 20, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+63.70 playing, beat 20, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+63.81 playing, beat 20, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+63.90 playing, beat 20, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+64.01 playing, beat 20, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.10 playing, beat 21, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.10 playing, beat 21, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+64.21 playing, beat 21, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.30 playing, beat 21, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+64.41 playing, beat 21, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.50 playing, beat 22, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.50 playing, beat 22, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+64.61 playing, beat 22, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.70 playing, beat 22, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+64.81 playing, beat 22, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.90 playing, beat 23, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+64.90 playing, beat 23, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+65.01 playing, beat 23, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+65.10 playing, beat 23, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+65.21 playing, beat 23, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+65.30 playing, beat 24, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+65.30 playing, beat 24, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+65.41 playing, beat 24, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+65.50 playing, beat 24, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+65.61 playing, beat 24, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+65.70 playing, beat 25, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+65.70 playing, beat 25, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+65.81 playing, beat 25, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+65.90 playing, beat 25, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+66.01 playing, beat 25, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.10 playing, beat 26, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.10 playing, beat 26, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+66.21 playing, beat 26, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.30 playing, beat 26, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+66.41 playing, beat 26, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.50 playing, beat 27, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.50 playing, beat 27, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+66.61 playing, beat 27, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.70 playing, beat 27, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+66.81 playing, beat 27, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.90 playing, beat 28, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+66.90 playing, beat 28, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+67.01 playing, beat 28, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+67.10 playing, beat 28, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+67.21 playing, beat 28, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+67.30 playing, beat 29, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+67.30 playing, beat 29, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+67.41 playing, beat 29, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+67.50 playing, beat 29, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+67.61 playing, beat 29, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+67.70 playing, beat 30, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+67.70 playing, beat 30, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+67.81 playing, beat 30, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+67.90 playing, beat 30, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+68.01 playing, beat 30, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+68.10 playing, beat 31, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+68.10 playing, beat 31, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+68.21 playing, beat 31, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+68.30 playing, beat 31, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+68.41 playing, beat 31, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+68.50 playing, beat 32, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+68.90 playing, beat 33, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+69.30 playing, beat 34, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+69.70 playing, beat 35, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+70.10 playing, beat 36, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+70.50 playing, beat 37, app · tempo 150 · turn listen · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+70.90 playing, beat 38, app · tempo 150 · turn soon(10) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+71.30 playing, beat 39, app · tempo 150 · turn soon(9) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+71.70 playing, beat 40, app · tempo 150 · turn soon(8) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+72.10 playing, beat 41, app · tempo 150 · turn soon(7) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+72.50 playing, beat 42, app · tempo 150 · turn soon(6) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+72.90 playing, beat 43, app · tempo 150 · turn soon(5) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+73.30 playing, beat 44, app · tempo 150 · turn soon(4) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+73.70 playing, beat 45, app · tempo 150 · turn soon(3) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+74.10 playing, beat 46, app · tempo 150 · turn soon(2) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+74.50 playing, beat 47, app · tempo 150 · turn soon(1) · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+74.90 playing, beat 48, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+74.90 playing, beat 48, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+75.01 playing, beat 48, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+75.10 playing, beat 48, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+75.21 playing, beat 48, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+75.30 playing, beat 49, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+75.30 playing, beat 49, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+75.41 playing, beat 49, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+75.50 playing, beat 49, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+75.61 playing, beat 49, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+75.70 playing, beat 50, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+75.70 playing, beat 50, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+75.81 playing, beat 50, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+75.90 playing, beat 50, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+76.01 playing, beat 50, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.10 playing, beat 51, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.10 playing, beat 51, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+76.21 playing, beat 51, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.30 playing, beat 51, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+76.41 playing, beat 51, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.50 playing, beat 52, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.50 playing, beat 52, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+76.61 playing, beat 52, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.70 playing, beat 52, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+76.81 playing, beat 52, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.90 playing, beat 53, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+76.90 playing, beat 53, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+77.01 playing, beat 53, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+77.10 playing, beat 53, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+77.21 playing, beat 53, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+77.30 playing, beat 54, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+77.30 playing, beat 54, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+77.41 playing, beat 54, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+77.50 playing, beat 54, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+77.61 playing, beat 54, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+77.70 playing, beat 55, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+77.70 playing, beat 55, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+77.81 playing, beat 55, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+77.90 playing, beat 55, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+78.01 playing, beat 55, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.10 playing, beat 56, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.10 playing, beat 56, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+78.21 playing, beat 56, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.30 playing, beat 56, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+78.41 playing, beat 56, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.50 playing, beat 57, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.50 playing, beat 57, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+78.61 playing, beat 57, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.70 playing, beat 57, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+78.81 playing, beat 57, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.90 playing, beat 58, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+78.90 playing, beat 58, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+79.01 playing, beat 58, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+79.10 playing, beat 58, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+79.21 playing, beat 58, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+79.30 playing, beat 59, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+79.30 playing, beat 59, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+79.41 playing, beat 59, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+79.50 playing, beat 59, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+79.61 playing, beat 59, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+79.70 playing, beat 60, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+79.70 playing, beat 60, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+79.81 playing, beat 60, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+79.90 playing, beat 60, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+80.01 playing, beat 60, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.10 playing, beat 61, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.10 playing, beat 61, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+80.21 playing, beat 61, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.30 playing, beat 61, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+80.41 playing, beat 61, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.50 playing, beat 62, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.50 playing, beat 62, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+80.61 playing, beat 62, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.70 playing, beat 62, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+80.81 playing, beat 62, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.90 playing, beat 63, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+80.90 playing, beat 63, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+81.01 playing, beat 63, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+81.10 playing, beat 63, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+81.21 playing, beat 63, own · tempo 150 · turn play · 127.0 of 127, 0 stray · says D: 100% right · 64 of 64 notes fit
+    log 1081.300 report D: 100% right · 64 of 64 notes fit
+    log 1081.300 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+81.30 said, beat -1, count · tempo 150 · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+83.30 playing, beat 0, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+83.70 playing, beat 1, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+84.10 playing, beat 2, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+84.50 playing, beat 3, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+84.90 playing, beat 4, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+85.30 playing, beat 5, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+85.70 playing, beat 6, app · tempo 150 · turn soon(10) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+86.10 playing, beat 7, app · tempo 150 · turn soon(9) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+86.50 playing, beat 8, app · tempo 150 · turn soon(8) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+86.90 playing, beat 9, app · tempo 150 · turn soon(7) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+87.30 playing, beat 10, app · tempo 150 · turn soon(6) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+87.70 playing, beat 11, app · tempo 150 · turn soon(5) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+88.10 playing, beat 12, app · tempo 150 · turn soon(4) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+88.50 playing, beat 13, app · tempo 150 · turn soon(3) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+88.90 playing, beat 14, app · tempo 150 · turn soon(2) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+89.30 playing, beat 15, app · tempo 150 · turn soon(1) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+89.70 playing, beat 16, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+89.70 playing, beat 16, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+89.81 playing, beat 16, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+89.90 playing, beat 16, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+90.01 playing, beat 16, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.10 playing, beat 17, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.10 playing, beat 17, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+90.21 playing, beat 17, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.30 playing, beat 17, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+90.41 playing, beat 17, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.50 playing, beat 18, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.50 playing, beat 18, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+90.61 playing, beat 18, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.70 playing, beat 18, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+90.81 playing, beat 18, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.90 playing, beat 19, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+90.90 playing, beat 19, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+91.01 playing, beat 19, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+91.10 playing, beat 19, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+91.21 playing, beat 19, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+91.30 playing, beat 20, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+91.30 playing, beat 20, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+91.41 playing, beat 20, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+91.50 playing, beat 20, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+91.61 playing, beat 20, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+91.70 playing, beat 21, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+91.70 playing, beat 21, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+91.81 playing, beat 21, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+91.90 playing, beat 21, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+92.01 playing, beat 21, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.10 playing, beat 22, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.10 playing, beat 22, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+92.21 playing, beat 22, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.30 playing, beat 22, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+92.41 playing, beat 22, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.50 playing, beat 23, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.50 playing, beat 23, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+92.61 playing, beat 23, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.70 playing, beat 23, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+92.81 playing, beat 23, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.90 playing, beat 24, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+92.90 playing, beat 24, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+93.01 playing, beat 24, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+93.10 playing, beat 24, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+93.21 playing, beat 24, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+93.30 playing, beat 25, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+93.30 playing, beat 25, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+93.41 playing, beat 25, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+93.50 playing, beat 25, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+93.61 playing, beat 25, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+93.70 playing, beat 26, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+93.70 playing, beat 26, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+93.81 playing, beat 26, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+93.90 playing, beat 26, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+94.01 playing, beat 26, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.10 playing, beat 27, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.10 playing, beat 27, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+94.21 playing, beat 27, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.30 playing, beat 27, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+94.41 playing, beat 27, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.50 playing, beat 28, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.50 playing, beat 28, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+94.61 playing, beat 28, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.70 playing, beat 28, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+94.81 playing, beat 28, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.90 playing, beat 29, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+94.90 playing, beat 29, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+95.01 playing, beat 29, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+95.10 playing, beat 29, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+95.21 playing, beat 29, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+95.30 playing, beat 30, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+95.30 playing, beat 30, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+95.41 playing, beat 30, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+95.50 playing, beat 30, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+95.61 playing, beat 30, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+95.70 playing, beat 31, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+95.70 playing, beat 31, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+95.81 playing, beat 31, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+95.90 playing, beat 31, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+96.01 playing, beat 31, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+96.10 playing, beat 32, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+96.50 playing, beat 33, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+96.90 playing, beat 34, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+97.30 playing, beat 35, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+97.70 playing, beat 36, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+98.10 playing, beat 37, app · tempo 150 · turn listen · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+98.50 playing, beat 38, app · tempo 150 · turn soon(10) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+98.90 playing, beat 39, app · tempo 150 · turn soon(9) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+99.30 playing, beat 40, app · tempo 150 · turn soon(8) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+99.70 playing, beat 41, app · tempo 150 · turn soon(7) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+100.10 playing, beat 42, app · tempo 150 · turn soon(6) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+100.50 playing, beat 43, app · tempo 150 · turn soon(5) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+100.90 playing, beat 44, app · tempo 150 · turn soon(4) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+101.30 playing, beat 45, app · tempo 150 · turn soon(3) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+101.70 playing, beat 46, app · tempo 150 · turn soon(2) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+102.10 playing, beat 47, app · tempo 150 · turn soon(1) · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+102.50 playing, beat 48, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+102.50 playing, beat 48, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+102.61 playing, beat 48, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+102.70 playing, beat 48, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+102.81 playing, beat 48, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+102.90 playing, beat 49, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+102.90 playing, beat 49, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+103.01 playing, beat 49, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+103.10 playing, beat 49, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+103.21 playing, beat 49, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+103.30 playing, beat 50, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+103.30 playing, beat 50, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+103.41 playing, beat 50, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+103.50 playing, beat 50, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+103.61 playing, beat 50, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+103.70 playing, beat 51, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+103.70 playing, beat 51, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+103.81 playing, beat 51, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+103.90 playing, beat 51, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+104.01 playing, beat 51, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.10 playing, beat 52, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.10 playing, beat 52, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+104.21 playing, beat 52, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.30 playing, beat 52, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+104.41 playing, beat 52, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.50 playing, beat 53, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.50 playing, beat 53, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+104.61 playing, beat 53, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.70 playing, beat 53, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+104.81 playing, beat 53, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.90 playing, beat 54, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+104.90 playing, beat 54, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+105.01 playing, beat 54, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+105.10 playing, beat 54, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+105.21 playing, beat 54, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+105.30 playing, beat 55, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+105.30 playing, beat 55, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+105.41 playing, beat 55, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+105.50 playing, beat 55, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+105.61 playing, beat 55, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+105.70 playing, beat 56, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+105.70 playing, beat 56, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+105.81 playing, beat 56, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+105.90 playing, beat 56, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+106.01 playing, beat 56, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.10 playing, beat 57, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.10 playing, beat 57, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+106.21 playing, beat 57, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.30 playing, beat 57, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+106.41 playing, beat 57, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.50 playing, beat 58, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.50 playing, beat 58, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+106.61 playing, beat 58, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.70 playing, beat 58, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+106.81 playing, beat 58, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.90 playing, beat 59, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+106.90 playing, beat 59, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+107.01 playing, beat 59, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+107.10 playing, beat 59, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+107.21 playing, beat 59, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+107.30 playing, beat 60, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+107.30 playing, beat 60, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+107.41 playing, beat 60, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+107.50 playing, beat 60, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+107.61 playing, beat 60, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+107.70 playing, beat 61, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+107.70 playing, beat 61, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+107.81 playing, beat 61, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+107.90 playing, beat 61, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+108.01 playing, beat 61, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+108.10 playing, beat 62, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+108.10 playing, beat 62, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+108.21 playing, beat 62, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+108.30 playing, beat 62, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+108.41 playing, beat 62, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+108.50 playing, beat 63, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+108.50 playing, beat 63, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+108.61 playing, beat 63, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+108.70 playing, beat 63, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+108.81 playing, beat 63, own · tempo 150 · turn play · 191.0 of 191, 0 stray · says D: 100% right · 64 of 64 notes fit
+    log 1108.900 report D: 100% right · 64 of 64 notes fit
+    log 1108.900 solo I-V-vi-IV:fours in D bars=16 tempo=150 from=0.0 counted=0.0 swing=50
+108.90 said, beat -1, count · tempo 150 · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+110.90 playing, beat 0, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+111.30 playing, beat 1, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+111.70 playing, beat 2, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+112.10 playing, beat 3, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+112.50 playing, beat 4, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+112.90 playing, beat 5, app · tempo 150 · turn listen · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+113.30 playing, beat 6, app · tempo 150 · turn soon(10) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+113.70 playing, beat 7, app · tempo 150 · turn soon(9) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+114.10 playing, beat 8, app · tempo 150 · turn soon(8) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+114.50 playing, beat 9, app · tempo 150 · turn soon(7) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+114.90 playing, beat 10, app · tempo 150 · turn soon(6) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+115.30 playing, beat 11, app · tempo 150 · turn soon(5) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+115.70 playing, beat 12, app · tempo 150 · turn soon(4) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+116.10 playing, beat 13, app · tempo 150 · turn soon(3) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+116.50 playing, beat 14, app · tempo 150 · turn soon(2) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+116.90 playing, beat 15, app · tempo 150 · turn soon(1) · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+117.30 playing, beat 16, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+117.30 playing, beat 16, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+117.41 playing, beat 16, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+117.50 playing, beat 16, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+117.61 playing, beat 16, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+117.70 playing, beat 17, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+117.70 playing, beat 17, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+117.81 playing, beat 17, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+117.90 playing, beat 17, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+118.01 playing, beat 17, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.10 playing, beat 18, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.10 playing, beat 18, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+118.21 playing, beat 18, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.30 playing, beat 18, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+118.41 playing, beat 18, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.50 playing, beat 19, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.50 playing, beat 19, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+118.61 playing, beat 19, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.70 playing, beat 19, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+118.81 playing, beat 19, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.90 playing, beat 20, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+118.90 playing, beat 20, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+119.01 playing, beat 20, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+119.10 playing, beat 20, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 76 right
+119.21 playing, beat 20, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+119.30 playing, beat 21, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+119.30 playing, beat 21, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 71 right
+119.41 playing, beat 21, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+119.50 playing, beat 21, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 73 right
+119.61 playing, beat 21, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+119.70 playing, beat 22, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+119.70 playing, beat 22, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+119.81 playing, beat 22, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+119.90 playing, beat 22, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit · down 74 right
+120.01 playing, beat 22, own · tempo 150 · turn play · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+    log 1120.010 improvisation stops
+120.01 stopped, beat -1, count · tempo 150 · 255.0 of 255, 0 stray · says D: 100% right · 64 of 64 notes fit
+120.01 the app played 116 115 116 118 117
+120.01 beats 
+120.01 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:fours:notes","key":9,"kind":"solo","notes":[[7920,73,0,2,0,132,80],[8159,74,0,2,0,132,80],[8400,74,0,2,0,132,80],[8640,76,0,2,0,132,80],[8879,71,0,2,0,132,80],[9120,73,0,2,0,132,80],[9359,74,0,2,0,132,80],[9600,74,0,2,0,132,80],[9840,76,0,2,0,132,80],[10079,71,0,2,0,132,80],[10320,73,0,2,0,132,80],[10559,74,0,2,0,132,80],[10800,74,0,2,0,132,80],[11040,76,0,2,0,132,80],[11279,71,0,2,0,132,80],[11520,73,0,2,0,132,80],[11759,74,0,2,0,132,80],[12000,74,0,2,0,132,80],[12240,76,0,2,0,132,80],[12479,71,0,2,0,132,80],[12720,73,0,2,0,132,80],[12959,74,0,2,0,132,80],[13200,74,0,2,0,132,80],[13440,76,0,2,0,132,80],[13679,71,0,2,0,132,80],[13920,73,0,2,0,132,80],[14159,74,0,2,0,132,80],[14400,74,0,2,0,132,80],[14640,76,0,2,0,132,80],[14879,71,0,2,0,132,80],[15120,73,0,2,0,132,80],[23040,74,0,2,0,132,80],[23279,74,0,2,0,132,80],[23520,76,0,2,0,132,80],[23759,71,0,2,0,132,80],[24000,73,0,2,0,132,80],[24240,74,0,2,0,132,80],[24479,74,0,2,0,132,80],[24720,76,0,2,0,132,80],[24959,71,0,2,0,132,80],[25200,73,0,2,0,132,80],[25440,74,0,2,0,132,80],[25679,74,0,2,0,132,80],[25920,76,0,2,0,132,80],[26159,71,0,2,0,132,80],[26400,73,0,2,0,132,80],[26640,74,0,2,0,132,80],[26879,74,0,2,0,132,80],[27120,76,0,2,0,132,80],[27359,71,0,2,0,132,80],[27600,73,0,2,0,132,80],[27840,74,0,2,0,132,80],[28079,74,0,2,0,132,80],[28319,76,0,2,0,132,80],[28559,71,0,2,0,132,80],[28800,73,0,2,0,132,80],[29040,74,0,2,0,131,80],[29280,74,0,2,0,131,80],[29519,76,0,2,0,132,80],[29759,71,0,2,0,132,80],[30000,73,0,2,0,132,80],[30240,74,0,2,0,131,80],[30480,74,0,2,0,131,80]],"share":1,"tempo":150,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:fours:notes","key":9,"kind":"solo","notes":[[7680,71,0,2,0,131,80],[7919,73,0,2,0,132,80],[8159,74,0,2,0,132,80],[8400,74,0,2,0,132,80],[8640,76,0,2,0,131,80],[8880,71,0,2,0,131,80],[9119,73,0,2,0,132,80],[9359,74,0,2,0,132,80],[9600,74,0,2,0,132,80],[9840,76,0,2,0,131,80],[10080,71,0,2,0,131,80],[10319,73,0,2,0,132,80],[10559,74,0,2,0,132,80],[10800,74,0,2,0,132,80],[11040,76,0,2,0,131,80],[11280,71,0,2,0,131,80],[11519,73,0,2,0,132,80],[11759,74,0,2,0,132,80],[12000,74,0,2,0,132,80],[12240,76,0,2,0,131,80],[12480,71,0,2,0,131,80],[12719,73,0,2,0,132,80],[12959,74,0,2,0,132,80],[13200,74,0,2,0,132,80],[13440,76,0,2,0,131,80],[13680,71,0,2,0,131,80],[13919,73,0,2,0,132,80],[14159,74,0,2,0,132,80],[14400,74,0,2,0,132,80],[14640,76,0,2,0,131,80],[14880,71,0,2,0,131,80],[15119,73,0,2,0,132,80],[23040,74,0,2,0,131,80],[23280,74,0,2,0,131,80],[23519,76,0,2,0,132,80],[23759,71,0,2,0,132,80],[24000,73,0,2,0,132,80],[24240,74,0,2,0,131,80],[24480,74,0,2,0,131,80],[24719,76,0,2,0,132,80],[24959,71,0,2,0,132,80],[25200,73,0,2,0,132,80],[25440,74,0,2,0,131,80],[25680,74,0,2,0,131,80],[25919,76,0,2,0,132,80],[26159,71,0,2,0,132,80],[26400,73,0,2,0,132,80],[26640,74,0,2,0,131,80],[26880,74,0,2,0,131,80],[27119,76,0,2,0,132,80],[27359,71,0,2,0,132,80],[27600,73,0,2,0,132,80],[27840,74,0,2,0,131,80],[28080,74,0,2,0,131,80],[28319,76,0,2,0,132,80],[28559,71,0,2,0,132,80],[28800,73,0,2,0,132,80],[29040,74,0,2,0,131,80],[29280,74,0,2,0,131,80],[29519,76,0,2,0,132,80],[29759,71,0,2,0,132,80],[30000,73,0,2,0,132,80],[30240,74,0,2,0,131,80],[30480,74,0,2,0,131,80]],"share":1,"tempo":150,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:fours:notes","key":9,"kind":"solo","notes":[[7680,71,0,2,0,131,80],[7919,73,0,2,0,132,80],[8159,74,0,2,0,132,80],[8400,74,0,2,0,132,80],[8640,76,0,2,0,131,80],[8880,71,0,2,0,131,80],[9119,73,0,2,0,132,80],[9359,74,0,2,0,132,80],[9600,74,0,2,0,132,80],[9840,76,0,2,0,131,80],[10080,71,0,2,0,131,80],[10319,73,0,2,0,132,80],[10559,74,0,2,0,132,80],[10800,74,0,2,0,132,80],[11040,76,0,2,0,131,80],[11280,71,0,2,0,131,80],[11519,73,0,2,0,132,80],[11759,74,0,2,0,132,80],[12000,74,0,2,0,132,80],[12240,76,0,2,0,131,80],[12480,71,0,2,0,131,80],[12719,73,0,2,0,132,80],[12959,74,0,2,0,132,80],[13200,74,0,2,0,132,80],[13440,76,0,2,0,131,80],[13680,71,0,2,0,131,80],[13919,73,0,2,0,132,80],[14159,74,0,2,0,132,80],[14400,74,0,2,0,132,80],[14640,76,0,2,0,131,80],[14880,71,0,2,0,131,80],[15119,73,0,2,0,132,80],[23040,74,0,2,0,131,80],[23280,74,0,2,0,131,80],[23519,76,0,2,0,132,80],[23759,71,0,2,0,132,80],[24000,73,0,2,0,132,80],[24240,74,0,2,0,131,80],[24480,74,0,2,0,131,80],[24719,76,0,2,0,132,80],[24959,71,0,2,0,132,80],[25200,73,0,2,0,132,80],[25440,74,0,2,0,131,80],[25680,74,0,2,0,131,80],[25919,76,0,2,0,132,80],[26159,71,0,2,0,132,80],[26400,73,0,2,0,132,80],[26640,74,0,2,0,131,80],[26880,74,0,2,0,131,80],[27119,76,0,2,0,132,80],[27359,71,0,2,0,132,80],[27600,73,0,2,0,132,80],[27840,74,0,2,0,131,80],[28080,74,0,2,0,131,80],[28319,76,0,2,0,132,80],[28559,71,0,2,0,132,80],[28800,73,0,2,0,132,80],[29040,74,0,2,0,131,80],[29280,74,0,2,0,131,80],[29519,76,0,2,0,132,80],[29759,71,0,2,0,132,80],[30000,73,0,2,0,132,80],[30240,74,0,2,0,131,80],[30480,74,0,2,0,131,80]],"share":1,"tempo":150,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:fours:notes","key":9,"kind":"solo","notes":[[7680,71,0,2,0,131,80],[7919,73,0,2,0,132,80],[8159,74,0,2,0,132,80],[8400,74,0,2,0,132,80],[8640,76,0,2,0,131,80],[8880,71,0,2,0,131,80],[9119,73,0,2,0,132,80],[9359,74,0,2,0,132,80],[9600,74,0,2,0,132,80],[9840,76,0,2,0,131,80],[10080,71,0,2,0,131,80],[10319,73,0,2,0,132,80],[10559,74,0,2,0,132,80],[10800,74,0,2,0,132,80],[11040,76,0,2,0,131,80],[11280,71,0,2,0,131,80],[11519,73,0,2,0,132,80],[11759,74,0,2,0,132,80],[12000,74,0,2,0,132,80],[12240,76,0,2,0,131,80],[12480,71,0,2,0,131,80],[12719,73,0,2,0,132,80],[12959,74,0,2,0,132,80],[13200,74,0,2,0,132,80],[13440,76,0,2,0,131,80],[13680,71,0,2,0,131,80],[13919,73,0,2,0,132,80],[14159,74,0,2,0,132,80],[14400,74,0,2,0,132,80],[14640,76,0,2,0,131,80],[14880,71,0,2,0,131,80],[15119,73,0,2,0,132,80],[23040,74,0,2,0,131,80],[23280,74,0,2,0,131,80],[23519,76,0,2,0,132,80],[23759,71,0,2,0,132,80],[24000,73,0,2,0,132,80],[24240,74,0,2,0,131,80],[24480,74,0,2,0,131,80],[24719,76,0,2,0,132,80],[24959,71,0,2,0,132,80],[25200,73,0,2,0,132,80],[25440,74,0,2,0,131,80],[25680,74,0,2,0,131,80],[25919,76,0,2,0,132,80],[26159,71,0,2,0,132,80],[26400,73,0,2,0,132,80],[26640,74,0,2,0,131,80],[26880,74,0,2,0,131,80],[27119,76,0,2,0,132,80],[27359,71,0,2,0,132,80],[27600,73,0,2,0,132,80],[27840,74,0,2,0,131,80],[28080,74,0,2,0,131,80],[28319,76,0,2,0,132,80],[28559,71,0,2,0,132,80],[28800,73,0,2,0,132,80],[29040,74,0,2,0,131,80],[29280,74,0,2,0,131,80],[29519,76,0,2,0,132,80],[29759,71,0,2,0,132,80],[30000,73,0,2,0,132,80],[30240,74,0,2,0,131,80],[30480,74,0,2,0,131,80]],"share":1,"tempo":150,"wrong":[]}
+120.01 file /statistics/2026-11-06.json
+  {"solo I-V-vi-IV:fours":{"count":255,"points":255}}

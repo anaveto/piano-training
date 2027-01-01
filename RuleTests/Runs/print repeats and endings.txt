@@ -1,0 +1,97 @@
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:1
+  1: C3:1
+bar 1
+opens true
+  0: C5:1
+  1: C3:1
+bar 2
+closes 3, ending 1., 2.
+  0: C5:1
+  1: C3:1
+bar 3
+ending 3, edge dotted
+  0: C5:1
+  1: C3:1
+bar 4
+ending 2, edge dashed
+  0: C5:1
+  1: C3:1
+bar 5
+closes 2, ending 2
+  0: C5:1
+  1: C3:1
+bar 6
+  0: C5:1
+  1: C3:1
+bar 7
+ending 1
+  0: C5:1
+  1: C3:1
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<4), Range(4..<8)], missing [], 47 lines 1979b8901c216bea
+0.00 as it is, over its file: the file itself, changed: 53 lines 6cc77a8cb67d4955
+0.00 "Made up" "" by "" "" from "" "", 8 bars, free 0 0 0 0 0 0 0 0
+0.00 notes n0 0 0:0:72, n1 0 0:0:48, n2 1 1:0:72, n3 1 1:0:48, n4 2 2:0:72, n5 2 2:0:48, n6 3 3:0:72, n7 3 3:0:48, n8 4 4:0:72, n9 4 4:0:48, n10 5 5:0:72, n11 5 5:0:48, n12 6 6:0:72, n13 6 6:0:48, n14 7 7:0:72, n15 7 7:0:48
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n1](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:right](bar-style=regular)
+measure[number:2]
+  barline[location:left](bar-style=heavy-light repeat[direction:forward])
+  note[id:n2](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n3](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:3]
+  barline[location:left](ending[number:1,2 type:start]=1., 2.)
+  note[id:n4](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n5](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:right](ending[number:1,2 type:stop] repeat[direction:backward times:3])
+measure[number:4]
+  barline[location:left](ending[number:3 type:start]=3.)
+  note[id:n6](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n7](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:right](ending[number:3 type:discontinue])
+measure[number:5]
+  barline[location:left](bar-style=dotted ending[number:2 type:start])
+  note[id:n8](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n9](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:middle](bar-style=dashed)
+measure[number:6]
+  note[id:n10](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n11](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:right](ending[number:2 type:discontinue] repeat[direction:backward times:one])
+measure[number:7]
+  note[id:n12](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n13](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline(ending[number:7 type:stop])
+measure[number:8]
+  barline[location:left](ending[type:start])
+  note[id:n14](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n15](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:right](ending[number:1 type:discontinue])
+0.00 lines at [1, 2, 5]
+52 lines 2a46da55715d1e2f
+0.00 lines at [0, 3, 99]
+50 lines b7a5ce267385c9ef
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n8](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 34
+line 0: 8 bars ["41.9", "64.3", "84.5", "103.1", "124.3", "144.5", "163.3", "182"], scale 1, staves ["5", "27.6"], from 0 to 28, right 182.1, 16 notes, touching []
+  173 lines 9364916c9892588f

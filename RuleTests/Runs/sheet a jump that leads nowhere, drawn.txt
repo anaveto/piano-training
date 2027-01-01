@@ -1,0 +1,52 @@
+0.00 lines [Range(0..<4)], missing [], reasons [], unread []
+spots 0.0.0.0 0.0.1.0 0.1.0.0 1.0.0.0 1.0.1.0 1.1.0.0 2.0.0.0 2.0.1.0 2.1.0.0 3.0.0.0 3.0.1.0 3.1.0.0
+C 4/4, exercise 0, upbeat 0, 7680 long, swings [], counted ["0 4/4", "1920 4/4", "3840 4/4", "5760 4/4"], signs [], extras []
+note 0: 0+960:72 0.1 plain
+note 1: 960+960:72 0.1 plain
+note 2: 0+1920:48 1.5 plain
+note 3: 1920+960:74 0.1 plain
+note 4: 2880+960:72 0.1 plain
+note 5: 1920+1920:48 1.5 plain
+note 6: 3840+960:76 0.1 plain
+note 7: 4800+960:72 0.1 plain
+note 8: 3840+1920:48 1.5 plain
+note 9: 5760+960:77 0.1 plain
+note 10: 6720+960:72 0.1 plain
+note 11: 5760+1920:48 1.5 plain
+line 0
+from 0 to 7680, 22.6 high, staves 5.6 15.6, edges 29.7 52.8 75.9 129.9
+columns 0:8.4 960:19.1 1920:31.6 2880:42.2 3840:54.7 4800:65.3 5760:77.8 6720:103.9 7680:130
+-1: e050@0.7,8.6 e084@4.3,6.6 e084@4.3,8.6 e062@0.7,16.6 e084@4.3,16.6 e084@4.3,18.6 e047@54.7,3 |0.1,5.6-,19.6*27 |29.7,5.6-,9.6*27 |29.7,15.6-,19.6*27 |29.7,9.6-,15.6*27 |52.8,5.6-,9.6*27 |52.8,15.6-,19.6*27 |52.8,9.6-,15.6*27 |75.9,5.6-,9.6*27 |75.9,15.6-,19.6*27 |75.9,9.6-,15.6*27 |129.9,5.6-,9.6*27 |129.9,15.6-,19.6*27 |129.9,9.6-,15.6*27 curve 7 -2.4,12.6 to 0.5,19.5 curve 7 -2.4,5.7 to 0.5,12.6
+0: e0a3@8.4,7.1 |8.5,7.3-,10.6*18
+1: e0a3@19.1,7.1 |19.1,7.3-,10.6*18
+2: e0a2@8.4,18.1
+3: e0a3@31.6,6.6 |31.6,6.8-,10.1*18
+4: e0a3@42.2,7.1 |42.2,7.3-,10.6*18
+5: e0a2@31.6,18.1
+6: e0a3@54.7,6.1 |54.8,6.3-,9.6*18
+7: e0a3@65.3,7.1 |65.4,7.3-,10.6*18
+8: e0a2@54.7,18.1
+9: e0a3@77.8,5.6 |77.9,5.8-,9.1*18
+10: e0a3@103.9,7.1 |103.9,7.3-,10.6*18
+11: e0a2@77.8,18.1
+word 52.8,4.9 0.0 "D.S." 405.0 bold
+word 65.3,4.9 0.0 "Gavotte D.C." 405.0 bold
+word 77.8,4.4 0.0 "play repeats after D.C. al Fine" 405.0 bold
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1), Range(1..<2), Range(2..<3), Range(3..<4)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 9 signs, 16 strokes, 2 curves, 0 words, 6 lines 9d5fa4bf13caad72
+line 1: 1920 to 3840, 20 high, staves 3 13, 5 signs, 16 strokes, 2 curves, 1 words, 7 lines bdf1fa04695b79ff
+line 2: 3840 to 5760, 20.4 high, staves 3.4 13.4, 6 signs, 16 strokes, 2 curves, 1 words, 7 lines c99ef4961bf7a525
+line 3: 5760 to 7680, 20 high, staves 3 13, 5 signs, 16 strokes, 2 curves, 1 words, 7 lines aaaba94b0917be95
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241
+0.00 2 bars at the most: lines [Range(0..<2), Range(2..<3), Range(3..<4)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 12 signs, 21 strokes, 2 curves, 1 words, 10 lines 66ad830f1772655a
+line 1: 3840 to 5760, 20.4 high, staves 3.4 13.4, 6 signs, 16 strokes, 2 curves, 1 words, 7 lines fa5dadaf9c74eecf
+line 2: 5760 to 7680, 20 high, staves 3 13, 5 signs, 16 strokes, 2 curves, 1 words, 7 lines c404f69db2a1f7e5
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<4)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 9 signs, 16 strokes, 2 curves, 0 words, 6 lines a4f863b4c3093540
+line 1: 1920 to 7680, 22.6 high, staves 5.6 15.6, 12 signs, 26 strokes, 2 curves, 3 words, 15 lines 51e9763e9249b1db
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<4)], missing []
+line 0: 0 to 7680, 22.6 high, staves 5.6 15.6, 19 signs, 31 strokes, 2 curves, 3 words, 18 lines ab886c11072deb00
+notes 12 lines 9be0ba9d3494cde2, spots 12 lines c1b293962168b241

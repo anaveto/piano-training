@@ -1,0 +1,214 @@
+0.00 {"kind":"ear","notes":[60,60],"played":[60,61],"right":false} → e e.down.0 e.row.2 0.0/1; e e.note.0 e.row.2 1.0/1
+0.00 {"kind":"byear","chord":"interval:u1","symbol":"4","played":[],"right" → e e.interval.u1 e.keys.few e.kind.interval 0.0/1
+0.00 {"kind":"theory","chord":"above:u4","symbol":"12","played":[],"right": → y y.above.u4 y.keys.many y.kind.above 0.0/1
+0.00 {"kind":"chord","chord":"0:","symbol":"C","played":[],"right":false} → c c.kind. c.root.0 0.0/1
+0.00 {"kind":"ear","notes":[61,62],"played":[61,62],"right":true} → e e.note.1 e.row.2 1.0/1; e e.row.2 e.up.1 1.0/1
+0.00 {"kind":"byear","chord":"chord:m7:1","symbol":"5","played":[],"right": → e e.chord.m7 e.keys.few e.kind.chord e.turn.1 1.0/1
+0.00 {"kind":"theory","chord":"numeral:major:V7","symbol":"11","played":[], → y y.keys.many y.kind.numeral y.numeral.major:V7 1.0/1
+0.00 {"kind":"chord","chord":"2:m7","symbol":"D-7","played":[],"right":true → c c.kind.m7 c.root.2 c.written 1.0/1
+0.00 {"kind":"ear","notes":[62,64],"played":[62,64],"right":true} → e e.note.2 e.row.2 1.0/1; e e.row.2 e.up.2 1.0/1
+0.00 {"kind":"byear","chord":"mode:dorian","symbol":"6","played":[],"right" → e e.keys.few e.kind.mode 1.0/1
+0.00 {"kind":"theory","chord":"scale:dorian","symbol":"10","played":[],"rig → y y.keys.few y.kind.scale y.scale.dorian 1.0/1
+0.00 {"kind":"chord","chord":"7:7","symbol":"G7","played":[],"right":true} → c c.kind.7 c.root.7 1.0/1
+0.00 {"kind":"ear","notes":[63,66],"played":[63,66],"right":true} → e e.note.3 e.row.2 1.0/1; e e.row.2 e.up.3 1.0/1
+0.00 {"kind":"byear","chord":"melody:2","symbol":"7","played":[],"right":tr → b b.keys.few b.kind.melody 1.0/1
+0.00 {"kind":"theory","chord":"cadence:major:perfect","symbol":"9","played" → y y.cadence.major:perfect y.keys.few y.kind.cadence 0.0/1
+0.00 {"kind":"chord","chord":"9:m","symbol":"Am","played":[],"right":true} → c c.kind.m c.root.9 1.0/1
+0.00 {"kind":"ear","notes":[64,68],"played":[64,68],"right":true} → e e.note.4 e.row.2 1.0/1; e e.row.2 e.up.4 1.0/1
+0.00 {"kind":"byear","chord":"bass:major:I V","symbol":"8","played":[],"rig → e e.keys.few e.kind.bass 1.0/1
+0.00 {"kind":"theory","chord":"tones:7","symbol":"8","played":[],"right":tr → y y.keys.few y.kind.tones y.tones.7 1.0/1
+0.00 {"kind":"chord","chord":"5:maj7","symbol":"FΔ","played":[],"right":tru → c c.kind.maj7 c.root.5 c.written 1.0/1
+0.00 {"kind":"ear","notes":[65,70],"played":[65,71],"right":false} → e e.note.5 e.row.2 1.0/1; e e.row.2 e.up.5 0.0/1
+0.00 {"kind":"byear","chord":"degree:minor3","symbol":"9","played":[],"righ → e e.degree.minor3 e.keys.few e.kind.degree 0.0/1
+0.00 {"kind":"theory","chord":"figures:6","symbol":"7","played":[],"right": → y y.figures.6 y.keys.few y.kind.figures 1.0/1
+0.00 {"kind":"chord","chord":"11:m7b5","symbol":"Bø","played":[],"right":fa → 
+0.00 {"kind":"technique","exercise":"major:run:4","key":4,"notes":[[0,55,0, → f 27.0/30; f f.c.m7 4.0/8; f f.t.major:run 1.2000000000000002/12; t t.form.run t.group.scales t.hand.0 t.keys.few 7.0/8; t t.form.run t.group.scales t.hand.1 t.keys.few 7.5/8; t.even 8.0/16; t.loud.growing 3.0/10
+0.00 {"kind":"rhythm","exercise":"triplets:2","key":7,"notes":[[0,55,0,0],[ → h h.hand.0 h.triplets 0.0/7; h h.hand.1 h.triplets 7.0/7
+0.00 {"kind":"progression","exercise":"I-V:close:symbols","key":0,"notes":[ → p p.hand.0 p.keys.many p.shown.symbols p.voicing.close 3.0/6; p p.hand.1 p.keys.many p.shown.symbols p.voicing.close 6.0/6
+0.00 {"kind":"solo","exercise":"I-V:tones:symbols","key":0,"share":0.6,"not → i i.keys.many i.shown.symbols i.way.tones 4.5/10
+0.00 {"kind":"lead","exercise":"shell:symbols:made","key":0,"notes":[[0,55, → l l.hand.0 l.keys.many l.shown.symbols l.way.shell 3.0/5; l l.hand.1 l.keys.many l.shown.symbols l.way.shell 3.0/5
+0.00 {"kind":"transposed","exercise":"five:-1:made","key":0,"notes":[[0,55, → m m.by.-1 m.hand.0 m.keys.many m.kind.five 2.5/5; m m.by.-1 m.hand.1 m.keys.many m.kind.five 5.0/5
+0.00 {"kind":"reading","exercise":"made/0","key":3,"notes":[[0,55,0,0],[240 → 
+    log 1000.000 ERROR skill map: an answer was not read: {
+0.00 { → 
+0.00 {"kind":"none","exercise":"a","key":7,"notes":[[0,60,0,2]]} → 
+0.00 {"kind":"reading","exercise":"a","key":7,"notes":[[0,60,0]]} → 
+0.00 {"kind":"progression","exercise":"a","key":7,"notes":[[0,60,0,2]]} → 
+0.00 {"kind":"practice","event":"start"} → 
+0.00 {"kind":"ear","notes":[67,67],"played":[67,67],"right":true} → e e.down.0 e.row.2 1.0/1; e e.note.7 e.row.2 1.0/1
+0.00 {"kind":"byear","chord":"interval:u1","symbol":"4","played":[],"right" → e e.interval.u1 e.keys.few e.kind.interval 1.0/1
+0.00 {"kind":"theory","chord":"above:u4","symbol":"12","played":[],"right": → y y.above.u4 y.keys.many y.kind.above 1.0/1
+0.00 {"kind":"chord","chord":"0:","symbol":"C","played":[],"right":true} → c c.kind. c.root.0 1.0/1
+0.00 {"kind":"ear","notes":[68,69],"played":[68,69],"right":true} → e e.note.8 e.row.2 1.0/1; e e.row.2 e.up.1 1.0/1
+0.00 {"kind":"byear","chord":"chord:m7:1","symbol":"5","played":[],"right": → e e.chord.m7 e.keys.few e.kind.chord e.turn.1 1.0/1
+0.00 {"kind":"theory","chord":"numeral:major:V7","symbol":"11","played":[], → y y.keys.many y.kind.numeral y.numeral.major:V7 1.0/1
+0.00 {"kind":"chord","chord":"2:m7","symbol":"D-7","played":[],"right":true → c c.kind.m7 c.root.2 c.written 1.0/1
+0.00 {"kind":"ear","notes":[69,71],"played":[69,71],"right":true} → e e.note.9 e.row.2 1.0/1; e e.row.2 e.up.2 1.0/1
+0.00 {"kind":"byear","chord":"mode:dorian","symbol":"6","played":[],"right" → e e.keys.few e.kind.mode 1.0/1
+0.00 {"kind":"theory","chord":"scale:dorian","symbol":"10","played":[],"rig → y y.keys.few y.kind.scale y.scale.dorian 0.0/1
+0.00 {"kind":"chord","chord":"7:7","symbol":"G7","played":[],"right":true} → c c.kind.7 c.root.7 1.0/1
+0.00 {"kind":"ear","notes":[70,73],"played":[70,74],"right":false} → e e.note.10 e.row.2 1.0/1; e e.row.2 e.up.3 0.0/1
+0.00 {"kind":"byear","chord":"melody:2","symbol":"7","played":[],"right":fa → b b.keys.few b.kind.melody 0.0/1
+0.00 {"kind":"theory","chord":"cadence:major:perfect","symbol":"9","played" → y y.cadence.major:perfect y.keys.few y.kind.cadence 1.0/1
+0.00 {"kind":"chord","chord":"9:m","symbol":"Am","played":[],"right":false} → c c.kind.m c.root.9 0.0/1
+0.00 {"kind":"ear","notes":[71,75],"played":[71,75],"right":true} → e e.note.11 e.row.2 1.0/1; e e.row.2 e.up.4 1.0/1
+0.00 {"kind":"byear","chord":"bass:major:I V","symbol":"8","played":[],"rig → e e.keys.few e.kind.bass 1.0/1
+0.00 {"kind":"theory","chord":"tones:7","symbol":"8","played":[],"right":tr → y y.keys.few y.kind.tones y.tones.7 1.0/1
+0.00 {"kind":"chord","chord":"5:maj7","symbol":"FΔ","played":[],"right":tru → c c.kind.maj7 c.root.5 c.written 1.0/1
+0.00 {"kind":"ear","notes":[60,65],"played":[60,65],"right":true} → e e.note.0 e.row.2 1.0/1; e e.row.2 e.up.5 1.0/1
+0.00 {"kind":"byear","chord":"degree:minor3","symbol":"9","played":[],"righ → e e.degree.minor3 e.keys.few e.kind.degree 1.0/1
+0.00 {"kind":"theory","chord":"figures:6","symbol":"7","played":[],"right": → y y.figures.6 y.keys.few y.kind.figures 0.0/1
+0.00 {"kind":"chord","chord":"11:m7b5","symbol":"Bø","played":[],"right":fa → 
+0.00 {"kind":"technique","exercise":"major:run:5","key":5,"notes":[[0,56,0, → t t.form.run t.group.scales t.hand.0 t.keys.few 7.0/8; t t.form.run t.group.scales t.hand.1 t.keys.few 7.5/8
+0.00 {"kind":"rhythm","exercise":"3/2:0","key":7,"notes":[[0,56,0,0],[240,6 → h h.3/2 h.hand.0 0.0/7; h h.3/2 h.hand.1 7.0/7
+0.00 {"kind":"progression","exercise":"I-V:close:numerals","key":1,"notes": → p p.hand.0 p.keys.many p.shown.numerals p.voicing.close 6.0/6; p p.hand.1 p.keys.many p.shown.numerals p.voicing.close 3.0/6
+0.00 {"kind":"solo","exercise":"I-V:guide:symbols","key":1,"share":0.6,"not → i i.keys.many i.shown.symbols i.way.guide 5.999999999999999/10
+0.00 {"kind":"lead","exercise":"shell:symbols:made","key":1,"notes":[[0,56, → l l.hand.0 l.keys.many l.shown.symbols l.way.shell 3.0/5; l l.hand.1 l.keys.many l.shown.symbols l.way.shell 3.0/5
+0.00 {"kind":"transposed","exercise":"five:0:made","key":1,"notes":[[0,56,0 → 
+0.00 {"kind":"free","exercise":"made/1","key":4,"notes":[[0,56,0,2],[240,61 → r r.accidentals r.flats.1 r.leap r.left r.offbeat r.score r.syncopes 3.0/5; r r.accidentals r.flats.1 r.leap r.right r.score 4.0/4; r r.accidentals r.flats.1 r.left r.offbeat r.score r.syncopes 1.0/1; r r.flats.1 r.leap r.left r.offbeat r.score 0.0/1; r r.flats.1 r.leap r.left r.offbeat r.score r.syncopes 5.0/5; r r.flats.1 r.leap r.right r.score 5.0/7; r r.flats.1 r.right r.score 1.0/1
+0.00 {"kind":"ear","notes":[62,62],"played":[62,62],"right":true} → e e.down.0 e.row.2 1.0/1; e e.note.2 e.row.2 1.0/1
+0.00 {"kind":"byear","chord":"interval:u1","symbol":"4","played":[],"right" → e e.interval.u1 e.keys.few e.kind.interval 1.0/1
+0.00 {"kind":"theory","chord":"above:u4","symbol":"12","played":[],"right": → y y.above.u4 y.keys.many y.kind.above 1.0/1
+0.00 {"kind":"chord","chord":"0:","symbol":"C","played":[],"right":true} → c c.kind. c.root.0 1.0/1
+0.00 {"kind":"ear","notes":[63,64],"played":[63,65],"right":false} → e e.note.3 e.row.2 1.0/1; e e.row.2 e.up.1 0.0/1
+0.00 {"kind":"byear","chord":"chord:m7:1","symbol":"5","played":[],"right": → e e.chord.m7 e.keys.few e.kind.chord e.turn.1 0.0/1
+0.00 {"kind":"theory","chord":"numeral:major:V7","symbol":"11","played":[], → y y.keys.many y.kind.numeral y.numeral.major:V7 0.0/1
+0.00 {"kind":"chord","chord":"2:m7","symbol":"D-7","played":[],"right":fals → c c.kind.m7 c.root.2 c.written 0.0/1
+0.00 {"kind":"ear","notes":[64,66],"played":[64,66],"right":true} → e e.note.4 e.row.2 1.0/1; e e.row.2 e.up.2 1.0/1
+0.00 {"kind":"byear","chord":"mode:dorian","symbol":"6","played":[],"right" → e e.keys.few e.kind.mode 1.0/1
+0.00 {"kind":"theory","chord":"scale:dorian","symbol":"10","played":[],"rig → y y.keys.few y.kind.scale y.scale.dorian 1.0/1
+0.00 {"kind":"chord","chord":"7:7","symbol":"G7","played":[],"right":true} → c c.kind.7 c.root.7 1.0/1
+0.00 {"kind":"ear","notes":[65,68],"played":[65,68],"right":true} → e e.note.5 e.row.2 1.0/1; e e.row.2 e.up.3 1.0/1
+0.00 {"kind":"byear","chord":"melody:2","symbol":"7","played":[],"right":tr → b b.keys.few b.kind.melody 1.0/1
+0.00 {"kind":"theory","chord":"cadence:major:perfect","symbol":"9","played" → y y.cadence.major:perfect y.keys.few y.kind.cadence 1.0/1
+0.00 {"kind":"chord","chord":"9:m","symbol":"Am","played":[],"right":true} → c c.kind.m c.root.9 1.0/1
+0.00 {"kind":"ear","notes":[66,70],"played":[66,70],"right":true} → e e.note.6 e.row.2 1.0/1; e e.row.2 e.up.4 1.0/1
+0.00 {"kind":"byear","chord":"bass:major:I V","symbol":"8","played":[],"rig → e e.keys.few e.kind.bass 1.0/1
+0.00 {"kind":"theory","chord":"tones:7","symbol":"8","played":[],"right":fa → y y.keys.few y.kind.tones y.tones.7 0.0/1
+0.00 {"kind":"chord","chord":"5:maj7","symbol":"FΔ","played":[],"right":tru → c c.kind.maj7 c.root.5 c.written 1.0/1
+0.00 {"kind":"ear","notes":[67,72],"played":[67,72],"right":true} → e e.note.7 e.row.2 1.0/1; e e.row.2 e.up.5 1.0/1
+0.00 {"kind":"byear","chord":"degree:minor3","symbol":"9","played":[],"righ → e e.degree.minor3 e.keys.few e.kind.degree 1.0/1
+0.00 {"kind":"theory","chord":"figures:6","symbol":"7","played":[],"right": → y y.figures.6 y.keys.few y.kind.figures 1.0/1
+0.00 {"kind":"chord","chord":"11:m7b5","symbol":"Bø","played":[],"right":fa → 
+0.00 {"kind":"technique","exercise":"major:run:6","key":6,"notes":[[0,57,0, → t t.form.run t.group.scales t.hand.0 t.keys.few 7.0/8; t t.form.run t.group.scales t.hand.1 t.keys.few 7.5/8
+0.00 {"kind":"rhythm","exercise":"dotted:3","key":7,"notes":[[0,57,0,0],[24 → h h.dotted h.hand.0 0.0/7; h h.dotted h.hand.1 7.0/7
+0.00 {"kind":"progression","exercise":"I-V:close:notes","key":2,"notes":[[0 → p p.hand.0 p.keys.many p.shown.notes p.voicing.close 3.0/6; p p.hand.1 p.keys.many p.shown.notes p.voicing.close 6.0/6
+0.00 {"kind":"solo","exercise":"I-V:motif:symbols","key":2,"share":0.6,"not → i i.keys.many i.shown.symbols i.way.motif 5.999999999999999/10
+0.00 {"kind":"lead","exercise":"shell:symbols:made","key":2,"notes":[[0,57, → l l.hand.0 l.keys.many l.shown.symbols l.way.shell 3.0/5; l l.hand.1 l.keys.many l.shown.symbols l.way.shell 3.0/5
+0.00 {"kind":"transposed","exercise":"five:1:made","key":2,"notes":[[0,57,0 → m m.by.1 m.hand.0 m.keys.many m.kind.five 2.5/5; m m.by.1 m.hand.1 m.keys.many m.kind.five 5.0/5
+0.00 {"kind":"passage","exercise":"made/2","key":5,"notes":[[0,57,0,2],[240 → r r.accidentals r.flats.1 r.leap r.ledger.0.down r.right 1.0/1; r r.accidentals r.flats.1 r.leap r.ledger.1.up r.left r.offbeat 1.0/1; r r.accidentals r.flats.1 r.leap r.ledger.1.up r.left r.offbeat r.syncopes 2.0/4; r r.accidentals r.flats.1 r.leap r.left r.offbeat r.syncopes 1.0/1; r r.accidentals r.flats.1 r.leap r.right 3.0/3; r r.flats.1 r.leap r.ledger.0.down r.right 1.0/1; r r.flats.1 r.leap r.ledger.1.up r.left r.offbeat r.syncopes 3.0/3; r r.flats.1 r.leap r.left r.offbeat r.syncopes 2.0/2; r r.flats.1 r.leap r.right 4.0/6; r r.flats.1 r.ledger.0.down r.right 1.0/1; r r.flats.1 r.ledger.1.up r.left r.offbeat r.syncopes 0.0/1
+0.00 {"kind":"ear","notes":[69,69],"played":[69,69],"right":true} → e e.down.0 e.row.2 1.0/1; e e.note.9 e.row.2 1.0/1
+0.00 {"kind":"byear","chord":"interval:u1","symbol":"4","played":[],"right" → e e.interval.u1 e.keys.few e.kind.interval 1.0/1
+0.00 {"kind":"theory","chord":"above:u4","symbol":"12","played":[],"right": → y y.above.u4 y.keys.many y.kind.above 0.0/1
+0.00 {"kind":"chord","chord":"0:","symbol":"C","played":[],"right":true} → c c.kind. c.root.0 1.0/1
+0.00 {"kind":"ear","notes":[70,71],"played":[70,71],"right":true} → e e.note.10 e.row.2 1.0/1; e e.row.2 e.up.1 1.0/1
+0.00 {"kind":"byear","chord":"chord:m7:1","symbol":"5","played":[],"right": → e e.chord.m7 e.keys.few e.kind.chord e.turn.1 1.0/1
+0.00 {"kind":"theory","chord":"numeral:major:V7","symbol":"11","played":[], → y y.keys.many y.kind.numeral y.numeral.major:V7 1.0/1
+0.00 {"kind":"chord","chord":"2:m7","symbol":"D-7","played":[],"right":true → c c.kind.m7 c.root.2 c.written 1.0/1
+0.00 {"kind":"ear","notes":[71,73],"played":[71,73],"right":true} → e e.note.11 e.row.2 1.0/1; e e.row.2 e.up.2 1.0/1
+0.00 {"kind":"byear","chord":"mode:dorian","symbol":"6","played":[],"right" → e e.keys.few e.kind.mode 1.0/1
+0.00 {"kind":"theory","chord":"scale:dorian","symbol":"10","played":[],"rig → y y.keys.few y.kind.scale y.scale.dorian 1.0/1
+0.00 {"kind":"chord","chord":"7:7","symbol":"G7","played":[],"right":true} → c c.kind.7 c.root.7 1.0/1
+0.00 {"kind":"ear","notes":[60,63],"played":[60,63],"right":true} → e e.note.0 e.row.2 1.0/1; e e.row.2 e.up.3 1.0/1
+0.00 {"kind":"byear","chord":"melody:2","symbol":"7","played":[],"right":tr → b b.keys.few b.kind.melody 1.0/1
+0.00 {"kind":"theory","chord":"cadence:major:perfect","symbol":"9","played" → y y.cadence.major:perfect y.keys.few y.kind.cadence 0.0/1
+0.00 {"kind":"chord","chord":"9:m","symbol":"Am","played":[],"right":true} → c c.kind.m c.root.9 1.0/1
+0.00 {"kind":"ear","notes":[61,65],"played":[61,66],"right":false} → e e.note.1 e.row.2 1.0/1; e e.row.2 e.up.4 0.0/1
+0.00 {"kind":"byear","chord":"bass:major:I V","symbol":"8","played":[],"rig → e e.keys.few e.kind.bass 0.0/1
+0.00 {"kind":"theory","chord":"tones:7","symbol":"8","played":[],"right":tr → y y.keys.few y.kind.tones y.tones.7 1.0/1
+0.00 {"kind":"chord","chord":"5:maj7","symbol":"FΔ","played":[],"right":fal → c c.kind.maj7 c.root.5 c.written 0.0/1
+0.00 {"kind":"ear","notes":[62,67],"played":[62,67],"right":true} → e e.note.2 e.row.2 1.0/1; e e.row.2 e.up.5 1.0/1
+0.00 {"kind":"byear","chord":"degree:minor3","symbol":"9","played":[],"righ → e e.degree.minor3 e.keys.few e.kind.degree 1.0/1
+0.00 {"kind":"theory","chord":"figures:6","symbol":"7","played":[],"right": → y y.figures.6 y.keys.few y.kind.figures 1.0/1
+0.00 {"kind":"chord","chord":"11:m7b5","symbol":"Bø","played":[],"right":fa → 
+0.00 {"kind":"technique","exercise":"major:run:7","key":7,"notes":[[0,58,0, → f 27.0/30; f f.c.m7 4.0/8; f f.t.major:run 4.800000000000001/12; t t.form.run t.group.scales t.hand.0 t.keys.few 7.0/8; t t.form.run t.group.scales t.hand.1 t.keys.few 7.5/8; t.even 12.8/16; t.loud.growing 6.0/10
+0.00 {"kind":"rhythm","exercise":"triplets:2","key":7,"notes":[[0,58,0,0],[ → h h.hand.0 h.triplets 0.0/7; h h.hand.1 h.triplets 7.0/7
+0.00 {"kind":"progression","exercise":"I-V:close:symbols","key":3,"notes":[ → p p.hand.0 p.keys.many p.shown.symbols p.voicing.close 6.0/6; p p.hand.1 p.keys.many p.shown.symbols p.voicing.close 3.0/6
+0.00 {"kind":"solo","exercise":"I-V:scale:symbols","key":3,"share":0.6,"not → i i.keys.many i.shown.symbols i.way.scale 4.5/10
+0.00 {"kind":"lead","exercise":"shell:symbols:made","key":3,"notes":[[0,58, → l l.hand.0 l.keys.many l.shown.symbols l.way.shell 3.0/5; l l.hand.1 l.keys.many l.shown.symbols l.way.shell 3.0/5
+0.00 {"kind":"transposed","exercise":"five:2:made","key":3,"notes":[[0,58,0 → m m.by.2 m.hand.0 m.keys.many m.kind.five 2.5/5; m m.by.2 m.hand.1 m.keys.many m.kind.five 5.0/5
+0.00 {"kind":"piece","exercise":"made/3","key":6,"notes":[[0,58,0,2],[240,6 → r r.accidentals r.flats.1 r.leap r.ledger.0.down r.right 0.0/1; r r.accidentals r.flats.1 r.leap r.ledger.1.up r.left r.offbeat r.syncopes 4.0/4; r r.accidentals r.flats.1 r.leap r.left r.offbeat r.syncopes 1.0/1; r r.accidentals r.flats.1 r.leap r.right 2.0/3; r r.accidentals r.flats.1 r.ledger.1.up r.left r.offbeat r.syncopes 1.0/1; r r.flats.1 r.leap r.ledger.1.up r.left r.offbeat 1.0/1; r r.flats.1 r.leap r.ledger.1.up r.left r.offbeat r.syncopes 3.0/3; r r.flats.1 r.leap r.left r.offbeat r.syncopes 0.0/2; r r.flats.1 r.leap r.right 7.0/7; r r.flats.1 r.ledger.0.down r.right 1.0/1
+0.00 {"kind":"ear","notes":[68,68],"played":[68,69],"right":false} → e e.down.0 e.row.2 0.0/1; e e.note.8 e.row.2 1.0/1
+0.00 {"kind":"byear","chord":"interval:u1","symbol":"4","played":[],"right" → e e.interval.u1 e.keys.few e.kind.interval 0.0/1
+0.00 {"kind":"theory","chord":"above:u4","symbol":"12","played":[],"right": → y y.above.u4 y.keys.many y.kind.above 1.0/1
+0.00 {"kind":"chord","chord":"0:","symbol":"C","played":[],"right":false} → c c.kind. c.root.0 0.0/1
+0.00 {"kind":"ear","notes":[69,70],"played":[69,70],"right":true} → e e.note.9 e.row.2 1.0/1; e e.row.2 e.up.1 1.0/1
+0.00 {"kind":"byear","chord":"chord:m7:1","symbol":"5","played":[],"right": → e e.chord.m7 e.keys.few e.kind.chord e.turn.1 1.0/1
+0.00 {"kind":"theory","chord":"numeral:major:V7","symbol":"11","played":[], → y y.keys.many y.kind.numeral y.numeral.major:V7 0.0/1
+0.00 {"kind":"chord","chord":"2:m7","symbol":"D-7","played":[],"right":true → c c.kind.m7 c.root.2 c.written 1.0/1
+0.00 {"kind":"ear","notes":[70,72],"played":[70,72],"right":true} → e e.note.10 e.row.2 1.0/1; e e.row.2 e.up.2 1.0/1
+0.00 {"kind":"byear","chord":"mode:dorian","symbol":"6","played":[],"right" → e e.keys.few e.kind.mode 1.0/1
+0.00 {"kind":"theory","chord":"scale:dorian","symbol":"10","played":[],"rig → y y.keys.few y.kind.scale y.scale.dorian 1.0/1
+0.00 {"kind":"chord","chord":"7:7","symbol":"G7","played":[],"right":true} → c c.kind.7 c.root.7 1.0/1
+0.00 {"kind":"ear","notes":[71,74],"played":[71,74],"right":true} → e e.note.11 e.row.2 1.0/1; e e.row.2 e.up.3 1.0/1
+0.00 {"kind":"byear","chord":"melody:2","symbol":"7","played":[],"right":tr → b b.keys.few b.kind.melody 1.0/1
+0.00 {"kind":"theory","chord":"cadence:major:perfect","symbol":"9","played" → y y.cadence.major:perfect y.keys.few y.kind.cadence 1.0/1
+0.00 {"kind":"chord","chord":"9:m","symbol":"Am","played":[],"right":true} → c c.kind.m c.root.9 1.0/1
+0.00 {"kind":"ear","notes":[60,64],"played":[60,64],"right":true} → e e.note.0 e.row.2 1.0/1; e e.row.2 e.up.4 1.0/1
+0.00 {"kind":"byear","chord":"bass:major:I V","symbol":"8","played":[],"rig → e e.keys.few e.kind.bass 1.0/1
+0.00 {"kind":"theory","chord":"tones:7","symbol":"8","played":[],"right":fa → y y.keys.few y.kind.tones y.tones.7 0.0/1
+0.00 {"kind":"chord","chord":"5:maj7","symbol":"FΔ","played":[],"right":tru → c c.kind.maj7 c.root.5 c.written 1.0/1
+0.00 {"kind":"ear","notes":[61,66],"played":[61,67],"right":false} → e e.note.1 e.row.2 1.0/1; e e.row.2 e.up.5 0.0/1
+0.00 {"kind":"byear","chord":"degree:minor3","symbol":"9","played":[],"righ → e e.degree.minor3 e.keys.few e.kind.degree 0.0/1
+0.00 {"kind":"theory","chord":"figures:6","symbol":"7","played":[],"right": → y y.figures.6 y.keys.few y.kind.figures 1.0/1
+0.00 {"kind":"chord","chord":"11:m7b5","symbol":"Bø","played":[],"right":fa → 
+0.00 {"kind":"technique","exercise":"major:run:8","key":8,"notes":[[0,75,0, → t t.form.run t.group.scales t.hand.0 t.keys.few 7.0/8; t t.form.run t.group.scales t.hand.1 t.keys.few 7.5/8
+0.00 {"kind":"rhythm","exercise":"dotted:3","key":7,"notes":[[0,75,0,0],[24 → h h.dotted h.hand.0 0.0/7; h h.dotted h.hand.1 7.0/7
+0.00 {"kind":"progression","exercise":"I-V:close:notes","key":5,"notes":[[0 → p p.hand.0 p.keys.few p.shown.notes p.voicing.close 3.0/6; p p.hand.1 p.keys.few p.shown.notes p.voicing.close 6.0/6
+0.00 {"kind":"solo","exercise":"I-V:tones:symbols","key":5,"share":0.6,"not → i i.keys.few i.shown.symbols i.way.tones 4.5/10
+0.00 {"kind":"lead","exercise":"shell:symbols:made","key":5,"notes":[[0,75, → l l.hand.0 l.keys.few l.shown.symbols l.way.shell 3.0/5; l l.hand.1 l.keys.few l.shown.symbols l.way.shell 3.0/5
+0.00 {"kind":"transposed","exercise":"five:-1:made","key":5,"notes":[[0,75, → m m.by.-1 m.hand.0 m.keys.few m.kind.five 2.5/5; m m.by.-1 m.hand.1 m.keys.few m.kind.five 5.0/5
+0.00 {"kind":"reading","exercise":"made/20","key":5,"notes":[[0,75,0,0],[24 → r r.accidentals r.flats.1 r.leap r.left r.offbeat r.score r.syncopes 3.0/5; r r.accidentals r.flats.1 r.leap r.right r.score 4.0/4; r r.accidentals r.flats.1 r.left r.offbeat r.score r.syncopes 1.0/1; r r.flats.1 r.leap r.left r.offbeat r.score 1.0/1; r r.flats.1 r.leap r.left r.offbeat r.score r.syncopes 5.0/5; r r.flats.1 r.leap r.right r.score 5.0/7; r r.flats.1 r.right r.score 0.0/1
+    log 1000.000 ERROR skill map: an answer was not read: {
+0.00 { → 
+0.00 {"kind":"none","exercise":"a","key":7,"notes":[[0,60,0,2]]} → 
+0.00 {"kind":"reading","exercise":"a","key":7,"notes":[[0,60,0]]} → 
+0.00 {"kind":"progression","exercise":"a","key":7,"notes":[[0,60,0,2]]} → 
+0.00 {"kind":"practice","event":"start"} → 
+    log 1000.000 ERROR skill map: an answer was not read: {
+0.00 day 0, gaps: 
+0.00   moved:  stuck: 
+0.00   notices:  of Chord notation: 
+0.00   to come: notes [] byEar [] chords [] harmony [] leads [] theory [] keys [] transposing [] rhythm [] technique [] passages [] solo []
+0.00   on the page: keys 2 -, leads 5 -, transposing 5 -, notes 5 All 23, byEar 2 -, chords 5 All 11, harmony 5 -, theory 5 All 14, technique 5 All 7, rhythm 3 -, solo 3 -
+0.00 day 6, gaps: 
+0.00   moved:  stuck: 
+0.00   notices:  of Chord notation: 
+0.00   to come: notes [] byEar [] chords [] harmony [] leads [] theory [] keys [] transposing [] rhythm [] technique [] passages [] solo []
+0.00   lines: By the chord symbols 54% ± 12 today ±0.117 | By the chord symbols 60% ± 12 today ±0.115 | Tune and shells 60% ± 12 today ±0.115 | Keys with up to 3 signs 68% ± 18 today ±0.173 | Root and close chord 75% ± 10 today ±0.093 | Left hand 79% ± 10 today ±0.094 | Entries off the beat 79% ± 10 today ±0.094 | Three and four staves 79% ± 10 yesterday ±0.094 | Leaps of a sixth and more 80% ± 7 today ±0.069 | Keys with up to 3 signs 80% ± 14 today ±0.133 | Accidentals 80% ± 11 today ±0.101 | Syncopation 80% ± 10 today ±0.096 | 1 to 3 flats 81% ± 10 3 days ago ±0.091 | Right hand 81% ± 10 today ±0.091 | 2 notes in a row 89% ± 7 today ±0.066 | Scale or arpeggio 91% ± 6 today ±0.054 | Scales 91% ± 6 today ±0.054 | Keys with up to 3 signs 91% ± 6 today ±0.054 | Right hand 49 notes today ±0.020 | In music: Major scale 36 notes today ±0.160 | Loudness: growing 30 notes today ±0.175 | Scale of each chord 10 notes 3 days ago ±0.308 | Chord tones 20 notes 2 days ago ±0.218 | In music: Chords like Cm7 24 notes today ±0.200 | 3/2 28 notes 2 days ago ±0.185 | Dotted quarters 28 notes yesterday ±0.185 | Triplets 42 notes today ±0.151 | Right hand 25 notes today ±0.196 | Keys with 4 signs and more 40 notes 3 days ago ±0.155 | Keys with up to 3 signs 30 notes today ±0.178 | Major third above 7 answers today ±0.367 | Perfect cadence in major 7 answers today ±0.367 | Intervals above and below a note 7 answers today ±0.367 | Cadences 7 answers today ±0.367 | Guide tones 20 notes yesterday ±0.215 | A motif 20 notes today ±0.215 | Right hand 35 notes today ±0.162 | Left hand 35 notes today ±0.162 | Keys with up to 3 signs 30 notes today ±0.175 | Keys with 4 signs and more 40 notes 3 days ago ±0.152 | Evenness 48 notes today ±0.136 | Keys with 4 signs and more 14 answers today ±0.251 | Keys with up to 3 signs 7 answers today ±0.335 | Melodies 7 answers today ±0.335 | C and the like 7 answers today ±0.335 | Cm and the like 7 answers today ±0.335 | On C 7 answers today ±0.335 | On A 7 answers today ±0.335 | ♭3 in minor 7 answers today ±0.335 |  down 7 answers today ±0.335 | Half step up 7 answers today ±0.335 | Scale degrees 7 answers today ±0.335 | Intervals 7 answers today ±0.335 | Minor third up 7 answers today ±0.335 | Fourth up 7 answers today ±0.335 | Right hand 42 notes today ±0.137 | Figured bass 6 7 answers today ±0.335 | Figured bass 7 answers today ±0.335 | Roman numerals 7 answers today ±0.335 | Scales and modes 7 answers today ±0.335 | Guide tones, relatives, substitutes 7 answers today ±0.335 | V7 in major 7 answers today ±0.335 | Dorian scale 7 answers today ±0.335 | Third and seventh of 7 7 answers today ±0.335 | Half step down 20 notes 2 days ago ±0.190 | Half step up 20 notes today ±0.190 | Whole step up 10 notes 3 days ago ±0.268 | Keys with up to 3 signs 20 notes today ±0.190 | Keys with 4 signs and more 30 notes 3 days ago ±0.155 | Five fingers 50 notes today ±0.120 | Keys with up to 3 signs 36 notes today ±0.141 | Keys with 4 signs and more 48 notes 3 days ago ±0.122 | With the notes 24 notes yesterday ±0.173 | By the numerals 24 notes 2 days ago ±0.173 | By the chord symbols 36 notes today ±0.141 | Right hand below the staff 8 notes today ±0.300 | Left hand 42 notes today ±0.124 | 1 to 3 sharps 48 notes today ±0.115 | Keys without signs 24 notes 2 days ago ±0.162 | Left hand above the staff 27 notes today ±0.147 | C7 and the like 7 answers today ±0.259 | Cm7 and the like 7 answers today ±0.259 | Cmaj7 and the like 7 answers today ±0.259 | On D 7 answers today ±0.259 | On F 7 answers today ±0.259 | On G 7 answers today ±0.259 | Other ways of writing 14 answers today ±0.183 | m7 chord 7 answers today ±0.259 | Bass lines 7 answers today ±0.259 | Chords 7 answers today ±0.259 | Scales and modes 7 answers today ±0.259 | Chords, first inversion 7 answers today ±0.259 | Half step up 7 answers today ±0.259 | Whole step up 7 answers today ±0.259 | Major third up 7 answers today ±0.259 | Right hand 56 notes today ±0.087 | Left hand 56 notes today ±0.063 | C 4 answers yesterday ±0.020 | C♯ 3 answers yesterday ±0.020 | A♯ 3 answers today ±0.020 | B 4 answers today ±0.020 | D 4 answers yesterday ±0.020 | D♯ 3 answers yesterday ±0.020 | E 4 answers yesterday ±0.020 | F 3 answers 2 days ago ±0.020 | F♯ 3 answers today ±0.020 | G 4 answers today ±0.020 | G♯ 3 answers today ±0.020 | A 4 answers today ±0.020 | Left hand 49 notes today ±0.020 | Left hand 25 notes today ±0.020
+0.00   on the page: keys 14 Fewer, leads 5 All 6, transposing 5 All 8, notes 5 All 29, byEar 2 -, chords 5 All 11, harmony 5 All 8, theory 5 All 14, technique 5 All 7, rhythm 5 -, solo 5 All 7
+0.00 day 13, gaps: Right hand: 0%, otherwise 100%, 84 notes (9.17, 0%, otherwise 100%, 84 notes)
+0.00   moved:  stuck: 
+0.00   notices: Right hand: 0%, otherwise 100%, 84 notes of Chord notation: Right hand: 0%, otherwise 100%, 84 notes
+0.00   to come: notes [] byEar [] chords [] harmony [] leads [] theory [] keys [] transposing [] rhythm ["h.hand.0"] technique [] passages [] solo []
+0.00   on the page: keys 15 Fewer, leads 5 All 6, transposing 5 All 8, notes 5 All 29, byEar 2 -, chords 5 All 11, harmony 5 All 8, theory 5 All 14, technique 5 All 8, rhythm 5 -, solo 5 All 7
+    log 1000.000 ERROR skill map: an answer was not read: {
+0.00 day 27, gaps: Right hand: 0%, otherwise 100%, 182 notes (13.49, 0%, otherwise 100%, 182 notes) | Right hand: 50%, otherwise 100%, 100 notes (5.00, 50%, otherwise 100%, 100 notes) | In music: Major scale: 37%, otherwise 82%, 108 notes (4.67, 37%, otherwise 82%, 108 notes) | Loudness: growing: 47%, otherwise 85%, 90 notes (3.67, 47%, otherwise 85%, 90 notes) | In music: Chords like Cm7: 50%, otherwise 90%, 72 notes (3.39, 50%, otherwise 90%, 72 notes) | Evenness: 70%, otherwise 91%, 144 notes (2.48, 70%, otherwise 91%, 144 notes)
+0.00   moved:  stuck: Right hand 0% → 0% of 98 notes | Keys with up to 3 signs 54% → 51% of 70 notes | Right hand 60% → 60% of 70 notes | Left hand 60% → 60% of 70 notes | Keys with 4 signs and more 67% → 64% of 28 answers | Keys with up to 3 signs 67% → 68% of 56 answers | Evenness 70% → 70% of 80 notes
+0.00   notices: Right hand: no better for two weeks, 0% of 98 notes | Right hand: 50%, otherwise 100%, 100 notes | In music: Major scale: 37%, otherwise 82%, 108 notes of Chord notation: Right hand: no better for two weeks, 0% of 98 notes
+0.00   to come: notes [] byEar [] chords ["f.c.m7"] harmony [] leads [] theory [] keys [] transposing ["m.hand.0"] rhythm ["h.hand.0"] technique ["t.loud.growing", "t.even", "f.t.major:run"] passages [] solo []
+0.00   on the page: keys 15 Fewer, leads 5 All 6, transposing 5 All 8, notes 5 All 29, byEar 2 -, chords 5 All 11, harmony 5 All 8, theory 5 All 14, technique 5 All 8, rhythm 5 -, solo 5 All 7
+    log 1000.000 ERROR skill map: an answer was not read: {
+0.00 day 44, gaps: Right hand: 18%, otherwise 100%, 196 notes (11.50, 18%, otherwise 100%, 196 notes) | Right hand: 50%, otherwise 100%, 105 notes (5.12, 50%, otherwise 100%, 105 notes) | In music: Major scale: 40%, otherwise 82%, 108 notes (4.32, 40%, otherwise 82%, 108 notes) | Loudness: growing: 43%, otherwise 86%, 90 notes (4.06, 43%, otherwise 86%, 90 notes) | In music: Chords like Cm7: 50%, otherwise 90%, 72 notes (3.39, 50%, otherwise 90%, 72 notes) | Evenness: 72%, otherwise 91%, 144 notes (2.21, 72%, otherwise 91%, 144 notes) | Keys with up to 3 signs: 80%, otherwise 90%, 140 answers (1.20, 80%, otherwise 90%, 140 answers)
+0.00   moved:  stuck: Keys with up to 3 signs 53% → 51% of 70 notes | Keys with 4 signs and more 53% → 51% of 70 notes | Right hand 60% → 60% of 70 notes | Left hand 60% → 60% of 70 notes | Keys with up to 3 signs 67% → 66% of 56 answers | Keys with 4 signs and more 65% → 68% of 28 answers
+0.00   notices: Keys with up to 3 signs: no better for two weeks, 51% of 70 notes | Right hand: 18%, otherwise 100%, 196 notes | Right hand: 50%, otherwise 100%, 105 notes of Chord notation: Right hand: 18%, otherwise 100%, 196 notes
+0.00   to come: notes ["e.keys.few"] byEar [] chords ["f.c.m7"] harmony [] leads [] theory [] keys [] transposing ["m.hand.0"] rhythm ["h.hand.0"] technique ["t.loud.growing", "t.even", "f.t.major:run"] passages [] solo []
+0.00   on the page: keys 15 Fewer, leads 5 All 6, transposing 5 All 8, notes 5 All 29, byEar 2 -, chords 5 All 11, harmony 5 All 8, theory 5 All 14, technique 5 All 8, rhythm 5 -, solo 5 All 7
+0.00 day 58, gaps: Right hand: 53%, otherwise 100%, 133 notes (5.46, 53%, otherwise 100%, 133 notes) | Right hand: 50%, otherwise 100%, 70 notes (4.18, 50%, otherwise 100%, 70 notes) | In music: Major scale: 40%, otherwise 82%, 72 notes (3.53, 40%, otherwise 82%, 72 notes) | Loudness: growing: 45%, otherwise 86%, 60 notes (3.18, 45%, otherwise 86%, 60 notes) | Evenness: 72%, otherwise 91%, 96 notes (1.86, 72%, otherwise 91%, 96 notes)
+0.00   moved:  stuck: Keys with up to 3 signs 67% → 65% of 20 answers
+0.00   notices: Keys with up to 3 signs: no better for two weeks, 65% of 20 answers | Right hand: 53%, otherwise 100%, 133 notes | Right hand: 50%, otherwise 100%, 70 notes of Chord notation: Right hand: 53%, otherwise 100%, 133 notes
+0.00   to come: notes [] byEar [] chords [] harmony [] leads [] theory [] keys [] transposing ["m.hand.0"] rhythm ["h.hand.0"] technique ["t.loud.growing", "t.even", "f.t.major:run"] passages [] solo []
+0.00   on the page: keys 15 Fewer, leads 5 All 6, transposing 5 All 8, notes 5 All 29, byEar 2 -, chords 5 All 11, harmony 5 All 8, theory 5 All 14, technique 5 All 8, rhythm 5 -, solo 5 All 7
+    log 1000.000 ERROR skill map: an answer was not read: {
+    log 1000.000 ERROR skill map: an answer was not read: {
+0.00 day 83, gaps: Right hand: 50%, otherwise 100%, 95 notes (4.87, 50%, otherwise 100%, 95 notes) | In music: Major scale: 40%, otherwise 82%, 96 notes (4.07, 40%, otherwise 82%, 96 notes) | Loudness: growing: 45%, otherwise 85%, 80 notes (3.58, 45%, otherwise 85%, 80 notes) | In music: Chords like Cm7: 50%, otherwise 90%, 64 notes (3.20, 50%, otherwise 90%, 64 notes) | Evenness: 68%, otherwise 91%, 128 notes (2.62, 68%, otherwise 91%, 128 notes)
+0.00   moved:  stuck: Keys with 4 signs and more 51% → 53% of 80 notes | Keys with up to 3 signs 54% → 53% of 60 notes | Keys with 4 signs and more 60% → 60% of 80 notes | Keys with up to 3 signs 60% → 60% of 60 notes | Evenness 69% → 65% of 64 notes | Keys with up to 3 signs 67% → 66% of 56 answers | Keys with 4 signs and more 66% → 68% of 28 answers
+0.00   notices: Keys with 4 signs and more: no better for two weeks, 53% of 80 notes | Right hand: 50%, otherwise 100%, 95 notes | In music: Major scale: 40%, otherwise 82%, 96 notes of Chord notation: 
+0.00   to come: notes [] byEar [] chords ["f.c.m7"] harmony [] leads [] theory [] keys [] transposing ["m.hand.0"] rhythm [] technique ["t.loud.growing", "t.even", "f.t.major:run"] passages [] solo []
+0.00   on the page: keys 15 Fewer, leads 5 All 6, transposing 5 All 8, notes 5 All 29, byEar 2 -, chords 5 All 11, harmony 5 All 8, theory 5 All 14, technique 5 All 8, rhythm 5 -, solo 5 All 7
+0.00 day 99, gaps: Right hand: 50%, otherwise 100%, 105 notes (5.12, 50%, otherwise 100%, 105 notes) | In music: Major scale: 37%, otherwise 82%, 120 notes (4.88, 37%, otherwise 82%, 120 notes) | Loudness: growing: 45%, otherwise 85%, 100 notes (4.02, 45%, otherwise 85%, 100 notes) | In music: Chords like Cm7: 50%, otherwise 90%, 80 notes (3.58, 50%, otherwise 90%, 80 notes) | Evenness: 70%, otherwise 91%, 160 notes (2.61, 70%, otherwise 91%, 160 notes) | Major third up: 79%, otherwise 96%, 28 answers (0.93, 79%, otherwise 96%, 28 answers) | Whole step up: 79%, otherwise 95%, 28 answers (0.87, 79%, otherwise 95%, 28 answers) | Minor third up: 82%, otherwise 99%, 28 answers (0.87, 82%, otherwise 99%, 28 answers) | Half step up: 79%, otherwise 94%, 28 answers (0.81, 79%, otherwise 94%, 28 answers) |  down: 82%, otherwise 97%, 28 answers (0.80, 82%, otherwise 97%, 28 answers)
+0.00   moved:  stuck: In music: Major scale 40% → 40% of 60 notes | Keys with 4 signs and more 52% → 53% of 80 notes | Keys with up to 3 signs 53% → 53% of 60 notes | Keys with 4 signs and more 60% → 60% of 80 notes | Keys with up to 3 signs 60% → 60% of 60 notes | Keys with 4 signs and more 67% → 64% of 28 answers | Keys with up to 3 signs 67% → 68% of 56 answers | Evenness 70% → 70% of 80 notes
+0.00   notices: In music: Major scale: no better for two weeks, 40% of 60 notes | Right hand: 50%, otherwise 100%, 105 notes | Rhythm: not played for 20 days of Chord notation: Rhythm: not played for 20 days
+0.00   to come: notes ["e.up.4", "e.up.2", "e.up.3"] byEar [] chords ["f.c.m7"] harmony [] leads [] theory [] keys [] transposing ["m.hand.0"] rhythm [] technique ["t.loud.growing", "t.even", "f.t.major:run"] passages [] solo []
+0.00   lines: In music: Major scale 37% ± 9 today ±0.086 | Scale of each chord 45% ± 12 today ±0.117 | Chord tones 45% ± 12 3 days ago ±0.117 | Loudness: growing 45% ± 10 today ±0.098 | In music: Chords like Cm7 50% ± 11 today ±0.110 | Right hand 50% ± 10 today ±0.096 | Keys with up to 3 signs 52% ± 9 today ±0.086 | By the chord symbols 53% ± 6 today ±0.058 | Keys with 4 signs and more 53% ± 8 6 days ago ±0.080 | Guide tones 60% ± 12 2 days ago ±0.115 | A motif 60% ± 12 yesterday ±0.115 | Right hand 60% ± 9 today ±0.081 | Left hand 60% ± 9 today ±0.081 | Keys with up to 3 signs 60% ± 9 today ±0.084 | Keys with 4 signs and more 60% ± 8 6 days ago ±0.078 | By the chord symbols 60% ± 6 today ±0.057 | Tune and shells 60% ± 6 today ±0.057 | Major third above 64% ± 18 today ±0.177 | Perfect cadence in major 64% ± 18 today ±0.177 | Intervals above and below a note 64% ± 18 today ±0.177 | Cadences 64% ± 18 today ±0.177 | Keys with 4 signs and more 66% ± 13 today ±0.124 | Keys with up to 3 signs 67% ± 9 today ±0.087 | Figured bass 6 68% ± 18 today ±0.173 | Figured bass 68% ± 18 today ±0.173 | Roman numerals 68% ± 18 today ±0.173 | Scales and modes 68% ± 18 today ±0.173 | Guide tones, relatives, substitutes 68% ± 18 today ±0.173 | V7 in major 68% ± 18 today ±0.173 | Dorian scale 68% ± 18 today ±0.173 | Third and seventh of 7 68% ± 18 today ±0.173 | Evenness 70% ± 8 today ±0.071 | Half step down 75% ± 11 3 days ago ±0.101 | Half step up 75% ± 11 yesterday ±0.101 | Whole step up 75% ± 11 today ±0.101 | Keys with up to 3 signs 75% ± 9 today ±0.085 | Keys with 4 signs and more 75% ± 9 7 days ago ±0.081 | Five fingers 75% ± 6 today ±0.059 | Right hand 75% ± 7 today ±0.065 | Left hand 75% ± 7 today ±0.065 | Keys with up to 3 signs 75% ± 7 today ±0.068 | Keys with 4 signs and more 75% ± 7 6 days ago ±0.063 | With the notes 75% ± 9 yesterday ±0.082 | By the numerals 75% ± 9 2 days ago ±0.082 | By the chord symbols 75% ± 8 today ±0.077 | Root and close chord 75% ± 5 today ±0.046 | C7 and the like 79% ± 16 today ±0.152 | Cm7 and the like 79% ± 16 today ±0.152 | Cmaj7 and the like 79% ± 16 today ±0.152 | On D 79% ± 16 today ±0.152 | On F 79% ± 16 today ±0.152 | On G 79% ± 16 today ±0.152 | Other ways of writing 79% ± 11 today ±0.107 | Half step up 79% ± 16 today ±0.152 | Whole step up 79% ± 16 today ±0.152 | Major third up 79% ± 16 today ±0.152 | Keys without signs 79% ± 10 5 days ago ±0.094 | Syncopation 80% ± 5 yesterday ±0.048 | Accidentals 80% ± 6 yesterday ±0.051 | 1 to 3 sharps 80% ± 6 2 days ago ±0.053 | Leaps of a sixth and more 80% ± 4 yesterday ±0.034 | Left hand 80% ± 5 yesterday ±0.046 | Entries off the beat 80% ± 5 yesterday ±0.046 | Right hand 80% ± 5 yesterday ±0.046 | Three and four staves 80% ± 5 2 days ago ±0.046 | 1 to 3 flats 81% ± 6 6 days ago ±0.053 | 4 to 7 sharps 81% ± 10 yesterday ±0.091 | Left hand above the staff 81% ± 8 yesterday ±0.075 | C and the like 82% ± 15 today ±0.142 | Cm and the like 82% ± 15 today ±0.142 | On C 82% ± 15 today ±0.142 | On A 82% ± 15 today ±0.142 |  down 82% ± 15 today ±0.142 | Minor third up 82% ± 15 today ±0.142 | Fourth up 82% ± 15 today ±0.142 | Right hand 88% ± 5 today ±0.043 | 2 notes in a row 90% ± 4 today ±0.032 | Scale or arpeggio 91% ± 3 today ±0.027 | Scales 91% ± 3 today ±0.027 | Keys with up to 3 signs 91% ± 3 today ±0.029 | Left hand 94% ± 4 today ±0.032 | Keys with up to 3 signs 100% ± 2 today ±0.020 | Melodies 100% ± 2 today ±0.020 | m7 chord 100% ± 2 today ±0.020 | ♭3 in minor 100% ± 2 today ±0.020 | Half step up 100% ± 2 today ±0.020 | Keys with up to 3 signs 100% ± 2 today ±0.020 | Bass lines 100% ± 2 today ±0.020 | Chords 100% ± 2 today ±0.020 | Scale degrees 100% ± 2 today ±0.020 | Intervals 100% ± 2 today ±0.020 | Scales and modes 100% ± 2 today ±0.020 | C 100% ± 2 today ±0.020 | D 100% ± 2 today ±0.020 | Chords, first inversion 100% ± 2 today ±0.020 | 3/2 100% ± 2 2 days ago ±0.020 | Dotted quarters 100% ± 2 yesterday ±0.020 | Right hand 100% ± 2 today ±0.020 | Left hand 100% ± 2 today ±0.020 | Triplets 100% ± 2 today ±0.020 | Left hand 100% ± 2 today ±0.020 | Right hand below the staff 30 notes yesterday ±0.143 | Keys with 4 signs and more 48 notes 4 days ago ±0.082 | C♯ 14 answers today ±0.020 | A♯ 14 answers today ±0.020 | B 14 answers today ±0.020 | D♯ 14 answers yesterday ±0.020 | E 14 answers yesterday ±0.020 | F 14 answers yesterday ±0.020 | F♯ 13 answers yesterday ±0.020 | G 14 answers yesterday ±0.020 | G♯ 13 answers 2 days ago ±0.020 | A 14 answers today ±0.020
+0.00   on the page: keys 15 Fewer, leads 5 All 6, transposing 5 All 8, notes 5 All 29, byEar 2 -, chords 5 All 11, harmony 5 All 8, theory 5 All 14, technique 5 All 8, rhythm 5 -, solo 5 All 7

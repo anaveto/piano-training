@@ -1,0 +1,138 @@
+0.00 at first: Begin, sign start(sparesRight: false, hearsAgain: true), ready, can start; turn -, sounds 0, 0 s, notices false 0
+0.00 second: the same
+    log 1000.000 notes starts
+    log 1000.000 work on byEar runs
+0.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 0, 0 s, notices true 0
+    log 1000.500 next Melodies, about level 0.5 by ear: new; 0 of 3 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+    log 1000.500 notes stops
+    log 1000.500 byEar starts
+    log 1000.500 quiz melody:1 asked in Dm, time 1, notes alone
+    log 1000.500 line 1 ready in 0.0 ms, in time; 0 exercises stood there, 0 s to play
+    log 1000.500 line 2 ready in 0.0 ms, in time; 1 exercises stood there, 7 s to play
+    log 1000.500 notice due: Something is due
+    log 1000.500 to hear: melody:1 at 1001.0
+    log 1001.600 the app plays 5 notes of melody:1 at 1001.0
+3.05 wait(3.0): Pause, sign none, on, runs, ready, began, can start; turn listen, asks again, sounds 1, 0 s, notices true 0
+    log 1003.050 no mistake 60: the app plays
+3.05 key(60): the same
+3.05 second: the same
+7.10 wait(4.0): the same
+    log 1007.100 0 beats counted before melody:1, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1007.100 exercise melody:1 in Dm at 0.0 from 0: Melody in Dm
+Melodies, about level 0.5 by ear · in free tempo · new
+    log 1007.100 sought 62: wrong, 0 of 5 found
+7.10 key(62): Pause, sign none, on, runs, ready, began, can start; turn play, asks again, sounds 1, 0 s, notices true 0
+    log 1007.100 to hear once more: melody:1
+    log 1007.100 the app plays 5 notes of melody:1 at 1007.1999999999936
+7.10 pedal: Pause, sign none, on, runs, ready, began, can start; turn play, asks again, sounds 2, 0 s, notices true 0
+    log 1008.500 notice due goes
+9.15 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn listen, asks again, sounds 2, 0 s, notices true 0
+    log 1009.150 work on byEar is held
+    log 1009.150 paused; next melody:1 at 0, from 0
+9.15 button: Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start; turn -, sounds 2, 0 s, notices false 0
+11.20 wait(2.0): the same
+11.20 covers(true): Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start, above; turn -, sounds 2, 0 s, notices false 0
+12.25 wait(1.0): the same
+12.25 button: the same
+12.25 covers(false): Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start; turn -, sounds 2, 0 s, notices false 0
+13.30 wait(1.0): the same
+13.30 guides(true): Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start, above; turn -, sounds 2, 0 s, notices false 0
+13.30 set: Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start, above; turn -, sounds 2, 0 s, notices false 5
+    log 1013.300 settings ["otherBreak"]: the exercise goes on
+13.30 guides(false): Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start; turn -, sounds 2, 0 s, notices false 5
+15.35 wait(2.0): the same
+15.35 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 2, 0 s, notices false 5
+17.40 wait(2.0): the same
+17.40 pedal: the same
+17.40 keyboard(true): Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start; turn -, sounds 2, 0 s, notices false 5
+18.45 wait(1.0): the same
+    log 1018.450 goes on
+    log 1018.450 to hear: melody:1 at 1018.9499999999832
+    log 1018.450 work on byEar runs
+18.45 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 2, 0 s, notices true 5
+20.50 wait(2.0): Pause, sign none, on, runs, ready, began, can start; turn listen, asks again, sounds 2, 0 s, notices true 5
+    log 1020.500 work on byEar is held: keyboard or app away
+    log 1020.500 paused; next melody:1 at 0, from 0
+20.50 active(false): Continue, sign none, ready, began, away; turn -, sounds 2, 0 s, notices false 5
+21.55 wait(1.0): the same
+21.55 active(true): Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start; turn -, sounds 2, 0 s, notices false 5
+    log 1021.550 goes on
+    log 1021.550 to hear: melody:1 at 1022.0499999999804
+    log 1021.550 work on byEar runs
+21.55 pedal: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 2, 0 s, notices true 5
+    log 1022.200 the app plays 5 notes of melody:1 at 1022.0499999999804
+24.60 wait(3.0): Pause, sign none, on, runs, ready, began, can start; turn listen, asks again, sounds 3, 0 s, notices true 5
+    log 1024.600 no mistake 64: the app plays
+24.60 key(64): the same
+24.60   taken false
+24.60 act(RuleTests.Act.left): the same
+24.60   taken false
+24.60 act(RuleTests.Act.right): the same
+    log 1024.600 to hear once more: melody:1
+    log 1024.600 the app plays 5 notes of melody:1 at 1024.6999999999775
+24.60   taken true
+24.60 act(RuleTests.Act.confirm): Pause, sign none, on, runs, ready, began, can start; turn listen, asks again, sounds 4, 0 s, notices true 5
+    log 1024.600 byEar stops after 0 exercises
+    log 1024.600 byEar starts
+    log 1024.600 byEar stops
+24.60 empty(true): Pause, sign none, on, ready, began; turn -, sounds 4, 0 s, notices false 5
+25.65 wait(1.0): the same
+    log 1025.650 byEar starts
+    log 1025.650 work on byEar runs
+25.65 empty(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 4, 0 s, notices true 5
+    log 1025.650 work on byEar is held
+    log 1025.650 byEar stops
+25.65 pedal: Continue, sign start(sparesRight: false, hearsAgain: true), ready, began, can start; turn -, sounds 4, 0 s, notices false 5
+27.70 wait(2.0): the same
+    log 1027.700 notice due, waits: Something is due
+27.70 holds(true): the same
+29.75 wait(2.0): the same
+    log 1029.750 notice due goes
+29.75 holds(false): the same
+30.80 wait(1.0): the same
+30.80 repeats: the same
+    log 1030.800 byEar starts
+    log 1030.800 work on byEar runs
+30.80 button: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 4, 0 s, notices true 5
+    log 1031.300 next Melodies, about level 1.0 by ear: new; 0 of 2 being learned have their turn, 0 due, 0 known, 1 on the page, pace level, the last was melody:1
+    log 1031.300 byEar starts
+    log 1031.300 quiz melody:2 asked in Em, time 1, notes alone
+    log 1031.300 line 1 ready in 0.0 ms, in time; 0 exercises stood there, 0 s to play
+    log 1031.300 line 2 ready in 0.0 ms, in time; 1 exercises stood there, 2 s to play
+    log 1031.300 to hear: melody:2 at 1031.799999999972
+    log 1031.850 the app plays 4 notes of melody:2 at 1031.799999999972
+    log 1034.150 0 beats counted before melody:2, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1034.150 exercise melody:2 in Em at 0.0 from 0: Melody in Em
+Melodies, about level 1.0 by ear · in free tempo · new
+35.85 wait(5.0): Pause, sign none, on, runs, ready, began, can start; turn play, asks again, sounds 5, 0 s, notices true 5
+    log 1035.850 to hear once more: melody:2
+    log 1035.850 the app plays 4 notes of melody:2 at 1035.9499999999673
+35.85   taken true
+35.85 act(RuleTests.Act.confirm): Pause, sign none, on, runs, ready, began, can start; turn play, asks again, sounds 6, 0 s, notices true 5
+65.90 wait(30.0): the same
+    log 1065.900 paused in melody:2
+65.90 close: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 6, 0 s, notices false 5
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right (or the right pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause, the right pedal plays the same once more.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses, the right pedal plays the same once more.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the right pedal or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again (or the middle pedal) to pause.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again to pause, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right pauses, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right pauses, the middle pedal plays the same once more.

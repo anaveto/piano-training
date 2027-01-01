@@ -1,0 +1,127 @@
+0.00 “Nocturne in E-flat major, Op. 9 No. 2” by “Anna Corvin”: ["Corvin Nocturne in E-flat major Op. 9 No. 2", "Corvin Nocturne Op. 9 No. 2", "Corvin Nocturne in E-flat major", "Corvin Nocturne", "Nocturne", "Corvin", "Anna Corvin Nocturne in E-flat major, Op. 9 No. 2"] · plain “Nocturne” · surname “Corvin” · opus 9 · after them Corvin Nocturne | nothing | nothing | Nocturne | nothing | nothing | nothing | nothing
+0.00 “Sonata in C♯ minor, Op. 27, No. 2 (Evening)” by “Johann Veldmann II”: ["Veldmann Sonata in C♯ minor Op. 27 No. 2 Evening", "Veldmann Sonata Op. 27 No. 2 Evening", "Veldmann Sonata in C♯ minor Evening", "Veldmann Sonata Evening", "Sonata Evening", "Veldmann", "Johann Veldmann II Sonata in C♯ minor, Op. 27, No. 2 (Evening)"] · plain “Sonata Evening” · surname “Veldmann” · opus 27 · after them Veldmann Sonata Evening | nothing | nothing | Sonata Evening | nothing | nothing | nothing | nothing
+0.00 “Songs pour piano” by “A. B. Tal”: ["Tal Songs", "Songs", "Tal", "A. B. Tal Songs pour piano"] · plain “Songs” · surname “Tal” · opus none · after them Songs | nothing | nothing | nothing | nothing
+0.00 “Op. 5” by “Tal”: ["Tal Op. 5", "Op. 5", "Tal"] · plain “Op. 5” · surname “Tal” · opus 5 · after them Op. 5 | nothing | nothing | nothing
+0.00 “” by “Tal”: ["Tal"] · plain “” · surname “Tal” · opus none · after them Tal  | nothing
+0.00 “Evening” by “”: ["Evening"] · plain “Evening” · surname “” · opus none · after them nothing | nothing
+0.00 “Prelude BWV 846 for piano solo” by “J. S. Corvin”: ["Corvin Prelude BWV 846", "Corvin Prelude", "Prelude", "Corvin", "J. S. Corvin Prelude BWV 846 for piano solo"] · plain “Prelude” · surname “Corvin” · opus none · after them Corvin Prelude | Prelude | nothing | nothing | nothing | nothing
+0.00 “Hob. XVI:35” by “Veldmann”: ["Veldmann Hob. XVI 35", "Hob. XVI 35", "Veldmann", "Veldmann Hob. XVI:35"] · plain “Hob. XVI 35” · surname “Veldmann” · opus none · after them Hob. XVI 35 | nothing | nothing | nothing | nothing
+0.00 “Op. posth.” by “Corvin”: ["Corvin Op. posth.", "Op. posth.", "Corvin"] · plain “Op. posth.” · surname “Corvin” · opus none · after them Op. posth. | nothing | nothing | nothing
+0.00 “Waltz in A minor op 34/2” by “Corvin Jr.”: ["Corvin Waltz in A minor op 34/2", "Corvin Waltz op 34/2", "Corvin Waltz in A minor /2", "Corvin Waltz /2", "Waltz /2", "Corvin", "Corvin Jr. Waltz in A minor op 34/2"] · plain “Waltz /2” · surname “Corvin” · opus 34 · after them Corvin Waltz /2 | nothing | nothing | Waltz /2 | nothing | nothing | nothing | nothing
+0.00 “für das Klavier” by “II”: ["II für das Klavier", "für das Klavier", "II"] · plain “für das Klavier” · surname “II” · opus none · after them für das Klavier | nothing | nothing | nothing
+0.00 “Album “for the young”, K 9” by “Corvin”: ["Corvin Album for the young K 9", "Corvin Album for the young", "Album for the young", "Corvin", "Corvin Album “for the young”, K 9"] · plain “Album for the young” · surname “Corvin” · opus none · after them Corvin Album for the young | Album for the young | nothing | nothing | nothing | nothing
+0.00 IMSLP: Scans of printed editions, free and without an account. Tap the arrow beside an edition; an urtext edition has what the composer wrote. Some files take 15 seconds to come. A PDF is printed as it is, and the app can read the notes from it.
+0.00   “evening corvin” https://imslp.org/index.php?title=Special:Search&search=evening%20corvin&fulltext=Search
+0.00   “é & ü” https://imslp.org/index.php?title=Special:Search&search=%C3%A9%20%26%20%C3%BC&fulltext=Search
+0.00   “example.org/a.pdf” https://imslp.org/index.php?title=Special:Search&search=example.org/a.pdf&fulltext=Search
+0.00   “https://example.org” https://imslp.org/index.php?title=Special:Search&search=https://example.org&fulltext=Search
+0.00   “example” https://imslp.org/index.php?title=Special:Search&search=example&fulltext=Search
+0.00   “a b.c” https://imslp.org/index.php?title=Special:Search&search=a%20b.c&fulltext=Search
+0.00   “No results for x” false
+0.00   “there are results” false
+0.00   “no matches were found” false
+0.00   “There were no results matching the query” true
+0.00 MuseScore: Scores that users wrote. Choose a version for piano, tap Download, then MusicXML to play and practise in the app, or PDF to print. Downloads need a MuseScore subscription.
+0.00   “evening corvin” https://musescore.com/sheetmusic?instrument=2&instrumentation=114&sort=rating&text=evening%20corvin
+0.00   “é & ü” https://musescore.com/sheetmusic?instrument=2&instrumentation=114&sort=rating&text=%C3%A9%20%26%20%C3%BC
+0.00   “example.org/a.pdf” https://musescore.com/sheetmusic?instrument=2&instrumentation=114&sort=rating&text=example.org/a.pdf
+0.00   “https://example.org” https://musescore.com/sheetmusic?instrument=2&instrumentation=114&sort=rating&text=https://example.org
+0.00   “example” https://musescore.com/sheetmusic?instrument=2&instrumentation=114&sort=rating&text=example
+0.00   “a b.c” https://musescore.com/sheetmusic?instrument=2&instrumentation=114&sort=rating&text=a%20b.c
+0.00   “No results for x” true
+0.00   “there are results” false
+0.00   “no matches were found” false
+0.00   “There were no results matching the query” false
+0.00 Internet Archive: Scans of old prints from libraries, free and without an account. The app loads them by itself. A PDF is printed as it is, and the app can read the notes from it.
+0.00   “evening corvin” https://archive.org/search?query=evening%20corvin
+0.00   “é & ü” https://archive.org/search?query=%C3%A9%20%26%20%C3%BC
+0.00   “example.org/a.pdf” https://archive.org/search?query=example.org/a.pdf
+0.00   “https://example.org” https://archive.org/search?query=https://example.org
+0.00   “example” https://archive.org/search?query=example
+0.00   “a b.c” https://archive.org/search?query=a%20b.c
+0.00   “No results for x” false
+0.00   “there are results” false
+0.00   “no matches were found” false
+0.00   “There were no results matching the query” false
+0.00 Mutopia: Free scores, newly set from old prints. A PDF (A4) is printed as it is, and the app can read the notes from it.
+0.00   “evening corvin” https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=evening%20corvin&Instrument=Piano
+0.00   “é & ü” https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=%C3%A9%20%26%20%C3%BC&Instrument=Piano
+0.00   “example.org/a.pdf” https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=example.org/a.pdf&Instrument=Piano
+0.00   “https://example.org” https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=https://example.org&Instrument=Piano
+0.00   “example” https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=example&Instrument=Piano
+0.00   “a b.c” https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=a%20b.c&Instrument=Piano
+0.00   “No results for x” false
+0.00   “there are results” false
+0.00   “no matches were found” true
+0.00   “There were no results matching the query” false
+0.00 Musopen: Free scores of old music, as PDF. The site may ask whether a person is there.
+0.00   “evening corvin” https://musopen.org/music/?q=evening%20corvin
+0.00   “é & ü” https://musopen.org/music/?q=%C3%A9%20%26%20%C3%BC
+0.00   “example.org/a.pdf” https://musopen.org/music/?q=example.org/a.pdf
+0.00   “https://example.org” https://musopen.org/music/?q=https://example.org
+0.00   “example” https://musopen.org/music/?q=example
+0.00   “a b.c” https://musopen.org/music/?q=a%20b.c
+0.00   “No results for x” false
+0.00   “there are results” false
+0.00   “no matches were found” false
+0.00   “There were no results matching the query” false
+0.00 free-scores.com: Free scores and arrangements by users, as PDF. The site may ask whether a person is there.
+0.00   “evening corvin” https://www.free-scores.com/search-uk.php?search=evening%20corvin
+0.00   “é & ü” https://www.free-scores.com/search-uk.php?search=%C3%A9%20%26%20%C3%BC
+0.00   “example.org/a.pdf” https://www.free-scores.com/search-uk.php?search=example.org/a.pdf
+0.00   “https://example.org” https://www.free-scores.com/search-uk.php?search=https://example.org
+0.00   “example” https://www.free-scores.com/search-uk.php?search=example
+0.00   “a b.c” https://www.free-scores.com/search-uk.php?search=a%20b.c
+0.00   “No results for x” false
+0.00   “there are results” false
+0.00   “no matches were found” false
+0.00   “There were no results matching the query” false
+0.00 Bavarian State Library: Scans of old prints from the library in Munich, as PDF.
+0.00   “evening corvin” https://www.digitale-sammlungen.de/en/search?query=(evening%20corvin)
+0.00   “é & ü” https://www.digitale-sammlungen.de/en/search?query=(%C3%A9%20%26%20%C3%BC)
+0.00   “example.org/a.pdf” https://www.digitale-sammlungen.de/en/search?query=(example.org/a.pdf)
+0.00   “https://example.org” https://www.digitale-sammlungen.de/en/search?query=(https://example.org)
+0.00   “example” https://www.digitale-sammlungen.de/en/search?query=(example)
+0.00   “a b.c” https://www.digitale-sammlungen.de/en/search?query=(a%20b.c)
+0.00   “No results for x” false
+0.00   “there are results” false
+0.00   “no matches were found” false
+0.00   “There were no results matching the query” false
+0.00 The web: Any page of the web: write words or an address above. The app takes every PDF and MusicXML file that is loaded there.
+0.00   “evening corvin” https://duckduckgo.com/?q=evening%20corvin%20piano%20sheet%20music%20pdf
+0.00   “é & ü” https://duckduckgo.com/?q=%C3%A9%20%26%20%C3%BC%20piano%20sheet%20music%20pdf
+0.00   “example.org/a.pdf” https://example.org/a.pdf
+0.00   “https://example.org” https://example.org
+0.00   “example” https://duckduckgo.com/?q=example%20piano%20sheet%20music%20pdf
+0.00   “a b.c” https://duckduckgo.com/?q=a%20b.c%20piano%20sheet%20music%20pdf
+0.00   “No results for x” false
+0.00   “there are results” false
+0.00   “no matches were found” false
+0.00   “There were no results matching the query” false
+0.00 application/pdf a main true shown true: true
+0.00 application/pdf a main true shown false: true
+0.00 application/pdf a main false shown true: false
+0.00 application/pdf a main false shown false: false
+0.00 application/vnd.recordare.musicxml a.mxl main true shown true: true
+0.00 application/vnd.recordare.musicxml a.mxl main true shown false: true
+0.00 application/vnd.recordare.musicxml a.mxl main false shown true: false
+0.00 application/vnd.recordare.musicxml a.mxl main false shown false: false
+0.00 text/html a.html main true shown true: false
+0.00 text/html a.html main true shown false: true
+0.00 text/html a.html main false shown true: false
+0.00 text/html a.html main false shown false: false
+0.00 text/plain a.PDF main true shown true: true
+0.00 text/plain a.PDF main true shown false: true
+0.00 text/plain a.PDF main false shown true: false
+0.00 text/plain a.PDF main false shown false: false
+0.00 audio/midi a.mid main true shown true: true
+0.00 audio/midi a.mid main true shown false: true
+0.00 audio/midi a.mid main false shown true: false
+0.00 audio/midi a.mid main false shown false: false
+0.00 application/zip a.zip main true shown true: false
+0.00 application/zip a.zip main true shown false: true
+0.00 application/zip a.zip main false shown true: false
+0.00 application/zip a.zip main false shown false: false
+0.00 NSURLErrorDomain -999: false
+0.00 NSURLErrorDomain -1001: true
+0.00 WebKitErrorDomain 102: false

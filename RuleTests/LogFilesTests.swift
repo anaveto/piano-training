@@ -22,6 +22,17 @@ import Testing
         try Data(repeating: 65, count: bytes).write(to: file)
     }
 
+    // MARK: The log of these tests
+
+    /// Libraries that do not answer say so side by side, each in a thread of its own. Without a guard that ended the tests now and then.
+    @Test func severalWriteAtTheSameTime() async {
+        (Log.on, Log.lines) = (true, [])
+        defer { (Log.on, Log.lines) = (false, []) }
+        let all = Log()
+        await withTaskGroup(of: Void.self) { group in for library in 0..<3 { group.addTask { for line in 0..<2000 { all.notice("library \(library), line \(line)") } } } }
+        #expect(Log.lines.count == 6000)
+    }
+
     // MARK: A file for each day
 
     @Test func aLineHasItsTimeAndStandsInTheFileOfItsDay() {

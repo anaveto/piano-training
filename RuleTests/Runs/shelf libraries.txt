@@ -1,0 +1,82 @@
+0.00 “evening rain” ["evening", "rain"] in a sheet: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “evening rain” ["evening", "rain"] in for voice: 
+0.00 “evening rain” ["evening", "rain"] in no piano: 
+0.00 “evening rain” ["evening", "rain"] in a book: “Evening Rain” · Anna Corvin · in “Album of rain” · anna corvin evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening rain” ·  · in “Album of rain” · evening rain | “Evening Rain” ·  · in “Album of rain” · evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening Rain / Part two” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain part two | “Rainy evenings” ·  · in “Album of rain” · rainy evenings | “Evening Rain” · X. Unknown · in “Album of rain” · x unknown evening rain | “Evening Rain (arranged for the young)” ·  · in “Album of rain” · evening rain arranged young
+0.00 “evening rain” ["evening", "rain"] in a book by one: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “evening rain” ["evening", "rain"] in a name with a point: “Evening Rain” · Ann Mar Corvin · in “” · ann mar corvin evening rain
+0.00 “evening rain” ["evening", "rain"] in only a surname: “Evening Rain” · Corvin · in “” · corvin evening rain
+0.00 “evening rain corvin” ["evening", "rain", "corvin"] in a sheet: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “evening rain corvin” ["evening", "rain", "corvin"] in for voice: 
+0.00 “evening rain corvin” ["evening", "rain", "corvin"] in no piano: 
+0.00 “evening rain corvin” ["evening", "rain", "corvin"] in a book: “Evening Rain” · Anna Corvin · in “Album of rain” · anna corvin evening rain | “Evening rain” ·  · in “Album of rain” · evening rain | “Evening Rain” ·  · in “Album of rain” · evening rain | “Rainy evenings” ·  · in “Album of rain” · rainy evenings | “Evening Rain (arranged for the young)” ·  · in “Album of rain” · evening rain arranged young
+0.00 “evening rain corvin” ["evening", "rain", "corvin"] in a book by one: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “evening rain corvin” ["evening", "rain", "corvin"] in a name with a point: “Evening Rain” · Ann Mar Corvin · in “” · ann mar corvin evening rain
+0.00 “evening rain corvin” ["evening", "rain", "corvin"] in only a surname: “Evening Rain” · Corvin · in “” · corvin evening rain
+0.00 “anna corvin evening rain” ["anna", "corvin", "evening", "rain"] in a sheet: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “anna corvin evening rain” ["anna", "corvin", "evening", "rain"] in for voice: 
+0.00 “anna corvin evening rain” ["anna", "corvin", "evening", "rain"] in no piano: 
+0.00 “anna corvin evening rain” ["anna", "corvin", "evening", "rain"] in a book: “Evening Rain” · Anna Corvin · in “Album of rain” · anna corvin evening rain | “Evening rain” ·  · in “Album of rain” · evening rain | “Evening Rain” ·  · in “Album of rain” · evening rain | “Rainy evenings” ·  · in “Album of rain” · rainy evenings | “An evening with much rain and wind and snow and hail and other weather to be seen in town” ·  · in “Album of rain” · an evening with much rain wind snow hail other weather to be seen town | “Evening Rain (arranged for the young)” ·  · in “Album of rain” · evening rain arranged young
+0.00 “anna corvin evening rain” ["anna", "corvin", "evening", "rain"] in a book by one: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “anna corvin evening rain” ["anna", "corvin", "evening", "rain"] in a name with a point: 
+0.00 “anna corvin evening rain” ["anna", "corvin", "evening", "rain"] in only a surname: 
+0.00 “hugo evening rain” ["hugo", "evening", "rain"] in a sheet: 
+0.00 “hugo evening rain” ["hugo", "evening", "rain"] in for voice: 
+0.00 “hugo evening rain” ["hugo", "evening", "rain"] in no piano: 
+0.00 “hugo evening rain” ["hugo", "evening", "rain"] in a book: “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening rain” ·  · in “Album of rain” · evening rain | “Evening Rain” ·  · in “Album of rain” · evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Brandt, Hugo” · op. 2 Evening Rain · in “Album of rain” · 2 evening rain brandt hugo | “Evening Rain / Part two” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain part two | “Rainy evenings” ·  · in “Album of rain” · rainy evenings | “Evening Rain (arranged for the young)” ·  · in “Album of rain” · evening rain arranged young
+0.00 “hugo evening rain” ["hugo", "evening", "rain"] in a book by one: 
+0.00 “hugo evening rain” ["hugo", "evening", "rain"] in a name with a point: 
+0.00 “hugo evening rain” ["hugo", "evening", "rain"] in only a surname: 
+0.00 “even rain” ["even", "rain"] in a sheet: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “even rain” ["even", "rain"] in for voice: 
+0.00 “even rain” ["even", "rain"] in no piano: 
+0.00 “even rain” ["even", "rain"] in a book: “Evening Rain” · Anna Corvin · in “Album of rain” · anna corvin evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening rain” ·  · in “Album of rain” · evening rain | “Evening Rain” ·  · in “Album of rain” · evening rain | “Evening Rain” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain | “Evening Rain / Part two” · Hugo Brandt · in “Album of rain” · hugo brandt evening rain part two | “Rainy evenings” ·  · in “Album of rain” · rainy evenings | “Evening Rain” · X. Unknown · in “Album of rain” · x unknown evening rain | “Evening Rain (arranged for the young)” ·  · in “Album of rain” · evening rain arranged young
+0.00 “even rain” ["even", "rain"] in a book by one: “Evening Rain” · Anna Corvin · in “” · anna corvin evening rain
+0.00 “even rain” ["even", "rain"] in a name with a point: “Evening Rain” · Ann Mar Corvin · in “” · ann mar corvin evening rain
+0.00 “even rain” ["even", "rain"] in only a surname: “Evening Rain” · Corvin · in “” · corvin evening rain
+0.00 “rain unknown evening” ["rain", "unknown", "evening"] in a sheet: 
+0.00 “rain unknown evening” ["rain", "unknown", "evening"] in for voice: 
+0.00 “rain unknown evening” ["rain", "unknown", "evening"] in no piano: 
+0.00 “rain unknown evening” ["rain", "unknown", "evening"] in a book: “Evening Rain” · X. Unknown · in “Album of rain” · x unknown evening rain
+0.00 “rain unknown evening” ["rain", "unknown", "evening"] in a book by one: 
+0.00 “rain unknown evening” ["rain", "unknown", "evening"] in a name with a point: 
+0.00 “rain unknown evening” ["rain", "unknown", "evening"] in only a surname: 
+0.00 “corvin anna” ["corvin", "anna"] in a sheet: 
+0.00 “corvin anna” ["corvin", "anna"] in for voice: 
+0.00 “corvin anna” ["corvin", "anna"] in no piano: 
+0.00 “corvin anna” ["corvin", "anna"] in a book: 
+0.00 “corvin anna” ["corvin", "anna"] in a book by one: “Corvin's rain” · Anna Corvin · in “Evening Rain” · anna corvin corvin s rain
+0.00 “corvin anna” ["corvin", "anna"] in a name with a point: 
+0.00 “corvin anna” ["corvin", "anna"] in only a surname: 
+0.00 words of “”: []
+0.00 words of “a”: []
+0.00 words of “a b”: []
+0.00 words of “ab cd”: []
+0.00 words of “12 34”: []
+0.00 words of “rain 12”: ["rain", "12"]
+0.00 words of “rain”: []
+0.00 words of “the rain”: []
+0.00 words of “x rain”: []
+0.00 one catalogue:
+  “Evening Rain” · Corvin, Anna · ["Corvin, Anna", "Corvin, Anna, 1870-1930"] · ["Evening rain", "Morning / Corvin", "Noon / Corvin", "Night / Brandt", "Day", "A", "B", "C"] · Piano music for piano Evening Rain
+  “” ·  · ["Corvin, Anna, 1870-1930"] · [] · Songs 
+another one:
+  “Evening Rain : 1. First” · Corvin, Anna · ["Corvin, Anna", "Brandt, Hugo"] · ["Rain / Corvin / Brandt", "Sun", "Moon / lost", "Wind", "Snow", "Hail", "Ice"]
+  “” ·  · [] · []
+0.00 Harvard Library: https://api.lib.harvard.edu/v2/items?limit=20&q=evening%20rain&resourceType=notated%20music
+swisscovery: https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=20&operation=searchRetrieve&query=alma.all_for_ui%3Devening%20and%20alma.all_for_ui%3Drain&recordSchema=marcxml&version=1.2
+Austrian Library Network: https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=20&operation=searchRetrieve&query=alma.all_for_ui%3Devening%20and%20alma.all_for_ui%3Drain&recordSchema=marcxml&version=1.2
+Harvard Library, swisscovery, and Austrian Library Network
+0.00 all answer, at most 12: “Evening Rain” · Anna Corvin · Harvard Library | “Evening Rain” · Hugo Brandt · swisscovery | “The Evening Rain over the town” · Hugo Brandt · Harvard Library | “Evening Rain” ·  · Harvard Library · silent []
+0.00 all answer, at most 2: “Evening Rain” · Anna Corvin · Harvard Library | “Evening Rain” · Hugo Brandt · swisscovery · silent []
+    log 1000.000 swisscovery did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 one is silent, at most 12: “Evening Rain” · Anna Corvin · Harvard Library | “Evening Rain” · Hugo Brandt · Austrian Library Network | “The Evening Rain over the town” · Hugo Brandt · Harvard Library | “Evening Rain” ·  · Harvard Library · silent ["swisscovery"]
+    log 1000.000 swisscovery did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 one is silent, at most 2: “Evening Rain” · Anna Corvin · Harvard Library | “Evening Rain” · Hugo Brandt · Austrian Library Network · silent ["swisscovery"]
+    log 1000.000 swisscovery did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 Austrian Library Network did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 Harvard Library did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 none answers, at most 12:  · silent ["Harvard Library", "swisscovery", "Austrian Library Network"]
+    log 1000.000 Harvard Library did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 Austrian Library Network did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 swisscovery did not answer: Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 none answers, at most 2:  · silent ["Harvard Library", "swisscovery", "Austrian Library Network"]

@@ -87,16 +87,15 @@ import Testing
         #expect(midi.offered.map(\.name) == ["SMK25Mini"] && midi.hidden.isEmpty && midi.shown.map(\.name) == ["CA701 MIDI"])
     }
 
-    /// The user, 1 January 2027: "it should be possible to hide and unhide keyboards". The one in use is let go of, the other one that is on takes over after its three seconds; the hidden one is not taken again, whatever comes and goes.
+    /// The user, 1 January 2027: "it should be possible to hide and unhide keyboards". The one in use is let go of, and the other one that is on takes over at once, as after one that is forgotten: the three seconds are for one that may still come. The hidden one is not taken again, whatever comes and goes.
     @Test func theOneInUseIsHidden() async {
         cables.on(Cables.piano, Cables.small)
         pair(Cables.piano, Cables.small)
         cables.book.set(keys: 32)
         cables.clear()
         midi.hide(midi.connected!)
-        #expect(midi.connected == nil && cables.heard.isEmpty && cables.released == [Cables.smallID] && midi.shown.map(\.name) == ["CA701 MIDI"])
-        await cables.wait(3.2)
-        #expect(midi.connected?.name == "CA701 MIDI" && cables.settings.keyCount == 88)
+        #expect(cables.released == [Cables.smallID] && midi.shown.map(\.name) == ["CA701 MIDI"])
+        #expect(midi.connected?.name == "CA701 MIDI" && cables.heard == [11] && cables.settings.keyCount == 88)
         cables.off(Cables.piano)
         cables.off(Cables.small)
         cables.on(Cables.small)

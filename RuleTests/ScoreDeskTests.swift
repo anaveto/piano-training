@@ -184,6 +184,12 @@ struct Archived: Sendable {
         #expect(advice.hasPrefix(start) && advice.contains("All others can be taken as well."))
     }
 
+    /// "op 34/2": the number within the opus goes with it, and no "/2" is looked for. A metre is no number of a work.
+    @Test(arguments: [("Waltz in A minor op 34/2", "Waltz"), ("Nocturne, Op. 9/2", "Nocturne"), ("Sonata op. 2 no. 3", "Sonata"), ("Tune in 3/4", "Tune in 3/4")]) func theNumberWithinAnOpusGoesWithIt(_ title: String, _ plain: String) {
+        let words = ScoreWords(title: title, composer: "Anna Corvin")
+        #expect(words.plain == plain && words.ways.contains("Corvin \(plain)"), "\(words.ways)")
+    }
+
     @Test(arguments: [(0, "Scans from libraries, free. Nothing with this title; other words can be tried"), (1, "1 scan from libraries, free"), (3, "3 scans from libraries, free")])
     func howManyScansTheArchiveHas(_ count: Int, _ text: String) async {
         desk.archive.library = Archived(scans: (0..<count).map { ("scan\($0)", "Nocturne", "Chopin") }).library()

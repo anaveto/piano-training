@@ -1,0 +1,555 @@
+0.00 numeral:major:I: I in major, 15 keys from C♭ to C♯
+  On the 1st note of the major key: a major chord. In C major: C, C E G.
+0.00   C♭: Optional("Play I in C♭ major") → C♭ | C♭4+E♭4+G♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V: V in major, 15 keys from C♭ to C♯
+  On the 5th note of the major key: a major chord. In C major: G, G B D.
+0.00   C: Optional("Play V in C major") → G | G3+B3+D4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00     besides it: On the 5th note of the major key: a major chord. In G major: D, D F♯ A.
+0.00 numeral:major:V7: V7 in major, 15 keys from C♭ to C♯
+  On the 5th note of the major key: a major chord with a low seventh, a whole step below the octave. In C major: G7, G B D F.
+0.00   C♯: Optional("Play V7 in C♯ major") → G♯7 | G♯3+B♯3+D♯4+F♯4 | given  | names  | lacks [[3]] may [] others [] | signature 0  
+0.00 numeral:major:IV: IV in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key: a major chord. In C major: F, F A C.
+0.00   F: Optional("Play IV in F major") → B♭ | B♭3+D4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:i: i in minor, 15 keys from A♭m to A♯m
+  On the 1st note of the minor key: a minor chord. In C minor: Cm, C E♭ G.
+0.00   D♯m: Optional("Play i in D♯ minor") → D♯m | D♯4+F♯4+A♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vi: vi in major, 15 keys from C♭ to C♯
+  On the 6th note of the major key: a minor chord. In C major: Am, A C E.
+0.00   B♭: Optional("Play vi in B♭ major") → Gm | G3+B♭3+D4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:ii7: ii7 in major, 15 keys from C♭ to C♯
+  On the 2nd note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Dm7, D F A C.
+0.00   B: Optional("Play ii7 in B major") → C♯m7 | C♯4+E4+G♯4+B4 | given  | names  | lacks [[8]] may [] others [] | signature 0  
+0.00 numeral:major:V7/V: V7/V in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if V were home. In C major V is G; its V7 is D7, D F♯ A C.
+0.00   E♭: Optional("Play V7/V in E♭ major") → F7 | F3+A3+C4+E♭4 | given  | names  | lacks [[0]] may [] others [] | signature 0  
+0.00 numeral:major:ii: ii in major, 15 keys from C♭ to C♯
+  On the 2nd note of the major key: a minor chord. In C major: Dm, D F A.
+0.00   E: Optional("Play ii in E major") → F♯m | F♯3+A3+C♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V7/ii: V7/ii in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if ii were home. In C major ii is Dm; its V7 is A7, A C♯ E G.
+0.00   A♭: Optional("Play V7/ii in A♭ major") → F7 | F3+A3+C4+E♭4 | given  | names  | lacks [[0]] may [] others [] | signature 0  
+0.00 numeral:major:V7/IV: V7/IV in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if IV were home. In C major IV is F; its V7 is C7, C E G B♭.
+0.00   A: Optional("Play V7/IV in A major") → A7 | A3+C♯4+E4+G4 | given  | names  | lacks [[4]] may [] others [] | signature 0  
+0.00 numeral:minor:V7: V7 in minor, 15 keys from A♭m to A♯m
+  On the 5th note of the minor key: a major chord with a low seventh, a whole step below the octave. In C minor: G7, G B D F.
+0.00   B♭m: Optional("Play V7 in B♭ minor") → F7 | F3+A3+C4+E♭4 | given  | names  | lacks [[0]] may [] others [] | signature 0  
+0.00 numeral:major:I6: I6 in major, 15 keys from C♭ to C♯
+  I with its third as the lowest note: that is what 6 says. In C major: C/E, E G C.
+0.00   D: Optional("Play I6 in D major") → D/F♯ | F♯4+A4+D5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V: V in minor, 15 keys from A♭m to A♯m
+  On the 5th note of the minor key: a major chord. In C minor: G, G B D.
+0.00   E♭m: Optional("Play V in E♭ minor") → B♭ | B♭3+D4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:Imaj7: Imaj7 in major, 15 keys from C♭ to C♯
+  On the 1st note of the major key: a major chord with a high seventh, a half step below the octave. In C major: Cmaj7, C E G B.
+0.00   G: Optional("Play Imaj7 in G major") → Gmaj7 | G3+B3+D4+F♯4 | given  | names  | lacks [[2]] may [] others [] | signature 0  
+0.00 numeral:major:I6/4: I6/4 in major, 15 keys from C♭ to C♯
+  I with its fifth as the lowest note: that is what 6/4 says. In C major: C/G, G C E.
+0.00   C♭: Optional("Play I6/4 in C♭ major") → C♭/G♭ | G♭4+C♭5+E♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:iv: iv in minor, 15 keys from A♭m to A♯m
+  On the 4th note of the minor key: a minor chord. In C minor: Fm, F A♭ C.
+0.00   Am: Optional("Play iv in A minor") → Dm | D4+F4+A4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vi7: vi7 in major, 15 keys from C♭ to C♯
+  On the 6th note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Am7, A C E G.
+0.00   C♯: Optional("Play vi7 in C♯ major") → A♯m7 | A♯3+C♯4+E♯4+G♯4 | given  | names  | lacks [[5]] may [] others [] | signature 0  
+0.00 numeral:minor:♭VI: ♭VI in minor, 15 keys from A♭m to A♯m
+  On the 6th note of the minor key: a major chord. In C minor: A♭, A♭ C E♭.
+0.00   Dm: Optional("Play ♭VI in D minor") → B♭ | B♭3+D4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:I7: I7 in major, 15 keys from C♭ to C♯
+  On the 1st note of the major key: a major chord with a low seventh, a whole step below the octave. In C major: C7, C E G B♭.
+0.00   F♯: Optional("Play I7 in F♯ major") → F♯7 | F♯3+A♯3+C♯4+E4 | given  | names  | lacks [[1]] may [] others [] | signature 0  
+0.00 numeral:major:ii6: ii6 in major, 15 keys from C♭ to C♯
+  ii with its third as the lowest note: that is what 6 says. In C major: Dm/F, F A D.
+0.00   B♭: Optional("Play ii6 in B♭ major") → Cm/E♭ | E♭4+G4+C5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:V7/vi: V7/vi in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if vi were home. In C major vi is Am; its V7 is E7, E G♯ B D.
+0.00   B: Optional("Play V7/vi in B major") → D♯7 | D♯4+F𝄪4+A♯4+C♯5 | given  | names  | lacks [[10]] may [] others [] | signature 0  
+0.00 numeral:minor:i6: i6 in minor, 15 keys from A♭m to A♯m
+  i with its third as the lowest note: that is what 6 says. In C minor: Cm/E♭, E♭ G C.
+0.00   Cm: Optional("Play i6 in C minor") → Cm/E♭ | E♭4+G4+C5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00     besides it: i with its third as the lowest note: that is what 6 says. In G minor: Gm/B♭, B♭ D G.
+0.00 numeral:major:V/IV: V/IV in major, 15 keys from C♭ to C♯
+  The V of another key, as if IV were home. In C major IV is F; its V is C, C E G.
+0.00   E: Optional("Play V/IV in E major") → E | E3+G♯3+B3 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:iii7: iii7 in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Em7, E G B D.
+0.00   A♭: Optional("Play iii7 in A♭ major") → Cm7 | C4+E♭4+G4+B♭4 | given  | names  | lacks [[7]] may [] others [] | signature 0  
+0.00 numeral:major:IVmaj7: IVmaj7 in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key: a major chord with a high seventh, a half step below the octave. In C major: Fmaj7, F A C E.
+0.00   A: Optional("Play IVmaj7 in A major") → Dmaj7 | D4+F♯4+A4+C♯5 | given  | names  | lacks [[9]] may [] others [] | signature 0  
+0.00 numeral:major:V6: V6 in major, 15 keys from C♭ to C♯
+  V with its third as the lowest note: that is what 6 says. In C major: G/B, B D G.
+0.00   D♭: Optional("Play V6 in D♭ major") → A♭/C | C4+E♭4+A♭4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:V6/5: V6/5 in major, 15 keys from C♭ to C♯
+  V7 with its third as the lowest note: that is what 6/5 says. In C major: G7/B, B D F G.
+0.00   D: Optional("Play V6/5 in D major") → A7/C♯ | C♯4+E4+G4+A4 | given  | names  | lacks [[4]] may [] others [] | signature 0   turned
+0.00 numeral:major:IV6: IV6 in major, 15 keys from C♭ to C♯
+  IV with its third as the lowest note: that is what 6 says. In C major: F/A, A C F.
+0.00   G♭: Optional("Play IV6 in G♭ major") → C♭/E♭ | E♭4+G♭4+C♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:i6/4: i6/4 in minor, 15 keys from A♭m to A♯m
+  i with its fifth as the lowest note: that is what 6/4 says. In C minor: Cm/G, G C E♭.
+0.00   Em: Optional("Play i6/4 in E minor") → Em/B | B3+E4+G4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:♭III: ♭III in minor, 15 keys from A♭m to A♯m
+  On the 3rd note of the minor key: a major chord. In C minor: E♭, E♭ G B♭.
+0.00   A♭m: Optional("Play ♭III in A♭ minor") → C♭ | C♭4+E♭4+G♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V4/2: V4/2 in major, 15 keys from C♭ to C♯
+  V7 with its seventh as the lowest note: that is what 4/2 says. In C major: G7/F, F G B D.
+0.00   C: Optional("Play V4/2 in C major") → G7/F | F4+G4+B4+D5 | given  | names  | lacks [[2]] may [] others [] | signature 0   turned
+0.00     besides it: V7 with its seventh as the lowest note: that is what 4/2 says. In G major: D7/C, C D F♯ A.
+0.00 numeral:major:vii°: vii° in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key: a diminished chord (°), minor with a low fifth. In C major: Bdim, B D F.
+0.00   C♯: Optional("Play vii° in C♯ major") → B♯dim | B♯3+D♯4+F♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vii°6: vii°6 in major, 15 keys from C♭ to C♯
+  vii° with its third as the lowest note: that is what 6 says. In C major: Bdim/D, D F B.
+0.00   F: Optional("Play vii°6 in F major") → Edim/G | G3+B♭3+E4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:V4/3: V4/3 in major, 15 keys from C♭ to C♯
+  V7 with its fifth as the lowest note: that is what 4/3 says. In C major: G7/D, D F G B.
+0.00   F♯: Optional("Play V4/3 in F♯ major") → C♯7/G♯ | G♯4+B4+C♯5+E♯5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:♭VII7: ♭VII7 in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key, a half step lower: a major chord with a low seventh, a whole step below the octave. In C major: B♭7, B♭ D F A♭.
+0.00   B♭: Optional("Play ♭VII7 in B♭ major") → A♭7 | A♭3+C4+E♭4+G♭4 | given  | names  | lacks [[3]] may [] others [] | signature 0  
+0.00 numeral:major:iii: iii in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key: a minor chord. In C major: Em, E G B.
+0.00   B: Optional("Play iii in B major") → D♯m | D♯4+F♯4+A♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:iv6: iv6 in minor, 15 keys from A♭m to A♯m
+  iv with its third as the lowest note: that is what 6 says. In C minor: Fm/A♭, A♭ C F.
+0.00   Cm: Optional("Play iv6 in C minor") → Fm/A♭ | A♭3+C4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00     besides it: iv with its third as the lowest note: that is what 6 says. In G minor: Cm/E♭, E♭ G C.
+0.00 numeral:major:V7/iii: V7/iii in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if iii were home. In C major iii is Em; its V7 is B7, B D♯ F♯ A.
+0.00   E: Optional("Play V7/iii in E major") → D♯7 | D♯4+F𝄪4+A♯4+C♯5 | given  | names  | lacks [[10]] may [] others [] | signature 0  
+0.00 numeral:minor:V6: V6 in minor, 15 keys from A♭m to A♯m
+  V with its third as the lowest note: that is what 6 says. In C minor: G/B, B D G.
+0.00   Fm: Optional("Play V6 in F minor") → C/E | E4+G4+C5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:v7: v7 in major, 15 keys from C♭ to C♯
+  On the 5th note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Gm7, G B♭ D F.
+0.00   A: Optional("Play v7 in A major") → Em7 | E3+G3+B3+D4 | given  | names  | lacks [[11]] may [] others [] | signature 0  
+0.00 numeral:minor:♭VII: ♭VII in minor, 15 keys from A♭m to A♯m
+  On the 7th note of the minor key: a major chord. In C minor: B♭, B♭ D F.
+0.00   B♭m: Optional("Play ♭VII in B♭ minor") → A♭ | A♭3+C4+E♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:IV7: IV7 in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key: a major chord with a low seventh, a whole step below the octave. In C major: F7, F A C E♭.
+0.00   D: Optional("Play IV7 in D major") → G7 | G3+B3+D4+F4 | given  | names  | lacks [[2]] may [] others [] | signature 0  
+0.00 numeral:minor:V6/5: V6/5 in minor, 15 keys from A♭m to A♯m
+  V7 with its third as the lowest note: that is what 6/5 says. In C minor: G7/B, B D F G.
+0.00   E♭m: Optional("Play V6/5 in E♭ minor") → B♭7/D | D4+F4+A♭4+B♭4 | given  | names  | lacks [[5]] may [] others [] | signature 0   turned
+0.00 numeral:major:V/V: V/V in major, 15 keys from C♭ to C♯
+  The V of another key, as if V were home. In C major V is G; its V is D, D F♯ A.
+0.00   G: Optional("Play V/V in G major") → A | A3+C♯4+E4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:ii°: ii° in minor, 15 keys from A♭m to A♯m
+  On the 2nd note of the minor key: a diminished chord (°), minor with a low fifth. In C minor: Ddim, D F A♭.
+0.00   A♭m: Optional("Play ii° in A♭ minor") → B♭dim | B♭3+D♭4+F♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:ii°6: ii°6 in minor, 15 keys from A♭m to A♯m
+  ii° with its third as the lowest note: that is what 6 says. In C minor: Ddim/F, F A♭ D.
+0.00   Am: Optional("Play ii°6 in A minor") → Bdim/D | D4+F4+B4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:viiø7: viiø7 in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key: a minor chord with a low fifth and a low seventh (ø). In C major: Bm7♭5, B D F A.
+0.00   C♯: Optional("Play viiø7 in C♯ major") → B♯m7♭5 | B♯3+D♯4+F♯4+A♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:iv: iv in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key: a minor chord. In C major: Fm, F A♭ C.
+0.00   F: Optional("Play iv in F major") → B♭m | B♭3+D♭4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:vii°: vii° in minor, 15 keys from A♭m to A♯m
+  On the 7th note of the minor key, a half step higher: a diminished chord (°), minor with a low fifth. In C minor: Bdim, B D F.
+0.00   D♯m: Optional("Play vii° in D♯ minor") → Ddim | D4+F4+A♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:vii°6: vii°6 in minor, 15 keys from A♭m to A♯m
+  vii° with its third as the lowest note: that is what 6 says. In C minor: Bdim/D, D F B.
+0.00   Gm: Optional("Play vii°6 in G minor") → F♯dim/A | A3+C4+F♯4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:iv7: iv7 in minor, 15 keys from A♭m to A♯m
+  On the 4th note of the minor key: a minor chord with a low seventh, a whole step below the octave. In C minor: Fm7, F A♭ C E♭.
+0.00   G♯m: Optional("Play iv7 in G♯ minor") → C♯m7 | C♯4+E4+G♯4+B4 | given  | names  | lacks [[8]] may [] others [] | signature 0  
+0.00 numeral:minor:V7/iv: V7/iv in minor, 15 keys from A♭m to A♯m
+  The V7 of another key, as if iv were home. In C minor iv is Fm; its V7 is C7, C E G B♭.
+0.00   Cm: Optional("Play V7/iv in C minor") → C7 | C4+E4+G4+B♭4 | given  | names  | lacks [[7]] may [] others [] | signature 0  
+0.00     besides it: The V7 of another key, as if iv were home. In G minor iv is Cm; its V7 is G7, G B D F.
+0.00 numeral:minor:V7/♭III: V7/♭III in minor, 15 keys from A♭m to A♯m
+  The V7 of another key, as if ♭III were home. In C minor ♭III is E♭; its V7 is B♭7, B♭ D F A♭.
+0.00   C♯m: Optional("Play V7/♭III in C♯ minor") → B7 | B3+D♯4+F♯4+A4 | given  | names  | lacks [[6]] may [] others [] | signature 0  
+0.00 numeral:minor:V4/2: V4/2 in minor, 15 keys from A♭m to A♯m
+  V7 with its seventh as the lowest note: that is what 4/2 says. In C minor: G7/F, F G B D.
+0.00   Fm: Optional("Play V4/2 in F minor") → C7/B♭ | B♭4+C5+E5+G5 | given  | names  | lacks [[7]] may [] others [] | signature 0   turned
+0.00 numeral:major:iv7: iv7 in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Fm7, F A♭ C E♭.
+0.00   A: Optional("Play iv7 in A major") → Dm7 | D4+F4+A4+C5 | given  | names  | lacks [[9]] may [] others [] | signature 0  
+0.00 numeral:major:V6/5/V: V6/5/V in major, 15 keys from C♭ to C♯
+  V7 of the key of V with its third as the lowest note: that is what 6/5 says. In C major: D7/F♯, F♯ A C D.
+0.00   D♭: Optional("Play V6/5/V in D♭ major") → E♭7/G | G4+B♭4+D♭5+E♭5 | given  | names  | lacks [[10]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V4/3: V4/3 in minor, 15 keys from A♭m to A♯m
+  V7 with its fifth as the lowest note: that is what 4/3 says. In C minor: G7/D, D F G B.
+0.00   Bm: Optional("Play V4/3 in B minor") → F♯7/C♯ | C♯4+E4+F♯4+A♯4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:v: v in minor, 15 keys from A♭m to A♯m
+  On the 5th note of the minor key: a minor chord. In C minor: Gm, G B♭ D.
+0.00   E♭m: Optional("Play v in E♭ minor") → B♭m | B♭3+D♭4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vi6: vi6 in major, 15 keys from C♭ to C♯
+  vi with its third as the lowest note: that is what 6 says. In C major: Am/C, C E A.
+0.00   G: Optional("Play vi6 in G major") → Em/G | G3+B3+E4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:ii6/5: ii6/5 in major, 15 keys from C♭ to C♯
+  ii7 with its third as the lowest note: that is what 6/5 says. In C major: Dm7/F, F A C D.
+0.00   C♭: Optional("Play ii6/5 in C♭ major") → D♭m7/F♭ | F♭4+A♭4+C♭5+D♭5 | given  | names  | lacks [[8]] may [] others [] | signature 0   turned
+0.00 numeral:major:♭VI7: ♭VI7 in major, 15 keys from C♭ to C♯
+  On the 6th note of the major key, a half step lower: a major chord with a low seventh, a whole step below the octave. In C major: A♭7, A♭ C E♭ G♭.
+0.00   C: Optional("Play ♭VI7 in C major") → A♭7 | A♭3+C4+E♭4+G♭4 | given  | names  | lacks [[3]] may [] others [] | signature 0  
+0.00     besides it: On the 6th note of the major key, a half step lower: a major chord with a low seventh, a whole step below the octave. In G major: E♭7, E♭ G B♭ D♭.
+0.00 numeral:minor:vii°7: vii°7 in minor, 15 keys from A♭m to A♯m
+  On the 7th note of the minor key, a half step higher: a chord of thirds of 3 half steps each (°7). In C minor: Bdim7, B D F A♭.
+0.00   A♯m: Optional("Play vii°7 in A♯ minor") → Adim7 | A3+C4+E♭4+G♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:i: i in major, 15 keys from C♭ to C♯
+  On the 1st note of the major key: a minor chord. In C major: Cm, C E♭ G.
+0.00   F: Optional("Play i in F major") → Fm | F3+A♭3+C4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:iiø7: iiø7 in minor, 15 keys from A♭m to A♯m
+  On the 2nd note of the minor key: a minor chord with a low fifth and a low seventh (ø). In C minor: Dm7♭5, D F A♭ C.
+0.00   D♯m: Optional("Play iiø7 in D♯ minor") → E♯m7♭5 | E♯3+G♯3+B3+D♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:i7: i7 in minor, 15 keys from A♭m to A♯m
+  On the 1st note of the minor key: a minor chord with a low seventh, a whole step below the octave. In C minor: Cm7, C E♭ G B♭.
+0.00   Gm: Optional("Play i7 in G minor") → Gm7 | G3+B♭3+D4+F4 | given  | names  | lacks [[2]] may [] others [] | signature 0  
+0.00 numeral:minor:vii°4/3: vii°4/3 in minor, 15 keys from A♭m to A♯m
+  vii°7 with its fifth as the lowest note: that is what 4/3 says. In C minor: Bdim7/F, F A♭ B D.
+0.00   G♯m: Optional("Play vii°4/3 in G♯ minor") → Gdim7/D♭ | D♭4+F♭4+G4+B♭4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:V/vi: V/vi in major, 15 keys from C♭ to C♯
+  The V of another key, as if vi were home. In C major vi is Am; its V is E, E G♯ B.
+0.00   E♭: Optional("Play V/vi in E♭ major") → G | G3+B3+D4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vii°7: vii°7 in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key: a chord of thirds of 3 half steps each (°7). In C major: Bdim7, B D F A♭.
+0.00   E: Optional("Play vii°7 in E major") → D♯dim7 | D♯4+F♯4+A4+C5 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:vii°7/V: vii°7/V in minor, 15 keys from A♭m to A♯m
+  The vii°7 of another key, as if V were home. In C minor V is G; its vii°7 is F♯dim7, F♯ A C E♭.
+0.00   Fm: Optional("Play vii°7/V in F minor") → Bdim7 | B3+D4+F4+A♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V/ii: V/ii in major, 15 keys from C♭ to C♯
+  The V of another key, as if ii were home. In C major ii is Dm; its V is A, A C♯ E.
+0.00   A: Optional("Play V/ii in A major") → F♯ | F♯3+A♯3+C♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:V/♭III: V/♭III in minor, 15 keys from A♭m to A♯m
+  The V of another key, as if ♭III were home. In C minor ♭III is E♭; its V is B♭, B♭ D F.
+0.00   B♭m: Optional("Play V/♭III in B♭ minor") → A♭ | A♭3+C4+E♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:♭VII: ♭VII in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key, a half step lower: a major chord. In C major: B♭, B♭ D F.
+0.00   D: Optional("Play ♭VII in D major") → C | C4+E4+G4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:♭VI6: ♭VI6 in minor, 15 keys from A♭m to A♯m
+  ♭VI with its third as the lowest note: that is what 6 says. In C minor: A♭/C, C E♭ A♭.
+0.00   E♭m: Optional("Play ♭VI6 in E♭ minor") → C♭/E♭ | E♭4+G♭4+C♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:vii°6/V: vii°6/V in major, 15 keys from C♭ to C♯
+  vii° of the key of V with its third as the lowest note: that is what 6 says. In C major: F♯dim/A, A C F♯.
+0.00   G: Optional("Play vii°6/V in G major") → C♯dim/E | E4+G4+C♯5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:iiø6/5: iiø6/5 in minor, 15 keys from A♭m to A♯m
+  iiø7 with its third as the lowest note: that is what 6/5 says. In C minor: Dm7♭5/F, F A♭ C D.
+0.00   A♭m: Optional("Play iiø6/5 in A♭ minor") → B♭m7♭5/D♭ | D♭4+F♭4+A♭4+B♭4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:IV: IV in minor, 15 keys from A♭m to A♯m
+  On the 4th note of the minor key: a major chord. In C minor: F, F A C.
+0.00   Am: Optional("Play IV in A minor") → D | D4+F♯4+A4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:I: I in minor, 15 keys from A♭m to A♯m
+  On the 1st note of the minor key: a major chord. In C minor: C, C E G.
+0.00   A♯m: Optional("Play I in A♯ minor") → A♯ | A♯3+C𝄪4+E♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:♭VImaj7: ♭VImaj7 in minor, 15 keys from A♭m to A♯m
+  On the 6th note of the minor key: a major chord with a high seventh, a half step below the octave. In C minor: A♭maj7, A♭ C E♭ G.
+0.00   Dm: Optional("Play ♭VImaj7 in D minor") → B♭maj7 | B♭3+D4+F4+A4 | given  | names  | lacks [[5]] may [] others [] | signature 0  
+0.00 numeral:major:V6/5/IV: V6/5/IV in major, 15 keys from C♭ to C♯
+  V7 of the key of IV with its third as the lowest note: that is what 6/5 says. In C major: C7/E, E G B♭ C.
+0.00   F♯: Optional("Play V6/5/IV in F♯ major") → F♯7/A♯ | A♯3+C♯4+E4+F♯4 | given  | names  | lacks [[1]] may [] others [] | signature 0   turned
+0.00 numeral:major:V6/4: V6/4 in major, 15 keys from C♭ to C♯
+  V with its fifth as the lowest note: that is what 6/4 says. In C major: G/D, D G B.
+0.00   B♭: Optional("Play V6/4 in B♭ major") → F/C | C4+F4+A4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:v6: v6 in minor, 15 keys from A♭m to A♯m
+  v with its third as the lowest note: that is what 6 says. In C minor: Gm/B♭, B♭ D G.
+0.00   G♯m: Optional("Play v6 in G♯ minor") → D♯m/F♯ | F♯4+A♯4+D♯5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:vii°7/V: vii°7/V in major, 15 keys from C♭ to C♯
+  The vii°7 of another key, as if V were home. In C major V is G; its vii°7 is F♯dim7, F♯ A C E♭.
+0.00   E♭: Optional("Play vii°7/V in E♭ major") → Adim7 | A3+C4+E♭4+G♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:♭III6: ♭III6 in minor, 15 keys from A♭m to A♯m
+  ♭III with its third as the lowest note: that is what 6 says. In C minor: E♭/G, G B♭ E♭.
+0.00   C♯m: Optional("Play ♭III6 in C♯ minor") → E/G♯ | G♯3+B3+E4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V7/V: V7/V in minor, 15 keys from A♭m to A♯m
+  The V7 of another key, as if V were home. In C minor V is G; its V7 is D7, D F♯ A C.
+0.00   Fm: Optional("Play V7/V in F minor") → G7 | G3+B3+D4+F4 | given  | names  | lacks [[2]] may [] others [] | signature 0  
+0.00 numeral:major:vii°/V: vii°/V in major, 15 keys from C♭ to C♯
+  The vii° of another key, as if V were home. In C major V is G; its vii° is F♯dim, F♯ A C.
+0.00   A: Optional("Play vii°/V in A major") → D♯dim | D♯4+F♯4+A4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:♭III7: ♭III7 in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key, a half step lower: a major chord with a low seventh, a whole step below the octave. In C major: E♭7, E♭ G B♭ D♭.
+0.00   D♭: Optional("Play ♭III7 in D♭ major") → F♭7 | F♭3+A♭3+C♭4+E𝄫4 | given  | names  | lacks [[11]] may [] others [] | signature 0  
+0.00 numeral:major:V4/2/IV: V4/2/IV in major, 15 keys from C♭ to C♯
+  V7 of the key of IV with its seventh as the lowest note: that is what 4/2 says. In C major: C7/B♭, B♭ C E G.
+0.00   D: Optional("Play V4/2/IV in D major") → D7/C | C5+D5+F♯5+A5 | given  | names  | lacks [[9]] may [] others [] | signature 0   turned
+0.00 numeral:major:iii6: iii6 in major, 15 keys from C♭ to C♯
+  iii with its third as the lowest note: that is what 6 says. In C major: Em/G, G B E.
+0.00   G♭: Optional("Play iii6 in G♭ major") → B♭m/D♭ | D♭4+F4+B♭4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:♭VI: ♭VI in major, 15 keys from C♭ to C♯
+  On the 6th note of the major key, a half step lower: a major chord. In C major: A♭, A♭ C E♭.
+0.00   G: Optional("Play ♭VI in G major") → E♭ | E♭4+G4+B♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:iiiø7: iiiø7 in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key: a minor chord with a low fifth and a low seventh (ø). In C major: Em7♭5, E G B♭ D.
+0.00   C♭: Optional("Play iiiø7 in C♭ major") → E♭m7♭5 | E♭4+G♭4+B𝄫4+D♭5 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:♯ivø7: ♯ivø7 in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key, a half step higher: a minor chord with a low fifth and a low seventh (ø). In C major: F♯m7♭5, F♯ A C E.
+0.00   C: Optional("Play ♯ivø7 in C major") → F♯m7♭5 | F♯3+A3+C4+E4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00     besides it: On the 4th note of the major key, a half step higher: a minor chord with a low fifth and a low seventh (ø). In G major: C♯m7♭5, C♯ E G B.
+0.00 numeral:major:vii°7/vi: vii°7/vi in major, 15 keys from C♭ to C♯
+  The vii°7 of another key, as if vi were home. In C major vi is Am; its vii°7 is G♯dim7, G♯ B D F.
+0.00   C♯: Optional("Play vii°7/vi in C♯ major") → Adim7 | A3+C4+E♭4+G♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:IV6/4: IV6/4 in major, 15 keys from C♭ to C♯
+  IV with its fifth as the lowest note: that is what 6/4 says. In C major: F/C, C F A.
+0.00   F: Optional("Play IV6/4 in F major") → B♭/F | F4+B♭4+D5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:♭iii°7: ♭iii°7 in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key, a half step lower: a chord of thirds of 3 half steps each (°7). In C major: E♭dim7, E♭ G♭ B𝄫 D𝄫.
+0.00   F♯: Optional("Play ♭iii°7 in F♯ major") → Adim7 | A3+C4+E♭4+G♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:V/iv: V/iv in minor, 15 keys from A♭m to A♯m
+  The V of another key, as if iv were home. In C minor iv is Fm; its V is C, C E G.
+0.00   Gm: Optional("Play V/iv in G minor") → G | G3+B3+D4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vii°6/4: vii°6/4 in major, 15 keys from C♭ to C♯
+  vii° with its fifth as the lowest note: that is what 6/4 says. In C major: Bdim/F, F B D.
+0.00   B: Optional("Play vii°6/4 in B major") → A♯dim/E | E4+A♯4+C♯5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:V6/5/ii: V6/5/ii in major, 15 keys from C♭ to C♯
+  V7 of the key of ii with its third as the lowest note: that is what 6/5 says. In C major: A7/C♯, C♯ E G A.
+0.00   E♭: Optional("Play V6/5/ii in E♭ major") → C7/E | E4+G4+B♭4+C5 | given  | names  | lacks [[7]] may [] others [] | signature 0   turned
+0.00 numeral:major:vii°7/ii: vii°7/ii in major, 15 keys from C♭ to C♯
+  The vii°7 of another key, as if ii were home. In C major ii is Dm; its vii°7 is C♯dim7, C♯ E G B♭.
+0.00   E: Optional("Play vii°7/ii in E major") → E♯dim7 | E♯3+G♯3+B3+D4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:V6/4: V6/4 in minor, 15 keys from A♭m to A♯m
+  V with its fifth as the lowest note: that is what 6/4 says. In C minor: G/D, D G B.
+0.00   Fm: Optional("Play V6/4 in F minor") → C/G | G4+C5+E5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:vii°6/5: vii°6/5 in minor, 15 keys from A♭m to A♯m
+  vii°7 with its third as the lowest note: that is what 6/5 says. In C minor: Bdim7/D, D F A♭ B.
+0.00   F♯m: Optional("Play vii°6/5 in F♯ minor") → E♯dim7/G♯ | G♯3+B3+D4+E♯4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:viiø7/V: viiø7/V in major, 15 keys from C♭ to C♯
+  The viiø7 of another key, as if V were home. In C major V is G; its viiø7 is F♯m7♭5, F♯ A C E.
+0.00   D♭: Optional("Play viiø7/V in D♭ major") → Gm7♭5 | G3+B♭3+D♭4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:iiø7: iiø7 in major, 15 keys from C♭ to C♯
+  On the 2nd note of the major key: a minor chord with a low fifth and a low seventh (ø). In C major: Dm7♭5, D F A♭ C.
+0.00   D: Optional("Play iiø7 in D major") → Em7♭5 | E3+G3+B♭3+D4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:V7/♭VI: V7/♭VI in minor, 15 keys from A♭m to A♯m
+  The V7 of another key, as if ♭VI were home. In C minor ♭VI is A♭; its V7 is E♭7, E♭ G B♭ D♭.
+0.00   E♭m: Optional("Play V7/♭VI in E♭ minor") → G♭7 | G♭3+B♭3+D♭4+F♭4 | given  | names  | lacks [[1]] may [] others [] | signature 0  
+0.00 numeral:major:iv6: iv6 in major, 15 keys from C♭ to C♯
+  iv with its third as the lowest note: that is what 6 says. In C major: Fm/A♭, A♭ C F.
+0.00   G: Optional("Play iv6 in G major") → Cm/E♭ | E♭4+G4+C5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:♯iv7: ♯iv7 in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key, a half step higher: a minor chord with a low seventh, a whole step below the octave. In C major: F♯m7, F♯ A C♯ E.
+0.00   C♭: Optional("Play ♯iv7 in C♭ major") → Fm7 | F3+A♭3+C4+E♭4 | given  | names  | lacks [[0]] may [] others [] | signature 0  
+0.00 numeral:minor:Ger+6: Ger+6 in minor, 15 keys from A♭m to A♯m
+  German sixth: ♭6, 1, ♭3 and ♯4. It leads to V: the lowest and the highest note each move out a half step, to 5. In C minor: A♭ C E♭ F♯.
+0.00   Am: Optional("Play Ger+6 in A minor") → F A C D♯ | F3+A3+C4+D♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 numeral:minor:vii°4/2: vii°4/2 in minor, 15 keys from A♭m to A♯m
+  vii°7 with its seventh as the lowest note: that is what 4/2 says. In C minor: Bdim7/A♭, A♭ B D F.
+0.00   A♯m: Optional("Play vii°4/2 in A♯ minor") → Adim7/G♭ | G♭4+A4+C5+E♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:♭II: ♭II in minor, 15 keys from A♭m to A♯m
+  On the 2nd note of the minor key, a half step lower: a major chord. In C minor: D♭, D♭ F A♭.
+0.00   Dm: Optional("Play ♭II in D minor") → E♭ | E♭4+G4+B♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:♭II6: ♭II6 in minor, 15 keys from A♭m to A♯m
+  ♭II with its third as the lowest note: that is what 6 says. In C minor: D♭/F, F A♭ D♭.
+0.00   D♯m: Optional("Play ♭II6 in D♯ minor") → E/G♯ | G♯3+B3+E4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V6/5/iv: V6/5/iv in minor, 15 keys from A♭m to A♯m
+  V7 of the key of iv with its third as the lowest note: that is what 6/5 says. In C minor: C7/E, E G B♭ C.
+0.00   Gm: Optional("Play V6/5/iv in G minor") → G7/B | B3+D4+F4+G4 | given  | names  | lacks [[2]] may [] others [] | signature 0   turned
+0.00 numeral:major:♭II7: ♭II7 in major, 15 keys from C♭ to C♯
+  On the 2nd note of the major key, a half step lower: a major chord with a low seventh, a whole step below the octave. In C major: D♭7, D♭ F A♭ C♭.
+0.00   B: Optional("Play ♭II7 in B major") → C7 | C4+E4+G4+B♭4 | given  | names  | lacks [[7]] may [] others [] | signature 0  
+0.00 numeral:major:V4/2/V: V4/2/V in major, 15 keys from C♭ to C♯
+  V7 of the key of V with its seventh as the lowest note: that is what 4/2 says. In C major: D7/C, C D F♯ A.
+0.00   E♭: Optional("Play V4/2/V in E♭ major") → F7/E♭ | E♭4+F4+A4+C5 | given  | names  | lacks [[0]] may [] others [] | signature 0   turned
+0.00 numeral:minor:♭VII7: ♭VII7 in minor, 15 keys from A♭m to A♯m
+  On the 7th note of the minor key: a major chord with a low seventh, a whole step below the octave. In C minor: B♭7, B♭ D F A♭.
+0.00   C♯m: Optional("Play ♭VII7 in C♯ minor") → B7 | B3+D♯4+F♯4+A4 | given  | names  | lacks [[6]] may [] others [] | signature 0  
+0.00 numeral:major:♭III: ♭III in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key, a half step lower: a major chord. In C major: E♭, E♭ G B♭.
+0.00   A♭: Optional("Play ♭III in A♭ major") → C♭ | C♭4+E♭4+G♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V6/V: V6/V in major, 15 keys from C♭ to C♯
+  V of the key of V with its third as the lowest note: that is what 6 says. In C major: D/F♯, F♯ A D.
+0.00   A: Optional("Play V6/V in A major") → B/D♯ | D♯4+F♯4+B4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:♭IIImaj7: ♭IIImaj7 in minor, 15 keys from A♭m to A♯m
+  On the 3rd note of the minor key: a major chord with a high seventh, a half step below the octave. In C minor: E♭maj7, E♭ G B♭ D.
+0.00   B♭m: Optional("Play ♭IIImaj7 in B♭ minor") → D♭maj7 | D♭4+F4+A♭4+C5 | given  | names  | lacks [[8]] may [] others [] | signature 0  
+0.00 numeral:major:i6: i6 in major, 15 keys from C♭ to C♯
+  i with its third as the lowest note: that is what 6 says. In C major: Cm/E♭, E♭ G C.
+0.00   D: Optional("Play i6 in D major") → Dm/F | F4+A4+D5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:V4/3/V: V4/3/V in major, 15 keys from C♭ to C♯
+  V7 of the key of V with its fifth as the lowest note: that is what 4/3 says. In C major: D7/A, A C D F♯.
+0.00   G♭: Optional("Play V4/3/V in G♭ major") → A♭7/E♭ | E♭4+G♭4+A♭4+C5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:vii°6/4: vii°6/4 in minor, 15 keys from A♭m to A♯m
+  vii° with its fifth as the lowest note: that is what 6/4 says. In C minor: Bdim/F, F B D.
+0.00   Em: Optional("Play vii°6/4 in E minor") → D♯dim/A | A4+D♯5+F♯5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:iv6/4: iv6/4 in minor, 15 keys from A♭m to A♯m
+  iv with its fifth as the lowest note: that is what 6/4 says. In C minor: Fm/C, C F A♭.
+0.00   A♭m: Optional("Play iv6/4 in A♭ minor") → D♭m/A♭ | A♭4+D♭5+F♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:v: v in major, 15 keys from C♭ to C♯
+  On the 5th note of the major key: a minor chord. In C major: Gm, G B♭ D.
+0.00   C: Optional("Play v in C major") → Gm | G3+B♭3+D4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00     besides it: On the 5th note of the major key: a minor chord. In G major: Dm, D F A.
+0.00 numeral:minor:IV6: IV6 in minor, 15 keys from A♭m to A♯m
+  IV with its third as the lowest note: that is what 6 says. In C minor: F/A, A C F.
+0.00   A♯m: Optional("Play IV6 in A♯ minor") → D♯/F♯♯ | F𝄪4+A♯4+D♯5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:iiø4/3: iiø4/3 in minor, 15 keys from A♭m to A♯m
+  iiø7 with its fifth as the lowest note: that is what 4/3 says. In C minor: Dm7♭5/A♭, A♭ C D F.
+0.00   Dm: Optional("Play iiø4/3 in D minor") → Em7♭5/B♭ | B♭3+D4+E4+G4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:ii4/2: ii4/2 in major, 15 keys from C♭ to C♯
+  ii7 with its seventh as the lowest note: that is what 4/2 says. In C major: Dm7/C, C D F A.
+0.00   F♯: Optional("Play ii4/2 in F♯ major") → G♯m7/F♯ | F♯4+G♯4+B4+D♯5 | given  | names  | lacks [[3]] may [] others [] | signature 0   turned
+0.00 numeral:major:i7: i7 in major, 15 keys from C♭ to C♯
+  On the 1st note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Cm7, C E♭ G B♭.
+0.00   B♭: Optional("Play i7 in B♭ major") → B♭m7 | B♭3+D♭4+F4+A♭4 | given  | names  | lacks [[5]] may [] others [] | signature 0  
+0.00 numeral:major:♭iii7: ♭iii7 in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key, a half step lower: a minor chord with a low seventh, a whole step below the octave. In C major: E♭m7, E♭ G♭ B♭ D♭.
+0.00   B: Optional("Play ♭iii7 in B major") → Dm7 | D4+F4+A4+C5 | given  | names  | lacks [[9]] may [] others [] | signature 0  
+0.00 numeral:major:V7/♭III: V7/♭III in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if ♭III were home. In C major ♭III is E♭; its V7 is B♭7, B♭ D F A♭.
+0.00   E♭: Optional("Play V7/♭III in E♭ major") → D♭7 | D♭4+F4+A♭4+C♭5 | given  | names  | lacks [[8]] may [] others [] | signature 0  
+0.00 numeral:major:vii7: vii7 in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key: a minor chord with a low seventh, a whole step below the octave. In C major: Bm7, B D F♯ A.
+0.00   E: Optional("Play vii7 in E major") → D♯m7 | D♯4+F♯4+A♯4+C♯5 | given  | names  | lacks [[10]] may [] others [] | signature 0  
+0.00 numeral:major:V7/♭VI: V7/♭VI in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if ♭VI were home. In C major ♭VI is A♭; its V7 is E♭7, E♭ G B♭ D♭.
+0.00   A♭: Optional("Play V7/♭VI in A♭ major") → C♭7 | C♭4+E♭4+G♭4+B𝄫4 | given  | names  | lacks [[6]] may [] others [] | signature 0  
+0.00 numeral:major:♭VImaj7: ♭VImaj7 in major, 15 keys from C♭ to C♯
+  On the 6th note of the major key, a half step lower: a major chord with a high seventh, a half step below the octave. In C major: A♭maj7, A♭ C E♭ G.
+0.00   A: Optional("Play ♭VImaj7 in A major") → Fmaj7 | F3+A3+C4+E4 | given  | names  | lacks [[0]] may [] others [] | signature 0  
+0.00 numeral:minor:It+6: It+6 in minor, 15 keys from A♭m to A♯m
+  Italian sixth: ♭6, 1 and ♯4. It leads to V: the lowest and the highest note each move out a half step, to 5. In C minor: A♭ C F♯.
+0.00   B♭m: Optional("Play It+6 in B♭ minor") → G♭ B♭ E | G♭3+B♭3+E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 numeral:major:vii°6/ii: vii°6/ii in major, 15 keys from C♭ to C♯
+  vii° of the key of ii with its third as the lowest note: that is what 6 says. In C major: C♯dim/E, E G C♯.
+0.00   D: Optional("Play vii°6/ii in D major") → D♯dim/F♯ | F♯4+A4+D♯5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:vii°/ii: vii°/ii in major, 15 keys from C♭ to C♯
+  The vii° of another key, as if ii were home. In C major ii is Dm; its vii° is C♯dim, C♯ E G.
+0.00   G♭: Optional("Play vii°/ii in G♭ major") → Gdim | G3+B♭3+D♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V4/3/IV: V4/3/IV in major, 15 keys from C♭ to C♯
+  V7 of the key of IV with its fifth as the lowest note: that is what 4/3 says. In C major: C7/G, G B♭ C E.
+0.00   G: Optional("Play V4/3/IV in G major") → G7/D | D4+F4+G4+B4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:ii: ii in minor, 15 keys from A♭m to A♯m
+  On the 2nd note of the minor key: a minor chord. In C minor: Dm, D F A.
+0.00   A♭m: Optional("Play ii in A♭ minor") → B♭m | B♭3+D♭4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vii°4/3: vii°4/3 in major, 15 keys from C♭ to C♯
+  vii°7 with its fifth as the lowest note: that is what 4/3 says. In C major: Bdim7/F, F A♭ B D.
+0.00   C: Optional("Play vii°4/3 in C major") → Bdim7/F | F4+A♭4+B4+D5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00     besides it: vii°7 with its fifth as the lowest note: that is what 4/3 says. In G major: F♯dim7/C, C E♭ F♯ A.
+0.00 numeral:major:V6/5/vi: V6/5/vi in major, 15 keys from C♭ to C♯
+  V7 of the key of vi with its third as the lowest note: that is what 6/5 says. In C major: E7/G♯, G♯ B D E.
+0.00   C♯: Optional("Play V6/5/vi in C♯ major") → E♯7/G♯♯ | G𝄪3+B♯3+D♯4+E♯4 | given  | names  | lacks [[0]] may [] others [] | signature 0   turned
+0.00 numeral:major:vii°4/3/ii: vii°4/3/ii in major, 15 keys from C♭ to C♯
+  vii°7 of the key of ii with its fifth as the lowest note: that is what 4/3 says. In C major: C♯dim7/G, G B♭ C♯ E.
+0.00   F: Optional("Play vii°4/3/ii in F major") → F♯dim7/C | C4+E♭4+F♯4+A4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:vii°7/iv: vii°7/iv in minor, 15 keys from A♭m to A♯m
+  The vii°7 of another key, as if iv were home. In C minor iv is Fm; its vii°7 is Edim7, E G B♭ D♭.
+0.00   D♯m: Optional("Play vii°7/iv in D♯ minor") → Gdim7 | G3+B♭3+D♭4+F♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:♭IIImaj7: ♭IIImaj7 in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key, a half step lower: a major chord with a high seventh, a half step below the octave. In C major: E♭maj7, E♭ G B♭ D.
+0.00   B♭: Optional("Play ♭IIImaj7 in B♭ major") → D♭maj7 | D♭4+F4+A♭4+C5 | given  | names  | lacks [[8]] may [] others [] | signature 0  
+0.00 numeral:minor:vii°6/iv: vii°6/iv in minor, 15 keys from A♭m to A♯m
+  vii° of the key of iv with its third as the lowest note: that is what 6 says. In C minor: Edim/G, G B♭ E.
+0.00   G♯m: Optional("Play vii°6/iv in G♯ minor") → B♯dim/D♯ | D♯4+F♯4+B♯4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:♭VII6: ♭VII6 in minor, 15 keys from A♭m to A♯m
+  ♭VII with its third as the lowest note: that is what 6 says. In C minor: B♭/D, D F B♭.
+0.00   Cm: Optional("Play ♭VII6 in C minor") → B♭/D | D4+F4+B♭4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00     besides it: ♭VII with its third as the lowest note: that is what 6 says. In G minor: F/A, A C F.
+0.00 numeral:minor:V6/5/V: V6/5/V in minor, 15 keys from A♭m to A♯m
+  V7 of the key of V with its third as the lowest note: that is what 6/5 says. In C minor: D7/F♯, F♯ A C D.
+0.00   C♯m: Optional("Play V6/5/V in C♯ minor") → D♯7/F♯♯ | F𝄪4+A♯4+C♯5+D♯5 | given  | names  | lacks [[10]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V7/♭VII: V7/♭VII in minor, 15 keys from A♭m to A♯m
+  The V7 of another key, as if ♭VII were home. In C minor ♭VII is B♭; its V7 is F7, F A C E♭.
+0.00   Fm: Optional("Play V7/♭VII in F minor") → B♭7 | B♭3+D4+F4+A♭4 | given  | names  | lacks [[5]] may [] others [] | signature 0  
+0.00 numeral:minor:♭VI7: ♭VI7 in minor, 15 keys from A♭m to A♯m
+  On the 6th note of the minor key: a major chord with a low seventh, a whole step below the octave. In C minor: A♭7, A♭ C E♭ G♭.
+0.00   F♯m: Optional("Play ♭VI7 in F♯ minor") → D7 | D4+F♯4+A4+C5 | given  | names  | lacks [[9]] may [] others [] | signature 0  
+0.00 numeral:minor:V/♭VI: V/♭VI in minor, 15 keys from A♭m to A♯m
+  The V of another key, as if ♭VI were home. In C minor ♭VI is A♭; its V is E♭, E♭ G B♭.
+0.00   B♭m: Optional("Play V/♭VI in B♭ minor") → D♭ | D♭4+F4+A♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:V6/iv: V6/iv in minor, 15 keys from A♭m to A♯m
+  V of the key of iv with its third as the lowest note: that is what 6 says. In C minor: C/E, E G C.
+0.00   Bm: Optional("Play V6/iv in B minor") → B/D♯ | D♯4+F♯4+B4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:major:V6/ii: V6/ii in major, 15 keys from C♭ to C♯
+  V of the key of ii with its third as the lowest note: that is what 6 says. In C major: A/C♯, C♯ E A.
+0.00   G♭: Optional("Play V6/ii in G♭ major") → E♭/G | G4+B♭4+E♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:IV7: IV7 in minor, 15 keys from A♭m to A♯m
+  On the 4th note of the minor key: a major chord with a low seventh, a whole step below the octave. In C minor: F7, F A C E♭.
+0.00   Em: Optional("Play IV7 in E minor") → A7 | A3+C♯4+E4+G4 | given  | names  | lacks [[4]] may [] others [] | signature 0  
+0.00 numeral:major:ii6/4: ii6/4 in major, 15 keys from C♭ to C♯
+  ii with its fifth as the lowest note: that is what 6/4 says. In C major: Dm/A, A D F.
+0.00   C♭: Optional("Play ii6/4 in C♭ major") → D♭m/A♭ | A♭4+D♭5+F♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V4/2/iv: V4/2/iv in minor, 15 keys from A♭m to A♯m
+  V7 of the key of iv with its seventh as the lowest note: that is what 4/2 says. In C minor: C7/B♭, B♭ C E G.
+0.00   Am: Optional("Play V4/2/iv in A minor") → A7/G | G4+A4+C♯5+E5 | given  | names  | lacks [[4]] may [] others [] | signature 0   turned
+0.00 numeral:major:Ger+6: Ger+6 in major, 15 keys from C♭ to C♯
+  German sixth: ♭6, 1, ♭3 and ♯4. It leads to V: the lowest and the highest note each move out a half step, to 5. In C major: A♭ C E♭ F♯.
+0.00   C♯: Optional("Play Ger+6 in C♯ major") → A C♯ E F𝄪 | A3+C♯4+E4+F𝄪4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 numeral:major:V7/♭VII: V7/♭VII in major, 15 keys from C♭ to C♯
+  The V7 of another key, as if ♭VII were home. In C major ♭VII is B♭; its V7 is F7, F A C E♭.
+0.00   F: Optional("Play V7/♭VII in F major") → B♭7 | B♭3+D4+F4+A♭4 | given  | names  | lacks [[5]] may [] others [] | signature 0  
+0.00 numeral:minor:V6/5/♭III: V6/5/♭III in minor, 15 keys from A♭m to A♯m
+  V7 of the key of ♭III with its third as the lowest note: that is what 6/5 says. In C minor: B♭7/D, D F A♭ B♭.
+0.00   D♯m: Optional("Play V6/5/♭III in D♯ minor") → C♯7/E♯ | E♯4+G♯4+B4+C♯5 | given  | names  | lacks [[8]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V/V: V/V in minor, 15 keys from A♭m to A♯m
+  The V of another key, as if V were home. In C minor V is G; its V is D, D F♯ A.
+0.00   Gm: Optional("Play V/V in G minor") → A | A3+C♯4+E4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:Vmaj7: Vmaj7 in major, 15 keys from C♭ to C♯
+  On the 5th note of the major key: a major chord with a high seventh, a half step below the octave. In C major: Gmaj7, G B D F♯.
+0.00   B: Optional("Play Vmaj7 in B major") → F♯maj7 | F♯3+A♯3+C♯4+E♯4 | given  | names  | lacks [[1]] may [] others [] | signature 0  
+0.00 numeral:major:♭IImaj7: ♭IImaj7 in major, 15 keys from C♭ to C♯
+  On the 2nd note of the major key, a half step lower: a major chord with a high seventh, a half step below the octave. In C major: D♭maj7, D♭ F A♭ C.
+0.00   E♭: Optional("Play ♭IImaj7 in E♭ major") → F♭maj7 | F♭3+A♭3+C♭4+E♭4 | given  | names  | lacks [[11]] may [] others [] | signature 0  
+0.00 numeral:minor:v7: v7 in minor, 15 keys from A♭m to A♯m
+  On the 5th note of the minor key: a minor chord with a low seventh, a whole step below the octave. In C minor: Gm7, G B♭ D F.
+0.00   C♯m: Optional("Play v7 in C♯ minor") → G♯m7 | G♯3+B3+D♯4+F♯4 | given  | names  | lacks [[3]] may [] others [] | signature 0  
+0.00 numeral:major:♯iv°7: ♯iv°7 in major, 15 keys from C♭ to C♯
+  On the 4th note of the major key, a half step higher: a chord of thirds of 3 half steps each (°7). In C major: F♯dim7, F♯ A C E♭.
+0.00   A♭: Optional("Play ♯iv°7 in A♭ major") → Ddim7 | D4+F4+A♭4+C♭5 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V/iii: V/iii in major, 15 keys from C♭ to C♯
+  The V of another key, as if iii were home. In C major iii is Em; its V is B, B D♯ F♯.
+0.00   A: Optional("Play V/iii in A major") → G♯ | G♯3+B♯3+D♯4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:iiø4/2: iiø4/2 in minor, 15 keys from A♭m to A♯m
+  iiø7 with its seventh as the lowest note: that is what 4/2 says. In C minor: Dm7♭5/C, C D F A♭.
+0.00   B♭m: Optional("Play iiø4/2 in B♭ minor") → Cm7♭5/B♭ | B♭4+C5+E♭5+G♭5 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:vii°4/3/V: vii°4/3/V in minor, 15 keys from A♭m to A♯m
+  vii°7 of the key of V with its fifth as the lowest note: that is what 4/3 says. In C minor: F♯dim7/C, C E♭ F♯ A.
+0.00   Bm: Optional("Play vii°4/3/V in B minor") → E♯dim7/B | B3+D4+E♯4+G♯4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00 numeral:minor:V7/v: V7/v in minor, 15 keys from A♭m to A♯m
+  The V7 of another key, as if v were home. In C minor v is Gm; its V7 is D7, D F♯ A C.
+0.00   E♭m: Optional("Play V7/v in E♭ minor") → F7 | F3+A3+C4+E♭4 | given  | names  | lacks [[0]] may [] others [] | signature 0  
+0.00 numeral:major:IIImaj7: IIImaj7 in major, 15 keys from C♭ to C♯
+  On the 3rd note of the major key: a major chord with a high seventh, a half step below the octave. In C major: Emaj7, E G♯ B D♯.
+0.00   G: Optional("Play IIImaj7 in G major") → Bmaj7 | B3+D♯4+F♯4+A♯4 | given  | names  | lacks [[6]] may [] others [] | signature 0  
+0.00 numeral:major:♭II: ♭II in major, 15 keys from C♭ to C♯
+  On the 2nd note of the major key, a half step lower: a major chord. In C major: D♭, D♭ F A♭.
+0.00   C♭: Optional("Play ♭II in C♭ major") → C | C4+E4+G4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:V6/vi: V6/vi in major, 15 keys from C♭ to C♯
+  V of the key of vi with its third as the lowest note: that is what 6 says. In C major: E/G♯, G♯ B E.
+0.00   C: Optional("Play V6/vi in C major") → E/G♯ | G♯3+B3+E4 | given  | names  | lacks [[]] may [] others [] | signature 0   turned
+0.00     besides it: V of the key of vi with its third as the lowest note: that is what 6 says. In G major: B/D♯, D♯ F♯ B.
+0.00 numeral:major:♭vii7: ♭vii7 in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key, a half step lower: a minor chord with a low seventh, a whole step below the octave. In C major: B♭m7, B♭ D♭ F A♭.
+0.00   C♯: Optional("Play ♭vii7 in C♯ major") → Bm7 | B3+D4+F♯4+A4 | given  | names  | lacks [[6]] may [] others [] | signature 0  
+0.00 numeral:major:♭VIImaj7: ♭VIImaj7 in major, 15 keys from C♭ to C♯
+  On the 7th note of the major key, a half step lower: a major chord with a high seventh, a half step below the octave. In C major: B♭maj7, B♭ D F A.
+0.00   F: Optional("Play ♭VIImaj7 in F major") → E♭maj7 | E♭4+G4+B♭4+D5 | given  | names  | lacks [[10]] may [] others [] | signature 0  
+0.00 numeral:minor:V/v: V/v in minor, 15 keys from A♭m to A♯m
+  The V of another key, as if v were home. In C minor v is Gm; its V is D, D F♯ A.
+0.00   D♯m: Optional("Play V/v in D♯ minor") → E♯ | E♯3+G𝄪3+B♯3 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:vii°/iv: vii°/iv in minor, 15 keys from A♭m to A♯m
+  The vii° of another key, as if iv were home. In C minor iv is Fm; its vii° is Edim, E G B♭.
+0.00   Gm: Optional("Play vii°/iv in G minor") → Bdim | B3+D4+F4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:minor:vii°/V: vii°/V in minor, 15 keys from A♭m to A♯m
+  The vii° of another key, as if V were home. In C minor V is G; its vii° is F♯dim, F♯ A C.
+0.00   G♯m: Optional("Play vii°/V in G♯ minor") → Ddim | D4+F4+A♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:vii°/IV: vii°/IV in major, 15 keys from C♭ to C♯
+  The vii° of another key, as if IV were home. In C major IV is F; its vii° is Edim, E G B♭.
+0.00   E♭: Optional("Play vii°/IV in E♭ major") → Gdim | G3+B♭3+D♭4 | given  | names  | lacks [[]] may [] others [] | signature 0  
+0.00 numeral:major:It+6: It+6 in major, 15 keys from C♭ to C♯
+  Italian sixth: ♭6, 1 and ♯4. It leads to V: the lowest and the highest note each move out a half step, to 5. In C major: A♭ C F♯.
+0.00   E: Optional("Play It+6 in E major") → C E A♯ | C4+E4+A♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 numeral:minor:Fr+6: Fr+6 in minor, 15 keys from A♭m to A♯m
+  French sixth: ♭6, 1, 2 and ♯4. It leads to V: the lowest and the highest note each move out a half step, to 5. In C minor: A♭ C D F♯.
+0.00   Fm: Optional("Play Fr+6 in F minor") → D♭ F G B | D♭4+F4+G4+B4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 numeral:major:Fr+6: Fr+6 in major, 15 keys from C♭ to C♯
+  French sixth: ♭6, 1, 2 and ♯4. It leads to V: the lowest and the highest note each move out a half step, to 5. In C major: A♭ C D F♯.
+0.00   A: Optional("Play Fr+6 in A major") → F A B D♯ | F3+A3+B3+D♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 numeral:none: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   D♭: none
+0.00 numeral:: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   D: none
+0.00 V7/ii: V7, , ii, 5 9 7 over 1
+0.00 V6/5: V7, 6/5, -, 4 7 7 over 3
+0.00 V6/5/ii: V7, 6/5, ii, 5 9 7 over 3
+0.00 V4/2: V7, 4/2, -, 4 7 7 over 7
+0.00 viiø7: viiø7, , -, 6 11 m7♭5 over 1
+0.00 vii°6: vii°, 6, -, 6 11 dim over 3
+0.00 I6/4: I, 6/4, -, 0 0  over 5
+0.00 ♭II6: ♭II, 6, -, 1 1  over 3
+0.00 iv6: iv, 6, -, 3 5 m over 3
+0.00 V4/3/V: V7, 4/3, V, 1 2 7 over 5

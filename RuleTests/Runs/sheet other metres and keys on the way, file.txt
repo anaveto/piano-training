@@ -1,0 +1,223 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, harmony "C#m7/G#" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:1
+bar 1
+metre 3/4, key 7
+  0: C5:4 D5:4 E5:4
+  1: C3:2.
+bar 2
+metre 6/8, key -7
+  0: C5:4. D5:4.
+  1: C3:2.
+bar 3
+metre 7/8 [2, 2, 3], key 3, harmony "C#m7/G#" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:8 D5:8 E5:4 F5:8 G5:8 A5:8
+  1: C3:2 C3:4.
+bar 4
+metre 2/2 counted 4/4, key 3
+  0: C5:2 D5:2
+  1: C3:1
+bar 5
+metre 3/2, key -4
+  0: C5:2 D5:2 E5:2
+  1: C3:1.
+bar 6
+metre 5/8 [3, 2], key 6, harmony "C#m7/G#" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:8 D5:8 E5:8 F5:8 G5:8
+  1: C3:4. C3:4
+bar 7
+metre 3/16, key -6
+  0: C5:16 D5:16 E5:16
+  1: C3:8.
+bar 8
+metre 5/4, key 1
+  0: C5:4 D5:4 E5:4 F5:4 G5:4
+  1: C3:2. C3:2
+bar 9
+metre 12/8, key 5, harmony "C#m7/G#" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:4. D5:4. E5:4. F5:4.
+  1: C3:2. C3:2.
+bar 10
+metre 1/4, key -1
+  0: C5:4
+  1: C3:4
+bar 11
+metre 4/4, key 0
+  0: C5:1
+  1: C3:1
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  harmony(root(root-step=C root-alter=1) kind[text:m7]=minor-seventh bass(bass-step=G bass-alter=1) staff=1)
+  forward(duration=480)
+  harmony(root(root-step=B root-alter=-1) kind[text:maj7]=major-seventh staff=1)
+  forward(duration=240)
+  harmony(root(root-step=F root-alter=2) kind[text:dim]=diminished bass(bass-step=E bass-alter=-2) staff=1)
+  backup(duration=720)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:2]
+  attributes(key(fifths=7) time(beats=3 beat-type=4))
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot accidental=natural staff=2)
+measure[number:3]
+  attributes(key(fifths=-7) time(beats=6 beat-type=8))
+  note(pitch(step=C alter=0 octave=5) duration=720 voice=1 type=quarter dot accidental=natural staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=720 voice=1 type=quarter dot accidental=natural staff=1)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot accidental=natural staff=2)
+measure[number:4]
+  attributes(key(fifths=3) time(beats=7 beat-type=8))
+  harmony(root(root-step=C root-alter=1) kind[text:m7]=minor-seventh bass(bass-step=G bass-alter=1) staff=1)
+  forward(duration=480)
+  harmony(root(root-step=B root-alter=-1) kind[text:maj7]=major-seventh staff=1)
+  forward(duration=240)
+  harmony(root(root-step=F root-alter=2) kind[text:dim]=diminished bass(bass-step=E bass-alter=-2) staff=1)
+  backup(duration=720)
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=begin)
+  note(pitch(step=G alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=continue)
+  note(pitch(step=A alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  backup(duration=1680)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half accidental=natural staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=720 voice=5 type=quarter dot staff=2)
+measure[number:5]
+  attributes(time(beats=2 beat-type=2))
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half accidental=natural staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole accidental=natural staff=2)
+measure[number:6]
+  attributes(key(fifths=-4) time(beats=3 beat-type=2))
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=960 voice=1 type=half accidental=natural staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=960 voice=1 type=half accidental=natural staff=1)
+  backup(duration=2880)
+  note(pitch(step=C alter=0 octave=3) duration=2880 voice=5 type=whole dot staff=2)
+measure[number:7]
+  attributes(key(fifths=6) time(beats=5 beat-type=8))
+  harmony(root(root-step=C root-alter=1) kind[text:m7]=minor-seventh bass(bass-step=G bass-alter=1) staff=1)
+  forward(duration=480)
+  harmony(root(root-step=B root-alter=-1) kind[text:maj7]=major-seventh staff=1)
+  forward(duration=240)
+  harmony(root(root-step=F root-alter=2) kind[text:dim]=diminished bass(bass-step=E bass-alter=-2) staff=1)
+  backup(duration=720)
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=end)
+  note(pitch(step=F alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=begin)
+  note(pitch(step=G alter=0 octave=5) duration=240 voice=1 type=eighth accidental=natural staff=1 beam[number:1]=end)
+  backup(duration=1200)
+  note(pitch(step=C alter=0 octave=3) duration=720 voice=5 type=quarter dot accidental=natural staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+measure[number:8]
+  attributes(key(fifths=-6) time(beats=3 beat-type=16))
+  note(pitch(step=C alter=0 octave=5) duration=120 voice=1 type=16th accidental=natural staff=1 beam[number:1]=begin beam[number:2]=begin)
+  note(pitch(step=D alter=0 octave=5) duration=120 voice=1 type=16th accidental=natural staff=1 beam[number:1]=continue beam[number:2]=continue)
+  note(pitch(step=E alter=0 octave=5) duration=120 voice=1 type=16th accidental=natural staff=1 beam[number:1]=end beam[number:2]=end)
+  backup(duration=360)
+  note(pitch(step=C alter=0 octave=3) duration=360 voice=5 type=eighth dot accidental=natural staff=2)
+measure[number:9]
+  attributes(key(fifths=1) time(beats=5 beat-type=4))
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(pitch(step=G alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=2400)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:10]
+  attributes(key(fifths=5) time(beats=12 beat-type=8))
+  harmony(root(root-step=C root-alter=1) kind[text:m7]=minor-seventh bass(bass-step=G bass-alter=1) staff=1)
+  forward(duration=480)
+  harmony(root(root-step=B root-alter=-1) kind[text:maj7]=major-seventh staff=1)
+  forward(duration=240)
+  harmony(root(root-step=F root-alter=2) kind[text:dim]=diminished bass(bass-step=E bass-alter=-2) staff=1)
+  backup(duration=720)
+  note(pitch(step=C alter=0 octave=5) duration=720 voice=1 type=quarter dot accidental=natural staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=720 voice=1 type=quarter dot accidental=natural staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=720 voice=1 type=quarter dot staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=720 voice=1 type=quarter dot accidental=natural staff=1)
+  backup(duration=2880)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot accidental=natural staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+measure[number:11]
+  attributes(key(fifths=-1) time(beats=1 beat-type=4))
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=480)
+  note(pitch(step=C alter=0 octave=3) duration=480 voice=5 type=quarter staff=2)
+measure[number:12]
+  attributes(key(fifths=0) time(beats=4 beat-type=4))
+  note(pitch(step=C alter=0 octave=5) duration=1920 voice=1 type=whole staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+0.00 read back: bar 1: - harmony “C#m7/G#” at 0, + harmony “C♯m7/G♯” at 0, + clef G2 right at 0, + clef F4 left at 0; bar 4: - harmony “C#m7/G#” at 0, + harmony “C♯m7/G♯” at 0; bar 5: - key 3; bar 7: - harmony “C#m7/G#” at 0, + harmony “C♯m7/G♯” at 0; and 1 more bars, to bar 10
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0, harmony "C♯m7/G♯" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:1
+bar 1
+metre 3/4, key 7
+  0: C5:4 D5:4 E5:4
+  1: C3:2.
+bar 2
+metre 6/8, key -7
+  0: C5:4. D5:4.
+  1: C3:2.
+bar 3
+metre 7/8, key 3, harmony "C♯m7/G♯" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:8 D5:8 E5:4 F5:8 G5:8 A5:8
+  1: C3:2 C3:4.
+bar 4
+metre 2/2
+  0: C5:2 D5:2
+  1: C3:1
+bar 5
+metre 3/2, key -4
+  0: C5:2 D5:2 E5:2
+  1: C3:1.
+bar 6
+metre 5/8, key 6, harmony "C♯m7/G♯" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:8 D5:8 E5:8 F5:8 G5:8
+  1: C3:4. C3:4
+bar 7
+metre 3/16, key -6
+  0: C5:16 D5:16 E5:16
+  1: C3:8.
+bar 8
+metre 5/4, key 1
+  0: C5:4 D5:4 E5:4 F5:4 G5:4
+  1: C3:2. C3:2
+bar 9
+metre 12/8, key 5, harmony "C♯m7/G♯" of 0 at 0, harmony "B♭maj7" of 0 at 480, harmony "F𝄪dim/E𝄫" of 0 at 720
+  0: C5:4. D5:4. E5:4. F5:4.
+  1: C3:2. C3:2.
+bar 10
+metre 1/4, key -1
+  0: C5:4
+  1: C3:4
+bar 11
+metre 4/4, key 0
+  0: C5:1
+  1: C3:1
+0.00 with a bar more: 1 bars put in, bars 1 to 13

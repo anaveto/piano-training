@@ -119,10 +119,12 @@ struct Expression {
                 return here.count < 2 ? nil : Double(here.reduce(0) { $0 + $1.velocity }) / Double(here.count)
             }
             var last: (level: Double, mean: Double)?, strike: (level: Double, mean: Double, tick: Int)?
-            /// The note of an "fp" against what follows it, however hard this player strikes.
-            func settle(_ strike: (level: Double, mean: Double, tick: Int)?, _ after: Double, _ level: Double) {
-                guard let strike else { return }
-                judge(strike.mean - after >= max(3, fine.change * (velocity(strike.level) - velocity(level))), "\(name(strike.level)) no louder than the \(name(level)) after it", strike.tick, staff, isLoud: false)
+            /// The note of an "fp" against what follows it, however hard this player strikes: up to `end`, or where too few notes stand there for a level of their own, against the next one.
+            func settle(_ strike: (level: Double, mean: Double, tick: Int)?, _ stretch: Stretch, to end: Int) {
+                let rest = own.filter { $0.tick >= stretch.start && $0.tick < stretch.end }, first = rest.map(\.tick).min(), next = rest.filter { $0.tick == first }
+                guard let strike, first != nil else { return }
+                let after = mean(stretch.start, end) ?? Double(next.reduce(0) { $0 + $1.velocity }) / Double(next.count)
+                judge(strike.mean - after >= max(3, fine.change * (velocity(strike.level) - velocity(stretch.from))), "\(name(strike.level)) no louder than the \(name(stretch.from)) after it", strike.tick, staff, isLoud: false)
             }
             let all = stretches(levels.filter { staff == nil || $0.staff == staff }, ticks)
             for (index, stretch) in all.enumerated() {
@@ -132,9 +134,9 @@ struct Expression {
                     let here = own.filter { $0.tick == stretch.start }.map { Double($0.velocity) }
                     if !here.isEmpty { strike = (stretch.from, here.reduce(0, +) / Double(here.count), stretch.start) }
                 } else if stretch.isEven {
+                    settle(before, stretch, to: stretch.end)
                     guard let mean = mean(stretch.start, stretch.end) else { continue }
                     let name = name(stretch.from)
-                    settle(before, mean, stretch.from)
                     if let last, last.level != stretch.from {
                         let up = stretch.from > last.level, least = max(3, fine.change * abs(velocity(stretch.from) - velocity(last.level))), change = up ? mean - last.mean : last.mean - mean
                         judge(change >= least, "\(name) \(change < 3 ? "no" : "too little") \(up ? "louder" : "softer") than before", stretch.start, staff, isLoud: !up)
@@ -144,12 +146,12 @@ struct Expression {
                     last = (stretch.from, mean)
                 } else {
                     let third = max(1, (stretch.end - stretch.start) / 3), up = stretch.to > stretch.from
+                    settle(before, stretch, to: stretch.start + third)
                     // The note at its end still belongs to it, unless another level begins there.
                     let leads = index + 1 == all.count || all[index + 1].from == stretch.to
                     let old = last?.level == stretch.from ? last?.mean : nil
                     last = nil
                     guard let begins = mean(stretch.start, stretch.start + third) ?? old, let ends = mean(stretch.end - third, stretch.end + (leads ? 1 : 0)) else { continue }
-                    settle(before, begins, stretch.from)
                     // Between the middles of its first and its last third lies two thirds of the way.
                     let least = max(3, fine.change * 2 / 3 * abs(velocity(stretch.to) - velocity(stretch.from))), change = up ? ends - begins : begins - ends
                     judge(change >= least, change < 3 ? "not \(up ? "louder" : "softer") at the \(up ? "crescendo" : "diminuendo")" : "too small a \(up ? "crescendo" : "diminuendo")", stretch.start, staff, isLoud: !up)

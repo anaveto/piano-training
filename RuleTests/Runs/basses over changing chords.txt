@@ -1,0 +1,957 @@
+    log 1000.000 technique starts
+    log 1000.000 climb twoFive:alberti:1o2:w66 key 7, graded(60) of 160; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise twoFive:alberti:1o2:w66 in C at 1004.5 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 60 quarter notes a minute · try at 60
+0.00 what to do, number 1: Scales and exercises: Left hand | Play it perfectly: every note right, even, on the beat.
+  What to play: The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them; the next key comes by itself, in the chosen order.
+  What counts: Right notes, played evenly: each is compared with its neighbours, in time and in loudness, the way you hear it. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  How it goes on: You work on it until it is done for the day. Perfect, it gets faster, in large steps until the first mistake. After a mistake you play it without a beat some times, so that your hands learn it right. Then it goes on from a slower tempo in smaller steps. At the fastest tempo below the mistake, at 120 beats a minute, or when it had its time, it rests until tomorrow. Only a real piece goes on to a faster tempo of its own. A little every day: over days and weeks the tempo grows by itself. One key is worked at a time, then the next one.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.500 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1004.500 hit 62 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1004.500 hit 65 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1004.500 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1005.160 released 50 after 654 of 659 ms, 132 asked at 0
+    log 1005.160 hit 60 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1005.500 released 60 after 335 of 340 ms, 67 asked at 240
+    log 1005.500 hit 53 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1006.160 released 53 after 654 of 659 ms, 131 asked at 480
+    log 1006.160 hit 60 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1006.500 released 60 after 335 of 340 ms, 68 asked at 720
+    log 1006.500 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1007.160 released 50 after 654 of 659 ms, 131 asked at 960
+    log 1007.160 hit 60 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1007.500 released 60 after 335 of 340 ms, 68 asked at 1200
+    log 1007.500 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1008.160 released 53 after 654 of 659 ms, 131 asked at 1440
+    log 1008.160 hit 60 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1008.452 released 65 after 3950 of 4000 ms, 3000 asked at 0
+    log 1008.500 released 62 after 3995 of 4000 ms, 3000 asked at 0
+    log 1008.500 released 72 after 3995 of 4000 ms, 3000 asked at 0
+    log 1008.500 released 60 after 335 of 340 ms, 68 asked at 1680
+    log 1008.500 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1008.500 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1008.500 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1008.500 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+8.50 playing, exercise 0, row 0 · share 1000 · 0 of 0
+    log 1009.160 released 53 after 654 of 659 ms, 132 asked at 1920
+    log 1009.160 hit 59 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1009.500 released 59 after 335 of 340 ms, 67 asked at 2160
+    log 1009.500 hit 55 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1010.160 released 55 after 654 of 659 ms, 132 asked at 2400
+    log 1010.160 hit 59 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1010.500 released 59 after 335 of 340 ms, 67 asked at 2640
+    log 1010.500 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1011.160 released 53 after 654 of 659 ms, 132 asked at 2880
+    log 1011.160 hit 59 0 ms at 3120 staff 1, green, 100 ms allowed
+    log 1011.500 released 59 after 335 of 340 ms, 67 asked at 3120
+    log 1011.500 hit 55 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1012.160 released 55 after 654 of 659 ms, 132 asked at 3360
+    log 1012.160 hit 59 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1012.452 released 71 after 3950 of 4000 ms, 3000 asked at 1920
+    log 1012.500 released 65 after 3995 of 4000 ms, 3000 asked at 1920
+    log 1012.500 released 67 after 3995 of 4000 ms, 3000 asked at 1920
+    log 1012.500 released 59 after 335 of 340 ms, 67 asked at 3600
+    log 1012.500 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1012.500 hit 64 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1012.500 hit 71 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1012.500 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1013.160 released 52 after 654 of 659 ms, 132 asked at 3840
+    log 1013.160 hit 60 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1013.500 released 60 after 335 of 340 ms, 67 asked at 4080
+    log 1013.500 hit 59 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1014.160 released 59 after 654 of 659 ms, 132 asked at 4320
+    log 1014.160 hit 60 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1014.500 released 60 after 335 of 340 ms, 67 asked at 4560
+    log 1014.500 hit 52 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1015.160 released 52 after 654 of 659 ms, 132 asked at 4800
+    log 1015.160 hit 60 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1015.500 released 60 after 335 of 340 ms, 67 asked at 5040
+    log 1015.500 hit 59 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1016.160 released 59 after 654 of 659 ms, 132 asked at 5280
+    log 1016.160 hit 60 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1016.452 released 64 after 3950 of 4000 ms, 3000 asked at 3840
+    log 1016.452 released 71 after 3950 of 4000 ms, 3000 asked at 3840
+    log 1016.452 released 72 after 3950 of 4000 ms, 3000 asked at 3840
+    log 1016.500 released 60 after 335 of 340 ms, 67 asked at 5520
+    log 1016.500 hit 52 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1016.500 hit 64 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1016.500 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1016.500 hit 72 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1017.160 released 52 after 654 of 659 ms, 132 asked at 5760
+    log 1017.160 hit 60 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1017.500 released 60 after 335 of 340 ms, 67 asked at 6000
+    log 1017.500 hit 59 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1018.160 released 59 after 654 of 659 ms, 132 asked at 6240
+    log 1018.160 hit 60 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1018.500 released 60 after 335 of 340 ms, 67 asked at 6480
+    log 1018.500 hit 52 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1019.160 released 52 after 654 of 659 ms, 132 asked at 6720
+    log 1019.160 hit 60 0 ms at 6960 staff 1, green, 100 ms allowed
+    log 1019.500 released 60 after 335 of 340 ms, 67 asked at 6960
+    log 1019.500 hit 59 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1020.160 released 59 after 654 of 659 ms, 132 asked at 7200
+    log 1020.160 hit 60 0 ms at 7440 staff 1, green, 100 ms allowed
+    log 1020.452 released 64 after 3950 of 4000 ms, 3000 asked at 5760
+    log 1020.452 released 72 after 3950 of 4000 ms, 3000 asked at 5760
+    log 1020.500 released 71 after 3995 of 4000 ms, 3000 asked at 5760
+    log 1020.500 released 60 after 335 of 340 ms, 67 asked at 7440
+    log 1020.500 hit 48 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1020.500 hit 64 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1020.500 hit 67 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1020.500 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+20.50 playing, exercise 0, row 1 · share 1000 · 0 of 0
+    log 1024.500 judged twoFive:alberti:1o2:w66: 48 green, 0 yellow, 0 red of 48, 0 other keys; timing within 100 ms; clean
+    log 1024.500 exercise twoFive:alberti:1o2:w66 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1024.500 push twoFive:alberti:1o2:w66 clean: clean at 60, now 80
+    log 1024.500 report C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80
+    log 1024.500 exercise twoFive:alberti:1o2:w66 in C at 1026.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 80 quarter notes a minute · faster until the first mistake
+    log 1024.500 line 4 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1024.500 2 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1024.500 released 48 after 4000 of 4000 ms, 3000 asked at 7680
+    log 1024.500 released 64 after 4000 of 4000 ms, 3000 asked at 7680
+    log 1024.500 released 67 after 4000 of 4000 ms, 3000 asked at 7680
+    log 1024.500 released 72 after 4000 of 4000 ms, 3000 asked at 7680
+24.50 playing, exercise 1, row 2 · count 2 · share 1000 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+25.25 playing, exercise 1, row 2 · count 1 · share 1000 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1026.000 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1026.000 hit 62 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1026.000 hit 65 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1026.000 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+26.00 playing, exercise 1, row 2 · share 1000 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1026.496 released 50 after 494 of 494 ms, 99 asked at 0
+    log 1026.752 hit 53 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1026.796 missed 60 at 240 staff 1, waited 300 ms
+    log 1026.796 far too late 60 299 ms at 240 staff 1
+    log 1027.248 released 53 after 489 of 494 ms, 98 asked at 480
+    log 1027.248 hit 60 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1027.500 released 60 after 250 of 255 ms, 51 asked at 720
+    log 1027.500 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1027.996 released 50 after 489 of 494 ms, 98 asked at 960
+    log 1027.996 hit 60 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1028.048 released 60 after 50 of 255 ms, 51 asked at 1200
+    log 1028.048 too short 60 at 1200 staff 1: the key came up after 50 ms, 51 asked
+    log 1028.252 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1028.748 released 53 after 489 of 494 ms, 98 asked at 1440
+    log 1028.748 hit 60 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1028.952 released 65 after 2950 of 3000 ms, 2250 asked at 0
+    log 1029.004 released 62 after 2994 of 3000 ms, 2250 asked at 0
+    log 1029.004 released 72 after 2994 of 3000 ms, 2250 asked at 0
+    log 1029.004 released 60 after 250 of 255 ms, 51 asked at 1680
+    log 1029.004 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1029.004 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1029.004 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1029.004 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+29.00 playing, exercise 1, row 2 · share 975 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1029.496 released 53 after 489 of 494 ms, 99 asked at 1920
+    log 1029.496 hit 59 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1029.752 released 59 after 250 of 255 ms, 50 asked at 2160
+    log 1029.752 wrong 43 at 2400; the nearest open note is 55 at 2400 staff 1, 0 ms
+    log 1030.052 missed 55 at 2400 staff 1, waited 300 ms
+    log 1030.248 hit 59 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1030.504 released 59 after 250 of 255 ms, 50 asked at 2640
+    log 1030.504 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1030.996 released 53 after 489 of 494 ms, 99 asked at 2880
+    log 1030.996 hit 59 0 ms at 3120 staff 1, green, 100 ms allowed
+    log 1031.252 released 59 after 255 of 255 ms, 50 asked at 3120
+    log 1031.344 hit 55 89 ms at 3360 staff 1, green, 100 ms allowed
+    log 1031.748 released 55 after 399 of 494 ms, 99 asked at 3360
+    log 1031.748 hit 59 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1031.952 released 71 after 2950 of 3000 ms, 2250 asked at 1920
+    log 1032.004 released 65 after 2994 of 3000 ms, 2250 asked at 1920
+    log 1032.004 released 67 after 2994 of 3000 ms, 2250 asked at 1920
+    log 1032.004 released 59 after 250 of 255 ms, 50 asked at 3600
+    log 1032.004 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1032.004 hit 64 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1032.004 wrong 83 at 3840; the nearest open note is 71 at 3840 staff 0, 0 ms
+    log 1032.004 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+32.00 playing, exercise 1, row 2 · share 964 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1032.304 missed 71 at 3840 staff 0, waited 300 ms
+    log 1032.496 released 52 after 489 of 494 ms, 99 asked at 3840
+    log 1032.496 hit 60 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1032.752 released 60 after 255 of 255 ms, 50 asked at 4080
+    log 1032.844 hit 59 89 ms at 4320 staff 1, green, 100 ms allowed
+32.85 playing, exercise 1, row 2 · share 957 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1033.248 released 59 after 399 of 494 ms, 99 asked at 4320
+    log 1033.248 hit 60 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1033.504 released 60 after 250 of 255 ms, 50 asked at 4560
+    log 1033.504 hit 52 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1033.996 released 52 after 494 of 494 ms, 99 asked at 4800
+    log 1034.252 hit 59 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1034.296 missed 60 at 5040 staff 1, waited 300 ms
+    log 1034.296 far too late 60 299 ms at 5040 staff 1
+    log 1034.748 released 59 after 489 of 494 ms, 99 asked at 5280
+    log 1034.748 hit 60 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1034.952 released 64 after 2950 of 3000 ms, 2250 asked at 3840
+    log 1034.952 released 72 after 2950 of 3000 ms, 2250 asked at 3840
+    log 1035.004 released 60 after 250 of 255 ms, 50 asked at 5520
+    log 1035.004 hit 52 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1035.004 hit 64 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1035.004 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1035.004 hit 72 0 ms at 5760 staff 0, green, 100 ms allowed
+35.00 playing, exercise 1, row 2 · share 932 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1035.496 released 52 after 489 of 494 ms, 99 asked at 5760
+    log 1035.496 hit 60 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1035.548 released 60 after 50 of 255 ms, 50 asked at 6000
+    log 1035.548 too short 60 at 6000 staff 1: the key came up after 50 ms, 50 asked
+    log 1035.752 hit 59 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1036.248 released 59 after 489 of 494 ms, 99 asked at 6240
+    log 1036.248 hit 60 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1036.504 released 60 after 250 of 255 ms, 50 asked at 6480
+    log 1036.504 hit 52 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1036.996 released 52 after 489 of 494 ms, 99 asked at 6720
+    log 1036.996 hit 60 0 ms at 6960 staff 1, green, 100 ms allowed
+    log 1037.252 released 60 after 250 of 255 ms, 50 asked at 6960
+    log 1037.252 hit 59 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1037.748 released 59 after 494 of 494 ms, 99 asked at 7200
+    log 1037.952 released 64 after 2950 of 3000 ms, 2250 asked at 5760
+    log 1037.952 released 72 after 2950 of 3000 ms, 2250 asked at 5760
+    log 1038.004 released 71 after 2994 of 3000 ms, 2250 asked at 5760
+    log 1038.004 hit 48 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1038.004 hit 64 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1038.004 wrong 79 at 7680; the nearest open note is 67 at 7680 staff 0, 0 ms
+    log 1038.004 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+38.00 playing, exercise 1, row 3 · share 932 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1038.048 missed 60 at 7440 staff 1, waited 300 ms
+    log 1038.048 far too late 60 299 ms at 7440 staff 1
+38.05 playing, exercise 1, row 3 · share 924 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 80 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1038.304 missed 67 at 7680 staff 0, waited 300 ms
+    log 1041.004 judged twoFive:alberti:1o2:w66: 38 green, 4 yellow, 6 red of 48, 3 other keys; timing within 100 ms; 6 wrong, uneven: 2 notes out of time; red at 240 staff 1: C late by 300 ms: too far off to count; yellow at 1200 staff 1: C short, held 51 of 255 ms, green from 51 ms; red at 2400 staff 1: G played an octave too low; yellow at 3360 staff 1: G late by 90 ms beside its neighbours; red at 3840 staff 0: B played an octave too high; yellow at 4320 staff 1: B late by 90 ms beside its neighbours; red at 5040 staff 1: C late by 300 ms: too far off to count; yellow at 6000 staff 1: C short, held 51 of 255 ms, green from 51 ms; red at 7440 staff 1: C late by 300 ms: too far off to count; red at 7680 staff 0: G played an octave too high
+    log 1041.004 exercise twoFive:alberti:1o2:w66 in C right 0.833 staves [0.866, 0.818] tempo 80
+    log 1041.004 push twoFive:alberti:1o2:w66 mistake: not clean at 80: 4 in free tempo, then 60
+    log 1041.004 report 83% right · not clean at 80: bar 1 of 5: C late by 300 ms: too far off to count; in all 2 notes out of time · 4 in free tempo, then 60
+    log 1041.004 line 14 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1041.004 0 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1041.004 practice round twoFive:alberti:1o2:w66 in C at 0.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 1 of 4
+    log 1041.004 hit 62 at 0 staff 0, no beat
+    log 1041.004 hit 65 at 0 staff 0, no beat
+    log 1041.004 hit 50 at 0 staff 1, no beat
+    log 1041.004 released 72 after 3003 of 3000 ms, 2250 asked at 7680
+    log 1041.004 hit 72 at 0 staff 0, no beat
+    log 1041.004 released 48 after 3000 of 3000 ms, 2250 asked at 7680
+    log 1041.004 released 64 after 3000 of 3000 ms, 2250 asked at 7680
+41.00 what to do, number 2: Scales and exercises: Left hand | No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  What to play: The exercise named above the staves. Its notes are hidden and appear bar by bar once you have played them; the next key comes by itself, in the chosen order.
+  How fast: The goal is even sixteenth notes, four to a beat, at 120 beats a minute; less for chords, octaves and leaps. It gets faster than that only if you set the tempo yourself.
+41.00 playing, exercise 2, row 4 · asks whether it is done · share 917 · 0 of 0 · says 83% right · not clean at 80: bar 1 of 5: C late by 300 ms: too far off to count; in all 2 notes out of time · 4 in free tempo, then 60 · figures time ± 22 ms · loudness ± 3 · hands 0 ms apart
+    log 1041.308 hit 60 at 240 staff 1, no beat
+    log 1041.612 hit 53 at 480 staff 1, no beat
+    log 1041.916 hit 60 at 720 staff 1, no beat
+    log 1042.220 hit 50 at 960 staff 1, no beat
+    log 1042.524 hit 60 at 1200 staff 1, no beat
+    log 1042.828 hit 53 at 1440 staff 1, no beat
+    log 1043.132 hit 60 at 1680 staff 1, no beat
+    log 1043.436 hit 67 at 1920 staff 0, no beat
+    log 1043.436 hit 71 at 1920 staff 0, no beat
+    log 1043.436 hit 65 at 1920 staff 0, no beat
+    log 1043.436 hit 53 at 1920 staff 1, no beat
+    log 1043.740 hit 59 at 2160 staff 1, no beat
+    log 1044.044 hit 55 at 2400 staff 1, no beat
+    log 1044.348 hit 59 at 2640 staff 1, no beat
+    log 1044.652 hit 53 at 2880 staff 1, no beat
+    log 1044.956 hit 59 at 3120 staff 1, no beat
+    log 1045.260 hit 55 at 3360 staff 1, no beat
+    log 1045.564 hit 59 at 3600 staff 1, no beat
+    log 1045.868 hit 64 at 3840 staff 0, no beat
+    log 1045.868 hit 71 at 3840 staff 0, no beat
+    log 1045.868 hit 52 at 3840 staff 1, no beat
+    log 1045.868 hit 72 at 3840 staff 0, no beat
+    log 1046.172 hit 60 at 4080 staff 1, no beat
+    log 1046.476 hit 59 at 4320 staff 1, no beat
+    log 1046.780 hit 60 at 4560 staff 1, no beat
+    log 1047.084 hit 52 at 4800 staff 1, no beat
+    log 1047.388 hit 60 at 5040 staff 1, no beat
+    log 1047.692 hit 59 at 5280 staff 1, no beat
+    log 1047.996 hit 60 at 5520 staff 1, no beat
+    log 1048.300 hit 64 at 5760 staff 0, no beat
+    log 1048.300 hit 71 at 5760 staff 0, no beat
+    log 1048.300 hit 52 at 5760 staff 1, no beat
+    log 1048.300 hit 72 at 5760 staff 0, no beat
+    log 1048.604 hit 60 at 6000 staff 1, no beat
+    log 1048.908 hit 59 at 6240 staff 1, no beat
+    log 1049.212 hit 60 at 6480 staff 1, no beat
+    log 1049.516 hit 52 at 6720 staff 1, no beat
+    log 1049.820 hit 60 at 6960 staff 1, no beat
+    log 1050.124 hit 59 at 7200 staff 1, no beat
+    log 1050.428 hit 60 at 7440 staff 1, no beat
+50.43 playing, exercise 2, row 5 · asks whether it is done · share 917 · 0 of 0 · says 83% right · not clean at 80: bar 1 of 5: C late by 300 ms: too far off to count; in all 2 notes out of time · 4 in free tempo, then 60 · figures time ± 22 ms · loudness ± 3 · hands 0 ms apart
+    log 1050.732 hit 64 at 7680 staff 0, no beat
+    log 1050.732 hit 67 at 7680 staff 0, no beat
+    log 1050.732 hit 48 at 7680 staff 1, no beat
+    log 1050.732 hit 72 at 7680 staff 0, no beat
+    log 1051.036 done with twoFive:alberti:1o2:w66
+    log 1051.036 practice round twoFive:alberti:1o2:w66 in C in free tempo
+    log 1051.036 0 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1051.036 practice round twoFive:alberti:1o2:w66 in C at 0.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 2 of 4
+51.04 playing, exercise 3, row 6 · asks whether it is done · share 917 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1051.340 hit 62 at 0 staff 0, no beat
+    log 1051.340 hit 65 at 0 staff 0, no beat
+    log 1051.340 hit 50 at 0 staff 1, no beat
+    log 1051.340 hit 72 at 0 staff 0, no beat
+    log 1051.644 hit 60 at 240 staff 1, no beat
+    log 1051.948 hit 53 at 480 staff 1, no beat
+    log 1052.252 hit 60 at 720 staff 1, no beat
+    log 1052.556 hit 50 at 960 staff 1, no beat
+    log 1052.860 hit 60 at 1200 staff 1, no beat
+    log 1053.164 hit 53 at 1440 staff 1, no beat
+    log 1053.468 hit 60 at 1680 staff 1, no beat
+    log 1053.772 hit 67 at 1920 staff 0, no beat
+    log 1053.772 hit 71 at 1920 staff 0, no beat
+    log 1053.772 hit 65 at 1920 staff 0, no beat
+    log 1053.772 hit 53 at 1920 staff 1, no beat
+    log 1054.076 hit 59 at 2160 staff 1, no beat
+    log 1054.380 hit 55 at 2400 staff 1, no beat
+    log 1054.684 hit 59 at 2640 staff 1, no beat
+    log 1054.988 hit 53 at 2880 staff 1, no beat
+    log 1055.292 hit 59 at 3120 staff 1, no beat
+    log 1055.596 hit 55 at 3360 staff 1, no beat
+    log 1055.900 hit 59 at 3600 staff 1, no beat
+    log 1056.204 hit 64 at 3840 staff 0, no beat
+    log 1056.204 hit 71 at 3840 staff 0, no beat
+    log 1056.204 hit 52 at 3840 staff 1, no beat
+    log 1056.204 hit 72 at 3840 staff 0, no beat
+    log 1056.508 hit 60 at 4080 staff 1, no beat
+    log 1056.812 hit 59 at 4320 staff 1, no beat
+    log 1057.116 hit 60 at 4560 staff 1, no beat
+    log 1057.420 hit 52 at 4800 staff 1, no beat
+    log 1057.724 hit 60 at 5040 staff 1, no beat
+    log 1058.028 hit 59 at 5280 staff 1, no beat
+    log 1058.332 hit 60 at 5520 staff 1, no beat
+    log 1058.636 hit 64 at 5760 staff 0, no beat
+    log 1058.636 hit 71 at 5760 staff 0, no beat
+    log 1058.636 hit 52 at 5760 staff 1, no beat
+    log 1058.636 hit 72 at 5760 staff 0, no beat
+    log 1058.940 hit 60 at 6000 staff 1, no beat
+    log 1059.244 hit 59 at 6240 staff 1, no beat
+    log 1059.548 hit 60 at 6480 staff 1, no beat
+    log 1059.852 hit 52 at 6720 staff 1, no beat
+    log 1060.156 hit 60 at 6960 staff 1, no beat
+    log 1060.460 hit 59 at 7200 staff 1, no beat
+    log 1060.764 hit 60 at 7440 staff 1, no beat
+60.77 playing, exercise 3, row 7 · asks whether it is done · share 917 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1061.068 hit 64 at 7680 staff 0, no beat
+    log 1061.068 hit 67 at 7680 staff 0, no beat
+    log 1061.068 hit 48 at 7680 staff 1, no beat
+    log 1061.068 hit 72 at 7680 staff 0, no beat
+    log 1061.372 done with twoFive:alberti:1o2:w66
+    log 1061.372 practice round twoFive:alberti:1o2:w66 in C in free tempo
+    log 1061.372 0 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1061.372 practice round twoFive:alberti:1o2:w66 in C at 0.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 3 of 4
+61.37 playing, exercise 4, row 8 · asks whether it is done · share 917 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1061.676 hit 62 at 0 staff 0, no beat
+    log 1061.676 hit 65 at 0 staff 0, no beat
+    log 1061.676 hit 50 at 0 staff 1, no beat
+    log 1061.676 hit 72 at 0 staff 0, no beat
+    log 1061.980 hit 60 at 240 staff 1, no beat
+    log 1062.284 hit 53 at 480 staff 1, no beat
+    log 1062.588 hit 60 at 720 staff 1, no beat
+    log 1062.892 hit 50 at 960 staff 1, no beat
+    log 1063.196 hit 60 at 1200 staff 1, no beat
+    log 1063.500 hit 53 at 1440 staff 1, no beat
+    log 1063.804 hit 60 at 1680 staff 1, no beat
+    log 1064.108 hit 67 at 1920 staff 0, no beat
+    log 1064.108 hit 71 at 1920 staff 0, no beat
+    log 1064.108 hit 65 at 1920 staff 0, no beat
+    log 1064.108 hit 53 at 1920 staff 1, no beat
+    log 1064.412 hit 59 at 2160 staff 1, no beat
+    log 1064.716 hit 55 at 2400 staff 1, no beat
+    log 1065.020 hit 59 at 2640 staff 1, no beat
+    log 1065.324 hit 53 at 2880 staff 1, no beat
+    log 1065.628 hit 59 at 3120 staff 1, no beat
+    log 1065.932 hit 55 at 3360 staff 1, no beat
+    log 1066.236 hit 59 at 3600 staff 1, no beat
+    log 1066.540 hit 64 at 3840 staff 0, no beat
+    log 1066.540 hit 71 at 3840 staff 0, no beat
+    log 1066.540 hit 52 at 3840 staff 1, no beat
+    log 1066.540 hit 72 at 3840 staff 0, no beat
+    log 1066.844 hit 60 at 4080 staff 1, no beat
+    log 1067.148 hit 59 at 4320 staff 1, no beat
+    log 1067.452 hit 60 at 4560 staff 1, no beat
+    log 1067.756 hit 52 at 4800 staff 1, no beat
+    log 1068.060 hit 60 at 5040 staff 1, no beat
+    log 1068.364 hit 59 at 5280 staff 1, no beat
+    log 1068.668 hit 60 at 5520 staff 1, no beat
+    log 1068.972 hit 64 at 5760 staff 0, no beat
+    log 1068.972 hit 71 at 5760 staff 0, no beat
+    log 1068.972 hit 52 at 5760 staff 1, no beat
+    log 1068.972 hit 72 at 5760 staff 0, no beat
+    log 1069.276 hit 60 at 6000 staff 1, no beat
+    log 1069.580 hit 59 at 6240 staff 1, no beat
+    log 1069.884 hit 60 at 6480 staff 1, no beat
+    log 1070.188 free 40: not what comes at 6720
+    log 1070.796 free 59: no place in the music is certain
+    log 1071.100 free 60: no place in the music is certain
+    log 1071.404 free 64: no place in the music is certain
+    log 1071.404 free: from 6960 on once more
+    log 1071.404 hit 60 at 6960 staff 1, no beat
+    log 1071.404 hit 59 at 7200 staff 1, no beat
+    log 1071.404 hit 60 at 7440 staff 1, no beat
+    log 1071.404 hit 64 at 7680 staff 0, no beat
+    log 1071.404 hit 67 at 7680 staff 0, no beat
+    log 1071.404 hit 48 at 7680 staff 1, no beat
+    log 1071.404 hit 72 at 7680 staff 0, no beat
+71.40 playing, exercise 4, row 9 · asks whether it is done · share 917 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1071.708 done with twoFive:alberti:1o2:w66
+    log 1071.708 practice round twoFive:alberti:1o2:w66 in C in free tempo
+    log 1071.708 0 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1071.708 practice round twoFive:alberti:1o2:w66 in C at 0.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 4 of 4
+71.71 playing, exercise 5, row 10 · asks whether it is done · share 917 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1072.012 hit 62 at 0 staff 0, no beat
+    log 1072.012 hit 65 at 0 staff 0, no beat
+    log 1072.012 hit 50 at 0 staff 1, no beat
+    log 1072.012 hit 72 at 0 staff 0, no beat
+    log 1072.316 hit 60 at 240 staff 1, no beat
+    log 1072.620 hit 53 at 480 staff 1, no beat
+    log 1072.924 hit 60 at 720 staff 1, no beat
+    log 1073.228 hit 50 at 960 staff 1, no beat
+    log 1073.532 hit 60 at 1200 staff 1, no beat
+    log 1073.836 hit 53 at 1440 staff 1, no beat
+    log 1074.140 hit 60 at 1680 staff 1, no beat
+    log 1074.444 hit 67 at 1920 staff 0, no beat
+    log 1074.444 hit 71 at 1920 staff 0, no beat
+    log 1074.444 hit 65 at 1920 staff 0, no beat
+    log 1074.444 hit 53 at 1920 staff 1, no beat
+    log 1074.748 hit 59 at 2160 staff 1, no beat
+    log 1075.052 hit 55 at 2400 staff 1, no beat
+    log 1075.356 hit 59 at 2640 staff 1, no beat
+    log 1075.660 hit 53 at 2880 staff 1, no beat
+    log 1075.964 hit 59 at 3120 staff 1, no beat
+    log 1076.268 hit 55 at 3360 staff 1, no beat
+    log 1076.572 hit 59 at 3600 staff 1, no beat
+    log 1076.876 hit 64 at 3840 staff 0, no beat
+    log 1076.876 hit 71 at 3840 staff 0, no beat
+    log 1076.876 hit 52 at 3840 staff 1, no beat
+    log 1076.876 hit 72 at 3840 staff 0, no beat
+    log 1077.180 hit 60 at 4080 staff 1, no beat
+    log 1077.484 hit 59 at 4320 staff 1, no beat
+    log 1077.788 hit 60 at 4560 staff 1, no beat
+    log 1078.092 hit 52 at 4800 staff 1, no beat
+    log 1078.396 hit 60 at 5040 staff 1, no beat
+    log 1078.700 hit 59 at 5280 staff 1, no beat
+    log 1079.004 hit 60 at 5520 staff 1, no beat
+    log 1079.308 hit 64 at 5760 staff 0, no beat
+    log 1079.308 hit 71 at 5760 staff 0, no beat
+    log 1079.308 hit 52 at 5760 staff 1, no beat
+    log 1079.308 hit 72 at 5760 staff 0, no beat
+    log 1079.612 hit 60 at 6000 staff 1, no beat
+    log 1079.916 hit 59 at 6240 staff 1, no beat
+    log 1080.220 hit 60 at 6480 staff 1, no beat
+    log 1080.524 hit 52 at 6720 staff 1, no beat
+    log 1080.828 hit 60 at 6960 staff 1, no beat
+    log 1081.132 hit 59 at 7200 staff 1, no beat
+    log 1081.436 hit 60 at 7440 staff 1, no beat
+81.44 playing, exercise 5, row 11 · asks whether it is done · share 917 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1081.740 hit 64 at 7680 staff 0, no beat
+    log 1081.740 hit 67 at 7680 staff 0, no beat
+    log 1081.740 hit 48 at 7680 staff 1, no beat
+    log 1081.740 hit 72 at 7680 staff 0, no beat
+    log 1082.044 done with twoFive:alberti:1o2:w66
+    log 1082.044 practice round twoFive:alberti:1o2:w66 in C in free tempo
+    log 1082.044 exercise twoFive:alberti:1o2:w66 in C at 1083.343 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 60 quarter notes a minute · faster again, below 80
+82.04 playing, exercise 5, row 11 · share 917 · 0 of 0 · says Free tempo: now at 60
+    log 1082.348 1 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+82.35 what to do: number 1
+82.35 playing, exercise 6, row 12 · count 1 · share 917 · 0 of 0 · says Free tempo: now at 60
+    log 1083.348 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1083.348 hit 62 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1083.348 hit 65 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1083.348 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+83.35 playing, exercise 6, row 12 · share 917 · 0 of 0 · says Free tempo: now at 60
+    log 1084.008 released 50 after 654 of 660 ms, 132 asked at 0
+    log 1084.008 hit 60 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1084.348 released 60 after 334 of 339 ms, 67 asked at 240
+    log 1084.348 hit 53 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1085.008 released 53 after 654 of 660 ms, 131 asked at 480
+    log 1085.008 hit 60 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1085.348 released 60 after 334 of 339 ms, 68 asked at 720
+    log 1085.348 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1086.008 released 50 after 654 of 660 ms, 131 asked at 960
+    log 1086.008 hit 60 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1086.348 released 60 after 334 of 339 ms, 68 asked at 1200
+    log 1086.348 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1087.008 released 53 after 654 of 660 ms, 131 asked at 1440
+    log 1087.008 hit 60 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1087.296 released 65 after 3950 of 4000 ms, 3000 asked at 0
+    log 1087.348 released 62 after 3994 of 4000 ms, 3000 asked at 0
+    log 1087.348 released 72 after 3994 of 4000 ms, 3000 asked at 0
+    log 1087.348 released 60 after 334 of 339 ms, 68 asked at 1680
+    log 1087.348 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1087.348 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1087.348 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1087.348 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+87.35 playing, exercise 6, row 12 · share 925 · 0 of 0 · says Free tempo: now at 60
+    log 1088.008 released 53 after 654 of 660 ms, 132 asked at 1920
+    log 1088.008 hit 59 0 ms at 2160 staff 1, green, 100 ms allowed
+    log 1088.348 released 59 after 334 of 339 ms, 67 asked at 2160
+    log 1088.348 hit 55 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1089.008 released 55 after 654 of 660 ms, 132 asked at 2400
+    log 1089.008 hit 59 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1089.348 released 59 after 334 of 339 ms, 67 asked at 2640
+    log 1089.348 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1090.008 released 53 after 654 of 660 ms, 132 asked at 2880
+    log 1090.008 hit 59 0 ms at 3120 staff 1, green, 100 ms allowed
+    log 1090.348 released 59 after 334 of 339 ms, 67 asked at 3120
+    log 1090.348 hit 55 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1091.008 released 55 after 654 of 660 ms, 132 asked at 3360
+    log 1091.008 hit 59 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1091.296 released 71 after 3950 of 4000 ms, 3000 asked at 1920
+    log 1091.348 released 65 after 3994 of 4000 ms, 3000 asked at 1920
+    log 1091.348 released 67 after 3994 of 4000 ms, 3000 asked at 1920
+    log 1091.348 released 59 after 334 of 339 ms, 67 asked at 3600
+    log 1091.348 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1091.348 hit 64 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1091.348 hit 71 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1091.348 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+91.35 playing, exercise 6, row 12 · share 932 · 0 of 0 · says Free tempo: now at 60
+    log 1092.008 released 52 after 654 of 660 ms, 132 asked at 3840
+    log 1092.008 hit 60 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1092.348 released 60 after 334 of 339 ms, 67 asked at 4080
+    log 1092.348 hit 59 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1093.008 released 59 after 654 of 660 ms, 132 asked at 4320
+    log 1093.008 hit 60 0 ms at 4560 staff 1, green, 100 ms allowed
+    log 1093.348 released 60 after 334 of 339 ms, 67 asked at 4560
+    log 1093.348 hit 52 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1094.008 released 52 after 654 of 660 ms, 132 asked at 4800
+    log 1094.008 hit 60 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1094.348 released 60 after 334 of 339 ms, 67 asked at 5040
+    log 1094.348 hit 59 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1095.008 released 59 after 654 of 660 ms, 132 asked at 5280
+    log 1095.008 hit 60 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1095.296 released 64 after 3950 of 4000 ms, 3000 asked at 3840
+    log 1095.296 released 71 after 3950 of 4000 ms, 3000 asked at 3840
+    log 1095.296 released 72 after 3950 of 4000 ms, 3000 asked at 3840
+    log 1095.348 released 60 after 334 of 339 ms, 67 asked at 5520
+    log 1095.348 hit 52 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1095.348 hit 64 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1095.348 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1095.348 hit 72 0 ms at 5760 staff 0, green, 100 ms allowed
+95.35 playing, exercise 6, row 12 · share 938 · 0 of 0 · says Free tempo: now at 60
+    log 1096.008 released 52 after 654 of 660 ms, 132 asked at 5760
+    log 1096.008 hit 60 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1096.348 released 60 after 334 of 339 ms, 67 asked at 6000
+    log 1096.348 hit 59 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1097.008 released 59 after 654 of 660 ms, 132 asked at 6240
+    log 1097.008 hit 60 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1097.348 released 60 after 334 of 339 ms, 67 asked at 6480
+    log 1097.348 hit 52 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1098.008 released 52 after 654 of 660 ms, 132 asked at 6720
+    log 1098.008 hit 60 0 ms at 6960 staff 1, green, 100 ms allowed
+    log 1098.348 released 60 after 334 of 339 ms, 67 asked at 6960
+    log 1098.348 hit 59 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1099.008 released 59 after 654 of 660 ms, 132 asked at 7200
+    log 1099.008 hit 60 0 ms at 7440 staff 1, green, 100 ms allowed
+    log 1099.296 released 64 after 3950 of 4000 ms, 3000 asked at 5760
+    log 1099.296 released 72 after 3950 of 4000 ms, 3000 asked at 5760
+    log 1099.348 released 71 after 3994 of 4000 ms, 3000 asked at 5760
+    log 1099.348 released 60 after 334 of 339 ms, 67 asked at 7440
+    log 1099.348 hit 48 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1099.348 hit 64 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1099.348 hit 67 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1099.348 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+99.35 playing, exercise 6, row 13 · share 943 · 0 of 0 · says Free tempo: now at 60
+    log 1103.348 judged twoFive:alberti:1o2:w66: 48 green, 0 yellow, 0 red of 48, 0 other keys; timing within 100 ms; clean
+    log 1103.348 exercise twoFive:alberti:1o2:w66 in C right 1.0 staves [1.0, 1.0] tempo 60
+    log 1103.348 push twoFive:alberti:1o2:w66 clean: clean at 60, now 70
+    log 1103.348 report C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70
+    log 1103.348 exercise twoFive:alberti:1o2:w66 in C at 1105.058 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 70 quarter notes a minute · faster again, below 80
+    log 1103.348 line 16 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1103.348 2 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1103.348 released 48 after 4000 of 4000 ms, 3000 asked at 7680
+    log 1103.348 released 64 after 4000 of 4000 ms, 3000 asked at 7680
+    log 1103.348 released 67 after 4000 of 4000 ms, 3000 asked at 7680
+    log 1103.348 released 72 after 4000 of 4000 ms, 3000 asked at 7680
+103.35 playing, exercise 7, row 14 · share 943 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+103.35 playing, exercise 7, row 14 · count 2 · share 944 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+104.20 playing, exercise 7, row 14 · count 1 · share 944 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1105.060 hit 50 0 ms at 0 staff 1, green, 100 ms allowed
+    log 1105.060 hit 62 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1105.060 hit 65 0 ms at 0 staff 0, green, 100 ms allowed
+    log 1105.060 hit 72 0 ms at 0 staff 0, green, 100 ms allowed
+105.06 playing, exercise 7, row 14 · share 944 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1105.628 released 50 after 560 of 565 ms, 113 asked at 0
+    log 1105.628 hit 60 0 ms at 240 staff 1, green, 100 ms allowed
+    log 1105.916 released 60 after 286 of 291 ms, 58 asked at 240
+    log 1105.916 hit 53 0 ms at 480 staff 1, green, 100 ms allowed
+    log 1106.484 released 53 after 560 of 565 ms, 113 asked at 480
+    log 1106.484 hit 60 0 ms at 720 staff 1, green, 100 ms allowed
+    log 1106.776 released 60 after 286 of 291 ms, 58 asked at 720
+    log 1106.776 hit 50 0 ms at 960 staff 1, green, 100 ms allowed
+    log 1107.340 released 50 after 560 of 565 ms, 113 asked at 960
+    log 1107.340 hit 60 0 ms at 1200 staff 1, green, 100 ms allowed
+    log 1107.632 released 60 after 286 of 291 ms, 58 asked at 1200
+    log 1107.632 hit 53 0 ms at 1440 staff 1, green, 100 ms allowed
+    log 1108.196 released 53 after 560 of 565 ms, 113 asked at 1440
+    log 1108.196 hit 60 0 ms at 1680 staff 1, green, 100 ms allowed
+    log 1108.440 released 65 after 3378 of 3428 ms, 2571 asked at 0
+    log 1108.488 released 62 after 3423 of 3428 ms, 2571 asked at 0
+    log 1108.488 released 72 after 3423 of 3428 ms, 2571 asked at 0
+    log 1108.488 released 60 after 286 of 291 ms, 58 asked at 1680
+    log 1108.488 hit 53 0 ms at 1920 staff 1, green, 100 ms allowed
+    log 1108.488 hit 65 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1108.488 hit 67 0 ms at 1920 staff 0, green, 100 ms allowed
+    log 1108.488 hit 71 0 ms at 1920 staff 0, green, 100 ms allowed
+108.49 playing, exercise 7, row 14 · share 948 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1109.056 released 53 after 560 of 565 ms, 113 asked at 1920
+    log 1109.056 hit 59 0 ms at 2160 staff 1, green, 100 ms allowed
+109.06 playing, exercise 7, row 14 · share 945 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1109.348 released 59 after 286 of 291 ms, 58 asked at 2160
+    log 1109.348 hit 55 0 ms at 2400 staff 1, green, 100 ms allowed
+    log 1109.912 released 55 after 560 of 565 ms, 113 asked at 2400
+    log 1109.912 hit 59 0 ms at 2640 staff 1, green, 100 ms allowed
+    log 1110.204 released 59 after 286 of 291 ms, 58 asked at 2640
+    log 1110.204 hit 53 0 ms at 2880 staff 1, green, 100 ms allowed
+    log 1110.768 released 53 after 560 of 565 ms, 113 asked at 2880
+    log 1110.768 hit 59 0 ms at 3120 staff 1, green, 100 ms allowed
+    log 1111.060 released 59 after 286 of 291 ms, 58 asked at 3120
+    log 1111.060 hit 55 0 ms at 3360 staff 1, green, 100 ms allowed
+    log 1111.628 hit 59 0 ms at 3600 staff 1, green, 100 ms allowed
+    log 1111.776 held too long 55 at 3360 staff 1, 715 ms allowed
+    log 1111.868 released 71 after 3378 of 3428 ms, 2571 asked at 1920
+    log 1111.916 released 65 after 3423 of 3428 ms, 2571 asked at 1920
+    log 1111.916 released 67 after 3423 of 3428 ms, 2571 asked at 1920
+    log 1111.916 released 59 after 286 of 291 ms, 58 asked at 3600
+    log 1111.916 hit 52 0 ms at 3840 staff 1, green, 100 ms allowed
+    log 1111.916 hit 64 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1111.916 hit 71 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1111.916 hit 72 0 ms at 3840 staff 0, green, 100 ms allowed
+    log 1112.136 released 55 after 1074 of 565 ms, 113 asked at 3360
+112.14 playing, exercise 7, row 14 · share 946 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1112.484 released 52 after 560 of 565 ms, 113 asked at 3840
+    log 1112.484 hit 60 0 ms at 4080 staff 1, green, 100 ms allowed
+    log 1112.776 released 60 after 286 of 291 ms, 58 asked at 4080
+    log 1112.776 hit 59 0 ms at 4320 staff 1, green, 100 ms allowed
+    log 1113.340 wrong 61 at 4559; the nearest open note is 60 at 4560 staff 1, 0 ms
+    log 1113.492 held too long 59 at 4320 staff 1, 715 ms allowed
+    log 1113.632 hit 52 0 ms at 4800 staff 1, green, 100 ms allowed
+    log 1113.640 missed 60 at 4560 staff 1, waited 300 ms
+    log 1113.848 released 59 after 1074 of 565 ms, 113 asked at 4320
+    log 1114.196 released 52 after 560 of 565 ms, 113 asked at 4800
+    log 1114.196 hit 60 0 ms at 5040 staff 1, green, 100 ms allowed
+    log 1114.488 released 60 after 286 of 291 ms, 58 asked at 5040
+    log 1114.488 hit 59 0 ms at 5280 staff 1, green, 100 ms allowed
+    log 1115.056 released 59 after 560 of 565 ms, 113 asked at 5280
+    log 1115.056 hit 60 0 ms at 5520 staff 1, green, 100 ms allowed
+    log 1115.296 released 64 after 3378 of 3428 ms, 2571 asked at 3840
+    log 1115.296 released 71 after 3378 of 3428 ms, 2571 asked at 3840
+    log 1115.296 released 72 after 3378 of 3428 ms, 2571 asked at 3840
+    log 1115.348 released 60 after 286 of 291 ms, 58 asked at 5520
+    log 1115.348 hit 52 0 ms at 5760 staff 1, green, 100 ms allowed
+    log 1115.348 hit 64 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1115.348 hit 71 0 ms at 5760 staff 0, green, 100 ms allowed
+    log 1115.348 hit 72 0 ms at 5760 staff 0, green, 100 ms allowed
+115.35 playing, exercise 7, row 14 · share 941 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1115.912 released 52 after 560 of 565 ms, 113 asked at 5760
+    log 1115.912 hit 60 0 ms at 6000 staff 1, green, 100 ms allowed
+    log 1116.204 released 60 after 286 of 291 ms, 58 asked at 6000
+    log 1116.204 hit 59 0 ms at 6240 staff 1, green, 100 ms allowed
+    log 1116.768 released 59 after 560 of 565 ms, 113 asked at 6240
+    log 1116.768 hit 60 0 ms at 6480 staff 1, green, 100 ms allowed
+    log 1117.060 released 60 after 286 of 291 ms, 58 asked at 6480
+    log 1117.060 hit 52 0 ms at 6720 staff 1, green, 100 ms allowed
+    log 1117.628 released 52 after 560 of 565 ms, 113 asked at 6720
+    log 1117.628 wrong 61 at 6959; the nearest open note is 60 at 6960 staff 1, 0 ms
+    log 1117.916 hit 59 0 ms at 7200 staff 1, green, 100 ms allowed
+    log 1117.928 missed 60 at 6960 staff 1, waited 300 ms
+    log 1118.484 released 59 after 560 of 565 ms, 113 asked at 7200
+    log 1118.484 hit 60 0 ms at 7440 staff 1, green, 100 ms allowed
+    log 1118.724 released 64 after 3378 of 3428 ms, 2571 asked at 5760
+    log 1118.724 released 72 after 3378 of 3428 ms, 2571 asked at 5760
+    log 1118.776 released 71 after 3423 of 3428 ms, 2571 asked at 5760
+    log 1118.776 released 60 after 286 of 291 ms, 58 asked at 7440
+    log 1118.776 hit 48 0 ms at 7680 staff 1, green, 100 ms allowed
+    log 1118.776 hit 64 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1118.776 hit 67 0 ms at 7680 staff 0, green, 100 ms allowed
+    log 1118.776 hit 72 0 ms at 7680 staff 0, green, 100 ms allowed
+118.78 playing, exercise 7, row 15 · share 936 · 0 of 0 · says C major: ii7–V7–Imaj7, alberti bass: 100% right · clean at 60, now 70 · figures time ± 0 ms · loudness ± 2 · hands 0 ms apart
+    log 1122.204 judged twoFive:alberti:1o2:w66: 42 green, 4 yellow, 2 red of 48, 2 other keys; timing within 100 ms; 2 wrong, uneven: 2 notes too loud; yellow at 1200 staff 1: C loud, 54 of 127 steps above its neighbours; yellow at 3360 staff 1: G long, held 1074 instead of 566 ms, green up to 716 ms; yellow at 4320 staff 1: B long, held 1074 instead of 566 ms, green up to 716 ms; red at 4560 staff 1: C♯ played instead of C; yellow at 6000 staff 1: C loud, 54 of 127 steps above its neighbours; red at 6960 staff 1: C♯ played instead of C
+    log 1122.204 exercise twoFive:alberti:1o2:w66 in C right 0.916 staves [1.0, 0.878] tempo 70
+    log 1122.204 push twoFive:alberti:1o2:w66 mistake: not clean at 70: 4 in free tempo, then 60
+    log 1122.204 report 92% right · not clean at 70: bar 3 of 5: C♯ played instead of C; in all 2 notes too loud · 4 in free tempo, then 60
+    log 1122.204 line 26 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1122.204 0 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: it came late; set are 1 at 60 for the same key
+    log 1122.204 practice round twoFive:alberti:1o2:w66 in C at 0.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 1 of 4
+    log 1122.204 hit 62 at 0 staff 0, no beat
+    log 1122.204 hit 65 at 0 staff 0, no beat
+    log 1122.204 hit 50 at 0 staff 1, no beat
+    log 1122.204 released 72 after 3431 of 3428 ms, 2571 asked at 7680
+    log 1122.204 hit 72 at 0 staff 0, no beat
+    log 1122.204 released 48 after 3428 of 3428 ms, 2571 asked at 7680
+    log 1122.204 released 64 after 3428 of 3428 ms, 2571 asked at 7680
+    log 1122.204 released 67 after 3428 of 3428 ms, 2571 asked at 7680
+122.20 what to do: number 2
+122.20 playing, exercise 8, row 16 · asks whether it is done · share 936 · 0 of 0 · says 92% right · not clean at 70: bar 3 of 5: C♯ played instead of C; in all 2 notes too loud · 4 in free tempo, then 60 · figures time ± 0 ms · loudness ± 14 · hands 0 ms apart
+122.21 playing, exercise 8, row 16 · asks whether it is done · share 938 · 0 of 0 · says 92% right · not clean at 70: bar 3 of 5: C♯ played instead of C; in all 2 notes too loud · 4 in free tempo, then 60 · figures time ± 0 ms · loudness ± 14 · hands 0 ms apart
+    log 1122.508 hit 60 at 240 staff 1, no beat
+    log 1122.812 hit 53 at 480 staff 1, no beat
+    log 1123.116 hit 60 at 720 staff 1, no beat
+    log 1123.420 hit 50 at 960 staff 1, no beat
+    log 1123.724 hit 60 at 1200 staff 1, no beat
+    log 1124.028 hit 53 at 1440 staff 1, no beat
+    log 1124.332 hit 60 at 1680 staff 1, no beat
+    log 1124.636 hit 67 at 1920 staff 0, no beat
+    log 1124.636 hit 71 at 1920 staff 0, no beat
+    log 1124.636 hit 65 at 1920 staff 0, no beat
+    log 1124.636 hit 53 at 1920 staff 1, no beat
+    log 1124.940 hit 59 at 2160 staff 1, no beat
+    log 1125.244 hit 55 at 2400 staff 1, no beat
+    log 1125.548 hit 59 at 2640 staff 1, no beat
+    log 1125.852 hit 53 at 2880 staff 1, no beat
+    log 1126.156 hit 59 at 3120 staff 1, no beat
+    log 1126.460 hit 55 at 3360 staff 1, no beat
+    log 1126.764 hit 59 at 3600 staff 1, no beat
+    log 1127.068 hit 64 at 3840 staff 0, no beat
+    log 1127.068 hit 71 at 3840 staff 0, no beat
+    log 1127.068 hit 52 at 3840 staff 1, no beat
+    log 1127.068 hit 72 at 3840 staff 0, no beat
+    log 1127.372 hit 60 at 4080 staff 1, no beat
+    log 1127.676 hit 59 at 4320 staff 1, no beat
+    log 1127.980 hit 60 at 4560 staff 1, no beat
+    log 1128.284 hit 52 at 4800 staff 1, no beat
+    log 1128.588 hit 60 at 5040 staff 1, no beat
+    log 1128.892 hit 59 at 5280 staff 1, no beat
+    log 1129.196 hit 60 at 5520 staff 1, no beat
+    log 1129.500 hit 64 at 5760 staff 0, no beat
+    log 1129.500 hit 71 at 5760 staff 0, no beat
+    log 1129.500 hit 52 at 5760 staff 1, no beat
+    log 1129.500 hit 72 at 5760 staff 0, no beat
+    log 1129.804 hit 60 at 6000 staff 1, no beat
+    log 1130.108 hit 59 at 6240 staff 1, no beat
+    log 1130.412 hit 60 at 6480 staff 1, no beat
+    log 1130.716 hit 52 at 6720 staff 1, no beat
+    log 1131.020 hit 60 at 6960 staff 1, no beat
+    log 1131.324 hit 59 at 7200 staff 1, no beat
+    log 1131.628 hit 60 at 7440 staff 1, no beat
+131.63 playing, exercise 8, row 17 · asks whether it is done · share 938 · 0 of 0 · says 92% right · not clean at 70: bar 3 of 5: C♯ played instead of C; in all 2 notes too loud · 4 in free tempo, then 60 · figures time ± 0 ms · loudness ± 14 · hands 0 ms apart
+    log 1131.932 hit 64 at 7680 staff 0, no beat
+    log 1131.932 hit 67 at 7680 staff 0, no beat
+    log 1131.932 hit 48 at 7680 staff 1, no beat
+    log 1131.932 hit 72 at 7680 staff 0, no beat
+    log 1132.236 done with twoFive:alberti:1o2:w66
+    log 1132.236 practice round twoFive:alberti:1o2:w66 in C in free tempo
+    log 1132.236 0 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1132.236 practice round twoFive:alberti:1o2:w66 in C at 0.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 2 of 4
+132.24 playing, exercise 9, row 18 · asks whether it is done · share 938 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1132.540 hit 62 at 0 staff 0, no beat
+    log 1132.540 hit 65 at 0 staff 0, no beat
+    log 1132.540 hit 50 at 0 staff 1, no beat
+    log 1132.540 hit 72 at 0 staff 0, no beat
+    log 1132.844 hit 60 at 240 staff 1, no beat
+    log 1133.148 hit 53 at 480 staff 1, no beat
+    log 1133.452 hit 60 at 720 staff 1, no beat
+    log 1133.756 hit 50 at 960 staff 1, no beat
+    log 1134.060 hit 60 at 1200 staff 1, no beat
+    log 1134.364 hit 53 at 1440 staff 1, no beat
+    log 1134.668 hit 60 at 1680 staff 1, no beat
+    log 1134.972 hit 67 at 1920 staff 0, no beat
+    log 1134.972 hit 71 at 1920 staff 0, no beat
+    log 1134.972 hit 65 at 1920 staff 0, no beat
+    log 1134.972 hit 53 at 1920 staff 1, no beat
+    log 1135.276 hit 59 at 2160 staff 1, no beat
+    log 1135.580 hit 55 at 2400 staff 1, no beat
+    log 1135.884 hit 59 at 2640 staff 1, no beat
+    log 1136.188 hit 53 at 2880 staff 1, no beat
+    log 1136.492 hit 59 at 3120 staff 1, no beat
+    log 1136.796 hit 55 at 3360 staff 1, no beat
+    log 1137.100 hit 59 at 3600 staff 1, no beat
+    log 1137.404 hit 64 at 3840 staff 0, no beat
+    log 1137.404 hit 71 at 3840 staff 0, no beat
+    log 1137.404 hit 52 at 3840 staff 1, no beat
+    log 1137.404 hit 72 at 3840 staff 0, no beat
+    log 1137.708 hit 60 at 4080 staff 1, no beat
+    log 1138.012 hit 59 at 4320 staff 1, no beat
+    log 1138.316 hit 60 at 4560 staff 1, no beat
+    log 1138.620 hit 52 at 4800 staff 1, no beat
+    log 1138.924 hit 60 at 5040 staff 1, no beat
+    log 1139.228 hit 59 at 5280 staff 1, no beat
+    log 1139.532 hit 60 at 5520 staff 1, no beat
+    log 1139.836 hit 64 at 5760 staff 0, no beat
+    log 1139.836 hit 71 at 5760 staff 0, no beat
+    log 1139.836 hit 52 at 5760 staff 1, no beat
+    log 1139.836 hit 72 at 5760 staff 0, no beat
+    log 1140.140 hit 60 at 6000 staff 1, no beat
+    log 1140.444 hit 59 at 6240 staff 1, no beat
+    log 1140.748 hit 60 at 6480 staff 1, no beat
+    log 1141.052 hit 52 at 6720 staff 1, no beat
+    log 1141.356 hit 60 at 6960 staff 1, no beat
+    log 1141.660 hit 59 at 7200 staff 1, no beat
+    log 1141.964 hit 60 at 7440 staff 1, no beat
+141.97 playing, exercise 9, row 19 · asks whether it is done · share 938 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1142.268 hit 64 at 7680 staff 0, no beat
+    log 1142.268 hit 67 at 7680 staff 0, no beat
+    log 1142.268 hit 48 at 7680 staff 1, no beat
+    log 1142.268 hit 72 at 7680 staff 0, no beat
+    log 1142.572 done with twoFive:alberti:1o2:w66
+    log 1142.572 practice round twoFive:alberti:1o2:w66 in C in free tempo
+    log 1142.572 0 beats counted before twoFive:alberti:1o2:w66, 0 silent, 0 to look: as set; set are 1 at 60 for the same key
+    log 1142.572 practice round twoFive:alberti:1o2:w66 in C at 0.0 from 0: ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 3 of 4
+142.57 playing, exercise 10, row 20 · asks whether it is done · share 938 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1142.876 free 74: not what comes at 0
+    log 1142.876 hit 65 at 0 staff 0, no beat
+    log 1142.876 hit 50 at 0 staff 1, no beat
+    log 1142.876 hit 72 at 0 staff 0, no beat
+    log 1143.180 hit 60 at 240 staff 1, no beat
+    log 1143.484 hit 53 at 480 staff 1, no beat
+    log 1143.788 free 72: no place in the music is certain
+    log 1144.092 free: from 0 on once more
+    log 1144.396 hit 60 at 240 staff 1, no beat
+    log 1144.700 hit 53 at 480 staff 1, no beat
+    log 1145.004 hit 60 at 720 staff 1, no beat
+    log 1145.308 hit 67 at 1920 staff 0, no beat
+    log 1145.308 hit 71 at 1920 staff 0, no beat
+    log 1145.308 hit 65 at 1920 staff 0, no beat
+    log 1145.308 hit 53 at 1920 staff 1, no beat
+    log 1145.612 hit 59 at 2160 staff 1, no beat
+    log 1145.916 hit 55 at 2400 staff 1, no beat
+    log 1146.220 hit 59 at 2640 staff 1, no beat
+    log 1146.524 hit 53 at 2880 staff 1, no beat
+    log 1146.828 hit 59 at 3120 staff 1, no beat
+    log 1147.132 hit 55 at 3360 staff 1, no beat
+    log 1147.436 hit 59 at 3600 staff 1, no beat
+    log 1147.740 hit 64 at 3840 staff 0, no beat
+    log 1147.740 hit 71 at 3840 staff 0, no beat
+    log 1147.740 hit 52 at 3840 staff 1, no beat
+    log 1147.740 hit 72 at 3840 staff 0, no beat
+    log 1148.044 hit 60 at 4080 staff 1, no beat
+    log 1148.348 hit 59 at 4320 staff 1, no beat
+    log 1148.652 hit 60 at 4560 staff 1, no beat
+    log 1148.956 hit 52 at 4800 staff 1, no beat
+    log 1149.260 hit 60 at 5040 staff 1, no beat
+    log 1149.564 hit 59 at 5280 staff 1, no beat
+    log 1149.868 hit 72 at 5760 staff 0, no beat
+    log 1150.004 technique stops after 10 exercises
+150.00 stopped, exercise 10, row 20 · share 938 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+150.00 exercise 0: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggg, 48.0 of 48
+  signs 
+
+  wrong keys 
+  48 green, 0 yellow, 0 red of 48, 0 other keys; timing within 100 ms; clean
+150.00 exercise 1: twoFive:alberti:1o2:w66, C, 80 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 80 quarter notes a minute · faster until the first mistake, all by the player, hand both
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks ggggrgggygggggggrgggyggrgggyggrggggggygggggrgrgg, 40.0 of 48
+  signs 
+  wrong at 240: late | C late by 300 ms: too far off to count
+  off at 1200: short | C short, held 51 of 255 ms, green from 51 ms
+  wrong at 2400: played G | G played an octave too low
+  off at 3360: late | G late by 90 ms beside its neighbours
+  wrong at 3840: played B | B played an octave too high
+  off at 4320: late | B late by 90 ms beside its neighbours
+  wrong at 5040: late | C late by 300 ms: too far off to count
+  off at 6000: short | C short, held 51 of 255 ms, green from 51 ms
+  wrong at 7440: late | C late by 300 ms: too far off to count
+  wrong at 7680: played G | G played an octave too high
+  wrong keys 43@2400 83@3840 79@7680
+  38 green, 4 yellow, 6 red of 48, 3 other keys; timing within 100 ms; 6 wrong, uneven: 2 notes out of time; red at 240 staff 1: C late by 300 ms: too far off to count; yellow at 1200 staff 1: C short, held 51 of 255 ms, green from 51 ms; red at 2400 staff 1: G played an octave too low; yellow at 3360 staff 1: G late by 90 ms beside its neighbours; red at 3840 staff 0: B played an octave too high; yellow at 4320 staff 1: B late by 90 ms beside its neighbours; red at 5040 staff 1: C late by 300 ms: too far off to count; yellow at 6000 staff 1: C short, held 51 of 255 ms, green from 51 ms; red at 7440 staff 1: C late by 300 ms: too far off to count; red at 7680 staff 0: G played an octave too high
+150.00 exercise 2: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  48 green, 0 yellow, 0 red of 48, 0 other keys; no beat; clean
+150.00 exercise 3: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  48 green, 0 yellow, 0 red of 48, 0 other keys; no beat; clean
+150.00 exercise 4: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggg-ggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  47 green, 0 yellow, 0 red of 48, 1 other keys; no beat; not to its end
+150.00 exercise 5: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  48 green, 0 yellow, 0 red of 48, 0 other keys; no beat; clean
+150.00 exercise 6: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 60 quarter notes a minute · faster again, below 80, all by the player, hand both
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggg, 48.0 of 48
+  signs 
+
+  wrong keys 
+  48 green, 0 yellow, 0 red of 48, 0 other keys; timing within 100 ms; clean
+150.00 exercise 7: twoFive:alberti:1o2:w66, C, 70 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · 70 quarter notes a minute · faster again, below 80, all by the player, hand both
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks ggggggggygggggggggggyggggggyrggggggggygggrgggggg, 44.0 of 48
+  signs 
+  off at 1200: loud | C loud, 54 of 127 steps above its neighbours
+  off at 3360: long | G long, held 1074 instead of 566 ms, green up to 716 ms
+  off at 4320: long | B long, held 1074 instead of 566 ms, green up to 716 ms
+  wrong at 4560: played C♯ | C♯ played instead of C
+  off at 6000: loud | C loud, 54 of 127 steps above its neighbours
+  wrong at 6960: played C♯ | C♯ played instead of C
+  wrong keys 61@4560 61@6960
+  42 green, 4 yellow, 2 red of 48, 2 other keys; timing within 100 ms; 2 wrong, uneven: 2 notes too loud; yellow at 1200 staff 1: C loud, 54 of 127 steps above its neighbours; yellow at 3360 staff 1: G long, held 1074 instead of 566 ms, green up to 716 ms; yellow at 4320 staff 1: B long, held 1074 instead of 566 ms, green up to 716 ms; red at 4560 staff 1: C♯ played instead of C; yellow at 6000 staff 1: C loud, 54 of 127 steps above its neighbours; red at 6960 staff 1: C♯ played instead of C
+150.00 exercise 8: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  48 green, 0 yellow, 0 red of 48, 0 other keys; no beat; clean
+150.00 exercise 9: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks gggggggggggggggggggggggggggggggggggggggggggggggg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  48 green, 0 yellow, 0 red of 48, 0 other keys; no beat; clean
+150.00 exercise 10: twoFive:alberti:1o2:w66, C, 60 a minute, 9600 long, ii7–V7–Imaj7, alberti bass: the next key by fourths
+swing 66 : 34 · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+1920:62 0+1920:65 0+1920:72 0+240:50l 240+240:60l 480+240:53l 720+240:60l 960+240:50l 1200+240:60l 1440+240:53l 1680+240:60l 1920+1920:65 1920+1920:67 1920+1920:71 1920+240:53l 2160+240:59l 2400+240:55l 2640+240:59l 2880+240:53l 3120+240:59l 3360+240:55l 3600+240:59l 3840+1920:64 3840+1920:71 3840+1920:72 3840+240:52l 4080+240:60l 4320+240:59l 4560+240:60l 4800+240:52l 5040+240:60l 5280+240:59l 5520+240:60l 5760+1920:64 5760+1920:71 5760+1920:72 5760+240:52l 6000+240:60l 6240+240:59l 6480+240:60l 6720+240:52l 6960+240:60l 7200+240:59l 7440+240:60l 7680+1920:64 7680+1920:67 7680+1920:72 7680+1920:48l
+  marks --ggggg----ggggggggggggggggggggg---g------------, 0.0 of 0
+  signs 
+
+  wrong keys 
+  27 green, 0 yellow, 0 red of 48, 1 other keys; no beat; not to its end
+150.00 the app played 
+150.00 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 12.50! 13.50 14.50 15.50 16.50! 17.50 18.50 19.50 20.50! 21.50 22.50 23.50 24.50! 25.25 26.00! 26.75 27.50 28.25 29.00! 29.75 30.50 31.25 32.00! 32.75 33.50 34.25 35.00! 35.75 36.50 37.25 38.00! 38.75 39.50 40.25 82.34 83.34! 84.34 85.34 86.34 87.34! 88.34 89.34 90.34 91.34! 92.34 93.34 94.34 95.34! 96.34 97.34 98.34 99.34! 100.34 101.34 102.34 103.34! 104.20 105.06! 105.92 106.77 107.63 108.49! 109.34 110.20 111.06 111.92! 112.77 113.63 114.49 115.34! 116.20 117.06 117.92 118.77! 119.63 120.49 121.34
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"technique","notes":[[0,50,1,2,0,654,63,1,0],[0,62,0,2,0,3995,66,0,0],[0,65,0,2,0,3950,66,0,0],[0,72,0,2,0,3995,60,0,0],[240,60,1,2,0,335,64,1,1],[480,53,1,2,0,654,63,1,0],[720,60,1,2,0,335,64,1,1],[960,50,1,2,0,654,60,1,0],[1200,60,1,2,0,335,61,1,1],[1440,53,1,2,0,654,66,1,0],[1680,60,1,2,0,335,61,1,1],[1920,53,1,2,0,654,66,1,0],[1920,65,0,2,0,3995,66,0,0],[1920,67,0,2,0,3995,63,0,0],[1920,71,0,2,0,3950,60,0,0],[2160,59,1,2,0,335,64,1,0],[2400,55,1,2,0,654,60,1,0],[2640,59,1,2,0,335,61,1,0],[2880,53,1,2,0,654,63,1,0],[3120,59,1,2,0,335,61,1,0],[3360,55,1,2,0,654,66,1,0],[3600,59,1,2,0,335,67,1,0],[3840,52,1,2,0,654,63,1,0],[3840,64,0,2,0,3950,66,0,0],[3840,71,0,2,0,3950,60,0,0],[3840,72,0,2,0,3950,63,0,0],[4080,60,1,2,0,335,61,1,1],[4320,59,1,2,0,654,66,1,0],[4560,60,1,2,0,335,67,1,1],[4800,52,1,2,0,654,60,1,0],[5040,60,1,2,0,335,64,1,1],[5280,59,1,2,0,654,63,1,0],[5520,60,1,2,0,335,64,1,1],[5760,52,1,2,0,654,66,1,0],[5760,64,0,2,0,3950,60,0,0],[5760,71,0,2,0,3995,63,0,0],[5760,72,0,2,0,3950,66,0,0],[6000,60,1,2,0,335,61,1,1],[6240,59,1,2,0,654,60,1,0],[6480,60,1,2,0,335,61,1,1],[6720,52,1,2,0,654,63,1,0],[6960,60,1,2,0,335,67,1,1],[7200,59,1,2,0,654,63,1,0],[7440,60,1,2,0,335,64,1,1],[7680,48,1,2,0,-1,63,1,0],[7680,64,0,2,0,-1,60,0,0],[7680,67,0,2,0,-1,60,0,0],[7680,72,0,2,0,-1,60,0,0]],"share":1,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.952,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"technique","notes":[[0,50,1,2,0,494,61,1,0],[0,62,0,2,0,2994,61,0,0],[0,65,0,2,0,2950,61,0,0],[0,72,0,2,0,2994,67,0,0],[240,60,1,0,-9999,-1,-1,1,1],[480,53,1,2,0,489,67,1,0],[720,60,1,2,0,250,68,1,1],[960,50,1,2,0,489,64,1,0],[1200,60,1,1,0,50,68,1,1],[1440,53,1,2,0,489,64,1,0],[1680,60,1,2,0,250,65,1,1],[1920,53,1,2,0,489,61,1,0],[1920,65,0,2,0,2994,64,0,0],[1920,67,0,2,0,2994,61,0,0],[1920,71,0,2,0,2950,64,0,0],[2160,59,1,2,0,250,68,1,0],[2400,55,1,0,-9999,-1,-1,1,0],[2640,59,1,2,0,250,68,1,0],[2880,53,1,2,0,489,67,1,0],[3120,59,1,2,0,255,65,1,0],[3360,55,1,1,89,399,64,1,0],[3600,59,1,2,0,250,65,1,0],[3840,52,1,2,0,489,61,1,0],[3840,64,0,2,0,2950,61,0,0],[3840,71,0,0,-9999,-1,-1,0,0],[3840,72,0,2,0,2950,61,0,0],[4080,60,1,2,0,255,65,1,1],[4320,59,1,1,89,399,64,1,0],[4560,60,1,2,0,250,62,1,1],[4800,52,1,2,0,494,67,1,0],[5040,60,1,0,-9999,-1,-1,1,1],[5280,59,1,2,0,489,67,1,0],[5520,60,1,2,0,250,68,1,1],[5760,52,1,2,0,489,61,1,0],[5760,64,0,2,0,2950,64,0,0],[5760,71,0,2,0,2994,67,0,0],[5760,72,0,2,0,2950,61,0,0],[6000,60,1,1,0,50,68,1,1],[6240,59,1,2,0,489,64,1,0],[6480,60,1,2,0,250,65,1,1],[6720,52,1,2,0,489,67,1,0],[6960,60,1,2,0,250,62,1,1],[7200,59,1,2,0,494,61,1,0],[7440,60,1,0,-9999,-1,-1,1,1],[7680,48,1,2,0,-1,61,1,0],[7680,64,0,2,0,-1,67,0,0],[7680,67,0,0,-9999,-1,-1,0,0],[7680,72,0,2,0,-1,64,0,0]],"share":0.833,"tempo":80,"uneven":["2 notes out of time"],"wrong":[[2400,43,1],[3840,83,0],[7680,79,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,65,1,0],[0,62,0,2,0,-1,68,0,0],[0,65,0,2,0,-1,68,0,0],[0,72,0,2,0,-1,62,0,0],[240,60,1,2,0,-1,68,1,1],[480,53,1,2,0,-1,65,1,0],[720,60,1,2,0,-1,68,1,1],[960,50,1,2,0,-1,62,1,0],[1200,60,1,2,0,-1,65,1,1],[1440,53,1,2,0,-1,68,1,0],[1680,60,1,2,0,-1,62,1,1],[1920,53,1,2,0,-1,68,1,0],[1920,65,0,2,0,-1,68,0,0],[1920,67,0,2,0,-1,65,0,0],[1920,71,0,2,0,-1,62,0,0],[2160,59,1,2,0,-1,68,1,0],[2400,55,1,2,0,-1,62,1,0],[2640,59,1,2,0,-1,65,1,0],[2880,53,1,2,0,-1,65,1,0],[3120,59,1,2,0,-1,65,1,0],[3360,55,1,2,0,-1,68,1,0],[3600,59,1,2,0,-1,62,1,0],[3840,52,1,2,0,-1,65,1,0],[3840,64,0,2,0,-1,68,0,0],[3840,71,0,2,0,-1,62,0,0],[3840,72,0,2,0,-1,65,0,0],[4080,60,1,2,0,-1,62,1,1],[4320,59,1,2,0,-1,68,1,0],[4560,60,1,2,0,-1,62,1,1],[4800,52,1,2,0,-1,62,1,0],[5040,60,1,2,0,-1,68,1,1],[5280,59,1,2,0,-1,65,1,0],[5520,60,1,2,0,-1,68,1,1],[5760,52,1,2,0,-1,68,1,0],[5760,64,0,2,0,-1,62,0,0],[5760,71,0,2,0,-1,65,0,0],[5760,72,0,2,0,-1,68,0,0],[6000,60,1,2,0,-1,65,1,1],[6240,59,1,2,0,-1,62,1,0],[6480,60,1,2,0,-1,62,1,1],[6720,52,1,2,0,-1,65,1,0],[6960,60,1,2,0,-1,62,1,1],[7200,59,1,2,0,-1,65,1,0],[7440,60,1,2,0,-1,68,1,1],[7680,48,1,2,0,-1,65,1,0],[7680,64,0,2,0,-1,62,0,0],[7680,67,0,2,0,-1,62,0,0],[7680,72,0,2,0,-1,62,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,63,1,0],[0,62,0,2,0,-1,63,0,0],[0,65,0,2,0,-1,63,0,0],[0,72,0,2,0,-1,60,0,0],[240,60,1,2,0,-1,66,1,1],[480,53,1,2,0,-1,60,1,0],[720,60,1,2,0,-1,63,1,1],[960,50,1,2,0,-1,66,1,0],[1200,60,1,2,0,-1,63,1,1],[1440,53,1,2,0,-1,66,1,0],[1680,60,1,2,0,-1,60,1,1],[1920,53,1,2,0,-1,63,1,0],[1920,65,0,2,0,-1,66,0,0],[1920,67,0,2,0,-1,63,0,0],[1920,71,0,2,0,-1,66,0,0],[2160,59,1,2,0,-1,63,1,0],[2400,55,1,2,0,-1,60,1,0],[2640,59,1,2,0,-1,63,1,0],[2880,53,1,2,0,-1,60,1,0],[3120,59,1,2,0,-1,60,1,0],[3360,55,1,2,0,-1,66,1,0],[3600,59,1,2,0,-1,60,1,0],[3840,52,1,2,0,-1,63,1,0],[3840,64,0,2,0,-1,63,0,0],[3840,71,0,2,0,-1,60,0,0],[3840,72,0,2,0,-1,63,0,0],[4080,60,1,2,0,-1,60,1,1],[4320,59,1,2,0,-1,66,1,0],[4560,60,1,2,0,-1,66,1,1],[4800,52,1,2,0,-1,60,1,0],[5040,60,1,2,0,-1,66,1,1],[5280,59,1,2,0,-1,60,1,0],[5520,60,1,2,0,-1,63,1,1],[5760,52,1,2,0,-1,63,1,0],[5760,64,0,2,0,-1,66,0,0],[5760,71,0,2,0,-1,60,0,0],[5760,72,0,2,0,-1,63,0,0],[6000,60,1,2,0,-1,63,1,1],[6240,59,1,2,0,-1,66,1,0],[6480,60,1,2,0,-1,60,1,1],[6720,52,1,2,0,-1,60,1,0],[6960,60,1,2,0,-1,66,1,1],[7200,59,1,2,0,-1,63,1,0],[7440,60,1,2,0,-1,66,1,1],[7680,48,1,2,0,-1,63,1,0],[7680,64,0,2,0,-1,60,0,0],[7680,67,0,2,0,-1,60,0,0],[7680,72,0,2,0,-1,66,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,67,1,0],[0,62,0,2,0,-1,61,0,0],[0,65,0,2,0,-1,61,0,0],[0,72,0,2,0,-1,64,0,0],[240,60,1,2,0,-1,61,1,1],[480,53,1,2,0,-1,67,1,0],[720,60,1,2,0,-1,61,1,1],[960,50,1,2,0,-1,64,1,0],[1200,60,1,2,0,-1,67,1,1],[1440,53,1,2,0,-1,61,1,0],[1680,60,1,2,0,-1,64,1,1],[1920,53,1,2,0,-1,61,1,0],[1920,65,0,2,0,-1,61,0,0],[1920,67,0,2,0,-1,61,0,0],[1920,71,0,2,0,-1,64,0,0],[2160,59,1,2,0,-1,61,1,0],[2400,55,1,2,0,-1,64,1,0],[2640,59,1,2,0,-1,67,1,0],[2880,53,1,2,0,-1,67,1,0],[3120,59,1,2,0,-1,67,1,0],[3360,55,1,2,0,-1,61,1,0],[3600,59,1,2,0,-1,64,1,0],[3840,52,1,2,0,-1,67,1,0],[3840,64,0,2,0,-1,61,0,0],[3840,71,0,2,0,-1,64,0,0],[3840,72,0,2,0,-1,67,0,0],[4080,60,1,2,0,-1,64,1,1],[4320,59,1,2,0,-1,61,1,0],[4560,60,1,2,0,-1,64,1,1],[4800,52,1,2,0,-1,64,1,0],[5040,60,1,2,0,-1,61,1,1],[5280,59,1,2,0,-1,67,1,0],[5520,60,1,2,0,-1,61,1,1],[5760,52,1,2,0,-1,61,1,0],[5760,64,0,2,0,-1,64,0,0],[5760,71,0,2,0,-1,67,0,0],[5760,72,0,2,0,-1,61,0,0],[6000,60,1,2,0,-1,67,1,1],[6240,59,1,2,0,-1,64,1,0],[6480,60,1,2,0,-1,64,1,1],[6720,52,1,-1,-9999,-1,-1,1,0],[6960,60,1,2,0,-1,64,1,1],[7200,59,1,2,0,-1,61,1,0],[7440,60,1,2,0,-1,61,1,1],[7680,48,1,2,0,-1,67,1,0],[7680,64,0,2,0,-1,64,0,0],[7680,67,0,2,0,-1,64,0,0],[7680,72,0,2,0,-1,64,0,0]],"tempo":60,"wrong":[[6720,40,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,65,1,0],[0,62,0,2,0,-1,65,0,0],[0,65,0,2,0,-1,65,0,0],[0,72,0,2,0,-1,62,0,0],[240,60,1,2,0,-1,68,1,1],[480,53,1,2,0,-1,62,1,0],[720,60,1,2,0,-1,65,1,1],[960,50,1,2,0,-1,68,1,0],[1200,60,1,2,0,-1,65,1,1],[1440,53,1,2,0,-1,68,1,0],[1680,60,1,2,0,-1,62,1,1],[1920,53,1,2,0,-1,65,1,0],[1920,65,0,2,0,-1,68,0,0],[1920,67,0,2,0,-1,65,0,0],[1920,71,0,2,0,-1,68,0,0],[2160,59,1,2,0,-1,65,1,0],[2400,55,1,2,0,-1,62,1,0],[2640,59,1,2,0,-1,65,1,0],[2880,53,1,2,0,-1,62,1,0],[3120,59,1,2,0,-1,62,1,0],[3360,55,1,2,0,-1,68,1,0],[3600,59,1,2,0,-1,62,1,0],[3840,52,1,2,0,-1,65,1,0],[3840,64,0,2,0,-1,65,0,0],[3840,71,0,2,0,-1,62,0,0],[3840,72,0,2,0,-1,65,0,0],[4080,60,1,2,0,-1,62,1,1],[4320,59,1,2,0,-1,68,1,0],[4560,60,1,2,0,-1,68,1,1],[4800,52,1,2,0,-1,62,1,0],[5040,60,1,2,0,-1,68,1,1],[5280,59,1,2,0,-1,62,1,0],[5520,60,1,2,0,-1,65,1,1],[5760,52,1,2,0,-1,65,1,0],[5760,64,0,2,0,-1,68,0,0],[5760,71,0,2,0,-1,62,0,0],[5760,72,0,2,0,-1,65,0,0],[6000,60,1,2,0,-1,65,1,1],[6240,59,1,2,0,-1,68,1,0],[6480,60,1,2,0,-1,62,1,1],[6720,52,1,2,0,-1,62,1,0],[6960,60,1,2,0,-1,68,1,1],[7200,59,1,2,0,-1,65,1,0],[7440,60,1,2,0,-1,68,1,1],[7680,48,1,2,0,-1,65,1,0],[7680,64,0,2,0,-1,62,0,0],[7680,67,0,2,0,-1,62,0,0],[7680,72,0,2,0,-1,68,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":1,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"technique","notes":[[0,50,1,2,0,654,60,1,0],[0,62,0,2,0,3994,63,0,0],[0,65,0,2,0,3950,63,0,0],[0,72,0,2,0,3994,66,0,0],[240,60,1,2,0,334,61,1,1],[480,53,1,2,0,654,60,1,0],[720,60,1,2,0,334,61,1,1],[960,50,1,2,0,654,66,1,0],[1200,60,1,2,0,334,67,1,1],[1440,53,1,2,0,654,63,1,0],[1680,60,1,2,0,334,67,1,1],[1920,53,1,2,0,654,63,1,0],[1920,65,0,2,0,3994,63,0,0],[1920,67,0,2,0,3994,63,0,0],[1920,71,0,2,0,3950,66,0,0],[2160,59,1,2,0,334,61,1,0],[2400,55,1,2,0,654,66,1,0],[2640,59,1,2,0,334,67,1,0],[2880,53,1,2,0,654,60,1,0],[3120,59,1,2,0,334,67,1,0],[3360,55,1,2,0,654,63,1,0],[3600,59,1,2,0,334,64,1,0],[3840,52,1,2,0,654,60,1,0],[3840,64,0,2,0,3950,63,0,0],[3840,71,0,2,0,3950,66,0,0],[3840,72,0,2,0,3950,60,0,0],[4080,60,1,2,0,334,67,1,1],[4320,59,1,2,0,654,63,1,0],[4560,60,1,2,0,334,64,1,1],[4800,52,1,2,0,654,66,1,0],[5040,60,1,2,0,334,61,1,1],[5280,59,1,2,0,654,60,1,0],[5520,60,1,2,0,334,61,1,1],[5760,52,1,2,0,654,63,1,0],[5760,64,0,2,0,3950,66,0,0],[5760,71,0,2,0,3994,60,0,0],[5760,72,0,2,0,3950,63,0,0],[6000,60,1,2,0,334,67,1,1],[6240,59,1,2,0,654,66,1,0],[6480,60,1,2,0,334,67,1,1],[6720,52,1,2,0,654,60,1,0],[6960,60,1,2,0,334,64,1,1],[7200,59,1,2,0,654,63,1,0],[7440,60,1,2,0,334,61,1,1],[7680,48,1,2,0,-1,60,1,0],[7680,64,0,2,0,-1,66,0,0],[7680,67,0,2,0,-1,66,0,0],[7680,72,0,2,0,-1,66,0,0]],"share":1,"tempo":60,"uneven":[],"wrong":[]}
+  {"at":1793966400,"automatic":false,"beat":480,"even":0.956,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"technique","notes":[[0,50,1,2,0,560,67,1,0],[0,62,0,2,0,3423,67,0,0],[0,65,0,2,0,3378,67,0,0],[0,72,0,2,0,3423,64,0,0],[240,60,1,2,0,286,68,1,1],[480,53,1,2,0,560,64,1,0],[720,60,1,2,0,286,65,1,1],[960,50,1,2,0,560,61,1,0],[1200,60,1,1,0,286,118,1,1],[1440,53,1,2,0,560,61,1,0],[1680,60,1,2,0,286,62,1,1],[1920,53,1,2,0,560,67,1,0],[1920,65,0,2,0,3423,61,0,0],[1920,67,0,2,0,3423,67,0,0],[1920,71,0,2,0,3378,61,0,0],[2160,59,1,2,0,286,65,1,0],[2400,55,1,2,0,560,64,1,0],[2640,59,1,2,0,286,65,1,0],[2880,53,1,2,0,560,64,1,0],[3120,59,1,2,0,286,62,1,0],[3360,55,1,1,0,1074,61,1,0],[3600,59,1,2,0,286,62,1,0],[3840,52,1,2,0,560,67,1,0],[3840,64,0,2,0,3378,61,0,0],[3840,71,0,2,0,3378,64,0,0],[3840,72,0,2,0,3378,67,0,0],[4080,60,1,2,0,286,62,1,1],[4320,59,1,1,0,1074,61,1,0],[4560,60,1,0,-9999,-1,-1,1,1],[4800,52,1,2,0,560,64,1,0],[5040,60,1,2,0,286,68,1,1],[5280,59,1,2,0,560,64,1,0],[5520,60,1,2,0,286,65,1,1],[5760,52,1,2,0,560,61,1,0],[5760,64,0,2,0,3378,61,0,0],[5760,71,0,2,0,3423,64,0,0],[5760,72,0,2,0,3378,61,0,0],[6000,60,1,1,0,286,118,1,1],[6240,59,1,2,0,560,61,1,0],[6480,60,1,2,0,286,62,1,1],[6720,52,1,2,0,560,64,1,0],[6960,60,1,0,-9999,-1,-1,1,1],[7200,59,1,2,0,560,67,1,0],[7440,60,1,2,0,286,68,1,1],[7680,48,1,2,0,-1,67,1,0],[7680,64,0,2,0,-1,64,0,0],[7680,67,0,2,0,-1,64,0,0],[7680,72,0,2,0,-1,61,0,0]],"share":0.916,"tempo":70,"uneven":["2 notes too loud"],"wrong":[[4559,61,1],[6959,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,62,1,0],[0,62,0,2,0,-1,65,0,0],[0,65,0,2,0,-1,65,0,0],[0,72,0,2,0,-1,68,0,0],[240,60,1,2,0,-1,65,1,1],[480,53,1,2,0,-1,62,1,0],[720,60,1,2,0,-1,65,1,1],[960,50,1,2,0,-1,68,1,0],[1200,60,1,2,0,-1,62,1,1],[1440,53,1,2,0,-1,65,1,0],[1680,60,1,2,0,-1,62,1,1],[1920,53,1,2,0,-1,65,1,0],[1920,65,0,2,0,-1,65,0,0],[1920,67,0,2,0,-1,65,0,0],[1920,71,0,2,0,-1,68,0,0],[2160,59,1,2,0,-1,65,1,0],[2400,55,1,2,0,-1,68,1,0],[2640,59,1,2,0,-1,62,1,0],[2880,53,1,2,0,-1,62,1,0],[3120,59,1,2,0,-1,62,1,0],[3360,55,1,2,0,-1,65,1,0],[3600,59,1,2,0,-1,68,1,0],[3840,52,1,2,0,-1,62,1,0],[3840,64,0,2,0,-1,65,0,0],[3840,71,0,2,0,-1,68,0,0],[3840,72,0,2,0,-1,62,0,0],[4080,60,1,2,0,-1,62,1,1],[4320,59,1,2,0,-1,65,1,0],[4560,60,1,2,0,-1,68,1,1],[4800,52,1,2,0,-1,68,1,0],[5040,60,1,2,0,-1,65,1,1],[5280,59,1,2,0,-1,62,1,0],[5520,60,1,2,0,-1,65,1,1],[5760,52,1,2,0,-1,65,1,0],[5760,64,0,2,0,-1,68,0,0],[5760,71,0,2,0,-1,62,0,0],[5760,72,0,2,0,-1,65,0,0],[6000,60,1,2,0,-1,62,1,1],[6240,59,1,2,0,-1,68,1,0],[6480,60,1,2,0,-1,62,1,1],[6720,52,1,2,0,-1,62,1,0],[6960,60,1,2,0,-1,68,1,1],[7200,59,1,2,0,-1,65,1,0],[7440,60,1,2,0,-1,65,1,1],[7680,48,1,2,0,-1,62,1,0],[7680,64,0,2,0,-1,68,0,0],[7680,67,0,2,0,-1,68,0,0],[7680,72,0,2,0,-1,68,0,0]],"tempo":60,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"twoFive:alberti:1o2:w66","key":7,"kind":"practice round","notes":[[0,50,1,2,0,-1,60,1,0],[0,62,0,2,0,-1,60,0,0],[0,65,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,66,0,0],[240,60,1,2,0,-1,63,1,1],[480,53,1,2,0,-1,66,1,0],[720,60,1,2,0,-1,60,1,1],[960,50,1,2,0,-1,63,1,0],[1200,60,1,2,0,-1,60,1,1],[1440,53,1,2,0,-1,63,1,0],[1680,60,1,2,0,-1,66,1,1],[1920,53,1,2,0,-1,60,1,0],[1920,65,0,2,0,-1,63,0,0],[1920,67,0,2,0,-1,60,0,0],[1920,71,0,2,0,-1,63,0,0],[2160,59,1,2,0,-1,60,1,0],[2400,55,1,2,0,-1,66,1,0],[2640,59,1,2,0,-1,60,1,0],[2880,53,1,2,0,-1,66,1,0],[3120,59,1,2,0,-1,66,1,0],[3360,55,1,2,0,-1,63,1,0],[3600,59,1,2,0,-1,66,1,0],[3840,52,1,2,0,-1,60,1,0],[3840,64,0,2,0,-1,63,0,0],[3840,71,0,2,0,-1,66,0,0],[3840,72,0,2,0,-1,60,0,0],[4080,60,1,2,0,-1,66,1,1],[4320,59,1,2,0,-1,63,1,0],[4560,60,1,2,0,-1,63,1,1],[4800,52,1,2,0,-1,66,1,0],[5040,60,1,2,0,-1,63,1,1],[5280,59,1,2,0,-1,60,1,0],[5520,60,1,2,0,-1,60,1,1],[5760,52,1,2,0,-1,63,1,0],[5760,64,0,2,0,-1,63,0,0],[5760,71,0,2,0,-1,60,0,0],[5760,72,0,2,0,-1,63,0,0],[6000,60,1,2,0,-1,60,1,1],[6240,59,1,2,0,-1,63,1,0],[6480,60,1,2,0,-1,66,1,1],[6720,52,1,2,0,-1,66,1,0],[6960,60,1,2,0,-1,63,1,1],[7200,59,1,2,0,-1,60,1,0],[7440,60,1,2,0,-1,63,1,1],[7680,48,1,2,0,-1,60,1,0],[7680,64,0,2,0,-1,66,0,0],[7680,67,0,2,0,-1,66,0,0],[7680,72,0,2,0,-1,63,0,0]],"tempo":60,"wrong":[]}
+150.00 file /statistics/2026-11-06.json
+  {"technique twoFive:alberti":{"count":192,"points":180}}
