@@ -8,6 +8,7 @@ enum PhotoReader {
     private static let models = ["segnet", "staff_pieces", "staff_relations", "encoder", "decoder"].map { Bundle.main.url(forResource: $0, withExtension: "onnx") }
 
     static var isThere: Bool { reader != nil }
+    static let nothingRead = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
     typealias Reader = @Sendable (UIImage, Int, PhotoNote, _ progress: @escaping @Sendable (Double) -> Bool) async throws -> (sheet: Sheet, fixes: ScanFixes, unclear: [Sheet.Place])
     /// Reads one picture. A test puts its own here: the Mac has none.
     #if canImport(PhotoScore)

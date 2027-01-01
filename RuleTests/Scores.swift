@@ -15,6 +15,7 @@ import Testing
         (Inbox.shared.file, Inbox.shared.isOpen) = (nil, false)
         PhotoReader.reader = nil
         PagesDesk.height = 400
+        PieceSearch.seen = []
         KnownPiece.knows = { sheet, fixes, _, _ in .init(sheet: sheet, fixes: fixes, names: []) }
         for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }
     }

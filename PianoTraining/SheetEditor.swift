@@ -15,7 +15,7 @@ struct SheetEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(Midi.self) private var midi
-    static let nothingRead = "No notes were found in it. Take each page by itself, from straight above and so close that it fills the picture, and wait until its lines are sharp."
+    static let nothingRead = PhotoReader.nothingRead
     let player: Player
     let draft: Draft
     /// Where it is a part of another page: what was saved, and whether it begins at once.
