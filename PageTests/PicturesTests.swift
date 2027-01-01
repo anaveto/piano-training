@@ -36,6 +36,17 @@ import Testing
         Drawn.step("even")
     }
 
+    /// The settings of Rhythm, with a wheel for each of its tempos, on the whole iPad, in a narrow window and with large letters.
+    @Test(arguments: [(Drawn.upright, .large), (CGSize(width: 400, height: 1180), .large), (Drawn.upright, .accessibility2)] as [(CGSize, DynamicTypeSize)]) func wheels(_ size: CGSize, _ type: DynamicTypeSize) async throws {
+        let drawn = Drawn(Color.paper.sheet(isPresented: .constant(true)) { SettingsMenu(subject: .rhythm) }, size); defer { drawn.close() }
+        drawn.window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(type)
+        if size.width < 600 { drawn.window.traitOverrides.horizontalSizeClass = .compact }
+        try await drawn.through { screen in
+            #expect(drawn.faults.isEmpty, "screen \(screen)")
+            if drawn.controls.contains(where: { $0.name.hasSuffix(", 10 more") }) { Attachment.record([UInt8](drawn.picture.pngData()!), named: "settings \(Int(size.width)) \(type) \(screen).png") }
+        }
+    }
+
     /// Songs by composers who died more than 70 years ago: the app plays the singer's line, the left pedal and the melody are judged.
     @Test func sightReading() async throws {
         Drawn.step("sings")
