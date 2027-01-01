@@ -23,6 +23,8 @@ struct HistoryThing {
         case tune(LeadBook.Place)
         /// A piece of the user, and the bars that were played; nothing for all of them.
         case piece(String, Range<Int>?)
+        /// A whole piece of Sight reading, or one movement of it: "ms-6439578:whole", "ms-6439578:whole from 64".
+        case whole(String)
     }
     /// "ms-6439578:1-3": the piece, the first bar and how many.
     struct Extract: Equatable {
@@ -57,8 +59,11 @@ struct HistoryThing {
         if subject == .passages || subject == .performing { return piece(inner) }
         if subject == .fingers, inner.hasPrefix("own/") { return piece(String(inner.dropFirst(4).prefix { $0 != "/" })) }
         if let place = Self.place(inner) { return .tune(place) }
+        if inner.contains(":whole"), !FirstSteps.isOne(inner) { return .whole(inner) }
         return Extract(inner).map(Origin.extract)
     }
+    /// The piece of which that is a movement, as the library names it.
+    private static func work(_ whole: String) -> String { whole.lastIndex(of: ":").map { String(whole[..<$0]) } ?? whole }
     private func piece(_ id: String) -> Origin? {
         let own = String(id.prefix { $0 != "/" })
         guard let work = Pieces.shared[own] else { return nil }
@@ -87,7 +92,7 @@ struct HistoryThing {
     }
     private nonisolated static func steps(_ keys: [Int]) -> [Int] { zip(keys, keys.dropFirst()).map { $1 - $0 } }
     /// Made beside the page, before its first row stands there.
-    nonisolated static func prepare() { _ = (works.count, tunes.count, phrases.count) }
+    nonisolated static func prepare() { _ = (works.count, tunes.count, phrases.count, Library.hasWholes ? Library.wholes.works.count : 0) }
     private nonisolated static let phrases: [[Int]: [Phrase]] = LeadBook.isThere ? Dictionary(grouping: (1...Phrase.levels).flatMap { level in [false, true].flatMap { minor in Phrase.all(level, minor: minor).filter { $0.isMinor == minor } } }) { steps($0.notes.map(\.semitones)) } : [:]
 
     // MARK: Its name
@@ -102,6 +107,7 @@ struct HistoryThing {
         case .extract(let own): if let work = Self.works[own.work] { return work.title }
         case .tune(let place): return LeadBook.shared.tunes[place.tune].title
         case .piece(let id, _): if let piece = Pieces.shared[id] { return piece.title }
+        case .whole(let id): if let number = Library.wholes.number(of: Self.work(id)) { return Library.wholes.works[number].title }
         case nil: break
         }
         if heard.count > 1 { return heard.prefix(3).map(\.title).joined(separator: " or ") + (heard.count > 3 ? " or another tune" : "") }
@@ -124,6 +130,11 @@ struct HistoryThing {
             let tune = LeadBook.shared.tunes[place.tune]
             all = [tune.by, place.isWhole ? "" : "part \(tune.extracts[place.extract!].number ?? place.extract! + 1)"]
         case .piece(let id, let bars?): all = [Pieces.shared[id].map { $0.sheet.name(bars) } ?? ""]
+        case .whole(let id):
+            // Which movement it was stood above it, after the names of the composer and the piece.
+            guard let own = Library.wholes.number(of: Self.work(id)).map({ Library.wholes.works[$0] }) else { break }
+            let above = "\(own.composer): \(own.title) · "
+            all = [own.composer, line(\.title).flatMap { $0.hasPrefix(above) ? String($0.dropFirst(above.count)) : nil } ?? ""]
         default: break
         }
         // How it was asked or played, where the name is that of the music.
@@ -205,11 +216,18 @@ struct HistoryThing {
             var sheet = try Sheet(Library.shared.music(index).folded.root)
             sheet.isMinor = Library.shared.extracts[index].isMinor
             return sheet
+        case .whole(let id):
+            let library = Library.wholes
+            guard let index = library.index(of: id), let key = entry.key else { return nil }
+            // The record does not say whether the repeats were written out: they were where more of what was played is found.
+            let once = try library.page(index, in: key, asPrinted: false).sheet, printed = try library.page(index, in: key, asPrinted: true).sheet
+            func found(_ sheet: Sheet) -> Int { plays(on: sheet).values.reduce(0) { $0 + $1.count } }
+            return printed.bars.count > once.bars.count && found(printed) > found(once) ? printed : once
         case nil:
             guard let inner, FirstSteps.isOne(inner), let key = entry.key else { return nil }
             // The stage and the seed say which one it was.
             let parts = inner.split(separator: ":").compactMap { Int($0) }
-            return parts.count == 2 ? FirstSteps(level: (Double(parts[0]) + 0.5) / Double(FirstSteps.Stage.allCases.count), key: key, seed: parts[1]).sheet : nil
+            return parts.count == 2 ? FirstSteps(level: (Double(parts[0]) + 0.5) / Double(FirstSteps.Stage.allCases.count), key: key, seed: parts[1], isWhole: inner.hasSuffix(":whole")).sheet : nil
         }
     }
     private static func way(_ what: String) -> LeadWay { LeadWay(rawValue: Leads.group(what)) ?? .block }
@@ -243,13 +261,27 @@ struct HistoryThing {
 
     /// How each bar went, each time that it was played: what the page shows in colours, and what goes with it into Learn a piece.
     func plays(on sheet: Sheet) -> [Int: [Work.Play]] {
-        let begins = sheet.begins, there = Set(sheet.sounding(tempo: 60, order: Array(sheet.bars.indices), .plain).map { [Int(($0.on * 480).rounded()), $0.key] })
+        let begins = sheet.begins
+        /// Of each key where its notes begin, rising: a whole piece has thousands.
+        var ticks = [[Int]](repeating: [], count: 128)
+        for note in sheet.sounding(tempo: 60, order: Array(sheet.bars.indices), .plain) where ticks.indices.contains(note.key) { ticks[note.key].append(Int((note.on * 480).rounded())) }
+        for key in ticks.indices { ticks[key].sort() }
+        func isThere(_ key: Int, _ tick: Int) -> Bool {
+            guard ticks.indices.contains(key) else { return false }
+            let own = ticks[key]
+            var low = 0, high = own.count
+            while low < high {
+                let middle = (low + high) / 2
+                if own[middle] < tick - 40 { low = middle + 1 } else { high = middle }
+            }
+            return low < own.count && own[low] <= tick + 40
+        }
         var out: [Int: [Work.Play]] = [:]
         for one in entry.graded {
             let notes = one.line.notes.filter { $0.count > 3 && $0[3] >= 0 }
             guard !notes.isEmpty else { continue }
             /// Some bars that came once more begin at 0, too: where in the whole they stand their notes tell.
-            func fits(_ from: Int) -> Int { notes.count { note in (-40...40).contains { there.contains([note[0] + from + $0, note[1]]) } } }
+            func fits(_ from: Int) -> Int { notes.count { isThere($0[1], $0[0] + from) } }
             guard let from = begins.dropLast().first(where: { 10 * fits($0) >= 8 * notes.count }) else { continue }
             let day = one.at.day(since: 2026)
             for (bar, own) in Dictionary(grouping: notes, by: { note in begins.lastIndex { $0 <= note[0] + from } ?? 0 }) where bar < sheet.bars.count {
@@ -279,6 +311,11 @@ struct HistoryThing {
         switch origin {
         case .extract(let own): return WholeScore.of(own.work)
         case .tune(let place): return WholeScore.of(place.tune)
+        // One movement of several; a piece that has only one is open as a whole already.
+        case .whole(let id):
+            let library = Library.wholes
+            guard let number = library.number(of: Self.work(id)), library.extracts.lazy.filter({ $0.work == number }).prefix(2).count > 1 || id.contains(":whole from ") else { return nil }
+            return WholeScore.of(Self.work(id))
         default: return nil
         }
     }
@@ -407,13 +444,22 @@ struct HistoryThing {
 /// Whole scores of the pieces that extracts are from.
 @MainActor
 enum WholeScore {
-    /// By the name of the piece in the library: a ready score of the same name.
+    /// By the name of the piece in the library: a ready score of it, else the one among the whole pieces of Sight reading.
     static func of(_ work: String) -> (title: String, open: @MainActor () throws -> Work)? {
+        let whole = Library.wholes.number(of: work).map { Library.wholes.works[$0] }
         for shelf in Pieces.shared.shelves + [Pieces.shared.scores].compactMap({ $0 }) {
             let own = shelf.id.lowercased() + "-"
-            if let entry = shelf.entries.first(where: { $0.id == work || own + $0.id == work }) { return (entry.title, { try Pieces.shared.open(entry, of: shelf) }) }
+            if let entry = shelf.entries.first(where: { $0.id == work || own + $0.id == work || whole?.shelf == shelf.id && whole?.entry == $0.id }) { return (entry.title, { try Pieces.shared.open(entry, of: shelf) }) }
         }
-        return nil
+        guard let whole else { return nil }
+        return (whole.title, {
+            let id = HistoryThing.id("whole \(work)")
+            if let there = Pieces.shared[id] { return there }
+            guard let sheet = Library.whole(of: work) else { throw Music.Unfit("no score of \(work)") }
+            let piece = Work(id: id, sheet: sheet, source: .file, isPast: true)
+            Pieces.shared.save(piece)
+            return piece
+        })
     }
 
     /// A whole tune in its own key, with its chords in the left hand.

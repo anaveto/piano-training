@@ -234,6 +234,60 @@ import Testing
         #expect(thing.title == work.title && thing.details.contains(own.bars) && thing.details.contains(work.composer), "\(thing.title), \(thing.details)")
         #expect(try #require(thing.notes()).sheet.bars.count == library.extracts[index].bars || thing.notes() != nil)
     }
+    /// Of an extract, too: "would like to play it in full". The scores are made up; the files of the app are not needed.
+    @Test func thePieceOfAnExtractOpensInFull() throws {
+        try withWholes([.init(id: "made", movements: [12])]) {
+            let desk = HistoryDesk(try only(reading("made:3-2", share: 0.5)), Player())
+            #expect(desk.wholeWord == "The whole piece" && !desk.lacksWhole)
+            desk.openWhole()
+            let work = try #require(desk.opened.flatMap { Pieces.shared[$0] })
+            #expect(work.sheet.bars.count == 12 && work.title == "Piece made" && desk.message == nil)
+            #expect(Pieces.shared.aside.map(\.id).contains(work.id))
+        }
+    }
+    /// A whole piece that was read has its name, its notes and how each bar went, and is a piece to practise.
+    @Test func aWholePieceThatWasReadHasItsNameAndItsNotes() throws {
+        try withWholes([.init(id: "made", movements: [8])]) {
+            let desk = HistoryDesk(try only(whole("made:whole", bars: 0..<8, wrong: 5)), Player())
+            desk.read()
+            #expect(desk.thing.title == "Piece made" && desk.thing.details.contains("Somebody"), "\(desk.thing.title), \(desk.thing.details)")
+            #expect(desk.notes?.sheet.bars.count == 8 && desk.plays.count == 8 && desk.went(5) == .wrong && desk.went(4) == .right)
+            #expect(desk.canPractise && desk.wholeWord == nil)
+        }
+    }
+    /// With its repeats written out, where it was played so, and without them where not.
+    @Test(arguments: [(Array(0..<8), 8), (Array(0..<4) + Array(0..<8), 12)]) func aWholePieceStandsThereAsItWasPlayed(_ played: [Int], _ bars: Int) throws {
+        try withWholes([.init(id: "made", movements: [8], repeated: 1...4)]) {
+            let thing = HistoryThing(try only(whole("made:whole", bars: played)))
+            #expect(thing.notes()?.sheet.bars.count == bars)
+        }
+    }
+    /// One movement says which one it is, and leads to all of the piece.
+    @Test func aMovementLeadsToTheWholePiece() throws {
+        try withWholes([.init(id: "made", movements: [8, 6])]) {
+            let desk = HistoryDesk(try only(whole("made:whole from 8", bars: 0..<6, ##","title":"Somebody: Piece made · Rondo""##)), Player())
+            desk.read()
+            #expect(desk.thing.details.contains("Rondo") && desk.notes?.sheet.bars.count == 6 && desk.wholeWord == "The whole piece")
+            desk.openWhole()
+            #expect(desk.opened.flatMap { Pieces.shared[$0] }?.sheet.bars.count == 14)
+        }
+    }
+    @Test func aWholePieceForBeginnersIsWrittenAgain() throws {
+        #expect(try #require(HistoryThing(try only(reading("first:1:3:whole", share: 1))).notes()).sheet.bars.count == 16)
+        #expect(try #require(HistoryThing(try only(reading("first:1:3", share: 1))).notes()).sheet.bars.count == 4)
+    }
+    /// The notes of a page of WholePiecesTests in the record, all right but those of one bar.
+    private func whole(_ id: String, bars: some Sequence<Int>, wrong: Int? = nil, _ more: String = "") -> String {
+        let notes = Array(bars).enumerated().flatMap { place, _ in
+            [0, 2, 4, 5].enumerated().map { "[\(1920 * place + 480 * $0),\(60 + $1),0,\(place == wrong ? 0 : 2)]" } + ["[\(1920 * place),48,1,\(place == wrong ? 0 : 2)]"]
+        }
+        return #"{"kind":"reading","at":1,"exercise":"\#(id)","key":7,"tempo":80,"share":0.9,"notes":[\#(notes.joined(separator: ","))],"wrong":[]\#(more)}"#
+    }
+    private func withWholes(_ all: [WholePiecesTests.Made], _ act: () throws -> Void) throws {
+        defer { Library.given = nil }
+        Library.given = try WholePiecesTests.library(all)
+        try act()
+    }
 
     // MARK: The list
 
