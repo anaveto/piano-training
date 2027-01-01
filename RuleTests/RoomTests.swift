@@ -163,14 +163,21 @@ import Testing
                     guard let plain = Question(item, in: key, tempo: 90, given: true), plain.fits(room) else { continue }
                     let question = plain.lying(on: room), asked = (question.given + question.answer).joined().map(\.key)
                     try #require(asked.allSatisfy { $0 >= lowest && $0 <= highest }, "\(item) in \(key.name): \(asked)")
-                    try #require(question.notes.map { $0 - question.notes[0] } == plain.notes.map { $0 - plain.notes[0] } && question.sounds.map(\.on) == plain.sounds.map(\.on), "\(item) in \(key.name) is another one")
+                    try #require(question.notes.map { $0 - question.notes[0] } == plain.notes.map { $0 - plain.notes[0] } && Set(question.sounds.map(\.on)) == Set(plain.sounds.map(\.on)), "\(item) in \(key.name) is another one")
                     // What is asked for is heard just there.
                     try #require(Set(question.notes).isSubset(of: question.sounds.map(\.key)), "\(item) in \(key.name): \(question.notes) sounds \(question.sounds.map(\.key))")
-                    // The chords that tell the key before a note lie there as well, and are the same ones: I, IV, V and I.
-                    if plain.kind == .degree {
-                        func classes(_ question: Question) -> [Set<Int>] { Dictionary(grouping: question.sounds, by: \.on).sorted { $0.key < $1.key }.map { Set($0.value.map { $0.key % 12 }) } }
-                        try #require(question.sounds.allSatisfy { $0.key >= lowest && $0.key <= highest }, "\(item) in \(key.name) sounds \(question.sounds.map(\.key))")
-                        try #require(classes(question) == classes(plain) && question.sounds.count == plain.sounds.count, "\(item) in \(key.name): \(classes(question))")
+                    // So does all that is not asked for: the chords that tell the key before a note, those over a bass, and the bass below chords.
+                    try #require((question.sounds.map(\.key) + question.parts.joined().flatMap { $0.notes.map(\.key) }).allSatisfy { $0 >= lowest && $0 <= highest }, "\(item) in \(key.name) sounds \(question.sounds.map(\.key))")
+                    func moments(_ question: Question) -> [[Int]] { Dictionary(grouping: question.sounds, by: \.on).sorted { $0.key < $1.key }.map { $0.value.map(\.key) } }
+                    for (own, before) in zip(moments(question), moments(plain)) {
+                        let (new, old) = (Set(own.map { $0 % 12 }), Set(before.map { $0 % 12 }))
+                        // The same chord; over a bass it may lack a note that has no key above it, and the bass stays the lowest.
+                        try #require(plain.kind == .bass ? new.isSubset(of: old) && own.min()! % 12 == before.min()! % 12 : new == old, "\(item) in \(key.name): \(before) sounds as \(own)")
+                    }
+                    if [.bass, .progression].contains(plain.kind) {
+                        // What sounds is what the page shows.
+                        let shown = question.parts[0].indices.map { place in Set(question.parts.flatMap { $0[place].notes.map(\.key) }) }
+                        try #require(shown == moments(question).map(Set.init), "\(item) in \(key.name) shows \(shown)")
                     }
                     if !plain.parts.isEmpty { try #require(question.sheet(tempo: 90) != nil && (question.hand == nil || question.parts.indices.contains(question.hand!)), "\(item) in \(key.name)") }
                 }
@@ -971,12 +978,11 @@ import Testing
             await go(60) { engine.takesAnswer }
             let asked = engine.stands ?? "nothing is asked"
             let count = player.sounded.count - (subject == .theory ? 0 : 1)
-            let hasMore = (engine as? EarTrainer).map { $0.part == .rows && $0.rows.passages.first?.tapping?.symbols.isEmpty == false } ?? false
             #expect(await engine.answer(statistics, on: own.room), "\(number): \(asked) on \(keys) keys")
             if subject == .theory || subject == .chords { await go(5) { player.sounded.count > count } }
-            // What the other hand has is not asked for.
+            // All that sounds, also what is not asked for.
             let heard = player.sounded.dropFirst(max(0, count)).first ?? []
-            #expect(hasMore ? heard.contains(where: own.room.range.contains) : heard.allSatisfy(own.room.range.contains), "\(asked) sounds \(heard) on \(keys) keys")
+            #expect(heard.allSatisfy(own.room.range.contains), "\(asked) sounds \(heard) on \(keys) keys")
         }
         #expect(engine.score.right == engine.score.answers && engine.strays == 0)
         engine.stop()
