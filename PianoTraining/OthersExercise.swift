@@ -25,6 +25,8 @@ struct Timeline {
         let at = place(time) { $0.time }, (a, b) = (points[at], points[at + 1])
         return a.tick + (time - a.time) * (b.tick - a.tick) / max(1e-6, b.time - a.time)
     }
+    /// So much longer, all of it alike.
+    func times(_ much: Double) -> Timeline { Timeline(points.map { ($0.tick, $0.time * much) }) }
     /// Seconds for a tick.
     func pace(_ tick: Double) -> Double {
         let at = place(tick) { $0.tick }, (a, b) = (points[at], points[at + 1])
@@ -82,6 +84,20 @@ struct OthersExercise {
     private(set) var tempo: Double
     /// Slower than the app would have it, by the user's own choice: the step does not get known by it.
     private(set) var isSlow = false
+    /// The tempo that the app gave it, and whether that was slow already.
+    private var given: (tempo: Double, isSlow: Bool)?
+    /// The player left out the beat: the partner waits for each note of the player's.
+    var isLoose = false
+    /// The same at the tempo that the player sets, with all that happens on the way.
+    func at(_ tempo: Double) -> OthersExercise {
+        var own = self
+        let first = given ?? (self.tempo, isSlow)
+        (own.given, own.tempo, own.plan, own.isSlow) = (first, tempo, plan.times(self.tempo / tempo), first.isSlow || tempo < 0.95 * first.tempo)
+        return own
+    }
+    /// How much of the tempo that the app gave it.
+    var share: Double { given.map { tempo / $0.tempo } ?? 1 }
+    var beatsAMinute: Int { Int((480 * tempo / beat).rounded()) }
     /// The user has the tune because the piano part goes farther than the keys: how hard the next music is stays as it was.
     var isInstead = false
     /// The page: the user's part, and the partner's staff above it.
@@ -124,7 +140,11 @@ struct OthersExercise {
     }
     var showsBreath: Bool { !breaths.isEmpty && !(step == .entries && stage == 3) }
 
-    func leads(at tick: Double) -> Bool { leads.contains { $0.contains(tick) } }
+    func leads(at tick: Double) -> Bool { isLoose || leads.contains { $0.contains(tick) } }
+    func waits(at tick: Double) -> Bool { isLoose || cues.contains(tick) }
+    var follows: Double { isLoose ? 1 : give }
+    /// It begins with the first key of the player.
+    var waitsForStart: Bool { moments.first.map { waits(at: $0.tick) } ?? false }
     /// The place on the page at a time of the performance.
     func page(_ tick: Double) -> Double {
         guard let line = lines.last(where: { $0.tick <= tick }) else { return tick }
@@ -134,7 +154,7 @@ struct OthersExercise {
     // MARK: From a piece
 
     /// `speed`: a share of the tempo of the piece. `set`: the tempo that the user chose, in quarter notes a minute.
-    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet, more: [Sheet]), curves: [[Double]], turn: Int, tempo speed: Double, at set: Double? = nil) {
+    init?(_ step: OthersStep, _ stage: Int, _ piece: DuetPiece, _ cut: DuetPiece.Cut, _ music: (own: Sheet, other: Sheet, more: [Sheet]), curves: [[Double]], turn: Int, tempo speed: Double, least: Int = 0, at set: Double? = nil) {
         let count = min(music.own.bars.count, music.other.bars.count), bars = cut.bars.clamped(to: 0..<count)
         guard bars.count > 1 else { return nil }
         // Bars that the partner has before the user comes in stand before the page.
@@ -144,7 +164,8 @@ struct OthersExercise {
         (self.step, self.stage, level, mark, partner) = (step, stage, cut.level, Duets.mark(piece, cut), piece.partner)
         title = piece.name + (shown.count == count ? "" : ", bars \(shown.lowerBound + 1) to \(shown.upperBound)")
         beat = metre.unit >= 8 && metre.beats % 3 == 0 && metre.beats > 3 ? 3 * 1920 / Double(metre.unit) : 1920 / Double(metre.unit)
-        tempo = set ?? max(20, Double(piece.tempo) * speed)
+        // Not below the slowest tempo that is set, but no faster than the piece is.
+        tempo = set ?? max(20, Double(min(least, piece.tempo)), Double(piece.tempo) * speed)
         isSlow = tempo < 0.95 * max(20, Double(piece.tempo) * speed)
         sheet = music.own.excerpt(shown)
         above = piece.isSung ? music.other.excerpt(shown) : nil
@@ -215,7 +236,7 @@ struct OthersExercise {
                 // The singer's own tempo, and as much of it as is asked for.
                 let sung = Double(here.sorted()[here.count / 2]) / 100
                 parts = here.map { Double($0) / 100 / sung }
-                if set == nil { whole = sung / speed }
+                if set == nil { whole = min(sung / speed, max(sung, long / 8 / Double(least))) }
                 (self.tempo, isSlow) = (long / 8 / whole, whole > sung / speed / 0.95)
             } else {
                 guard !curves.isEmpty else { return nil }

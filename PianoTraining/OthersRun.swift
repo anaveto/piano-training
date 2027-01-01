@@ -44,13 +44,16 @@ struct OthersRun {
     func time(_ tick: Double) -> Double { anchor.time + stretch * (exercise.plan.time(tick) - exercise.plan.time(anchor.tick)) }
     func tick(_ time: Double) -> Double { exercise.plan.tick(exercise.plan.time(anchor.tick) + (time - anchor.time) / stretch) }
     var end: Double { time(exercise.total) }
+    /// Where the music stands: in free tempo no further than the note that the partner waits for.
+    func place(_ now: Double) -> Double { exercise.isLoose ? min(tick(now), awaited(now)?.tick ?? .infinity) : tick(now) }
+    func isOver(_ now: Double) -> Bool { now > end + 0.5 * exercise.pulse(exercise.from + 1) && !(exercise.isLoose && awaited(now) != nil) }
     /// It goes after the user somewhere: its notes cannot all go out at the beginning.
-    var follows: Bool { exercise.give > 0 }
+    var follows: Bool { exercise.follows > 0 }
 
     /// The moment that the partner waits for: the user leads and is late with it, or it is written that all wait.
     private func awaited(_ now: Double) -> (index: Int, tick: Double, isCue: Bool)? {
         guard follows, let index = exercise.moments.indices.first(where: { $0 > last }) else { return nil }
-        let moment = exercise.moments[index], isCue = exercise.cues.contains(moment.tick)
+        let moment = exercise.moments[index], isCue = exercise.waits(at: moment.tick)
         guard exercise.leads(at: moment.tick), isCue || now > time(moment.tick) + 0.25 * beat * exercise.plan.pace(moment.tick) * stretch else { return nil }
         return (index, moment.tick, isCue)
     }
@@ -59,8 +62,8 @@ struct OthersRun {
     mutating func due(_ now: Double, until: Double) -> [(note: OthersExercise.Note, on: Double, off: Double)] {
         guard isBegun else { return [] }
         var out: [(note: OthersExercise.Note, on: Double, off: Double)] = [], wait = awaited(now)
-        // It does not wait for ever: after two bars, or six seconds, it goes on by itself.
-        if let own = wait, now - time(own.tick) > min(6, max(2.5, 8 * beat * exercise.plan.pace(own.tick))) {
+        // It does not wait for ever, but in free tempo: after two bars, or six seconds, it goes on by itself.
+        if let own = wait, !exercise.isLoose, now - time(own.tick) > min(6, max(2.5, 8 * beat * exercise.plan.pace(own.tick))) {
             (anchor, last) = ((own.tick, now), own.index)
             wait = nil
         }
@@ -81,11 +84,11 @@ struct OthersRun {
         guard follows, exercise.leads(at: tick) else { return }
         let should = self.time(tick), late = time - should, pace = exercise.plan.pace(tick) * stretch
         // After a wait nothing is learned about the tempo: it goes on from there.
-        if exercise.cues.contains(tick) || late > 0.8 * beat * pace {
+        if exercise.waits(at: tick) || late > 0.8 * beat * pace {
             (anchor, lastHeard) = ((tick, time), tick)
             return
         }
-        let give = exercise.give, gone = max(beat, tick - (lastHeard ?? tick - beat))
+        let give = exercise.follows, gone = max(beat, tick - (lastHeard ?? tick - beat))
         let change = give * (late > 0 ? 0.3 : 0.6) * late / (gone * exercise.plan.pace(tick))
         anchor = (tick, should + 0.7 * give * late)
         stretch = min(2.5, max(0.4, stretch + change))

@@ -305,18 +305,19 @@ extension Settings {
         set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
     }
     /// The trainings whose tempo the app changes by itself, and the slowest one of each, in beats a minute; 0: as slow as the app plays.
-    static let paced: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .solo, .passages]
+    static let paced: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .solo, .passages, .others, .fingers]
     subscript(slowest subject: Subject) -> Int {
         get {
             switch subject {
             case .keys: slowest; case .rhythm: rhythm.slowest; case .technique: technique.slowest; case .harmony: harmony.slowest; case .leads: leads.slowest
-            case .transposing: transposing.slowest; case .solo: solo.slowest; case .passages: playing.slowest; default: 0
+            case .transposing: transposing.slowest; case .solo: solo.slowest; case .passages: playing.slowest; case .others: others.slowest; case .fingers: fingering.slowest; default: 0
             }
         }
         set {
             switch subject {
             case .keys: slowest = newValue; case .rhythm: rhythm.slowest = newValue; case .technique: technique.slowest = newValue; case .harmony: harmony.slowest = newValue; case .leads: leads.slowest = newValue
-            case .transposing: transposing.slowest = newValue; case .solo: solo.slowest = newValue; case .passages: playing.slowest = newValue; default: break
+            case .transposing: transposing.slowest = newValue; case .solo: solo.slowest = newValue; case .passages: playing.slowest = newValue
+            case .others: others.slowest = newValue; case .fingers: fingering.slowest = newValue; default: break
             }
         }
     }

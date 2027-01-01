@@ -320,6 +320,7 @@ import Testing
             The next stage opens after | 5 | fingering.opens
             Done at | 80 | fingering.share
             But no faster than | 120 | fingering.most
+            Slowest tempo | 40 | fingering.slowest
             A passage comes back without numbers | off | fingering.hides
             Tempos at which both ways are played | 5 | fingering.rounds
             The slowest of them | 40 | fingering.first
@@ -346,6 +347,7 @@ import Testing
             App plays the drums | off | harmony.drums
             Loudness of the drums | 40 | harmony.drumming
             Tempo | 90 | others.fixed
+            Slowest tempo | 40 | others.slowest
             The same music again, at most | 5 | others.tries
             Distance allowed | 120 | others.close
             Loudness of the other part | 80 | others.loud

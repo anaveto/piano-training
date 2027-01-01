@@ -489,7 +489,8 @@ final class Waller {
     // MARK: Both ways
 
     func compare() {
-        let tempos = [rule.slow, 100, rule.trial].flatMap { Array(repeating: max(Climb.slowest, wall.tempo * $0 / 100), count: max(1, rule.again)) }
+        let tempos = [rule.slow, 100, rule.trial].flatMap { Array(repeating: max(least, wall.tempo * $0 / 100), count: max(1, rule.again)) }
+        rounds.isLoose = false
         (both, phase, report) = (Fingering.Trial(tempos, ahead: max(2, rule.again)), .ways, nil)
         go()
     }
@@ -503,31 +504,85 @@ final class Waller {
         if isBetter, let fingers { wall.fingers = fingers }
         save(wall)
         log.notice("wall ways: new \(times(1), privacy: .public) clean, old \(times(0), privacy: .public): \(isBetter ? "kept \(words)" : "not kept", privacy: .public), \(self.wall.step.rawValue, privacy: .public)")
-        say((isBetter ? "The new way stays: \(times(1)) clean, the old one \(times(0))." : both.winner == 0 ? "Your way stays: \(times(0)) clean, the new one \(times(1))." : "No difference: your way stays.")
+        say((both.isSkipped ? "Your way stays: without a beat the two are not compared." : isBetter ? "The new way stays: \(times(1)) clean, the old one \(times(0))." : both.winner == 0 ? "Your way stays: \(times(0)) clean, the new one \(times(1))." : "No difference: your way stays.")
             + (wall.change > before ? " There is one more thing to try." : wall.answer != .all ? " Tomorrow the place comes by itself, from slow to faster than before." : isBetter ? " It stands above the exercise from now on, and all of it goes on past \(tempo)." : " All of it goes on as before."))
     }
 
     // MARK: The place by itself
 
+    /// Not below the slowest tempo of the training, in the notes that the limit is counted in, but no faster than the limit.
+    private var least: Int { max(Climb.slowest, min(wall.tempo, Int((Double(course.least) * own.per).rounded()))) }
     private var isJoined: Bool { !wall.sure.isEmpty }
     private var name: String { own.id + "~place" }
 
     private func alone() {
-        guard let climb = Speeds.shared.climb(name, [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), limit: Climb.unlimited, per: own.per, reads: false, settings.push) else {
+        guard let climb = Speeds.shared.climb(name, [wall.key], start: wall.tempo * rule.slow / 100, most: wall.top(rule), limit: Climb.unlimited, least: course.least, per: own.per, reads: false, settings.push) else {
             wall.due = course.today() + 1
             save(wall)
             return isDone = true
         }
+        rounds.isLoose = false
         (self.climb, phase) = (climb, .place)
     }
 
     /// Of the place by itself after a mistake: the rounds in free tempo before it is graded again.
-    var free: String? { phase == .place ? climb?.free : nil }
+    var free: String? { rounds.isLoose ? "in free tempo" : phase == .place ? climb?.free : nil }
     var asksDone: Bool { rounds.isFree }
     func done() {
         guard asksDone else { return }
         rounds.done()
-        climbed(.free)
+        rounds.isLoose ? leaveLoose() : climbed(.free)
+    }
+
+    // MARK: The tempo by hand
+
+    @ObservationIgnored var onSetting: ((@escaping (inout Settings) -> Void) -> Void)?
+    /// Of both ways, and of the place by itself. The trial measures at one tempo, and has none to change.
+    var timing: Timing? {
+        guard [.ways, .place].contains(phase), let next else { return nil }
+        return Timing(tempo: metre.count(own.quarters(next.tempo)), isFree: rounds.isLoose)
+    }
+    private var metre: Metre { plate?.engraving.piece.metre ?? Metre([4], 4) }
+
+    /// The round begins again at this tempo, and what was played of it counts for nothing.
+    func set(tempo beats: Int) {
+        let beats = min(Timing.range.upperBound, max(Timing.range.lowerBound, beats))
+        guard let now = timing, !now.isFree, now.tempo != beats else { return }
+        // In the notes that the limit is counted in.
+        let tempo = max(1, Int((Double(beats) * metre.quarters * 10_000 / Double(own.quarters(10_000))).rounded()))
+        if phase == .ways { both!.set(tempo) } else { climb!.set(tempo) }
+        changed("at \(beats)", isRound: !asksDone)
+    }
+    /// Without a beat, until the player is done with it. And with it again.
+    func set(free: Bool) {
+        guard let now = timing, now.isFree != free else { return }
+        rounds.isLoose = free
+        if !free { climb?.beginBeat() }
+        changed(free ? "in free tempo" : "with the metronome", isRound: true)
+    }
+    private func changed(_ why: String, isRound: Bool) {
+        keepClimb()
+        log.notice("by hand: wall \(self.own.id, privacy: .public) \(why, privacy: .public)")
+        guard isRound else { return }
+        halt()
+        report = nil
+        go()
+    }
+    private func keepClimb() { if phase == .place, let climb { _ = Speeds.shared.keep(climb, of: name, clean: nil) } }
+
+    private func leaveLoose() {
+        let (isOver, words) = rounds.loosely(course.hard, settings.tries)
+        report = words
+        guard isOver else { return go() }
+        if phase == .ways {
+            both!.skip()
+            return both!.next == nil ? decide() : go()
+        }
+        climb!.skip()
+        keepClimb()
+        wall.due = course.today() + 1
+        save(wall)
+        say(words + ". The place comes again tomorrow.")
     }
 
     private func climbed(_ turn: Climb.Turn) {

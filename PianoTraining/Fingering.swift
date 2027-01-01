@@ -52,6 +52,8 @@ struct Fingering: Codable, Equatable {
     var count = 6, opens = 3
     /// Per cent of the speed at which this player's scales and pieces go by now: there a passage is done. And beats a minute at most.
     var share = 90, most = 100
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// That speed; whoever leads through an exercise asks the course for it.
     var speed = Speed()
     /// Two ways are compared at so many tempos: from this share of the goal, per cent, up to all of it.
@@ -207,11 +209,11 @@ struct Fingering: Codable, Equatable {
     static func text(_ numbers: Numbers) -> String { numbers.map { $0.joined().map(String.init).joined() }.joined(separator: "|") }
 
     /// Quarter notes a minute at which the passage is done.
-    func tempo(_ line: Line) -> Int { beats > 0 ? max(Climb.slowest + 1, beats) : max(Climb.slowest + 1, min(most, Int((speed.notes(line.stage) * Double(share) / 100 / max(0.5, line.density)).rounded()))) }
+    func tempo(_ line: Line) -> Int { beats > 0 ? max(Climb.slowest + 1, beats) : max(Climb.slowest + 1, slowest, min(most, Int((speed.notes(line.stage) * Double(share) / 100 / max(0.5, line.density)).rounded()))) }
     /// The tempos at which two ways are compared.
     func tempos(_ line: Line) -> [Int] {
         let goal = Double(tempo(line)), least = Double(min(100, max(10, first))) / 100
-        return (0..<max(1, rounds)).map { Int((goal * (rounds < 2 ? 1 : least + (1 - least) * Double($0) / Double(rounds - 1))).rounded()) }
+        return (0..<max(1, rounds)).map { max(min(slowest, Int(goal)), Int((goal * (rounds < 2 ? 1 : least + (1 - least) * Double($0) / Double(rounds - 1))).rounded())) }
     }
 
     // MARK: The hand
@@ -479,6 +481,8 @@ struct Fingering: Codable, Equatable {
         private(set) var rounds: [Round]
         let ahead: Int
         private var isLonger = false
+        /// The player left out the beat: nothing is compared.
+        private(set) var isSkipped = false
 
         /// `ways`: 1 where there is no other one.
         init(_ tempos: [Int], ways: Int = 2, ahead: Int = 2) {
@@ -497,10 +501,23 @@ struct Fingering: Codable, Equatable {
             rounds += [lead > 0 ? 1 : 0, lead > 0 ? 0 : 1].map { Round(way: $0, tempo: apart) }
         }
 
+        /// The player sets the tempo: the next round and the one of the other way beside it have it, and those after them get slower or faster as much.
+        mutating func set(_ tempo: Int) {
+            guard let now = next else { return }
+            let isPair = !isSkipped && rounds.contains { $0.way == 1 }, begins = number - (isPair ? number % 2 : 0), share = Double(tempo) / Double(now.tempo)
+            for (index, old) in rounds.enumerated().dropFirst(begins) { rounds[index] = Round(way: old.way, tempo: index < begins + (isPair ? 2 : 1) ? tempo : max(Climb.slowest, Int((Double(old.tempo) * share).rounded()))) }
+        }
+        /// This way was played without a beat, and that was all of it.
+        mutating func skip() {
+            guard let way = next?.way else { return }
+            rounds.removeAll { $0.isClean == nil && $0.way == way }
+            isSkipped = true
+        }
+
         /// So many clean ones more of the player's own way.
         private var lead: Int { rounds.reduce(0) { $0 + ($1.isClean == true ? $1.way == 0 ? 1 : -1 : 0) } }
         /// 0 for the player's own, 1 for the other one; nothing where there is no difference.
-        var winner: Int? { next != nil || abs(lead) < ahead ? nil : lead > 0 ? 0 : 1 }
+        var winner: Int? { isSkipped || next != nil || abs(lead) < ahead ? nil : lead > 0 ? 0 : 1 }
         /// The fastest tempo at which a way was clean.
         func clean(_ way: Int) -> Int? { rounds.filter { $0.way == way && $0.isClean == true }.map(\.tempo).max() }
     }

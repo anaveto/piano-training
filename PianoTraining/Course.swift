@@ -1863,6 +1863,12 @@ extension Course {
         fill()
         save()
     }
+    /// The player left out its beat: nothing of it counts, and tomorrow it comes as it would have today.
+    func left(fingers item: String) {
+        rest(item, until: today() + 1)
+        fill()
+        save()
+    }
 
     /// The share of the piece's tempo at which a passage was clean in all keys.
     func pace(of excerpt: String) -> Double {

@@ -93,6 +93,7 @@ struct WallStage: View {
     var body: some View {
         VStack(spacing: 14) {
             Text(line.title).font(.title.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            TimingBar(engine: waller)
             if let octaves = waller.octaves { Text(octaves).font(.title2.bold()) }
             Text(words).font(.title2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 900)
             music.frame(maxWidth: 1000, maxHeight: .infinity)

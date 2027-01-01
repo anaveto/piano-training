@@ -95,7 +95,7 @@ import Testing
     /// At first: 60 in Rhythm, off everywhere else; the steps, and one clean round.
     @Test func atFirst() {
         let own = Settings()
-        #expect(Settings.paced.map { own[slowest: $0] } == Settings.paced.map { $0 == .rhythm ? 60 : 0 } && Settings.paced.count == 8)
+        #expect(Settings.paced.map { own[slowest: $0] } == Settings.paced.map { $0 == .rhythm ? 60 : 0 } && Settings.paced.count == 10)
         #expect(own.push.steps == .init(first: 20, second: 10, third: 5) && own.push.again == 1)
     }
 

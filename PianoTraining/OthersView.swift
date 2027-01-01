@@ -192,10 +192,11 @@ struct OthersStage: View {
             VStack(spacing: 14) {
                 VStack(spacing: 4) {
                     Text(exercise.title).font(.title.bold())
-                    Text("\(exercise.step.name) · \(exercise.step.stage(exercise.stage)) · \(Int(exercise.tempo.rounded())) quarter notes a minute").foregroundStyle(.secondary)
+                    Text("\(exercise.step.name) · \(exercise.step.stage(exercise.stage))").foregroundStyle(.secondary)
                     if settings.showsTask { Text(task(exercise)).foregroundStyle(.secondary) }
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
+                TimingBar(engine: trainer)
                 if let octaves = trainer.octaves { Text(octaves).font(.title2.bold()) }
                 HStack(spacing: 16) {
                     BreathSign(span: trainer.breath)
@@ -324,7 +325,8 @@ struct OthersStage: View {
         case .playing:
             if let left = trainer.countdown { return "\(left)" }
             if let surprise = trainer.surprise { return surprise }
-            if exercise.cues.first == exercise.moments.first?.tick, !trainer.isAttended { return "Begin: \(exercise.partner) waits for you" }
+            if exercise.waitsForStart, !trainer.isAttended { return "Begin: \(exercise.partner) waits for you" }
+            if exercise.isLoose { return "\(exercise.partner.prefix(1).uppercased())\(exercise.partner.dropFirst()) waits for each note" }
             // The bars before the page are counted.
             if exercise.from < 0, let place = trainer.waiting {
                 return exercise.stage < 3 ? "\(exercise.partner.prefix(1).uppercased())\(exercise.partner.dropFirst()) alone: bar \(place.bar) of \(place.of)" : "Come in after \(place.of) bars"

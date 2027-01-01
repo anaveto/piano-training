@@ -98,7 +98,7 @@ extension Settings {
             (transposing.first, transposing.most, transposing.step, transposing.slowest) = (first.transposing.first, first.transposing.most, first.transposing.step, first.transposing.slowest)
         case .others:
             (othersRule, othersOrder) = (first.othersRule, first.othersOrder)
-            (others.tries, others.close, others.loud, others.steps) = (first.others.tries, first.others.close, first.others.loud, first.others.steps)
+            (others.tries, others.close, others.loud, others.steps, others.slowest) = (first.others.tries, first.others.close, first.others.loud, first.others.steps, first.others.slowest)
             (harmony.drums, harmony.drumming) = (first.harmony.drums, first.harmony.drumming)
         case .rhythm:
             (rhythmRule, rhythmOrder) = (first.rhythmRule, first.rhythmOrder)
@@ -614,6 +614,7 @@ struct TrainingRows: Rowed {
             Number("The next stage opens after", "So many passages of a stage have to be found before the next one begins. Less: it gets harder sooner.", usual: usual.opens, $settings.fingering.opens, 1...30) { $0 == 1 ? "1 passage" : "\($0) passages" }
             Number("Done at", "This share of the speed at which your scales and pieces go by now: about \(Int((course.fastness().notes(.five) / 10).rounded()) * 10) notes a minute, less for chords and octaves. It grows as they get faster. Higher: you work longer on each passage.", usual: usual.share, $settings.fingering.share, 30...200, step: 5) { "\($0)% of it" }
             Number("But no faster than", "Passages with few notes would get too fast otherwise.", usual: usual.most, $settings.fingering.most, 40...240, step: 5) { "\($0) quarter notes a minute" }
+            Slowest(subject: .fingers)
             Toggle("A passage comes back without numbers", "On later days you play your fingers from memory, and a button shows them. Off: the numbers stay on the page.", isOn: $settings.fingering.hides)
         } header: { Text("Automatic mode") }
         Section {
@@ -712,7 +713,10 @@ struct TrainingRows: Rowed {
     }
 
     @Tree private var others: some Part {
-        When(settings.autoOthers, "Automatic") { Section { SetTempo(tempo: $settings.others.fixed, words: .partnersTempo) } header: { Text("Automatic mode") } }
+        When(settings.autoOthers, "Automatic") { Section {
+            SetTempo(tempo: $settings.others.fixed, words: .partnersTempo)
+            Slowest(subject: .others)
+        } header: { Text("Automatic mode") } }
         Section {
             Number("The same music again, at most", "It comes again until it is good, but not more often than this. What goes wrong on purpose comes once.", usual: first.others.tries, $settings.others.tries, 1...8) { $0 == 1 ? "once" : "\($0) times" }
             Number("Distance allowed", "How far apart two notes that belong together may be, on average, in per cent of what each stage asks for: 80, 50 and 30 thousandths of a second in strict time, 100, 70 and 50 where the tempo is free. Higher is easier.", usual: first.others.close, $settings.others.close, 50...200, step: 10) { "\($0)%" }
@@ -946,7 +950,7 @@ struct Slowest: Rowed {
     private var most: Int {
         switch subject {
         case .rhythm: settings.rhythm.most; case .harmony: settings.harmony.most; case .leads: settings.leads.most; case .solo: settings.solo.most
-        case .transposing: settings.transposing.most; case .technique: settings.technique.most / 4; default: 200
+        case .transposing: settings.transposing.most; case .technique: settings.technique.most / 4; case .fingers: settings.fingering.most; default: 200
         }
     }
 

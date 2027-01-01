@@ -49,11 +49,11 @@ enum Effect: Int, Comparable {
                          (.rules, "playsBass exact harmony.drums harmony.drumming"), (.next, "harmony.own harmony.order listens harmony.practice harmony.most harmony.slowest harmony.step harmony.varied harmony.oneKey showsNew harmonyOrder harmonyRule"),
                          (.none, "harmony.timing strict fermatas")]),
         .others: words([(.made, "autoOthers others.step others.stage others.level others.share others.fixed others.partners others.keys others.style others.pieces others.tunes others.bars others.part"),
-                        (.choice, "others.steps"), (.rules, "others.close others.loud others.clicks harmony.drums harmony.drumming"), (.next, "others.tries leads.swings othersOrder othersRule"),
+                        (.choice, "others.steps"), (.rules, "others.close others.loud others.clicks harmony.drums harmony.drumming"), (.next, "others.tries others.slowest leads.swings othersOrder othersRule"),
                         (.none, "others.voice others.breath others.cursor strict timing judgeTiming judgeLength length judgeRests judgeWrongKeys fermatas")]),
         // What was found and told of a passage stays (Fingerer.swift).
         .fingers: words([(.made, "autoFingers"), (.choice, "fingering.stages fingering.hands fingering.keys"),
-                         (.next, "fingering.beats fingering.count fingering.opens fingering.share fingering.most fingering.rounds fingering.first fingering.ahead fingering.loose fingering.groups fingering.hides fingerOrder fingerRule"),
+                         (.next, "fingering.beats fingering.count fingering.opens fingering.share fingering.most fingering.slowest fingering.rounds fingering.first fingering.ahead fingering.loose fingering.groups fingering.hides fingerOrder fingerRule"),
                          (.none, "fingering.speed fingering.look fingering.wait fingering.reach fingering.tooWide")]),
         .leads: words([(.made, "autoLeads leads.tempo leads.showsNotes leads.accompaniment"), (.choice, "leads.ways leads.keys leads.tunes leads.styles leads.byLevel leads.levelLow leads.levelHigh leads.chosen leads.whole leads.rhythms"),
                        (.rules, "leads.tune playsBass exact"), (.next, "leads.order leads.swings listens leads.first leads.most leads.slowest leads.step showsNew leadsOrder leadsRule leads.oneKey harmony.own harmony.varied"),

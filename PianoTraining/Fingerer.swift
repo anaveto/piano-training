@@ -361,7 +361,7 @@ final class Fingerer {
     private func round() async throws {
         await loading?.value
         guard let line, let plate, !Task.isCancelled else { return }
-        tempo = phase == .compare ? trial?.next?.tempo ?? tempo : climb?.tempo ?? tempo
+        tempo = speed
         let own = settings.fingering, wide = line.hands.flatMap { hand in line.moments[hand].filter { own.isTooWide($0, hand) }.map { (staff: hand, tick: $0.tick) } }
         var judged = settings
         (judged.options.rhythmOnly, judged.options.accompanied, judged.options.transposes, judged.options.hidesPlayed, judged.options.sings, judged.options.hands) = (false, false, false, false, false, 2)
@@ -388,13 +388,66 @@ final class Fingerer {
     /// Begun by the host clock: how long an exercise was worked.
     @ObservationIgnored private var began = 0.0
     /// Of a passage that came back: the rounds in free tempo before it is graded.
-    var free: String? { phase == .play ? climb?.free : nil }
+    var free: String? { rounds.isLoose ? "in free tempo" : phase == .play ? climb?.free : nil }
     var asksDone: Bool { rounds.isFree }
     /// The player is done with the round in free tempo.
     func done() {
         guard asksDone else { return }
         rounds.done()
-        climbed(.free)
+        rounds.isLoose ? leaveLoose() : climbed(.free)
+    }
+
+    // MARK: The tempo by hand
+
+    @ObservationIgnored var onSetting: ((@escaping (inout Settings) -> Void) -> Void)?
+    /// Of the round at hand, in quarter notes.
+    private var speed: Int { phase == .compare ? trial?.next?.tempo ?? tempo : climb?.tempo ?? tempo }
+    /// The beat of what comes at speed; a round in free tempo that only leads there has the tempo that comes.
+    var timing: Timing? { isAtSpeed && !verdict.isOpen ? Timing(tempo: metre.count(speed), isFree: rounds.isLoose) : nil }
+    var isAtSpeed: Bool { [.compare, .play].contains(phase) }
+    private var metre: Metre { plate?.engraving.piece.metre ?? Metre([4], 4) }
+
+    /// The round begins again at this tempo, and what was played of it counts for nothing. The app goes on from there.
+    func set(tempo beats: Int) {
+        let beats = min(Timing.range.upperBound, max(Timing.range.lowerBound, beats))
+        guard let now = timing, !now.isFree, now.tempo != beats else { return }
+        tempo = max(1, Int((Double(beats) * metre.quarters).rounded()))
+        if phase == .compare { trial!.set(tempo) } else { climb?.set(tempo) }
+        // A round in free tempo that leads there goes on.
+        changed("at \(beats)", isRound: !asksDone)
+    }
+    /// What comes at speed without a beat, until the player is done with it. And with it again.
+    func set(free: Bool) {
+        guard let now = timing, now.isFree != free else { return }
+        rounds.isLoose = free
+        if !free { climb?.beginBeat() }
+        changed(free ? "in free tempo" : "with the metronome", isRound: true)
+    }
+    private func changed(_ why: String, isRound: Bool) {
+        keepClimb()
+        log.notice("by hand: \(self.line?.source ?? "", privacy: .public) \(why, privacy: .public)")
+        guard isRound else { return }
+        halt()
+        report = nil
+        go()
+    }
+    private func keepClimb() { if let item, let climb { _ = Speeds.shared.keep(climb, of: Course.id(fingers: item), clean: nil) } }
+
+    /// Done with it in free tempo: no mistake and no try. The other way comes after this one, and a passage that came back rests until tomorrow.
+    private func leaveLoose() {
+        let (isOver, words) = rounds.loosely(course.hard, settings.tries)
+        report = words
+        guard isOver else { return go() }
+        if phase == .compare {
+            trial!.skip()
+            return trial!.next == nil ? decide() : go()
+        }
+        if let item, climb != nil {
+            climb!.skip()
+            keepClimb()
+            course.left(fingers: item)
+        }
+        said()
     }
 
     private func settle() {
@@ -470,7 +523,7 @@ final class Fingerer {
         func times(_ way: Int) -> Int { trial.rounds.filter { $0.way == way && $0.isClean == true }.count }
         func say(_ count: Int) -> String { ["not once", "once", "twice"].indices.contains(count) ? ["not once", "once", "twice"][count] : "\(count) times" }
         let clean = [trial.clean(winner == 1 ? 1 : 0), winner == nil && isTwo ? trial.clean(1) : nil].compactMap { $0 }.max()
-        report = !isTwo ? clean.map { "Clean at \($0): kept." } ?? "Kept. It was not clean yet, so the next day begins slower."
+        report = trial.isSkipped ? other == nil ? "Kept, in free tempo." : "Your fingers stay: without a beat the two ways are not compared." : !isTwo ? clean.map { "Clean at \($0): kept." } ?? "Kept. It was not clean yet, so the next day begins slower."
             : winner == 1 ? "The other way is kept: clean \(say(times(1))), yours \(say(times(0)))." : winner == 0 ? "Your fingers stay: clean \(say(times(0))), the other way \(say(times(1)))."
             : clean == nil ? "Neither way was clean yet. Your fingers stay, and the next day begins slower." : "No difference: your fingers stay."
         if item != nil { report! += settings.autoFingers ? " It comes back tomorrow, without numbers." : " It stands in the list of passages, and comes back without numbers when you tap it." }
@@ -528,6 +581,9 @@ final class RoundPlayer {
     private(set) var beat: Int?
     /// It is played in free tempo until the player says that it is over.
     private(set) var isFree = false
+    /// The player left out the beat of what comes at speed, and played it so many times.
+    var isLoose = false { didSet { times = 0 } }
+    @ObservationIgnored private var times = 0
     @ObservationIgnored private var held: [Int: Int] = [:]
     @ObservationIgnored private var isPedalDown = false
     @ObservationIgnored private let player: Player
@@ -541,7 +597,16 @@ final class RoundPlayer {
         (beat, isFree, held) = (nil, false, [:])
         if forgets, passage?.isScheduled == true { passage = nil }
     }
-    func clear() { (passage, isFree) = (nil, false) }
+    func clear() { (passage, isFree, isLoose) = (nil, false, false) }
+    /// The player is done with it in free tempo. With enough of its notes, or after as many times as one tries a thing on a day, that was all of it.
+    func loosely(_ enough: Double, _ most: Int) -> (isOver: Bool, words: String) {
+        let share = passage?.found ?? 0, words = "Free tempo: \(AtSight.percent(share))% of the notes"
+        times += 1
+        log.notice("in free tempo by hand: \(share) of its notes, time \(self.times)")
+        guard share >= enough || times >= most else { return (false, words + ", once more") }
+        times = 0
+        return (true, words)
+    }
 
     /// Without a beat: it waits for the first key, at once or after a count-off where that is set.
     func wait(_ passage: Passage, _ settings: Settings, look: Double) async throws {

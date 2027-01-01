@@ -88,6 +88,8 @@ struct Others: Codable, Equatable {
     var steps = Set(OthersStep.allCases)
     /// The automatic mode: always so many quarter notes a minute; 0: as it goes.
     var fixed = 0
+    /// The app goes no slower by itself, in beats a minute, but for a piece that is slower; 0: no limit of its own.
+    var slowest = 0
     /// Without the automatic mode.
     var step = OthersStep.strict, stage = 1, level = 2.0, share = 80
     /// How often the same music comes until it is good; per cent of the distance that a stage allows; per cent of the app's loudness.

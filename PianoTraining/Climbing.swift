@@ -281,7 +281,7 @@ extension Course {
         return (all.first { $0.isBegun && $0.record?.isDone != true } ?? all.filter { !$0.isBegun }.randomElement() ?? all.min { $0.record!.due < $1.record!.due })?.name ?? name
     }
     /// One that goes well waits as long as the form of it that had its turn.
-    private func rest(_ item: String, until due: Int) {
+    func rest(_ item: String, until due: Int) {
         let own = self[item]
         keep(item, isKnown: own.stage == .known, steps: own.steps, due: max(own.due, due))
     }
@@ -353,7 +353,7 @@ extension Course {
     /// Fingers that were found come back on another day, faster while they are clean, until the first mistake, up to the tempo of the passage. `tempo`: at which they were clean when they were found. Nothing if it was today.
     func climb(fingers item: String, tempo: Int, goal: Int) -> Climb? {
         let id = Self.id(fingers: item), most = max(Climb.slowest + 1, goal)
-        return Speeds.shared.climb(id, [0], start: max(Climb.slowest, tempo * 3 / 4), most: self.most(id, most), limit: Climb.unlimited, isHeld: isHeld(id), settings.push)
+        return Speeds.shared.climb(id, [0], start: max(least, tempo * 3 / 4), most: self.most(id, most), limit: Climb.unlimited, least: least, isHeld: isHeld(id), settings.push)
     }
 
     /// It was put away for today.

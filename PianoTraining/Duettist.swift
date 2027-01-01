@@ -41,6 +41,10 @@ final class Duettist {
     @ObservationIgnored private var last: (exercise: OthersExercise?, item: String?, tried: Int)?
     /// How often this music came by now; it comes again until it is good.
     @ObservationIgnored private var tried = 0
+    /// The tempos that the player set since the page opened, as a share of what the app gave, by step and stage.
+    @ObservationIgnored private var byHand: [String: Double] = [:]
+    /// The player changed a setting on the page of the music, and it is to be kept.
+    @ObservationIgnored var onSetting: ((@escaping (inout Settings) -> Void) -> Void)?
     @ObservationIgnored private var turn = Int.random(in: 0..<1000)
     @ObservationIgnored private var settings = Settings()
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -142,7 +146,7 @@ final class Duettist {
     /// Where the music is on the page, by a time of the host clock.
     func position(_ time: Double) -> Double? {
         guard phase == .playing, let run, run.isBegun else { return nil }
-        return run.exercise.page(run.tick(time))
+        return run.exercise.page(run.place(time))
     }
 
     // MARK: Which music
@@ -160,6 +164,7 @@ final class Duettist {
             (item, tried) = (next, 0)
             guard let (step, stage) = OthersStep.split(next) else { return exercise = nil }
             exercise = lacks(next) ? nil : made(step, stage, level: course.duetLevel(step), share: [0.8, 0.9, 1][stage - 1])
+            if let own = exercise, let share = byHand[next], settings.others.fixed == 0 { exercise = own.at(own.tempo * share) }
             if exercise == nil, leavesOut(next) { return choose() }
         } else {
             if exercise != nil, tried > 0, tried < own.tries, !isGood, own.step != .trouble { return }
@@ -199,16 +204,55 @@ final class Duettist {
         return nil
     }
 
+    /// What is chosen by hand has the tempo that is set there.
+    private var least: Int { settings.autoOthers ? settings.others.slowest : 0 }
     /// One try, with what is chosen.
     private func made(_ step: OthersStep, _ stage: Int, _ own: Others, level: Double, share: Double, at set: Double?) -> OthersExercise? {
-        if step == .band { return OthersExercise.band(stage, own, of: .shared, tempo: (100 * share).rounded(), turn: turn, swings: settings.leads.swings, at: set, on: settings.room, isSeen: course.isSeen) }
+        if step == .band { return OthersExercise.band(stage, own, of: .shared, tempo: max((100 * share).rounded(), Double(least)), turn: turn, swings: settings.leads.swings, at: set, on: settings.room, isSeen: course.isSeen) }
         guard let (number, cut) = Duets.shared.choose(step, stage, level: level, turn: turn, own, isSeen: course.isSeen) else { return nil }
         do {
             let (piece, music) = try Duets.shared.taken(number, cut, own)
-            if let made = OthersExercise(step, stage, piece, cut, music, curves: Duets.shared.curves, turn: turn, tempo: share, at: set) { return made }
+            if let made = OthersExercise(step, stage, piece, cut, music, curves: Duets.shared.curves, turn: turn, tempo: share, least: least, at: set) { return made }
             log.notice("no exercise \(step.rawValue, privacy: .public):\(stage) from \(Duets.mark(piece, cut), privacy: .public)")
         } catch { log.error("\(Duets.shared.pieces[number].id, privacy: .public): \(error, privacy: .public)") }
         return nil
+    }
+
+    // MARK: The tempo by hand
+
+    /// The beat of the music that is there, in the pause already of the next one.
+    var timing: Timing? { phase == .stopped || verdict.isOpen || isPast ? nil : exercise.map { Timing(tempo: $0.beatsAMinute, isFree: $0.isLoose) } }
+
+    /// The music begins again at this tempo, and what was played of it counts for nothing. What comes after it in this stage is as much slower or faster.
+    func set(tempo beats: Int) {
+        let beats = min(Timing.range.upperBound, max(Timing.range.lowerBound, beats))
+        guard let now = timing, !now.isFree, now.tempo != beats, let old = exercise else { return }
+        let own = old.at(Double(beats) * old.beat / 480), first = old.tempo / old.share
+        if !settings.autoOthers { keep { $0.others.share = Int((Double($0.others.share) * own.tempo / first).rounded()) } } else if settings.others.fixed > 0 { keep { $0.others.fixed = Int(own.tempo.rounded()) } } else if let item { byHand[item] = own.share }
+        change(own, "at \(beats)")
+    }
+    /// It is kept as the setting of the training, and what is there goes on with it.
+    private func keep(_ change: @escaping (inout Settings) -> Void) {
+        var new = settings
+        change(&new)
+        let others = new.others
+        settings = new
+        onSetting? { ($0.others.share, $0.others.fixed) = (others.share, others.fixed) }
+    }
+
+    /// Without a beat the partner waits for each note of the player's. And with it again.
+    func set(free: Bool) {
+        guard let now = timing, now.isFree != free, var own = exercise else { return }
+        own.isLoose = free
+        change(own, free ? "in free tempo" : "with the beat")
+    }
+
+    private func change(_ new: OthersExercise, _ why: String) {
+        let runs = phase == .playing
+        if runs { halt() }
+        exercise = new
+        log.notice("by hand: \(new.mark, privacy: .public) \(why, privacy: .public)")
+        if runs { play() }
     }
 
     // MARK: Playing
@@ -237,7 +281,9 @@ final class Duettist {
     }
 
     private func go(_ exercise: OthersExercise, _ base: Double) async throws {
-        let plan = exercise.plan, pulse = exercise.pulse(exercise.from + 1), count = exercise.countOff(settings.countdown), beats = count.count, waits = exercise.cues.contains(exercise.moments.first?.tick ?? -1), begin = now + 0.6 + Double(beats) * pulse
+        // It was halted before it began: the performance that is there now is another one.
+        try Task.checkCancellation()
+        let plan = exercise.plan, pulse = exercise.pulse(exercise.from + 1), count = exercise.isLoose && !settings.countsFree ? [] : exercise.countOff(settings.countdown), beats = count.count, waits = exercise.waitsForStart, begin = now + 0.6 + Double(beats) * pulse
         for beat in 0..<beats { player.click(at: begin + Double(beat - beats) * pulse, strong: count[beat]) }
         /// The first tick of the performance is then.
         let zero = begin - plan.time(exercise.from)
@@ -271,7 +317,7 @@ final class Duettist {
         var next = 0
         let ahead = player.ahead(for: Set(exercise.notes.map(\.by)))
         while true {
-            try await Task.sleep(for: .milliseconds(25))
+            try await pause(0.025)
             try Task.checkCancellation()
             guard var own = run else { return }
             let time = now
@@ -290,8 +336,15 @@ final class Duettist {
                     if exercise.stage == 1 { surprise = "\(exercise.partner.prefix(1).uppercased())\(exercise.partner.dropFirst()) \(exercise.jumps[next].what)" }
                     next += 1
                 }
-                if time > own.end + 0.5 * pulse { break }
+                if own.isOver(time) { break }
             }
+        }
+        if exercise.isLoose {
+            // Without a beat nothing of it counts, and the next one comes.
+            log.notice("in free tempo by hand: \(exercise.mark, privacy: .public)")
+            (report, isGood, tried) = ("Free tempo", false, max(1, settings.others.tries))
+            course.see(pages: [exercise.mark])
+            return try await goOn()
         }
         guard let played = run else { return }
         let result = played.result(volume: Int(base), latest: now)
@@ -392,7 +445,7 @@ final class Duettist {
     }
 
     private func show(_ run: OthersRun, _ time: Double) {
-        let tick = run.tick(time), exercise = run.exercise, page = Int(exercise.page(tick)), now = exercise.lines.last { $0.tick <= tick }.map(\.page) ?? 0
+        let tick = run.place(time), exercise = run.exercise, page = Int(exercise.page(tick)), now = exercise.lines.last { $0.tick <= tick }.map(\.page) ?? 0
         let bars = exercise.sheet.begins, place = max(0, (bars.lastIndex { $0 <= max(now, page) } ?? 0))
         if bar != min(place, exercise.sheet.bars.count - 1) { bar = min(place, exercise.sheet.bars.count - 1) }
         let long = exercise.lines.count > 1 ? exercise.lines[1].tick - exercise.lines[0].tick : 1920, all = Int((-exercise.from / long).rounded())

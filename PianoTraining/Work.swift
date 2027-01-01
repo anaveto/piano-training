@@ -125,6 +125,10 @@ extension Soloist: Graded {}
 extension Duettist: Graded {}
 extension Fingerer: Graded {}
 
+extension Duettist: HasTiming {}
+extension Fingerer: HasTiming {}
+extension Waller: HasTiming {}
+
 extension Soloist: Engine, HasTiming {
     var usesRightPedal: Bool { true }
     func guide(_ settings: Settings) -> Guide? { guide }

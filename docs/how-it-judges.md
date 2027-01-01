@@ -134,6 +134,8 @@ A mistake at a tempo that was clean on the day before ends the climb of the day,
 
 Above the music stand the tempo with − and +, and beside it “Metronome” and “Free tempo”. A tempo set there holds at once: the round begins again with a count-off, what was played of it counts for nothing, and the app goes on from the new tempo. It may be slower than the slowest tempo and faster than 120. In free tempo the exercise is played without a beat until the player is done with it. With 80% of its notes, the lower end of the range that is aimed at, or after three times, the next exercise comes, and this one rests until the next day without a failure. “Metronome” brings the beat back at once, at the tempo that it had.
 
+In Playing with others the tempo holds for the music at hand and, in Automatic practice, for what comes after it in the same stage. Slower than the app would have it, a stage is not learned by it. In free tempo the partner waits for each note of the player, nothing is counted, and then the next music comes. Where two ways are compared, in Fingering and where a tempo stops, both are played at the new tempo; without a beat they are not compared, and the player's own way stays. The trial that looks for the place where a tempo stops goes at one tempo.
+
 The app keeps the fastest clean tempo.
 
 ### Where a tempo stops

@@ -26,8 +26,8 @@ import Testing
         Own(.transposing, "transposingRule transposingOrder transposing.first transposing.most transposing.step transposing.slowest"),
         Own(.rhythm, "rhythmRule rhythmOrder rhythm.practice rhythm.most rhythm.slowest rhythm.step rhythm.varied rhythm.timing rhythm.share rhythm.split rhythm.judgesEvenness rhythm.bending weakHand"),
         Own(.performing, "performRule performOrder performing"),
-        Own(.others, "othersRule othersOrder others.tries others.close others.loud others.steps harmony.drums harmony.drumming"),
-        Own(.fingers, "fingerRule fingerOrder fingering.count fingering.opens fingering.share fingering.most fingering.rounds fingering.first fingering.ahead fingering.loose fingering.groups fingering.hides fingering.look fingering.wait"),
+        Own(.others, "othersRule othersOrder others.tries others.close others.loud others.steps others.slowest harmony.drums harmony.drumming"),
+        Own(.fingers, "fingerRule fingerOrder fingering.count fingering.opens fingering.share fingering.most fingering.slowest fingering.rounds fingering.first fingering.ahead fingering.loose fingering.groups fingering.hides fingering.look fingering.wait"),
         Own(.passages, "passageRule passageOrder playing.practice playing.slowest playing.made playing.varied playing.apart playing.within playing.heart"),
         Own(.keys, "keyRule keyOrder tempoStep slowest weakHand easyFirst autoGrades gradeSigns autoKeysChosen fitsLevels firstSteps"),
     ]

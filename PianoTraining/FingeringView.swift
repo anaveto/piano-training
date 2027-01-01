@@ -230,9 +230,10 @@ struct FingerStage: View {
             VStack(spacing: 14) {
                 VStack(spacing: 4) {
                     Text(line.stage.name + (line.hand.map { $0 == 0 ? " · right hand" : " · left hand" } ?? "")).font(.title.bold())
-                    Text(line.title + (trainer.free.map { " · " + $0 } ?? (isAtSpeed ? " · \(trainer.tempo) quarter notes a minute" : ""))).foregroundStyle(.secondary)
+                    Text(line.title + (trainer.free.map { " · " + $0 } ?? "")).foregroundStyle(.secondary)
                 }
                 .lineLimit(1).minimumScaleFactor(0.6)
+                TimingBar(engine: trainer)
                 if let octaves = trainer.octaves { Text(octaves).font(.title2.bold()) }
                 if settings.showsTask || trainer.phase != .find { Text(task(line)).font(.title2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
                 music(line).frame(maxWidth: 1000, maxHeight: .infinity)
@@ -254,7 +255,6 @@ struct FingerStage: View {
         } else if trainer.isEmpty { Text(settings.room.isWhole ? "There are no passages for this." : settings.room.nothing + ".").font(.title2) }
     }
 
-    private var isAtSpeed: Bool { [.compare, .play].contains(trainer.phase) }
     private static let hands = ["right", "left"]
 
     private func task(_ line: Fingering.Line) -> String {
