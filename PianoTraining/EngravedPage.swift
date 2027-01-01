@@ -623,11 +623,19 @@ struct EngravedPage {
                 guard let match = line.text.trimmingCharacters(in: .whitespaces).wholeMatch(of: #/\(?(8|15)(va|vb|ma|mb)( bassa)?[\s\-–.]*\)?/#) else { continue }
                 signs.append((line.left, line.right, line.y, match.1 == "15" ? 14 : 7))
             }
+            // A line of a staff is no dash, nor is one that leads to a note beyond it.
+            func isOfStaff(_ line: EngravedInk.Stroke) -> Bool {
+                staves.indices.contains { staff in
+                    let place = staves[staff].place(line.from.y)
+                    if (-0.2...8.2).contains(place) { return abs(place - 2 * (place / 2).rounded()) < 0.2 }
+                    return line.right - line.left < 6 * gap && heads.contains { $0.staff == staff && line.left < $0.glyph.x + 0.6 * gap && line.right > $0.glyph.x + 0.6 * gap && (place < 0 ? Double($0.place) < place + 0.5 : Double($0.place) > place - 0.5) }
+                }
+            }
             for sign in signs {
                 // Above the staff it is meant for, or below it.
                 let near = staves.indices.min { min(abs(staves[$0].top - sign.y), abs(staves[$0].bottom - sign.y)) < min(abs(staves[$1].top - sign.y), abs(staves[$1].bottom - sign.y)) }!, isAbove = sign.y < staves[near].top + 2 * gap
                 var end = sign.right
-                for line in ink.strokes.filter({ $0.isLevel && $0.width < 0.3 * gap && $0.from.y < sign.y + 0.5 * gap && $0.from.y > sign.y - 2.5 * gap && $0.right > sign.right }).sorted(by: { $0.left < $1.left }) where line.left < end + 3 * gap { end = max(end, line.right) }
+                for line in ink.strokes.filter({ $0.isLevel && $0.width < 0.3 * gap && $0.from.y < sign.y + 0.5 * gap && $0.from.y > sign.y - 2.5 * gap && $0.right > sign.right && !isOfStaff($0) }).sorted(by: { $0.left < $1.left }) where line.left < end + 3 * gap { end = max(end, line.right) }
                 if end < sign.right + gap { said.append((sign.x, "an octave line without its end")) }
                 octaves.append((near, sign.x - gap, end + 0.3 * gap, isAbove ? sign.count : -sign.count))
             }

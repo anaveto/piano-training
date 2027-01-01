@@ -334,5 +334,16 @@ import Testing
         leaf.note(140, 1, 4, kind: 2); leaf.note(140, 0, 9, kind: 2); leaf.note(145.65, 0, 2, kind: 2, up: nil)
         #expect(Set(sheet(leaf).bars[0].voices.filter { $0.staff == 0 }.map { keys($0.events) }) == [[[62]], [[74]]])
     }
+
+    /// An octave line ends with its last dash, also where it stands so close that a line of the staff or a ledger line behind it is as near: the note behind it sounds as written.
+    /// `foot`: of the letters, `dash`: the height of the dashes.
+    @Test(arguments: [("8va", 78.0, 76.0, 0, [69, 83, 84, 74]), ("8va", 98, 96, 0, [69, 83, 84, 74]), ("8vb", 131, 129, 0, [69, 59, 60, 74]), ("8vb", 201, 199, 1, [36, 24, 24, 36]), ("8vb", 202, 200, 1, [36, 24, 24, 36])])
+    func anOctaveLineEndsWithItsDashes(_ text: String, _ foot: Double, _ dash: Double, _ staff: Int, _ expected: [Int]) {
+        var leaf = PrintedLines()
+        for (number, x) in [120.0, 210, 300, 330].enumerated() { leaf.note(x, 0, [5, 4, 3, 2][number]); leaf.note(x, 1, 12) }
+        leaf.word(text, 190, foot, size: 8)
+        for x in stride(from: 207.0, to: 315, by: 8) { leaf.stroke(x, dash, min(315, x + 4), dash) }
+        #expect(keys(events(leaf, staff)) == expected.map { [$0] } && doubts(leaf).isEmpty)
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }
