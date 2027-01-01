@@ -10,7 +10,11 @@ struct KeyVisit: Codable, Equatable {
 
 extension Syllabus {
     /// What is asked for in one key, with the name under which `Speeds` keeps its tempo there.
-    struct Step { let target: Target, item: String, notes: Int }
+    struct Step {
+        let target: Target, item: String, notes: Int
+        /// "major:pentascale-1-apart:7@100"
+        var name: String { "\(item)@\(notes)" }
+    }
     static let steps: [Int: [Line: [Step]]] = Dictionary(uniqueKeysWithValues: keys.map { key in
         (key.rawValue, Dictionary(uniqueKeysWithValues: Line.allCases.filter { $0.suits(key) }.map { line in
             (line, line.targets(in: key).map { Step(target: $0, item: "\($0.id):\($0.key(key).rawValue)", notes: $0.notes) })
@@ -43,9 +47,17 @@ extension Course {
 
     /// How many steps of a line are reached in a key. The older scale counts where one octave is asked for.
     func step(_ line: Syllabus.Line, _ key: MusicKey) -> Int {
-        let passed = passed, older = line == .legato ? clean(older(key)) : 0
-        return (steps(line, key).lastIndex { $0.target.level.rawValue < passed || max(clean($0.item), $0.target.octaves == 1 ? older : 0) >= $0.notes } ?? -1) + 1
+        let all = steps(line, key), passed = passed, older = line == .legato ? clean(older(key)) : 0
+        if let back = all.firstIndex(where: { $0.name == held[wall(line, key)] }) { return back }
+        return (all.lastIndex { $0.target.level.rawValue < passed || max(clean($0.item), $0.target.octaves == 1 ? older : 0) >= $0.notes } ?? -1) + 1
     }
+    /// The steps that are still to come; of a line that was too hard the one before alone.
+    private func open(_ line: Syllabus.Line, _ key: MusicKey) -> [Syllabus.Step] {
+        let all = Array(steps(line, key).dropFirst(step(line, key)))
+        return held[wall(line, key)] == nil ? all : Array(all.prefix(1))
+    }
+    /// The name under which a line of a key waits for an easier step.
+    private func wall(_ line: Syllabus.Line, _ key: MusicKey) -> String { "\(line.rawValue):\(key.rawValue)" }
 
     /// What is open in a key and lies on the keyboard: the lines that begin at the level of its scale or below. One that was begun is at most a level ahead of the scale.
     func lines(in key: MusicKey) -> [Syllabus.Line] {
@@ -57,8 +69,8 @@ extension Course {
         }
     }
 
-    /// The last day on which a line was played in a key.
-    private func day(_ line: Syllabus.Line, _ key: MusicKey) -> Int { (steps(line, key).map(\.item) + (line == .legato ? [older(key)] : [])).compactMap { Speeds.shared.last[$0]?.day }.max() ?? -1 }
+    /// The last day on which a line was played in a key; `ofLevels`: the older scale does not count.
+    private func day(_ line: Syllabus.Line, _ key: MusicKey, ofLevels: Bool = false) -> Int { (steps(line, key).map(\.item) + (line == .legato && !ofLevels ? [older(key)] : [])).compactMap { Speeds.shared.last[$0]?.day }.max() ?? -1 }
 
     private static func line(_ item: String) -> Syllabus.Line? { item.lastIndex(of: ":").flatMap { Syllabus.lines[String(item[..<$0])] } }
     /// The lines that had their turn today, in whichever key.
@@ -85,9 +97,9 @@ extension Course {
     private func turn(of visit: KeyVisit, _ played: Set<Syllabus.Line>) -> KeyTurn? {
         let key = MusicKey(rawValue: visit.key)
         let open = visit.left.compactMap(Syllabus.Line.init).filter { !played.contains($0) }.enumerated().compactMap { place, line -> (turn: KeyTurn, day: Int, place: Int)? in
-            let all = steps(line, key).dropFirst(step(line, key))
+            let all = open(line, key)
             guard let next = all.first, settings.room.takes(next.item, of: .technique) else { return nil }
-            let climb = Speeds.shared.climbs[next.item].flatMap { $0.day == today() && !$0.isOver ? $0 : nil }, own = exercise(Array(all), climb?.per), push = daily(settings.push)
+            let climb = Speeds.shared.climbs[next.item].flatMap { $0.day == today() && !$0.isOver ? $0 : nil }, own = exercise(all, climb?.per), push = daily(settings.push)
             guard Speeds.shared.nextKey(own.id, own.keys, most: own.goal, per: own.drill!.perBeat, push) != nil else { return nil }
             return (KeyTurn(visit: visit, key: key, target: next.target, exercise: own, isMidway: climb != nil), day(line, key), place)
         }
@@ -122,7 +134,11 @@ extension Course {
     func climbed(_ line: Syllabus.Line, _ exercise: Exercise, _ climb: Climb) {
         let item = "\(exercise.id):\(climb.key)"
         Returning.shared.count(isBack: false)
-        if let own = visits.first(where: { visit in visit.left.contains(line.rawValue) && steps(line, MusicKey(rawValue: visit.key)).contains { $0.item == item } }) { putAway(line, ofKey: own.key) }
+        if let key = home(of: item, line) {
+            // The easier step is there again: what was too hard is open.
+            if let back = steps(line, key).first(where: { $0.name == held[wall(line, key)] }), climb.fastest ?? 0 >= back.notes { held[wall(line, key)] = nil }
+            putAway(line, ofKey: key.rawValue)
+        }
         turnsDone += 1
         log.notice("put away \(item, privacy: .public): \(climb.fastest ?? 0) of \(exercise.goal)")
     }
@@ -133,6 +149,60 @@ extension Course {
             guard let line = Self.line(item), let all = Syllabus.steps.values.lazy.compactMap({ $0[line] }).first(where: { $0.contains { $0.item == item } }) else { return nil }
             return exercise(all.filter { $0.item == item }, climb.per)
         }
+    }
+
+    // MARK: Too easy, too hard (Levels.swift)
+
+    /// The key in which an exercise was played: one of those at work first, as a chromatic scale belongs to two.
+    private func home(of item: String, _ line: Syllabus.Line) -> MusicKey? {
+        (visits.filter { $0.left.contains(line.rawValue) }.map { MusicKey(rawValue: $0.key) } + Syllabus.keys).first { steps(line, $0).contains { $0.item == item } }
+    }
+    private func place(_ name: String) -> (line: Syllabus.Line, key: MusicKey)? {
+        let item = String(name.prefix { $0 != "@" })
+        return Self.line(item).flatMap { line in home(of: item, line).map { (line, $0) } }
+    }
+
+    /// Too easy: the tempo of its level counts as reached in this key, and the next step of the line comes at once. Too hard: the step before comes, and this one waits until that is reached again; the first step of all comes slower.
+    func say(_ level: Level, inKeys exercise: Exercise, _ key: Int) -> Said? {
+        let item = "\(exercise.id):\(key)", speeds = Speeds.shared
+        guard exercise.level != nil, let (line, home) = place(item) else { return nil }
+        let all = steps(line, home), wall = wall(line, home)
+        var next: Syllabus.Step?, isAgain = false
+        if level == .easy {
+            if let own = open(line, home).first, own.item == item { speeds.know(exercise.id, [key], of: [], goal: own.notes, days: settings.goalDays, gap: 0, onAll: settings.room.isWhole, settings.push) }
+            held[wall] = nil
+            next = open(line, home).first.flatMap { settings.room.takes($0.item, of: .technique) ? $0 : nil }
+            if next == nil { putAway(line, ofKey: home.rawValue) }
+        } else {
+            let at = step(line, home), own = all.indices.contains(at) && all[at].item == item ? at : all.lastIndex { $0.item == item }!
+            if own > 0 {
+                next = all[own - 1]
+                held[wall] = next!.name
+                speeds.rework(exercise.id, [key])
+            } else {
+                let slowest = Int((max(Double(settings.push.firstTempo) / 3, Double(least)) * per(exercise)).rounded(.up))
+                isAgain = speeds.slow(exercise.id, key, from: speeds.climbs[item]?.tempo ?? start(exercise), slowest: slowest)
+            }
+        }
+        if let next { speeds.rework(next.target.id, [Int(next.item.split(separator: ":").last!)!]) }
+        wanted = next?.name ?? (isAgain ? item : nil)
+        settleDown()
+        log.notice("\(level.rawValue, privacy: .public): \(item, privacy: .public); next \(self.wanted ?? "what has its turn", privacy: .public)")
+        return Said(level: level, item: item, next: next?.name, isAgain: isAgain)
+    }
+
+    /// What the player asked for by a press, at the step where its line stands.
+    func turn(inKeys name: String, _ push: Push) -> Turn? {
+        guard goesByKeys, focus == nil || focus == Area.keys, let (line, key) = place(name), case let all = open(line, key), !all.isEmpty, case let own = exercise(all, nil),
+              let climb = Speeds.shared.climb(own.id, own.keys, start: start(own), most: own.goal, least: least, per: own.drill!.perBeat, reads: settings[practice: subject] != .off, push.once) else { return nil }
+        return .climb(own, climb)
+    }
+
+    /// How the page calls an exercise, and a step with its level.
+    func title(inKeys name: String) -> String? {
+        guard let (line, key) = place(name), case let item = name.prefix(while: { $0 != "@" }), let own = steps(line, key).first(where: { $0.name == name || $0.item == item }) else { return nil }
+        let title = own.target.drill.title(in: key)
+        return name.contains("@") ? "\(title), \(steps(line, key).first { $0.name == name }!.target.level.name)" : title
     }
 
     // MARK: Beside the other groups
@@ -160,7 +230,7 @@ extension Course {
     /// The exercises that were begun in a key, with how far each is on the way to the tempo of its level, the last ones first.
     var keyWork: [(name: String, share: Double)] {
         guard goesByKeys else { return [] }
-        let all = Syllabus.keys.flatMap { key in lines(in: key).map { (day: day($0, key), key: key, step: steps($0, key)[step($0, key)]) } }.filter { $0.day >= 0 }
+        let all = Syllabus.keys.flatMap { key in lines(in: key).map { (day: day($0, key, ofLevels: true), key: key, step: steps($0, key)[step($0, key)]) } }.filter { $0.day >= 0 }
         return all.enumerated().sorted { (-$0.element.day, $0.offset) < (-$1.element.day, $1.offset) }.map { ($0.element.step.target.drill.title(in: $0.element.key), min(1, Double(clean($0.element.step.item)) / Double($0.element.step.notes))) }
     }
 

@@ -76,7 +76,7 @@ import Testing
         let own: Set = Set("""
             hidden homeOpen motion practiceLow practiceHigh practiceBlock practiceLength practiceWithout practiceCheckUp practiceWithoutAreas practiceNew practiceBreak practiceCard practiceBack placeShare \
             clean tries goalDays partTurns stuckTurns stuckDays otherBreak breakLength noticeHolds noticeSeconds verdictEverywhere verdictIn verdictNear \
-            plan.between plan.round plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm
+            plan.between plan.round plan.others plan.technique plan.pieces plan.reading plan.improvising plan.ear plan.theory plan.rhythm
             """.split(separator: " ").map(String.init))
         let before = try Settings.others(), menu = OpenMenu { $0 = before }
         try menu.reset(Self.practice, "")

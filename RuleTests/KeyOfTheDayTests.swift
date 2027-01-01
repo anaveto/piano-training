@@ -215,6 +215,70 @@ import Testing
         #expect(areas(learner).count > 1 && !areas(learner).contains(other), "the same again: \(areas(learner))")
     }
 
+    // MARK: Too easy, too hard
+
+    private func now(_ learner: Learner, _ name: String? = nil) -> (exercise: Course.Exercise, climb: Climb)? {
+        guard case .climb(let own, let climb)? = name.map({ learner.course.turn(inKeys: $0, learner.settings.push) }) ?? learner.course.nextTurn(learner.settings.push) else { return nil }
+        return (own, climb)
+    }
+
+    /// "If something is too easy, treat it as known and go on to the next difficulty increment; if something is too hard, fall back to the previous difficulty increment": in the same key, at once, and the harder one is back once the easier one was clean.
+    @Test func upAndDownInTheKey() throws {
+        let learner = Learner(), course = learner.course, first = try #require(now(learner))
+        let up = course.say(.easy, of: first.exercise, first.climb.key), second = try #require(now(learner))
+        #expect(second.exercise.level == "Preparatory B" && second.climb.key == first.climb.key && Syllabus.lines[second.exercise.id] == .legato)
+        #expect(up.next.map(course.title)?.hasSuffix(", Preparatory B") == true && course.words(up).contains("counts as known. Next: "), "\(course.words(up))")
+        let down = course.say(.hard, of: second.exercise, second.climb.key), third = try #require(now(learner))
+        #expect(third.exercise.level == "Preparatory A" && third.exercise.id == first.exercise.id && third.climb.key == first.climb.key)
+        #expect(course.words(down).contains("waits. Next: "), "\(course.words(down))")
+        #expect(learner.work(upTo: 200)?.clean == 100, "no faster than the easier level asks")
+        #expect(course.step(.legato, Syllabus.keys[0]) == 1)
+        let rest = learner.practise(upTo: 30)
+        #expect(rest.map(\.id) == Array(Self.first.dropFirst()), "\(rest)")
+    }
+
+    /// From the first level to the last and back, press by press, none left out.
+    @Test(arguments: ["C", "Am"], [Syllabus.Line.legato, .brokenTriads, .solidTriads, .chromatic, .arpeggio]) func pressByPress(_ name: String, _ line: Syllabus.Line) throws {
+        let learner = Learner(), course = learner.course, key = try #require(Syllabus.keys.first { $0.name == name }), all = try #require(Syllabus.steps[key.rawValue]?[line]), wanted = all.map(\.target.level.name)
+        var up: [String] = [], down: [String] = [], last: (exercise: Course.Exercise, climb: Climb)?
+        while up.count < 40, let own = now(learner, all[0].name) {
+            last = own; up.append(own.exercise.level ?? "")
+            guard course.say(.easy, of: own.exercise, own.climb.key).next != nil else { break }
+        }
+        #expect(up == wanted)
+        while down.count < 40, let own = last, course.say(.hard, of: own.exercise, own.climb.key).next != nil {
+            last = now(learner, all[0].name); down.append(last?.exercise.level ?? "")
+        }
+        #expect(down == Array(wanted.dropLast().reversed()))
+    }
+
+    /// Nothing is easier than the first level: it comes slower and slower, then it rests, and the key goes on with its next exercise. Tomorrow it is there again.
+    @Test func slowerAtTheFirstLevel() throws {
+        let learner = Learner(), first = try #require(now(learner)).exercise
+        var tempos: [Int] = [], isAgain = true
+        while isAgain, tempos.count < 40, let own = now(learner), own.exercise.id == first.id {
+            tempos.append(own.climb.tempo)
+            _ = Speeds.shared.keep(own.climb, of: first.id, clean: nil)
+            isAgain = learner.course.say(.hard, of: own.exercise, own.climb.key).isAgain
+        }
+        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(tempos)")
+        #expect(now(learner)?.exercise.id == Self.first[1])
+        learner.nextDay()
+        #expect(learner.practise(upTo: 30).contains { $0.id == first.id && $0.key == "C" })
+    }
+
+    /// A press by mistake: the key stands as it stood.
+    @Test(arguments: Level.allCases) func undone(_ level: Level) throws {
+        let learner = Learner(), course = learner.course
+        if level == .hard { _ = learner.work(upTo: 200) }
+        func all() -> String { "\(course.visits) \(course.held) \(course.wanted ?? "") \(Syllabus.Line.allCases.map { course.step($0, Syllabus.keys[0]) }) \(Speeds.shared.last.sorted { $0.key < $1.key })" }
+        let own = try #require(now(learner)), old = all(), back = course.wayBack()
+        _ = course.say(level, of: own.exercise, own.climb.key)
+        #expect(all() != old)
+        back()
+        #expect(all() == old)
+    }
+
     /// Switched off, or with exercises that are chosen by hand, Technique is as it was.
     @Test func withoutIt() {
         var off = Settings(), chosen = Settings()

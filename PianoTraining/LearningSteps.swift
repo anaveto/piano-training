@@ -23,8 +23,8 @@ import Foundation
     }
 
     var readings: [Row] {
-        [row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", .firstReading, hold: way.readings.isEmpty ? nil : .done),
-         row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", .secondReading, hold: way.readings.count > 1 ? .done : nil)]
+        [row("First reading", way.readings.first.map(words) ?? "Your own tempo, as you like: you say when you are done", .firstReading, hold: way.readings.isEmpty ? known(.firstReading) : .done),
+         row("Second reading", way.readings.count > 1 ? compared(way.readings) : "Once more, to compare with the first", .secondReading, hold: way.readings.count > 1 ? .done : known(.secondReading))]
     }
 
     /// Each with the bars that lead from it into the next one.
@@ -43,10 +43,12 @@ import Foundation
     }
 
     var whole: [Row] {
-        [row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are secure", .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : nil),
-         row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", .free, hold: way.frees.isEmpty ? nil : .done)]
+        [row("The whole piece with the metronome", way.wholes.last.map(words) ?? "When the sections are secure", .whole, hold: way.wholes.contains { $0.share >= 0.95 } ? .done : known(.whole)),
+         row("The whole piece, free", way.frees.last.map(words) ?? "Without a beat: the music follows you", .free, hold: way.frees.isEmpty ? known(.free) : .done)]
     }
 
+    /// It was too easy: no result, and yet reached.
+    private func known(_ stage: Work.Stage) -> Work.Hold? { piece.isKnown(stage, on: today) ? .firm : nil }
     private func said(_ hold: Work.Hold) -> String { switch hold { case .new: "Not begun"; case .begun: "Begun"; case .firm: "Secure; play it again another day"; case .done: "Done" } }
     /// Its speed is put away until tomorrow.
     private func rest(_ bars: Range<Int>) -> String { Speeds.shared.rests(section(bars).speed, 0) ? "; it had its turn today and comes at a steady tempo" : "" }
@@ -55,11 +57,13 @@ import Foundation
 
     /// What is played for a step.
     func part(_ stage: Work.Stage) -> SightReader.Part {
-        switch stage {
+        var own = switch stage {
         case .section(let bars), .join(let bars): SightReader.Part.steady(section(bars))
         case .spot(let bars): SightReader.Part(id: piece.id, bars: bars, tempo: max(10, Int(piece.sheet.speed(at: bars.lowerBound))))
         case .firstReading, .secondReading, .free, .whole: SightReader.Part(id: piece.id, bars: 0..<piece.sheet.bars.count, tempo: max(10, Int(piece.sheet.speed(at: 0))), isFree: stage != .whole, asPrinted: stage == .whole || stage == .free)
         }
+        own.stage = stage
+        return own
     }
 
     /// A section begins well below the piece's tempo.
@@ -99,12 +103,21 @@ extension LearningSteps.Row {
     var part: SightReader.Part?
     private var running: (stage: Work.Stage, before: [Int: [Work.Play]])?
 
-    mutating func begin(_ stage: Work.Stage, of piece: Work) { (part, running) = (LearningSteps(piece: piece).part(stage), (stage, piece.plays)) }
+    mutating func begin(_ stage: Work.Stage, of piece: Work) {
+        Pieces.shared.stepped = nil
+        (part, running) = (LearningSteps(piece: piece).part(stage), (stage, piece.plays))
+    }
 
     /// What the last step brought is kept once its page is closed.
     mutating func finish(_ id: String) {
-        guard part == nil, let running else { return }
+        guard part == nil, var running else { return }
         self.running = nil
+        // "Too easy" and "Too hard" went on to another step; what is slower than the step, or only one hand, is none.
+        if let own = Pieces.shared.stepped {
+            Pieces.shared.stepped = nil
+            guard let stage = own.stage else { return }
+            running = (stage, own.before)
+        }
         Pieces.shared.finish(id, running.stage, running.before)
     }
 }

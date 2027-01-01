@@ -338,7 +338,7 @@ import Testing
             """),
         Change.on("Tempo and practice round", lines: """
             First tempo | 50 | push
-            A new progression after slower ones | 60 | push
+            A new exercise after slower ones | 60 | push
             The next day begins at | 70 | push
             Faster until the first mistake by | 30 | push
             After one mistake by | 15 | push
@@ -393,6 +393,7 @@ import Testing
             A session takes about | 10 | practiceBlock
             Other fields between two sessions of one | 1 | plan.between
             Questions in a row | 20 | plan.round
+            Octaves, leaps and the like come after | 10 | plan.others
             New areas a day in each training | 0 | practiceNew
             What you know comes back for at most | 30 | practiceBack
             What comes next is announced for | 8 | practiceCard

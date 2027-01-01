@@ -56,6 +56,22 @@ import Testing
         try await app.close()
     }
 
+    /// What two hands play against each other in the chosen bars opens as an exercise of its own.
+    @Test func threeAgainstTwo() async throws {
+        Made.begin()
+        var sheet = Made.sheet(2)
+        func row(_ count: Int, _ length: Sheet.Length, _ step: Int) -> [Sheet.Event] { (0..<count).map { number in var own = Sheet.Event(length: length); own.pitches = [.init(step: step + number % 3, alter: 0)]; return own } }
+        sheet.bars[0].voices = [.init(staff: 0, events: row(8, .init(type: 8), 28)), .init(staff: 1, events: row(12, .init(type: 8, actual: 3, normal: 2), 16))]
+        Pieces.shared.save(Work(id: Pieces.newID(), sheet: sheet, source: .hand))
+        let app = try await Visit()
+        try await open(app, 2)
+        try await app.touch(bar(app, 1))
+        try await app.tap("3 against 2")
+        try await app.wait(20, "the rhythm does not open: \(app.bar ?? "no title")") { app.bar == "Rhythm" && app.one("Line 1, ", begins: true) != nil }
+        #expect(app.says("2 against 3") || app.says("3 against 2"))
+        try await app.close()
+    }
+
     /// In free tempo to its report, listened to, and pushed: faster after a clean one, which the page remembers.
     @Test func playedByItself() async throws {
         Made.begin()

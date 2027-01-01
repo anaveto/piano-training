@@ -410,6 +410,31 @@ import Testing
         #expect(reader.hearing == nil)
     }
 
+    /// What is played again in a break is marked until its last note has sounded, and no longer.
+    @Test func whatIsHeardAgainIsMarkedUntilItIsOver() async throws {
+        let settings = book(), (reader, player, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        hand.go(Clock.now + 60) { reader.playing == 1 }
+        reader.pause()
+        let own = reader.passages[0]
+        reader.hear(own, asWritten: true)
+        await go(try #require(player.performed.last?.notes.map(\.off).max()))
+        #expect(reader.hearing?.passage === own)
+        await go(1)
+        #expect(reader.hearing == nil)
+    }
+
+    /// While music goes on, the keys are looked after more than a hundred times in a second, and the iPad rests between two looks.
+    @Test func itLooksAHundredTimesInASecondAndRestsBetween() async {
+        let settings = book(), (reader, _, _, _) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        var looks = 0
+        await go(1) { looks += 1; return false }
+        #expect(looks > 100 && looks < 150, "\(looks)")
+    }
+
     @Test func rightHandWithTheAppAtTheLeft() throws {
         let settings = try own(#"{"levels":[22,32,44,56,68,82,96,110],"options":{"hands":0,"accompanied":true,"dynamics":"Off"}}"#), (reader, player, _, hand) = session(.keys, settings)
         reader.start(settings, waiting: false)

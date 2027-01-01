@@ -198,7 +198,7 @@ import Testing
 
     /// Scales are worked in one key, then another training comes. While it goes on the page says how long it takes about, and after that with what it ends.
     @Test func aScaleIsNotPlayedInKeyAfterKey() async throws {
-        let day = Rounds([.technique, .theory]), practice = day.practice
+        let day = Rounds([.technique, .theory], .byGroups), practice = day.practice
         practice.start()
         try #require(practice.block?.subject == .technique)
         day.begin()
@@ -494,6 +494,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
 /// A session of Automatic practice whose trainings are opened, paused and ended as by their pages (AutomaticView, SightReadingView, WorkPage).
 @MainActor final class Rounds {
     let practice: Practice, statistics: Statistics, courses: [Subject: Course], player = Player()
+    /// One training opened by itself, with what is chosen by hand.
+    private var alone: Settings?
     private(set) var engine: any Engine
     private(set) var hand: Hand?
 
@@ -510,6 +512,17 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     func begin(started: Bool = true) {
         practice.begin(started: started)
         guard practice.stage == .training, let subject = practice.block?.subject, let course = courses[subject] else { return }
+        run(subject, course)
+    }
+
+    /// From its own page instead of Automatic practice.
+    func open(_ subject: Subject, _ settings: Settings) {
+        alone = settings
+        run(subject, courses[subject]!)
+    }
+
+    private func run(_ subject: Subject, _ course: Course) {
+        let settings = alone ?? practice.settings, waits = alone == nil && practice.waits
         hand = nil
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
@@ -519,14 +532,14 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = Soloist(player, statistics, course)
             engine = own
             own.enter()
-            own.isOver = { [practice] in practice.closes { own.accuracy } }
-            own.start(practice.settings, waiting: practice.waits)
+            if alone == nil { own.isOver = { [practice] in practice.closes { own.accuracy } } }
+            own.start(settings, waiting: waits)
         default:
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            practice.lead(own)
-            own.start(practice.settings, waiting: practice.waits)
+            if alone == nil { practice.lead(own) }
+            own.start(settings, waiting: waits)
         }
     }
 
@@ -545,16 +558,16 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
 
     private func ask(_ own: any Asking) {
         engine = own
-        own.isOver = { [practice] in practice.closes { own.score.share } }
+        if alone == nil { own.isOver = { [practice] in practice.closes { own.score.share } } }
         own.enter()
-        if !practice.waits { own.start(practice.settings) }
+        if alone != nil || !practice.waits { own.start(alone ?? practice.settings) }
     }
 
     /// The pedal, after a pause or at the beginning.
     func goOn() {
         practice.practise()
         switch engine {
-        case let own as any Asking: own.start(practice.settings)
+        case let own as any Asking: own.start(alone ?? practice.settings)
         case let own as SightReader: own.resume()
         case let own as Soloist: own.toggle()
         default: break
@@ -589,6 +602,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         case let own as EarTrainer: own.course.isPlacing
         case let own as ChordTrainer: own.isCheckUp
         case let own as Asker: own.isCheckUp
+        case let own as Soloist: own.isCheckUp
         default: false
         }
     }
@@ -692,6 +706,11 @@ extension Asking {
         }
         switch self {
         case let own as Trainer: await press(own.question.map { [$0] })
+        case let own as Asker where own.question?.fifths?.ask == .find:
+            // A place is tapped; another one is wrong.
+            let place = own.question!.fifths!.asked[0].place
+            own.choose(right ? place : (place + 1) % 12)
+            isMet = isRight
         case let own as Asker: if let question = own.question { await press(question.moments, side: question.side) }
         case let own as ChordTrainer: if let chord = own.chord { await press([chord.notes.map(\.key)]) }
         case let own as EarTrainer:

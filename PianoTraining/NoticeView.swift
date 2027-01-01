@@ -29,7 +29,7 @@ struct NoticeView: View {
             Button { notices.dismiss() } label: {
                 HStack(spacing: 14) {
                     Image(systemName: notice.icon).foregroundStyle(.secondary)
-                    Text(notice.text).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(notice.text).lineLimit(2).minimumScaleFactor(0.7)
                     if notice.button == nil { Image(systemName: "xmark").font(.callout).foregroundStyle(.secondary) }
                 }
                 .frame(minHeight: 44).contentShape(.rect)
@@ -86,43 +86,89 @@ struct ActButton: View {
 
 /// The player's own verdict: right or wrong, where, and then the app's beside it. It stands where the sign of the pedal does.
 struct VerdictPanel: View {
+    @Environment(\.dynamicTypeSize) private var type
     let verdict: OwnVerdict
     let subject: Subject
     let settings: Settings
 
     var body: some View {
-        HStack(spacing: 16) {
-            switch verdict.stage {
-            case .asked:
-                ActButton("Incorrect", .left, settings) { verdict.act(.left) }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) { words("How did it go?").layoutPriority(1); skip.buttonStyle(.tall) }
-                    VStack(spacing: 0) { words("How did it go?"); skip.font(.callout).buttonStyle(.borderless) }
-                }
-                ActButton("Correct", .right, settings) { verdict.act(.right) }
-            case .marking:
-                ActButton("Back", .left, settings) { verdict.act(.left) }
-                words(verdict.asksWhere)
-                ActButton("Confirm", .right, settings) { verdict.act(.right) }
-            case .told:
-                words(verdict.said ?? " ", OwnVerdict.tally(subject).words)
-                ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
-            case nil: EmptyView()
-            }
+        // By the width alone, as the foot of the sheet music, so that it is as high from the first question to the last.
+        ViewThatFits(in: .horizontal) {
+            row(isWide: true).padding(.horizontal, 20).frame(height: 72).frame(idealWidth: type.isAccessibilitySize ? 1300 : 1000, maxWidth: .infinity)
+            twoRows.frame(idealWidth: type.isAccessibilitySize ? 680 : 500, maxWidth: .infinity)
+            narrow.dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
-        .padding(.horizontal, 20)
-        .frame(maxWidth: .infinity).frame(height: 72)
         .background(Color.card)
+        // Larger the buttons would be higher than their row.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
-    private var skip: some View { Button("Skip") { verdict.skip() }.lineLimit(1).fixedSize().accessibilityHint("Goes on without your verdict") }
+    private var twoRows: some View {
+        VStack(spacing: 0) {
+            row(isWide: false).padding(.horizontal, 12).frame(height: 72)
+            levels.dynamicTypeSize(...DynamicTypeSize.xxxLarge).padding(.horizontal, 12).frame(height: 48, alignment: .top)
+        }
+    }
+
+    /// Between two buttons no word would have room: the question stands above them.
+    @ViewBuilder private var narrow: some View {
+        if verdict.isAsking {
+            VStack(spacing: 4) {
+                question.lineLimit(1).frame(height: 24)
+                HStack { left; Spacer(minLength: 0); right }.frame(height: 56)
+                levels.frame(height: 44)
+            }
+            .padding(.horizontal, 8).frame(height: 140).frame(maxWidth: .infinity)
+        } else { twoRows.frame(height: 140) }
+    }
+
+    private func row(isWide: Bool) -> some View {
+        HStack(spacing: isWide ? 16 : 10) {
+            left
+            question
+            if isWide { levels.layoutPriority(1) }
+            right
+        }
+    }
+
+    @ViewBuilder private var left: some View {
+        switch verdict.stage {
+        case .asked: ActButton("Incorrect", .left, settings) { verdict.act(.left) }
+        case .marking: ActButton("Back", .left, settings) { verdict.act(.left) }
+        case .told, nil: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var right: some View {
+        switch verdict.stage {
+        case .asked: ActButton("Correct", .right, settings) { verdict.act(.right) }
+        case .marking: ActButton("Confirm", .right, settings) { verdict.act(.right) }
+        case .told: ActButton("Continue", .confirm, settings) { verdict.act(.confirm) }
+        case nil: EmptyView()
+        }
+    }
+
+    /// What is asked, and at the end the answer.
+    @ViewBuilder private var question: some View {
+        switch verdict.stage {
+        case .asked: words("How did it go?")
+        case .marking: words(verdict.asksWhere)
+        case .told: words(verdict.said ?? " ", OwnVerdict.tally(subject).words)
+        case nil: EmptyView()
+        }
+    }
+
+    /// Whatever is said of how it went, it can have been too easy or too hard. "Skip" goes on without the player's verdict: the app's counts.
+    private var levels: some View {
+        LeaveButtons(verdict.isAsking ? "Skip" : nil, hint: "Goes on without your verdict") { level in if let level { verdict.leave(level) } else { verdict.skip() } }
+    }
 
     private func words(_ text: String, _ more: String? = nil) -> some View {
         VStack(spacing: 2) {
             Text(text).font(.title3)
             if let more { Text(more).font(.callout).foregroundStyle(.secondary) }
         }
-        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
     }
 }
 #endif

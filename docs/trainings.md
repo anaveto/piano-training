@@ -112,6 +112,7 @@ Chords one after the other, in every key, in free tempo. With “Free tempo” o
 Written questions, answered on the keys, in every key:
 
 - names of the keys, notes on the staff, key signatures;
+- the circle of fifths, blank: the major key, the minor key or both of a circled place, the relative key, and in every key the number of sharps or flats, the one that is new, the fifth above and below, the five nearest keys, the major key with the signature of the minor one on the same tonic, the second name, the place on the circle, and all twelve keys in both directions;
 - intervals above and below a note, by half steps and by name;
 - degrees, and Roman numerals with their inversions, secondary dominants and augmented sixths;
 - scales and modes, cadences;
@@ -142,7 +143,7 @@ Exercises for the hands, in every key. [How it judges](how-it-judges.md#scales-a
 - **Touch:** each hand with a touch and a loudness of its own.
 - **From your own music:** some bars of a page in a photo, of one of your pieces, or written by hand become an exercise in every key. Only the chosen bars are read and corrected, and no piece is added. (Photos need the photo reader; see [Build](../README.md#build).)
 
-In the automatic mode a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). The tempo follows how well it goes, and the groups (scales, arpeggios, chords, octaves, double notes, fingers, leaps, left hand) take turns from day to day.
+In the automatic mode one key a day has its scale, chords and arpeggios, by the levels of a piano syllabus; see [Key of the day](automatic-practice.md#what-comes-next). Of the other groups a new exercise begins in one key, and the next key comes once that one goes; see [Automatic practice](automatic-practice.md#what-has-to-be-perfect). The tempo follows how well it goes, and the groups (octaves, double notes, fingers, leaps, left hand) take turns from day to day.
 
 ### Rhythm
 
