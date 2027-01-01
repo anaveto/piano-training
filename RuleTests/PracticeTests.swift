@@ -534,6 +534,11 @@ extension Asking {
         }
         switch self {
         case let own as Trainer: await press(own.question.map { [$0] })
+        case let own as Asker where own.question?.fifths?.ask == .find:
+            // A place is tapped; another one is wrong.
+            let place = own.question!.fifths!.asked[0].place
+            own.choose(right ? place : (place + 1) % 12)
+            isMet = isRight
         case let own as Asker: if let question = own.question { await press(question.moments, side: question.side) }
         case let own as ChordTrainer: if let chord = own.chord { await press([chord.notes.map(\.key)]) }
         case let own as EarTrainer:

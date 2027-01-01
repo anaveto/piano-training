@@ -2044,7 +2044,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             wait(8) { trainer.phase == .answering }
             guard let question = trainer.question, trainer.phase == .answering else { unanswered += 1; continue }
             kinds.insert(question.kind.rawValue)
-            if question.choices.isEmpty || trainer.isMet { keyed += 1; continue }
+            if !question.isTapped || trainer.isMet { keyed += 1; continue }
             trainer.choose(Question.keys.firstIndex(of: question.answer[0][0].key)!)
             if trainer.score.answers != number + 1 { unanswered += 1 }
             wait(3) { trainer.phase != .shown }
@@ -2053,10 +2053,10 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         // The keyboard is there again: the others come, too. It goes while one of them stands open.
         trainer.isTapped = false; trainer.start(settings)
         func open() { wait(8) { trainer.phase == .answering } }
-        for _ in 0..<80 where { open(); return trainer.question?.choices.isEmpty == false }() { trainer.choose(0); wait(3) { trainer.phase != .shown } }
-        let isKeyed = trainer.question?.choices.isEmpty == true
+        for _ in 0..<80 where { open(); return trainer.question?.isTapped == true }() { trainer.choose(0); wait(3) { trainer.phase != .shown } }
+        let isKeyed = trainer.question?.isTapped == false
         trainer.isTapped = true; trainer.start(settings); open()
-        expect("with a keyboard, \(name): what needs keys comes, too, and gives way when it goes", isKeyed && trainer.question?.choices.isEmpty == false)
+        expect("with a keyboard, \(name): what needs keys comes, too, and gives way when it goes", isKeyed && trainer.question?.isTapped == true)
         trainer.stop()
     }
     let others = [Subject.notes, .byEar].filter { let (reader, player, statistics, _) = session($0, Settings()); return Asker(player, statistics, reader.course).hasTapped(Settings()) }
