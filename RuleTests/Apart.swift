@@ -16,7 +16,16 @@ final class UserDefaults: Foundation.UserDefaults, @unchecked Sendable {
 }
 
 /// Nothing of the Mac's user is read or written.
-extension URL { static var applicationSupportDirectory: URL { scratch.appending(path: "Application Support") } }
+extension URL {
+    static var applicationSupportDirectory: URL { scratch.appending(path: "Application Support") }
+    /// The app takes the books in it, and moves them.
+    static let documentsDirectory = folder("Documents"), cachesDirectory = folder("Caches")
+    private static func folder(_ name: String) -> URL {
+        let own = scratch.appending(path: name)
+        try! FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
+        return own
+    }
+}
 
 /// As at the first start of the app: nothing is kept, no check-up comes first, and what the test before left playing has stopped: with the time set back it held the thread for minutes. The same draws come in each run.
 @MainActor func begin() {

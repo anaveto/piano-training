@@ -16,16 +16,20 @@ import Testing
         for key in ["printPaper", "printSize", "printCleans"] { UserDefaults.standard.removeObject(forKey: key) }
     }
 
-    /// Each with its number on it. `size`: of the paper, in points.
-    static func pages(_ count: Int, size: CGSize = CGSize(width: 595, height: 842)) -> Data {
+    /// Each with its number on it. `size`: of the paper, in points. `marks`: what the file says is in it, by the number of the page; `title`: what it says it is.
+    static func pages(_ count: Int, size: CGSize = CGSize(width: 595, height: 842), marks: [(name: String, page: Int)] = [], title: String? = nil) -> Data {
         let data = NSMutableData()
         var page = CGRect(origin: .zero, size: size)
-        let context = CGContext(consumer: CGDataConsumer(data: data)!, mediaBox: &page, nil)!
+        let context = CGContext(consumer: CGDataConsumer(data: data)!, mediaBox: &page, title.map { [kCGPDFContextTitle: $0] as CFDictionary })!
         for number in 1...count {
             context.beginPDFPage(nil)
             for line in 0..<5 { context.stroke(CGRect(x: 70, y: 600 + 6 * line, width: 20 * number, height: 1)) }
+            // With print on it: a file without any is a scan, and the names in it are compared with those of all books.
+            context.textPosition = CGPoint(x: 70, y: 40)
+            CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: "\(10000 + number)")), context)
             context.endPDFPage()
         }
+        if !marks.isEmpty { CGPDFContextSetOutline(context, ["Children": marks.map { ["Title": $0.name, "Destination": $0.page] as [String: Any] }] as CFDictionary) }
         context.closePDF()
         return data as Data
     }
@@ -47,6 +51,12 @@ import Testing
             UIColor.black.setFill()
             context.fill(CGRect(x: 0, y: 0, width: width / 10, height: height / 10))
         }
+    }
+
+    /// What another thread does is over: waits until something is so, and no longer than it takes a program that hangs to be noticed.
+    static func until(_ isSo: () -> Bool) async {
+        let end = ContinuousClock.now + .seconds(20)
+        while !isSo(), ContinuousClock.now < end { await Task.yield() }
     }
 
     /// As it lies in a folder.
