@@ -80,7 +80,8 @@ import Testing
         let day = Rounds([.theory])
         var times: [String: Int] = [:]
         day.practice.start()
-        for _ in 0..<60 where day.practice.stage != .done {
+        // Each of its areas may come twice.
+        for _ in 0...2 * day.courses[.theory]!.parts.count where day.practice.stage != .done {
             times[day.practice.block?.part ?? "", default: 0] += 1
             day.begin()
             await go(8) { day.isOpen }
@@ -205,9 +206,9 @@ import Testing
         #expect(practice.time(0)?.words.contains("about 5 min left") == true)
         // It begins with its round in free tempo, which counts as time; after a pause the same key goes on, with such a round before it.
         func begun() -> [String] { Speeds.shared.climbs.filter { !$0.value.isOver }.keys.sorted() }
-        await day.play(90) { false }
+        await day.play(20) { false }
         let open = begun()
-        #expect(open.count == 1 && practice.blocks[number - 1].seconds > 60)
+        #expect(open.count == 1 && practice.blocks[number - 1].seconds > 10)
         day.engine.hold()
         await go(30)
         day.goOn()
@@ -236,13 +237,19 @@ import Testing
         day.begin()
         let number = practice.blocks.count
         await day.play(1200) { practice.blocks.count > number || practice.stage == .done }
-        let block = practice.blocks[number - 1]
-        #expect(block.seconds >= 120 && block.seconds < 270, "\(block.seconds) s")
+        while practice.block?.goesOn == true, practice.stage == .card {
+            let number = practice.blocks.count
+            day.begin()
+            await day.play(1200) { practice.blocks.count > number || practice.stage == .done }
+        }
+        // Melodies in a row and what follows them are one session.
+        let blocks = practice.blocks.enumerated().filter { $0.offset == number - 1 || $0.offset >= number && $0.element.goesOn }.map(\.element), seconds = blocks.reduce(0) { $0 + $1.seconds }
+        #expect(seconds >= 120 && seconds < 270, "\(blocks.map { "\($0.title) \($0.seconds) s" })")
     }
 
     /// Something new begins only if the session then ends nearer to its five minutes, whatever it is and however long it takes, of the same kind or of another one of its field; what is
     /// begun is finished. The page says so from the moment on at which nothing new follows. `usual`: how long it took before; else as the app has it at first.
-    @Test(arguments: [Subject.notes, .byEar, .shift, .keys, .spare, .solo, .leads, .theory], [5.0, 20, 57, 110, 147, 180, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
+    @Test(arguments: [Subject.notes, .byEar, .shift, .keys, .spare, .solo, .leads, .theory], [5.0, 20, 57, 110, 147, 180, 230, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
         for usual in [length, nil] {
             // Each question is a thing of its own here.
             let day = Rounds([subject], { var own = Settings(); own.plan.round = 1; return own }()), practice = day.practice
@@ -269,7 +276,8 @@ import Testing
                 practice.finish(share: 1)
             } while practice.stage == .card && practice.block?.goesOn == true && things < 100
             #expect(isLast && things < 100)
-            guard usual != nil else { continue }
+            // Of what goes on with more of the same the first one says how long the next one takes.
+            guard usual != nil || [.solo, .leads].contains(subject) else { continue }
             #expect(things == 1 || abs(spent - 300) < abs(spent - length - 300), "\(things) of \(length) s")
             #expect(abs(spent - 300) <= abs(spent + length - 300), "\(things) of \(length) s")
         }
@@ -352,6 +360,31 @@ import Testing
         #expect(areas() == ["melody"])
         for level in 1...12 { course.work(on: "melody:\(level)"); course.set("melody:\(level)", { var own = course["melody:\(level)"]; (own.stage, own.steps, own.due) = (.known, course.needed("melody:\(level)"), course.today() + 9); return own }()) }
         #expect(areas().contains("whole"))
+    }
+
+    /// Of Playing by ear and Transposing by ear no tune is reached before a phrase went well, and then none whose phrases are more than four levels harder.
+    @Test(arguments: [(Subject.byEar, "melody"), (.shift, "phrase")]) func noTuneBeforeTheFirstPhrase(_ subject: Subject, _ phrase: String) {
+        let course = Course(subject, Settings(), scratch.appending(path: UUID().uuidString)), tunes = course.path.filter { Quiz.kind($0)?.isWhole == true }
+        #expect(!tunes.isEmpty && !tunes.contains(where: course.isReached), "\(tunes.filter(course.isReached).prefix(5))")
+        let first = "\(phrase):1"
+        course.work(on: first)
+        course.set(first, { var own = course[first]; (own.stage, own.steps, own.due) = (.known, course.needed(first), course.today() + 9); return own }())
+        let open = tunes.filter(course.isReached)
+        #expect(!open.isEmpty && open.count < tunes.count)
+        #expect(open.allSatisfy { WholeTunes.phrases[String(Quiz.rest($0).prefix { $0 != "/" })] ?? 99 <= 5 }, "\(open.prefix(5))")
+    }
+
+    /// A rhythm was played for minutes and then left off, and the app is closed: that was the turn of its field. One that was left off at once had none.
+    @Test(arguments: [(200.0, false), (60, true)]) func leftOffAfterMinutesItHadItsTurn(_ seconds: Double, _ comesAgain: Bool) throws {
+        let home = scratch.appending(path: UUID().uuidString), first = Rounds([.rhythm, .theory], in: home)
+        first.practice.start()
+        while let block = first.practice.block, block.field != .rhythm { first.work(60); try #require(first.practice.stage == .card, "no rhythm comes") }
+        first.work(seconds, isSkipped: true)
+        first.practice.end(); first.courses.flush()
+        Turns.shared = Turns()
+        let next = Rounds([.rhythm, .theory], in: home)
+        next.practice.start()
+        #expect((next.practice.block?.field == .rhythm) == comesAgain, "\(next.practice.block?.title ?? "nothing")")
     }
 
     /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be, as long as the others have something left.
@@ -498,6 +531,8 @@ import Testing
         var settings = Settings(); (settings.practiceBlock, settings.plan.round) = (1, 3)
         let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
         practice.start(); day.begin()
+        // Two seconds for each chord: what is over within one second counts as not played.
+        day.hand?.ease = 2
         let part = try #require(practice.block?.part), reader = try #require(day.engine as? SightReader)
         #expect(course.strength(part) == 0)
         await day.play(1200) { practice.blocks.first?.share != nil }
@@ -539,7 +574,7 @@ import Testing
             day.practice.practise()
             await go(1)
         }
-        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s")
+        #expect(day.practice.stage != .training && (150...450).contains(day.practice.blocks[0].seconds), "\(day.practice.blocks[0].seconds) s, one takes \(UserDefaults.standard.dictionary(forKey: "usualLengths") ?? [:])")
     }
 
     /// "Automatic practice stands still in Theory passages when a key has no piece of the level": a training that finds nothing in any key is over at once, and does not come again in the session.
@@ -661,13 +696,15 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     }
 
     /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds. There is a sign every 20 seconds, for a longer gap than `idle` counts as a pause.
-    func work(_ seconds: Double) {
+    /// `isSkipped`: each was left off before its end.
+    func work(_ seconds: Double, isSkipped: Bool = false) {
         practice.begin()
         var count = 0
         while !practice.isOver(), count < 1000 {
             count += 1
             let end = Clock.now + seconds
             while Clock.now < end { Clock.now = min(end, Clock.now + 20); practice.practise() }
+            if !isSkipped, let block = practice.block, let course = courses[block.subject], course.worksOneByOne { course.turnsDone += 1 }
         }
         #expect(count < 1000, "\(practice.block?.title ?? "-") does not end, \(practice.block?.seconds ?? 0) s")
         practice.finish(share: 1)

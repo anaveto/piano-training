@@ -385,7 +385,7 @@ final class Speeds {
 
     /// The same exercise was worked today in another training: "major:run" of the automatic mode is "major:run:2o4" by itself.
     func restsElsewhere(_ id: String) -> Bool {
-        climbs.contains { let own = Self.name($0.key); return own != id && (own.hasPrefix(id + ":") || id.hasPrefix(own + ":")) && $0.value.isOver && $0.value.day == today() }
+        climbs.contains { let own = Self.name($0.key); return (own.hasPrefix(id + ":") || id.hasPrefix(own + ":")) && $0.value.isOver && $0.value.day == today() }
     }
 
     /// Those of an exercise that were worked today, in each of its keys.

@@ -398,8 +398,8 @@ struct Leads: Codable, Equatable {
 }
 
 /// What a free left hand has to play from one symbol to the next: its bass note, and one of the `others`, the third or the seventh; tones, 0 to 11.
-/// `top`: the highest note of the tune over it.
-struct Under { let from: Int, to: Int, bass: Int, others: Set<Int>, top: Int }
+/// `fits`: every tone that belongs to the chord; `top`: the highest note of the tune over it.
+struct Under { let from: Int, to: Int, bass: Int, others: Set<Int>, fits: Set<Int>, top: Int }
 
 /// Some bars of a tune in one key and one way: the notes, and what is written above them.
 struct LeadExercise {
@@ -663,7 +663,7 @@ struct LeadExercise {
                     }.filter { $0.key < lowest[index] }.sorted { $0.key < $1.key }
                 }
                 let deep = Sheet.Pitch(step: bass[index].step - 7, alter: bass[index].alter), own = bass[index].key < lowest[index] ? hand(bass[index]) : [], other = hand(deep)
-                unders.append(Under(from: changes[index].from, to: changes[index].to, bass: bass[index].key % 12, others: Set(telling.map { ($0.key % 12 + 12) % 12 }),
+                unders.append(Under(from: changes[index].from, to: changes[index].to, bass: bass[index].key % 12, others: Set(telling.map { ($0.key % 12 + 12) % 12 }), fits: Self.fitting(numerals[index], over: bass[index].key % 12, in: key),
                                     top: line.filter { $0.start < changes[index].to && $0.end > changes[index].from }.map(\.key).max() ?? 128))
                 return own.count > 1 || own.count == other.count ? own : other
             }

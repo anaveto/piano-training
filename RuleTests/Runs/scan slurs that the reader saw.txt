@@ -1,0 +1,14 @@
+0.00 page: both see slurs
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 64 of 64 heads found again
+0.00   7 places read for words, taken for none: nothing read at 237, 1124 of the picture, nothing read at 332, 128 of the picture, nothing read at 380, 458 of the picture, nothing read at 380, 1118 of the picture, nothing read at 735, 695 of the picture, nothing read at 735, 126 of the picture, nothing read at 877, 794 of the picture
+0.00   0 hairpins
+0.00   7 slurs seen, 12 by the reader, 13 kept
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4 {staccato}, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2~:4 {tenuto}, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4 {staccato}
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4 {staccato}, 480 A2:4 {accent, staccato}, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4 {staccato}, 1440 B2:4
+0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   slurs 1/0/0 to 1/0/2, 1/1/0 to 1/1/1, 2/0/1 to 2/0/2, 3/0/1 to 3/0/3, 4/0/0 to 4/0/3, 4/1/0 to 4/1/2, 5/0/0 to 5/0/3, 5/1/1 to 5/1/2, 6/0/0 to 6/0/2, 6/0/2 to 6/0/3, 7/0/0 to 7/0/1, 7/0/1 to 7/0/3, 7/0/3 to 8/0/0

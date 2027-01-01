@@ -12,11 +12,13 @@ import Testing
         (settings.technique.chosen, settings.technique.materials, settings.technique.forms, settings.plan.together) = (true, materials, forms, together)
         return Learner(settings, focus: nil)
     }
-    /// Everything that a group has on a day, without a mistake: what came, with how many notes to a beat, and up to how many beats.
-    private func day(_ learner: Learner, _ family: Drill.Family) -> [String] {
+    /// Everything that a group has on a day, without a mistake: what came, in whichever order, with how many notes to a beat, and up to how many beats.
+    private func day(_ learner: Learner, _ family: Drill.Family) -> Set<String> {
         learner.course.focus(on: family.rawValue)
         defer { learner.nextDay() }
-        return learner.practise(upTo: 120).map { "\($0.id) \(Int($0.value)) \($0.clean)" }
+        let all = learner.practise(upTo: 120).map { "\($0.id) \(Int($0.value)) \($0.clean)" }
+        #expect(Set(all).count == all.count, "twice: \(all)")
+        return Set(all)
     }
     private func know(_ learner: Learner, _ id: String, at tempo: Int) { Speeds.shared.know(id, [7], of: [], goal: tempo, days: 1, gap: 0, onAll: true, learner.settings.push) }
 
@@ -111,7 +113,8 @@ import Testing
     /// Of a group each kind comes once before a second one of the same kind: trills, then turns, not trills with other fingers.
     @Test func anotherKindFirst() {
         let learner = learner([.trills, .turns, .held])
-        #expect(Set(day(learner, .fingers).prefix(3).map { $0.split(separator: " ")[0] }) == ["major:trills", "major:turns", "major:held"])
+        // "major:held5" is held notes, too, with another finger.
+        #expect(Set(day(learner, .fingers).prefix(3).map { String($0.prefix { $0 != " " && !$0.isNumber }) }) == ["major:trills", "major:turns", "major:held"])
     }
 
     /// Real pieces with its pattern come where it ends in quarter notes, also before that share of its goal: a scale has them at 120.
@@ -130,6 +133,8 @@ import Testing
         learner.course.focus(on: Drill.Family.scales.rawValue)
         #expect(learner.work(upTo: 120)?.clean == 120)
         learner.nextDay()
+        #expect(notes(at: 110) == 1, "the scales with other fingers are not there yet")
+        for other in learner.course.exercises(in: Drill.Family.scales.rawValue) where other.id != "major:run" { know(learner, other.id, at: 120) }
         #expect([110, 130, 300].map { notes(at: $0) } == [2, 2, 4])
     }
 

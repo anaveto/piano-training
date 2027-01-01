@@ -53,7 +53,7 @@ final class PagesDesk {
         (clean, engraved) = (nil, [])
         guard let url = Originals.shared.url(of: taken), !chosen.isEmpty else { return }
         // Not at each tap while pages are chosen.
-        try? await Clock.wait(0.2)
+        try? await Clock.wait(0.2)   // no fault: without it the pages are the same, only made at each tap
         guard !Task.isCancelled else { return }
         let (chosen, title) = (chosen, taken.title)
         // Of a whole book the pages of a piece are chosen first.

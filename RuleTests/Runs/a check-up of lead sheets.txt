@@ -1,0 +1,12 @@
+    log 1000.000 leads starts
+    log 1000.000 check-up of leads begins, kinds bass position roots left block shell guide under rootless stride spread walking
+    log 1000.000 no exercise after the 0 on the page: nothing was found; the last one stands there
+    log 1000.000 leads does not begin: no exercise
+0.00 stopped, exercise 0, row 0 · 0 of 0
+0.00 stopped, exercise 0, row 0 · 0 of 0
+0.00 the app played 
+0.00 beats 
+0.00 file /course/leads.json
+  {"asked":0,"items":{"bass:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"position:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"kinds":{},"levels":[],"low":0,"missed":[],"plan":["bass","position","roots","left","block","shell","guide","under","rootless","stride","spread","walking"],"questions":0,"rules":2,"size":195},"seen":[],"times":[],"version":3}
+0.00 file /course/leads.json.before
+  {"asked":0,"items":{"bass:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"position:0":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"placement":{"asked":[],"high":0,"levels":[],"low":0,"missed":[],"questions":0,"rules":2,"size":195},"seen":[],"times":[],"version":3}

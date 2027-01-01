@@ -1,0 +1,93 @@
+0.00 all bars: 0 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00   without “F𝄪dim/E𝄫”: bar 1: - harmony “F𝄪dim/E𝄫” at 720
+0.00   without “C#m7/G#”: bar 4: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 4: - harmony “B♭maj7” at 480
+0.00   without “F𝄪dim/E𝄫”: bar 4: - harmony “F𝄪dim/E𝄫” at 720
+0.00   without “C#m7/G#”: bar 7: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 7: - harmony “B♭maj7” at 480
+0.00   without “F𝄪dim/E𝄫”: bar 7: - harmony “F𝄪dim/E𝄫” at 720
+0.00   without “C#m7/G#”: bar 10: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 10: - harmony “B♭maj7” at 480
+0.00   without “F𝄪dim/E𝄫”: bar 10: - harmony “F𝄪dim/E𝄫” at 720
+0.00 the right hand: 0 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00 the left hand of a bar: 0 notes, []
+0.00 nothing: 0 notes, []
+0.00 bars that are not there: 0 notes, []
+0.00 the first note: 1 notes, ["“C#m7/G#”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00 to the left hand: 2 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00 to the left hand, from there: 2 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00 over the bar line: 5 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00 over the bar line, from there: 5 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00 to the last bar: 39 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00 to the last bar, from there: 39 notes, ["“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”", "“C#m7/G#”", "“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00 to nothing: 1 notes, []
+0.00 to nothing, from there: 1 notes, ["“C#m7/G#”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00 0.0: 1 notes, ["“C#m7/G#”"]
+0.00   without “C#m7/G#”: bar 1: - harmony “C#m7/G#” at 0
+0.00 0.1: 1 notes, ["“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “B♭maj7”: bar 1: - harmony “B♭maj7” at 480
+0.00   without “F𝄪dim/E𝄫”: bar 1: - harmony “F𝄪dim/E𝄫” at 720
+0.00 0.2: 1 notes, []
+0.00 0.3: 1 notes, []
+0.00 1.0: 1 notes, []
+0.00 1.1: 1 notes, []
+0.00 1.2: 1 notes, []
+0.00 2.0: 1 notes, []
+0.00 2.1: 1 notes, []
+0.00 3.0: 1 notes, ["“C#m7/G#”"]
+0.00   without “C#m7/G#”: bar 4: - harmony “C#m7/G#” at 0
+0.00 3.1: 1 notes, []
+0.00 3.2: 1 notes, ["“B♭maj7”", "“F𝄪dim/E𝄫”"]
+0.00   without “B♭maj7”: bar 4: - harmony “B♭maj7” at 480
+0.00   without “F𝄪dim/E𝄫”: bar 4: - harmony “F𝄪dim/E𝄫” at 720
+0.00 3.3: 1 notes, []
+0.00 3.4: 1 notes, []
+0.00 3.5: 1 notes, []
+0.00 4.0: 1 notes, []
+0.00 4.1: 1 notes, []
+0.00 5.0: 1 notes, []
+0.00 5.1: 1 notes, []
+0.00 5.2: 1 notes, []
+0.00 6.0: 1 notes, ["“C#m7/G#”"]
+0.00   without “C#m7/G#”: bar 7: - harmony “C#m7/G#” at 0
+0.00 6.1: 1 notes, []
+0.00 6.2: 1 notes, ["“B♭maj7”"]
+0.00   without “B♭maj7”: bar 7: - harmony “B♭maj7” at 480
+0.00 6.3: 1 notes, ["“F𝄪dim/E𝄫”"]
+0.00   without “F𝄪dim/E𝄫”: bar 7: - harmony “F𝄪dim/E𝄫” at 720
+0.00 6.4: 1 notes, []
+0.00 7.0: 1 notes, []
+0.00 7.1: 1 notes, []
+0.00 7.2: 1 notes, []
+0.00 8.0: 1 notes, []
+0.00 8.1: 1 notes, []
+0.00 8.2: 1 notes, []
+0.00 8.3: 1 notes, []
+0.00 8.4: 1 notes, []
+0.00 9.0: 1 notes, ["“C#m7/G#”", "“B♭maj7”"]
+0.00   without “C#m7/G#”: bar 10: - harmony “C#m7/G#” at 0
+0.00   without “B♭maj7”: bar 10: - harmony “B♭maj7” at 480
+0.00 9.1: 1 notes, ["“F𝄪dim/E𝄫”"]
+0.00   without “F𝄪dim/E𝄫”: bar 10: - harmony “F𝄪dim/E𝄫” at 720
+0.00 9.2: 1 notes, []
+0.00 9.3: 1 notes, []
+0.00 10.0: 1 notes, []
+0.00 11.0: 1 notes, []

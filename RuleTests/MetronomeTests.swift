@@ -68,6 +68,15 @@ import Testing
         #expect(clicks.filter(\.strong).map { Int($0.at.rounded()) } == Self.strong[text])
     }
 
+    /// "Horrible metronome bell": no piano rings a bell on the beat unless its player chose one, neither at the first start nor with the sound that an earlier version had.
+    @Test(arguments: [nil] + MetronomeSound.allCases.map(\.rawValue)) func noBellUnasked(_ before: String?) throws {
+        let kept = try #require(UserDefaults(suiteName: "no bell"))
+        defer { kept.removePersistentDomain(forName: "no bell") }
+        kept.set(before, forKey: MetronomeSound.defaultsKey)
+        let own = MetronomeSounds.load(from: kept)
+        #expect([own.keyboardBeat, own.keyboardSubdivision].allSatisfy { !$0.name.contains(/[Bb]ell|Triangle/) }, "\(own.keyboardBeat.name), \(own.keyboardSubdivision.name)")
+    }
+
     /// Songs for voice and piano: the singer comes with the player, each note at its place in the bar.
     @Test func theSingerComesToo() throws {
         let own = try Sitting(.keys, #"{"saysWhy":true,"tempo":100,"ahead":2,"reading":{"kinds":["Accompaniment"]},"options":{"sings":true}}"#), first = own.reader.passages[0]

@@ -1,9 +1,13 @@
 import Foundation
+import os
 
 private final class Here {}
 
-/// The app's files lie in the bundle of the tests, not in that of the program that runs them.
-enum Bundle { static let main = Foundation.Bundle(for: Here.self) }
+/// The app's files lie in the bundle of the tests, not in that of the program that runs them; or in the folder that a suite has made before anything asked for one of them (MadeMusic.swift).
+enum Bundle {
+    nonisolated(unsafe) static var made: URL?, isRead = false
+    static let main = { isRead = true; return made.flatMap(Foundation.Bundle.init(url:)) ?? Foundation.Bundle(for: Here.self) }()
+}
 
 /// What the app keeps lies in the folder of these tests, apart from the Mac's user and from other tests that run at the same time, of this tree or of another.
 final class UserDefaults: Foundation.UserDefaults, @unchecked Sendable {
@@ -27,6 +31,13 @@ extension URL {
     }
 }
 
+/// The day and hour, where a test sets it: what is kept with its date is the same in each run then.
+enum Today { nonisolated(unsafe) static var held: Date? }
+extension Date {
+    static var now: Date { Today.held ?? Date(timeIntervalSinceReferenceDate: CFAbsoluteTimeGetCurrent()) }
+    init() { self = .now }
+}
+
 /// What of these lies on few keys is known: it is looked for beside everything else.
 @MainActor func known(_ subject: Subject, _ items: [String], on room: Room) async {
     let own = Lying.of(subject)!
@@ -37,13 +48,14 @@ extension URL {
 @MainActor func begin() {
     if let lacking { print("error: wrong start: \(lacking)"); exit(2) }
     Chance.begin()
+    Today.held = nil
     Hand.stopAll()
     UserDefaults.standard.removePersistentDomain(forName: UserDefaults.name)
     UserDefaults.standard.register(defaults: ["checkUp": false])
     settle()
     // The app's own list would bring a new piece into every session; a test about pieces sets its own.
     PieceTurns.shared.offers = { [] }
-    takeTurns()
+    Gate.open()
     Waiting.shared.end()
     Clock.now = 1000
     Clock.wait = { try await Waiting.shared.wait($0) }
@@ -67,5 +79,40 @@ extension URL {
         Clock.now = max(Clock.now, next)
         Waiting.shared.wake()
         await Waiting.shared.others()
+    }
+}
+
+/// What stands before the gate, and whether it is the test itself that goes on. No members of the gate: the hook takes a function that holds nothing.
+private let held = OSAllocatedUnfairLock<[UnownedJob]>(initialState: [])
+private nonisolated(unsafe) var isOwn = false
+
+/// A gate before the work that is handed to other threads, for a test that looks while it is not done yet. `hold` lets one piece of it after another through until something is so; the rest waits for `open`.
+/// All of it goes through the main thread here (`takeTurns`), and would be over before the test has looked. While the gate is closed the test waits with `turns` alone: what is woken goes where that work goes,
+/// and a test that waited otherwise would stand before its own gate.
+@MainActor enum Gate {
+    private typealias Enqueue = @convention(thin) (UnownedJob, @convention(thin) (UnownedJob) -> Void) -> Void
+
+    /// False: all of it is done, and it never was so.
+    static func hold(until isSo: () -> Bool) async -> Bool {
+        dlsym(dlopen(nil, 0), "swift_task_enqueueGlobal_hook")!.assumingMemoryBound(to: Enqueue?.self).pointee = { job, _ in
+            if Thread.isMainThread, isOwn { MainActor.shared.enqueue(job) } else { held.withLock { $0.append(job) } }
+        }
+        await turns()
+        while !isSo() {
+            guard let next = held.withLock({ $0.isEmpty ? nil : $0.removeFirst() }) else { return false }
+            MainActor.shared.enqueue(next)
+            await turns()
+        }
+        return true
+    }
+
+    /// As `Waiting.others`, before a closed gate.
+    static func turns() async {
+        for _ in 0..<20 { await withCheckedContinuation { next in DispatchQueue.main.async { isOwn = true; next.resume(); isOwn = false } } }
+    }
+
+    static func open() {
+        takeTurns()
+        held.withLock { all in defer { all = [] }; return all }.forEach(MainActor.shared.enqueue)
     }
 }

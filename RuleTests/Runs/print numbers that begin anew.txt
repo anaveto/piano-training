@@ -1,0 +1,104 @@
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, 480 long, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:4
+  1: r:0
+bar 1
+  0: C5:1
+  1: C3:1
+bar 2
+edge light-heavy
+  0: C5:1
+  1: C3:1
+bar 3
+first true
+  0: C5:1
+  1: C3:1
+bar 4
+  0: C5:1
+  1: C3:1
+bar 5
+  0: C5:1
+  1: C3:1
+bar 6
+  0: C5:1
+  1: C3:1
+bar 7
+  0: C5:1
+  1: C3:1
+bar 8
+closes 2
+  0: C5:1
+  1: C3:1
+bar 9
+480 long, first true
+  0: C5:4
+  1: r:0
+bar 10
+  0: C5:1
+  1: C3:1
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<3), Range(3..<7), Range(7..<9), Range(9..<11)], missing [], 63 lines 277a9a03d1c39249
+0.00 as it is, over its file: the file itself, changed: 57 lines 4d97a416248bac8c
+0.00 "Made up" "" by "" "" from "" "", 11 bars, free 1 0 0 0 0 0 0 0 1 1 0
+0.00 notes n0 0 0:0:72, n1 1 1:0:72, n2 1 1:0:48, n3 2 2:0:72, n4 2 2:0:48, n5 3 3:0:72, n6 3 3:0:48, n7 4 4:0:72, n8 4 4:0:48, n9 5 5:0:72, n10 5 5:0:48, n11 6 6:0:72, n12 6 6:0:48, n13 7 7:0:72, n14 7 7:0:48, n15 8 8:0:72, n16 8 8:0:48, n17 9 9:0:72, n18 10 10:0:72, n19 10 10:0:48
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[implicit:yes number:0]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) duration=1 voice=1 type=quarter staff=1)
+measure[number:1]
+  note[id:n1](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n2](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:2]
+  note[id:n3](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n4](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:right](bar-style=light-heavy)
+measure[number:3]
+  note[id:n5](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n6](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:4]
+  note[id:n7](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n8](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:5]
+  note[id:n9](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n10](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:6]
+  note[id:n11](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n12](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:7]
+  note[id:n13](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n14](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+measure[number:8]
+  note[id:n15](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n16](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+  barline[location:right](repeat[direction:backward])
+measure[number:9]
+  note[id:n17](pitch(step=C octave=5) duration=1 voice=1 type=quarter staff=1)
+measure[number:10]
+  note[id:n18](pitch(step=C octave=5) duration=4 voice=1 type=whole staff=1)
+  backup(duration=4)
+  note[id:n19](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2)
+0.00 lines at [1, 2, 5]
+50 lines fa07274ceb407f40
+0.00 lines at [0, 3, 99]
+48 lines 2eccf3a534ed394
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) duration=1 voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n10](pitch(step=C octave=3) duration=4 voice=5 type=whole staff=2 notations(technical(fingering[placement:below]=1-2)))
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 31.4, line 1 at 31.2
+line 0: 5 bars ["40.4", "75.5", "111.9", "147", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.9, right 182.1, 9 notes, touching []
+  88 lines 70e93d37b3820b97
+line 1: 6 bars ["38.1", "69.8", "101.6", "134.8", "150.3", "182"], scale 1, staves ["40.5", "63.2"], from 36.1 to 63.6, right 182.1, 11 notes, touching []
+  103 lines d49717e2e38215b0

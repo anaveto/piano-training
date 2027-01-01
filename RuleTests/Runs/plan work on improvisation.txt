@@ -1,0 +1,124 @@
+    log 1000.000 improvisation starts, waits for the pedal
+    log 1000.000 next One chord in C, two notes: new; 0 of 2 being learned have their turn, 0 due, 0 known, 0 on the page, pace level, the last was none
+0.00 at first: Begin, sign start(sparesRight: true, hearsAgain: false), ready, can start; turn -, sounds 0, 0 s, notices false 0
+0.00 second: the same
+    log 1000.000 improvisation starts
+    log 1000.000 solo I*2:few in C bars=8 tempo=70 from=-21.0 counted=0.0 swing=50
+    log 1000.000 work on solo runs
+0.00 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 1, 0 s, notices true 0
+3.05 wait(3.0): the same
+3.05 key(60): the same
+3.05 second: the same
+7.10 wait(4.0): the same
+7.10 key(62): the same
+    log 1007.100 work on solo is held
+    log 1007.100 improvisation stopped by the pedal, goes on at beat -17.0
+7.10 pedal: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 1, 0 s, notices false 0
+9.15 wait(2.0): the same
+    log 1009.150 improvisation starts
+    log 1009.150 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1009.150 work on solo runs
+9.15 button: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 2, 0 s, notices true 0
+11.20 wait(2.0): the same
+    log 1011.200 work on solo is held: another page
+    log 1011.200 improvisation stopped by the pedal, goes on at beat -17.0
+11.20 covers(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 2, 0 s, notices false 0
+12.25 wait(1.0): the same
+12.25 button: the same
+    log 1012.250 improvisation starts
+    log 1012.250 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1012.250 work on solo runs
+12.25 covers(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 3, 0 s, notices true 0
+13.30 wait(1.0): the same
+    log 1013.300 work on solo is held: another page
+    log 1013.300 improvisation stopped by the pedal, goes on at beat -17.0
+13.30 guides(true): Pause, sign none, on, ready, began, can start, above; turn -, sounds 3, 0 s, notices false 0
+13.30 set: Pause, sign none, on, ready, began, can start, above; turn -, sounds 3, 0 s, notices false 5
+    log 1013.300 improvisation starts
+    log 1013.300 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1013.300 work on solo runs
+13.30 guides(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 4, 0 s, notices true 5
+15.35 wait(2.0): the same
+    log 1015.350 work on solo is held: keyboard or app away
+    log 1015.350 improvisation stopped by the pedal, goes on at beat -17.0
+15.35 keyboard(false): Continue, sign none, ready, began, away; turn -, sounds 4, 0 s, notices false 5
+17.40 wait(2.0): the same
+17.40 pedal: the same
+17.40 keyboard(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 4, 0 s, notices false 5
+18.45 wait(1.0): the same
+    log 1018.450 improvisation starts
+    log 1018.450 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1018.450 work on solo runs
+18.45 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 5, 0 s, notices true 5
+20.50 wait(2.0): the same
+    log 1020.500 work on solo is held: keyboard or app away
+    log 1020.500 improvisation stopped by the pedal, goes on at beat -17.0
+20.50 active(false): Continue, sign none, ready, began, away; turn -, sounds 5, 0 s, notices false 5
+21.55 wait(1.0): the same
+21.55 active(true): Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 5, 0 s, notices false 5
+    log 1021.550 improvisation starts
+    log 1021.550 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1021.550 work on solo runs
+21.55 pedal: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 6, 0 s, notices true 5
+24.60 wait(3.0): the same
+24.60 key(64): the same
+24.60   taken false
+24.60 act(RuleTests.Act.left): the same
+24.60   taken false
+24.60 act(RuleTests.Act.right): the same
+24.60   taken true
+24.60 act(RuleTests.Act.confirm): the same
+    log 1024.600 improvisation starts
+    log 1024.600 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1024.600 improvisation stopped by the pedal, goes on at beat -17.0
+24.60 empty(true): Pause, sign none, on, ready, began; turn -, sounds 7, 0 s, notices false 5
+25.65 wait(1.0): the same
+    log 1025.650 improvisation starts
+    log 1025.650 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1025.650 work on solo runs
+25.65 empty(false): Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 8, 0 s, notices true 5
+    log 1025.650 work on solo is held
+    log 1025.650 improvisation stopped by the pedal, goes on at beat -17.0
+25.65 pedal: Continue, sign start(sparesRight: true, hearsAgain: false), ready, began, can start; turn -, sounds 8, 0 s, notices false 5
+27.70 wait(2.0): the same
+    log 1027.700 notice due, waits: Something is due
+27.70 holds(true): the same
+29.75 wait(2.0): the same
+    log 1029.750 notice due goes
+29.75 holds(false): the same
+30.80 wait(1.0): the same
+30.80 repeats: the same
+    log 1030.800 improvisation starts
+    log 1030.800 solo I*2:few in C bars=8 tempo=70 from=-17.0 counted=0.0 swing=50
+    log 1030.800 work on solo runs
+30.80 button: Pause, sign none, on, runs, ready, began, can start; turn listen, sounds 9, 0 s, notices true 5
+35.85 wait(5.0): the same
+35.85   taken true
+35.85 act(RuleTests.Act.confirm): the same
+65.90 wait(30.0): Pause, sign none, on, runs, ready, began, can start; turn play, sounds 14, 0 s, notices true 5
+    log 1065.900 improvisation stops
+65.90 close: Pause, sign none, on, runs, ready, began, can start; turn -, sounds 14, 0 s, notices false 5
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right (or the right pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right (or the right pedal) to start. Press the button again to pause, the right pedal plays the same once more.
+65.90 sign: Press Begin (or the right pedal) to start. The pause button in the top right pauses, the right pedal plays the same once more.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the right pedal or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again (or the middle pedal) to pause.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the right pedal or the middle pedal) to start. Press the button again to pause, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press Begin (or the right pedal or the middle pedal) to start. The pause button in the top right pauses, the right pedal or the middle pedal play the same once more.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right to start. Press it again to pause.
+65.90 sign: Press Begin to start. The pause button in the top right pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press it again to pause.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right (or the middle pedal) pauses.
+65.90 sign: Press the play button in the top right (or the middle pedal) to start. Press the button again to pause, the middle pedal plays the same once more.
+65.90 sign: Press Begin (or the middle pedal) to start. The pause button in the top right pauses, the middle pedal plays the same once more.

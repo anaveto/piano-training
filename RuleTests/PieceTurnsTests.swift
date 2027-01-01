@@ -17,15 +17,19 @@ import Testing
 
     /// Bars with a note on each beat for the right hand and one for the left hand on the first.
     @discardableResult private func piece(_ id: String, _ bars: Int = 8, _ time: (Int, Int) = (4, 4), upbeat: Bool = false) -> Work {
+        let work = written(id, bars, time, upbeat: upbeat)
+        Pieces.shared.save(work)
+        return work
+    }
+    /// The same, not yet among the pieces.
+    private func written(_ id: String, _ bars: Int = 8, _ time: (Int, Int) = (4, 4), upbeat: Bool = false) -> Work {
         let beat = "C4:\(time.1)", low = time == (6, 8) ? "C3:4. C3:4." : "C3:\(time.1) " + Array(repeating: "r:\(time.1)", count: time.0 - 1).joined(separator: " ")
         func all(_ beats: String, _ first: String) -> String { ((upbeat ? [first] : []) + Array(repeating: beats, count: bars)).joined(separator: " | ") }
         var own = sheet([(0, all(Array(repeating: beat, count: time.0).joined(separator: " "), beat)), (1, all(low, "r:\(time.1)"))], time: time, pickup: upbeat ? 1920 / time.1 : nil, title: id)
         own.tempo = 100
-        let work = Work(id: id, sheet: own, source: .hand)
-        Pieces.shared.save(work)
-        return work
+        return Work(id: id, sheet: own, source: .hand)
     }
-    private func offer(_ id: String, _ level: Double, isOwn: Bool = false) -> PieceTurns.Offer { .init(id: id, isOwn: isOwn, read: level, play: level, bars: 8, work: { Pieces.shared[id] ?? piece(id) }, open: { piece(id) }) }
+    private func offer(_ id: String, _ level: Double, isOwn: Bool = false) -> PieceTurns.Offer { .init(id: id, isOwn: isOwn, read: level, play: level, bars: 8, work: { Pieces.shared[id] ?? written(id) }, open: { piece(id) }) }
 
     private func next(_ session: [PieceTurns.Step] = [], level: Double = 2) -> PieceTurns.Step? { turns.next(after: session, level: level, Settings()) }
     /// Plays a step: with this share, errors in these bars, in free tempo at this part of the piece's own.
@@ -146,7 +150,7 @@ import Testing
 
     /// Short ones up to the level first, the hardest of them before the others; then longer ones, then harder ones.
     @Test func newPiecesNeverRunOut() throws {
-        func long(_ id: String, _ level: Double, _ bars: Int, play: Double? = nil) -> PieceTurns.Offer { .init(id: id, isOwn: false, read: level, play: play ?? level, bars: bars, work: { Pieces.shared[id] ?? piece(id) }, open: { piece(id) }) }
+        func long(_ id: String, _ level: Double, _ bars: Int, play: Double? = nil) -> PieceTurns.Offer { .init(id: id, isOwn: false, read: level, play: play ?? level, bars: bars, work: { Pieces.shared[id] ?? written(id) }, open: { piece(id) }) }
         turns.offers = { [long("1", 1.2, 20), long("2", 2, 40), long("long", 1.9, 41), long("harder", 2.4, 20), long("harder and long", 2.5, 100), long("hard to play", 2, 20, play: 4.6), long("hard", 7, 300)] }
         day.rules.rest = 1000
         var all: [String] = []

@@ -1,0 +1,53 @@
+0.00 lines [Range(0..<3)], missing [], reasons [], unread []
+spots 0.0.0.0 0.0.1.0 0.0.2.0 0.0.3.0 0.0.4.0 0.0.5.0 0.0.6.0 0.0.7.0 0.1.0.0 0.1.1.0 1.0.0.0 1.0.1.0 1.1.0.0 2.0.0.0 2.1.0.0
+C 2/2, exercise 0, upbeat 0, 5760 long, swings [], counted ["0 2/2", "1920 2/2", "3840 2/2"], signs [], extras []
+note 0: 0+240:72 0.1 plain
+note 1: 240+240:74 0.1 plain
+note 2: 480+240:76 0.1 plain
+note 3: 720+240:77 0.1 plain
+note 4: 960+240:79 0.1 plain
+note 5: 1200+240:77 0.1 plain
+note 6: 1440+240:76 0.1 plain
+note 7: 1680+240:74 0.1 plain
+note 8: 0+960:48 1.5 plain
+note 9: 960+960:55 1.5 plain
+note 10: 1920+960:72 0.1 plain
+note 11: 2880+960:79 0.1 plain
+note 12: 1920+1920:48 1.5 plain
+note 13: 3840+1920:72 0.1 plain
+note 14: 3840+1920:48 1.5 plain
+line 0
+from 0 to 5760, 20 high, staves 3 13, edges 66 102 129.9
+columns 0:9.4 240:16.5 480:23.5 720:30.6 960:37.7 1200:44.8 1440:51.9 1680:59 1920:68.9 2880:85.5 3840:104.9 5760:130
+-1: e050@0.7,6 e082@4.3,4 e082@4.3,6 e062@0.7,14 e082@4.3,14 e082@4.3,16 |0.1,3-,17*27 |66,3-,7*27 |66,13-,17*27 |66,7-,13*27 |102,3-,7*27 |102,13-,17*27 |102,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10 area 4 9.4,6.5 to 30.7,8 area 4 37.7,5.8 to 59.1,7.3
+0: e0a4@9.4,4.5 |9.4,4.7-,7.9*18
+1: e0a4@16.5,4 |16.5,4.2-,7.6*18
+2: e0a4@23.5,3.5 |23.6,3.7-,7.2*18
+3: e0a4@30.6,3 |30.7,3.2-,6.9*18
+4: e0a4@37.7,2.5 |37.8,2.7-,6.2*18
+5: e0a4@44.8,3 |44.8,3.2-,6.5*18
+6: e0a4@51.9,3.5 |51.9,3.7-,6.8*18
+7: e0a4@59,4 |59,4.2-,7.2*18
+8: e0a3@9.4,15.5 |10.5,15.3-,12*18
+9: e0a3@37.7,13.5 |37.8,13.7-,17*18
+10: e0a3@68.9,4.5 |69,4.7-,8*18
+11: e0a3@85.5,2.5 |85.5,2.7-,6*18
+12: e0a2@68.9,15.5
+13: e0a2@104.9,4.5
+14: e0a2@104.9,15.5
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1), Range(1..<2), Range(2..<3)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 16 signs, 24 strokes, 4 curves, 0 words, 13 lines ccaeb52e3ab12e41
+line 1: 1920 to 3840, 20 high, staves 3 13, 5 signs, 16 strokes, 2 curves, 0 words, 6 lines 873eaa75fe7b8c7b
+line 2: 3840 to 5760, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines dd7065b0ffcbce66
+notes 15 lines 7765baaae706e4a6, spots 15 lines 98d9d58010915a81
+0.00 2 bars at the most: lines [Range(0..<2), Range(2..<3)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 19 signs, 29 strokes, 4 curves, 0 words, 16 lines a9536a3f0c890115
+line 1: 3840 to 5760, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines 70a6c781e238140d
+notes 15 lines 7765baaae706e4a6, spots 15 lines 98d9d58010915a81
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<3)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 16 signs, 24 strokes, 4 curves, 0 words, 13 lines 82d6779722a43cee
+line 1: 1920 to 5760, 20 high, staves 3 13, 7 signs, 19 strokes, 2 curves, 0 words, 8 lines 1c0b3cb28117a4d7
+notes 15 lines 7765baaae706e4a6, spots 15 lines 98d9d58010915a81
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<3)], missing []
+line 0: 0 to 5760, 20 high, staves 3 13, 21 signs, 32 strokes, 4 curves, 0 words, 18 lines 948d781ee088d442
+notes 15 lines 7765baaae706e4a6, spots 15 lines 98d9d58010915a81

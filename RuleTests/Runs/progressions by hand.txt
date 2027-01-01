@@ -1,0 +1,712 @@
+    log 1000.000 harmony starts
+    log 1000.000 climb set/I-V-vi-IV:open/charleston/1 key 7, graded(60) of 100; clean before: never, mistake before: none, clean today: [], 0 s today
+    log 1000.000 line 2 ready, in time; 0 exercises stood there, 0 s to play
+    log 1000.000 exercise I-V-vi-IV:open:numerals:charleston in C at 1004.5 from 0: Four chords: I V vi IV
+C · open chord · charleston · 60 quarter notes a minute · try at 60
+0.00 what to do, number 1: Progressions | Left hand root and fifth, right hand third and root, close to the chord before. Each twice: on the first beat, and half a beat before the third.
+  On the page: The chords as numbers over empty bars. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: One chord for each symbol. Left hand root and fifth, right hand third and root, close to the chord before. Each twice: on the first beat, and half a beat before the third.
+  What the app plays: Only the metronome.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
+  I V vi IV: The numbers are the places of the chords in the key: 1 is the chord on the first note of the key, 5 the one on the fifth. A dash is a minor chord, ° a diminished one. You play the same progression in every key.
+  What counts: The right keys, each chord in the position nearest to the one before, the first one in any octave, on the beat, and held for their full length. In a chord a note may be doubled in another octave. Green is right, yellow not quite, red wrong or missing. The sign beside a note says why: early, late, short, long, or the key you played instead. Tap it to read it in words. Notes held by the pedal count for as long as they sound.
+  From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+0.00 playing, exercise 0, row 0 · 0 of 0
+0.50 playing, exercise 0, row 0 · count 4 · 0 of 0
+1.50 playing, exercise 0, row 0 · count 3 · 0 of 0
+2.50 playing, exercise 0, row 0 · count 2 · 0 of 0
+3.50 playing, exercise 0, row 0 · count 1 · 0 of 0
+    log 1004.432 hit 48 -70 ms at 0 staff 1, green, 120 ms allowed
+    log 1004.500 hit 64 0 ms at 0 staff 0, green, 120 ms allowed
+    log 1004.500 hit 72 0 ms at 0 staff 0, green, 120 ms allowed
+4.50 playing, exercise 0, row 0 · 0 of 0
+    log 1004.592 hit 55 90 ms at 0 staff 1, green, 120 ms allowed
+    log 1004.792 released 64 after 289 of 1500 ms, 650 asked at 0
+    log 1004.792 too short 64 at 0 staff 0: the key came up after 289 ms, 650 asked
+    log 1005.952 released 72 after 1450 of 1500 ms, 650 asked at 0
+    log 1006.000 hit 64 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1006.240 missed 72 at 720 staff 0, waited 240 ms
+    log 1006.300 no mistake 72: a tone of the chord in another octave
+    log 1006.500 released 64 after 500 of 500 ms, 100 asked at 720
+    log 1008.452 released 55 after 3860 of 4000 ms, 3000 asked at 0
+    log 1008.500 released 48 after 4065 of 4000 ms, 3000 asked at 0
+    log 1008.500 hit 55 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1008.500 hit 62 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1008.500 hit 67 0 ms at 1920 staff 0, green, 120 ms allowed
+8.50 playing, exercise 0, row 0 · share 750 · 0 of 0
+    log 1008.740 missed 71 at 1920 staff 0, waited 240 ms
+    log 1008.740 not the nearest position at 1920 staff 1: [55, 67, 74], 5 half steps; [55, 62, 67, 71] is 18
+    log 1008.792 released 67 after 289 of 1500 ms, 650 asked at 1920
+    log 1008.792 too short 67 at 1920 staff 0: the key came up after 289 ms, 650 asked
+    log 1008.800 no mistake 71: a tone of the chord in another octave
+    log 1010.000 hit 67 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1010.000 hit 71 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1010.100 released 55 after 1600 of 4000 ms, 3000 asked at 1920
+    log 1010.100 too short 55 at 1920 staff 1: the key came up after 1600 ms, 3000 asked
+    log 1010.100 released 71 after 100 of 500 ms, 100 asked at 2640
+    log 1010.500 released 67 after 495 of 500 ms, 100 asked at 2640
+    log 1010.500 no mistake 55: a tone of the chord in another octave
+    log 1012.500 released 62 after 3995 of 4000 ms, 3000 asked at 1920
+    log 1012.500 hit 57 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1012.500 hit 64 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1012.500 hit 69 0 ms at 3840 staff 0, green, 120 ms allowed
+    log 1012.500 hit 72 0 ms at 3840 staff 0, green, 120 ms allowed
+12.50 playing, exercise 0, row 0 · share 708 · 0 of 0
+    log 1013.952 released 69 after 1450 of 1500 ms, 650 asked at 3840
+    log 1013.952 released 72 after 1450 of 1500 ms, 650 asked at 3840
+    log 1014.000 hit 69 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1014.000 wrong 61 at 4560; the nearest open note is 72 at 4560 staff 0, 0 ms
+    log 1014.240 missed 72 at 4560 staff 0, waited 240 ms
+    log 1014.240 not the nearest position at 4560 staff 0: [81], 9 half steps; [57, 64, 69, 72] is 0
+    log 1014.500 released 69 after 500 of 500 ms, 100 asked at 4560
+    log 1016.500 released 57 after 3995 of 4000 ms, 3000 asked at 3840
+    log 1016.500 released 64 after 3995 of 4000 ms, 3000 asked at 3840
+    log 1016.500 hit 53 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1016.500 hit 60 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1016.500 hit 69 0 ms at 5760 staff 0, green, 120 ms allowed
+16.50 playing, exercise 0, row 0 · share 694 · 0 of 0
+    log 1016.740 missed 77 at 5760 staff 0, waited 240 ms
+    log 1016.800 no mistake 77: a tone of the chord in another octave
+    log 1017.952 released 69 after 1450 of 1500 ms, 650 asked at 5760
+    log 1018.000 hit 69 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1018.000 hit 77 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1018.100 released 77 after 100 of 500 ms, 100 asked at 6480
+    log 1018.500 released 69 after 500 of 500 ms, 100 asked at 6480
+    log 1020.432 released 60 after 3924 of 4000 ms, 3000 asked at 5760
+    log 1020.432 hit 60 -70 ms at 7680 staff 1, green, 120 ms allowed
+    log 1020.500 released 53 after 3995 of 4000 ms, 3000 asked at 5760
+    log 1020.500 hit 72 0 ms at 7680 staff 0, green, 120 ms allowed
+    log 1020.500 hit 76 0 ms at 7680 staff 0, green, 120 ms allowed
+20.50 playing, exercise 0, row 1 · share 729 · 0 of 0
+    log 1020.592 hit 67 90 ms at 7680 staff 1, green, 120 ms allowed
+    log 1020.792 released 76 after 289 of 1500 ms, 650 asked at 7680
+    log 1020.792 too short 76 at 7680 staff 0: the key came up after 289 ms, 650 asked
+    log 1021.952 released 72 after 1450 of 1500 ms, 650 asked at 7680
+    log 1022.000 hit 72 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1022.000 hit 76 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1022.500 released 72 after 500 of 500 ms, 100 asked at 8400
+    log 1022.500 released 76 after 500 of 500 ms, 100 asked at 8400
+    log 1024.500 judged I-V-vi-IV:open:numerals:charleston: 21 green, 4 yellow, 5 red of 30, 1 other keys; timing within 120 ms, 100 % of the way to the next note; 5 wrong, 4 of 30 yellow for time or length, 10 % allowed; yellow at 0 staff 0: E short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s; red at 720 staff 0: C missed; yellow at 1920 staff 1: G short, held 1.6 of 4 s, a dotted quarter is 1.5 s, green from 3 s; yellow at 1920 staff 0: G short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s; red at 1920 staff 0: B missed; red at 4560 staff 0: The right notes, but not the position nearest to the chord before: A E A C is 0 half steps away, A 9; red at 4560 staff 0: C♯ played instead of C; red at 5760 staff 0: F missed; yellow at 7680 staff 0: E short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s
+    log 1024.500 exercise I-V-vi-IV:open:numerals:charleston in C right 0.766 staves [0.675, 0.95] tempo 60
+    log 1024.500 push set/I-V-vi-IV:open/charleston/1 mistake: not clean at 60: 4 in free tempo, then 40
+    log 1024.500 report 77% right · not clean at 60: bar 1 of 5: C missed; bar 2 of 5: B missed; 7 more · 4 in free tempo, then 40
+    log 1024.500 line 12 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1024.500 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1024.500 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 1 of 4
+    log 1024.500 hit 64 at 0 staff 0, no beat
+    log 1024.500 hit 55 at 0 staff 1, no beat
+    log 1024.500 free 61: not what comes at 0
+    log 1024.500 hit 48 at 0 staff 1, no beat
+    log 1024.500 hit 72 at 0 staff 0, no beat
+    log 1024.500 released 60 after 4070 of 4000 ms, 3000 asked at 7680
+    log 1024.500 released 67 after 3909 of 4000 ms, 3000 asked at 7680
+24.50 what to do, number 2: Progressions | Left hand root and fifth, right hand third and root, close to the chord before. Each twice: on the first beat, and half a beat before the third. No beat: play it as often as you like, then press Done.
+  Practice round: Nothing of this round is graded or counted. After it the same music comes graded.
+  On the page: The chords as numbers over empty bars. Only the first chord is written out, to show where to begin. The right notes of a bar appear when the next one begins.
+  What to play: One chord for each symbol. Left hand root and fifth, right hand third and root, close to the chord before. Each twice: on the first beat, and half a beat before the third.
+  Chord symbols: The letter is the root: Dm7 is built on D. Nothing after it, or M: a major chord, 1 3 5. m: a minor chord. 7: add the seventh, a whole step below the octave. maj7: add the seventh a half step below the octave. dim, ø and m7♭5: a low third and a low fifth. A letter after a slash, as in C/E, is the bass note.
+  I V vi IV: The numbers are the places of the chords in the key: 1 is the chord on the first note of the key, 5 the one on the fifth. A dash is a minor chord, ° a diminished one. You play the same progression in every key.
+  From easy to hard: One chord, two chords, then progressions from songs, blues and jazz. First only the root, then the chord from its root up, the chord closest to the one before, chords without their root, and finally a triad of another root over third and seventh.
+24.50 playing, exercise 1, row 2 · asks whether it is done · share 729 · 0 of 0 · says 77% right · not clean at 60: bar 1 of 5: C missed; bar 2 of 5: B missed; 7 more · 4 in free tempo, then 40 · figures on the beat on average · ± 32 ms
+24.50 playing, exercise 1, row 2 · asks whether it is done · share 767 · 0 of 0 · says 77% right · not clean at 60: bar 1 of 5: C missed; bar 2 of 5: B missed; 7 more · 4 in free tempo, then 40 · figures on the beat on average · ± 32 ms
+    log 1024.804 hit 64 at 720 staff 0, no beat
+    log 1024.804 hit 72 at 720 staff 0, no beat
+    log 1025.108 hit 62 at 1920 staff 1, no beat
+    log 1025.108 hit 55 at 1920 staff 1, no beat
+    log 1025.108 hit 71 at 1920 staff 0, no beat
+    log 1025.108 hit 67 at 1920 staff 0, no beat
+    log 1025.412 hit 67 at 2640 staff 0, no beat
+    log 1025.412 hit 71 at 2640 staff 0, no beat
+    log 1025.716 hit 64 at 3840 staff 1, no beat
+    log 1025.716 hit 57 at 3840 staff 1, no beat
+    log 1025.716 hit 72 at 3840 staff 0, no beat
+    log 1026.020 hit 69 at 3840 staff 0, no beat
+    log 1026.020 hit 72 at 4560 staff 0, no beat
+    log 1026.324 hit 53 at 5760 staff 1, no beat
+    log 1026.324 hit 69 at 5760 staff 0, no beat
+    log 1026.324 free 61: not what comes at 5760
+    log 1026.628 free 69: no place in the music is certain
+    log 1026.628 free 89: no place in the music is certain
+    log 1026.932 hit 69 at 6480 staff 0, no beat
+    log 1026.932 hit 77 at 6480 staff 0, no beat
+    log 1026.932 hit 67 at 7680 staff 1, no beat
+    log 1026.932 free 61: not what comes at 7680
+    log 1026.932 hit 76 at 7680 staff 0, no beat
+    log 1026.932 hit 60 at 7680 staff 1, no beat
+    log 1026.932 hit 72 at 7680 staff 0, no beat
+26.93 playing, exercise 1, row 3 · asks whether it is done · share 767 · 0 of 0 · says 77% right · not clean at 60: bar 1 of 5: C missed; bar 2 of 5: B missed; 7 more · 4 in free tempo, then 40 · figures on the beat on average · ± 32 ms
+    log 1027.236 hit 76 at 8400 staff 0, no beat
+    log 1027.236 hit 72 at 8400 staff 0, no beat
+    log 1027.540 done with I-V-vi-IV:open:numerals:charleston
+    log 1027.540 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1027.540 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1027.540 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 2 of 4
+27.54 playing, exercise 2, row 4 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1027.844 hit 64 at 0 staff 0, no beat
+    log 1027.844 hit 55 at 0 staff 1, no beat
+    log 1027.844 hit 48 at 0 staff 1, no beat
+    log 1027.844 free 61: not what comes at 0
+    log 1028.148 hit 64 at 720 staff 0, no beat
+    log 1028.148 free 61: not what comes at 720
+    log 1028.148 hit 72 at 720 staff 0, no beat
+    log 1028.452 hit 62 at 1920 staff 1, no beat
+    log 1028.452 hit 55 at 1920 staff 1, no beat
+    log 1028.452 hit 71 at 1920 staff 0, no beat
+    log 1028.452 hit 67 at 1920 staff 0, no beat
+    log 1028.756 hit 67 at 2640 staff 0, no beat
+    log 1028.756 free 61: not what comes at 2640
+    log 1028.756 hit 71 at 2640 staff 0, no beat
+    log 1029.060 hit 64 at 3840 staff 1, no beat
+    log 1029.060 hit 57 at 3840 staff 1, no beat
+    log 1029.060 hit 69 at 3840 staff 0, no beat
+    log 1029.060 hit 72 at 3840 staff 0, no beat
+    log 1029.364 hit 69 at 4560 staff 0, no beat
+    log 1029.364 hit 72 at 4560 staff 0, no beat
+    log 1029.364 hit 60 at 5760 staff 1, no beat
+    log 1029.668 hit 53 at 5760 staff 1, no beat
+    log 1029.668 hit 69 at 5760 staff 0, no beat
+    log 1029.668 free 61: not what comes at 5760
+    log 1029.668 hit 77 at 5760 staff 0, no beat
+    log 1029.668 hit 60 at 7680 staff 1, no beat
+29.67 playing, exercise 2, row 5 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1029.972 hit 77 at 6480 staff 0, no beat
+29.98 playing, exercise 2, row 4 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1030.276 hit 67 at 7680 staff 1, no beat
+    log 1030.276 hit 76 at 7680 staff 0, no beat
+    log 1030.276 hit 60 at 7680 staff 1, no beat
+    log 1030.276 hit 72 at 7680 staff 0, no beat
+    log 1030.276 free 61: not what comes at 8400
+30.28 playing, exercise 2, row 5 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1030.580 hit 76 at 8400 staff 0, no beat
+    log 1030.580 free 61: not what comes at 8400
+    log 1030.884 done with I-V-vi-IV:open:numerals:charleston
+    log 1030.884 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1030.884 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1030.884 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 3 of 4
+30.88 playing, exercise 3, row 6 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1031.188 hit 64 at 0 staff 0, no beat
+    log 1031.188 hit 55 at 0 staff 1, no beat
+    log 1031.188 hit 48 at 0 staff 1, no beat
+    log 1031.188 hit 72 at 0 staff 0, no beat
+    log 1031.492 hit 64 at 720 staff 0, no beat
+    log 1031.492 hit 72 at 720 staff 0, no beat
+    log 1031.796 hit 62 at 1920 staff 1, no beat
+    log 1031.796 hit 55 at 1920 staff 1, no beat
+    log 1031.796 hit 71 at 1920 staff 0, no beat
+    log 1031.796 hit 67 at 1920 staff 0, no beat
+    log 1032.100 hit 67 at 2640 staff 0, no beat
+    log 1032.100 hit 71 at 2640 staff 0, no beat
+    log 1032.404 hit 64 at 3840 staff 1, no beat
+    log 1032.404 hit 57 at 3840 staff 1, no beat
+    log 1032.404 hit 69 at 3840 staff 0, no beat
+    log 1032.404 hit 72 at 3840 staff 0, no beat
+    log 1032.708 hit 69 at 4560 staff 0, no beat
+    log 1032.708 hit 72 at 4560 staff 0, no beat
+    log 1033.012 hit 53 at 5760 staff 1, no beat
+    log 1033.012 hit 69 at 5760 staff 0, no beat
+    log 1033.012 hit 77 at 5760 staff 0, no beat
+    log 1033.012 hit 77 at 6480 staff 0, no beat
+    log 1033.012 free 72: no place in the music is certain
+    log 1033.316 hit 60 at 5760 staff 1, no beat
+    log 1033.316 hit 69 at 6480 staff 0, no beat
+    log 1033.316 hit 77 at 6480 staff 0, no beat
+33.32 playing, exercise 3, row 7 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1033.620 hit 67 at 7680 staff 1, no beat
+    log 1033.620 hit 76 at 7680 staff 0, no beat
+    log 1033.620 hit 60 at 7680 staff 1, no beat
+    log 1033.620 hit 72 at 7680 staff 0, no beat
+    log 1033.924 hit 76 at 8400 staff 0, no beat
+    log 1033.924 hit 72 at 8400 staff 0, no beat
+    log 1034.228 done with I-V-vi-IV:open:numerals:charleston
+    log 1034.228 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1034.228 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1034.228 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 4 of 4
+34.23 playing, exercise 4, row 8 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1034.532 hit 64 at 0 staff 0, no beat
+    log 1034.532 hit 55 at 0 staff 1, no beat
+    log 1034.532 hit 48 at 0 staff 1, no beat
+    log 1034.532 hit 72 at 0 staff 0, no beat
+    log 1034.532 hit 72 at 720 staff 0, no beat
+    log 1034.836 hit 64 at 720 staff 0, no beat
+    log 1034.836 free 72: no place in the music is certain
+    log 1035.140 free 61: no place in the music is certain
+    log 1035.140 free 67: no place in the music is certain
+    log 1035.140 hit 55 at 1920 staff 1, no beat
+    log 1035.140 hit 71 at 1920 staff 0, no beat
+    log 1035.140 hit 67 at 1920 staff 0, no beat
+    log 1035.444 hit 67 at 2640 staff 0, no beat
+    log 1035.444 hit 71 at 2640 staff 0, no beat
+    log 1035.748 hit 64 at 3840 staff 1, no beat
+    log 1035.748 hit 57 at 3840 staff 1, no beat
+    log 1035.748 hit 69 at 3840 staff 0, no beat
+    log 1036.052 free 61: not what comes at 3840
+    log 1036.052 hit 72 at 3840 staff 0, no beat
+    log 1036.356 hit 53 at 5760 staff 1, no beat
+    log 1036.356 hit 69 at 5760 staff 0, no beat
+    log 1036.356 hit 77 at 5760 staff 0, no beat
+    log 1036.356 hit 60 at 5760 staff 1, no beat
+    log 1036.660 hit 69 at 6480 staff 0, no beat
+    log 1036.660 hit 77 at 6480 staff 0, no beat
+36.66 playing, exercise 4, row 9 · asks whether it is done · share 767 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1036.964 hit 67 at 7680 staff 1, no beat
+    log 1036.964 hit 76 at 7680 staff 0, no beat
+    log 1036.964 hit 60 at 7680 staff 1, no beat
+    log 1036.964 hit 72 at 7680 staff 0, no beat
+    log 1037.268 hit 76 at 8400 staff 0, no beat
+    log 1037.268 hit 72 at 8400 staff 0, no beat
+    log 1037.572 done with I-V-vi-IV:open:numerals:charleston
+    log 1037.572 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1037.572 exercise I-V-vi-IV:open:numerals:charleston in C at 1042.371 from 0: Four chords: I V vi IV
+C · open chord · charleston · 40 quarter notes a minute · try at 40
+37.57 playing, exercise 4, row 9 · share 767 · 0 of 0 · says Free tempo: now at 40
+    log 1037.876 3 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+37.88 what to do: number 1
+37.88 playing, exercise 5, row 10 · count 3 · share 767 · 0 of 0 · says Free tempo: now at 40
+39.38 playing, exercise 5, row 10 · count 2 · share 767 · 0 of 0 · says Free tempo: now at 40
+40.88 playing, exercise 5, row 10 · count 1 · share 767 · 0 of 0 · says Free tempo: now at 40
+    log 1042.376 hit 55 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1042.376 wrong 61 at 0; the nearest open note is 48 at 0 staff 1, 0 ms
+    log 1042.376 hit 72 0 ms at 0 staff 0, green, 120 ms allowed
+42.38 playing, exercise 5, row 10 · share 767 · 0 of 0 · says Free tempo: now at 40
+    log 1042.616 missed 48 at 0 staff 1, waited 240 ms
+    log 1042.616 missed 64 at 0 staff 0, waited 240 ms
+    log 1044.576 released 72 after 2200 of 2250 ms, 1050 asked at 0
+    log 1044.624 hit 64 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1044.624 hit 72 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1045.376 released 64 after 750 of 750 ms, 150 asked at 720
+    log 1045.376 released 72 after 750 of 750 ms, 150 asked at 720
+    log 1048.324 released 55 after 5950 of 6000 ms, 4800 asked at 0
+    log 1048.376 hit 55 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1048.376 hit 62 0 ms at 1920 staff 1, green, 120 ms allowed
+    log 1048.376 wrong 61 at 1920; the nearest open note is 67 at 1920 staff 0, 0 ms
+    log 1048.376 hit 71 0 ms at 1920 staff 0, green, 120 ms allowed
+48.38 playing, exercise 5, row 10 · share 750 · 0 of 0 · says Free tempo: now at 40
+    log 1048.396 wrong 61 at 1926; the nearest open note is 67 at 1920 staff 0, 19 ms
+    log 1048.616 missed 67 at 1920 staff 0, waited 240 ms
+    log 1050.576 released 71 after 2200 of 2250 ms, 1050 asked at 1920
+    log 1050.624 hit 67 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1050.624 wrong 61 at 2640; the nearest open note is 71 at 2640 staff 0, 0 ms
+    log 1050.864 missed 71 at 2640 staff 0, waited 240 ms
+    log 1051.376 released 67 after 750 of 750 ms, 150 asked at 2640
+    log 1054.376 released 55 after 5994 of 6000 ms, 4800 asked at 1920
+    log 1054.376 hit 57 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1054.376 hit 64 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1054.376 hit 69 0 ms at 3840 staff 0, green, 120 ms allowed
+    log 1054.376 hit 72 0 ms at 3840 staff 0, green, 120 ms allowed
+    log 1054.816 released 72 after 440 of 2250 ms, 1050 asked at 3840
+    log 1054.816 too short 72 at 3840 staff 0: the key came up after 440 ms, 1050 asked
+    log 1054.876 held too long 62 at 1920 staff 1, 6500 ms allowed
+54.98 playing, exercise 5, row 10 · share 709 · 0 of 0 · says Free tempo: now at 40
+    log 1056.576 released 69 after 2200 of 2250 ms, 1050 asked at 3840
+    log 1056.624 hit 69 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1056.624 hit 72 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1057.376 released 72 after 750 of 750 ms, 150 asked at 4560
+    log 1057.560 held too long 69 at 4560 staff 0, 937 ms allowed
+    log 1058.048 released 69 after 1424 of 750 ms, 150 asked at 4560
+    log 1059.776 released 62 after 11400 of 6000 ms, 4800 asked at 1920
+    log 1060.376 released 57 after 5994 of 6000 ms, 4800 asked at 3840
+    log 1060.376 released 64 after 5994 of 6000 ms, 4800 asked at 3840
+    log 1060.376 hit 53 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1060.376 hit 60 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1060.376 hit 69 0 ms at 5760 staff 0, green, 120 ms allowed
+    log 1060.376 hit 77 0 ms at 5760 staff 0, green, 120 ms allowed
+60.38 playing, exercise 5, row 10 · share 724 · 0 of 0 · says Free tempo: now at 40
+    log 1062.576 released 69 after 2200 of 2250 ms, 1050 asked at 5760
+    log 1062.576 released 77 after 2200 of 2250 ms, 1050 asked at 5760
+    log 1062.624 hit 69 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1062.624 wrong 61 at 6480; the nearest open note is 77 at 6480 staff 0, 0 ms
+    log 1062.864 missed 77 at 6480 staff 0, waited 240 ms
+    log 1063.376 released 69 after 750 of 750 ms, 150 asked at 6480
+    log 1066.324 released 60 after 5950 of 6000 ms, 4800 asked at 5760
+    log 1066.376 released 53 after 5994 of 6000 ms, 4800 asked at 5760
+    log 1066.376 hit 67 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1066.376 hit 72 0 ms at 7680 staff 0, green, 120 ms allowed
+    log 1066.376 wrong 61 at 7680; the nearest open note is 60 at 7680 staff 1, 0 ms
+66.38 playing, exercise 5, row 11 · share 736 · 0 of 0 · says Free tempo: now at 40
+    log 1066.616 missed 60 at 7680 staff 1, waited 240 ms
+    log 1066.616 missed 76 at 7680 staff 0, waited 240 ms
+    log 1068.576 released 72 after 2200 of 2250 ms, 1050 asked at 7680
+    log 1068.624 hit 72 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1068.624 hit 76 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1069.376 released 72 after 750 of 750 ms, 150 asked at 8400
+    log 1069.376 released 76 after 750 of 750 ms, 150 asked at 8400
+    log 1072.376 judged I-V-vi-IV:open:numerals:charleston: 20 green, 3 yellow, 7 red of 30, 6 other keys; timing within 120 ms, 100 % of the way to the next note; 8 wrong; red at 0 staff 1: C♯ played instead of C; red at 0 staff 0: E missed; yellow at 1920 staff 1: D long, held 11.4 instead of 6 s, green up to 6.5 s; red at 1920 staff 0: C♯ played instead of G; red at 1926 staff 1: C♯ extra: there is no note there; red at 2640 staff 0: C♯ played instead of B; yellow at 3840 staff 0: C short, held 0.44 of 2.25 s, an eighth is 0.75 s, green from 1.05 s; yellow at 4560 staff 0: A long, held 1424 instead of 750 ms, green up to 938 ms; red at 6480 staff 0: C♯ played instead of F; red at 7680 staff 1: C♯ played instead of C; red at 7680 staff 0: E missed
+    log 1072.376 exercise I-V-vi-IV:open:numerals:charleston in C right 0.693 staves [0.7, 0.681] tempo 40
+    log 1072.376 push set/I-V-vi-IV:open/charleston/1 mistake: not clean at 40: 4 in free tempo, then 20
+    log 1072.376 report 69% right · not clean at 40: bar 1 of 5: C♯ played instead of C; bar 1 of 5: E missed; 6 more · 4 in free tempo, then 20
+    log 1072.376 line 22 ready, late: the one before was over; 1 exercises stood there, 0 s to play
+    log 1072.376 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: it came late; set are 4 at 60 for the same key
+    log 1072.376 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 1 of 4
+    log 1072.376 hit 64 at 0 staff 0, no beat
+    log 1072.376 hit 55 at 0 staff 1, no beat
+    log 1072.376 hit 48 at 0 staff 1, no beat
+    log 1072.376 hit 72 at 0 staff 0, no beat
+    log 1072.376 released 67 after 6000 of 6000 ms, 4800 asked at 7680
+72.38 what to do: number 2
+72.38 playing, exercise 6, row 12 · asks whether it is done · share 736 · 0 of 0 · says 69% right · not clean at 40: bar 1 of 5: C♯ played instead of C; bar 1 of 5: E missed; 6 more · 4 in free tempo, then 20 · figures on the beat on average · ± 0 ms
+72.38 playing, exercise 6, row 12 · asks whether it is done · share 730 · 0 of 0 · says 69% right · not clean at 40: bar 1 of 5: C♯ played instead of C; bar 1 of 5: E missed; 6 more · 4 in free tempo, then 20 · figures on the beat on average · ± 0 ms
+    log 1072.680 hit 64 at 720 staff 0, no beat
+    log 1072.680 hit 72 at 720 staff 0, no beat
+    log 1072.984 hit 62 at 1920 staff 1, no beat
+    log 1072.984 hit 55 at 1920 staff 1, no beat
+    log 1072.984 hit 71 at 1920 staff 0, no beat
+    log 1072.984 hit 67 at 1920 staff 0, no beat
+    log 1073.288 hit 67 at 2640 staff 0, no beat
+    log 1073.288 hit 71 at 2640 staff 0, no beat
+    log 1073.592 hit 64 at 3840 staff 1, no beat
+    log 1073.592 hit 57 at 3840 staff 1, no beat
+    log 1073.592 hit 69 at 3840 staff 0, no beat
+    log 1073.592 hit 72 at 3840 staff 0, no beat
+    log 1073.896 hit 69 at 4560 staff 0, no beat
+    log 1073.896 hit 69 at 5760 staff 0, no beat
+    log 1073.896 hit 60 at 5760 staff 1, no beat
+    log 1074.200 hit 53 at 5760 staff 1, no beat
+    log 1074.200 hit 69 at 6480 staff 0, no beat
+    log 1074.200 hit 77 at 6480 staff 0, no beat
+    log 1074.200 hit 60 at 7680 staff 1, no beat
+74.20 playing, exercise 6, row 13 · asks whether it is done · share 730 · 0 of 0 · says 69% right · not clean at 40: bar 1 of 5: C♯ played instead of C; bar 1 of 5: E missed; 6 more · 4 in free tempo, then 20 · figures on the beat on average · ± 0 ms
+    log 1074.504 free 69: not what comes at 7680
+    log 1074.504 free 77: no place in the music is certain
+    log 1074.808 hit 77 at 5760 staff 0, no beat
+    log 1074.808 hit 67 at 7680 staff 1, no beat
+    log 1074.808 hit 76 at 7680 staff 0, no beat
+    log 1074.808 hit 60 at 7680 staff 1, no beat
+    log 1074.808 hit 72 at 7680 staff 0, no beat
+    log 1075.112 hit 76 at 8400 staff 0, no beat
+    log 1075.112 hit 72 at 8400 staff 0, no beat
+    log 1075.416 done with I-V-vi-IV:open:numerals:charleston
+    log 1075.416 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1075.416 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1075.416 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 2 of 4
+75.42 playing, exercise 7, row 14 · asks whether it is done · share 730 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1075.720 hit 64 at 0 staff 0, no beat
+    log 1075.720 hit 64 at 720 staff 0, no beat
+    log 1075.720 free 55: no place in the music is certain
+    log 1075.720 hit 48 at 0 staff 1, no beat
+    log 1075.720 hit 55 at 0 staff 1, no beat
+    log 1075.720 hit 72 at 0 staff 0, no beat
+    log 1076.024 hit 64 at 720 staff 0, no beat
+    log 1076.024 hit 72 at 720 staff 0, no beat
+    log 1076.328 hit 62 at 1920 staff 1, no beat
+    log 1076.328 hit 55 at 1920 staff 1, no beat
+    log 1076.328 hit 67 at 1920 staff 0, no beat
+    log 1076.328 hit 71 at 1920 staff 0, no beat
+    log 1076.328 hit 67 at 2640 staff 0, no beat
+    log 1076.632 free 67: no place in the music is certain
+    log 1076.632 hit 71 at 2640 staff 0, no beat
+    log 1076.632 free: from 0 on once more
+    log 1076.936 hit 57 at 3840 staff 1, no beat
+    log 1076.936 free 61: not what comes at 3840
+    log 1076.936 hit 72 at 3840 staff 0, no beat
+    log 1077.240 hit 69 at 3840 staff 0, no beat
+    log 1077.240 hit 72 at 4560 staff 0, no beat
+    log 1077.240 free 61: not what comes at 4560
+    log 1077.544 hit 53 at 5760 staff 1, no beat
+    log 1077.544 hit 69 at 5760 staff 0, no beat
+    log 1077.544 hit 77 at 5760 staff 0, no beat
+    log 1077.544 free 61: not what comes at 5760
+    log 1077.848 hit 69 at 6480 staff 0, no beat
+    log 1077.848 hit 77 at 6480 staff 0, no beat
+    log 1077.848 free 77: not what comes at 7680
+77.85 playing, exercise 7, row 15 · asks whether it is done · share 730 · 0 of 0 · says Free tempo: round 1 of 4 in free tempo
+    log 1078.152 hit 67 at 7680 staff 1, no beat
+    log 1078.152 hit 76 at 7680 staff 0, no beat
+    log 1078.152 hit 76 at 8400 staff 0, no beat
+    log 1078.152 hit 72 at 8400 staff 0, no beat
+    log 1078.152 free 72: no place in the music is certain
+    log 1078.456 hit 60 at 7680 staff 1, no beat
+    log 1078.456 hit 72 at 7680 staff 0, no beat
+    log 1078.456 hit 72 at 8400 staff 0, no beat
+    log 1078.760 done with I-V-vi-IV:open:numerals:charleston
+    log 1078.760 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1078.760 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1078.760 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 3 of 4
+78.76 playing, exercise 8, row 16 · asks whether it is done · share 730 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1079.064 hit 64 at 0 staff 0, no beat
+    log 1079.064 hit 55 at 0 staff 1, no beat
+    log 1079.064 hit 48 at 0 staff 1, no beat
+    log 1079.064 hit 72 at 0 staff 0, no beat
+    log 1079.368 hit 64 at 720 staff 0, no beat
+    log 1079.368 hit 72 at 720 staff 0, no beat
+    log 1079.672 hit 62 at 1920 staff 1, no beat
+    log 1079.672 hit 55 at 1920 staff 1, no beat
+    log 1079.672 hit 71 at 1920 staff 0, no beat
+    log 1079.672 hit 67 at 1920 staff 0, no beat
+    log 1079.976 hit 67 at 2640 staff 0, no beat
+    log 1079.976 hit 71 at 2640 staff 0, no beat
+    log 1080.280 hit 64 at 3840 staff 1, no beat
+    log 1080.280 hit 57 at 3840 staff 1, no beat
+    log 1080.280 hit 72 at 3840 staff 0, no beat
+    log 1080.584 hit 69 at 3840 staff 0, no beat
+    log 1080.584 hit 72 at 4560 staff 0, no beat
+    log 1080.888 hit 53 at 5760 staff 1, no beat
+    log 1080.888 hit 69 at 5760 staff 0, no beat
+    log 1080.888 hit 77 at 5760 staff 0, no beat
+    log 1080.888 free 61: not what comes at 5760
+    log 1080.888 hit 60 at 5760 staff 1, no beat
+    log 1081.192 free 61: not what comes at 6480
+    log 1081.192 hit 77 at 6480 staff 0, no beat
+    log 1081.496 hit 67 at 7680 staff 1, no beat
+    log 1081.496 hit 76 at 7680 staff 0, no beat
+    log 1081.496 hit 60 at 7680 staff 1, no beat
+    log 1081.496 hit 72 at 7680 staff 0, no beat
+81.50 playing, exercise 8, row 17 · asks whether it is done · share 730 · 0 of 0 · says Free tempo: round 2 of 4 in free tempo
+    log 1081.800 hit 76 at 8400 staff 0, no beat
+    log 1081.800 free 61: not what comes at 8400
+    log 1082.104 done with I-V-vi-IV:open:numerals:charleston
+    log 1082.104 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1082.104 0 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+    log 1082.104 practice round I-V-vi-IV:open:numerals:charleston in C at 0.0 from 0: Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 4 of 4
+82.10 playing, exercise 9, row 18 · asks whether it is done · share 730 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1082.408 hit 64 at 0 staff 0, no beat
+    log 1082.408 hit 55 at 0 staff 1, no beat
+    log 1082.408 hit 48 at 0 staff 1, no beat
+    log 1082.408 hit 72 at 0 staff 0, no beat
+    log 1082.408 free 61: not what comes at 720
+    log 1082.712 hit 64 at 720 staff 0, no beat
+    log 1083.016 hit 62 at 1920 staff 1, no beat
+    log 1083.016 hit 55 at 1920 staff 1, no beat
+    log 1083.016 hit 67 at 1920 staff 0, no beat
+    log 1083.320 hit 67 at 2640 staff 0, no beat
+    log 1083.320 hit 71 at 2640 staff 0, no beat
+    log 1083.624 hit 64 at 3840 staff 1, no beat
+    log 1083.624 hit 57 at 3840 staff 1, no beat
+    log 1083.624 hit 69 at 3840 staff 0, no beat
+    log 1083.624 hit 69 at 4560 staff 0, no beat
+    log 1083.624 hit 72 at 4560 staff 0, no beat
+    log 1083.928 hit 69 at 5760 staff 0, no beat
+    log 1083.928 hit 60 at 5760 staff 1, no beat
+    log 1084.232 free 69: no place in the music is certain
+    log 1084.232 free 53: no place in the music is certain
+    log 1084.232 free 60: no place in the music is certain
+    log 1084.232 hit 69 at 6480 staff 0, no beat
+    log 1084.232 hit 77 at 6480 staff 0, no beat
+    log 1084.232 hit 60 at 7680 staff 1, no beat
+    log 1084.232 hit 72 at 7680 staff 0, no beat
+84.24 playing, exercise 9, row 19 · asks whether it is done · share 730 · 0 of 0 · says Free tempo: round 3 of 4 in free tempo
+    log 1084.536 free 69: not what comes at 7680
+    log 1084.536 free 77: no place in the music is certain
+    log 1084.840 hit 72 at 3840 staff 0, no beat
+    log 1084.840 hit 53 at 5760 staff 1, no beat
+    log 1084.840 hit 67 at 7680 staff 1, no beat
+    log 1084.840 hit 76 at 7680 staff 0, no beat
+    log 1084.840 hit 60 at 7680 staff 1, no beat
+    log 1084.840 hit 72 at 7680 staff 0, no beat
+    log 1085.144 hit 76 at 8400 staff 0, no beat
+    log 1085.144 hit 72 at 8400 staff 0, no beat
+    log 1085.448 done with I-V-vi-IV:open:numerals:charleston
+    log 1085.448 practice round I-V-vi-IV:open:numerals:charleston in C in free tempo
+    log 1085.448 exercise I-V-vi-IV:open:numerals:charleston in C at 1091.747 from 0: Four chords: I V vi IV
+C · open chord · charleston · 20 quarter notes a minute · try at 20
+85.45 playing, exercise 9, row 19 · share 730 · 0 of 0 · says Free tempo: now at 20
+    log 1085.752 2 beats counted before I-V-vi-IV:open:numerals:charleston, 0 silent, 0 to look: as set; set are 4 at 60 for the same key
+85.75 what to do: number 1
+85.75 playing, exercise 10, row 20 · count 2 · share 730 · 0 of 0 · says Free tempo: now at 20
+88.75 playing, exercise 10, row 20 · count 1 · share 730 · 0 of 0 · says Free tempo: now at 20
+    log 1091.752 hit 48 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1091.752 hit 55 0 ms at 0 staff 1, green, 120 ms allowed
+    log 1091.752 hit 64 0 ms at 0 staff 0, green, 120 ms allowed
+91.75 playing, exercise 10, row 20 · share 730 · 0 of 0 · says Free tempo: now at 20
+    log 1091.992 missed 72 at 0 staff 0, waited 240 ms
+    log 1092.052 no mistake 72: a tone of the chord in another octave
+    log 1096.200 released 64 after 4450 of 4500 ms, 3300 asked at 0
+    log 1096.252 hit 64 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1096.252 hit 72 0 ms at 720 staff 0, green, 120 ms allowed
+    log 1096.552 released 72 after 299 of 1500 ms, 300 asked at 720
+    log 1096.552 too short 72 at 720 staff 0: the key came up after 299 ms, 300 asked
+    log 1097.752 released 64 after 1500 of 1500 ms, 300 asked at 720
+    log 1103.680 released 55 after 11924 of 12000 ms, 10800 asked at 0
+    log 1103.680 hit 55 -69 ms at 1920 staff 1, green, 120 ms allowed
+    log 1103.752 released 48 after 11994 of 12000 ms, 10800 asked at 0
+    log 1103.752 hit 67 0 ms at 1920 staff 0, green, 120 ms allowed
+    log 1103.752 hit 71 0 ms at 1920 staff 0, green, 120 ms allowed
+103.75 playing, exercise 10, row 20 · share 731 · 0 of 0 · says Free tempo: now at 20
+    log 1103.840 hit 62 89 ms at 1920 staff 1, green, 120 ms allowed
+    log 1104.640 released 71 after 890 of 4500 ms, 3300 asked at 1920
+    log 1104.640 too short 71 at 1920 staff 0: the key came up after 890 ms, 3300 asked
+    log 1108.200 released 67 after 4450 of 4500 ms, 3300 asked at 1920
+    log 1108.252 hit 67 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1108.252 hit 71 0 ms at 2640 staff 0, green, 120 ms allowed
+    log 1109.752 released 67 after 1500 of 1500 ms, 300 asked at 2640
+    log 1109.752 released 71 after 1500 of 1500 ms, 300 asked at 2640
+    log 1115.752 released 55 after 12064 of 12000 ms, 10800 asked at 1920
+    log 1115.752 released 62 after 11904 of 12000 ms, 10800 asked at 1920
+    log 1115.752 hit 57 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1115.752 hit 64 0 ms at 3840 staff 1, green, 120 ms allowed
+    log 1115.752 hit 69 0 ms at 3840 staff 0, green, 120 ms allowed
+    log 1115.752 wrong 61 at 3840; the nearest open note is 72 at 3840 staff 0, 0 ms
+115.75 playing, exercise 10, row 20 · share 747 · 0 of 0 · says Free tempo: now at 20
+    log 1115.992 missed 72 at 3840 staff 0, waited 240 ms
+    log 1115.992 not the nearest position at 3840 staff 1: [57, 64, 81], 14 half steps; [57, 64, 69, 72] is 7
+    log 1120.200 released 69 after 4450 of 4500 ms, 3300 asked at 3840
+    log 1120.252 hit 72 0 ms at 4560 staff 0, green, 120 ms allowed
+    log 1120.340 hit 69 89 ms at 4560 staff 0, green, 120 ms allowed
+    log 1121.752 released 72 after 1500 of 1500 ms, 300 asked at 4560
+    log 1121.752 released 69 after 1410 of 1500 ms, 300 asked at 4560
+    log 1127.752 released 57 after 11994 of 12000 ms, 10800 asked at 3840
+    log 1127.752 released 64 after 11994 of 12000 ms, 10800 asked at 3840
+    log 1127.752 hit 53 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1127.752 hit 60 0 ms at 5760 staff 1, green, 120 ms allowed
+    log 1127.752 hit 69 0 ms at 5760 staff 0, green, 120 ms allowed
+    log 1127.752 hit 77 0 ms at 5760 staff 0, green, 120 ms allowed
+127.75 playing, exercise 10, row 20 · share 715 · 0 of 0 · says Free tempo: now at 20
+    log 1128.640 released 77 after 890 of 4500 ms, 3300 asked at 5760
+    log 1128.640 too short 77 at 5760 staff 0: the key came up after 890 ms, 3300 asked
+    log 1132.200 released 69 after 4450 of 4500 ms, 3300 asked at 5760
+    log 1132.252 hit 69 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1132.252 hit 77 0 ms at 6480 staff 0, green, 120 ms allowed
+    log 1132.852 released 69 after 599 of 1500 ms, 300 asked at 6480
+    log 1133.000 no mistake 69: a tone of the chord in another octave
+    log 1133.752 released 77 after 1500 of 1500 ms, 300 asked at 6480
+    log 1139.700 released 60 after 11950 of 12000 ms, 10800 asked at 5760
+    log 1139.752 released 53 after 11994 of 12000 ms, 10800 asked at 5760
+    log 1139.752 hit 60 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1139.752 hit 67 0 ms at 7680 staff 1, green, 120 ms allowed
+    log 1139.752 hit 72 0 ms at 7680 staff 0, green, 120 ms allowed
+    log 1139.752 hit 76 0 ms at 7680 staff 0, green, 120 ms allowed
+139.75 playing, exercise 10, row 21 · share 729 · 0 of 0 · says Free tempo: now at 20
+    log 1144.200 released 72 after 4450 of 4500 ms, 3300 asked at 7680
+    log 1144.200 released 76 after 4450 of 4500 ms, 3300 asked at 7680
+    log 1144.252 hit 72 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1144.252 hit 76 0 ms at 8400 staff 0, green, 120 ms allowed
+    log 1144.852 released 72 after 599 of 1500 ms, 300 asked at 8400
+    log 1145.000 no mistake 72: a tone of the chord in another octave
+    log 1145.752 released 76 after 1500 of 1500 ms, 300 asked at 8400
+    log 1150.004 harmony stops after 10 exercises
+150.00 stopped, exercise 10, row 21 · share 729 · 0 of 0 · says Free tempo: now at 20
+150.00 exercise 0: I-V-vi-IV:open:numerals:charleston, C, 60 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · 60 quarter notes a minute · try at 60, all by the player, hand both
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks yggr-ggyrgg-ygggrr-gggrgg-gggygg-gg, 23.0 of 30
+  signs 
+  off at 0: short | E short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s
+  wrong at 720: missed | C missed
+  off at 1920: short | G short, held 1.6 of 4 s, a dotted quarter is 1.5 s, green from 3 s
+  off at 1920: short | G short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s
+  wrong at 1920: missed | B missed
+  wrong at 4560: not the nearest position | The right notes, but not the position nearest to the chord before: A E A C is 0 half steps away, A 9
+  wrong at 4560: played C♯ | C♯ played instead of C
+  wrong at 5760: missed | F missed
+  off at 7680: short | E short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s
+  wrong keys 61@4560
+  21 green, 4 yellow, 5 red of 30, 1 other keys; timing within 120 ms, 100 % of the way to the next note; 5 wrong, 4 of 30 yellow for time or length, 10 % allowed; yellow at 0 staff 0: E short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s; red at 720 staff 0: C missed; yellow at 1920 staff 1: G short, held 1.6 of 4 s, a dotted quarter is 1.5 s, green from 3 s; yellow at 1920 staff 0: G short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s; red at 1920 staff 0: B missed; red at 4560 staff 0: The right notes, but not the position nearest to the chord before: A E A C is 0 half steps away, A 9; red at 4560 staff 0: C♯ played instead of C; red at 5760 staff 0: F missed; yellow at 7680 staff 0: E short, held 0.29 of 1.5 s, an eighth is 0.5 s, green from 0.65 s
+150.00 exercise 1: I-V-vi-IV:open:numerals:charleston, C, 40 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks gggg-gg----------g---g----g---gg---, 0.0 of 0
+  signs 
+
+  wrong keys 
+  11 green, 0 yellow, 0 red of 30, 3 other keys; no beat; not to its end
+150.00 exercise 2: I-V-vi-IV:open:numerals:charleston, C, 40 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks g-gg-gggggg-gggggg-gg---g---gg-g-gg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  23 green, 0 yellow, 0 red of 30, 6 other keys; no beat; not to its end
+150.00 exercise 3: I-V-vi-IV:open:numerals:charleston, C, 40 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks gggg-gggggg-gg--gg-----gg---gggg-gg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  22 green, 0 yellow, 0 red of 30, 0 other keys; no beat; clean
+150.00 exercise 4: I-V-vi-IV:open:numerals:charleston, C, 40 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks gggg-gggg---g-gg---gggg---gggg---gg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  21 green, 0 yellow, 0 red of 30, 1 other keys; no beat; not to its end
+150.00 exercise 5: I-V-vi-IV:open:numerals:charleston, C, 40 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · 40 quarter notes a minute · try at 40, all by the player, hand both
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks rggg-rgrggr-gygyyg-gggggr-gggrgg-rg, 21.5 of 31
+  signs 
+  wrong at 0: played C♯ | C♯ played instead of C
+  wrong at 0: missed | E missed
+  off at 1920: long | D long, held 11.4 instead of 6 s, green up to 6.5 s
+  wrong at 1920: played C♯ | C♯ played instead of G
+  wrong at 2640: played C♯ | C♯ played instead of B
+  off at 3840: short | C short, held 0.44 of 2.25 s, an eighth is 0.75 s, green from 1.05 s
+  off at 4560: long | A long, held 1424 instead of 750 ms, green up to 938 ms
+  wrong at 6480: played C♯ | C♯ played instead of F
+  wrong at 7680: played C♯ | C♯ played instead of C
+  wrong at 7680: missed | E missed
+  wrong at 1926: extra | C♯ extra: there is no note there
+  wrong keys 61@0 61@1920 61@1926 61@2640 61@6480 61@7680
+  20 green, 3 yellow, 7 red of 30, 6 other keys; timing within 120 ms, 100 % of the way to the next note; 8 wrong; red at 0 staff 1: C♯ played instead of C; red at 0 staff 0: E missed; yellow at 1920 staff 1: D long, held 11.4 instead of 6 s, green up to 6.5 s; red at 1920 staff 0: C♯ played instead of G; red at 1926 staff 1: C♯ extra: there is no note there; red at 2640 staff 0: C♯ played instead of B; yellow at 3840 staff 0: C short, held 0.44 of 2.25 s, an eighth is 0.75 s, green from 1.05 s; yellow at 4560 staff 0: A long, held 1424 instead of 750 ms, green up to 938 ms; red at 6480 staff 0: C♯ played instead of F; red at 7680 staff 1: C♯ played instead of C; red at 7680 staff 0: E missed
+150.00 exercise 6: I-V-vi-IV:open:numerals:charleston, C, 20 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 1 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks gggg-gggggg-gg--g------gg---gggg-gg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  21 green, 0 yellow, 0 red of 30, 1 other keys; no beat; not to its end
+150.00 exercise 7: I-V-vi-IV:open:numerals:charleston, C, 20 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 2 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks ------g-g-g-g-gg-g-g-gggg-g---gg---, 0.0 of 0
+  signs 
+
+  wrong keys 
+  15 green, 0 yellow, 0 red of 30, 4 other keys; no beat; not to its end
+150.00 exercise 8: I-V-vi-IV:open:numerals:charleston, C, 20 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 3 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks gggg-gggggg-gggg-g-gggg-g-gggg-g-gg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  27 green, 0 yellow, 0 red of 30, 3 other keys; no beat; not to its end
+150.00 exercise 9: I-V-vi-IV:open:numerals:charleston, C, 20 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · Free tempo, round 4 of 4, all by the player, hand both, in free tempo
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks ggg--ggg----gg--gg---g----gggggg-gg, 0.0 of 0
+  signs 
+
+  wrong keys 
+  19 green, 0 yellow, 0 red of 30, 2 other keys; no beat; not to its end
+150.00 exercise 10: I-V-vi-IV:open:numerals:charleston, C, 20 a minute, 9600 long, Four chords: I V vi IV
+C · open chord · charleston · 20 quarter notes a minute · try at 20, all by the player, hand both
+  notes 0+720:64 0+720:72 720+240:64 720+240:72 960+960:0 0+1920:48l 0+1920:55l 1920+720:67 1920+720:71 2640+240:67 2640+240:71 2880+960:0 1920+1920:55l 1920+1920:62l 3840+720:69 3840+720:72 4560+240:69 4560+240:72 4800+960:0 3840+1920:57l 3840+1920:64l 5760+720:69 5760+720:77 6480+240:69 6480+240:77 6720+960:0 5760+1920:53l 5760+1920:60l 7680+720:72 7680+720:76 8400+240:72 8400+240:76 8640+960:0 7680+1920:60l 7680+1920:67l
+  marks grgy-gggygg-ggrrgg-rrgygg-gg-------, 23.5 of 30
+  signs 
+  wrong at 0: missed | C missed
+  off at 720: short | C short, held 0.3 of 1.5 s, green from 0.3 s
+  off at 1920: short | B short, held 0.89 of 4.5 s, an eighth is 1.5 s, green from 3.3 s
+  wrong at 3840: not the nearest position | The right notes, but not the position nearest to the chord before: A E A C is 7 half steps away, A E A 14
+  wrong at 3840: not the nearest position | 
+  wrong at 3840: not the nearest position | 
+  wrong at 3840: played C♯ | C♯ played instead of C
+  off at 5760: short | F short, held 0.89 of 4.5 s, an eighth is 1.5 s, green from 3.3 s
+  wrong keys 61@3840
+  22 green, 3 yellow, 5 red of 30, 1 other keys; timing within 120 ms, 100 % of the way to the next note; 5 wrong; red at 0 staff 0: C missed; yellow at 720 staff 0: C short, held 0.3 of 1.5 s, green from 0.3 s; yellow at 1920 staff 0: B short, held 0.89 of 4.5 s, an eighth is 1.5 s, green from 3.3 s; red at 3840 staff 1: The right notes, but not the position nearest to the chord before: A E A C is 7 half steps away, A E A 14; red at 3840 staff 1: ; red at 3840 staff 0: ; red at 3840 staff 0: C♯ played instead of C; yellow at 5760 staff 0: F short, held 0.89 of 4.5 s, an eighth is 1.5 s, green from 3.3 s
+150.00 the app played 
+150.00 beats 0.50! 1.50 2.50 3.50 4.50! 5.50 6.50 7.50 8.50! 9.50 10.50 11.50 12.50! 13.50 14.50 15.50 16.50! 17.50 18.50 19.50 20.50! 21.50 22.50 23.50 37.87 39.37 40.87 42.37! 43.87 45.37 46.87 48.37! 49.87 51.37 52.87 54.37! 55.87 57.37 58.87 60.37! 61.87 63.37 64.87 66.37! 67.87 69.37 70.87 85.75 88.75 91.75! 94.75 97.75 100.75 103.75! 106.75 109.75 112.75 115.75! 118.75 121.75 124.75 127.75! 130.75 133.75 136.75 139.75! 142.75 145.75 148.75
+150.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"progression","notes":[[0,48,1,2,-70,4065,66,1,0],[0,55,1,2,90,3860,64,1,0],[0,64,0,1,0,289,68,0,0],[0,72,0,2,0,1450,60,0,0],[720,64,0,2,0,500,61,0,0],[720,72,0,0,-9999,-1,-1,0,0],[1920,55,1,1,0,1600,60,1,0],[1920,62,1,2,0,3995,67,1,1],[1920,67,0,1,0,289,68,0,0],[1920,71,0,0,-9999,-1,-1,0,0],[2640,67,0,2,0,495,61,0,0],[2640,71,0,2,0,100,68,0,0],[3840,57,1,2,0,3995,66,1,0],[3840,64,1,2,0,3995,64,1,2],[3840,69,0,2,0,1450,65,0,0],[3840,72,0,2,0,1450,118,0,0],[4560,69,0,0,0,500,67,0,0],[4560,72,0,0,-9999,-1,-1,0,0],[5760,53,1,2,0,3995,68,1,0],[5760,60,1,2,0,3924,66,1,1],[5760,69,0,2,0,1450,61,0,0],[5760,77,0,0,-9999,-1,-1,0,0],[6480,69,0,2,0,500,67,0,0],[6480,77,0,2,0,100,68,0,0],[7680,60,1,2,-70,-1,66,1,1],[7680,67,1,2,90,-1,64,1,3],[7680,72,0,2,0,1450,61,0,0],[7680,76,0,1,0,289,68,0,0],[8400,72,0,2,0,500,67,0,0],[8400,76,0,2,0,500,61,0,0]],"share":0.766,"tempo":60,"wrong":[[4560,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,118,1,0],[0,55,1,2,0,-1,63,1,0],[0,64,0,2,0,-1,67,0,0],[0,72,0,2,0,-1,68,0,0],[720,64,0,2,0,-1,64,0,0],[720,72,0,2,0,-1,65,0,0],[1920,55,1,-1,0,-1,67,1,0],[1920,62,1,-1,0,-1,61,1,1],[1920,67,0,-1,0,-1,63,0,0],[1920,71,0,-1,0,-1,65,0,0],[2640,67,0,-1,0,-1,64,0,0],[2640,71,0,-1,0,-1,67,0,0],[3840,57,1,-1,0,-1,64,1,0],[3840,64,1,-1,0,-1,63,1,2],[3840,69,0,-1,0,-1,61,0,0],[3840,72,0,-1,0,-1,64,0,0],[4560,69,0,-1,-9999,-1,-1,0,0],[4560,72,0,2,0,-1,61,0,0],[5760,53,1,2,0,-1,65,1,0],[5760,60,1,-1,-9999,-1,-1,1,1],[5760,69,0,2,0,-1,64,0,0],[5760,77,0,-1,-9999,-1,-1,0,0],[6480,69,0,-1,0,-1,66,0,0],[6480,77,0,-1,0,-1,67,0,0],[7680,60,1,-1,0,-1,118,1,1],[7680,67,1,-1,0,-1,63,1,3],[7680,72,0,-1,0,-1,64,0,0],[7680,76,0,-1,0,-1,67,0,0],[8400,72,0,2,0,-1,66,0,0],[8400,76,0,2,0,-1,64,0,0]],"tempo":40,"wrong":[[0,61,1],[5760,61,1],[7680,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,64,1,0],[0,55,1,2,0,-1,62,1,0],[0,64,0,2,0,-1,61,0,0],[0,72,0,-1,-9999,-1,-1,0,0],[720,64,0,2,0,-1,63,0,0],[720,72,0,2,0,-1,64,0,0],[1920,55,1,2,0,-1,61,1,0],[1920,62,1,2,0,-1,60,1,1],[1920,67,0,2,0,-1,62,0,0],[1920,71,0,2,0,-1,64,0,0],[2640,67,0,2,0,-1,63,0,0],[2640,71,0,2,0,-1,61,0,0],[3840,57,1,2,0,-1,63,1,0],[3840,64,1,2,0,-1,66,1,2],[3840,69,0,2,0,-1,68,0,0],[3840,72,0,2,0,-1,67,0,0],[4560,69,0,2,0,-1,60,0,0],[4560,72,0,2,0,-1,60,0,0],[5760,53,1,-1,0,-1,64,1,0],[5760,60,1,-1,0,-1,60,1,1],[5760,69,0,-1,0,-1,63,0,0],[5760,77,0,-1,0,-1,61,0,0],[6480,69,0,-1,-9999,-1,-1,0,0],[6480,77,0,2,0,-1,61,0,0],[7680,60,1,2,0,-1,64,1,1],[7680,67,1,2,0,-1,62,1,3],[7680,72,0,2,0,-1,63,0,0],[7680,76,0,2,0,-1,61,0,0],[8400,72,0,-1,-9999,-1,-1,0,0],[8400,76,0,2,0,-1,63,0,0]],"tempo":40,"wrong":[[0,61,1],[720,61,1],[2640,61,1],[5760,61,1],[8400,61,1],[8400,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,67,1,0],[0,55,1,2,0,-1,65,1,0],[0,64,0,2,0,-1,60,0,0],[0,72,0,2,0,-1,61,0,0],[720,64,0,2,0,-1,62,0,0],[720,72,0,2,0,-1,63,0,0],[1920,55,1,2,0,-1,60,1,0],[1920,62,1,2,0,-1,68,1,1],[1920,67,0,2,0,-1,61,0,0],[1920,71,0,2,0,-1,63,0,0],[2640,67,0,2,0,-1,62,0,0],[2640,71,0,2,0,-1,60,0,0],[3840,57,1,-1,0,-1,66,1,0],[3840,64,1,-1,0,-1,118,1,2],[3840,69,0,-1,0,-1,67,0,0],[3840,72,0,-1,0,-1,66,0,0],[4560,69,0,2,0,-1,68,0,0],[4560,72,0,2,0,-1,63,0,0],[5760,53,1,-1,0,-1,63,1,0],[5760,60,1,-1,0,-1,67,1,1],[5760,69,0,-1,0,-1,62,0,0],[5760,77,0,-1,0,-1,60,0,0],[6480,69,0,2,0,-1,68,0,0],[6480,77,0,2,0,-1,60,0,0],[7680,60,1,2,0,-1,67,1,1],[7680,67,1,2,0,-1,65,1,3],[7680,72,0,2,0,-1,62,0,0],[7680,76,0,2,0,-1,60,0,0],[8400,72,0,2,0,-1,68,0,0],[8400,76,0,2,0,-1,62,0,0]],"tempo":40,"wrong":[]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,66,1,0],[0,55,1,2,0,-1,64,1,0],[0,64,0,2,0,-1,68,0,0],[0,72,0,2,0,-1,60,0,0],[720,64,0,2,0,-1,65,0,0],[720,72,0,2,0,-1,60,0,0],[1920,55,1,2,0,-1,68,1,0],[1920,62,1,-1,-9999,-1,-1,1,1],[1920,67,0,2,0,-1,64,0,0],[1920,71,0,2,0,-1,66,0,0],[2640,67,0,-1,0,-1,65,0,0],[2640,71,0,-1,0,-1,68,0,0],[3840,57,1,2,0,-1,118,1,0],[3840,64,1,2,0,-1,64,1,2],[3840,69,0,2,0,-1,61,0,0],[3840,72,0,2,0,-1,62,0,0],[4560,69,0,-1,-9999,-1,-1,0,0],[4560,72,0,-1,-9999,-1,-1,0,0],[5760,53,1,2,0,-1,66,1,0],[5760,60,1,2,0,-1,61,1,1],[5760,69,0,2,0,-1,65,0,0],[5760,77,0,2,0,-1,63,0,0],[6480,69,0,-1,0,-1,67,0,0],[6480,77,0,-1,0,-1,68,0,0],[7680,60,1,2,0,-1,66,1,1],[7680,67,1,2,0,-1,64,1,3],[7680,72,0,2,0,-1,65,0,0],[7680,76,0,2,0,-1,68,0,0],[8400,72,0,-1,0,-1,67,0,0],[8400,76,0,-1,0,-1,65,0,0]],"tempo":40,"wrong":[[3840,61,1]]}
+  {"at":1793966400,"automatic":false,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"progression","notes":[[0,48,1,0,-9999,-1,-1,1,0],[0,55,1,2,0,5950,63,1,0],[0,64,0,0,-9999,-1,-1,0,0],[0,72,0,2,0,2200,63,0,0],[720,64,0,2,0,750,64,0,0],[720,72,0,2,0,750,118,0,0],[1920,55,1,2,0,5994,63,1,0],[1920,62,1,1,0,11400,61,1,1],[1920,67,0,0,-9999,-1,-1,0,0],[1920,71,0,2,0,2200,118,0,0],[2640,67,0,2,0,750,64,0,0],[2640,71,0,0,-9999,-1,-1,0,0],[3840,57,1,2,0,5994,60,1,0],[3840,64,1,2,0,5994,67,1,2],[3840,69,0,2,0,2200,64,0,0],[3840,72,0,1,0,440,68,0,0],[4560,69,0,1,0,1424,61,0,0],[4560,72,0,2,0,750,61,0,0],[5760,53,1,2,0,5994,62,1,0],[5760,60,1,2,0,5950,60,1,1],[5760,69,0,2,0,2200,64,0,0],[5760,77,0,2,0,2200,118,0,0],[6480,69,0,2,0,750,61,0,0],[6480,77,0,0,-9999,-1,-1,0,0],[7680,60,1,0,-9999,-1,-1,1,1],[7680,67,1,2,0,-1,63,1,3],[7680,72,0,2,0,2200,64,0,0],[7680,76,0,0,-9999,-1,-1,0,0],[8400,72,0,2,0,750,61,0,0],[8400,76,0,2,0,750,64,0,0]],"share":0.693,"tempo":40,"wrong":[[0,61,1],[1920,61,1],[1926,61,1],[2640,61,1],[6480,61,1],[7680,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,68,1,0],[0,55,1,2,0,-1,66,1,0],[0,64,0,2,0,-1,61,0,0],[0,72,0,2,0,-1,62,0,0],[720,64,0,2,0,-1,63,0,0],[720,72,0,2,0,-1,64,0,0],[1920,55,1,2,0,-1,61,1,0],[1920,62,1,2,0,-1,60,1,1],[1920,67,0,2,0,-1,62,0,0],[1920,71,0,2,0,-1,64,0,0],[2640,67,0,2,0,-1,63,0,0],[2640,71,0,2,0,-1,61,0,0],[3840,57,1,-1,0,-1,67,1,0],[3840,64,1,-1,0,-1,66,1,2],[3840,69,0,-1,0,-1,68,0,0],[3840,72,0,-1,0,-1,67,0,0],[4560,69,0,2,0,-1,60,0,0],[4560,72,0,-1,-9999,-1,-1,0,0],[5760,53,1,-1,0,-1,64,1,0],[5760,60,1,-1,0,-1,64,1,1],[5760,69,0,-1,0,-1,60,0,0],[5760,77,0,-1,0,-1,61,0,0],[6480,69,0,2,0,-1,60,0,0],[6480,77,0,2,0,-1,61,0,0],[7680,60,1,2,0,-1,68,1,1],[7680,67,1,2,0,-1,66,1,3],[7680,72,0,2,0,-1,63,0,0],[7680,76,0,2,0,-1,61,0,0],[8400,72,0,2,0,-1,60,0,0],[8400,76,0,2,0,-1,63,0,0]],"tempo":20,"wrong":[[7680,69,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,-1,0,-1,67,1,0],[0,55,1,2,0,-1,65,1,0],[0,64,0,-1,0,-1,60,0,0],[0,72,0,-1,0,-1,61,0,0],[720,64,0,-1,0,-1,66,0,0],[720,72,0,-1,0,-1,67,0,0],[1920,55,1,2,0,-1,66,1,0],[1920,62,1,-1,0,-1,63,1,1],[1920,67,0,-1,0,-1,60,0,0],[1920,71,0,2,0,-1,60,0,0],[2640,67,0,-1,0,-1,66,0,0],[2640,71,0,2,0,-1,60,0,0],[3840,57,1,2,0,-1,66,1,0],[3840,64,1,-1,-9999,-1,-1,1,2],[3840,69,0,2,0,-1,63,0,0],[3840,72,0,2,0,-1,61,0,0],[4560,69,0,-1,-9999,-1,-1,0,0],[4560,72,0,2,0,-1,63,0,0],[5760,53,1,2,0,-1,67,1,0],[5760,60,1,-1,-9999,-1,-1,1,1],[5760,69,0,2,0,-1,66,0,0],[5760,77,0,2,0,-1,64,0,0],[6480,69,0,2,0,-1,68,0,0],[6480,77,0,2,0,-1,60,0,0],[7680,60,1,-1,0,-1,67,1,1],[7680,67,1,-1,0,-1,118,1,3],[7680,72,0,-1,0,-1,66,0,0],[7680,76,0,-1,0,-1,60,0,0],[8400,72,0,2,0,-1,68,0,0],[8400,76,0,2,0,-1,66,0,0]],"tempo":20,"wrong":[[3840,61,1],[4560,61,1],[5760,61,1],[7680,77,0]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,61,1,0],[0,55,1,2,0,-1,64,1,0],[0,64,0,2,0,-1,63,0,0],[0,72,0,2,0,-1,64,0,0],[720,64,0,2,0,-1,118,0,0],[720,72,0,2,0,-1,66,0,0],[1920,55,1,2,0,-1,63,1,0],[1920,62,1,2,0,-1,62,1,1],[1920,67,0,2,0,-1,64,0,0],[1920,71,0,2,0,-1,66,0,0],[2640,67,0,2,0,-1,118,0,0],[2640,71,0,2,0,-1,63,0,0],[3840,57,1,2,0,-1,61,1,0],[3840,64,1,2,0,-1,68,1,2],[3840,69,0,2,0,-1,62,0,0],[3840,72,0,2,0,-1,60,0,0],[4560,69,0,-1,-9999,-1,-1,0,0],[4560,72,0,2,0,-1,62,0,0],[5760,53,1,2,0,-1,66,1,0],[5760,60,1,2,0,-1,61,1,1],[5760,69,0,2,0,-1,118,0,0],[5760,77,0,2,0,-1,63,0,0],[6480,69,0,-1,-9999,-1,-1,0,0],[6480,77,0,2,0,-1,63,0,0],[7680,60,1,2,0,-1,61,1,1],[7680,67,1,2,0,-1,64,1,3],[7680,72,0,2,0,-1,118,0,0],[7680,76,0,2,0,-1,63,0,0],[8400,72,0,-1,-9999,-1,-1,0,0],[8400,76,0,2,0,-1,118,0,0]],"tempo":20,"wrong":[[5760,61,1],[6480,61,1],[8400,61,1]]}
+  {"at":1793966400,"automatic":true,"beat":480,"exercise":"I-V-vi-IV:open:numerals:charleston","key":7,"kind":"practice round","notes":[[0,48,1,2,0,-1,60,1,0],[0,55,1,2,0,-1,67,1,0],[0,64,0,2,0,-1,62,0,0],[0,72,0,2,0,-1,63,0,0],[720,64,0,2,0,-1,64,0,0],[720,72,0,-1,-9999,-1,-1,0,0],[1920,55,1,2,0,-1,62,1,0],[1920,62,1,2,0,-1,61,1,1],[1920,67,0,2,0,-1,63,0,0],[1920,71,0,-1,-9999,-1,-1,0,0],[2640,67,0,-1,0,-1,64,0,0],[2640,71,0,-1,0,-1,62,0,0],[3840,57,1,-1,0,-1,68,1,0],[3840,64,1,-1,0,-1,67,1,2],[3840,69,0,-1,0,-1,60,0,0],[3840,72,0,-1,0,-1,68,0,0],[4560,69,0,2,0,-1,61,0,0],[4560,72,0,2,0,-1,65,0,0],[5760,53,1,2,0,-1,62,1,0],[5760,60,1,2,0,-1,60,1,1],[5760,69,0,2,0,-1,64,0,0],[5760,77,0,-1,-9999,-1,-1,0,0],[6480,69,0,-1,0,-1,61,0,0],[6480,77,0,-1,0,-1,62,0,0],[7680,60,1,2,0,-1,60,1,1],[7680,67,1,2,0,-1,67,1,3],[7680,72,0,2,0,-1,64,0,0],[7680,76,0,2,0,-1,62,0,0],[8400,72,0,2,0,-1,61,0,0],[8400,76,0,2,0,-1,64,0,0]],"tempo":20,"wrong":[[720,61,1],[7680,69,0]]}
+150.00 file /statistics/2026-11-06.json
+  {"harmony I-V-vi-IV:open":{"count":91,"points":68}}

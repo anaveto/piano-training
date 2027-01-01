@@ -38,4 +38,10 @@ import Testing
         verdict.skip()
         #expect(judged == 1 && counted.count == 1 && went == 1, "nothing is asked any more")
     }
+
+    /// A note of the key that no list has, from settings of another version, is no question and ends nothing.
+    @Test(arguments: ["major12", "minor-1", "major"]) func aDegreeThatThereIsNot(_ name: String) {
+        #expect(Question("degree:" + name, in: MusicKey(rawValue: 7), tempo: 60, given: true)?.item == nil)
+        #expect(Question("degree:major11", in: MusicKey(rawValue: 7), tempo: 60, given: true)?.item == "degree:major11")
+    }
 }

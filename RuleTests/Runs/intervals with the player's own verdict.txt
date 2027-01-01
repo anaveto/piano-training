@@ -1,0 +1,728 @@
+    log 1000.000 notes starts
+0.00 nothing asked, playing · 0 of 0 · turn listen · gone -
+    log 1000.500 quiz chord::0 asked in C
+    log 1000.500 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 67]]
+    log 1000.500 heard 60+64+67 last=0.0
+0.50 what to do, number 1: Chords | Play the chord you hear, with the same note at the bottom.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+0.50 playing chord::0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32 names ["C"] says C choices [] done 0 reached 0 tried [] open 0 strays · 0 of 0 · turn listen · gone -
+0.65 answering chord::0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32 names ["C"] says C choices [] done 0 reached 0 tried [] open 0 strays · 0 of 0 · turn listen · gone -
+    log 1001.050 own verdict asked in notes
+1.05 the player, 0: right
+1.05 answering chord::0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32 names ["C"] says C choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+67? · 0 of 0 · turn - · gone -
+    log 1003.550 quiz chord::0 correct
+    log 1003.550 answer after 0.0 s, any time is quick
+    log 1003.550 course Major chord right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1003.550 own verdict incorrect, the app correct, found 0 of 0
+3.55 what to do, number 2: Chords | Play the chord you hear, with the same note at the bottom.
+  Major chord: 1 3 5, counted along the major scale from the root. C: C E G.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+3.55 shown chord::0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32 names ["C"] says C choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+64g+67g · 1 of 1 · turn - · gone -
+    log 1006.050 quiz chord:m7:3 asked in Am
+    log 1006.050 on the page: no words, 0 signs, notes [[55]]; the answer is [[55, 57, 60, 64]]
+    log 1006.050 heard 55+57+60+64 last=0.0
+8.55 what to do: number 1
+8.55 answering chord:m7:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+64/30 names ["Am7/G"] says Am7/G choices [] done 0 reached 0 tried [] open 0 strays · 1 of 1 · turn play · gone -
+    log 1008.950 own verdict asked in notes
+8.95 the player, 1: right
+8.95 answering chord:m7:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+64/30 names ["Am7/G"] says Am7/G choices [] done 0 reached 1 tried [] 0 strays · given 55?+57?+60?+64? · 1 of 1 · turn - · gone -
+    log 1008.950 quiz chord:m7:3 correct
+    log 1008.950 answer after 2.350 s, any time is quick
+    log 1008.950 course m7 chord, third inversion right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1008.950 own verdict correct, the app correct, found 0 of 0
+8.95 what to do, number 3: Chords | Play the chord you hear, with the same note at the bottom.
+  m7 chord, third inversion: 1 ♭3 5 ♭7, counted along the major scale from the root. Cm7: C E♭ G B♭. Its seventh is lowest here: B♭ C E♭ G.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+8.95 shown chord:m7:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+64/30 names ["Am7/G"] says Am7/G choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 55g+57g+60g+64g · 2 of 2 · turn - · gone -
+    log 1010.950 quiz chord:dim:1 asked in Am
+    log 1010.950 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 63, 69]]
+    log 1010.950 heard 60+63+69 last=0.0
+11.45 what to do: number 1
+11.45 answering chord:dim:1 Am - signs 0 figures - given 60/28 answer 60/28+63/30+69/33 names ["Adim/C"] says Adim/C choices [] done 0 reached 0 tried [] open 0 strays · 2 of 2 · turn play · gone -
+    log 1011.850 own verdict asked in notes
+11.85 the player, 2: right
+11.85 answering chord:dim:1 Am - signs 0 figures - given 60/28 answer 60/28+63/30+69/33 names ["Adim/C"] says Adim/C choices [] done 0 reached 1 tried [] 0 strays · given 60?+63?+69? · 2 of 2 · turn - · gone -
+    log 1014.350 quiz chord:dim:1 correct
+    log 1014.350 answer after 0.350 s, any time is quick
+    log 1014.350 course Diminished chord, first inversion right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1014.350 own verdict incorrect, the app correct, found 0 of 0
+14.35 what to do, number 4: Chords | Play the chord you hear, with the same note at the bottom.
+  Diminished chord, first inversion: 1 ♭3 ♭5, counted along the major scale from the root. Cdim: C E♭ G♭. Its third is lowest here: E♭ G♭ C.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+14.35 shown chord:dim:1 Am - signs 0 figures - given 60/28 answer 60/28+63/30+69/33 names ["Adim/C"] says Adim/C choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+63g+69g · 3 of 3 · turn - · gone -
+    log 1016.850 quiz interval:d3 asked in C
+    log 1016.850 on the page: no words, 0 signs, notes [[72]]; the answer is [[72], [69]]
+    log 1016.850 heard 72 69 last=0.666
+19.35 what to do, number 5: Intervals | Play the two notes you hear.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+19.35 answering interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 0 reached 0 tried [] open 0 strays · 3 of 3 · turn play · gone -
+19.75 answering interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 0 reached 1 tried [] open 0 strays · 3 of 3 · turn play · gone -
+    log 1019.750 own verdict asked in notes
+    log 1020.150 no effect 69: notes is answering
+20.55 the player, 3: wrong, then right
+20.55 answering interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 0 reached 2 tried [] 0 strays · given 73? 72? · 3 of 3 · turn - · gone -
+    log 1020.550 quiz interval:d3 incorrect, [73, 72]
+    log 1020.550 answer after 2.083 s, any time is quick
+    log 1020.550 course Minor third down wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1020.550 own verdict correct, the app incorrect, found 0 of 2
+20.55 answering interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 0 reached 2 tried [] wrong 0 strays · given 73r 72r · 3 of 4 · turn - · gone -
+23.05 answering interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 0 reached 2 tried [] wrong open 0 strays · given 73r 72r · 3 of 4 · turn play · gone -
+    log 1023.050 heard 72 69 last=0.666
+25.55 answering interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 0 reached 0 tried [] wrong open 0 strays · 3 of 4 · turn play · gone -
+    log 1025.950 own verdict asked in notes
+26.35 the player, 4: right
+26.35 answering interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 0 reached 2 tried [] 0 strays · given 72? 69? · 3 of 4 · turn - · gone -
+    log 1028.850 quiz interval:d3 correct
+    log 1028.850 own verdict incorrect, the app correct, found 0 of 0
+28.85 what to do, number 6: Intervals | Play the two notes you hear.
+  Minor third down: 3 half steps, 3 letters counting both ends. From C down to A.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+28.85 shown interval:d3 C - signs 0 figures - given 72/35 answer 72/35 69/33 names [] says Minor third down: C – A choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 72g 69g · 3 of 4 · turn - · gone -
+    log 1031.350 quiz chord:sus2:0 asked in C
+    log 1031.350 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 62, 67]]
+    log 1031.350 heard 60+62+67 last=0.0
+33.85 what to do: number 1
+33.85 answering chord:sus2:0 C - signs 0 figures - given 60/28 answer 60/28+62/29+67/32 names ["Csus2"] says Csus2 choices [] done 0 reached 0 tried [] open 0 strays · 3 of 4 · turn play · gone -
+    log 1033.850 question played again
+    log 1033.850 heard 60+62+67 last=0.0
+    log 1034.750 own verdict asked in notes
+34.75 the player, 5: once more, then right
+34.75 answering chord:sus2:0 C - signs 0 figures - given 60/28 answer 60/28+62/29+67/32 names ["Csus2"] says Csus2 choices [] done 0 reached 1 tried [] 0 strays · given 60?+62?+67? · 3 of 4 · turn - · gone -
+    log 1037.250 quiz chord:sus2:0 correct
+    log 1037.250 answer after 2.849 s, any time is quick
+    log 1037.250 course sus2 chord right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1037.250 own verdict incorrect, the app correct, found 0 of 0
+37.25 what to do, number 7: Chords | Play the chord you hear, with the same note at the bottom.
+  sus2 chord: 1 2 5, counted along the major scale from the root. Csus2: C D G.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+37.25 shown chord:sus2:0 C - signs 0 figures - given 60/28 answer 60/28+62/29+67/32 names ["Csus2"] says Csus2 choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+62g+67g · 4 of 5 · turn - · gone -
+    log 1039.750 quiz interval:t5 asked in C
+    log 1039.750 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 65]]
+    log 1039.750 heard 60+65 last=0.0
+42.25 what to do: number 5
+42.25 answering interval:t5 C - signs 0 figures - given 60/28 answer 60/28+65/31 names [] says Fourth together: C – F choices [] done 0 reached 0 tried [] open 0 strays · 4 of 5 · turn play · gone -
+    log 1042.250 quiz interval:t5 skipped
+42.25 the player, 6: skip
+42.25 what to do: nothing
+42.25 nothing asked, playing · 4 of 5 · turn listen · gone -
+    log 1042.250 quiz interval:t4 asked in C
+    log 1042.250 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64]]
+    log 1042.250 heard 60+64 last=0.0
+42.25 what to do: number 5
+42.25 playing interval:t4 C - signs 0 figures - given 60/28 answer 60/28+64/30 names [] says Major third together: C – E choices [] done 0 reached 0 tried [] open 0 strays · 4 of 5 · turn listen · gone -
+42.40 answering interval:t4 C - signs 0 figures - given 60/28 answer 60/28+64/30 names [] says Major third together: C – E choices [] done 0 reached 0 tried [] open 0 strays · 4 of 5 · turn listen · gone -
+    log 1042.400 answer after 0.0 s, any time is quick
+    log 1042.400 course Major third together wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+42.40 the player, 7: I don't know
+42.40 shown interval:t4 C - signs 0 figures - given 60/28 answer 60/28+64/30 names [] says Major third together: C – E choices [] done 0 reached 0 tried [] passed 0 strays · 4 of 6 · turn - · gone -
+    log 1043.200 heard 60+64 last=0.0
+43.20 shown interval:t4 C - signs 0 figures - given 60/28 answer 60/28+64/30 names [] says Major third together: C – E choices [] done 0 reached 0 tried [] passed 0 strays · 4 of 6 · turn listen · gone -
+44.53 shown interval:t4 C - signs 0 figures - given 60/28 answer 60/28+64/30 names [] says Major third together: C – E choices [] done 0 reached 0 tried [] passed 0 strays · 4 of 6 · turn - · gone -
+    log 1045.333 quiz interval:t16 asked in C
+    log 1045.333 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 76]]
+    log 1045.333 heard 60+76 last=0.0
+45.33 playing interval:t16 C - signs 0 figures - given 60/28 answer 60/28+76/37 names [] says Major tenth together: C – E choices [] done 0 reached 0 tried [] open 0 strays · 4 of 6 · turn listen · gone -
+45.48 answering interval:t16 C - signs 0 figures - given 60/28 answer 60/28+76/37 names [] says Major tenth together: C – E choices [] done 0 reached 0 tried [] open 0 strays · 4 of 6 · turn listen · gone -
+45.68 answering interval:t16 C - signs 0 figures - given 60/28 answer 60/28+76/37 names [] says Major tenth together: C – E choices [] done 0 reached 0 tried [] open 0 strays · 4 of 6 · turn play · gone -
+    log 1052.083 own verdict asked in notes
+52.08 the player, 8: one key and a rest, then right
+52.08 answering interval:t16 C - signs 0 figures - given 60/28 answer 60/28+76/37 names [] says Major tenth together: C – E choices [] done 0 reached 1 tried [] 0 strays · given 60?+76? · 4 of 6 · turn - · gone -
+    log 1054.583 quiz interval:t16 correct
+    log 1054.583 answer after 6.200 s, any time is quick
+    log 1054.583 course Major tenth together right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1054.583 own verdict incorrect, the app correct, found 0 of 0
+54.58 what to do, number 8: Intervals | Play the two notes you hear.
+  Major tenth together: An octave and a major third: 16 half steps. C and E together.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+54.58 shown interval:t16 C - signs 0 figures - given 60/28 answer 60/28+76/37 names [] says Major tenth together: C – E choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+76g · 5 of 7 · turn - · gone -
+    log 1057.083 quiz interval:d13 asked in C
+    log 1057.083 on the page: no words, 0 signs, notes [[72]]; the answer is [[72], [59]]
+    log 1057.083 heard 72 59 last=0.666
+59.58 what to do: number 5
+59.58 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 0 tried [] open 0 strays · 5 of 7 · turn play · gone -
+59.98 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 1 tried [] open 0 strays · 5 of 7 · turn play · gone -
+    log 1062.983 own verdict asked in notes
+63.38 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 2 tried [] 0 strays · given 73? 73? · 5 of 7 · turn - · gone -
+    log 1066.383 no effect 73: notes is answering
+69.78 the player, 9: wrong three times
+    log 1069.783 quiz interval:d13 incorrect, [73, 73]
+    log 1069.783 answer after 5.083 s, any time is quick
+    log 1069.783 course Minor ninth down wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1069.783 own verdict correct, the app incorrect, found 0 of 2
+69.78 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 2 tried [] wrong 0 strays · given 73r 73r · 5 of 8 · turn - · gone -
+72.28 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 2 tried [] wrong open 0 strays · given 73r 73r · 5 of 8 · turn play · gone -
+    log 1072.283 heard 72 59 last=0.666
+74.78 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 0 tried [] wrong open 0 strays · 5 of 8 · turn play · gone -
+    log 1074.783 notes stops
+74.78 stopped interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 0 tried [] missed 0 strays · 5 of 8 · turn - · gone -
+    log 1074.783 no effect 64: notes is stopped
+    log 1074.783 notes starts
+74.78 the player, 10: stopped and begun again
+74.78 playing interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 0 tried [] missed 0 strays · 5 of 8 · turn listen · gone -
+    log 1075.283 the open question once more
+    log 1075.283 quiz interval:d13 asked in C
+    log 1075.283 on the page: no words, 0 signs, notes [[72]]; the answer is [[72], [59]], counted already
+    log 1075.283 heard 72 59 last=0.666
+75.28 playing interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 0 tried [] open 0 strays · 5 of 8 · turn listen · gone -
+76.10 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 0 tried [] open 0 strays · 5 of 8 · turn listen · gone -
+    log 1076.500 own verdict asked in notes
+76.90 the player, 11: right
+76.90 answering interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 0 reached 2 tried [] 0 strays · given 72? 59? · 5 of 8 · turn - · gone -
+    log 1079.400 quiz interval:d13 correct
+    log 1079.400 own verdict incorrect, the app correct, found 0 of 0
+79.40 what to do, number 9: Intervals | Play the two notes you hear.
+  Minor ninth down: An octave and a half step: 13 half steps. From C down to B.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+79.40 shown interval:d13 C - signs 0 figures - given 72/35 answer 72/35 59/27 names [] says Minor ninth down: C – B choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 72g 59g · 5 of 8 · turn - · gone -
+    log 1081.900 quiz interval:u7 asked in C
+    log 1081.900 on the page: no words, 0 signs, notes [[60]]; the answer is [[60], [67]]
+    log 1081.900 heard 60 67 last=0.666
+84.40 what to do: number 5
+84.40 answering interval:u7 C - signs 0 figures - given 60/28 answer 60/28 67/32 names [] says Fifth up: C – G choices [] done 0 reached 0 tried [] open 0 strays · 5 of 8 · turn play · gone -
+    log 1084.800 own verdict asked in notes
+85.20 the player, 12: right
+85.20 answering interval:u7 C - signs 0 figures - given 60/28 answer 60/28 67/32 names [] says Fifth up: C – G choices [] done 0 reached 2 tried [] 0 strays · given 60? 67? · 5 of 8 · turn - · gone -
+    log 1087.700 quiz interval:u7 correct
+    log 1087.700 answer after 2.083 s, any time is quick
+    log 1087.700 course Fifth up right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1087.700 own verdict incorrect, the app correct, found 0 of 0
+87.70 what to do, number 10: Intervals | Play the two notes you hear.
+  Fifth up: 7 half steps, 5 letters counting both ends. From C up to G.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+87.70 shown interval:u7 C - signs 0 figures - given 60/28 answer 60/28 67/32 names [] says Fifth up: C – G choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 60g 67g · 6 of 9 · turn - · gone -
+    log 1090.200 quiz chord:maj13:0 asked in C
+    log 1090.200 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 67, 71, 74, 81]]
+    log 1090.200 heard 60+64+67+71+74+81 last=0.0
+92.70 what to do: number 1
+92.70 answering chord:maj13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+71/34+74/36+81/40 names ["Cmaj13"] says Cmaj13 choices [] done 0 reached 0 tried [] open 0 strays · 6 of 9 · turn play · gone -
+    log 1093.100 own verdict asked in notes
+93.10 the player, 13: right
+93.10 answering chord:maj13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+71/34+74/36+81/40 names ["Cmaj13"] says Cmaj13 choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+67?+71?+74?+81? · 6 of 9 · turn - · gone -
+    log 1093.100 quiz chord:maj13:0 correct
+    log 1093.100 answer after 2.349 s, any time is quick
+    log 1093.100 course maj13 chord right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1093.100 own verdict correct, the app correct, found 0 of 0
+93.10 what to do, number 11: Chords | Play the chord you hear, with the same note at the bottom.
+  maj13 chord: 1 3 5 7 9 13, counted along the major scale from the root. Cmaj13: C E G B D A.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+93.10 shown chord:maj13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+71/34+74/36+81/40 names ["Cmaj13"] says Cmaj13 choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+64g+67g+71g+74g+81g · 7 of 10 · turn - · gone -
+    log 1095.100 quiz chord:aug:0 asked in C
+    log 1095.100 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 68]]
+    log 1095.100 heard 60+64+68 last=0.0
+95.60 what to do: number 1
+95.60 answering chord:aug:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+68/32 names ["Caug"] says Caug choices [] done 0 reached 0 tried [] open 0 strays · 7 of 10 · turn play · gone -
+    log 1096.000 own verdict asked in notes
+96.00 answering chord:aug:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+68/32 names ["Caug"] says Caug choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+69? · 7 of 10 · turn - · gone -
+    log 1096.000 no effect 60: notes is answering
+    log 1096.000 no effect 64: notes is answering
+    log 1096.000 no effect 68: notes is answering
+96.40 the player, 14: wrong, then right
+    log 1098.900 quiz chord:aug:0 incorrect, [60, 64, 69]
+    log 1098.900 answer after 0.349 s, any time is quick
+    log 1098.900 course Augmented chord wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1098.900 own verdict incorrect, the app incorrect, found 0 of 1
+98.90 answering chord:aug:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+68/32 names ["Caug"] says Caug choices [] done 0 reached 1 tried [] wrong 0 strays · given 60g+64g+69r · 7 of 11 · turn - · gone -
+101.40 answering chord:aug:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+68/32 names ["Caug"] says Caug choices [] done 0 reached 1 tried [] wrong open 0 strays · given 60g+64g+69r · 7 of 11 · turn play · gone -
+    log 1101.400 heard 60+64+68 last=0.0
+103.90 answering chord:aug:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+68/32 names ["Caug"] says Caug choices [] done 0 reached 0 tried [] wrong open 0 strays · 7 of 11 · turn play · gone -
+    log 1104.300 own verdict asked in notes
+104.30 the player, 15: right
+104.30 answering chord:aug:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+68/32 names ["Caug"] says Caug choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+68? · 7 of 11 · turn - · gone -
+    log 1104.300 quiz chord:aug:0 correct
+    log 1104.300 own verdict correct, the app correct, found 0 of 0
+104.30 what to do, number 12: Chords | Play the chord you hear, with the same note at the bottom.
+  Augmented chord: 1 3 ♯5, counted along the major scale from the root. Caug: C E G♯.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+104.30 shown chord:aug:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+68/32 names ["Caug"] says Caug choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+64g+68g · 7 of 11 · turn - · gone -
+    log 1106.300 quiz interval:d2 asked in C
+    log 1106.300 on the page: no words, 0 signs, notes [[72]]; the answer is [[72], [70]]
+    log 1106.300 heard 72 70 last=0.666
+106.80 what to do: number 5
+106.80 playing interval:d2 C - signs 0 figures - given 72/35 answer 72/35 70/34 names [] says Whole step down: C – B♭ choices [] done 0 reached 0 tried [] open 0 strays · 7 of 11 · turn listen · gone -
+107.12 answering interval:d2 C - signs 0 figures - given 72/35 answer 72/35 70/34 names [] says Whole step down: C – B♭ choices [] done 0 reached 0 tried [] open 0 strays · 7 of 11 · turn listen · gone -
+    log 1107.117 question played again
+    log 1107.117 heard 72 70 last=0.666
+    log 1108.017 own verdict asked in notes
+108.42 the player, 16: once more, then right
+108.42 answering interval:d2 C - signs 0 figures - given 72/35 answer 72/35 70/34 names [] says Whole step down: C – B♭ choices [] done 0 reached 2 tried [] 0 strays · given 72? 70? · 7 of 11 · turn - · gone -
+    log 1108.417 quiz interval:d2 correct
+    log 1108.417 answer after 0.900 s, any time is quick
+    log 1108.417 course Whole step down right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1108.417 own verdict correct, the app correct, found 0 of 0
+108.42 what to do, number 13: Intervals | Play the two notes you hear.
+  Whole step down: Two half steps: one key in between, black or white. From C down to B♭.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+108.42 shown interval:d2 C - signs 0 figures - given 72/35 answer 72/35 70/34 names [] says Whole step down: C – B♭ choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 72g 70g · 8 of 12 · turn - · gone -
+    log 1110.417 quiz chord::1 asked in C
+    log 1110.417 on the page: no words, 0 signs, notes [[52]]; the answer is [[52, 55, 60]]
+    log 1110.417 heard 52+55+60 last=0.0
+110.92 what to do: number 1
+110.92 answering chord::1 C - signs 0 figures - given 52/23 answer 52/23+55/25+60/28 names ["C/E"] says C/E choices [] done 0 reached 0 tried [] open 0 strays · 8 of 12 · turn play · gone -
+    log 1110.917 quiz chord::1 skipped
+110.92 the player, 17: skip
+110.92 what to do: nothing
+110.92 nothing asked, playing · 8 of 12 · turn listen · gone -
+    log 1110.917 quiz chord:7♯11:0 asked in C
+    log 1110.917 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 67, 70, 78]]
+    log 1110.917 heard 60+64+67+70+78 last=0.0
+110.92 what to do: number 1
+110.92 playing chord:7♯11:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+78/38 names ["C7♯11"] says C7♯11 choices [] done 0 reached 0 tried [] open 0 strays · 8 of 12 · turn listen · gone -
+111.07 answering chord:7♯11:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+78/38 names ["C7♯11"] says C7♯11 choices [] done 0 reached 0 tried [] open 0 strays · 8 of 12 · turn listen · gone -
+    log 1111.067 answer after 0.0 s, any time is quick
+    log 1111.067 course 7♯11 chord wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+111.07 the player, 18: I don't know
+111.07 shown chord:7♯11:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+78/38 names ["C7♯11"] says C7♯11 choices [] done 0 reached 0 tried [] passed 0 strays · 8 of 13 · turn - · gone -
+    log 1111.867 heard 60+64+67+70+78 last=0.0
+111.87 shown chord:7♯11:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+78/38 names ["C7♯11"] says C7♯11 choices [] done 0 reached 0 tried [] passed 0 strays · 8 of 13 · turn listen · gone -
+113.53 shown chord:7♯11:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+78/38 names ["C7♯11"] says C7♯11 choices [] done 0 reached 0 tried [] passed 0 strays · 8 of 13 · turn - · gone -
+    log 1114.333 quiz interval:t14 asked in C
+    log 1114.333 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 74]]
+    log 1114.333 heard 60+74 last=0.0
+114.33 what to do: number 5
+114.33 playing interval:t14 C - signs 0 figures - given 60/28 answer 60/28+74/36 names [] says Major ninth together: C – D choices [] done 0 reached 0 tried [] open 0 strays · 8 of 13 · turn listen · gone -
+114.48 answering interval:t14 C - signs 0 figures - given 60/28 answer 60/28+74/36 names [] says Major ninth together: C – D choices [] done 0 reached 0 tried [] open 0 strays · 8 of 13 · turn listen · gone -
+114.68 answering interval:t14 C - signs 0 figures - given 60/28 answer 60/28+74/36 names [] says Major ninth together: C – D choices [] done 0 reached 0 tried [] open 0 strays · 8 of 13 · turn play · gone -
+    log 1121.083 own verdict asked in notes
+121.08 the player, 19: one key and a rest, then right
+121.08 answering interval:t14 C - signs 0 figures - given 60/28 answer 60/28+74/36 names [] says Major ninth together: C – D choices [] done 0 reached 1 tried [] 0 strays · given 60?+74? · 8 of 13 · turn - · gone -
+    log 1121.083 quiz interval:t14 correct
+    log 1121.083 answer after 6.200 s, any time is quick
+    log 1121.083 course Major ninth together right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1121.083 own verdict correct, the app correct, found 0 of 0
+121.08 what to do, number 14: Intervals | Play the two notes you hear.
+  Major ninth together: An octave and a whole step: 14 half steps. C and D together.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+121.08 shown interval:t14 C - signs 0 figures - given 60/28 answer 60/28+74/36 names [] says Major ninth together: C – D choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+74g · 9 of 14 · turn - · gone -
+    log 1123.083 quiz chord:6:0 asked in C
+    log 1123.083 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 67, 69]]
+    log 1123.083 heard 60+64+67+69 last=0.0
+123.58 what to do: number 1
+123.58 answering chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 0 tried [] open 0 strays · 9 of 14 · turn play · gone -
+    log 1123.983 own verdict asked in notes
+123.98 answering chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+67?+70? · 9 of 14 · turn - · gone -
+    log 1126.983 no effect 60: notes is answering
+    log 1126.983 no effect 64: notes is answering
+    log 1126.983 no effect 67: notes is answering
+    log 1126.983 no effect 70: notes is answering
+    log 1130.383 no effect 60: notes is answering
+    log 1130.383 no effect 64: notes is answering
+    log 1130.383 no effect 67: notes is answering
+    log 1130.383 no effect 70: notes is answering
+133.78 the player, 20: wrong three times
+    log 1136.283 quiz chord:6:0 incorrect, [60, 64, 67, 70]
+    log 1136.283 answer after 0.349 s, any time is quick
+    log 1136.283 course 6 chord wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1136.283 own verdict incorrect, the app incorrect, found 0 of 1
+136.28 answering chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 1 tried [] wrong 0 strays · given 60g+64g+67g+70r · 9 of 15 · turn - · gone -
+138.78 answering chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 1 tried [] wrong open 0 strays · given 60g+64g+67g+70r · 9 of 15 · turn play · gone -
+    log 1138.783 heard 60+64+67+69 last=0.0
+141.28 answering chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 0 tried [] wrong open 0 strays · 9 of 15 · turn play · gone -
+    log 1141.283 notes stops
+141.28 stopped chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 0 tried [] missed 0 strays · 9 of 15 · turn - · gone -
+    log 1141.283 no effect 64: notes is stopped
+    log 1141.283 notes starts
+141.28 the player, 21: stopped and begun again
+141.28 playing chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 0 tried [] missed 0 strays · 9 of 15 · turn listen · gone -
+    log 1141.783 the open question once more
+    log 1141.783 quiz chord:6:0 asked in C
+    log 1141.783 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 67, 69]], counted already
+    log 1141.783 heard 60+64+67+69 last=0.0
+141.78 playing chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 0 tried [] open 0 strays · 9 of 15 · turn listen · gone -
+141.93 answering chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 0 tried [] open 0 strays · 9 of 15 · turn listen · gone -
+    log 1142.333 own verdict asked in notes
+142.33 the player, 22: right
+142.33 answering chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+67?+69? · 9 of 15 · turn - · gone -
+    log 1142.333 quiz chord:6:0 correct
+    log 1142.333 own verdict correct, the app correct, found 0 of 0
+142.33 what to do, number 15: Chords | Play the chord you hear, with the same note at the bottom.
+  6 chord: 1 3 5 6, counted along the major scale from the root. C6: C E G A.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+142.33 shown chord:6:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+69/33 names ["C6"] says C6 choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+64g+67g+69g · 9 of 15 · turn - · gone -
+    log 1144.333 quiz interval:t2 asked in C
+    log 1144.333 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 62]]
+    log 1144.333 heard 60+62 last=0.0
+144.83 what to do: number 5
+144.83 answering interval:t2 C - signs 0 figures - given 60/28 answer 60/28+62/29 names [] says Whole step together: C – D choices [] done 0 reached 0 tried [] open 0 strays · 9 of 15 · turn play · gone -
+    log 1145.233 own verdict asked in notes
+145.23 the player, 23: right
+145.23 answering interval:t2 C - signs 0 figures - given 60/28 answer 60/28+62/29 names [] says Whole step together: C – D choices [] done 0 reached 1 tried [] 0 strays · given 60?+62? · 9 of 15 · turn - · gone -
+    log 1145.233 quiz interval:t2 correct
+    log 1145.233 answer after 0.349 s, any time is quick
+    log 1145.233 course Whole step together right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1145.233 own verdict correct, the app correct, found 0 of 0
+145.23 what to do, number 16: Intervals | Play the two notes you hear.
+  Whole step together: Two half steps: one key in between, black or white. C and D together.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+145.23 shown interval:t2 C - signs 0 figures - given 60/28 answer 60/28+62/29 names [] says Whole step together: C – D choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+62g · 10 of 16 · turn - · gone -
+    log 1147.233 quiz interval:u13 asked in C
+    log 1147.233 on the page: no words, 0 signs, notes [[60]]; the answer is [[60], [73]]
+    log 1147.233 heard 60 73 last=0.666
+147.73 what to do: number 5
+147.73 playing interval:u13 C - signs 0 figures - given 60/28 answer 60/28 73/36 names [] says Minor ninth up: C – D♭ choices [] done 0 reached 0 tried [] open 0 strays · 10 of 16 · turn listen · gone -
+148.05 answering interval:u13 C - signs 0 figures - given 60/28 answer 60/28 73/36 names [] says Minor ninth up: C – D♭ choices [] done 0 reached 0 tried [] open 0 strays · 10 of 16 · turn listen · gone -
+    log 1148.450 own verdict asked in notes
+148.85 the player, 24: right
+148.85 answering interval:u13 C - signs 0 figures - given 60/28 answer 60/28 73/36 names [] says Minor ninth up: C – D♭ choices [] done 0 reached 2 tried [] 0 strays · given 60? 73? · 10 of 16 · turn - · gone -
+    log 1151.350 quiz interval:u13 correct
+    log 1151.350 answer after 0.400 s, any time is quick
+    log 1151.350 course Minor ninth up right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1151.350 own verdict incorrect, the app correct, found 0 of 0
+151.35 what to do, number 17: Intervals | Play the two notes you hear.
+  Minor ninth up: An octave and a half step: 13 half steps. From C up to D♭.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+151.35 shown interval:u13 C - signs 0 figures - given 60/28 answer 60/28 73/36 names [] says Minor ninth up: C – D♭ choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 60g 73g · 11 of 17 · turn - · gone -
+    log 1153.850 quiz interval:d8 asked in C
+    log 1153.850 on the page: no words, 0 signs, notes [[72]]; the answer is [[72], [64]]
+    log 1153.850 heard 72 64 last=0.666
+156.35 what to do: number 5
+156.35 answering interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 0 reached 0 tried [] open 0 strays · 11 of 17 · turn play · gone -
+156.75 answering interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 0 reached 1 tried [] open 0 strays · 11 of 17 · turn play · gone -
+    log 1156.750 own verdict asked in notes
+    log 1157.150 no effect 64: notes is answering
+157.55 the player, 25: wrong, then right
+157.55 answering interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 0 reached 2 tried [] 0 strays · given 73? 72? · 11 of 17 · turn - · gone -
+    log 1157.550 quiz interval:d8 incorrect, [73, 72]
+    log 1157.550 answer after 2.083 s, any time is quick
+    log 1157.550 course Minor sixth down wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1157.550 own verdict correct, the app incorrect, found 0 of 2
+157.55 answering interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 0 reached 2 tried [] wrong 0 strays · given 73r 72r · 11 of 18 · turn - · gone -
+160.05 answering interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 0 reached 2 tried [] wrong open 0 strays · given 73r 72r · 11 of 18 · turn play · gone -
+    log 1160.050 heard 72 64 last=0.666
+162.55 answering interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 0 reached 0 tried [] wrong open 0 strays · 11 of 18 · turn play · gone -
+    log 1162.950 own verdict asked in notes
+163.35 the player, 26: right
+163.35 answering interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 0 reached 2 tried [] 0 strays · given 72? 64? · 11 of 18 · turn - · gone -
+    log 1165.850 quiz interval:d8 correct
+    log 1165.850 own verdict incorrect, the app correct, found 0 of 0
+165.85 what to do, number 18: Intervals | Play the two notes you hear.
+  Minor sixth down: 8 half steps, 6 letters counting both ends. From C down to E.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+165.85 shown interval:d8 C - signs 0 figures - given 72/35 answer 72/35 64/30 names [] says Minor sixth down: C – E choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 72g 64g · 11 of 18 · turn - · gone -
+    log 1168.350 quiz chord:m7:0 asked in Am
+    log 1168.350 on the page: no words, 0 signs, notes [[57]]; the answer is [[57, 60, 64, 67]]
+    log 1168.350 heard 57+60+64+67 last=0.0
+170.85 what to do: number 1
+170.85 answering chord:m7:0 Am - signs 0 figures - given 57/26 answer 57/26+60/28+64/30+67/32 names ["Am7"] says Am7 choices [] done 0 reached 0 tried [] open 0 strays · 11 of 18 · turn play · gone -
+    log 1170.850 question played again
+    log 1170.850 heard 57+60+64+67 last=0.0
+    log 1171.750 own verdict asked in notes
+171.75 the player, 27: once more, then right
+171.75 answering chord:m7:0 Am - signs 0 figures - given 57/26 answer 57/26+60/28+64/30+67/32 names ["Am7"] says Am7 choices [] done 0 reached 1 tried [] 0 strays · given 57?+60?+64?+67? · 11 of 18 · turn - · gone -
+    log 1174.250 quiz chord:m7:0 correct
+    log 1174.250 answer after 2.849 s, any time is quick
+    log 1174.250 course m7 chord right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1174.250 own verdict incorrect, the app correct, found 0 of 0
+174.25 what to do, number 19: Chords | Play the chord you hear, with the same note at the bottom.
+  m7 chord: 1 ♭3 5 ♭7, counted along the major scale from the root. Cm7: C E♭ G B♭.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+174.25 shown chord:m7:0 Am - signs 0 figures - given 57/26 answer 57/26+60/28+64/30+67/32 names ["Am7"] says Am7 choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 57g+60g+64g+67g · 12 of 19 · turn - · gone -
+    log 1176.750 quiz chord:7:1 asked in C
+    log 1176.750 on the page: no words, 0 signs, notes [[52]]; the answer is [[52, 55, 58, 60]]
+    log 1176.750 heard 52+55+58+60 last=0.0
+179.25 what to do: number 1
+179.25 answering chord:7:1 C - signs 0 figures - given 52/23 answer 52/23+55/25+58/27+60/28 names ["C7/E"] says C7/E choices [] done 0 reached 0 tried [] open 0 strays · 12 of 19 · turn play · gone -
+    log 1179.250 quiz chord:7:1 skipped
+179.25 the player, 28: skip
+179.25 what to do: nothing
+179.25 nothing asked, playing · 12 of 19 · turn listen · gone -
+    log 1179.250 quiz interval:u14 asked in C
+    log 1179.250 on the page: no words, 0 signs, notes [[60]]; the answer is [[60], [74]]
+    log 1179.250 heard 60 74 last=0.666
+179.25 what to do: number 5
+179.25 playing interval:u14 C - signs 0 figures - given 60/28 answer 60/28 74/36 names [] says Major ninth up: C – D choices [] done 0 reached 0 tried [] open 0 strays · 12 of 19 · turn listen · gone -
+180.07 answering interval:u14 C - signs 0 figures - given 60/28 answer 60/28 74/36 names [] says Major ninth up: C – D choices [] done 0 reached 0 tried [] open 0 strays · 12 of 19 · turn listen · gone -
+    log 1180.067 answer after 0.0 s, any time is quick
+    log 1180.067 course Major ninth up wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+180.07 the player, 29: I don't know
+180.07 shown interval:u14 C - signs 0 figures - given 60/28 answer 60/28 74/36 names [] says Major ninth up: C – D choices [] done 0 reached 0 tried [] passed 0 strays · 12 of 20 · turn - · gone -
+    log 1180.867 heard 60 74 last=0.666
+180.87 shown interval:u14 C - signs 0 figures - given 60/28 answer 60/28 74/36 names [] says Major ninth up: C – D choices [] done 0 reached 0 tried [] passed 0 strays · 12 of 20 · turn listen · gone -
+182.20 shown interval:u14 C - signs 0 figures - given 60/28 answer 60/28 74/36 names [] says Major ninth up: C – D choices [] done 0 reached 0 tried [] passed 0 strays · 12 of 20 · turn - · gone -
+    log 1183.000 quiz chord:dim:2 asked in Am
+    log 1183.000 on the page: no words, 0 signs, notes [[51]]; the answer is [[51, 57, 60]]
+    log 1183.000 heard 51+57+60 last=0.0
+183.00 what to do: number 1
+183.00 playing chord:dim:2 Am - signs 0 figures - given 51/23 answer 51/23+57/26+60/28 names ["Adim/E♭"] says Adim/E♭ choices [] done 0 reached 0 tried [] open 0 strays · 12 of 20 · turn listen · gone -
+183.15 answering chord:dim:2 Am - signs 0 figures - given 51/23 answer 51/23+57/26+60/28 names ["Adim/E♭"] says Adim/E♭ choices [] done 0 reached 0 tried [] open 0 strays · 12 of 20 · turn listen · gone -
+183.35 answering chord:dim:2 Am - signs 0 figures - given 51/23 answer 51/23+57/26+60/28 names ["Adim/E♭"] says Adim/E♭ choices [] done 0 reached 0 tried [] open 0 strays · 12 of 20 · turn play · gone -
+    log 1189.750 own verdict asked in notes
+189.75 the player, 30: one key and a rest, then right
+189.75 answering chord:dim:2 Am - signs 0 figures - given 51/23 answer 51/23+57/26+60/28 names ["Adim/E♭"] says Adim/E♭ choices [] done 0 reached 1 tried [] 0 strays · given 51?+57?+60? · 12 of 20 · turn - · gone -
+    log 1192.250 quiz chord:dim:2 correct
+    log 1192.250 answer after 6.200 s, any time is quick
+    log 1192.250 course Diminished chord, second inversion right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1192.250 own verdict incorrect, the app correct, found 0 of 0
+192.25 what to do, number 20: Chords | Play the chord you hear, with the same note at the bottom.
+  Diminished chord, second inversion: 1 ♭3 ♭5, counted along the major scale from the root. Cdim: C E♭ G♭. Its fifth is lowest here: G♭ C E♭.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+192.25 shown chord:dim:2 Am - signs 0 figures - given 51/23 answer 51/23+57/26+60/28 names ["Adim/E♭"] says Adim/E♭ choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 51g+57g+60g · 13 of 21 · turn - · gone -
+    log 1194.750 quiz chord:7♯9♭13:0 asked in C
+    log 1194.750 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 67, 70, 75, 80]]
+    log 1194.750 heard 60+64+67+70+75+80 last=0.0
+197.25 what to do: number 1
+197.25 answering chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 0 tried [] open 0 strays · 13 of 21 · turn play · gone -
+    log 1197.650 own verdict asked in notes
+197.65 answering chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+67?+70?+75?+81? · 13 of 21 · turn - · gone -
+    log 1200.650 no effect 60: notes is answering
+    log 1200.650 no effect 64: notes is answering
+    log 1200.650 no effect 67: notes is answering
+    log 1200.650 no effect 70: notes is answering
+    log 1200.650 no effect 75: notes is answering
+    log 1200.650 no effect 81: notes is answering
+    log 1204.050 no effect 60: notes is answering
+    log 1204.050 no effect 64: notes is answering
+    log 1204.050 no effect 67: notes is answering
+    log 1204.050 no effect 70: notes is answering
+    log 1204.050 no effect 75: notes is answering
+    log 1204.050 no effect 81: notes is answering
+207.45 the player, 31: wrong three times
+    log 1207.450 quiz chord:7♯9♭13:0 incorrect, [60, 64, 67, 70, 75, 81]
+    log 1207.450 answer after 2.349 s, any time is quick
+    log 1207.450 course 7♯9♭13 chord wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1207.450 own verdict correct, the app incorrect, found 0 of 1
+207.45 answering chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 1 tried [] wrong 0 strays · given 60g+64g+67g+70g+75g+81r · 13 of 22 · turn - · gone -
+209.95 answering chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 1 tried [] wrong open 0 strays · given 60g+64g+67g+70g+75g+81r · 13 of 22 · turn play · gone -
+    log 1209.950 heard 60+64+67+70+75+80 last=0.0
+212.45 answering chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 0 tried [] wrong open 0 strays · 13 of 22 · turn play · gone -
+    log 1212.450 notes stops
+212.45 stopped chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 0 tried [] missed 0 strays · 13 of 22 · turn - · gone -
+    log 1212.450 no effect 64: notes is stopped
+    log 1212.450 notes starts
+212.45 the player, 32: stopped and begun again
+212.45 playing chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 0 tried [] missed 0 strays · 13 of 22 · turn listen · gone -
+    log 1212.950 the open question once more
+    log 1212.950 quiz chord:7♯9♭13:0 asked in C
+    log 1212.950 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 67, 70, 75, 80]], counted already
+    log 1212.950 heard 60+64+67+70+75+80 last=0.0
+212.95 playing chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 0 tried [] open 0 strays · 13 of 22 · turn listen · gone -
+213.10 answering chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 0 tried [] open 0 strays · 13 of 22 · turn listen · gone -
+    log 1213.500 own verdict asked in notes
+213.50 the player, 33: right
+213.50 answering chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+67?+70?+75?+80? · 13 of 22 · turn - · gone -
+    log 1216.000 quiz chord:7♯9♭13:0 correct
+    log 1216.000 own verdict incorrect, the app correct, found 0 of 0
+216.00 what to do, number 21: Chords | Play the chord you hear, with the same note at the bottom.
+  7♯9♭13 chord: 1 3 5 ♭7 ♯9 ♭13, counted along the major scale from the root. C7♯9♭13: C E G B♭ D♯ A♭.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+216.00 shown chord:7♯9♭13:0 C - signs 0 figures - given 60/28 answer 60/28+64/30+67/32+70/34+75/36+80/40 names ["C7♯9♭13"] says C7♯9♭13 choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+64g+67g+70g+75g+80g · 13 of 22 · turn - · gone -
+    log 1218.500 quiz interval:d14 asked in C
+    log 1218.500 on the page: no words, 0 signs, notes [[72]]; the answer is [[72], [58]]
+    log 1218.500 heard 72 58 last=0.666
+221.00 what to do: number 5
+221.00 answering interval:d14 C - signs 0 figures - given 72/35 answer 72/35 58/27 names [] says Major ninth down: C – B♭ choices [] done 0 reached 0 tried [] open 0 strays · 13 of 22 · turn play · gone -
+    log 1221.400 own verdict asked in notes
+221.80 the player, 34: right
+221.80 answering interval:d14 C - signs 0 figures - given 72/35 answer 72/35 58/27 names [] says Major ninth down: C – B♭ choices [] done 0 reached 2 tried [] 0 strays · given 72? 58? · 13 of 22 · turn - · gone -
+    log 1224.300 quiz interval:d14 correct
+    log 1224.300 answer after 2.083 s, any time is quick
+    log 1224.300 course Major ninth down right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1224.300 own verdict incorrect, the app correct, found 0 of 0
+224.30 what to do, number 22: Intervals | Play the two notes you hear.
+  Major ninth down: An octave and a whole step: 14 half steps. From C down to B♭.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+224.30 shown interval:d14 C - signs 0 figures - given 72/35 answer 72/35 58/27 names [] says Major ninth down: C – B♭ choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 72g 58g · 14 of 23 · turn - · gone -
+    log 1226.800 quiz chord:m:1 asked in Am
+    log 1226.800 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 64, 69]]
+    log 1226.800 heard 60+64+69 last=0.0
+229.30 what to do: number 1
+229.30 answering chord:m:1 Am - signs 0 figures - given 60/28 answer 60/28+64/30+69/33 names ["Am/C"] says Am/C choices [] done 0 reached 0 tried [] open 0 strays · 14 of 23 · turn play · gone -
+    log 1229.700 own verdict asked in notes
+229.70 the player, 35: right
+229.70 answering chord:m:1 Am - signs 0 figures - given 60/28 answer 60/28+64/30+69/33 names ["Am/C"] says Am/C choices [] done 0 reached 1 tried [] 0 strays · given 60?+64?+69? · 14 of 23 · turn - · gone -
+    log 1229.700 quiz chord:m:1 correct
+    log 1229.700 answer after 2.349 s, any time is quick
+    log 1229.700 course Minor chord, first inversion right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1229.700 own verdict correct, the app correct, found 0 of 0
+229.70 what to do, number 23: Chords | Play the chord you hear, with the same note at the bottom.
+  Minor chord, first inversion: 1 ♭3 5, counted along the major scale from the root. Cm: C E♭ G. Its third is lowest here: E♭ G C.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+229.70 shown chord:m:1 Am - signs 0 figures - given 60/28 answer 60/28+64/30+69/33 names ["Am/C"] says Am/C choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+64g+69g · 15 of 24 · turn - · gone -
+    log 1231.700 quiz chord:m7♭5:3 asked in Am
+    log 1231.700 on the page: no words, 0 signs, notes [[55]]; the answer is [[55, 57, 60, 63]]
+    log 1231.700 heard 55+57+60+63 last=0.0
+232.20 what to do: number 1
+232.20 answering chord:m7♭5:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+63/30 names ["Am7♭5/G"] says Am7♭5/G choices [] done 0 reached 0 tried [] open 0 strays · 15 of 24 · turn play · gone -
+    log 1232.600 own verdict asked in notes
+232.60 answering chord:m7♭5:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+63/30 names ["Am7♭5/G"] says Am7♭5/G choices [] done 0 reached 1 tried [] 0 strays · given 55?+57?+60?+64? · 15 of 24 · turn - · gone -
+    log 1232.600 no effect 55: notes is answering
+    log 1232.600 no effect 57: notes is answering
+    log 1232.600 no effect 60: notes is answering
+    log 1232.600 no effect 63: notes is answering
+233.00 the player, 36: wrong, then right
+    log 1235.500 quiz chord:m7♭5:3 incorrect, [55, 57, 60, 64]
+    log 1235.500 answer after 0.349 s, any time is quick
+    log 1235.500 course m7♭5 chord, third inversion wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1235.500 own verdict incorrect, the app incorrect, found 0 of 1
+235.50 answering chord:m7♭5:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+63/30 names ["Am7♭5/G"] says Am7♭5/G choices [] done 0 reached 1 tried [] wrong 0 strays · given 55g+57g+60g+64r · 15 of 25 · turn - · gone -
+238.00 answering chord:m7♭5:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+63/30 names ["Am7♭5/G"] says Am7♭5/G choices [] done 0 reached 1 tried [] wrong open 0 strays · given 55g+57g+60g+64r · 15 of 25 · turn play · gone -
+    log 1238.000 heard 55+57+60+63 last=0.0
+240.50 answering chord:m7♭5:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+63/30 names ["Am7♭5/G"] says Am7♭5/G choices [] done 0 reached 0 tried [] wrong open 0 strays · 15 of 25 · turn play · gone -
+    log 1240.900 own verdict asked in notes
+240.90 the player, 37: right
+240.90 answering chord:m7♭5:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+63/30 names ["Am7♭5/G"] says Am7♭5/G choices [] done 0 reached 1 tried [] 0 strays · given 55?+57?+60?+63? · 15 of 25 · turn - · gone -
+    log 1240.900 quiz chord:m7♭5:3 correct
+    log 1240.900 own verdict correct, the app correct, found 0 of 0
+240.90 what to do, number 24: Chords | Play the chord you hear, with the same note at the bottom.
+  m7♭5 chord, third inversion: 1 ♭3 ♭5 ♭7, counted along the major scale from the root. Cm7♭5: C E♭ G♭ B♭. Its seventh is lowest here: B♭ C E♭ G♭.
+  What to do: The lowest note is on the staff. Find the chord above it: is it major, minor, or a seventh chord? The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. In a chord a note may be doubled in another octave. The first try counts. The speaker button plays the question again.
+240.90 shown chord:m7♭5:3 Am - signs 0 figures - given 55/25 answer 55/25+57/26+60/28+63/30 names ["Am7♭5/G"] says Am7♭5/G choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 55g+57g+60g+63g · 15 of 25 · turn - · gone -
+    log 1242.900 quiz interval:t3 asked in C
+    log 1242.900 on the page: no words, 0 signs, notes [[60]]; the answer is [[60, 63]]
+    log 1242.900 heard 60+63 last=0.0
+243.40 what to do: number 5
+243.40 answering interval:t3 C - signs 0 figures - given 60/28 answer 60/28+63/30 names [] says Minor third together: C – E♭ choices [] done 0 reached 0 tried [] open 0 strays · 15 of 25 · turn play · gone -
+    log 1243.400 question played again
+    log 1243.400 heard 60+63 last=0.0
+    log 1244.300 own verdict asked in notes
+244.30 the player, 38: once more, then right
+244.30 answering interval:t3 C - signs 0 figures - given 60/28 answer 60/28+63/30 names [] says Minor third together: C – E♭ choices [] done 0 reached 1 tried [] 0 strays · given 60?+63? · 15 of 25 · turn - · gone -
+    log 1244.300 quiz interval:t3 correct
+    log 1244.300 answer after 0.849 s, any time is quick
+    log 1244.300 course Minor third together right: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1244.300 own verdict correct, the app correct, found 0 of 0
+244.30 what to do, number 25: Intervals | Play the two notes you hear.
+  Minor third together: 3 half steps, 3 letters counting both ends. C and E♭ together.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+244.30 shown interval:t3 C - signs 0 figures - given 60/28 answer 60/28+63/30 names [] says Minor third together: C – E♭ choices [] done 1 reached 1 tried [] found answer shown 0 strays · given 60g+63g · 16 of 26 · turn - · gone -
+    log 1246.300 quiz interval:u9 asked in C
+    log 1246.300 on the page: no words, 0 signs, notes [[60]]; the answer is [[60], [69]]
+    log 1246.300 heard 60 69 last=0.666
+246.80 what to do: number 5
+246.80 playing interval:u9 C - signs 0 figures - given 60/28 answer 60/28 69/33 names [] says Major sixth up: C – A choices [] done 0 reached 0 tried [] open 0 strays · 16 of 26 · turn listen · gone -
+247.12 answering interval:u9 C - signs 0 figures - given 60/28 answer 60/28 69/33 names [] says Major sixth up: C – A choices [] done 0 reached 0 tried [] open 0 strays · 16 of 26 · turn listen · gone -
+    log 1247.117 quiz interval:u9 skipped
+247.12 the player, 39: skip
+247.12 what to do: nothing
+247.12 nothing asked, playing · 16 of 26 · turn listen · gone -
+    log 1247.117 quiz interval:d4 asked in C
+    log 1247.117 on the page: no words, 0 signs, notes [[72]]; the answer is [[72], [68]]
+    log 1247.117 heard 72 68 last=0.666
+247.12 what to do: number 5
+247.12 playing interval:d4 C - signs 0 figures - given 72/35 answer 72/35 68/33 names [] says Major third down: C – A♭ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 26 · turn listen · gone -
+247.93 answering interval:d4 C - signs 0 figures - given 72/35 answer 72/35 68/33 names [] says Major third down: C – A♭ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 26 · turn listen · gone -
+    log 1247.933 answer after 0.0 s, any time is quick
+    log 1247.933 course Major third down wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+247.93 the player, 40: I don't know
+247.93 shown interval:d4 C - signs 0 figures - given 72/35 answer 72/35 68/33 names [] says Major third down: C – A♭ choices [] done 0 reached 0 tried [] passed 0 strays · 16 of 27 · turn - · gone -
+    log 1248.733 heard 72 68 last=0.666
+248.73 shown interval:d4 C - signs 0 figures - given 72/35 answer 72/35 68/33 names [] says Major third down: C – A♭ choices [] done 0 reached 0 tried [] passed 0 strays · 16 of 27 · turn listen · gone -
+250.07 shown interval:d4 C - signs 0 figures - given 72/35 answer 72/35 68/33 names [] says Major third down: C – A♭ choices [] done 0 reached 0 tried [] passed 0 strays · 16 of 27 · turn - · gone -
+    log 1250.867 quiz interval:u15 asked in C
+    log 1250.867 on the page: no words, 0 signs, notes [[60]]; the answer is [[60], [75]]
+    log 1250.867 heard 60 75 last=0.666
+250.87 playing interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 27 · turn listen · gone -
+251.68 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 27 · turn listen · gone -
+251.88 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 1 tried [] open 0 strays · 16 of 27 · turn play · gone -
+    log 1257.883 own verdict asked in notes
+    log 1258.283 no effect 75: notes is answering
+258.68 the player, 41: one key and a rest, then right
+258.68 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 2 tried [] 0 strays · given 60? 60? · 16 of 27 · turn - · gone -
+    log 1258.683 quiz interval:u15 incorrect, [60, 60]
+    log 1258.683 answer after 6.200 s, any time is quick
+    log 1258.683 course Minor tenth up wrong: waiting 0; learning ["C4", "Higher or lower, an octave apart", "E4"] known 0
+    log 1258.683 own verdict correct, the app incorrect, found 0 of 1
+258.68 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 2 tried [] wrong 0 strays · given 60g 60r · 16 of 28 · turn - · gone -
+261.18 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 2 tried [] wrong open 0 strays · given 60g 60r · 16 of 28 · turn play · gone -
+    log 1261.183 heard 60 75 last=0.666
+263.68 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] wrong open 0 strays · 16 of 28 · turn play · gone -
+264.08 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 1 tried [] open 0 strays · 16 of 28 · turn play · gone -
+    log 1267.083 own verdict asked in notes
+267.48 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 2 tried [] 0 strays · given 61? 61? · 16 of 28 · turn - · gone -
+    log 1270.483 no effect 61: notes is answering
+273.88 the player, 42: wrong three times
+    log 1276.383 quiz interval:u15 incorrect, [61, 61]
+    log 1276.383 own verdict incorrect, the app incorrect, found 0 of 2
+276.38 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 2 tried [] wrong 0 strays · given 61r 61r · 16 of 28 · turn - · gone -
+278.88 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 2 tried [] wrong open 0 strays · given 61r 61r · 16 of 28 · turn play · gone -
+    log 1278.883 heard 60 75 last=0.666
+281.38 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] wrong open 0 strays · 16 of 28 · turn play · gone -
+    log 1281.383 notes stops
+281.38 stopped interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] missed 0 strays · 16 of 28 · turn - · gone -
+    log 1281.383 no effect 64: notes is stopped
+    log 1281.383 notes starts
+281.38 the player, 43: stopped and begun again
+281.38 playing interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] missed 0 strays · 16 of 28 · turn listen · gone -
+    log 1281.883 the open question once more
+    log 1281.883 quiz interval:u15 asked in C
+    log 1281.883 on the page: no words, 0 signs, notes [[60]]; the answer is [[60], [75]], counted already
+    log 1281.883 heard 60 75 last=0.666
+281.88 playing interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 28 · turn listen · gone -
+282.70 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 0 tried [] open 0 strays · 16 of 28 · turn listen · gone -
+    log 1283.100 own verdict asked in notes
+283.50 the player, 44: right
+283.50 answering interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 0 reached 2 tried [] 0 strays · given 60? 75? · 16 of 28 · turn - · gone -
+    log 1286.000 quiz interval:u15 correct
+    log 1286.000 own verdict incorrect, the app correct, found 0 of 0
+286.00 what to do, number 26: Intervals | Play the two notes you hear.
+  Minor tenth up: An octave and a minor third: 15 half steps. From C up to E♭.
+  What to do: The first note is on the staff. Hear how far away the second one is, sing it, and play both. The sign at the top says when to listen and when to play. “I don’t know” shows the answer and brings the next question. It counts as a miss. “Skip” goes on without the answer, and nothing counts.
+  What counts: The right notes, in any octave. The first try counts. The speaker button plays the question again.
+286.00 shown interval:u15 C - signs 0 figures - given 60/28 answer 60/28 75/37 names [] says Minor tenth up: C – E♭ choices [] done 2 reached 2 tried [] found answer shown 0 strays · given 60g 75g · 16 of 28 · turn - · gone -
+    log 1288.500 quiz chord:m7♭5:0 asked in Am
+    log 1288.500 on the page: no words, 0 signs, notes [[57]]; the answer is [[57, 60, 63, 67]]
+    log 1288.500 heard 57+60+63+67 last=0.0
+    log 1291.000 notes stops
+291.00 what to do: number 1
+291.00 stopped chord:m7♭5:0 Am - signs 0 figures - given 57/26 answer 57/26+60/28+63/30+67/32 names ["Am7♭5"] says Am7♭5 choices [] done 0 reached 0 tried [] 0 strays · 16 of 28 · turn - · gone - · told
+291.00 the app played 3 4 3 2 2 3 3 2 2 2 2 2 2 2 2 6 3 3 2 2 3 5 5 2 4 4 4 2 2 2 2 4 4 4 2 2 3 6 6 6 2 3 4 4 2 2 2 2 2 2 2 2 2 4
+291.00 file /course/notes.json
+  {"asked":28,"day":{"day":309,"done":[],"parts":{"chord":13,"interval":15},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"chord::0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:6:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:7♯9♭13:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:7♯11:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:aug:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:dim:1":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:dim:2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:m:1":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:m7:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:m7:3":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:m7♭5:3":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:maj13:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"chord:sus2:0":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:d2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:d3":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:d4":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:d8":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:d13":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:d14":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:t2":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:t3":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:t4":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:t14":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:t16":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:u7":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:u13":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:u14":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"interval:u15":{"due":0,"gap":0,"misses":0,"shown":true,"since":0,"stage":"waiting","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+291.00 file /course/notes.json.before
+  {"asked":1,"day":{"day":309,"done":[],"parts":{"chord":1},"tries":{}},"items":{"60":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"64":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0},"side:12":{"due":0,"gap":0,"misses":0,"shown":false,"since":0,"stage":"learning","steps":0,"when":0}},"seen":[],"times":[],"version":3}
+291.00 file /notes/2026-11-06.jsonl
+  {"at":1793966400,"automatic":false,"chord":"chord::0","kind":"byear","notes":[60,64,67],"played":[60,64,67],"right":true,"seconds":0,"symbol":"7","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:m7:3","kind":"byear","notes":[55,57,60,64],"played":[55,57,60,64],"right":true,"seconds":2.350,"symbol":"22","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:dim:1","kind":"byear","notes":[60,63,69],"played":[60,63,69],"right":true,"seconds":0.350,"symbol":"22","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:d3","kind":"byear","notes":[72,69],"played":[73,72],"right":false,"seconds":2.083,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:sus2:0","kind":"byear","notes":[60,62,67],"played":[60,62,67],"right":true,"seconds":2.849,"symbol":"7","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:t4","kind":"byear","notes":[60,64],"played":[],"right":false,"symbol":"7","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"interval:t16","kind":"byear","notes":[60,76],"played":[60,60,76],"right":true,"seconds":6.200,"symbol":"7","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:d13","kind":"byear","notes":[72,59],"played":[73,73],"right":false,"seconds":5.083,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:u7","kind":"byear","notes":[60,67],"played":[60,67],"right":true,"seconds":2.083,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:maj13:0","kind":"byear","notes":[60,64,67,71,74,81],"played":[60,64,67,71,74,81],"right":true,"seconds":2.349,"symbol":"7","velocities":[-1,-1,-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:aug:0","kind":"byear","notes":[60,64,68],"played":[60,64,69],"right":false,"seconds":0.349,"symbol":"7","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:d2","kind":"byear","notes":[72,70],"played":[72,70],"right":true,"seconds":0.900,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:7♯11:0","kind":"byear","notes":[60,64,67,70,78],"played":[],"right":false,"symbol":"7","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"interval:t14","kind":"byear","notes":[60,74],"played":[60,60,74],"right":true,"seconds":6.200,"symbol":"7","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:6:0","kind":"byear","notes":[60,64,67,69],"played":[60,64,67,70],"right":false,"seconds":0.349,"symbol":"7","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:t2","kind":"byear","notes":[60,62],"played":[60,62],"right":true,"seconds":0.349,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:u13","kind":"byear","notes":[60,73],"played":[60,73],"right":true,"seconds":0.400,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:d8","kind":"byear","notes":[72,64],"played":[73,72],"right":false,"seconds":2.083,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:m7:0","kind":"byear","notes":[57,60,64,67],"played":[57,60,64,67],"right":true,"seconds":2.849,"symbol":"22","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:u14","kind":"byear","notes":[60,74],"played":[],"right":false,"symbol":"7","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"chord:dim:2","kind":"byear","notes":[51,57,60],"played":[60,51,57,60],"right":true,"seconds":6.200,"symbol":"22","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:7♯9♭13:0","kind":"byear","notes":[60,64,67,70,75,80],"played":[60,64,67,70,75,81],"right":false,"seconds":2.349,"symbol":"7","velocities":[-1,-1,-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:d14","kind":"byear","notes":[72,58],"played":[72,58],"right":true,"seconds":2.083,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:m:1","kind":"byear","notes":[60,64,69],"played":[60,64,69],"right":true,"seconds":2.349,"symbol":"22","velocities":[-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"chord:m7♭5:3","kind":"byear","notes":[55,57,60,63],"played":[55,57,60,64],"right":false,"seconds":0.349,"symbol":"22","velocities":[-1,-1,-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:t3","kind":"byear","notes":[60,63],"played":[60,63],"right":true,"seconds":0.849,"symbol":"7","velocities":[-1,-1]}
+  {"at":1793966400,"automatic":false,"chord":"interval:d4","kind":"byear","notes":[72,68],"played":[],"right":false,"symbol":"7","velocities":[]}
+  {"at":1793966400,"automatic":false,"chord":"interval:u15","kind":"byear","notes":[60,75],"played":[60,60],"right":false,"seconds":6.200,"symbol":"7","velocities":[-1,-1]}
+291.00 file /statistics/2026-11-06.json
+  {"notes chord::0":{"count":1,"points":1},"notes chord:6:0":{"count":1,"points":0},"notes chord:7♯9♭13:0":{"count":1,"points":0},"notes chord:7♯11:0":{"count":1,"points":0},"notes chord:aug:0":{"count":1,"points":0},"notes chord:dim:1":{"count":1,"points":1},"notes chord:dim:2":{"count":1,"points":1},"notes chord:m:1":{"count":1,"points":1},"notes chord:m7:0":{"count":1,"points":1},"notes chord:m7:3":{"count":1,"points":1},"notes chord:m7♭5:3":{"count":1,"points":0},"notes chord:maj13:0":{"count":1,"points":1},"notes chord:sus2:0":{"count":1,"points":1},"notes interval:d2":{"count":1,"points":1},"notes interval:d3":{"count":1,"points":0},"notes interval:d4":{"count":1,"points":0},"notes interval:d8":{"count":1,"points":0},"notes interval:d13":{"count":1,"points":0},"notes interval:d14":{"count":1,"points":1},"notes interval:t2":{"count":1,"points":1},"notes interval:t3":{"count":1,"points":1},"notes interval:t4":{"count":1,"points":0},"notes interval:t14":{"count":1,"points":1},"notes interval:t16":{"count":1,"points":1},"notes interval:u7":{"count":1,"points":1},"notes interval:u13":{"count":1,"points":1},"notes interval:u14":{"count":1,"points":0},"notes interval:u15":{"count":1,"points":0}}
+kept ownVerdicts: {"notes":{"agreed":14,"asked":33}}

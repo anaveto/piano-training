@@ -1,0 +1,178 @@
+0.00 the page opens: empty, 0 notes, Record, too few
+  hint: Play some of the piece, from anywhere, as long as you like. 40 notes or more work best. For a picture, the first lines of the music are enough.
+  0 notes are few. Record more, or play one to hear whether it is the piece.
+0.00 nothing is recorded yet: empty, 0 notes, Record, too few
+  hint: Play some of the piece, from anywhere, as long as you like. 40 notes or more work best. For a picture, the first lines of the music are enough.
+  0 notes are few. Record more, or play one to hear whether it is the piece.
+0.00 record: recording, 0 notes, Record, too few
+  0 notes are few. Record more, or play one to hear whether it is the piece.
+0.00 10 keys: recording, 10 notes, Start over, goes on, has notes, too few
+  10 notes are few. Record more, or play one to hear whether it is the piece.
+0.00 the keyboard is there: recording, 10 notes, Start over, goes on, has notes, too few
+  10 notes are few. Record more, or play one to hear whether it is the piece.
+0.00 the keyboard is gone: done, 10 notes, Start over, goes on, has notes, offers every key
+  Not certain, the best first: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked
+  10 notes are few. Record more, or play one to hear whether it is the piece.
+0.00 60 notes of a piece: done, 60 notes, Start over, goes on, has notes
+  Likely: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+0.00 it is heard: done, 60 notes, Start over, goes on, has notes, plays 1
+  Likely: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+0.00 tapped again: done, 60 notes, Start over, goes on, has notes
+  Likely: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+60.00 to its end: done, 60 notes, Start over, goes on, has notes
+  Likely: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+60.00 put on the list: done, 60 notes, Start over, goes on, has notes
+  Likely: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 · Want to play
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+  on the list: Morning Piece, Op. 9 No. 2
+60.00 its page is opened: done, 60 notes, Start over, goes on, has notes
+  Likely: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 · Want to play
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+  on the list: Morning Piece, Op. 9 No. 2
+  opened: veldmann-op9-2
+60.00 undone: done, 60 notes, Start over, goes on, has notes
+  Likely: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+  opened: veldmann-op9-2
+60.00 12 notes: done, 12 notes, Start over, goes on, has notes, offers every key
+  Not certain, the best first: “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1 | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11
+  12 notes are few. Record more, or play one to hear whether it is the piece.
+  opened: veldmann-op9-2
+60.00 and 33 more: done, 45 notes, Start over, goes on, has notes
+  Likely: “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1
+  Unlikely from here on: “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2
+  opened: veldmann-op9-2
+60.00 a tune that is not there: done, 50 notes, Start over, goes on, has notes, offers every key
+  Not certain, the best first: “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “First version” · Nobody · own-d5f85580ac9af2b5
+  None of them fits well: the piece may be missing here, as most film and pop music is. Play one to hear the passage that fits best.
+  opened: veldmann-op9-2
+60.00 in every key: done, 50 notes, Start over, goes on, has notes
+  Not certain, the best first: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked
+  None of them fits well: the piece may be missing here, as most film and pop music is. Play one to hear the passage that fits best.
+  opened: veldmann-op9-2
+60.00 the name is asked: done, 50 notes, Start over, goes on, has notes, asks for a name
+  Not certain, the best first: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked
+  None of them fits well: the piece may be missing here, as most film and pop music is. Play one to hear the passage that fits best.
+  opened: veldmann-op9-2
+60.00 it has a name: done, 50 notes, Start over, goes on, has notes, asks for a name
+  Likely: “My own tune” · Nobody · own-d5d120ab0b3d9bf · Want to play
+  Unlikely from here on: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked
+  on the list: My own tune
+  opened: veldmann-op9-2
+60.00 played again, it is found: done, 40 notes, Start over, goes on, has notes, asks for a name
+  Likely: “My own tune” · Nobody · own-d5d120ab0b3d9bf
+  Unlikely from here on: “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “First version” · Nobody · own-d5f85580ac9af2b5
+  opened: veldmann-op9-2
+60.00 it is a piece of the list: done, 40 notes, Start over, goes on, has notes, asks for a name
+  Likely, the best first: “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf
+  Unlikely from here on: “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked | “First version” · Nobody · own-d5f85580ac9af2b5
+  on the list: Sonata No. 2, Op. 30
+  opened: veldmann-op9-2
+60.00 a piece two half steps higher: done, 60 notes, Start over, goes on, has notes, asks for a name, offers every key
+  Not certain, the best first: “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf | “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1 | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+  None of them fits well: the piece may be missing here, as most film and pop music is. Play one to hear the passage that fits best.
+  on the list: Sonata No. 2, Op. 30
+  opened: veldmann-op9-2
+60.00 in every key: done, 60 notes, Start over, goes on, has notes, asks for a name
+  Likely: “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1
+  Unlikely from here on: “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf | “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3
+  on the list: Sonata No. 2, Op. 30
+  opened: veldmann-op9-2
+60.00 a piece whose name is not checked: done, 50 notes, Start over, goes on, has notes, asks for a name
+  Likely: “A song” · Somebody · own-71bb1798a723b874 · The name is not checked
+  Unlikely from here on: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11
+  on the list: Sonata No. 2, Op. 30
+  opened: veldmann-op9-2
+60.00 put on the list: done, 50 notes, Start over, goes on, has notes, asks for a name
+  Likely: “A song” · Somebody · own-71bb1798a723b874 · The name is not checked · Want to play
+  Unlikely from here on: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11
+  on the list: A song
+  opened: veldmann-op9-2
+60.00 the camera opens: done, 50 notes, Start over, goes on, has notes, camera, asks for a name
+  Likely: “A song” · Somebody · own-71bb1798a723b874 · The name is not checked · Want to play
+  Unlikely from here on: “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11
+  on the list: A song
+  opened: veldmann-op9-2
+60.00 a page without words: done, 0 notes, Record, has notes, asks for a name
+  Likely: “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1
+  Unlikely from here on: “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Short” · Tal · own-1680134c6d2486fd
+  on the list: A song
+  opened: veldmann-op9-2
+60.00 a page with its name: done, 0 notes, Record, has notes, asks for a name
+  “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1 — The music fits too.
+  Unlikely from here on: “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Short” · Tal · own-1680134c6d2486fd
+  on the list: A song
+  opened: veldmann-op9-2
+60.00 put on the list: done, 0 notes, Record, has notes, asks for a name
+  “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1 · Want to play — The music fits too.
+  Unlikely from here on: “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Short” · Tal · own-1680134c6d2486fd
+  on the list: Evening Piece, Op. 9 No. 1
+  opened: veldmann-op9-2
+60.00 a page with the name of the set: done, 0 notes, Record, has notes, asks for a name
+  “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 — The music fits too.
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf
+  opened: veldmann-op9-2
+60.00 put on the list: done, 0 notes, Record, has notes, asks for a name
+  “Morning Piece, Op. 9 No. 2” · Friedrich Veldmann · Two Pieces · to play 7.5 · veldmann-op9-2 · Want to play — The music fits too.
+  Unlikely from here on: “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “A song” · Somebody · own-71bb1798a723b874 · The name is not checked · Want to play | “My own tune” · Nobody · own-d5d120ab0b3d9bf
+  on the list: Morning Piece, Op. 9 No. 2
+  opened: veldmann-op9-2
+60.00 a page with the name of another piece: done, 0 notes, Record, has notes, asks for a name
+  “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play — Only the words say so: the music was not recognised.
+  Likely: “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1
+  Unlikely from here on: “My own tune” · Nobody · own-d5d120ab0b3d9bf | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Short” · Tal · own-1680134c6d2486fd | “First version” · Nobody · own-d5f85580ac9af2b5
+  opened: veldmann-op9-2
+60.00 put on the list: done, 0 notes, Record, has notes, asks for a name
+  “Sonata No. 2, Op. 30” · Anna Corvin · corvin-op30 · Want to play — Only the words say so: the music was not recognised.
+  Likely: “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1
+  Unlikely from here on: “My own tune” · Nobody · own-d5d120ab0b3d9bf | “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 | “Short” · Tal · own-1680134c6d2486fd | “First version” · Nobody · own-d5f85580ac9af2b5
+  on the list: Sonata No. 2, Op. 30
+  opened: veldmann-op9-2
+60.00 a name and a tune that nobody knows: done, 0 notes, Record, has notes, asks for a name, offers every key
+  “Piece in D, Op. 3 No. 1” · Anna Corvin · corvin-op3-1 — Only the words say so: the music was not recognised.
+  Not certain, the best first: “A song” · Somebody · own-71bb1798a723b874 · The name is not checked · Want to play | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1
+  None of them fits well: the piece may be missing here, as most film and pop music is.
+  opened: veldmann-op9-2
+60.00 put on the list: done, 0 notes, Record, has notes, asks for a name, offers every key
+  “Piece in D, Op. 3 No. 1” · Anna Corvin · corvin-op3-1 · Want to play — Only the words say so: the music was not recognised.
+  Not certain, the best first: “A song” · Somebody · own-71bb1798a723b874 · The name is not checked · Want to play | “First version” · Nobody · own-d5f85580ac9af2b5 | “Second version” · Nobody · own-e217b73f93e31a11 | “Evening Piece, Op. 9 No. 1” · Friedrich Veldmann · Two Pieces · to play 4.0 · to read 3.0 · veldmann-op9-1
+  None of them fits well: the piece may be missing here, as most film and pop music is.
+  on the list: Piece in D, Op. 3 No. 1
+  opened: veldmann-op9-2
+60.00 no music: done, 0 notes, Record, asks for a name, too few
+  problem: No music was found in the picture.
+  None of them fits well: the piece may be missing here, as most film and pop music is.
+  opened: veldmann-op9-2
+60.00 a page that is not read: done, 0 notes, Record, asks for a name, too few
+  problem: No music was found in the picture.
+  “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 — Only the words say so: the music was not recognised.
+  None of them fits well: the piece may be missing here, as most film and pop music is.
+  opened: veldmann-op9-2
+60.00 put on the list: done, 0 notes, Record, asks for a name, too few
+  problem: No music was found in the picture.
+  “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 · Want to play — Only the words say so: the music was not recognised.
+  None of them fits well: the piece may be missing here, as most film and pop music is.
+  on the list: Three Pieces, Op. 3
+  opened: veldmann-op9-2
+60.00 a page lies above: done, 0 notes, Record, asks for a name, too few
+  problem: No music was found in the picture.
+  “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 — Only the words say so: the music was not recognised.
+  None of them fits well: the piece may be missing here, as most film and pop music is.
+  opened: veldmann-op9-2
+60.00 the page is left: empty, 0 notes, Record, asks for a name, too few
+  hint: Play some of the piece, from anywhere, as long as you like. 40 notes or more work best. For a picture, the first lines of the music are enough.
+  problem: No music was found in the picture.
+  “Three Pieces, Op. 3” · Anna Corvin · corvin-op3 — Only the words say so: the music was not recognised.
+  None of them fits well: the piece may be missing here, as most film and pop music is.
+  opened: veldmann-op9-2
+60.00 without a collection: done, This copy of the app has no collection to search.
+60.00 “” by “”: (title: "", composer: "") []
+60.00 “Ev” by “Veldmann”: (title: "Ev", composer: "Veldmann") []
+60.00 “ Evening piece ” by “ ”: (title: "Evening piece", composer: "") ["veldmann-op9-1"]
+60.00 “piece” by “Corvin”: (title: "piece", composer: "Corvin") ["corvin-op3-1", "corvin-op3"]
+60.00 “Nothing like it” by “”: (title: "Nothing like it", composer: "") []
+60.00 kept: own-d5d120ab0b3d9bf “My own tune” · Nobody · 50 notes | corvin-op30 “Sonata No. 2, Op. 30” · Anna Corvin · 40 notes

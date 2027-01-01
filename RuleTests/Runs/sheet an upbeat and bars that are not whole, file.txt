@@ -1,0 +1,102 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 3/4, key 1, 240 long
+  0: G4:8
+  1: r:8
+bar 1
+  0: C5:4 D5:8 E5:8 C5:4
+  1: C3:2.
+bar 2
+720 long
+  0: C5:4 D5:8
+  1: C3:4.
+bar 3
+960 long
+  0: E5:8 F5:4 G5:8
+  1: C3:2
+bar 4
+  0: C5:4 C5:4
+  1: C3:2
+bar 5
+1920 long
+  0: C5:2. C5:4
+  1: C3:1
+bar 6
+  0: C5:4. C5:8 C5:4
+  1: C3:2.
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=1 mode=major) time(beats=3 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note(pitch(step=G alter=0 octave=4) duration=240 voice=1 type=eighth staff=1)
+  backup(duration=240)
+  note(rest duration=240 voice=5 type=eighth staff=2)
+measure[number:2]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1 beam[number:1]=end)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+measure[number:3]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  backup(duration=720)
+  note(pitch(step=C alter=0 octave=3) duration=720 voice=5 type=quarter dot staff=2)
+measure[number:4]
+  note(pitch(step=E alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter accidental=natural staff=1)
+  note(pitch(step=G alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  backup(duration=960)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:5]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=960)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  forward(duration=480)
+measure[number:6]
+  note(pitch(step=C alter=0 octave=5) duration=1440 voice=1 type=half dot staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:7]
+  note(pitch(step=C alter=0 octave=5) duration=720 voice=1 type=quarter dot staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=240 voice=1 type=eighth staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1440)
+  note(pitch(step=C alter=0 octave=3) duration=1440 voice=5 type=half dot staff=2)
+0.00 read back: upbeat: + clef G2 right at 0, + clef F4 left at 0
+"Made up" by "", 80 a minute
+bar 0
+metre 3/4, key 1, 240 long, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: G4:8
+  1: r:8
+bar 1
+  0: C5:4 D5:8 E5:8 C5:4
+  1: C3:2.
+bar 2
+720 long
+  0: C5:4 D5:8
+  1: C3:4.
+bar 3
+960 long
+  0: E5:8 F5:4 G5:8
+  1: C3:2
+bar 4
+  0: C5:4 C5:4
+  1: C3:2
+bar 5
+1920 long
+  0: C5:2. C5:4
+  1: C3:1
+bar 6
+  0: C5:4. C5:8 C5:4
+  1: C3:2.
+0.00 with a bar more: 1 bars put in, bars 1 to 7

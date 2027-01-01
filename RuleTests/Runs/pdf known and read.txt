@@ -1,0 +1,510 @@
+0.00 nothing otherwise: nothing
+0.00 nothing otherwise, notes alone: nothing
+0.00 nothing otherwise, a score beside the page: nothing
+0.00 nothing otherwise, a recording beside the page: nothing
+0.00 nothing otherwise, a score beside the piece: nothing
+0.00 nothing otherwise, a recording beside the piece: nothing
+    log 1000.000 known piece: bar 2 as bar 2 of the score, with its lengths, it did not add up; ; was R 79/480 77/240 76/480 74/480 L 55/1920; is R 79/480 77/480 76/480 74/480 L 55/1920
+0.00 a short note for a long one: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a short note for a long one, notes alone: nothing
+0.00 a short note for a long one, a score beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a short note for a long one, a recording beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a short note for a long one, a score beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a short note for a long one, a recording beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 bar 2 is odd
+    log 1000.000 known piece: bar 3 as bar 3 of the score, with its lengths, it did not add up; ; was R 76/480 77/240 79/480 81/960 L 48/960 52/960; is R 76/240 77/240 79/480 81/960 L 48/960 52/960
+0.00 a long one for a short one: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/4 F5/8 G5/4 A5/2 ; L C3/2 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 a long one for a short one, notes alone: nothing
+0.00 a long one for a short one, a score beside the page: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/4 F5/8 G5/4 A5/2 ; L C3/2 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 a long one for a short one, a recording beside the page: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/4 F5/8 G5/4 A5/2 ; L C3/2 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 a long one for a short one, a score beside the piece: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/4 F5/8 G5/4 A5/2 ; L C3/2 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 a long one for a short one, a recording beside the piece: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/4 F5/8 G5/4 A5/2 ; L C3/2 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 bar 3 is odd
+0.00 a note left out: nothing
+0.00 a note left out, notes alone: nothing
+0.00 a note left out, a score beside the page: nothing
+0.00 a note left out, a recording beside the page: nothing
+0.00 a note left out, a score beside the piece: nothing
+0.00 a note left out, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 a note too many: nothing
+0.00 a note too many, notes alone: nothing
+0.00 a note too many, a score beside the page: nothing
+0.00 a note too many, a recording beside the page: nothing
+0.00 a note too many, a score beside the piece: nothing
+0.00 a note too many, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 a rest for a note: nothing
+0.00 a rest for a note, notes alone: nothing
+0.00 a rest for a note, a score beside the page: nothing
+0.00 a rest for a note, a recording beside the page: nothing
+0.00 a rest for a note, a score beside the piece: nothing
+0.00 a rest for a note, a recording beside the piece: nothing
+0.00 a rest of the wrong length: nothing
+0.00 a rest of the wrong length, notes alone: nothing
+0.00 a rest of the wrong length, a score beside the page: nothing
+0.00 a rest of the wrong length, a recording beside the page: nothing
+0.00 a rest of the wrong length, a score beside the piece: nothing
+0.00 a rest of the wrong length, a recording beside the piece: nothing
+0.00 bar 2 is odd
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F for A at 480, head seen where read -, where known -
+0.00 a wrong note: marked 17 known, bars 2 to 2, right: The score of the piece has F for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a wrong note, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a wrong note, a score beside the page: nothing
+0.00 a wrong note, a recording beside the page: nothing
+0.00 a wrong note, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a wrong note, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F lower at 480, head seen where read -, where known -
+0.00 the octave above: marked 17 known, bars 2 to 2, right: The score of the piece has F lower in bar 2. Was R G5/4 F6/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 the octave above, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F lower in bar 2. Was R G5/4 F6/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 the octave above, a score beside the page: nothing
+0.00 the octave above, a recording beside the page: nothing
+0.00 the octave above, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F lower in bar 2. Was R G5/4 F6/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 the octave above, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F lower in bar 2. Was R G5/4 F6/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F higher at 480, head seen where read -, where known -
+0.00 the octave below: marked 17 known, bars 2 to 2, right: The score of the piece has F higher in bar 2. Was R G5/4 F4/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 the octave below, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F higher in bar 2. Was R G5/4 F4/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 the octave below, a score beside the page: nothing
+0.00 the octave below, a recording beside the page: nothing
+0.00 the octave below, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F higher in bar 2. Was R G5/4 F4/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 the octave below, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F higher in bar 2. Was R G5/4 F4/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F for F♯ at 480, signs seen 
+0.00 a sharp too many: marked 17 known, bars 2 to 2, right: The score of the piece has F for F♯ in bar 2. Was R G5/4 F#5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp too many, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F for F♯ in bar 2. Was R G5/4 F#5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp too many, a score beside the page: nothing
+0.00 a sharp too many, a recording beside the page: nothing
+0.00 a sharp too many, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F for F♯ in bar 2. Was R G5/4 F#5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp too many, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F for F♯ in bar 2. Was R G5/4 F#5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp too few: nothing
+0.00 a sharp too few, notes alone: nothing
+0.00 a sharp too few, a score beside the page: nothing
+0.00 a sharp too few, a recording beside the page: nothing
+0.00 a sharp too few, a score beside the piece: nothing
+0.00 a sharp too few, a recording beside the piece: nothing
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F♯ for F♭ at 480, signs seen 
+0.00 a flat for a sharp: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F♭ in bar 2. Was R G5/4 Fb5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F#5/4 E5/4 D5/4 ; L G3/1
+0.00 a flat for a sharp, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F♭ in bar 2. Was R G5/4 Fb5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F#5/4 E5/4 D5/4 ; L G3/1
+0.00 a flat for a sharp, a score beside the page: nothing
+0.00 a flat for a sharp, a recording beside the page: nothing
+0.00 a flat for a sharp, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F♭ in bar 2. Was R G5/4 Fb5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F#5/4 E5/4 D5/4 ; L G3/1
+0.00 a flat for a sharp, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F♭ in bar 2. Was R G5/4 Fb5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F#5/4 E5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F♯ for F at 480, signs seen 
+0.00 a sharp that holds: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R F#5/4 F5/4 E5/4 D5/4 ; L G3/1, is R F#5/4 F#5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp that holds, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R F#5/4 F5/4 E5/4 D5/4 ; L G3/1, is R F#5/4 F#5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp that holds, a score beside the page: nothing
+0.00 a sharp that holds, a recording beside the page: nothing
+0.00 a sharp that holds, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R F#5/4 F5/4 E5/4 D5/4 ; L G3/1, is R F#5/4 F#5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp that holds, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R F#5/4 F5/4 E5/4 D5/4 ; L G3/1, is R F#5/4 F#5/4 E5/4 D5/4 ; L G3/1
+0.00 one of a chord left out: nothing
+0.00 one of a chord left out, notes alone: nothing
+0.00 one of a chord left out, a score beside the page: nothing
+0.00 one of a chord left out, a recording beside the page: nothing
+0.00 one of a chord left out, a score beside the piece: nothing
+0.00 one of a chord left out, a recording beside the piece: nothing
+0.00 one too many in a chord: nothing
+0.00 one too many in a chord, notes alone: nothing
+0.00 one too many in a chord, a score beside the page: nothing
+0.00 one too many in a chord, a recording beside the page: nothing
+0.00 one too many in a chord, a score beside the piece: nothing
+0.00 one too many in a chord, a recording beside the piece: nothing
+0.00 the other hand has it: nothing
+0.00 the other hand has it, notes alone: nothing
+0.00 the other hand has it, a score beside the page: nothing
+0.00 the other hand has it, a recording beside the page: nothing
+0.00 the other hand has it, a score beside the piece: nothing
+0.00 the other hand has it, a recording beside the piece: nothing
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F for A at 480, head seen where read -, where known -; G for A at 0, head seen where read -, where known -
+0.00 a wrong note in each hand: marked 17 known, bars 2 to 2, right: The score of the piece has F for A, G for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L A3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a wrong note in each hand, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F for A, G for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L A3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a wrong note in each hand, a score beside the page: nothing
+0.00 a wrong note in each hand, a recording beside the page: nothing
+0.00 a wrong note in each hand, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F for A, G for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L A3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a wrong note in each hand, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F for A, G for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L A3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has D for C at 1440, head seen where read -, where known -
+0.00 four wrong notes: marked 17 known, bars 2 to 2, right: The score of the piece has D for C in bar 2. Was R A5/4 G5/4 F5/4 C5/4 ; L G3/1, is R A5/4 G5/4 F5/4 D5/4 ; L G3/1
+0.00 four wrong notes, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has D for C in bar 2. Was R A5/4 G5/4 F5/4 C5/4 ; L G3/1, is R A5/4 G5/4 F5/4 D5/4 ; L G3/1
+0.00 four wrong notes, a score beside the page: nothing
+0.00 four wrong notes, a recording beside the page: nothing
+0.00 four wrong notes, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has D for C in bar 2. Was R A5/4 G5/4 F5/4 C5/4 ; L G3/1, is R A5/4 G5/4 F5/4 D5/4 ; L G3/1
+0.00 four wrong notes, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has D for C in bar 2. Was R A5/4 G5/4 F5/4 C5/4 ; L G3/1, is R A5/4 G5/4 F5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 3 as bar 3 of the score, with its lengths, it did not add up; ; was R 76/240 77/240 79/480 81/480 L 48/480 52/960; is R 76/240 77/240 79/480 81/960 L 48/960 52/960
+0.00 both hands too short: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/4 ; L C3/4 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 both hands too short, notes alone: nothing
+0.00 both hands too short, a score beside the page: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/4 ; L C3/4 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 both hands too short, a recording beside the page: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/4 ; L C3/4 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 both hands too short, a score beside the piece: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/4 ; L C3/4 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 both hands too short, a recording beside the piece: changed 10 known, bars 3 to 3, right: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/4 ; L C3/4 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 bar 3 is odd
+    log 1000.000 known piece: bar 3 as bar 3 of the score, with its lengths, it did not add up; ; was R 76/240 77/240 79/480 81/960 L 48/960 52/1440; is R 76/240 77/240 79/480 81/960 L 48/960 52/960
+0.00 the left hand alone too long: changed 10 known, bars 3 to 3, left: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2., is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 the left hand alone too long, notes alone: nothing
+0.00 the left hand alone too long, a score beside the page: changed 10 known, bars 3 to 3, left: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2., is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 the left hand alone too long, a recording beside the page: changed 10 known, bars 3 to 3, left: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2., is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 the left hand alone too long, a score beside the piece: changed 10 known, bars 3 to 3, left: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2., is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 the left hand alone too long, a recording beside the piece: changed 10 known, bars 3 to 3, left: The lengths in bar 3, as the piece is known. Was R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2., is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 bar 3 is odd
+    log 1000.000 known piece: bar 2 as bar 2 of the score, with its lengths, it did not add up; ; was R 79/720 77/240 76/480 74/480 L 55/1920; is R 79/480 77/480 76/480 74/480 L 55/1920
+0.00 a bar that was mended: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was [repaired] R G5/4. F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a bar that was mended, notes alone: nothing
+0.00 a bar that was mended, a score beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was [repaired] R G5/4. F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a bar that was mended, a recording beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was [repaired] R G5/4. F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a bar that was mended, a score beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was [repaired] R G5/4. F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a bar that was mended, a recording beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was [repaired] R G5/4. F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 bar 2 is odd
+0.00 a bar that was mended and is right: nothing
+0.00 a bar that was mended and is right, notes alone: nothing
+0.00 a bar that was mended and is right, a score beside the page: nothing
+0.00 a bar that was mended and is right, a recording beside the page: nothing
+0.00 a bar that was mended and is right, a score beside the piece: nothing
+0.00 a bar that was mended and is right, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 a metre that was read there: nothing
+0.00 a metre that was read there, notes alone: nothing
+0.00 a metre that was read there, a score beside the page: nothing
+0.00 a metre that was read there, a recording beside the page: nothing
+0.00 a metre that was read there, a score beside the piece: nothing
+0.00 a metre that was read there, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 bar 3 is odd
+    log 1000.000 known piece: bar 2 as bar 2 of the score, with its lengths, it did not add up; ; was R 79/480 77/480 76/480 L 55/1920; is R 79/480 77/480 76/480 L 55/1440
+0.00 the piece changes its metre: changed 10 known, bars 2 to 2, left: The lengths in bar 2, as the piece is known. Was R G5/4 F5/4 E5/4 ; L G3/1, is R G5/4 F5/4 E5/4 ; L G3/2.
+0.00 the piece changes its metre, notes alone: nothing
+0.00 the piece changes its metre, a score beside the page: changed 10 known, bars 2 to 2, left: The lengths in bar 2, as the piece is known. Was R G5/4 F5/4 E5/4 ; L G3/1, is R G5/4 F5/4 E5/4 ; L G3/2.
+0.00 the piece changes its metre, a recording beside the page: changed 10 known, bars 2 to 2, left: The lengths in bar 2, as the piece is known. Was R G5/4 F5/4 E5/4 ; L G3/1, is R G5/4 F5/4 E5/4 ; L G3/2.
+0.00 the piece changes its metre, a score beside the piece: changed 10 known, bars 2 to 2, left: The lengths in bar 2, as the piece is known. Was R G5/4 F5/4 E5/4 ; L G3/1, is R G5/4 F5/4 E5/4 ; L G3/2.
+0.00 the piece changes its metre, a recording beside the piece: changed 10 known, bars 2 to 2, left: The lengths in bar 2, as the piece is known. Was R G5/4 F5/4 E5/4 ; L G3/1, is R G5/4 F5/4 E5/4 ; L G3/2.
+0.00 bar 2 is odd
+0.00 a bar with its own length: nothing
+0.00 a bar with its own length, notes alone: nothing
+0.00 a bar with its own length, a score beside the page: nothing
+0.00 a bar with its own length, a recording beside the page: nothing
+0.00 a bar with its own length, a score beside the piece: nothing
+0.00 a bar with its own length, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 a length in both: nothing
+0.00 a length in both, notes alone: nothing
+0.00 a length in both, a score beside the page: nothing
+0.00 a length in both, a recording beside the page: nothing
+0.00 a length in both, a score beside the piece: nothing
+0.00 a length in both, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 the lengths otherwise, all full: nothing
+0.00 the lengths otherwise, all full, notes alone: nothing
+0.00 the lengths otherwise, all full, a score beside the page: nothing
+0.00 the lengths otherwise, all full, a recording beside the page: nothing
+0.00 the lengths otherwise, all full, a score beside the piece: nothing
+0.00 the lengths otherwise, all full, a recording beside the piece: nothing
+0.00 only a rest is missing: nothing
+0.00 only a rest is missing, notes alone: nothing
+0.00 only a rest is missing, a score beside the page: nothing
+0.00 only a rest is missing, a recording beside the page: nothing
+0.00 only a rest is missing, a score beside the piece: nothing
+0.00 only a rest is missing, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 the piece is not full there: nothing
+0.00 the piece is not full there, notes alone: nothing
+0.00 the piece is not full there, a score beside the page: nothing
+0.00 the piece is not full there, a recording beside the page: nothing
+0.00 the piece is not full there, a score beside the piece: nothing
+0.00 the piece is not full there, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 two voices in the piece: nothing
+0.00 two voices in the piece, notes alone: nothing
+0.00 two voices in the piece, a score beside the page: nothing
+0.00 two voices in the piece, a recording beside the page: nothing
+0.00 two voices in the piece, a score beside the piece: nothing
+0.00 two voices in the piece, a recording beside the piece: nothing
+0.00 two voices read, one in the piece: nothing
+0.00 two voices read, one in the piece, notes alone: nothing
+0.00 two voices read, one in the piece, a score beside the page: nothing
+0.00 two voices read, one in the piece, a recording beside the page: nothing
+0.00 two voices read, one in the piece, a score beside the piece: nothing
+0.00 two voices read, one in the piece, a recording beside the piece: nothing
+0.00 bar 2 is odd
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has A for G at 960, head seen where read -, where known -
+0.00 the second voice alone is otherwise: marked 17 known, bars 2 to 2, right: The score of the piece has A for G in bar 2. Was R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 G4/2, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 A4/2
+0.00 the second voice alone is otherwise, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has A for G in bar 2. Was R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 G4/2, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 A4/2
+0.00 the second voice alone is otherwise, a score beside the page: nothing
+0.00 the second voice alone is otherwise, a recording beside the page: nothing
+0.00 the second voice alone is otherwise, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has A for G in bar 2. Was R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 G4/2, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 A4/2
+0.00 the second voice alone is otherwise, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has A for G in bar 2. Was R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 G4/2, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1 ; R B4/2 A4/2
+0.00 a voice through both hands: nothing
+0.00 a voice through both hands, notes alone: nothing
+0.00 a voice through both hands, a score beside the page: nothing
+0.00 a voice through both hands, a recording beside the page: nothing
+0.00 a voice through both hands, a score beside the piece: nothing
+0.00 a voice through both hands, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 one note of a chord on the other staff: nothing
+0.00 one note of a chord on the other staff, notes alone: nothing
+0.00 one note of a chord on the other staff, a score beside the page: nothing
+0.00 one note of a chord on the other staff, a recording beside the page: nothing
+0.00 one note of a chord on the other staff, a score beside the piece: nothing
+0.00 one note of a chord on the other staff, a recording beside the piece: nothing
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has B for A at 0, head seen where read -, where known -
+0.00 small notes in both: marked 17 known, bars 2 to 2, right: The score of the piece has B for A in bar 2. Was R small A5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R small B5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1
+0.00 small notes in both, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has B for A in bar 2. Was R small A5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R small B5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1
+0.00 small notes in both, a score beside the page: marked 17 known, bars 2 to 2, right: The score of the piece has B for A in bar 2. Was R small A5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R small B5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1
+0.00 small notes in both, a recording beside the page: marked 17 known, bars 2 to 2, right: The score of the piece has B for A in bar 2. Was R small A5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R small B5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1
+0.00 small notes in both, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has B for A in bar 2. Was R small A5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R small B5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1
+0.00 small notes in both, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has B for A in bar 2. Was R small A5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R small B5/8 G5/4 F5/8 E5/4 D5/4 ; L G3/1
+0.00 bar 2 is odd
+0.00 small notes in the piece alone: nothing
+0.00 small notes in the piece alone, notes alone: nothing
+0.00 small notes in the piece alone, a score beside the page: nothing
+0.00 small notes in the piece alone, a recording beside the page: nothing
+0.00 small notes in the piece alone, a score beside the piece: nothing
+0.00 small notes in the piece alone, a recording beside the piece: nothing
+0.00 bar 2 is odd
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has A for A♯ at 0, signs seen 
+0.00 a small note with a sharp: marked 17 known, bars 2 to 2, right: The score of the piece has A for A♯ in bar 2. Was R small A#5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small A5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a small note with a sharp, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has A for A♯ in bar 2. Was R small A#5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small A5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a small note with a sharp, a score beside the page: marked 17 known, bars 2 to 2, right: The score of the piece has A for A♯ in bar 2. Was R small A#5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small A5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a small note with a sharp, a recording beside the page: marked 17 known, bars 2 to 2, right: The score of the piece has A for A♯ in bar 2. Was R small A#5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small A5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a small note with a sharp, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has A for A♯ in bar 2. Was R small A#5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small A5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a small note with a sharp, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has A for A♯ in bar 2. Was R small A#5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small A5/8 G5/4 F5/4 E5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F♯ for F at 0, signs seen 
+0.00 a sharp after a small note: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R small F#5/8 F5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small F#5/8 F#5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp after a small note, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R small F#5/8 F5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small F#5/8 F#5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp after a small note, a score beside the page: nothing
+0.00 a sharp after a small note, a recording beside the page: nothing
+0.00 a sharp after a small note, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R small F#5/8 F5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small F#5/8 F#5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a sharp after a small note, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F♯ for F in bar 2. Was R small F#5/8 F5/4 F5/4 E5/4 D5/4 ; L G3/1, is R small F#5/8 F#5/4 F5/4 E5/4 D5/4 ; L G3/1
+    log 1000.000 known piece: bar 2 as bar 2 of the score, with its lengths, it did not add up; ; was R 79/480 77/240 76/480 74/480 L 55/1920; is R 79/480 77/480 76/480 74/480 L 55/1920
+0.00 fingers and signs that were read: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5(5)/4<staccato> F5/8<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1, is R G5(5)/4<staccato> F5/4<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1
+0.00 fingers and signs that were read, notes alone: nothing
+0.00 fingers and signs that were read, a score beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5(5)/4<staccato> F5/8<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1, is R G5(5)/4<staccato> F5/4<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1
+0.00 fingers and signs that were read, a recording beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5(5)/4<staccato> F5/8<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1, is R G5(5)/4<staccato> F5/4<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1
+0.00 fingers and signs that were read, a score beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5(5)/4<staccato> F5/8<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1, is R G5(5)/4<staccato> F5/4<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1
+0.00 fingers and signs that were read, a recording beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5(5)/4<staccato> F5/8<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1, is R G5(5)/4<staccato> F5/4<accent> E5(3)/4{1}0 D5/4{0}1 ; L G3/1
+0.00 bar 2 is odd
+    log 1000.000 known piece: bar 2 as bar 2 of the score, with its lengths, it did not add up; ; was R 79/480 79/240 76/480 74/480 L 55/1920; is R 79/480 79/480 76/480 74/480 L 55/1920
+0.00 ties in the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 G5/8 E5/4 D5/4 ; L G3/1, is R G5~/4 G5/4 E5/4 D5/4 ; L G3/1
+0.00 ties in the piece, notes alone: nothing
+0.00 ties in the piece, a score beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 G5/8 E5/4 D5/4 ; L G3/1, is R G5~/4 G5/4 E5/4 D5/4 ; L G3/1
+0.00 ties in the piece, a recording beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 G5/8 E5/4 D5/4 ; L G3/1, is R G5~/4 G5/4 E5/4 D5/4 ; L G3/1
+0.00 ties in the piece, a score beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 G5/8 E5/4 D5/4 ; L G3/1, is R G5~/4 G5/4 E5/4 D5/4 ; L G3/1
+0.00 ties in the piece, a recording beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 G5/8 E5/4 D5/4 ; L G3/1, is R G5~/4 G5/4 E5/4 D5/4 ; L G3/1
+0.00 bar 2 is odd
+0.00 two notes of the piece where one was read: nothing
+0.00 two notes of the piece where one was read, notes alone: nothing
+0.00 two notes of the piece where one was read, a score beside the page: nothing
+0.00 two notes of the piece where one was read, a recording beside the page: nothing
+0.00 two notes of the piece where one was read, a score beside the piece: nothing
+0.00 two notes of the piece where one was read, a recording beside the piece: nothing
+0.00 bar 2 is odd
+0.00 a silence: nothing
+0.00 a silence, notes alone: nothing
+0.00 a silence, a score beside the page: nothing
+0.00 a silence, a recording beside the page: nothing
+0.00 a silence, a score beside the piece: nothing
+0.00 a silence, a recording beside the piece: nothing
+    log 1000.000 known piece: bar 2 as bar 2 of the score, with its lengths, it did not add up; ; was R 79/480 77/240 76/480 74/480 L 55/1920; is R 79/480 77/480 76/480 74/480 L 55/1920
+0.00 an octave line: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 an octave line, notes alone: nothing
+0.00 an octave line, a score beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 an octave line, a recording beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 an octave line, a score beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 an octave line, a recording beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 bar 2 is odd
+    log 1000.000 known piece: bar 2 stays as printed, with a mark; bar 2 of the score has F𝄫 for F𝄪 at 480, signs seen 
+0.00 double signs: marked 17 known, bars 2 to 2, right: The score of the piece has F𝄫 for F𝄪 in bar 2. Was R G5/4 Fx5/4 E5/4 D5/4 ; L G3/1, is R G5/4 Fbb5/4 E5/4 D5/4 ; L G3/1
+0.00 double signs, notes alone: marked 17 known, bars 2 to 2, right: The score of the piece has F𝄫 for F𝄪 in bar 2. Was R G5/4 Fx5/4 E5/4 D5/4 ; L G3/1, is R G5/4 Fbb5/4 E5/4 D5/4 ; L G3/1
+0.00 double signs, a score beside the page: nothing
+0.00 double signs, a recording beside the page: nothing
+0.00 double signs, a score beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F𝄫 for F𝄪 in bar 2. Was R G5/4 Fx5/4 E5/4 D5/4 ; L G3/1, is R G5/4 Fbb5/4 E5/4 D5/4 ; L G3/1
+0.00 double signs, a recording beside the piece: marked 17 known, bars 2 to 2, right: The score of the piece has F𝄫 for F𝄪 in bar 2. Was R G5/4 Fx5/4 E5/4 D5/4 ; L G3/1, is R G5/4 Fbb5/4 E5/4 D5/4 ; L G3/1
+0.00 a bar that the piece has not: nothing
+0.00 a bar that the piece has not, notes alone: nothing
+0.00 empty bars: nothing
+0.00 empty bars, notes alone: nothing
+0.00 empty bars, a score beside the page: nothing
+0.00 empty bars, a recording beside the page: nothing
+0.00 empty bars, a score beside the piece: nothing
+0.00 empty bars, a recording beside the piece: nothing
+    log 1000.000 known piece: bar 2 as bar 2 of the score, with its lengths, it did not add up; ; was R 79/480 77/240 76/480 74/480 L 55/1920; is R 79/480 77/480 76/480 74/480 L 55/1920
+0.00 notes for a rest of the bar: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 notes for a rest of the bar, notes alone: nothing
+0.00 notes for a rest of the bar, a score beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 notes for a rest of the bar, a recording beside the page: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 notes for a rest of the bar, a score beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 notes for a rest of the bar, a recording beside the piece: changed 10 known, bars 2 to 2, right: The lengths in bar 2, as the piece is known. Was R G5/4 F5/8 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 bar 2 is odd
+0.00 a recording that says something there: nothing
+0.00 a recording that says something elsewhere: marked 7 known, bars 2 to 2, right: The score of the piece has F for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 a recording that says something nowhere: marked 7 known, bars 2 to 2, right: The score of the piece has F for A in bar 2. Was R G5/4 A5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 signs at notes, nothing otherwise: nothing
+0.00 signs at notes, half as long: The lengths in bar 1, as the piece is known. [4/4, 2 sharps] R D5/4<staccato> E5/4<tenuto> F#5/4<accent> G5/4<strong-accent> ; L D3(5)/2 A3(1)/2; The lengths in bar 2, as the piece is known. R A5/8<staccatissimo> G5/8<spiccato> F#5/8<detached-legato> E5/8<stress> D5/4<breath-mark unstress> E5/4<caesura staccato> ; L D3(5)+A3(1)/2 F#3/2<accent>; The lengths in bar 3, as the piece is known. R F#5/2<fermata> D5+F#5+A5/4<arpeggiate> D5+F#5+A5/4<arpeggiate-down> ; L D3+F#3+A3/1<arpeggiate>
+0.00 signs at notes, twice as long: The lengths in bar 1, as the piece is known. [4/4, 2 sharps] R D5/4<staccato> E5/4<tenuto> F#5/4<accent> G5/4<strong-accent> ; L D3(5)/2 A3(1)/2; The lengths in bar 2, as the piece is known. R A5/8<staccatissimo> G5/8<spiccato> F#5/8<detached-legato> E5/8<stress> D5/4<breath-mark unstress> E5/4<caesura staccato> ; L D3(5)+A3(1)/2 F#3/2<accent>; The lengths in bar 3, as the piece is known. R F#5/2<fermata> D5+F#5+A5/4<arpeggiate> D5+F#5+A5/4<arpeggiate-down> ; L D3+F#3+A3/1<arpeggiate>
+0.00 signs at notes, no note: nothing
+0.00 ornaments, nothing otherwise: nothing
+0.00 ornaments, half as long: The lengths in bar 1, as the piece is known. [4/4, -1 sharps] R C5/4<trill-mark> D5/4<mordent> E5/4<inverted-mordent> F5/4<turn> ; L C4/2<mordent> B3/2<trill-mark>; The lengths in bar 2, as the piece is known. R G5/4<inverted-turn> A5/4<delayed-turn> B5/4<delayed-inverted-turn> C6/4<schleifer> ; L C3/4<trill-mark> G3/4<delayed-turn> C4/2<mordent>; The lengths in bar 3, as the piece is known. R B4/4<above sharp trill-mark> C5/4<below natural mordent> D5/4<above flat below sharp turn> E5/4<above double-sharp turn> ; L G3/1<wavy-line>
+0.00 ornaments, twice as long: The lengths in bar 1, as the piece is known. [4/4, -1 sharps] R C5/4<trill-mark> D5/4<mordent> E5/4<inverted-mordent> F5/4<turn> ; L C4/2<mordent> B3/2<trill-mark>; The lengths in bar 2, as the piece is known. R G5/4<inverted-turn> A5/4<delayed-turn> B5/4<delayed-inverted-turn> C6/4<schleifer> ; L C3/4<trill-mark> G3/4<delayed-turn> C4/2<mordent>; The lengths in bar 3, as the piece is known. R B4/4<above sharp trill-mark> C5/4<below natural mordent> D5/4<above flat below sharp turn> E5/4<above double-sharp turn> ; L G3/1<wavy-line>
+0.00 ornaments, no note: nothing
+0.00 tremolos, glissandos and small notes, nothing otherwise: nothing
+0.00 tremolos, glissandos and small notes, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2<tremolo-1> D5/4<tremolo-2> E5/4<tremolo-3> ; L C3/1<tremolo-2>; The lengths in bar 2, as the piece is known. R C5+E5/2<tremolo-to-3> G5/2 ; L C3+C4/1<tremolo-3>; The lengths in bar 3, as the piece is known. R C5/4<tremolo-to-2> E5/4 G5/8(3:2)<tremolo-to-1> E5/8(3:2) C5/8(3:2) r/4 ; L G3/2<tremolo-to-3> B3/2
+0.00 tremolos, glissandos and small notes, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2<tremolo-1> D5/4<tremolo-2> E5/4<tremolo-3> ; L C3/1<tremolo-2>; The lengths in bar 2, as the piece is known. R C5+E5/2<tremolo-to-3> G5/2 ; L C3+C4/1<tremolo-3>; The lengths in bar 3, as the piece is known. R C5/4<tremolo-to-2> E5/4 G5/8(3:2)<tremolo-to-1> E5/8(3:2) C5/8(3:2) r/4 ; L G3/2<tremolo-to-3> B3/2
+0.00 tremolos, glissandos and small notes, no note: nothing
+0.00 ties and slurs, nothing otherwise: nothing
+0.00 ties and slurs, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/1; The lengths in bar 2, as the piece is known. R G5/2 A5/2 ; L E3/1; The lengths in bar 3, as the piece is known. R B5/4 C6/4 r/2 ; L G3~+C4~/1
+0.00 ties and slurs, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/1; The lengths in bar 2, as the piece is known. R G5/2 A5/2 ; L E3/1; The lengths in bar 3, as the piece is known. R B5/4 C6/4 r/2 ; L G3~+C4~/1
+0.00 ties and slurs, no note: nothing
+0.00 several voices, nothing otherwise: nothing
+0.00 several voices, half as long: nothing
+0.00 several voices, twice as long: The lengths in bar 2, as the piece is known. R G5/2 r/2 ; R _960 C5/4 B4/4 ; R r/bar ; L E3/4 F3/4 G3/2 ; L C3/1; The lengths in bar 3, as the piece is known. R r/bar ; R C5/2 E5/2 ; R G4/1 ; L C3/2 C3/2 ; L r/bar
+0.00 several voices, no note: nothing
+0.00 signs of the key, nothing otherwise: nothing
+0.00 signs of the key, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R F5/4 F#5/4 F5/4 F5/4 ; L F3/2 F#3/2; The lengths in bar 2, as the piece is known. R F#5/4 C5/4 C#5/4 C5/4 ; L F3+F#3+A3/1; The lengths in bar 3, as the piece is known. R Cb5/4 Bx4/4 Ebb5/4 D5/4 ; L C3/4 C#3/4 C3/2
+0.00 signs of the key, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R F5/4 F#5/4 F5/4 F5/4 ; L F3/2 F#3/2; The lengths in bar 2, as the piece is known. R F#5/4 C5/4 C#5/4 C5/4 ; L F3+F#3+A3/1; The lengths in bar 3, as the piece is known. R Cb5/4 Bx4/4 Ebb5/4 D5/4 ; L C3/4 C#3/4 C3/2
+0.00 signs of the key, no note: nothing
+0.00 neighbouring notes, nothing otherwise: nothing
+0.00 neighbouring notes, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5+D5/4 F4+G4/4 C5+D5+E5/4 E4+F4+G4/4 ; L C3+D3/2 A3+B3/2; The lengths in bar 2, as the piece is known. R C#5+D#5/4 Eb5+F5/4. F#4+G#4+A4/8 B4+C5+G5/4 ; L G3+A3+B3/1; The lengths in bar 3, as the piece is known. R C5+D5/2. G4(1)+A4(2)+B4(3)+C5(4)/4 ; L C3(5)+D3(4)+G3(2)+A3(1)/2. r/4
+0.00 neighbouring notes, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5+D5/4 F4+G4/4 C5+D5+E5/4 E4+F4+G4/4 ; L C3+D3/2 A3+B3/2; The lengths in bar 2, as the piece is known. R C#5+D#5/4 Eb5+F5/4. F#4+G#4+A4/8 B4+C5+G5/4 ; L G3+A3+B3/1; The lengths in bar 3, as the piece is known. R C5+D5/2. G4(1)+A4(2)+B4(3)+C5(4)/4 ; L C3(5)+D3(4)+G3(2)+A3(1)/2. r/4
+0.00 neighbouring notes, no note: nothing
+0.00 groups of notes, nothing otherwise: nothing
+0.00 groups of notes, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8(3:2) D5/8(3:2) E5/8(3:2) F5/4(3:2) E5/8(3:2) D5/4 r/4 ; L C3/4 C3/8(3:2) E3/8(3:2) G3/8(3:2) C3/2; The lengths in bar 2, as the piece is known. R C5/16(5:4) D5/16(5:4) E5/16(5:4) F5/16(5:4) G5/16(5:4) A5/8(7:4) B5/8(7:4) A5/8(7:4) G5/8(7:4) F5/8(7:4) E5/8(7:4) D5/8(7:4) C5/4 ; L C3/1; The lengths in bar 3, as the piece is known. R r/8(3:2) C5/8(3:2) D5/8(3:2) E5/8(3:2) F5/8(3:2) r/8(3:2) G5/2 ; L C3/2(3:2) D3/2(3:2) E3/2(3:2)
+0.00 groups of notes, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8(3:2) D5/8(3:2) E5/8(3:2) F5/4(3:2) E5/8(3:2) D5/4 r/4 ; L C3/4 C3/8(3:2) E3/8(3:2) G3/8(3:2) C3/2; The lengths in bar 2, as the piece is known. R C5/16(5:4) D5/16(5:4) E5/16(5:4) F5/16(5:4) G5/16(5:4) A5/8(7:4) B5/8(7:4) A5/8(7:4) G5/8(7:4) F5/8(7:4) E5/8(7:4) D5/8(7:4) C5/4 ; L C3/1; The lengths in bar 3, as the piece is known. R r/8(3:2) C5/8(3:2) D5/8(3:2) E5/8(3:2) F5/8(3:2) r/8(3:2) G5/2 ; L C3/2(3:2) D3/2(3:2) E3/2(3:2)
+0.00 groups of notes, no note: nothing
+0.00 beams as they are asked for, nothing otherwise: nothing
+0.00 beams as they are asked for, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/4 C3/8 D3/8 E3/4. F3/8; The lengths in bar 2, as the piece is known. R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/8 r/8 C3/8 r/8 C3/16 r/16 C3/16 r/16 C3/4; The lengths in bar 3, as the piece is known. R C5/16 D5/16 E5/8 F5/8 G5/16 A5/16 G5/8 F5/8 E5/8 D5/8 ; L C3/2 C3/8 D3/8 E3/8 F3/8
+0.00 beams as they are asked for, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/4 C3/8 D3/8 E3/4. F3/8; The lengths in bar 2, as the piece is known. R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/8 r/8 C3/8 r/8 C3/16 r/16 C3/16 r/16 C3/4; The lengths in bar 3, as the piece is known. R C5/16 D5/16 E5/8 F5/8 G5/16 A5/16 G5/8 F5/8 E5/8 D5/8 ; L C3/2 C3/8 D3/8 E3/8 F3/8
+0.00 beams as they are asked for, no note: nothing
+0.00 an upbeat and bars that are not whole, nothing otherwise: nothing
+0.00 an upbeat and bars that are not whole, half as long: The lengths in bar 1, as the piece is known. [3/4, 1 sharps, 240 long] R G4/8 ; L r/8; The lengths in bar 2, as the piece is known. R C5/4 D5/8 E5/8 C5/4 ; L C3/2.; The lengths in bar 3, as the piece is known. [720 long] R C5/4 D5/8 ; L C3/4.
+0.00 an upbeat and bars that are not whole, twice as long: The lengths in bar 1, as the piece is known. [3/4, 1 sharps, 240 long] R G4/8 ; L r/8; The lengths in bar 2, as the piece is known. R C5/4 D5/8 E5/8 C5/4 ; L C3/2.; The lengths in bar 3, as the piece is known. [720 long] R C5/4 D5/8 ; L C3/4.
+0.00 an upbeat and bars that are not whole, no note: nothing
+0.00 other metres and keys on the way, nothing otherwise: nothing
+0.00 other metres and keys on the way, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, harmony at 0, harmony at 480, harmony at 720] R C5/4 D5/4 E5/4 F5/4 ; L C3/1; The lengths in bar 2, as the piece is known. [3/4, 7 sharps] R C5/4 D5/4 E5/4 ; L C3/2.; The lengths in bar 3, as the piece is known. [6/8, -7 sharps] R C5/4. D5/4. ; L C3/2.
+0.00 other metres and keys on the way, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, harmony at 0, harmony at 480, harmony at 720] R C5/4 D5/4 E5/4 F5/4 ; L C3/1; The lengths in bar 2, as the piece is known. [3/4, 7 sharps] R C5/4 D5/4 E5/4 ; L C3/2.; The lengths in bar 3, as the piece is known. [6/8, -7 sharps] R C5/4. D5/4. ; L C3/2.
+0.00 other metres and keys on the way, no note: nothing
+0.00 cut time, nothing otherwise: nothing
+0.00 cut time, half as long: The lengths in bar 1, as the piece is known. [2/2, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. R C5/2 G5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R C5/1 ; L C3/1
+0.00 cut time, twice as long: The lengths in bar 1, as the piece is known. [2/2, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. R C5/2 G5/2 ; L C3/1
+0.00 cut time, no note: nothing
+0.00 four four in halves, nothing otherwise: nothing
+0.00 four four in halves, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. R C5/2 G5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [4/4] R C5/1 ; L C3/1
+0.00 four four in halves, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/8 F5/8 E5/8 D5/8 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. R C5/2 G5/2 ; L C3/1
+0.00 four four in halves, no note: nothing
+0.00 swing, nothing otherwise: nothing
+0.00 swing, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/4 E5/4 ; L C3/4 E3/4 G3/4 E3/4; The lengths in bar 2, as the piece is known. R C5/8(3:2) D5/8(3:2) E5/8(3:2) F5/8 G5/8 A5/2 ; L C3/8 C3/8 G3/8 G3/8 C3/2; The lengths in bar 3, as the piece is known. R C5/16 D5/16 E5/16 F5/16 G5/2. ; L C3/1
+0.00 swing, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/4 E5/4 ; L C3/4 E3/4 G3/4 E3/4; The lengths in bar 2, as the piece is known. R C5/8(3:2) D5/8(3:2) E5/8(3:2) F5/8 G5/8 A5/2 ; L C3/8 C3/8 G3/8 G3/8 C3/2; The lengths in bar 3, as the piece is known. R C5/16 D5/16 E5/16 F5/16 G5/2. ; L C3/1
+0.00 swing, no note: nothing
+0.00 even or swung, nothing otherwise: nothing
+0.00 even or swung, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R C5/1 ; L C3/1
+0.00 even or swung, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/2 ; L C3/1
+0.00 even or swung, no note: nothing
+0.00 swing, and metres in eighths, nothing otherwise: nothing
+0.00 swing, and metres in eighths, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [6/8] R C5/8 D5/8 E5/8 F5/4. ; L C3/2.; The lengths in bar 3, as the piece is known. [4/8] R C5/8 D5/8 E5/8 F5/8 ; L C3/2
+0.00 swing, and metres in eighths, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/8 D5/8 E5/8 F5/8 G5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [6/8] R C5/8 D5/8 E5/8 F5/4. ; L C3/2.; The lengths in bar 3, as the piece is known. [4/8] R C5/8 D5/8 E5/8 F5/8 ; L C3/2
+0.00 swing, and metres in eighths, no note: nothing
+0.00 a staff that only has the other hand's notes, nothing otherwise: nothing
+0.00 a staff that only has the other hand's notes, half as long: nothing
+0.00 a staff that only has the other hand's notes, twice as long: nothing
+0.00 a staff that only has the other hand's notes, no note: nothing
+0.00 clefs, nothing otherwise: nothing
+0.00 clefs, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, clef G2 for R at 0, clef F4 for R at 960, clef G2 for L at 480] R C5/4 D5/4 C4/4 B3/4 ; L C3/4 D4/4 E4/4 F4/4; The lengths in bar 2, as the piece is known. R C3/2 E3/2 ; L C5/2 G4/2; The lengths in bar 3, as the piece is known. [clef C3 for R at 160, clef G2 for R at 960, clef F4 for L at 0] R C4/8(3:2) D4/8(3:2) E4/8(3:2) F4/4 G5/2 ; L C3/1
+0.00 clefs, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, clef G2 for R at 0, clef F4 for R at 960, clef G2 for L at 480] R C5/4 D5/4 C4/4 B3/4 ; L C3/4 D4/4 E4/4 F4/4; The lengths in bar 2, as the piece is known. R C3/2 E3/2 ; L C5/2 G4/2; The lengths in bar 3, as the piece is known. [clef C3 for R at 160, clef G2 for R at 960, clef F4 for L at 0] R C4/8(3:2) D4/8(3:2) E4/8(3:2) F4/4 G5/2 ; L C3/1
+0.00 clefs, no note: nothing
+0.00 far above and far below, nothing otherwise: nothing
+0.00 far above and far below, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C7/4 D7/4 E7/4 F7/4 ; L C2/4 B1/4 A1/4 G1/4; The lengths in bar 2, as the piece is known. R G7/4 A7/4 B7/4 C8/4 ; L F1/4 E1/4 C1/4 A0/4; The lengths in bar 3, as the piece is known. R C5/4 C7/4 C5/4 C7/4 ; L C3/2 A0/2
+0.00 far above and far below, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C7/4 D7/4 E7/4 F7/4 ; L C2/4 B1/4 A1/4 G1/4; The lengths in bar 2, as the piece is known. R G7/4 A7/4 B7/4 C8/4 ; L F1/4 E1/4 C1/4 A0/4; The lengths in bar 3, as the piece is known. R C5/4 C7/4 C5/4 C7/4 ; L C3/2 A0/2
+0.00 far above and far below, no note: nothing
+0.00 octave lines of the page, nothing otherwise: nothing
+0.00 octave lines of the page, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C6/4 D6/4 E6/4 F6/4 ; L C2/4 D2/4 E2/2; The lengths in bar 2, as the piece is known. R G6/4 C5/4 C6/2 ; L C2/1; The lengths in bar 3, as the piece is known. R C4/4 D4/4 C5/2 ; L C3/1
+0.00 octave lines of the page, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C6/4 D6/4 E6/4 F6/4 ; L C2/4 D2/4 E2/2; The lengths in bar 2, as the piece is known. R G6/4 C5/4 C6/2 ; L C2/1; The lengths in bar 3, as the piece is known. R C4/4 D4/4 C5/2 ; L C3/1
+0.00 octave lines of the page, no note: nothing
+0.00 a bar with more notes than a line has room for, nothing otherwise: nothing
+0.00 a bar with more notes than a line has room for, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/4 D5/4 E5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 small D5/32 small E5/32 small C5/32 C5/1 ; L C3/2 r/2
+0.00 a bar with more notes than a line has room for, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/4 D5/4 E5/2 ; L C3/1
+0.00 a bar with more notes than a line has room for, no note: nothing
+0.00 loud and soft, nothing otherwise: nothing
+0.00 loud and soft, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, p at 0, crescendo at 480, stop at 1440, f at 1440] R C5/8 D5/8 E5/8 F5/8 G5/4<accent> F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. [diminuendo at 0, sfz at 960, pp at 960] R C5/8 D5/8 E5/8 F5/8 G5/4<accent> F5/4 ; L C3/2 G3/2; The lengths in bar 3, as the piece is known. R C5/8 D5/8 E5/8 F5/8 G5/4<accent> F5/4 ; L C3/2 G3/2
+0.00 loud and soft, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, p at 0, crescendo at 480, stop at 1440, f at 1440] R C5/8 D5/8 E5/8 F5/8 G5/4<accent> F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. [diminuendo at 0, sfz at 960, pp at 960] R C5/8 D5/8 E5/8 F5/8 G5/4<accent> F5/4 ; L C3/2 G3/2; The lengths in bar 3, as the piece is known. R C5/8 D5/8 E5/8 F5/8 G5/4<accent> F5/4 ; L C3/2 G3/2
+0.00 loud and soft, no note: nothing
+0.00 pedals, nothing otherwise: nothing
+0.00 pedals, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, pedal start at 0, pedal change at 960] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. [pedal change at 0, pedal stop at 1440] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 3, as the piece is known. R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2
+0.00 pedals, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, pedal start at 0, pedal change at 960] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. [pedal change at 0, pedal stop at 1440] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 3, as the piece is known. R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2
+0.00 pedals, no note: nothing
+0.00 words and tempo, nothing otherwise: nothing
+0.00 words and tempo, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, tempo at 0, metronome at 0, words at 480, harmony at 0, harmony at 960, harmony at 1440] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. [words at 0, tempo at 960, metronome at 1440] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 3, as the piece is known. [rehearsal at 0, tempo at 0, words at 0] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2
+0.00 words and tempo, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, tempo at 0, metronome at 0, words at 480, harmony at 0, harmony at 960, harmony at 1440] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. [words at 0, tempo at 960, metronome at 1440] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 3, as the piece is known. [rehearsal at 0, tempo at 0, words at 0] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2
+0.00 words and tempo, no note: nothing
+0.00 a repeat, nothing otherwise: nothing
+0.00 a repeat, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [opens] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [closes 2] R E5/2 C5/2 ; L C3/1
+0.00 a repeat, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [opens] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [closes 2] R E5/2 C5/2 ; L C3/1
+0.00 a repeat, no note: nothing
+0.00 a repeat from the beginning, three times, nothing otherwise: nothing
+0.00 a repeat from the beginning, three times, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [closes 3] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [light-light] R E5/2 C5/2 ; L C3/1
+0.00 a repeat from the beginning, three times, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [closes 3] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [light-light] R E5/2 C5/2 ; L C3/1
+0.00 a repeat from the beginning, three times, no note: nothing
+0.00 first and second ending, nothing otherwise: nothing
+0.00 first and second ending, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, opens] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [1] R E5/2 C5/2 ; L C3/1
+0.00 first and second ending, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, opens] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [1] R E5/2 C5/2 ; L C3/1
+0.00 first and second ending, no note: nothing
+0.00 endings for several times, nothing otherwise: nothing
+0.00 endings for several times, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [closes 2, 1., 3.] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [closes 4, 2.] R E5/2 C5/2 ; L C3/1
+0.00 endings for several times, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [closes 2, 1., 3.] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [closes 4, 2.] R E5/2 C5/2 ; L C3/1
+0.00 endings for several times, no note: nothing
+0.00 da capo al fine, nothing otherwise: nothing
+0.00 da capo al fine, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, opens] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [closes 2] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [light-heavy, jump at 1920] R E5/2 C5/2 ; L C3/1
+0.00 da capo al fine, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, opens] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [closes 2] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [light-heavy, jump at 1920] R E5/2 C5/2 ; L C3/1
+0.00 da capo al fine, no note: nothing
+0.00 dal segno and coda, nothing otherwise: nothing
+0.00 dal segno and coda, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [segno at 0] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [closes 2, 1] R E5/2 C5/2 ; L C3/1
+0.00 dal segno and coda, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [segno at 0] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [closes 2, 1] R E5/2 C5/2 ; L C3/1
+0.00 dal segno and coda, no note: nothing
+0.00 a dance and its trio, nothing otherwise: nothing
+0.00 a dance and its trio, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 C5/2 ; L C3/1
+0.00 a dance and its trio, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 C5/2 ; L C3/1
+0.00 a dance and its trio, no note: nothing
+0.00 movements, nothing otherwise: nothing
+0.00 movements, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, movement at 0] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 C5/2 ; L C3/1
+0.00 movements, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, movement at 0] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 C5/2 ; L C3/1
+0.00 movements, no note: nothing
+0.00 two dances, the first one again, nothing otherwise: nothing
+0.00 two dances, the first one again, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, movement at 0] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 C5/2 ; L C3/1
+0.00 two dances, the first one again, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, movement at 0] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 C5/2 ; L C3/1
+0.00 two dances, the first one again, no note: nothing
+0.00 a jump that leads nowhere, nothing otherwise: nothing
+0.00 a jump that leads nowhere, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [jump at 1920] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [jump at 960, segno at 0] R E5/2 C5/2 ; L C3/1
+0.00 a jump that leads nowhere, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/2 C5/2 ; L C3/1; The lengths in bar 2, as the piece is known. [jump at 1920] R D5/2 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. [jump at 960, segno at 0] R E5/2 C5/2 ; L C3/1
+0.00 a jump that leads nowhere, no note: nothing
+0.00 one bar, nothing otherwise: nothing
+0.00 one bar, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/1 ; L C3/1
+0.00 one bar, twice as long: nothing
+0.00 one bar, no note: nothing
+0.00 one short bar, nothing otherwise: nothing
+0.00 one short bar, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, 480 long] R C5/4 ; L r/bar
+0.00 one short bar, twice as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps, 480 long] R C5/4 ; L r/bar
+0.00 one short bar, no note: nothing
+0.00 nothing but rests, nothing otherwise: nothing
+0.00 nothing but rests, half as long: nothing
+0.00 nothing but rests, twice as long: nothing
+0.00 nothing but rests, no note: nothing
+0.00 long rests between notes, nothing otherwise: nothing
+0.00 long rests between notes, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/1 ; L r/bar
+0.00 long rests between notes, twice as long: nothing
+0.00 long rests between notes, no note: nothing
+0.00 sixty bars, nothing otherwise: nothing
+0.00 sixty bars, half as long: The lengths in bar 1, as the piece is known. [4/4, 4 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. R G5/8 F5/8 E5/8 D5/8 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 r/2 ; L r/4 C3/4 G3/2
+0.00 sixty bars, twice as long: The lengths in bar 1, as the piece is known. [4/4, 4 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/2 G3/2; The lengths in bar 2, as the piece is known. R G5/8 F5/8 E5/8 D5/8 C5/2 ; L C3/1; The lengths in bar 3, as the piece is known. R E5/2 r/2 ; L r/4 C3/4 G3/2
+0.00 sixty bars, no note: nothing
+0.00 a bar that is too long, nothing otherwise: nothing
+0.00 a bar that is too long, half as long: The lengths in bar 1, as the piece is known. [4/4, 0 sharps] R C5/1 ; L C3/1
+0.00 a bar that is too long, twice as long: nothing
+0.00 a bar that is too long, no note: nothing
+0.00 a bar that is too short, nothing otherwise: nothing
+0.00 a bar that is too short, half as long: nothing
+0.00 a bar that is too short, twice as long: nothing
+0.00 a bar that is too short, no note: nothing
+0.00 without key and metre, nothing otherwise: nothing
+0.00 without key and metre, half as long: The lengths in bar 1, as the piece is known. R C5/4 D5/4 E5/4 F5/4 ; L C3/1; The lengths in bar 2, as the piece is known. R G5/1 ; L C3/1
+0.00 without key and metre, twice as long: The lengths in bar 1, as the piece is known. R C5/4 D5/4 E5/4 F5/4 ; L C3/1
+0.00 without key and metre, no note: nothing
+0.00 0 notes otherwise: nothing
+0.00 1 notes otherwise: marked 6 known, bars 1 to 1, right: The score of the piece has C for E in bar 1. Was [4/4, 0 sharps] R E6/4 D5/4 E5/4 F5/4 ; L C3/1, is [4/4, 0 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/1
+0.00 2 notes otherwise: marked 6 known, bars 1 to 1, right: The score of the piece has C for E in bar 1. Was [4/4, 0 sharps] R E6/4 D5/4 E5/4 F5/4 ; L C3/1, is [4/4, 0 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/1; marked 7 known, bars 2 to 2, right: The score of the piece has G for B in bar 2. Was R B6/4 F5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1
+0.00 3 notes otherwise: marked 6 known, bars 1 to 1, right: The score of the piece has C for E in bar 1. Was [4/4, 0 sharps] R E6/4 D5/4 E5/4 F5/4 ; L C3/1, is [4/4, 0 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/1; marked 7 known, bars 2 to 2, right: The score of the piece has G for B in bar 2. Was R B6/4 F5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1; marked 8 known, bars 3 to 3, right: The score of the piece has E for G in bar 3. Was R G6/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2
+0.00 4 notes otherwise: marked 6 known, bars 1 to 1, right: The score of the piece has C for E in bar 1. Was [4/4, 0 sharps] R E6/4 D5/4 E5/4 F5/4 ; L C3/1, is [4/4, 0 sharps] R C5/4 D5/4 E5/4 F5/4 ; L C3/1; marked 7 known, bars 2 to 2, right: The score of the piece has G for B in bar 2. Was R B6/4 F5/4 E5/4 D5/4 ; L G3/1, is R G5/4 F5/4 E5/4 D5/4 ; L G3/1; marked 8 known, bars 3 to 3, right: The score of the piece has E for G in bar 3. Was R G6/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2, is R E5/8 F5/8 G5/4 A5/2 ; L C3/2 E3/2; marked 9 known, bars 4 to 4, right: The score of the piece has B for D in bar 4. Was R D6/2 C5+E5/2 ; L F3/2 G3/2, is R B4/2 C5+E5/2 ; L F3/2 G3/2
+0.00 5 notes otherwise: nothing
+0.00 6 notes otherwise: nothing

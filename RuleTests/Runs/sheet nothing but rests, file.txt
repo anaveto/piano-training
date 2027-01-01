@@ -1,0 +1,35 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0
+  0: r:0
+  1: r:0
+bar 1
+  0: r:2 r:2
+  1: r:0
+bar 2
+  0: r:0
+  1: r:4 r:2.
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note(rest[measure:yes] duration=1920 voice=1 staff=1)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=5 staff=2)
+measure[number:2]
+  note(rest duration=960 voice=1 type=half staff=1)
+  note(rest duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=5 staff=2)
+measure[number:3]
+  note(rest[measure:yes] duration=1920 voice=1 staff=1)
+  backup(duration=1920)
+  note(rest duration=480 voice=5 type=quarter staff=2)
+  note(rest duration=1440 voice=5 type=half dot staff=2)
+0.00 the file: no notes

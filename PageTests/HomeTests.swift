@@ -117,7 +117,7 @@ import Testing
 
     /// One alone has no switch.
     @Test func oneAlone() async throws {
-        let app = try await Visit(#"{"hidden":["freePlay"]}"#)
+        let app = try await Visit(#"{"hidden":["freePlay","others"]}"#)
         try await app.tap("Improvisation")
         #expect(app.one("Improvisation", .button) == nil && app.one("Improvisation") != nil)
         try await app.close()
@@ -140,7 +140,7 @@ import Testing
 
     /// A training that is switched off in the menu leaves its card and the switch, and a card with none goes.
     @Test func hiddenTrainings() async throws {
-        let app = try await Visit(), hidden = ["Rhythm", "Improvisation", "Free play"] + (PieceList.isThere ? ["Repertoire"] : [])
+        let app = try await Visit(), hidden = ["Rhythm", "Improvisation", "Free play"] + (Subject.there.contains(.others) ? [Subject.others.title] : []) + (PieceList.isThere ? ["Repertoire"] : [])
         try await app.tap("Settings")
         try await app.tap("Home screen and daily targets")
         for name in hidden { try await app.turn(name) }

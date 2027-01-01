@@ -149,6 +149,17 @@ import Testing
         _ = own.express(touch: 0)
         #expect(own.expressed.count > 1 && (own.expressed.right == own.expressed.count) == isRight, "\(own.expressed)")
     }
+    /// The same in quarter notes: a hairpin over four of them is too short to be judged. What is said of the fp is said all the same, and so it is where another level begins after one note more.
+    @Test(arguments: [("crescendo", [82, 44, 56, 70], []), ("crescendo", [82, 82, 82, 82], ["f no louder than the p after it"]), ("crescendo", [44, 44, 56, 70], ["f no louder than the p after it"]),
+                      ("", [82, 44, 82, 82], []), ("", [82, 82, 82, 82], ["f no louder than the p after it"])])
+    func fortepianoBeforeFewNotes(_ hairpin: String, _ loud: [Int], _ wrong: [String]) throws {
+        var music = line(hairpin.isEmpty ? "C5:4 D5:2. | G5:4 G5:4 G5:2" : "C5:4 D5:4 E5:4 F5:4 | G5:4 G5:4 G5:2", signs: [("fp", 0)] + (hairpin.isEmpty ? [] : [(hairpin, 0)]))
+        music.bars[1].signs = (hairpin.isEmpty ? [] : [Sheet.Sign(name: "stop", staff: 0, tick: 0)]) + [Sheet.Sign(name: "f", staff: 0, tick: 0)]
+        let own = try passage(music) { $0.options.dynamics = .counted }
+        play(own, zip(exact(own), loud + [82, 82, 82]).map { Hit(key: $0.key, on: $0.on, off: $0.off, vel: $1) })
+        _ = own.express(touch: 0)
+        #expect(own.expressed.count == 2 && own.expressed.missed.map(\.text) == wrong, "\(own.expressed)")
+    }
     /// A note with sf is struck with force: louder than its neighbours it is no uneven one.
     @Test(arguments: [("sf", true), ("", false)]) func forceIsNotUneven(_ sign: String, _ isRight: Bool) throws {
         let own = try passage(line("C5:8 D5:8 E5:8 F5:8 G5:8 F5:8 E5:8 D5:8", signs: sign.isEmpty ? [] : [(sign, 960)]), tempo: 80, strict: Strict())

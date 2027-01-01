@@ -1,0 +1,252 @@
+0.00 <direction><direction-type><dynamics><p/></dynamics></direction-type></direction>
+0.00   p right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><dynamics><sfz/><other-dynamics>m f p</other-dynamics></dynamics></direction-type></direction>
+0.00   sfz right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><dynamics><sfz/></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00   mfp right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><dynamics><other-dynamics>mfp</other-dynamics></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><dynamics><other-dynamics>molto</other-dynamics><n/></dynamics></direction-type></direction>
+0.00   words "molto" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">molto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words>dolce</words></direction-type></direction>
+0.00   words "dolce" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">dolce</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold">Trio</words></direction-type></direction>
+0.00   words "Trio" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Trio</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="18">ROMANZE</words></direction-type></direction>
+0.00   movement "ROMANZE" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-size="16" font-weight="bold">ROMANZE</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words>Allegro molto</words></direction-type></direction>
+0.00   tempo "Allegro molto" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Allegro molto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><segno/></direction-type></direction>
+0.00   segno right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><segno/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><rehearsal>A</rehearsal></direction-type></direction>
+0.00   rehearsal "A" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><rehearsal>A</rehearsal></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><dynamics><p/></dynamics></direction-type></direction>
+0.00   p right 480 above, stands above, loudness, speed none | <direction placement="above"><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><dynamics><sfz/><other-dynamics>m f p</other-dynamics></dynamics></direction-type></direction>
+0.00   sfz right 480 above, stands above, loudness, speed none | <direction placement="above"><direction-type><dynamics><sfz/></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00   mfp right 480 above, stands above, loudness, speed none | <direction placement="above"><direction-type><dynamics><other-dynamics>mfp</other-dynamics></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><dynamics><other-dynamics>molto</other-dynamics><n/></dynamics></direction-type></direction>
+0.00   words "molto" right 480 above, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-style="italic">molto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><words>dolce</words></direction-type></direction>
+0.00   words "dolce" right 480 above, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-style="italic">dolce</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><words font-weight="bold">Trio</words></direction-type></direction>
+0.00   tempo "Trio" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Trio</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><words font-weight="bold" font-size="18">ROMANZE</words></direction-type></direction>
+0.00   movement "ROMANZE" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-size="16" font-weight="bold">ROMANZE</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><words>Allegro molto</words></direction-type></direction>
+0.00   tempo "Allegro molto" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Allegro molto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><segno/></direction-type></direction>
+0.00   segno right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><segno/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><rehearsal>A</rehearsal></direction-type></direction>
+0.00   rehearsal "A" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><rehearsal>A</rehearsal></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type></direction>
+0.00   p right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><dynamics><p/></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><dynamics><sfz/><other-dynamics>m f p</other-dynamics></dynamics></direction-type></direction>
+0.00   sfz right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><dynamics><sfz/></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00   mfp right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><dynamics><other-dynamics>mfp</other-dynamics></dynamics></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><dynamics><other-dynamics>molto</other-dynamics><n/></dynamics></direction-type></direction>
+0.00   words "molto" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">molto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><words>dolce</words></direction-type></direction>
+0.00   words "dolce" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">dolce</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><words font-weight="bold">Trio</words></direction-type></direction>
+0.00   words "Trio" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Trio</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><words font-weight="bold" font-size="18">ROMANZE</words></direction-type></direction>
+0.00   words "ROMANZE" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">ROMANZE</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><words>Allegro molto</words></direction-type></direction>
+0.00   tempo "Allegro molto" right 480 below, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-weight="bold">Allegro molto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><segno/></direction-type></direction>
+0.00   segno right 480 below, stands below, no loudness, speed none | <direction placement="below"><direction-type><segno/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="below"><direction-type><rehearsal>A</rehearsal></direction-type></direction>
+0.00   rehearsal "A" right 480 below, stands below, no loudness, speed none | <direction placement="below"><direction-type><rehearsal>A</rehearsal></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><wedge type="crescendo" number="2"/></direction-type></direction>
+0.00   crescendo 2 right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><wedge number="2" type="crescendo"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><wedge type="crescendo"/></direction-type></direction>
+0.00   crescendo right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><wedge number="1" type="crescendo"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><wedge type="diminuendo" number="2"/></direction-type></direction>
+0.00   diminuendo 2 right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><wedge number="2" type="diminuendo"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><wedge type="diminuendo"/></direction-type></direction>
+0.00   diminuendo right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><wedge number="1" type="diminuendo"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><wedge type="stop" number="2"/></direction-type></direction>
+0.00   stop 2 right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><wedge number="2" type="stop"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><wedge type="stop"/></direction-type></direction>
+0.00   stop right 480, stands below, loudness, speed none | <direction placement="below"><direction-type><wedge number="1" type="stop"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><wedge type="continue" number="2"/></direction-type></direction>
+0.00 <direction><direction-type><wedge type="continue"/></direction-type></direction>
+0.00 <direction><direction-type><pedal type="start"/></direction-type></direction>
+0.00   pedal start right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><pedal line="no" sign="yes" type="start"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><pedal type="stop"/></direction-type></direction>
+0.00   pedal stop right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><pedal line="no" sign="yes" type="stop"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><pedal type="change"/></direction-type></direction>
+0.00   pedal change right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><pedal line="no" sign="yes" type="change"/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><pedal type="continue"/></direction-type></direction>
+0.00 <direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>ca. 96 or more</per-minute></metronome></direction-type></direction>
+0.00   metronome 96 "quarter" right 480, stands above, no loudness, speed 96.0 | <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>96</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><metronome><beat-unit>eighth</beat-unit><beat-unit-dot/><per-minute>60</per-minute></metronome></direction-type></direction>
+0.00   metronome 60 "eighth." right 480, stands above, no loudness, speed 45.0 | <direction placement="above"><direction-type><metronome><beat-unit>eighth</beat-unit><beat-unit-dot/><per-minute>60</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><metronome><beat-unit>quarter</beat-unit><beat-unit>half</beat-unit></metronome></direction-type></direction>
+0.00 <direction><direction-type><metronome><beat-unit>half</beat-unit><per-minute>1</per-minute></metronome></direction-type></direction>
+0.00 <direction><direction-type><metronome><beat-unit>long</beat-unit><per-minute>50</per-minute></metronome></direction-type></direction>
+0.00   metronome 50 "long" right 480, stands above, no loudness, speed 50.0 | <direction placement="above"><direction-type><metronome><beat-unit>long</beat-unit><per-minute>50</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><metronome><beat-unit>quarter</beat-unit></metronome></direction-type></direction>
+0.00 <direction><direction-type><words>Presto</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type></direction>
+0.00   metronome 80 "half" right 480, stands above, no loudness, speed 160.0 | <direction placement="above"><direction-type><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00   tempo "Presto" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Presto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><rehearsal> </rehearsal></direction-type></direction>
+0.00 <direction><direction-type><coda/></direction-type></direction>
+0.00   coda right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><coda/></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><bracket/></direction-type></direction>
+0.00 <direction><direction-type><words>&lt;b&gt;poco&lt;/b&gt;  rit. </words></direction-type></direction>
+0.00   words "poco rit." right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">poco rit.</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><other-direction>con Ped.</other-direction></direction-type></direction>
+0.00   words "con Ped." right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">con Ped.</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction></direction>
+0.00 <direction><sound tempo="72.4"/></direction>
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound tempo="72.4"/></direction>
+0.00   tempo 72 "Gently" right 480, stands above, no loudness, speed 72.0 | <direction placement="above"><direction-type><words font-weight="bold">Gently</words></direction-type><staff>1</staff><sound tempo="72"/></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="16">Gently</words></direction-type><sound tempo="72.4"/></direction>
+0.00   tempo 72 "Gently" right 480, stands above, no loudness, speed 72.0 | <direction placement="above"><direction-type><words font-weight="bold">Gently</words></direction-type><staff>1</staff><sound tempo="72"/></direction> | 1
+0.00 <direction><sound tempo="5"/></direction>
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound tempo="5"/></direction>
+0.00   words "Gently" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="16">Gently</words></direction-type><sound tempo="5"/></direction>
+0.00   movement "Gently" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-size="16" font-weight="bold">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><sound dacapo="yes"/></direction>
+0.00   jump "D.C." right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">D.C.</words></direction-type><staff>1</staff><sound dacapo="yes"/></direction> | 1
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound dacapo="yes"/></direction>
+0.00   jump "Gently" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Gently</words></direction-type><staff>1</staff><sound dacapo="yes"/></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="16">Gently</words></direction-type><sound dacapo="yes"/></direction>
+0.00   jump "Gently" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Gently</words></direction-type><staff>1</staff><sound dacapo="yes"/></direction> | 1
+0.00 <direction><sound dacapo="no"/></direction>
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound dacapo="no"/></direction>
+0.00   words "Gently" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="16">Gently</words></direction-type><sound dacapo="no"/></direction>
+0.00   movement "Gently" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-size="16" font-weight="bold">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="18">Air</words><words font-size="10">varied</words></direction-type></direction>
+0.00   movement "Air varied" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-size="16" font-weight="bold">Air varied</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-size="10">for two</words><words font-weight="bold" font-size="18">Air</words></direction-type></direction>
+0.00   movement "for two Air" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-size="16" font-weight="bold">for two Air</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-size="18">Air</words></direction-type></direction>
+0.00   words "Air" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Air</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="13">Air</words></direction-type></direction>
+0.00   words "Air" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Air</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="14">Air</words></direction-type></direction>
+0.00   movement "Air" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-size="16" font-weight="bold">Air</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold">Air</words></direction-type></direction>
+0.00   words "Air" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Air</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="18">Allegro</words></direction-type></direction>
+0.00   tempo "Allegro" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Allegro</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><metronome><per-minute>60</per-minute></metronome></direction-type></direction>
+0.00 <direction><direction-type><metronome><beat-unit>quarter</beat-unit><beat-unit>half</beat-unit><per-minute>60</per-minute></metronome></direction-type></direction>
+0.00 <direction><direction-type><metronome><beat-unit>whole</beat-unit><per-minute>30</per-minute></metronome></direction-type></direction>
+0.00   metronome 30 "whole" right 480, stands above, no loudness, speed 120.0 | <direction placement="above"><direction-type><metronome><beat-unit>whole</beat-unit><per-minute>30</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><metronome><beat-unit>16th</beat-unit><per-minute>240</per-minute></metronome></direction-type></direction>
+0.00   metronome 240 "16th" right 480, stands above, no loudness, speed 60.0 | <direction placement="above"><direction-type><metronome><beat-unit>16th</beat-unit><per-minute>240</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><metronome><beat-unit>16th</beat-unit><per-minute>x</per-minute></metronome></direction-type></direction>
+0.00 <direction><direction-type><words>Swing</words></direction-type></direction>
+0.00 <direction><direction-type><words font-weight="bold" font-size="18">Swing</words><metronome><beat-unit>quarter</beat-unit><per-minute>96</per-minute></metronome></direction-type></direction>
+0.00   metronome 96 "quarter" right 480, stands above, no loudness, speed 96.0 | <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>96</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words>Straight eighths</words></direction-type></direction>
+0.00 <direction><direction-type><words>D.C. al Fine</words></direction-type></direction>
+0.00   jump "D.C. al Fine" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">D.C. al Fine</words></direction-type><staff>1</staff><sound dacapo="yes"/></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="18">Fine</words></direction-type></direction>
+0.00   jump "Fine" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Fine</words></direction-type><staff>1</staff><sound fine="yes"/></direction> | 1
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound tempo="1000"/></direction>
+0.00   words "Gently" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound tempo="999.4"/></direction>
+0.00   tempo 999 "Gently" right 480, stands above, no loudness, speed 999.0 | <direction placement="above"><direction-type><words font-weight="bold">Gently</words></direction-type><staff>1</staff><sound tempo="999"/></direction> | 1
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound tempo="9.5"/></direction>
+0.00   tempo 10 "Gently" right 480, stands above, no loudness, speed 10.0 | <direction placement="above"><direction-type><words font-weight="bold">Gently</words></direction-type><staff>1</staff><sound tempo="10"/></direction> | 1
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound tempo="9.4"/></direction>
+0.00   words "Gently" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words>Gently</words></direction-type><sound tempo="x"/></direction>
+0.00   words "Gently" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words>Gently</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><sound tempo="160"/></direction>
+0.00   metronome 80 "half" right 480, stands above, no loudness, speed 160.0 | <direction placement="above"><direction-type><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00   words "Gently" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words font-weight="bold" font-size="18">Gently</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><sound tempo="160"/></direction>
+0.00   metronome 80 "half" right 480, stands above, no loudness, speed 160.0 | <direction placement="above"><direction-type><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00   words "Gently" right 480, stands below, no loudness, speed none | <direction placement="below"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><direction-type><words>Presto</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><sound tempo="160"/></direction>
+0.00   metronome 80 "half" right 480, stands above, no loudness, speed 160.0 | <direction placement="above"><direction-type><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00   tempo "Presto" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Presto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><words>Gently</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><sound tempo="160"/></direction>
+0.00   metronome 80 "half" right 480, stands above, no loudness, speed 160.0 | <direction placement="above"><direction-type><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00   words "Gently" right 480 above, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-style="italic">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><words font-weight="bold" font-size="18">Gently</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><sound tempo="160"/></direction>
+0.00   metronome 80 "half" right 480, stands above, no loudness, speed 160.0 | <direction placement="above"><direction-type><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00   tempo "Gently" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Gently</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction placement="above"><direction-type><words>Presto</words><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><sound tempo="160"/></direction>
+0.00   metronome 80 "half" right 480, stands above, no loudness, speed 160.0 | <direction placement="above"><direction-type><metronome><beat-unit>half</beat-unit><per-minute>80</per-minute></metronome></direction-type><staff>1</staff></direction> | 1
+0.00   tempo "Presto" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Presto</words></direction-type><staff>1</staff></direction> | 1
+0.00 <direction><sound dalsegno="segno"/></direction>
+0.00   jump "D.S." right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">D.S.</words></direction-type><staff>1</staff><sound dalsegno="segno"/></direction> | 1
+0.00 <direction><sound tocoda="coda"/></direction>
+0.00   jump "To Coda" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">To Coda</words></direction-type><staff>1</staff><sound tocoda="coda"/></direction> | 1
+0.00 <direction><sound fine="yes"/></direction>
+0.00   jump "Fine" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Fine</words></direction-type><staff>1</staff><sound fine="yes"/></direction> | 1
+0.00 <direction><direction-type><words>D.S.</words></direction-type><sound dalsegno="segno"/></direction>
+0.00   jump "D.S." right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">D.S.</words></direction-type><staff>1</staff><sound dalsegno="segno"/></direction> | 1
+0.00 <direction><direction-type><words>To Coda</words></direction-type><sound tocoda="coda"/></direction>
+0.00   jump "To Coda" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">To Coda</words></direction-type><staff>1</staff><sound tocoda="coda"/></direction> | 1
+0.00 <direction><direction-type><words>Fine</words></direction-type><sound fine="yes"/></direction>
+0.00   jump "Fine" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Fine</words></direction-type><staff>1</staff><sound fine="yes"/></direction> | 1
+0.00 <direction><direction-type><words>Fine</words></direction-type><sound fine="no"/></direction>
+0.00   jump "Fine" right 480, stands above, no loudness, speed none | <direction placement="above"><direction-type><words font-weight="bold">Fine</words></direction-type><staff>1</staff><sound fine="yes"/></direction> | 1
+0.00 "Fine": fine jump section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Fine</words></direction-type><staff>2</staff><sound fine="yes"/></direction>
+0.00 "FINE.": fine jump section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">FINE.</words></direction-type><staff>2</staff><sound fine="yes"/></direction>
+0.00 "Fin": fine jump | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Fin</words></direction-type><staff>2</staff><sound fine="yes"/></direction>
+0.00 "Fine o da capo": fine jump section | leads to ["fine", "o"] | <direction placement="above"><direction-type><words font-weight="bold">Fine o da capo</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "al Fine": section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">al Fine</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "D.C. al Fine": jump section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">D.C. al Fine</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "D. S. al Coda": jump section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">D. S. al Coda</words></direction-type><staff>2</staff><sound dalsegno="segno"/></direction>
+0.00 "Dal Segno": jump | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Dal Segno</words></direction-type><staff>2</staff><sound dalsegno="segno"/></direction>
+0.00 "Da Capo": jump | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Da Capo</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "To Coda": jump section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">To Coda</words></direction-type><staff>2</staff><sound tocoda="coda"/></direction>
+0.00 "Trio": trio section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Trio</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "Trio da capo al fine poi": jump section | leads to ["trio"] | <direction placement="above"><direction-type><words font-weight="bold">Trio da capo al fine poi</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "Menuetto II": trio section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Menuetto II</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "Menuetto 2": trio section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Menuetto 2</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "Variation 3": section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Variation 3</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "Var. 1": section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Var. 1</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "Coda": section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Coda</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "1. Tempo":  | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">1. Tempo</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "II. Rondo": numbered | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">II. Rondo</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "No. 4 Gavotte":  | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">No. 4 Gavotte</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "3. Trio": numbered | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">3. Trio</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "a tempo":  | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">a tempo</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "Tempo I": tempo | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">Tempo I</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "più mosso": tempo | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">più mosso</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "": section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold"/></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "!": section | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">!</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "mfp": loudness | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">mfp</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "ff": loudness | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">ff</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "rr":  | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">rr</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "ppppppppp":  | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">ppppppppp</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 "sfz": loudness | leads to [] | <direction placement="above"><direction-type><words font-weight="bold">sfz</words></direction-type><staff>2</staff><sound dacapo="yes"/></direction>
+0.00 tempo 72 "Lento" left 0: <direction placement="above"><direction-type><words font-weight="bold" id="x">Lento</words></direction-type><staff>2</staff><sound tempo="72"/></direction>, speed 72.0
+0.00 tempo "Lento" left 0: <direction placement="above"><direction-type><words font-weight="bold" id="x">Lento</words></direction-type><staff>2</staff></direction>, speed none
+0.00 movement "Aria" left 0: <direction placement="above"><direction-type><words font-size="16" font-weight="bold" id="x">Aria</words></direction-type><staff>2</staff></direction>, speed none
+0.00 rehearsal "B" left 0: <direction placement="above"><direction-type><rehearsal id="x">B</rehearsal></direction-type><staff>2</staff></direction>, speed none
+0.00 metronome 60 "quarter.." left 0: <direction placement="above"><direction-type><metronome id="x"><beat-unit>quarter</beat-unit><beat-unit-dot/><beat-unit-dot/><per-minute>60</per-minute></metronome></direction-type><staff>2</staff></direction>, speed 105.0
+0.00 metronome 60 left 0: <direction placement="above"><direction-type><metronome id="x"><beat-unit>quarter</beat-unit><per-minute>60</per-minute></metronome></direction-type><staff>2</staff></direction>, speed none
+0.00 harmony "Dm7" left 0: <harmony><root><root-step>D</root-step></root><kind text="m7">minor-seventh</kind><staff>2</staff></harmony>, speed none
+0.00 harmony left 0: <harmony><root><root-step text="">C</root-step></root><kind text="">none</kind><staff>2</staff></harmony>, speed none
+0.00 words left 0: <direction placement="below"><direction-type><words font-style="italic" id="x"/></direction-type><staff>2</staff></direction>, speed none
+0.00 tempo left 0: <direction placement="above"><direction-type><words font-weight="bold" id="x"/></direction-type><staff>2</staff></direction>, speed none
+0.00 jump left 0: <direction placement="above"><direction-type><words font-weight="bold" id="x"/></direction-type><staff>2</staff><sound dacapo="yes"/></direction>, speed none
+0.00 movement left 0: <direction placement="above"><direction-type><words font-size="16" font-weight="bold" id="x"/></direction-type><staff>2</staff></direction>, speed none
+0.00 rehearsal left 0: <direction placement="above"><direction-type><rehearsal id="x"/></direction-type><staff>2</staff></direction>, speed none
+0.00 sff left 0: <direction placement="below"><direction-type><dynamics id="x"><other-dynamics>sff</other-dynamics></dynamics></direction-type><staff>2</staff></direction>, speed none
+0.00 pppppp left 0: <direction placement="below"><direction-type><dynamics id="x"><pppppp/></dynamics></direction-type><staff>2</staff></direction>, speed none
+0.00 pedal stop at 0: before pedal stop right 0, after nothing
+0.00 pedal change at 0: before pedal stop right 0, after pedal start right 0
+0.00 pedal start at 0: before nothing, after pedal start right 0
+0.00 pedal stop at 480: before nothing, after pedal stop right 480
+0.00 ending 1 "1.": 1, [1]
+0.00 ending 1,2 "1., 2.": 1., 2., [1, 2]
+0.00 ending 1,2 "": 1., 2., []
+0.00 ending 1, 2, 3 "1.–3.": 1.–3., [1, 2, 3]
+0.00 ending 2 "1.-3.": 2, [1, 2, 3]
+0.00 ending  "": 1, []
+0.00 ending 21 "21.": 1, []
+0.00 ending 3-1 "3-1": 3-1, [3, 1]
+0.00 ending 2 "2; 3+4/5": 2, [2, 3, 4, 5]
+0.00 clef C3 left 0 | clef F4 right 480 | clef G2 left 480 | right 0 rest:0 | left 0 rest:0 | octave 2 right 0 to 480 | octave 1 right 480 to the end | octave -1 left 0 to 480 | octave -1 left 960 to the end | words "dolce" left 0 | words "legato" right 0 | p left 0 | stop right 480 | p right 480 | crescendo left 480 | crescendo right 480 | f left 480
+0.00 true true

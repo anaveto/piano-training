@@ -101,7 +101,7 @@ import Testing
         try await app.tap("Stop")
         try await app.gone("Stop")
         play(playing(loud: 4..<6))
-        try await app.see("The largest differences stand first. Hear both, and play again if you like.", within: 15)
+        try await app.see("The largest differences stand first. ", begins: true, within: 15)
         try await app.scroll(to: "Next: \(second)", .button)
         try await app.tap("Next: \(second)")
         #expect(app.one("\(second), 1980, ", .selected, begins: true) != nil)

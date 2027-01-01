@@ -1,0 +1,23 @@
+0.00 page: one staff alone
+0.00   1 staves, 1 with a clef, lines 12.0 points apart: no signs looked for
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 page: rests alone
+0.00   2 staves, 2 with a clef, lines 12.0 points apart: no signs looked for
+0.00   bar 1: right 0 rest:0 | left 0 rest:0
+0.00   bar 2: right 0 rest:0 | left 0 rest:0
+0.00 page: no bar was read
+0.00   2 staves, 2 with a clef, lines 12.0 points apart: no signs looked for
+0.00 page: white paper
+0.00   no staff is seen
+0.00 page: a scrap
+0.00   no staff is seen
+0.00 its own file: 1 changes, 0 doubts: 8va in bar 1, right hand.
+0.00   bar 1: right 0 C6:4, 480 D6:4, 960 E6:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 no file: 0 changes, 0 doubts: 
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 white paper: 0 changes, 0 doubts: 
+0.00   bar 1: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4

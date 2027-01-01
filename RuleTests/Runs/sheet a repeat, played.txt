@@ -1,0 +1,135 @@
+0.00 bars begin at [0, 1920, 3840, 5760, 7680], counted ["4/4", "4/4", "4/4", "4/4"], too long by [0, 0, 0, 0]
+0.00 range 48...77, names ["bar 1", "bar 2", "bar 3", "bar 4"], from the second bars 2 to 4, tempo [8000, 8000, 8000, 8000]
+0.00 movements ["0..<4 -"], keys ["C", "C", "C", "C"]
+0.00 bars 0..<4: ["0", "1", "2", "1 again", "2", "3"], repeats true, ["3: Repeat from bar 2, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+opens true
+  0: D5:2 C5:2
+  1: C3:1
+bar 2
+closes 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 3
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 4
+  0: E5:2 C5:2
+  1: C3:1
+bar 5
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+0.00 bars 1..<4: ["1", "2", "1 again", "2", "3"], repeats true, ["2: Repeat from bar 2, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, opens true, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 1
+closes 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 2
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 3
+  0: E5:2 C5:2
+  1: C3:1
+bar 4
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+0.00 bars 0..<3: ["0", "1", "2", "1 again", "2"], repeats true, ["3: Repeat from bar 2, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+opens true
+  0: D5:2 C5:2
+  1: C3:1
+bar 2
+closes 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 3
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 4
+  0: E5:2 C5:2
+  1: C3:1
+0.00 bars 2..<4: ["2", "3"], repeats false, []
+0.00 bars 1..<3: ["1", "2", "1 again", "2"], repeats true, ["2: Repeat from bar 2, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, opens true, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 1
+closes 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 2
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 3
+  0: E5:2 C5:2
+  1: C3:1
+0.00 bends []
+0.00 played
+  72 0-1.5
+  48 0-3
+  72 1.5-3
+  74 3-4.5
+  48 3-6
+  72 4.5-6
+  76 6-7.5
+  48 6-9
+  72 7.5-9
+  74 9-10.5
+  48 9-12
+  72 10.5-12
+  76 12-13.5
+  48 12-15
+  72 13.5-15
+  77 15-16.5
+  48 15-18
+  72 16.5-18
+0.00 as it is written
+  72 0-2
+  48 0-4
+  72 2-4
+  74 4-6
+  48 4-8
+  72 6-8
+  76 8-10
+  48 8-12
+  72 10-12
+  77 12-14
+  48 12-16
+  72 14-16
+0.00 hand 0: 12 lines 9162ec1104fda767
+0.00 hand 1: 6 lines 8b6742cae171b2b6
+0.00 bars 2 and 1
+  74 0-1.2
+  48 0-2.4
+  72 1.2-2.4
+  72 2.4-3.6
+  48 2.4-4.8
+  72 3.6-4.8
+0.00 the clock ends at 16 and stands at 0 0 1047.3 2094.5 3141.8 4189.1 5236.4 2443.6 3490.9 4538.2 5585.5 6632.7 7680 7680

@@ -945,7 +945,7 @@ final class Asker {
         }
         (phase, incorrect, isTurned, isPassed, done, tried) = (.shown, false, false, true, isByEar ? 0 : question.answer.count, [])
         rest?.cancel()
-        strokes = []
+        (judging, strokes) = (nil, [])
         // Of a tune the next step comes.
         if question.part != nil { advance() }
         next(playing: question.part?.form != .listen)

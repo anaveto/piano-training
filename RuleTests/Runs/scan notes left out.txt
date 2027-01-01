@@ -1,0 +1,15 @@
+0.00 page: in two sharps
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 59 of 59 heads found again
+0.00   bar 1: F♯ was left out and is put in
+0.00   bar 2: D♭ was left out and is put in
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 2 sharps | right 0 C5:4, 480 F#5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: F♯ was read from the picture by itself
+0.00   bar 2: right 0 Db5:4, 480 Db5:4, 960 C5:4, 1440 E5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: D♭ was read from the picture by itself
+0.00   bar 3: right 0 C5:2., 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: nothing said
+0.00   bar 4: right 0 C5:2t3/2, 640 D5:4t3/2, 960 E5:4t3/2, 1280 D5:2t3/2 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: nothing said
+0.00   bar 5: right 0 C5:4, 480 rest:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: nothing said
+0.00   bar 6: right 0 C5:16, 120 E5:32, 180 D5:32, 240 C5:16 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: nothing said
+0.00   bar 7: right 0 C5:2, 960 E5:4, 1440 D5:4, 1920 E5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: nothing said
+0.00   bar 8: right 0 C5:2, 960 E5:2 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | changed: nothing said

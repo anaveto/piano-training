@@ -1,0 +1,432 @@
+0.00 libraries, all:
+  9780739036877 “Nocturnes, for piano, op. 9” · Veldmann, Friedrich · North Press · NP 12 · Nocturne op. 9 no. 1 | Nocturne op. 9 no. 2 | Nocturne op. 9 no. 3
+  9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” ·  · Verlag Ost ·  · Morning Prayer | Polka | March | Waltz
+   “Sonatas, op. 2” ·  ·  ·  · 
+   “Preludes, op. 28” ·  ·  ·  · 
+0.00 libraries, only the set:
+  9780739036877 “All volumes together” ·  ·  ·  · 
+0.00 libraries, nothing:
+  
+0.00 another library:
+  9780739036877 “Nocturnes /, op. 9” · Veldmann, Friedrich · North Press ·  · Nocturne | Other | Third
+   “Sonata op. 2” ·  ·  ·  · 
+   “Album” ·  ·  ·  · 
+0.00 a shop, a book by one: 9780739036877 “Nocturnes” · Friedrich Veldmann · North Press ·  · Nocturne 1 | Nocturne 2
+0.00 a shop, by several, with their names: 9780739036877 “Tunes” ·  · Hal Leonard ·  · Nocturne | Prelude
+0.00 a shop, by several, songs with names: 9780739036877 “Tunes” ·  · Hal Leonard ·  · Nocturne (Veldmann) | Prelude (Veldmann) | Polka (Corvin)
+0.00 a shop, contents without names: 9780739036877 “Tunes” ·  · Hal Leonard ·  · Nocturne | Prelude
+0.00 a shop, songs alone: 9780739036877 “Tunes” ·  · Hal Leonard ·  · Nocturne
+0.00 a shop, another number: nothing
+0.00 a shop, no title: nothing
+0.00 the open library, whole:
+  9780739036877 “Nocturnes: for piano” · Veldmann · North Press ·  · 
+   “Bare” ·  ·  ·  · 
+0.00 the open library, empty:
+  
+    log 1000.000 the answer of Open Library was not read, 6 bytes: DecodingError.dataCorrupted: Data was corrupted. Debug description: The given data was not valid JSON.. Underlying error: Error Domain=NSCocoaErrorDomain Code=3840 "Unexpected character '<' around line 1, column 1." UserInfo={NSJSONSerializationErrorIndex=0, NSDebugDescription=Unexpected character '<' around line 1, column 1.}
+0.00 the open library, broken:
+  
+0.00 a page of pieces: Nocturne in E flat [Veldmann] | Polka [Corvin]
+0.00 “a <b>b</b>&nbsp;c” is “a b c”
+0.00 “&#8217;&#x2019;&#39;&#039;” is “’’''”
+0.00 “&lt;&lt;The&gt;&gt; Album &amp; &quot;more&quot; &lt;1&gt;” is “The Album & "more" <1>”
+0.00 “&eacute;&egrave;&uuml;&ouml;&auml; &ldquo;x&rdquo; &lsquo;y&rsquo; &ndash; &bull;” is “éèüöä “x” ‘y’ – •”
+0.00 “&#xFFFFFFFF; &#; 
+ two		spaces ” is “&#xFFFFFFFF; &#; two spaces”
+0.00 one library, the others with nothing: whole
+  9780739036877 “Nocturnes, for piano, op. 9” · Veldmann, Friedrich · North Press · NP 12 · Nocturne op. 9 no. 1 | Nocturne op. 9 no. 2 | Nocturne op. 9 no. 3
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes, for piano, op. 9”, 3 lines"]; taken “Nocturnes, for piano, op. 9”, 3 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes, for piano, op. 9”, 1 lines
+0.00   on the shelf: 9780739036877 “Nocturnes, for piano, op. 9” · Friedrich Veldmann · North Press · NP 12 · asked
+    “”: v9-1 v9-2 v9-3
+    shown: v9-1 v9-2 v9-3 |  | 3
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 one library, the others silent: not whole
+  9780739036877 “Nocturnes, for piano, op. 9” · Veldmann, Friedrich · North Press · NP 12 · Nocturne op. 9 no. 1 | Nocturne op. 9 no. 2 | Nocturne op. 9 no. 3
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes, for piano, op. 9”, 3 lines"], not every catalogue answered; taken “Nocturnes, for piano, op. 9”, 3 pieces
+    log 1000.000 book 9780739036877: 1 answers, not from all in a moment; “Nocturnes, for piano, op. 9”, 1 lines
+0.00   on the shelf: 9780739036877 “Nocturnes, for piano, op. 9” · Friedrich Veldmann · North Press · NP 12
+    “”: v9-1 v9-2 v9-3
+    shown: v9-1 v9-2 v9-3 |  | 3
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: 9780739036877 “Nocturnes, for piano, op. 9” · Veldmann, Friedrich · North Press · NP 12 · Nocturne op. 9 no. 1 | Nocturne op. 9 no. 2 | Nocturne op. 9 no. 3 | by nothing: 0
+0.00 the other library, the others with nothing: whole
+  9780739036877 “Nocturnes, for piano, op. 9” · Veldmann, Friedrich · North Press · NP 12 · Nocturne op. 9 no. 1 | Nocturne op. 9 no. 2 | Nocturne op. 9 no. 3
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes, for piano, op. 9”, 3 lines"]; taken “Nocturnes, for piano, op. 9”, 3 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes, for piano, op. 9”, 1 lines
+0.00   on the shelf: 9780739036877 “Nocturnes, for piano, op. 9” · Friedrich Veldmann · North Press · NP 12 · asked
+    “”: v9-1 v9-2 v9-3
+    shown: v9-1 v9-2 v9-3 |  | 3
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 the other library, the others silent: not whole
+  9780739036877 “Nocturnes, for piano, op. 9” · Veldmann, Friedrich · North Press · NP 12 · Nocturne op. 9 no. 1 | Nocturne op. 9 no. 2 | Nocturne op. 9 no. 3
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: ["North Press “Nocturnes, for piano, op. 9”, 3 lines"], not every catalogue answered; taken “Nocturnes, for piano, op. 9”, 3 pieces
+    log 1000.000 book 9780739036877: 1 answers, not from all in a moment; “Nocturnes, for piano, op. 9”, 1 lines
+0.00   on the shelf: 9780739036877 “Nocturnes, for piano, op. 9” · Friedrich Veldmann · North Press · NP 12
+    “”: v9-1 v9-2 v9-3
+    shown: v9-1 v9-2 v9-3 |  | 3
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 the third, the others with nothing: whole
+  9780739036877 “Nocturnes” ·  ·  ·  · 
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 0 lines
+0.00   on the shelf: 9780739036877 “Nocturnes” ·  · asked · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 the third, the others silent: not whole
+  9780739036877 “Nocturnes” ·  ·  ·  · 
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"], not every catalogue answered; taken “Nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers, not from all in a moment; “Nocturnes”, 0 lines
+0.00   on the shelf: 9780739036877 “Nocturnes” ·  · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 the shop, the others with nothing: whole
+  9780739036877 “Nocturnes” · Friedrich Veldmann · Hal Leonard ·  · 
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["Hal Leonard “Nocturnes”, 0 lines"]; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 1 lines
+0.00   on the shelf: 9780739036877 “Nocturnes” · Friedrich Veldmann · Hal Leonard · asked
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 the shop, the others silent: not whole
+  9780739036877 “Nocturnes” · Friedrich Veldmann · Hal Leonard ·  · 
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: ["Hal Leonard “Nocturnes”, 0 lines"], not every catalogue answered; taken “Nocturnes”, 5 pieces
+    log 1000.000 book 9780739036877: 1 answers, not from all in a moment; “Nocturnes”, 1 lines
+0.00   on the shelf: 9780739036877 “Nocturnes” · Friedrich Veldmann · Hal Leonard
+    “”: v9-1 v9-2 v9-3 v27-1 v27-2
+    shown: v9-1 v9-2 v9-3 v27-1 v27-2 |  | 5
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 the open one, the others with nothing: whole
+  9780739036877 “Nocturnes” ·  ·  ·  · 
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"]; taken “Nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Nocturnes”, 0 lines
+0.00   on the shelf: 9780739036877 “Nocturnes” ·  · asked · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 the open one, the others silent: not whole
+  9780739036877 “Nocturnes” ·  ·  ·  · 
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: [" “Nocturnes”, 0 lines"], not every catalogue answered; taken “Nocturnes”, 0 pieces
+    log 1000.000 book 9780739036877: 1 answers, not from all in a moment; “Nocturnes”, 0 lines
+0.00   on the shelf: 9780739036877 “Nocturnes” ·  · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words:  | by nothing: 0
+0.00 the board, the others with nothing: whole
+  9780739036877 “Grade 1” ·  · ABRSM ·  · Polka [Corvin]
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["ABRSM “Grade 1”, 1 lines"]; taken “Grade 1”, 1 pieces
+    log 1000.000 book 9780739036877: 1 answers in a moment; “Grade 1”, 1 lines
+0.00   on the shelf: 9780739036877 “Grade 1” · ABRSM · asked
+    “Polka [Corvin]”: gard6
+    shown: gard6 |  | 1
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 the board, the others silent: not whole
+  9780739036877 “Grade 1” ·  · ABRSM ·  · Polka [Corvin]
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/products/grade-1
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: ["ABRSM “Grade 1”, 1 lines"], not every catalogue answered; taken “Grade 1”, 1 pieces
+    log 1000.000 book 9780739036877: 1 answers, not from all in a moment; “Grade 1”, 1 lines
+0.00   on the shelf: 9780739036877 “Grade 1” · ABRSM
+    “Polka [Corvin]”: gard6
+    shown: gard6 |  | 1
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 the board with another book, the others with nothing: whole
+  
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “”, 0 lines
+0.00   on the shelf: 9780739036877 “ISBN 978-0739036877” ·  · asked · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 the board with another book, the others silent: not whole
+  
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/products/grade-1
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: [], not every catalogue answered; taken “”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers, not from all in a moment; “”, 0 lines
+0.00   on the shelf: 9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 the board with nothing, the others with nothing: whole
+  
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “”, 0 lines
+0.00   on the shelf: 9780739036877 “ISBN 978-0739036877” ·  · asked · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 the board with nothing, the others silent: not whole
+  
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: [], not every catalogue answered; taken “”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers, not from all in a moment; “”, 0 lines
+0.00   on the shelf: 9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 music, by its old number, the others with nothing: whole
+  9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” ·  · Verlag Ost ·  · Morning Prayer | Polka | March | Waltz
+  9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” ·  · Verlag Ost ·  · Morning Prayer | Polka | March | Waltz
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9790201801858: ["Verlag Ost “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines", "Verlag Ost “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines"]; taken “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 1 pieces
+    log 1000.000 book 9790201801858: 2 answers in a moment; “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines
+0.00   on the shelf: 9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” · Verlag Ost · asked
+    “Morning Prayer”: gard1
+    “Polka”: 
+    “March”: 
+    “Waltz”: 
+    shown: gard1 | Polka | March | Waltz | 4
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 music, by its old number, the others silent: no answer
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9790201801858&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.standard_number%3D9790201801858&recordSchema=marcxml&version=1.2
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.standard_number%3D9790201801858&recordSchema=marcxml&version=1.2
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9790201801858: no catalogue answered
+0.00   on the shelf: 9790201801858 “ISMN 979-0-201801858” ·  · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 music, by its number, the others with nothing: whole
+  9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” ·  · Verlag Ost ·  · Morning Prayer | Polka | March | Waltz
+  9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” ·  · Verlag Ost ·  · Morning Prayer | Polka | March | Waltz
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9790201801858: ["Verlag Ost “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines", "Verlag Ost “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines"]; taken “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 1 pieces
+    log 1000.000 book 9790201801858: 2 answers in a moment; “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines
+0.00   on the shelf: 9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” · Verlag Ost · asked
+    “Morning Prayer”: gard1
+    “Polka”: 
+    “March”: 
+    “Waltz”: 
+    shown: gard1 | Polka | March | Waltz | 4
+0.00 music, by its number, the others silent: whole
+  9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” ·  · Verlag Ost ·  · Morning Prayer | Polka | March | Waltz
+  9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” ·  · Verlag Ost ·  · Morning Prayer | Polka | March | Waltz
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9790201801858&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.standard_number%3D9790201801858&recordSchema=marcxml&version=1.2
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.standard_number%3D9790201801858&recordSchema=marcxml&version=1.2
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9790201801858: ["Verlag Ost “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines", "Verlag Ost “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines"]; taken “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 1 pieces
+    log 1000.000 book 9790201801858: 2 answers in a moment; “Album & more Volume 2, Easy pieces, op. 39, op. 15”, 4 lines
+0.00   on the shelf: 9790201801858 “Album & more Volume 2, Easy pieces, op. 39, op. 15” · Verlag Ost · asked
+    “Morning Prayer”: gard1
+    “Polka”: 
+    “March”: 
+    “Waltz”: 
+    shown: gard1 | Polka | March | Waltz | 4
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0
+0.00 none, the others with nothing: whole
+  
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 book 9780739036877: []; taken “”, 0 pieces
+    log 1000.000 book 9780739036877: 0 answers in a moment; “”, 0 lines
+0.00   on the shelf: 9780739036877 “ISBN 978-0739036877” ·  · asked · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00 none, the others silent: no answer
+0.00   asked:
+    https://api.lib.harvard.edu/v2/items?identifier=9780739036877&limit=5
+    https://obv-at-obvsg.alma.exlibrisgroup.com/view/sru/43ACC_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://openlibrary.org/search.json?fields=title,subtitle,author_name,publisher,isbn&limit=3&q=isbn:9780739036877
+    https://shop.abrsm.org/search/suggest.json?q=9780739036877&resources%5Blimit%5D=1&resources%5Btype%5D=product
+    https://swisscovery.slsp.ch/view/sru/41SLSP_NETWORK?maximumRecords=10&operation=searchRetrieve&query=alma.isbn%3D9780739036877&recordSchema=marcxml&version=1.2
+    https://www.halleonard.com/search/search.action?keywords=9780739036877
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a new table of 1 books: 0 of mine renewed [], 0 given []
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 book 9780739036877: no catalogue answered
+0.00   on the shelf: 9780739036877 “ISBN 978-0739036877” ·  · open
+    shown:  |  | 0
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+    log 1000.000 a catalogue did not answer:  Error Domain=NSURLErrorDomain Code=-1001 "(null)"
+0.00   by words: no answer | by nothing: 0

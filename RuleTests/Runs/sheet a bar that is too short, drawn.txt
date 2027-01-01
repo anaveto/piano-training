@@ -1,0 +1,35 @@
+0.00 lines [Range(0..<3)], missing [], reasons [], unread []
+spots 0.0.0.0 0.1.0.0 1.0.0.0 1.1.0.0 2.0.0.0 2.1.0.0
+C 4/4, exercise 0, upbeat 0, 5760 long, swings [], counted ["0 4/4", "1920 4/4", "3840 4/4"], signs [], extras []
+note 0: 0+960:72 0.1 plain
+note 1: 0+480:48 1.5 plain
+note 2: 1920+1440:72 0.1 plain
+note 3: 1920+1920:48 1.5 plain
+note 4: 3840+1920:72 0.1 plain
+note 5: 3840+960:48 1.5 plain
+line 0
+from 0 to 5760, 20 high, staves 3 13, edges 38.4 84.2 129.9
+columns 0:11.3 1920:43.1 3840:88.9 5760:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 |0.1,3-,17*27 |38.4,3-,7*27 |38.4,13-,17*27 |38.4,7-,13*27 |84.2,3-,7*27 |84.2,13-,17*27 |84.2,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a3@11.3,4.5 |11.3,4.7-,8*18
+1: e0a4@11.3,15.5 |12.4,15.3-,12*18
+2: e0a3@43.1,4.5 e1e7@44.6,4.5 |43.2,4.7-,8*18
+3: e0a2@43.1,15.5
+4: e0a2@88.9,4.5
+5: e0a3@88.9,15.5 |90,15.3-,12*18
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1), Range(1..<2), Range(2..<3)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 8 signs, 16 strokes, 2 curves, 0 words, 5 lines 32ee39b8c3b8c07
+line 1: 1920 to 3840, 20 high, staves 3 13, 5 signs, 15 strokes, 2 curves, 0 words, 5 lines 6595c0651096f541
+line 2: 3840 to 5760, 20 high, staves 3 13, 4 signs, 15 strokes, 2 curves, 0 words, 5 lines ab470ea76fb41ffa
+notes 6 lines 81777b2d45584c72, spots 6 lines 6042bf683a344d70
+0.00 2 bars at the most: lines [Range(0..<2), Range(2..<3)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 11 signs, 20 strokes, 2 curves, 0 words, 7 lines 32a489d51b49d885
+line 1: 3840 to 5760, 20 high, staves 3 13, 4 signs, 15 strokes, 2 curves, 0 words, 5 lines 64c0b52d9d25ef5a
+notes 6 lines 81777b2d45584c72, spots 6 lines 6042bf683a344d70
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<3)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 8 signs, 16 strokes, 2 curves, 0 words, 5 lines e15f1af77471d333
+line 1: 1920 to 5760, 20 high, staves 3 13, 7 signs, 19 strokes, 2 curves, 0 words, 7 lines a2278904c0db13ea
+notes 6 lines 81777b2d45584c72, spots 6 lines 6042bf683a344d70
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<3)], missing []
+line 0: 0 to 5760, 20 high, staves 3 13, 13 signs, 24 strokes, 2 curves, 0 words, 9 lines 6f1dd0bf532ccfa9
+notes 6 lines 81777b2d45584c72, spots 6 lines 6042bf683a344d70

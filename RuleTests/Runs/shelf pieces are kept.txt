@@ -1,0 +1,56 @@
+0.00 passage 0..<2 : 1 0..<2 on true, “Little tune”, fits true, staves [0]
+0.00 passage 0..<2 1 apart: 2 0..<2 on true, “Little tune, both hands one octave apart”, fits true, staves [0]
+0.00 passage 0..<1 2 apart: 3 0..<1 on true, “Little tune, bar 1, both hands two octaves apart”, fits true, staves [0]
+0.00 passage 1..<5 : 1 1..<5 on true, “Longer tune, bars 2 to 5”, fits true, staves [0, 1]
+0.00 passage 0..<6 : 2 0..<6 on true, “Longer tune”, fits true, staves [0, 1]
+0.00 passage 2..<3 : 3 2..<3 on true, “Longer tune, bar 3”, fits true, staves [0, 1]
+0.00 passage 1..<5 : 1 1..<5 on true, “Longer tune, bars 2 to 5”, fits true, staves [0, 1]
+0.00 passage 0..<1 : 1 0..<1 on true, “One note”, fits true, staves [0]
+0.00 passage 0..<1 1 apart: 2 0..<1 on true, “One note, both hands one octave apart”, fits true, staves [0]
+0.00 passage 0..<1 : none
+0.00 piece 1/1: 7 heart 8 6 9 5 10 4 11 3 12 2 13 1 14 0; with few keys 7 heart 8 6 9 5 10 4 11 3 12 2 13 1 14 0
+0.00   piece 1/1:7 “Little tune in C” C: signs 0 0 60:4 62:4 64:4 65+69:4 / 1 :0 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 :0
+0.00   piece 1/1:0 “Little tune in C♭” C♭: signs -7 0 59:4 61:4 63:4 64+68:4 / 1 :0 | 0 66:8 64:8 63:8 61:8 59:8 61:8 63:8 64:8 / 1 :0
+0.00   piece 1/1:9 “Little tune in D” D: signs 2 0 62:4 64:4 66:4 67+71:4 / 1 :0 | 0 69:8 67:8 66:8 64:8 62:8 64:8 66:8 67:8 / 1 :0
+0.00 piece 1/2: 7 heart 8 6 9 5 10 4 11 3 12 2 13 1 14 0; with few keys 7 heart 9 4 2 14
+0.00   piece 1/2:7 “Little tune, both hands one octave apart in C” C: signs 0 0 60:4 62:4 64:4 69:4 / 1 48:4 50:4 52:4 57:4 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 55:8 53:8 52:8 50:8 48:8 50:8 52:8 53:8
+0.00   piece 1/2:0 “Little tune, both hands one octave apart in C♭” C♭: signs -7 0 59:4 61:4 63:4 68:4 / 1 47:4 49:4 51:4 56:4 | 0 66:8 64:8 63:8 61:8 59:8 61:8 63:8 64:8 / 1 54:8 52:8 51:8 49:8 47:8 49:8 51:8 52:8
+0.00   piece 1/2:9 “Little tune, both hands one octave apart in D” D: signs 2 0 62:4 64:4 66:4 71:4 / 1 50:4 52:4 54:4 59:4 | 0 69:8 67:8 66:8 64:8 62:8 64:8 66:8 67:8 / 1 57:8 55:8 54:8 52:8 50:8 52:8 54:8 55:8
+0.00 piece 1/3: 7 heart 8 6 9 5 10 4 11 3 12 2 13 1 14 0; with few keys 
+0.00   piece 1/3:7 “Little tune, bar 1, both hands two octaves apart in C” C: signs 0 0 60:4 62:4 64:4 69:4 / 1 36:4 38:4 40:4 45:4 | 0 67:4 / 1 43:4
+0.00   piece 1/3:0 “Little tune, bar 1, both hands two octaves apart in C♭” C♭: signs -7 0 59:4 61:4 63:4 68:4 / 1 35:4 37:4 39:4 44:4 | 0 66:4 / 1 42:4
+0.00   piece 1/3:9 “Little tune, bar 1, both hands two octaves apart in D” D: signs 2 0 62:4 64:4 66:4 71:4 / 1 38:4 40:4 42:4 47:4 | 0 69:4 / 1 45:4
+0.00 piece 2/1: 9 heart 10 8 11 7 12 6 13 5 14 4 3 2 1 0 in; with few keys 9 heart 11 6 4 in
+0.00   piece 2/1:9 “Longer tune, bars 2 to 5 in D” D: signs 2 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:4 / 1 52:4
+0.00   piece 2/1:in “Longer tune, bars 2 to 5 within the piece” no key: signs 2 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1
+0.00   piece 2/1:11 “Longer tune, bars 2 to 5 in E” E: signs 4 0 69:8 67:8 66:8 64:8 62:8 64:8 66:8 67:8 / 1 54:1 | 0 62:4 64:4 66:4 67+71:4 / 1 50:2 57:2 | 0 69:8 67:8 66:8 64:8 62:8 64:8 66:8 67:8 / 1 54:1 | 0 62:4 64:4 66:4 67+71:4 / 1 50:2 57:2 | 0 69:4 / 1 54:4
+0.00 piece 2/2: 9 heart 10 8 11 7 12 6 13 5 14 4 3 2 1 0; with few keys 9 heart 11 6 4
+0.00   piece 2/2:9 “Longer tune in D” D: signs 2 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1
+0.00   piece 2/2:0 “Longer tune in C♭” C♭: signs -7 0 57:4 59:4 61:4 62+66:4 / 1 45:2 52:2 | 0 64:8 62:8 61:8 59:8 57:8 59:8 61:8 62:8 / 1 49:1 | 0 57:4 59:4 61:4 62+66:4 / 1 45:2 52:2 | 0 64:8 62:8 61:8 59:8 57:8 59:8 61:8 62:8 / 1 49:1 | 0 57:4 59:4 61:4 62+66:4 / 1 45:2 52:2 | 0 64:8 62:8 61:8 59:8 57:8 59:8 61:8 62:8 / 1 49:1
+0.00   piece 2/2:11 “Longer tune in E” E: signs 4 0 62:4 64:4 66:4 67+71:4 / 1 50:2 57:2 | 0 69:8 67:8 66:8 64:8 62:8 64:8 66:8 67:8 / 1 54:1 | 0 62:4 64:4 66:4 67+71:4 / 1 50:2 57:2 | 0 69:8 67:8 66:8 64:8 62:8 64:8 66:8 67:8 / 1 54:1 | 0 62:4 64:4 66:4 67+71:4 / 1 50:2 57:2 | 0 69:8 67:8 66:8 64:8 62:8 64:8 66:8 67:8 / 1 54:1
+0.00 piece 2/3: 9 heart 10 8 11 7 12 6 13 5 14 4 3 2 1 0 in; with few keys 9 heart 11 6 4 in
+0.00   piece 2/3:9 “Longer tune, bar 3 in D” D: signs 2 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:4 / 1 52:4
+0.00   piece 2/3:in “Longer tune, bar 3 within the piece” no key: signs 2 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2 | 0 67:8 65:8 64:8 62:8 60:8 62:8 64:8 65:8 / 1 52:1 | 0 60:4 62:4 64:4 65+69:4 / 1 48:2 55:2
+0.00   piece 2/3:11 “Longer tune, bar 3 in E” E: signs 4 0 62:4 64:4 66:4 67+71:4 / 1 50:2 57:2 | 0 69:4 / 1 54:4
+0.00 piece 3/1: 4 heart 5 3 6 2 7 1 8 0 9 10 11 12 13 14; with few keys 4 heart 5 3 6 2 7 1 8 0 9 10 11 12 13 14
+0.00   piece 3/1:4 “One note in E♭” E♭: signs -3 0 60:4 :4 :2 / 1 :1
+0.00   piece 3/1:14 “One note in C♯” C♯: signs 7 0 58:4 :4 :2 / 1 :1
+0.00   piece 3/1:6 “One note in F” F: signs -1 0 62:4 :4 :2 / 1 :1
+0.00 piece 3/2: 4 heart 5 3 6 2 7 1 8 0 9 10 11 12 13 14; with few keys 4 heart 5 3 6 2 7 1 8 0 9 10 11 12 13 14
+0.00   piece 3/2:4 “One note, both hands one octave apart in E♭” E♭: signs -3 0 60:4 :4 :2 / 1 48:4 :4 :2
+0.00   piece 3/2:14 “One note, both hands one octave apart in C♯” C♯: signs 7 0 58:4 :4 :2 / 1 46:4 :4 :2
+0.00   piece 3/2:6 “One note, both hands one octave apart in F” F: signs -1 0 62:4 :4 :2 / 1 50:4 :4 :2
+0.00 none: no name not there no sheet
+0.00 none:7: no name not there no sheet
+0.00 piece 1:7: no name not there no sheet
+0.00 piece 1/9:7: no name not there no sheet
+0.00 doubled 1: 0 60 62 64 69 / 1 48 50 52 57 | 0 67 65 64 62 60 62 64 65 / 1 55 53 52 50 48 50 52 53
+0.00 doubled 2: 0 60 62 64 69 / 1 36 38 40 45 | 0 67 65 64 62 60 62 64 65 / 1 43 41 40 38 36 38 40 41
+0.00 listed ["One note", "Longer tune", "Little tune"], exercises ["Bar 1 of Longer tune", "Bars 2 to 4 of Longer tune"], all 162 items, own true true 309, true true 309, true false 309, true false 309, true false 309, true false 309, true false 309, true false 309, true false 309, true false 309
+0.00 plays 0: ["0.0", "0.25", "0.5", "0.75", "1.0", "0.0s", "0.25", "0.5", "0.75", "1.0", "0.0", "0.25s", "0.5", "0.75"] 3: ["1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0"] 99: ["1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0", "1.0"]; weak [Range(0..<1)], sections [Range(0..<4), Range(4..<6)], key D
+0.00 kept 4 5 1 true true
+0.00 files ["exercise Bar 1 of Longer tune.json", "exercise Bars 2 to 4 of Longer tune.json", "piece 1.fingers", "piece 1.jpg", "piece 1.json", "piece 2.json", "piece 3.json"]
+    log 1000.000 ERROR piece not read: piece 3.json DecodingError.dataCorrupted: Data was corrupted. Debug description: The given data was not valid JSON.. Underlying error: Error Domain=NSCocoaErrorDomain Code=3840 "Unexpected end of file" UserInfo={NSDebugDescription=Unexpected end of file}
+0.00 again ["Bar 1 of Longer tune", "Bars 2 to 4 of Longer tune", "Little tune", "Longer tune"], the same true, 130 items
+    log 1000.000 ERROR piece not read: piece 3.json DecodingError.dataCorrupted: Data was corrupted. Debug description: The given data was not valid JSON.. Underlying error: Error Domain=NSCocoaErrorDomain Code=3840 "Unexpected end of file" UserInfo={NSDebugDescription=Unexpected end of file}
+0.00 without one ["Bar 1 of Longer tune", "Bars 2 to 4 of Longer tune", "Longer tune"], true

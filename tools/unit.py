@@ -65,7 +65,7 @@ def begin(bundle, filters, log, home, *more, **variables):
     binary = bundle + "/Contents/MacOS/RuleTests"
     words = [CHAIN + "/libexec/swift/pm/swiftpm-testing-helper", "--test-bundle-path", binary, binary, "--testing-library", "swift-testing", "--no-parallel", *more]
     for f in filters: words += ["--filter", f]
-    env = dict(ENV, HOMEDIR=home, DYLD_FRAMEWORK_PATH=PLATFORM + "/Library/Frameworks", DYLD_LIBRARY_PATH=PLATFORM + "/usr/lib", SWIFT_DETERMINISTIC_HASHING="1", **variables)
+    env = dict(ENV, HOMEDIR=home, TREE=TREE, DYLD_FRAMEWORK_PATH=PLATFORM + "/Library/Frameworks", DYLD_LIBRARY_PATH=PLATFORM + "/usr/lib", SWIFT_DETERMINISTIC_HASHING="1", **variables)
     with open(log, "w") as to: return subprocess.Popen(words, stdout=to, stderr=to, env=env, start_new_session=True)
 
 
@@ -84,11 +84,14 @@ def counted(passed, worked, ready):
 def watch(p, log, computes, stands):
     """Waits until it ends: its code, or why it was ended. Not by the clock: on a Mac with much else to do 15 s of computing took a test over 300 s, for it only waited for a core. What goes by without such a wait counts, at work or not:
     a test that a fault left waiting for ever computed 20 s in 90 minutes, was neither at work for `computes` nor still for `stands`, and held a run up (1 January 2027).
-    How long a thread waited is told only when it gets a core, seconds later on a full Mac: so it is added up over half minutes."""
-    step = min(30, computes / 4, stands / 4); size, at, before, line, still = -1, time.time(), spent(p.pid), 0.0, 0.0
+    How long a thread waited is told only when it gets a core, seconds later on a full Mac: so it is added up over half minutes.
+    Where this program itself stood, held with its tests for other work on the Mac (`kill -STOP`), or asleep with it, no time went by for them."""
+    step = min(30, computes / 4, stands / 4); size, at, before, line, still = -1, time.time(), spent(p.pid), 0.0, 0.0; seen = at
     while True:
         try: return p.wait(min(2, step))
         except subprocess.TimeoutExpired: now = time.time()
+        if now - seen > 20: at += now - seen
+        seen = now
         if now - at < step: continue
         own, grown = spent(p.pid), os.path.getsize(log); worked = own[0] - before[0]
         went = counted(now - at, worked, own[1] - before[1]); at, before = now, own
@@ -123,8 +126,15 @@ def pattern(name, text):
     return rf"\.{suite}/" + (rf"{test}\(" if test else "")
 
 
+def apart(names):
+    """Those of the suites MadeMusic… and the others, what there is of them: they have files of their own in the place of the app's, and the app keeps what it has once read, so they run in a program of their own."""
+    made = [n for n in names if re.search(r"\bMadeMusic", n)]
+    return [own for own in (made, [n for n in names if n not in made]) if own]
+
+
 def groups(names, seconds, count):
     """The longest ones, as the last run measured them, begin first, each in the group that has the least until then."""
+    if len(both := apart(names)) > 1: return both[:1] + groups(both[1], seconds, count)
     out = [[0.0, []] for _ in range(max(1, min(count, len(names))))]
     for name in sorted(names, key=lambda n: (-seconds.get(n.split("/")[0], 0), n)):
         own = min(out, key=lambda g: g[0]); own[0] += seconds.get(name.split("/")[0], 0) + 0.1; own[1].append(name)

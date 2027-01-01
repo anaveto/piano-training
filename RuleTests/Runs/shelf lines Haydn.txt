@@ -1,0 +1,55 @@
+    log 1000.000 list of pieces: 181 works, 0 bare titles, 0 with a score
+0.00 “Sonata Hob. XVI:34”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 · under another one: 
+0.00 “Sonata Hob. XVI/34”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 · under another one: 
+0.00 “Sonata Hob. XVI, 34”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 · under another one: 
+0.00 “Sonata Hob. XVI No. 34”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 · under another one: 
+0.00 “Sonata Hob. 16:34”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 · under another one: 
+0.00 “Sonata H. XVI:34”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 · under another one: 
+0.00 “Sonata H XVI 34”: 
+0.00     under any composer:  · under another one: 
+0.00 “Hob. XVI:34-35”: hay34 hay34-m1 hay34-m2 hay34-m3 hay35
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 hay35 · under another one: 
+0.00 “Hob. XVI:34, 35”: hay34 hay34-m1 hay34-m2 hay34-m3 hay35
+0.00     under any composer: hay34 hay34-m1 hay34-m2 hay34-m3 hay35 · under another one: 
+0.00 “Hob. XVI”: 
+0.00     under any composer:  · under another one: 
+0.00 “Hob”: 
+0.00     under any composer:  · under another one: 
+0.00 “Sonata Hob. XVI:es2”: hayes
+0.00     under any composer: hayes · under another one: 
+0.00 “Sonata in Es Hob. XVI:Es2”: hayes
+0.00     under any composer: hayes · under another one: 
+0.00 “Hob. XVIIa:1”: haydv
+0.00     under any composer: haydv · under another one: 
+0.00 “Hob. XVIIa: 1”: haydv
+0.00     under any composer: haydv · under another one: 
+0.00 “Hob. XVII a:1”: 
+0.00     under any composer:  · under another one: 
+0.00 “German Dance Hob. IX:22 no. 2”: hayd9
+0.00     under any composer: hayd9 · under another one: 
+0.00 “German Dance Hob. IX:22/2”: hayd9
+0.00     under any composer: hayd9 · under another one: 
+0.00 “Sonata in E minor”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer:  · under another one: 
+0.00 “Sonata e-Moll”: hay34 hay34-m1 hay34-m2 hay34-m3
+0.00     under any composer:  · under another one: 
+0.00 “Sonata in C”: hay35
+0.00     under any composer:  · under another one: 
+0.00 “Presto”: hay34-m1
+0.00     under any composer:  · under another one: 
+0.00 “Adagio from Sonata Hob. XVI:34”: hay34-m2
+0.00     under any composer: hay34-m2 · under another one: cson1-m2
+0.00 “Finale from Sonata Hob. XVI:34”: 
+0.00     under any composer:  · under another one: 
+0.00 “Vivace molto”: hay34-m3
+0.00     under any composer: hay34-m3 · under another one: 
+0.00 “Teacher and pupil”: haydv
+0.00     under any composer: haydv · under another one: 
+0.00 “”: 
+0.00     under any composer:  · under another one: 

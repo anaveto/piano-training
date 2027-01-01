@@ -45,6 +45,20 @@ import Testing
         #expect(compared(music(Self.begins, "G5:4 F5:8 E5:4 D5:4"), music(first)).changes.count == count)
     }
 
+    /// A bar of which nothing was read, or a single note, is still the bar that stands there in the piece, and so are those before it and behind it. The page may begin in the middle of the piece.
+    @Test(arguments: [0, 1, 2, 3], ["", "C6:1"]) func aBarOfRestsInItsPlace(_ place: Int, _ rest: String) {
+        let upper = ["C6:1", "C5:4 D5:4 E5:4 F5:4", "G5:4 F5:4 E5:4 D5:4", "E5:8 F5:8 G5:4 A5:2", "B4:2 C5+E5:2", "A4:4. B4:8 C5:2"], lower = ["C2:1", "C3:1", "G3:1", "C3:2 E3:2", "F3:2 G3:2", "A2:1"]
+        func music(_ upper: [String], _ lower: [String]) -> Sheet { sheet([(0, upper.joined(separator: "|")), (1, lower.joined(separator: "|"))]) }
+        var read = (Array(upper[1...4]), Array(lower[1...4]))
+        (read.0[place], read.1[place]) = (rest, "")
+        #expect(KnownPiece.bars(music(read.0, read.1), music(upper, lower)).pairs == [0: 1, 1: 2, 2: 3, 3: 4])
+    }
+
+    /// A bar of rests that the piece has not is none of its bars.
+    @Test func aBarOfRestsThatThePieceHasNot() {
+        #expect(KnownPiece.bars(sheet([(0, "\(Self.begins) || \(Self.middle) | C5:1"), (1, "C3:1 || G3:1 | C3:1")]), music()).pairs == [0: 0, 2: 1, 3: 2])
+    }
+
     /// A note that is printed plainly stays, and a mark says what the score has, unless another score or recording has it as printed.
     @Test func anotherNoteIsOnlyMarked() {
         let read = music("C5:4 D5:4 G5:4 F5:4"), found = compared(read, music())

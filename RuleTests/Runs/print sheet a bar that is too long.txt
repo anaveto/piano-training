@@ -1,0 +1,33 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["1"]
+page 0: line 0 at 31.4
+line 0: 3 bars ["63.1", "126.6", "182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 8 notes, touching []
+  words label "  "
+  system 12.6 4.7 0.2 22.9 drawn 24
+  grpSym 10.2 16.1 1.8 11.3 filled 16 round
+  grpSym 10.2 4.9 1.8 11.3 filled 16 round
+  label 6.7 17 2.2 0 "2"
+  clef 13.6 2.6 4.4 11.4 sign 74 0.65
+  meterSig 19.7 4.8 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.1 2.8 3.3 sign 126 0.65
+  notehead 27 6.5 2.7 1.6 sign 156 0.65
+  clef 13.6 21 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21 2.8 3.3 sign 126 0.65
+  meterSig 19.7 24.3 2.8 3.3 sign 126 0.65
+  notehead 27 24.3 2.7 1.6 sign 156 0.65
+  barLine 62.8 4.7 0.2 6.7 drawn 24
+  barLine 62.8 20.9 0.2 6.7 drawn 24
+  barLine 62.8 11.2 0.2 10 drawn 24
+  notehead 66.8 6.5 2.7 1.6 sign 156 0.65
+  notehead 102.7 5.7 1.9 1.6 sign 157 0.65
+  stem 102.7 6.7 0.2 5.6 drawn 16
+  notehead 66.8 24.3 2.7 1.6 sign 156 0.65
+  barLine 126.4 4.7 0.2 6.7 drawn 24
+  barLine 126.4 20.9 0.2 6.7 drawn 24
+  barLine 126.4 11.2 0.2 10 drawn 24
+  notehead 130.3 6.5 2.7 1.6 sign 156 0.65
+  notehead 130.3 24.3 2.7 1.6 sign 156 0.65
+  notehead 166.3 24.3 1.9 1.6 sign 158 0.65
+  stem 168 19.4 0.2 5.6 drawn 16
+  barLine 181.8 4.7 0.2 6.7 drawn 24
+  barLine 181.8 20.9 0.2 6.7 drawn 24
+  barLine 181.8 11.2 0.2 10 drawn 24

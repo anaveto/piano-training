@@ -1,0 +1,147 @@
+0.00 in -7: 47...82 34 lines eeb9495485db28fb, -7 - - - - - - - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6
+  0: Gb4:2 Gb4:2
+  1: Gb2:1
+bar 1
+segno of 0 at 0
+  0: Ab4:2 Gb4:2
+  1: Gb2:1
+bar 2
+closes 2, ending 1
+  0: Bb4:2 Gb4:2
+  1: Gb2:1
+bar 3
+jump "To Coda" of 0 at 1920, ending 2
+  0: Cb5:2 Gb4:2
+  1: Gb2:1
+bar 4
+  0: Db5:2 Gb4:2
+  1: Gb2:1
+bar 5
+jump "D.S. al Coda" of 0 at 1920
+  0: Eb5:2 Gb4:2
+  1: Gb2:1
+bar 6
+coda of 0 at 0
+  0: F5:2 Gb4:2
+  1: Gb2:1
+bar 7
+  0: Gb4:2 Gb4:2
+  1: Gb2:1
+bar 8
+  0: Ab4:2 Gb4:2
+  1: Gb2:1, fits true
+0.00 in -5: 49...84 34 lines d3626bf028b9290c, -5 - - - - - - - -, fits true
+0.00 in -4: 44...79 34 lines 59d79a270613a0ea, -4 - - - - - - - -, fits true
+0.00 in -3: 51...86 34 lines ce78bad5f8d10e5f, -3 - - - - - - - -, fits true
+0.00 in -2: 46...81 34 lines 55bb02957d3de5d8, -2 - - - - - - - -, fits true
+0.00 in -1: 41...76 34 lines deac890e63c0238f, -1 - - - - - - - -, fits true
+0.00 in 0: 48...83 34 lines 99250f279ec5bc45, 0 - - - - - - - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1
+  0: G4:2 G4:2
+  1: G2:1
+bar 1
+segno of 0 at 0
+  0: A4:2 G4:2
+  1: G2:1
+bar 2
+closes 2, ending 1
+  0: B4:2 G4:2
+  1: G2:1
+bar 3
+jump "To Coda" of 0 at 1920, ending 2
+  0: C5:2 G4:2
+  1: G2:1
+bar 4
+  0: D5:2 G4:2
+  1: G2:1
+bar 5
+jump "D.S. al Coda" of 0 at 1920
+  0: E5:2 G4:2
+  1: G2:1
+bar 6
+coda of 0 at 0
+  0: F#5:2 G4:2
+  1: G2:1
+bar 7
+  0: G4:2 G4:2
+  1: G2:1
+bar 8
+  0: A4:2 G4:2
+  1: G2:1, fits true
+0.00 in 2: 50...85 34 lines 85c6e4f3ff1062ee, 2 - - - - - - - -, fits true
+0.00 in 3: 45...80 34 lines c42470c9f2e84ed3, 3 - - - - - - - -, fits true
+0.00 in 4: 52...87 34 lines 476c13c0cb1e9b0a, 4 - - - - - - - -, fits true
+0.00 in 5: 47...82 34 lines 7ba76c10c9809a2e, 5 - - - - - - - -, fits true
+0.00 in 6: 42...77 34 lines 972e03fcd7bc8f3, 6 - - - - - - - -, fits true
+0.00 in 7: 49...84 34 lines cd040cdb5cee575, 7 - - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+480 long
+  0: D5:4
+  1: C3:4
+0.00 without the beat after them 5 lines d0b0ef4cc45d91f3, slurs 0
+0.00 bars 4..<9 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 1
+jump "D.S. al Coda" of 0 at 1920
+  0: A5:2 C5:2
+  1: C3:1
+bar 2
+coda of 0 at 0
+  0: B5:2 C5:2
+  1: C3:1
+bar 3
+  0: C5:2 C5:2
+  1: C3:1
+bar 4
+  0: D5:2 C5:2
+  1: C3:1
+0.00 without the beat after them 19 lines 729b2d8cf70b189d, slurs 0
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, segno of 0 at 0, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 1
+closes 2, ending 1
+  0: E5:2 C5:2
+  1: C3:1
+bar 2
+480 long
+  0: F5:4
+  1: C3:4
+0.00 without the beat after them 9 lines 7889ee6a4f27b371, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, closes 2, ending 1, swing 0
+  0: E5:2 C5:2
+  1: C3:1
+bar 1
+jump "To Coda" of 0 at 1920, ending 2
+  0: F5:2 C5:2
+  1: C3:1
+bar 2
+  0: G5:2 C5:2
+  1: C3:1
+bar 3
+480 long
+  0: A5:4
+  1: C3:4
+0.00 without the beat after them 12 lines 351628b611d70fd3, slurs 0
+0.00 without what earlier versions did not keep: 29 lines c76b5e2b5ab7fd07, fitted 34 lines 99250f279ec5bc45, loose groups [0, 0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

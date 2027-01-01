@@ -1,0 +1,164 @@
+0.00 place:major7: 5 in major, 15 keys from C♭ to C♯
+  The 5th note of the major scale, 7 half steps above the first. In C major: G.
+0.00   C♭: Optional("Play 5 in C♭ major") → G♭ | G♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play 5 in C major") → G | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The 5th note of the major scale, 7 half steps above the first. In G major: D.
+0.00   C♯: Optional("Play 5 in C♯ major") → G♯ | G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major0: 1 in major, 15 keys from C♭ to C♯
+  The first note of the key, its home. In C major: C.
+0.00   C♭: Optional("Play 1 in C♭ major") → C♭ | C♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play 1 in C major") → C | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The first note of the key, its home. In G major: G.
+0.00   C♯: Optional("Play 1 in C♯ major") → C♯ | C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major4: 3 in major, 15 keys from C♭ to C♯
+  The 3rd note of the major scale, 4 half steps above the first. In C major: E.
+0.00   C♭: Optional("Play 3 in C♭ major") → E♭ | E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play 3 in C major") → E | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The 3rd note of the major scale, 4 half steps above the first. In G major: B.
+0.00   C♯: Optional("Play 3 in C♯ major") → E♯ | E♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major2: 2 in major, 15 keys from C♭ to C♯
+  The 2nd note of the major scale, 2 half steps above the first. In C major: D.
+0.00   C♭: Optional("Play 2 in C♭ major") → D♭ | D♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   F: Optional("Play 2 in F major") → G | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play 2 in C major") → D | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The 2nd note of the major scale, 2 half steps above the first. In G major: A.
+0.00   C♯: Optional("Play 2 in C♯ major") → D♯ | D♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major5: 4 in major, 15 keys from C♭ to C♯
+  The 4th note of the major scale, 5 half steps above the first. In C major: F.
+0.00   C♭: Optional("Play 4 in C♭ major") → F♭ | F♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play 4 in C major") → F | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The 4th note of the major scale, 5 half steps above the first. In G major: C.
+0.00   F♯: Optional("Play 4 in F♯ major") → B | B4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("Play 4 in C♯ major") → F♯ | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major9: 6 in major, 15 keys from C♭ to C♯
+  The 6th note of the major scale, 9 half steps above the first. In C major: A.
+0.00   C♭: Optional("Play 6 in C♭ major") → A♭ | A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   B♭: Optional("Play 6 in B♭ major") → G | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play 6 in C major") → A | A4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The 6th note of the major scale, 9 half steps above the first. In G major: E.
+0.00   C♯: Optional("Play 6 in C♯ major") → A♯ | A♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major11: 7 in major, 15 keys from C♭ to C♯
+  The 7th note of the major scale, 11 half steps above the first. In C major: B.
+0.00   C♭: Optional("Play 7 in C♭ major") → B♭ | B♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play 7 in C major") → B | B4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The 7th note of the major scale, 11 half steps above the first. In G major: F♯.
+0.00   B: Optional("Play 7 in B major") → A♯ | A♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("Play 7 in C♯ major") → B♯ | B♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor0: 1 in minor, 15 keys from A♭m to A♯m
+  The first note of the key, its home. In C minor: C.
+0.00   A♭m: Optional("Play 1 in A♭ minor") → A♭ | A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Cm: Optional("Play 1 in C minor") → C | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: The first note of the key, its home. In G minor: G.
+0.00   Am: Optional("Play 1 in A minor") → A | A3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play 1 in A♯ minor") → A♯ | A♯3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor7: 5 in minor, 15 keys from A♭m to A♯m
+  The 5th note of the minor scale, 7 half steps above the first. In C minor: G.
+0.00   A♭m: Optional("Play 5 in A♭ minor") → E♭ | E♭5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play 5 in A minor") → E | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯m: Optional("Play 5 in C♯ minor") → G♯ | G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play 5 in A♯ minor") → E♯ | E♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor5: 4 in minor, 15 keys from A♭m to A♯m
+  The 4th note of the minor scale, 5 half steps above the first. In C minor: F.
+0.00   A♭m: Optional("Play 4 in A♭ minor") → D♭ | D♭5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Fm: Optional("Play 4 in F minor") → B♭ | B♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play 4 in A minor") → D | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play 4 in A♯ minor") → D♯ | D♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor3: ♭3 in minor, 15 keys from A♭m to A♯m
+  The 3rd note of the minor scale, 3 half steps above the first; ♭ because it is a half step lower than in major. In C minor: E♭.
+0.00   A♭m: Optional("Play ♭3 in A♭ minor") → C♭ | C♭5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play ♭3 in A minor") → C | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   F♯m: Optional("Play ♭3 in F♯ minor") → A | A4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♭3 in A♯ minor") → C♯ | C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor2: 2 in minor, 15 keys from A♭m to A♯m
+  The 2nd note of the minor scale, 2 half steps above the first. In C minor: D.
+0.00   A♭m: Optional("Play 2 in A♭ minor") → B♭ | B♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   B♭m: Optional("Play 2 in B♭ minor") → C | C4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play 2 in A minor") → B | B3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play 2 in A♯ minor") → B♯ | B♯3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor10: ♭7 in minor, 15 keys from A♭m to A♯m
+  The 7th note of the minor scale, 10 half steps above the first; ♭ because it is a half step lower than in major. In C minor: B♭.
+0.00   A♭m: Optional("Play ♭7 in A♭ minor") → G♭ | G♭5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play ♭7 in A minor") → G | G4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Bm: Optional("Play ♭7 in B minor") → A | A4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♭7 in A♯ minor") → G♯ | G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor8: ♭6 in minor, 15 keys from A♭m to A♯m
+  The 6th note of the minor scale, 8 half steps above the first; ♭ because it is a half step lower than in major. In C minor: A♭.
+0.00   A♭m: Optional("Play ♭6 in A♭ minor") → F♭ | F♭5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   E♭m: Optional("Play ♭6 in E♭ minor") → C♭ | C♭5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play ♭6 in A minor") → F | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♭6 in A♯ minor") → F♯ | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major6: ♯4 in major, 15 keys from C♭ to C♯
+  ♯: the 4th note of the major scale, a half step higher. In C major: F♯ instead of F.
+0.00   C♭: Optional("Play ♯4 in C♭ major") → F | F4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play ♯4 in C major") → F♯ | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: ♯: the 4th note of the major scale, a half step higher. In G major: C♯ instead of C.
+0.00   G: Optional("Play ♯4 in G major") → C♯ | C♯5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯: Optional("Play ♯4 in C♯ major") → F𝄪 | F𝄪4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor11: ♮7 in minor, 15 keys from A♭m to A♯m
+  ♮ means the major scale: its 7th note, a half step higher than in minor. In C minor: B instead of B♭.
+0.00   A♭m: Optional("Play ♮7 in A♭ minor") → G | G5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play ♮7 in A minor") → G♯ | G♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♮7 in A♯ minor") → G𝄪 | G𝄪4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major8: ♭6 in major, 15 keys from C♭ to C♯
+  ♭: the 6th note of the major scale, a half step lower. In C major: A♭ instead of A.
+0.00   C♭: Optional("Play ♭6 in C♭ major") → A𝄫 | A𝄫4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play ♭6 in C major") → A♭ | A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: ♭: the 6th note of the major scale, a half step lower. In G major: E♭ instead of E.
+0.00   C♯: Optional("Play ♭6 in C♯ major") → A | A4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major10: ♭7 in major, 15 keys from C♭ to C♯
+  ♭: the 7th note of the major scale, a half step lower. In C major: B♭ instead of B.
+0.00   C♭: Optional("Play ♭7 in C♭ major") → B𝄫 | B𝄫4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play ♭7 in C major") → B♭ | B♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: ♭: the 7th note of the major scale, a half step lower. In G major: F instead of F♯.
+0.00   C♯: Optional("Play ♭7 in C♯ major") → B | B4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major3: ♭3 in major, 15 keys from C♭ to C♯
+  ♭: the 3rd note of the major scale, a half step lower. In C major: E♭ instead of E.
+0.00   C♭: Optional("Play ♭3 in C♭ major") → E𝄫 | E𝄫4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   F: Optional("Play ♭3 in F major") → A♭ | A♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play ♭3 in C major") → E♭ | E♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: ♭: the 3rd note of the major scale, a half step lower. In G major: B♭ instead of B.
+0.00   C♯: Optional("Play ♭3 in C♯ major") → E | E4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor9: ♮6 in minor, 15 keys from A♭m to A♯m
+  ♮ means the major scale: its 6th note, a half step higher than in minor. In C minor: A instead of A♭.
+0.00   A♭m: Optional("Play ♮6 in A♭ minor") → F | F5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play ♮6 in A minor") → F♯ | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   D♯m: Optional("Play ♮6 in D♯ minor") → B♯ | B♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♮6 in A♯ minor") → F𝄪 | F𝄪4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:major1: ♭2 in major, 15 keys from C♭ to C♯
+  ♭: the 2nd note of the major scale, a half step lower. In C major: D♭ instead of D.
+0.00   C♭: Optional("Play ♭2 in C♭ major") → D𝄫 | D𝄫4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   B♭: Optional("Play ♭2 in B♭ major") → C♭ | C♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C: Optional("Play ♭2 in C major") → D♭ | D♭4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: ♭: the 2nd note of the major scale, a half step lower. In G major: A♭ instead of A.
+0.00   C♯: Optional("Play ♭2 in C♯ major") → D | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor4: ♮3 in minor, 15 keys from A♭m to A♯m
+  ♮ means the major scale: its 3rd note, a half step higher than in minor. In C minor: E instead of E♭.
+0.00   A♭m: Optional("Play ♮3 in A♭ minor") → C | C5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play ♮3 in A minor") → C♯ | C♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   G♯m: Optional("Play ♮3 in G♯ minor") → B♯ | B♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♮3 in A♯ minor") → C𝄪 | C𝄪4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor6: ♯4 in minor, 15 keys from A♭m to A♯m
+  ♯: the 4th note of the minor scale, a half step higher. In C minor: F♯ instead of F.
+0.00   A♭m: Optional("Play ♯4 in A♭ minor") → D | D5 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Cm: Optional("Play ♯4 in C minor") → F♯ | F♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00     besides it: ♯: the 4th note of the minor scale, a half step higher. In G minor: C♯ instead of C.
+0.00   Am: Optional("Play ♯4 in A minor") → D♯ | D♯4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♯4 in A♯ minor") → D𝄪 | D𝄪4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:minor1: ♭2 in minor, 15 keys from A♭m to A♯m
+  ♭: the 2nd note of the minor scale, a half step lower. In C minor: D♭ instead of D.
+0.00   A♭m: Optional("Play ♭2 in A♭ minor") → B𝄫 | B𝄫4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   Am: Optional("Play ♭2 in A minor") → B♭ | B♭3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   C♯m: Optional("Play ♭2 in C♯ minor") → D | D4 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00   A♯m: Optional("Play ♭2 in A♯ minor") → B | B3 | given  | names  | lacks [] may [] others [] | signature 0  
+0.00 place:none: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: none
+0.00   A♭: none
+0.00   C: none
+0.00   C♯: none
+0.00 place:: no name, 15 keys from C♭ to C♯
+  not explained
+0.00   C♭: none
+0.00   C: none
+0.00   A: none
+0.00   C♯: none
