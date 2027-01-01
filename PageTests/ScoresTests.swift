@@ -214,7 +214,7 @@ import WebKit
         switch kind {
         case .web: desk.finder = .imslp
         case .pages: desk.pages = pages
-        case .print: desk.printed = PrintSheet(own)
+        case .print: desk.printed = PrintJob(own)
         case .scores: shows.scores = true
         case .practise: shows.practises = true
         }

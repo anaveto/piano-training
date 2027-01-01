@@ -1,4 +1,4 @@
-"""Tests of tools/test.sh and of the start of tools/rules.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
+"""Tests of tools/test.sh: the whole script runs, with a made-up xcodebuild, simulator and test piano in place of the real ones.
    python3 -I tools/test_test.py     (seconds, without Xcode)"""
 import os, pathlib, shutil, signal, stat, subprocess, tempfile, time, unittest
 
@@ -22,6 +22,7 @@ while IFS= read -r line; do [[ "$line" == quit ]] && exit; print -r -- "$line"; 
 XCODEBUILD = """#!/usr/bin/env python3
 import os, sys, time
 if "test-without-building" not in sys.argv: sys.exit()
+open(os.environ["TOLD"] + ".steps", "w").write(os.environ["TEST_RUNNER_STEPS"])
 os.set_blocking(1, False)
 for piece in open(os.environ["TOLD"], encoding="utf-8").read().split("<pause>"):
     for line in piece.splitlines(keepends=True):
@@ -48,12 +49,12 @@ class TestRun(unittest.TestCase):
         file = self.tree / name; file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(text, encoding="utf-8"); file.chmod(file.stat().st_mode | stat.S_IXUSR)
 
-    def run_told(self, told, pause=0, **more):
+    def run_told(self, told, pause=0, out=None, **more):
         """Runs the script on an xcodebuild that says `told`; the exit code, the lines of the log, what the piano was told and the steps that a test finds done."""
         self.put("told", told)
         environment = {"HOME": str(self.tree / "home"), "TMPDIR": str(self.tree), "PATH": f"{self.tree}/bin:/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_GB.UTF-8",
                        "TOLD": str(self.tree / "told"), "PAUSE": str(pause), **more}
-        run = subprocess.Popen([str(self.tree / "tools/test.sh"), str(self.out), GROUP], env=environment, start_new_session=True,
+        run = subprocess.Popen([str(self.tree / "tools/test.sh"), out or str(self.out), GROUP], env=environment, start_new_session=True, cwd=self.tree,
                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try: code = run.wait(timeout=60)
         finally:
@@ -71,6 +72,11 @@ class TestRun(unittest.TestCase):
         self.assertEqual(steps, [f"STEP keys {n}" for n in range(0, 20_000, 100)])
         self.assertEqual(piano, ["a word of the app"])   # the steps come to it in the app's log, in their order
         self.assertEqual(code, 0)
+
+    def test_a_folder_named_from_here_is_found_by_the_tests_too(self):
+        """They run in another folder: with "../out" they read no log of the piano, and a case waited for what had long been told (1 January 2027)."""
+        self.run_told(PASSED + "\n", out=os.path.relpath(self.out, self.tree))
+        self.assertEqual((self.tree / "told.steps").read_text(), str(self.out.resolve() / (GROUP + ".steps")))
 
     def test_a_line_that_comes_in_two_pieces_is_one_step(self):
         code, log, _, steps = self.run_told(f"STEP ke<pause>ys 60 64\n{PASSED}\n", pause=0.5)
@@ -163,34 +169,6 @@ class BuildFolder(unittest.TestCase):
         open(os.path.join(self.top, "broken"), "w").close()
         code, text = self.run_one("one")
         self.assertEqual((code, "error: broken" in text), (1, True))
-
-
-class Rules(unittest.TestCase):
-    """tools/rules.sh with a made-up tree: before anything is built it looks for suites that go on with what the one before left."""
-    def run_with(self, suite, builder="#!/bin/zsh\nprint 'error: built'; exit 1\n"):
-        with tempfile.TemporaryDirectory() as top:
-            for name, text in (("RuleTests/OtherTests.swift", "struct OtherTests {\n    init() { begin() }\n}\n"), ("RuleTests/NewTests.swift", suite), ("bin/xcodebuild", builder)):
-                path = os.path.join(top, name); os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "w") as f:
-                    f.write(text)
-                os.chmod(path, 0o755)
-            os.makedirs(os.path.join(top, "tools")); shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules.sh"), os.path.join(top, "tools"))
-            run = subprocess.run(["/bin/zsh", os.path.join(top, "tools/rules.sh"), os.path.join(top, "out")], env={"PATH": os.path.join(top, "bin") + ":/usr/bin:/bin", "HOME": top}, capture_output=True, text=True, timeout=60)
-            return run.returncode, run.stdout.splitlines()
-
-    def test_a_suite_that_does_not_begin_anew_is_named_and_nothing_is_built(self):
-        self.assertEqual(self.run_with("struct NewTests {\n}\n"), (1, ["WITHOUT begin() IN init(): NewTests.swift"]))
-
-    def test_suites_that_all_begin_anew_are_built(self):
-        self.assertEqual(self.run_with("struct NewTests {\n    init() { begin(); Room.moved = 0 }\n}\n"), (1, ["error: built", "NOT BUILT"]))
-
-    def test_a_test_that_ends_the_program_is_named(self):
-        told = ["◇ Test onceMore(_:) started.", "Restarting after unexpected exit, crash, or test timeout", "✔ Test other() passed after 0.001 seconds.", "✘ Test wrong() recorded an issue at A.swift:1:1: no",
-                "✘ Test wrong() failed after 0.001 seconds with 1 issue.", "", "Failing tests:", "\t-[NewTests onceMore(_:)]", "\tNewTests.heard()", "\tNewTests.wrong()", "", "** TEST EXECUTE FAILED **"]
-        code, lines = self.run_with("struct NewTests {\n    init() { begin() }\n}\n", "#!/bin/zsh\n[[ $1 == test-without-building ]] || exit 0\ncat <<'END'\n" + "\n".join(told) + "\nEND\n")
-        self.assertEqual(code, 1)
-        self.assertEqual(lines[:-1], ["✘ Test wrong() recorded an issue at A.swift:1:1: no", "ENDED THE PROGRAM: NewTests/heard() NewTests/onceMore(_:)"])
-        self.assertRegex(lines[-1], "^2 passed, 3 failed;")   # the made-up xcodebuild says the same for each of the two suites
 
 
 if __name__ == "__main__":

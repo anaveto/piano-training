@@ -1274,7 +1274,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         // The hands go back to the keys before the count-off.
         reader.done(); run.hand.go(Clock.now + 0.4)
         if reader.playing != 1 || reader.asksDone { odd.append("done, and it does not go on") }
-        // Four more, each with one key or none.
+        // Four more, each with one key or none; then slower, but a rhythm goes no further down than its slowest tempo, 60.
         run.go { reader.playing >= 2 && reader.asksDone }
         while reader.passages[reader.playing].isFree, reader.phase == .playing, rounds < 9 {
             let now = reader.playing
@@ -1283,7 +1283,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             if rounds % 2 == 0 { strike([all[0]]) }
             reader.done(); rounds += 1; run.hand.go(Clock.now + 0.4)
         }
-        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake, then \(reader.runs[0].climb.tempo) after \(reader.runs[0].climb.first)\(reader.runs[0].climb.isOver ? ", over" : "")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && reader.runs[0].climb.tempo < reader.runs[0].climb.first)
+        expect("\(subject.rawValue), free tempo ends only when the player says so, \(rounds) rounds after a mistake, then \(reader.runs[0].climb.tempo) after \(reader.runs[0].climb.first)\(reader.runs[0].climb.isOver ? ", over" : "")\(odd.isEmpty ? "" : ": \(odd)")", odd.isEmpty && rounds == 4 && !reader.runs[0].climb.isOver && (subject == .rhythm ? reader.runs[0].climb.tempo == 60 : reader.runs[0].climb.tempo < reader.runs[0].climb.first))
         reader.stop()
     }
 }
@@ -1410,7 +1410,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
             // What comes next where new music stays is in perfect().
             var settings = Settings(); set(&settings); (settings.options.dynamics, settings.once) = (.no, true)
             // Of a block all of it, in fewer steps.
-            if isBlock { settings.push.faster = 25 }
+            if isBlock { settings.push.steps = .init(first: 40, second: 40, third: 40) }
             let (reader, sound, statistics, hand) = session(subject, settings), practice = Practice([subject: reader.course], statistics, settings)
             var wrong: [Int: Bool] = [:], odd: [String] = [], page: [Passage] = [], turns: [Int] = [], late = 0, open: Set<Int> = [], tempos: [Int: Int] = [:], last = -1, before = 0, sign = 0.0
             hand.step = 0.02
@@ -1717,8 +1717,9 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     func tell(_ name: String, _ found: (way: String, run: First), _ isRight: Bool) {
         expect("\(name): \(found.way)\(found.run.odd.isEmpty ? "" : "; \(found.run.odd.count) \(found.run.odd.prefix(3))")", isRight && found.run.odd.isEmpty)
     }
-    let never = "f 60- f f f f 40- f f f f 20- f f f f"
     for subject in [Subject.rhythm, .technique, .passages, .harmony] where part.isEmpty || part == subject.rawValue {
+        // Rhythm goes no slower than 60 by itself, and is tried there once more.
+        let never = subject == .rhythm ? "f 60- f f f f 60- f f f f" : "f 60- f f f f 40- f f f f 20- f f f f"
         func start() {
             fresh(false); place = home()
             Pieces.shared = Pieces(home())
@@ -1735,7 +1736,7 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
         found.run.reader.stop()
         start()
         found = play(subject, first, upTo: 70)
-        tell("\(subject.rawValue), fails above 70", found, found.way == "f 60+ 65+ 70+ 76- f f f f 70+ 70+")
+        tell("\(subject.rawValue), fails above 70", found, found.way == "f 60+ 80- f f f f 60+ 70+")
         found.run.reader.stop()
         start()
         found = play(subject, first, upTo: 0, pauses: true)
@@ -1854,8 +1855,8 @@ struct Dice: RandomNumberGenerator { var state: UInt64 = 7; mutating func next()
     // The time stands still but for what a check moves it: here it goes on by itself.
     while Date.now < end || looks > 0, isDone?() != true { looks -= 1; RunLoop.main.run(mode: .default, before: .now + 0.001); Clock.now = ProcessInfo.processInfo.systemUptime + ahead }
 }
-/// So many seconds, and no longer, with a look each time: 200 looks of a full Mac took a second, in which a question was heard again.
-@MainActor func watch(_ seconds: Double, _ look: () -> Void) { let end = Date.now + seconds; while Date.now < end { wait(0.001); look() } }
+/// So many seconds, and no longer, with a look each time: 200 looks of a full Mac took a second, in which a question was heard again. One wait, as the time of a look between two of them is lost to the app's clock.
+@MainActor func watch(_ seconds: Double, _ look: @escaping () -> Void) { let end = Date.now + seconds; wait(seconds) { look(); return Date.now >= end } }
 
 /// Playing by ear, Theory, Ear and Chord notation after a wrong answer: the right one counts as it is played, at once, with keys still down and while the question sounds again; and a pause keeps the question.
 @MainActor func questions() {

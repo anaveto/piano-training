@@ -143,6 +143,21 @@ import Testing
         own.reader.stop()
     }
 
+    /// In free tempo they are done so quickly that the new ones would never end: every other one is one that was learned and whose day has come.
+    @Test func learnedOnesComeBetween() throws {
+        let own = try Sitting(.harmony, "{}"), course = own.reader.course
+        own.reader.stop()
+        let learned = Set(course.path.map(Harmony.group).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.prefix(3)), now = course.today()
+        for group in learned { course.know(harmony: try #require(course.path.first { Harmony.group($0) == group })) }
+        course.today = { now + 30 }
+        let turns = (0..<20).map { _ in
+            let item = course.next()
+            course.played(harmony: item, share: 1)
+            return learned.contains(Harmony.group(item))
+        }
+        #expect(turns.count { $0 } >= 10 && turns.contains(false), "\(turns)")
+    }
+
     /// By hand: each chosen progression in each chosen key, and then from the first one on again. One that was not right comes once more at once.
     @Test func byHand() throws {
         let own = chosen(["I-V-vi-IV", "I-IV-V-I"], .close, [7, 8]), reader = own.reader
@@ -222,7 +237,7 @@ import Testing
         before.r.start(settings, waiting: false)
         before.hand.go(Clock.now + 100) { before.r.answered >= 3 }
         #expect(before.r.course.isPushing)
-        before.r.stop()
+        before.r.stop(); before.r.course.flush()
         settings.harmony.isFree = true
         let (reader, player, _, hand) = session(.harmony, settings, in: folder)
         reader.start(settings, waiting: false)

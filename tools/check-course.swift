@@ -382,7 +382,7 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
         expect("a progression that goes wrong comes \(most) times on a day at most: \(counts)", counts.allSatisfy { (1...most).contains($0) } && counts.contains(most))
         day = before
     }
-    // As a rule it is pushed: perfect at 30, and at 36 a mistake; put away for the day, and the next day faster.
+    // As a rule it is pushed: from 60 on by 20, after a mistake by 10, after two by 5; put away for the day, and the next day faster.
     let pushed = course(.rhythm), figure = pushed.path[0], rhythmDay = day
     func climbing(to limit: Int) -> [Int] {
         guard var climb = pushed.climb(rhythm: figure) else { return [] }
@@ -402,8 +402,8 @@ func expect(_ name: String, _ ok: Bool) { print(ok ? "ok  " : "BAD ", name); if 
     day += 1
     let fast = climbing(to: 70)
     print("       a rhythm pushed: \(slow), the next day \(fast)")
-    expect("a rhythm: faster until its first mistake, back to before it, away until the next day",
-           slow.filter { $0 > 60 }.count == 1 && slow.last! <= 60 && secondTry.isEmpty && rests && fast.max()! > slow.max()! && fast.last! <= 70)
+    expect("a rhythm: in large steps until its first mistake, in smaller ones to just below the last one, away until the next day",
+           slow == [60, 80, 60, 70, 60, 65, 60] && secondTry.isEmpty && rests && fast == [60, 80, 60, 70])
     day = rhythmDay
     beats.train(beats.parts[0]); beats.focus(on: nil)
     let now = beats.areas(new: 1), later = { day += 1; return beats.areas(new: 1) }()

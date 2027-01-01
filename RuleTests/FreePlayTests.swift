@@ -74,6 +74,18 @@ import Testing
         #expect(play.shown == [62])
     }
 
+    /// Struck key by key and held, then left: as whole as one that was struck at once.
+    @Test func aChordThatWasBuiltUpStaysAfterTheHands() {
+        var play = FreePlay()
+        for (key, time) in [(60, 10.0), (64, 10.5), (67, 11.0)] { play.key(key, true, at: time) }
+        for (key, time) in [(60, 13.0), (64, 13.03), (67, 13.1)] {
+            play.key(key, false, at: time)
+            #expect(play.shown == [60, 64, 67])
+        }
+        play.rest()
+        #expect(play.shown == [60, 64, 67])
+    }
+
     /// A finger that leaves a chord for good leaves the page, too, once nothing else moves.
     @Test func whatIsHeldOnStays() {
         var play = played([60, 64, 67])
@@ -183,7 +195,7 @@ import Testing
         engine.attach(piano)
         engine.connect(piano, to: engine.mainMixerNode, format: nil)
         try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
-        try piano.loadSoundBankInstrument(at: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../PianoTraining/Piano.sf2").standardized, program: 0, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
+        try piano.loadSoundBankInstrument(at: try #require(Bundle.main.url(forResource: "Piano", withExtension: "sf2")), program: 0, bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB), bankLSB: 0)
         try engine.start()
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: engine.manualRenderingFormat, frameCapacity: 4096)), sound = try #require(buffer.floatChannelData)[0]
         func loudest(_ blocks: Int) throws -> Float {

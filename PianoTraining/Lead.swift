@@ -174,6 +174,8 @@ struct Leads: Codable, Equatable {
     var first = 60
     var most = 120
     var step = 5
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
 
     func isSwung(_ tune: Tune) -> Bool { swings[tune.id] ?? tune.isSwung }
     mutating func turnSwing(of tune: Tune) { swings[tune.id] = isSwung(tune) == tune.isSwung ? !tune.isSwung : nil }

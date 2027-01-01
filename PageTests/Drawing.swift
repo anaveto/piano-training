@@ -93,6 +93,12 @@ import SwiftUI
         return (one as? UIView)?.subviews ?? []
     }
 
+    /// A page comes or goes. For a while the one that is left still stands there, with its own way back, and nothing on it seems to move.
+    private var turns: Bool {
+        func any(_ page: UIViewController) -> Bool { page.transitionCoordinator != nil || page.isBeingPresented || page.isBeingDismissed || page.children.contains(where: any) || page.presentedViewController.map(any) ?? false }
+        return window.rootViewController.map(any) ?? false
+    }
+
     /// Until nothing moves any more and nothing more comes. The buttons of the bar swing out for up to a second after each change of page: within half a point of where they were, they stand.
     func settle() async throws {
         for _ in 0..<200 where Self.midi.connected == nil && !Self.isAway {
@@ -106,7 +112,7 @@ import SwiftUI
             let now = controls
             let stands = !now.isEmpty && now.count == rest.count && zip(now, rest).allSatisfy { $0.name == $1.name && ($0.frame == $1.frame || $0.isInBar && $0.frame.isNear($1.frame)) }
             same = stands ? same + 1 : 0
-            if same == 4 { return }
+            if same >= 4, !turns { return }
             if !stands { rest = now }
         }
     }

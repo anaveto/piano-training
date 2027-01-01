@@ -340,6 +340,11 @@ final class Trainer {
             // A message holds the work: when it is gone the page starts it again.
             if Notices.shared.gap() { return }
         }
+        if settings.autoNotes, course.isEmpty {
+            question = []
+            stop()
+            return gone = nothingToAsk
+        }
         let item = item ?? (again == nil && settings.autoNotes ? course.next(not: question.last.map { "\($0)" }) : nil)
         if let item, isOther?(item) == true { return stop() }
         let next = again.map { ($0.question, $0.isNew) } ?? (settings.autoNotes ? course.question(item, after: question) : (nextQuestion(from: settings.notes, count: settings.count, after: question), false))
@@ -387,7 +392,11 @@ final class Trainer {
 
     private func run(_ work: @escaping () async throws -> Void) {
         task?.cancel()
-        task = Task { try? await work() }
+        task = Task {
+            // Broken off before its first step: nothing of it is heard.
+            guard !Task.isCancelled else { return }
+            try? await work()
+        }
     }
 }
 
@@ -603,6 +612,7 @@ final class ChordTrainer {
         }, goOn: { [self] in
             guard !answer.isEmpty else { return given = nil }
             task = Task {
+                guard !Task.isCancelled else { return }
                 // A right chord sounds to its end; after a wrong one the player says when it goes on.
                 if correct == true { guard (try? await pause(max(0, heard - now))) != nil else { return } }
                 ask()
@@ -726,6 +736,7 @@ final class ChordTrainer {
             chord = nil
             return stop()
         }
+        if settings.autoChords, course.isEmpty { return gone = nothingToAsk }
         // A message holds the work: when it is gone the page starts it again.
         if again == nil, Notices.shared.gap() { return }
         isNew = false
@@ -751,7 +762,10 @@ final class ChordTrainer {
         left = held.filter { chord?.pitchClasses.contains($0 % 12) != true }
         asked = again?.isCounted == true ? nil : now
         log.notice("chord \(self.chord == nil ? "-" : self.symbol, privacy: .public) asked \(self.item ?? "", privacy: .public)")
-        if chord == nil { log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)") }
+        if chord == nil {
+            log.error("no chord to ask: \(self.settings.autoChords ? "chosen by the course" : self.settings.byFrequency ? "the \(self.settings.frequentCount) most frequent" : "\(self.settings.chords.count) kinds on \(self.settings.roots.count) roots", privacy: .public)")
+            return gone = nothingToAsk
+        }
         guard isNew || newWriting != nil, settings.chordHelp, help.isEmpty else { return }
         task = Task {
             do {

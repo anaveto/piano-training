@@ -77,8 +77,8 @@ struct Arrivals {
     private struct Key: Hashable { let port: UInt, note: UInt8 }
     /// Through which port each key went down, and what came through another one while it was down.
     private var down: [UInt8: UInt] = [:], again: Set<Key> = []
-    /// The stamp of the last keys, and when the first ones with it came, in seconds.
-    private var stamp = 0.0, first = 0.0
+    /// The stamp of the last keys, when the first ones with it came, in seconds, and how many stamps came on time.
+    private var stamp = 0.0, first = 0.0, onTime = 0
     private(set) var clockStands = false
 
     /// `false`: the same key came through another port of the keyboard.
@@ -102,8 +102,24 @@ struct Arrivals {
     /// Then the moment counts in which they come. The CA701 never sent one stamp for more than 23 ms, and nothing later than 72 ms, in 43,002 messages.
     mutating func time(_ sent: Double?, now: Double) -> Double {
         guard let sent, sent <= now else { return now }
-        if abs(sent - stamp) >= 0.001 { (stamp, first) = (sent, now) } else if now - first > 0.05 { clockStands = true }
+        if abs(sent - stamp) >= 0.001 {
+            (stamp, first) = (sent, now)
+            if now - sent < 0.05 { onTime += 1 }
+        } else if now - first > 0.05, onTime < 3 {
+            // One that goes has shown it by then, each key with its own time: there it is the iPad that was late with the second of two keys (1 January 2027: 240 ms on a busy one).
+            clockStands = true
+        }
         return clockStands || now - sent > 0.25 ? now : sent
+    }
+
+    /// What came together, each packet with its own time: a busy iPad hands over several at once, and a release without a stamp stood before two notes that were 149 ms old (1 January 2027). Keys of one moment stay together. `late`: how old their stamp is, whether it counts or not.
+    mutating func moments(_ packets: [(sent: Double?, messages: [[UInt8]])], now: Double) -> [(time: Double, late: Double, messages: [[UInt8]])] {
+        var moments: [(time: Double, late: Double, messages: [[UInt8]])] = []
+        for packet in packets where !packet.messages.isEmpty {
+            let time = time(packet.sent, now: now)
+            if moments.last?.time == time { moments[moments.count - 1].messages += packet.messages } else { moments.append((time, max(0, now - (packet.sent ?? now)), packet.messages)) }
+        }
+        return moments
     }
 }
 
@@ -149,11 +165,15 @@ struct KeyboardBook: Codable, Equatable {
 
     /// The keyboards that these sources are. All ports of one device are one keyboard. A paired one that comes another way, by Bluetooth before and on a cable now, is that one and not a new one; it may be there both ways.
     func there(_ sources: [MIDISource]) -> [(id: String, name: String, ports: [UInt32])] {
-        var all: [(id: String, name: String, ports: [UInt32])] = [], devices: Set<UInt32> = []
+        var all: [(id: String, name: String, ports: [UInt32])] = [], devices: Set<UInt32> = [], air: [String: Int] = [:]
         let wired = Set(sources.map { "midi:\($0.number)" })
         for source in sources {
             if let uuid = source.uuid ?? source.host.map({ "net:\($0)" }) {
-                if let index = all.firstIndex(where: { $0.id == uuid }) { all[index].ports.append(source.ref) } else { all.append((uuid, source.host ?? source.deviceName ?? source.name, [source.ref])) }
+                // On its cable it is another way to the same keyboard, whichever is listed first.
+                if let index = air[uuid] { all[index].ports.append(source.ref) } else {
+                    air[uuid] = all.count
+                    all.append((uuid, source.host ?? source.deviceName ?? source.name, [source.ref]))
+                }
                 continue
             }
             guard source.device == 0 || devices.insert(source.device).inserted else { continue }
@@ -231,6 +251,19 @@ struct Takeover {
         if isFirst, let id = UserDefaults.standard.string(forKey: "keyboardID") { pair(id, UserDefaults.standard.string(forKey: "keyboardName") ?? "MIDI keyboard") } else { take() }
     }
 
+    /// From now on the settings, wherever they stand, are those of the keyboard in use. `next`: the first page tells anew what comes next. `measure`: it is looked at what lies on few keys.
+    func serve(_ read: @escaping () -> Settings, _ write: @escaping (Settings) -> Void, next: @escaping () -> Void, measure: @escaping () -> Void) {
+        adopt = { used, most in
+            let before = read()
+            var now = before
+            now.adopt(used, most: most)
+            write(now)
+            if (now.room, now.mostKeys, now.practiceWithout, now.practiceWithoutAreas) != (before.room, before.mostKeys, before.practiceWithout, before.practiceWithoutAreas) { next() }
+            if !now.room.isWhole { measure() }
+        }
+        begin(read())
+    }
+
     /// Without any the app goes by all 88 keys.
     private func take() { adopt?(book.current, book.all.map(\.room.keys).max() ?? 88) }
 
@@ -263,6 +296,14 @@ struct Takeover {
         book.change { $0.set($0.keys, only) }
         take()
     }
+
+    /// The part of the keys that is set by hand for the keyboard in use: at first all that it has. Neither end goes past the other, it takes it along.
+    var part: ClosedRange<Int> { book.current?.only ?? Room(keys: book.current?.keys ?? 88).range }
+    /// The highest key to which a part that begins there can go.
+    var mostOfPart: Int { min(108, part.lowerBound + (book.current?.keys ?? 88) - 1) }
+    func set(hasPart: Bool) { set(only: hasPart ? Room(keys: book.current?.keys ?? 88).range : nil) }
+    func set(lowest: Int) { set(only: lowest...max(lowest, part.upperBound)) }
+    func set(highest: Int) { set(only: min(highest, part.lowerBound)...highest) }
 
     /// What was changed in the settings holds for the keyboard in use.
     func keep(_ settings: Settings) {
