@@ -378,13 +378,20 @@ final class SightReader {
                     banks[grade] = try Bank(file)
                 }
             }
-            stack = settings.autoKeys || !settings.reading.hasBook ? nil : Stack(banks[settings.grade]!, keys: settings.sightKeys, perKey: settings.perKey)
+            if !settings.autoKeys,   // no fault: by itself nothing is taken from the pile
+               settings.reading.hasBook { stack = Stack(banks[settings.grade]!, keys: settings.sightKeys, perKey: settings.perKey, lies: lies) }
             guard !shelf!.isEmpty else { throw CocoaError(.fileNoSuchFile) }
             return true
         } catch {
             log.error("no exercises: \(error, privacy: .public); \(self.settings.autoKeys ? "automatic" : "grade \(self.settings.grade)", privacy: .public), \(self.shelf?.library.extracts.count ?? 0) extracts, the book \(self.settings.reading.hasBook ? "on" : "off", privacy: .public)")
             return false
         }
+    }
+
+    /// An exercise of the book lies on the keyboard in use.
+    private func lies(_ entry: Bank.Entry) -> Bool {
+        settings.room.isWhole ||   // no fault: there all of them lie, and none is looked at
+            banks[settings.grade]!.piece(entry).lies(on: settings.room, settings.options)
     }
 
     /// The settings were changed while an exercise stands open. It goes on, or comes again whole where it is judged, heard or counted off by other rules, or
@@ -568,7 +575,10 @@ final class SightReader {
 
     /// The shelf anew where what stands on it is chosen otherwise.
     private func stock(keeping paths: [String]) -> Bool {
-        guard paths.contains(where: { ["autoKeys", "grade", "sightKeys", "perKey", "firstSteps"].contains($0) || $0.hasPrefix("reading.") }) else { return true }
+        var all = ["autoKeys", "grade", "sightKeys", "perKey", "firstSteps", "keyCount", "keyRange"]
+        // What is struck of an exercise, and where: on few keys other ones lie on them then.
+        if !settings.room.isWhole { all += ["options.hands", "options.transposes", "options.shift", "options.rhythmOnly"] }   // no fault: with all keys the same pile would only begin anew
+        guard paths.contains(where: { all.contains($0) || $0.hasPrefix("reading.") }) else { return true }
         guard stock() else { return false }
         shelf?.favour(course.gaps)
         return true
@@ -1435,8 +1445,8 @@ final class SightReader {
             return false
         }
         guard !isLast, !isWaiting else { return false }
-        // Another keyboard may have been connected in the middle of it.
-        guard !isAutomatic || course.subject == .passages || !course.lacksKeys else { return false }
+        // Another keyboard may have been connected in the middle of it, or the last thing that was chosen taken out.
+        guard !isAutomatic || !course.isEmpty else { return false }
         // The same comes again, or another one.
         if asksByEar || passages.last?.isSought == true, answered < passages.count {
             isWaiting = true
@@ -2620,7 +2630,10 @@ final class SightReader {
         defer { self.shelf = shelf }
         /// Of the book as many as lie on the keys.
         func book(_ next: () -> Bank.Entry?) -> Passage? {
-            while let entry = next() { if let own = try? lying(fromStack(entry)) { return own } }
+            for _ in 0..<tries {
+                guard let entry = next() else { return nil }
+                if let own = try? lying(fromStack(entry)) { return own }
+            }
             return nil
         }
         if shelf.hasOnlyBook { return book { stack?.pop() } }
