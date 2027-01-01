@@ -96,6 +96,18 @@ import Testing
         #expect(try session.report("% right").contains("100% right"))
     }
 
+    /// In the first steps and in each progression, voicing and key the left hand stays under all that the right one has in the same bar.
+    @Test func handsKeepTheirPlace() {
+        for progression in Progression.all { for voicing in Voicing.allCases where voicing.suits(progression) { for key in progression.keys {
+            guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1) else { Issue.record("\(progression.title), \(voicing), \(key.name): none"); continue }
+            #expect(barWhereHandsMeet(own.sheet) == nil, "\(progression.title), \(voicing), \(key.name)")
+        } } }
+        for stage in FirstSteps.Stage.allCases { for key in (0..<30).map({ MusicKey(rawValue: $0) }) { for seed in 0..<5 {
+            let own = FirstSteps(level: (Double(stage.rawValue) + 0.5) / Double(FirstSteps.Stage.allCases.count), key: key, seed: seed)
+            #expect(barWhereHandsMeet(own.sheet) == nil, "\(own.id)")
+        } } }
+    }
+
     /// "I can't play this" to everything ends the check-up, in progressions and in lead sheets.
     @Test(arguments: [Subject.harmony, .leads]) func checkUpWithoutAnAnswer(_ subject: Subject) throws {
         guard Subject.there.contains(subject) else { return }
@@ -124,5 +136,14 @@ import Testing
         let kind = try #require(ChordType(rawValue: "m11"))
         #expect(Voicing.left.forms(kind) == ["9-3-11-7", "3-11-7-9", "11-7-9-3", "7-9-3-11"] && Voicing.close.forms(kind) == ["1 | 9-3-11-7", "1 | 3-11-7-9", "1 | 11-7-9-3", "1 | 7-9-3-11"])
         #expect(Voicing.left.forms(kind, mixed: true) == ["1-3-5-7", "3-5-7-1", "5-7-1-3", "7-1-3-5"])
+    }
+}
+
+/// The first bar in which the left hand comes up to the lowest key of the right one or over it, at whatever moment of the bar.
+func barWhereHandsMeet(_ sheet: Sheet) -> Int? {
+    sheet.bars.indices.first { bar in
+        func keys(_ staff: Int) -> [Int] { sheet.bars[bar].voices.filter { $0.staff == staff }.flatMap { $0.events.flatMap { $0.pitches.map(\.key) } } }
+        guard let right = keys(0).min(), let left = keys(1).max() else { return false }
+        return left >= right
     }
 }

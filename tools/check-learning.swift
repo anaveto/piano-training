@@ -26,6 +26,11 @@ func scores(_ file: String) throws -> [(String, Sheet)] {
 }
 
 let all = reading(CommandLine.arguments[1]) { try scores(CommandLine.arguments[1]) }
+// Each score that is long enough gets a level from its notes, by the numbers that the app brings.
+if let file = Bundle.main.url(forResource: "Levels", withExtension: "list"), let notes = try JSONDecoder().decode(LevelGuess.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data).notes {
+    let none = all.filter { LevelNotes.counts($0.1) != nil && notes.level($0.1) == nil }, short = all.count { LevelNotes.counts($0.1) == nil }
+    check(none.isEmpty, "a level from the notes: \(none.count) scores without one, as \(none.prefix(3).map(\.0)); \(short) are too short")
+}
 var lengths: [Int: Int] = [:]
 for (name, sheet) in all {
     let work = Work(id: "x", sheet: sheet, source: .own), sections = work.sections

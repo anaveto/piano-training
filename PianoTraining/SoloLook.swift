@@ -37,7 +37,14 @@ import Foundation
 
     // MARK: What it says
 
+    /// Which round went with a change of the settings, said in the one that came for it.
+    var gone: String? { trainer.phase == .playing ? trainer.gone : nil }
+    /// That has a line of its own above what to do.
     var text: String {
+        let line = line
+        return gone.map { line == " " ? $0 : "\($0)\n\(line)" } ?? line
+    }
+    private var line: String {
         switch trainer.phase {
         case .stopped, .ready: return " "
         // What it says of the exercise before is not meant for this one.
@@ -84,7 +91,7 @@ import Foundation
     /// The keys and pedals that say that a round in free tempo is over.
     var done: (keys: [Int], isPedal: Bool)? { trainer.asksDone ? (settings[act: .confirm], !trainer.awaitsKey) : nil }
     /// In a pause the next one begins, unless the pedal is waited for (`goOn`).
-    func skip(_ goOn: () -> Void) { trainer.skip(); if trainer.phase == .ready { goOn() } }
+    func skip(_ level: Level? = nil, _ goOn: () -> Void) { trainer.skip(level); if trainer.phase == .ready { goOn() } }
     func onceMore(_ goOn: () -> Void) { trainer.onceMore(); goOn() }
 }
 

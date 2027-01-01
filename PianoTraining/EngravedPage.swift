@@ -1184,12 +1184,14 @@ struct EngravedPiece: Identifiable {
     /// Its first page and line of music, counted from 0; `isAlone`: nothing else begins on that page.
     let page: Int, line: Int
     var isAlone = true
+    /// How many pieces are in it: with more than one it is all that the pages hold, one after the other.
+    var parts = 1
     let sheet: Sheet
     /// The bars that did not come out even, or in which something found no place. They are marked in the sheet.
     var doubts: [Int] = []
     /// The page of each bar.
     var pages: [Int] = []
-    var id: String { "\(page)/\(line)" }
+    var id: String { parts > 1 ? "all" : "\(page)/\(line)" }
     /// What tells versions of one piece apart.
     var about: String {
         let voices = sheet.bars.map { bar in
@@ -1198,9 +1200,9 @@ struct EngravedPiece: Identifiable {
         }.sorted()
         return ["\(counted(sheet.bars.count, "bar"))", sheet.key(at: 0).name, voices.isEmpty ? "" : "\(counted(voices[voices.count / 2], "note")) at once", sheet.bars.contains { $0.voices.contains { $0.events.contains { $0.pitches.contains { $0.finger != nil } } } } ? "with fingers" : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
-    var name: String { "Page \(page + 1)" + (isAlone ? "" : ", line \(line + 1)") }
+    var name: String { parts > 1 ? "All \(parts)" : "Page \(page + 1)" + (isAlone ? "" : ", line \(line + 1)") }
 
-    /// None where the pages are pictures, or hold more than is read of such a file: triplets, or more than two staves.
+    /// None where the pages are pictures, or hold more than is read of such a file: triplets, or more than two staves. Several are offered as one, too, which comes first: a sonata has a thick line after each movement.
     static func all(_ document: CGPDFDocument, _ pages: [Int]) -> [EngravedPiece] {
         var found: [(page: Int, line: Int, systems: [EngravedPage.System])] = []
         var seen = -1
@@ -1220,9 +1222,8 @@ struct EngravedPiece: Identifiable {
         log.notice("notes in the file: pages \(pages.count), pieces \(found.count), bars \(bars), doubtful \(wrong)\(found.contains { $0.systems.contains(where: \.isStrange) } ? ", with signs that are not read" : "")")
         // Lines of one staff between those of two are a voice with its piano.
         guard wrong * 10 <= bars, !found.contains(where: { $0.systems.contains(where: \.isStrange) || Set($0.systems.map(\.staves.count)).count > 1 }) else { return [] }
-        return zip(found, doubts).map { piece, doubts in
-            // To be compared with its pages it has to say where on them its notes stand.
-            var sheet = EngravedPage.sheet(piece.systems, keepsPlaces: !doubts.isEmpty)
+        func made(_ piece: (page: Int, line: Int, systems: [EngravedPage.System]), _ doubts: [Int: String], keepsPlaces: Bool) -> EngravedPiece {
+            var sheet = EngravedPage.sheet(piece.systems, keepsPlaces: keepsPlaces)
             for (bar, words) in doubts {
                 (sheet.bars[bar].isRepaired, sheet.bars[bar].repair) = (true, "not certain, \(words)")
                 // Shown as too long or too short.
@@ -1232,6 +1233,25 @@ struct EngravedPiece: Identifiable {
             if let end = sheet.bars.last?.voices.flatMap({ $0.events.last?.pitches ?? [] }).map(\.key).min() { sheet.isMinor = end % 12 == ((7 * sheet.sharps(at: sheet.bars.count - 1) + 9) % 12 + 12) % 12 }
             return EngravedPiece(page: piece.page, line: piece.line, isAlone: found.count { $0.page == piece.page } == 1, sheet: sheet, doubts: doubts.keys.sorted(), pages: piece.systems.flatMap { system in system.bars.map { _ in system.page } })
         }
+        // To be compared with its pages a piece has to say where on them its notes stand.
+        let all = zip(found, doubts).map { made($0, $1, keepsPlaces: !$1.isEmpty) }
+        guard all.count > 1 else { return all }
+        return [joined(zip(found, doubts).map { made($0, $1, keepsPlaces: wrong > 0) })] + all
+    }
+
+    /// All of them as one: each is a movement of it, and after one the app waits for the pedal (SheetSigns.swift).
+    private static func joined(_ all: [EngravedPiece]) -> EngravedPiece {
+        var sheet = all[0].sheet, doubts = all[0].doubts
+        for (number, one) in all.enumerated().dropFirst() {
+            let count = sheet.bars.count
+            sheet.append(one.sheet)
+            doubts += one.doubts.map { $0 + count }
+            // Its bars are counted anew, and it begins with its own clefs, not with those that held at the end of the one before.
+            sheet.bars[count].isFirst = true
+            sheet.bars[count].signs = [Sheet.Sign(name: "movement", staff: 0, tick: 0, text: "Movement \(number + 1)")] + (sheet.bars[count].signs ?? [])
+            for staff in 0...1 where sheet.clef(staff, at: count) != one.sheet.clef(staff, at: 0) { sheet.bars[count].clefs.insert(one.sheet.clef(staff, at: 0), at: 0) }
+        }
+        return EngravedPiece(page: all[0].page, line: all[0].line, parts: all.count, sheet: sheet, doubts: doubts, pages: all.flatMap(\.pages))
     }
 
     private static let wrongLength = "its notes do not fill the bar"

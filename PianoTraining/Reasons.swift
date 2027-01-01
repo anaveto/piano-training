@@ -114,6 +114,8 @@ extension Passage.Slip {
             let path = glyph(sign.rawValue, isSign ? 0.82 : 0.64, isSign ? 0.5 : 0.95)
             return [path, path.strokedPath(.init(lineWidth: 0.05))]
         case .missed: return [Path(ellipseIn: CGRect(x: 0.23, y: 0.23, width: 0.54, height: 0.54)).strokedPath(.init(lineWidth: 0.12)), turned(bar(0.45, 0.08, 0.1, 0.84), .pi / 4)]
+        // The sign of a trill, or a small note, struck through.
+        case .bare(let name): return [glyph(name == "grace note" ? 0xE560 : 0xE566, name == "grace note" ? 0.8 : 0.42, 0.5), turned(bar(0.45, 0.04, 0.09, 0.92), .pi / 4)]
         // Up and down: the same notes, elsewhere.
         case .far: return [turned(arrow(0.5, 1.02, 0.5), .pi / 2), turned(arrow(0.5, -0.02, 0.5), .pi / 2)]
         case .rest: return [glyph(0xE4E5, 0.78, 0.5), turned(bar(0.45, 0.06, 0.1, 0.88), .pi / 3)]

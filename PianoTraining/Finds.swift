@@ -7,13 +7,15 @@ struct Find: Hashable, Identifiable {
     var material: String?, form: Drill.Form?
     /// How often each note is struck there.
     var repeats = 1
+    /// Of Rhythm: what the hands play against each other.
+    var ratio: Ratio?
     var id: String { name }
 }
 
 extension Sheet {
     func finds(_ range: Range<Int>) -> [Find] {
         var out: [Find] = []
-        func add(_ find: Find) { if !out.contains(find) { out.append(find) } }
+        func add(_ find: Find) { if !out.contains(where: { $0.name == find.name && $0.material == find.material && $0.form == find.form && $0.repeats == find.repeats }) { out.append(find) } }
         let minor = isMinor
         for staff in 0...1 {
             // What one hand plays, moment by moment.
@@ -125,12 +127,14 @@ extension Sheet {
         // Two hands, or voices, that divide a beat differently.
         for bar in range {
             let whole = ticks(of: bar)
-            let parts = bars[bar].voices.map { voice in Set(zip(voice.events, Self.starts(voice.events, bar: whole)).filter { !$0.0.isGrace && !$0.0.pitches.isEmpty }.map(\.1)) }
+            let hands = bars[bar].voices.map(\.staff), parts = bars[bar].voices.map { voice in Set(zip(voice.events, Self.starts(voice.events, bar: whole)).filter { !$0.0.isGrace && !$0.0.pitches.isEmpty }.map(\.1)) }
             for beat in stride(from: 0, to: whole, by: 480) {
                 let inside = parts.map { $0.filter { $0 > beat && $0 < beat + 480 }.map { $0 - beat } }
-                let three = inside.contains { $0.contains { abs($0 - 160) < 3 } && $0.contains { abs($0 - 320) < 3 } }
-                if three, inside.contains(where: { $0 == [240] }) { add(Find(name: "3 against 2")) }
-                if three, inside.contains(where: { $0.contains(120) && $0.contains(360) }) { add(Find(name: "3 against 4")) }
+                let three = inside.indices.filter { voice in inside[voice].contains { abs($0 - 160) < 3 } && inside[voice].contains { abs($0 - 320) < 3 } }
+                for (many, other) in [(2, inside.indices.filter { inside[$0] == [240] }), (4, inside.indices.filter { inside[$0].contains(120) && inside[$0].contains(360) })] where !three.isEmpty && !other.isEmpty {
+                    let isLeft = three.allSatisfy { hands[$0] == 1 } && other.contains { hands[$0] == 0 }
+                    add(Find(name: "3 against \(many)", ratio: isLeft ? Ratio(right: many, left: 3) : Ratio(right: 3, left: many)))
+                }
             }
         }
         return out
