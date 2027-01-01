@@ -217,7 +217,8 @@ final class Library {
         var sharps: Int8 = 0, right: (low: UInt8, high: UInt8) = (127, 0), left: (low: UInt8, high: UInt8) = (127, 0)
         static func == (a: Reach, b: Reach) -> Bool { a.bytes == b.bytes }
         fileprivate var bytes: [UInt8] { [UInt8(sharps + 7), right.low, right.high, left.low, left.high] }
-        fileprivate init(_ bytes: ArraySlice<UInt8>) {
+        /// As it is kept in the caches. By its name: a line of text is as many bytes, and was read as one of these (1 January 2027).
+        fileprivate init(kept bytes: ArraySlice<UInt8>) {
             let own = Array(bytes)
             (sharps, right, left) = (Int8(own[0]) - 7, (own[1], own[2]), (own[3], own[4]))
         }
@@ -277,11 +278,11 @@ final class Library {
         isMeasuring = true
         let (files, works, extracts) = (files, works, extracts), file = folder.appending(path: "reaches-\(extracts.count)-\(files.reduce(0) { $0 + $1.count }).bin"), began = ProcessInfo.processInfo.systemUptime
         DispatchQueue.global(qos: .utility).async {
-            var out = (try? Data(contentsOf: file)).flatMap { data in data.count == 5 * extracts.count ? stride(from: 0, to: data.count, by: 5).map { Reach([UInt8](data[$0..<$0 + 5])[...]) } : nil }
+            var out = (try? Data(contentsOf: file)).flatMap { data in data.count == 5 * extracts.count ? stride(from: 0, to: data.count, by: 5).map { Reach(kept: [UInt8](data[$0..<$0 + 5])[...]) } : nil }
             let isRead = out != nil
             if out == nil {
                 let lines = Dictionary(grouping: extracts.indices) { extracts[$0].work }.sorted { $0.key < $1.key }
-                var all = [Reach](repeating: Reach([]), count: extracts.count)
+                var all = [Reach](repeating: Reach([UInt8]()), count: extracts.count)
                 let lock = NSLock()
                 DispatchQueue.concurrentPerform(iterations: lines.count) { number in
                     let (work, own) = lines[number], place = works[work]

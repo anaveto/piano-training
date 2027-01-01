@@ -3506,6 +3506,7 @@ final class SightReader {
     private func finish(goesOn: Bool = false) {
         record()
         answer()
+        reckon()
         if turnToNext() {
             let waits = !goesOn && !isFree
             log.notice("a movement is over, \(self.movement + 1) of \(self.movements.count) \(waits ? "waits" : "begins")")
