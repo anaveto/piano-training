@@ -32,8 +32,11 @@ extension URL { static var applicationSupportDirectory: URL { scratch.appending(
 }
 
 /// What the bundle of the tests lacks. Without it every sheet is empty, and the first test that takes its first row would end the program without a word (31 December 2026).
-@MainActor private let lacking: String? = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init) == nil ? "the engraving library's data is not in the bundle (Verovio/data)"
-    : !Library.isThere ? "the app's music is not in the bundle (docs/music-files.md)" : nil
+@MainActor private let lacking: String? = {
+    let engraver = Bundle.main.url(forResource: "data", withExtension: nil).flatMap(Engraver.init)
+    guard let engraver, (try? sheet([(0, "C4:1")]).engraved(engraver))?.piece.notes.contains(where: { $0.key == 60 }) == true else { return "the engraving library does not draw a note (Verovio/data in the bundle)" }
+    return Library.isThere ? nil : "the app's music is not in the bundle (docs/music-files.md)"
+}()
 
 /// Lets time go by, up to `seconds` or until something is so: whoever waits goes on at the moment for which it waits. As TestClock in https://github.com/pointfreeco/swift-clocks.
 @MainActor func go(_ seconds: Double, until isDone: () -> Bool = { false }) async {
