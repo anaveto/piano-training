@@ -781,6 +781,8 @@ final class Asker {
     private func goOn() {
         drop()
         let verdict = attempt?.advance()
+        // Another chord than the usual one may have been right: it is the one that stands there.
+        if let own = attempt?.question { question = own }
         done = attempt?.done ?? 0
         if verdict == .right { right() }
     }

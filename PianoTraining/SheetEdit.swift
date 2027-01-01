@@ -46,12 +46,12 @@ extension Sheet {
             let old = event.pitches, isAcross = old.first?.isAcross ?? false
             // One key for one note of a chord: the others stay.
             if let own = spot.pitch, old.count > 1, old.indices.contains(own), keys.count == 1 {
-                var new = Pitch(key: keys[0], sharps: sharps)
+                var new = Pitch(key: keys[0], sharps: sharps, isMinor: isMinor)
                 (new.isAcross, new.finger) = (old[own].isAcross, old[own].finger)
                 event.pitches[own] = new
                 return event.gap = nil
             }
-            event.pitches = keys.sorted().map { var new = Pitch(key: $0, sharps: sharps); new.isAcross = isAcross; return new }
+            event.pitches = keys.sorted().map { var new = Pitch(key: $0, sharps: sharps, isMinor: isMinor); new.isAcross = isAcross; return new }
             if old.count == event.pitches.count { for index in old.indices { event.pitches[index].finger = old[index].finger } }
             event.gap = nil
             if event.length.type == 0 { event.length = length ?? Length() }
@@ -144,6 +144,23 @@ extension Sheet {
         return out
     }
 
+    /// The same from a place in its bar on, `into` ticks after its beginning, so that the beats are seen: each of them in rests, triplets and compound metres, and the middle of a bar of four.
+    static func lengths(_ ticks: Int, from into: Int, in time: Time, isRest: Bool) -> [Length] {
+        let whole = time.ticks, beat = time.beat, middle = whole == 4 * beat ? 2 * beat : 0
+        if isRest, into == 0, ticks == whole { return [Length(type: 0)] }
+        var out: [Length] = [], into = into, left = ticks
+        while left > 0 {
+            let isOff = into % beat != 0, isParted = isRest || into % 30 != 0 || left % 30 != 0, next = beat - into % beat
+            var part = left
+            if left > next {
+                if isOff, isParted || beat == 720 { part = next } else if isOff || isRest, into < middle, into + left > middle { part = middle - into } else if !isOff, isParted { part = left / beat * beat }
+            }
+            out += lengths(part)
+            (into, left) = (into + part, left - part)
+        }
+        return out
+    }
+
     /// The last note before a place in its voice, or in that staff's first voice of the bar before.
     func written(before spot: Spot) -> Spot? {
         guard event(spot) != nil else { return nil }
@@ -180,6 +197,12 @@ extension Sheet {
         return spot
     }
 
+    /// The rests that fill a bar up to there. An upbeat ends with its metre.
+    func rests(_ ticks: Int, upTo end: Int, in bar: Int) -> [Event] {
+        let time = time(at: bar), before = bar == 0 ? max(0, time.ticks - self.ticks(of: bar)) : 0
+        return Self.lengths(ticks, from: before + end - ticks, in: time, isRest: true).map { Event(length: $0) }
+    }
+
     /// The same for one event that ends in this bar.
     private mutating func put(_ pitches: [Pitch], _ length: Length, at spot: Spot) -> Spot {
         let whole = ticks(of: spot.bar), voice = bars[spot.bar].voices[spot.voice], starts = Self.starts(voice.events, bar: whole)
@@ -187,7 +210,7 @@ extension Sheet {
         var new = voice.events[..<spot.event] + [Event(pitches: pitches, length: length)]
         let after = voice.events.indices.first { $0 >= spot.event && starts[$0] >= end - 1 && !voice.events[$0].isGrace }
         let left = (after.map { starts[$0] } ?? whole) - end
-        if left > 2 { new += Self.lengths(left).map { Event(length: $0) } }
+        if left > 2 { new += rests(left, upTo: end + left, in: spot.bar) }
         if let after { new += voice.events[after...] }
         bars[spot.bar].voices[spot.voice].events = Array(new)
         bars[spot.bar].isRepaired = false
@@ -200,7 +223,7 @@ extension Sheet {
 
     /// Notes of each staff, in ticks from the beginning, as bars with their rests and ties. `upbeat`: the ticks of a first bar that is not whole.
     init(_ staves: [[(pitches: [Pitch], start: Int, end: Int)]], time: Time, upbeat: Int = 0, key: MusicKey, tempo: Int) {
-        let whole = time.ticks, beat = time.beat, end = staves.joined().map(\.end).max() ?? 0, first = upbeat > 0 ? 1 : 0, count = first + max(0, end - upbeat + whole - 1) / whole
+        let whole = time.ticks, end = staves.joined().map(\.end).max() ?? 0, first = upbeat > 0 ? 1 : 0, count = first + max(0, end - upbeat + whole - 1) / whole
         (self.tempo, isMinor) = (tempo, key.isMinor)
         bars = (0..<count).map { _ in Bar() }
         (bars[0].time, bars[0].sharps, bars[0].ticks) = (time, key.sharps, upbeat > 0 ? upbeat : nil)
@@ -210,19 +233,9 @@ extension Sheet {
                 var at = from
                 while at < to {
                     let bar = at < upbeat ? 0 : first + (at - upbeat) / whole, into = at < upbeat ? whole - upbeat + at : (at - upbeat) % whole
-                    var stop = min(to, at + whole - into)
-                    let isOff = into % beat != 0, isThree = into % 30 != 0 || (stop - at) % 30 != 0, next = at + beat - into % beat
-                    if pitches.isEmpty, stop - at == whole {
-                        bars[bar].voices[staff].events.append(Event(length: Length(type: 0)))
-                        at = stop
-                        continue
-                    }
-                    // Beats are seen in rests, triplets and compound metres, and the middle of a bar of four.
-                    if stop > next {
-                        if isOff, pitches.isEmpty || isThree || beat == 720 { stop = next } else if isOff, whole == 1920, into < 960, into + stop - at > 960 { stop = at + 960 - into } else if !isOff, pitches.isEmpty || isThree { stop = at + (stop - at) / beat * beat }
-                    }
-                    for (index, length) in Self.lengths(stop - at).enumerated() {
-                        let isLast = stop == to && index + 1 == Self.lengths(stop - at).count
+                    let stop = min(to, at + whole - into), lengths = Self.lengths(stop - at, from: into, in: time, isRest: pitches.isEmpty)
+                    for (index, length) in lengths.enumerated() {
+                        let isLast = stop == to && index + 1 == lengths.count
                         bars[bar].voices[staff].events.append(Event(pitches: pitches.map { var own = $0; own.isTied = !isLast; return own }, length: length))
                     }
                     at = stop
@@ -269,7 +282,7 @@ extension Sheet {
         }
         while bars.count < bar + count { insertBar(after: bars.count - 1) }
         for index in bar..<bar + count { bars[index].voices = Bar().voices }
-        let sharps = sharps(at: bar)
+        let sharps = sharps(at: bar), time = time(at: bar)
         for staff in 0...1 {
             let moments = Dictionary(grouping: notes.filter { $0.staff == staff }, by: \.on).sorted { $0.key < $1.key }
             var spot = Spot(bar: bar, voice: staff, event: 0, pitch: nil), now = 0
@@ -277,9 +290,11 @@ extension Sheet {
                 var left = ticks
                 while left > 2 {
                     let room = whole - now % whole, part = min(room, left)
-                    let lengths = Self.lengths(part)
+                    let lengths = Self.lengths(part, from: now % whole, in: time, isRest: pitches.isEmpty)
                     for (index, length) in lengths.enumerated() {
                         let isLast = index + 1 == lengths.count && part == left
+                        // A bar of silence has its rest already.
+                        if length.type == 0 { spot = Spot(bar: spot.bar + 1, voice: staff, event: 0, pitch: nil); continue }
                         spot = write(pitches.map { var new = $0; new.isTied = !isLast; return new }, length, at: spot)
                     }
                     (now, left) = (now + part, left - part)
@@ -295,7 +310,7 @@ extension Sheet {
                     let size = [80, 120, 160, 240, 480, 720, 960, 1440, 1920].first { Double($0) >= held * 0.9 } ?? room
                     length = min(room, moment.key % 480 % 120 != 0 ? max(160, size) : size)
                 }
-                go(length, moment.value.map { Pitch(key: $0.key, sharps: sharps) }.sorted { $0.key < $1.key })
+                go(length, moment.value.map { Pitch(key: $0.key, sharps: sharps, isMinor: isMinor) }.sorted { $0.key < $1.key })
             }
         }
         // Writing on adds a bar after the last one.

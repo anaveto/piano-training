@@ -492,13 +492,13 @@ struct TrainingRows: Rowed {
             Text("Chord notation")
         }
         Section {
-            Toggle("The fifth may be missing", "Chords of four and more notes are right without their fifth, as they are often played.", isOn: $settings.omissions)
+            Toggle("The fifth may be missing", "Chords of four and more notes are right without their fifth, as they are often played; m11 and chords with a 13 without their ninth, 11 and maj11 without their third.", isOn: $settings.omissions)
             Toggle("The root may be missing", "Larger chords are right without their root, as when a bass player has it.", isOn: $settings.rootless)
             Toggle("The root has to be the lowest note", "Only chords with the root at the bottom are right. Off: the notes may lie in any order.", isOn: $settings.rootLowest)
         } header: {
             Text("What is right")
         } footer: {
-            Text("Where the symbol changes the fifth, it is needed. In thirteenths the ninth may be missing, too. With a bass note in the symbol, that one is always the lowest.")
+            Text("Where the symbol changes the fifth, it is needed. With a bass note in the symbol, that one is always the lowest.")
         }
     }
 
@@ -844,8 +844,8 @@ struct StrictRows: Rowed {
             Number("Legato: leeway", "Under a slur the notes have to join. This much of the leeway for note length is left there. Lower is stricter.",
                    usual: first.legato, $settings.legato, 0...200, step: 5) { "\($0)%" }
             Number("Staccato: held for at most", "A staccato note that lasts longer than this much of its written length is too long. Shorter is right, too.",
-                   usual: first.staccatoMost, $settings.staccatoMost, 5...100, step: 5) { "\($0)% of the note" }
-            Number("Staccato: always right up to", "A staccato note this short is right in any case, however fast the music is.",
+                   usual: first.staccatoMost, $settings.staccatoMost, 5...90, step: 5) { "\($0)% of the note" }
+            Number("Staccato: always right up to", "However fast the music is, a staccato note this short is right, as long as it ends before the next note.",
                    usual: first.staccatoLeast, $settings.staccatoLeast, 0...1000, step: 10) { "\($0) ms" }
         }
         Evenly(strict: $settings.strict)
@@ -905,7 +905,7 @@ struct BeatRows: Rowed {
                 Number("Loudness of these ticks", "How loud they are beside the beats after the first of a bar. Lower is softer.", usual: first.betweenBeat, $settings.betweenBeat, 5...100, step: 5) { "\($0)% as loud as those" }
             }
         } header: { Text("Beat") } footer: {
-            Text("Ticks between beats sound a little higher and shorter than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, and none where the hands divide a beat too differently.")
+            Text("Ticks between beats are softer and, with the usual sounds, a little higher than a beat. They follow the music: two or four to a beat, three or six where it goes in threes, five or seven where the notes do. Where the hands divide a beat too differently, they go with one of them.")
         }
         Section("Between exercises") {
             OnceEach(settings: $settings)
@@ -956,7 +956,7 @@ struct Goal: Rowed {
     private let first = Settings.first
 
     var rows: some Part {
-        if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) quarter notes a minute" } } else {
+        if subject == .rhythm { Tempo(.goalRhythms, usual: first.rhythm.most, $settings.rhythm.most, settings.push.firstTempo...300) { "\($0) beats a minute" } } else {
             Number(.goalScales, usual: first.technique.most, $settings.technique.most, settings.technique.first...1200, step: 20, spins: true) { "\($0) notes a minute, sixteenths at \($0 / 4)" }
         }
     }
@@ -987,7 +987,7 @@ struct TempoRows: Rowed {
 
     var rows: some Part {
         Section("A new exercise") {
-            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 6/8, 9/8 and 12/8: dotted quarter notes.",
+            Tempo("First tempo", "The tempo of the first graded round. Slow pieces begin at their own tempo. Used in “Progressions”, “Scales and exercises”, “Rhythm” and “Learn a piece”. In 3/8, 6/8, 9/8 and 12/8: dotted quarter notes.",
                    usual: Settings.first.push.firstTempo, $settings.push.firstTempo, 20...min(settings.rhythm.most, settings.harmony.most)) { "\($0) quarter notes a minute" }
             Number("A new exercise after slower ones", "If your progressions were perfect only below the first tempo, a new one begins at this share of their tempo. So does an exercise of “Key of the day” after the same one in another key.", usual: Settings.first.push.known, $settings.push.known, 40...100, step: 5) { "\($0)% of their tempo" }
         }

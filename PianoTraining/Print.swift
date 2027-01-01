@@ -36,7 +36,7 @@ struct PrintedScore: @unchecked Sendable {
     private(set) var pages: [[Placed]] = []
     /// The first page is a left one, inside a booklet.
     private(set) var startsLeft = false
-    /// The bars, by their place in the file, of which a note is not on the page.
+    /// The bars of which a note is not on the page, by their numbers there: an upbeat is 0.
     let missing: [Int]
     private let places: [String: String]
     /// How long, in quarters, a hand is free where a page ends.
@@ -59,7 +59,7 @@ struct PrintedScore: @unchecked Sendable {
         let width = (paper.page.width - 2 * Self.side) * 100
         lines = try PrintEngraver.shared.lines(score, width: width, size: size, numbers: numbers)
         let drawn = Set(lines.flatMap(\.notes)), drawnBars = lines.reduce(0) { $0 + $1.bars.count }
-        missing = drawnBars != score.count ? Array(0..<score.count) : Array(Set(score.notes.filter { $0.bar >= 0 && !drawn.contains($0.id) }.map(\.bar))).sorted()
+        missing = (drawnBars != score.count ? Array(0..<score.count) : Array(Set(score.notes.filter { $0.bar >= 0 && !drawn.contains($0.id) }.map(\.bar))).sorted()).map { $0 + score.first }
         for line in lines.indices { lines[line].fit(width, size) }
         breakPages(score.rests, size)
     }
@@ -223,6 +223,8 @@ struct Printable {
     /// An MEI file stays text: its words stand between signs, in an order that `Node` does not keep.
     private var mei: String?
     fileprivate(set) var count = 0, notes: [Note] = []
+    /// The number of its first bar.
+    private(set) var first = 1
     /// After each bar: how long, in quarters, a hand is free there.
     fileprivate(set) var rests: [Double] = []
 
@@ -256,7 +258,7 @@ struct Printable {
         name()
         root.all("part").forEach(Sheet.partGroups)
         // The app counts the bars, as on the page of the piece.
-        let first = (try? Sheet(root))?.number(0) ?? 1
+        first = (try? Sheet(root))?.number(0) ?? 1
         for part in root.all("part") {
             clean(part)
             for (bar, measure) in part.all("measure").enumerated() {
