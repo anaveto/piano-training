@@ -202,12 +202,24 @@ import Testing
     @Test func ofSeveralPiecesOneIsTaken() async throws {
         let desk = try open(Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]]))
         await prepare(desk, cleans: false)
-        #expect(desk.engraved.count == 3 && desk.engravedNote == "The notes are in the file: they come as they are printed. These pages hold 3 pieces.")
+        #expect(desk.engraved.map(\.name) == ["All 3", "Page 1", "Page 2", "Page 3"] && desk.engravedNote == "The notes are in the file: they come as they are printed. These pages hold 3 pieces.")
         var came: [Work] = []
-        desk.use(desk.engraved[1]) { came.append($0) }
         desk.use(desk.engraved[2]) { came.append($0) }
+        desk.use(desk.engraved[3]) { came.append($0) }
         #expect(came.map(\.sheet.title) == ["Nocturne, page 2", "Nocturne, page 3"])
         #expect(originals.all.filter { $0.kind == .reading }.map(\.name) == ["page 3 of Nocturnes.pdf", "page 2 of Nocturnes.pdf"])
+    }
+
+    /// The movements of a sonata: all of them as one piece, with its own title and all its pages.
+    @Test func severalAreTakenAsOne() async throws {
+        let desk = try open(Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]]))
+        await prepare(desk, cleans: false)
+        var came: [Work] = []
+        desk.use(desk.engraved[0]) { came.append($0) }
+        let own = try #require(came.first)
+        #expect(own.sheet.title == "Nocturne" && own.sheet.bars.count == 6)
+        #expect(own.sheet.movements == [0..<2, 2..<4, 4..<6])
+        #expect(originals.all.first { $0.kind == .reading }?.chosen == [0, 1, 2])
     }
 
     /// Pages of a book that are the piece: the last one goes to the end of the choice, the one before it ends where it begins.
@@ -215,8 +227,8 @@ import Testing
         let book = try await originals.take(book: Scores.file(Scores.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]]), "Songs.pdf"), moves: false), desk = PagesDesk(book)
         desk.open()
         await prepare(desk, cleans: false)
-        desk.use(desk.engraved[1]) { _ in }
         desk.use(desk.engraved[2]) { _ in }
+        desk.use(desk.engraved[3]) { _ in }
         #expect(originals.all.filter { $0.kind == .reading }.map(\.chosen) == [[2], [1]])
     }
 

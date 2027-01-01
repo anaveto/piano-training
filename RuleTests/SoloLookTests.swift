@@ -94,6 +94,22 @@ import Testing
         own.solo.stop()
     }
 
+    /// A change of the settings takes the round away. Which one it was stands above what to do, until a key is struck.
+    @Test func aRoundThatGoesIsNamed() async throws {
+        let own = try piece(), words = " in C” is gone: the new settings ask for another key or another tempo"
+        await go(own, to: 1)
+        #expect(try look(own).gone == nil)
+        var other = own.settings
+        other.solo.keys = [try #require(MusicKey(rawValue: 8))]
+        own.solo.adopt(other)
+        await own.until { $0.solo.phase == .playing && $0.solo.beat == -2 }
+        let said = try look(own).text
+        #expect(said.hasPrefix("“") && said.hasSuffix(words))
+        await own.until { $0.solo.beat == 2 }
+        #expect(try look(own).text == "Copy the line, the app plays along" && look(own).gone == nil)
+        own.solo.stop()
+    }
+
     @Test func aloneTheLineIsCopiedWithoutTheApp() async throws {
         let own = try piece("tones", "I-V-vi-IV", #","along":false"#)
         await go(own, to: 0)
