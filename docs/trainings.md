@@ -156,7 +156,7 @@ Rhythms to read, or to echo by ear, with one hand or two, on any key or on notes
 - The metronome can tick on some beats only. Below 60 beats a minute smaller, higher ticks stand between the beats, here and in every other training with a beat.
 - Its sound can be chosen, one for the beats and one for the ticks between them, from the drum sounds of the piano and from five sounds of the iPad, each with a volume of its own. "Listen to the metronome" plays them at any tempo from 1 to 500 and any time signature, with ticks between the beats up to 600 clicks a minute. One sound can be used for both. A sound that is not wanted is hidden from the list with the eye beside it; "Hidden metronome sounds" goes through the hidden ones, to hear them and bring them back.
 - A rhythm to echo stays until it goes well, for four tries at most, as in Sight reading. It is heard before each time, and the page shows only what was played. An extract of a real piece stays in the same way, and is not heard.
-- Each rhythm starts with a practice round, which is not graded. Then a new one begins at 60 beats a minute and gets faster while it is perfect. The bars stay the same until they are learned. After a mistake come four rounds in free tempo, then a slower one. The aim is 120 beats a minute.
+- Each rhythm starts with a practice round, which is not graded. Then a new one begins at 60 beats a minute and gets faster while it is perfect. The bars stay the same until they are learned. After a mistake come four rounds in free tempo, then a slower one, but by itself the app goes no slower than 60. The aim is 120 beats a minute.
 
 ## Making music
 
@@ -170,6 +170,14 @@ The app plays bass and chords.
 - Ways to play: with two notes only and a rhythm of one's own; with the notes of each chord; with its scale; from third or seventh to third or seventh; in turn with the app every four bars, where the last bar of the app's four counts down to the player's; with a short motif that is carried through; or with altered scales over the chords that lead home.
 - From one chord up to all 81 progressions, in every key.
 - Playing on without a gap counts first. A keyboard on the page shows the notes that fit. The app says how many of the played ones did, and gives no marks for taste.
+
+### Free play
+
+No training: nothing is asked, judged or counted.
+
+- Every key sounds at once from the iPad, as loud as it is struck, with the pedal, also those that the octave buttons of a small keyboard move beyond the 88 of a piano. A keyboard that plays its keys itself goes on doing so; where the keys sound is set for each keyboard, under "Sound and keyboard".
+- The page shows the notes that sound on two staves, their names, and the chord where they are one, over its lowest note: C/E. Where several names fit, it is the one that songs and jazz charts have most often. When the hands leave the keys, the last notes stay until the next key.
+- Notes without a chord are written with the fewest sharps or flats.
 
 ## Pieces
 
@@ -202,6 +210,8 @@ Dynamics belong to Scales and exercises, Learn a piece and Sight reading.
 - A keyboard with several ports is one keyboard. A paired one that comes another way, on its cable instead of by Bluetooth, is the same one where both names tell the same model. Two of one model on two cables are two.
 - All paired keyboards stand on the home page. A tap on one of them takes it. While none is connected, a paired one that comes on is connected by itself, on every page; the one that was used last goes first where it comes within 3 seconds. One that is connected is never left. One that was tapped while it was off is waited for until another one comes on or the app is left.
 - Each keyboard has its own sound setting, its own trainings in Automatic practice and its own number of keys. They come with it.
+- "Only a part of the keys", beside the number of keys, sets a lowest and a highest key by hand, for a piano, too. Every training then keeps between them, as on a keyboard with so few keys; what does not fit there waits, and its page says so. Off, nothing changes.
+- What is found by ear sounds on the keys on which it is to be played: a melody, a chord or a line to copy is moved by whole octaves, on the page and as the app plays it.
 - A key counts at the moment that the keyboard's own clock tells. The clock of some stands, as that of the SMK25Mini by Bluetooth: there a key counts when it arrives.
 - Nothing asks for a key that is not there. The app looks for a key, a voicing or an extract that lies on the keyboard, or takes fewer octaves; a rhythm on notes comes in another key or on other notes, and is tapped where none lie there. On fewer than 88 keys sheet music is right in any octave, because buttons move the keys of a small keyboard; the page says where it lies.
 - What does not fit at all waits for a keyboard with more keys: its results, levels and days stay as they are. So does a check-up, as long as a larger keyboard is paired. An exercise that is learned in the keys that lie on a small keyboard comes again on a larger one, in the others. A piece says how many keys it needs.

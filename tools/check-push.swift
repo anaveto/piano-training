@@ -38,14 +38,14 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     say(Climb(day: 2, start: 60, tried: 40, push).tempo == 20, "the last of the three was not tried: it comes the next day")
 
     let always = day(new(100)) { _, _ in true }
-    say(always.way == "f 60+ 65+ 70+ 76+ 82+ 89+ 96+ 100+", "always clean: \(always.way)")
+    say(always.way == "f 60+ 80+ 100+", "always clean: \(always.way)")
     let limit = day(new()) { tempo, _ in tempo <= 70 }
-    say(limit.way == "f 60+ 65+ 70+ 76- f f f f 70+ 70+", "fails above 70: \(limit.way)")
-    say(limit.climb.kept?.tempo == 70 && limit.climb.kept?.limit == 76, "kept: clean at 70, limit 76")
+    say(limit.way == "f 60+ 80- f f f f 60+ 70+", "fails above 70: \(limit.way)")
+    say(limit.climb.kept?.tempo == 70 && limit.climb.kept?.limit == 80, "kept: clean at 70, limit 80")
     let fourth = day(new(60)) { _, frees in frees >= 5 }
-    say(fourth.way == "f 60- f f f f 40+ 45+ 50+ 55+ 60+", "clean after four free rounds: \(fourth.way)")
+    say(fourth.way == "f 60- f f f f 40+ 50+ 60+", "clean after four free rounds: \(fourth.way)")
     let small = day(new()) { tempo, _ in tempo < 60 }
-    say(small.way == "f 60- f f f f 40+ 45+ 50+ 55+ 60- f f f f 55+ 55+", "up from 40 and back: \(small.way)")
+    say(small.way == "f 60- f f f f 40+ 50+ 60- f f f f 50+ 55+", "up from 40 and back: \(small.way)")
 
     let next = Climb(day: 2, start: 60, before: 70, old: 76, push)
     say(next.round == .free(1, of: 1) && next.tempo == 46, "the next day begins with a free round, then at 60 % of the limit: \(next.round), \(next.tempo)")
@@ -59,13 +59,13 @@ func day(_ climb: Climb, _ push: Push = Push(), late: Int = .max, _ plays: (_ te
     say(!resumed.isOver && resumed.round == .graded(begun.tempo) && resumed.left == left, "after it the graded one comes, also when its time is over: \(resumed.round)")
     say(Climb(day: 2, start: 60, before: 70, old: 76, reads: false, push).round == .graded(46), "with the practice round off the next day begins graded")
     let worse = day(next) { _, _ in false }
-    say(worse.way == "f 46- f f f f 43- f f f f 40- f f f f", "three failures in a row end the day: \(worse.way)")
+    say(worse.way == "f 46- f f f f 36- f f f f 31- f f f f", "three failures in a row end the day: \(worse.way)")
     say(worse.climb.kept?.tempo == 70 && worse.climb.kept?.limit == 76, "a bad day does not pull the next one down")
     let again = day(next) { tempo, _ in tempo < 70 }
-    say(again.way == "f 46+ 53+ 61+ 70- f f f f 61+ 61+", "twice the per cent up to what was clean before: \(again.way)")
+    say(again.way == "f 46+ 66+ 86- f f f f 66+ 76- f f f f 66+ 71- f f f f 66+", "in large steps to the first mistake, then in smaller ones, then in small ones: \(again.way)")
 
     let late = day(new(), late: 6) { tempo, _ in tempo < 60 }
-    say(late.way == "f 60- f f f f 40+ 45+ 50+ 55+ 60- f f f f", "after its time clean rounds go on, the next failure is the last: \(late.way)")
+    say(late.way == "f 60- f f f f 40+ 50+ 60- f f f f", "after its time clean rounds go on, the next failure is the last: \(late.way)")
     let during = day(new(), late: 5) { _, _ in false }
     say(during.way == "f 60- f f f f", "the time ends in the free rounds: \(during.way)")
     let fours = day(Climb(day: 1, start: 240, per: 4, push)) { _, _ in false }

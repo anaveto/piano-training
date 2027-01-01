@@ -15,10 +15,7 @@ struct AutomaticView: OpenPage {
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
                 UIApplication.shared.isIdleTimerDisabled = true
-                guard practice == nil else { return }
-                let settings = Store.shared.settings
-                practice = Practice(courses.all(settings), statistics, settings)
-                practice?.start()
+                if practice == nil { practice = .opened(courses, statistics, Store.shared.settings) }
             }
             .onChange(of: Store.shared.settings.fitted) { practice?.adopt(Store.shared.settings) }
             .onDisappear {
@@ -26,12 +23,6 @@ struct AutomaticView: OpenPage {
                 practice?.leave(Store.shared.settings)
             }
     }
-}
-
-private extension Settings {
-    /// What another keyboard changes: its keys, and what it leaves out.
-    struct Fitted: Equatable { let keys: Int, most: Int, without: Set<String>, withoutAreas: Set<String> }
-    var fitted: Fitted { .init(keys: keyCount, most: mostKeys, without: practiceWithout, withoutAreas: practiceWithoutAreas) }
 }
 
 /// One training after the other, each announced by a card that goes by itself.
@@ -68,10 +59,10 @@ private struct SessionView: View {
             controls(block)
             // How much of it is done.
             GeometryReader { area in
-                block.home.color.frame(width: area.size.width * (practice.left?.share ?? 0))
+                block.home.color.frame(width: area.size.width * practice.done)
             }
             .frame(height: 5).background(Color.track)
-            .accessibilityElement().accessibilityLabel("Progress of this block").accessibilityValue(practice.left?.share.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "")
+            .accessibilityElement().accessibilityLabel("Progress of this block").accessibilityValue(practice.doneWords)
         }
     }
 
@@ -86,14 +77,11 @@ private struct SessionView: View {
                 Color.clear.frame(width: 0, height: 0)
             }
             Spacer(minLength: 0)
-            if let left = practice.left, !left.text.isEmpty { Text(left.text).monospacedDigit().lineLimit(1).fixedSize() }
+            if let left = practice.leftWords { Text(left).monospacedDigit().lineLimit(1).fixedSize() }
             Group {
-                Button(block.kind == .checkUp ? "Skip the check-up" : "Next training") { skip() }
-                Button(practice.more == 0 ? "More of this" : "+ \(Int(practice.more / 60)) min") { practice.addMore() }
-                Button("Not today") {
-                    practice.leaveOut()
-                    skip()
-                }
+                Button(practice.skipWords) { practice.skip(statistics) }
+                Button(practice.moreWords) { practice.addMore() }
+                Button("Not today") { practice.notToday(statistics) }
             }
             .fixedSize()
         }
@@ -103,31 +91,25 @@ private struct SessionView: View {
         .background(Color.card)
     }
 
-    private func skip() {
-        guard let subject = practice.block?.home else { return }
-        practice.settle?()
-        let tallies = statistics.session(subject).values.reduce(Tally(), +)
-        practice.finish(share: tallies.count == 0 ? nil : tallies.points / Double(tallies.count))
-    }
-
     private var summary: some View {
         PaperList {
             Section {
-                if practice.blocks.isEmpty { Text("Nothing left for today: every training was left out.") }
+                if let nothing = practice.nothing { Text(nothing) }
                 ForEach(practice.blocks) { block in
+                    let line = practice.line(block)
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 10) {
                             Circle().fill(block.home.color).frame(width: 12, height: 12)
-                            Text(block.title).bold()
+                            Text(line.title).bold()
                             Spacer()
-                            if let share = block.share { Text("\(share.formatted(.percent.precision(.fractionLength(0)))) right").foregroundStyle(.secondary) }
-                            Text(spoken(block.seconds)).monospacedDigit()
+                            if let right = line.right { Text(right).foregroundStyle(.secondary) }
+                            Text(line.time).monospacedDigit()
                         }
-                        if !block.learned.isEmpty { Text("Learned: " + block.learned.prefix(12).joined(separator: ", ")).foregroundStyle(.secondary) }
+                        if let learned = line.learned { Text(learned).foregroundStyle(.secondary) }
                     }
                     .padding(.vertical, 4)
                 }
-            } header: { Text("This session: \(spoken(practice.total))") }
+            } header: { Text(practice.totalWords) }
             if let next = practice.needed {
                 Section("Next time") { LabeledContent(next.title) { Text(next.reason) } }
             }
@@ -149,35 +131,28 @@ private struct SessionView: View {
         let block: Practice.Block
         @State private var isSet = false
 
-        private let notices = Notices.shared
-        private var waits: Bool { practice.asksPedal }
+        private var card: PracticeCard { .init(practice: practice, block: block, hasKeyboard: midi.connected != nil, isActive: scenePhase == .active, isSet: isSet) }
 
         var body: some View {
             VStack(spacing: 20) {
-                Text(block.id == 0 ? "First" : "Next").font(.title2).foregroundStyle(.secondary)
+                Text(card.head).font(.title2).foregroundStyle(.secondary)
                 Circle().fill(block.home.color).frame(width: 36, height: 36)
                 Text(block.title).font(.system(size: 64, weight: .bold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5).padding(.horizontal, 32)
-                Text(midi.connected == nil ? "Keyboard disconnected" : block.reason).font(.title2)
+                Text(card.reason).font(.title2)
                 HStack(spacing: 24) {
-                    Button("Begin now") { practice.begin(started: true) }.buttonStyle(.main).disabled(midi.connected == nil)
+                    Button("Begin now") { practice.begin(started: true) }.buttonStyle(.main).disabled(!card.hasKeyboard)
                     Button("End") { practice.end() }
                 }
                 .font(.title3).padding(.top, 16)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .bottom) { if waits, midi.connected != nil { PedalSign(settings: practice.settings, hearsAgain: block.subject == .byEar && practice.settings.byEar.isFree, button: "“Begin now”").padding(.bottom, 28) } }
+            .overlay(alignment: .bottom) { if case let .start(sparesRight, hearsAgain) = card.sign { PedalSign(settings: practice.settings, sparesRight: sparesRight, hearsAgain: hearsAgain, button: "“Begin now”").padding(.bottom, 28) } }
             .toolbar { SettingsButton(shows: $isSet) }
             .sheet(isPresented: $isSet) { SettingsMenu(subject: block.subject, practice: practice) }
-            .onPedal { if midi.connected != nil, !isSet { practice.begin(started: true) } }
-            .onAppear {
-                notices.settings = practice.settings
-                notices.gap(breakAfter: practice.settings.practiceBreak)
-            }
-            .onChange(of: practice.settings) { notices.settings = practice.settings }
-            .task(id: midi.connected != nil && scenePhase == .active && !isSet && !notices.holds) {
-                guard !isSet, !notices.holds, midi.connected != nil, scenePhase == .active, (try? await pause(Double(practice.settings.practiceCard))) != nil else { return }
-                practice.begin()
-            }
+            .onPedal { card.pedal() }
+            .onAppear { card.opened() }
+            .onChange(of: practice.settings) { card.told() }
+            .task(id: card.runs) { await card.wait() }
         }
     }
 }
@@ -195,7 +170,7 @@ private struct AskingBlock<Trainer: Asking, Question: View>: View {
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { if !$0 { trainer.start(practice.settings) } }
             .onAppear {
                 trainer.enter()
-                trainer.isOver = { end(practice, trainer.score) }
+                trainer.isOver = { practice.closes { trainer.score.share } }
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(score: trainer.score) } }
     }
@@ -217,19 +192,8 @@ private struct SoloBlock: View {
             .work(trainer, practice.settings, waiting: practice.waits, practice: practice) { trainer.start(practice.settings, waiting: $0) }
             .onAppear {
                 trainer.enter()
-                trainer.isOver = {
-                    guard practice.isOver() else { return false }
-                    Task { practice.finish(share: trainer.accuracy) }
-                    return true
-                }
+                trainer.isOver = { practice.closes { trainer.accuracy } }
             }
             .toolbar { ToolbarItem(placement: .topBarLeading) { ScoreText(share: trainer.accuracy) } }
     }
-}
-
-@MainActor private func end(_ practice: Practice, _ score: Score) -> Bool {
-    guard practice.isOver() else { return false }
-    // The page changes when the question at hand is done with.
-    Task { practice.finish(share: score.answers == 0 ? nil : Double(score.right) / Double(score.answers)) }
-    return true
 }

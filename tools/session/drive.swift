@@ -8,6 +8,8 @@ import Foundation
     var log = ""
     /// Every key that went down.
     var struck: Set<Int> = []
+    /// Any key counts for a rhythm alone: the one that is struck for the one on the page.
+    var tap: (Int) -> Int = { $0 }
     /// Seconds from one look at the clock to the next.
     var step = 0.004
     var queue: [Hit] = []
@@ -32,7 +34,8 @@ import Foundation
     /// The readers that were played. One that nobody stops goes on with its own timer.
     private static var readers: [() -> SightReader?] = []
     static func stopAll() { readers.forEach { $0()?.stop() }; readers = [] }
-    init(_ r: SightReader, _ st: Statistics) { (self.r, self.st) = (r, st); Self.readers.append { [weak r] in r } }
+    /// It may sit down when the first row is over already.
+    init(_ r: SightReader, _ st: Statistics) { (self.r, self.st, shown) = (r, st, r.current); Self.readers.append { [weak r] in r } }
     /// The row at the top is the one that the clock is in; the count-off belongs to what it counts off.
     private func look() {
         defer { shown = r.current }
@@ -58,6 +61,8 @@ import Foundation
     }
     /// Runs until the time or until `stop` holds.
     func go(_ until: Double, stop: () -> Bool = { false }) {
+        // The end of a round in free tempo that nobody plays: exercises were added until the memory was full (31 December 2026).
+        guard until < .infinity else { print("BAD  told to play to a time that never comes: \(r.course.subject.rawValue), \(r.passages.last?.id ?? "nothing")"); r.stop(); return }
         while Clock.now < until, !stop() {
             Clock.now += step
             if r.phase != .playing { for o in offs where o.t <= Clock.now { r.key(o.k, false, o.t) }; offs.removeAll { $0.t <= Clock.now }; continue }
@@ -79,7 +84,7 @@ import Foundation
                 guard free.next < ticks.count else { if ends, sought == nil { r.done() }; continue }
                 let tick = ticks[free.next]
                 if keys == nil { free.next += 1 }
-                for k in keys ?? Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.piece.notes[$0].key + p.shift + p.lift }) {
+                for k in keys ?? Set(p.piece.notes.indices.filter { p.isPlayed($0) && p.piece.notes[$0].start == tick && p.piece.notes[$0].key > 0 && p.piece.notes[$0].end > tick }.map { p.tapping?.split == nil ? p.piece.notes[$0].key + p.shift + p.lift : tap(p.piece.notes[$0].key) }) {
                     for o in offs where o.k == k { r.key(k, false, Clock.now) }
                     offs.removeAll { $0.k == k }
                     strike(Hit(key: k, on: Clock.now, off: Clock.now + ease * 0.9), at: Clock.now)
@@ -94,7 +99,7 @@ import Foundation
                     guard !done.contains(id), h.on <= Clock.now + 0.5 else { continue }
                     if n == r.playing, tick < r.from { continue }
                     done.insert(id)
-                    queue += change(n, tick, h.key, h)
+                    queue += change(n, tick, h.key, p.tapping?.split == nil ? h : Hit(key: tap(h.key), on: h.on, off: h.off, vel: h.vel))
                 }
             }
             for h in queue.sorted(by: { $0.on < $1.on }) where h.on <= Clock.now {

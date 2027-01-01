@@ -592,7 +592,8 @@ extension Drill {
             return Self.meet([zip(own[0], lengths).map { ($0, $1) }, own[1].enumerated().map { ($1, motion.isParallel ? lengths[$0] : Sheet.Length(type: 1)) }])
         }
         if hands == 2 {
-            if form == .held, !motion.isParallel { lift = 1; fit() }
+            // What is held stands in `thumbs` and not in these lines: a sixth apart the left hand would go to the key that the right thumb has only just left.
+            if form == .held, !motion.isParallel || motion == .sixth { lift = 1; fit() }
             while lift < 3, meets() { lift += 1; fit() }
         }
         return motion == .crossed ? (both(base), base, base + 1 + lift) : (both(base), base + lift, base - 1)
@@ -912,6 +913,8 @@ struct Technique: Codable, Equatable {
     var first = 120
     var most = 480
     var varied = 50
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// Per cent of its last tempo at which leaps have to be clean in every key before wider ones, or those of more notes, come in.
     var opens = 60
 
@@ -971,7 +974,9 @@ struct Technique: Codable, Equatable {
         /// those that were played so already.
         @MainActor func climb(_ own: Technique, anyway: Set<String>? = nil, reads: Bool = true, _ push: Push) -> Climb? {
             let keys = keys.map(\.rawValue), start = own.pushes ? own.tempo : min(push.firstTempo, own.tempo), most = own.pushes ? max(Climb.fastest, own.tempo) : own.tempo
-            return Speeds.shared.climb(id, keys, start: start, upTo: most, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: most, had: $0, push) }
+            // Where the user has it begin slower, it may be as slow as that.
+            let least = own.pushes ? min(own.slowest, own.tempo) : own.slowest
+            return Speeds.shared.climb(id, keys, start: start, upTo: most, least: least, reads: reads, push) ?? anyway.flatMap { Speeds.shared.climb(anyway: id, keys, start: start, most: most, limit: most, least: least, had: $0, push) }
         }
     }
 

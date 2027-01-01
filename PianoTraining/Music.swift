@@ -53,13 +53,17 @@ struct Written: Hashable {
         self.alter = alter
     }
 
+    func up(_ octaves: Int) -> Written { Written(step: step + 7 * octaves, alter: alter) }
+
     /// A key of the keyboard, black keys as sharps.
     init(key: Int) {
         let letter = Self.naturals.lastIndex { $0 <= key % 12 }!
         self.init(step: (key / 12 - 1) * 7 + letter, alter: key % 12 - Self.naturals[letter])
     }
 
-    var key: Int { (step / 7 + 1) * 12 + Self.naturals[step % 7] + alter }
+    /// From C up, also below the lowest C of a piano.
+    var letter: Int { (step % 7 + 7) % 7 }
+    var key: Int { ((step - letter) / 7 + 1) * 12 + Self.naturals[letter] + alter }
 }
 
 /// How the automatic mode of one training goes on (Course.swift).
@@ -133,6 +137,8 @@ enum BarNumbers: String, Codable, CaseIterable { case lines = "Each line", bars 
 struct Playing: Codable, Equatable {
     /// Before a new passage.
     var practice = PracticeRound.free
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -198,10 +204,12 @@ struct Options: Codable, Equatable {
     /// Whether something is said after each exercise.
     var tells: Bool { [dynamics, melody, pedal].contains { $0 != .no } }
 
+    /// By chance one of these.
+    static let drawn = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]
     /// How far a piece is moved, so that it stays on the keyboard.
     func moved(_ piece: Piece) -> Int {
         guard transposes else { return 0 }
-        let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
+        let by = shift != 0 ? shift : Self.drawn.randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
         return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
     }
@@ -402,7 +410,8 @@ struct Settings: Codable, Equatable {
     /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
     var correctsScans = true
     var tempoStep = 5
-    var slowest = 20
+    /// Of Sight reading: the app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// Steps that an exercise above the target is worth.
     var easySteps = 2
     /// Sight reading: the levels of the extracts follow the reader's own results (Fit.swift).
@@ -444,7 +453,9 @@ struct Settings: Codable, Equatable {
     var leavesAreas = false
     /// So many keys the keyboard in use has: what needs more waits (Room.swift). It comes with the keyboard (Keyboards.swift).
     var keyCount = 88
-    /// And the largest one of those that are paired.
+    /// Of them only these, where a part is set by hand.
+    var keyRange: ClosedRange<Int>?
+    /// And the largest number of those that are paired.
     var mostKeys = 88
     var practiceNew = 1
     /// Per cent of the practice of a day that go to what was learned and comes back, at most.
@@ -550,7 +561,7 @@ struct Settings: Codable, Equatable {
 
     var notes: [Int] {
         let all = (low...high).filter { keys.contains($0 % 12) }
-        return room.isWhole ? all : Set(all.map(room.near)).sorted()
+        return room.isWhole ? all : Set(all.map(room.near)).filter(room.range.contains).sorted()
     }
 
     init() {}
@@ -578,9 +589,9 @@ struct Settings: Codable, Equatable {
         }
         // Before version 22 new questions of Theory came with their answer.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { theory.showNew = false }
-        // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         // Before the day was shared out between the fields an exercise ended after ten minutes.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["plan"] == nil, push.minutes == 10 { push.minutes = Push().minutes }
+        // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["showsNew"] == nil, (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
         // Before version 36 only one pedal did something: the others give way to it.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
@@ -588,12 +599,23 @@ struct Settings: Codable, Equatable {
             if pedal == rightButton { rightButton = 66 }
         }
         let first = Settings()
+        // The levels of loudness are taken by their number, and each is above the one before.
+        if levels.count != first.levels.count || zip(levels, levels.dropFirst()).contains(where: { $0 >= $1 }) { levels = first.levels }
         // Before progressions came in free tempo what grows by itself went on up to 200 and 160: beyond 120 there is nothing to learn. A limit that the user set stays.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["isFree"] == nil {
             if harmony.most == 200 { harmony.most = first.harmony.most }
             if solo.most == 200 { solo.most = first.solo.most }
             if leads.most == 160 { leads.most = first.leads.most }
         }
+        // Before each training had a slowest tempo that of Sight reading was 20, which is as slow as the app plays. What got faster went by per cent, 8 at first, and two clean ones ended it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], let push = old["push"] as? [String: Any], push["steps"] == nil {
+            if let own = push["faster"] as? Int, own != 8 {
+                let least = max(5, Int((Double(own * 60) / 100).rounded()))
+                (self.push.steps.third, self.push.steps.second, self.push.steps.first) = (least, max(least, self.push.steps.second), max(least, self.push.steps.first))
+            }
+            if self.push.again == 2 { self.push.again = first.push.again }
+        }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["steps"] == nil, slowest == 20 { slowest = first.slowest }
         // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["listens"] == nil {
             func own<Value: Equatable>(_ name: String, _ first: Value, _ trainings: [String] = ["harmony", "leads"]) -> Value { trainings.compactMap { (old[$0] as? [String: Any])?[name] as? Value }.first { $0 != first } ?? first }

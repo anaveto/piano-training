@@ -189,6 +189,28 @@ import Testing
         #expect(arrivals.time(nil, now: 13) == 13 && arrivals.time(15, now: 14) == 14)
     }
 
+    /// Two keys let go together, the second of them handed over a quarter of a second later: a clock that has gone until then has not stopped, and this key and the next ones count when they were played.
+    @Test func aClockThatGoesIsHeardLate() {
+        var arrivals = Arrivals()
+        for (stamp, came) in [(10.0, 10.001), (10.5, 10.502), (11.0, 11.001), (12.0, 12.001), (12.0, 12.24), (12.05, 12.24), (13.0, 13.07)] { #expect(arrivals.time(stamp, now: came) == stamp) }
+        #expect(!arrivals.clockStands)
+    }
+
+    /// Stamps that all come late do not tell that a clock goes: one that jumps now and then and stands in between is found.
+    @Test func aClockThatJumpsStands() {
+        var arrivals = Arrivals()
+        for (stamp, came) in [(10.0, 10.2), (11.0, 11.2), (12.0, 12.2)] { #expect(arrivals.time(stamp, now: came) == stamp) }
+        #expect(arrivals.time(12, now: 12.3) == 12.3 && arrivals.clockStands)
+    }
+
+    /// What a busy iPad hands over at once: a release without a time of its own, two notes that were struck together 149 ms ago, and one struck after them. Each counts when it was played.
+    @Test func keysThatComeTogetherKeepTheirOwnTimes() {
+        var arrivals = Arrivals()
+        let came = arrivals.moments([(nil, [[0x90, 77, 0]]), (9.851, [[0x90, 58, 80]]), (9.851, [[0x90, 77, 80]]), (9.95, []), (9.97, [[0x90, 60, 80]])], now: 10)
+        #expect(came.map(\.time) == [10, 9.851, 9.97])
+        #expect(came.map { $0.messages.map { $0[1] } } == [[77], [58, 77], [60]])
+    }
+
     /// The sign before the start and in a pause, in the user's words; where the pedal does something else at the second press, or none is there, it says so.
     @Test(arguments: [
         ([66], nil, true, false, false, "Press the play button in the top right (or the middle pedal) to start. Press it again to pause."),
