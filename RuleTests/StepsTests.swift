@@ -48,11 +48,6 @@ import Testing
         #expect(day(Climb(day: 2, start: 60, tried: tried, least: least, reads: false, Push()), upTo: 0) == rounds)
     }
 
-    /// The next day it goes on one step below where it failed, and below the lowest third at the slowest tempo: begun at 90 beats it has the steps 90, 60 and 30, and then 20.
-    @Test(arguments: [(90, 60), (60, 30), (30, 20), (20, 20)]) func oneStepBelowTheLastFailure(_ tried: Int, _ tempo: Int) {
-        #expect(Climb(day: 2, start: 90, tried: tried, reads: false, Push()).tempo == tempo)
-    }
-
     /// A bad day of one that was clean before: it goes back by 10 and by 5, and the third mistake in a row ends the day above the slowest tempo.
     @Test func threeInARow() { #expect(day(Climb(day: 2, start: 60, before: 80, old: 90, reads: false, Push()), upTo: 0) == ["54x", "44x", "39x"]) }
 

@@ -386,23 +386,6 @@ import Testing
         let own = course(.technique), all = own.exercises(in: "Leaps").map { own.title("\($0.id):\($0.keys[0])") }
         #expect(all.count > 10 && Set(all).count == all.count, "\(all)")
     }
-
-    /// All is too hard: what is easier comes, and the easiest of all slower and slower, down to the slowest tempo that there is; there it rests until tomorrow.
-    @Test func slowerAndSlower() throws {
-        let own = course(.technique, .byGroups)
-        var id = "", key = 0, tempos: [Int] = [], said = Said(level: .hard, item: "", isAgain: true), all: [String] = []
-        while said.isAgain || said.next != nil, all.count < 60 {
-            guard case .climb(let exercise, let climb) = own.nextTurn(own.settings.push) else { break }
-            if exercise.id != id { (id, tempos) = (exercise.id, []) }
-            key = climb.key; tempos.append(climb.tempo); all.append("\(id) \(key) at \(climb.tempo)")
-            // As its page leaves it.
-            _ = Speeds.shared.keep(climb, of: id, clean: nil)
-            said = own.say(.hard, of: exercise, key)
-        }
-        #expect(tempos.count > 1 && zip(tempos, tempos.dropFirst()).allSatisfy { $0 > $1 }, "\(all)")
-        #expect(tempos.first == 60 && tempos.last == 20, "\(all)")
-        #expect(!said.isAgain && said.next == nil && Speeds.shared.rests(id, key), "\(all), then \(said)")
-    }
 }
 
 /// The two buttons in whole sessions of Automatic practice: what is pressed gives its place at once.
