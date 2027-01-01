@@ -863,7 +863,7 @@ struct Drawing {
     }
 
     /// A wrong key: its note head where it was pressed.
-    func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] { head(row.passage.written(extra.key, near: extra.tick), extra.staff, at: row.line.x(extra.tick), in: row) }
+    @MainActor func paths(of extra: Passage.Extra, in row: SightReader.Row) -> [Path] { head(row.passage.written(extra.key, near: extra.tick), extra.staff, at: row.line.x(extra.tick), in: row) }
 
     /// The head of a note, with sign and ledger lines.
     private func head(_ note: Written, _ staff: Int, at x: Double, in row: SightReader.Row) -> [Path] {
