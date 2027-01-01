@@ -848,10 +848,12 @@ final class Course {
         let learning = free(Array(drilled.prefix(subject == .harmony && !settings.harmony.isFree ? .max : pace == .harder ? 2 * rule.most : rule.most)) + items(.learning).filter { !isDrilled($0) }).filter { pace != .easier || !isNew($0) }
         let old = learning.filter { !isNew($0) }, ready = old.filter { isStep(self[$0], after: saved.asked, rule($0)) }
         let taken = free(inPath(back.filter { $0.value <= saved.asked && self[$0.key].stage != .waiting }.keys))
-        let weak = gaps.isEmpty || Bool.random() ? [] : (known + old).filter { item in gaps.contains { $0.trains(item) } }
-        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? (comesBack || !subject.isPlayed ? known.filter { comesBack || !isBack($0) }.randomElement() : nil) ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
+        // Once what comes back has had its share of the day, none of it comes between the others.
+        let fitting = known.filter { comesBack || !isBack($0) }
+        let weak = gaps.isEmpty || Bool.random() ? [] : (fitting + old).filter { item in gaps.contains { $0.trains(item) } }
+        let mixed = Int.random(in: 0..<100) < rule.fresh ? overdue ?? (pace == .harder ? nil : weak.randomElement() ?? (comesBack || !subject.isPlayed ? fitting.randomElement() : nil) ?? (subject.isPlayed && learning.contains(where: isNew) ? nil : old.randomElement())) : nil
         // What is easily taken for the one before comes right after it, when its turn is near: side by side the difference shows.
-        let twin = subject != .theory || isTwin ? nil : last.flatMap { last in (ready + due + (Int.random(in: 0..<3) == 0 ? known + old : [])).first { Quiz.isAlike($0, last) } }
+        let twin = subject != .theory || isTwin ? nil : last.flatMap { last in (ready + (comesBack ? due : []) + (Int.random(in: 0..<3) == 0 ? fitting + old : [])).first { Quiz.isAlike($0, last) } }
         // Progressions in free tempo are done so quickly that new ones would never end: every other one is one whose day has come, as long as there is time left for what comes back.
         let between = comesBack && subject == .harmony && settings.harmony.isFree && saved.asked % 2 == 1 ? due.min { self[$0].due < self[$1].due } : nil
         let item = taken.first ?? twin ?? mixed ?? between ?? (pace == .harder ? learning.first(where: isNew) : nil) ?? inTurn(learning) ?? longest(ready) ?? learning.first(where: isNew) ?? due.randomElement() ?? known.randomElement()

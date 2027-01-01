@@ -38,7 +38,7 @@ import Testing
     }
 
     /// "Eventually all time will be spent on old pieces coming back": of a day at most the share that is set goes to them, in all trainings together, and they do come. The first one of a day comes at once.
-    /// Of a smaller share than these Theory keeps no account: where nothing else has its turn, it asks what comes back all the same, 53 of 480 questions here.
+    /// Of a smaller share than these Theory keeps no account: where nothing else has its turn, it asks what comes back all the same, 55 of 480 questions here with a share of 0.
     @Test(arguments: [[Subject.chords], [.theory], [.chords, .theory]], [15, 30]) func whatComesBackKeepsToItsShare(_ subjects: [Subject], _ share: Int) throws {
         var settings = Settings(); settings.practiceBack = share
         let back = try back(subjects, settings), most = 480 * share / 100
