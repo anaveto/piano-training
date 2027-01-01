@@ -86,6 +86,42 @@ import Testing
         #expect(mine["few"]?.level == 3.6)
     }
 
+    /// What the hands have to do in four bars, counted by hand: a quarter lasts 0.6 s, whatever tempo is written.
+    @Test func whatIsCountedInTheNotes() throws {
+        var music = sheet([(0, "D5+F#5+A5:4 A4:4 D5:4 D5:4 | E5:4 F#5:8 G5:8 r:4 C5:4 | D5+D6:2 A5:2 | E5:8t D5:8t C#5:8t D5:2."), (1, "D3:4 A3:4 F#3:4 A3:4 | A2:1 | D3:2 A3:2 | D2+D3:1"), (1, " | E3:2 G3:2 | | ")], sharps: 2)
+        music.tempo = 63
+        music.bars[2].sharps = -1
+        music.bars[2].voices[0].events[1].marks = ["trill"]
+        let counts = try #require(LevelNotes.counts(music))
+        let hands: [(name: String, right: Double, left: Double)] = [
+            ("size", 17 / 14, 11 / 9), ("three", 1 / 14, 0), ("span", 12, 12), ("octaves", 1 / 14, 1 / 9), ("move", 87 / 26, 53 / 8), ("move90", 8, 13), ("speed90", 40 / 3, 85 / 6), ("leaps", 2 / 13, 1 / 4),
+            ("strokes50", 2, 1), ("strokes90", 2, 2), ("notes90", 2.25, 1.5), ("repeats", 1 / 13, 0), ("range", 17, 19), ("keys", 9, 7), ("held", 0, 1 / 11)
+        ]
+        for (name, right, left) in hands {
+            #expect([right, left, max(right, left), min(right, left)].elementsEqual(["right ", "left ", "most ", "least "].map { counts[$0 + name] ?? -1 }) { abs($0 - $1) < 0.001 }, "\(name): \(["right ", "left "].map { counts[$0 + name] ?? -1 })")
+        }
+        // 28 notes, struck at 15 moments; C natural in D major and C sharp in F major are not in the key.
+        let whole: [(name: String, value: Double)] = [
+            ("notes", 3.3322), ("dense90", 5), ("together", 23 / 15), ("left share", 11 / 28), ("black", 4 / 28), ("signs", 1.5), ("keys used", 2.3354), ("keys", 16), ("high", 86), ("low", 38), ("rhythm", 1.7783),
+            ("tuplets", 3 / 24), ("ornaments", 1 / 24), ("strange", 2 / 28)
+        ]
+        for (name, own) in whole { #expect(abs(counts[name] ?? -1 - own) < 0.001, "\(name): \(counts[name] ?? -1)") }
+        // 16 quarters; the last note may be let go a little early.
+        let seconds = exp(counts["seconds"] ?? 0)
+        #expect((9.2...9.61).contains(seconds) && abs((counts["density"] ?? 0) - 28 / seconds) < 0.001)
+    }
+
+    /// The trees add up to a level of the scale, whatever they say; a file that counts something else than the app is not used.
+    @Test(arguments: [("notes", 2.0, 7.0), ("notes", 20, 11), ("notes", -20, 0.1), ("a later count", 2, nil)] as [(String, Double, Double?)]) func aLevelFromTheNotes(_ name: String, _ adds: Double, _ level: Double?) throws {
+        let notes = try JSONDecoder().decode(LevelNotes.self, from: Data(#"{"names":["\#(name)"],"start":5,"trees":[[[0,3,1,2],[-9],[\#(adds)]]],"wide":1.5,"share":0.5}"#.utf8))
+        let bar = "C4:4 D4:4 E4:4 F4:4", music = sheet([(0, Array(repeating: bar, count: 8).joined(separator: " | "))])
+        #expect(notes.level(music) == level)
+        // Half of it by the title, which says 4; it is shown from 0 to 12 at most.
+        let guess = notes.guess(music, beside: Guess(level: 4, span: nil))
+        #expect(guess?.level == level.map { ($0 + 4) / 2 } && guess?.span == [7: [4, 7], 11: [6, 9], 0.1: [1, 4]][level ?? 0])
+        #expect(notes.guess(music, beside: Guess(level: 12, span: nil))?.span?.last == [7: 11, 11: 12, 0.1: 8][level ?? 0])
+    }
+
     /// Guesses that are levels off do not move the next pieces once three played ones are graded.
     @Test func nextPiecesByGradedOnes() {
         func centre(_ graded: Int) -> Double {
