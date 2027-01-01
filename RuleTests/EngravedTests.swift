@@ -392,5 +392,35 @@ import Testing
         leaf.sign(.fermata(isAbove: true), 260, staff, -3)
         #expect(events(leaf, staff).map(\.marks) == [["fermata"]] && events(leaf, 1 - staff).map(\.marks) == [[]])
     }
+
+    /// Two notes in each of two lines, and a curve over the end of the line. `from`, `to`: at which notes its halves begin and end, and how far to the right on them; `places`: of the last note of the first line and the first one of the second.
+    @Test(arguments: [
+        ((1, 3.5), (0, 2.5), (5, 3), [[], [true]], [[false], []], false), ((1, 3.5), (1, 2.5), (5, 3), [[], [true]], [[], [false]], false), ((0, 3.5), (0, 2.5), (5, 3), [[true], []], [[false], []], false),
+        ((1, 3), (0, 3), (5, 5), [[], [true]], [[false], []], false), ((1, 6.5), (0, -1), (5, 5), [[], []], [[], []], true), ((1, 6.5), nil, (5, 5), [[], []], [[], []], false)
+    ] as [((note: Int, off: Double), (note: Int, off: Double)?, (Int, Int), [[Bool]], [[Bool]], Bool)])
+    func aCurveAtTheLastOrTheFirstNote(from: (note: Int, off: Double), to: (note: Int, off: Double)?, places: (Int, Int), begins: [[Bool]], ends: [[Bool]], isTied: Bool) {
+        var leaf = PrintedLines(), below = PrintedLines([300, 360], time: nil)
+        let xs = [120.0, 300], (first, second) = ([4, places.0], [places.1, 6])
+        for number in 0...1 { leaf.note(xs[number], 0, first[number], kind: 2); below.note(xs[number], 0, second[number], kind: 2) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); below.note(120, 1, 4, kind: 1, up: nil)
+        let high = leaf.y(0, Double(first[from.note])) + 4
+        leaf.curve(xs[from.note] + from.off, high, 499, high, high: -3)
+        if let to { let high = below.y(0, Double(second[to.note])) + 4; below.curve(106, high, xs[to.note] + to.off, high, high: -3) }
+        leaf.add(below)
+        let own = [events(leaf), events(leaf, bar: 1)]
+        #expect(own.map { $0.map { ($0.slurs ?? []).map(\.begins) } } == [begins, ends] && Set(own.joined().flatMap { $0.slurs ?? [] }.map(\.id)).count <= 1)
+        #expect(own[0].map { $0.pitches.map(\.isTied) } == [[false], [isTied]])
+    }
+
+    /// A tie whose second half is not on the page takes nothing from a slur that goes over the same end of the line.
+    @Test func halfATieBesideASlur() {
+        var leaf = PrintedLines(), below = PrintedLines([300, 360], time: nil)
+        for x in [120.0, 300] { leaf.note(x, 0, 4, kind: 2); below.note(x, 0, 6, kind: 2) }
+        leaf.note(120, 1, 4, kind: 1, up: nil); below.note(120, 1, 4, kind: 1, up: nil)
+        leaf.curve(123.5, 121, 499, 121, high: -5); leaf.curve(306.5, 114, 499, 114, high: -2)
+        below.curve(106, 321, 303.5, 321, high: -5)
+        leaf.add(below)
+        #expect([events(leaf), events(leaf, bar: 1)].map { $0.map { ($0.slurs ?? []).map(\.begins) } } == [[[true], []], [[], [false]]])
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }

@@ -35,6 +35,8 @@ struct EngravedPage {
         var goesOn: [(staff: Int, step: Int, off: Double)] = [], comes: [(staff: Int, step: Int, off: Double)] = []
         /// Slurs that do the same.
         var slursOut: [(id: Int, isUp: Bool)] = [], slursIn: [(id: Int, isUp: Bool)] = []
+        /// What each of `goesOn` and `comes` is where no tie comes of it: a slur from the last note or to the first one.
+        var elseOut: [(id: Int, isUp: Bool)] = [], elseIn: [(id: Int, isUp: Bool)] = []
         var top: Double { staves[0].top }
         var bottom: Double { staves[staves.count - 1].bottom }
     }
@@ -75,10 +77,11 @@ struct EngravedPage {
         for (number, system) in systems.enumerated() {
             // The numbers of slurs hold for one line: one over its end gets that of its beginning.
             var names: [Int: Int] = [:]
-            var open = number > 0 ? systems[number - 1].slursOut : []
-            for slur in system.slursIn { names[slur.id] = open.firstIndex { $0.isUp == slur.isUp }.map { open.remove(at: $0).id + (number - 1) * 1_000_000 } ?? 0 }
-            let next = number + 1 < systems.count ? systems[number + 1].slursIn : []
-            for isUp in [true, false] { for slur in system.slursOut.filter({ $0.isUp == isUp }).dropFirst(next.count { $0.isUp == isUp }) { names[slur.id] = 0 } }
+            for slur in system.elseOut + system.elseIn { names[slur.id] = 0 }
+            var open = slurs(systems, over: number - 1).out
+            for slur in slurs(systems, over: number - 1).into { names[slur.id] = open.firstIndex { $0.isUp == slur.isUp }.map { open.remove(at: $0).id + (number - 1) * 1_000_000 } ?? 0 }
+            let (own, next) = slurs(systems, over: number)
+            for isUp in [true, false] { for (place, slur) in own.filter({ $0.isUp == isUp }).enumerated() { names[slur.id] = place < next.count { $0.isUp == isUp } ? nil : 0 } }
             for (index, var bar) in system.bars.enumerated() {
                 if !keepsPlaces { for voice in bar.voices.indices { for event in bar.voices[voice].events.indices { bar.voices[voice].events[event].spot = nil } } }
                 for voice in bar.voices.indices {
@@ -134,6 +137,18 @@ struct EngravedPage {
             out.bars[0].sharps = out.bars[0].sharps ?? 0
         }
         return out
+    }
+    /// The slurs over the end of a line, and those that come into the next one.
+    private static func slurs(_ systems: [System], over number: Int) -> (out: [(id: Int, isUp: Bool)], into: [(id: Int, isUp: Bool)]) {
+        let before = systems.indices.contains(number) ? systems[number] : nil, next = systems.indices.contains(number + 1) ? systems[number + 1] : nil
+        let goesOn = before?.goesOn ?? [], comes = next?.comes ?? []
+        func isTie(_ one: (staff: Int, step: Int, off: Double), _ other: (staff: Int, step: Int, off: Double)) -> Bool { one.step == other.step && one.off - other.off > tied }
+        let out = zip(goesOn, before?.elseOut ?? []).filter { one, _ in !comes.contains { isTie(one, $0) } }.map(\.1)
+        let into = zip(comes, next?.elseIn ?? []).filter { other, _ in
+            let isHeld = other.off < 0.5 && !goesOn.contains { $0.step == other.step } && before?.bars.last?.voices.contains { $0.staff == other.staff && $0.events.last?.pitches.contains { $0.step == other.step } == true } == true
+            return !isHeld && !goesOn.contains { isTie($0, other) }
+        }.map(\.1)
+        return ((before?.slursOut ?? []) + out, (next?.slursIn ?? []) + into)
     }
     /// `whole`: by its metre, for a bar with nothing but rests that last as long as it.
     static func ticks(_ bar: Sheet.Bar, whole: Int = 0) -> Int {
@@ -1076,6 +1091,7 @@ struct EngravedPage {
             let last = items.map(\.x).max() ?? 0, first = items.map(\.x).min() ?? 0, end = items.filter { !$0.isGrace }.map { $0.at + $0.ticks }.max() ?? 0
             // From left to right: a sharp or flat goes on over one tie after the other.
             for (number, arc) in arcs.sorted(by: { $0.from.x < $1.from.x }).enumerated() {
+                let id = Int(staves[0].top) * 100 + number + 1
                 /// How far a head stands from an end of the curve.
                 func away(_ item: Int, _ head: Int, _ end: CGPoint, isLeft: Bool, below: Double = 1.9) -> Double? {
                     let x = heads[head].glyph.x + 0.7 * gap, across = (end.x - x) / gap, down = abs(heads[head].glyph.y - end.y) / gap
@@ -1107,8 +1123,12 @@ struct EngravedPage {
                 } else if right.isEmpty && arc.to.x > last + 1.5 * gap || isLilyPond && arc.to.x > staves[0].right - 0.6 * gap, let one = left.filter({ items[$0.item].at + items[$0.item].ticks >= end && !(isLilyPond && ties.contains([$0.item, $0.head])) }).min(by: { $0.away < $1.away }) {
                     ties.insert([one.item, one.head])
                     out.goesOn.append((heads[one.head].staff, step(heads[one.head].staff, heads[one.head].place, at: heads[one.head].glyph.x), off(arc.from.x, heads[one.head])))
+                    out.elseOut.append((id, arc.isUp))
+                    items[one.item].slurs.append(Sheet.SlurEnd(id: id, begins: true))
                 } else if left.isEmpty, arc.from.x < first, let one = right.filter({ items[$0.item].at == 0 }).min(by: { $0.away < $1.away }) {
                     out.comes.append((heads[one.head].staff, step(heads[one.head].staff, heads[one.head].place, at: heads[one.head].glyph.x), off(arc.to.x, heads[one.head])))
+                    out.elseIn.append((id, arc.isUp))
+                    items[one.item].slurs.append(Sheet.SlurEnd(id: id, begins: false))
                 } else if isOwn((arc.from.y + arc.to.y) / 2) {
                     // A slur: from the chord at its one end to the chord at its other one.
                     func chord(_ end: CGPoint) -> Int? {
@@ -1119,7 +1139,6 @@ struct EngravedPage {
                         let ys = items[item].heads.map { Double(heads[$0].glyph.y) } + stems.filter { $0.heads.contains { items[item].heads.contains($0) } && $0.isUp == items[item].isUp }.flatMap { [$0.stroke.top, $0.stroke.bottom] }
                         return ys.map { abs($0 - end.y) }.min()! + abs(items[item].x + 0.7 * gap - end.x)
                     }
-                    let id = Int(staves[0].top) * 100 + number + 1
                     if arc.to.x > last + 1.5 * gap, chord(arc.to) == nil, let one = chord(arc.from) {
                         items[one].slurs.append(Sheet.SlurEnd(id: id, begins: true))
                         out.slursOut.append((id, arc.isUp))
