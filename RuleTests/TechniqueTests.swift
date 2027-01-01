@@ -122,10 +122,10 @@ import Testing
     @Test func easiestFirstThenFaster() throws {
         let own = try Sitting(.technique, "{}")
         #expect(own.names == ["C major, five fingers in one place"])
-        let first = own.reader.passages[0].id
-        try own.until { $0.reader.passages[$0.reader.playing].id != first }
+        func isFirst(_ passage: Passage) -> Bool { passage.caption?.hasPrefix("C major, five fingers in one place") == true }
+        try own.until { !isFirst($0.reader.passages[$0.reader.playing]) }
         #expect(own.reader.accuracy == 1)
-        #expect(own.reader.passages.filter { !$0.isPractice && $0.id == first }.map(\.tempo) == [60, 80, 100, 120])
+        #expect(own.reader.passages.filter { !$0.isPractice && isFirst($0) }.map(\.tempo) == [60, 80, 100, 120])
     }
 
     /// A round in free tempo stays until it is said to be done, whatever is played or not; an exercise that is skipped gives its place to another one.

@@ -1972,14 +1972,15 @@ struct Follower {
         func offer(_ step: Int, _ worth: Double, _ left: [Int], _ due: Int?, _ before: Int?, leaps: Bool = false) {
             if new[step].map({ $0.worth < worth }) ?? true { new[step] = (worth, left.filter { $0 != due }, due, before, leaps) }
         }
-        func due(_ notes: [Int]) -> Int? { notes.first { keys.contains(names[$0]) } }
+        // The note on this very key before one of the same name that may lie in any octave: the melody has its own, and the chord gets the key that comes for it.
+        func due(_ notes: [Int]) -> Int? { keys.lazy.compactMap { key in notes.first { names[$0] == key } }.first }
         for (step, place) in open.sorted(by: { $0.key < $1.key }) {
             offer(step, place.worth - 1, place.left, nil, place.last)
             if let own = due(place.left) { offer(step, place.worth + 1, place.left, own, place.last) }
             // The next note of either hand: the other one may rest, or leave out what it has.
             var seen: Set<Int> = [], next = step + 1
             while next < steps.count, seen.count < 2 {
-                if let own = steps[next].first(where: { keys.contains(names[$0]) && !seen.contains(sides[$0]) }) {
+                if let own = due(steps[next].filter { !seen.contains(sides[$0]) }) {
                     offer(next, place.worth + (next == step + 1 && place.left.isEmpty ? 1 : 0), steps[next], own, place.last)
                     break
                 }

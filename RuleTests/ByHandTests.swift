@@ -56,7 +56,7 @@ import Testing
         try own.until { !self.now($0).isBefore && self.now($0).isScheduled }
         let again = now(own)
         #expect(again !== was && again.id == was.id && notes(again) == notes(was) && again.beatsAMinute == before.tempo - 5)
-        #expect(again.caption?.contains("\(before.tempo) ") != true && (again.caption?.contains("\(before.tempo - 5) ") == true || !again.caption!.contains(" a minute")), "\(again.caption ?? "")")
+        #expect(again.caption?.contains("\(before.tempo) ") != true && (again.caption?.contains("\(before.tempo - 5) ") == true || again.caption?.contains(" a minute") != true), "\(again.caption ?? "")")
         #expect(again.start > Clock.now, "it has not begun")
         try own.until { _ in reader.count != nil || Clock.now > again.start }
         #expect(Clock.now < again.start || again.tapping?.isHeard == true, "counted off")
@@ -136,6 +136,8 @@ import Testing
         let own = try sitting(kind), reader = own.reader
         var kept = own.settings
         reader.onSetting = { $0(&kept) }
+        // By ear a question comes in free tempo at first.
+        try intoTheBeat(own)
         let before = try #require(reader.timing)
         press(own) { $0.set(tempo: before.tempo - 10) }
         #expect(kept[keyPath: path] < own.settings[keyPath: path] && reader.timing?.tempo == before.tempo - 10)
@@ -166,7 +168,6 @@ import Testing
         #expect(reader.report?.hasPrefix("Free tempo: 100% of the notes") == true, "\(reader.report ?? "")")
         try own.until { $0.reader.phase == .stopped || !self.now($0).isFree && self.now($0) !== free }
         #expect(reader.phase == .stopped || reader.timing?.isFree == false)
-        print("AFTER FREE", kind, reader.phase, free.found, now(own).id, free.id)
         if reader.phase != .stopped { try intoTheBeat(own) }
         #expect(Speeds.shared.climbs.values.allSatisfy { $0.mistakes == nil && $0.clean.isEmpty || !$0.isOver })
         if kind == .scales || kind == .rhythms || kind == .progressions { #expect(now(own).item != was.item || now(own).id != was.id) }
@@ -265,6 +266,31 @@ import Testing
         press(own) { $0.set(free: true) }
         press(own) { $0.set(free: false) }
         #expect(now(own).id == id && !now(own).isFree && reader.phase == .playing && reader.timing == Timing(tempo: tempo, isFree: false))
+        reader.stop()
+    }
+
+    /// At any moment of a session in which every other round goes wrong, between two exercises and paused too: what is set holds at once, and there is something to play until the session ends by itself.
+    @Test(arguments: Kind.allCases) func atAnyMoment(_ kind: Kind) throws {
+        let own = try sitting(kind), reader = own.reader
+        own.hand.change = { number, tick, key, hit in tick > 0 && number % 2 == 0 ? [Hit(key: key + 1, on: hit.on, off: hit.off, vel: 80)] : [hit] }
+        var held = 0
+        for _ in 0..<10 where reader.phase != .stopped {
+            own.hand.go(Clock.now + .random(in: 0.1...12)) { reader.phase == .stopped }
+            guard let was = reader.timing, !reader.verdict.isOpen else { continue }
+            let isPaused = Int.random(in: 0..<4) == 0
+            if isPaused { reader.pause() }
+            guard let before = reader.timing, !reader.verdict.isOpen else { if isPaused { reader.resume(); own.hand.again() }; continue }
+            let wanted = before.isFree || Int.random(in: 0..<3) == 0 ? Timing(tempo: before.tempo, isFree: !before.isFree) : Timing(tempo: max(20, before.tempo + [-25, -5, 5, 25].randomElement()!), isFree: false)
+            press(own) { wanted.isFree == before.isFree ? $0.set(tempo: wanted.tempo) : $0.set(free: wanted.isFree) }
+            #expect(reader.timing == wanted, "from \(was), paused \(isPaused)")
+            #expect(reader.passages.indices.contains(reader.playing) && (isPaused || reader.phase == .playing))
+            if isPaused { reader.resume(); own.hand.again() }
+            held += 1
+        }
+        #expect(held > 0)
+        // It goes on from there: the next ones are played and judged.
+        let answered = reader.answered
+        try own.until { $0.reader.phase == .stopped || $0.reader.answered > answered + 1 }
         reader.stop()
     }
 
