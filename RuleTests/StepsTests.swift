@@ -48,6 +48,16 @@ import Testing
         #expect(day(Climb(day: 2, start: 60, tried: tried, least: least, reads: false, Push()), upTo: 0) == rounds)
     }
 
+    /// A bad day of one that was clean before: it goes back by 10 and by 5, and the third mistake in a row ends the day above the slowest tempo.
+    @Test func threeInARow() { #expect(day(Climb(day: 2, start: 60, before: 80, old: 90, reads: false, Push()), upTo: 0) == ["54x", "44x", "39x"]) }
+
+    /// A mistake when the exercise had its time for today: the rounds in free tempo come, nothing with the beat after them, and the page says so.
+    @Test func itsTimeIsOver() {
+        var climb = new()
+        #expect(climb.count(.mistake, Push(), isLate: true) == "not clean at 60: 4 in free tempo, then it rests until tomorrow")
+        #expect(climb.round == .free(1, of: 4) && day(climb, upTo: 0) == [])
+    }
+
     /// After a mistake at 80 the day would end below that. Set by hand to 90, which goes well, it goes on from there.
     @Test func byHandAboveTheMistake() {
         var climb = new()
