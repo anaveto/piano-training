@@ -12,7 +12,7 @@ func expect(_ name: String, _ ok: Bool) { if !ok { failed += 1 }; print(ok ? "ok
 let near: [Voicing: Set<Int>] = [.close: [0], .guide: [0], .left: [1], .shell: [1], .rootless: [1], .fourths: [1], .open: [0, 1], .spread: [0, 1], .drop2: [0, 1], .upper: [0, 1]]
 func moved(_ a: [Int], _ b: [Int]) -> Int { zip(a, b).map { abs($0 - $1) }.reduce(0, +) }
 /// The same where one chord has more notes than the other.
-func way(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? moved(a, b) : Positions.movement(a, b) }
+func steps(_ a: [Int], _ b: [Int]) -> Int { a.count == b.count ? moved(a, b) : Positions.movement(a, b) }
 /// A close chord from each of its notes up, in every octave.
 func turned(_ keys: [Int]) -> [[Int]] {
     var out: [[Int]] = [], own = keys.map { $0 - 36 }
@@ -83,9 +83,10 @@ func names(_ keys: [Int]) -> String { keys.map { "\(["C", "D♭", "D", "E♭", "
 
 let part = CommandLine.arguments.dropFirst().first ?? ""
 
-/// The page itself goes the shortest way, in every key. Three ways of playing have so few forms that the hand would leave the keyboard's middle: they turn back now and then.
+/// The page itself goes the shortest way, in every key. Chords in fourths have one form: in a few long rows of them the hand would leave the keyboard's middle, and turns back
+/// where the nearest place lies beyond the keys from E2 to F5.
 @MainActor func page() {
-    var all: [Voicing: (count: Int, far: Int)] = [:], some: [Voicing: String] = [:]
+    var all: [Voicing: (count: Int, far: Int, turned: Int)] = [:], some: [Voicing: String] = [:]
     for progression in Progression.all { for voicing in near.keys where voicing.suits(progression) { for key in progression.keys {
         guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, rounds: 1, pattern: .held, own: nil, start: 0) else { continue }
         let page = own.positions.map { place in place.staves.sorted(by: >).flatMap { staff in own.sheet.bars[place.tick / 1920].voices.filter { $0.staff == staff }.flatMap { voice -> [Int] in
@@ -94,13 +95,15 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
             return []
         } }.sorted() }
         for index in page.indices.dropFirst() where own.positions[index].forms != own.positions[index - 1].forms && !page[index].isEmpty && !page[index - 1].isEmpty {
-            let least = own.positions[index].forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 }.map { way(page[index - 1], $0) }.min()!, isFar = way(page[index - 1], page[index]) > least
-            all[voicing, default: (0, 0)].count += 1; all[voicing]!.far += isFar ? 1 : 0
-            if isFar { some[voicing] = "\(progression.id) in \(key.name), chord \(index + 1): \(names(page[index - 1])), then \(names(page[index])), \(way(page[index - 1], page[index])) half steps, \(least) is the least" }
+            let places = own.positions[index].forms.flatMap { form in (-5...5).map { octave in form.map { $0 + 12 * octave } } }.filter { $0[0] >= 21 }
+            let least = places.map { steps(page[index - 1], $0) }.min()!, isFar = steps(page[index - 1], page[index]) > least
+            if isFar, voicing == .fourths, places.allSatisfy({ steps(page[index - 1], $0) > least || $0[0] < 40 || $0.last! > 77 }) { all[voicing, default: (0, 0, 0)].count += 1; all[voicing]!.turned += 1; continue }
+            all[voicing, default: (0, 0, 0)].count += 1; all[voicing]!.far += isFar ? 1 : 0
+            if isFar { some[voicing] = "\(progression.id) in \(key.name), chord \(index + 1): \(names(page[index - 1])), then \(names(page[index])), \(steps(page[index - 1], page[index])) half steps, \(least) is the least" }
         }
     } } }
     for (voicing, own) in all.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
-        expect("\(voicing.rawValue): \(own.far) of \(own.count) chords on the page are not the nearest\(some[voicing].map { ", \($0)" } ?? "")", 100 * own.far <= ([.fourths, .rootless, .spread].contains(voicing) ? 3 : 0) * own.count)
+        expect("\(voicing.rawValue): \(own.far) of \(own.count) chords on the page are not the nearest\(own.turned > 0 ? ", \(own.turned) turn back at the edge" : "")\(some[voicing].map { ", \($0)" } ?? "")", own.far == 0 && 100 * own.turned <= 3 * own.count)
     }
 }
 
@@ -165,7 +168,9 @@ let part = CommandLine.arguments.dropFirst().first ?? ""
         if percent(own) < 100 { odd.append("\(name): \(percent(own)) %, \(own.reasons.flatMap(\.info).prefix(2))") }
         guard way != .spread, way != .fills, let one = bench.lead(tune, book.all[index].extract, way, sharps) else { continue }
         let written = chords(one, hands), low = way == .block || way == .guide ? 12 : -12
-        guard let place = written.indices.dropFirst().first(where: { written[$0].keys.map { $0 % 12 } != written[$0 - 1].keys.map { $0 % 12 } && written[$0].keys.count > 1 }), 24...100 ~= written[place].keys[0] + low else { continue }
+        guard let place = written.indices.dropFirst().first(where: { written[$0].keys.map { $0 % 12 } != written[$0 - 1].keys.map { $0 % 12 } && written[$0].keys.count > 1 }), 24...100 ~= written[place].keys[0] + low,
+              // For its range the page may have turned back: where the other octave is nearer, that is right.
+              case let before = written[place - 1].keys, steps(before, written[place].keys.map { $0 + low }) > steps(before, written[place].keys) else { continue }
         far += 1
         if play(one, hands, instead: [place: written[place].keys.map { $0 + low }])[place] { accepted.append("\(name): \(names(written[place - 1].keys)), then \(names(written[place].keys.map { $0 + low }))") }
     } }

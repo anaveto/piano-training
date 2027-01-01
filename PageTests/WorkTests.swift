@@ -8,7 +8,7 @@ import Testing
     private func menu(_ app: Visit, _ title: String? = nil, _ seconds: Double = 0, _ place: SourceLocation = #_sourceLocation) async throws {
         try await app.tap("Settings", .button, place)
         try await app.wait(5, "the menu", place) { app.bar != nil && app.one("Home screen and daily targets") == nil && (title == nil || app.bar == title) }
-        try await Task.sleep(for: .seconds(seconds))
+        try await Task.sleep(for: .seconds(seconds))   // fixed wait: how long the menu stays open
         try await app.tap("Done", .button, place)
         try await app.wait(5, "the menu does not close", place) { app.drawn.window.rootViewController?.presentedViewController == nil }
     }
@@ -16,7 +16,8 @@ import Testing
     /// What stands ready stays so, what is counted off is counted off again, what is played goes on by itself, and a pause stays one.
     @Test func staysAsItWas() async throws {
         Drawn.step("silent")
-        let app = try await Visit()
+        // Before free tempo nothing is counted off otherwise.
+        let app = try await Visit(#"{"countsFree":true}"#)
         try await app.tap("Rhythm")
         try await app.tap("Start")
         try await menu(app, "Rhythm")
@@ -87,6 +88,8 @@ import Testing
         try await app.wait(5, "the check-up is gone") { question() != nil }
         #expect(question() == asked)
         try await app.close()
+        // Else Automatic practice goes on with it.
+        Courses.shared[.notes].leaveCheckUp()
     }
 
     /// The card of Automatic practice, which goes by itself, stands still under the menu; and the training that comes after it goes on, too.

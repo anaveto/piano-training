@@ -27,8 +27,8 @@ import Testing
         try await app.tap(title, [], at: 0.96, begins: true, place)
         try await app.wait(5, "\(title) is on the list", place) { app.all.contains { $0.label!.hasPrefix(title) && $0.label!.contains("Want to play") } }
     }
-    /// Out of a menu that stays open.
-    private func leaveMenu(_ app: Visit) async throws { try await app.touch(CGPoint(x: 20, y: 1150)) }
+    /// Out of a menu that stays open, with a touch beside the rows: on one of them it opens that, too.
+    private func leaveMenu(_ app: Visit) async throws { try await app.touch(CGPoint(x: 6, y: 1150)) }
 
     /// Found with slips, added with one tap, followed on its page: can play, kept ready, played today; the list has it after a new start.
     @Test func addedAndKeptReady() async throws {
@@ -116,8 +116,29 @@ import Testing
         #expect(has(again, "Its page there"))
         try await again.tap("IMSLP", begins: true)
         try await again.wait(5, "its page is loaded") { !Web.asked.isEmpty }
-        #expect(Web.asked.first == ScoreFinder.address("Rêverie pour piano (Hahn, Reynaldo)"))
+        #expect(Web.asked.first == FinderDesk.address("Rêverie pour piano (Hahn, Reynaldo)"))
         try await again.close()
+    }
+
+    /// A level that nobody gave says from where to where, in the search, on its page and on the user's list, until the user sets one.
+    @Test func guessedLevel() async throws {
+        let app = try await open(PieceList(Made.packed(["composers": [["name": "Weaver", "given": "Ada"]], "works": [[String: Any]](), "titles": [[0, "The lantern on the pond", 4.7, false, 3, 6]]])))
+        try await app.search("lantern pond")
+        try await app.see("Not graded by anyone")
+        #expect(has(app, "Ada Weaver · to play 3 to 6") && has(app, "The levels are guessed. Two of three pieces lie within what is shown."))
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "search.png")
+        try await app.tap("The lantern on the pond", [], begins: true)
+        try await app.see("Level to play, guessed", begins: true)
+        #expect(has(app, "3 to 6") && !has(app, "4.7"))
+        try await app.back()
+        try await add(app, "The lantern on the pond")
+        try await app.tap("The lantern on the pond", [], begins: true)
+        try await app.scroll(to: "The app’s guess", begins: true)
+        #expect(has(app, "3 to 6") && !has(app, "4.7"))
+        Attachment.record([UInt8](app.drawn.picture.pngData()!), named: "page.png")
+        try await app.step("Level to play", up: true)
+        try await app.wait(5, "the user's own level") { Repertoire.shared.all.first?.isGuessed == false && has(app, "5.2") && !has(app, "The app’s guess") }
+        try await app.close()
     }
 
     /// A score that the app has, found in the app's own list: it is printed, worked on and learned step by step. The two pictures are those of the release page (tools/release-page.sh).
@@ -133,7 +154,7 @@ import Testing
         try await app.see("Page 1", within: 30)
         try await app.drawn.settle()
         keep(app, "print")
-        try await app.tap("Done")
+        try await app.tap("Close")
         try await app.tap("Work on it")
         try await app.see("Line 1, ", begins: true, within: 20)
         #expect(Repertoire.shared.all.map(\.state) == [.learning])
@@ -153,7 +174,7 @@ import Testing
     // MARK: Rows that are swiped away
 
     /// The next ones move up, and each stands drawn where the list has it. The movement is the subject: here it is not left out.
-    private func away(_ app: Visit, _ button: String, _ rows: () -> [ElementSnapshot], _ times: Int, others: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
+    private func away(_ app: Visit, _ button: String, _ rows: () -> [ElementSnapshot], _ times: Int, others: Bool = false, asks: Bool = false, _ place: SourceLocation = #_sourceLocation) async throws {
         UIView.setAnimationsEnabled(true); defer { UIView.setAnimationsEnabled(false) }
         func seen() -> [ElementSnapshot] { rows().filter { $0.frame.minY > 130 && $0.frame.maxY < 1140 }.sorted { $0.frame.minY < $1.frame.minY } }
         app.drawn.views(UIScrollView.self).first?.setContentOffset(.zero, animated: false)
@@ -164,6 +185,12 @@ import Testing
             let high = try #require(app.drawn.views(UICollectionView.self).first).contentSize.height
             let least = try await app.lowest {
                 try await app.tap(button, .button, place)
+                // What cannot be brought back is asked about, and its row stays until then.
+                if asks {
+                    try await app.see("\(button) “", begins: true, place)
+                    #expect(rows().contains { $0.label == name }, sourceLocation: place)
+                    try await app.tap(button, .button, place)
+                }
                 try await app.wait(5, "\(name!) goes", place) { !rows().contains { $0.label == name } }
                 try await app.drawn.settle()
             }
@@ -194,11 +221,11 @@ import Testing
         try await app.wait(10, "what comes next") { has(app, "hardly practised yet") }
         try await away(app, "Not this one", { app.all.filter { $0.label!.contains("hardly practised yet") } }, 3, others: true)
         #expect(Repertoire.shared.unwanted.count == 3)
-        try await away(app, "Remove", { app.all.filter { one in one.label!.contains(" · to play ") && !one.label!.contains("practised") && own.contains { one.label!.hasPrefix($0.title) } } }, 2)
+        try await away(app, "Remove", { app.all.filter { one in one.label!.contains(" · to play ") && !one.label!.contains("practised") && own.contains { one.label!.hasPrefix($0.title) } } }, 2, asks: true)
         #expect(Repertoire.shared.all.count == 2)
         try await app.tap("My books")
         try await app.see("4 books")
-        try await away(app, "Remove", { app.all.filter { $0.label!.contains(" book") && $0.label!.contains("1 piece") } }, 2)
+        try await away(app, "Remove", { app.all.filter { $0.label!.contains(" book") && $0.label!.contains("1 piece") } }, 2, asks: true)
         #expect(Books.shared.all.count == 2)
         try await app.see("2 books")
         try await app.close()

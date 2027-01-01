@@ -24,7 +24,7 @@ final class NoteLog {
     /// was struck (-1: not known). `wrong`: the tick, the number and the staff of each key that was not asked for.
     struct Exercise: Encodable {
         var at = Date.now.timeIntervalSince1970
-        /// Or "technique", "progression", "lead"; "practice round" for one that was only read, without a share.
+        /// Or "technique", "progression", "lead", "transposed"; "practice round" for one that was only read, without a share.
         var kind = "reading"
         let exercise: String
         let key: Int, tempo: Int, beat: Int
@@ -50,7 +50,7 @@ final class NoteLog {
     struct Step: Encodable {
         var at = Date.now.timeIntervalSince1970
         var kind = "practice"
-        /// "choice", "begin", "more", "not today", "end", and "over" for the whole session.
+        /// "choice", "begin", "more", "not today", "turn" to the next area, "end", and "over" for the whole session; "too easy", "too hard" and "undone", also outside of a session: of what is `title`, and what came next is `reason`.
         let event: String
         var training: String?
         var area: String?
@@ -64,6 +64,15 @@ final class NoteLog {
         var needs: [String: Double]?
         /// How firm each area at work is, at the beginning and at the end of a session.
         var strengths: [String: Double]?
+    }
+
+    /// The player's own verdict, before the app's: how many places were marked, and how many of the app's mistakes were among them.
+    struct OwnVerdict: Encodable {
+        var at = Date.now.timeIntervalSince1970
+        var kind = "own verdict"
+        let training: String
+        let own: Bool, app: Bool
+        let marked: Int, found: Int, mistakes: Int
     }
 
     /// How hard each key was struck the last time.

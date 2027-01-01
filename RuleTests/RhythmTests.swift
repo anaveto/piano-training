@@ -135,7 +135,7 @@ import Testing
                       ("compound:3", "12/8", "on beat 1, on beat 2, on beat 3, on beat 4, on two beats, all through the bar, mixed with others"),
                       ("five4:1", "5/4 (3+2)", "on beat 1, on beat 2, on beat 3, on beat 4, on beat 5, on two beats, all through the bar, mixed with others"),
                       ("uneven:3", "7/8 (2+2+3)", "on beat 1, on beat 2, on beat 3, on two beats, all through the bar, mixed with others"),
-                      ("son32:1", "4/4", ""), ("changing:1", "2/4", ""), ("slower:1", "4/4", ""), ("3v2:0", "", "")])
+                      ("eighths:\(Rhythm.notes)", "3/4", ""), ("son32:1", "4/4", ""), ("changing:1", "2/4", ""), ("slower:1", "4/4", ""), ("3v2:0", "", "")])
     func stepsOfAFigure(_ item: String, _ metre: String, _ wanted: String) {
         #expect(Rhythm.steps(item).map(\.name).joined(separator: ", ") == wanted)
         if let (skill, _, way) = Rhythm.split(item), let skill { #expect(skill.metre(way).name == metre) }
@@ -146,13 +146,16 @@ import Testing
         let settings = try Settings(saved: Data(#"{"waitForPedal":false,"rhythm":{"chosen":true,"skills":["\#(id)"],"varied":0}}"#.utf8)), folder = scratch.appending(path: UUID().uuidString)
         struct Turn { let day: Int, step: Int?, notes: [[Int]], isLearned: Bool, swing: Double }
         var turns: [String: [Turn]] = [:], day = 0
-        while day < 80, turns.values.filter({ own in own.filter { $0.step == nil }.count > 2 }).count < 3 {
+        while day < 200, turns.values.filter({ own in own.filter { $0.step == nil }.count > 2 }).count < 3 {
             day += 1
             let (reader, _, _, hand) = session(.rhythm, settings, in: folder), now = day
             Speeds.shared.today = { now }; reader.course.today = { now }
             hand.step = 0.02
             reader.start(settings, waiting: false)
-            let item = try #require(reader.passages.first?.item), steps = Rhythm.steps(item), kept = try #require(Speeds.shared.bars[item]), notes = kept.sheet.bars.flatMap { $0.voices.flatMap { $0.events.map { [Int($0.length.ticks), $0.pitches.count, $0.marks.count] } } }
+            let item = try #require(reader.passages.first?.item), steps = Rhythm.steps(item)
+            // On simple notes it has no steps: it is played to its end, as on any other day.
+            if steps.isEmpty { hand.go(Clock.now + 1200) { Speeds.shared.climbs["rhythm/\(item):0"]?.isOver == true }; reader.stop(); continue }
+            let kept = try #require(Speeds.shared.bars[item]), notes = kept.sheet.bars.flatMap { $0.voices.flatMap { $0.events.map { [Int($0.length.ticks), $0.pitches.count, $0.marks.count] } } }
             if day % 3 == 0 { hand.change = { _, tick, _, hit in [Hit(key: hit.key, on: hit.on + (tick == 0 ? 0 : 0.2), off: hit.off + 0.2)] } }
             if let step = kept.step { #expect(reader.passages[0].caption?.contains(steps[step].name) == true, "\(reader.passages[0].caption ?? "")") }
             hand.go(Clock.now + 1200) { Speeds.shared.climbs["rhythm/\(item):0"]?.isOver == true }

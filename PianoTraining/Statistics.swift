@@ -5,14 +5,14 @@ import os
 /// What is counted: the notes of ear training, the chords, the keys of sight reading, the exercises of Technique, and the
 /// passages of pieces.
 enum Subject: String, CaseIterable, Identifiable {
-    case notes, byEar, chords, harmony, leads, theory, keys, rhythm, technique, passages, solo
+    case notes, byEar, chords, harmony, leads, theory, keys, transposing, rhythm, technique, passages, solo
 
     /// Those that this app has the material for, in the order of the categories.
     static let there = Category.allCases.flatMap(\.subjects).filter { $0 != .leads || LeadBook.isThere }
 
     var id: Self { self }
     /// As on the home screen.
-    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation"][rawValue]! }
+    var title: String { ["notes": "Notes and chords by ear", "byEar": "Playing by ear", "chords": "Chord notation", "harmony": "Progressions", "leads": "Lead sheets", "theory": "Keys, intervals, analysis", "keys": "Sight reading", "transposing": "Transposing at sight", "rhythm": "Rhythm", "technique": "Scales and exercises", "passages": "Learn a piece", "solo": "Improvisation"][rawValue]! }
     /// Played from sheet music at a beat: how much of an exercise is right counts, not whether an answer is.
     var isPlayed: Bool { ![.notes, .byEar, .chords, .theory].contains(self) }
 }
@@ -25,7 +25,7 @@ enum Category: String, CaseIterable, Identifiable {
 
     var subjects: [Subject] {
         switch self {
-        case .reading: [.keys, .leads]
+        case .reading: [.keys, .leads, .transposing]
         case .listening: [.notes, .byEar]
         case .theory: [.chords, .harmony, .theory]
         case .technique: [.technique, .rhythm]
@@ -174,6 +174,8 @@ final class Statistics {
         pending += gap
         active = (subject, now)
         Date.practised(at: now)
+        Notices.shared.practised(gap, now: now)
+        Returning.shared.practised(gap, day: Self.name(.practice(at: now)))
         if pending >= 10 { keep(now) }
         return gap
     }
@@ -265,6 +267,7 @@ extension Subject {
         case .harmony: return Harmony.name(item)
         case .solo: return Solo.name(item)
         case .leads: return Leads.name(item)
+        case .transposing: return Transposing.name(item)
         case .rhythm: return Rhythm.name(item)
         case .passages: return item
         }
@@ -291,5 +294,21 @@ extension Settings {
     subscript(practice subject: Subject) -> PracticeRound {
         get { switch subject { case .rhythm: rhythm.practice; case .technique: technique.practice; case .passages: playing.practice; case .harmony: harmony.practice; default: .off } }
         set { switch subject { case .rhythm: rhythm.practice = newValue; case .technique: technique.practice = newValue; case .passages: playing.practice = newValue; case .harmony: harmony.practice = newValue; default: break } }
+    }
+    /// The trainings whose tempo the app changes by itself, and the slowest one of each, in beats a minute; 0: as slow as the app plays.
+    static let paced: [Subject] = [.keys, .rhythm, .technique, .harmony, .leads, .transposing, .solo, .passages]
+    subscript(slowest subject: Subject) -> Int {
+        get {
+            switch subject {
+            case .keys: slowest; case .rhythm: rhythm.slowest; case .technique: technique.slowest; case .harmony: harmony.slowest; case .leads: leads.slowest
+            case .transposing: transposing.slowest; case .solo: solo.slowest; case .passages: playing.slowest; default: 0
+            }
+        }
+        set {
+            switch subject {
+            case .keys: slowest = newValue; case .rhythm: rhythm.slowest = newValue; case .technique: technique.slowest = newValue; case .harmony: harmony.slowest = newValue; case .leads: leads.slowest = newValue
+            case .transposing: transposing.slowest = newValue; case .solo: solo.slowest = newValue; case .passages: playing.slowest = newValue; default: break
+            }
+        }
     }
 }

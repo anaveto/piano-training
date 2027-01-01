@@ -136,7 +136,7 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
 
 @MainActor func extracts(_ files: [URL], _ part: Int, _ parts: Int) {
     let library = Library(files), keys = (0..<30).map { MusicKey(rawValue: $0) }
-    var bad: [String: [String]] = [:], swings: [Int: [(moments: Int, isTold: Bool)]] = [:], count = 0, swung = 0, signed = 0, sung = 0, moved: [Int: Int] = [:]
+    var bad: [String: [String]] = [:], swings: [Int: [(moments: Int, isTold: Bool)]] = [:], count = 0, swung = 0, either = 0, signed = 0, sung = 0, moved: [Int: Int] = [:]
     func expect(_ name: String, _ ok: Bool, _ what: @autoclosure () -> String) { if !ok { bad[name, default: []].append(what()) } }
     for index in library.extracts.indices where index % parts == part {
         let mine = keys.filter { $0.isMinor == library.extracts[index].isMinor }, key = mine[index / parts % mine.count], name = "\(library.id(index)) in \(key.name)"
@@ -156,13 +156,35 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
             })
         }
         func yellow(_ passage: Passage) -> String { "\(piece.notes.indices.filter { passage.marks[$0] == .off || passage.marks[$0] == .wrong }.prefix(4).map { piece.notes[$0] })" }
+        /// A key comes again within a tenth of a second: no hand does that, and the made-up player lets go too early.
+        func isTooFast(_ passage: Passage) -> Bool {
+            Dictionary(grouping: score(passage), by: \.key).values.contains { own in zip(own, own.dropFirst()).contains { $1.on - $0.on < 0.1 } }
+        }
         func right(_ passage: Passage, _ marks: [Int]) -> Bool { marks[0] == piece.notes.indices.filter { passage.isPlayed($0) && piece.notes[$0].touch != .grace }.count && marks[1] + marks[2] + marks[4] == 0 }
 
         // Swing, where the page asks for it: played so, played even, and what has no mark played even.
         let written = with(piece) { $0.swings = [] }
         for tempo in library.extracts[index].swing > 0 ? [10, 30, 60, 90, 120, 180, 240, 300] : [[10, 60, 90, 120, 180, 240, 300][index / parts % 7]] {
             let own = Passage(piece, settings, tempo: tempo), even = Passage(written, settings, tempo: tempo)
-            expect("unmarked, played even", right(even, played(even)), "\(name) at \(tempo) \(yellow(even))")
+            expect("unmarked, played even", right(even, played(even)) || isTooFast(even), "\(name) at \(tempo) \(yellow(even))")
+            if piece.isEither {
+                // Swung as well as even, though the page is even.
+                either += 1
+                let swung = with(piece) { ($0.swings, $0.isEither) = ([Piece.Swing(tick: 0, unit: 8)], false) }
+                for tempo in [40, 60, 80, 100, 120, 200] {
+                    for played in [written, swung] {
+                        let own = Passage(piece, settings, tempo: tempo), other = Passage(played, settings, tempo: tempo)
+                        other.schedule(start: 1000, tick: other.pace)
+                        own.schedule(start: 1000, tick: own.pace)
+                        // Staccato is played short, as above.
+                        let short = Set(piece.notes.filter { note in note.touch == .staccato && !piece.notes.contains { $0.key == note.key && $0.start == note.start && $0.touch != .staccato && $0.end >= note.end } }.map { [$0.key, Int((other.sounds($0.start) * 10).rounded())] })
+                        let marks = perform(own, score(other).map { press in
+                            short.contains([press.key, Int(((press.on - 1000) / other.tick * 10).rounded())]) ? Press(key: press.key, on: press.on, off: (press.on + press.off) / 2) : press
+                        })
+                        expect("both ways", right(own, marks), "\(name) at \(tempo), \(played.swings.isEmpty ? "even" : "swung"): \(marks) \(yellow(own))")
+                    }
+                }
+            }
             guard library.extracts[index].swing > 0 else { expect("swing only with a mark", own.swing == 0.5 && piece.swings.isEmpty, name); continue }
             var marks = played(own)
             own.judge()
@@ -266,10 +288,10 @@ func with(_ piece: Piece, _ change: (inout Piece) -> Void) -> Piece { var piece 
         let told = { (some: [(moments: Int, isTold: Bool)]) in "\(some.filter(\.isTold).count) of \(some.count)" }
         print("     played even at \(tempo) pairs a minute: not green in \(told(all)), with 8 off-beats or more in \(told(all.filter { $0.moments >= 8 })), with 12 in \(told(all.filter { $0.moments >= 12 }))")
     }
-    say(bad.isEmpty, "part \(part): \(count) extracts, \(swung) with swing, \(signed) with signs, \(sung) with a singer, moved by \(moved.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })")
+    say(bad.isEmpty, "part \(part): \(count) extracts, \(swung) with swing, \(either) both ways, \(signed) with signs, \(sung) with a singer, moved by \(moved.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })")
 }
 
-let arguments = CommandLine.arguments, part = Int(arguments[arguments.count - 2])!, parts = Int(arguments.last!)!
+let arguments = CommandLine.arguments, (part, parts) = CommandLine.part(-2)
 MainActor.assumeIsolated {
     if part == 0 { signs(); swung(); tied() }
     if arguments.count < 4 { return }

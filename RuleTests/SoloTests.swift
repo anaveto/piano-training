@@ -16,6 +16,8 @@ import Testing
         await own.until { $0.solo.turn == .soon(12) }
         #expect(own.solo.beat == -12)
         #expect(own.turns == [.listen, .soon(12)])
+        // Nothing was counted before the app's line.
+        #expect(own.player.clicks.count <= 1, "\(own.player.clicks)")
         await own.until { $0.stage == .copy }
         #expect(own.solo.beat == 0 && own.solo.turn == .play)
         #expect(own.settings.solo.along)
@@ -30,7 +32,9 @@ import Testing
         await own.until { $0.solo.phase == .playing && $0.solo.beat > 4 }
         own.solo.toggle()
         #expect(own.solo.phase == .ready && own.solo.turn == nil)
-        #expect(own.solo.beat == -1)
+        // A round in free tempo begins anew, one in time goes on with its bar.
+        let next = try #require(own.solo.exercise)
+        #expect(own.solo.beat < (own.solo.isFree ? next.first : 1), "\(own.solo.beat)")
         own.solo.stop()
     }
 
@@ -48,13 +52,32 @@ import Testing
         own.solo.stop()
     }
 
-    /// Trading fours: four bars of the app, four of one's own, with the beats of four seconds before them counted.
+    /// A line that went wrong stays: in free tempo until the player is done with it, then with the beat until it is perfect.
+    @Test func wrongThenInFreeTempo() async throws {
+        let own = try Soloing("tones", "I-V-vi-IV"), solo = own.solo
+        solo.toggle()
+        await own.until { $0.solo.phase == .said }
+        let line = try #require(solo.exercise).line
+        #expect(own.says("in free tempo, then once more in time$"), "\(solo.report ?? "nothing")")
+        await own.until { $0.solo.asksDone }
+        #expect(solo.isFree && solo.exercise?.line == line)
+        own.isExact = true
+        solo.done()
+        #expect(solo.report == "Now in time" && !solo.isFree && solo.exercise?.line == line)
+        await own.until { $0.solo.phase == .said && $0.solo.report != "Now in time" }
+        #expect(own.says(": 100% right · .*perfect, on to the next one$"), "\(solo.report ?? "nothing")")
+        solo.stop()
+    }
+
+    /// Trading fours: four bars of the app, at once and without a count, and four of one's own, with the beats of four seconds before them on the sign.
     @Test func tradingFours() async throws {
         let own = try Soloing("fours", "ii7-V7-Imaj7*2")
         own.isExact = true
+        let begun = Clock.now
         own.solo.toggle()
         await own.until { $0.solo.beat == 0 }
         #expect(own.solo.turn == .listen && own.stage == .app)
+        #expect(Clock.now - begun < 1 && own.player.clicks.isEmpty, "\(Clock.now - begun) s, \(own.player.clicks.count) ticks")
         await own.until { $0.solo.turn == .soon(12) }
         #expect(own.solo.beat == 4)
         await own.until { $0.solo.turn == .play }
@@ -105,12 +128,18 @@ import Testing
 @MainActor final class Soloing {
     let settings: Settings, solo: Soloist, player: Player
     var isExact = false
+    /// Not one key goes with its chord.
+    var isAstray = false
     /// What stood on the sign, each once in its order.
     private(set) var turns: [Turn] = []
+    /// Every key that went down.
+    private(set) var struck: Set<Int> = []
     private var played = 0, keys: [(at: Double, key: Int, isDown: Bool)] = []
 
-    init(saved: String) throws {
-        settings = try Settings(saved: Data(saved.utf8))
+    init(saved: String, keys: Int = 88) throws {
+        var settings = try Settings(saved: Data(saved.utf8))
+        settings.keyCount = keys
+        self.settings = settings
         let (reader, player, statistics, _) = session(.solo, settings)
         self.player = player
         solo = Soloist(player, statistics, reader.course)
@@ -118,8 +147,8 @@ import Testing
         solo.start(settings, waiting: true)
     }
 
-    convenience init(_ way: String, _ progression: String, _ more: String = "") throws {
-        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"tempo":180\#(more)}}"#)
+    convenience init(_ way: String, _ progression: String, _ more: String = "", keys: Int = 88) throws {
+        try self.init(saved: #"{"autoSolo":false,"gap":4,"gapSame":4,"solo":{"progressions":["\#(progression)"],"ways":["\#(way)"],"tempo":180\#(more)}}"#, keys: keys)
     }
 
     var stage: SoloExercise.Stage? { solo.phase == .playing ? solo.exercise?.stage(at: solo.beat) : nil }
@@ -133,7 +162,7 @@ import Testing
             // Half beats at this pace lie further apart; each key goes in at its own time.
             await go(min(keys.first?.at ?? .infinity, Clock.now + 0.05) - Clock.now) { isSo(self) }
             if let turn = solo.turn, turn != turns.last { turns.append(turn) }
-            if let next = keys.first, next.at <= Clock.now { keys.removeFirst(); solo.key(next.key, next.isDown, at: next.at, velocity: next.isDown ? 80 : 0) }
+            if let next = keys.first, next.at <= Clock.now { keys.removeFirst(); struck.insert(next.key); solo.key(next.key, next.isDown, at: next.at, velocity: next.isDown ? 80 : 0) }
         }
         #expect(isSo(self), "not within \(seconds) s", sourceLocation: place)
     }
@@ -150,8 +179,12 @@ import Testing
                 return .init(key: (55...88).filter { open.contains($0 % 12) }.min { (abs($0 - near), $0) < (abs($1 - near), $1) }!, on: beat, off: beat + 0.4, force: 1)
             }
         }
-        keys = notes.enumerated().flatMap { index, note in
-            let key = !isExact && index % 4 == 3 ? note.key + 1 : note.key, on = time(note.on)
+        let room = settings.room, lift = notes.map(\.key).min().map { room.lift($0, notes.map(\.key).max()!) } ?? 0
+        for index in notes.indices { notes[index].key = room.near(notes[index].key + lift) }
+        // A line that comes again has no bars of one's own after it.
+        keys = notes.filter { $0.on < exercise.beats }.enumerated().flatMap { index, note in
+            let open = exercise.moments[exercise.moment(at: note.on)].scale, astray = (note.key...).first { !open.contains($0 % 12) }!
+            let key = isAstray ? astray : !isExact && index % 4 == 3 ? note.key + 1 : note.key, on = time(note.on)
             return [(on, key, true), (max(on + 0.05, time(note.off) - 0.05), key, false)]
         }.sorted { ($0.0, $0.2 ? 1 : 0) < ($1.0, $1.2 ? 1 : 0) }.map { (at: $0.0, key: $0.1, isDown: $0.2) }
     }

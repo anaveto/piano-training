@@ -6,7 +6,7 @@
 import Foundation
 
 var failed = 0
-let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+let engraver = Engraver.own
 
 /// Names by what is played; every name with another one is a fault.
 func same(_ area: String, _ all: [(name: String, notes: String)]) {
@@ -46,19 +46,19 @@ func text(_ piece: Piece, _ from: Int? = nil) -> String {
     let first = { (own: Progression) in own.keys.min { abs($0.sharps) < abs($1.sharps) }! }
     var chords: [(name: String, notes: String)] = []
     var met: Set<String> = []
-    for group in Harmony().items.map(Harmony.group) where met.insert(group).inserted {
+    for group in Harmony().items().map(Harmony.group) where met.insert(group).inserted {
         let (own, voicing) = Harmony.split(group)!
         guard let exercise = HarmonyExercise(own, voicing, in: first(own), tempo: 80, pattern: .allCases[0], start: 0) else { continue }
         chords.append((group, text(try exercise.sheet.engraved(engraver, flows: true).piece)))
     }
     same("Progressions", chords)
-    same("Improvisation", Set(Solo().items.map { $0.split(separator: ":").prefix(2).joined(separator: ":") }).sorted().map { group in
+    same("Improvisation", Set(Solo().items().map { $0.split(separator: ":").prefix(2).joined(separator: ":") }).sorted().map { group in
         let (own, way) = Solo.split(group)!
         return (group, own.chords.map { "\($0.text) \($0.beats)" }.joined(separator: ",") + "\(way)\(own.isMinor)")
     })
     same("Rhythm", Skill.all.map { own in (own.id, "\(own.figures) \(own.metres) \(own.bars) \(own.swings) \(own.group == .tempo ? own.id : "")") })
 
-    // What sounds and what is answered, from the lowest note; Theory: what stands there, the passage too, what is asked in words, and what is answered, from the tonic.
+    // What sounds and what is answered, from the lowest note; Theory: what stands there, the passage and the circled places too, what is asked in words, and what is answered, from the tonic.
     func one(_ item: String, _ settings: Quiz) -> MusicKey { settings.keys(for: item, all: true).min { (abs($0.sharps), $0.rawValue) < (abs($1.sharps), $1.rawValue) }! }
     same("By ear", Quiz.items.compactMap { item in
         guard ![.melody, .voices, .side].contains(Quiz.kind(item)!), let own = Question(item, in: one(item, Quiz()), tempo: 90, given: true, phrase: 0) else { return nil }
@@ -69,7 +69,7 @@ func text(_ piece: Piece, _ from: Int? = nil) -> String {
         let key = one(item, Quiz(.theory))
         guard let own = Question.theory(item, in: key, tempo: 90), own.tune == nil else { return nil }
         let home = Question.tonic(key, from: 57).key, kind = Quiz.kind(item)!
-        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.example.map { "\($0.id) \($0.chosen) \(own.choices)" } ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "")")
+        return (item, "\(kind) \(key.isMinor) \(own.clef.map { "\($0)" } ?? "") \(own.asks ?? "") \(own.example.map { "\($0.id) \($0.chosen) \(own.choices)" } ?? "") \(own.figures ?? "") \(own.given.map { $0.map { $0.key - home } }) \(own.answer.map { $0.map { $0.key - home } }) \(kind == .signature ? item : "") \(own.fifths?.words(0, false) ?? "")")
     })
     // The book: what it prints in two grades counts as played in both.
     var book: [(name: String, notes: String)] = []

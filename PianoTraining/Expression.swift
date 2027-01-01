@@ -1,9 +1,10 @@
 import Foundation
+import os
 
 /// How an exercise was played apart from the right notes: the loudness that its signs ask for, the melody above the rest, the pedal.
 struct Expression {
     /// A key as it was struck. Times are ticks of the music.
-    struct Stroke { let tick: Int, key: Int, staff: Int, velocity: Int }
+    struct Stroke { let tick: Int, key: Int, staff: Int, velocity: Int; var isAccented = false }
     /// What was asked for, how much of it was right, and what is said of it.
     struct Result: Equatable { var right = 0, count = 0, text = "", missed: [Miss] = [] }
     /// Where something that was asked for did not come: the page shows it at the next note of that hand, or of both.
@@ -16,7 +17,8 @@ struct Expression {
     struct Fine { var level = 1.25, change = 0.0 }
 
     /// How hard the keys are usually struck from ppp to fff; what the settings say.
-    static var usual = [22.0, 32, 44, 56, 68, 82, 96, 110]
+    static var usual: [Double] { get { levels.withLock { $0 } } set { levels.withLock { $0 = newValue } } }
+    private static let levels = OSAllocatedUnfairLock(initialState: [22.0, 32, 44, 56, 68, 82, 96, 110])
     static let names = ["ppp", "pp", "p", "mp", "mf", "f", "ff", "fff"]
 
     static func velocity(_ level: Double) -> Double {
@@ -169,6 +171,23 @@ struct Expression {
         }
         result.text = "accents \(result.right) of \(result.count)"
         return result
+    }
+
+    /// Those with an accent against the others beside them in the same hand, two before and two after. It is told and not judged: pianists strike one in
+    /// four of them no harder.
+    static func accents(_ strokes: [Stroke]) -> String? {
+        let all = (0...1).flatMap { staff -> [Double] in
+            let moments = Dictionary(grouping: strokes.filter { $0.staff == staff }, by: \.tick).sorted { $0.key < $1.key }.map { _, own in
+                (isAccented: own.contains(where: \.isAccented), velocity: Double((own.contains(where: \.isAccented) ? own.filter(\.isAccented) : own).map(\.velocity).max()!))
+            }
+            return moments.indices.filter { moments[$0].isAccented }.compactMap { index in
+                let near = moments[max(0, index - 2)...min(moments.count - 1, index + 2)].filter { !$0.isAccented }.map(\.velocity)
+                return near.count < 2 ? nil : moments[index].velocity - near.reduce(0, +) / Double(near.count)
+            }
+        }
+        guard !all.isEmpty else { return nil }
+        let mean = Int((all.reduce(0, +) / Double(all.count)).rounded())
+        return "accents " + (mean > 0 ? "\(mean) louder" : mean < 0 ? "\(-mean) softer" : "as loud as the rest")
     }
 
     // MARK: Melody

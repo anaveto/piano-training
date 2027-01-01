@@ -64,6 +64,25 @@ import Testing
         try await app.close()
     }
 
+    /// A time signature that is not in the list is written into the field behind "Other…", and stands in the row; what cannot be read cannot be left with "Done".
+    @Test(arguments: [DynamicTypeSize.large, .accessibility5]) func anotherTimeSignature(_ type: DynamicTypeSize) async throws {
+        let app = try await page(type: type), row = "Listen time signature"
+        func shown() -> String { app.all.filter { $0.label!.hasPrefix(row) }.map { "\($0.label!) \($0.value ?? "")" }.joined(separator: " ") }
+        try await app.scroll(to: row, .button, begins: true)
+        try await app.choose("Other…", from: row)
+        try await app.write("2+2+3+2+2", in: row)
+        #expect(player.listenMetre == .fourFour)
+        try await app.type("/8")
+        try await app.see("11/8 (2+2+3+2+2)")
+        try await app.tap("Done with the time signature")
+        try await app.wait(5, "\(shown())") { player.listenMetre == Metre([2, 2, 3, 2, 2], 8) && shown().contains("11/8 (2+2+3+2+2)") }
+        isKept()
+        // At the largest text three entries stand whole in the menu.
+        try await app.choose("4/4", from: row)
+        try await app.wait(5, "\(shown())") { player.listenMetre == .fourFour && shown().contains("4/4") }
+        try await app.close()
+    }
+
     /// Listening, the arrows go from sound to sound and the clicks go on: the piano plays the one that stands there, each kind at its own loudness.
     @Test func arrowsWhileListening() async throws {
         (player.subdivisionLevel, player.listenTempo) = (50, 200)
@@ -108,11 +127,13 @@ import Testing
         try await after("not the next sound") { $0.contains { $0.drum == 78 } }
         try await app.turn("Metronome from the piano")
         #expect(!player.clicksOnKeyboard)
-        try await Task.sleep(for: .seconds(0.3))
-        // Two seconds are four beats.
-        let quiet = Visit.clicks.count
-        try await Task.sleep(for: .seconds(2))
-        #expect(Visit.clicks.count == quiet)
+        // What was sent already may still come; then four beats, two seconds, without one.
+        var heard = Visit.clicks.count, since = Date.now
+        try await app.wait(10, "the piano clicks on") {
+            let now = Visit.clicks.count
+            if now != heard { (heard, since) = (now, .now) }
+            return since.timeIntervalSinceNow < -2
+        }
         try await app.turn("Metronome from the piano")
         try await after("the piano does not click again") { $0.contains { $0.drum == 78 } }
         isKept()
@@ -128,7 +149,7 @@ import Testing
         try await app.wait(10, "Piano-B") { Drawn.midi.connected?.name == "Piano-B" }
         let before = Visit.clicks.count
         player.startListening()
-        try await Task.sleep(for: .seconds(2))
+        try await Task.sleep(for: .seconds(2))   // fixed wait: four beats, in which no click may come
         #expect(player.isListening && Visit.clicks.count == before)
         player.stopListening()
         try await app.tap("Piano-A", begins: true)
@@ -164,29 +185,29 @@ import Testing
     @Test func hiddenSounds() async throws {
         player.keyboardBeatSound = try #require(PianoDrumSound(note: 80))
         let app = try await page()
-        try await app.scroll(to: "Hide Mute Triangle, keyboard beat sound")
-        try await app.tap("Hide Mute Triangle, keyboard beat sound")
+        // The rows do not all stand on the page at once.
+        func press(_ name: String) async throws { try await app.scroll(to: name, .button); try await app.tap(name) }
+        try await press("Hide Mute Triangle, keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Open Triangle" && player.hiddenKeyboard.away.map(\.name) == ["Mute Triangle"])
-        try await app.tap("Previous keyboard beat sound")
+        try await press("Previous keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Open Cuica")
-        try await app.scroll(to: "Show 1 hidden sounds")
-        try await app.tap("Show 1 hidden sounds")
-        try await app.tap("Next keyboard beat sound")
+        try await press("Show 1 hidden sounds")
+        try await press("Next keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Mute Triangle")
-        try await app.tap("Bring back Mute Triangle, keyboard beat sound")
-        try await app.tap("Done with hidden sounds")
+        try await press("Bring back Mute Triangle, keyboard beat sound")
+        try await press("Done with hidden sounds")
         #expect(player.keyboardBeatSound.name == "Mute Triangle" && player.hiddenKeyboard.away.isEmpty)
-        try await app.tap("Hide Mute Triangle, keyboard beat sound")
-        try await app.tap("Hide Korg KDM-3, iPad beat sound")
+        try await press("Hide Mute Triangle, keyboard beat sound")
+        try await press("Hide Korg KDM-3, iPad beat sound")
         #expect(player.ipadBeatSound.name == "Piano Marvel" && player.ipadSubdivisionSound.name == "Piano Marvel")
         try await app.see("Show 2 hidden sounds")
         isKept()
         // Looked at only: the choice is the one of before.
         let before = player.keyboardBeatSound
-        try await app.tap("Show 2 hidden sounds")
-        try await app.tap("Next keyboard beat sound")
+        try await press("Show 2 hidden sounds")
+        try await press("Next keyboard beat sound")
         #expect(player.keyboardBeatSound.name == "Mute Triangle")
-        try await app.tap("Done with hidden sounds")
+        try await press("Done with hidden sounds")
         #expect(player.keyboardBeatSound == before)
         try await app.close()
     }
@@ -222,6 +243,25 @@ import Testing
         #expect(last.frame.minY >= first.frame.maxY && last.frame.maxX <= Drawn.upright.width, "\(first.frame), \(last.frame)")
         try await app.tap("200, Listen tempo")
         #expect(player.listenTempo == 200)
+        try await app.close()
+    }
+
+    /// VoiceOver finds the wheel where its row is, wherever the window stands on the screen, reads name and number, and turns it by one, never beyond its ends.
+    @Test(arguments: [(Drawn.upright, 0), (CGSize(width: 585, height: 1180), 235), (CGSize(width: 375, height: 1000), 223)]) func wheelForVoiceOver(_ size: CGSize, _ left: CGFloat) async throws {
+        let app = try await Visit(on: PaperList { MetronomeListenTempoRow() }, size)
+        try await app.tap("30, Listen tempo")
+        app.drawn.window.center.x += left
+        func find(_ one: NSObject) -> NSObject? { one.accessibilityLabel == "Listen tempo" && one.accessibilityTraits.contains(.adjustable) ? one : Drawn.children(one).lazy.compactMap(find).first }
+        let wheel = try #require(find(app.drawn.window)), picker = try #require(app.drawn.views(UIPickerView.self).first), row = try #require(picker.superview)
+        let screen = app.drawn.window.windowScene!.screen.coordinateSpace, own = row.convert(row.bounds, to: screen), told = wheel.accessibilityFrame
+        #expect(abs(told.minX - own.minX) < 1 && abs(told.width - own.width) < 1 && abs(told.minY - own.minY) < 1 && abs(told.height - own.height) < 1, "told \(told), its row \(own)")
+        #expect(own.minX > left && own.maxX < left + size.width)
+        #expect(wheel.accessibilityValue == "30 quarter notes a minute")
+        wheel.accessibilityIncrement()
+        try await app.wait(5, "one more, \(player.listenTempo)") { player.listenTempo == 31 && wheel.accessibilityValue == "31 quarter notes a minute" && picker.selectedRow(inComponent: 0) == 31 - MetronomeAudition.tempoRange.lowerBound }
+        for _ in 0..<40 { wheel.accessibilityDecrement() }
+        try await app.wait(5, "not beyond its end, \(player.listenTempo)") { player.listenTempo == max(MetronomeAudition.tempoRange.lowerBound, 31 - 40) }
+        isKept()
         try await app.close()
     }
 

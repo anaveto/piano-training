@@ -12,16 +12,25 @@ func check(_ right: Bool, _ what: String) {
 
 struct Entry: Decodable { let id: String, title: String, composer: String, offset: Int, length: Int }
 func scores(_ file: String) throws -> [(String, Sheet)] {
-    let data = try Data(contentsOf: URL(fileURLWithPath: file), options: .mappedIfSafe), length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+    let data = try Data(contentsOf: URL(fileURLWithPath: file), options: .mappedIfSafe)
+    guard data.count > 8 else { throw CocoaError(.fileReadCorruptFile) }
+    let length = Int(UInt32(littleEndian: data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: UInt32.self) }))
+    guard length <= data.count - 8 else { throw CocoaError(.fileReadCorruptFile) }
     var bad: [String] = []
     let out = try JSONDecoder().decode([Entry].self, from: data[8..<8 + length]).compactMap { entry -> (String, Sheet)? in
+        guard entry.offset >= 0, entry.length >= 0, entry.offset + entry.length <= data.count else { bad.append("\(entry.id) is cut off"); return nil }
         do { return ("\(entry.composer): \(entry.title)", try Sheet(file: (Data(data[entry.offset..<entry.offset + entry.length]) as NSData).decompressed(using: .lzma) as Data)) } catch { bad.append("\(entry.id): \(error)"); return nil }
     }
     check(bad.isEmpty, "\(out.count) scores open, \(bad.count) do not: \(bad.prefix(8))")
     return out
 }
 
-let all = try scores(CommandLine.arguments[1])
+let all = reading(CommandLine.arguments[1]) { try scores(CommandLine.arguments[1]) }
+// Each score that is long enough gets a level from its notes, by the numbers that the app brings.
+if let file = Bundle.main.url(forResource: "Levels", withExtension: "list"), let notes = try JSONDecoder().decode(LevelGuess.self, from: (Data(contentsOf: file) as NSData).decompressed(using: .lzma) as Data).notes {
+    let none = all.filter { LevelNotes.counts($0.1) != nil && notes.level($0.1) == nil }, short = all.count { LevelNotes.counts($0.1) == nil }
+    check(none.isEmpty, "a level from the notes: \(none.count) scores without one, as \(none.prefix(3).map(\.0)); \(short) are too short")
+}
 var lengths: [Int: Int] = [:]
 for (name, sheet) in all {
     let work = Work(id: "x", sheet: sheet, source: .own), sections = work.sections
@@ -158,9 +167,27 @@ if piece.sections.count > 1 {
     check(piece.next == .join(piece.joins[0]) || piece.hold(piece.joins[0]) >= .firm, "then the two are joined")
 }
 for _ in 0..<3 { play(bars, 1, day: 5) }
-check(piece.next == .whole, "all firm: the whole piece with the beat")
+check(piece.next(on: 5) == .whole, "all firm: the whole piece with the beat")
 piece.way!.wholes = [.init(day: 5, share: 0.97, slow: 0)]
-check(piece.next == .free, "at last freely")
+check(piece.next(on: 6) == .free, "at last freely")
+// It comes back.
+check(!piece.isBack(on: 11) && piece.isBack(on: 12), "a week without it: it is back")
+let hard = piece.spots
+check(!hard.isEmpty && hard.count <= 3 && hard.allSatisfy { $0.count <= 4 } && hard.contains { $0.lowerBound == first.lowerBound }, "its hard spots are where it went wrong: \(hard)")
+var back = piece
+for spot in hard {
+    check(back.next(on: 12) == .spot(spot), "first the hard spot \(spot)")
+    for bar in spot { back.plays[bar]! += [Work.Play(share: 1, day: 12)] }
+}
+check(back.next(on: 12) == .whole, "then the whole piece")
+for bar in bars { back.plays[bar]! += [Work.Play(share: 0.9, day: 12)] }
+check(!back.isBack(on: 12) && !back.isBack(on: 18) && back.isBack(on: 19), "played as a whole: it rests for a week, however it went")
+var stuck = piece
+for _ in 0..<3 { for bar in hard[0] { stuck.plays[bar]! += [Work.Play(share: 0.5, day: 12)] } }
+check(stuck.next(on: 12) != .spot(hard[0]), "three wrong tries are enough for a day")
+var smooth = piece
+smooth.plays = Dictionary(uniqueKeysWithValues: bars.map { ($0, [Work.Play(share: 1, day: 1)]) })
+check(smooth.spots.isEmpty && smooth.next(on: 12) == .whole, "without a hard spot the whole piece comes at once")
 piece.way!.begins = [0, 3, 3, 99]
 check(piece.sections == [0..<3, 3..<piece.sheet.bars.count], "sections as the user sets them, wrong places left out")
 var one = piece

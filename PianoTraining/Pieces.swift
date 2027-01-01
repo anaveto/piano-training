@@ -37,6 +37,19 @@ struct Work: Codable, Equatable, Identifiable {
     var photo: Int?
     /// Where the page asks for swing was read; nothing in pieces from before the app did so.
     var readsSwing: Bool?
+    /// What the score says of swing, by bar, while the user has it the other way.
+    var scoreSwing: [Int: Int]?
+
+    var isSwung: Bool { sheet.bars.contains { $0.swing ?? 0 > 0 } }
+    /// Two eighths are a beat somewhere in it.
+    var canSwing: Bool { sheet.bars.contains { $0.time.map { $0.unit < 8 } ?? false } }
+    /// All of it swung, or all even; the next time as the score has it.
+    mutating func turnSwing() {
+        let old = scoreSwing, isOn = isSwung
+        scoreSwing = old == nil ? Dictionary(uniqueKeysWithValues: sheet.bars.indices.compactMap { bar in sheet.bars[bar].swing.map { (bar, $0) } }) : nil
+        for bar in sheet.bars.indices { sheet.bars[bar].swing = old?[bar] }
+        if old == nil, !isOn { sheet.bars[0].swing = 8 }
+    }
     /// Whether it is as the app reads a file now. Nothing in pieces from before it told silence from rounding, no once they are mended, yes when their file was looked at, too.
     var isMended: Bool? = true
     /// Made in Technique from a few bars: no piece, and in no list of them (FewBars.swift).
@@ -70,6 +83,7 @@ struct Work: Codable, Equatable, Identifiable {
             excerpt.bars = isExercise == true && excerpt.bars == 0..<old.count ? 0..<new.bars.count : first..<last + 1
             return excerpt
         }
+        scoreSwing = scoreSwing.map { own in Dictionary(own.compactMap { bar, unit in place.indices.contains(bar) ? place[bar].map { ($0, unit) } : nil }) { first, _ in first } }
         sheet = new
     }
 
@@ -129,8 +143,8 @@ final class Pieces {
         let title: String, entries: [Entry]
         fileprivate let file: Data
 
-        fileprivate init?(_ id: String, _ title: String) {
-            guard let url = Bundle.main.url(forResource: id, withExtension: "pieces") else {
+        init?(_ id: String, _ title: String, _ url: URL? = nil) {
+            guard let url = url ?? Bundle.main.url(forResource: id, withExtension: "pieces") else {
                 log.notice("no shelf \(id, privacy: .public) in this copy of the app")
                 return nil
             }
@@ -151,9 +165,9 @@ final class Pieces {
         /// The composers or other headings as they stand in the file, each once.
         var headings: [String] { entries.reduce(into: []) { if $0.last != $1.heading, !$0.contains($1.heading) { $0.append($1.heading) } } }
     }
-    @ObservationIgnored private(set) lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
+    @ObservationIgnored lazy var shelves = [Shelf("Own", "My scores"), Shelf("Studies", "Studies"), Shelf("Chorales", "Hymns and chorales")].compactMap { $0 }
     /// The scores of the pieces on the page Repertoire, by their number there.
-    @ObservationIgnored private(set) lazy var scores = Shelf("Repertoire", "Repertoire")
+    @ObservationIgnored lazy var scores = Shelf("Repertoire", "Repertoire")
 
     init(_ folder: URL = .applicationSupportDirectory.appending(path: "pieces")) {
         self.folder = folder
@@ -277,6 +291,36 @@ final class Pieces {
         return piece
     }
 
+    /// The file of a ready score by the id of its piece, "repertoire-bach-bwv846".
+    private func text(of id: String) -> Data? {
+        let parts = id.split(separator: "-", maxSplits: 1)
+        guard parts.count == 2, let shelf = (shelves + [scores].compactMap { $0 }).first(where: { $0.id.lowercased() == parts[0] }), let entry = shelf.entries.first(where: { $0.id == parts[1] }) else { return nil }
+        return try? shelf.text(entry)
+    }
+
+    /// Ready scores that this version of the app has right: what was opened of them before takes the mended notes, where the user changed nothing in it and its bars are the same ones. `text`: the checks give files of their own.
+    func renew(_ text: ((String) -> Data?)? = nil) {
+        for var piece in all where piece.source == .own {
+            guard let old = kept(piece.id, "musicxml"), let own = (text ?? self.text)(piece.id), own != old, var was = try? Sheet(file: old), var new = try? Sheet(file: own) else { continue }
+            for bar in was.bars.indices where bar < piece.sheet.bars.count { was.bars[bar].swing = piece.sheet.bars[bar].swing }
+            let isSame = was.cleared.bars == piece.sheet.cleared.bars
+            guard isSame, new.bars.count == was.bars.count else {
+                log.notice("ready score \(piece.id, privacy: .public) stays as it was opened: \(isSame ? "its bars are other ones" : "changed since")")
+                continue
+            }
+            // Swing that the user turned stays turned.
+            if piece.scoreSwing != nil {
+                piece.scoreSwing = Dictionary(uniqueKeysWithValues: new.bars.indices.compactMap { bar in new.bars[bar].swing.map { (bar, $0) } })
+                for bar in was.bars.indices { new.bars[bar].swing = was.bars[bar].swing }
+            }
+            (new.title, new.composer) = (piece.sheet.title, piece.sheet.composer)
+            piece.sheet = new
+            save(piece)
+            keep(own, "musicxml", of: piece.id)
+            log.notice("ready score \(piece.id, privacy: .public) taken anew")
+        }
+    }
+
     // MARK: What is practised
 
     /// A passage in a key, in its own one from memory ("heart"), or in its piece ("in"), as the course names it: "3f2a91bc/1:7".
@@ -289,9 +333,11 @@ final class Pieces {
 
     /// The passages in the order in which they come in: each in its own key, then in its neighbours by the circle of fifths, all 15
     /// signatures; at last within its piece. From memory it comes once it is known in its own key (Course.swift).
-    var items: [String] {
+    var items: [String] { items(on: .whole) }
+    /// Those that lie on the keys that there are.
+    func items(on room: Room) -> [String] {
         var out: [(place: Int, item: String)] = []
-        for piece in all.reversed() { for excerpt in piece.excerpts where excerpt.isOn { out += items(of: excerpt, piece).enumerated().map { ($0.offset, $0.element) } } }
+        for piece in all.reversed() { for excerpt in piece.excerpts where excerpt.isOn { out += items(of: excerpt, piece, on: room).enumerated().map { ($0.offset, $0.element) } } }
         return out.enumerated().sorted { ($0.element.place, $0.offset) < ($1.element.place, $1.offset) }.map(\.element.item)
     }
 
@@ -303,14 +349,16 @@ final class Pieces {
     }
 
     /// The same of one passage.
-    func items(of excerpt: Excerpt, _ piece: Work) -> [String] {
+    func items(of excerpt: Excerpt, _ piece: Work, on room: Room = .whole) -> [String] {
         let own = piece.sheet.sharps(at: excerpt.bars.lowerBound), mode = piece.sheet.isMinor ? 22 : 7
         var sheet = piece.sheet.excerpt(excerpt.bars, after: excerpt.after)
         if let apart = excerpt.apart { sheet = sheet.doubled(apart) }
         // A key in which a part of it would lie beside the keyboard is left out.
         guard let range = sheet.range, sheet.fits(own, range) else { return [] }
-        let keys = (-7...7).filter { sheet.fits($0, range) }.sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
+        let keys = (-7...7).filter { sheet.fits($0, range, room) }.sorted { (abs($0 - own), -$0) < (abs($1 - own), -$1) }
         let all = keys.map { "\(excerpt.id):\(mode + $0)" }
+        // On fewer keys it waits where its own key does not lie on them.
+        guard keys.first == own || room.isWhole else { return [] }
         return [all[0], "\(excerpt.id):heart"] + all.dropFirst() + (excerpt.bars.count < piece.sheet.bars.count && excerpt.apart == nil ? ["\(excerpt.id):in"] : [])
     }
 
@@ -347,6 +395,8 @@ final class Pieces {
 
     /// The tempo of each bar, from the first one on, when a piece was last played freely.
     @ObservationIgnored var freely: (id: String, first: Int, tempos: [Double?])?
+    /// Where "Too easy" and "Too hard" led on the page of a step of "Learn it step by step", with each bar's results before that; no step: slower, or easier, than it asks.
+    @ObservationIgnored var stepped: (stage: Work.Stage?, before: [Int: [Work.Play]])?
 
     /// How each bar went; the last forty times are kept.
     func played(_ id: String, _ plays: [Int: Work.Play]) {

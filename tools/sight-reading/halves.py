@@ -32,7 +32,9 @@ if __name__ == '__main__':
         for at in range(16, 16 + 28 * count, 28):
             work, bar = struct.unpack_from('<2H', data, at); bars, _, _, *metre = data[at + 8:at + 13]
             if metre == [4, 4]: wanted.setdefault(works[work]['id'], []).append((bar, bars))
-    paths = {x['id']: x['path'] for x in json.load(open(sys.argv[1])) if x['id'] in wanted}
+    # An exercise of Rhythms.scores has the id of its piece with an r after it.
+    sources = {x['id']: x['path'] for x in json.load(open(sys.argv[1]))}
+    paths = {id: path for id in wanted if (path := sources.get(id) or (sources.get(id[:-1]) if id.endswith('r') else None))}
     out = []
     with Pool(3) as pool:
         for id, error, found in pool.imap_unordered(halves, sorted(paths.items()), chunksize=20):

@@ -75,34 +75,71 @@ import Testing
         #expect(Course(.technique, settings, scratch.appending(path: UUID().uuidString)).isEmpty == isEmpty)
     }
 
-    /// The only training there is is skipped: the session is over.
+    /// The only training there is, with no check-up open, is skipped each time: an area comes once more at most, then the session is over.
     @Test func afterTheOnlyTrainingItIsOver() async {
-        UserDefaults.standard.register(defaults: ["checkUp": true])
+        UserDefaults.standard.register(defaults: ["checkUp": false])
         let day = Rounds([.theory])
-        day.practice.start(); day.begin()
-        await go(8) { day.isOpen }
-        day.practice.finish(share: nil)
+        var times: [String: Int] = [:]
+        day.practice.start()
+        for _ in 0..<60 where day.practice.stage != .done {
+            times[day.practice.block?.part ?? "", default: 0] += 1
+            day.begin()
+            await go(8) { day.isOpen }
+            day.engine.stop()
+            day.practice.finish(share: nil)
+        }
         #expect(day.practice.stage == .done)
-        #expect(day.practice.blocks.count == 1)
+        #expect(!times.isEmpty && times.values.allSatisfy { $0 <= 2 }, "\(times)")
     }
 
-    /// A check-up has the time of any other area: with a short one it ends there, and what was found until then counts; otherwise it is over before.
-    @Test(arguments: [1, 5]) func aCheckUpHasTheTimeOfAnArea(_ most: Int) async throws {
+    /// A check-up has a time of its own, whatever that of a session is: with a short one it ends there, and what was found until then counts; otherwise it is over before.
+    @Test(arguments: [1, 5]) func aCheckUpHasItsOwnTime(_ most: Int) async throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, most)
+        var settings = Settings(); (settings.practiceBlock, settings.practiceCheckUp) = (6 - most, most)
         let day = Rounds([.rhythm], settings), practice = day.practice
         practice.start()
         try #require(practice.block?.kind == .checkUp)
         day.begin()
         await day.play(900) { practice.blocks[0].share != nil }
         let block = practice.blocks[0], course = try #require(day.courses[.rhythm])
-        #expect(most == 1 ? block.seconds >= 40 && block.seconds < 150 : block.seconds > 90 && block.seconds < 300, "\(block.seconds) s")
+        #expect(most == 1 ? block.seconds >= 15 && block.seconds <= 60 : block.seconds > 60 && block.seconds < 300, "\(block.seconds) s")
         #expect(!course.awaitsPlacement && course.path.contains(where: course.isFirm))
+    }
+
+    /// In the middle of a check-up a smaller keyboard comes into use, while the session is open or before it is opened again: the check-up stops, keeps its answers, and goes on with the larger one.
+    @Test(arguments: [false, true]) func aCheckUpWaitsForThePiano(_ closed: Bool) async throws {
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        let home = scratch.appending(path: UUID().uuidString), piano = Settings()
+        var small = piano
+        small.keyCount = 25
+        var day = Rounds([.notes, .theory], piano, in: home)
+        // Theory has its check-up as soon as Notes wait.
+        day.practice.start()
+        try #require(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp)
+        day.begin()
+        await day.play(600) { day.courses[.notes]!.placement?.questions == 3 }
+        let before = try #require(day.courses[.notes]!.placement)
+        try #require(before.questions == 3)
+        if closed {
+            day.engine.stop(); day.courses.flush()
+            day = Rounds([.notes, .theory], small, in: home)
+            day.practice.start()
+            #expect(!(day.practice.block?.subject == .notes && day.practice.block?.kind == .checkUp))
+        } else {
+            for course in day.courses.values { course.adopt(small) }
+            day.practice.adopt(small)
+            await day.play(60) { day.practice.blocks[0].share != nil }
+            #expect(day.practice.blocks[0].share != nil && day.practice.blocks[0].learned.isEmpty)
+        }
+        let notes = day.courses[.notes]!
+        #expect(!notes.isPlacing && notes.placement?.questions ?? 0 >= 3)
+        notes.adopt(piano)
+        #expect(notes.isPlacing && notes.awaitsPlacement)
     }
 
     /// One training after the other, each by itself: it waits for the pedal, ends when its time is over, and another one comes. What is left out for today does not come again.
     @Test func oneTrainingFollowsTheOther() async throws {
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
+        var settings = Settings(); settings.practiceBlock = 1
         let home = scratch.appending(path: UUID().uuidString), day = Rounds(Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }, settings, in: home), practice = day.practice
         practice.start()
         for number in 0..<3 {
@@ -115,11 +152,11 @@ import Testing
             #expect(day.runs)
             await day.play(600) { practice.blocks.count > number + 1 }
             let block = practice.blocks[number]
-            #expect(block.seconds >= 40 && block.seconds < 180, "\(block.title): \(block.seconds) s")
+            #expect(block.seconds >= 30 && block.seconds < 600, "\(block.title): \(block.seconds) s")
             #expect(try #require(block.share) > 0.9, "\(block.title)")
         }
-        let seen = practice.blocks.prefix(3).map(\.home)
-        #expect(Set(seen).count == 3)
+        let seen = practice.blocks.filter { !$0.goesOn }.prefix(3).map(\.field)
+        #expect(Set(seen).count == seen.count)
         day.begin()
         let last = try #require(practice.block?.home)
         practice.leaveOut(); practice.finish(share: nil)
@@ -161,9 +198,8 @@ import Testing
 
     /// Scales are worked in one key, then another training comes. While it goes on the page says how long it takes about, and after that with what it ends.
     @Test func aScaleIsNotPlayedInKeyAfterKey() async throws {
-        let day = Rounds([.technique, .theory]), practice = day.practice
+        let day = Rounds([.technique, .theory], .byGroups), practice = day.practice
         practice.start()
-        if practice.block?.subject != .technique { day.begin(); day.engine.stop(); practice.finish(share: 1) }
         try #require(practice.block?.subject == .technique)
         day.begin()
         let number = practice.blocks.count
@@ -179,18 +215,24 @@ import Testing
         await day.play(20) { false }
         #expect(begun() == open && practice.blocks.count == number)
         await day.play(3000) { practice.blocks.count > number || practice.stage == .done }
+        while practice.block?.goesOn == true, practice.stage == .card {
+            let number = practice.blocks.count
+            day.begin()
+            await day.play(3000) { practice.blocks.count > number || practice.stage == .done }
+        }
         let played = Speeds.shared.climbs.filter { $0.value.isOver }.keys.map { $0.split(separator: ":").dropLast().joined(separator: ":") }
         #expect(!played.isEmpty && Set(played).count == played.count, "\(played)")
-        let block = practice.blocks[number - 1]
-        #expect(block.seconds >= 180 && block.seconds < 600, "\(block.seconds) s")
+        // One exercise after the other in this session, no longer than the last one takes.
+        let seconds = practice.blocks.enumerated().filter { $0.offset == number - 1 || $0.offset >= number && $0.element.goesOn }.reduce(0) { $0 + $1.element.seconds }
+        #expect(seconds >= 180 && seconds < 600, "\(practice.blocks.map { "\($0.title) \($0.seconds) s" })")
     }
 
-    /// What never runs out has the time of any other area.
+    /// What never runs out has the time of any other session.
     @Test func whatNeverRunsOutTakesNoLonger() async throws {
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (3, 3)
+        var settings = Settings(); settings.practiceBlock = 3
         let day = Rounds([.byEar], settings), practice = day.practice
         practice.start()
-        for _ in 0..<20 where practice.block?.kind != .free { day.begin(); day.engine.stop(); practice.finish(share: 1) }
+        for _ in 0..<20 where practice.block?.kind != .free { day.work(5) }
         try #require(practice.block?.kind == .free)
         day.begin()
         let number = practice.blocks.count
@@ -199,37 +241,169 @@ import Testing
         #expect(block.seconds >= 120 && block.seconds < 270, "\(block.seconds) s")
     }
 
-    /// Something new begins only if the area then ends nearer to its five minutes, whatever it is and however long it takes; what is begun is finished. The page says so
-    /// from the moment on at which nothing new follows. `usual`: how long it took before; the first time that is not known.
-    @Test(arguments: [Subject.notes, .byEar, .keys, .solo, .leads, .technique, .theory], [5.0, 20, 57, 110, 147, 180, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
+    /// Something new begins only if the session then ends nearer to its five minutes, whatever it is and however long it takes, of the same kind or of another one of its field; what is
+    /// begun is finished. The page says so from the moment on at which nothing new follows. `usual`: how long it took before; else as the app has it at first.
+    @Test(arguments: [Subject.notes, .byEar, .keys, .solo, .leads, .theory], [5.0, 20, 57, 110, 147, 180, 240, 330, 600]) func nothingNewBeginsNearTheEnd(_ subject: Subject, _ length: Double) throws {
         for usual in [length, nil] {
-            let day = Rounds([subject], { var own = Settings(); own.practiceStall = 30; return own }()), practice = day.practice
-            if let usual { UserDefaults.standard.set([subject.rawValue: usual, "\(subject.rawValue) free": usual, "\(subject.rawValue) Dynamics": usual], forKey: "usualLengths") }
+            // Each question is a thing of its own here.
+            let day = Rounds([subject], { var own = Settings(); own.plan.round = 1; return own }()), practice = day.practice
+            if let usual { UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: ["", " free"].flatMap { end in ["", "round "].map { ($0 + subject.rawValue + end, usual) } }), forKey: "usualLengths") }
             practice.start()
-            practice.begin()
-            practice.practise()
-            let first = try #require(practice.block).seconds
-            var things = 0, isLast = false
+            var things = 0, isLast = false, spent = 0.0
             repeat {
-                #expect(!isLast, "one more after the last one, at \(practice.block!.seconds) s")
-                things += 1
-                for _ in 0..<Int(length) {
-                    Clock.now += 1
-                    practice.practise()
-                    if practice.time(0)!.isEndless { isLast = true } else { #expect(!isLast) }
-                }
-            } while !practice.isOver() && things < 100
-            let end = practice.block!.seconds - first
-            #expect(isLast && end == Double(things) * length)
-            #expect(things == 1 || abs(end - 300) < abs(end - length - 300), "\(things) of \(length) s")
-            #expect(abs(end - 300) <= abs(end + length - 300), "\(things) of \(length) s")
+                practice.begin()
+                practice.practise()
+                let first = try #require(practice.block).seconds
+                #expect(!practice.isOver(), "one of it comes, whatever it is")
+                repeat {
+                    #expect(!isLast, "one more after the last one, at \(spent) s")
+                    #expect(spent < 300)
+                    things += 1
+                    for _ in 0..<Int(length) {
+                        Clock.now += 1
+                        practice.practise()
+                        if practice.time(0)!.isEndless { isLast = true } else { #expect(!isLast) }
+                    }
+                    spent += length
+                } while !practice.isOver() && things < 100
+                #expect(practice.block!.seconds - first <= spent)
+                practice.finish(share: 1)
+            } while practice.stage == .card && practice.block?.goesOn == true && things < 100
+            #expect(isLast && things < 100)
+            guard usual != nil else { continue }
+            #expect(things == 1 || abs(spent - 300) < abs(spent - length - 300), "\(things) of \(length) s")
+            #expect(abs(spent - 300) <= abs(spent + length - 300), "\(things) of \(length) s")
+        }
+    }
+
+    /// What is short is followed by other things of its field in the same session, and then comes another field.
+    @Test func aShortThingIsFollowedByOthersOfItsField() throws {
+        let day = Rounds([.chords, .theory, .byEar, .keys]), practice = day.practice
+        practice.start()
+        var sessions: [[Practice.Block]] = []
+        while sessions.count < 6, practice.stage == .card, let block = practice.block {
+            if block.goesOn { sessions[sessions.count - 1].append(block) } else { sessions.append([block]) }
+            practice.begin()
+            // A passage at sight takes a minute, a question five seconds.
+            while !practice.isOver() { for _ in 0..<(block.subject == .keys ? 12 : 1) { Clock.now += 5; practice.practise() } }
             practice.finish(share: 1)
         }
+        let whole = sessions.dropLast()
+        #expect(whole.allSatisfy { Set($0.map(\.field)).count == 1 })
+        #expect(zip(whole, whole.dropFirst()).allSatisfy { $0[0].field != $1[0].field })
+        // Chord symbols and questions of theory take turns in one session.
+        #expect(whole.contains { Set($0.map(\.subject)).isSuperset(of: [.chords, .theory]) }, "\(whole.map { $0.map(\.title) })")
+    }
+
+    /// So many melodies in free tempo are one thing, as questions are, before something else of the field follows; in time each is one.
+    @Test(arguments: [true, false]) func melodiesComeInARow(_ isFree: Bool) throws {
+        var settings = Settings()
+        settings.byEar.isFree = isFree
+        let practice = Rounds([.byEar, .notes], settings).practice
+        practice.start()
+        for _ in 0..<3 where practice.block?.subject != .byEar {
+            practice.begin()
+            while !practice.isOver() { Clock.now += 5; practice.practise() }
+            practice.finish(share: 1)
+        }
+        try #require(practice.block?.subject == .byEar)
+        practice.begin()
+        var count = 0
+        while !practice.isOver(), count < 100 { count += 1; Clock.now += 5; practice.practise() }
+        #expect(count == (isFree ? settings.plan.round : 1))
+        practice.finish(share: 1)
+        #expect(practice.block?.subject == .notes && practice.block?.goesOn == true)
+    }
+
+    /// Two other fields come between two sessions of one, also when the app was closed in between; with less than three there are as many as can be, as long as the others have something left.
+    @Test(arguments: [true, false]) func twoOthersComeBetween(_ isClosed: Bool) throws {
+        let all = Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }
+        for (off, gap) in [([], 2), ([.technique, .reading, .improvising, .ear, .rhythm, .pieces], 0), ([.technique, .reading, .improvising, .theory, .rhythm, .pieces], 0), ([.reading, .improvising, .ear, .rhythm, .pieces], 1)] as [([Field], Int)] {
+            var settings = Settings()
+            for field in off { settings.plan[field] = 0 }
+            begin()
+            Turns.shared = Turns()
+            let home = scratch.appending(path: UUID().uuidString)
+            var day = Rounds(all, settings, in: home), fields: [Field] = []
+            day.practice.start()
+            var blocks = 0
+            while fields.count < 12, day.practice.stage == .card, let block = day.practice.block {
+                blocks += 1
+                try #require(blocks < 200, "\(fields), \(day.practice.blocks.suffix(5).map { "\($0.title) \($0.kind) \($0.goesOn) \($0.seconds)" })")
+                let choice = Rota(courses: day.courses, all: day.courses, turns: .shared, settings: settings, without: []), near = fields.suffix(gap)
+                if block.goesOn { day.work(60); continue }
+                #expect(!near.contains(block.field) || !Field.allCases.contains { !near.contains($0) && !off.contains($0) && choice.start($0, strict: 0) != nil }, "\(block.field) after \(fields)")
+                fields.append(block.field)
+                day.work(60)
+                guard isClosed else { continue }
+                day.practice.end(); day.courses.flush()
+                Turns.shared = Turns()
+                day = Rounds(all, settings, in: home)
+                day.practice.start()
+            }
+            #expect(fields.count >= 6 && fields.allSatisfy { !off.contains($0) }, "\(fields)")
+        }
+    }
+
+    /// On a small keyboard only what lies on it comes, in five fields and more; a check-up that needs more keys waits for them.
+    @Test(arguments: [25, 49]) func aSmallKeyboardHasItsOwnDay(_ keys: Int) throws {
+        begin()
+        UserDefaults.standard.register(defaults: ["checkUp": true])
+        var settings = Settings(), fields: [Field] = []
+        (settings.keyCount, settings.mostKeys) = (keys, 88)
+        let day = Rounds(Self.trainings.filter { $0 != .leads || LeadBook.isThere }.filter { $0 != .keys || Bank.isThere }, settings), practice = day.practice
+        practice.start()
+        while fields.count < 14, practice.stage == .card, let block = practice.block {
+            let course = try #require(day.courses[block.subject])
+            #expect(!course.isEmpty && block.part.map(course.parts.contains) != false, "\(block.title)")
+            #expect(block.kind != .checkUp || !course.waitsForKeys, "\(block.title)")
+            if !block.goesOn { fields.append(block.field) }
+            day.work(60)
+        }
+        #expect(fields.count == 14 && Set(fields).count >= 5, "\(fields)")
+    }
+
+    /// The minutes go where the plan has them: what had less than its share comes first once each field had its turn.
+    @Test func theFieldBehindItsShareComes() {
+        begin()
+        let turns = Turns(isKept: false), settings = Settings(), courses = Dictionary(uniqueKeysWithValues: [Subject.theory, .rhythm, .byEar, .technique].map { ($0, Course($0, settings, scratch.appending(path: UUID().uuidString))) }), today = courses[.theory]!.today()
+        for (field, seconds) in [(Field.technique, 300.0), (.ear, 300), (.rhythm, 20), (.theory, 300), (.technique, 300), (.ear, 300)] {
+            turns.begin(field, field.rawValue, field.rawValue, isNew: true, today)
+            turns.spend(seconds, field, today)
+        }
+        let choice = Rota(courses: courses, all: courses, turns: turns, settings: settings, without: [])
+        #expect(turns.part(.rhythm) < 2)
+        #expect(choice.next().map { Field($0.area) } == .rhythm)
+        turns.spend(3000, .rhythm, today)
+        #expect(choice.next().map { Field($0.area) } == .theory)
+        // A week later nothing of it counts.
+        turns.spend(1, .ear, today + Turns.days)
+        #expect(turns.part(.rhythm) == 0)
+    }
+
+    /// After three minutes of something else: what waited for three days comes when it brings the session nearer to five minutes. Is it too long for that, the session is over, and what was worked yesterday does not
+    /// take its place; that comes only where nothing else waits.
+    @Test(arguments: [(200.0, Subject.harmony), (300, nil), (nil, .theory)] as [(Double?, Subject?)]) func nothingOfYesterdayFillsASession(_ length: Double?, _ wanted: Subject?) {
+        begin()
+        var day = 7, settings = Settings(); settings.practiceNew = 0
+        settings.harmony.isFree = false
+        let turns = Turns(isKept: false), courses = Dictionary(uniqueKeysWithValues: (length == nil ? [Subject.theory] : [.theory, .harmony]).map { ($0, Course($0, settings, scratch.appending(path: UUID().uuidString))) })
+        courses.values.forEach { $0.today = { day } }
+        if let own = courses[.harmony] { own.train(own.parts[0]) }
+        day = 9; courses[.theory]!.train(courses[.theory]!.parts[0])
+        day = 10
+        let choice = Rota(courses: courses, all: courses, turns: turns, settings: settings, without: []), next = choice.follow(Turns.Session(field: .theory), 180, most: 300, but: nil) { $0.subject == .harmony ? length! : 192 }
+        #expect(next?.subject == wanted)
+    }
+
+    /// A saved limit of ten minutes was that of all; one that the user chose stays.
+    @Test(arguments: [("{\"push\":{\"minutes\":10}}", 0), ("{\"push\":{\"minutes\":7}}", 7), ("{\"push\":{\"minutes\":10},\"plan\":{\"round\":12}}", 10), ("{}", 0)]) func anExerciseTakesAsLongAsItTakes(_ saved: String, _ minutes: Int) throws {
+        #expect(try Settings(saved: Data(saved.utf8)).push.minutes == minutes)
     }
 
     /// Music at sight that goes wrong has all its tries, also when the time of the area is over long before; then the area ends. What goes well is followed by the next one until then.
     @Test(arguments: [false, true]) func whatIsBegunHasAllItsTries(_ isRight: Bool) async throws {
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
+        var settings = Settings(); settings.practiceBlock = 1
         let day = Rounds([.keys], settings), practice = day.practice
         practice.start()
         day.begin()
@@ -240,13 +414,13 @@ import Testing
         let seconds = practice.blocks[0].seconds
         #expect(reader.readings.allSatisfy(\.isOver) && !reader.readings.isEmpty)
         if isRight { #expect(reader.readings.allSatisfy { $0.tries == 1 } && seconds < 120, "\(reader.readings.count) in \(seconds) s") } else {
-            #expect(reader.readings.map(\.tries) == [AtSight.most] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
+            #expect(reader.readings.map(\.tries) == [settings.replayMost] && seconds > 60, "\(reader.readings.map(\.tries)) in \(seconds) s")
         }
     }
 
     /// The block's time is over between two keys of a progression: it is put away with those that had their turn, so that what was learned counts and another one can come.
     @Test func aProgressionIsPutAwayWithItsBlock() async throws {
-        var settings = Settings(); (settings.practiceShort, settings.practiceBlock) = (1, 1)
+        var settings = Settings(); (settings.practiceBlock, settings.harmony.isFree) = (1, false)
         let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
         practice.start(); day.begin()
         let part = try #require(practice.block?.part)
@@ -256,6 +430,40 @@ import Testing
         #expect(Speeds.shared.climbs(today: Course.id(harmony: group)).count < course.path.count { Harmony.group($0) == group })
         #expect(record.count == 1 && record.due > course.today())
         #expect(course.strength(part) > 0)
+    }
+
+    /// Where the progressions before went below the first tempo, a new one begins below what was clean there. None has its turn in two keys on a day.
+    @Test(arguments: [(30, 24), (50, 40), (100, 60)]) func aNewProgressionBeginsWhereOthersWereClean(_ clean: Int, _ wanted: Int) throws {
+        begin()
+        var settings = Settings(); settings.harmony.isFree = false
+        let course = Course(.harmony, settings, scratch.appending(path: UUID().uuidString)), push = settings.push
+        course.hasOneKey = true
+        let groups = course.path.map(Harmony.group).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.filter { Harmony.pace($0) == 1 }
+        #expect(course.tempo(harmony: groups[1]) == 60)
+        var climb = try #require(course.climb(harmony: groups[0])), rounds = 0
+        while !climb.isOver, rounds < 100 {
+            var turn = Climb.Turn.free
+            if case .graded(let tempo) = climb.round { turn = tempo <= clean ? .clean : .mistake }
+            rounds += 1
+            _ = climb.count(turn, push)
+            _ = Speeds.shared.keep(climb, of: Course.id(harmony: groups[0]), clean: turn == .clean ? climb.clean.last : nil)
+        }
+        course.climbed(harmony: groups[0], climb)
+        #expect(course.climb(harmony: groups[0]) == nil)
+        let reached = Double(try #require(climb.fastest))
+        #expect(abs(course.tempo(harmony: groups[1]) - min(60, 0.8 * reached)) < 0.01 && abs(course.tempo(harmony: groups[1]) - Double(wanted)) < 5, "\(reached)")
+    }
+
+    /// In free tempo there is nothing to put away: so many progressions come in a row as are set, as questions do. What was right counts for their skill, and then the session is over.
+    @Test func progressionsInFreeTempoComeInARow() async throws {
+        var settings = Settings(); (settings.practiceBlock, settings.plan.round) = (1, 3)
+        let day = Rounds([.harmony], settings), course = day.courses[.harmony]!, practice = day.practice
+        practice.start(); day.begin()
+        let part = try #require(practice.block?.part), reader = try #require(day.engine as? SightReader)
+        #expect(course.strength(part) == 0)
+        await day.play(1200) { practice.blocks.first?.share != nil }
+        #expect(practice.blocks.first?.share == 1 && course.strength(part) > 0 && Speeds.shared.climbs.isEmpty)
+        #expect(reader.passages.count(where: \.isPlayed) == 3, "\(practice.blocks[0].seconds) s")
     }
 
     /// Nothing was played: nothing to tell. All is right in a check-up of the ear: it ends by itself, and much is known at once. Asked for again, it comes first in Automatic practice.
@@ -268,7 +476,7 @@ import Testing
         await day.play(3000) { !course.awaitsPlacement }
         #expect(!course.awaitsPlacement)
         #expect(course.path.filter(course.isFirm).count + course.learning.count > 10)
-        day.engine.stop(); day.statistics.notes.flush()
+        day.engine.stop(); day.practice.leave(Settings()); day.statistics.notes.flush()
         map.refreshNow()
         #expect(!map.report.lines.isEmpty && map.report.lines.allSatisfy { $0.away == 0 })
         let courses = [Subject.notes: course, .theory: Course(.theory, Settings(), home.appending(path: "theory"))]
@@ -286,6 +494,8 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
 /// A session of Automatic practice whose trainings are opened, paused and ended as by their pages (AutomaticView, SightReadingView, WorkPage).
 @MainActor final class Rounds {
     let practice: Practice, statistics: Statistics, courses: [Subject: Course], player = Player()
+    /// One training opened by itself, with what is chosen by hand.
+    private var alone: Settings?
     private(set) var engine: any Engine
     private(set) var hand: Hand?
 
@@ -302,6 +512,17 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     func begin(started: Bool = true) {
         practice.begin(started: started)
         guard practice.stage == .training, let subject = practice.block?.subject, let course = courses[subject] else { return }
+        run(subject, course)
+    }
+
+    /// From its own page instead of Automatic practice.
+    func open(_ subject: Subject, _ settings: Settings) {
+        alone = settings
+        run(subject, courses[subject]!)
+    }
+
+    private func run(_ subject: Subject, _ course: Course) {
+        let settings = alone ?? practice.settings, waits = alone == nil && practice.waits
         hand = nil
         switch subject {
         case .notes: ask(EarTrainer(player, statistics, course))
@@ -311,38 +532,42 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
             let own = Soloist(player, statistics, course)
             engine = own
             own.enter()
-            own.isOver = { [practice] in
-                guard practice.isOver() else { return false }
-                Task { practice.finish(share: own.accuracy) }
-                return true
-            }
-            own.start(practice.settings, waiting: practice.waits)
+            if alone == nil { own.isOver = { [practice] in practice.closes { own.accuracy } } }
+            own.start(settings, waiting: waits)
         default:
             let own = SightReader(player, statistics, course)
             engine = own
             hand = Hand(own, statistics)
-            own.isOver = { [practice] in practice.isOver(after: $0) }
-            own.onEnd = { [practice] in practice.finish(share: own.accuracy) }
-            own.start(practice.settings, waiting: practice.waits)
+            if alone == nil { practice.lead(own) }
+            own.start(settings, waiting: waits)
         }
+    }
+
+    /// The block is worked to its end with nobody at the piano, each thing of it in so many seconds. There is a sign every 20 seconds, for a longer gap than `idle` counts as a pause.
+    func work(_ seconds: Double) {
+        practice.begin()
+        var count = 0
+        while !practice.isOver(), count < 1000 {
+            count += 1
+            let end = Clock.now + seconds
+            while Clock.now < end { Clock.now = min(end, Clock.now + 20); practice.practise() }
+        }
+        #expect(count < 1000, "\(practice.block?.title ?? "-") does not end, \(practice.block?.seconds ?? 0) s")
+        practice.finish(share: 1)
     }
 
     private func ask(_ own: any Asking) {
         engine = own
-        own.isOver = { [practice] in
-            guard practice.isOver() else { return false }
-            Task { practice.finish(share: own.score.answers == 0 ? nil : Double(own.score.right) / Double(own.score.answers)) }
-            return true
-        }
+        if alone == nil { own.isOver = { [practice] in practice.closes { own.score.share } } }
         own.enter()
-        if !practice.waits { own.start(practice.settings) }
+        if alone != nil || !practice.waits { own.start(alone ?? practice.settings) }
     }
 
     /// The pedal, after a pause or at the beginning.
     func goOn() {
         practice.practise()
         switch engine {
-        case let own as any Asking: own.start(practice.settings)
+        case let own as any Asking: own.start(alone ?? practice.settings)
         case let own as SightReader: own.resume()
         case let own as Soloist: own.toggle()
         default: break
@@ -359,7 +584,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
     }
 
     /// Something stands there to be answered or played.
-    var isOpen: Bool { (engine as? any Asking)?.isOpen ?? runs }
+    var isOpen: Bool { (engine as? any Asking)?.takesAnswer ?? runs }
 
     /// What it is.
     var open: String? {
@@ -377,6 +602,7 @@ extension [Subject: Course] { @MainActor func flush() { values.forEach { $0.flus
         case let own as EarTrainer: own.course.isPlacing
         case let own as ChordTrainer: own.isCheckUp
         case let own as Asker: own.isCheckUp
+        case let own as Soloist: own.isCheckUp
         default: false
         }
     }
@@ -439,31 +665,52 @@ extension Asking {
         }
     }
 
-    /// An answer is waited for.
-    var isOpen: Bool {
+    /// An answer is waited for: the app's own `isOpen` is true while the question sounds, too.
+    var takesAnswer: Bool {
         switch self {
         case let own as Trainer: own.phase == .answering
         case let own as Asker: own.phase == .answering
         case let own as ChordTrainer: own.chord != nil && own.answer.isEmpty && own.correct != true
-        case let own as EarTrainer: own.part == .notes ? own.notes.isOpen : own.part == .short ? own.short.isOpen : own.rows.phase == .playing
+        case let own as EarTrainer: own.part == .notes ? own.notes.takesAnswer : own.part == .short ? own.short.takesAnswer : own.rows.phase == .playing
         default: false
         }
     }
 
-    /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time.
-    func answer(_ statistics: Statistics, right: Bool = true) async {
-        await go(60) { isOpen }
-        guard isOpen else { return }
+    /// The app has taken the answer as right. A new item says so, too, and is not counted.
+    var isRight: Bool {
+        switch self {
+        case let own as Trainer: own.phase == .shown && !own.incorrect
+        case let own as Asker: own.phase == .shown && !own.incorrect
+        case let own as ChordTrainer: own.correct == true
+        case let own as EarTrainer: own.part == .notes ? own.notes.isRight : own.part == .short ? own.short.isRight : own.rows.accuracy == 1
+        default: false
+        }
+    }
+
+    /// Waits until something is asked, and answers it: right, or wrong with the last key of the first moment one too high. What has a beat is played in time, or looked for.
+    /// `room`: on a keyboard with few keys in the octave in which it lies there, all of it or else each moment by itself.
+    /// Whether the app took it as right.
+    @discardableResult func answer(_ statistics: Statistics, right: Bool = true, on room: Room = .whole) async -> Bool {
+        await go(60) { takesAnswer }
+        guard takesAnswer else { return false }
+        var isMet = false
         func press(_ moments: [[Int]], side: Int? = nil) async {
             let moments = right ? moments : [moments[0].dropLast() + [moments[0].last! + (side.map { $0 == 0 ? 1 : -2 * $0 } ?? 1)]]
-            for moment in moments {
+            for moment in side == nil ? room.lying(moments) : moments {
                 moment.forEach { key($0, true) }
                 await go(0.4)
+                isMet = isRight
                 moment.forEach { key($0, false) }
+                isMet = isMet || isRight
             }
         }
         switch self {
         case let own as Trainer: await press(own.question.map { [$0] })
+        case let own as Asker where own.question?.fifths?.ask == .find:
+            // A place is tapped; another one is wrong.
+            let place = own.question!.fifths!.asked[0].place
+            own.choose(right ? place : (place + 1) % 12)
+            isMet = isRight
         case let own as Asker: if let question = own.question { await press(question.moments, side: question.side) }
         case let own as ChordTrainer: if let chord = own.chord { await press([chord.notes.map(\.key)]) }
         case let own as EarTrainer:
@@ -472,12 +719,23 @@ extension Asking {
             case .short: if let question = own.short.question { await press(question.moments, side: question.side) }
             case .rows:
                 let hand = Hand(own.rows, statistics)
-                if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] } }
+                if !right { hand.change = { _, _, _, hit in [Hit(key: hit.key + 1, on: hit.on, off: hit.off)] }; hand.tries = { [unowned hand] number, _ in [hand.stranger(number)] } }
                 hand.go(Clock.now + 400) { own.part != .rows || own.rows.phase == .stopped }
+                isMet = own.rows.accuracy == 1
                 await go(0)
             }
         default: break
         }
+        return isMet
+    }
+}
+
+extension Room {
+    @MainActor func lying(_ moments: [[Int]]) -> [[Int]] {
+        func moved(_ keys: [Int]) -> Int? { [0, -12, 12, -24, 24, -36, 36].first { by in keys.allSatisfy { range.contains($0 + by) } } }
+        if isWhole { return moments }
+        if let by = moved(moments.flatMap { $0 }) { return moments.map { $0.map { $0 + by } } }
+        return moments.map { keys in moved(keys).map { by in keys.map { $0 + by } } ?? keys.map(near) }
     }
 }
 

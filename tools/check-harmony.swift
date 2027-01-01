@@ -9,7 +9,7 @@ setvbuf(stdout, nil, _IOLBF, 0)
 var bad = 0
 func fail(_ text: String) { bad += 1; if bad < 30 { print("BAD ", text) } }
 
-let part = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[1])! : 0, parts = CommandLine.arguments.count > 2 ? Int(CommandLine.arguments[2])! : 1
+let (part, parts) = CommandLine.arguments.count > 1 ? CommandLine.part(1) : (0, 1)
 // Every chord that the app knows, alone, in every voicing: own progressions and tunes may have any of them.
 if part == 0 {
     for type in ChordType.allCases {
@@ -39,7 +39,7 @@ for progression in Progression.all {
             for start in 0..<voicing.forms(progression.chords[0].type).count {
                 guard let own = HarmonyExercise(progression, voicing, in: key, tempo: 60, start: start) else { fail("\(progression.title) \(voicing) \(key.name): none"); continue }
                 count += 1
-                let voiced = voicing.voiced(progression.chords, in: key, start: start)!
+                let voiced = voicing.voiced(progression.chords, in: key, start: start, bars: HarmonyExercise.bars(progression.chords))!
                 for (chord, hands) in zip(progression.chords, voiced) {
                     let root = chord.root(in: key), base = Sheet.Pitch(step: root.letter, alter: root.alter).key
                     let tones = Set(chord.type.intervals.map { ($0.semitones + base) % 12 }), all = hands.flatMap { $0 }
@@ -74,7 +74,7 @@ for progression in Progression.all {
     }
 }
 if part == 0 {
-    print("\(count) exercises, \(Progression.all.count) progressions, \(Harmony().items.count) items")
+    print("\(count) exercises, \(Progression.all.count) progressions, \(Harmony().items().count) items")
     print("forms: " + shown.filter { !$0.hasPrefix("upper") }.sorted().joined(separator: ", ") + "; upper, " + shown.filter { $0.hasPrefix("upper") }.sorted().prefix(6).joined(separator: ", "))
     for voicing in Voicing.allCases {
         let own = moves[voicing]!.sorted(), wide = widest[voicing]!
@@ -94,7 +94,7 @@ if part == 0 {
             if order == .fourths, keys.prefix(2).map(\.sharps) != (own.isMinor ? [-3, -4] : [0, -1]) { fail("\(own.title) by hand begins in \(keys[0].name)") }
         }
     }
-    print(Harmony().items.prefix(40).map { Harmony.name($0)! }.joined(separator: "; "))
+    print(Harmony().items().prefix(40).map { Harmony.name($0)! }.joined(separator: "; "))
 }
 
 /// `more`: a further key with the first note from this tick on.
@@ -114,10 +114,10 @@ if part == 0 {
 }
 
 MainActor.assumeIsolated {
-    let engraver = Engraver(fonts: URL(fileURLWithPath: "data"))!
+    let engraver = Engraver.own
     var settings = Settings(), played = 0, added = 0
     settings.judgeRests = false
-    let all = Harmony().items.enumerated().filter { $0.offset % parts == part }.map(\.element)
+    let all = Harmony().items().enumerated().filter { $0.offset % parts == part }.map(\.element)
     for (index, item) in all.enumerated() {
         let (progression, voicing) = Harmony.split(item)!, pattern = Harmony.Pattern.allCases[index % 4]
         do {

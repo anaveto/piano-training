@@ -55,7 +55,9 @@ import Testing
 
         reader.stop()
         let errors = Subject.keys.ranked(statistics.session(.keys))
-        #expect(errors.first?.name == keys[0].name && (errors.first?.tally.errors ?? 0) > 10, "\(errors)")
+        // The line that was left alone counts nowhere: of its key there is the one wrong key of the line before.
+        // A late note is half a mistake, so a short line of 20 has no more than ten.
+        #expect(errors.map(\.name) == [keys[2].name, keys[0].name] && errors[0].tally.errors == Double(third.off) / 2 && errors[1].tally.errors == 1, "\(errors), \(third)")
         reader.start(settings, waiting: false)
         #expect(reader.phase == .playing && reader.accuracy == nil)
         #expect(!reader.passages.isEmpty && reader.passages.allSatisfy { colours($0) == Colours() })
@@ -92,7 +94,7 @@ import Testing
         #expect(try Settings(saved: JSONEncoder().encode(settings)) == settings)
     }
 
-    /// A passage that was not over 90% right stays: in free tempo until it is said to be done, then in time. Perfect once, the next one comes.
+    /// A passage that was below the target stays: in free tempo until it is said to be done, then in time. Once enough of it is right, the next one comes.
     @Test func staysUntilItIsPerfect() throws {
         var settings = book()
         settings.once = false
@@ -228,11 +230,12 @@ import Testing
         #expect(settings.reading.name(settings.readings) == "Everything")
         hand.change = { number, _, key, hit in upper(reader.passages[number], key) ? [hit] : [] }
         reader.start(settings, waiting: false)
-        func failed() -> Passage? { reader.passages.prefix(reader.playing).first { own in own.music.flatMap { own.stumbled(in: $0.sheet) } != nil } }
+        // Some exercises have hardly a note for the right hand.
+        func failed() -> Passage? { reader.passages.prefix(reader.playing).first { own in own.heard.count > 3 && own.music.flatMap { own.stumbled(in: $0.sheet) } != nil } }
         hand.go(Clock.now + 900) { failed() != nil }
         reader.pause()
         let own = try #require(failed()), music = try #require(own.music), bars = try #require(own.stumbled(in: music.sheet))
-        #expect(own.made == nil && own.heard.count > 3)
+        #expect(own.made == nil)
         own.makeExercise()
         #expect(own.made == music.sheet.name(bars) || own.made?.hasPrefix("bar") == true)
         let work = try #require(Pieces.shared.all.first)
@@ -344,7 +347,7 @@ import Testing
     }
 
     /// "I can't play this" at each: the check-up is soon over.
-    @Test(arguments: [Subject.keys, .rhythm, .technique]) func checkUpThatIsAllTooHard(_ subject: Subject) throws {
+    @Test(arguments: [Subject.keys, .rhythm, .technique, .transposing]) func checkUpThatIsAllTooHard(_ subject: Subject) throws {
         UserDefaults.standard.register(defaults: ["checkUp": true])
         let settings = Settings(), (reader, _, _, hand) = session(subject, settings)
         hand.change = { _, _, _, _ in [] }
@@ -405,6 +408,31 @@ import Testing
         #expect(reader.phase == .playing)
         reader.stop()
         #expect(reader.hearing == nil)
+    }
+
+    /// What is played again in a break is marked until its last note has sounded, and no longer.
+    @Test func whatIsHeardAgainIsMarkedUntilItIsOver() async throws {
+        let settings = book(), (reader, player, _, hand) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        hand.go(Clock.now + 60) { reader.playing == 1 }
+        reader.pause()
+        let own = reader.passages[0]
+        reader.hear(own, asWritten: true)
+        await go(try #require(player.performed.last?.notes.map(\.off).max()))
+        #expect(reader.hearing?.passage === own)
+        await go(1)
+        #expect(reader.hearing == nil)
+    }
+
+    /// While music goes on, the keys are looked after more than a hundred times in a second, and the iPad rests between two looks.
+    @Test func itLooksAHundredTimesInASecondAndRestsBetween() async {
+        let settings = book(), (reader, _, _, _) = session(.keys, settings)
+        reader.start(settings, waiting: false)
+        defer { reader.stop() }
+        var looks = 0
+        await go(1) { looks += 1; return false }
+        #expect(looks > 100 && looks < 150, "\(looks)")
     }
 
     @Test func rightHandWithTheAppAtTheLeft() throws {
@@ -506,7 +534,7 @@ import Testing
 // MARK: What the tests share
 
 /// As the page tests give them to the app.
-/// Each passage comes once: new music else stays until it is perfect once.
+/// Each passage comes once: new music else stays until enough of it is right.
 private func own(_ json: String) throws -> Settings {
     var settings = try Settings(saved: Data(json.utf8)); settings.once = true
     return settings

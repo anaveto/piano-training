@@ -28,8 +28,8 @@ func keys(_ sheet: Sheet) -> [[Int]] {
 func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb.round { .free } else { isClean ? .clean : .mistake } }
 
 @MainActor func go() throws {
-    let folder = URL(fileURLWithPath: CommandLine.arguments[1]), files = CommandLine.arguments.dropFirst(2).map { URL(fileURLWithPath: $0) }
-    let engraver = Engraver(fonts: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "data"))!
+    let folder = CommandLine.folder(1), files = CommandLine.arguments.dropFirst(2).map { URL(fileURLWithPath: $0) }
+    let engraver = Engraver.own
     typealias Spot = Sheet.Spot
     func empty(_ time: Sheet.Time = .init(), sharps: Int = 0) -> Sheet {
         var sheet = Sheet()
@@ -321,7 +321,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     let course = Course(.passages, Settings(), folder.appending(path: "course")), push = Settings().push
     var day = 0, turns: [String] = [], hearts: [Double] = [], skill: [String: Double] = [:]
     course.today = { day }
-    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+    anew(); Speeds.shared.today = { day }
     course.steer(0.8...0.9)
     for _ in 0..<120 {
         var today: String?

@@ -1,5 +1,6 @@
 import SwiftUI
 
+#if !RULES
 /// The page before Technique: what is practised and how. Each choice goes with every other one.
 struct TechniqueView: View {
     let player: Player
@@ -7,88 +8,49 @@ struct TechniqueView: View {
     let course: Course
     /// Among which the exercises from the user's own music are practised (FewBarsView.swift).
     let passages: Course
-    @Environment(Midi.self) private var midi
     @State private var made = OwnExercises()
-    @State private var showsProgress = false
-    @State private var showsSettings = false
-    @State private var started = false
-    @State private var byPedal = false
     @Stored var settings
-    /// A finger pattern of one's own, as it is typed.
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course, _ passages: Course) {
         (self.player, self.statistics, self.course, self.passages) = (player, statistics, course, passages)
     }
 
     private var own: Technique { settings.technique }
-    /// Of what is chosen, at which tempo it was clean.
-    private var fastest: String {
-        let best = own.exercises.flatMap { own in own.keys.compactMap { key in Speeds.shared.best["\(own.id):\(key.rawValue)"].map { (name: own.drill.title(in: key), tempo: $0.tempo) } } }.sorted { $0.tempo > $1.tempo }
-        return best.prefix(3).map { "\($0.name) \($0.tempo)" }.joined(separator: " · ") + (best.count > 3 ? " · and \(best.count - 3) more" : "")
-    }
-    private var pushed: [Technique.Exercise] { settings.autoTechnique || own.isFree ? [] : own.exercises }
-    private var hasExercises: Bool { settings.autoTechnique || (own.isFree ? !own.list.isEmpty : pushed.contains { $0.climb(own, settings.push) != nil }) }
-    /// How many of what is chosen are put away until tomorrow.
-    private var resting: Int { pushed.filter { $0.climb(own, settings.push) == nil }.count }
 
     var body: some View {
-        VStack(spacing: 24) {
-            PaperList {
-                OwnExercisesRows(own: made, course: passages, settings: settings)
-                TechniqueStart(course: course)
-                if !settings.autoTechnique || own.chosen { TechniqueMaterial() }
-                TechniqueWays()
-                if !statistics.allTime(.technique).isEmpty {
-                    Section("Errors by exercise") {
-                        ErrorsView(subject: .technique, rows: settings.techniqueErrors, color: settings.color(.wrong), showsProgress: $showsProgress, fallsBack: true).padding(.vertical, 6)
-                    }
-                }
-                Section {
-                    if !settings.autoTechnique {
-                        TechniqueTempo()
-                        if !own.isFree { Pushing(push: $settings.push).padding(.vertical, 6) }
-                        if !fastest.isEmpty { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
-                    }
-                    Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
-                    MetronomeBeatVolume().padding(.vertical, 6)
-                    MetronomeSubdivisionVolume().padding(.vertical, 6)
-                    SameSoundRow().padding(.vertical, 6)
-                    KeyboardBeatSoundRow().padding(.vertical, 6)
-                    KeyboardSubdivisionSoundRow().padding(.vertical, 6)
-                    IPadBeatSoundRow().padding(.vertical, 6)
-                    IPadSubdivisionSoundRow().padding(.vertical, 6)
-                    HiddenSoundsRow().padding(.vertical, 6)
-                    MetronomeListenTempoRow().padding(.vertical, 6)
-                    MetronomeListenTimeSignatureRow().padding(.vertical, 6)
-                    MetronomeListenRow().padding(.vertical, 6)
-                    Waits(settings: $settings)
-                } header: { Text("Beat") } footer: { if !settings.autoTechnique, !own.isFree { Text(Pushing.about) } }
-                Strictness(settings: $settings)
-                Evenly(strict: $settings.strict)
-                TechniqueDynamics()
-                TechniqueSheet()
+        let start = settings.techniqueStart(course)
+        SetUpPage(player, statistics, course, $settings, errorsBy: "exercise", isEmpty: start.isEmpty, isCovered: made.isCovered, note: start.note) {
+            OwnExercisesRows(own: made, course: passages, settings: settings)
+            TechniqueStart(course: course)
+            if !settings.autoTechnique || own.chosen { TechniqueMaterial() }
+            TechniqueWays()
+        } more: {
+            Section("Beat") {
+                TechniqueTempo()
+                if let fastest = settings.fastest { LabeledContent("Fastest clean", value: fastest).padding(.vertical, 6) }
+                Toggle(.metronome, isOn: $settings.metronome).padding(.vertical, 6)
+                MetronomeBeatVolume().padding(.vertical, 6)
+                MetronomeSubdivisionVolume().padding(.vertical, 6)
+                SameSoundRow().padding(.vertical, 6)
+                KeyboardBeatSoundRow().padding(.vertical, 6)
+                KeyboardSubdivisionSoundRow().padding(.vertical, 6)
+                IPadBeatSoundRow().padding(.vertical, 6)
+                IPadSubdivisionSoundRow().padding(.vertical, 6)
+                HiddenSoundsRow().padding(.vertical, 6)
+                MetronomeListenTempoRow().padding(.vertical, 6)
+                MetronomeListenTimeSignatureRow().padding(.vertical, 6)
+                MetronomeListenRow().padding(.vertical, 6)
+                Waits(settings: $settings)
             }
-            .font(.title3)
-            Resting(count: resting, isAll: !hasExercises)
-            StartButton(settings: settings, isDisabled: !hasExercises || midi.connected == nil, isCovered: showsProgress || showsSettings || made.isCovered) { (byPedal, started) = ($0, true) }
+            Strictness(settings: $settings, subject: .technique)
+            Evenly(strict: $settings.strict)
+            TechniqueDynamics()
+            TechniqueSheet()
         }
-        .onPaper()
-        .navigationTitle(Subject.technique.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: settings) {
-            course.adopt(settings)
-        }
-        .toolbar { AboutButton(.technique, settings); SettingsButton(shows: $showsSettings) }
-        .sheet(isPresented: $showsSettings) { SettingsMenu(subject: course.subject) }
-        .sheet(isPresented: $showsProgress) { ProgressSheet(subject: .technique, color: settings.color(.wrong)) }
-        .navigationDestination(isPresented: $started) { Same(SightReadingView(player, statistics, course, settings, waiting: settings.waitForPedal && !byPedal)) }
         .modifier(OwnExercisesPages(own: made, player: player, statistics: statistics, course: passages, settings: settings))
-        .onAppear {
-            // Another training may have changed them since this page was made.
-            course.adopt(settings)
-        }
     }
 }
+#endif
 
 /// The loudness that is asked for, from pp to ff, and how long each change takes.
 struct Shading: Rowed {
@@ -118,14 +80,11 @@ struct TechniqueStart: Rowed {
 
     var rows: some Part {
                 Section {
-                    Toggle(.automatic, isOn: $settings.autoTechnique).padding(.vertical, 6)
-                    When(settings.autoTechnique, "Automatic") {
-                        OnStart { CourseView(course: course).padding(.vertical, 6) }
-                        OnStart { if !course.levels.isEmpty {
+                    AutomaticRows(course, isOn: $settings.autoTechnique, chosen: $settings.technique.chosen) {
+                        if !course.levels.isEmpty {
                             LabeledContent("Your speed", value: course.levels.sorted { $0.value > $1.value }.compactMap { group, speed in Drill(group).map { "\($0.name) \(Int(speed))" } }.prefix(4).joined(separator: " · ") + " notes a minute")
                                 .padding(.vertical, 6)
-                        } }
-                        Toggle(.chosen, isOn: $settings.technique.chosen).padding(.vertical, 6)
+                        }
                     }
                 }
     }
@@ -161,7 +120,7 @@ struct TechniqueSheet: Rowed {
     var rows: some Part {
                 Section("Sheet music") {
                     Choice("Finger numbers", "Which notes have the number of the finger beside them.", Technique.Fingers.allCases, $settings.technique.fingers, \.rawValue)
-                    OnStart { NoteColors(settings: $settings) }
+
                     Toggle("Leaps: hide the next note", "The next note appears only when you have played the one before it. Your hand has to find it at once.", isOn: $settings.technique.oneByOne).padding(.vertical, 6)
                 }
     }
@@ -170,6 +129,7 @@ struct TechniqueSheet: Rowed {
 /// Which notes, played as what, in which keys.
 struct TechniqueMaterial: View {
     @Stored var settings
+    /// A finger pattern of one's own, as it is typed.
     @State private var typed = ""
     private static let apart = Words("One hand after the other", "The hands leap in turns, two bars each. Off: both at the same time, which is harder; the widest leaps come in turns in any case, the keyboard has no room for them.")
     private var own: Technique { settings.technique }
@@ -177,13 +137,13 @@ struct TechniqueMaterial: View {
     static func nodes(_ own: Technique) -> [Leaf] {
         func needs(_ form: Drill.Form, _ leaves: [Leaf]) -> [Leaf] { own.forms.contains(form) ? leaves : leaves.map { $0.needing(form.rawValue, "chosen") } }
         return Material.all.map { Leaf($0.name, also: [$0.group.rawValue]) } + Drill.Form.allCases.map { Leaf(Words($0.rawValue, $0.about), also: [$0.group.rawValue]) }
-            + needs(.pattern, patterns(own).map { Leaf($0.name, also: ["Finger patterns"]) })
+            + needs(.pattern, own.allPatterns.map { Leaf($0.name, also: ["Finger patterns"]) })
             + needs(.reach, Leap.Kind.allCases.map { Leaf(big($0.name), also: ["Leaps"]) } + Leap.reaches.map { Leaf(big(Leap.name($0)), also: ["Leaps"]) } + [Leaf(apart)]) + SightKeyPicker(keys: .constant([])).nodes
     }
 
-    private static func patterns(_ own: Technique) -> [Pattern] { Pattern.short + own.patterns.sorted().compactMap { id in Pattern.ready.contains { $0.id == id } ? nil : Pattern.named(id) } + Pattern.hanon }
     private static func big(_ name: String) -> String { name.prefix(1).uppercased() + name.dropFirst() }
 
+    #if !RULES
     var body: some View {
         Section {
             HStack(spacing: 24) {
@@ -210,7 +170,7 @@ struct TechniqueMaterial: View {
                 Text(group.rawValue).foregroundStyle(.secondary)
                 ForEach(Drill.Form.allCases.filter { $0.group == group }, id: \.self) { form in
                     Toggle(form.rawValue, form.about, isOn: Binding { own.forms.contains(form) } set: { _ in settings.technique.forms.formSymmetricDifference([form]) }).spot(form.rawValue)
-                        .opacity(possible.contains(form) ? 1 : 0.35)
+                        .opacity(own.possible.contains(form) ? 1 : 0.35)
                 }
             }
         } header: {
@@ -224,11 +184,7 @@ struct TechniqueMaterial: View {
             Section {
                 HStack(spacing: 8) {
                     ForEach(1...8, id: \.self) { note in
-                        Chip(title: "\(note)", on: own.drill.four.contains(note)) {
-                            // Always four: the one that was chosen first makes room.
-                            guard !own.drill.four.contains(note) else { return }
-                            settings.technique.drill.four = Array((own.drill.four + [note]).suffix(4))
-                        }
+                        Chip(title: "\(note)", on: own.drill.four.contains(note)) { settings.technique.take(note: note) }
                     }
                 }
                 .padding(.vertical, 6)
@@ -236,10 +192,9 @@ struct TechniqueMaterial: View {
         }
         Section("Keys") { SightKeyPicker(keys: $settings.technique.keys) }
     }
+    #endif
 
-    /// Forms that go with at least one of the chosen materials.
-    private var possible: Set<Drill.Form> { Set(Material.all.filter { own.materials.contains($0.id) }.flatMap(Drill.forms)) }
-
+    #if !RULES
     private var leaps: some View {
         Section {
             ForEach([false, true], id: \.self) { isFind in
@@ -273,7 +228,7 @@ struct TechniqueMaterial: View {
     private var patterns: some View {
         Section {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
-                ForEach(Self.patterns(own)) { pattern in
+                ForEach(own.allPatterns) { pattern in
                     Chip(title: pattern.name, on: own.patterns.contains(pattern.id)) { settings.technique.patterns.formSymmetricDifference([pattern.id]) }.spot(pattern.name)
                 }
             }
@@ -281,10 +236,10 @@ struct TechniqueMaterial: View {
             HStack {
                 Typed("Your own, such as 1 3 2 4", nil, text: $typed).keyboardType(.numbersAndPunctuation).autocorrectionDisabled()
                 Button("Add") {
-                    if let entered { settings.technique.patterns.insert(entered.id) }
+                    if let entered = Pattern.typed(typed) { settings.technique.patterns.insert(entered.id) }
                     typed = ""
                 }
-                .disabled(entered == nil)
+                .disabled(Pattern.typed(typed) == nil)
             }
             .padding(.vertical, 6)
         } header: {
@@ -293,10 +248,7 @@ struct TechniqueMaterial: View {
             Text("The notes of one position, counted from the lowest, 1 to 9; then the same a step higher, and mirrored on the way down. Hanon: \u{201C}The Virtuoso Pianist\u{201D}, numbers 1 to 30.")
         }
     }
-    private var entered: Pattern? {
-        let digits = typed.filter { !" ,-".contains($0) }
-        return Pattern.named("p" + digits)
-    }
+    #endif
 }
 
 /// How chosen exercises are played.

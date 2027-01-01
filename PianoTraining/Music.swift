@@ -3,6 +3,38 @@ import Foundation
 /// "1 beat", "2 beats".
 func counted(_ number: Int, _ word: String) -> String { "\(number) \(word)\(number == 1 ? "" : "s")" }
 
+/// A number that is typed for a setting. It means what the page shows: "1 day" may be kept as 2, "held up to 110%" as 10.
+struct Typing {
+    let range: ClosedRange<Int>, text: (Int) -> String
+
+    static func numbers(_ text: String) -> [Double] { text.matches(of: #/\d+(?:[.,]\d+)?/#).compactMap { Double($0.output.replacing(",", with: ".")) } }
+
+    /// The number that stands there for a value; where words do, the one before the next.
+    func shown(_ value: Int) -> Double {
+        func own(_ value: Int) -> Double? {
+            let all = Self.numbers(text(value))
+            return all.contains(Double(value)) ? Double(value) : all.first
+        }
+        // A sign stands there in words, as "easier".
+        return range.lowerBound < 0 ? Double(value) : own(value) ?? (value < range.upperBound ? own(value + 1).map { $0 - 1 } : nil) ?? Double(value)
+    }
+
+    /// Names of notes have a number that is not theirs alone.
+    var isThere: Bool { range.count > 1 && shown(range.lowerBound) != shown(range.lowerBound + 1) }
+    var ends: ClosedRange<Double> {
+        // None may be told by the number of something else.
+        let ends = [shown(range.lowerBound), shown(range.upperBound), range.contains(0) && !Self.numbers(text(0)).isEmpty ? 0 : shown(range.lowerBound)]
+        return ends.min()!...ends.max()!
+    }
+
+    /// Nothing for what lies outside.
+    func value(_ typed: Double) -> Int? {
+        guard ends.contains(typed) else { return nil }
+        if let own = Int(exactly: typed), range.contains(own), own == 0 || shown(own) == typed { return own }
+        return range.min { abs(shown($0) - typed) < abs(shown($1) - typed) }
+    }
+}
+
 let keyNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
 let blackKeys: Set = [1, 3, 6, 8, 10]
 
@@ -21,13 +53,17 @@ struct Written: Hashable {
         self.alter = alter
     }
 
+    func up(_ octaves: Int) -> Written { Written(step: step + 7 * octaves, alter: alter) }
+
     /// A key of the keyboard, black keys as sharps.
     init(key: Int) {
         let letter = Self.naturals.lastIndex { $0 <= key % 12 }!
         self.init(step: (key / 12 - 1) * 7 + letter, alter: key % 12 - Self.naturals[letter])
     }
 
-    var key: Int { (step / 7 + 1) * 12 + Self.naturals[step % 7] + alter }
+    /// From C up, also below the lowest C of a piano.
+    var letter: Int { (step % 7 + 7) % 7 }
+    var key: Int { ((step - letter) / 7 + 1) * 12 + Self.naturals[letter] + alter }
 }
 
 /// How the automatic mode of one training goes on (Course.swift).
@@ -59,12 +95,15 @@ struct Rule: Codable, Equatable {
     var start: Int
     /// Per cent of the questions that go to what is known.
     var fresh = 33
-    /// Days until a known item comes back, by how much that grows each time, and the most.
+    /// Days until a known item comes back, and by how much that grows each time, without end.
     var days: Int
     var dayGrowth = 2.0
-    var mostDays = 32
     /// The same after a slow answer, or a miss that does not make it one to be learned.
     var soonDays = 1
+
+    /// The days until it comes again when it was right after so many: longer each time, and what came late and was still right waits the longer, by half of the days that it was late, as in Anki.
+    /// So what does not fit into the days thins out by itself.
+    func gap(after days: Int, late: Int) -> Int { max(days + 1, Int(((Double(days) + Double(max(0, late)) / 2) * dayGrowth).rounded())) }
 
     /// Other questions, at least, between this step and the next one.
     func questions(after steps: Int) -> Double { min(1e6, Double(distance) * pow(growth, Double(max(0, steps - 1)))) }
@@ -96,8 +135,10 @@ enum BarNumbers: String, Codable, CaseIterable { case lines = "Each line", bars 
 
 /// How passages of the user's pieces are practised, and how a piece is played by itself.
 struct Playing: Codable, Equatable {
-    /// Before a new passage; and the new keys that one goes on to a day.
+    /// Before a new passage.
     var practice = PracticeRound.free
+    /// The app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// Exercises that Sight reading in free tempo makes a day of bars that went wrong twice.
     var made = 1
     /// Per cent of the firm passages that come in another rhythm.
@@ -115,6 +156,15 @@ struct Playing: Codable, Equatable {
     var asPrinted = true
     /// It comes again and again, faster when it is clean; and with a beat each note is judged against its neighbours.
     var pushes = false
+    enum Times: String, CaseIterable { case once = "Once", again = "Again and again", faster = "Get faster when perfect" }
+    /// Only with the metronome there is a speed to push.
+    var times: Times {
+        get { pushes && !isFree ? .faster : repeats ? .again : .once }
+        set {
+            (repeats, pushes) = (newValue == .again, newValue == .faster)
+            if newValue == .faster { isFree = false }
+        }
+    }
     var isStrict = true
     /// A loudness that is asked for in a passage that is played by itself.
     var shade: Shade?
@@ -154,22 +204,52 @@ struct Options: Codable, Equatable {
     /// Whether something is said after each exercise.
     var tells: Bool { [dynamics, melody, pedal].contains { $0 != .no } }
 
+    /// By chance one of these.
+    static let drawn = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]
     /// How far a piece is moved, so that it stays on the keyboard.
     func moved(_ piece: Piece) -> Int {
         guard transposes else { return 0 }
-        let by = shift != 0 ? shift : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
+        let by = shift != 0 ? shift : Self.drawn.randomElement()!, keys = piece.notes.map(\.key).filter { $0 > 0 }
         guard let low = keys.min(), let high = keys.max() else { return by }
         return high + by > 108 ? by - 12 : low + by < 21 ? by + 12 : by
     }
 
+    /// By the number of half steps.
+    static let distances = ["", "half step", "whole step", "minor third", "major third", "fourth", "tritone", "fifth", "minor sixth", "major sixth", "minor seventh", "major seventh", "octave"]
     static func steps(_ shift: Int) -> String {
-        let far = abs(shift), name = [1: "a half step", 2: "a whole step", 12: "an octave"][far] ?? "\(far) half steps"
+        let far = abs(shift), name = distances.indices.contains(far) ? (far == 12 ? "an " : "a ") + distances[far] : "\(far) half steps"
         return name + (shift > 0 ? " up" : " down")
     }
 }
 
 /// The pedals by their controller numbers.
 let pedalNames = [66: "middle", 67: "left", 64: "right"]
+
+/// What pedals or keys of the piano do besides music: `confirm` also starts, pauses and goes on; the other two are the buttons
+/// that stand side by side on a page.
+enum Act: CaseIterable {
+    case confirm, left, right
+
+    /// The pedals have their controller numbers, the keys of the piano theirs from 1000 on.
+    static let pedals = [67, 66, 64]
+    static func number(ofKey key: Int) -> Int { 1000 + key }
+    /// "the middle pedal", "the key A0".
+    static func name(_ number: Int) -> String {
+        guard number >= 1000 else { return "the \(pedalNames[number] ?? "middle") pedal" }
+        let key = number - 1000
+        return "the key \(["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][key % 12])\(key / 12 - 1)"
+    }
+    /// "the middle pedal or the key A0".
+    static func names(_ numbers: [Int]) -> String { numbers.map(name).joined(separator: " or ") }
+    /// "Middle pedal or key A0".
+    static func title(_ numbers: [Int]) -> String {
+        let all = numbers.map { String(name($0).dropFirst(4)) }.joined(separator: " or ")
+        return all.prefix(1).uppercased() + all.dropFirst()
+    }
+}
+
+/// How near a mark has to be to a mistake.
+enum Nearness: String, Codable, CaseIterable { case note = "The note", beat = "The beat", bar = "The bar" }
 
 enum Cursor: String, Codable, CaseIterable { case notes = "Note by note", beats = "Beat by beat", bars = "Bar by bar", smooth = "Evenly" }
 
@@ -185,6 +265,7 @@ struct Settings: Codable, Equatable {
     var autoRhythm = true
     var autoHarmony = true
     var autoLeads = true
+    var autoTransposing = true
     var duration = 0.2
     /// Time between two notes: in a sequence, from an answer to its replay, and from there to the next question.
     var spacing = 0.2
@@ -219,8 +300,10 @@ struct Settings: Codable, Equatable {
     /// Beats between two exercises: where the key signature changes, and where it stays.
     var gap = 8
     var gapSame = 4
-    /// New music comes once each and goes on; else a passage stays until it is perfect once.
+    /// New music comes once each and goes on; else a passage that was below the target stays until it is this much right in time, for so many tries at most, the first one among them.
     var once = false
+    var replayDone = 95
+    var replayMost = 4
     /// Sight reading without a beat.
     var readsFree = false
     /// The countdown begins at the pedal, not when the sheet music opens.
@@ -247,6 +330,7 @@ struct Settings: Codable, Equatable {
     var soloRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var harmonyRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var leadsRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
+    var transposingRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var rhythmRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 2, days: 2)
     var passageRule = Rule(known: 4, slips: 2, firm: 2, most: 4, start: 1, days: 2)
     /// The notes that the automatic mode brings in, and the most in a row.
@@ -267,35 +351,26 @@ struct Settings: Codable, Equatable {
     var harmonyOrder: [String] = []
     var soloOrder: [String] = []
     var leadsOrder: [String] = []
+    var transposingOrder: [String] = []
     var rhythmOrder: [String] = []
     var passageOrder: [String] = []
     /// Seconds before the first question, and before the count of sight reading.
     var firstWait = 0.5
     var countWait = 0.5
     /// Rows under "Most errors".
-    var noteErrors = 5
-    var byEarErrors = 5
+    var errors = 5
     var byEar = Quiz()
     var heard = Quiz(.notes)
     /// Notes and chords by ear without the automatic mode: single notes, or the other questions.
     var asksNotes = true
-    var theoryErrors = 5
     var theory = Quiz(.theory)
-    var chordErrors = 5
-    var keyErrors = 5
-    var techniqueErrors = 5
-    var harmonyErrors = 5
-    var soloErrors = 5
-    var leadsErrors = 5
-    var rhythmErrors = 5
-    var passageErrors = 5
     /// Per cent of the size that the staff has by itself, and of the page's width for sight reading.
     var staffSize = 100
     var lineSize = 100
     /// The automatic mode's chords: so many of the most frequent ones, or of those only the chosen roots and chords.
     var autoFrequent = Settings.allChords
     var autoChosen = false
-    /// The frequencies, and whether symbols with a bass note come, too: one of the chord's own, or another one.
+    /// The frequencies, of progressions too, and whether symbols with a bass note come, too: one of the chord's own, or another one.
     var chordSource = ChordSource.both
     var inversions = true
     var otherBass = true
@@ -312,35 +387,31 @@ struct Settings: Codable, Equatable {
     /// Seconds that a chord sounds.
     var chordDuration = 0.5
 
-    /// Per cent right that sight reading aims at, and how far off it may be before the tempo changes.
-    var target = 80
-    var margin = 5
-    /// The same for Technique, where the speed changes.
     var technique = Technique()
     /// How even an exercise is played, in Technique and Pieces, and how a session pushes the speed.
     var strict = Strict()
     var push = Push()
     /// How hard the keys are struck from ppp to fff.
     var levels = [22, 32, 44, 56, 68, 82, 96, 110]
-    /// For Progressions, Lead sheets and Rhythm, the tempo.
-    var harmonyTarget = 85
-    var harmonyMargin = 5
     var harmony = Harmony()
-    var soloTarget = 85
-    var soloMargin = 5
     var solo = Solo()
-    var leadsTarget = 85
-    var leadsMargin = 5
     var leads = Leads()
-    var rhythmTarget = 85
-    var rhythmMargin = 5
+    var transposing = Transposing()
     var rhythm = Rhythm()
+    /// Where chords are played by their symbols: only the right octave counts, something new has its notes written out until it was right once, and the app
+    /// plays the bass note that the hands leave out.
+    var exact = false
+    var showsNew = false
+    var playsBass = true
+    /// The app plays the exercise first, where it has chords or a rhythm.
+    var listens = false
     /// And for passages.
     var playing = Playing()
     /// Plain errors of a page that was read are corrected by the app itself (ScanRepair.swift).
     var correctsScans = true
     var tempoStep = 5
-    var slowest = 20
+    /// Of Sight reading: the app goes no slower by itself, in beats a minute; 0: no limit of its own.
+    var slowest = 0
     /// Steps that an exercise above the target is worth.
     var easySteps = 2
     /// Sight reading: the levels of the extracts follow the reader's own results (Fit.swift).
@@ -366,28 +437,33 @@ struct Settings: Codable, Equatable {
     /// While reading.
     var options = Options()
 
-    /// Automatic practice: per cent right at least and at most, minutes of a block at least and at most, minutes of a
-    /// session (0: no end), and the trainings that it leaves out.
+    /// Per cent right at least and at most, in each training by itself and in Automatic practice: below it gets easier, above harder.
     var practiceLow = 80
     var practiceHigh = 90
-    var practiceShort = 3
+    /// Automatic practice: about so many minutes a session of one field is long, minutes of all of it (0: no end), and the trainings that it leaves out.
     var practiceBlock = 5
+    var plan = Plan()
+    /// Minutes that a check-up takes at most, alone, too.
+    var practiceCheckUp = 5
     var practiceLength = 0
     var practiceWithout: Set<String> = []
     /// Single areas that it leaves out, "rhythm.3:2"; new ones a day in each training; minutes until it suggests a break, 0 for never.
     var practiceWithoutAreas: Set<String> = []
     /// Only in automatic practice.
     var leavesAreas = false
+    /// So many keys the keyboard in use has: what needs more waits (Room.swift). It comes with the keyboard (Keyboards.swift).
+    var keyCount = 88
+    /// Of them only these, where a part is set by hand.
+    var keyRange: ClosedRange<Int>?
+    /// And the largest number of those that are paired.
+    var mostKeys = 88
     var practiceNew = 1
-    /// So many areas of one training are weak and at work at a time.
-    var practiceOpen = 2
-    /// While the days are too short for all areas: one of which nothing is learned comes back every day, one that is no longer weak after so many, a firmer one later.
-    var practiceGap = 10
+    /// Per cent of the practice of a day that go to what was learned and comes back, at most.
+    var practiceBack = 15
     var practiceBreak = 30
-    /// Seconds that what comes next is announced; minutes without a gain after which a turn ends.
+    /// Seconds that what comes next is announced.
     var practiceCard = 4
-    var practiceStall = 2
-    /// The check-up: per cent right that pass an exercise. Its time in Automatic practice is that of an area.
+    /// The check-up: per cent right that pass an exercise.
     var placeShare = 80
     /// Per cent right from which on an exercise is clean, and how often one is tried on a day until it is.
     var clean = 95
@@ -407,6 +483,8 @@ struct Settings: Codable, Equatable {
 
     /// Beats counted down, and exercises ready ahead.
     var countdown = 4
+    /// Before what is played in free tempo, too, which has no beat to keep. By ear there is none in any case.
+    var countsFree = false
     var ahead = 4
     var autoAhead = 4
     /// How loud the other beats of a bar are, per cent of the first.
@@ -414,6 +492,8 @@ struct Settings: Codable, Equatable {
     /// Below so many beats a minute the metronome also ticks between them: so many times a minute at least and at most, and as loud as so many per cent of
     /// the beats after the first of a bar.
     var divides = true
+    /// After a fermata the beat waits for the next key.
+    var fermatas = true
     var divideBelow = 60
     var divideLeast = 80
     var divideMost = 300
@@ -429,6 +509,21 @@ struct Settings: Codable, Equatable {
     var scoresBars = true
     /// The controller number of the pedal that starts and pauses: 66 the middle one, 67 the left, 64 the right.
     var pedal = 66
+    /// What presses the left and the right one of two buttons: a pedal, or a key (`Act`).
+    var leftButton = 67
+    var rightButton = 64
+    /// Other pedals and keys that do the same as these three.
+    var alsoPedal: [Int] = [], alsoLeft: [Int] = [], alsoRight: [Int] = []
+    /// The player says first how it went: in every training, also in those of a later version, or in these.
+    var verdictEverywhere = false
+    var verdictIn: Set<String> = []
+    var verdictNear = Nearness.beat
+    /// Minutes of practice until a break is suggested outside automatic practice, 0 for never; minutes without practice that are a break.
+    var otherBreak = 0
+    var breakLength = 5
+    /// What the app says without being asked stands so many seconds, or as a pop-up until it is taken away.
+    var noticeSeconds = 8
+    var noticeHolds = false
     /// A key counts for a note up to so many milliseconds before or after it.
     var reach = 300
     /// Notes shorter than so many milliseconds may be off by as much as one of this length.
@@ -464,7 +559,10 @@ struct Settings: Codable, Equatable {
 
     static let allChords = 100_000
 
-    var notes: [Int] { (low...high).filter { keys.contains($0 % 12) } }
+    var notes: [Int] {
+        let all = (low...high).filter { keys.contains($0 % 12) }
+        return room.isWhole ? all : Set(all.map(room.near)).filter(room.range.contains).sorted()
+    }
 
     init() {}
 
@@ -489,11 +587,42 @@ struct Settings: Codable, Equatable {
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["technique"] as? [String: Any])?["dynamics"] == nil {
             for path in [\Settings.options.dynamics, \.playing.options.dynamics] where old["levels"] == nil || self[keyPath: path] == .counted { self[keyPath: path] = .shown }
         }
-        // Before version 22 the length was not judged in these unless the user chose it, and new questions of Theory came with their answer.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { (harmony.judgeLength, leads.judgeLength, rhythm.judgeLength, theory.showNew) = (true, true, true, false) }
+        // Before version 22 new questions of Theory came with their answer.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["cursor"] == nil { theory.showNew = false }
+        // Before the day was shared out between the fields an exercise ended after ten minutes.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["plan"] == nil, push.minutes == 10 { push.minutes = Push().minutes }
         // Before version 23 a rhythm was known at the tempo of its start, and could go on up to 160.
-        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["showsNew"] == nil, (old["harmony"] as? [String: Any])?["showsNew"] == nil, rhythm.most == 160 { rhythm.most = Rhythm().most }
+        // Before version 36 only one pedal did something: the others give way to it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["leftButton"] == nil {
+            if pedal == leftButton { leftButton = 66 }
+            if pedal == rightButton { rightButton = 66 }
+        }
         let first = Settings()
+        // The levels of loudness are taken by their number, and each is above the one before.
+        if levels.count != first.levels.count || zip(levels, levels.dropFirst()).contains(where: { $0 >= $1 }) { levels = first.levels }
+        // Before progressions came in free tempo what grows by itself went on up to 200 and 160: beyond 120 there is nothing to learn. A limit that the user set stays.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["harmony"] as? [String: Any])?["isFree"] == nil {
+            if harmony.most == 200 { harmony.most = first.harmony.most }
+            if solo.most == 200 { solo.most = first.solo.most }
+            if leads.most == 160 { leads.most = first.leads.most }
+        }
+        // Before each training had a slowest tempo that of Sight reading was 20, which is as slow as the app plays. What got faster went by per cent, 8 at first, and two clean ones ended it.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], let push = old["push"] as? [String: Any], push["steps"] == nil {
+            if let own = push["faster"] as? Int, own != 8 {
+                let least = max(5, Int((Double(own * 60) / 100).rounded()))
+                (self.push.steps.third, self.push.steps.second, self.push.steps.first) = (least, max(least, self.push.steps.second), max(least, self.push.steps.first))
+            }
+            if self.push.again == 2 { self.push.again = first.push.again }
+        }
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], (old["push"] as? [String: Any])?["steps"] == nil, slowest == 20 { slowest = first.slowest }
+        // Until version 35 several trainings had these each for itself: what was set in one of them is now that of all.
+        if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["listens"] == nil {
+            func own<Value: Equatable>(_ name: String, _ first: Value, _ trainings: [String] = ["harmony", "leads"]) -> Value { trainings.compactMap { (old[$0] as? [String: Any])?[name] as? Value }.first { $0 != first } ?? first }
+            (listens, exact, showsNew, playsBass) = (own("listens", first.listens, ["harmony", "leads", "rhythm"]), own("exact", first.exact), own("showsNew", first.showsNew), own("bass", first.playsBass))
+            if chordSource == first.chordSource { chordSource = ChordSource(rawValue: own("source", first.chordSource.rawValue, ["harmony", "solo"])) ?? first.chordSource }
+            errors = ["note", "byEar", "theory", "chord", "key", "technique", "harmony", "solo", "leads", "transposing", "rhythm", "passage"].compactMap { old[$0 + "Errors"] as? Int }.first { $0 != first.errors } ?? first.errors
+        }
         // The limits of the tunes were whole numbers of the measure of the extracts.
         if let old = (try JSONSerialization.jsonObject(with: data) as? [String: Any])?["leads"] as? [String: Any], old["levelLow"] == nil, let low = old["lowest"] as? Int, let high = old["highest"] as? Int {
             (leads.levelLow, leads.levelHigh) = (low == 1 ? 0 : 10 * low, 10 * high)
@@ -521,9 +650,11 @@ struct Settings: Codable, Equatable {
         }
         // Who had chosen all kinds of question has those that came since, too; the questions on real pieces came before this was kept.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            // The kinds that there were at first: who still has just these never chose, and has all when new ones come.
+            let first: [String: Set<Quiz.Kind>] = ["theory": [.signature, .above, .place, .numeral, .scale, .cadence, .tones, .figures, .tune, .far, .clef], "heard": [.interval, .degree, .chord, .bass, .progression]]
             for (name, quiz) in [("heard", \.heard), ("byEar", \.byEar), ("theory", \.theory)] as [(String, WritableKeyPath<Settings, Quiz>)] {
-                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample } : self[keyPath: quiz].met
-                if self[keyPath: quiz].kinds.isSuperset(of: met) { self[keyPath: quiz].kinds = all }
+                let all = Set(Quiz.Kind.all(in: self[keyPath: quiz].place)), met = (old[name] as? [String: Any])?["met"] == nil ? all.filter { !$0.isExample && $0 != .circle } : self[keyPath: quiz].met
+                if self[keyPath: quiz].kinds.isSuperset(of: met) || met != all && self[keyPath: quiz].kinds == first[name] { self[keyPath: quiz].kinds = all }
                 self[keyPath: quiz].met = all
             }
         }
@@ -537,9 +668,9 @@ struct Settings: Codable, Equatable {
         if rightColor == [0.45, 0.78, 0.53] { rightColor = first.rightColor }
         if offColor == [0.96, 0.79, 0.40] { offColor = first.offColor }
         if wrongColor == [0.95, 0.52, 0.52] { wrongColor = first.wrongColor }
-        // The options of reading stood by themselves before version 10.
+        // The options of reading stood by themselves before version 10; the pedal beside them was the number of the one that starts, and is none of them.
         if let old = try JSONSerialization.jsonObject(with: data) as? [String: Any], old["options"] == nil, let standard = standard as? [String: Any], let options = standard["options"] as? [String: Any] {
-            self.options = try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: options.merging(old.filter { options[$0.key] != nil }) { $1 }))
+            self.options = try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: options.merging(old.filter { options[$0.key] != nil && $0.key != "pedal" }) { $1 }))
         }
     }
 
@@ -576,10 +707,12 @@ struct Settings: Codable, Equatable {
     /// White keys of the middle octave, its black ones, two in a row, the octaves below and above, then more in a row.
     var noteItems: [String] {
         let octaves = [60, 48, 72, 36, 84, 24, 96, 12, 108].map { first in
-            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh }
+            [0, 4, 7, 2, 9, 5, 11, 6, 10, 3, 8, 1].map { first + $0 }.filter { $0 >= autoLow && $0 <= autoHigh && (room.isWhole || room.range.contains($0)) }
         }.filter { !$0.isEmpty }
         func rows(_ counts: ClosedRange<Int>) -> [String] { counts.filter { $0 <= autoCount }.map { "x\($0)" } }
-        return octaves[0].map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
+        // Notes that are set higher or lower than the keys there are wait for a keyboard that has them.
+        guard let first = octaves.first else { return [] }
+        return first.map(String.init) + rows(2...2) + octaves.dropFirst().joined().map(String.init) + rows(3...99)
     }
 
     /// One of the one and one of the other in turns, until one of them ends.
@@ -590,6 +723,35 @@ struct Settings: Codable, Equatable {
     func save() {
         Kept.set(self, "settings")
     }
+
+    /// The pedals and keys of an act, at least one.
+    subscript(act act: Act) -> [Int] {
+        get { switch act { case .confirm: [pedal] + alsoPedal; case .left: [leftButton] + alsoLeft; case .right: [rightButton] + alsoRight } }
+        set {
+            guard let first = newValue.first else { return }
+            let more = Array(newValue.dropFirst())
+            switch act { case .confirm: (pedal, alsoPedal) = (first, more); case .left: (leftButton, alsoLeft) = (first, more); case .right: (rightButton, alsoRight) = (first, more) }
+        }
+    }
+
+    /// Gives an act one more pedal or key, or takes it away again. The only one of another act changes places with the first one of this.
+    mutating func turn(_ number: Int, for act: Act) {
+        let own = self[act: act]
+        if own.contains(number) {
+            if own.count > 1 { self[act: act] = own.filter { $0 != number } }
+            return
+        }
+        guard let other = acts[number] else { return self[act: act].append(number) }
+        if self[act: other].count > 1 {
+            self[act: other].removeAll { $0 == number }
+            self[act: act].append(number)
+        } else {
+            self[act: other] = [self[act: act][0]]
+            self[act: act][0] = number
+        }
+    }
+
+    var acts: [Int: Act] { Dictionary(Act.allCases.flatMap { act in self[act: act].map { ($0, act) } }) { first, _ in first } }
 }
 
 /// A random question in which no note follows itself, also not the last note of the previous question, and which is
@@ -603,11 +765,10 @@ func nextQuestion(from notes: [Int], count: Int, after previous: [Int]) -> [Int]
         }
         return question
     }
-    for last in [previous.last, nil] {
-        for _ in 0..<20 {
-            let question = draw(after: last)
-            if question != previous { return question }
-        }
+    for _ in 0..<20 {
+        let question = draw(after: previous.last)
+        if question != previous { return question }
     }
-    return draw(after: nil)
+    // Of two notes in turn there is only the other way round.
+    return draw(after: previous.first)
 }

@@ -96,7 +96,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     var settings = Settings(), day = 100
     let course = Course(.passages, settings, folder.appending(path: "course")), statistics = Statistics(folder.appending(path: "statistics"))
     course.today = { day }
-    Speeds.shared = Speeds(isKept: false); Speeds.shared.today = { day }
+    anew(); Speeds.shared.today = { day }
     course.steer(0.8...0.9)
     func turns(_ focus: String?) -> Set<String> {
         course.focus(on: focus)
@@ -122,7 +122,7 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
         settings.practiceWithout = off
         course.adopt(settings)
         let parts = course.parts.filter { !Area(subject: .passages, part: $0).isOff(settings) }
-        check(Set(parts) == Set(wanted) && Set(course.areas(new: 9, most: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
+        check(Set(parts) == Set(wanted) && Set(course.areas(new: 9).map(\.area.part)).isSubset(of: wanted), "without \(off.isEmpty ? "nothing" : off.sorted().joined(separator: " and ")): \(parts)")
     }
     settings.practiceWithout = ["passages"]
     // No block that an earlier run left open.
@@ -148,14 +148,14 @@ func turn(_ climb: Climb, _ isClean: Bool) -> Climb.Turn { if case .free = climb
     changed.take(longer)
     check(changed.excerpts.map(\.bars) == [0..<4], "a bar that is added is practised, too")
 }
-try MainActor.assumeIsolated { try exercises(URL(fileURLWithPath: CommandLine.arguments[1])) }
+try MainActor.assumeIsolated { try exercises(CommandLine.folder(1)) }
 
 guard CommandLine.arguments.count > 2 else {
     print(failed == 0 ? "all right" : "\(failed) bad")
     exit(failed == 0 ? 0 : 1)
 }
-let lines = try String(contentsOfFile: CommandLine.arguments[2], encoding: .utf8).split(separator: "\n").map { $0.components(separatedBy: "\t") }, wide = Double(ProcessInfo.processInfo.environment["WIDE"] ?? "2000")!
-var (pages, bars, alone, times) = (0, 0, 0, [Double]())
+let lines = CommandLine.rows(2, 3), wide = ProcessInfo.processInfo.environment["WIDE"].flatMap(Double.init) ?? 2000
+var (pagesRead, bars, alone, times) = (0, 0, 0, [Double]())
 for line in lines {
     guard let image = picture(line[1]) else { check(false, "no picture \(line[0])"); continue }
     let scale = min(1, wide / Double(image.width)), start = clock(), heights = (ProcessInfo.processInfo.environment["PAGES"] ?? "").split(separator: " ").compactMap { Double($0) }
@@ -185,7 +185,7 @@ for line in lines {
     }
     // One line cut out of the page, the third or LINE: written for the reader, or, when its reading is there, held against that of the whole page.
     if let folder = ProcessInfo.processInfo.environment["CUTS"], !found.lines.isEmpty {
-        let third = min(Int(ProcessInfo.processInfo.environment["LINE"] ?? "3")! - 1, found.lines.count - 1), first = found.lines[..<third].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[third].bars.count
+        let third = min((ProcessInfo.processInfo.environment["LINE"].flatMap(Int.init) ?? 3) - 1, found.lines.count - 1), first = found.lines[..<third].reduce(0) { $0 + $1.bars.count }, chosen = first..<first + found.lines[third].bars.count
         let cut = found.cut(chosen, in: page.size), scale = min(1, 2600 / cut.width), begin = found.head(for: chosen, in: page.size), head = ((begin?.height ?? 0) * scale).rounded()
         if let file = FileManager.default.contents(atPath: "\(folder)/\(line[0]).musicxml"), var part = try? Sheet(file: file) {
             part.repairRhythm()
@@ -209,9 +209,9 @@ for line in lines {
         }
     }
     let same = own.values.count { $0 == 1 }
-    (pages, bars, alone) = (pages + 1, bars + sheet.bars.count, alone + same)
+    (pagesRead, bars, alone) = (pagesRead + 1, bars + sheet.bars.count, alone + same)
     print("    \(line[0]): \(sheet.bars.count) bars read, \(found.count) found \(found.lines.map(\.bars.count)), \(same) the same, \(own.values.count { $0 > 1 }) hold more than one, \(found.count - own.count) with nothing read, \(astray) astray, \(String(format: "%.2f s", times.last!))")
 }
-if pages > 0 { check(alone * 10 > bars * 9, "\(pages) pages: \(alone) of \(bars) bars found as they were read; \(String(format: "%.2f", times.sorted()[times.count / 2])) s a page, at most \(String(format: "%.2f", times.max()!))") }
+if pagesRead > 0 { check(alone * 10 > bars * 9, "\(pagesRead) pages: \(alone) of \(bars) bars found as they were read; \(String(format: "%.2f", times.sorted()[times.count / 2])) s a page, at most \(String(format: "%.2f", times.max()!))") }
 print(failed == 0 ? "all right" : "\(failed) bad")
 exit(failed == 0 ? 0 : 1)

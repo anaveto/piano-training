@@ -39,11 +39,18 @@ Signs and colors can be switched off.
 ## How long a note is held
 
 - **Short.** A note is short when it does not last clearly longer than the next shorter value: a quarter longer than an eighth, a half longer than a quarter. At 60 beats a minute a quarter is green from 0.58 to 1.4 seconds.
-- **The same key again.** Before it, 0.4 seconds are free to lift the finger.
+- **The same key again.** Before it, 0.4 seconds are free to lift the finger. Where the key is struck again before the note ends, by the other hand, another voice or an ornament, the note may be as short as you like.
 - **Long.** A note is long when it is held on for more than half of its length, a long note for more than half a second.
 - **Staccato** is green up to three quarters of the length.
+- **Tenuto** has to last for 60% of the length, whatever stands beside it.
+- **Portato**, dots under a slur or a dot with a line, is green from a fifth of the length up to where the next note begins.
+- **Fermata.** The beat waits for the next key, for 5 seconds at most. The note before it may be held as long as one likes.
 - This holds from 10 to 300 beats a minute.
 - **The pedal** can hold a note as well as the hand. What counts is the sound. In Scales and exercises the fingers have to hold it.
+
+## Accents
+
+How much louder the notes with an accent were than those beside them is told after the exercise, and changes no color: pianists play one accent in four no louder.
 
 ## Loudness
 
@@ -54,7 +61,7 @@ Signs and colors can be switched off.
 
 ## Ornaments
 
-- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out, the note stays green.
+- An ornament is green when it begins in time and has only its own keys. How many strokes, how fast, and whether it begins with the note or the key beside it, is free. Left out altogether, the note turns red once its time is over, and the page says "without its ornament".
 - One other key makes the note red, also when the right ones follow: one wrong note, and the page shows the key.
 
 | Ornament | Its keys beside the note |
@@ -66,7 +73,7 @@ Signs and colors can be switched off.
 | tremolo on one note, between two notes | none; those of both |
 
 - The key above and the one below are the next notes of the scale, with the sharps and flats of the bar or the one at the ornament. Below, a half step is right as well.
-- A grace note may be left out. Another key in its place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
+- Of grace notes one is enough, and when it comes does not count. Left out altogether, the note after them turns red. Another key in their place is a wrong key. The notes of a rolled chord may come one after the other, in any order.
 - An ornament that is written out in notes is judged note by note.
 - In free tempo no key is wrong, and none in an ornament.
 
@@ -82,9 +89,21 @@ In Progressions and Lead sheets most ways of playing ask for each chord close to
 - In another position the whole chord is red. The app says once which position was the nearest, and how far both were.
 - A bass note by itself may lie in any octave. A chord on its root has one position. "The octave has to be right" asks for the very keys of the page.
 
+## Progressions
+
+At first they are in free tempo: no beat, no count-off, no practice round, and no tempo to reach.
+
+- Each chord counts by its keys, in their order, however long it takes. A wrong key is red, and the notes of that chord come up on the page. It goes on once they are found.
+- The result is the share of the chords that the first keys found. From the lower end of the target range on, 80% in Automatic practice, another progression comes. Below it the same one comes once more, as often as is set for a day.
+- A chord is there with its last key: the root in both hands takes both of them, together or one after the other.
+- A chord that stays over several bars is struck once.
+- It is known by its chords, right on several days, at no tempo. Then it rests until its day.
+- Where the app plays it first, it plays it without the metronome.
+- With the left hand of a piece it has a beat, and goes by the metronome. With “Free tempo” off, all of them do.
+
 ## Swing
 
-Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; ballads, bossa nova, Latin, funk and tunes in even eighths are not. A mark in the score comes first, and "Swing" beside each tune turns it on or off.
+Music that is marked "swing" is judged as swung, in Sight reading, Learn a piece and Lead sheets. Many lead sheets of jazz standards have no mark. There the style of the tune decides: swing, up-tempo and jazz waltz are swung; bossa nova, Latin, funk and tunes in even eighths are not. Ballads and some other tunes are played both ways: there even and swung eighths are both green. A mark in the score comes first, and "Swing" beside each tune, and at each piece in Pieces, turns it on or off.
 
 - How much is expected follows the tempo: 2 to 1 up to 100 beats a minute, 61 to 39 at 180, nearly even at 300.
 - In slow swing even eighths are yellow. Above 140 beats a minute even and swung ones are both green, because jazz pianists play so near to even there that no limit tells them apart.
@@ -98,27 +117,43 @@ Each stroke is judged by its exact moment and against those around it. The app s
 - Each note is compared with its neighbors. A note that is early, late, too loud or too soft is marked.
 - After each exercise the app names what was uneven, such as "4th of 4 early by 18 ms" or "2 beats uneven", and where the notes were on the metronome as a whole.
 - One beat that is slightly uneven counts as a mistake.
+- Where one finger holds a key while the others play, the held notes also count by themselves: if they are let go too early, the exercise is not perfect, however good the rest is.
 
 ### Faster when perfect
 
 "Get faster when perfect" finds the fastest tempo at which an exercise is clean, and moves it.
 
-1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster, by 8% and at least 5 beats.
-2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the tempo before the mistake; clean there twice, it rests until the next day.
-3. After three failed rounds in a row, or the first one after ten minutes, come four last rounds in free tempo. Then it rests until the next day.
+1. One exercise in one key is worked until it is done for the day, always with the same notes. Whenever it begins, the first round is in free tempo and not graded. A new one then comes at 60 beats a minute. Clean, it gets faster by 20 beats a minute, as long as nothing went wrong in it that day, up to 120 beats a minute or its lower goal. There it is done, and the next one comes: what is easy takes four rounds. Only a real piece whose own tempo is faster goes on, up to that tempo.
+2. After a mistake come four rounds in free tempo. Then a new exercise comes at 40, and after another mistake at 20. One that was clean before goes back to the fastest tempo that was clean, and from there on by 10 beats a minute, after a second mistake by 5. Clean at the fastest tempo below the mistake, it rests until the next day; how many clean rounds it takes there can be set, one at first.
+3. After three failed rounds in a row come four last rounds in free tempo. Then it rests until the next day. A longest time can be set: then the first failed round after it is the last.
+4. Below a slowest tempo the app does not go by itself: at first 60 in Rhythm, none in the other trainings. Each training has its own. At it an exercise that goes wrong is tried once more, and then rests.
+5. Each further day begins, after its round in free tempo, at 60% of the last limit, and again with the large steps. In Automatic practice an exercise of Scales and exercises, a progression and a passage have one key a day.
 
-What is chosen by hand with a set tempo goes the same way, up to that tempo: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with numerals alone or in another pattern, is an exercise of its own with its own notes.
-4. Each further day begins, after its round in free tempo, at 60% of the last limit. The next key has its turn when the one before rests, the slowest ones first.
+What is chosen by hand with a set tempo goes the same way, up to that tempo, also above 120: clean there it is learned, and the next exercise or the next bars follow. The first tempo is 60, or the set one where that is slower. A rhythm on notes, or a progression with the metronome, with numerals alone or in another pattern, is an exercise of its own with its own notes.
 
 A mistake at a tempo that was clean on the day before ends the climb of the day, but it counts as a slip: the next day begins as if it had not happened. Six slips in a row in one key count as too fast.
+
+Above the music stand the tempo with − and +, and beside it “Metronome” and “Free tempo”. A tempo set there holds at once: the round begins again with a count-off, what was played of it counts for nothing, and the app goes on from the new tempo. It may be slower than the slowest tempo and faster than 120. In free tempo the exercise is played without a beat until the player is done with it. With 80% of its notes, the lower end of the range that is aimed at, or after three times, the next exercise comes, and this one rests until the next day without a failure. “Metronome” brings the beat back at once, at the tempo that it had.
 
 The app keeps the fastest clean tempo.
 
 ## Questions
 
-In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
+In Notes and chords by ear, Chord notation and Keys, intervals, analysis an answer is right or not. A single note by ear has to be found in its own octave. In the other questions by ear and in Keys, intervals, analysis any octave is right, unless the setting asks for the right one; a note that is read from the staff has to be played where it is written. On the circle of fifths any octave is right whatever is set, as a key is asked for and no note. In Chord notation a chord can be played with one hand or with both, in any position, unless the symbol names the lowest note. The app shows which kinds go wrong most often.
 
-Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
+Playing by ear, and the rows of notes, scales, bass lines, two voices and progressions of Notes and chords by ear, are looked for in free tempo at first. Only the notes count, in their order: green is right, red is wrong. The result is the share of the notes that the first key found, so that a long search for one note counts once. It is right from the lower end of the target range on: 80% in Automatic practice. Who begins again, or goes back some notes, is followed. A melody may be played in another octave, as long as it stays there; the first note alone does not settle which one.
+
+With “Free tempo” off they are played in time and judged by the rules and settings of Sight reading. A phrase is right with as many points as Sight reading asks for and no key wrong or missed. Of the easiest phrases only the notes count, until one phrase was right.
+
+## Your own verdict first
+
+The player's own verdict can come before the app's, in every training or in some; it is off at first.
+
+- An exercise or answer then ends without a color or a word. The player says whether it was right, and if not, marks where: with a tap on the note, in Improvisation on the chord, or with its key on the piano.
+- Then the app shows its own verdict beside it, with its reasons and how many of the mistakes were found.
+- Levels, tempo and Automatic practice go by the app's verdict alone.
+- In practice rounds nothing is judged, and of what is looked for in free tempo, by ear or by chord symbols, each key says at once whether it was right: there the player is not asked. “Skip” goes on without the player's verdict; the app's counts all the same.
+- “Too easy” and “Too hard” stand there, too, up to the app's verdict and beside it. Pressed before it, they take the place of both verdicts: what was just played or answered counts by the button alone.
 
 ## What is not judged
 

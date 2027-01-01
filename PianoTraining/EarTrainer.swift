@@ -22,21 +22,25 @@ final class EarTrainer: Asking {
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (notes, short, rows) = (Trainer(player, statistics, course), Asker(player, statistics, course), SightReader(player, statistics, course))
-        notes.isOther = { [unowned self] in
+        (short.verdict, rows.verdict) = (notes.verdict, notes.verdict)
+        // Each of the three may be at work a moment longer than this one: once it is gone nobody asks any more.
+        notes.isOther = { [weak self] in
+            guard let self else { return true }
             guard Quiz.kind($0) != nil else { return false }
             part = .short
             short.ask($0, settings)
             return true
         }
-        short.isOther = { [unowned self] in
+        short.isOther = { [weak self] in
+            guard let self else { return true }
             guard Quiz.kind($0) == nil else { return false }
             part = .notes
             notes.ask($0, settings)
             return true
         }
-        (notes.onRow, short.onRow) = ({ [unowned self] in take($0, $1) }, { [unowned self] in take($0, $1) })
-        rows.onEnd = { [unowned self] in
-            guard part == .rows else { return }
+        (notes.onRow, short.onRow) = ({ [weak self] in self?.take($0, $1) ?? true }, { [weak self] in self?.take($0, $1) ?? true })
+        rows.onEnd = { [weak self] in
+            guard let self, part == .rows else { return }
             next?.cancel()
             next = Task { [weak self] in
                 guard let self else { return }
@@ -55,12 +59,28 @@ final class EarTrainer: Asking {
         return true
     }
 
+    func skip(_ level: Level?) {
+        switch part {
+        case .notes: notes.skip(level)
+        case .short: short.skip(level)
+        case .rows: rows.skip(level)
+        }
+    }
+
     var course: Course { notes.course }
     var score: Score { notes.score + short.score + rows.score }
+    /// One for all: it stays the same whichever asks.
+    var verdict: OwnVerdict { notes.verdict }
     var isAttended: Bool { switch part { case .notes: notes.isAttended; case .short: short.isAttended; case .rows: rows.isAttended } }
     var hasBeat: Bool { part == .rows }
     var turn: Turn? { switch part { case .notes: notes.turn; case .short: short.turn; case .rows: rows.turn } }
     var takesTurns: Bool { true }
+    var asksDone: Bool { part == .rows && rows.asksDone }
+    var awaitsKey: Bool { part == .rows && rows.awaitsKey }
+    func done() { rows.done() }
+    var asksAgain: Bool { part == .rows && rows.asksAgain }
+    var willAskAgain: Bool? { part == .rows ? rows.willAskAgain : nil }
+    func replay() { rows.replay() }
     var strays: Int { notes.strays + short.strays + rows.strays }
     /// In a pause, unless the question that waits there was missed.
     var isTold: Bool { notes.phase == .stopped && short.phase == .stopped && !notes.isMissed && !short.isMissed && (part != .rows || rows.phase != .playing && next == nil && !rows.isMissed) }

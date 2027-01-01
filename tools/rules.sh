@@ -1,27 +1,5 @@
 #!/bin/zsh
-# rules.sh OUT [SUITE[/TEST]...]: builds the rule tests (RuleTests/, docs/tests.md) and runs them on the Mac, all of them without names. The suites run in AT_ONCE (4) groups
-# beside each other, each with kept settings of its own. OUT/GROUP.log; it ends with each failure once and with how many passed.
-set -u; unsetopt bgnice
-here="${0:A:h}"; mkdir -p "$1"; out="${1:A}"; shift; began=$(date +%s)
-export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
-common=(-project "$here/../PianoTraining.xcodeproj" -scheme Rules -destination platform=macOS -derivedDataPath "${DD:-$here/../build/dd-rules}")
-xcodebuild build-for-testing $common > "$out/build.log" 2>&1 || { grep -E "error:" "$out/build.log" | sort -u; print "NOT BUILT"; exit 1; }
-built=$(date +%s); wanted=("$@"); typeset -A of
-(( $#wanted )) || wanted=($(grep -ohE "struct [A-Za-z]+Tests\b" "$here"/../RuleTests/*.swift | awk '{print $2}'))
-# The longest ones, as the last run measured them, begin first, each in the group that has the least until then.
-times="$here/../build/rules.seconds"; touch "$times"; typeset -a load; groups=${AT_ONCE:-4}; (( groups <= $#wanted )) || groups=$#wanted
-for (( g = 1; g <= groups; g++ )); do load[g]=0; done
-for line in "${(@f)$(for one in $wanted; do print "$(awk -v n="${one%%/*}" '$1 == n { t = $2 } END { print t + 0.1 }' "$times") $one"; done | sort -rn)}"; do
-  least=1; for (( g = 2; g <= groups; g++ )); do (( load[g] < load[least] )) && least=$g; done
-  (( load[least] += ${line%% *} )); of[$least]+=" -only-testing:RuleTests/${line#* }"
-done
-for g in ${(k)of}; do
-  xcodebuild test-without-building -collect-test-diagnostics never $common ${=of[$g]} > "$out/$g.log" 2>&1 &
-done; wait
-logs=(); for g in ${(k)of}; do logs+=("$out/$g.log"); done
-cat $logs | sed -nE 's/.*[✔✘] Suite ([A-Za-z]+) .*after ([0-9.]+) seconds.*/\1 \2/p' > "$times.new"
-{ grep -vwFf <(awk '{print $1}' "$times.new") "$times"; cat "$times.new"; } > "$times.all"; mv "$times.all" "$times"
-grep -hE "✘ Test .*recorded an issue|Fatal error|error:" $logs | sed -E 's/^[^✘]*✘/✘/' | cut -c1-300 | awk '!was[$0]++' | head -60
-bad=0; for l in $logs; do grep -q "TEST EXECUTE SUCCEEDED" "$l" || bad=1; done
-print "$(cat $logs | grep '✔ Test ' | grep -vc '✔ Test run with') passed, $(cat $logs | grep -E '✘ Test .* failed after' | grep -v '✘ Test run with' | sort -u | wc -l | tr -d ' ') failed; built in $(( built - began )) s, run in $(( $(date +%s) - built )) s"
-exit $bad
+# rules.sh OUT [SUITE[/TEST]...]: builds the unit tests (RuleTests/, docs/tests.md) and runs them on the Mac, all of them without names: tools/unit.py, which also says what can be set.
+# The first build of a tree takes minutes, and goes through the Mac's queue where there is one; afterwards some suites are built and run in seconds.
+set -u; here="${0:A:h}"
+exec /usr/bin/python3 -I "$here/unit.py" "$@"

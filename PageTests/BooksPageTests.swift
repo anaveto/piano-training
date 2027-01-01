@@ -86,9 +86,41 @@ import Testing
         try await app.wait(5, "the other one") { Books.shared["817387"]?.title == "Sonatinas" && !has(app, "Not certain") }
         try await app.scroll(to: "Remove this book")
         try await app.tap("Remove this book")
+        try await app.see("Remove “Sonatinas”?")
+        #expect(Books.shared.all.count == 2, "it is asked first")
+        try await app.tap("Remove")
         try await app.see("1 book")
         try await app.search("817387\n")
         try await app.see("2 books")
+        try await app.close()
+    }
+
+    /// Books that were put on the iPad from the Mac are there with their pieces before anybody opens "My books": the start of the app takes them in.
+    @Test func booksAreTakenInAtTheStart() async throws {
+        Made.begin(list, table([nocturnes]))
+        let files = ["Songs for the evening", "Songs for the morning"].map { URL.documentsDirectory.appending(path: $0 + ".pdf") }
+        for file in files { try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]], marks: [("Little song", 1), ("Silent river", 2), ("The long road", 3)]).write(to: file) }
+        let app = try await Visit()
+        try await app.wait(20, "both books with their pieces") { Books.shared.all.count == 2 && Books.shared.all.allSatisfy { $0.parts?.count == 3 } }
+        #expect(!files.contains { FileManager.default.fileExists(atPath: $0.path) }, "the app has moved them")
+        try await app.tap("Repertoire")
+        try await app.scroll(to: "My books")
+        try await app.tap("My books")
+        for title in ["evening", "morning"] { try await app.see("Songs for the " + title, begins: true) }
+        #expect(Books.shared.all.count == 2, "each of them once")
+        try await app.close()
+    }
+
+    /// The app was ended after a book had come in and before its pieces were found: the next start finds them.
+    @Test func aBookBrokenOffHalfwayIsFinishedAtTheStart() async throws {
+        Made.begin(list, table([nocturnes]))
+        let file = URL.temporaryDirectory.appending(path: "Songs for the evening.pdf")
+        try Made.engraved([[7, 5, 3, 1], [1, 3, 5, 7], [2, 4, 3, 5]], marks: [("Evening song", 1), ("Silent river", 2), ("The long road", 3)]).write(to: file)
+        let pages = try await Originals.shared.take(book: file, moves: true)
+        Books.shared.put(Book(id: "own-evening", title: pages.title, file: pages.id))
+        UserDefaults.standard.set(true, forKey: Books.halfway)
+        let app = try await Visit()
+        try await app.wait(20, "its pieces") { Books.shared["own-evening"]?.parts?.map(\.title) == ["Evening song", "Silent river", "The long road"] }
         try await app.close()
     }
 
@@ -116,6 +148,16 @@ import Testing
         try await app.see("Line 1, ", begins: true, within: 20)
         let read = try #require(Pieces.shared.all.first)
         #expect(read.title == "Silent river, page 4" && read.sheet.bars.map { $0.voices.map { $0.events.flatMap(\.pitches).map(\.key) } } == Array(repeating: [[67, 71, 69, 72], [45, 48, 47, 50]], count: 2), "\(read.sheet.bars.map { $0.voices.map { $0.events.flatMap(\.pitches).map(\.key) } })")
+        try await app.back()
+        try await app.see("1 piece")
+        // Both as one: the second is a movement, which waits for the pedal.
+        try await app.tap("Silent river", begins: true)
+        try await app.wait(20, "the notes in the file") { app.one("Play and practise") != nil }
+        try await app.tap("Play and practise")
+        try await app.tap("All 2 as one piece", begins: true)
+        try await app.see("Line 1, ", begins: true, within: 20)
+        let whole = try #require(Pieces.shared.all.first { $0.title == "Silent river" })
+        #expect(whole.sheet.movements == [0..<2, 2..<4] && whole.sheet.bars[2].voices == read.sheet.bars[0].voices && whole.sheet.clef(1, at: 2).low == Sheet.Clef.bass.low, "\(whole.sheet.movements)")
         try await app.back()
         try await app.see("1 piece")
         try await app.tap("Clear text")

@@ -1,6 +1,6 @@
 // Plays every exercise in every key to the judge and compares the colours with what was played.
 //   tools/session/build.sh OUT tools/check-reading.swift -O     with the keys of tools/player.swift
-//   check-reading BANKS GRADE...
+//   check-reading [BANKS GRADE...]     without them each grade of the banks beside it: a run that names none would check nothing
 // Grade 1 is the piece with slurs and staccato in sight-reading/marks, made into a bank by make-bank.py.
 import Foundation
 
@@ -15,11 +15,17 @@ func percent() -> Settings {
 
 /// How long a plain note has to sound, in seconds, by the words of the rule and not by the app's code: longer than the next shorter length in the
 /// exercise by 15 % of the difference, but at most 60 % of itself; into its last beat, at most 75 %; and no more than 1.2 s early. Before the same key it
-/// may be let go 0.4 s ahead. In every case a fifth of it, and the last of tied notes, but for the 0.1 s before the same key.
+/// may be let go 0.4 s ahead. In every case a fifth of it, and the last of tied notes, but for the 0.1 s before the same key. As short as one likes where the key
+/// is struck before its end.
 func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, most: Double = 0.6, isAgain: Bool) -> Double {
     let notes = piece.notes.filter { $0.key == press.key && abs(1000 + Double($0.start) * tick - press.on) < 0.001 && $0.end > $0.start }
     // The other hand may strike the same key again before the note is over.
-    let long = notes.max { $0.end < $1.end }!, length = press.off - press.on, beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
+    let long = notes.max { $0.end < $1.end }!, length = press.off - press.on
+    // Then any length is right, and so it is for a small note, an ornament or a tremolo that needs the key.
+    if piece.notes.contains(where: { $0.touch == .grace ? $0.key == press.key && $0.end == $0.start && long.start < $0.start && $0.start <= long.end
+        : $0.key == press.key && long.start < $0.start && $0.start < long.end || $0.ornament.map { $0.above.union($0.below).contains(press.key) } == true && $0.start < long.end && long.start < $0.end })
+        || piece.extras.contains(where: { $0.keys.contains(press.key) && $0.start < long.end && long.start < $0.end }) { return 0 }
+    let beat = Double(piece.isCompound ? 3 * piece.beat : Piece.quarter) * tick
     let shorter = piece.notes.filter { $0.key > 0 && $0.end > $0.start && $0.touch != .grace && $0.touch != .ornament }.map { Double($0.end - $0.start) * tick }.filter { $0 < length - 0.0001 }.max()
     var least = shorter.map { min($0 + next * (length - $0), most * length) } ?? 0
     if length > beat + 0.0001 { least = max(least, min(length - beat + next * beat, 0.75 * length)) }
@@ -56,8 +62,8 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
 }
 
 @MainActor func check(_ grade: Int) throws {
-    let bank = try Bank(URL(fileURLWithPath: CommandLine.arguments[1] + "/Bach-\(grade).bank"))
-    var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, worded = 0, apart = 0, pressedInRests = 0, tried = 0, generator = SystemRandomNumberGenerator()
+    let bank = reading("Bach-\(grade).bank") { try Bank(URL(fileURLWithPath: (CommandLine.arguments.dropFirst().first ?? ".") + "/Bach-\(grade).bank")) }
+    var bad: [String: Int] = [:], pieces = 0, marked = 0, repeats = 0, worded = 0, apart = 0, pressedInRests = 0, tried = 0, generator = Chance()
     func expect(_ name: String, _ ok: Bool) { if !ok { bad[name, default: 0] += 1 } }
     for (index, entry) in bank.entries.enumerated() where index % 4 == grade / 2 % 4 {
         let piece = bank.piece(entry), all = piece.notes.count, passage = Passage(piece, percent())
@@ -80,7 +86,13 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
             let shortest = Double(piece.notes.map { $0.end - $0.start }.filter { $0 > 0 }.min()!) * tick
             let off = min(0.09, 0.4 * shortest) * (Bool.random(using: &generator) ? 1 : -1)
             expect("held 77 to 98 %, 90 ms early or late", play { let l = $1.off - $1.on; return Press(key: $1.key, on: $1.on + off, off: $1.on + off + l * part) } == [all, 0, 0, 0, 0])
-            expect("held 102 to 123 %, a long one less than half a second on", play { Press(key: $1.key, on: $1.on, off: $1.off + min(0.45, ($1.off - $1.on) * (over - 1))) } == [all, 0, 0, 0, 0])
+            // Of a rest after it at least half is heard.
+            func room(_ press: Press) -> Double {
+                func at(_ place: Int) -> Double { start + Double(place) * tick }
+                let ends = piece.notes.filter { $0.key == press.key && $0.end > $0.start && abs(at($0.end) - press.off) < 0.001 }
+                return piece.notes.filter { rest in rest.key == 0 && ends.contains { $0.end == rest.start && $0.staff == rest.staff && $0.voice == rest.voice } }.map { Double($0.end - $0.start) * tick / 2 - 0.001 }.min() ?? .infinity
+            }
+            expect("held 102 to 123 %, a long one less than half a second on", play { Press(key: $1.key, on: $1.on, off: $1.off + min(0.45, ($1.off - $1.on) * (over - 1), room($1))) } == [all, 0, 0, 0, 0])
             _ = play { $1 }
             expect("words: nothing after exact playing", passage.loss == nil)
             expect("score of exact playing: 100 %", passage.score.points == Double(passage.score.count) && passage.score.count == score(passage).count)
@@ -293,7 +305,7 @@ func asked(_ press: Press, _ piece: Piece, tick: Double, next: Double = 0.15, mo
     if grade != 1 { bad["notes with legato or staccato"] = marked == 0 ? nil : marked }
     say(bad.isEmpty, "grade \(grade): \(pieces) pieces, \(repeats) notes repeated at once, staves apart \(apart) times, \(pressedInRests) keys in rests, \(tried) repeats by own settings, \(worded) with words \(bad)")
 }
-for grade in CommandLine.arguments.dropFirst(2).map({ Int($0)! }) { try MainActor.assumeIsolated { try check(grade) } }
+for grade in CommandLine.arguments.count > 2 ? CommandLine.arguments.dropFirst(2).map({ Int($0) ?? stop("“\($0)” is no grade") }) : [2, 4, 6, 8, 10] { try MainActor.assumeIsolated { try check(grade) } }
 let names = (0..<30).map { MusicKey(rawValue: $0).name }.joined(separator: " ")
 say(names == "C♭ G♭ D♭ A♭ E♭ B♭ F C G D A E B F♯ C♯ A♭m E♭m B♭m Fm Cm Gm Dm Am Em Bm F♯m C♯m G♯m D♯m A♯m", names)
 var spelled = true

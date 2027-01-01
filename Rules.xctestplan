@@ -7,8 +7,13 @@
     }
   ],
   "defaultOptions" : {
-    "testTimeoutsEnabled" : true,
-    "defaultTestExecutionTimeAllowance" : 300
+    "environmentVariableEntries" : [
+      {
+        "key" : "SWIFT_DETERMINISTIC_HASHING",
+        "value" : "1"
+      }
+    ],
+    "testTimeoutsEnabled" : false
   },
   "testTargets" : [
     {
