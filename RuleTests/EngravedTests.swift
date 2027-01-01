@@ -267,5 +267,32 @@ import Testing
         let document = try #require(CGDataProvider(data: Data(file.utf8) as CFData).flatMap(CGPDFDocument.init))
         #expect(EngravedPage(EngravedInk(try #require(document.page(at: 1)))).lines.map(\.text) == words)
     }
+
+    // MARK: Pages as a printer sets them
+
+    private func sheet(_ leaf: PrintedLines) -> Sheet { EngravedPage.sheet(EngravedPage(leaf.ink).systems) }
+    private func events(_ leaf: PrintedLines, _ staff: Int = 0, bar: Int = 0) -> [Sheet.Event] { sheet(leaf).bars[bar].voices.filter { $0.staff == staff }.flatMap(\.events) }
+    private func keys(_ events: [Sheet.Event]) -> [[Int]] { events.map { $0.pitches.map(\.key) } }
+    private func doubts(_ leaf: PrintedLines) -> [String] { EngravedPage(leaf.ink).systems.flatMap(\.doubts).map(\.text) }
+
+    /// A bar in which both hands rest is as long as its metre, and nothing about it is doubtful.
+    @Test(arguments: [("2/4", "2", "D5"), ("3/4", "2.", "D5"), ("4/4", "1", "D5"), ("6/4", "1.", "D5"), ("3/1", "1", "D5:1 D5:1 D5")]) func aBarOfRestsIsAsLongAsItsMetre(_ time: String, _ length: String, _ notes: String) throws {
+        let leaf = PrintedLines.made(time: time, [(0, nil, "\(notes):\(length)||\(notes):\(length)"), (1, nil, "\(notes.replacing("5", with: "3")):\(length)||\(notes.replacing("5", with: "3")):\(length)")])
+        let pieces = EngravedPiece.all(try #require(PdfFile.document(PdfFile.data([leaf.ink]))), [0]), piece = try #require(pieces.first)
+        #expect(piece.sheet.bars.map(\.ticks) == [nil, nil, nil] && piece.sheet.excess(1) == 0)
+        #expect(piece.sheet.bars[1].voices.map { $0.events.map(\.length.type) } == [[0], [0]] && piece.doubts.isEmpty)
+    }
+
+    /// Where one hand rests in an upbeat, its rest is as long as the note of the other.
+    @Test func aRestOfTheBarInAnUpbeat() {
+        #expect(sheet(PrintedLines.made([(0, nil, "G4:4 | C5:1"), (1, nil, " | C3:1")])).bars.map(\.ticks) == [480, nil])
+    }
+
+    /// Whole rests one after the other in a long bar are what they look like.
+    @Test func wholeRestsInALongBar() {
+        var leaf = PrintedLines(time: "4/2")
+        for staff in 0...1 { for x in [120.0, 300] { leaf.sign(.rest(1), x, staff, 2) } }
+        #expect(sheet(leaf).bars[0].voices.map { $0.events.map(\.length.type) } == [[1, 1], [1, 1]])
+    }
 }
 private extension EngravedInk { init(nothing: Void) {} }

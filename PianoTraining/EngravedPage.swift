@@ -124,7 +124,7 @@ struct EngravedPage {
                     defer { clefs[place] = clef }
                     return (clefs[place].sign, clefs[place].line) != (clef.sign, clef.line)
                 }
-                let whole = (time ?? Sheet.Time()).ticks, own = Self.ticks(bar)
+                let whole = (time ?? Sheet.Time()).ticks, own = Self.ticks(bar, whole: whole)
                 if own != whole { bar.ticks = own }
                 out.bars.append(bar)
             }
@@ -135,8 +135,10 @@ struct EngravedPage {
         }
         return out
     }
-    static func ticks(_ bar: Sheet.Bar) -> Int {
-        bar.voices.map { Int($0.events.reduce(0.0) { $0 + ($1.isGrace ? 0 : $1.gap.map(Double.init) ?? $1.length.ticks) }.rounded()) }.max() ?? 0
+    /// `whole`: by its metre, for a bar with nothing but rests that last as long as it.
+    static func ticks(_ bar: Sheet.Bar, whole: Int = 0) -> Int {
+        if bar.voices.allSatisfy({ $0.events.allSatisfy { $0.length.type == 0 && $0.gap == nil } }) { return whole }
+        return bar.voices.map { Int($0.events.reduce(0.0) { $0 + ($1.isGrace ? 0 : $1.gap.map(Double.init) ?? $1.length.ticks) }.rounded()) }.max() ?? 0
     }
 
     // MARK: Lines of the staff
@@ -323,7 +325,9 @@ struct EngravedPage {
                 heads.append(Head(glyph: glyph, staff: own.staff, place: own.place, kind: kind))
             }
             heads.sort { ($0.glyph.x, $0.glyph.y) < ($1.glyph.x, $1.glyph.y) }
-            usual = heads.map(\.glyph.size).sorted().dropFirst(heads.count / 2).first ?? 1
+            // Fonts for notes are as large as the staff is high: where small notes are more than the others, these still say what is usual.
+            let sizes = heads.map(\.glyph.size).sorted(), full = sizes.filter { $0 > 3.2 * gap }, most = full.isEmpty ? sizes : full
+            usual = most.dropFirst(most.count / 2).first ?? 1
         }
         /// Nearer to this system than to any other on the page.
         private func isOwn(_ y: Double) -> Bool { y >= reach.from && y <= reach.to }
@@ -791,9 +795,10 @@ struct EngravedPage {
         struct Column { var x: Double, tick: Int, end: Int, items: [Int] }
 
         private mutating func timed(_ own: [Int], _ time: Sheet.Time, _ number: Int, isMetred: Bool) -> [Column] {
-            // A rest in the middle of an empty bar lasts as long as the bar.
+            // A rest in the middle of an empty bar lasts as long as the bar, and so do those of both hands above each other.
+            let isEmpty = own.allSatisfy { items[$0].rest != nil && items[$0].type == 1 && abs(items[$0].x - items[own[0]].x) < gap }
             for index in own where items[index].rest != nil && items[index].type == 1 {
-                items[index].isBar = time.ticks <= 1920 || !own.contains { $0 != index && abs(items[$0].x - items[index].x) < gap }
+                items[index].isBar = time.ticks <= 1920 || isEmpty || !own.contains { $0 != index && abs(items[$0].x - items[index].x) < gap }
             }
             let notes = own.filter { !items[$0].isGrace && !items[$0].isBar }
             // A dot beside two voices on one place may be of both or of one of them: the way in which the bar comes out even.
@@ -1001,7 +1006,7 @@ struct EngravedPage {
                         events.append(event)
                         if !item.isGrace { now += item.ticks }
                     }
-                    if events.isEmpty, part == 0 || !whole.isEmpty { events = [Sheet.Event(length: Sheet.Length(type: 0))] } else if now < end, !events.isEmpty { events.append(gap(end - now)) }
+                    if events.isEmpty, part == 0 || !whole.isEmpty { events = [Sheet.Event(length: Sheet.Length(type: 0), marks: whole.reduce(into: []) { $0.formUnion(items[$1].marks) })] } else if now < end, !events.isEmpty { events.append(gap(end - now)) }
                     if !events.isEmpty { out.append(Sheet.Voice(staff: staff, events: events)) }
                 }
             }
@@ -1267,7 +1272,7 @@ struct EngravedPiece: Identifiable {
                 defer { place += 1 }
                 // Exercises may have no metre at all: their bars are as long as they are.
                 guard let whole = time?.ticks else { continue }
-                let ticks = EngravedPage.ticks(bar), begun = open.map { EngravedPage.ticks(bars(systems, $0)) } ?? 0
+                let ticks = EngravedPage.ticks(bar, whole: whole), begun = open.map { EngravedPage.ticks(bars(systems, $0)) } ?? 0
                 // An upbeat, the last bar, and a bar in two parts are shorter.
                 let ends = ticks < whole && (place == 0 || place == count - 1 || open != nil && begun + ticks == whole)
                 if let open, !(ends && begun + ticks == whole) { out[open] = wrongLength }
