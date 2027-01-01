@@ -236,6 +236,47 @@ def windows(score, a, b):
 def wrapped(sharps): return sharps - 12 if sharps > 7 else sharps + 12 if sharps < -7 else sharps
 
 
+class Shape:
+    """What the level needs of a window, read once: in another key the same notes stand elsewhere, with other signs before them. `rows(goal, shift)` is features.bars(extracts.in_key(root, goal, shift)), without a score of its own
+    for each of the 15 keys, which took half of the time."""
+    def __init__(self, root):
+        self.root, self.own, self.fifths, self.bars = root, features.bars(root), [], []; self.old = int(root.findtext('.//key/fifths')); parts = root.findall('part'); self.plain = len(parts) == 1
+        for bar in parts[0].findall('measure') if self.plain else ():
+            first = latest = None; row, time, last, place = [], 0, 0, 0
+            for e in bar:
+                if e.tag == 'attributes':
+                    if e.find('key/fifths') is not None: latest = len(self.fifths); first = latest if first is None else first
+                    self.fifths += [int(f.text) for f in e.iter('fifths')]
+                elif e.tag in ('backup', 'forward'): time += int(e.findtext('duration')) * (-1 if e.tag == 'backup' else 1)
+                elif e.tag == 'note':
+                    begin = last if e.find('chord') is not None else time
+                    if e.find('chord') is None: last, time = time, time + int(e.findtext('duration') or 0)
+                    if e.find('pitch') is None: continue
+                    step, alter, octave = extracts.pitch(e); heard = e.find('cue') is None
+                    row.append((begin, e.find('grace') is None, len(row), step, alter, 12 * (octave + 1) + extracts.SEMITONES[step] + alter, e.findtext('staff'), any(t.get('type') == 'stop' for t in e.findall('tie')), len(self.fifths) - 1, place if heard else None)); place += heard
+            self.bars.append((first, latest, row, sorted(row, key=lambda r: r[:3]), place))
+
+    def rows(self, goal, shift):
+        steps = goal - self.old
+        if steps == 0: return self.own
+        if not self.plain: return features.bars(extracts.in_key(self.root, goal, shift))
+        new = [f + steps - (12 if f + steps > 7 else -12 if f + steps < -7 else 0) for f in self.fifths]; here = [n - f for n, f in zip(new, self.fifths)] + [steps]; names, out, before, signature, shown = {}, [], {}, goal, 0
+        for (first, latest, row, ordered, count), own in zip(self.bars, self.own):
+            if first is not None: signature = new[first]
+            if latest is not None: shown = new[latest]
+            usual = {letter: 0 for letter in extracts.FIFTHS}; now, signs, there = {}, [False] * count, {}
+            for i in range(abs(signature)): usual[extracts.FIFTHS[i] if signature > 0 else extracts.FIFTHS[6 - i]] = 1 if signature > 0 else -1
+            for *_, number, step, alter, key, staff, tied, at, place in ordered:
+                if (step, alter, at) not in names: names[step, alter, at] = extracts.along(step, alter, here[at])
+                name, sign = names[step, alter, at]; spot = staff, name, (key + shift - sign - extracts.SEMITONES[name]) // 12 - 1; there[number] = spot, sign
+                if tied: continue
+                if place is not None: signs[place] = sign != now.get(spot, usual[name]) or spot not in now and before.get(spot, sign) != sign
+                now[spot] = sign
+            before = {**dict(there[n] for n in range(len(row))), **now}
+            out.append([[(on, long, key + shift, staff, signs[i], grace, tie) for i, (on, long, key, staff, _, grace, tie) in enumerate(own[0])], own[1], shown, *own[3:]])
+        return out
+
+
 def measure(score, a, b, sharps, source, shared):
     """A movement by its windows: the level of each in every key, and what make-extracts.py says of an extract."""
     shown, out = set(), dict(windows=0, unread=collections.Counter(), flags=0, reach=0, apart=collections.Counter()); roots, notes, lines, keys, meetings = [], [], [], [], []
@@ -249,11 +290,11 @@ def measure(score, a, b, sharps, source, shared):
         if why: out['apart'][why] += 1
         high, all_ = extracts.places(root); lines += high; keys += all_; notes += own; roots.append(root)
     out.update(notes=len(notes), two=score.written != 'piano' and hands.for_two(meetings), crossed=sum(m[1] + m[2] for m in meetings), both=sum(m[0] for m in meetings), metres=len(shown) > 1, minor=cutter.is_minor(notes, sharps) if notes else False)
-    table = []
+    table, shapes = [], [Shape(root) for root in roots]
     for goal in range(-7, 8):
         try: shift = extracts.way(lines, keys, goal - sharps) if goal != sharps else 0
         except (extracts.Unfit, ValueError): table.append(None); continue
-        rows = [features.feats(features.bars(extracts.in_key(root, wrapped(int(root.findtext('.//key/fifths')) + goal - sharps), shift))) for root in roots]
+        rows = [features.feats(shape.rows(wrapped(shape.old + goal - sharps), shift)) for shape in shapes]
         table.append([r for r in rows if r])
     flat = [r for rows in table if rows for r in rows]; found = iter(levels(flat)) if flat else iter(())
     out['levels'] = [None if rows is None else [round(float(next(found)), 3) for _ in rows] for rows in table]

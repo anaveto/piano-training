@@ -144,6 +144,19 @@ class Doubles(unittest.TestCase):
         self.assertEqual(sorted(said[::-1], key=wholes.edition), said)
 
 
+class Keys(unittest.TestCase):
+    def test_a_window_in_another_key_has_the_signs_that_its_page_would_have(self):
+        sharp = lambda step, octave, alter, length=1, more='': note(step, octave, length, more=more).replace('</step>', f'</step><alter>{alter}</alter>').replace('<note>', f'<note key="{12 * (octave + 1) + extracts.SEMITONES[step] + alter}">'); plain = lambda *a, **k: sharp(*a[:2], 0, *a[2:], **k)
+        back = '<backup><duration>4</duration></backup>'; tie = '<tie type="{}"/>'.format
+        bars = [plain('C', 5, 1) + sharp('F', 5, 1) + plain('F', 5, 1) + sharp('B', 4, -1) + back + plain('C', 3, 4), sharp('F', 5, 1, 2, tie('start')) + plain('B', 4, 2) + back + sharp('E', 3, -1, 4),
+                '<attributes><key><fifths>-3</fifths></key></attributes>' + sharp('F', 5, 1, 2, tie('stop')) + plain('D', 5, 1) + plain('E', 5, 1) + back + sharp('A', 2, -1, 4),
+                plain('F', 5, 1) + sharp('A', 5, -1, 1) + sharp('C', 5, 2, 2), plain('D', 5, 2) + sharp('G', 5, 1, 2) + back + plain('G', 5, 1) + plain('B', 4, 1)]
+        root = ET.fromstring(score(('Piano', ''.join(f'<measure number="{i + 1}">{TWO if i == 0 else ""}{bar}</measure>' for i, bar in enumerate(bars))))); shape = wholes.Shape(root)
+        for goal in range(-7, 8):
+            shift = (7 * goal + 5) % 12 - 5
+            with self.subTest(goal): self.assertEqual(shape.rows(goal, shift), wholes.features.bars(extracts.in_key(root, goal, shift)))
+
+
 class Break(unittest.TestCase):
     def test_after_a_break_the_work_goes_on_behind_the_last_whole_line(self):
         line = lambda ident: base64.b64encode(pickle.dumps((ident, dict(missing='x')))) + b'\n'
