@@ -41,6 +41,43 @@ import Testing
         #expect(own.follow(57, at: 4, velocity: 64) == .wrong && own.follow(66, at: 5, velocity: 64) == .wrong && marks(57) == [nil, nil] && own.extras.map(\.key) == [57, 66])
     }
 
+    /// Every note of the page in its order, as someone plays it who leaves nothing out: no key is wrong, and all turn green. What was there was the bass note that comes again before the next
+    /// one counts, what follows the last one that counts, and what comes before the first.
+    @Test(arguments: [("C5:1 | C5:1 | C5:1", "F3:4 C4:4 F3:4 C4:4 | F3:1 | C3:1"), ("C5:4 D5:4 E5:4 D5:4 | G5:4 F5:4 E5:4 D5:4 | C5:1", "F3:4 F3:4 F3:4 F3:4 | F3:4 F3:4 F3:4 F3:4 | F3:1"),
+                      ("C5:4 D5:4 E5:4 G#5:4 | C5:4 D5:4 F#5:4 G#5:4", "F3:1 | C3:1"), ("C#5:4 D5:4 E5:4 G5:4 | C5:1 | C5:1", "r:2 F3:2 | C3:1 | F3:1")])
+    func whoPlaysAllOfItHasNoWrongKey(_ right: String, _ left: String) throws {
+        let own = try page(right, left), notes = own.piece.notes.filter { $0.key > 0 && $0.end > $0.start }
+        for (time, note) in notes.sorted(by: { ($0.start, $0.staff) < ($1.start, $1.staff) }).enumerated() { own.follow(note.key, at: Double(time), velocity: 64) }
+        #expect(own.extras.map(\.key) == [] && own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 }.allSatisfy { own.marks[$0] == .right })
+        #expect(own.spared?.wrong == 0 && own.spared?.share == 1)
+    }
+
+    /// The tune and the bass notes that count, without the other notes of the left hand, which have the key of the next bass note: that one is there.
+    @Test(arguments: [("C5:4 D5:4 E5:4 D5:4 | C5:1 | C5:1", "F3:4 C4:4 F3:4 C4:4 | F3:1 | C3:1"), ("C5:1 | C5:1 | C5:1", "F3:4 C4:4 F3:4 C4:4 | F3:1 | C3:1"), ("C5:1 | C5:1 | C5:1", "F3:4 F3:4 F3:4 F3:4 | F3:4 F3:4 F3:4 F3:4 | C3:1")])
+    func whoPlaysTheTuneAndTheBassHasAllThatCounts(_ right: String, _ left: String) throws {
+        let own = try page(right, left), spare = try #require(own.spare), notes = own.piece.notes.indices.filter { own.piece.notes[$0].key > 0 && (own.piece.notes[$0].staff == 0 || spare.counts($0)) }.map { own.piece.notes[$0] }
+        for (time, note) in notes.sorted(by: { ($0.start, $0.staff) < ($1.start, $1.staff) }).enumerated() { own.follow(note.key, at: Double(time), velocity: 64) }
+        #expect(own.spared?.share == 1 && own.spared?.wrong == 0 && own.extras.isEmpty)
+    }
+
+    /// In time a note of the tune is right without the grace note before it: that may be left out like all that is grey.
+    @Test func aGraceNoteMayBeLeftOut() throws {
+        let piece = try sheet([(0, "D5:8g C5:2 E5:2 | C5:1"), (1, "C3:1 | C3:1")]).engraved(theEngraver, tolerant: true).piece
+        let own = Passage(piece, Settings(), tempo: 60, extract: ("tune:x", "", 1), spare: Spare(piece, .tune))
+        own.schedule(start: 10, tick: own.pace)
+        play(own, exact(own, adorns: false))
+        #expect(own.spared?.share == 1 && own.spared?.count == 5, "\(own.reasons.flatMap(\.info))")
+    }
+
+    /// The app plays a page of several lines through: no line of it waits for the one before to be judged.
+    @Test(.enabled(if: Library.isThere, "this copy of the app has no pieces")) func aPageIsHeardWithoutAGap() throws {
+        let own = try Sitting(.spare, #"{"autoSpare":false,"spare":{"step":"stage","levelLow":10,"levelHigh":60,"listens":true}}"#)
+        defer { own.reader.stop() }
+        try own.until { $0.reader.passages.contains { $0.isScheduled && $0.follows && $0.isBefore } }
+        let all = own.reader.passages, lines = all.indices.dropFirst().filter { all[$0].follows && all[$0].isBefore && all[$0].isScheduled }
+        #expect(!lines.isEmpty && lines.allSatisfy { abs(all[$0].start - all[$0 - 1].end) < 0.001 }, "\(lines.map { all[$0].start - all[$0 - 1].end })")
+    }
+
     /// The first bars are begun again, and the third one goes as the first: until it is certain where the hands are, no note turns green.
     @Test func whereThePlaceIsNotCertainNothingTurnsGreen() throws {
         let own = try page("C5:1 | C5:1 | C5:1 | C5:1 | C5:1", "F3:4 C4:4 F3:4 C4:4 | G3:4 D4:4 G3:4 D4:4 | F3:4 A3:4 C4:4 A3:4 | D3:4 C4:4 D3:4 C4:4 | C3:1")

@@ -54,6 +54,12 @@ def begun():
     return [c for c in named if not sh("git", "-C", TREE, "cat-file", "-e", c + "^{commit}").returncode]
 
 
+def later():
+    """The state of main from which on one run looks at everything new, after the install (tools/later.txt); "" when each push is asked for its own run."""
+    try: return next((l.split()[0] for l in open(HERE + "/later.txt") if l.strip() and l[0] != "#"), "")
+    except FileNotFoundError: return ""
+
+
 def key(lines, rules):
     """The name under which it is kept that these lines are held by the tests: the same after main was merged in."""
     return hashlib.sha1("\n".join(f"{f}\t{t.strip()}" for f, own in sorted(lines.items()) if f in rules for _, t in own).encode()).hexdigest()
@@ -74,6 +80,8 @@ def push():
         rules = set(ruled(sh("git", "-C", TREE, "show", new + ":PianoTraining.xcodeproj/project.pbxproj").stdout, sh("git", "-C", TREE, "ls-tree", "--name-only", new, "PianoTraining/").stdout.split()))
         lines = {f: own for f, own in changed([old, *begun()], new).items() if f in rules}
         if not lines or os.path.exists(f"{HELD}/{key(lines, rules)}"): continue
+        if since := later():
+            print(f"Goes into main: {sum(map(len, lines.values()))} new lines in {len(lines)} files of rules that no run has shown to be held. The one run after the install looks at them (tools/later.txt):\n  one-job python3 -I tools/faults.py OUT --since {since}", file=sys.stderr); continue
         print(f"Not pushed to main: {sum(map(len, lines.values()))} new lines in {', '.join(lines)}, and no run has shown that a unit test finds a fault in them (docs/tests.md, \"Held by the tests\").\n"
               f"  one-job python3 -I tools/faults.py FOLDER/fpush-NAME\nBy a folder whose name begins with fpush the run stands early in the Mac's queue. It runs all unit tests, too. What it names gets a test, or its line says why it needs none: // no fault: REASON", file=sys.stderr)
         return 1

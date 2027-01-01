@@ -21,6 +21,13 @@ What runs before a branch goes into `main`, and what before a version goes on th
 - **It has failed once,** without the change or with the fault put in; then one run is enough. Only a new test with a wait, a touch, sound or threads in it also passes ten times in a row, that case alone (`CASES=FILE`), not its group: this shows whether the test is steady, not whether the app is right, so it runs after the install, the same day. A test that goes names the one that now shows the same.
 - **It sets up what it needs:** settings, saved pieces, the state of a page.
 
+## What the app teaches
+
+- **Nothing is taught without a source outside the app.** Each scale, chord, progression, rhythm, sign, exercise and word of the glossary, and each text that explains, in the guides too, has a line in `RuleTests/Sources.swift`: its place, a mark of what it says, and the book, syllabus or page where it was looked up. What is new or changed has no such line, or the mark is another one, and `SourcesTests` fails with the line to be written. First look it up, then write the line; the app's own code, docs and tests are no source. Where none is found, the line says `none:` and why.
+- **Books differ:** the app goes one way and its text says which.
+- **Whenever a rule counts as right what the page does not ask for,** or is stricter than the page says, the text behind the info button says so.
+- `TaughtTests.swift` and the other `Taught…Tests` hold what was once wrong; each test names the source of the value it expects.
+
 ## The same code, the same result
 
 - **Draws:** `begin()`, `Drawn` and `Visit` start all draws of app and test at a fixed number (`PianoTraining/Chance.swift`), and Swift goes through its sets in one order. `randomElement()`, `shuffled()` and `random(in:)` are written as ever; `SystemRandomNumberGenerator`, `drand48` and `arc4random` go past it and are not used.
@@ -38,6 +45,7 @@ What runs before a branch goes into `main`, and what before a version goes on th
 By a folder whose name begins with `fpush` the run stands early in the Mac's queue. It puts a fault into each new line of the branch, one after the other (a condition left out or turned round, a call or an assignment that is not done), and runs the rule tests that come by that place. A fault that no test finds is named with its line: that behaviour can break without anyone knowing, so it gets a test. All rule tests run first, without a fault. It takes a few minutes; `tools/faults.py OUTPUT_DIR Push.swift:12-40` looks at some lines, `--all --some 300` at a share of the whole app.
 
 - The push to `main` is refused while new lines of a rule have not gone through it (`tools/hooks/pre-push`, which lies as a copy in `.git/hooks`). Merging `main` in does not ask for another run. It is refused, too, while a suite of `RuleTests/` does not begin anew (`init() { begin() }`) or a test stands outside its suite, where it would never run: with one of them nothing runs, for any branch.
+- While `tools/later.txt` is there, nothing is refused for that: the push names the new lines and goes on. The one run after the install takes them all, `one-job python3 -I tools/faults.py OUT --since COMMIT` with the commit of that file; when what it names has its tests, the file goes, and each push is asked again.
 - A line whose fault changes nothing for the player says so itself: `// no fault: REASON`.
 - `tools/begun.txt` names the branches that were begun before this: what they had written by then is not asked for.
 - **How much the rule tests hold of the whole app** is measured with faults at places drawn by chance, other ones each time: `one-job python3 -I tools/faults.py OUT --all --some 150 --draw NUMBER`. Each measurement leaves a line in [faults-found.tsv](faults-found.tsv), with the lines of the app that it cannot reach (the files of pages); when the share has fallen by more than the draw explains, it says `FALLEN` and ends with 3.

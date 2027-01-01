@@ -169,7 +169,7 @@ func buttons(_ sheet: Sheet, _ name: String) {
                 drawn(own, what, wasOn ? nil : sign)
                 again(own, what)
                 if let up = NoteSign.octaves[sign.id], up != 0, !wasOn { check(keys(own, choice).sorted() == keys(sheet, choice).map { $0 + 12 * up }.sorted() || choice.notes.first?.pitch != nil, "\(what): the notes do not sound \(up) octaves away") }
-                if sign.judged == .yes || sign.judged == .page, [.fingers, .notes].contains(sign.group) == false { _ = played(own) }
+                if ![.fingers, .notes].contains(sign.group) { _ = played(own) }
                 if sign.group == .fingers { check(played(own) == before, "\(what): sounds otherwise") }
                 if [.ornaments].contains(sign.group), !wasOn, !["grace-long", "non-arpeggiate", "cue"].contains(sign.id) { check(played(own) != before, "\(what): is not heard") }
                 // The same tap once more takes it away.

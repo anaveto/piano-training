@@ -138,7 +138,7 @@ extension Question {
             guard let own = numeral(), let marked = example?.marked else { return false }
             let slots = Self.scale(own, in: home, over: song.classes(marked)), root = chord(own, from: 57)[0]
             answer = (slots.map { Self.above(root, $0.letters, $0.semitones) } + [Self.above(root, 7, 12)]).map { [$0] }
-            for (place, slot) in slots.enumerated() where !slot.others.isEmpty { others[place] = slot.others.map { [Self.above(root, slot.letters, $0)] } }
+            for (place, slot) in slots.enumerated() where !slot.others.isEmpty { others[place] = slot.others.map { Other(notes: [Self.above(root, slot.letters, $0)], lacks: [], name: "", says: "") } }
             (isLine, example!.isFree) = (true, true)
             asks = "\(own.symbol(in: major)) is \(parts.last!) in \(key.full). Play a scale that goes with it, from \(Chord.name(root)) to \(Chord.name(root))"
             says = "Over \(own.symbol(in: major)): " + answer.map { Chord.name($0[0]) }.joined(separator: " ")
