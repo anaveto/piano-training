@@ -108,22 +108,28 @@ class Run(unittest.TestCase):
 
     def test_a_test_that_computes_without_end_is_ended_and_named(self):
         code, said = self.hangs("while :; do :; done", "3")
-        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: it computed [34567] s and stood 0 s"); self.assertEqual((code, said[1].split(";")[0]), (1, "1 passed, 1 failed"))
+        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: [34567] s went by without a line of its log, 0 s of them without work"); self.assertEqual((code, said[1].split(";")[0]), (1, "1 passed, 1 failed"))
 
     def test_a_test_that_stands_is_ended_and_named(self):
         code, said = self.hangs("zmodload zsh/zselect; zselect -t 100000", "5")   # fixed wait: stands for a test that never goes on
-        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: it computed 0 s and stood [5-9] s"); self.assertEqual(code, 1)
+        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: ([5-9]) s went by without a line of its log, \1 s of them without work"); self.assertEqual(code, 1)
 
-    def test_a_test_that_only_waits_for_a_core_goes_on(self):
-        # fixed wait: longer than the limit by the clock, with a little computing in each second, as on a Mac with much else to do
-        code, said = self.hangs("zmodload zsh/zselect; for s in {1..10}; do for i in {1..60000}; do :; done; zselect -t 90; done; print '✔ Test first(_:) with 1 test case passed after 9.000 seconds.'", "6")
-        self.assertEqual((code, said[0].split(";")[0]), (0, "2 passed, 0 failed"), said)
+    def test_a_test_that_waits_for_ever_and_computes_a_little_is_ended_and_named(self):
+        # As one that a planted fault left asking whether something is so: 20 s of work in 90 minutes, and nothing ended it (1 January 2027).
+        code, said = self.hangs("zmodload zsh/zselect; while :; do for i in {1..2000}; do :; done; zselect -t 20; done", "5")   # fixed wait: stands for what never comes
+        self.assertRegex(said[0], r"^✘ Test first\(_:\) passing 1 argument keys → 61 hangs: [5-9] s went by without a line of its log"); self.assertEqual(code, 1)
 
     def test_an_end_without_a_word_is_no_pass(self):
         code, said = self.rules("ATests"); self.assertEqual((code, said[-1]), (1, "NO TEST WAS RUN"))
 
 
 class Parts(unittest.TestCase):
+    def test_the_time_in_which_a_test_waits_for_a_core_does_not_count(self):
+        for what, passed, worked, ready, counts in [
+            ("at work", 30, 30, 30, 30), ("waits for what never comes", 30, 0, 0, 30), ("ready, and gets a twentieth of a core", 30, 1.5, 30, 1.5),
+            ("half the time ready without a core, half of it at rest", 30, 0, 15, 15), ("two threads on one core", 30, 30, 60, 30), ("eight threads, one core for a second", 30, 1, 240, 1)]:
+            with self.subTest(what): self.assertEqual(unit.counted(passed, worked, ready), counts)
+
     def test_the_longest_suites_begin_first_each_where_the_least_waits(self):
         self.assertEqual(unit.groups(["A", "B", "C", "D"], {"A": 1, "B": 9, "C": 5, "D": 3}, 2), [["B"], ["C", "D", "A"]])
 
