@@ -68,11 +68,13 @@ def push():
     for line in sys.stdin.read().splitlines():
         _, new, goal, old = line.split()
         if goal != "refs/heads/main" or not int(new, 16): continue
+        tests = sh("git", "-C", TREE, "ls-tree", "--name-only", new, "RuleTests/").stdout.split()
+        if late := unit.unbegun({os.path.basename(f): sh("git", "-C", TREE, "show", f"{new}:{f}").stdout for f in tests}): print("Not pushed to main: " + late, file=sys.stderr); return 1
         rules = set(ruled(sh("git", "-C", TREE, "show", new + ":PianoTraining.xcodeproj/project.pbxproj").stdout, sh("git", "-C", TREE, "ls-tree", "--name-only", new, "PianoTraining/").stdout.split()))
         lines = {f: own for f, own in changed([old, *begun()], new).items() if f in rules}
         if not lines or os.path.exists(f"{HELD}/{key(lines, rules)}"): continue
         print(f"Not pushed to main: {sum(map(len, lines.values()))} new lines in {', '.join(lines)}, and no run has shown that a unit test finds a fault in them (docs/tests.md, \"Held by the tests\").\n"
-              f"  one-job python3 -I tools/faults.py OUTPUT_DIR\nIt runs all unit tests, too. What it names gets a test, or its line says why it needs none: // no fault: REASON", file=sys.stderr)
+              f"  one-job python3 -I tools/faults.py FOLDER/fpush-NAME\nBy a folder whose name begins with fpush the run stands early in the Mac's queue. It runs all unit tests, too. What it names gets a test, or its line says why it needs none: // no fault: REASON", file=sys.stderr)
         return 1
     return 0
 
@@ -126,22 +128,37 @@ class Runner:
         return done
 
 
+def drawn(faults, some, number, plant):
+    """So many of the faults, the same ones for each `number`, planted anew on their lines alone: with every place of the app in the copy each test wrote down thousands of them,
+    and one suite took 17 minutes of the processor (1 January 2027)."""
+    wanted, lines, out = collections.Counter(tuple(f[1:]) for f in random.Random(number).sample(faults, some)), {}, []
+    for name, line, *_ in wanted: lines.setdefault(name, set()).add(int(line))
+    for f in plant({name: [",".join(map(str, sorted(own)))] for name, own in lines.items()}):
+        if wanted[tuple(f[1:])]: wanted[tuple(f[1:])] -= 1; out.append(f)
+    return out
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if sys.argv[1:] == ["--push"]: return push()
     p.add_argument("out"); p.add_argument("files", nargs="*"); p.add_argument("--since"); p.add_argument("--all", action="store_true")
     p.add_argument("--some", type=int); p.add_argument("--draw", type=int, default=1); p.add_argument("--most", type=int, default=20); p.add_argument("--at-once", type=int, default=max(2, (os.cpu_count() or 4) // 2))
     a = p.parse_args(); start = time.time(); rules = set(ruled())
+    if late := unit.unbegun({os.path.basename(f): open(f).read() for f in glob.glob(TREE + "/RuleTests/*.swift")}): print(late); return 2
     own = None if a.all or a.files else changed(a.since.split(",") if a.since else ["origin/main", *begun()])
     chosen = {f: [] for f in rules} if a.all else {f.split(":")[0]: f.split(":")[1:] for f in a.files} if a.files else {f: [",".join(str(n) for n, _ in l)] for f, l in own.items()}
     pages = sorted(set(chosen) - rules); chosen = {f: l for f, l in chosen.items() if f in rules}
     if pages: print("No unit test reaches a file of pages: " + ", ".join(pages))
     if not chosen: print("No rule of the app was changed."); return 0
     out = os.path.abspath(a.out); os.makedirs(out, exist_ok=True); build = TREE + "/build/faults"; os.makedirs(build, exist_ok=True)
-    planted = tempfile.mkdtemp(prefix="planted-", dir=build)
-    r = sh(planter(build), planted, out + "/list.tsv", *[f"{TREE}/PianoTraining/{f}" + (":" + ",".join(l) if l else "") for f, l in sorted(chosen.items())])
-    if r.returncode: sys.exit("not planted:\n" + r.stdout + r.stderr)
-    faults = [l.split("\t") for l in open(out + "/list.tsv").read().splitlines() if l]
+    def plant(chosen):
+        nonlocal planted
+        planted = tempfile.mkdtemp(prefix="planted-", dir=build)
+        r = sh(planter(build), planted, out + "/list.tsv", *[f"{TREE}/PianoTraining/{f}" + (":" + ",".join(l) if l else "") for f, l in sorted(chosen.items())])
+        if r.returncode: sys.exit("not planted:\n" + r.stdout + r.stderr)
+        return [l.split("\t") for l in open(out + "/list.tsv").read().splitlines() if l]
+    planted = None; faults = plant(chosen)
+    if a.some and a.some < len(faults): print(f"{a.some} drawn of {len(faults)} places"); faults = drawn(faults, a.some, a.draw, plant)
     if not faults:
         if own is not None: keep(own, rules)
         print("Nothing in what was changed can be left out: no condition, call or assignment."); return 0
@@ -164,7 +181,6 @@ def main():
     if bad: print("The tests fail without a fault" + (", so nothing can be said:" if own is not None else "; these are left out:"), *sorted(bad)[:20], sep="\n  ")
     if bad and own is not None: return 2
     looked = time.time(); print(f"{sum(any(t in seconds for t in came[f[0]]) for f in faults)} of {len(faults)} places are reached by a test")
-    if a.some and a.some < len(faults): faults = sorted(random.Random(a.draw).sample(faults, a.some), key=lambda f: int(f[0]))
 
     def told(fault):
         tests = sorted((t for t in came[fault[0]] if t in seconds), key=seconds.get)[:a.most]

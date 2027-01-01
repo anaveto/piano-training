@@ -55,6 +55,22 @@ import Testing
         #expect(rows.map(\.text) == ["Not begun", "Not begun", "Not begun"] && rows.map(\.isNext) == [true, false, false])
     }
 
+    /// A long piece, all of it secure: its rows are there about as soon as its sections are found once, whatever their number.
+    @Test func theRowsOfALongPieceComeAtOnce() {
+        var piece = piece([:], way([one(1), one(1)]))
+        piece.sheet = sheet([(0, Array(repeating: "C4:4 E4:4 G4:4 E4:4", count: 200).joined(separator: " | "))])
+        (piece.way!.begins, piece.plays) = (nil, Dictionary(uniqueKeysWithValues: (0..<200).map { ($0, right(0, 0, 0, 1)) }))
+        func seconds(_ work: () -> Int) -> Double {
+            (0..<3).map { _ in
+                let from = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+                #expect(work() > 20)
+                return Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - from) / 1e9
+            }.min()!
+        }
+        let once = seconds { piece.sections.count }, rows = seconds { let own = steps(piece, today: 1); return own.readings.count + own.sections.count + own.whole.count }
+        #expect(rows < 30 * once, "\(rows) s for the rows, \(once) s for the sections")
+    }
+
     @Test func aSectionTellsHowFirmItIs() {
         var plays = every(right(0))
         for bar in 0..<8 { plays[bar] = right(0, 0, 0, 1) }
