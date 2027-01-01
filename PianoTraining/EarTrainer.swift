@@ -19,8 +19,6 @@ final class EarTrainer: Asking {
         didSet { (notes.isOver, short.isOver) = (isOver, isOver) }
     }
     @ObservationIgnored private var settings = Settings()
-    /// Keeps what the player changed on the page of a question with a beat.
-    @ObservationIgnored var onSetting: ((@escaping (inout Settings) -> Void) -> Void)? { didSet { rows.onSetting = onSetting } }
 
     init(_ player: Player, _ statistics: Statistics, _ course: Course) {
         (notes, short, rows) = (Trainer(player, statistics, course), Asker(player, statistics, course), SightReader(player, statistics, course))
@@ -70,6 +68,7 @@ final class EarTrainer: Asking {
     var awaitsKey: Bool { part == .rows && rows.awaitsKey }
     func done() { rows.done() }
     var asksAgain: Bool { part == .rows && rows.asksAgain }
+    var willAskAgain: Bool? { part == .rows ? rows.willAskAgain : nil }
     func replay() { rows.replay() }
     var strays: Int { notes.strays + short.strays + rows.strays }
     /// In a pause, unless the question that waits there was missed.

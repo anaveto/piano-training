@@ -57,6 +57,16 @@ import Testing
         try await app.close()
     }
 
+    /// By ear the tempo is a setting: what is set above the music stands in the settings of the training, too.
+    @Test(arguments: [(Subject.byEar, \Settings.byEar.tempo), (.notes, \.heard.tempo)]) func itStandsInTheSettings(_ subject: Subject, _ path: KeyPath<Settings, Int>) async throws {
+        let app = try await open(subject), before = Store.shared.settings[keyPath: path]
+        try await app.wait(20, "no tempo on the page") { tempo(app) == before }
+        try await app.tap("Slower")
+        try await app.wait(5, "it does not get slower") { tempo(app) == before - 5 }
+        #expect(Store.shared.settings[keyPath: path] == before - 5)
+        try await app.close()
+    }
+
     /// A tempo that is set in a break holds when it goes on.
     @Test func inABreak() async throws {
         let app = try await open(.technique)

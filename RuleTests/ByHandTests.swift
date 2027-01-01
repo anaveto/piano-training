@@ -110,6 +110,17 @@ import Testing
         reader.stop()
     }
 
+    /// The app was closed after it: later on the same day the exercise goes on from the tempo that was set.
+    @Test(arguments: [Kind.scales, .rhythms, .progressions]) func laterThatDay(_ kind: Kind) throws {
+        let own = try sitting(kind)
+        press(own) { $0.set(tempo: 35) }
+        let later = try sitting(kind)
+        #expect(later.reader.timing == Timing(tempo: 35, isFree: false) && now(later).id == now(own).id)
+        try intoTheBeat(later)
+        #expect(now(later).beatsAMinute == 35)
+        later.reader.stop()
+    }
+
     /// Above 120, where the app would have ended: it is played there, and clean it is done.
     @Test func aboveTheFastest() throws {
         let own = try sitting(.scales), reader = own.reader
@@ -210,7 +221,7 @@ import Testing
         let player = Player(), statistics = Statistics(scratch.appending(path: UUID().uuidString)), folder = scratch.appending(path: UUID().uuidString)
         var settings = try Settings(saved: Data("{\"autoNotes\":false,\(saved)}".utf8))
         let own = EarTrainer(player, statistics, Course(.notes, settings, folder)), reader = own.rows
-        own.onSetting = { $0(&settings); own.adopt(settings) }
+        reader.onSetting = { $0(&settings); own.adopt(settings) }
         own.enter(); own.start(settings)
         await go(10) { own.part == .rows && reader.phase == .playing }
         let was = reader.passages[reader.playing]

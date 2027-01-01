@@ -43,6 +43,26 @@ import Testing
     /// One that was never clean goes down in large steps, and is put away at the third failure; one that has a slowest tempo is tried there once more, and then put away.
     @Test(arguments: [(0, ["60x", "40x", "20x"]), (40, ["60x", "40x", "40x"]), (60, ["60x", "60x"])]) func neverClean(_ least: Int, _ rounds: [String]) { #expect(day(new(least: least), upTo: 0) == rounds) }
 
+    /// After a mistake at 80 the day would end below that. Set by hand to 90, which goes well, it goes on from there.
+    @Test func byHandAboveTheMistake() {
+        var climb = new()
+        for result in [Climb.Turn.clean, .mistake] { _ = climb.count(result, Push()) }
+        #expect(climb.mistakes == 1 && !climb.isOver)
+        climb.set(90)
+        #expect(day(climb, upTo: 500) == ["90", "100", "110", "120"])
+    }
+
+    /// A slowest tempo that is set while an exercise stands below it holds for that exercise at once, and another one is as it was.
+    @Test(arguments: [(0, 40), (30, 40), (50, 50)]) func setWhileItIsOpen(_ least: Int, _ tempo: Int) throws {
+        var climb = new()
+        while climb.tempo == 60 { _ = climb.count(climb.round == .graded(60) ? .mistake : .free, Push()) }
+        #expect(climb.tempo == 40)
+        let speeds = Speeds.shared
+        speeds.today = { 1 }
+        _ = speeds.keep(climb, of: "own", clean: nil)
+        #expect(try #require(speeds.climb("own", [0], start: 60, least: least, Push())).tempo == tempo)
+    }
+
     /// Below 60 the day would begin at 60 % of the limit of the day before; with a slowest tempo it begins there.
     @Test(arguments: [(0, 36), (60, 60), (40, 40)]) func theNextDay(_ least: Int, _ begins: Int) {
         #expect(Climb(day: 2, start: 60, before: 60, old: 60, least: least, reads: false, Push()).round == .graded(begins))
