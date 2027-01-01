@@ -138,8 +138,9 @@ extension Sheet {
         if from > 0 { out.bars[bar].opens = nil }
         if !isLast {
             (out.bars[bar].closes, out.bars[bar].edge) = (nil, "none")
-            // As if the rest of the bar were the next one.
-            if bar + 1 < bars.count { out.bars[bar + 1].signs = signs.filter { $0.tick == to }.map { var own = $0; own.tick = 0; return own } }
+            // As if the rest of the bar were the next one, after the last bar too.
+            if bar + 1 == bars.count { out.bars.append(Bar()) }
+            out.bars[bar + 1].signs = signs.filter { $0.tick == to }.map { var own = $0; own.tick = 0; return own }
         }
         return out
     }
@@ -730,6 +731,9 @@ extension Sheet {
         let late = max(0, time.ticks - ticks(of: bar)), shift = late % beat
         // The groups of an uneven metre, as the page says or as its notes show.
         let edges = (time.unit >= 8 && shift == 0 ? time.groups ?? (Set(metre.groups).count > 1 ? metre.groups : []) : []).reduce(into: [0]) { $0.append($0.last! + $1 * 1920 / time.unit) }
+        // Eighths stand together over two beats where these hold nothing shorter and no triplet.
+        let isHalved = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0
+        let mixed = Set(events.indices.filter { !events[$0].isGrace && events[$0].gap == nil && (events[$0].length.type > 8 || events[$0].length.isTuplet) }.map { starts[$0] / (2 * beat) })
         /// Notes of one group of five over two beats stay together, too.
         func isApart(_ a: Int, _ b: Int, _ wide: Int) -> Bool {
             let one = tuplets.all.firstIndex { $0.contains(a) }, other = tuplets.all.firstIndex { $0.contains(b) }
@@ -760,7 +764,7 @@ extension Sheet {
         for (index, event) in events.enumerated() where !event.isGrace {
             guard event.gap == nil, !event.pitches.isEmpty, flags(event) > 0 else { close(); continue }
             if group.isEmpty { from = index } else {
-                let wide = !isCompound && (time.unit < 4 || time.unit == 4 && time.beats % 2 == 0) && shift == 0 && (group + [index]).allSatisfy { flags(events[$0]) == 1 && !events[$0].length.isTuplet } ? 2 * beat : beat
+                let wide = isHalved && !mixed.contains(starts[index] / (2 * beat)) ? 2 * beat : beat
                 if event.beam == false || crosses(index) || event.beam == nil && isApart(from, index, wide) { close(); from = index } else if event.beam == true, isApart(from, index, wide) { from = index }
             }
             group.append(index)
