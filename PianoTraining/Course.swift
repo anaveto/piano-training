@@ -1663,7 +1663,7 @@ extension Course {
         // The first ones move the reader's level faster. The more of a style were read, the more what is its own counts: half after four.
         let counts = saved.read ?? [:], by = "~by:\(style)", own = saved.levels?[by] ?? 0, base = (reader ?? old) + (seems - old) * (counts["~reader"] ?? 0 < 10 ? 0.3 : 0.15)
         saved.levels = (saved.levels ?? [:]).merging([by: own + (seems - base - own) / Double((counts[by] ?? 0) + 5), "~reader": base]) { $1 }
-        saved.levels![style] = self.level(style)
+        set(level: self.level(style), of: style)
         saved.read = counts.merging([style: (counts[style] ?? 0) + 1, by: (counts[by] ?? 0) + 1, "~reader": (counts["~reader"] ?? 0) + 1]) { $1 }
         move(to: base)
         log.notice("level \(style, privacy: .public) \(old) to \(self.level(style)): \(share) at \(level)")
@@ -2015,7 +2015,7 @@ extension Course {
         }
         let old = tempo(rhythm: item), new = old * pow(1 + Double(settings.rhythm.step) / 100, (isPlacing ? 2 : 1) * off(share))
         saved.levels = (saved.levels ?? [:]).merging([item: new]) { $1 }
-        if way == Rhythm.piece, !alone { saved.levels!["~piece"] = min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))) }
+        if way == Rhythm.piece, !alone { set(level: min(10, max(1, pieceLevel + (isPlacing ? 0.6 : 0.2) * off(share))), of: "~piece") }
         log.notice("tempo of \(item, privacy: .public) \(old) to \(self.tempo(rhythm: item)): \(share)")
         let steps = steps(share)
         if isPlacing { return placed(item, share) }
