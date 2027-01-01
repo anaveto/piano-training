@@ -100,6 +100,10 @@ enum MadeSheets {
             (1, "F3:2 F#3:2 | F3+F#3+A3:1 | C3:4 C#3:4/? C3:2 | Bb2:1/~ | Bb2:2 B2:2 | G3:1 | G#3:1 | G3:1 | Bb3+B3:2 Bb3:2 | Bb3:1")], sharps: 0) { $0.isMinor = true } }]
 
     private static let times: [Made] = [
+        Made(name: "neighbouring notes") { sheet([
+            (0, "C5+D5:4 F4+G4:4 C5+D5+E5:4 E4+F4+G4:4 | C#5+D#5:4 Eb5+F5:4. F#4+G#4+A4:8 B4+C5+G5:4 | C5+D5:2. G4+A4+B4+C5:4/f1,2,3,4 | C5:4 D5:4 E5+F5:2 | C5:2 C5:4. D5:8 | G4+A4+D5+E5:1 | C5+D5:8 D5+E5:8 E5+F5:8 F5+G5:8 C5+C#5:4 E5+Eb5:4 | C5+D5:2/~ C5+D5:2"),
+            (0, "- | - | - | B4:4 C5:4 D5+G4:2 | C5:4 C5:4 C5:4. C5:8 | F4+G4:1 | - | -"),
+            (1, "C3+D3:2 A3+B3:2 | G3+A3+B3:1 | C3+D3+G3+A3:2./f5,4,2,1 r:4 | F3+G3:4 G3+A3:4 C3+D3:2 | C3+D3:1 | C3+D3+E3+F3:1 | B2+C3:8 C3+D3:8 D3+E3:8 E3+F3:8 F#3+G3:4 Ab3+B3:4 | G3+A3:1")]) },
         Made(name: "groups of notes") { sheet([
             (0, "C5:8t D5:8t E5:8t F5:4t E5:8t D5:4 r:4 | C5:16*5in4 D5:16*5in4 E5:16*5in4 F5:16*5in4 G5:16*5in4 A5:8*7in4 B5:8*7in4 A5:8*7in4 G5:8*7in4 F5:8*7in4 E5:8*7in4 D5:8*7in4 C5:4 | r:8t C5:8t D5:8t E5:8t F5:8t r:8t G5:2 | C5:8t D5:8t r:8 E5:4 r:4 C5:8 | C5:4t E5:4t G5:4t C5:8*5in4 D5:8*5in4 E5:8*5in4 F5:8*5in4 G5:8*5in4 | C5:8t D5:8/g E5:8t F5:8t C5:16t D5:16t E5:16t D5:8 C5:2 | s:160 D5:8t E5:8t C5:8t s:320 G5:2 | C5:8t D5:16t E5:16t F5:8t C5:2. | C5:16*6in4 D5:16*6in4 E5:16*6in4 D5:16*6in4 E5:16*6in4 F5:16*6in4 G5:2. | C5:32*9in8 D5:32*9in8 C5:32*9in8 D5:32*9in8 C5:32*9in8 D5:32*9in8 C5:32*9in8 D5:32*9in8 C5:32*9in8 G5:2. | C5:8t/off D5:8t/on E5:8t r:4t C5:8t r:2"),
             (1, "C3:4 C3:8t E3:8t G3:8t C3:2 | C3:1 | C3:2t D3:2t E3:2t | C3:4*3in2 D3:4*3in2 E3:4*3in2 C3:2 | C3:2 C3:2 | C3:1 | G3:8t A3:8t B3:8t C3:2. | r:4t C3:8t C3:2. | C3:1 | C3:1 | r:8t r:8t C3:8t C3:2.")]) },
@@ -123,7 +127,14 @@ enum MadeSheets {
         Made(name: "swing") { sheet([
             (0, "C5:8 D5:8 E5:8 F5:8 G5:4 E5:4 | C5:8t D5:8t E5:8t F5:8 G5:8 A5:2 | C5:16 D5:16 E5:16 F5:16 G5:2. | C5:16 D5:16 E5:16 F5:16 G5:8 A5:8 G5:2 | C5:8 D5:8 E5:2. | C5:8 D5:8 C5:2."),
             (1, "C3:4 E3:4 G3:4 E3:4 | C3:8 C3:8 G3:8 G3:8 C3:2 | C3:1 | C3:1 | C3:1 | C3:1")]) { $0.bars[0].swing = 8; $0.bars[2].swing = 0; $0.bars[3].swing = 16; $0.bars[5].swing = 8 } },
-        Made(name: "even or swung") { sheet([(0, "C5:8 D5:8 E5:8 F5:8 G5:2 | C5:1"), (1, "C3:1 | C3:1")]) { $0.either = true } }]
+        Made(name: "even or swung") { sheet([(0, "C5:8 D5:8 E5:8 F5:8 G5:2 | C5:1"), (1, "C3:1 | C3:1")]) { $0.either = true } },
+        Made(name: "swing, and metres in eighths") { sheet([
+            (0, "C5:8 D5:8 E5:8 F5:8 G5:2 | C5:8 D5:8 E5:8 F5:4. | C5:8 D5:8 E5:8 F5:8 | r:8 C5:8 r:4 r:8 | C5:8 D5:8 E5:8 F5:8 G5:2"), (1, "C3:1 | C3:2. | C3:2 | r:4 C3:8 r:4 | C3:1")]) { own in
+                own.bars[0].swing = 8
+                for (bar, metre) in [(1, (6, 8)), (2, (4, 8)), (3, (5, 8)), (4, (4, 4))] { own.bars[bar].time = Sheet.Time(beats: metre.0, unit: metre.1) }
+            } },
+        Made(name: "a staff that only has the other hand's notes") { sheet([
+            (0, "C4:4/^ E4:4/^ G4:2 | C4:4/^ E4:4/^ G4:2 | C5:2 C4:2/^"), (1, "r:0 | r:0 | r:2 r:2"), (1, "- | - | r:0")]) { $0.bars[1].clefs = [Sheet.Clef(staff: 1, tick: 960, sign: "G", line: 2)]; $0.bars[2].clefs = [Sheet.Clef(staff: 1, tick: 0, sign: "F", line: 4)] } }]
 
     private static let places: [Made] = [
         Made(name: "clefs") { sheet([

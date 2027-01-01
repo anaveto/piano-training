@@ -1,0 +1,31 @@
+0.00 page: lines worn away, and blurred
+0.00   4 staves, 4 with a clef, lines 19.0 points apart, pale, 34 of 34 heads found again
+0.00   bar 1: "Andante"
+0.00   4 places read for words, taken for none: nothing read at 939, 443 of the picture, nothing read at 1155, 1074 of the picture, nothing read at 1201, 1060 of the picture
+0.00   3 fingers, 0 places not sure, 0 of them likely
+0.00   2 hairpins
+0.00   2 slurs seen, 0 by the reader, 2 kept
+0.00   2 single small notes, 1 with the stroke, 0 without, 1 not clear
+0.00   bar 3: trill-mark in place of mordent
+0.00   bar 4: mordent in place of inverted-mordent
+0.00   bar 1: right 0 C5:4, 480 D5:4 {staccatissimo}, 960 E5:4, 1440 D5(4):4 | left 0 B2(5):4, 480 C3(4):4, 960 B2:4, 1440 A2:4 | tempo "Andante" right 0 | crescendo right 0 | stop right 960
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4 {trill-mark}, 480 C5:4, 960 D5:4, 1440 A4:4 {turn} | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 G5:8g {slash}, 480 E5:4, 960 F5:4 {mordent}, 1440 G5:8g {slash}, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | diminuendo 2 left 480 | stop 2 left 1440
+0.00   slurs 2/0/0 to 2/0/1, 2/0/2 to 3/0/1
+0.00   asked about the small notes 4/0/4
+0.00 page: blurred by 3.1
+0.00   2 staves, 0 with a clef, lines 25.8 points apart, pale, 13 of 16 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: trill-mark in place of mordent
+0.00   bar 1: right 0 C5:4 {trill-mark}, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 page: blurred by 4.0
+0.00   2 staves, 0 with a clef, lines 23.9 points apart, pale, 16 of 16 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: right 0 C5:4 {mordent}, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4

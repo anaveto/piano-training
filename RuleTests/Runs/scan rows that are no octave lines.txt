@@ -1,0 +1,19 @@
+0.00 page: rows of other kinds
+0.00   change 0: 8va in bar 6, right hand. [octaveLine] 6/0/0 by 7, 0 to 0; 6/0/0 by 7, 0 to 0
+0.00   change 1: 8va in bar 8, right hand. [octaveLine] 8/0/0 by 7, 0 to 0; 8/0/0 by 7, 0 to 0
+0.00   8 staves, 8 with a clef, lines 12.0 points apart, 64 of 64 heads found again
+0.00   bar 1: "cresc."
+0.00   1 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | words "cresc." right 0
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00   bar 5: right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 6: right 0 E6:4, 480 D6:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | octave 1 right 0 to 960
+0.00   bar 7: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00   bar 8: right 0 D6:4, 480 E6:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | octave 1 right 0 to 960
+0.00   taken back:
+0.00     bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 8: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4

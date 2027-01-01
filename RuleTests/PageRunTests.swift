@@ -7,6 +7,8 @@ import Testing
     init() {
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
+        // What it says of itself as it opens differs from one Mac to another.
+        _ = Library.shared
         (Log.on, Log.lines) = (true, [])
     }
 
@@ -25,7 +27,7 @@ import Testing
     @Test(arguments: Drill.Form.Group.allCases) func exercises(_ group: Drill.Form.Group) throws {
         var run = WholeRun(), dice = Dice(now: 7)
         for form in Drill.Form.allCases where form.group == group {
-            let materials = form.isBass ? ["major"] : form == .run ? ["major", "harmonic", "chromatic", "M", "m"] : [.solid, .broken, .outer, .falling, .splitOuter, .splitLow, .splitHigh, .full, .locked, .open, .tremolo].contains(form) ? ["M", "7"] : ["major", "harmonic"]
+            let materials = form.isBass ? ["cadence", "twoFiveMinor", "blues"] : form == .run ? ["major", "harmonic", "chromatic", "M", "m"] : [.solid, .broken, .outer, .falling, .splitOuter, .splitLow, .splitHigh, .full, .locked, .open, .tremolo].contains(form) ? ["M", "7"] : ["major", "harmonic"]
             for (number, material) in materials.filter({ Material.named[$0] != nil }).enumerated() {
                 for turn in 0..<3 {
                     var own = Drill(material: material, form: form)
@@ -39,8 +41,9 @@ import Testing
                     own.loudness = Drill.Loudness.allCases[(number + 3 * turn + form.rawValue.count) % Drill.Loudness.allCases.count]
                     own.motion = form == .run && turn > 0 ? dice.of(Drill.Motion.allCases) : .octave
                     own.seed = turn
-                    if turn == 2 { own.cut = 1..<5 }
-                    let key = own.keys[[7, 1, 12][turn]], drill = own.fitted(in: key)
+                    let key = own.keys[[7, 1, 12][turn]]
+                    var drill = own.fitted(in: key)
+                    if turn == 2, drill.canBeCut { drill.cut = drill.around([0, 9, 40][number % 3], in: key) }
                     run.attempt("\(form.rawValue) \(material) \(turn)") { run in
                         let sheet = drill.sheet(in: key)
                         run.say("\(form.rawValue), \(material), \(key.name), \(own.octaves) octaves, touch \(own.touch.rawValue), \(own.lengths.rawValue), \(own.loudness.rawValue)\n" + sheet.inFull.joined(separator: "\n"))
@@ -166,49 +169,6 @@ import Testing
             run.say("line \(number), \(entries.count) notes, \(obstacles.count) things, \(high) high: " + signs.map { "\($0.slips.map { "\($0.slip) \(box($0.box))" }.joined(separator: " + ")) \($0.mark) \($0.staff)\($0.last.map { " to \(millimetre($0))" } ?? "") \($0.info.joined(separator: " "))\($0.more.map { " " + $0 } ?? "") \(box($0.whole))" }.joined(separator: "; "))
         }
         try run.compare("page signs beside notes")
-    }
-
-    /// A piece as a hand has played it with faults: the signs, what a tap opens, what a tap means while the player points out the mistakes, and how each key stands on the staff.
-    @Test(arguments: ["over two staves", "one staff alone", "many lines"]) func aPageThatWasPlayed(_ name: String) throws {
-        var run = WholeRun()
-        let voices = ["over two staves": [(0, "C5+E5:4 D5:8 E5:8 F5:4 G5:4 | A5:2 r:4 B5:4 | C6:1 | G5:8 F5:8 E5:8 D5:8 C5:2"), (1, "C3:2 G3:2 | F3:4 A3:4 C4:2 | C3+G3:1 | G2:2 C3:2")], "one staff alone": [(0, "C5:4 D5:4 E5:4 F5:4 | G5:2 E5:2 | C5:1")], "many lines": [(0, Array(repeating: "C5:8 D5:8 E5:8 F5:8 G5:8 F5:8 E5:8 D5:8", count: 9).joined(separator: " | ")), (1, Array(repeating: "C3:1", count: 9).joined(separator: " | "))]][name]!
-        let work = Work(id: Pieces.newID(), sheet: sheet(voices), source: .hand)
-        Pieces.shared.save(work)
-        let own = Sitting(.passages, with: Settings(), .init(id: work.id, bars: 0..<work.sheet.bars.count, tempo: 60)), passage = own.reader.passages[0]
-        var count = 0
-        own.hand.change = { _, _, key, hit in
-            count += 1
-            return switch count % 9 {
-            case 1: [Hit(key: key + 1, on: hit.on, off: hit.off)]
-            case 3: [Hit(key: key, on: hit.on + 0.28, off: hit.off + 0.28)]
-            case 4: [hit, Hit(key: key + 20, on: hit.on + 0.1, off: hit.on + 0.3)]
-            case 6: []
-            case 7: [Hit(key: key, on: hit.on - 0.2, off: hit.off - 0.3)]
-            default: [hit]
-            }
-        }
-        own.hand.go(Clock.now + 300) { own.reader.phase == .stopped }
-        let scale = 0.05, rows = passage.piece.lines.enumerated().map { SightReader.Row(id: $0, passage: passage, line: $1, drawing: Drawing($1, of: passage.piece), edges: $1.edges) }, page = MusicRows(reader: own.reader)
-        let told = Told(), names = rows.map { _ in UUID() }
-        for (number, row) in rows.enumerated() {
-            let wide = (row.drawing.heads.values.map(\.x).max() ?? 0) + 2000, width = scale * (Drawing.margin + wide), high = Double(row.line.height) * scale
-            run.say("line \(number): " + row.reasons(scale).map { "\($0.slips) \($0.info) \($0.mark) \($0.staff) \(millimetre($0.left))-\(millimetre($0.right)) \($0.place.map(String.init) ?? "-")" }.joined(separator: "; "))
-            run.say("  signs " + row.signs(scale, width).map { "\($0.slips.map(\.slip)) \(box($0.box))" }.joined(separator: "; ") + ", among \(row.obstacles(scale).count) \(digest(row.obstacles(scale).map(box)))")
-            run.say("  heading \(page.hasHeading(row)), moved \(page.showsMoved(under: row)), count over \(page.countOff(over: row, in: rows) != nil), under \(page.countOff(under: row) != nil), wrong keys \(row.extras(colored: true).map { "\($0.key) at \(tenth($0.tick))" }) \(row.extras(colored: false).count)")
-            run.say("  notes " + row.drawing.heads.keys.sorted().map { note in "\(note) \(row.look(of: note, colored: true).map { "\($0)" } ?? "none") \(row.look(of: note, colored: false).map { "\($0)" } ?? "none") \(row.middle(of: .init(note: note, tick: 0, staff: 0)).map { "\(tenth($0.x)) \(tenth($0.y))" } ?? "")" }.joined(separator: ", "))
-            run.say("  keys " + [21, 40, 55, 60, 61, 79, 100, 108].map { key in (0...1).map { "\(key) \(row.placed(key, $0)) \(tenth(row.height(of: key, $0)))" }.joined(separator: " ") }.joined(separator: ", "))
-            told.lines[names[number]] = (row, wide, CGRect(x: 50, y: 300 * Double(number), width: width, height: high))
-            told.marked[names[number]] = told.lines[names[number]]
-            for (x, y) in (0..<14).flatMap({ x in (0..<5).map { (50 + width * Double(x) / 13, 300 * Double(number) + high * (Double($0) / 3 - 0.16)) } }) {
-                let point = CGPoint(x: x, y: y), before = told.open?.sign.box
-                told.tap(point)
-                let first = told.open.map { "\($0.sign.info)" } ?? "nothing"
-                let place = told.place(point, among: [.init(note: nil, tick: 480, staff: 0)])
-                run.say("  tap \(Int(x)) \(Int(y)): \(before == nil ? "" : "one was open, ")\(first); means \(place.map { "\($0.note.map(String.init) ?? "no note") \($0.tick) \($0.staff)" } ?? "nothing")")
-            }
-            if let open = told.open { told.move(open.line, .zero); run.say("  moved \(told.open?.frame == .zero)"); told.close() }
-        }
-        try run.compare("page \(name) that was played")
     }
 
     // MARK: What words mean

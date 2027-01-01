@@ -1,0 +1,1019 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 31.4, line 1 at 31.2, line 2 at 29.8
+line 0: 1 bars ["182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 4 notes, touching []
+  words label "  "
+  system 12.6 4.7 0.2 22.9 drawn 24
+  grpSym 10.2 16.1 1.8 11.3 filled 16 round
+  grpSym 10.2 4.9 1.8 11.3 filled 16 round
+  label 6.7 17 2.2 0 "2"
+  clef 13.6 2.6 4.4 11.4 sign 74 0.65
+  meterSig 19.7 4.8 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.1 2.8 3.3 sign 126 0.65
+  notehead 33.2 6.5 1.9 1.6 sign 158 0.65
+  stem 33.2 7.5 0.2 5.6 drawn 16
+  notehead 75.4 5.7 1.9 1.6 sign 158 0.65
+  stem 75.4 6.7 0.2 5.6 drawn 16
+  notehead 117.7 4.9 1.9 1.6 sign 157 0.65
+  stem 117.7 5.9 0.2 5.6 drawn 16
+  clef 13.6 21 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21 2.8 3.3 sign 126 0.65
+  meterSig 19.7 24.3 2.8 3.3 sign 126 0.65
+  notehead 33.2 24.3 2.7 1.6 sign 156 0.65
+  barLine 181.8 4.7 0.2 6.7 drawn 24
+  barLine 181.8 20.9 0.2 6.7 drawn 24
+  barLine 181.8 11.2 0.2 10 drawn 24
+line 1: 1 bars ["182"], scale 1, staves ["40.5", "73.5"], from 36.1 to 77.8, right 182.1, 132 notes, touching []
+  words mNum "2"
+  system 0 40.4 0.2 33.3 drawn 24
+  grpSym -2.4 56.9 1.8 16.5 filled 16 round
+  grpSym -2.4 40.6 1.8 16.5 filled 16 round
+  mNum -0.8 36.2 1.6 2.1 "1"
+  clef 1.1 38.2 4.4 11.4 sign 74 0.65
+  beam 9.3 52.7 38.9 0.8 filled 0
+  beam 9.3 51.4 1.3 0.8 filled 0
+  beam 10.7 51.4 1.3 0.8 filled 0
+  beam 11.9 51.4 1.3 0.8 filled 0
+  beam 13.2 51.4 1.3 0.8 filled 0
+  beam 14.4 51.4 1.3 0.8 filled 0
+  beam 15.7 51.4 1.3 0.8 filled 0
+  beam 16.9 51.4 1.3 0.8 filled 0
+  beam 18.2 51.4 1.3 0.8 filled 0
+  beam 19.4 51.4 1.3 0.8 filled 0
+  beam 20.7 51.4 1.3 0.8 filled 0
+  beam 21.9 51.4 1.3 0.8 filled 0
+  beam 23.2 51.4 1.3 0.8 filled 0
+  beam 24.4 51.4 1.3 0.8 filled 0
+  beam 25.7 51.4 1.3 0.8 filled 0
+  beam 26.9 51.4 1.3 0.8 filled 0
+  beam 28.2 51.4 1.3 0.8 filled 0
+  beam 29.4 51.4 1.3 0.8 filled 0
+  beam 30.7 51.4 1.3 0.8 filled 0
+  beam 31.9 51.4 1.3 0.8 filled 0
+  beam 33.2 51.4 1.3 0.8 filled 0
+  beam 34.4 51.4 1.3 0.8 filled 0
+  beam 35.7 51.4 1.3 0.8 filled 0
+  beam 36.9 51.4 1.3 0.8 filled 0
+  beam 38.2 51.4 1.3 0.8 filled 0
+  beam 39.4 51.4 1.3 0.8 filled 0
+  beam 40.7 51.4 1.3 0.8 filled 0
+  beam 41.9 51.4 1.2 0.8 filled 0
+  beam 43.1 51.4 1.3 0.8 filled 0
+  beam 44.4 51.4 1.3 0.8 filled 0
+  beam 45.6 51.4 1.3 0.8 filled 0
+  beam 46.9 51.4 1.3 0.8 filled 0
+  beam 9.3 50.2 1.3 0.8 filled 0
+  beam 10.7 50.2 1.3 0.8 filled 0
+  beam 11.9 50.2 1.3 0.8 filled 0
+  beam 13.2 50.2 1.3 0.8 filled 0
+  beam 14.4 50.2 1.3 0.8 filled 0
+  beam 15.7 50.2 1.3 0.8 filled 0
+  beam 16.9 50.2 1.3 0.8 filled 0
+  beam 18.2 50.2 1.3 0.8 filled 0
+  beam 19.4 50.2 1.3 0.8 filled 0
+  beam 20.7 50.2 1.3 0.8 filled 0
+  beam 21.9 50.2 1.3 0.8 filled 0
+  beam 23.2 50.2 1.3 0.8 filled 0
+  beam 24.4 50.2 1.3 0.8 filled 0
+  beam 25.7 50.2 1.3 0.8 filled 0
+  beam 26.9 50.2 1.3 0.8 filled 0
+  beam 28.2 50.2 1.3 0.8 filled 0
+  beam 29.4 50.2 1.3 0.8 filled 0
+  beam 30.7 50.2 1.3 0.8 filled 0
+  beam 31.9 50.2 1.3 0.8 filled 0
+  beam 33.2 50.2 1.3 0.8 filled 0
+  beam 34.4 50.2 1.3 0.8 filled 0
+  beam 35.7 50.2 1.3 0.8 filled 0
+  beam 36.9 50.2 1.3 0.8 filled 0
+  beam 38.2 50.2 1.3 0.8 filled 0
+  beam 39.4 50.2 1.3 0.8 filled 0
+  beam 40.7 50.2 1.3 0.8 filled 0
+  beam 41.9 50.2 1.2 0.8 filled 0
+  beam 43.1 50.2 1.3 0.8 filled 0
+  beam 44.4 50.2 1.3 0.8 filled 0
+  beam 45.6 50.2 1.3 0.8 filled 0
+  beam 46.9 50.2 1.3 0.8 filled 0
+  beam 9.3 49 1.3 0.8 filled 0
+  beam 10.7 49 1.3 0.8 filled 0
+  beam 11.9 49 1.3 0.8 filled 0
+  beam 13.2 49 1.3 0.8 filled 0
+  beam 14.4 49 1.3 0.8 filled 0
+  beam 15.7 49 1.3 0.8 filled 0
+  beam 16.9 49 1.3 0.8 filled 0
+  beam 18.2 49 1.3 0.8 filled 0
+  beam 19.4 49 1.3 0.8 filled 0
+  beam 20.7 49 1.3 0.8 filled 0
+  beam 21.9 49 1.3 0.8 filled 0
+  beam 23.2 49 1.3 0.8 filled 0
+  beam 24.4 49 1.3 0.8 filled 0
+  beam 25.7 49 1.3 0.8 filled 0
+  beam 26.9 49 1.3 0.8 filled 0
+  beam 28.2 49 1.3 0.8 filled 0
+  beam 29.4 49 1.3 0.8 filled 0
+  beam 30.7 49 1.3 0.8 filled 0
+  beam 31.9 49 1.3 0.8 filled 0
+  beam 33.2 49 1.3 0.8 filled 0
+  beam 34.4 49 1.3 0.8 filled 0
+  beam 35.7 49 1.3 0.8 filled 0
+  beam 36.9 49 1.3 0.8 filled 0
+  beam 38.2 49 1.3 0.8 filled 0
+  beam 39.4 49 1.3 0.8 filled 0
+  beam 40.7 49 1.3 0.8 filled 0
+  beam 41.9 49 1.2 0.8 filled 0
+  beam 43.1 49 1.3 0.8 filled 0
+  beam 44.4 49 1.3 0.8 filled 0
+  beam 45.6 49 1.3 0.8 filled 0
+  beam 46.9 49 1.3 0.8 filled 0
+  beam 9.3 47.8 1.3 0.8 filled 0
+  beam 10.7 47.8 1.3 0.8 filled 0
+  beam 11.9 47.8 1.3 0.8 filled 0
+  beam 13.2 47.8 1.3 0.8 filled 0
+  beam 14.4 47.8 1.3 0.8 filled 0
+  beam 15.7 47.8 1.3 0.8 filled 0
+  beam 16.9 47.8 1.3 0.8 filled 0
+  beam 18.2 47.8 1.3 0.8 filled 0
+  beam 19.4 47.8 1.3 0.8 filled 0
+  beam 20.7 47.8 1.3 0.8 filled 0
+  beam 21.9 47.8 1.3 0.8 filled 0
+  beam 23.2 47.8 1.3 0.8 filled 0
+  beam 24.4 47.8 1.3 0.8 filled 0
+  beam 25.7 47.8 1.3 0.8 filled 0
+  beam 26.9 47.8 1.3 0.8 filled 0
+  beam 28.2 47.8 1.3 0.8 filled 0
+  beam 29.4 47.8 1.3 0.8 filled 0
+  beam 30.7 47.8 1.3 0.8 filled 0
+  beam 31.9 47.8 1.3 0.8 filled 0
+  beam 33.2 47.8 1.3 0.8 filled 0
+  beam 34.4 47.8 1.3 0.8 filled 0
+  beam 35.7 47.8 1.3 0.8 filled 0
+  beam 36.9 47.8 1.3 0.8 filled 0
+  beam 38.2 47.8 1.3 0.8 filled 0
+  beam 39.4 47.8 1.3 0.8 filled 0
+  beam 40.7 47.8 1.3 0.8 filled 0
+  beam 41.9 47.8 1.2 0.8 filled 0
+  beam 43.1 47.8 1.3 0.8 filled 0
+  beam 44.4 47.8 1.3 0.8 filled 0
+  beam 45.6 47.8 1.3 0.8 filled 0
+  beam 46.9 47.8 1.3 0.8 filled 0
+  notehead 9.3 42.1 1.9 1.6 sign 158 0.65
+  stem 9.3 43.1 0.2 10.3 drawn 16
+  notehead 10.6 41.3 1.9 1.6 sign 158 0.65
+  stem 10.6 42.3 0.2 11.1 drawn 16
+  notehead 11.8 40.5 1.9 1.6 sign 158 0.65
+  stem 11.8 41.5 0.2 11.9 drawn 16
+  notehead 13.1 39.7 1.9 1.6 sign 158 0.65
+  stem 13.1 40.7 0.2 12.7 drawn 16
+  notehead 14.3 42.1 1.9 1.6 sign 158 0.65
+  stem 14.3 43.1 0.2 10.3 drawn 16
+  notehead 15.6 41.3 1.9 1.6 sign 158 0.65
+  stem 15.6 42.3 0.2 11.1 drawn 16
+  notehead 16.8 40.5 1.9 1.6 sign 158 0.65
+  stem 16.8 41.5 0.2 11.9 drawn 16
+  notehead 18.1 39.7 1.9 1.6 sign 158 0.65
+  stem 18.1 40.7 0.2 12.7 drawn 16
+  notehead 19.3 42.1 1.9 1.6 sign 158 0.65
+  stem 19.3 43.1 0.2 10.3 drawn 16
+  notehead 20.6 41.3 1.9 1.6 sign 158 0.65
+  stem 20.6 42.3 0.2 11.1 drawn 16
+  notehead 21.8 40.5 1.9 1.6 sign 158 0.65
+  stem 21.8 41.5 0.2 11.9 drawn 16
+  notehead 23.1 39.7 1.9 1.6 sign 158 0.65
+  stem 23.1 40.7 0.2 12.7 drawn 16
+  notehead 24.3 42.1 1.9 1.6 sign 158 0.65
+  stem 24.3 43.1 0.2 10.3 drawn 16
+  notehead 25.6 41.3 1.9 1.6 sign 158 0.65
+  stem 25.6 42.3 0.2 11.1 drawn 16
+  notehead 26.8 40.5 1.9 1.6 sign 158 0.65
+  stem 26.8 41.5 0.2 11.9 drawn 16
+  notehead 28.1 39.7 1.9 1.6 sign 158 0.65
+  stem 28.1 40.7 0.2 12.7 drawn 16
+  notehead 29.3 42.1 1.9 1.6 sign 158 0.65
+  stem 29.3 43.1 0.2 10.3 drawn 16
+  notehead 30.6 41.3 1.9 1.6 sign 158 0.65
+  stem 30.6 42.3 0.2 11.1 drawn 16
+  notehead 31.8 40.5 1.9 1.6 sign 158 0.65
+  stem 31.8 41.5 0.2 11.9 drawn 16
+  notehead 33.1 39.7 1.9 1.6 sign 158 0.65
+  stem 33.1 40.7 0.2 12.7 drawn 16
+  notehead 34.3 42.1 1.9 1.6 sign 158 0.65
+  stem 34.3 43.1 0.2 10.3 drawn 16
+  notehead 35.6 41.3 1.9 1.6 sign 158 0.65
+  stem 35.6 42.3 0.2 11.1 drawn 16
+  notehead 36.8 40.5 1.9 1.6 sign 158 0.65
+  stem 36.8 41.5 0.2 11.9 drawn 16
+  notehead 38.1 39.7 1.9 1.6 sign 158 0.65
+  stem 38.1 40.7 0.2 12.7 drawn 16
+  notehead 39.3 42.1 1.9 1.6 sign 158 0.65
+  stem 39.3 43.1 0.2 10.3 drawn 16
+  notehead 40.6 41.3 1.9 1.6 sign 158 0.65
+  stem 40.6 42.3 0.2 11.1 drawn 16
+  notehead 41.8 40.5 1.9 1.6 sign 158 0.65
+  stem 41.8 41.5 0.2 11.9 drawn 16
+  notehead 43.1 39.7 1.9 1.6 sign 158 0.65
+  stem 43.1 40.7 0.2 12.7 drawn 16
+  notehead 44.3 42.1 1.9 1.6 sign 158 0.65
+  stem 44.3 43.1 0.2 10.3 drawn 16
+  notehead 45.6 41.3 1.9 1.6 sign 158 0.65
+  stem 45.6 42.3 0.2 11.1 drawn 16
+  notehead 46.8 40.5 1.9 1.6 sign 158 0.65
+  stem 46.8 41.5 0.2 11.9 drawn 16
+  notehead 48.1 39.7 1.9 1.6 sign 158 0.65
+  stem 48.1 40.7 0.2 12.7 drawn 16
+  beam 49.3 52.7 38.9 0.8 filled 0
+  beam 49.3 51.4 1.3 0.8 filled 0
+  beam 50.6 51.4 1.3 0.8 filled 0
+  beam 51.9 51.4 1.3 0.8 filled 0
+  beam 53.1 51.4 1.3 0.8 filled 0
+  beam 54.4 51.4 1.3 0.8 filled 0
+  beam 55.6 51.4 1.3 0.8 filled 0
+  beam 56.9 51.4 1.3 0.8 filled 0
+  beam 58.1 51.4 1.3 0.8 filled 0
+  beam 59.4 51.4 1.3 0.8 filled 0
+  beam 60.6 51.4 1.3 0.8 filled 0
+  beam 61.9 51.4 1.3 0.8 filled 0
+  beam 63.1 51.4 1.3 0.8 filled 0
+  beam 64.4 51.4 1.3 0.8 filled 0
+  beam 65.6 51.4 1.3 0.8 filled 0
+  beam 66.9 51.4 1.3 0.8 filled 0
+  beam 68.1 51.4 1.3 0.8 filled 0
+  beam 69.4 51.4 1.3 0.8 filled 0
+  beam 70.6 51.4 1.3 0.8 filled 0
+  beam 71.9 51.4 1.3 0.8 filled 0
+  beam 73.1 51.4 1.3 0.8 filled 0
+  beam 74.4 51.4 1.3 0.8 filled 0
+  beam 75.6 51.4 1.3 0.8 filled 0
+  beam 76.9 51.4 1.3 0.8 filled 0
+  beam 78.1 51.4 1.2 0.8 filled 0
+  beam 79.4 51.4 1.3 0.8 filled 0
+  beam 80.6 51.4 1.3 0.8 filled 0
+  beam 81.9 51.4 1.3 0.8 filled 0
+  beam 83.1 51.4 1.3 0.8 filled 0
+  beam 84.4 51.4 1.3 0.8 filled 0
+  beam 85.6 51.4 1.3 0.8 filled 0
+  beam 86.9 51.4 1.3 0.8 filled 0
+  beam 49.3 50.2 1.3 0.8 filled 0
+  beam 50.6 50.2 1.3 0.8 filled 0
+  beam 51.9 50.2 1.3 0.8 filled 0
+  beam 53.1 50.2 1.3 0.8 filled 0
+  beam 54.4 50.2 1.3 0.8 filled 0
+  beam 55.6 50.2 1.3 0.8 filled 0
+  beam 56.9 50.2 1.3 0.8 filled 0
+  beam 58.1 50.2 1.3 0.8 filled 0
+  beam 59.4 50.2 1.3 0.8 filled 0
+  beam 60.6 50.2 1.3 0.8 filled 0
+  beam 61.9 50.2 1.3 0.8 filled 0
+  beam 63.1 50.2 1.3 0.8 filled 0
+  beam 64.4 50.2 1.3 0.8 filled 0
+  beam 65.6 50.2 1.3 0.8 filled 0
+  beam 66.9 50.2 1.3 0.8 filled 0
+  beam 68.1 50.2 1.3 0.8 filled 0
+  beam 69.4 50.2 1.3 0.8 filled 0
+  beam 70.6 50.2 1.3 0.8 filled 0
+  beam 71.9 50.2 1.3 0.8 filled 0
+  beam 73.1 50.2 1.3 0.8 filled 0
+  beam 74.4 50.2 1.3 0.8 filled 0
+  beam 75.6 50.2 1.3 0.8 filled 0
+  beam 76.9 50.2 1.3 0.8 filled 0
+  beam 78.1 50.2 1.2 0.8 filled 0
+  beam 79.4 50.2 1.3 0.8 filled 0
+  beam 80.6 50.2 1.3 0.8 filled 0
+  beam 81.9 50.2 1.3 0.8 filled 0
+  beam 83.1 50.2 1.3 0.8 filled 0
+  beam 84.4 50.2 1.3 0.8 filled 0
+  beam 85.6 50.2 1.3 0.8 filled 0
+  beam 86.9 50.2 1.3 0.8 filled 0
+  beam 49.3 49 1.3 0.8 filled 0
+  beam 50.6 49 1.3 0.8 filled 0
+  beam 51.9 49 1.3 0.8 filled 0
+  beam 53.1 49 1.3 0.8 filled 0
+  beam 54.4 49 1.3 0.8 filled 0
+  beam 55.6 49 1.3 0.8 filled 0
+  beam 56.9 49 1.3 0.8 filled 0
+  beam 58.1 49 1.3 0.8 filled 0
+  beam 59.4 49 1.3 0.8 filled 0
+  beam 60.6 49 1.3 0.8 filled 0
+  beam 61.9 49 1.3 0.8 filled 0
+  beam 63.1 49 1.3 0.8 filled 0
+  beam 64.4 49 1.3 0.8 filled 0
+  beam 65.6 49 1.3 0.8 filled 0
+  beam 66.9 49 1.3 0.8 filled 0
+  beam 68.1 49 1.3 0.8 filled 0
+  beam 69.4 49 1.3 0.8 filled 0
+  beam 70.6 49 1.3 0.8 filled 0
+  beam 71.9 49 1.3 0.8 filled 0
+  beam 73.1 49 1.3 0.8 filled 0
+  beam 74.4 49 1.3 0.8 filled 0
+  beam 75.6 49 1.3 0.8 filled 0
+  beam 76.9 49 1.3 0.8 filled 0
+  beam 78.1 49 1.2 0.8 filled 0
+  beam 79.4 49 1.3 0.8 filled 0
+  beam 80.6 49 1.3 0.8 filled 0
+  beam 81.9 49 1.3 0.8 filled 0
+  beam 83.1 49 1.3 0.8 filled 0
+  beam 84.4 49 1.3 0.8 filled 0
+  beam 85.6 49 1.3 0.8 filled 0
+  beam 86.9 49 1.3 0.8 filled 0
+  beam 49.3 47.8 1.3 0.8 filled 0
+  beam 50.6 47.8 1.3 0.8 filled 0
+  beam 51.9 47.8 1.3 0.8 filled 0
+  beam 53.1 47.8 1.3 0.8 filled 0
+  beam 54.4 47.8 1.3 0.8 filled 0
+  beam 55.6 47.8 1.3 0.8 filled 0
+  beam 56.9 47.8 1.3 0.8 filled 0
+  beam 58.1 47.8 1.3 0.8 filled 0
+  beam 59.4 47.8 1.3 0.8 filled 0
+  beam 60.6 47.8 1.3 0.8 filled 0
+  beam 61.9 47.8 1.3 0.8 filled 0
+  beam 63.1 47.8 1.3 0.8 filled 0
+  beam 64.4 47.8 1.3 0.8 filled 0
+  beam 65.6 47.8 1.3 0.8 filled 0
+  beam 66.9 47.8 1.3 0.8 filled 0
+  beam 68.1 47.8 1.3 0.8 filled 0
+  beam 69.4 47.8 1.3 0.8 filled 0
+  beam 70.6 47.8 1.3 0.8 filled 0
+  beam 71.9 47.8 1.3 0.8 filled 0
+  beam 73.1 47.8 1.3 0.8 filled 0
+  beam 74.4 47.8 1.3 0.8 filled 0
+  beam 75.6 47.8 1.3 0.8 filled 0
+  beam 76.9 47.8 1.3 0.8 filled 0
+  beam 78.1 47.8 1.2 0.8 filled 0
+  beam 79.4 47.8 1.3 0.8 filled 0
+  beam 80.6 47.8 1.3 0.8 filled 0
+  beam 81.9 47.8 1.3 0.8 filled 0
+  beam 83.1 47.8 1.3 0.8 filled 0
+  beam 84.4 47.8 1.3 0.8 filled 0
+  beam 85.6 47.8 1.3 0.8 filled 0
+  beam 86.9 47.8 1.3 0.8 filled 0
+  notehead 49.3 42.1 1.9 1.6 sign 158 0.65
+  stem 49.3 43.1 0.2 10.3 drawn 16
+  notehead 50.6 41.3 1.9 1.6 sign 158 0.65
+  stem 50.6 42.3 0.2 11.1 drawn 16
+  notehead 51.8 40.5 1.9 1.6 sign 158 0.65
+  stem 51.8 41.5 0.2 11.9 drawn 16
+  notehead 53.1 39.7 1.9 1.6 sign 158 0.65
+  stem 53.1 40.7 0.2 12.7 drawn 16
+  notehead 54.3 42.1 1.9 1.6 sign 158 0.65
+  stem 54.3 43.1 0.2 10.3 drawn 16
+  notehead 55.6 41.3 1.9 1.6 sign 158 0.65
+  stem 55.6 42.3 0.2 11.1 drawn 16
+  notehead 56.8 40.5 1.9 1.6 sign 158 0.65
+  stem 56.8 41.5 0.2 11.9 drawn 16
+  notehead 58.1 39.7 1.9 1.6 sign 158 0.65
+  stem 58.1 40.7 0.2 12.7 drawn 16
+  notehead 59.3 42.1 1.9 1.6 sign 158 0.65
+  stem 59.3 43.1 0.2 10.3 drawn 16
+  notehead 60.6 41.3 1.9 1.6 sign 158 0.65
+  stem 60.6 42.3 0.2 11.1 drawn 16
+  notehead 61.8 40.5 1.9 1.6 sign 158 0.65
+  stem 61.8 41.5 0.2 11.9 drawn 16
+  notehead 63.1 39.7 1.9 1.6 sign 158 0.65
+  stem 63.1 40.7 0.2 12.7 drawn 16
+  notehead 64.3 42.1 1.9 1.6 sign 158 0.65
+  stem 64.3 43.1 0.2 10.3 drawn 16
+  notehead 65.6 41.3 1.9 1.6 sign 158 0.65
+  stem 65.6 42.3 0.2 11.1 drawn 16
+  notehead 66.8 40.5 1.9 1.6 sign 158 0.65
+  stem 66.8 41.5 0.2 11.9 drawn 16
+  notehead 68.1 39.7 1.9 1.6 sign 158 0.65
+  stem 68.1 40.7 0.2 12.7 drawn 16
+  notehead 69.3 42.1 1.9 1.6 sign 158 0.65
+  stem 69.3 43.1 0.2 10.3 drawn 16
+  notehead 70.6 41.3 1.9 1.6 sign 158 0.65
+  stem 70.6 42.3 0.2 11.1 drawn 16
+  notehead 71.8 40.5 1.9 1.6 sign 158 0.65
+  stem 71.8 41.5 0.2 11.9 drawn 16
+  notehead 73.1 39.7 1.9 1.6 sign 158 0.65
+  stem 73.1 40.7 0.2 12.7 drawn 16
+  notehead 74.3 42.1 1.9 1.6 sign 158 0.65
+  stem 74.3 43.1 0.2 10.3 drawn 16
+  notehead 75.6 41.3 1.9 1.6 sign 158 0.65
+  stem 75.6 42.3 0.2 11.1 drawn 16
+  notehead 76.8 40.5 1.9 1.6 sign 158 0.65
+  stem 76.8 41.5 0.2 11.9 drawn 16
+  notehead 78.1 39.7 1.9 1.6 sign 158 0.65
+  stem 78.1 40.7 0.2 12.7 drawn 16
+  notehead 79.3 42.1 1.9 1.6 sign 158 0.65
+  stem 79.3 43.1 0.2 10.3 drawn 16
+  notehead 80.6 41.3 1.9 1.6 sign 158 0.65
+  stem 80.6 42.3 0.2 11.1 drawn 16
+  notehead 81.8 40.5 1.9 1.6 sign 158 0.65
+  stem 81.8 41.5 0.2 11.9 drawn 16
+  notehead 83.1 39.7 1.9 1.6 sign 158 0.65
+  stem 83.1 40.7 0.2 12.7 drawn 16
+  notehead 84.3 42.1 1.9 1.6 sign 158 0.65
+  stem 84.3 43.1 0.2 10.3 drawn 16
+  notehead 85.6 41.3 1.9 1.6 sign 158 0.65
+  stem 85.6 42.3 0.2 11.1 drawn 16
+  notehead 86.8 40.5 1.9 1.6 sign 158 0.65
+  stem 86.8 41.5 0.2 11.9 drawn 16
+  notehead 88.1 39.7 1.9 1.6 sign 158 0.65
+  stem 88.1 40.7 0.2 12.7 drawn 16
+  beam 89.3 52.7 38.9 0.8 filled 0
+  beam 89.3 51.4 1.3 0.8 filled 0
+  beam 90.6 51.4 1.3 0.8 filled 0
+  beam 91.9 51.4 1.3 0.8 filled 0
+  beam 93.1 51.4 1.3 0.8 filled 0
+  beam 94.4 51.4 1.3 0.8 filled 0
+  beam 95.6 51.4 1.3 0.8 filled 0
+  beam 96.9 51.4 1.3 0.8 filled 0
+  beam 98.1 51.4 1.3 0.8 filled 0
+  beam 99.4 51.4 1.3 0.8 filled 0
+  beam 100.6 51.4 1.3 0.8 filled 0
+  beam 101.9 51.4 1.3 0.8 filled 0
+  beam 103.1 51.4 1.3 0.8 filled 0
+  beam 104.4 51.4 1.3 0.8 filled 0
+  beam 105.6 51.4 1.3 0.8 filled 0
+  beam 106.9 51.4 1.3 0.8 filled 0
+  beam 108.1 51.4 1.3 0.8 filled 0
+  beam 109.4 51.4 1.3 0.8 filled 0
+  beam 110.6 51.4 1.3 0.8 filled 0
+  beam 111.9 51.4 1.3 0.8 filled 0
+  beam 113.1 51.4 1.3 0.8 filled 0
+  beam 114.4 51.4 1.3 0.8 filled 0
+  beam 115.6 51.4 1.2 0.8 filled 0
+  beam 116.9 51.4 1.3 0.8 filled 0
+  beam 118.1 51.4 1.3 0.8 filled 0
+  beam 119.4 51.4 1.3 0.8 filled 0
+  beam 120.6 51.4 1.3 0.8 filled 0
+  beam 121.9 51.4 1.3 0.8 filled 0
+  beam 123.1 51.4 1.3 0.8 filled 0
+  beam 124.4 51.4 1.3 0.8 filled 0
+  beam 125.6 51.4 1.3 0.8 filled 0
+  beam 126.9 51.4 1.3 0.8 filled 0
+  beam 89.3 50.2 1.3 0.8 filled 0
+  beam 90.6 50.2 1.3 0.8 filled 0
+  beam 91.9 50.2 1.3 0.8 filled 0
+  beam 93.1 50.2 1.3 0.8 filled 0
+  beam 94.4 50.2 1.3 0.8 filled 0
+  beam 95.6 50.2 1.3 0.8 filled 0
+  beam 96.9 50.2 1.3 0.8 filled 0
+  beam 98.1 50.2 1.3 0.8 filled 0
+  beam 99.4 50.2 1.3 0.8 filled 0
+  beam 100.6 50.2 1.3 0.8 filled 0
+  beam 101.9 50.2 1.3 0.8 filled 0
+  beam 103.1 50.2 1.3 0.8 filled 0
+  beam 104.4 50.2 1.3 0.8 filled 0
+  beam 105.6 50.2 1.3 0.8 filled 0
+  beam 106.9 50.2 1.3 0.8 filled 0
+  beam 108.1 50.2 1.3 0.8 filled 0
+  beam 109.4 50.2 1.3 0.8 filled 0
+  beam 110.6 50.2 1.3 0.8 filled 0
+  beam 111.9 50.2 1.3 0.8 filled 0
+  beam 113.1 50.2 1.3 0.8 filled 0
+  beam 114.4 50.2 1.3 0.8 filled 0
+  beam 115.6 50.2 1.2 0.8 filled 0
+  beam 116.9 50.2 1.3 0.8 filled 0
+  beam 118.1 50.2 1.3 0.8 filled 0
+  beam 119.4 50.2 1.3 0.8 filled 0
+  beam 120.6 50.2 1.3 0.8 filled 0
+  beam 121.9 50.2 1.3 0.8 filled 0
+  beam 123.1 50.2 1.3 0.8 filled 0
+  beam 124.4 50.2 1.3 0.8 filled 0
+  beam 125.6 50.2 1.3 0.8 filled 0
+  beam 126.9 50.2 1.3 0.8 filled 0
+  beam 89.3 49 1.3 0.8 filled 0
+  beam 90.6 49 1.3 0.8 filled 0
+  beam 91.9 49 1.3 0.8 filled 0
+  beam 93.1 49 1.3 0.8 filled 0
+  beam 94.4 49 1.3 0.8 filled 0
+  beam 95.6 49 1.3 0.8 filled 0
+  beam 96.9 49 1.3 0.8 filled 0
+  beam 98.1 49 1.3 0.8 filled 0
+  beam 99.4 49 1.3 0.8 filled 0
+  beam 100.6 49 1.3 0.8 filled 0
+  beam 101.9 49 1.3 0.8 filled 0
+  beam 103.1 49 1.3 0.8 filled 0
+  beam 104.4 49 1.3 0.8 filled 0
+  beam 105.6 49 1.3 0.8 filled 0
+  beam 106.9 49 1.3 0.8 filled 0
+  beam 108.1 49 1.3 0.8 filled 0
+  beam 109.4 49 1.3 0.8 filled 0
+  beam 110.6 49 1.3 0.8 filled 0
+  beam 111.9 49 1.3 0.8 filled 0
+  beam 113.1 49 1.3 0.8 filled 0
+  beam 114.4 49 1.3 0.8 filled 0
+  beam 115.6 49 1.2 0.8 filled 0
+  beam 116.9 49 1.3 0.8 filled 0
+  beam 118.1 49 1.3 0.8 filled 0
+  beam 119.4 49 1.3 0.8 filled 0
+  beam 120.6 49 1.3 0.8 filled 0
+  beam 121.9 49 1.3 0.8 filled 0
+  beam 123.1 49 1.3 0.8 filled 0
+  beam 124.4 49 1.3 0.8 filled 0
+  beam 125.6 49 1.3 0.8 filled 0
+  beam 126.9 49 1.3 0.8 filled 0
+  beam 89.3 47.8 1.3 0.8 filled 0
+  beam 90.6 47.8 1.3 0.8 filled 0
+  beam 91.9 47.8 1.3 0.8 filled 0
+  beam 93.1 47.8 1.3 0.8 filled 0
+  beam 94.4 47.8 1.3 0.8 filled 0
+  beam 95.6 47.8 1.3 0.8 filled 0
+  beam 96.9 47.8 1.3 0.8 filled 0
+  beam 98.1 47.8 1.3 0.8 filled 0
+  beam 99.4 47.8 1.3 0.8 filled 0
+  beam 100.6 47.8 1.3 0.8 filled 0
+  beam 101.9 47.8 1.3 0.8 filled 0
+  beam 103.1 47.8 1.3 0.8 filled 0
+  beam 104.4 47.8 1.3 0.8 filled 0
+  beam 105.6 47.8 1.3 0.8 filled 0
+  beam 106.9 47.8 1.3 0.8 filled 0
+  beam 108.1 47.8 1.3 0.8 filled 0
+  beam 109.4 47.8 1.3 0.8 filled 0
+  beam 110.6 47.8 1.3 0.8 filled 0
+  beam 111.9 47.8 1.3 0.8 filled 0
+  beam 113.1 47.8 1.3 0.8 filled 0
+  beam 114.4 47.8 1.3 0.8 filled 0
+  beam 115.6 47.8 1.2 0.8 filled 0
+  beam 116.9 47.8 1.3 0.8 filled 0
+  beam 118.1 47.8 1.3 0.8 filled 0
+  beam 119.4 47.8 1.3 0.8 filled 0
+  beam 120.6 47.8 1.3 0.8 filled 0
+  beam 121.9 47.8 1.3 0.8 filled 0
+  beam 123.1 47.8 1.3 0.8 filled 0
+  beam 124.4 47.8 1.3 0.8 filled 0
+  beam 125.6 47.8 1.3 0.8 filled 0
+  beam 126.9 47.8 1.3 0.8 filled 0
+  notehead 89.3 42.1 1.9 1.6 sign 158 0.65
+  stem 89.3 43.1 0.2 10.3 drawn 16
+  notehead 90.6 41.3 1.9 1.6 sign 158 0.65
+  stem 90.6 42.3 0.2 11.1 drawn 16
+  notehead 91.8 40.5 1.9 1.6 sign 158 0.65
+  stem 91.8 41.5 0.2 11.9 drawn 16
+  notehead 93.1 39.7 1.9 1.6 sign 158 0.65
+  stem 93.1 40.7 0.2 12.7 drawn 16
+  notehead 94.3 42.1 1.9 1.6 sign 158 0.65
+  stem 94.3 43.1 0.2 10.3 drawn 16
+  notehead 95.6 41.3 1.9 1.6 sign 158 0.65
+  stem 95.6 42.3 0.2 11.1 drawn 16
+  notehead 96.8 40.5 1.9 1.6 sign 158 0.65
+  stem 96.8 41.5 0.2 11.9 drawn 16
+  notehead 98.1 39.7 1.9 1.6 sign 158 0.65
+  stem 98.1 40.7 0.2 12.7 drawn 16
+  notehead 99.3 42.1 1.9 1.6 sign 158 0.65
+  stem 99.3 43.1 0.2 10.3 drawn 16
+  notehead 100.6 41.3 1.9 1.6 sign 158 0.65
+  stem 100.6 42.3 0.2 11.1 drawn 16
+  notehead 101.8 40.5 1.9 1.6 sign 158 0.65
+  stem 101.8 41.5 0.2 11.9 drawn 16
+  notehead 103.1 39.7 1.9 1.6 sign 158 0.65
+  stem 103.1 40.7 0.2 12.7 drawn 16
+  notehead 104.3 42.1 1.9 1.6 sign 158 0.65
+  stem 104.3 43.1 0.2 10.3 drawn 16
+  notehead 105.6 41.3 1.9 1.6 sign 158 0.65
+  stem 105.6 42.3 0.2 11.1 drawn 16
+  notehead 106.8 40.5 1.9 1.6 sign 158 0.65
+  stem 106.8 41.5 0.2 11.9 drawn 16
+  notehead 108.1 39.7 1.9 1.6 sign 158 0.65
+  stem 108.1 40.7 0.2 12.7 drawn 16
+  notehead 109.3 42.1 1.9 1.6 sign 158 0.65
+  stem 109.3 43.1 0.2 10.3 drawn 16
+  notehead 110.6 41.3 1.9 1.6 sign 158 0.65
+  stem 110.6 42.3 0.2 11.1 drawn 16
+  notehead 111.8 40.5 1.9 1.6 sign 158 0.65
+  stem 111.8 41.5 0.2 11.9 drawn 16
+  notehead 113.1 39.7 1.9 1.6 sign 158 0.65
+  stem 113.1 40.7 0.2 12.7 drawn 16
+  notehead 114.3 42.1 1.9 1.6 sign 158 0.65
+  stem 114.3 43.1 0.2 10.3 drawn 16
+  notehead 115.6 41.3 1.9 1.6 sign 158 0.65
+  stem 115.6 42.3 0.2 11.1 drawn 16
+  notehead 116.8 40.5 1.9 1.6 sign 158 0.65
+  stem 116.8 41.5 0.2 11.9 drawn 16
+  notehead 118 39.7 1.9 1.6 sign 158 0.65
+  stem 118 40.7 0.2 12.7 drawn 16
+  notehead 119.3 42.1 1.9 1.6 sign 158 0.65
+  stem 119.3 43.1 0.2 10.3 drawn 16
+  notehead 120.5 41.3 1.9 1.6 sign 158 0.65
+  stem 120.5 42.3 0.2 11.1 drawn 16
+  notehead 121.8 40.5 1.9 1.6 sign 158 0.65
+  stem 121.8 41.5 0.2 11.9 drawn 16
+  notehead 123 39.7 1.9 1.6 sign 158 0.65
+  stem 123 40.7 0.2 12.7 drawn 16
+  notehead 124.3 42.1 1.9 1.6 sign 158 0.65
+  stem 124.3 43.1 0.2 10.3 drawn 16
+  notehead 125.5 41.3 1.9 1.6 sign 158 0.65
+  stem 125.5 42.3 0.2 11.1 drawn 16
+  notehead 126.8 40.5 1.9 1.6 sign 158 0.65
+  stem 126.8 41.5 0.2 11.9 drawn 16
+  notehead 128 39.7 1.9 1.6 sign 158 0.65
+  stem 128 40.7 0.2 12.7 drawn 16
+  beam 129.3 52.7 38.9 0.8 filled 0
+  beam 129.3 51.4 1.3 0.8 filled 0
+  beam 130.6 51.4 1.3 0.8 filled 0
+  beam 131.9 51.4 1.3 0.8 filled 0
+  beam 133.1 51.4 1.3 0.8 filled 0
+  beam 134.4 51.4 1.3 0.8 filled 0
+  beam 135.6 51.4 1.3 0.8 filled 0
+  beam 136.9 51.4 1.3 0.8 filled 0
+  beam 138.1 51.4 1.3 0.8 filled 0
+  beam 139.4 51.4 1.3 0.8 filled 0
+  beam 140.6 51.4 1.3 0.8 filled 0
+  beam 141.9 51.4 1.3 0.8 filled 0
+  beam 143.1 51.4 1.3 0.8 filled 0
+  beam 144.4 51.4 1.3 0.8 filled 0
+  beam 145.6 51.4 1.3 0.8 filled 0
+  beam 146.9 51.4 1.3 0.8 filled 0
+  beam 148.1 51.4 1.3 0.8 filled 0
+  beam 149.4 51.4 1.3 0.8 filled 0
+  beam 150.6 51.4 1.3 0.8 filled 0
+  beam 151.9 51.4 1.3 0.8 filled 0
+  beam 153.1 51.4 1.2 0.8 filled 0
+  beam 154.4 51.4 1.3 0.8 filled 0
+  beam 155.6 51.4 1.3 0.8 filled 0
+  beam 156.9 51.4 1.3 0.8 filled 0
+  beam 158.1 51.4 1.3 0.8 filled 0
+  beam 159.4 51.4 1.3 0.8 filled 0
+  beam 160.6 51.4 1.3 0.8 filled 0
+  beam 161.9 51.4 1.3 0.8 filled 0
+  beam 163.1 51.4 1.3 0.8 filled 0
+  beam 164.4 51.4 1.3 0.8 filled 0
+  beam 165.6 51.4 1.3 0.8 filled 0
+  beam 166.9 51.4 1.3 0.8 filled 0
+  beam 129.3 50.2 1.3 0.8 filled 0
+  beam 130.6 50.2 1.3 0.8 filled 0
+  beam 131.9 50.2 1.3 0.8 filled 0
+  beam 133.1 50.2 1.3 0.8 filled 0
+  beam 134.4 50.2 1.3 0.8 filled 0
+  beam 135.6 50.2 1.3 0.8 filled 0
+  beam 136.9 50.2 1.3 0.8 filled 0
+  beam 138.1 50.2 1.3 0.8 filled 0
+  beam 139.4 50.2 1.3 0.8 filled 0
+  beam 140.6 50.2 1.3 0.8 filled 0
+  beam 141.9 50.2 1.3 0.8 filled 0
+  beam 143.1 50.2 1.3 0.8 filled 0
+  beam 144.4 50.2 1.3 0.8 filled 0
+  beam 145.6 50.2 1.3 0.8 filled 0
+  beam 146.9 50.2 1.3 0.8 filled 0
+  beam 148.1 50.2 1.3 0.8 filled 0
+  beam 149.4 50.2 1.3 0.8 filled 0
+  beam 150.6 50.2 1.3 0.8 filled 0
+  beam 151.9 50.2 1.3 0.8 filled 0
+  beam 153.1 50.2 1.2 0.8 filled 0
+  beam 154.4 50.2 1.3 0.8 filled 0
+  beam 155.6 50.2 1.3 0.8 filled 0
+  beam 156.9 50.2 1.3 0.8 filled 0
+  beam 158.1 50.2 1.3 0.8 filled 0
+  beam 159.4 50.2 1.3 0.8 filled 0
+  beam 160.6 50.2 1.3 0.8 filled 0
+  beam 161.9 50.2 1.3 0.8 filled 0
+  beam 163.1 50.2 1.3 0.8 filled 0
+  beam 164.4 50.2 1.3 0.8 filled 0
+  beam 165.6 50.2 1.3 0.8 filled 0
+  beam 166.9 50.2 1.3 0.8 filled 0
+  beam 129.3 49 1.3 0.8 filled 0
+  beam 130.6 49 1.3 0.8 filled 0
+  beam 131.9 49 1.3 0.8 filled 0
+  beam 133.1 49 1.3 0.8 filled 0
+  beam 134.4 49 1.3 0.8 filled 0
+  beam 135.6 49 1.3 0.8 filled 0
+  beam 136.9 49 1.3 0.8 filled 0
+  beam 138.1 49 1.3 0.8 filled 0
+  beam 139.4 49 1.3 0.8 filled 0
+  beam 140.6 49 1.3 0.8 filled 0
+  beam 141.9 49 1.3 0.8 filled 0
+  beam 143.1 49 1.3 0.8 filled 0
+  beam 144.4 49 1.3 0.8 filled 0
+  beam 145.6 49 1.3 0.8 filled 0
+  beam 146.9 49 1.3 0.8 filled 0
+  beam 148.1 49 1.3 0.8 filled 0
+  beam 149.4 49 1.3 0.8 filled 0
+  beam 150.6 49 1.3 0.8 filled 0
+  beam 151.9 49 1.3 0.8 filled 0
+  beam 153.1 49 1.2 0.8 filled 0
+  beam 154.4 49 1.3 0.8 filled 0
+  beam 155.6 49 1.3 0.8 filled 0
+  beam 156.9 49 1.3 0.8 filled 0
+  beam 158.1 49 1.3 0.8 filled 0
+  beam 159.4 49 1.3 0.8 filled 0
+  beam 160.6 49 1.3 0.8 filled 0
+  beam 161.9 49 1.3 0.8 filled 0
+  beam 163.1 49 1.3 0.8 filled 0
+  beam 164.4 49 1.3 0.8 filled 0
+  beam 165.6 49 1.3 0.8 filled 0
+  beam 166.9 49 1.3 0.8 filled 0
+  beam 129.3 47.8 1.3 0.8 filled 0
+  beam 130.6 47.8 1.3 0.8 filled 0
+  beam 131.9 47.8 1.3 0.8 filled 0
+  beam 133.1 47.8 1.3 0.8 filled 0
+  beam 134.4 47.8 1.3 0.8 filled 0
+  beam 135.6 47.8 1.3 0.8 filled 0
+  beam 136.9 47.8 1.3 0.8 filled 0
+  beam 138.1 47.8 1.3 0.8 filled 0
+  beam 139.4 47.8 1.3 0.8 filled 0
+  beam 140.6 47.8 1.3 0.8 filled 0
+  beam 141.9 47.8 1.3 0.8 filled 0
+  beam 143.1 47.8 1.3 0.8 filled 0
+  beam 144.4 47.8 1.3 0.8 filled 0
+  beam 145.6 47.8 1.3 0.8 filled 0
+  beam 146.9 47.8 1.3 0.8 filled 0
+  beam 148.1 47.8 1.3 0.8 filled 0
+  beam 149.4 47.8 1.3 0.8 filled 0
+  beam 150.6 47.8 1.3 0.8 filled 0
+  beam 151.9 47.8 1.3 0.8 filled 0
+  beam 153.1 47.8 1.2 0.8 filled 0
+  beam 154.4 47.8 1.3 0.8 filled 0
+  beam 155.6 47.8 1.3 0.8 filled 0
+  beam 156.9 47.8 1.3 0.8 filled 0
+  beam 158.1 47.8 1.3 0.8 filled 0
+  beam 159.4 47.8 1.3 0.8 filled 0
+  beam 160.6 47.8 1.3 0.8 filled 0
+  beam 161.9 47.8 1.3 0.8 filled 0
+  beam 163.1 47.8 1.3 0.8 filled 0
+  beam 164.4 47.8 1.3 0.8 filled 0
+  beam 165.6 47.8 1.3 0.8 filled 0
+  beam 166.9 47.8 1.3 0.8 filled 0
+  notehead 129.3 42.1 1.9 1.6 sign 158 0.65
+  stem 129.3 43.1 0.2 10.3 drawn 16
+  notehead 130.5 41.3 1.9 1.6 sign 158 0.65
+  stem 130.5 42.3 0.2 11.1 drawn 16
+  notehead 131.8 40.5 1.9 1.6 sign 158 0.65
+  stem 131.8 41.5 0.2 11.9 drawn 16
+  notehead 133 39.7 1.9 1.6 sign 158 0.65
+  stem 133 40.7 0.2 12.7 drawn 16
+  notehead 134.3 42.1 1.9 1.6 sign 158 0.65
+  stem 134.3 43.1 0.2 10.3 drawn 16
+  notehead 135.5 41.3 1.9 1.6 sign 158 0.65
+  stem 135.5 42.3 0.2 11.1 drawn 16
+  notehead 136.8 40.5 1.9 1.6 sign 158 0.65
+  stem 136.8 41.5 0.2 11.9 drawn 16
+  notehead 138 39.7 1.9 1.6 sign 158 0.65
+  stem 138 40.7 0.2 12.7 drawn 16
+  notehead 139.3 42.1 1.9 1.6 sign 158 0.65
+  stem 139.3 43.1 0.2 10.3 drawn 16
+  notehead 140.5 41.3 1.9 1.6 sign 158 0.65
+  stem 140.5 42.3 0.2 11.1 drawn 16
+  notehead 141.8 40.5 1.9 1.6 sign 158 0.65
+  stem 141.8 41.5 0.2 11.9 drawn 16
+  notehead 143 39.7 1.9 1.6 sign 158 0.65
+  stem 143 40.7 0.2 12.7 drawn 16
+  notehead 144.3 42.1 1.9 1.6 sign 158 0.65
+  stem 144.3 43.1 0.2 10.3 drawn 16
+  notehead 145.5 41.3 1.9 1.6 sign 158 0.65
+  stem 145.5 42.3 0.2 11.1 drawn 16
+  notehead 146.8 40.5 1.9 1.6 sign 158 0.65
+  stem 146.8 41.5 0.2 11.9 drawn 16
+  notehead 148 39.7 1.9 1.6 sign 158 0.65
+  stem 148 40.7 0.2 12.7 drawn 16
+  notehead 149.3 42.1 1.9 1.6 sign 158 0.65
+  stem 149.3 43.1 0.2 10.3 drawn 16
+  notehead 150.5 41.3 1.9 1.6 sign 158 0.65
+  stem 150.5 42.3 0.2 11.1 drawn 16
+  notehead 151.8 40.5 1.9 1.6 sign 158 0.65
+  stem 151.8 41.5 0.2 11.9 drawn 16
+  notehead 153 39.7 1.9 1.6 sign 158 0.65
+  stem 153 40.7 0.2 12.7 drawn 16
+  notehead 154.3 42.1 1.9 1.6 sign 158 0.65
+  stem 154.3 43.1 0.2 10.3 drawn 16
+  notehead 155.5 41.3 1.9 1.6 sign 158 0.65
+  stem 155.5 42.3 0.2 11.1 drawn 16
+  notehead 156.8 40.5 1.9 1.6 sign 158 0.65
+  stem 156.8 41.5 0.2 11.9 drawn 16
+  notehead 158 39.7 1.9 1.6 sign 158 0.65
+  stem 158 40.7 0.2 12.7 drawn 16
+  notehead 159.3 42.1 1.9 1.6 sign 158 0.65
+  stem 159.3 43.1 0.2 10.3 drawn 16
+  notehead 160.5 41.3 1.9 1.6 sign 158 0.65
+  stem 160.5 42.3 0.2 11.1 drawn 16
+  notehead 161.8 40.5 1.9 1.6 sign 158 0.65
+  stem 161.8 41.5 0.2 11.9 drawn 16
+  notehead 163 39.7 1.9 1.6 sign 158 0.65
+  stem 163 40.7 0.2 12.7 drawn 16
+  notehead 164.3 42.1 1.9 1.6 sign 158 0.65
+  stem 164.3 43.1 0.2 10.3 drawn 16
+  notehead 165.5 41.3 1.9 1.6 sign 158 0.65
+  stem 165.5 42.3 0.2 11.1 drawn 16
+  notehead 166.8 40.5 1.9 1.6 sign 158 0.65
+  stem 166.8 41.5 0.2 11.9 drawn 16
+  notehead 168 39.7 1.9 1.6 sign 158 0.65
+  stem 168 40.7 0.2 12.7 drawn 16
+  notehead 169.3 42.1 1.9 1.6 sign 157 0.65
+  stem 169.3 43.1 0.2 5.6 drawn 16
+  notehead 174.1 42.1 1.9 1.6 sign 158 0.65
+  stem 174.1 43.1 0.2 5.6 drawn 16
+  notehead 177.3 42.1 1.9 1.6 sign 158 0.65
+  stem 177.3 43.1 0.2 5.6 drawn 16
+  clef 1 67 4.5 5.8 sign 92 0.65
+  ledgerLines 8.8 65.3 3.8 0.2 drawn 20
+  notehead 9.3 64.6 2.7 1.6 sign 156 0.65
+  clef 176.8 67.3 2.9 7.6 sign 116 0.65
+  octave 7.8 57.3 2.5 3.1 sign 1020 0.65
+  octave 10.4 60.1 3.2 0.2 drawn 16 [32, 64]
+  octave 12.5 58.5 1 1.8 drawn 16
+  hairpin 9.9 53.9 79.5 2.6 drawn 16
+  dynam 48.4 73.9 3.3 3.9 sign 1038 0.65
+  pedal 9.3 73.9 6.6 3.7 sign 1287 0.65
+  pedal 86 74.6 2.9 2.9 sign 1292 0.65
+  pedal 89.3 73.9 6.6 3.7 sign 1287 0.65
+  pedal 163.2 74.6 2.9 2.9 sign 1292 0.65
+  slur 10.2 36.1 112.5 3 filled 8 round
+  tie 171.5 41.5 2.2 1.1 filled 8 round
+  slur 178.2 39.4 1.8 1.8 filled 8 round
+  slur 10.7 60.7 169.3 4.5 filled 8 round
+  barLine 7.1 40.1 0.8 7.3 drawn 81
+  barLine 8.6 40.4 0.2 6.7 drawn 24
+  barLine 9.1 42.6 0.7 0.7 sign 64 0.65
+  barLine 9.1 44.2 0.7 0.7 sign 64 0.65
+  barLine 7.1 66.6 0.8 7.3 drawn 81
+  barLine 8.6 66.9 0.2 6.7 drawn 24
+  barLine 9.1 69.2 0.7 0.7 sign 64 0.65
+  barLine 9.1 70.8 0.7 0.7 sign 64 0.65
+  barLine 7.1 46.6 0.8 20.9 drawn 81
+  barLine 8.6 46.9 0.2 20.3 drawn 24
+  barLine 180.3 40.4 0.2 6.7 drawn 24
+  barLine 181.2 40.1 0.8 7.3 drawn 81
+  barLine 179.4 42.6 0.7 0.7 sign 64 0.65
+  barLine 179.4 44.2 0.7 0.7 sign 64 0.65
+  barLine 180.3 66.9 0.2 6.7 drawn 24
+  barLine 181.2 66.6 0.8 7.3 drawn 81
+  barLine 179.4 69.2 0.7 0.7 sign 64 0.65
+  barLine 179.4 70.8 0.7 0.7 sign 64 0.65
+  barLine 180.3 46.9 0.2 20.3 drawn 24
+  barLine 181.2 46.6 0.8 20.9 drawn 81
+line 2: 2 bars ["156.4", "182"], scale 1, staves ["87.7", "110.3"], from 81.6 to 118.4, right 182.1, 44 notes, touching []
+  words mNum "3"
+  system 0 87.5 0.2 22.9 drawn 24
+  grpSym -2.4 98.9 1.8 11.3 filled 16 round
+  grpSym -2.4 87.7 1.8 11.3 filled 16 round
+  mNum -0.7 83.4 1.5 2.1 "1"
+  clef 1.1 85.4 4.4 11.4 sign 74 0.65
+  beam 45.7 83.6 79.3 0.6 filled 0
+  beam 45.7 84.5 2.1 0.6 filled 0
+  beam 47.8 84.5 2 0.6 filled 0
+  beam 49.9 84.5 2 0.6 filled 0
+  beam 51.9 84.5 2 0.6 filled 0
+  beam 53.9 84.5 2 0.6 filled 0
+  beam 56 84.5 2 0.6 filled 0
+  beam 58 84.5 2 0.6 filled 0
+  beam 60 84.5 2 0.6 filled 0
+  beam 62.1 84.5 2 0.6 filled 0
+  beam 64.1 84.5 2 0.6 filled 0
+  beam 66.1 84.5 2 0.6 filled 0
+  beam 68.1 84.5 2 0.6 filled 0
+  beam 70.2 84.5 2 0.6 filled 0
+  beam 72.2 84.5 2 0.6 filled 0
+  beam 74.2 84.5 2 0.6 filled 0
+  beam 76.3 84.5 2 0.6 filled 0
+  beam 78.3 84.5 2 0.6 filled 0
+  beam 80.3 84.5 2 0.6 filled 0
+  beam 82.4 84.5 2 0.6 filled 0
+  beam 84.4 84.5 2 0.6 filled 0
+  beam 86.4 84.5 2 0.6 filled 0
+  beam 88.4 84.5 2 0.6 filled 0
+  beam 90.5 84.5 2 0.6 filled 0
+  beam 92.5 84.5 2 0.6 filled 0
+  beam 94.5 84.5 2 0.6 filled 0
+  beam 96.6 84.5 2 0.6 filled 0
+  beam 98.6 84.5 2 0.6 filled 0
+  beam 100.6 84.5 2 0.6 filled 0
+  beam 102.7 84.5 2 0.6 filled 0
+  beam 104.7 84.5 2 0.6 filled 0
+  beam 106.7 84.5 2 0.6 filled 0
+  beam 108.7 84.5 2 0.6 filled 0
+  beam 110.8 84.5 2 0.6 filled 0
+  beam 112.8 84.5 2 0.6 filled 0
+  beam 114.8 84.5 2 0.6 filled 0
+  beam 116.9 84.5 2 0.6 filled 0
+  beam 118.9 84.5 2 0.6 filled 0
+  beam 120.9 84.5 2 0.6 filled 0
+  beam 123 84.5 2.1 0.6 filled 0
+  beam 45.7 85.4 2.1 0.6 filled 0
+  beam 47.8 85.4 2 0.6 filled 0
+  beam 49.9 85.4 2 0.6 filled 0
+  beam 51.9 85.4 2 0.6 filled 0
+  beam 53.9 85.4 2 0.6 filled 0
+  beam 56 85.4 2 0.6 filled 0
+  beam 58 85.4 2 0.6 filled 0
+  beam 60 85.4 2 0.6 filled 0
+  beam 62.1 85.4 2 0.6 filled 0
+  beam 64.1 85.4 2 0.6 filled 0
+  beam 66.1 85.4 2 0.6 filled 0
+  beam 68.1 85.4 2 0.6 filled 0
+  beam 70.2 85.4 2 0.6 filled 0
+  beam 72.2 85.4 2 0.6 filled 0
+  beam 74.2 85.4 2 0.6 filled 0
+  beam 76.3 85.4 2 0.6 filled 0
+  beam 78.3 85.4 2 0.6 filled 0
+  beam 80.3 85.4 2 0.6 filled 0
+  beam 82.4 85.4 2 0.6 filled 0
+  beam 84.4 85.4 2 0.6 filled 0
+  beam 86.4 85.4 2 0.6 filled 0
+  beam 88.4 85.4 2 0.6 filled 0
+  beam 90.5 85.4 2 0.6 filled 0
+  beam 92.5 85.4 2 0.6 filled 0
+  beam 94.5 85.4 2 0.6 filled 0
+  beam 96.6 85.4 2 0.6 filled 0
+  beam 98.6 85.4 2 0.6 filled 0
+  beam 100.6 85.4 2 0.6 filled 0
+  beam 102.7 85.4 2 0.6 filled 0
+  beam 104.7 85.4 2 0.6 filled 0
+  beam 106.7 85.4 2 0.6 filled 0
+  beam 108.7 85.4 2 0.6 filled 0
+  beam 110.8 85.4 2 0.6 filled 0
+  beam 112.8 85.4 2 0.6 filled 0
+  beam 114.8 85.4 2 0.6 filled 0
+  beam 116.9 85.4 2 0.6 filled 0
+  beam 118.9 85.4 2 0.6 filled 0
+  beam 120.9 85.4 2 0.6 filled 0
+  beam 123 85.4 2.1 0.6 filled 0
+  notehead 44.5 89.5 1.4 1.2 sign 158 0.487
+  stem 45.7 83.7 0.2 6.3 drawn 16
+  notehead 46.5 88.7 1.4 1.2 sign 158 0.487
+  stem 47.8 83.7 0.2 5.5 drawn 16
+  notehead 48.5 87.9 1.4 1.2 sign 158 0.487
+  stem 49.8 83.7 0.2 4.7 drawn 16
+  notehead 50.6 89.5 1.4 1.2 sign 158 0.487
+  stem 51.8 83.7 0.2 6.3 drawn 16
+  notehead 52.6 88.7 1.4 1.2 sign 158 0.487
+  stem 53.9 83.7 0.2 5.5 drawn 16
+  notehead 54.6 87.9 1.4 1.2 sign 158 0.487
+  stem 55.9 83.7 0.2 4.7 drawn 16
+  notehead 56.6 89.5 1.4 1.2 sign 158 0.487
+  stem 57.9 83.7 0.2 6.3 drawn 16
+  notehead 58.7 88.7 1.4 1.2 sign 158 0.487
+  stem 59.9 83.7 0.2 5.5 drawn 16
+  notehead 60.7 87.9 1.4 1.2 sign 158 0.487
+  stem 62 83.7 0.2 4.7 drawn 16
+  notehead 62.7 89.5 1.4 1.2 sign 158 0.487
+  stem 64 83.7 0.2 6.3 drawn 16
+  notehead 64.8 88.7 1.4 1.2 sign 158 0.487
+  stem 66 83.7 0.2 5.5 drawn 16
+  notehead 66.8 87.9 1.4 1.2 sign 158 0.487
+  stem 68.1 83.7 0.2 4.7 drawn 16
+  notehead 68.8 89.5 1.4 1.2 sign 158 0.487
+  stem 70.1 83.7 0.2 6.3 drawn 16
+  notehead 70.9 88.7 1.4 1.2 sign 158 0.487
+  stem 72.1 83.7 0.2 5.5 drawn 16
+  notehead 72.9 87.9 1.4 1.2 sign 158 0.487
+  stem 74.2 83.7 0.2 4.7 drawn 16
+  notehead 74.9 89.5 1.4 1.2 sign 158 0.487
+  stem 76.2 83.7 0.2 6.3 drawn 16
+  notehead 76.9 88.7 1.4 1.2 sign 158 0.487
+  stem 78.2 83.7 0.2 5.5 drawn 16
+  notehead 79 87.9 1.4 1.2 sign 158 0.487
+  stem 80.2 83.7 0.2 4.7 drawn 16
+  notehead 81 89.5 1.4 1.2 sign 158 0.487
+  stem 82.3 83.7 0.2 6.3 drawn 16
+  notehead 83 88.7 1.4 1.2 sign 158 0.487
+  stem 84.3 83.7 0.2 5.5 drawn 16
+  notehead 85.1 87.9 1.4 1.2 sign 158 0.487
+  stem 86.3 83.7 0.2 4.7 drawn 16
+  notehead 87.1 89.5 1.4 1.2 sign 158 0.487
+  stem 88.4 83.7 0.2 6.3 drawn 16
+  notehead 89.1 88.7 1.4 1.2 sign 158 0.487
+  stem 90.4 83.7 0.2 5.5 drawn 16
+  notehead 91.2 87.9 1.4 1.2 sign 158 0.487
+  stem 92.4 83.7 0.2 4.7 drawn 16
+  notehead 93.2 89.5 1.4 1.2 sign 158 0.487
+  stem 94.5 83.7 0.2 6.3 drawn 16
+  notehead 95.2 88.7 1.4 1.2 sign 158 0.487
+  stem 96.5 83.7 0.2 5.5 drawn 16
+  notehead 97.2 87.9 1.4 1.2 sign 158 0.487
+  stem 98.5 83.7 0.2 4.7 drawn 16
+  notehead 99.3 89.5 1.4 1.2 sign 158 0.487
+  stem 100.5 83.7 0.2 6.3 drawn 16
+  notehead 101.3 88.7 1.4 1.2 sign 158 0.487
+  stem 102.6 83.7 0.2 5.5 drawn 16
+  notehead 103.3 87.9 1.4 1.2 sign 158 0.487
+  stem 104.6 83.7 0.2 4.7 drawn 16
+  notehead 105.4 89.5 1.4 1.2 sign 158 0.487
+  stem 106.6 83.7 0.2 6.3 drawn 16
+  notehead 107.4 88.7 1.4 1.2 sign 158 0.487
+  stem 108.7 83.7 0.2 5.5 drawn 16
+  notehead 109.4 87.9 1.4 1.2 sign 158 0.487
+  stem 110.7 83.7 0.2 4.7 drawn 16
+  notehead 111.5 89.5 1.4 1.2 sign 158 0.487
+  stem 112.7 83.7 0.2 6.3 drawn 16
+  notehead 113.5 88.7 1.4 1.2 sign 158 0.487
+  stem 114.8 83.7 0.2 5.5 drawn 16
+  notehead 115.5 87.9 1.4 1.2 sign 158 0.487
+  stem 116.8 83.7 0.2 4.7 drawn 16
+  notehead 117.5 89.5 1.4 1.2 sign 158 0.487
+  stem 118.8 83.7 0.2 6.3 drawn 16
+  notehead 119.6 88.7 1.4 1.2 sign 158 0.487
+  stem 120.8 83.7 0.2 5.5 drawn 16
+  notehead 121.6 87.9 1.4 1.2 sign 158 0.487
+  stem 122.9 83.7 0.2 4.7 drawn 16
+  notehead 123.6 89.5 1.4 1.2 sign 158 0.487
+  stem 124.9 83.7 0.2 6.3 drawn 16
+  notehead 125.7 89.3 2.7 1.6 sign 156 0.65
+  clef 1.1 101.6 4.4 11.4 sign 74 0.65
+  ledgerLines 125.1 111.9 3 0.2 drawn 20
+  ledgerLines 125.1 113.5 3 0.2 drawn 20
+  ledgerLines 125.1 115.1 3 0.2 drawn 20
+  ledgerLines 125.1 116.7 3 0.2 drawn 20
+  notehead 125.7 116.8 1.9 1.6 sign 157 0.65
+  stem 127.4 107 0.2 10.4 drawn 16
+  rest 141 106.2 1.8 0.9 sign 995 0.65
+  barLine 156.1 87.5 0.2 6.7 drawn 24
+  barLine 156.1 103.7 0.2 6.7 drawn 24
+  barLine 156.1 94 0.2 10 drawn 24
+  notehead 158.7 89.3 2.7 1.6 sign 156 0.65
+  ledgerLines 158.2 111.9 3.8 0.2 drawn 20
+  ledgerLines 158.2 113.5 3.8 0.2 drawn 20
+  ledgerLines 158.2 115.1 3.8 0.2 drawn 20
+  ledgerLines 158.2 116.7 3.8 0.2 drawn 20
+  notehead 158.7 116.8 2.7 1.6 sign 156 0.65
+  barLine 181.8 87.5 0.2 6.7 drawn 24
+  barLine 181.8 103.7 0.2 6.7 drawn 24
+  barLine 181.8 94 0.2 10 drawn 24
+  slur 6.2 81.6 120.9 3.8 filled 8 round
+  slur 6.2 100.8 153.9 15 filled 8 round

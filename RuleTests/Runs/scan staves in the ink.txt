@@ -1,0 +1,42 @@
+0.00 picture: as it is
+0.00   0 turns, 4 staves seen, 4 with a clef, lines 12.0 points apart, edges 2.0 points wide
+0.00   1100 by 850, lines 12.0 apart, black, sharp, 22 spots
+0.00   staff 58 to 1047, 148 to 149, 12.0 apart, clefs G at 88, F at 614; maybe F at 375, G at 86
+0.00   staff 58 to 1047, 293 to 294, 12.0 apart, clefs F at 89; maybe F at 86
+0.00   staff 58 to 1047, 478 to 479, 12.0 apart, clefs G at 88, G at 354, F at 806; maybe F at 731, G at 86
+0.00   staff 58 to 1047, 623 to 624, 12.0 apart, clefs F at 89, G at 804; maybe F at 86, G at 802
+0.00   turn at 187, 127 of the staff at 148
+0.00   turn at 377, 217 of the staff at 148
+0.00   turn at 732, 272 of the staff at 293
+0.00 picture: worn
+0.00   1100 by 850, lines 12.0 apart, pale, sharp, 73 spots
+0.00   staff 81 to 1024, 148 to 148, 12.4 apart, clefs G at 88, F at 614; maybe F at 612, G at 86
+0.00   staff 58 to 1024, 293 to 293, 12.4 apart, clefs F at 89; maybe F at 87
+0.00   staff 81 to 1024, 478 to 478, 12.4 apart, clefs G at 88, G at 354, F at 806; maybe F at 731, G at 86
+0.00   staff 58 to 1024, 623 to 623, 12.4 apart, clefs F at 89, G at 804; maybe F at 87, G at 802
+0.00   turn at 188, 127 of the staff at 148
+0.00   turn at 378, 217 of the staff at 148
+0.00   turn at 733, 272 of the staff at 293
+0.00 picture: leaning
+0.00   1100 by 850, lines 12.0 apart, black, sharp, 21 spots
+0.00   staff 60 to 1044, 139 to 158, 12.0 apart, clefs G at 94, F at 620; maybe F at 381, G at 90
+0.00   staff 60 to 1044, 284 to 303, 12.0 apart, clefs F at 91; maybe F at 89
+0.00   staff 60 to 1044, 469 to 488, 12.0 apart, clefs G at 86, G at 352, F at 804; maybe F at 729, G at 84
+0.00   staff 60 to 1020, 614 to 632, 12.4 apart, clefs F at 85, G at 800; maybe F at 82, G at 797
+0.00   turn at 193, 120 of the staff at 149, not clear
+0.00   turn at 382, 213 of the staff at 149, not clear
+0.00   turn at 735, 275 of the staff at 294
+0.00 picture: small
+0.00   660 by 510, lines 7.2 apart, black, sharp, 19 spots
+0.00   staff 35 to 623, 89 to 89, 7.0 apart, clefs G at 54, F at 369; maybe F at 110, G at 50
+0.00   staff 35 to 623, 176 to 176, 7.0 apart, clefs F at 54; maybe F at 50, G at 115
+0.00   staff 35 to 623, 287 to 287, 7.0 apart, clefs G at 54, G at 213; maybe F at 167, G at 50
+0.00   staff 35 to 623, 374 to 374, 7.5 apart, clefs F at 54, G at 483; maybe F at 50, G at 115
+0.00   turn at 112, 76 of the staff at 89, not clear
+0.00   turn at 226, 130 of the staff at 89, not clear
+0.00   turn at 439, 163 of the staff at 176, not clear
+0.00 picture: large and blurred
+0.00   0 turns, 2 staves seen, 0 with a clef, lines 25.3 points apart, edges 4.1 points wide
+0.00   2200 by 1040, lines 24.3 apart, black, blurred, 3 spots
+0.00   staff 120 to 2088, 296 to 300, 25.1 apart, clefs ; maybe G at 177
+0.00   staff 120 to 2088, 584 to 590, 25.1 apart, clefs ; maybe 

@@ -1,0 +1,326 @@
+0.00 bars begin at [0, 1920, 3840, 5760, 7680, 9600, 11520, 13440, 15360, 17280, 19200, 21120, 23040], counted ["4/4", "4/4", "4/4", "4/4", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2", "2/2"], too long by [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+0.00 range 48...83, names ["bar 1", "bar 2", "bar 3", "bar 4", "bar 5", "bar 6", "bar 7", "bar 8", "bar 9", "bar 10", "bar 11", "bar 12"], from the second bars 2 to 12, tempo [8000, 8000, 8000, 8000, 16000, 16000, 16000, 16000, 16000, 16000, 16000, 16000]
+0.00 movements ["0..<4 First dance", "4..<7 Second Dance", "7..<9 3. Romance", "9..<11 Adagio", "11..<12 movement 5"], keys ["C", "C", "C", "C", "D", "D", "D", "D", "D", "D", "D", "D"]
+0.00 bars 0..<12: ["0", "1", "2", "3", "4", "5", "6", "4 again", "5", "6", "7", "8", "9", "10", "11", "11 capo"], repeats true, ["7: Repeat from bar 5, back", "15: Da capo: back to bar 12, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, movement "First dance" of 0 at 0, swing 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+  0: D5:2 C5:2
+  1: C3:1
+bar 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 3
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+bar 4
+metre 2/2, key 2, movement "SECOND DANCE" of 0 at 0, tempo 160 "Presto" of 0 at 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 5
+  0: A5:2 C5:2
+  1: C3:1
+bar 6
+closes 2
+  0: B5:2 C5:2
+  1: C3:1
+bar 7
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, tempo 160 "Presto" of 0 at 0, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 8
+  0: A5:2 C5:2
+  1: C3:1
+bar 9
+  0: B5:2 C5:2
+  1: C3:1
+bar 10
+words "3. Romance" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 11
+  0: D5:2 C5:2
+  1: C3:1
+bar 12
+tempo "Adagio." of 0 at 0, first true
+  0: E5:2 C5:2
+  1: C3:1
+bar 13
+  0: F5:2 C5:2
+  1: C3:1
+bar 14
+jump "D.C." of 0 at 1920, first true
+  0: G5:2 C5:2
+  1: C3:1
+bar 15
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, jump "D.C." of 0 at 1920, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+0.00 bars 1..<12: ["1", "2", "3", "4", "5", "6", "4 again", "5", "6", "7", "8", "9", "10", "11", "11 capo"], repeats true, ["6: Repeat from bar 5, back", "14: Da capo: back to bar 12, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: D5:2 C5:2
+  1: C3:1
+bar 1
+  0: E5:2 C5:2
+  1: C3:1
+bar 2
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+bar 3
+metre 2/2, key 2, movement "SECOND DANCE" of 0 at 0, tempo 160 "Presto" of 0 at 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 4
+  0: A5:2 C5:2
+  1: C3:1
+bar 5
+closes 2
+  0: B5:2 C5:2
+  1: C3:1
+bar 6
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, tempo 160 "Presto" of 0 at 0, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 7
+  0: A5:2 C5:2
+  1: C3:1
+bar 8
+  0: B5:2 C5:2
+  1: C3:1
+bar 9
+words "3. Romance" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 10
+  0: D5:2 C5:2
+  1: C3:1
+bar 11
+tempo "Adagio." of 0 at 0, first true
+  0: E5:2 C5:2
+  1: C3:1
+bar 12
+  0: F5:2 C5:2
+  1: C3:1
+bar 13
+jump "D.C." of 0 at 1920, first true
+  0: G5:2 C5:2
+  1: C3:1
+bar 14
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, jump "D.C." of 0 at 1920, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+0.00 bars 0..<11: ["0", "1", "2", "3", "4", "5", "6", "4 again", "5", "6", "7", "8", "9", "10"], repeats true, ["7: Repeat from bar 5, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef F4 of 1 at 0, clef G2 of 0 at 0, movement "First dance" of 0 at 0, swing 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 1
+  0: D5:2 C5:2
+  1: C3:1
+bar 2
+  0: E5:2 C5:2
+  1: C3:1
+bar 3
+edge light-heavy
+  0: F5:2 C5:2
+  1: C3:1
+bar 4
+metre 2/2, key 2, movement "SECOND DANCE" of 0 at 0, tempo 160 "Presto" of 0 at 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 5
+  0: A5:2 C5:2
+  1: C3:1
+bar 6
+closes 2
+  0: B5:2 C5:2
+  1: C3:1
+bar 7
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, tempo 160 "Presto" of 0 at 0, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 8
+  0: A5:2 C5:2
+  1: C3:1
+bar 9
+  0: B5:2 C5:2
+  1: C3:1
+bar 10
+words "3. Romance" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 11
+  0: D5:2 C5:2
+  1: C3:1
+bar 12
+tempo "Adagio." of 0 at 0, first true
+  0: E5:2 C5:2
+  1: C3:1
+bar 13
+  0: F5:2 C5:2
+  1: C3:1
+0.00 bars 6..<12: ["6", "7", "8", "9", "10", "11", "11 capo"], repeats true, ["6: Da capo: back to bar 12, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: B5:2 C5:2
+  1: C3:1
+bar 1
+words "3. Romance" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+bar 2
+  0: D5:2 C5:2
+  1: C3:1
+bar 3
+tempo "Adagio." of 0 at 0, first true
+  0: E5:2 C5:2
+  1: C3:1
+bar 4
+  0: F5:2 C5:2
+  1: C3:1
+bar 5
+jump "D.C." of 0 at 1920, first true
+  0: G5:2 C5:2
+  1: C3:1
+bar 6
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, jump "D.C." of 0 at 1920, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+0.00 bars 4..<8: ["4", "5", "6", "4 again", "5", "6", "7"], repeats true, ["3: Repeat from bar 5, back"]
+0.00 written out
+"Made up" by "", 80 a minute
+bar 0
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, movement "SECOND DANCE" of 0 at 0, tempo 160 "Presto" of 0 at 0, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 1
+  0: A5:2 C5:2
+  1: C3:1
+bar 2
+closes 2
+  0: B5:2 C5:2
+  1: C3:1
+bar 3
+metre 2/2, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, tempo 160 "Presto" of 0 at 0, swing 0
+  0: G5:2 C5:2
+  1: C3:1
+bar 4
+  0: A5:2 C5:2
+  1: C3:1
+bar 5
+  0: B5:2 C5:2
+  1: C3:1
+bar 6
+words "3. Romance" of 0 at 0
+  0: C5:2 C5:2
+  1: C3:1
+0.00 bends ["7680-30720 2 to 2"]
+0.00 played
+  72 0-1.5
+  48 0-3
+  72 1.5-3
+  74 3-4.5
+  48 3-6
+  72 4.5-6
+  76 6-7.5
+  48 6-9
+  72 7.5-9
+  77 9-10.5
+  48 9-12
+  72 10.5-12
+  79 12-12.75
+  48 12-13.5
+  72 12.75-13.5
+  81 13.5-14.25
+  48 13.5-15
+  72 14.25-15
+  83 15-15.75
+  48 15-16.5
+  72 15.75-16.5
+  79 16.5-17.25
+  48 16.5-18
+  72 17.25-18
+  81 18-18.75
+  48 18-19.5
+  72 18.75-19.5
+  83 19.5-20.25
+  48 19.5-21
+  72 20.25-21
+  72 21-21.75
+  48 21-22.5
+  72 21.75-22.5
+  74 22.5-23.25
+  48 22.5-24
+  72 23.25-24
+  76 24-24.75
+  48 24-25.5
+  72 24.75-25.5
+  77 25.5-26.25
+  48 25.5-27
+  72 26.25-27
+  79 27-27.75
+  48 27-28.5
+  72 27.75-28.5
+  79 28.5-29.25
+  48 28.5-30
+  72 29.25-30
+0.00 as it is written
+  72 0-2
+  48 0-4
+  72 2-4
+  74 4-6
+  48 4-8
+  72 6-8
+  76 8-10
+  48 8-12
+  72 10-12
+  77 12-14
+  48 12-16
+  72 14-16
+  79 16-18
+  48 16-20
+  72 18-20
+  81 20-22
+  48 20-24
+  72 22-24
+  83 24-26
+  48 24-28
+  72 26-28
+  72 28-30
+  48 28-32
+  72 30-32
+  74 32-34
+  48 32-36
+  72 34-36
+  76 36-38
+  48 36-40
+  72 38-40
+  77 40-42
+  48 40-44
+  72 42-44
+  79 44-46
+  48 44-48
+  72 46-48
+0.00 hand 0: 32 lines 3fa575141b775a4f
+0.00 hand 1: 16 lines f2e13242380bb7e9
+0.00 bars 2 and 1
+  74 0-1.2
+  48 0-2.4
+  72 1.2-2.4
+  72 2.4-3.6
+  48 2.4-4.8
+  72 3.6-4.8
+0.00 the clock ends at 26.667 and stands at 0 0 1745.5 3490.9 5236.4 6981.8 9774.5 13265.5 10996.4 14487.3 17978.2 21469.1 23040 23040

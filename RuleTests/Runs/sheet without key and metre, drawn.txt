@@ -1,0 +1,35 @@
+0.00 lines [Range(0..<2)], missing [], reasons [], unread []
+spots 0.0.0.0 0.0.1.0 0.0.2.0 0.0.3.0 0.1.0.0 1.0.0.0 1.1.0.0
+C 4/4, exercise 0, upbeat 0, 3840 long, swings [], counted ["0 4/4", "1920 4/4"], signs [], extras []
+note 0: 0+480:72 0.1 plain
+note 1: 480+480:74 0.1 plain
+note 2: 960+480:76 0.1 plain
+note 3: 1440+480:77 0.1 plain
+note 4: 0+1920:48 1.5 plain
+note 5: 1920+1920:79 0.1 plain
+note 6: 1920+1920:48 1.5 plain
+line 0
+from 0 to 3840, 20 high, staves 3 13, edges 83.6 129.9
+columns 0:11.3 480:29.4 960:47.4 1440:65.5 1920:88.3 3840:130
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 |0.1,3-,17*27 |83.6,3-,7*27 |83.6,13-,17*27 |83.6,7-,13*27 |129.9,3-,7*27 |129.9,13-,17*27 |129.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a4@11.3,4.5 |11.4,4.7-,8*18
+1: e0a4@29.4,4 |29.4,4.2-,7.5*18
+2: e0a4@47.4,3.5 |47.5,3.7-,7*18
+3: e0a4@65.5,3 |65.5,3.2-,6.5*18
+4: e0a2@11.3,15.5
+5: e0a2@88.3,2.5
+6: e0a2@88.3,15.5
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1), Range(1..<2)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 11 signs, 18 strokes, 2 curves, 0 words, 8 lines e1b14267fddd9965
+line 1: 1920 to 3840, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines 1e1e741fbe39df4c
+notes 7 lines 42087cc09260752, spots 7 lines 48c9c2168af9a82a
+0.00 2 bars at the most: lines [Range(0..<2)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 13 signs, 21 strokes, 2 curves, 0 words, 10 lines 902d1403b209d055
+notes 7 lines 42087cc09260752, spots 7 lines 48c9c2168af9a82a
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1), Range(1..<2)], missing []
+line 0: 0 to 1920, 20 high, staves 3 13, 11 signs, 18 strokes, 2 curves, 0 words, 8 lines b034322860b30fbc
+line 1: 1920 to 3840, 20 high, staves 3 13, 4 signs, 14 strokes, 2 curves, 0 words, 5 lines 1e1e741fbe39df4c
+notes 7 lines 42087cc09260752, spots 7 lines 48c9c2168af9a82a
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<2)], missing []
+line 0: 0 to 3840, 20 high, staves 3 13, 13 signs, 21 strokes, 2 curves, 0 words, 10 lines 902d1403b209d055
+notes 7 lines 42087cc09260752, spots 7 lines 48c9c2168af9a82a

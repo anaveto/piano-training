@@ -1,0 +1,65 @@
+0.00 page: printed, not read
+0.00   change 0: 8va in bar 1, right hand. [octaveLine] 1/0/0 by 7, 0 to 0; 1/0/0 by 7, 0 to 0
+0.00   change 1: 8vb in bar 1, left hand. [octaveLine] 1/1/0 by -7, 0 to 0; 1/1/0 by -7, 0 to 0; 1/1/0 by -7, 0 to 0
+0.00   change 2: 15ma in bar 2, right hand. [octaveLine] 2/0/0 by 14, 0 to 0; 2/0/0 by 14, 0 to 0
+0.00   change 3: 8va in bar 3, right hand. [octaveLine] 3/0/0 by 7, 0 to 0; 3/0/0 by 7, 0 to 0; 3/0/0 by 7, 0 to 0
+0.00   change 4: 8va in bar 4, right hand. [octaveLine] 4/0/0 by 7, 0 to 0; 4/0/0 by 7, 0 to 0; 4/0/0 by 7, 0 to 0
+0.00   change 5: 8va in bar 5, right hand. [octaveLine] 5/0/0 by 7, 0 to 0; 5/0/0 by 7, 0 to 0
+0.00   change 6: 8vb in bar 5, left hand. [octaveLine] 5/1/0 by -7, 0 to 0
+0.00   change 7: 8va in bar 6, right hand. [octaveLine] 6/0/0 by 7, 0 to 0; 6/0/0 by 7, 0 to 0
+0.00   change 8: 8va in bar 6, right hand. [octaveLine] 6/0/0 by 7, 0 to 0
+0.00   6 staves, 6 with a clef, lines 12.0 points apart, 47 of 48 heads found again
+0.00   2 places read for words, taken for none: "8va--" 1.0: no whole word
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C6:4, 480 D6:4, 960 E5:4, 1440 D5:4 | left 0 B1:4, 480 C2:4, 960 B1:4, 1440 A2:4 | octave 1 right 0 to 960 | octave -1 left 0 to 1440
+0.00   bar 2: right 0 E7:4, 480 D7:4, 960 F7:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | octave 2 right 0 to 960
+0.00   bar 3: right 0 B5:4, 480 C6:4, 960 D6:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4 | octave 1 right 0 to 1440
+0.00   bar 4: right 0 D6:4, 480 E6:4, 960 F6:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4 | octave 1 right 0 to 1440
+0.00   bar 5: right 0 C6:4, 480 G1:4, 960 E6:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B1:4, 1440 A2:4 | octave 1 right 0 to 1440 | octave -1 left 960 to 1440
+0.00   bar 6: right 0 E6:4, 480 D6:4, 960 C5:4, 1440 D6:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | octave 1 right 0 to 960 | octave 1 right 1440 to the end
+0.00   taken back:
+0.00     bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 2: right 0 E5:4, 480 D5:4, 960 F7:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00     bar 3: right 0 B4:4, 480 C5:4, 960 D5:4, 1440 A4:4 | left 0 C3:4, 480 D3:4, 960 C3:4, 1440 B2:4
+0.00     bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00     bar 5: right 0 C5:4, 480 G1:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00     bar 6: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 page: printed and read
+0.00   change 0: No 8vb in bar 2, left hand. [octaveLine] 2/1/0 by 7, 0 to 0; 2/1/0 by 7, 0 to 0
+0.00   change 1: No 8va in bars 2 to 3, right hand. [octaveLine] 2/0/0 by -7, 0 to 0; 2/0/0 by -7, 0 to 0; 2/0/0 by -7, 0 to 0; 3/0/0 by -7, 0 to 0
+0.00   change 2: 8va in bar 3, right hand. [octaveLine] 3/0/0 by 14, 0 to 0; 3/0/0 by 14, 0 to 0
+0.00   change 3: 8vb in bar 3, left hand. [octaveLine] 3/1/0 by -14, 0 to 0; 3/1/0 by -14, 0 to 0
+0.00   change 4: 8va in bar 4, right hand. [octaveLine] 4/0/0 by 7, 0 to 0; 4/0/0 by 7, 0 to 0; 4/0/0 by 7, 0 to 0
+0.00   change 5: 8vb in bar 4, left hand. [octaveLine] 4/1/0 by -7, 0 to 0
+0.00   4 staves, 4 with a clef, lines 12.0 points apart, 32 of 32 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C6:4, 480 D6:4, 960 E6:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4 | octave 1 right 0 to 1440
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   bar 3: right 0 B4:4, 480 C5:4, 960 D6:4, 1440 A5:4 | left 0 C3:4, 480 D3:4, 960 C2:4, 1440 B1:4 | octave 1 right 960 to the end | octave -1 left 960 to the end
+0.00   bar 4: right 0 D6:4, 480 E6:4, 960 F6:4, 1440 C5:4 | left 0 B1:4, 480 A2:4, 960 C3:4, 1440 D3:4 | octave 1 right 0 to 1440 | octave -1 left 0 to 480
+0.00   taken back:
+0.00     bar 2: right 0 E5:4, 480 D6:4, 960 C6:4, 1440 D6:4 | left 0 A1:4, 480 B1:4, 960 C3:4, 1440 B2:4 | octave 1 right 480 to the end | octave -1 left 0 to 960
+0.00     bar 3: right 0 B5:4, 480 C5:4, 960 D4:4, 1440 A3:4 | left 0 C3:4, 480 D3:4, 960 C4:4, 1440 B3:4 | octave 1 right 0 to 480 | octave -1 right 960 to the end | octave 1 left 960 to the end
+0.00     bar 4: right 0 D5:4, 480 E5:4, 960 F5:4, 1440 C5:4 | left 0 B2:4, 480 A2:4, 960 C3:4, 1440 D3:4
+0.00 page: off the keyboard
+0.00   change 0: 8va in bar 2, right hand. [octaveLine] 2/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0; 2/0/0 by 7, 0 to 0
+0.00   doubt 1: 15ma in bar 1, right hand. [octaveLine] 1/0/0 by 14, 0 to 0; 1/0/0 by 14, 0 to 0
+0.00   2 staves, 2 with a clef, lines 12.0 points apart, 14 of 16 heads found again
+0.00   1 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 F6:4, 480 G6:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E6:4, 480 D6:4, 960 C6:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4 | octave 1 right 0 to 1440
+0.00   taken back:
+0.00     bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00 page: in worn print
+0.00   2 staves, 2 with a clef, lines 12.0 points apart, pale, 16 of 16 heads found again
+0.00   0 places read for words
+0.00   0 hairpins
+0.00   0 slurs seen, 0 by the reader, 0 kept
+0.00   bar 1: 4/4 | clef G2 right 0 | clef F4 left 0 | right 0 C5:4, 480 D5:4, 960 E5:4, 1440 D5:4 | left 0 B2:4, 480 C3:4, 960 B2:4, 1440 A2:4
+0.00   bar 2: right 0 E5:4, 480 D5:4, 960 C5:4, 1440 D5:4 | left 0 A2:4, 480 B2:4, 960 C3:4, 1440 B2:4
+0.00   taken back:

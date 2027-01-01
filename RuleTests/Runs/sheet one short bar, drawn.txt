@@ -1,0 +1,23 @@
+0.00 lines [Range(0..<1)], missing [], reasons [], unread []
+spots 0.0.0.0 0.1.0
+C 4/4, exercise 0, upbeat 480, 480 long, swings [], counted ["0 4/4"], signs [], extras []
+note 0: 0+480:72 0.1 plain
+note 1: 0+480:0 1.5 plain
+line 0
+from 0 to 480, 20 high, staves 3 13, edges 64.9
+columns 0:18.7 480:65
+-1: e050@0.7,6 e084@4.3,4 e084@4.3,6 e062@0.7,14 e084@4.3,14 e084@4.3,16 |0.1,3-,17*27 |64.9,3-,7*27 |64.9,13-,17*27 |64.9,7-,13*27 curve 7 -2.4,10 to 0.5,16.9 curve 7 -2.4,3.1 to 0.5,10
+0: e0a4@18.7,4.5 |18.7,4.7-,8*18
+1: e4e3@35.2,14
+0.00 1 bars at the most, tolerant, flowing, with empty voices: lines [Range(0..<1)], missing []
+line 0: 0 to 480, 20 high, staves 3 13, 8 signs, 15 strokes, 2 curves, 0 words, 5 lines 606626419aae0169
+notes 2 lines fbba19e94c23b74b, spots 2 lines f5cb9e825b2e643a
+0.00 2 bars at the most: lines [Range(0..<1)], missing []
+line 0: 0 to 480, 20 high, staves 3 13, 8 signs, 15 strokes, 2 curves, 0 words, 5 lines 606626419aae0169
+notes 2 lines fbba19e94c23b74b, spots 2 lines f5cb9e825b2e643a
+0.00 3 bars at the most, tolerant, with empty voices: lines [Range(0..<1)], missing []
+line 0: 0 to 480, 20 high, staves 3 13, 8 signs, 15 strokes, 2 curves, 0 words, 5 lines 606626419aae0169
+notes 2 lines fbba19e94c23b74b, spots 2 lines f5cb9e825b2e643a
+0.00 8 bars at the most, tolerant, flowing: lines [Range(0..<1)], missing []
+line 0: 0 to 480, 20 high, staves 3 13, 8 signs, 15 strokes, 2 curves, 0 words, 5 lines 606626419aae0169
+notes 2 lines fbba19e94c23b74b, spots 2 lines f5cb9e825b2e643a

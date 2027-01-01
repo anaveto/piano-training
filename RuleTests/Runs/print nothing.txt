@@ -1,0 +1,3 @@
+0.00 read: not a MusicXML file
+0.00 for the printer: neither MusicXML nor MEI
+0.00 printed: neither MusicXML nor MEI

@@ -1,0 +1,64 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 31.4
+line 0: 8 bars ["41", "57.8", "74.6", "92.3", "109.1", "131.2", "159.3", "182.1"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 5 notes, touching []
+  words label "  "
+  system 12.6 4.7 0.2 22.9 drawn 24
+  grpSym 10.2 16.1 1.8 11.3 filled 16 round
+  grpSym 10.2 4.9 1.8 11.3 filled 16 round
+  label 6.7 17 2.2 0 "2"
+  clef 13.6 2.6 4.4 11.4 sign 74 0.65
+  meterSig 19.7 4.8 2.8 3.3 sign 126 0.65
+  meterSig 19.7 8.1 2.8 3.3 sign 126 0.65
+  notehead 24.9 6.5 2.7 1.6 sign 156 0.65
+  clef 13.6 21 4.5 5.8 sign 92 0.65
+  meterSig 19.7 21 2.8 3.3 sign 126 0.65
+  meterSig 19.7 24.3 2.8 3.3 sign 126 0.65
+  mRest 31.1 22.6 1.8 0.9 sign 994 0.65
+  barLine 40.7 4.7 0.2 6.7 drawn 24
+  barLine 40.7 20.9 0.2 6.7 drawn 24
+  barLine 40.7 11.2 0.2 10 drawn 24
+  mRest 48.3 6.4 1.8 0.9 sign 994 0.65
+  mRest 48.3 22.6 1.8 0.9 sign 994 0.65
+  barLine 57.6 4.7 0.2 6.7 drawn 24
+  barLine 57.6 20.9 0.2 6.7 drawn 24
+  barLine 57.6 11.2 0.2 10 drawn 24
+  mRest 65.2 6.4 1.8 0.9 sign 994 0.65
+  mRest 65.2 22.6 1.8 0.9 sign 994 0.65
+  barLine 74.4 4.7 0.2 6.7 drawn 24
+  barLine 74.4 20.9 0.2 6.7 drawn 24
+  barLine 74.4 11.2 0.2 10 drawn 24
+  mRest 82.4 6.4 1.8 0.9 sign 994 0.65
+  notehead 76.3 24.3 2.7 1.6 sign 156 0.65
+  barLine 92 4.7 0.2 6.7 drawn 24
+  barLine 92 20.9 0.2 6.7 drawn 24
+  barLine 92 11.2 0.2 10 drawn 24
+  mRest 99.7 6.4 1.8 0.9 sign 994 0.65
+  mRest 99.7 22.6 1.8 0.9 sign 994 0.65
+  barLine 108.9 4.7 0.2 6.7 drawn 24
+  barLine 108.9 20.9 0.2 6.7 drawn 24
+  barLine 108.9 11.2 0.2 10 drawn 24
+  notehead 110.8 6.5 1.9 1.6 sign 158 0.65
+  stem 110.8 7.5 0.2 5.6 drawn 16
+  rest 117.7 7.2 1.8 0.9 sign 995 0.65
+  dots 120.2 7 0.6 0.6 filled 0
+  mRest 119.1 22.6 1.8 0.9 sign 994 0.65
+  barLine 130.9 4.7 0.2 6.7 drawn 24
+  barLine 130.9 20.9 0.2 6.7 drawn 24
+  barLine 130.9 11.2 0.2 10 drawn 24
+  rest 132.8 5.7 1.7 4.9 sign 996 0.65
+  rest 139.7 7 1.6 2.8 sign 997 0.65
+  notehead 144.2 6.5 1.9 1.6 sign 158 0.65
+  stem 144.2 7.5 0.2 5.6 drawn 16
+  flag 144.2 7.7 2 5.3 sign 518 0.65
+  rest 148.7 7.2 1.8 0.9 sign 995 0.65
+  mRest 144.2 22.6 1.8 0.9 sign 994 0.65
+  barLine 159.1 4.7 0.2 6.7 drawn 24
+  barLine 159.1 20.9 0.2 6.7 drawn 24
+  barLine 159.1 11.2 0.2 10 drawn 24
+  mRest 169.7 6.4 1.8 0.9 sign 994 0.65
+  notehead 161 24.3 1.9 1.6 sign 157 0.65
+  stem 162.7 19.4 0.2 5.6 drawn 16
+  rest 171.5 23.4 1.8 0.9 sign 995 0.65
+  barLine 181.8 4.7 0.2 6.7 drawn 24
+  barLine 181.8 20.9 0.2 6.7 drawn 24
+  barLine 181.8 11.2 0.2 10 drawn 24

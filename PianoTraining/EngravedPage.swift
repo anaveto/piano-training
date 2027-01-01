@@ -1122,7 +1122,7 @@ struct EngravedPage {
                 let x = (word.left + word.right) / 2 - 0.7 * gap
                 guard let head = heads.min(by: { abs($0.glyph.x - x) < abs($1.glyph.x - x) }), abs(head.glyph.x - x) < 1.4 * gap else { continue }
                 var side: (staff: Int, isBelow: Bool)?
-                if word.y < staves[0].top { side = (0, false) } else if word.y > staves[staves.count - 1].bottom { side = (staves.count - 1, true) } else if staves.count > 1, word.y > staves[0].bottom, word.y < staves[1].top {
+                if word.y < staves[0].top { side = (0, false) } else if word.y > staves[staves.count - 1].bottom { side = (staves.count - 1, true) } else if word.y > staves[0].bottom, word.y < staves[1].top {
                     // Between the staves: at the note that is nearer, with its stem.
                     let own = [0, 1].map { staff in heads.filter { $0.staff == staff && abs($0.glyph.x - head.glyph.x) < 1.5 * gap } }
                     let low = own[0].flatMap { one in [Double(one.glyph.y)] + one.stems.map { stems[$0].stroke.bottom } }.max().map { max($0, staves[0].bottom) }

@@ -1,0 +1,35 @@
+    log 1000.000 not taken from the score Made up, 1 bars: 1 lengths as they were written
+0.00 "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:4 D5:1
+  1: r:0
+0.00 read by an earlier version and mended: nothing that can be named
+0.00 drawn in lines [Range(0..<1)], missing [], 13 lines a9b0e4c10212f938
+    log 1000.000 not taken from the score Made up, 1 bars: 1 lengths as they were written
+    log 1000.000 not taken from the score Made up, 1 bars: 1 lengths as they were written
+0.00 as it is, over its file: the file itself, changed: 16 lines 81f80724297ad36b
+    log 1000.000 not taken from the score Made up, 1 bars: 1 lengths as they were written
+0.00 "Made up" "" by "" "" from "" "", 1 bars, free 4
+0.00 notes n0 0 0:0:72, n1 0 0:0:74
+0.00 lines at []
+score-partwise[version:4.0]
+work(work-title=Made up)
+part-list(score-part[id:P1](part-name=  ))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=1 key(fifths=0) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  note[id:n0](pitch(step=C octave=5) voice=1 type=quarter staff=1)
+  note[id:n1](pitch(step=D octave=5) duration=4 voice=1 type=whole staff=1)
+0.00 lines at [1, 2, 5]
+8 lines 1a1556e99b8d10ad
+0.00 lines at [0, 3, 99]
+8 lines 1a1556e99b8d10ad
+    log 1000.000 not taken from the score Made up, 1 bars: 1 lengths as they were written
+0.00 with fingers of one's own:   note[id:n0](pitch(step=C octave=5) voice=1 type=quarter staff=1 notations(technical(fingering[placement:above]=5)))
+  note[id:n1](pitch(step=D octave=5) duration=4 voice=1 type=whole staff=1 notations(technical(fingering[placement:above]=1-2)))
+    log 1000.000 not taken from the score Made up, 1 bars: 1 lengths as they were written
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["4"]
+page 0: line 0 at 31.4
+line 0: 1 bars ["182"], scale 1, staves ["4.9", "27.5"], from 2.6 to 27.7, right 182.1, 2 notes, touching []
+  26 lines 38f908e88ad29de1

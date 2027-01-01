@@ -7,6 +7,8 @@ import Testing
     init() {
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
+        // What it says of itself as it opens differs from one Mac to another.
+        _ = Library.shared
         (Log.on, Log.lines) = (true, [])
     }
 
@@ -37,7 +39,7 @@ import Testing
             for begins in [[], [1, 2, 5], [0, 3, 99]] { let text = all.text(begins); run.say("lines at \(begins)\n" + (begins.isEmpty ? Node.read(Data(text.utf8))?.lines.joined(separator: "\n") ?? "no XML" : digest(Node.read(Data(text.utf8))?.lines ?? []))) }
             let some = all.notes.filter { !$0.place.isEmpty }.map(\.place)
             guard let first = some.first, let last = some.last else { return }
-            run.say("with fingers of one's own: " + (Node.read(Data(try Printable(file, [first: "5", last: "", some[some.count / 2]: "1-2", "nowhere": "3"]).text().utf8))?.lines.filter { $0.contains("finger") || $0.contains("fing") }.joined(separator: "\n") ?? ""))
+            run.say("with fingers of one's own: " + (Node.read(Data(try Printable(file, Dictionary([(first, "5"), (last, ""), (some[some.count / 2], "1-2"), ("nowhere", "3")]) { $1 }).text().utf8))?.lines.filter { $0.contains("finger") || $0.contains("fing") }.joined(separator: "\n") ?? ""))
         }
         run.attempt("printed") { run in run.say(Self.told(try PrintedScore(file, title: "", composer: ""), isShort: true)) }
         try run.compare("print \(own.name)")

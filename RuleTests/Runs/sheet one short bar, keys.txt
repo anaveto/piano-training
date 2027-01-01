@@ -1,0 +1,38 @@
+0.00 in -7: 71...71 5 lines 6b2768fff2c3b5b2, -7, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6, 480 long
+  0: Gb5:4
+  1: r:0, fits true
+0.00 in -5: 73...73 5 lines 38dd98037a66b6c3, -5, fits true
+0.00 in -4: 68...68 5 lines e292234d9bd20748, -4, fits true
+0.00 in -3: 75...75 5 lines 8c0df8e9d10b28d8, -3, fits true
+0.00 in -2: 70...70 5 lines 2039482c2181badd, -2, fits true
+0.00 in -1: 77...77 5 lines 2655af7ae599d46d, -1, fits true
+0.00 in 0: 72...72 5 lines 965c81c91485af82, 0, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1, 480 long
+  0: G4:4
+  1: r:0, fits true
+0.00 in 2: 74...74 5 lines be2745ec6a49261d, 2, fits true
+0.00 in 3: 69...69 5 lines 748daef3fba0b632, 3, fits true
+0.00 in 4: 76...76 5 lines f7f1b89a354fd9b4, 4, fits true
+0.00 in 5: 71...71 5 lines 80df96e92ef56ad, 5, fits true
+0.00 in 6: 78...78 5 lines 13db60417841e694, 6, fits true
+0.00 in 7: 73...73 5 lines 8fc34db1ef6877be, 7, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, 480 long, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:4
+  1: r:0
+0.00 without the beat after them 5 lines 7eb8f51ce799dcba, slurs 0
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, 480 long, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:4
+  1: r:0
+0.00 without the beat after them 5 lines 7eb8f51ce799dcba, slurs 0
+0.00 without what earlier versions did not keep: 5 lines 965c81c91485af82, fitted 5 lines 965c81c91485af82, loose groups [0], in bar 99 0

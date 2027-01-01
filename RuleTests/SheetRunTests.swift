@@ -6,6 +6,8 @@ import Testing
     init() {
         begin()
         Today.held = Date(timeIntervalSince1970: 1_793_966_400)
+        // What it says of itself as it opens differs from one Mac to another.
+        _ = Library.shared
         (Log.on, Log.lines) = (true, [])
     }
 
@@ -31,7 +33,11 @@ import Testing
     @Test(arguments: MadeSheets.all) func drawn(_ own: MadeSheets.Made) throws {
         var run = WholeRun()
         let sheet = own.make()
-        run.attempt("drawn") { run in run.say(try sheet.engraved(theEngraver, tolerant: true, flows: true).inFull.joined(separator: "\n")) }
+        run.attempt("drawn") { run in
+            let own = try sheet.engraved(theEngraver, tolerant: true, flows: true)
+            run.say(own.inFull.joined(separator: "\n"))
+            for (number, line) in own.piece.lines.enumerated() { let on = line.goingOn; if on.inFull != line.inFull { run.say("line \(number) where the music goes on: " + on.inFull.filter { !line.inFull.contains($0) }.joined(separator: "; ")) } }
+        }
         for (most, tolerant, flows, empty, stops) in [(1, true, true, true, []), (2, false, false, false, [3]), (3, true, false, true, [1, 5]), (8, true, true, false, [])] as [(Int, Bool, Bool, Bool, Set<Int>)] {
             run.attempt("\(most) bars at the most\(tolerant ? ", tolerant" : "")\(flows ? ", flowing" : "")\(empty ? ", with empty voices" : "")\(stops.isEmpty ? "" : ", lines at \(stops.sorted())")") { run in
                 let own = try sheet.engraved(theEngraver, most: most, exercise: 3, tolerant: tolerant, flows: flows, empty: empty, stops: stops)
@@ -40,6 +46,20 @@ import Testing
             }
         }
         try run.compare("sheet \(own.name), drawn")
+    }
+
+    /// Notes that are not to be seen yet: which of them a line, a beam, a slur or a tie comes up with.
+    @Test(arguments: ["ties and slurs", "several voices", "beams as they are asked for", "signs at notes", "far above and far below"]) func hiddenWithTheirNotes(_ name: String) throws {
+        var run = WholeRun()
+        let piece = try MadeSheets.all.first { $0.name == name }!.make().engraved(theEngraver, tolerant: true, flows: true).piece, notes = piece.notes.indices
+        for (way, secret) in [("all", Set(notes)), ("the right hand", Set(notes.filter { piece.notes[$0].staff == 0 })), ("every second one", Set(notes.filter { $0 % 2 == 1 })), ("every third one", Set(notes.filter { $0 % 3 == 0 })), ("all but the first", Set(notes.dropFirst()))] {
+            for (number, line) in piece.lines.enumerated() {
+                let heads = line.heads
+                run.say("\(way), line \(number): areas " + line.shapes.map { "\($0.note == -1 ? "" : "of \($0.note) ")\(piece.hidden(at: $0, in: line, heads, secret).map(String.init) ?? "-")" }.joined(separator: " ")
+                    + "; strokes " + line.strokes.map { piece.hidden(under: $0, in: line, heads, secret).map(String.init) ?? "-" }.joined(separator: " "))
+            }
+        }
+        try run.compare("sheet \(name), hidden")
     }
 
     /// What holds the place of a bar on the page of the piece, and what a finger there means.
@@ -144,7 +164,7 @@ import Testing
         ("an octave down", { $0.move(Spot(bar: 0, voice: 0, event: 1, pitch: 0), steps: -7); return "" }),
         ("below the piano", { $0.move(Spot(bar: 0, voice: 1, event: 0, pitch: nil), steps: -60); return "" }),
         ("above the piano", { $0.move(Spot(bar: 1, voice: 0, event: 0, pitch: nil), steps: 60); return "" }),
-        ("a note that is not there", { $0.move(Spot(bar: 99, voice: 0, event: 0, pitch: nil), steps: 1); $0.delete(Spot(bar: 0, voice: 9, event: 0, pitch: nil)); $0.triplet(Spot(bar: 0, voice: 0, event: 99, pitch: nil)); return "\($0.insert(after: Spot(bar: 0, voice: 0, event: 99, pitch: nil)))" }),
+        ("a note that is not there", { $0.move(Spot(bar: 99, voice: 0, event: 0, pitch: nil), steps: 1); $0.set(Spot(bar: 99, voice: 0, event: 0, pitch: nil), keys: [60]); $0.delete(Spot(bar: 0, voice: 9, event: 0, pitch: nil)); $0.triplet(Spot(bar: 0, voice: 0, event: 99, pitch: nil)); return "\($0.insert(after: Spot(bar: 0, voice: 0, event: 99, pitch: nil)))" }),
         ("a chord in its place", { $0.set(Spot(bar: 0, voice: 0, event: 0, pitch: nil), keys: [67, 60, 64]); return "" }),
         ("other notes in a chord", { $0.set(Spot(bar: 0, voice: 0, event: 0, pitch: nil), keys: [61, 66, 70]); return "" }),
         ("one of them up to the next", { $0.move(Spot(bar: 0, voice: 0, event: 0, pitch: 0), steps: 3); return "" }),
@@ -235,13 +255,32 @@ import Testing
                 let start = max(0, Int(own.on)) / 40 * 40
                 if start >= apart.last?.end ?? 0 { apart.append((pitches: [Sheet.Pitch(key: own.key, sharps: 0)], start: start, end: max(start + 40, Int(own.off) / 40 * 40))) }
             }
-            for (time, upbeat) in [(Sheet.Time(), 0), (Sheet.Time(beats: 6, unit: 8), 240), (Sheet.Time(beats: 3, unit: 4), 480), (Sheet.Time(beats: 2, unit: 2), 0)] {
+            for (time, upbeat) in [(Sheet.Time(), 0), (Sheet.Time(beats: 6, unit: 8), 240), (Sheet.Time(beats: 3, unit: 4), 480), (Sheet.Time(beats: 2, unit: 2), 0), (Sheet.Time(beats: 5, unit: 8), 0), (Sheet.Time(beats: 9, unit: 16), 360)] {
                 let own = Sheet([apart, []], time: time, upbeat: upbeat, key: MusicKey(rawValue: 20), tempo: 72)
                 run.say("\(name) in \(time.beats)/\(time.unit) after \(upbeat)\n" + own.inFull.joined(separator: "\n"))
             }
         }
         run.say("lengths " + [0, 20, 30, 40, 60, 80, 120, 160, 200, 320, 360, 400, 480, 640, 720, 800, 1000, 1440, 1800, 1920, 2880, 4000].map { "\($0): " + Sheet.lengths($0).map { "\($0.type)\(String(repeating: ".", count: $0.dots))\($0.isTuplet ? "t" : "")" }.joined(separator: " ") }.joined(separator: ", "))
         try run.compare("sheet as it was played")
+    }
+
+    /// Where nothing was played there is one bar without a note, with its metre and its key.
+    @Test(arguments: [[], [[]], [[], []]] as [[[Int]]]) func whereNothingWasPlayedStandsOneEmptyBar(_ staves: [[Int]]) {
+        let own = Sheet(staves.map { _ in [] }, time: Sheet.Time(beats: 3, unit: 4), key: MusicKey(rawValue: 10), tempo: 72)
+        #expect(own.bars.count == 1 && own.tempo == 72)
+        #expect(own.bars.first?.time == Sheet.Time(beats: 3, unit: 4) && own.bars.first?.sharps == 3 && own.bars.first?.ticks == nil)
+        #expect(own.bars.allSatisfy { $0.voices.allSatisfy { $0.events.allSatisfy(\.pitches.isEmpty) } })
+    }
+
+    /// A note that is chosen and then gone, as with a bar that was taken away: an edit there changes nothing.
+    @Test(arguments: [Spot(bar: 2, voice: 0, event: 0, pitch: nil), Spot(bar: 0, voice: 2, event: 0, pitch: nil), Spot(bar: 0, voice: 0, event: 4, pitch: 0)]) func anEditWhereNoNoteStandsChangesNothing(_ spot: Spot) {
+        let old = MadeSheets.sheet([(0, "C5:4 D5:4 E5:4 F5:4 | G5:1"), (1, "C3:1 | C3:1")])
+        var new = old
+        new.move(spot, steps: 1)
+        new.set(spot, keys: [60])
+        new.delete(spot)
+        new.triplet(spot)
+        #expect(new == old && new.insert(after: spot) == spot && new.write([Sheet.Pitch(key: 60, sharps: 0)], Sheet.Length(), at: spot) == spot && new == old)
     }
 
     // MARK: What the left hand does

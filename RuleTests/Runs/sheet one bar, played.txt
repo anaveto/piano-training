@@ -1,0 +1,17 @@
+0.00 bars begin at [0, 1920], counted ["4/4"], too long by [0]
+0.00 range 48...72, names ["bar 1"], from the second bar 1, tempo [8000]
+0.00 movements ["0..<1 -"], keys ["C"]
+0.00 bars 0..<1: ["0"], repeats false, []
+0.00 bars 0..<1: ["0"], repeats false, []
+0.00 bars 0..<1: ["0"], repeats false, []
+0.00 bars 0..<1: ["0"], repeats false, []
+0.00 bends []
+0.00 played
+  72 0-3
+  48 0-3
+0.00 as it is written
+  72 0-4
+  48 0-4
+0.00 hand 0: 1 lines 4241ba00d08447ad
+0.00 hand 1: 1 lines ae445896573eb1c8
+0.00 the clock ends at 2.667 and stands at 0 0 174.5 349.1 523.6 698.2 872.7 1047.3 1221.8 1396.4 1570.9 1745.5 1920 1920

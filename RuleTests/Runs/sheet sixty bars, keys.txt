@@ -1,0 +1,514 @@
+0.00 in -7: 43...74 182 lines 459d3e4b4881ccd, -7 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in -6: "Nocturne, Op. 99 No. 3" by "", 80 a minute
+bar 0
+metre 4/4, key -6
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 1
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 2
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 3
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 4
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 5
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 6
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 7
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 8
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 9
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 10
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 11
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 12
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 13
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 14
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 15
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 16
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 17
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 18
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 19
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 20
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 21
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 22
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 23
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 24
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 25
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 26
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 27
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 28
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 29
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 30
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 31
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 32
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 33
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 34
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 35
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 36
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 37
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 38
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 39
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 40
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 41
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 42
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 43
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 44
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 45
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 46
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 47
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 48
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 49
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 50
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 51
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 52
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 53
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 54
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 55
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 56
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2
+bar 57
+  0: Ebb5:4 Fb5:4 Gb5:4 Abb5:4
+  1: Ebb3:2 Bbb3:2
+bar 58
+  0: Bbb5:8 Abb5:8 Gb5:8 Fb5:8 Ebb5:2
+  1: Ebb3:1
+bar 59
+  0: Gb5:2 r:2
+  1: r:4 Ebb3:4 Bbb3:2, fits true
+0.00 in -5: 45...76 182 lines cf9fe4f39611d777, -5 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in -4: 52...83 182 lines 9ff4fe8de45de50e, -4 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in -3: 47...78 182 lines 7892d0af14e8765f, -3 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in -2: 42...73 182 lines e47510711ea7cab4, -2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in -1: 49...80 182 lines 9b84f773e0b06b75, -1 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in 0: 44...75 182 lines 39285ccdd01cf1eb, 0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in 1: "Nocturne, Op. 99 No. 3" by "", 80 a minute
+bar 0
+metre 4/4, key 1
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 1
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 2
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 3
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 4
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 5
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 6
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 7
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 8
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 9
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 10
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 11
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 12
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 13
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 14
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 15
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 16
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 17
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 18
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 19
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 20
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 21
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 22
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 23
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 24
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 25
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 26
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 27
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 28
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 29
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 30
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 31
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 32
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 33
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 34
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 35
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 36
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 37
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 38
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 39
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 40
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 41
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 42
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 43
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 44
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 45
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 46
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 47
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 48
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 49
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 50
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 51
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 52
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 53
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 54
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 55
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 56
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2
+bar 57
+  0: Eb5:4 F5:4 G5:4 Ab5:4
+  1: Eb3:2 Bb3:2
+bar 58
+  0: Bb5:8 Ab5:8 G5:8 F5:8 Eb5:2
+  1: Eb3:1
+bar 59
+  0: G5:2 r:2
+  1: r:4 Eb3:4 Bb3:2, fits true
+0.00 in 2: 46...77 182 lines 8f2fc3344ea2407d, 2 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in 3: 41...72 182 lines 877d49ef3655280c, 3 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in 4: 48...79 182 lines 9f53d2d4b69b2711, 4 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in 5: 43...74 182 lines 14d5eb185917d4aa, 5 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in 6: 50...81 182 lines 981035443b549b95, 6 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 in 7: 45...76 182 lines 96eb872b6ae11c4a, 7 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Nocturne, Op. 99 No. 3" by "", 80 a minute
+bar 0
+metre 4/4, key 4, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+480 long
+  0: G5:4
+  1: C3:4
+0.00 without the beat after them 5 lines 6b03b28690aab43, slurs 0
+0.00 bars 30..<60 alone
+"Nocturne, Op. 99 No. 3" by "", 80 a minute
+bar 0
+metre 4/4, key 4, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 1
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 2
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 3
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 4
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 5
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 6
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 7
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 8
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 9
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 10
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 11
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 12
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 13
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 14
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 15
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 16
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 17
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 18
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 19
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 20
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 21
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 22
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 23
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 24
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 25
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 26
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 27
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 28
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 29
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+0.00 without the beat after them 92 lines 49c6e61e5c96b99c, slurs 0
+0.00 bars 1..<3 alone
+"Nocturne, Op. 99 No. 3" by "", 80 a minute
+bar 0
+metre 4/4, key 4, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 1
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 2
+480 long
+  0: C5:4
+  1: C3:4
+0.00 without the beat after them 8 lines 7fb0c0b6133fdc3d, slurs 0
+0.00 bars 2..<5 alone
+"Nocturne, Op. 99 No. 3" by "", 80 a minute
+bar 0
+metre 4/4, key 4, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: E5:2 r:2
+  1: r:4 C3:4 G3:2
+bar 1
+  0: C5:4 D5:4 E5:4 F5:4
+  1: C3:2 G3:2
+bar 2
+  0: G5:8 F5:8 E5:8 D5:8 C5:2
+  1: C3:1
+bar 3
+480 long
+  0: E5:4
+  1: r:0
+0.00 without the beat after them 11 lines 55c0adfa7912c141, slurs 0
+0.00 without what earlier versions did not keep: 182 lines 9f53d2d4b69b2711, fitted 182 lines 9f53d2d4b69b2711, loose groups [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

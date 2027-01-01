@@ -1,0 +1,222 @@
+0.00 "Made up" "", right [], foot "", missing [], starts left false, sides [[0]], free ["0"]
+page 0: line 0 at 34, line 1 at 31.3
+line 0: 4 bars ["65.8", "108.5", "143.2", "182"], scale 1, staves ["12.4", "35.1"], from 0 to 39.8, right 182.1, 34 notes, touching []
+  words label "  ", fing "5", fing "1", fing "5", fing "1", fing "1", fing "3", fing "5", fing "1-2", fing "2", fing "3"
+  system 12.6 12.3 0.2 22.9 drawn 24
+  grpSym 10.2 23.7 1.8 11.3 filled 16 round
+  grpSym 10.2 12.5 1.8 11.3 filled 16 round
+  label 6.7 24.5 2.2 0 "2"
+  clef 13.6 10.1 4.4 11.4 sign 74 0.65
+  keyAccid 19.7 10.1 1.6 4.5 sign 537 0.65
+  keyAccid 21.6 12.5 1.6 4.5 sign 537 0.65
+  meterSig 24.9 12.4 2.8 3.3 sign 126 0.65
+  meterSig 24.9 15.6 2.8 3.3 sign 126 0.65
+  notehead 30.5 13.2 1.9 1.6 sign 158 0.65
+  stem 30.5 14.2 0.2 5.6 drawn 16
+  artic 31.2 11.3 0.5 0.5 sign 940 0.65
+  notehead 39.3 12.4 1.9 1.6 sign 158 0.65
+  stem 39.3 13.4 0.2 5.6 drawn 16
+  artic 39.2 11.4 2.2 0.3 sign 942 0.65
+  notehead 48.1 11.6 1.9 1.6 sign 158 0.65
+  stem 48.1 12.6 0.2 5.6 drawn 16
+  artic 48 9.4 2.2 1.6 sign 938 0.65
+  notehead 56.9 10.8 1.9 1.6 sign 158 0.65
+  stem 56.9 11.8 0.2 5.6 drawn 16
+  artic 57.1 8.5 1.5 1.7 sign 950 0.65
+  clef 13.6 28.5 4.5 5.8 sign 92 0.65
+  keyAccid 19.7 27.9 1.6 4.5 sign 537 0.65
+  keyAccid 21.6 30.4 1.6 4.5 sign 537 0.65
+  meterSig 24.9 28.6 2.8 3.3 sign 126 0.65
+  meterSig 24.9 31.8 2.8 3.3 sign 126 0.65
+  notehead 30.5 31 1.9 1.6 sign 157 0.65
+  stem 30.5 32 0.2 5.3 drawn 16
+  notehead 48.1 27.8 1.9 1.6 sign 157 0.65
+  stem 48.1 28.8 0.2 5.6 drawn 16
+  fing 30.8 37.7 1.3 2.1 "1"
+  fing 48.5 35.6 1.1 2 "1"
+  barLine 65.6 12.3 0.2 6.7 drawn 24
+  barLine 65.6 28.5 0.2 6.7 drawn 24
+  barLine 65.6 18.8 0.2 10 drawn 24
+  ledgerLines 67.4 10.7 3 0.2 drawn 20
+  beam 67.9 16.4 17.4 2.4 filled 0
+  notehead 67.9 10 1.9 1.6 sign 158 0.65
+  stem 67.9 11 0.2 6.2 drawn 16
+  artic 68.6 7.5 0.6 1.9 sign 946 0.65
+  notehead 73.6 10.8 1.9 1.6 sign 158 0.65
+  stem 73.6 11.8 0.2 5.9 drawn 16
+  artic 74.3 8.3 0.6 1.9 sign 944 0.65
+  notehead 79.4 11.6 1.9 1.6 sign 158 0.65
+  stem 79.4 12.6 0.2 5.7 drawn 16
+  artic 80 10.7 0.5 0.5 sign 940 0.65
+  artic 79.2 9.8 2.2 0.3 sign 942 0.65
+  notehead 85.1 12.4 1.9 1.6 sign 158 0.65
+  stem 85.1 13.4 0.2 5.4 drawn 16
+  notehead 90.8 13.2 1.9 1.6 sign 158 0.65
+  stem 90.8 14.2 0.2 5.6 drawn 16
+  notehead 99.6 12.4 1.9 1.6 sign 158 0.65
+  stem 99.6 13.4 0.2 5.6 drawn 16
+  artic 100.3 11.3 0.5 0.5 sign 940 0.65
+  stem 67.9 28.8 0.2 8.5 drawn 16
+  notehead 67.9 31 1.9 1.6 sign 157 0.65
+  notehead 67.9 27.8 1.9 1.6 sign 157 0.65
+  notehead 90.8 29.4 1.9 1.6 sign 157 0.65
+  stem 90.8 30.4 0.2 5.6 drawn 16
+  artic 90.7 26.4 2.2 1.6 sign 938 0.65
+  breath 98.7 10.4 1 1.6 sign 982 0.65
+  caesura 107.5 10.7 2.5 3.5 sign 985 0.65
+  fing 68.2 24.5 1.3 2.1 "1"
+  fing 68.3 21.2 1.1 2 "1"
+  barLine 108.3 12.3 0.2 6.7 drawn 24
+  barLine 108.3 28.5 0.2 6.7 drawn 24
+  barLine 108.3 18.8 0.2 10 drawn 24
+  ledgerLines 124.9 10.7 3 0.2 drawn 20
+  ledgerLines 133.7 10.7 3 0.2 drawn 20
+  notehead 112.1 11.6 1.9 1.6 sign 157 0.65
+  stem 112.1 12.6 0.2 5.6 drawn 16
+  stem 125.5 11 0.2 8.8 drawn 16
+  notehead 125.5 13.2 1.9 1.6 sign 158 0.65
+  notehead 125.5 11.6 1.9 1.6 sign 158 0.65
+  notehead 125.5 10 1.9 1.6 sign 158 0.65
+  stem 134.2 11 0.2 8.8 drawn 16
+  notehead 134.2 13.2 1.9 1.6 sign 158 0.65
+  notehead 134.2 11.6 1.9 1.6 sign 158 0.65
+  notehead 134.2 10 1.9 1.6 sign 158 0.65
+  notehead 112.1 31 2.7 1.6 sign 156 0.65
+  notehead 112.1 29.4 2.7 1.6 sign 156 0.65
+  notehead 112.1 27.8 2.7 1.6 sign 156 0.65
+  fermata 111.1 9 3.9 2.2 sign 968 0.65
+  arpeg 124.6 14.8 0 0 sign 2132 0
+  arpeg 124.6 13.2 0 0 sign 2132 0
+  arpeg 124.6 11.5 0 0 sign 2132 0
+  arpeg 133.2 14.8 0 0 sign 2137 0
+  arpeg 133.2 11.5 0 0 sign 2133 0
+  arpeg 111.3 32.6 0 0 sign 2132 0
+  arpeg 111.3 31 0 0 sign 2132 0
+  arpeg 111.3 29.3 0 0 sign 2132 0
+  barLine 142.9 12.3 0.2 6.7 drawn 24
+  barLine 142.9 28.5 0.2 6.7 drawn 24
+  barLine 142.9 18.8 0.2 10 drawn 24
+  ledgerLines 146.2 10.7 3 0.2 drawn 20
+  stem 146.8 11 0.2 8.8 drawn 16
+  notehead 146.8 13.2 1.9 1.6 sign 158 0.65
+  notehead 146.8 11.6 1.9 1.6 sign 158 0.65
+  notehead 146.8 10 1.9 1.6 sign 158 0.65
+  notehead 155.5 13.2 1.9 1.6 sign 158 0.65
+  stem 155.5 14.2 0.2 5.6 drawn 16
+  notehead 164.3 12.4 1.9 1.6 sign 158 0.65
+  stem 164.3 13.4 0.2 5.6 drawn 16
+  notehead 173.1 11.6 1.9 1.6 sign 158 0.65
+  stem 173.1 12.6 0.2 5.6 drawn 16
+  artic 173.8 10.7 0.5 0.5 sign 940 0.65
+  artic 173 9.8 2.2 0.3 sign 942 0.65
+  notehead 146.8 28.6 1.9 1.6 sign 158 0.65
+  stem 146.8 29.6 0.2 5.6 drawn 16
+  notehead 155.5 27.8 1.9 1.6 sign 158 0.65
+  stem 155.5 28.8 0.2 5.6 drawn 16
+  artic 155.7 25.5 1.5 1.7 sign 950 0.65
+  notehead 164.3 31 1.9 1.6 sign 157 0.65
+  stem 164.3 32 0.2 5.3 drawn 16
+  fing 147.1 6.7 1.1 2 "1"
+  arpeg 145.1 10.3 0.2 4.2 filled 0
+  arpeg 145.1 14.3 0.8 0.2 filled 0
+  arpeg 145.1 10.3 0.8 0.2 filled 0
+  fing 147 3.4 1.3 2 "1"
+  fing 147 0 1.3 2.1 "1"
+  fing 154.6 9.1 3.6 2 "3"
+  fing 164.6 19.4 1.3 2 "1"
+  fing 173.4 6.5 1.3 2 "1"
+  mordent 145.3 25.6 4.7 2.5 sign 1097 0.65
+  barLine 181.8 12.3 0.2 6.7 drawn 24
+  barLine 181.8 28.5 0.2 6.7 drawn 24
+  barLine 181.8 18.8 0.2 10 drawn 24
+line 1: 5 bars ["53.2", "89.4", "128.4", "158.6", "182"], scale 1, staves ["52.7", "75.3"], from 43.9 to 77.8, right 182.1, 21 notes, touching []
+  words mNum "5", fing "5"
+  system 0 52.5 0.2 22.9 drawn 24
+  grpSym -2.4 63.9 1.8 11.3 filled 16 round
+  grpSym -2.4 52.7 1.8 11.3 filled 16 round
+  mNum -0.7 48.3 1.6 2.2 "1"
+  clef 1.1 50.4 4.4 11.4 sign 74 0.65
+  keyAccid 7.1 50.4 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 52.8 1.6 4.5 sign 537 0.65
+  notehead 16.3 54.3 1.9 1.6 sign 158 0.65
+  stem 16.3 55.3 0.2 5.6 drawn 16
+  accid 14.3 52.8 1.6 4.5 sign 537 0.65
+  notehead 25.5 54.3 1.9 1.6 sign 158 0.65
+  stem 25.5 55.3 0.2 5.6 drawn 16
+  accid 24 52.9 1.1 4.4 sign 536 0.65
+  notehead 34.7 51.8 1.9 1.6 sign 158 0.65
+  stem 34.7 52.8 0.2 5.6 drawn 16
+  accid 33.2 50.4 1.1 4.4 sign 536 0.65
+  notehead 43.9 51.8 1.9 1.6 sign 158 0.65
+  stem 43.9 52.8 0.2 5.6 drawn 16
+  accid 41.9 50.4 1.6 4.5 sign 537 0.65
+  clef 1 68.8 4.5 5.8 sign 92 0.65
+  keyAccid 7.1 68.2 1.6 4.5 sign 537 0.65
+  keyAccid 9.1 70.6 1.6 4.5 sign 537 0.65
+  stem 18.1 64.5 0.2 9.9 drawn 16
+  notehead 16.3 73.7 1.9 1.6 sign 157 0.65
+  notehead 16.3 68 1.9 1.6 sign 157 0.65
+  notehead 34.7 68.8 1.9 1.6 sign 157 0.65
+  stem 34.7 69.9 0.2 5.6 drawn 16
+  fing 16.6 75.7 1.3 2.1 "1"
+  barLine 52.9 52.5 0.2 6.7 drawn 24
+  barLine 52.9 68.7 0.2 6.7 drawn 24
+  barLine 52.9 59 0.2 10 drawn 24
+  notehead 56.9 54.5 1.4 1.2 sign 158 0.487
+  stem 56.9 55.2 0.2 4.2 drawn 16
+  accid 55.7 53.4 0.8 3.3 sign 536 0.487
+  notehead 66.1 53.7 1.4 1.2 sign 158 0.487
+  stem 66.1 54.4 0.2 4.2 drawn 16
+  notehead 75.3 54.3 1.9 1.6 sign 157 0.65
+  stem 75.3 55.3 0.2 5.6 drawn 16
+  accid 73.3 52.8 1.6 4.5 sign 537 0.65
+  notehead 56.9 71.3 2.7 1.6 sign 156 0.65
+  artic 58 69.4 0.5 0.5 sign 940 0.65
+  artic 57.2 67.9 2.2 0.3 sign 942 0.65
+  barLine 89.1 52.5 0.2 6.7 drawn 24
+  barLine 89.1 68.7 0.2 6.7 drawn 24
+  barLine 89.1 59 0.2 10 drawn 24
+  notehead 91.5 53.5 1.9 1.6 sign 158 0.65
+  stem 91.5 54.5 0.2 5.6 drawn 16
+  artic 92.2 51.6 0.5 0.5 sign 940 0.65
+  notehead 100.7 52.6 1.9 1.6 sign 158 0.65
+  stem 100.7 53.7 0.2 5.6 drawn 16
+  artic 101.4 51.6 0.5 0.5 sign 940 0.65
+  notehead 109.9 51.8 1.9 1.6 sign 158 0.65
+  stem 109.9 52.8 0.2 5.6 drawn 16
+  artic 110.6 51 0.5 0.5 sign 940 0.65
+  notehead 119.1 51 1.9 1.6 sign 158 0.65
+  stem 119.1 52 0.2 5.6 drawn 16
+  rest 91.5 69.7 1.7 4.9 sign 996 0.65
+  notehead 100.7 71.3 1.9 1.6 sign 158 0.65
+  stem 100.7 72.3 0.2 5.3 drawn 16
+  artic 101.4 67.8 0.6 1.9 sign 946 0.65
+  rest 109.9 71.2 1.8 0.9 sign 995 0.65
+  slur 92.5 47.9 18.4 2.6 filled 8 round
+  slur 120 46.2 11.5 3.8 filled 8 round
+  fermata 108.9 66.3 3.9 2.2 sign 968 0.65
+  barLine 128.1 52.5 0.2 6.7 drawn 24
+  barLine 128.1 68.7 0.2 6.7 drawn 24
+  barLine 128.1 59 0.2 10 drawn 24
+  ledgerLines 130 50.9 3 0.2 drawn 20
+  notehead 130.5 50.2 1.9 1.6 sign 157 0.65
+  stem 130.5 51.2 0.2 5.6 drawn 16
+  artic 130.4 48 2.2 1.6 sign 938 0.65
+  notehead 144.5 53.5 1.9 1.6 sign 157 0.65
+  stem 144.5 54.5 0.2 5.6 drawn 16
+  notehead 130.5 71.3 1.9 1.6 sign 157 0.65
+  stem 130.5 72.3 0.2 5.3 drawn 16
+  rest 144.5 71.2 1.8 0.9 sign 995 0.65
+  fermata 129.6 43.9 3.9 2.2 sign 968 0.65
+  tie 146.8 52.8 13.6 1.1 filled 8 round
+  fermata 143.5 50.1 3.9 2.2 sign 968 0.65
+  caesura 143.8 67.1 2.5 3.5 sign 985 0.65
+  barLine 158.4 52.5 0.2 6.7 drawn 24
+  barLine 158.4 68.7 0.2 6.7 drawn 24
+  barLine 158.4 59 0.2 10 drawn 24
+  notehead 160.8 53.5 2.7 1.6 sign 156 0.65
+  notehead 160.8 71.3 2.7 1.6 sign 156 0.65
+  fermata 160.2 50.1 3.9 2.2 sign 968 0.65
+  barLine 181.8 52.5 0.2 6.7 drawn 24
+  barLine 181.8 68.7 0.2 6.7 drawn 24
+  barLine 181.8 59 0.2 10 drawn 24

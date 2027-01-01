@@ -1,0 +1,133 @@
+0.00 in -7: 42...78 29 lines 30b59f7b4ba42d25, -7 - - - - - - - -, fits true
+0.00 in -6: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key -6
+  0: Gb5:4/staccato Ab5:4/tenuto Bb5:4/accent Cb6:4/strong-accent
+  1: Gb3:2 Db4:2
+bar 1
+  0: Db6:8/staccatissimo Cb6:8/spiccato Bb5:8/detached-legato Ab5:8/stress Gb5:4/breath-mark/unstress Ab5:4/caesura/staccato
+  1: Gb3+Db4:2 Bb3:2/accent
+bar 2
+  0: Bb5:2/fermata Gb5+Bb5+Db6:4/arpeggiate Gb5+Bb5+Db6:4/arpeggiate-down
+  1: Gb3+Bb3+Db4:1/arpeggiate
+bar 3
+  0: Gb5+Bb5+Db6:4/non-arpeggiate Gb5:4 Ab5:4 Bb5:4/staccato/tenuto
+  1: Cb4:4/mordent Db4:4/strong-accent Gb3:2
+bar 4
+  0: F5:4 Fb5:4 Bbb5:4 Bb5:4
+  1: Db3+Db4:2/stem-up Cb4:2/stem-down
+bar 5
+  0: Fb5:4/cue Gb5:4/cue F5:2
+  1: Gb3:1/staccato/tenuto
+bar 6
+  0: Gb5:4/staccato/(1 Ab5:4/staccato Bb5:4/staccato/)1 Cb6:4/(2
+  1: r:4 Gb3:4/staccatissimo r:2/fermata
+bar 7
+  0: Db6:2/accent/fermata/)2 Gb5~:2/fermata
+  1: Gb3:2/caesura r:2
+bar 8
+  0: Gb5:1/fermata
+  1: Gb3:1, fits true
+0.00 in -5: 44...80 29 lines 531670e376c3c879, -5 - - - - - - - -, fits true
+0.00 in -4: 39...75 29 lines 7a341995a2e13f53, -4 - - - - - - - -, fits true
+0.00 in -3: 46...82 29 lines c0fa859b16a8749, -3 - - - - - - - -, fits true
+0.00 in -2: 41...77 29 lines a4bf00b6f94ef85f, -2 - - - - - - - -, fits true
+0.00 in -1: 48...84 29 lines 41974b5bf2d0137b, -1 - - - - - - - -, fits true
+0.00 in 0: 43...79 29 lines 71a41b1b68a9822f, 0 - - - - - - - -, fits true
+0.00 in 1: "Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 1
+  0: G4:4/staccato A4:4/tenuto B4:4/accent C5:4/strong-accent
+  1: G2:2 D3:2
+bar 1
+  0: D5:8/staccatissimo C5:8/spiccato B4:8/detached-legato A4:8/stress G4:4/breath-mark/unstress A4:4/caesura/staccato
+  1: G2+D3:2 B2:2/accent
+bar 2
+  0: B4:2/fermata G4+B4+D5:4/arpeggiate G4+B4+D5:4/arpeggiate-down
+  1: G2+B2+D3:1/arpeggiate
+bar 3
+  0: G4+B4+D5:4/non-arpeggiate G4:4 A4:4 B4:4/staccato/tenuto
+  1: C3:4/mordent D3:4/strong-accent G2:2
+bar 4
+  0: F#4:4 F4:4 Bb4:4 B4:4
+  1: D2+D3:2/stem-up C3:2/stem-down
+bar 5
+  0: F4:4/cue G4:4/cue F#4:2
+  1: G2:1/staccato/tenuto
+bar 6
+  0: G4:4/staccato/(1 A4:4/staccato B4:4/staccato/)1 C5:4/(2
+  1: r:4 G2:4/staccatissimo r:2/fermata
+bar 7
+  0: D5:2/accent/fermata/)2 G4~:2/fermata
+  1: G2:2/caesura r:2
+bar 8
+  0: G4:1/fermata
+  1: G2:1, fits true
+0.00 in 2: 45...81 29 lines 4037bad044ef470, 2 - - - - - - - -, fits true
+0.00 in 3: 40...76 29 lines 8b1cf1feb97968c6, 3 - - - - - - - -, fits true
+0.00 in 4: 47...83 29 lines 20dd3a973b383103, 4 - - - - - - - -, fits true
+0.00 in 5: 42...78 29 lines 16b2b09720059ea, 5 - - - - - - - -, fits true
+0.00 in 6: 49...85 29 lines ea6a2097a4f626b4, 6 - - - - - - - -, fits true
+0.00 in 7: 44...80 29 lines b9b6cac8333e700c, 7 - - - - - - - -, fits true
+0.00 bars 0..<1 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: D5:4/staccato E5:4/tenuto F#5:4/accent G5:4/strong-accent
+  1: D3'5:2 A3'1:2
+bar 1
+480 long
+  0: A5:4
+  1: D3+A3:4
+0.00 without the beat after them 5 lines 11fb1550c0cda01b, slurs 0
+0.00 bars 4..<9 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: C#5!:4 C5?:4 F5:4 F#5!:4
+  1: A2'5+A3:2/stem-up G3:2/stem-down
+bar 1
+  0: C5:4/cue D5:4/cue C#5:2
+  1: D3:1/staccato/tenuto
+bar 2
+  0: D5:4/staccato/(1 E5:4/staccato F#5:4/staccato/)1 G5:4/(2
+  1: r:4 D3:4/staccatissimo r:2/fermata
+bar 3
+  0: A5:2/accent/fermata/)2 D5~:2/fermata
+  1: D3:2/caesura r:2
+bar 4
+  0: D5:1/fermata
+  1: D3:1
+0.00 without the beat after them 17 lines d5cf14b89f86f0d0, slurs 2
+0.00 bars 1..<3 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: A5:8/staccatissimo G5:8/spiccato F#5:8/detached-legato E5:8/stress D5:4/breath-mark/unstress E5:4/caesura/staccato
+  1: D3'5o+A3'1o:2 F#3:2/accent
+bar 1
+  0: F#5:2/fermata D5+F#5+A5:4/arpeggiate D5+F#5+A5:4/arpeggiate-down
+  1: D3+F#3+A3:1/arpeggiate
+bar 2
+480 long
+  0: D5+F#5+A5:4
+  1: G3:4
+0.00 without the beat after them 8 lines 5c3aaa7b40809c10, slurs 0
+0.00 bars 2..<5 alone
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 2, clef F4 of 1 at 0, clef G2 of 0 at 0, swing 0
+  0: F#5:2/fermata D5+F#5+A5:4/arpeggiate D5+F#5+A5:4/arpeggiate-down
+  1: D3+F#3+A3:1/arpeggiate
+bar 1
+  0: D5'1+F#5'3+A5'5:4/non-arpeggiate D5'1-2:4 E5'2v:4 F#5'3o:4/staccato/tenuto
+  1: G3:4/mordent A3:4/strong-accent D3:2
+bar 2
+  0: C#5!:4 C5?:4 F5:4 F#5!:4
+  1: A2'5+A3:2/stem-up G3:2/stem-down
+bar 3
+480 long
+  0: C5:4
+  1: D3:4
+0.00 without the beat after them 11 lines c1ccef5693440803, slurs 0
+0.00 without what earlier versions did not keep: 29 lines c7d9c8524ae4904a, fitted 29 lines 4037bad044ef470, loose groups [0, 0, 0, 0, 0, 0, 0, 0, 0], in bar 99 0

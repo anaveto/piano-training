@@ -1,0 +1,166 @@
+0.00 the sheet
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0
+  0: C5:2/tremolo-1 D5:4/tremolo-2 E5:4/tremolo-3
+  1: C3:1/tremolo-2
+bar 1
+  0: C5+E5:2/tremolo-to-3 G5:2
+  1: C3+C4:1/tremolo-3
+bar 2
+  0: C5:4/tremolo-to-2 E5:4 G5:8*3/2/tremolo-to-1 E5:8*3/2 C5:8*3/2 r:4
+  1: G3:2/tremolo-to-3 B3:2
+bar 3
+  0: C5:2/glissando C6:2
+  1: C3:2/slide C4:2
+bar 4
+  0: C6:4/glissando A5:4 G5:4/slide C6:4
+  1: C4:4/glissando r:4 C3:2/glissando
+bar 5
+  0: C5:2/glissando D5:2/glissando
+  1: G3:8g/slash G3:1
+bar 6
+  0: C5:8g/slash D5:4 E5:8g/long F5:4 G5:16g A5:16g B5:2
+  1: C3:2 D3:8g/(1 E3:8g F3:2/)1
+bar 7
+  0: C5:16g/long D5:16g/long E5:4/accent D5+F5:8g E5+G5:4 C5:2 E5:8g D5:8g
+  1: C3:1
+bar 8
+  0: C5:1/tremolo-4
+  1: C3:2/tremolo-to-2 r:2
+bar 9
+  0: C6:1/tremolo-to-4
+  1: C3:2 C3:2
+bar 10
+  0: C5:2 C5:2
+  1: r:0
+0.00 the file
+score-partwise[version:4.0]
+work(work-title=Made up)
+identification(creator[type:composer] encoding(software=Piano Training))
+part-list(score-part[id:P1](part-name))
+part[id:P1]
+measure[number:1]
+  attributes(divisions=480 key(fifths=0 mode=major) time(beats=4 beat-type=4) staves=2 clef[number:1](sign=G line=2) clef[number:2](sign=F line=4))
+  sound[tempo:80]
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1 notations(ornaments(tremolo[type:single]=1)))
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(tremolo[type:single]=2)))
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(ornaments(tremolo[type:single]=3)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2 notations(ornaments(tremolo[type:single]=2)))
+measure[number:2]
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=whole time-modification(actual-notes=2 normal-notes=1) staff=1 notations(ornaments(tremolo[type:start]=3)))
+  note(chord pitch(step=E alter=0 octave=5) duration=960 voice=1 type=whole time-modification(actual-notes=2 normal-notes=1) staff=1)
+  note(pitch(step=G alter=0 octave=5) duration=960 voice=1 type=whole time-modification(actual-notes=2 normal-notes=1) staff=1 notations(ornaments(tremolo[type:stop]=3)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2 notations(ornaments(tremolo[type:single]=3)))
+  note(chord pitch(step=C alter=0 octave=4) duration=1920 voice=5 type=whole staff=2)
+measure[number:3]
+  note(pitch(step=C alter=0 octave=5) duration=480 voice=1 type=half time-modification(actual-notes=2 normal-notes=1) staff=1 notations(ornaments(tremolo[type:start]=2)))
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=half time-modification(actual-notes=2 normal-notes=1) staff=1 notations(ornaments(tremolo[type:stop]=2)))
+  note(pitch(step=G alter=0 octave=5) duration=160 voice=1 type=quarter time-modification(actual-notes=6 normal-notes=2) staff=1 notations(ornaments(tremolo[type:start]=1) tuplet[bracket:yes type:start](tuplet-actual(tuplet-number=3) tuplet-normal(tuplet-number=2))))
+  note(pitch(step=E alter=0 octave=5) duration=160 voice=1 type=quarter time-modification(actual-notes=6 normal-notes=2) staff=1 notations(ornaments(tremolo[type:stop]=1)))
+  note(pitch(step=C alter=0 octave=5) duration=160 voice=1 type=eighth time-modification(actual-notes=3 normal-notes=2) staff=1 notations(tuplet[bracket:yes type:stop]))
+  note(rest duration=480 voice=1 type=quarter staff=1)
+  backup(duration=1920)
+  note(pitch(step=G alter=0 octave=3) duration=960 voice=5 type=whole time-modification(actual-notes=2 normal-notes=1) staff=2 notations(ornaments(tremolo[type:start]=3)))
+  note(pitch(step=B alter=0 octave=3) duration=960 voice=5 type=whole time-modification(actual-notes=2 normal-notes=1) staff=2 notations(ornaments(tremolo[type:stop]=3)))
+measure[number:4]
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1 notations(glissando[line-type:wavy number:1 type:start]))
+  note(pitch(step=C alter=0 octave=6) duration=960 voice=1 type=half staff=1 notations(glissando[number:1 type:stop]))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2 notations(slide[line-type:solid number:1 type:start]))
+  note(pitch(step=C alter=0 octave=4) duration=960 voice=5 type=half staff=2 notations(slide[number:1 type:stop]))
+measure[number:5]
+  note(pitch(step=C alter=0 octave=6) duration=480 voice=1 type=quarter staff=1 notations(glissando[line-type:wavy number:1 type:start]))
+  note(pitch(step=A alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(glissando[number:1 type:stop]))
+  note(pitch(step=G alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(slide[line-type:solid number:1 type:start]))
+  note(pitch(step=C alter=0 octave=6) duration=480 voice=1 type=quarter staff=1 notations(slide[number:1 type:stop]))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=4) duration=480 voice=5 type=quarter staff=2 notations(glissando[line-type:wavy number:1 type:start]))
+  note(rest duration=480 voice=5 type=quarter staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2 notations(glissando[line-type:wavy number:1 type:start] glissando[number:1 type:stop]))
+measure[number:6]
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1 notations(glissando[line-type:wavy number:1 type:start]))
+  note(pitch(step=D alter=0 octave=5) duration=960 voice=1 type=half staff=1 notations(glissando[line-type:wavy number:1 type:start] glissando[number:1 type:stop]))
+  backup(duration=1920)
+  note(grace[slash:yes] pitch(step=G alter=0 octave=3) voice=5 type=eighth staff=2)
+  note(pitch(step=G alter=0 octave=3) duration=1920 voice=5 type=whole staff=2 notations(glissando[number:1 type:stop]))
+measure[number:7]
+  note(grace[slash:yes] pitch(step=C alter=0 octave=5) voice=1 type=eighth staff=1)
+  note(pitch(step=D alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(glissando[number:1 type:stop]))
+  note(grace[steal-time-following:50] pitch(step=E alter=0 octave=5) voice=1 type=eighth staff=1)
+  note(pitch(step=F alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(grace pitch(step=G alter=0 octave=5) voice=1 type=16th staff=1 beam[number:1]=begin beam[number:2]=begin)
+  note(grace pitch(step=A alter=0 octave=5) voice=1 type=16th staff=1 beam[number:1]=end beam[number:2]=end)
+  note(pitch(step=B alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(grace pitch(step=D alter=0 octave=3) voice=5 type=eighth staff=2 beam[number:1]=begin notations(slur[number:1 type:start]))
+  note(grace pitch(step=E alter=0 octave=3) voice=5 type=eighth staff=2 beam[number:1]=end)
+  note(pitch(step=F alter=0 octave=3) duration=960 voice=5 type=half staff=2 notations(slur[number:1 type:stop]))
+measure[number:8]
+  note(grace[steal-time-following:50] pitch(step=C alter=0 octave=5) voice=1 type=16th staff=1 beam[number:1]=begin beam[number:2]=begin)
+  note(grace[steal-time-following:50] pitch(step=D alter=0 octave=5) voice=1 type=16th staff=1 beam[number:1]=end beam[number:2]=end)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1 notations(articulations(accent)))
+  note(grace pitch(step=D alter=0 octave=5) voice=1 type=eighth staff=1)
+  note(grace chord pitch(step=F alter=0 octave=5) voice=1 type=eighth staff=1)
+  note(pitch(step=E alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(chord pitch(step=G alter=0 octave=5) duration=480 voice=1 type=quarter staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(grace pitch(step=E alter=0 octave=5) voice=1 type=eighth staff=1 beam[number:1]=begin)
+  note(grace pitch(step=D alter=0 octave=5) voice=1 type=eighth staff=1 beam[number:1]=end)
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=1920 voice=5 type=whole staff=2)
+measure[number:9]
+  note(pitch(step=C alter=0 octave=5) duration=1920 voice=1 type=whole staff=1 notations(ornaments(tremolo[type:single]=4)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2 notations(ornaments(tremolo[type:single]=2)))
+  note(rest duration=960 voice=5 type=half staff=2)
+measure[number:10]
+  note(pitch(step=C alter=0 octave=6) duration=1920 voice=1 type=whole staff=1 notations(ornaments(tremolo[type:single]=4)))
+  backup(duration=1920)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+  note(pitch(step=C alter=0 octave=3) duration=960 voice=5 type=half staff=2)
+measure[number:11]
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  note(pitch(step=C alter=0 octave=5) duration=960 voice=1 type=half staff=1)
+  backup(duration=1920)
+  note(rest[measure:yes] duration=1920 voice=5 staff=2)
+0.00 read back: bar 1: + clef G2 right at 0, + clef F4 left at 0; bar 9 left: 1. of 2: C3:2 tremolo-to-2 r:2 → C3:2 tremolo-2 r:2; bar 10 right: 1. of 1: C6:1 tremolo-to-4 → C6:1 tremolo-4
+"Made up" by "", 80 a minute
+bar 0
+metre 4/4, key 0, clef G2 of 0 at 0, clef F4 of 1 at 0
+  0: C5:2/tremolo-1 D5:4/tremolo-2 E5:4/tremolo-3
+  1: C3:1/tremolo-2
+bar 1
+  0: C5+E5:2/tremolo-to-3 G5:2
+  1: C3+C4:1/tremolo-3
+bar 2
+  0: C5:4/tremolo-to-2 E5:4 G5:8*3/2/tremolo-to-1 E5:8*3/2 C5:8*3/2 r:4
+  1: G3:2/tremolo-to-3 B3:2
+bar 3
+  0: C5:2/glissando C6:2
+  1: C3:2/slide C4:2
+bar 4
+  0: C6:4/glissando A5:4 G5:4/slide C6:4
+  1: C4:4/glissando r:4 C3:2/glissando
+bar 5
+  0: C5:2/glissando D5:2/glissando
+  1: G3:8g/slash G3:1
+bar 6
+  0: C5:8g/slash D5:4 E5:8g/long F5:4 G5:16g A5:16g B5:2
+  1: C3:2 D3:8g/(1 E3:8g F3:2/)1
+bar 7
+  0: C5:16g/long D5:16g/long E5:4/accent D5+F5:8g E5+G5:4 C5:2 E5:8g D5:8g
+  1: C3:1
+bar 8
+  0: C5:1/tremolo-4
+  1: C3:2/tremolo-2 r:2
+bar 9
+  0: C6:1/tremolo-4
+  1: C3:2 C3:2
+bar 10
+  0: C5:2 C5:2
+  1: r:0
+0.00 with a bar more: 1 bars put in, bars 1 to 12
