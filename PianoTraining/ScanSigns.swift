@@ -613,7 +613,11 @@ struct ScanSigns {
         return (0..<384).map { i in own.reduce(0) { $0 + $1.values[i] } / Float(own.count) }
     }()
 
-    private struct Digit { var digit: Int, like: Double; let x: Double, y: Double, width: Double, height: Double; var figure: [Float] = [], likes: [Double] = [] }
+    private struct Digit {
+        var digit: Int, like: Double; let x: Double, y: Double, width: Double, height: Double; var figure: [Float] = [], likes: [Double] = []
+        /// By itself it is clearly another figure: many a 6 is much like a 5.
+        func isOther(than digit: Int) -> Bool { likes[digit] <= likes.max()! - 0.12 }
+    }
 
     /// Ink that holds together, without the staff lines.
     private lazy var spots: [(x0: Int, x1: Int, y0: Int, y1: Int, count: Int)] = {
@@ -675,8 +679,7 @@ struct ScanSigns {
                 for k in kind.sum.indices { ab += kind.sum[k] * alone[i].figure[k]; bb += kind.sum[k] * kind.sum[k] }
                 return Double(ab / bb.squareRoot()) - 0.5 * abs(Foundation.log(alone[i].width / (kind.width / Double(kind.members.count))))
             }
-            // What by itself is clearly another figure is none of them: many a 6 is much like a 5.
-            let open = kinds.indices.filter { alone[i].likes[alone[kinds[$0].members[0]].digit] > alone[i].like - 0.12 }
+            let open = kinds.indices.filter { !alone[i].isOther(than: alone[kinds[$0].members[0]].digit) }
             if let best = open.max(by: { like(kinds[$0]) < like(kinds[$1]) }), like(kinds[best]) > 0.72 {
                 for k in kinds[best].sum.indices { kinds[best].sum[k] += alone[i].figure[k] }
                 kinds[best].width += alone[i].width
@@ -724,6 +727,8 @@ struct ScanSigns {
                         }
                     }
                 }
+                // A figure that is clear by itself stays what it is.
+                best = best.filter { one in !alone.contains { abs($0.x - one.x) < 0.5 * u && abs($0.y - one.y) < 0.4 * high && $0.like >= 0.55 && $0.isOther(than: one.digit) } }
                 // The narrow 1 fits into a 4, a 2 and a letter, too: where another one is nearly as like it is that one.
                 best = best.filter { one in one.digit != 1 || !best.contains { $0.digit != 1 && abs($0.x - one.x) < 0.5 * u && abs($0.y - one.y) < 0.4 * high && $0.like > one.like - 0.03 } }
                 for one in best.sorted(by: { $0.like > $1.like }) where !found.contains(where: { abs($0.digit.x - one.x) < 0.8 * u && abs($0.digit.y - one.y) < 0.6 * high }) {

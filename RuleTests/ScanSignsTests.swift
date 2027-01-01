@@ -250,6 +250,16 @@ import Testing
         #expect(read.fingersInWords == ["right 1.1: 5", "right 1.2: 4", "right 1.3: 3", "right 1.4: 5", "right 2.2: 3", "right 2.4: 5"])
     }
 
+    /// A 5 that a slur goes through is found where figures are looked for a second time. The 6 beside it is none there, either.
+    @Test func aFiveOnASlurBesideASix() throws {
+        let page = PrintedPage(), x = PrintedPage.x(1, 960), y = PrintedPage.over(1, 4.1)
+        for (place, digit) in [5, 4, 3, 5, 6, 4].enumerated() { page.text("\(digit)", PrintedPage.x(place / 4, place % 4 * 480), PrintedPage.over(place / 4, 1)) }
+        page.text("5", x, y)
+        page.arc((x - 60, y + 6), (x + 60, y + 6), 2, width: 2)
+        let read = try page.read().sheet
+        #expect(read.fingersInWords == ["right 1.1: 5", "right 1.2: 4", "right 1.3: 3", "right 1.4: 5", "right 2.2: 4", "right 2.3: 5"])
+    }
+
     /// Two or three figures on a page are numbers of something else.
     @Test func aFewFiguresAreNoFingers() throws {
         let page = PrintedPage()
