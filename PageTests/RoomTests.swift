@@ -35,7 +35,10 @@ import Testing
             case .theory: AnyView(QuizView(Drawn.player, statistics, Courses.shared.theory))
             default: AnyView(ChordTrainingView(Drawn.player, statistics, Courses.shared.chords))
             }
-            let app = try await Visit(on: NavigationStack { page }.environment(statistics).environment(\.dynamicTypeSize, type), size, begins)
+            let app = try await Visit(on: NavigationStack {
+                // In the app its name stands in the menu of its category, never in the bar.
+                page.toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) } }
+            }.environment(statistics).environment(\.dynamicTypeSize, type), size, begins)
             try await app.see("Pause", within: 10)
             for rows in [1, 5, 10] where rows != 5 || name == "side" {
                 Store.shared.settings.errors = rows

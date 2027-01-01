@@ -748,6 +748,7 @@ extension View {
 struct Prompt: View {
     @Environment(\.sign) private var sign
     @Environment(\.gone) private var gone
+    @Environment(\.horizontalSizeClass) private var size
     let text: String
     let correct: Bool?
     /// In a check-up "I don't know" is the way on.
@@ -812,7 +813,9 @@ struct Prompt: View {
             }
             HStack(spacing: 8) {
                 if let replay { AgainButton(action: replay) }
-                Text(said).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(gone == nil ? 2 : 3).minimumScaleFactor(0.6)
+                // In a narrow window as many lines as it takes: this says what to do.
+                Text(said).font(.title2).foregroundStyle(.secondary).multilineTextAlignment(.center).lineLimit(size == .compact ? 5 : gone == nil ? 2 : 3).minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...(size == .compact ? DynamicTypeSize.accessibility1 : .accessibility5))
             }
         }
         .frame(maxWidth: .infinity)
