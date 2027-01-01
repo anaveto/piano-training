@@ -1,9 +1,9 @@
 diff --git a/include/vrv/adjustpedalsxfunctor.h b/include/vrv/adjustpedalsxfunctor.h
 new file mode 100644
-index 0000000..92fc0d5
+index 0000000..68324bd
 --- /dev/null
 +++ b/include/vrv/adjustpedalsxfunctor.h
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,74 @@
 +/////////////////////////////////////////////////////////////////////////////
 +// Name:        adjustpedalsxfunctor.h
 +// Copyright (c) Authors and others. All rights reserved.
@@ -59,6 +59,8 @@ index 0000000..92fc0d5
 +        // The star after it
 +        Pedal *star = NULL;
 +    };
++    /** The width of what ends a pedal after its symbol: its star, or the least line */
++    int GetEndWidth(const Last &last, const System *system, int staffSize) const;
 +    /** Widen a measure after the start of a pedal */
 +    void Widen(Measure *measure, const Pedal *from, Alignment *to, int distance) const;
 +
@@ -77,10 +79,10 @@ index 0000000..92fc0d5
 +
 +#endif // __VRV_ADJUSTPEDALSXFUNCTOR_H__
 diff --git a/include/vrv/pedal.h b/include/vrv/pedal.h
-index e144ec9..c05ce90 100644
+index e144ec9..739aa3e 100644
 --- a/include/vrv/pedal.h
 +++ b/include/vrv/pedal.h
-@@ -92,6 +92,34 @@ public:
+@@ -92,6 +92,39 @@ public:
       */
      int GetLineWidth(const Doc *doc, int unit) const;
  
@@ -112,10 +114,15 @@ index e144ec9..c05ce90 100644
 +     */
 +    static int GetSpaceBetween(const Doc *doc, int staffSize);
 +
++    /**
++     * The least length of the line after a symbol
++     */
++    static int GetLeastLine(const Doc *doc, int staffSize);
++
      //----------//
      // Functors //
      //----------//
-@@ -116,6 +144,11 @@ private:
+@@ -116,6 +149,11 @@ private:
       * Resolved pedal style used for drawing
       */
      data_PEDALSTYLE m_drawingPedalStyle;
@@ -127,12 +134,25 @@ index e144ec9..c05ce90 100644
  };
  
  } // namespace vrv
+diff --git a/include/vrv/preparedatafunctor.h b/include/vrv/preparedatafunctor.h
+index 4cbeb71..5d73971 100644
+--- a/include/vrv/preparedatafunctor.h
++++ b/include/vrv/preparedatafunctor.h
+@@ -609,6 +609,8 @@ private:
+     struct ActivePedalSegment {
+         Pedal *pedal = NULL;
+         int grpId = 0;
++        // The style of the pedal that is down, as a line or not
++        data_PEDALSTYLE style = PEDALSTYLE_NONE;
+     };
+     using PedalKey = std::pair<std::vector<int>, std::string>;
+ 
 diff --git a/src/adjustpedalsxfunctor.cpp b/src/adjustpedalsxfunctor.cpp
 new file mode 100644
-index 0000000..1c602e3
+index 0000000..acc5fe2
 --- /dev/null
 +++ b/src/adjustpedalsxfunctor.cpp
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,135 @@
 +/////////////////////////////////////////////////////////////////////////////
 +// Name:        adjustpedalsxfunctor.cpp
 +// Copyright (c) Authors and others. All rights reserved.
@@ -206,8 +226,8 @@ index 0000000..1c602e3
 +            const int right = last.pedal->GetSymbolExtent(m_doc, last.measure, staffSize).second
 +                - last.measure->GetDrawingX() - last.width;
 +            const int left = pedal->GetSymbolExtent(m_doc, measure, staffSize).first - measure->GetDrawingX();
-+            int overlap = right + gap - left;
-+            if (last.star) overlap += m_doc->GetGlyphWidth(SMUFL_E655_keyboardPedalUp, staffSize, false) + gap;
++            const System *system = vrv_cast<const System *>(measure->GetFirstAncestor(SYSTEM));
++            const int overlap = right + gap - left + this->GetEndWidth(last, system, staffSize);
 +            if (overlap > 0) {
 +                Alignment *to = (last.measure == measure) ? pedal->GetStart()->GetAlignment()
 +                                                          : last.measure->m_measureAligner.GetRightBarLineAlignment();
@@ -234,12 +254,8 @@ index 0000000..1c602e3
 +        const std::vector<Staff *> staves = last.pedal->GetTstampStaves(last.measure, last.pedal);
 +        if (staves.empty()) continue;
 +        const int staffSize = staves.front()->m_drawingStaffSize;
-+        int right
-+            = last.pedal->GetSymbolExtent(m_doc, last.measure, staffSize).second - last.measure->GetDrawingX();
-+        if (last.star) {
-+            right += Pedal::GetSpaceBetween(m_doc, staffSize)
-+                + m_doc->GetGlyphWidth(SMUFL_E655_keyboardPedalUp, staffSize, false);
-+        }
++        const int right = last.pedal->GetSymbolExtent(m_doc, last.measure, staffSize).second
++            - last.measure->GetDrawingX() + this->GetEndWidth(last, system, staffSize);
 +        const int overlap = right - last.measure->GetRightBarLineXRel();
 +        if (overlap > 0) {
 +            this->Widen(
@@ -248,6 +264,18 @@ index 0000000..1c602e3
 +    }
 +
 +    return FUNCTOR_CONTINUE;
++}
++
++int AdjustPedalsXFunctor::GetEndWidth(const Last &last, const System *system, int staffSize) const
++{
++    if (last.star) {
++        return m_doc->GetGlyphWidth(SMUFL_E655_keyboardPedalUp, staffSize, false)
++            + Pedal::GetSpaceBetween(m_doc, staffSize);
++    }
++    const LayerElement *end = last.pedal->GetEnd();
++    if ((last.pedal->GetDrawingStyle() != PEDALSTYLE_pedline) || !end) return 0;
++    if (end->GetFirstAncestor(SYSTEM) != system) return 0;
++    return m_doc->GetDrawingDoubleUnit(staffSize) / 2 + Pedal::GetLeastLine(m_doc, staffSize);
 +}
 +
 +void AdjustPedalsXFunctor::Widen(Measure *measure, const Pedal *from, Alignment *to, int distance) const
@@ -261,10 +289,10 @@ index 0000000..1c602e3
 +
 +} // namespace vrv
 diff --git a/src/iomusxmlinput.cpp b/src/iomusxmlinput.cpp
-index 11f6148..397f543 100644
+index eb9bd2e..7483768 100644
 --- a/src/iomusxmlinput.cpp
 +++ b/src/iomusxmlinput.cpp
-@@ -2798,7 +2798,9 @@ void MusicXmlInput::ReadMusicXmlDirection(
+@@ -2828,7 +2828,9 @@ void MusicXmlInput::ReadMusicXmlDirection(
      if (xmlPedal) {
          std::string pedalType = xmlPedal.attribute("type").as_string();
          bool pedalLine = xmlPedal.attribute("line").as_bool();
@@ -275,7 +303,7 @@ index 11f6148..397f543 100644
              ? ConvertPedalTypeToDir(pedalType)
              : pedalLog_DIR_NONE;
          if (pedalDir != pedalLog_DIR_NONE) {
-@@ -2807,7 +2809,11 @@ void MusicXmlInput::ReadMusicXmlDirection(
+@@ -2837,7 +2839,11 @@ void MusicXmlInput::ReadMusicXmlDirection(
              // pedal->SetN(xmlPedal.attribute("number").as_string());
              pedal->SetPlace(place(xmlPedal));
              pedal->SetDir(pedalDir);
@@ -288,7 +316,27 @@ index 11f6148..397f543 100644
              if (xmlPedal.attribute("abbreviated")) {
                  pedal->SetGlyphAuth("smufl");
                  AttModule::SetExternalsymbols(pedal, "glyph.num", "U+E651");
-@@ -5128,7 +5134,9 @@ pedalLog_DIR MusicXmlInput::ConvertPedalTypeToDir(const std::string &value)
+@@ -2861,7 +2867,18 @@ void MusicXmlInput::ReadMusicXmlDirection(
+                 pedal->SetStaff(pedal->AttStaffIdent::StrToXsdPositiveIntegerList(std::to_string(1 + staffOffset)));
+             }
+             pedal->SetTstamp(timeStamp);
+-            if (pedalType == "stop") pedal->SetTstamp(timeStamp - 0.1);
++            if (pedalType == "stop") {
++                // Before what comes at its time, and after the beginning of its pedal, however short that is
++                double stop = timeStamp - 0.1;
++                for (auto iter = m_controlElements.rbegin(); iter != m_controlElements.rend(); ++iter) {
++                    if (iter->first != m_measureCounts.at(measure)) break;
++                    if (!iter->second->Is(PEDAL)) continue;
++                    const Pedal *other = vrv_cast<const Pedal *>(iter->second);
++                    if ((other->GetDir() == pedalLog_DIR_up) || (other->GetStaff() != pedal->GetStaff())) continue;
++                    if (other->GetTstamp() < timeStamp) stop = std::max(stop, (other->GetTstamp() + timeStamp) / 2);
++                }
++                pedal->SetTstamp(stop);
++            }
+             int defaultY = xmlPedal.attribute("default-y").as_int();
+             defaultY = (defaultY * 10) + xmlPedal.attribute("relative-y").as_int();
+             // parse the default_y attribute and transform to vgrp value, to vertically align pedal starts and stops
+@@ -5158,7 +5175,9 @@ pedalLog_DIR MusicXmlInput::ConvertPedalTypeToDir(const std::string &value)
  {
      static const std::map<std::string, pedalLog_DIR> PedalType2Dir{
          { "start", pedalLog_DIR_down }, //
@@ -322,10 +370,10 @@ index da7c0dd..b2a26de 100644
      AdjustTupletsXFunctor adjustTupletsX(doc);
      this->Process(adjustTupletsX);
 diff --git a/src/pedal.cpp b/src/pedal.cpp
-index c73349f..09b3e02 100644
+index c73349f..785c77f 100644
 --- a/src/pedal.cpp
 +++ b/src/pedal.cpp
-@@ -76,6 +76,60 @@ void Pedal::Reset()
+@@ -76,6 +76,65 @@ void Pedal::Reset()
      m_endJoint = PedalLineJoint::None;
      m_startJoint = PedalLineJoint::None;
      m_drawingPedalStyle = PEDALSTYLE_NONE;
@@ -344,6 +392,11 @@ index c73349f..09b3e02 100644
 +int Pedal::GetSpaceBetween(const Doc *doc, int staffSize)
 +{
 +    return doc->GetDrawingUnit(staffSize) / 2;
++}
++
++int Pedal::GetLeastLine(const Doc *doc, int staffSize)
++{
++    return doc->GetDrawingDoubleUnit(staffSize);
 +}
 +
 +std::pair<int, int> Pedal::GetSymbolExtent(const Doc *doc, const Measure *measure, int staffSize) const
@@ -387,10 +440,45 @@ index c73349f..09b3e02 100644
  
  char32_t Pedal::GetPedalGlyph() const
 diff --git a/src/preparedatafunctor.cpp b/src/preparedatafunctor.cpp
-index d041781..3740e39 100644
+index d041781..a1d467d 100644
 --- a/src/preparedatafunctor.cpp
 +++ b/src/preparedatafunctor.cpp
-@@ -1037,6 +1037,7 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+@@ -1010,7 +1010,6 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+     if (!pedal->GetStart() || pedal->GetEnd() || pedal->HasEndid() || pedal->HasTstamp2()) {
+         return FUNCTOR_CONTINUE;
+     }
+-    if ((style != PEDALSTYLE_line) && (style != PEDALSTYLE_pedline)) return FUNCTOR_CONTINUE;
+ 
+     std::vector<int> staffNs = pedal->GetStaff();
+     if (staffNs.empty()) {
+@@ -1021,6 +1020,26 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+     const PedalKey key(staffNs, pedal->GetFunc());
+     ActivePedalSegment &active = m_activePedals[key];
+ 
++    // The end of a pedal has the form of its beginning
++    if (pedal->GetDir() == pedalLog_DIR_down) {
++        active.style = style;
++    }
++    else if (active.style != PEDALSTYLE_NONE) {
++        style = active.style;
++        pedal->SetDrawingStyle(style);
++    }
++    if (pedal->GetDir() == pedalLog_DIR_up) active.style = PEDALSTYLE_NONE;
++
++    if ((style != PEDALSTYLE_line) && (style != PEDALSTYLE_pedline)) {
++        // A pedal without a line ends the line before it
++        if (active.pedal && (pedal->GetDir() == pedalLog_DIR_down)) {
++            if (active.pedal->GetStart() != pedal->GetStart()) active.pedal->SetEnd(pedal->GetStart());
++            active.pedal = NULL;
++            active.grpId = 0;
++        }
++        return FUNCTOR_CONTINUE;
++    }
++
+     switch (pedal->GetDir()) {
+         case pedalLog_DIR_down:
+             if (active.pedal && (active.pedal->GetDir() == pedalLog_DIR_half)) {
+@@ -1037,6 +1056,7 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
                  active.grpId = ++m_nextGrpId;
              }
              if (!pedal->HasVgrp()) pedal->SetDrawingGrpId(active.grpId);
@@ -398,7 +486,7 @@ index d041781..3740e39 100644
              active.pedal = pedal;
              break;
          case pedalLog_DIR_half:
-@@ -1075,6 +1076,9 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
+@@ -1075,6 +1095,9 @@ FunctorCode PreparePedalsFunctor::VisitPedal(Pedal *pedal)
              if (active.pedal) {
                  if (active.pedal->GetStart() != pedal->GetStart()) {
                      active.pedal->SetEnd(pedal->GetStart());
@@ -421,10 +509,21 @@ index 14e778d..593c0e1 100644
      return FUNCTOR_CONTINUE;
  }
 diff --git a/src/view_control.cpp b/src/view_control.cpp
-index 98f195a..0a8dab8 100644
+index 98f195a..a2dd0cb 100644
 --- a/src/view_control.cpp
 +++ b/src/view_control.cpp
-@@ -2619,65 +2619,34 @@ void View::DrawPedal(DeviceContext *dc, Pedal *pedal, Measure *measure, System *
+@@ -1172,6 +1172,10 @@ void View::DrawPedalLine(
+     else {
+         endX -= bracketSize / 2 + lineWidth / 2;
+     }
++    // After its symbol a pedal shows its end, however short it is
++    if ((spanningType == SPANNING_START_END) && (style == PEDALSTYLE_pedline) && !startJoined) {
++        endX = std::max(endX, startX + Pedal::GetLeastLine(m_doc, staff->m_drawingStaffSize));
++    }
+ 
+     if (graphic) {
+         dc->ResumeGraphic(graphic, graphic->GetID());
+@@ -2619,65 +2623,34 @@ void View::DrawPedal(DeviceContext *dc, Pedal *pedal, Measure *measure, System *
  
      dc->StartGraphic(pedal, "", pedal->GetID());
  

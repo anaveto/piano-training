@@ -16,7 +16,8 @@ cd "$work"
 git apply --reverse --check "$here/clefs.patch" 2>/dev/null || git apply "$here/clefs.patch"
 # The star of a pedal stands before the next "Ped." of its staff and after its own, and signs that follow each other closely push the notes apart; 6.5.0 sets each
 # below its note, one on top of the other, and the last star of a line beyond its end. A pedal line of MusicXML begins with "Ped." where the file says so, and has no hook
-# where it "resumes" or is "discontinued".
+# where it "resumes" or is "discontinued". The end of a pedal is drawn as its beginning is, a line or "Ped.", whatever the file says of the end; 6.5.0 sets each end a tenth of a beat
+# early and leaves out a line that is shorter than that; and after "Ped." there is room for the end of its line, as there is for a star.
 git apply --reverse --check "$here/pedals.patch" 2>/dev/null || git apply "$here/pedals.patch"
 # A group inside another, as Verovio has it since 6.5.0 (its change 4692): the time of both, a number and a bracket for each.
 git apply --reverse --check "$here/nested.patch" 2>/dev/null || git apply "$here/nested.patch"

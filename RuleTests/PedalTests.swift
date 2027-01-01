@@ -193,6 +193,42 @@ import Testing
         #expect(row.glyphs.first { $0.code == 0xE650 }!.x > low.last!.to)
     }
 
+    /// Files begin a pedal as a line and end it with a star, or the other way round: it ends as it began. The next one may begin before the last one has an end.
+    @Test(arguments: [("a line, a star", [(0, "start", .whole), (960, "stop", nil)], 1, 0, 0), ("Ped., the end of a line", [(0, "start", nil), (960, "stop", .whole)], 0, 1, 1),
+                      ("Ped. with a line, a star", [(0, "start", .signed), (960, "stop", nil)], 1, 1, 0),
+                      ("a line without an end, Ped.", [(0, "start", .whole), (960, "start", nil), (1440, "stop", nil)], 1, 1, 1),
+                      ("Ped. without an end, a line", [(0, "start", nil), (960, "start", .whole), (1440, "stop", .whole)], 1, 1, 0)] as [(String, [(Int, String, Sheet.Sign.Line?)], Int, Int, Int)])
+    func endsAsItBegan(_ name: String, _ marks: [(Int, String, Sheet.Sign.Line?)], _ drawn: Int, _ peds: Int, _ stars: Int) throws {
+        var own = music(2)
+        own.bars[0].signs = marks.map { Sheet.Sign(name: "pedal " + $0.1, staff: 1, tick: $0.0, line: $0.2) }
+        let row = try own.engraved(theEngraver).piece.lines[0], all = lines(row), signs = [0xE650, 0xE655].map { code in row.glyphs.count { $0.code == code } }
+        #expect(all.count == drawn && signs == [peds, stars])
+        #expect(all.allSatisfy { $0.ends && $0.from < $0.to })
+        let print = try PrintedScore(own.written(over: nil), title: "t", composer: "")
+        #expect(print.lines.flatMap { line in line.marks.filter { line.groups[$0.group].kind == "pedal" } }.count == drawn + peds + stars)
+    }
+
+    /// However short a pedal is, its line is there: one note of a run, also where a beat is a half note.
+    @Test(arguments: [((4, 4), 128), ((2, 2), 32), ((2, 2), 128), ((6, 8), 64)]) func aLineUnderOneNote(_ metre: (Int, Int), _ note: Int) throws {
+        let ticks = 1920 / note, run = Array(repeating: "C5:\(note)", count: metre.0 * note / metre.1).joined(separator: " ")
+        var own = sheet([(0, run), (1, run.replacingOccurrences(of: "C5", with: "C3"))], time: metre)
+        for (tick, name) in [(8 * ticks, "start"), (9 * ticks, "stop")] { own.bars[0].signs = (own.bars[0].signs ?? []) + [Sheet.Sign(name: "pedal " + name, staff: 1, tick: tick, line: .whole)] }
+        let all = try own.engraved(theEngraver).piece.lines.flatMap(lines)
+        #expect(all.count == 1 && all[0].begins && all[0].ends && all[0].from < all[0].to)
+    }
+
+    /// "Ped." takes more room than an eighth: each has the end of its line after it, before the next one and within the row.
+    @Test func pedWithALineUnderEachNote() throws {
+        var own = music(1, "C5:8 D5:8 E5:8 F5:8 G5:8 F5:8 E5:8 D5:8")
+        own.bars[0].signs = (0..<8).flatMap { [Sheet.Sign(name: "pedal start", staff: 1, tick: 240 * $0, line: .signed), Sheet.Sign(name: "pedal stop", staff: 1, tick: 240 * $0 + 240, line: .whole)] }
+        let row = try own.engraved(theEngraver).piece.lines[0], all = lines(row), peds = row.glyphs.filter { $0.code == 0xE650 }.map { Int($0.x) }.sorted()
+        try #require(peds.count == 8 && all.count == 8)
+        #expect(all.allSatisfy { !$0.begins && $0.ends && $0.from < $0.to })
+        #expect(zip(peds, all).allSatisfy { $0 + 4 * Engraver.space < $1.from })
+        #expect(zip(all, peds.dropFirst()).allSatisfy { $0.to < $1 })
+        #expect(all[7].to <= Int(row.columns.last!.x))
+    }
+
     /// A bar that is parted over two rows: a line that is down goes on in the second one, one that has ended does not.
     @Test(arguments: [(1920, [[true, false], [false, true]]), (480, [[true, true]])]) func inABarOverTwoRows(_ end: Int, _ hooks: [[Bool]]) throws {
         // More than 64 places have no room on one row.
