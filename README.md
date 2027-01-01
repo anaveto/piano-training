@@ -23,7 +23,7 @@ This page describes version 37 (January 2027). The results in the pictures are m
 - **Leaving notes out.** Music too hard at sight, kept in time: bass, tune and one note of each chord stay.
 - **Lead sheets.** You play a tune from chord symbols with your own accompaniment, at last whole songs from memory.
 - **Transposing at sight.** You read in one key and play in another, from five-finger tunes to hymns.
-- **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account there: the middle pedal presses “Start” and “Next”.
+- **Sight Reading Factory.** Its [site](https://www.sightreadingfactory.com), with your account: the middle pedal presses “Start” and “Next”.
 
 **Listening**
 
@@ -45,7 +45,7 @@ This page describes version 37 (January 2027). The results in the pictures are m
 **Making music**
 
 - **Improvisation.** You copy short ideas, change them, then play your own, at last over whole songs.
-- **Free play.** You hear what you play from the iPad, and see its notes and chords.
+- **Free play.** The iPad sounds what you play and shows its notes and chords.
 
 **Pieces**
 
@@ -62,8 +62,8 @@ This page describes version 37 (January 2027). The results in the pictures are m
 
 One tap, and the app leads you through the trainings.
 
-- At first, each training checks what you know.
-- Technique, pieces, reading, improvising, listening, theory and rhythm take turns, in sessions of about five minutes. A weak field comes more often, and new things come in from day to day.
+- First, each training checks what you know.
+- Technique, pieces, reading, improvising, listening, theory and rhythm take turns, in sessions of about five minutes. A weak field comes more often, and new things come day by day.
 - Each exercise begins with an ungraded practice round.
 - "Too easy" and "Too hard" beside everything change what comes next.
 - Scales and exercises, rhythms and pieces must be perfect before they get faster. Elsewhere 80 to 90% should be right.
@@ -92,8 +92,8 @@ Without [its files](#what-you-need) you can still learn and print your own piece
 ## How it judges
 
 - Green is right, yellow not quite, red wrong or missing.
-- A small sign beside a yellow or red note says why: early, late, too short, too long, missed, or the key played instead. A tap shows by how much.
-- Key, moment and length of a note count, in Scales and exercises also evenness, loudness only if you want it to.
+- A small sign beside a yellow or red note says why: early, late, short, long, missed, or the key played instead. A tap shows by how much.
+- Key, moment and length of a note count, in Scales and exercises also evenness, loudness only if you want.
 - You set how strict the app is.
 
 [All signs and limits](docs/how-it-judges.md)
