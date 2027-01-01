@@ -19,7 +19,7 @@ for line in CommandLine.rows(1, 3) {
     }
     var read: Sheet?
     if !isPlain {
-        sheet.repairRhythm()
+        sheet.repairRhythm(file)
         read = sheet
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: line[1]) as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { print("BAD ", line[0], "has no picture"); continue }
         // Computing time of each part, which does not depend on what else the Mac does.

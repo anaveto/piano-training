@@ -148,6 +148,9 @@ extension Slipped {
         guard let (piece, title) = music(take, library), let slips = Slips(piece, hand: take.hand, tempo: take.tempo * Piece.quarter / max(1, take.beat)) else { return nil }
         // A piece that was changed since, or a tie into its first bar.
         if take.bars != nil, Set(slips.right.map { [$0.tick, $0.key] }) != Set(take.notes.map { Array($0.prefix(2)) }) { return nil }
+        // A red note that came as near to its time as the right ones is red for something that the record does not tell: its ornament, or the player's own mark.
+        let near = take.notes.filter { $0.count > 6 && $0[3] == 2 }.map { abs($0[4]) }.max() ?? 0
+        if take.notes.contains(where: { $0.count > 6 && $0[3] == 0 && $0[4] > -9999 && abs($0[4]) <= near }) { return nil }
         let tick = 60 / Double(take.tempo) / Double(max(1, take.beat))
         func stroke(_ key: Int, _ from: Int, _ staff: Int, on: Double, lasted: Double?, _ velocity: Int) -> Slips.Stroke {
             let near = piece.notes.indices.filter { piece.notes[$0].key > 0 && piece.notes[$0].staff == staff }.min { (abs(piece.notes[$0].start - from), abs(piece.notes[$0].key - key)) < (abs(piece.notes[$1].start - from), abs(piece.notes[$1].key - key)) } ?? 0

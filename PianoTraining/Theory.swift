@@ -115,7 +115,7 @@ extension Quiz {
         case .returns: return ["first": "Where the first part comes back", "bridge": "Where the bridge begins", "chorus": "Where the chorus begins"][rest]
         case .built: return "Tunes built as \(form(rest))"
         case .section: return sections.first { $0.id == rest }?.name
-        case .goes: return parts.count == 2 ? ["leading": "The leading note", "seventh": "The seventh", "ninth": "The ninth"][parts[1]].map { $0 + (parts[0] == "applied" ? " of another key" : " in \(parts[0])") } : nil
+        case .goes: return parts.count == 2 ? ["leading": "The leading note", "seventh": "The seventh", "ninth": "The seventh of vii°7"][parts[1]].map { $0 + (parts[0] == "applied" ? " of another key" : " in \(parts[0])") } : nil
         case .ornament: return ornaments[rest]
         case .sign: return ["strong-accent": "Marcato", "detached-legato": "Portato", "breath-mark": "Breath", "crescendo": "Opening hairpin", "diminuendo": "Closing hairpin"][rest] ?? (rest.count > 3 ? rest.prefix(1).uppercased() + rest.dropFirst() : rest)
         case .word: return "“\(rest.replacingOccurrences(of: "_", with: " "))”"

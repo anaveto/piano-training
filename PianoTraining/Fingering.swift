@@ -113,7 +113,13 @@ struct Fingering: Codable, Equatable {
     static func name(_ item: String) -> String? { split(item).map { $0.stage.name + ($0.slot > 0 ? ", passage \($0.slot)" : "") } }
 
     /// What one hand strikes at a moment, from the lowest key up. Notes that are tied are one.
-    struct Moment: Equatable { let tick: Int; var keys: [Int], ends: [Int], voices: [Int] }
+    struct Moment: Equatable {
+        let tick: Int; var keys: [Int], ends: [Int], voices: [Int]
+        /// Each key as the page writes it: the C♯ of D minor is no D♭, whatever the signature gives.
+        var names: [Int: String] = [:]
+        /// As it is printed here; where nothing is printed, as the signature has it.
+        func name(_ key: Int, _ sharps: Int) -> String { names[key] ?? Fingering.name(key, sharps) }
+    }
 
     /// A passage to find the fingers for.
     struct Line: Equatable {
@@ -184,9 +190,10 @@ struct Fingering: Codable, Equatable {
     /// What each hand strikes when some notes went to the other one. A printed finger was meant for the hand that had the note.
     private static func divided(_ moments: [[Moment]], _ numbers: Numbers, _ moved: [Moved]) -> ([[Moment]], Numbers) {
         guard !moved.isEmpty else { return (moments, numbers) }
-        var hands: [[Int: [(key: Int, end: Int, voice: Int, finger: Int)]]] = [[:], [:]]
+        var hands: [[Int: [(key: Int, end: Int, voice: Int, finger: Int)]]] = [[:], [:]], names: [Int: [Int: String]] = [:]
         for hand in 0...1 {
             for (place, moment) in moments[hand].enumerated() {
+                names[moment.tick, default: [:]].merge(moment.names) { $1 }
                 for (index, key) in moment.keys.enumerated() {
                     let goes = moved.contains { $0.staff == hand && $0.tick == moment.tick && $0.key == key }
                     hands[goes ? 1 - hand : hand][moment.tick, default: []].append((key, moment.ends[index], moment.voices[index], goes ? 0 : numbers[hand][place][index]))
@@ -194,7 +201,7 @@ struct Fingering: Codable, Equatable {
             }
         }
         let all = hands.map { own in own.sorted { $0.key < $1.key }.map { (tick: $0.key, notes: $0.value.sorted { $0.key < $1.key }) } }
-        return (all.map { $0.map { .init(tick: $0.tick, keys: $0.notes.map(\.key), ends: $0.notes.map(\.end), voices: $0.notes.map(\.voice)) } }, all.map { $0.map { $0.notes.map(\.finger) } })
+        return (all.map { $0.map { .init(tick: $0.tick, keys: $0.notes.map(\.key), ends: $0.notes.map(\.end), voices: $0.notes.map(\.voice), names: names[$0.tick] ?? [:]) } }, all.map { $0.map { $0.notes.map(\.finger) } })
     }
 
     /// "1230|5" to numbers for each key: right hand, left hand. Nothing where they do not fit.
@@ -348,7 +355,7 @@ struct Fingering: Codable, Equatable {
             return Self.reason(line.moments[hand], full, at: at, hand, sharps)
         }
         if let wide {
-            let names = wide.keys.count > 1 ? "\(Self.name(wide.keys.min()!, sharps)) and \(Self.name(wide.keys.max()!, sharps))" : "This"
+            let names = wide.keys.count > 1 ? "\(wide.name(wide.keys.min()!, sharps)) and \(wide.name(wide.keys.max()!, sharps))" : "This"
             return Answer(kind: .wide, other: differs == nil ? nil : other, loose: loose, isPrinted: isPrinted, title: "Too wide for your hand",
                           text: "\(names) at once. Three ways round it that keep every note: strike the lower note first and roll up to the top; let go of it and jump, with the right pedal down; or take one note with the other hand. Here the notes may come one after the other.")
         }
@@ -365,14 +372,12 @@ struct Fingering: Codable, Equatable {
     static let looseText = "Without stretching: the hand moves along instead of opening, thumb and fifth finger go on black keys, too, and octaves take 1 and 5. Some teachers want it so, others do not."
 
     private static func finger(_ number: Int) -> String { ["", "thumb", "second finger", "third finger", "fourth finger", "fifth finger"][min(5, max(0, number))] }
-    static func name(_ key: Int, _ sharps: Int) -> String {
-        let own = Sheet.Pitch(key: key, sharps: sharps)
-        return ["C", "D", "E", "F", "G", "A", "B"][(own.step % 7 + 7) % 7] + ([-2: "♭♭", -1: "♭", 1: "♯", 2: "♯♯"][own.alter] ?? "")
-    }
+    static func name(_ key: Int, _ sharps: Int) -> String { name(Sheet.Pitch(key: key, sharps: sharps)) }
+    static func name(_ own: Sheet.Pitch) -> String { ["C", "D", "E", "F", "G", "A", "B"][(own.step % 7 + 7) % 7] + ([-2: "♭♭", -1: "♭", 1: "♯", 2: "♯♯"][own.alter] ?? "") }
 
     /// Why the fingers lie so at one moment.
     static func reason(_ moments: [Moment], _ fingers: [[Int]], at: Int, _ hand: Int, _ sharps: Int) -> String {
-        let all = needs(moments, fingers, hand), needs = all[at], moment = moments[at], now = fingers[at], name = name(moment.keys[0], sharps)
+        let all = needs(moments, fingers, hand), needs = all[at], moment = moments[at], now = fingers[at], name = moment.name(moment.keys[0], sharps)
         if needs.contains(.turn), at > 0, let turn = turn(moments[at - 1], fingers[at - 1], moment, now, hand) {
             let isBlack = moments[at...].dropFirst().prefix(3).contains { $0.keys.contains(where: Fingers.isBlack) }
             return turn == .under ? "The thumb goes under to \(name), after the \(finger(fingers[at - 1][0])), " + (isBlack ? "so that the long fingers lie on the black keys that follow." : "so that the hand has all its fingers for what follows.")
@@ -381,8 +386,8 @@ struct Fingering: Codable, Equatable {
         if needs.contains(.octaves) {
             return Set(now).isSuperset(of: [1, 5]) ? "1 and 5 take the widest notes." : now.contains(4) ? "1 and 4 take the octave, as is usual on a black key, if the hand is wide enough. Other teachers take 1 and 5 for all." : "The outer fingers take the widest notes."
         }
-        if needs.contains(.held), let key = moments[..<at].reversed().lazy.flatMap({ before in zip(before.keys, before.ends).filter { $1 > moment.tick + 20 }.map(\.0) }).first {
-            return "\(Self.name(key, sharps)) stays down, so \(name) goes to a finger that is free: the \(finger(now[0]))."
+        if needs.contains(.held), let held = moments[..<at].reversed().lazy.flatMap({ before in zip(before.keys, before.ends).filter { $1 > moment.tick + 20 }.map { before.name($0.0, sharps) } }).first {
+            return "\(held) stays down, so \(name) goes to a finger that is free: the \(finger(now[0]))."
         }
         if needs.contains(.chords) { return "The shape decides: \(now.map(String.init).joined(separator: " ")), a finger for each key." }
         if needs.contains(.same), at > 0 {
@@ -390,7 +395,7 @@ struct Fingering: Codable, Equatable {
         }
         if needs.contains(.place) { return "The hand moves to a new place. The \(finger(now[0])) lands on \(name), so that what follows lies under the hand." }
         if needs.contains(.near) { return "The hand shifts by a key here: the \(finger(now[0])) takes \(name), and the next notes lie under the other fingers." }
-        if let next = all[at...].firstIndex(where: { !$0.isDisjoint(with: [.turn, .place, .near]) }), next > at { return "The \(finger(now[0])) on \(name) leaves fingers for what comes: the hand can stay until \(Self.name(moments[next].keys[0], sharps))." }
+        if let next = all[at...].firstIndex(where: { !$0.isDisjoint(with: [.turn, .place, .near]) }), next > at { return "The \(finger(now[0])) on \(name) leaves fingers for what comes: the hand can stay until \(moments[next].name(moments[next].keys[0], sharps))." }
         return "The \(finger(now[0])) on \(name): each finger has its own key, and the hand stays where it is."
     }
 
@@ -526,7 +531,7 @@ struct Fingering: Codable, Equatable {
 extension Sheet {
     /// What one hand strikes, moment by moment, without grace notes.
     func moments(staff: Int) -> [Fingering.Moment] {
-        var out: [Int: [Int: (end: Int, voice: Int)]] = [:], open: [Int: Int] = [:], begun = 0
+        var out: [Int: [Int: (end: Int, voice: Int, name: String)]] = [:], open: [Int: Int] = [:], begun = 0
         for bar in bars.indices {
             let whole = ticks(of: bar)
             var all: [(tick: Int, end: Int, pitch: Pitch, voice: Int)] = []
@@ -544,14 +549,14 @@ extension Sheet {
                     continue
                 }
                 let old = out[note.tick]?[key]
-                out[note.tick, default: [:]][key] = (max(note.end, old?.end ?? 0), old?.voice ?? note.voice)
+                out[note.tick, default: [:]][key] = (max(note.end, old?.end ?? 0), old?.voice ?? note.voice, old?.name ?? Fingering.name(note.pitch))
                 if note.pitch.isTied { open[key] = note.tick }
             }
             begun += whole
         }
         return out.sorted { $0.key < $1.key }.map { tick, own in
             let keys = own.keys.sorted()
-            return Fingering.Moment(tick: tick, keys: keys, ends: keys.map { own[$0]!.end }, voices: keys.map { own[$0]!.voice })
+            return Fingering.Moment(tick: tick, keys: keys, ends: keys.map { own[$0]!.end }, voices: keys.map { own[$0]!.voice }, names: own.mapValues(\.name))
         }
     }
 
