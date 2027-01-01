@@ -208,7 +208,8 @@ struct RhythmMaterial: View {
                 .padding(.vertical, 6)
             } else {
                 Flow(gap: 24) {
-                    Button("Another metre", systemImage: "plus") { metre = Metre([], 8) }
+                    // No Label: in a list its words keep to the width that the list gives them, here one letter.
+                    Button { metre = Metre([], 8) } label: { HStack(spacing: 6) { Image(systemName: "plus"); Text("Another metre") } }.accessibilityLabel("Another metre")
                     if !own.own.isEmpty {
                         Button("Remove your own ones", role: .destructive) { leaves = true }.foregroundStyle(.badText)
                             .confirmationDialog("Remove your own metres?", isPresented: $leaves, titleVisibility: .visible) {
